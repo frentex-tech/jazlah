@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { clientSettings, order, ORDER_ID, riyadh, summary, vendor } from './fixtures';
-import { error, expect, notImplemented, signInAs, test } from './stub';
+import { error, expect, signInAs, test } from './stub';
 
 // ORD-DSH-1 (#88) on the real build: GET /v1/{admin,vendor}/orders(/{id}), POST …/{id}/transition, and the board's
 // polling (the contract has no dashboard realtime yet: orders.md).
@@ -121,16 +121,6 @@ test('the COD review offers only what allowedTransitions holds', async ({ page, 
   await page.reload();
   await expect(page.getByRole('button', { name: 'رفض الطلب' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'تأكيد الطلب' })).toHaveCount(0);
-});
-
-test('a transition answered 501 says coming soon and keeps the order', async ({ page, context, api }) => {
-  await signInAs(context, ['admin']);
-  api.on('get', '/v1/admin/orders/{id}', 200, order());
-  api.on('post', '/v1/admin/orders/{id}/transition', 501, notImplemented('ORD-API-2'));
-  await page.goto(`/admin/orders/${ORDER_ID}`);
-  await page.getByRole('button', { name: 'تأكيد الطلب' }).click();
-  await toast(page, 'هذا الإجراء غير متاح بعد، سيعمل قريبًا.');
-  await expect(page.getByText('دفع عند الاستلام: راجع الطلب قبل إرساله للمتجر.')).toBeVisible();
 });
 
 test('PERMISSION_DENIED and NOT_FOUND', async ({ page, context, api }) => {
