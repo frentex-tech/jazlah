@@ -21,7 +21,7 @@ export const settings = (over: Partial<S['OperationsSettingsResponseDto']> = {})
   minOrderHalalas: 10000,
   deliveryFeeHalalas: 1500,
   complaintWindowHours: 48,
-  closedDays: [{ date: riyadh(3), scope: 'both', reasonAr: 'إجازة اليوم الوطني', reasonEn: 'National Day holiday' }],
+  closedDays: [{ date: riyadh(0), scope: 'both', reasonAr: 'إجازة اليوم الوطني', reasonEn: 'National Day holiday' }],
   paused: { isPaused: false, messageAr: null, messageEn: null },
   updatedAt: '2026-11-23T08:00:00.000Z',
   ...over,
