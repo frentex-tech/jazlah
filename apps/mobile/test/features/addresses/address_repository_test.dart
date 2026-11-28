@@ -31,6 +31,7 @@ class _Recorder implements HttpClientAdapter {
       'driverInstructions': null,
       'isDefault': o.path.endsWith('/default'),
       'isCovered': true,
+      'isLocked': false,
       'createdAt': '2026-11-18T10:00:00.000Z',
       'updatedAt': '2026-11-18T10:00:00.000Z',
     };

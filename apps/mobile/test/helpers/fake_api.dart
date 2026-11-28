@@ -202,6 +202,7 @@ Map<String, Object?> addressJson(String id, {String label = 'المنزل', bool
   'driverInstructions': null,
   'isDefault': isDefault,
   'isCovered': covered,
+  'isLocked': false,
   'createdAt': '2026-11-01T06:00:00.000Z',
   'updatedAt': '2026-11-01T06:00:00.000Z',
 };
