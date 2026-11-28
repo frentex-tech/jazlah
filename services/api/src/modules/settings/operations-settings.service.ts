@@ -219,9 +219,15 @@ export class OperationsSettingsService {
     };
   }
 
+  /**
+   * `findFirst`, not `findUnique`: Prisma batches findUnique calls that start in the
+   * same tick into one query, rewriting `where: { singleton: true }` into a Boolean
+   * filter `singleton: { in: [true, true] }` — and BoolFilter has no `in`, so the
+   * batched read intermittently fails validation under parallel reads (#338).
+   */
   private async readRow(): Promise<OperationsSettingsRow> {
     const row = await this.query(() =>
-      this.db.client.operationsSettings.findUnique({
+      this.db.client.operationsSettings.findFirst({
         where: { singleton: true },
       }),
     ).catch((error: unknown) => {
