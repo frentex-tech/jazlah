@@ -52,7 +52,7 @@ Screens follow `docs/design/spec/app/<node-id>.json` (node ids per screen in `do
 
 ## App icon and splash
 
-Every flavor shares one icon and one splash: the gold mark (`docs/design/brand/mark-jazla-gold.png`) on brand maroon `#4A1014`. Flavors differ only by name (`app_name` in `android/app/build.gradle.kts`, `APP_DISPLAY_NAME` in the Xcode project). The generators are not app dependencies, because their `image` package would downgrade `xml` and `vector_graphics_compiler`. To regenerate:
+Every flavor shares one icon and one splash: the gold mark (`docs/design/brand/mark-jazla-gold.png`) on brand maroon `#4A1014`. Flavors differ only by name (`app_name` in `android/app/build.gradle.kts`, `APP_DISPLAY_NAME` in the Xcode project). The generators are not app dependencies, because their `image` package would downgrade `xml` and `vector_graphics_compiler`. To regenerate (on a clean tree: the `git checkout` lines discard edits to those files):
 
 ```sh
 python3 scripts/make-launcher-sources.py              # tool/launcher/*.png (needs Pillow)
