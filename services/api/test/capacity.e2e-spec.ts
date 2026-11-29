@@ -2,6 +2,8 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { AppError } from '@common/errors/app-error';
+import { CLOCK } from '@common/time/clock.port';
+import { FixedClock } from '@common/time/fixed-clock.fake';
 import { RiyadhCalendar } from '@common/time/riyadh-calendar';
 import { PrismaService } from '@infra/database/prisma.service';
 import { TransactionRunner } from '@infra/database/transaction-runner';
@@ -15,6 +17,8 @@ import { createHttpApp } from './support/create-http-app';
 import { type TestUser, VendorJourney } from './support/vendor-journey';
 
 const UNKNOWN_VENDOR = '7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b';
+/** The frozen now: 09:00 on 2030-06-01 in Riyadh (UTC+3), before every reserved day below. */
+const NOW = new Date('2030-06-01T06:00:00Z');
 
 /**
  * `CapacityService` against the database (SCH-API-2): taking the last place of a day is
@@ -37,6 +41,7 @@ describe('Capacity (e2e)', () => {
       overrides: [
         { provide: SMS_PORTS, useValue: [sms] },
         { provide: STORAGE_PORT, useValue: storage },
+        { provide: CLOCK, useValue: new FixedClock(NOW) },
       ],
     });
     prisma = app.get(PrismaService);
@@ -164,7 +169,7 @@ describe('Capacity (e2e)', () => {
       routeVendorId = approved.vendorId;
       admin = approved.admin;
       customer = await vendors.customer();
-      today = RiyadhCalendar.dateOf(new Date());
+      today = RiyadhCalendar.dateOf(NOW);
       horizon = (await app.get(OperationsSettingsService).current())
         .bookingHorizonDays;
     });
@@ -292,6 +297,44 @@ describe('Capacity (e2e)', () => {
       ]);
     });
 
+    const reserveOn = (date: string, carcasses = 0) =>
+      outcome(
+        transactions.run(() =>
+          capacity.reserve({ vendorId: routeVendorId, date, carcasses }),
+        ),
+      );
+
+    it('refuses a reservation past the vendor’s own carcass limit', async () => {
+      await asAdmin(http().put(path()))
+        .send({ ordersPerDay: null, carcassesPerDay: 7 })
+        .expect(200);
+
+      expect(await reserveOn('2031-02-10', 8)).toBe('DAY_FULL');
+      expect(await reserveOn('2031-02-10', 7)).toBe('reserved');
+
+      await asAdmin(http().put(path()))
+        .send({ ordersPerDay: null, carcassesPerDay: null })
+        .expect(200);
+    });
+
+    it('lets a day’s own limit override the vendor’s', async () => {
+      await asAdmin(http().put(path()))
+        .send({ ordersPerDay: 1, carcassesPerDay: null })
+        .expect(200);
+      await asAdmin(http().put(path(routeVendorId, '2031-02-11')))
+        .send({ ordersLimit: 3, carcassesLimit: null })
+        .expect(200);
+
+      expect(await reserveOn('2031-02-11')).toBe('reserved');
+      expect(await reserveOn('2031-02-11')).toBe('reserved');
+      expect(await reserveOn('2031-02-12')).toBe('reserved');
+      expect(await reserveOn('2031-02-12')).toBe('DAY_FULL');
+
+      await asAdmin(http().put(path()))
+        .send({ ordersPerDay: null, carcassesPerDay: null })
+        .expect(200);
+    });
+
     it('refuses a daily limit out of range', async () => {
       const res = await asAdmin(http().put(path()))
         .send({ ordersPerDay: 0, carcassesPerDay: null })
@@ -359,6 +402,17 @@ describe('Capacity (e2e)', () => {
       });
     });
 
+    it('refuses a day limit out of range', async () => {
+      const res = await asAdmin(http().put(path(routeVendorId, '2031-02-20')))
+        .send({ ordersLimit: 0, carcassesLimit: null })
+        .expect(400);
+
+      expect(res.body).toMatchObject({
+        code: 'VALIDATION_FAILED',
+        details: [{ field: 'ordersLimit' }],
+      });
+    });
+
     it('refuses a date that is not a calendar day', async () => {
       const res = await asAdmin(http().put(path(routeVendorId, '2031-02-30')))
         .send({ ordersLimit: 9, carcassesLimit: null })
@@ -368,7 +422,11 @@ describe('Capacity (e2e)', () => {
     });
 
     it('removes one day’s limits, keeping its bookings, audited; a day without limits is NOT_FOUND', async () => {
-      const date = tomorrow();
+      const date = RiyadhCalendar.addDays(today, 2);
+      await reserveOn(date);
+      await asAdmin(http().put(path(routeVendorId, date)))
+        .send({ ordersLimit: 3, carcassesLimit: 2 })
+        .expect(200);
 
       const res = await asAdmin(
         http().delete(path(routeVendorId, date)),
