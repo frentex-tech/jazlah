@@ -84,6 +84,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
         if (next.value!.lines.isNotEmpty) setState(() => _droppedCoupon = before);
       }
     }, fireImmediately: true);
+    // Opening the cart tries a held guest merge again.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(cartProvider.notifier).retryMerge();
+    });
   }
 
   @override
@@ -129,10 +133,20 @@ class _CartScreenState extends ConsumerState<CartScreen> {
         await c.applyCoupon(code);
       }
     } on Object catch (e) {
-      if (mounted) setState(() => _couponError = errorText(context, e));
+      if (mounted) setState(() => _couponError = _couponText(e));
     } finally {
       if (mounted) setState(() => _couponBusy = false);
     }
+  }
+
+  /// COUPON_MIN_ORDER names the coupon's minimum (`details.minOrderHalalas`, errors.md); the rest as errorText.
+  String _couponText(Object e) {
+    final err = ApiError.from(e);
+    final min = err.details is Map ? (err.details! as Map)['minOrderHalalas'] : null;
+    if (err.code == CartError.couponMinOrder && min is int) {
+      return AppLocalizations.of(context).errCouponMinOrderAmount(formatHalalas(min));
+    }
+    return errorText(context, e);
   }
 
   void _checkout() {
@@ -165,7 +179,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                         error: cart.error!,
                         title: l10n.cartErrorTitle,
                         body: l10n.cartErrorBody,
-                        onRetry: () => ref.invalidate(cartProvider),
+                        onRetry: () {
+                          ref.read(cartProvider.notifier).retryMerge();
+                          ref.invalidate(cartProvider);
+                        },
                       ),
                     )
                   : !showData
@@ -202,7 +219,14 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     return ListView(
       padding: const EdgeInsets.all(JSpace.s16),
       children: [
-        if (notice != null)
+        if (notice != null && notice.pending)
+          _Banner(
+            text: l10n.cartMergePending,
+            icon: JIcons.info,
+            action: l10n.retry,
+            onAction: () => ref.read(cartProvider.notifier).retryMerge(),
+          )
+        else if (notice != null)
           _Banner(
             text: [
               if (notice.replacedPreviousCart) l10n.cartMergeReplaced,

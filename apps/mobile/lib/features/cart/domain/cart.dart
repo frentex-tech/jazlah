@@ -372,9 +372,17 @@ Cart priceCart(
 /// What signing in did to the guest cart (`POST /v1/customer/cart/merge`).
 @immutable
 class CartMergeResult {
-  const CartMergeResult({required this.cart, this.replacedPreviousCart = false, this.skipped = 0});
+  const CartMergeResult({
+    required this.cart,
+    this.replacedPreviousCart = false,
+    this.skipped = 0,
+    this.pending = false,
+  });
 
   final Cart cart;
+
+  /// The merge failed: the guest lines are still on this device and are merged on the next try.
+  final bool pending;
 
   /// The account cart was from another store; the guest cart replaced it.
   final bool replacedPreviousCart;

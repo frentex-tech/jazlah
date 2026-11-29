@@ -2570,6 +2570,18 @@ abstract class AppLocalizations {
   /// **'انتهت صلاحية رمز الخصم.'**
   String get errCouponExpired;
 
+  /// No description provided for @cartMergePending.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم ننقل بعد المنتجات التي أضفتها قبل تسجيل الدخول؛ ما زالت محفوظة على جهازك.'**
+  String get cartMergePending;
+
+  /// No description provided for @errCouponMinOrderAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيمة سلتك أقل من الحد الأدنى لهذا الرمز ({amount} ر.س).'**
+  String errCouponMinOrderAmount(String amount);
+
   /// No description provided for @errCouponMinOrder.
   ///
   /// In ar, this message translates to:

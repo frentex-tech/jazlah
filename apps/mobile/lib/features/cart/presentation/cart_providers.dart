@@ -79,6 +79,25 @@ class CartMergeNotice extends Notifier<CartMergeResult?> {
   void set(CartMergeResult? value) => state = value;
 }
 
+/// Why the guest merge is held after a failure, so a rebuild does not POST it again; the explicit triggers (the
+/// cart screen opened, a retry, the next sign-in) reset it to [none].
+enum MergeHold { none, failed, notImplemented }
+
+final cartMergeHoldProvider = NotifierProvider<CartMergeHoldNotifier, MergeHold>(CartMergeHoldNotifier.new);
+
+class CartMergeHoldNotifier extends Notifier<MergeHold> {
+  @override
+  MergeHold build() {
+    ref
+      ..watch(accountDataClearedProvider)
+      ..watch(sessionProvider); // a new sign-in merges again
+    return MergeHold.none;
+  }
+
+  // ignore: use_setters_to_change_properties, read as an action by the cart.
+  void set(MergeHold value) => state = value;
+}
+
 class CartController extends AsyncNotifier<Cart> {
   late CartRepository _repo;
 
@@ -87,6 +106,7 @@ class CartController extends AsyncNotifier<Cart> {
     ref.watch(accountDataClearedProvider); // sign-out cleared the device cart
     final local = ref.watch(localCartProvider);
     final server = ref.watch(cartRepositoryProvider);
+    final hold = ref.read(cartMergeHoldProvider.notifier);
     if (ref.watch(sessionProvider) != SessionStatus.signedIn) {
       _repo = local;
       return local.get();
@@ -94,11 +114,39 @@ class CartController extends AsyncNotifier<Cart> {
     _repo = server;
     final guest = local.items;
     if (guest.isEmpty) return server.get();
-    // A failed merge keeps the device cart; the next build tries again.
-    final merged = await server.merge(guest, mergeId: local.mergeId);
-    await local.clear();
-    if (merged.replacedPreviousCart || merged.skipped > 0) ref.read(cartMergeNoticeProvider.notifier).set(merged);
-    return merged.cart;
+    final notice = ref.read(cartMergeNoticeProvider.notifier);
+    if (hold.state == MergeHold.none) {
+      try {
+        final merged = await server.merge(guest, mergeId: local.mergeId);
+        await local.clear(); // only after a 2xx
+        notice.set(merged.replacedPreviousCart || merged.skipped > 0 ? merged : null);
+        return merged.cart;
+      } on Object catch (e) {
+        hold.set(ApiError.from(e).isNotImplemented ? MergeHold.notImplemented : MergeHold.failed);
+      }
+    }
+    // Before CRT-API-1 lands (501) the device cart simply stays the cart, without a notice.
+    if (hold.state == MergeHold.notImplemented) {
+      _repo = local;
+      return local.get();
+    }
+    // The merge is waiting: the guest lines stay on the device; the account cart (else the device's) stays usable.
+    Cart cart;
+    try {
+      cart = await server.get();
+    } on Object {
+      _repo = local;
+      cart = await local.get();
+    }
+    notice.set(CartMergeResult(cart: cart, pending: true));
+    return cart;
+  }
+
+  /// An explicit merge retry (the cart screen opened, «إعادة المحاولة», refresh): the same merge id is sent again.
+  void retryMerge() {
+    if (ref.read(cartMergeHoldProvider) == MergeHold.none) return;
+    ref.read(cartMergeHoldProvider.notifier).set(MergeHold.none);
+    ref.invalidateSelf();
   }
 
   /// The end of the queue of changes. Each repository call reads, waits and writes the whole cart, so

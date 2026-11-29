@@ -355,6 +355,9 @@ class MockCartRepository extends EntriesCart {
     final normalized = code.trim().toUpperCase(); // codes are case-insensitive
     final cart = await get();
     final error = _check(normalized, cart);
+    if (error == CartError.couponMinOrder) {
+      throw ApiError(code: error!, details: {'minOrderHalalas': _coupons[normalized]!.minOrder});
+    }
     if (error != null) throw ApiError(code: error);
     _coupon = normalized;
     return priced(_entries);

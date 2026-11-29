@@ -413,6 +413,8 @@
   "cartMergeSkipped": "{count, plural, =1{1 product was not moved because it is no longer available.} other{{count} products were not moved because they are no longer available.}}",
   "errCouponNotFound": "This discount code is not valid.",
   "errCouponExpired": "This discount code has expired.",
+  "cartMergePending": "The products you added before signing in are not in your cart yet; they are still saved on this device.",
+  "errCouponMinOrderAmount": "Your cart is below this code's minimum ({amount} SAR).",
   "errCouponMinOrder": "Your cart is below the minimum for this code.",
   "errCouponNotApplicable": "This code does not apply to the products in your cart.",
   "errCouponLimitReached": "This code has reached its usage limit.",
