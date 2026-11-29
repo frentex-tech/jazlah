@@ -33,6 +33,8 @@ import type { MergeCartOutcome } from './merge-cart-outcome.type';
  * Once per customer and `mergeId`, under the cart row lock, in one transaction
  * (`IdempotencyRunner.runOnce`, key `<userId>:<mergeId>`): a repeat changes nothing and
  * answers the first `replacedPreviousCart` and `skippedCount` with the cart as it is now.
+ * The pause is checked before the key, so a repeat while paused is ORDERING_PAUSED
+ * (documented on the route: the app retries after resuming).
  */
 @Injectable()
 export class MergeCartUseCase {
