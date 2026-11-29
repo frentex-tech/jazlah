@@ -12000,7 +12000,7 @@
     },
     "/v1/customer/cart/merge": {
       "post": {
-        "description": "Customer app, right after sign-in, once per guest cart (then clear the device cart). An empty account cart or one of the same store: lines are merged (the same configuration sums its quantities, up to 99). Another store: the guest cart replaces it (`replacedPreviousCart`). Lines that can no longer be ordered are skipped and counted. Repeating with the same `mergeId` answers the first result. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message). Until CRT-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Customer app, right after sign-in, once per guest cart (then clear the device cart). An empty account cart or one of the same store: lines are merged (the same configuration sums its quantities, up to 99). Another store: the guest cart replaces it (`replacedPreviousCart`). Lines that can no longer be ordered are skipped and counted. Guest lines of several stores: the first line that can be ordered names the store, the others are skipped and counted. Prices are the server’s, never the client’s. Repeating with the same `mergeId` changes nothing and answers the first `replacedPreviousCart` and `skippedCount` with the cart as it is now. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message).",
         "operationId": "customerMergeCart",
         "parameters": [],
         "requestBody": {

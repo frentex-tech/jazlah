@@ -10,7 +10,7 @@ Money is integer halalas with VAT included. Days are Riyadh `yyyy-MM-dd`, times 
 |---|---|
 | `GET /v1/public/settings/client`, `GET /v1/admin/settings/operations`, `PATCH /v1/admin/settings/operations`, `PUT /v1/admin/settings/operations/pause` | SCH-API-1 (**live**: real answers, same shapes) |
 | `GET /v1/customer/cart`, `DELETE /v1/customer/cart`, `POST /v1/customer/cart/items`, `PATCH /v1/customer/cart/items/{id}`, `DELETE /v1/customer/cart/items/{id}` | CRT-API-1 (**live**: real answers, same shapes; `coupon` stays null until CRT-API-3) |
-| `POST /v1/customer/cart/merge` | CRT-API-1, after November 30 (still 501) |
+| `POST /v1/customer/cart/merge` | CRT-API-1 (**live**: real answers, same shapes; see "The cart") |
 | `PATCH /v1/customer/cart/fulfilment`, `GET /v1/customer/checkout/days` | SCH-API-2 (**live**: real answers, same shapes. Sprint 3: every cart counts as ready meat; pickup follows the operations settings, so days never answer `VENDOR_CLOSED`, and the pickup point's `hours` is null) |
 | `GET /v1/admin/vendors/{id}/capacity`, `PUT /v1/admin/vendors/{id}/capacity`, `PUT /v1/admin/vendors/{id}/capacity/{date}`, `DELETE /v1/admin/vendors/{id}/capacity/{date}` | SCH-API-2, after November 30 (still 501) |
 | `GET /v1/customer/wallet`, `GET /v1/customer/wallet/transactions`, `GET /v1/admin/customers/{id}/wallet`, `POST /v1/admin/customers/{id}/wallet/adjustments` | WAL-API-1 |
@@ -55,7 +55,7 @@ Not in Sprint 3: customer cancellation and admin cancellation/refund (CAN-API-1,
 - The ids it takes: `sizeId` (`sizes[].id`), `cuttingStyleId` (`cuttings[].cuttingStyleId`), `packaging` (the enum value), `exclusionItemIds` (`exclusions[].id`). Refusals follow the catalog's price function, in its order (see [catalog.md](catalog.md)).
 - `issues` on a line block checkout: `PRICE_CHANGED` (PATCH the line with the same quantity to accept) and `ITEM_UNAVAILABLE` (remove it). A coupon that stopped applying is simply absent.
 - Minimum order: compared with the subtotal before the discount; `minOrderRemainingHalalas`; `canCheckout`.
-- Guest merge after sign-in: `POST /v1/customer/cart/merge` with a `mergeId` made once per guest cart; repeating it answers the first result.
+- Guest merge after sign-in: `POST /v1/customer/cart/merge` with a `mergeId` made once per guest cart; repeating it changes nothing and answers the first `replacedPreviousCart` and `skippedCount` with the cart as it is now. Prices are the server's. The same choice sums, capped at 99 (never refused); a cart of another store is replaced (`replacedPreviousCart`); a guest cart of several stores keeps the store of its first orderable line, the other lines are skipped; lines the catalog refuses are skipped too (`skippedCount` counts both).
 
 ## Days, settings and capacity
 
