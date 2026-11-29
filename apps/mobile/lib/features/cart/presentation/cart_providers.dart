@@ -99,11 +99,40 @@ class CartMergeHoldNotifier extends Notifier<MergeHold> {
   void set(MergeHold value) => state = value;
 }
 
+/// A coupon the server dropped by itself (it stopped applying on a repricing), shown once on the cart. Kept here,
+/// not on the screen, so a re-read that lands before the cart screen opens still shows it.
+final cartDroppedCouponProvider = NotifierProvider<CartDroppedCoupon, String?>(CartDroppedCoupon.new);
+
+class CartDroppedCoupon extends Notifier<String?> {
+  @override
+  String? build() {
+    ref.watch(accountDataClearedProvider);
+    return null;
+  }
+
+  // ignore: use_setters_to_change_properties, read as an action by the cart.
+  void set(String? value) => state = value;
+}
+
 class CartController extends AsyncNotifier<Cart> {
   late CartRepository _repo;
 
+  /// [next] replaced a cart that had a coupon and has none, not by «إزالة»: the server dropped it.
+  void _noteDropped(String? before, Cart next) {
+    if (before != null && next.couponCode == null && next.lines.isNotEmpty) {
+      ref.read(cartDroppedCouponProvider.notifier).set(before);
+    }
+  }
+
   @override
   Future<Cart> build() async {
+    final before = state.value?.couponCode; // the cart shown before this re-read
+    final cart = await _load();
+    _noteDropped(before, cart);
+    return cart;
+  }
+
+  Future<Cart> _load() async {
     ref.watch(accountDataClearedProvider); // sign-out cleared the device cart
     final local = ref.watch(localCartProvider);
     final server = ref.watch(cartRepositoryProvider);
@@ -166,11 +195,13 @@ class CartController extends AsyncNotifier<Cart> {
   /// changes run one after another: a quick double «+» or edits on two lines never overwrite each other.
   Future<void> _tail = Future.value();
 
-  Future<void> _run(Future<Cart> Function(CartRepository repo) call) {
+  Future<void> _run(Future<Cart> Function(CartRepository repo) call, {bool removesCoupon = false}) {
     final done = _tail.then((_) async {
       await future; // the cart (and the repository it came from) is known
       final cart = await call(_repo);
-      if (ref.mounted) state = AsyncData(cart);
+      if (!ref.mounted) return;
+      if (!removesCoupon) _noteDropped(state.value?.couponCode, cart);
+      state = AsyncData(cart);
     });
     _tail = done.then((_) {}, onError: (_) {}); // a failure reaches the caller, not the next change
     return done;
@@ -188,5 +219,5 @@ class CartController extends AsyncNotifier<Cart> {
   });
   Future<void> remove(String lineId) => _run((r) => r.remove(lineId));
   Future<void> applyCoupon(String code) => _run((r) => r.applyCoupon(code));
-  Future<void> removeCoupon() => _run((r) => r.removeCoupon());
+  Future<void> removeCoupon() => _run((r) => r.removeCoupon(), removesCoupon: true);
 }

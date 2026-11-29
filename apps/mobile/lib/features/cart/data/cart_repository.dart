@@ -318,11 +318,12 @@ class MockCartRepository extends EntriesCart {
     if (c == null || !c.isActive) return CartError.couponNotFound;
     if (c.expired) return CartError.couponExpired;
     if (c.scheduled) return CartError.couponNotApplicable;
-    if (c.limitReached || c.perUserLimitReached) return CartError.couponLimitReached;
     if (c.firstOrderOnly && hasOrdered) return CartError.couponNotApplicable;
     if (c.vendorIds != null && !c.vendorIds!.contains(cart.vendorId)) return CartError.couponNotApplicable;
     if (!cart.lines.any((l) => l.available && c.eligible(l.item.productId))) return CartError.couponNotApplicable;
     if (c.minOrder != null && cart.subtotal < c.minOrder!) return CartError.couponMinOrder;
+    // Last, as validate-coupon.use-case.ts.
+    if (c.limitReached || c.perUserLimitReached) return CartError.couponLimitReached;
     return null;
   }
 

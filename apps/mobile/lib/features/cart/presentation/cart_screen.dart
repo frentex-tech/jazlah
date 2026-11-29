@@ -67,9 +67,6 @@ class _CartScreenState extends ConsumerState<CartScreen> {
   /// Lines whose quantity change is on its way: their stepper waits.
   final _pending = <String>{};
 
-  /// A coupon the cart dropped by itself (it stopped applying), shown once.
-  String? _droppedCoupon;
-
   @override
   void initState() {
     super.initState();
@@ -82,7 +79,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
       if (before != null && code == null && next.hasValue && !_couponBusy) {
         _code.clear();
         // An emptied cart (sign-out, last line removed) has nothing the code could apply to.
-        if (next.value!.lines.isNotEmpty) setState(() => _droppedCoupon = before);
+        // The banner is cartDroppedCouponProvider's.
       }
     }, fireImmediately: true);
     // Opening the cart tries a held guest merge again.
@@ -124,8 +121,8 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     setState(() {
       _couponBusy = true;
       _couponError = null;
-      _droppedCoupon = null;
     });
+    ref.read(cartDroppedCouponProvider.notifier).set(null);
     try {
       if (cart.couponCode != null) {
         await c.removeCoupon();
@@ -263,12 +260,12 @@ class _CartScreenState extends ConsumerState<CartScreen> {
             action: l10n.cartIssueAccept,
             onAction: () => ref.read(cartMergeNoticeProvider.notifier).set(null),
           ),
-        if (_droppedCoupon != null)
+        if (ref.watch(cartDroppedCouponProvider) case final dropped?)
           _Banner(
-            text: l10n.cartCouponDropped(_droppedCoupon!),
+            text: l10n.cartCouponDropped(dropped),
             icon: JIcons.info,
             action: l10n.cartIssueAccept,
-            onAction: () => setState(() => _droppedCoupon = null),
+            onAction: () => ref.read(cartDroppedCouponProvider.notifier).set(null),
           ),
         for (final issue in cart.issues)
           if (!_removing.contains(issue.lineId))

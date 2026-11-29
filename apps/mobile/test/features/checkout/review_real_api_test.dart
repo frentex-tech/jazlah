@@ -160,6 +160,7 @@ void main() {
       expect(find.text(text), findsOneWidget); // the toast
       expect(find.byType(CartScreen), findsOneWidget);
       expect(find.text('الخصم (JAZLA10)'), findsNothing); // the cart as the server answers it now
+      expect(find.text('لم يعد الرمز JAZLA10 ينطبق على سلتك، فأُزيل الخصم.'), findsOneWidget);
       expect(http.to('/v1/customer/cart').length, greaterThanOrEqualTo(2));
       await t.pump(const Duration(seconds: 5));
     });
