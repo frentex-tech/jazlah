@@ -49,7 +49,11 @@ export class CreateOrderUseCase {
       const order = await this.orders.create({
         number: formatOrderNumber(day, sequence),
         request,
-        pricing: priceOrder(request.lines, request.deliveryFee),
+        pricing: priceOrder(
+          request.lines,
+          request.deliveryFee,
+          request.discount,
+        ),
         status,
         firstEntry: {
           from: null,

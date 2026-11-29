@@ -6,19 +6,18 @@ import type { SeedPartnerVendor } from './data/seed-partner-vendor.type';
 import type { SeedVendorApplication } from './data/seed-vendor-application.type';
 import { SEED_VENDOR_APPLICATIONS } from './data/vendor-applications.constants';
 import { applicationDocumentFile } from './application-document-file';
-import { encodeSolidPng } from './encode-solid-png';
 import { ensureSeedFile } from './ensure-seed-file';
 import { pickId } from './pick-id';
 import type { SeedContext } from './seed-context.type';
-import type { SeedFile } from './seed-file.type';
 import { seedId } from './seed-id';
 import { seedTime } from './seed-time';
+import { vendorImageFile } from './vendor-image-file';
 
 /**
  * The vendor applications with their documents, then the partner vendors made from the
  * approved ones, as an admin's approval makes them (ApproveVendorApplicationUseCase):
  * names, description, business and bank details, VAT number and city copied from the
- * application, a placeholder logo and cover photo, a contact phone and email, the first
+ * application, its design logo and cover photo, a contact phone and email, the first
  * commission entry (changed by the admin), and vendor access for the applicant
  * (UsersService.grantVendorAccess). The suspended one has its time and reason. Each
  * application and each vendor is created with everything it owns in one transaction,
@@ -127,22 +126,8 @@ async function seedPartnerVendor(
       `Seed vendor ${vendor.key} needs the approved application ${vendor.application}`,
     );
   }
-  const logo: SeedFile = {
-    id: seedId(`media:vendor-logo:${vendor.key}`),
-    purpose: 'vendor.logo',
-    contentType: 'image/png',
-    bytes: encodeSolidPng(256, 256, vendor.logoColor),
-    ownerId: application.applicantId,
-    fileName: `${vendor.key}-logo.png`,
-  };
-  const cover: SeedFile = {
-    id: seedId(`media:vendor-cover:${vendor.key}`),
-    purpose: 'vendor.cover',
-    contentType: 'image/png',
-    bytes: encodeSolidPng(1200, 400, vendor.coverColor),
-    ownerId: application.applicantId,
-    fileName: `${vendor.key}-cover.png`,
-  };
+  const logo = vendorImageFile('logo', vendor.key, application.applicantId);
+  const cover = vendorImageFile('cover', vendor.key, application.applicantId);
   await ensureSeedFile(context, logo);
   await ensureSeedFile(context, cover);
   const contactPhone = normalizeSaudiPhoneNumber(vendor.contactPhone);

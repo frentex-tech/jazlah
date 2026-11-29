@@ -92,6 +92,40 @@ describe('Money', () => {
     });
   });
 
+  describe('multiplyByFractionDown', () => {
+    it('is zero for zero, and for one halala under a whole percent', () => {
+      expect(Money.zero().multiplyByFractionDown(10, 100).halalas).toBe(0);
+      expect(Money.of(1).multiplyByFractionDown(99, 100).halalas).toBe(0);
+      expect(Money.of(1).multiplyByFractionDown(100, 100).halalas).toBe(1);
+    });
+
+    it('rounds down, even past half, and exact values stay exact', () => {
+      expect(Money.of(999).multiplyByFractionDown(10, 100).halalas).toBe(99);
+      expect(Money.of(19).multiplyByFractionDown(50, 100).halalas).toBe(9);
+      expect(Money.of(20_000).multiplyByFractionDown(15, 100).halalas).toBe(
+        3_000,
+      );
+    });
+
+    it('stays exact past 2^53 in the product', () => {
+      expect(
+        Money.of(Number.MAX_SAFE_INTEGER).multiplyByFractionDown(100, 100)
+          .halalas,
+      ).toBe(Number.MAX_SAFE_INTEGER);
+    });
+
+    it.each([
+      [-1, 10, 100],
+      [100, -1, 100],
+      [100, 10, 0],
+      [100, 0.5, 100],
+    ])('refuses %p × %p / %p', (amount, numerator, denominator) => {
+      expect(() =>
+        Money.of(amount).multiplyByFractionDown(numerator, denominator),
+      ).toThrow(RangeError);
+    });
+  });
+
   describe('splitByBasisPoints', () => {
     it('splits evenly when it divides', () => {
       expect(

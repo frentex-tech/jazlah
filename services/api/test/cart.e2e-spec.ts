@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import type { App } from 'supertest/types';
 import type { ErrorResponseBody } from '@common/filters/error-response-body.interface';
@@ -37,7 +38,7 @@ type CartBody = {
 };
 
 /**
- * The customer cart end to end (CRT-API-1): real products published through the catalog,
+ * The customer cart end to end (CRT-API-1, with the guest merge): real products published through the catalog,
  * priced by `PricingService`. The operations settings are one global row another suite
  * may change between two requests, so no test here depends on the minimum order or the
  * delivery fee, and the pause is covered by the use case tests.
@@ -432,6 +433,124 @@ describe('Cart (e2e)', () => {
     });
   });
 
+  const merge = (user: TestUser, body: Record<string, unknown>) =>
+    catalog.http
+      .post('/v1/customer/cart/merge')
+      .set(...bearer(user))
+      .send(body);
+  type MergeBody = {
+    cart: CartBody;
+    replacedPreviousCart: boolean;
+    skippedCount: number;
+  };
+
+  it('merges a guest cart into an empty cart at the server’s prices', async () => {
+    const customer = await vendors.customer('cart-merge-empty');
+
+    const res = await merge(customer, {
+      mergeId: randomUUID(),
+      items: [await item(productId, { quantity: 3 })],
+    }).expect(200);
+
+    const body = res.body as MergeBody;
+    expect(body.replacedPreviousCart).toBe(false);
+    expect(body.skippedCount).toBe(0);
+    expect(body.cart.lines).toEqual([
+      expect.objectContaining({
+        productId,
+        quantity: 3,
+        unitPriceHalalas: 96_800,
+      }),
+    ]);
+    const read = await catalog.http
+      .get('/v1/customer/cart')
+      .set(...bearer(customer))
+      .expect(200);
+    expect((read.body as CartBody).lines.map((line) => line.id)).toEqual(
+      body.cart.lines.map((line) => line.id),
+    );
+  });
+
+  it('sums the same choice of the same store up to 99, skips what cannot be ordered, and repeats nothing for one mergeId', async () => {
+    const customer = await vendors.customer('cart-merge-same');
+    await add(customer, await item(productId, { quantity: 90 })).expect(200);
+    const mergeId = randomUUID();
+    const guest = {
+      mergeId,
+      items: [
+        await item(productId, { quantity: 20 }),
+        await item(productId, { quantity: 1, notes: 'بدون شحم' }),
+        await item(productId, { cuttingStyleId: null }),
+        await item(productId, {
+          productId: '7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b',
+        }),
+      ],
+    };
+
+    const first = await merge(customer, guest).expect(200);
+    const again = await merge(customer, guest).expect(200);
+
+    for (const res of [first, again]) {
+      const body = res.body as MergeBody;
+      expect(body.replacedPreviousCart).toBe(false);
+      expect(body.skippedCount).toBe(2);
+      expect(
+        body.cart.lines.map((line) => [line.quantity, line.notes]),
+      ).toEqual([
+        [99, null],
+        [1, 'بدون شحم'],
+      ]);
+    }
+  });
+
+  it('replaces an account cart of another store with the guest cart', async () => {
+    const other = await vendors.approvedVendor('cart-merge-vendor');
+    const otherOptions = await catalog.options(other.admin);
+    const otherProduct = await catalog.published(
+      other.owner,
+      other.admin,
+      otherOptions,
+    );
+    const customer = await vendors.customer('cart-merge-other');
+    await add(customer, await item()).expect(200);
+
+    const res = await merge(customer, {
+      mergeId: randomUUID(),
+      items: [
+        {
+          ...(await item(otherProduct)),
+          cuttingStyleId: otherOptions.cuttingStyleId,
+          exclusionItemIds: [otherOptions.exclusionItemId],
+        },
+      ],
+    }).expect(200);
+
+    const body = res.body as MergeBody;
+    expect(body.replacedPreviousCart).toBe(true);
+    expect(body.skippedCount).toBe(0);
+    expect(body.cart.vendor?.id).toBe(other.vendorId);
+    expect(body.cart.lines.map((line) => line.productId)).toEqual([
+      otherProduct,
+    ]);
+  });
+
+  it('refuses an invalid merge body with its fields', async () => {
+    const customer = await vendors.customer('cart-merge-invalid');
+
+    const res = await merge(customer, {
+      mergeId: 'not-a-uuid',
+      items: [{ productId: productId, sizeId: 'x', quantity: 100 }],
+    }).expect(400);
+
+    expect(codeOf(res.body)).toBe('VALIDATION_FAILED');
+    const fields = (res.body as { details: { field: string }[] }).details.map(
+      (d) => d.field,
+    );
+    expect(fields).toEqual(
+      expect.arrayContaining(['mergeId', 'items.0.sizeId', 'items.0.quantity']),
+    );
+  });
+
   it('refuses an invalid body with its fields', async () => {
     const customer = await vendors.customer('cart-invalid');
 
@@ -457,6 +576,7 @@ describe('Cart (e2e)', () => {
     ['post', '/v1/customer/cart/items'],
     ['patch', '/v1/customer/cart/items/7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b'],
     ['delete', '/v1/customer/cart/items/7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b'],
+    ['post', '/v1/customer/cart/merge'],
   ] as const)('%s %s needs a customer token', async (method, path) => {
     const unsigned = await catalog.http[method](path).expect(401);
     const asVendor = await catalog.http[method](path)

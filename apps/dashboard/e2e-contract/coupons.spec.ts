@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { clientSettings, coupon, COUPON_ID, vendor } from './fixtures';
-import { error, expect, notImplemented, signInAs, test } from './stub';
+import { error, expect, signInAs, test } from './stub';
 
 // CRT-DSH-1 (#63) on the real build: GET/POST /v1/admin/coupons, GET/PATCH …/{id}, GET …/{id}/usage.
 
@@ -78,32 +78,6 @@ test('edit sends only a PATCH; usage reads distinctCustomers; deactivate sends i
   await page.getByRole('dialog').getByRole('button', { name: 'إيقاف' }).click();
   await toast(page, 'تم إيقاف الكوبون RAMADAN25');
   expect(api.callsTo('patch', `/v1/admin/coupons/${COUPON_ID}`)[1]!.body).toEqual({ isActive: false });
-});
-
-for (const [locale, title] of [['ar', 'قريبًا'], ['en', 'Coming soon']] as const) {
-  test(`501 NOT_IMPLEMENTED shows coming soon on the list and the form (${locale})`, async ({ page, api }) => {
-    api.on('get', '/v1/admin/coupons', 501, notImplemented('CRT-API-3'));
-    api.on('get', '/v1/admin/coupons/{id}', 501, notImplemented('CRT-API-3'));
-    api.on('get', '/v1/admin/coupons/{id}/usage', 501, notImplemented('CRT-API-3'));
-    const prefix = locale === 'en' ? '/en' : '';
-    await page.goto(`${prefix}/admin/marketing/coupons`);
-    await expect(page.getByRole('status').filter({ hasText: title })).toBeVisible();
-    await expect(page.getByRole('table')).toHaveCount(0);
-    await page.goto(`${prefix}/admin/marketing/coupons/${COUPON_ID}`);
-    await expect(page.getByRole('status').filter({ hasText: title })).toBeVisible();
-  });
-}
-
-test('a create answered 501 says coming soon and stays on the new form', async ({ page, api }) => {
-  api.on('post', '/v1/admin/coupons', 501, notImplemented('CRT-API-3'));
-  await page.goto('/admin/marketing/coupons/new');
-  await page.getByLabel('رمز الكوبون').fill('soon10');
-  await page.getByLabel('نسبة الخصم (%)').fill('10');
-  await page.getByLabel('ينتهي في').fill(`${riyadh(30)}T23:59`);
-  await page.getByRole('button', { name: 'إنشاء الكوبون' }).click();
-  await toast(page, 'هذا الإجراء غير متاح بعد، سيعمل قريبًا.');
-  await expect(page).toHaveURL(/\/admin\/marketing\/coupons\/new$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'كوبون جديد' })).toBeVisible();
 });
 
 test('PERMISSION_DENIED shows not allowed', async ({ page, api }) => {

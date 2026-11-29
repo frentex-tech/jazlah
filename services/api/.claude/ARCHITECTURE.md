@@ -59,7 +59,8 @@ prisma/
                                20261128140000_order_state_machine (saved address reference, cancel reason)
   seed/                       pnpm db:seed (and `prisma db seed`): development data for the frontends, idempotent,
                               refuses production. seed.ts (entry), seed.module.ts, one step per file (seed-vendors.ts,
-                              seed-products.ts…), placeholder PNG and PDF encoders, data/ (*.constants.ts data sets,
+                              seed-products.ts…), placeholder PNG and PDF encoders, assets/ (the design photos, copied beside
+                              dist-seed/ by the Dockerfile), data/ (*.constants.ts data sets,
                               their types). Outside src/: never in dist/; linted, type-checked and unit-tested with
                               the rest (seed-data.spec.ts checks the data against the schema's constraints)
 src/
@@ -189,7 +190,7 @@ src/
                               public browsing. api/ (vendor, admin, public controllers), application/,
                               domain/ (Product rules, ProductStatusMachine, ports, fakes), infrastructure/
                               (Prisma repositories, MediaService and VendorDirectory adapters)
-  settings/ scheduling/ cart/ coupons/   CRUD-shaped; wallet/ payments/ checkout/ four-layer contract
+  settings/ scheduling/   CRUD-shaped; cart/ coupons/ four layers; wallet/ payments/ checkout/ four-layer contract
                                modules; orders/ four layers with creation, reads and its state machine live.
                                The Sprint 3 contract (2026-11-23): routes answer NOT_IMPLEMENTED
                                (common/errors/not-implemented.ts) until each task lands. Orders exports its

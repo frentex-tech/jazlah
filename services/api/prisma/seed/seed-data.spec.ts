@@ -7,15 +7,16 @@ import { STORED_PRODUCT_CONTENT } from '@modules/catalog/infrastructure/stored-p
 import { isGeoJsonPolygon } from '@infra/database/is-geo-json-polygon';
 import { isPointInPolygon } from '@infra/database/is-point-in-polygon';
 import { SEED_CATEGORIES } from './data/categories.constants';
+import { SEED_COUPONS } from './data/coupons.constants';
 import { SEED_COVERAGE_ZONES } from './data/coverage-zones.constants';
 import { SEED_CUSTOMERS } from './data/customers.constants';
 import { SEED_CUTTING_STYLES } from './data/cutting-styles.constants';
 import { DEVELOPMENT_ACCOUNTS } from './data/development-accounts.constants';
 import { SEED_EXCLUSION_ITEMS } from './data/exclusion-items.constants';
-import { IMAGE_PALETTES } from './data/image-palettes.constants';
 import { SEED_INCOMPATIBILITIES } from './data/incompatibilities.constants';
 import { SEED_MEAT_TYPES } from './data/meat-types.constants';
 import { SEED_PARTNER_VENDORS } from './data/partner-vendors.constants';
+import { PRODUCT_PHOTOS } from './data/product-photos.constants';
 import { SEED_PRODUCTS } from './data/products.constants';
 import type { SeedReferenceItem } from './data/seed-reference-item.type';
 import { SEED_USERS } from './data/users.constants';
@@ -173,8 +174,6 @@ describe('the seed data', () => {
         expect(application?.status).toBe('approved');
         expect(vendor.commissionBasisPoints).toBeGreaterThanOrEqual(0);
         expect(vendor.commissionBasisPoints).toBeLessThanOrEqual(10_000);
-        expect(vendor.logoColor).toMatch(/^#[0-9A-F]{6}$/i);
-        expect(vendor.coverColor).toMatch(/^#[0-9A-F]{6}$/i);
         expect(normalizeSaudiPhoneNumber(vendor.contactPhone)).not.toBeNull();
         expect(vendor.contactEmail).toMatch(
           /^[a-z.]+@([a-z]+\.)?example\.com$/,
@@ -207,7 +206,7 @@ describe('the seed data', () => {
           product.meatType === null || meatTypes.has(product.meatType),
         ).toBe(true);
         expect(
-          product.meatType === null || product.meatType in IMAGE_PALETTES,
+          product.meatType === null || product.meatType in PRODUCT_PHOTOS,
         ).toBe(true);
         for (const name of [product.name.ar, product.name.en]) {
           expect(chars(name)).toBeGreaterThanOrEqual(2);
@@ -416,6 +415,19 @@ describe('the seed data', () => {
       );
 
       expect(covered.filter((each) => !each)).toHaveLength(1);
+    });
+  });
+
+  describe('coupons', () => {
+    it('has unique upper-case codes the admin form accepts, and valid values', () => {
+      expect(unique(SEED_COUPONS.map((coupon) => coupon.code))).toBe(true);
+      for (const coupon of SEED_COUPONS) {
+        expect(coupon.code).toMatch(/^[A-Z0-9_-]{3,32}$/);
+        expect(coupon.value).toBeGreaterThanOrEqual(1);
+        expect(coupon.value).toBeLessThanOrEqual(
+          coupon.type === 'percent' ? 100 : 10_000_000,
+        );
+      }
     });
   });
 });

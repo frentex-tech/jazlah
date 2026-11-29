@@ -2027,7 +2027,7 @@ export interface paths {
         put?: never;
         /**
          * Move my guest cart into my account
-         * @description Customer app, right after sign-in, once per guest cart (then clear the device cart). An empty account cart or one of the same store: lines are merged (the same configuration sums its quantities, up to 99). Another store: the guest cart replaces it (`replacedPreviousCart`). Lines that can no longer be ordered are skipped and counted. Repeating with the same `mergeId` answers the first result. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message). Until CRT-API-1 lands: NOT_IMPLEMENTED.
+         * @description Customer app, right after sign-in, once per guest cart (then clear the device cart). An empty account cart or one of the same store: lines are merged (the same configuration sums its quantities, up to 99). Another store: the guest cart replaces it (`replacedPreviousCart`). Lines that can no longer be ordered are skipped and counted. Guest lines of several stores: the first line that can be ordered names the store, the others are skipped and counted. Prices are the server’s, never the client’s. Repeating with the same `mergeId` changes nothing and answers the first `replacedPreviousCart` and `skippedCount` with the cart as it is now. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message), a repeat of a merged `mergeId` too: keep the `mergeId` and retry after ordering resumes.
          */
         post: operations["customerMergeCart"];
         delete?: never;
@@ -2047,12 +2047,12 @@ export interface paths {
         put?: never;
         /**
          * Apply a coupon
-         * @description Customer app, cart "coupon code". Replaces any coupon applied. Refusals: COUPON_NOT_FOUND (unknown or switched off), COUPON_EXPIRED, COUPON_NOT_APPLICABLE (not started yet, or not for this store or these products), COUPON_MIN_ORDER (`details.minOrderHalalas`), COUPON_LIMIT_REACHED (in all or for this customer); CART_EMPTY for an empty cart. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message). Until CRT-API-3 lands: NOT_IMPLEMENTED.
+         * @description Customer app, cart "coupon code". Replaces any coupon applied. Refusals: COUPON_NOT_FOUND (unknown or switched off), COUPON_EXPIRED, COUPON_NOT_APPLICABLE (not started yet, or not for this store or these products), COUPON_MIN_ORDER (`details.minOrderHalalas`), COUPON_LIMIT_REACHED (in all or for this customer); CART_EMPTY for an empty cart. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message).
          */
         post: operations["customerApplyCoupon"];
         /**
          * Remove the coupon
-         * @description Customer app, cart. Removing none changes nothing. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message). Until CRT-API-3 lands: NOT_IMPLEMENTED.
+         * @description Customer app, cart. Removing none changes nothing. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message).
          */
         delete: operations["customerRemoveCoupon"];
         options?: never;
@@ -2089,13 +2089,13 @@ export interface paths {
         };
         /**
          * Coupons
-         * @description Admin dashboard, marketing, coupons list: newest first, by state or part of the code. Until CRT-API-3 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, marketing, coupons list: newest first, by state or part of the code.
          */
         get: operations["adminListCoupons"];
         put?: never;
         /**
          * Create a coupon
-         * @description Admin dashboard, new coupon form. COUPON_CODE_TAKEN for a code in use, in any case. Until CRT-API-3 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, new coupon form. COUPON_CODE_TAKEN for a code in use, in any case.
          */
         post: operations["adminCreateCoupon"];
         delete?: never;
@@ -2113,7 +2113,7 @@ export interface paths {
         };
         /**
          * One coupon
-         * @description Admin dashboard, coupon form. NOT_FOUND for an unknown coupon. Until CRT-API-3 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, coupon form. NOT_FOUND for an unknown coupon.
          */
         get: operations["adminGetCoupon"];
         put?: never;
@@ -2123,7 +2123,7 @@ export interface paths {
         head?: never;
         /**
          * Change a coupon
-         * @description Admin dashboard, coupon form "save" and "switch off" (`{ isActive: false }`): only the fields sent change. COUPON_CODE_TAKEN; NOT_FOUND. Until CRT-API-3 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, coupon form "save" and "switch off" (`{ isActive: false }`): only the fields sent change. COUPON_CODE_TAKEN; NOT_FOUND.
          */
         patch: operations["adminUpdateCoupon"];
         trace?: never;
@@ -2137,7 +2137,7 @@ export interface paths {
         };
         /**
          * How a coupon was used
-         * @description Admin dashboard, coupon detail. NOT_FOUND for an unknown coupon. Until CRT-API-3 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, coupon detail. NOT_FOUND for an unknown coupon.
          */
         get: operations["adminGetCouponUsage"];
         put?: never;
@@ -15531,15 +15531,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
             /** @description Error. code: SERVICE_UNAVAILABLE. */
             503: {
                 headers: {
@@ -15607,15 +15598,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -15811,15 +15793,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
             /** @description Error. code: SERVICE_UNAVAILABLE. */
             503: {
                 headers: {
@@ -15907,15 +15880,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
             /** @description Error. code: SERVICE_UNAVAILABLE. */
             503: {
                 headers: {
@@ -15995,15 +15959,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -16110,15 +16065,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
             /** @description Error. code: SERVICE_UNAVAILABLE. */
             503: {
                 headers: {
@@ -16198,15 +16144,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };

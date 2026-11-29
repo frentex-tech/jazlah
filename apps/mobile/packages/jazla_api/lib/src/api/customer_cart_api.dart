@@ -120,7 +120,7 @@ _responseData = rawData == null ? null : deserialize<CartResponseDto, CartRespon
   }
 
   /// Apply a coupon
-  /// Customer app, cart \&quot;coupon code\&quot;. Replaces any coupon applied. Refusals: COUPON_NOT_FOUND (unknown or switched off), COUPON_EXPIRED, COUPON_NOT_APPLICABLE (not started yet, or not for this store or these products), COUPON_MIN_ORDER (&#x60;details.minOrderHalalas&#x60;), COUPON_LIMIT_REACHED (in all or for this customer); CART_EMPTY for an empty cart. ORDERING_PAUSED while orders are paused (&#x60;details.messageAr&#x60;, &#x60;details.messageEn&#x60;: the admin’s message). Until CRT-API-3 lands: NOT_IMPLEMENTED.
+  /// Customer app, cart \&quot;coupon code\&quot;. Replaces any coupon applied. Refusals: COUPON_NOT_FOUND (unknown or switched off), COUPON_EXPIRED, COUPON_NOT_APPLICABLE (not started yet, or not for this store or these products), COUPON_MIN_ORDER (&#x60;details.minOrderHalalas&#x60;), COUPON_LIMIT_REACHED (in all or for this customer); CART_EMPTY for an empty cart. ORDERING_PAUSED while orders are paused (&#x60;details.messageAr&#x60;, &#x60;details.messageEn&#x60;: the admin’s message).
   ///
   /// Parameters:
   /// * [applyCouponDto] 
@@ -365,7 +365,7 @@ _responseData = rawData == null ? null : deserialize<CartResponseDto, CartRespon
   }
 
   /// Move my guest cart into my account
-  /// Customer app, right after sign-in, once per guest cart (then clear the device cart). An empty account cart or one of the same store: lines are merged (the same configuration sums its quantities, up to 99). Another store: the guest cart replaces it (&#x60;replacedPreviousCart&#x60;). Lines that can no longer be ordered are skipped and counted. Repeating with the same &#x60;mergeId&#x60; answers the first result. ORDERING_PAUSED while orders are paused (&#x60;details.messageAr&#x60;, &#x60;details.messageEn&#x60;: the admin’s message). Until CRT-API-1 lands: NOT_IMPLEMENTED.
+  /// Customer app, right after sign-in, once per guest cart (then clear the device cart). An empty account cart or one of the same store: lines are merged (the same configuration sums its quantities, up to 99). Another store: the guest cart replaces it (&#x60;replacedPreviousCart&#x60;). Lines that can no longer be ordered are skipped and counted. Guest lines of several stores: the first line that can be ordered names the store, the others are skipped and counted. Prices are the server’s, never the client’s. Repeating with the same &#x60;mergeId&#x60; changes nothing and answers the first &#x60;replacedPreviousCart&#x60; and &#x60;skippedCount&#x60; with the cart as it is now. ORDERING_PAUSED while orders are paused (&#x60;details.messageAr&#x60;, &#x60;details.messageEn&#x60;: the admin’s message), a repeat of a merged &#x60;mergeId&#x60; too: keep the &#x60;mergeId&#x60; and retry after ordering resumes.
   ///
   /// Parameters:
   /// * [mergeCartDto] 
@@ -537,7 +537,7 @@ _responseData = rawData == null ? null : deserialize<CartResponseDto, CartRespon
   }
 
   /// Remove the coupon
-  /// Customer app, cart. Removing none changes nothing. ORDERING_PAUSED while orders are paused (&#x60;details.messageAr&#x60;, &#x60;details.messageEn&#x60;: the admin’s message). Until CRT-API-3 lands: NOT_IMPLEMENTED.
+  /// Customer app, cart. Removing none changes nothing. ORDERING_PAUSED while orders are paused (&#x60;details.messageAr&#x60;, &#x60;details.messageEn&#x60;: the admin’s message).
   ///
   /// Parameters:
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation

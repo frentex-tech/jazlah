@@ -82,6 +82,30 @@ export class Money {
     return Money.of(Math.floor(doubled / (2 * denominator)));
   }
 
+  /**
+   * This amount (zero or more) × `numerator` / `denominator`, rounded down to the
+   * halala: a percent coupon takes `subtotal.multiplyByFractionDown(percent, 100)`, so
+   * it never takes off part of a halala more than its rate. Same fraction rules as
+   * `multiplyByFraction`; a negative amount is a RangeError.
+   */
+  multiplyByFractionDown(numerator: number, denominator: number): Money {
+    if (
+      this.halalas < 0 ||
+      !Number.isSafeInteger(numerator) ||
+      numerator < 0 ||
+      !Number.isSafeInteger(denominator) ||
+      denominator <= 0
+    ) {
+      throw new RangeError(
+        `Rounding down takes an amount of zero or more and a whole fraction: ${this.halalas} × ${numerator}/${denominator}`,
+      );
+    }
+    // BigInt: the product may pass 2^53, and its division truncates, which is floor here.
+    return Money.of(
+      Number((BigInt(this.halalas) * BigInt(numerator)) / BigInt(denominator)),
+    );
+  }
+
   /** -1, 0 or 1 as this amount is less than, equal to or more than `other`. */
   compare(other: Money): -1 | 0 | 1 {
     if (this.halalas === other.halalas) {

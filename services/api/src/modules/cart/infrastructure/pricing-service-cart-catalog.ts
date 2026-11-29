@@ -41,6 +41,7 @@ function toCartQuote({ priced, product }: CatalogLineQuote): LineQuote {
     unitPrice: priced.unitPrice,
     refusals: priced.errors,
     vendorId: product?.vendorId ?? null,
+    categoryId: product?.categoryId ?? null,
     display:
       product === null || size === null
         ? null

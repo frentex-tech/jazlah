@@ -52,4 +52,27 @@ describe('priceOrder', () => {
       15_000,
     );
   });
+
+  it('takes the discount off the subtotal, never the delivery fee, and works the VAT out on the rest', () => {
+    const priced = priceOrder(
+      [line(20_000, 1)],
+      Money.of(2_500),
+      Money.of(2_000),
+    );
+
+    expect(priced.subtotal.halalas).toBe(20_000);
+    expect(priced.discount.halalas).toBe(2_000);
+    expect(priced.total.halalas).toBe(20_500);
+    // 20500 x 15 / 115 = 2673.9... -> 2674
+    expect(priced.vat.halalas).toBe(2_674);
+  });
+
+  it('refuses a discount above the subtotal or below zero', () => {
+    expect(() =>
+      priceOrder([line(100, 1)], Money.zero(), Money.of(101)),
+    ).toThrow(RangeError);
+    expect(() =>
+      priceOrder([line(100, 1)], Money.zero(), Money.of(-1)),
+    ).toThrow(RangeError);
+  });
 });
