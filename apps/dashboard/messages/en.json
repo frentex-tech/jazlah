@@ -1357,6 +1357,7 @@
   "vendorCapacity": {
     "loading": "Loading the store capacity",
     "failed": "Could not save the capacity. Try again.",
+    "conflict": "The capacity changed meanwhile. Please try again.",
     "saved": "Store default capacity saved",
     "daySaved": "Date capacity saved",
     "dayRemoved": "Date removed",
@@ -1730,6 +1731,7 @@
     "errors": {
       "code": "Enter a code of 3 to 32 Latin letters, digits, \"-\" or \"_\"",
       "taken": "This code is already used by another coupon",
+      "fixedHasNoCap": "A fixed coupon can't have a maximum discount",
       "percent": "Enter a percentage from 1 to 100",
       "amount": "Enter a valid amount in SAR",
       "limit": "Enter a number greater than zero",

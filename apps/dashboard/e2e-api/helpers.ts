@@ -7,6 +7,8 @@ export const ADMIN = { phone: '0500000004', code: '444444' };
 export const VENDOR = { phone: '0500000002', code: '222222' }; // owner of ملحمة النخبة
 export const APPLICANT = { phone: '0500000041', code: '414141' }; // a phone the seed does not know
 export const CUSTOMER = { phone: '0500000042', code: '424242' }; // customer only: no staff access, never applies
+/** A seeded active vendor, مزرعة الوادي للمواشي: seedId('vendor:wadi') in services/api/prisma/seed/seed-id.ts. */
+export const WADI_ID = 'd3bb0f5f-f448-5488-817e-3df83e1aba47';
 /** Digits unique to this run, for names (Arabic names stay Arabic plus digits). */
 export const RUN = String(Date.now()).slice(-6);
 export const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');

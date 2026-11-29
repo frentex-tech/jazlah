@@ -16,7 +16,7 @@ import { StateCard } from '@/components/ui/state-card';
 import { toast } from '@/components/ui/toast';
 import { fieldErrors } from '@/features/catalog/client';
 import { dayOf, riyadhToday } from '@/lib/date';
-import { ApiError, failedState, NOT_IMPLEMENTED, panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
+import { ApiError, failedState, NOT_IMPLEMENTED, panelFetch, PERMISSION_DENIED, TRANSACTION_CONFLICT } from '@/lib/panel-fetch';
 import { DayLimitSchema, errorKey, intOf, isDate, VendorDefaultSchema, zodErrors, type FieldErrors } from './schema';
 import type { DayCapacity, OperationsSettings, VendorCapacity } from './types';
 
@@ -46,11 +46,6 @@ export function VendorCapacityTab({ vendorId }: { vendorId: string }) {
     setCap(c);
     setForm({ ordersPerDay: text(c.ordersPerDay), carcassesPerDay: text(c.carcassesPerDay) });
   }, []);
-  const failed = useCallback((e: unknown) => {
-    if (e instanceof ApiError && e.code === PERMISSION_DENIED) setCap('denied');
-    else toast('error', e instanceof ApiError && e.code === NOT_IMPLEMENTED ? ts('soon.toast') : t('failed'));
-  }, [t, ts]);
-
   const load = useCallback(async () => {
     setCap('loading');
     try {
@@ -63,14 +58,25 @@ export function VendorCapacityTab({ vendorId }: { vendorId: string }) {
   }, [url, show]);
   useEffect(() => void load(), [load]);
 
+  const failed = useCallback((e: unknown) => {
+    const code = e instanceof ApiError ? e.code : '';
+    if (code === PERMISSION_DENIED) return setCap('denied');
+    // Another admin's write landed first: nothing was saved, show what is stored now.
+    if (code === TRANSACTION_CONFLICT) void load();
+    toast('error', code === NOT_IMPLEMENTED ? ts('soon.toast') : t(code === TRANSACTION_CONFLICT ? 'conflict' : 'failed'));
+  }, [t, ts, load]);
+
   const removeDay = useCallback(async (date: string) => {
     try {
       show(await panelFetch<VendorCapacity>('admin', `${url}/${date}`, { method: 'DELETE' }));
       toast('success', t('dayRemoved'));
     } catch (e) {
-      failed(e);
+      // NOT_FOUND: the day has no limits of its own any more (removed meanwhile), which is what was asked.
+      if (!(e instanceof ApiError && e.code === 'NOT_FOUND')) return failed(e);
+      void load();
+      toast('success', t('dayRemoved'));
     }
-  }, [url, show, failed, t]);
+  }, [url, show, failed, load, t]);
 
   const columns = useMemo<ColumnDef<DayCapacity, unknown>[]>(() => {
     const limit = (n: number | null) => (n === null ? t('useDefault') : String(n));
