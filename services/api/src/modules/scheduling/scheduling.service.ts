@@ -22,7 +22,7 @@ import { pickupTermsOf } from './pickup-terms-of';
  *
  * - `availableDays`: every day of the booking horizon with whether it can be chosen
  *   (`computeCheckoutDays`), now in Riyadh, the settings as saved, the vendor's
- *   bookings (`CapacityService`).
+ *   bookings and own daily limit (`CapacityService`).
  * - `assertDayAvailable`: the same decision for one day: DAY_FULL when full,
  *   DAY_NOT_AVAILABLE (`details.reason`) otherwise; answers the day's window.
  * - `pickupTerms`: how the store offers pickup (`pickupTermsOf`, an ASSUMPTION).
@@ -79,8 +79,9 @@ export class SchedulingService {
       today,
       Math.max(settings.bookingHorizonDays - 1, 0),
     );
-    const [bookings, window] = await Promise.all([
+    const [bookings, own, window] = await Promise.all([
       this.capacity.bookingsOf(request.vendorId, today, last),
+      this.capacity.dailyLimitsOf(request.vendorId),
       request.method === 'pickup'
         ? this.pickupTerms(request.vendorId).then((terms) => terms.window)
         : Promise.resolve(settings.deliveryWindow),
@@ -95,7 +96,8 @@ export class SchedulingService {
       closedDays: settings.closedDays,
       window,
       bookings,
-      defaultOrdersLimit: settings.defaultCapacity.ordersPerDay,
+      defaultOrdersLimit:
+        own.ordersPerDay ?? settings.defaultCapacity.ordersPerDay,
     };
   }
 }
