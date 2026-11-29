@@ -59,15 +59,13 @@ class _CartScreenState extends ConsumerState<CartScreen> {
   final _code = TextEditingController();
   String? _couponError;
   bool _couponBusy = false;
+  bool _checkoutBusy = false;
 
   /// Lines swiped away while their removal is on its way.
   final _removing = <String>{};
 
   /// Lines whose quantity change is on its way: their stepper waits.
   final _pending = <String>{};
-
-  /// A coupon the cart dropped by itself (it stopped applying), shown once.
-  String? _droppedCoupon;
 
   @override
   void initState() {
@@ -81,9 +79,13 @@ class _CartScreenState extends ConsumerState<CartScreen> {
       if (before != null && code == null && next.hasValue && !_couponBusy) {
         _code.clear();
         // An emptied cart (sign-out, last line removed) has nothing the code could apply to.
-        if (next.value!.lines.isNotEmpty) setState(() => _droppedCoupon = before);
+        // The banner is cartDroppedCouponProvider's.
       }
     }, fireImmediately: true);
+    // Opening the cart tries a held guest merge again.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(ref.read(cartProvider.notifier).retryMerge());
+    });
   }
 
   @override
@@ -119,8 +121,8 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     setState(() {
       _couponBusy = true;
       _couponError = null;
-      _droppedCoupon = null;
     });
+    ref.read(cartDroppedCouponProvider.notifier).set(null);
     try {
       if (cart.couponCode != null) {
         await c.removeCoupon();
@@ -129,16 +131,52 @@ class _CartScreenState extends ConsumerState<CartScreen> {
         await c.applyCoupon(code);
       }
     } on Object catch (e) {
-      if (mounted) setState(() => _couponError = errorText(context, e));
+      if (mounted) setState(() => _couponError = _couponText(e));
     } finally {
       if (mounted) setState(() => _couponBusy = false);
     }
+  }
+
+  /// COUPON_MIN_ORDER names the coupon's minimum (`details.minOrderHalalas`, errors.md); the rest as errorText.
+  String _couponText(Object e) {
+    final err = ApiError.from(e);
+    final min = err.details is Map ? (err.details! as Map)['minOrderHalalas'] : null;
+    if (err.code == CartError.couponMinOrder && min is int) {
+      return AppLocalizations.of(context).errCouponMinOrderAmount(formatHalalas(min));
+    }
+    return errorText(context, e);
+  }
+
+  /// Signed in with a held merge: checkout needs the account cart, so the merge is tried again first.
+  Future<void> _mergeThenCheckout() async {
+    setState(() => _checkoutBusy = true);
+    try {
+      await ref.read(cartProvider.notifier).retryMerge();
+    } on Object {
+      // The cart's own state says how it went.
+    }
+    if (!mounted) return;
+    setState(() => _checkoutBusy = false);
+    if (ref.read(cartProvider).value?.onDevice == false) {
+      unawaited(context.push(Routes.checkout));
+      return;
+    }
+    final error = ref.read(cartMergeNoticeProvider)?.error;
+    showJToast(
+      context,
+      message: ref.read(cartMergeHoldProvider) == MergeHold.notImplemented || error == null
+          ? AppLocalizations.of(context).comingSoonTitle
+          : errorText(context, error), // ORDERING_PAUSED: the admin's message
+      kind: JToastKind.error,
+    );
   }
 
   void _checkout() {
     // A guest signs in first; the cart merges into the account and the cart opens again.
     if (ref.read(sessionProvider) != SessionStatus.signedIn) {
       unawaited(context.push('${Routes.phone}?from=${Uri.encodeComponent(Routes.cart)}'));
+    } else if (ref.read(cartProvider).value?.onDevice ?? false) {
+      unawaited(_mergeThenCheckout());
     } else {
       unawaited(context.push(Routes.checkout));
     }
@@ -165,7 +203,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                         error: cart.error!,
                         title: l10n.cartErrorTitle,
                         body: l10n.cartErrorBody,
-                        onRetry: () => ref.invalidate(cartProvider),
+                        onRetry: () => unawaited(ref.read(cartProvider.notifier).retry()),
                       ),
                     )
                   : !showData
@@ -202,7 +240,17 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     return ListView(
       padding: const EdgeInsets.all(JSpace.s16),
       children: [
-        if (notice != null)
+        if (notice != null && notice.pending)
+          _Banner(
+            // Paused: the admin's message (errors.md); any other failure: the merge is waiting.
+            text: ref.watch(cartMergeHoldProvider) == MergeHold.paused && notice.error != null
+                ? errorText(context, notice.error!)
+                : l10n.cartMergePending,
+            icon: JIcons.info,
+            action: l10n.retry,
+            onAction: () => unawaited(ref.read(cartProvider.notifier).retryMerge()),
+          )
+        else if (notice != null)
           _Banner(
             text: [
               if (notice.replacedPreviousCart) l10n.cartMergeReplaced,
@@ -212,12 +260,12 @@ class _CartScreenState extends ConsumerState<CartScreen> {
             action: l10n.cartIssueAccept,
             onAction: () => ref.read(cartMergeNoticeProvider.notifier).set(null),
           ),
-        if (_droppedCoupon != null)
+        if (ref.watch(cartDroppedCouponProvider) case final dropped?)
           _Banner(
-            text: l10n.cartCouponDropped(_droppedCoupon!),
+            text: l10n.cartCouponDropped(dropped),
             icon: JIcons.info,
             action: l10n.cartIssueAccept,
-            onAction: () => setState(() => _droppedCoupon = null),
+            onAction: () => ref.read(cartDroppedCouponProvider.notifier).set(null),
           ),
         for (final issue in cart.issues)
           if (!_removing.contains(issue.lineId))
@@ -347,6 +395,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
           JButton(
             label: l10n.cartCheckout,
             expand: true,
+            loading: _checkoutBusy,
             onPressed: cart != null && cart.canCheckout && _removing.isEmpty ? _checkout : null,
           ),
         ],

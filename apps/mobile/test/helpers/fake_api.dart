@@ -14,9 +14,10 @@ class HttpAnswer {
 }
 
 /// The error body of the API (`ErrorResponseDto`).
-HttpAnswer apiError(int status, String code, {Object? details}) => HttpAnswer(status, {
+/// [withMessage] false: no translated `message`, so the app's own text shows.
+HttpAnswer apiError(int status, String code, {Object? details, bool withMessage = true}) => HttpAnswer(status, {
   'code': code,
-  'message': code,
+  if (withMessage) 'message': code,
   'details': ?details,
   'requestId': 'r',
 });
@@ -113,9 +114,10 @@ Map<String, Object?> productJson(
   List<Map<String, Object?>> packagings = const [],
   List<Map<String, Object?>> incompatiblePairs = const [],
   bool isAvailable = true,
+  String vendorId = 'v1',
 }) => {
   'id': id,
-  'vendor': {'id': 'v1', 'name': ar('ملحمة النخبة')},
+  'vendor': {'id': vendorId, 'name': ar(vendorId == 'v1' ? 'ملحمة النخبة' : 'ملحمة الفلاح')},
   'name': ar('ذبيحة نعيمي', 'Naimi lamb'),
   'description': {'ar': null, 'en': null},
   'category': {'id': 'c1', 'name': ar('ذبائح كاملة')},
@@ -168,17 +170,19 @@ Map<String, Object?> cartJson({
   bool? canCheckout,
   Map<String, Object?>? fulfilment,
   int deliveryFee = 0,
+  String? coupon,
+  int discount = 0,
 }) {
   final subtotal = lines.fold<int>(0, (s, l) => s + (l['totalHalalas']! as int));
   final remaining = minOrderRemaining ?? (minOrder - subtotal).clamp(0, minOrder);
-  final total = subtotal + deliveryFee;
+  final total = subtotal - discount + deliveryFee;
   return {
     'vendor': lines.isEmpty ? null : {'id': 'v1', 'name': ar('ملحمة النخبة')},
     'lines': lines,
-    'coupon': null,
+    'coupon': coupon == null ? null : {'code': coupon, 'discountHalalas': discount},
     'fulfilment': fulfilment,
     'subtotalHalalas': subtotal,
-    'discountHalalas': 0,
+    'discountHalalas': discount,
     'deliveryFeeHalalas': deliveryFee,
     'totalHalalas': total,
     'vatHalalas': (total * 15 + 57) ~/ 115,

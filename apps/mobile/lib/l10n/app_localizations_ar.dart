@@ -1368,6 +1368,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errCouponExpired => 'انتهت صلاحية رمز الخصم.';
 
   @override
+  String get cartMergePending => 'لم ننقل بعد المنتجات التي أضفتها قبل تسجيل الدخول؛ ما زالت محفوظة على جهازك.';
+
+  @override
+  String errCouponMinOrderAmount(String amount) {
+    return 'قيمة سلتك أقل من الحد الأدنى لهذا الرمز ($amount ر.س).';
+  }
+
+  @override
   String get errCouponMinOrder => 'قيمة سلتك أقل من الحد الأدنى لهذا الرمز.';
 
   @override

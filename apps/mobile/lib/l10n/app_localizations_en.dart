@@ -1361,6 +1361,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errCouponExpired => 'This discount code has expired.';
 
   @override
+  String get cartMergePending =>
+      'The products you added before signing in are not in your cart yet; they are still saved on this device.';
+
+  @override
+  String errCouponMinOrderAmount(String amount) {
+    return 'Your cart is below this code\'s minimum ($amount SAR).';
+  }
+
+  @override
   String get errCouponMinOrder => 'Your cart is below the minimum for this code.';
 
   @override

@@ -9,6 +9,12 @@ String errorText(BuildContext context, Object error) {
   final e = ApiError.from(error);
   if (e.code == ApiError.network) return l10n.errorNetwork;
   if (e.isNotImplemented) return l10n.comingSoonTitle; // «قريبًا»: the one place a 501 reads
+  // ORDERING_PAUSED carries the admin's message (`details.messageAr` / `messageEn`, errors.md).
+  if (e.code == 'ORDERING_PAUSED' && e.details is Map) {
+    final d = e.details! as Map;
+    final m = d[Localizations.localeOf(context).languageCode == 'en' ? 'messageEn' : 'messageAr'];
+    if (m is String && m.isNotEmpty) return m;
+  }
 
   return e.message ??
       switch (e.code) {

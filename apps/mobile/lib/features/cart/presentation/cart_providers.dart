@@ -7,6 +7,7 @@ import 'package:jazlah/features/cart/data/api_cart_repository.dart';
 import 'package:jazlah/features/cart/data/cart_repository.dart';
 import 'package:jazlah/features/cart/domain/cart.dart';
 import 'package:jazlah/features/checkout/data/api_checkout_repository.dart';
+import 'package:jazlah/features/checkout/domain/fulfilment.dart';
 import 'package:jazlah/features/product/presentation/product_providers.dart';
 
 /// USE_MOCKS for the cart (a seam for tests, which build without the define).
@@ -79,14 +80,63 @@ class CartMergeNotice extends Notifier<CartMergeResult?> {
   void set(CartMergeResult? value) => state = value;
 }
 
+/// Why the guest merge is held after a failure, so a rebuild does not POST it again; the explicit triggers (the
+/// cart screen opened, a retry, the next sign-in) reset it to [none].
+enum MergeHold { none, failed, paused, notImplemented }
+
+final cartMergeHoldProvider = NotifierProvider<CartMergeHoldNotifier, MergeHold>(CartMergeHoldNotifier.new);
+
+class CartMergeHoldNotifier extends Notifier<MergeHold> {
+  @override
+  MergeHold build() {
+    ref
+      ..watch(accountDataClearedProvider)
+      ..watch(sessionProvider); // a new sign-in merges again
+    return MergeHold.none;
+  }
+
+  // ignore: use_setters_to_change_properties, read as an action by the cart.
+  void set(MergeHold value) => state = value;
+}
+
+/// A coupon the server dropped by itself (it stopped applying on a repricing), shown once on the cart. Kept here,
+/// not on the screen, so a re-read that lands before the cart screen opens still shows it.
+final cartDroppedCouponProvider = NotifierProvider<CartDroppedCoupon, String?>(CartDroppedCoupon.new);
+
+class CartDroppedCoupon extends Notifier<String?> {
+  @override
+  String? build() {
+    ref.watch(accountDataClearedProvider);
+    return null;
+  }
+
+  // ignore: use_setters_to_change_properties, read as an action by the cart.
+  void set(String? value) => state = value;
+}
+
 class CartController extends AsyncNotifier<Cart> {
   late CartRepository _repo;
 
+  /// [next] replaced a cart that had a coupon and has none, not by «إزالة»: the server dropped it.
+  void _noteDropped(String? before, Cart next) {
+    if (before != null && next.couponCode == null && next.lines.isNotEmpty) {
+      ref.read(cartDroppedCouponProvider.notifier).set(before);
+    }
+  }
+
   @override
   Future<Cart> build() async {
+    final before = state.value?.couponCode; // the cart shown before this re-read
+    final cart = await _load();
+    _noteDropped(before, cart);
+    return cart;
+  }
+
+  Future<Cart> _load() async {
     ref.watch(accountDataClearedProvider); // sign-out cleared the device cart
     final local = ref.watch(localCartProvider);
     final server = ref.watch(cartRepositoryProvider);
+    final hold = ref.read(cartMergeHoldProvider.notifier);
     if (ref.watch(sessionProvider) != SessionStatus.signedIn) {
       _repo = local;
       return local.get();
@@ -94,22 +144,64 @@ class CartController extends AsyncNotifier<Cart> {
     _repo = server;
     final guest = local.items;
     if (guest.isEmpty) return server.get();
-    // A failed merge keeps the device cart; the next build tries again.
-    final merged = await server.merge(guest, mergeId: local.mergeId);
-    await local.clear();
-    if (merged.replacedPreviousCart || merged.skipped > 0) ref.read(cartMergeNoticeProvider.notifier).set(merged);
-    return merged.cart;
+    final notice = ref.read(cartMergeNoticeProvider.notifier);
+    var error = ref.read(cartMergeNoticeProvider)?.error;
+    if (hold.state == MergeHold.none) {
+      try {
+        final merged = await server.merge(guest, mergeId: local.mergeId);
+        await local.clear(); // only after a 2xx
+        notice.set(merged.replacedPreviousCart || merged.skipped > 0 ? merged : null);
+        return merged.cart;
+      } on Object catch (e) {
+        final err = ApiError.from(e);
+        hold.set(switch (err) {
+          _ when err.isNotImplemented => MergeHold.notImplemented,
+          _ when err.code == FulfilmentError.orderingPaused => MergeHold.paused, // retried after ordering resumes
+          _ => MergeHold.failed,
+        });
+        error = e;
+      }
+    }
+    // Held: the device cart stays the cart, so lines added meanwhile join the guest lines and merge with them
+    // (the account cart is not shown: a later merge from another store would replace it). Before CRT-API-1 lands
+    // (501) without a notice.
+    _repo = local;
+    final cart = await local.get();
+    if (hold.state != MergeHold.notImplemented) notice.set(CartMergeResult(cart: cart, pending: true, error: error));
+    return cart;
+  }
+
+  /// An explicit merge retry (the cart screen opened, «إعادة المحاولة», checkout): the same merge id is sent again.
+  /// Queued behind the changes on their way, so an add's answer cannot overwrite the merged cart.
+  Future<void> retryMerge() => _reload(onlyHeld: true);
+
+  /// The error panel's «إعادة المحاولة»: reads the cart again (and tries a held merge again).
+  Future<void> retry() => _reload(onlyHeld: false);
+
+  Future<void> _reload({required bool onlyHeld}) {
+    final done = _tail.then((_) async {
+      if (!ref.mounted) return;
+      final held = ref.read(cartMergeHoldProvider) != MergeHold.none;
+      if (onlyHeld && !held) return;
+      if (held) ref.read(cartMergeHoldProvider.notifier).set(MergeHold.none);
+      ref.invalidateSelf();
+      await future;
+    });
+    _tail = done.then((_) {}, onError: (_) {});
+    return done;
   }
 
   /// The end of the queue of changes. Each repository call reads, waits and writes the whole cart, so
   /// changes run one after another: a quick double «+» or edits on two lines never overwrite each other.
   Future<void> _tail = Future.value();
 
-  Future<void> _run(Future<Cart> Function(CartRepository repo) call) {
+  Future<void> _run(Future<Cart> Function(CartRepository repo) call, {bool removesCoupon = false}) {
     final done = _tail.then((_) async {
       await future; // the cart (and the repository it came from) is known
       final cart = await call(_repo);
-      if (ref.mounted) state = AsyncData(cart);
+      if (!ref.mounted) return;
+      if (!removesCoupon) _noteDropped(state.value?.couponCode, cart);
+      state = AsyncData(cart);
     });
     _tail = done.then((_) {}, onError: (_) {}); // a failure reaches the caller, not the next change
     return done;
@@ -127,5 +219,5 @@ class CartController extends AsyncNotifier<Cart> {
   });
   Future<void> remove(String lineId) => _run((r) => r.remove(lineId));
   Future<void> applyCoupon(String code) => _run((r) => r.applyCoupon(code));
-  Future<void> removeCoupon() => _run((r) => r.removeCoupon());
+  Future<void> removeCoupon() => _run((r) => r.removeCoupon(), removesCoupon: true);
 }

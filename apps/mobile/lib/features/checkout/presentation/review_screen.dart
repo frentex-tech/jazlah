@@ -112,6 +112,8 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
         return;
       }
       if (exit == null) return;
+      // The cart answers why (a coupon the server dropped, a new price…); checkout step 1 also re-reads it.
+      if (exit == ReviewExit.cart) container.invalidate(cartProvider);
       // Checkout step 1 handles the code (refetch, or on to the cart); opened alone, go to the step.
       if (context.canPop()) {
         context.pop(code);
