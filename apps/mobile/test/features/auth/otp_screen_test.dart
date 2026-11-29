@@ -45,4 +45,19 @@ void main() {
     expect(container.read(sessionProvider), SessionStatus.signedIn);
     expect(find.text('route:/home'), findsOneWidget);
   });
+
+  testWidgets('signing in from the cart opens it over home, so back lands on home', (t) async {
+    await t.pumpScreen(
+      const OtpScreen(challenge: challenge, next: '/cart'),
+      overrides: [authRepositoryProvider.overrideWithValue(MockAuthRepository(MemoryTokens()))],
+    );
+    await t.enterText(find.byType(TextField), '111111');
+    await t.pump(const Duration(seconds: 1));
+    await t.pumpAndSettle();
+    expect(find.text('route:/cart'), findsOneWidget);
+
+    await t.binding.handlePopRoute(); // system back
+    await t.pumpAndSettle();
+    expect(find.text('route:/home'), findsOneWidget);
+  });
 }
