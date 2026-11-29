@@ -168,17 +168,19 @@ Map<String, Object?> cartJson({
   bool? canCheckout,
   Map<String, Object?>? fulfilment,
   int deliveryFee = 0,
+  String? coupon,
+  int discount = 0,
 }) {
   final subtotal = lines.fold<int>(0, (s, l) => s + (l['totalHalalas']! as int));
   final remaining = minOrderRemaining ?? (minOrder - subtotal).clamp(0, minOrder);
-  final total = subtotal + deliveryFee;
+  final total = subtotal - discount + deliveryFee;
   return {
     'vendor': lines.isEmpty ? null : {'id': 'v1', 'name': ar('ملحمة النخبة')},
     'lines': lines,
-    'coupon': null,
+    'coupon': coupon == null ? null : {'code': coupon, 'discountHalalas': discount},
     'fulfilment': fulfilment,
     'subtotalHalalas': subtotal,
-    'discountHalalas': 0,
+    'discountHalalas': discount,
     'deliveryFeeHalalas': deliveryFee,
     'totalHalalas': total,
     'vatHalalas': (total * 15 + 57) ~/ 115,

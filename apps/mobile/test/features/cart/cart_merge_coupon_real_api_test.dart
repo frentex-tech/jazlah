@@ -1,0 +1,272 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jazlah/app/providers.dart';
+import 'package:jazlah/core/config/env.dart';
+import 'package:jazlah/core/storage/prefs.dart';
+import 'package:jazlah/core/storage/token_storage.dart';
+import 'package:jazlah/features/auth/data/auth_repository.dart';
+import 'package:jazlah/features/auth/presentation/session_controller.dart';
+import 'package:jazlah/features/cart/data/cart_repository.dart';
+import 'package:jazlah/features/cart/domain/cart.dart';
+import 'package:jazlah/features/cart/presentation/cart_providers.dart';
+import 'package:jazlah/features/cart/presentation/cart_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../helpers/fake_api.dart';
+import '../../helpers/fakes.dart';
+import '../../helpers/pump_screen.dart';
+
+/// CRT-MOB-1 #64 on the real wiring (CRT-API-1 #61, CRT-API-3 #62): a failure-safe guest merge and the coupon
+/// field, over a fake HTTP layer answering the contract's bodies.
+
+const _serverCart = 'srv-1';
+
+/// A guest with one device line who then signs in; [merge] answers `POST /v1/customer/cart/merge`.
+Future<(ProviderContainer, FakeHttp)> _guestSignsIn(Object? Function() merge) async {
+  SharedPreferences.setMockInitialValues({'guest': true, 'onboardingSeen': true, 'locale': 'ar'});
+  final prefs = await Prefs.load();
+  final tokens = MemoryTokens();
+  final http = FakeHttp((r) {
+    if (r.path == '/v1/public/products/p1') return productJson('p1');
+    if (r.path == '/v1/public/settings/client') return clientSettingsJson();
+    if (r.path == '/v1/customer/cart/merge') return merge();
+    if (r.path == '/v1/customer/cart') return cartJson(lines: [cartLineJson(_serverCart)]);
+    return null;
+  });
+  final c = ProviderContainer(
+    overrides: [
+      envProvider.overrideWithValue(const Env(Flavor.dev)),
+      prefsProvider.overrideWithValue(prefs),
+      tokenStorageProvider.overrideWithValue(tokens),
+      authRepositoryProvider.overrideWithValue(MockAuthRepository(tokens)),
+      apiOn(http),
+    ],
+  );
+  addTearDown(c.dispose);
+  c.read(sessionProvider);
+  await Future<void>.delayed(Duration.zero);
+  await c.read(cartProvider.notifier).add(const CartItemInput(productId: 'p1', sizeId: 'sz-1'));
+  await tokens.write(const AuthTokens(accessToken: 'a', refreshToken: 'r'));
+  await c.read(sessionProvider.notifier).signedIn();
+  return (c, http);
+}
+
+Map<String, Object?> _merged({bool replaced = false, int skipped = 0}) => {
+  'cart': cartJson(lines: [cartLineJson('m1')]),
+  'replacedPreviousCart': replaced,
+  'skippedCount': skipped,
+};
+
+Future<void> _settle(WidgetTester t) async {
+  for (var i = 0; i < 3; i++) {
+    await t.pump(const Duration(milliseconds: 300));
+  }
+}
+
+void main() {
+  group('merge', () {
+    test(
+      'a 500 keeps the device lines, shows the server cart and the notice; a rebuild sends no second POST',
+      () async {
+        final (c, http) = await _guestSignsIn(() => apiError(500, 'INTERNAL'));
+        final cart = await c.read(cartProvider.future);
+
+        expect([for (final l in cart.lines) l.id], [_serverCart]);
+        expect(c.read(cartMergeNoticeProvider)?.pending, isTrue);
+        expect(c.read(localCartProvider).items, hasLength(1));
+
+        c.invalidate(cartProvider);
+        await c.read(cartProvider.future);
+        expect(http.to('/v1/customer/cart/merge'), hasLength(1));
+      },
+    );
+
+    test('a 501 shows the device cart, with no notice and no retry on rebuild', () async {
+      final (c, http) = await _guestSignsIn(() => notImplemented('CRT-API-1'));
+      final cart = await c.read(cartProvider.future);
+
+      expect(cart.onDevice, isTrue);
+      expect(cart.lines, hasLength(1));
+      expect(c.read(cartMergeNoticeProvider), isNull);
+
+      c.invalidate(cartProvider);
+      await c.read(cartProvider.future);
+      expect(http.to('/v1/customer/cart/merge'), hasLength(1));
+    });
+
+    test('an explicit retry sends the same mergeId; success clears the device cart', () async {
+      var fail = true;
+      final (c, http) = await _guestSignsIn(() => fail ? apiError(503, 'UNAVAILABLE') : _merged());
+      await c.read(cartProvider.future);
+      final mergeId = c.read(localCartProvider).mergeId;
+
+      fail = false;
+      c.read(cartProvider.notifier).retryMerge();
+      final cart = await c.read(cartProvider.future);
+
+      final posts = http.to('/v1/customer/cart/merge');
+      expect(posts, hasLength(2));
+      expect([for (final p in posts) jsonBody(p)['mergeId']], [mergeId, mergeId]);
+      expect([for (final l in cart.lines) l.id], ['m1']);
+      expect(c.read(localCartProvider).items, isEmpty);
+      expect(c.read(cartMergeNoticeProvider), isNull);
+    });
+
+    test('replacedPreviousCart and skippedCount come from the answer', () async {
+      final (c, _) = await _guestSignsIn(() => _merged(replaced: true, skipped: 2));
+      await c.read(cartProvider.future);
+      final notice = c.read(cartMergeNoticeProvider)!;
+      expect(notice.replacedPreviousCart, isTrue);
+      expect(notice.skipped, 2);
+      expect(notice.pending, isFalse);
+    });
+
+    testWidgets('the cart shows the pending notice, and «إعادة المحاولة» merges again', (t) async {
+      var fail = true;
+      final http = FakeHttp((r) {
+        if (r.path == '/v1/customer/cart/merge') return fail ? apiError(500, 'INTERNAL') : _merged();
+        if (r.path == '/v1/customer/cart') return cartJson(lines: [cartLineJson(_serverCart)]);
+        if (r.path.startsWith('/v1/public/products/')) return productJson('p1');
+        return clientSettingsJson();
+      });
+      final tokens = MemoryTokens(const AuthTokens(accessToken: 'a', refreshToken: 'r'));
+      const entry = CartEntry(
+        id: 'd1',
+        item: CartItemInput(productId: 'p1', sizeId: 'sz-1'),
+        vendorId: 'v1',
+        unitPriceSnapshot: 8900,
+      );
+      await t.pumpScreen(
+        const CartScreen(),
+        prefs: {
+          'onboardingSeen': true,
+          'locale': 'ar',
+          LocalCartRepository.key: jsonEncode([entry.toJson()]),
+          LocalCartRepository.mergeIdKey: 'merge-1',
+        },
+        overrides: [
+          tokenStorageProvider.overrideWithValue(tokens),
+          authRepositoryProvider.overrideWithValue(MockAuthRepository(tokens)),
+          apiOn(http),
+        ],
+      );
+      await t.pump(const Duration(seconds: 1));
+      await t.pump(const Duration(seconds: 1));
+      expect(http.to('/v1/customer/cart/merge'), hasLength(1));
+      expect(find.textContaining('لم ننقل بعد المنتجات'), findsOneWidget);
+
+      fail = false;
+      await t.tap(find.text('إعادة المحاولة'));
+      await t.pump(const Duration(seconds: 1));
+      await t.pump(const Duration(seconds: 1));
+      expect(find.textContaining('لم ننقل بعد المنتجات'), findsNothing);
+      expect([for (final p in http.to('/v1/customer/cart/merge')) jsonBody(p)['mergeId']], ['merge-1', 'merge-1']);
+    });
+  });
+
+  group('coupon', () {
+    Future<FakeHttp> pumpCart(WidgetTester t, Object? Function(String code) apply) async {
+      String? applied;
+      var quantity = 3;
+      final http = FakeHttp((r) {
+        Map<String, Object?> cart() => cartJson(
+          lines: [cartLineJson('l1', quantity: quantity, unitPrice: 5000)],
+          coupon: applied,
+          discount: applied == null ? 0 : 1500,
+        );
+        if (r.path == '/v1/customer/cart/coupon' && r.method == 'POST') {
+          final code = jsonBody(r)['code'] as String;
+          final answer = apply(code);
+          if (answer == null) applied = code;
+          return answer ?? cart();
+        }
+        if (r.path == '/v1/customer/cart/coupon' && r.method == 'DELETE') {
+          applied = null;
+          return cart();
+        }
+        if (r.path == '/v1/customer/cart/items/l1') {
+          quantity = jsonBody(r)['quantity'] as int;
+          applied = quantity * 5000 < 15000 ? null : applied; // under its minimum: the server drops it
+          return cart();
+        }
+        if (r.path == '/v1/customer/cart') return cart();
+        return null;
+      });
+      final tokens = MemoryTokens(const AuthTokens(accessToken: 'a', refreshToken: 'r'));
+      await t.pumpScreen(
+        const CartScreen(),
+        overrides: [
+          tokenStorageProvider.overrideWithValue(tokens),
+          authRepositoryProvider.overrideWithValue(MockAuthRepository(tokens)),
+          apiOn(http),
+        ],
+      );
+      await t.pump(const Duration(seconds: 1));
+      await t.pump(const Duration(seconds: 1));
+      return http;
+    }
+
+    Future<void> apply(WidgetTester t, String code) async {
+      await t.enterText(find.byType(TextField), code);
+      await t.tap(find.text('تطبيق'));
+      await _settle(t);
+    }
+
+    testWidgets('apply shows the server discount row; remove clears it', (t) async {
+      final http = await pumpCart(t, (_) => null);
+      await apply(t, 'JAZLA10');
+      expect(find.text('الخصم (JAZLA10)'), findsOneWidget);
+      expect(find.text('-15.00 ر.س'), findsOneWidget);
+
+      await t.tap(find.text('إزالة'));
+      await _settle(t);
+      expect(find.text('الخصم (JAZLA10)'), findsNothing);
+      expect(t.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty);
+      expect(http.requests.where((r) => r.method == 'DELETE'), hasLength(1));
+    });
+
+    for (final code in [
+      CartError.couponNotFound,
+      CartError.couponExpired,
+      CartError.couponNotApplicable,
+      CartError.couponLimitReached,
+    ]) {
+      testWidgets('$code shows on the field', (t) async {
+        await pumpCart(t, (_) => apiError(422, code));
+        await apply(t, 'X1');
+        // The API's translated message (here its code) is the field's error.
+        expect(find.text(code), findsOneWidget);
+        expect(find.textContaining('الخصم ('), findsNothing);
+      });
+    }
+
+    testWidgets('COUPON_MIN_ORDER names the minimum from details.minOrderHalalas', (t) async {
+      await pumpCart(t, (_) => apiError(422, CartError.couponMinOrder, details: {'minOrderHalalas': 30000}));
+      await apply(t, 'BIG50');
+      expect(find.text('قيمة سلتك أقل من الحد الأدنى لهذا الرمز (300.00 ر.س).'), findsOneWidget);
+    });
+
+    testWidgets('a coupon the server drops after a change shows the banner once', (t) async {
+      await pumpCart(t, (_) => null);
+      await apply(t, 'JAZLA10');
+      await t.tap(find.bySemanticsLabel('إنقاص الكمية')); // 100.00, under 150.00: the answer's coupon is null
+      await _settle(t);
+      const dropped = 'لم يعد الرمز JAZLA10 ينطبق على سلتك، فأُزيل الخصم.';
+      expect(find.text(dropped), findsOneWidget);
+      expect(find.text('الخصم (JAZLA10)'), findsNothing);
+
+      await t.tap(find.bySemanticsLabel('إنقاص الكمية'));
+      await _settle(t);
+      expect(find.text(dropped), findsOneWidget);
+    });
+
+    testWidgets('a 501 on the coupon route reads «قريبًا» on the field', (t) async {
+      await pumpCart(t, (_) => notImplemented('CRT-API-3'));
+      await apply(t, 'JAZLA10');
+      expect(find.text('قريبًا'), findsOneWidget);
+    });
+  });
+}
