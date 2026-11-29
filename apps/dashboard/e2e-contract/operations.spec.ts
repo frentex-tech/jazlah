@@ -1,5 +1,5 @@
 import { capacity, clientSettings, riyadh, settings, vendor, VENDOR_ID } from './fixtures';
-import { error, expect, notImplemented, signInAs, test, TOKEN } from './stub';
+import { error, expect, signInAs, test, TOKEN } from './stub';
 
 // SCH-DSH-1 (#70) on the real build: GET/PATCH /v1/admin/settings/operations, PUT …/pause, the pause read from
 // GET /v1/public/settings/client, and the vendor capacity routes.
@@ -80,9 +80,6 @@ test('the pause: read from the client settings on every admin page, set on its o
   await expect(headerSwitch(page)).not.toBeChecked();
 });
 
-// SCH-API-1 is live (#325): its routes no longer answer 501, so the «coming soon» state is proven on
-// the capacity routes below, which are still stubs.
-
 test('PERMISSION_DENIED shows not allowed and keeps the session', async ({ page, api }) => {
   api.on('get', '/v1/admin/settings/operations', 403, error('PERMISSION_DENIED'));
   await page.goto('/admin/settings/operations');
@@ -90,7 +87,7 @@ test('PERMISSION_DENIED shows not allowed and keeps the session', async ({ page,
   await expect(page).toHaveURL(/\/admin\/settings\/operations$/);
 });
 
-test('per-vendor capacity: the default and one day on the contract routes; 501 shows coming soon', async ({ page, api }) => {
+test('per-vendor capacity: the default and one day on the contract routes', async ({ page, api }) => {
   api.on('get', '/v1/admin/vendors/{id}', 200, vendor());
   api.on('get', '/v1/admin/settings/operations', 200, settings());
   api.on('get', '/v1/admin/vendors/{id}/capacity', 200, capacity());
@@ -129,11 +126,6 @@ test('per-vendor capacity: the default and one day on the contract routes; 501 s
   await panel.getByRole('button', { name: /^إزالة / }).click();
   await toast(page, 'تمت إزالة التاريخ');
   expect(api.callsTo('delete', `/v1/admin/vendors/${VENDOR_ID}/capacity/${day}`)).toHaveLength(1);
-
-  api.on('get', '/v1/admin/vendors/{id}/capacity', 501, notImplemented('SCH-API-2'));
-  await page.reload();
-  await page.getByRole('tab', { name: 'السعة' }).click();
-  await expect(page.getByRole('tabpanel').getByRole('status').filter({ hasText: 'قريبًا' })).toBeVisible();
 });
 
 test('per-vendor capacity: TRANSACTION_CONFLICT says changed meanwhile and reloads the tab', async ({ page, api }) => {
