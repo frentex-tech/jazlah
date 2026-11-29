@@ -37,16 +37,10 @@ class Prefs {
   Future<void> remove(String key) => _p.remove(key);
 
   /// Keeps the language and the selected location (they belong to the device). Signing out keeps the onboarding as seen; deleting the account shows it again.
-  /// [keepDeviceCart]: a session the API ended by itself keeps the unmerged guest cart (`cart.local…`, with its
-  /// merge id) for the next sign-in; signing out and deleting the account clear it.
-  Future<void> clearAccountData({bool keepOnboarding = true, bool keepDeviceCart = false}) async {
+  Future<void> clearAccountData({bool keepOnboarding = true}) async {
     for (final key in _p.getKeys().where(
       (k) =>
-          k != 'locale' &&
-          k != 'installed' &&
-          !k.startsWith('location.') &&
-          (!keepOnboarding || k != 'onboardingSeen') &&
-          (!keepDeviceCart || !k.startsWith('cart.local')),
+          k != 'locale' && k != 'installed' && !k.startsWith('location.') && (!keepOnboarding || k != 'onboardingSeen'),
     )) {
       await _p.remove(key);
     }

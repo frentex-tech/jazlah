@@ -377,12 +377,16 @@ class CartMergeResult {
     this.replacedPreviousCart = false,
     this.skipped = 0,
     this.pending = false,
+    this.error,
   });
 
   final Cart cart;
 
   /// The merge failed: the guest lines are still on this device and are merged on the next try.
   final bool pending;
+
+  /// Why the pending merge failed.
+  final Object? error;
 
   /// The account cart was from another store; the guest cart replaced it.
   final bool replacedPreviousCart;

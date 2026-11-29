@@ -59,6 +59,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
   final _code = TextEditingController();
   String? _couponError;
   bool _couponBusy = false;
+  bool _checkoutBusy = false;
 
   /// Lines swiped away while their removal is on its way.
   final _removing = <String>{};
@@ -149,13 +150,34 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     return errorText(context, e);
   }
 
+  /// Signed in with a held merge: checkout needs the account cart, so the merge is tried again first.
+  Future<void> _mergeThenCheckout() async {
+    setState(() => _checkoutBusy = true);
+    try {
+      await ref.read(cartProvider.notifier).retryMerge();
+    } on Object {
+      // The cart's own state says how it went.
+    }
+    if (!mounted) return;
+    setState(() => _checkoutBusy = false);
+    if (ref.read(cartProvider).value?.onDevice == false) {
+      unawaited(context.push(Routes.checkout));
+      return;
+    }
+    final error = ref.read(cartMergeNoticeProvider)?.error;
+    showJToast(
+      context,
+      message: error == null ? AppLocalizations.of(context).comingSoonTitle : errorText(context, error),
+      kind: JToastKind.error,
+    );
+  }
+
   void _checkout() {
     // A guest signs in first; the cart merges into the account and the cart opens again.
     if (ref.read(sessionProvider) != SessionStatus.signedIn) {
       unawaited(context.push('${Routes.phone}?from=${Uri.encodeComponent(Routes.cart)}'));
     } else if (ref.read(cartProvider).value?.onDevice ?? false) {
-      // Signed in with a held merge: checkout needs the account cart, so the merge is tried again first.
-      unawaited(ref.read(cartProvider.notifier).retryMerge());
+      unawaited(_mergeThenCheckout());
     } else {
       unawaited(context.push(Routes.checkout));
     }
@@ -371,6 +393,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
           JButton(
             label: l10n.cartCheckout,
             expand: true,
+            loading: _checkoutBusy,
             onPressed: cart != null && cart.canCheckout && _removing.isEmpty ? _checkout : null,
           ),
         ],

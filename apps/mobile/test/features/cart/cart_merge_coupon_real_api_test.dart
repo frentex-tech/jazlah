@@ -9,6 +9,7 @@ import 'package:jazlah/core/config/env.dart';
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/core/storage/prefs.dart';
 import 'package:jazlah/core/storage/token_storage.dart';
+import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/auth/data/auth_repository.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
 import 'package:jazlah/features/cart/data/cart_repository.dart';
@@ -67,6 +68,45 @@ Future<void> _settle(WidgetTester t) async {
   for (var i = 0; i < 3; i++) {
     await t.pump(const Duration(milliseconds: 300));
   }
+}
+
+/// The cart screen, signed in, with two device lines whose merge failed once (held); later merges answer [merge].
+Future<FakeHttp> _heldCartScreen(WidgetTester t, Object? Function() merge) async {
+  var first = true;
+  final http = FakeHttp((r) {
+    if (r.path == '/v1/customer/cart/merge') {
+      if (!first) return merge();
+      first = false;
+      return apiError(500, 'INTERNAL');
+    }
+    if (r.path.startsWith('/v1/public/products/')) return productJson('p1');
+    return clientSettingsJson();
+  });
+  final tokens = MemoryTokens(const AuthTokens(accessToken: 'a', refreshToken: 'r'));
+  const entry = CartEntry(
+    id: 'd1',
+    item: CartItemInput(productId: 'p1', sizeId: 'sz-1'),
+    vendorId: 'v1',
+    unitPriceSnapshot: 145000, // today's price: no issue blocks checkout
+  );
+  await t.pumpScreen(
+    const CartScreen(),
+    prefs: {
+      'onboardingSeen': true,
+      'locale': 'ar',
+      LocalCartRepository.key: jsonEncode([entry.toJson()]),
+      LocalCartRepository.mergeIdKey: 'merge-1',
+    },
+    overrides: [
+      tokenStorageProvider.overrideWithValue(tokens),
+      authRepositoryProvider.overrideWithValue(MockAuthRepository(tokens)),
+      apiOn(http),
+    ],
+  );
+  await t.pump(const Duration(seconds: 1));
+  await t.pump(const Duration(seconds: 1));
+  expect(find.textContaining('لم ننقل بعد المنتجات'), findsOneWidget);
+  return http;
 }
 
 void main() {
@@ -136,22 +176,6 @@ void main() {
       final shown = await c.read(cartProvider.future);
       expect([for (final l in shown.lines) l.id], ['m1']);
       expect((jsonBody(http.to('/v1/customer/cart/merge').last)['items'] as List).single, containsPair('quantity', 2));
-    });
-
-    test('a session the API ended keeps the unmerged guest lines and merge id; sign-out clears them', () async {
-      final (c, _) = await _guestSignsIn((_) => apiError(500, 'INTERNAL'));
-      await c.read(cartProvider.future);
-      final mergeId = c.read(localCartProvider).mergeId;
-
-      c.read(sessionEndedProvider.notifier).fire();
-      await Future<void>.delayed(Duration.zero);
-      await Future<void>.delayed(Duration.zero);
-      expect(c.read(sessionProvider), SessionStatus.signedOut);
-      expect(c.read(localCartProvider).items, hasLength(1));
-      expect(c.read(localCartProvider).mergeId, mergeId);
-
-      await c.read(sessionProvider.notifier).signOut();
-      expect(c.read(localCartProvider).items, isEmpty);
     });
 
     test('a 501 shows the device cart, with no notice and no retry on rebuild', () async {
@@ -234,6 +258,30 @@ void main() {
       await t.pump(const Duration(seconds: 1));
       expect(find.textContaining('لم ننقل بعد المنتجات'), findsNothing);
       expect([for (final p in http.to('/v1/customer/cart/merge')) jsonBody(p)['mergeId']], ['merge-1', 'merge-1']);
+    });
+
+    testWidgets('«متابعة إلى الدفع» on a held cart: loading, the merge succeeds, checkout opens', (t) async {
+      final http = await _heldCartScreen(t, _merged);
+      await t.tap(find.text('متابعة إلى الدفع'));
+      await t.pump();
+      expect(t.widget<JButton>(find.widgetWithText(JButton, 'متابعة إلى الدفع')).loading, isTrue);
+      await t.pump(const Duration(seconds: 1));
+      await t.pump(const Duration(seconds: 1));
+      expect(find.text('route:/checkout'), findsOneWidget);
+      expect(http.to('/v1/customer/cart/merge'), hasLength(2));
+    });
+
+    testWidgets('«متابعة إلى الدفع» on a held cart: the merge fails again, a toast, the cart stays', (t) async {
+      final http = await _heldCartScreen(t, () => apiError(503, 'UNAVAILABLE'));
+      await t.tap(find.text('متابعة إلى الدفع'));
+      await t.pump(const Duration(seconds: 1));
+      await t.pump(const Duration(seconds: 1));
+      expect(find.text('UNAVAILABLE'), findsOneWidget); // the error toast (the fake's message is its code)
+      expect(find.text('route:/checkout'), findsNothing);
+      expect(find.textContaining('لم ننقل بعد المنتجات'), findsOneWidget);
+      expect(t.widget<JButton>(find.widgetWithText(JButton, 'متابعة إلى الدفع')).loading, isFalse);
+      expect(http.to('/v1/customer/cart/merge'), hasLength(2));
+      await t.pump(const Duration(seconds: 5)); // the toast leaves
     });
   });
 

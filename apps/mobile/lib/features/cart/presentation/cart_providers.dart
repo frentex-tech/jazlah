@@ -115,6 +115,7 @@ class CartController extends AsyncNotifier<Cart> {
     final guest = local.items;
     if (guest.isEmpty) return server.get();
     final notice = ref.read(cartMergeNoticeProvider.notifier);
+    var error = ref.read(cartMergeNoticeProvider)?.error;
     if (hold.state == MergeHold.none) {
       try {
         final merged = await server.merge(guest, mergeId: local.mergeId);
@@ -123,6 +124,7 @@ class CartController extends AsyncNotifier<Cart> {
         return merged.cart;
       } on Object catch (e) {
         hold.set(ApiError.from(e).isNotImplemented ? MergeHold.notImplemented : MergeHold.failed);
+        error = e;
       }
     }
     // Held: the device cart stays the cart, so lines added meanwhile join the guest lines and merge with them
@@ -130,7 +132,7 @@ class CartController extends AsyncNotifier<Cart> {
     // (501) without a notice.
     _repo = local;
     final cart = await local.get();
-    if (hold.state == MergeHold.failed) notice.set(CartMergeResult(cart: cart, pending: true));
+    if (hold.state == MergeHold.failed) notice.set(CartMergeResult(cart: cart, pending: true, error: error));
     return cart;
   }
 

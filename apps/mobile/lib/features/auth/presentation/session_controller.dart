@@ -35,10 +35,9 @@ class SessionController extends Notifier<SessionStatus> {
   SessionStatus build() {
     // The API ended the session (refresh refused, account deleted or disabled elsewhere).
     ref.listen(sessionEndedProvider, (_, _) async {
-      // Like sign-out: the next person on this phone must not see this account's data (recent searches …); the
-      // guest lines not merged yet stay for the next sign-in.
+      // Like sign-out: the next person on this phone must not see this account's data (recent searches …).
       try {
-        await ref.read(prefsProvider).clearAccountData(keepDeviceCart: true);
+        await ref.read(prefsProvider).clearAccountData();
       } finally {
         ref.read(accountDataClearedProvider.notifier).fire();
         state = SessionStatus.signedOut; // even if clearing fails, the dead session ends
