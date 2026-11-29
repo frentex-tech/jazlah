@@ -174,4 +174,22 @@ void main() {
     await t.pump();
     expect(launched.single, Uri(scheme: 'tel', path: '+966500000009'));
   });
+
+  testWidgets('the order detail shows the coupon and its discount as the order carries them', (t) async {
+    final http = FakeHttp(
+      (r) => r.path == '/v1/customer/orders/o1'
+          ? {
+              ...orderJson('o1', status: 'confirmed', paymentStatus: 'captured', paymentId: 'pay1'),
+              'couponCode': 'JAZLA10',
+              'discountHalalas': 1080,
+              'totalHalalas': 11220,
+            }
+          : null,
+    );
+    await t.pumpScreen(const OrderDetailScreen(id: 'o1'), overrides: _overrides(http));
+    await _settle(t);
+    await t.scrollUntilVisible(find.text('الخصم (JAZLA10)'), 300, scrollable: find.byType(Scrollable).first);
+    expect(find.text('-10.80 ر.س'), findsOneWidget);
+    expect(find.text('112.20 ر.س'), findsWidgets);
+  });
 }

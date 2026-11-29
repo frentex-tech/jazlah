@@ -246,7 +246,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
         if (notice != null && notice.pending)
           _Banner(
             // Paused: the admin's message (errors.md); any other failure: the merge is waiting.
-            text: ref.watch(cartMergeHoldProvider) == MergeHold.paused
+            text: ref.watch(cartMergeHoldProvider) == MergeHold.paused && notice.error != null
                 ? errorText(context, notice.error!)
                 : l10n.cartMergePending,
             icon: JIcons.info,
