@@ -1321,7 +1321,7 @@
    "number": 195
   },
   "HRD": {
-   "digest": "ccc3b46d163c",
+   "digest": "ee2b21d1e1da",
    "fields": {
     "Status": "Backlog"
    },
@@ -1409,6 +1409,19 @@
    "item": "PVTI_lADOFIc2Jc4Bq4SzzhHRZA8",
    "node_id": "I_kwDOVoYHnc8AAAABdv0k0A",
    "number": 146
+  },
+  "HRD-INF-4": {
+   "digest": "17103ba4eadb",
+   "fields": {
+    "Area": "infra",
+    "Priority": "P0",
+    "Size": "S",
+    "Status": "Backlog"
+   },
+   "id": 6682035417,
+   "item": "PVTI_lADOFIc2Jc4Bq4SzzhM2ok0",
+   "node_id": "I_kwDOVoYHnc8AAAABjkfE2Q",
+   "number": 348
   },
   "HRD-MOB-1": {
    "deps": [
