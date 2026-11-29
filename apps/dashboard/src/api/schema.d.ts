@@ -5824,7 +5824,7 @@ export interface components {
              */
             value: number;
             /**
-             * @description The most a percent coupon takes off, in halalas; null: no cap (send null for fixed).
+             * @description The most a percent coupon takes off, in halalas; null: no cap. A fixed coupon takes none: a number there is VALIDATION_FAILED `fixedHasNoCap`.
              * @example 5000
              */
             maxDiscountHalalas: number | null;
@@ -5891,7 +5891,7 @@ export interface components {
              */
             value?: number;
             /**
-             * @description The most a percent coupon takes off, in halalas; null: no cap (send null for fixed). Left out: unchanged.
+             * @description The most a percent coupon takes off, in halalas; null: no cap. A fixed coupon takes none: a number there is VALIDATION_FAILED `fixedHasNoCap`. Left out: unchanged.
              * @example 5000
              */
             maxDiscountHalalas?: number | null;
@@ -11257,15 +11257,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
             /** @description Error. code: SERVICE_UNAVAILABLE. */
             503: {
                 headers: {
@@ -11358,15 +11349,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -11475,15 +11457,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
             /** @description Error. code: SERVICE_UNAVAILABLE. */
             503: {
                 headers: {
@@ -11574,15 +11547,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
