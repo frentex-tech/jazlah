@@ -8,6 +8,7 @@ type Stored = {
   vendorId: string | null;
   lines: CartLine[];
   fulfilment: CartFulfilment | null;
+  couponCode: string | null;
 };
 
 /** CartRepository in memory: ids are counters; `locks` counts lockForWrite calls. */
@@ -27,6 +28,7 @@ export class InMemoryCartRepository implements CartRepository {
             stored.vendorId,
             stored.lines,
             stored.fulfilment,
+            stored.couponCode,
           ),
     );
   }
@@ -39,9 +41,18 @@ export class InMemoryCartRepository implements CartRepository {
         vendorId: null,
         lines: [],
         fulfilment: null,
+        couponCode: null,
       });
     }
     return this.findByUser(userId).then((cart) => cart as Cart);
+  }
+
+  dropCoupon(userId: string, code: string): Promise<void> {
+    const stored = this.carts.get(userId);
+    if (stored !== undefined && stored.couponCode === code) {
+      stored.couponCode = null;
+    }
+    return Promise.resolve();
   }
 
   save(cart: Cart): Promise<void> {
@@ -51,6 +62,7 @@ export class InMemoryCartRepository implements CartRepository {
     }
     stored.vendorId = cart.vendorId;
     stored.fulfilment = cart.fulfilment;
+    stored.couponCode = cart.couponCode;
     stored.lines = cart.lines.map((line) => ({
       ...line,
       id: line.id ?? `line-${this.nextId++}`,

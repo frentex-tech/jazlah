@@ -120,7 +120,7 @@ _responseData = rawData == null ? null : deserialize<CartResponseDto, CartRespon
   }
 
   /// Apply a coupon
-  /// Customer app, cart \&quot;coupon code\&quot;. Replaces any coupon applied. Refusals: COUPON_NOT_FOUND (unknown or switched off), COUPON_EXPIRED, COUPON_NOT_APPLICABLE (not started yet, or not for this store or these products), COUPON_MIN_ORDER (&#x60;details.minOrderHalalas&#x60;), COUPON_LIMIT_REACHED (in all or for this customer); CART_EMPTY for an empty cart. ORDERING_PAUSED while orders are paused (&#x60;details.messageAr&#x60;, &#x60;details.messageEn&#x60;: the admin’s message). Until CRT-API-3 lands: NOT_IMPLEMENTED.
+  /// Customer app, cart \&quot;coupon code\&quot;. Replaces any coupon applied. Refusals: COUPON_NOT_FOUND (unknown or switched off), COUPON_EXPIRED, COUPON_NOT_APPLICABLE (not started yet, or not for this store or these products), COUPON_MIN_ORDER (&#x60;details.minOrderHalalas&#x60;), COUPON_LIMIT_REACHED (in all or for this customer); CART_EMPTY for an empty cart. ORDERING_PAUSED while orders are paused (&#x60;details.messageAr&#x60;, &#x60;details.messageEn&#x60;: the admin’s message).
   ///
   /// Parameters:
   /// * [applyCouponDto] 
@@ -537,7 +537,7 @@ _responseData = rawData == null ? null : deserialize<CartResponseDto, CartRespon
   }
 
   /// Remove the coupon
-  /// Customer app, cart. Removing none changes nothing. ORDERING_PAUSED while orders are paused (&#x60;details.messageAr&#x60;, &#x60;details.messageEn&#x60;: the admin’s message). Until CRT-API-3 lands: NOT_IMPLEMENTED.
+  /// Customer app, cart. Removing none changes nothing. ORDERING_PAUSED while orders are paused (&#x60;details.messageAr&#x60;, &#x60;details.messageEn&#x60;: the admin’s message).
   ///
   /// Parameters:
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation

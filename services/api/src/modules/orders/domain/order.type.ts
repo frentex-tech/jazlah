@@ -33,6 +33,8 @@ export type Order = Readonly<{
   paymentMethod: OrderPaymentMethod;
   subtotal: Money;
   discount: Money;
+  /** The coupon applied, upper case; null for none. */
+  couponCode: string | null;
   deliveryFee: Money;
   vat: Money;
   total: Money;

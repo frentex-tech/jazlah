@@ -3,6 +3,7 @@ import { ErrorCode } from '@common/errors/error-code.enum';
 import { Money } from '@common/money/money';
 import { FakeCartAddresses } from '../domain/fakes/fake-cart-addresses.fake';
 import { FakeCartCatalog } from '../domain/fakes/fake-cart-catalog.fake';
+import { FakeCartCoupons } from '../domain/fakes/fake-cart-coupons.fake';
 import { FakeCartScheduling } from '../domain/fakes/fake-cart-scheduling.fake';
 import { FakeCartSettings } from '../domain/fakes/fake-cart-settings.fake';
 import { InMemoryCartRepository } from '../domain/fakes/in-memory-cart.repository.fake';
@@ -21,7 +22,13 @@ function setUp() {
   const scheduling = new FakeCartScheduling();
   const addresses = new FakeCartAddresses();
   const transactions = { run: <T>(work: () => Promise<T>) => work() };
-  const pricer = new CartPricer(catalog, settings, scheduling);
+  const pricer = new CartPricer(
+    catalog,
+    settings,
+    scheduling,
+    new FakeCartCoupons(),
+    carts,
+  );
   settings.settings = {
     ...settings.settings,
     deliveryFee: Money.of(2_500),

@@ -79,6 +79,8 @@ model Order {
   paymentMethod         OrderPaymentMethod   @map("payment_method")
   subtotalHalalas       BigInt               @map("subtotal_halalas")
   discountHalalas       BigInt               @default(0) @map("discount_halalas")
+  /// Null when no coupon was used: its code, upper case, as applied (`coupon_redemptions` holds the use).
+  couponCode            String?              @map("coupon_code")
   deliveryFeeHalalas    Int                  @map("delivery_fee_halalas")
   vatHalalas            BigInt               @map("vat_halalas")
   totalHalalas          BigInt               @map("total_halalas")
@@ -107,6 +109,7 @@ model Order {
   savedAddress          CustomerAddress?     @relation("OrderSavedAddress", fields: [savedAddressId], references: [id], onDelete: SetNull)
   items                 OrderItem[]
   history               OrderStatusHistory[]
+  couponRedemption      CouponRedemption?
 
   @@unique([number], map: "orders_number_key")
   @@index([vendorId, status])

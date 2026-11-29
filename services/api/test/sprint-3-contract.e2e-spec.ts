@@ -66,7 +66,6 @@ describe('Sprint 3 contract (e2e)', () => {
 
   it.each([
     ['customer', '/v1/customer/wallet', 'WAL-API-1'],
-    ['admin', '/v1/admin/coupons', 'CRT-API-3'],
     ['admin', `/v1/admin/customers/${ID}/wallet`, 'WAL-API-1'],
   ])('%s GET %s answers NOT_IMPLEMENTED for %s', async (who, path, task) => {
     const call = http().get(path);
@@ -79,16 +78,6 @@ describe('Sprint 3 contract (e2e)', () => {
       code: 'NOT_IMPLEMENTED',
       details: { task },
     });
-  });
-
-  it('refuses null for a coupon key that cannot be null (PATCH)', async () => {
-    const coupon = await http()
-      .patch(`/v1/admin/coupons/${ID}`)
-      .set(...token(admin))
-      .send({ code: null, isActive: null })
-      .expect(400);
-
-    expect(coupon.body).toMatchObject({ code: 'VALIDATION_FAILED' });
   });
 
   it.each(['/v1/vendor/orders', `/v1/vendor/orders/${ID}`])(
@@ -107,7 +96,7 @@ describe('Sprint 3 contract (e2e)', () => {
 
   it('keeps admin routes from customers and takes webhooks without a token', async () => {
     const asCustomer = await http()
-      .get('/v1/admin/coupons')
+      .get(`/v1/admin/customers/${ID}/wallet`)
       .set(...token(customer))
       .expect(403);
     const webhook = await http()

@@ -11,6 +11,8 @@ import type { ProductSize } from './product-size.type';
 export type QuotedProduct = Readonly<{
   id: string;
   vendorId: string;
+  /** The product's category (what a coupon scoped by category reads). */
+  categoryId: string;
   /** Null only if the vendor could not be found. */
   vendorName: LocalizedText | null;
   name: LocalizedText;

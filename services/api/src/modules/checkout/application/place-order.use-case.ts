@@ -29,6 +29,10 @@ import type { CheckoutCart } from '../domain/checkout-cart.type';
 import { paymentMethodsFor } from '../domain/payment-methods-for';
 import type { PlaceOrderRequest } from '../domain/place-order-request.type';
 import {
+  CHECKOUT_COUPONS,
+  type CheckoutCoupons,
+} from '../domain/ports/checkout-coupons.port';
+import {
   CHECKOUT_SETTINGS,
   type CheckoutSettings,
 } from '../domain/ports/checkout-settings.port';
@@ -65,6 +69,11 @@ import { toOrderLine } from './to-order-line';
  * - **Payment.** Only cash on delivery, and only when the cart may use it
  *   (`paymentMethodsFor`): another method is PAYMENT_METHOD_NOT_AVAILABLE
  *   (`details.method`), a wallet part is WALLET_INSUFFICIENT (the balance is 0).
+ * - **The coupon** (CRT-API-3), checked when the cart was priced under its lock: one
+ *   that stopped applying is its refusal (COUPON_*), after the minimum order. Its
+ *   discount enters the order, and the order's use is recorded under the coupon's row
+ *   lock (`CheckoutCoupons.redeem`), so of two orders taking a coupon's last use one is
+ *   COUPON_LIMIT_REACHED and is rolled back.
  * - **The order** is made by `CreateOrderUseCase` with snapshots of everything. When
  *   COD is configured for auto-confirmation, `TransitionOrderUseCase` moves it from
  *   `new` to `confirmed` as the system in this same transaction. The cart is emptied,
@@ -107,6 +116,7 @@ export class PlaceOrderUseCase {
     private readonly transitionOrder: Pick<TransitionOrderUseCase, 'execute'>,
     @Inject(FindCustomerOrderUseCase)
     private readonly findOrder: Pick<FindCustomerOrderUseCase, 'execute'>,
+    @Inject(CHECKOUT_COUPONS) private readonly coupons: CheckoutCoupons,
   ) {}
 
   async execute(
@@ -148,6 +158,9 @@ export class PlaceOrderUseCase {
     }
     assertLinesOrderable(cart.issues);
     assertMinimumReached(cart.minOrder, cart.minOrderRemaining);
+    if (cart.couponRefusal !== null) {
+      throw cart.couponRefusal;
+    }
     const { fulfilment } = cart;
     if (fulfilment === null) {
       throw new AppError(ErrorCode.FULFILMENT_REQUIRED);
@@ -205,10 +218,21 @@ export class PlaceOrderUseCase {
       address,
       pickupPoint,
       deliveryFee: cart.deliveryFee,
+      discount: cart.discount,
+      couponCode: cart.coupon?.code ?? null,
       paymentMethod: 'cod',
       notes: request.notes ?? null,
       carcasses,
     } satisfies NewOrder);
+    if (cart.coupon !== null) {
+      await this.coupons.redeem({
+        code: cart.coupon.code,
+        userId,
+        orderId: order.id,
+        discount: cart.coupon.discount,
+        termsAt: cart.coupon.termsAt,
+      });
+    }
     if (codRules.autoConfirm) {
       await this.transitionOrder.execute(order.id, 'confirmed', {
         type: 'system',

@@ -1,3 +1,4 @@
+import { FakeCartCoupons } from '../domain/fakes/fake-cart-coupons.fake';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { FakeCartCatalog } from '../domain/fakes/fake-cart-catalog.fake';
@@ -28,7 +29,13 @@ function setUp() {
   const carts = new InMemoryCartRepository();
   const catalog = new FakeCartCatalog();
   const settings = new FakeCartSettings();
-  const pricer = new CartPricer(catalog, settings, new FakeCartScheduling());
+  const pricer = new CartPricer(
+    catalog,
+    settings,
+    new FakeCartScheduling(),
+    new FakeCartCoupons(),
+    carts,
+  );
   const transactions = { run: <T>(work: () => Promise<T>) => work() };
   const outcomes = new Map<string, unknown>();
   const useCase = new MergeCartUseCase(

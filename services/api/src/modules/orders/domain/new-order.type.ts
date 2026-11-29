@@ -32,6 +32,10 @@ export type NewOrder = Readonly<{
   address: OrderAddressSnapshot | null;
   pickupPoint: OrderPickupSnapshot | null;
   deliveryFee: Money;
+  /** The coupon's discount, already checked (CRT-API-3); zero for none. */
+  discount: Money;
+  /** The coupon applied, upper case; null for none. */
+  couponCode: string | null;
   paymentMethod: OrderPaymentMethod;
   notes: string | null;
   /** Whole carcasses the order holds, as reserved against the day. */

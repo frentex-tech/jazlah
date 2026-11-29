@@ -22,11 +22,12 @@ import { CurrentUser } from '@common/decorators/current-user.decorator';
 import { CUSTOMER_AUTH_ERRORS } from '@common/decorators/customer-auth-errors.constants';
 import { IdParamDto } from '@common/dto/id-param.dto';
 import { ErrorCode } from '@common/errors/error-code.enum';
-import { notImplemented } from '@common/errors/not-implemented';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import { AddCartItemUseCase } from '../../application/add-cart-item.use-case';
+import { ApplyCartCouponUseCase } from '../../application/apply-cart-coupon.use-case';
 import { ClearCartUseCase } from '../../application/clear-cart.use-case';
 import { GetCartUseCase } from '../../application/get-cart.use-case';
+import { RemoveCartCouponUseCase } from '../../application/remove-cart-coupon.use-case';
 import { MergeCartUseCase } from '../../application/merge-cart.use-case';
 import { RemoveCartItemUseCase } from '../../application/remove-cart-item.use-case';
 import { SetCartFulfilmentUseCase } from '../../application/set-cart-fulfilment.use-case';
@@ -42,7 +43,7 @@ import { toCartResponse } from '../to-cart-response';
 import { toLineChoice } from '../to-line-choice';
 
 /**
- * The customer’s cart, kept on the server: one store, lines priced by the catalog’s price function, a coupon, the fulfilment, the totals (CRT-API-1, CRT-API-3, SCH-API-2). The cart, its lines and the guest merge are live (CRT-API-1); the fulfilment is live (SCH-API-2); the coupon answers NOT_IMPLEMENTED (501) until its task lands, and its shapes are the contract.
+ * The customer’s cart, kept on the server: one store, lines priced by the catalog’s price function, a coupon, the fulfilment, the totals (CRT-API-1, CRT-API-3, SCH-API-2). The cart, its lines and the guest merge are live (CRT-API-1); the fulfilment is live (SCH-API-2); the coupon is live (CRT-API-3).
  */
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @Controller('customer')
@@ -54,6 +55,8 @@ export class CustomerCartController {
     private readonly updateCartItemUseCase: UpdateCartItemUseCase,
     private readonly removeCartItemUseCase: RemoveCartItemUseCase,
     private readonly setCartFulfilmentUseCase: SetCartFulfilmentUseCase,
+    private readonly applyCartCouponUseCase: ApplyCartCouponUseCase,
+    private readonly removeCartCouponUseCase: RemoveCartCouponUseCase,
     private readonly mergeCartUseCase: MergeCartUseCase,
   ) {}
 
@@ -251,7 +254,7 @@ export class CustomerCartController {
     operationId: 'customerApplyCoupon',
     summary: 'Apply a coupon',
     description:
-      'Customer app, cart "coupon code". Replaces any coupon applied. Refusals: COUPON_NOT_FOUND (unknown or switched off), COUPON_EXPIRED, COUPON_NOT_APPLICABLE (not started yet, or not for this store or these products), COUPON_MIN_ORDER (`details.minOrderHalalas`), COUPON_LIMIT_REACHED (in all or for this customer); CART_EMPTY for an empty cart. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message). Until CRT-API-3 lands: NOT_IMPLEMENTED.',
+      'Customer app, cart "coupon code". Replaces any coupon applied. Refusals: COUPON_NOT_FOUND (unknown or switched off), COUPON_EXPIRED, COUPON_NOT_APPLICABLE (not started yet, or not for this store or these products), COUPON_MIN_ORDER (`details.minOrderHalalas`), COUPON_LIMIT_REACHED (in all or for this customer); CART_EMPTY for an empty cart. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message).',
   })
   @ApiOkResponse({
     type: CartResponseDto,
@@ -267,12 +270,16 @@ export class CustomerCartController {
     ErrorCode.CART_EMPTY,
     ErrorCode.ORDERING_PAUSED,
     ErrorCode.TRANSACTION_CONFLICT,
-    ErrorCode.NOT_IMPLEMENTED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...CUSTOMER_AUTH_ERRORS,
   )
-  applyCoupon(@Body() body: ApplyCouponDto): Promise<CartResponseDto> {
-    return notImplemented('CRT-API-3', body);
+  async applyCoupon(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() body: ApplyCouponDto,
+  ): Promise<CartResponseDto> {
+    return toCartResponse(
+      await this.applyCartCouponUseCase.execute(user.userId, body.code),
+    );
   }
 
   @Delete('cart/coupon')
@@ -281,7 +288,7 @@ export class CustomerCartController {
     operationId: 'customerRemoveCoupon',
     summary: 'Remove the coupon',
     description:
-      'Customer app, cart. Removing none changes nothing. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message). Until CRT-API-3 lands: NOT_IMPLEMENTED.',
+      'Customer app, cart. Removing none changes nothing. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message).',
   })
   @ApiOkResponse({
     type: CartResponseDto,
@@ -290,12 +297,15 @@ export class CustomerCartController {
   @ApiErrorResponses(
     ErrorCode.ORDERING_PAUSED,
     ErrorCode.TRANSACTION_CONFLICT,
-    ErrorCode.NOT_IMPLEMENTED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...CUSTOMER_AUTH_ERRORS,
   )
-  removeCoupon(): Promise<CartResponseDto> {
-    return notImplemented('CRT-API-3');
+  async removeCoupon(
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<CartResponseDto> {
+    return toCartResponse(
+      await this.removeCartCouponUseCase.execute(user.userId),
+    );
   }
 
   @Patch('cart/fulfilment')

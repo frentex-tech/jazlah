@@ -9,7 +9,7 @@ import type { CartLineResponseDto } from './dto/cart-line-response.dto';
 import type { CartResponseDto } from './dto/cart-response.dto';
 
 /**
- * A priced cart as the contract shows it. No coupon yet (CRT-API-3): null. The store is null when its name is unknown, which only a
+ * A priced cart as the contract shows it; a coupon that stopped applying is absent. The store is null when its name is unknown, which only a
  * deleted vendor causes, and that deletes the cart with it.
  */
 export function toCartResponse(cart: PricedCart): CartResponseDto {
@@ -19,7 +19,13 @@ export function toCartResponse(cart: PricedCart): CartResponseDto {
         ? null
         : { id: cart.vendorId, name: { ...cart.vendorName } },
     lines: cart.lines.map(toLine),
-    coupon: null,
+    coupon:
+      cart.coupon === null
+        ? null
+        : {
+            code: cart.coupon.code,
+            discountHalalas: cart.coupon.discount.halalas,
+          },
     fulfilment: cart.fulfilment === null ? null : toFulfilment(cart.fulfilment),
     subtotalHalalas: cart.subtotal.halalas,
     discountHalalas: cart.discount.halalas,

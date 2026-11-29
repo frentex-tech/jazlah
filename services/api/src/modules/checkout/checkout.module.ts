@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { CartModule } from '@modules/cart';
+import { CouponsModule } from '@modules/coupons';
 import { CustomersModule } from '@modules/customers';
 import { OrdersModule } from '@modules/orders';
 import { SchedulingModule } from '@modules/scheduling';
@@ -9,9 +10,11 @@ import { CustomerCheckoutController } from './api/controllers/customer.controlle
 import { ListCheckoutDaysUseCase } from './application/list-checkout-days.use-case';
 import { ListPaymentMethodsUseCase } from './application/list-payment-methods.use-case';
 import { PlaceOrderUseCase } from './application/place-order.use-case';
+import { CHECKOUT_COUPONS } from './domain/ports/checkout-coupons.port';
 import { CHECKOUT_CART_SOURCE } from './domain/ports/checkout-cart-source.port';
 import { CHECKOUT_SCHEDULING } from './domain/ports/checkout-scheduling.port';
 import { CHECKOUT_SETTINGS } from './domain/ports/checkout-settings.port';
+import { RedeemCouponCheckoutCoupons } from './infrastructure/redeem-coupon-checkout-coupons';
 import { GetCartCheckoutCartSource } from './infrastructure/get-cart-checkout-cart-source';
 import { OperationsSettingsCheckoutSettings } from './infrastructure/operations-settings-checkout-settings';
 import { SchedulingServiceCheckoutScheduling } from './infrastructure/scheduling-service-checkout-scheduling';
@@ -20,11 +23,12 @@ import { SchedulingServiceCheckoutScheduling } from './infrastructure/scheduling
  * Checkout: what joins the cart, scheduling, orders and payments. Live: the days the
  * cart can be fulfilled on (SCH-API-2) and the cart's payment methods (cash on
  * delivery, PAY-API-1's methods route) and placing an order, cash on delivery only
- * (ORD-API-1). Paying (PAY-API-1) still answers NOT_IMPLEMENTED.
+ * (ORD-API-1), with the cart's coupon (CRT-API-3). Paying (PAY-API-1) still answers NOT_IMPLEMENTED.
  */
 @Module({
   imports: [
     CartModule,
+    CouponsModule,
     CustomersModule,
     OrdersModule,
     SchedulingModule,
@@ -41,6 +45,7 @@ import { SchedulingServiceCheckoutScheduling } from './infrastructure/scheduling
       provide: CHECKOUT_SCHEDULING,
       useClass: SchedulingServiceCheckoutScheduling,
     },
+    { provide: CHECKOUT_COUPONS, useClass: RedeemCouponCheckoutCoupons },
     {
       provide: CHECKOUT_SETTINGS,
       useClass: OperationsSettingsCheckoutSettings,
