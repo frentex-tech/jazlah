@@ -7,6 +7,7 @@ import { mapPrismaError } from '@infra/database/map-prisma-error';
 import { OperationsSettingsService } from '@modules/settings';
 import type { CapacityRequest } from './capacity-request.type';
 import type { DayBooking } from './day-booking.type';
+import type { VendorDailyLimits } from './vendor-daily-limits.type';
 
 /**
  * Each vendor's bookings per Riyadh day (table `day_capacities`, SCH-API-2, FR-SCH-04).
@@ -16,8 +17,9 @@ import type { DayBooking } from './day-booking.type';
  * `UPDATE … WHERE booked + n <= limit`; no row changed means the day is full
  * (DAY_FULL). No read-then-write and no lock on a row that may not exist, so two
  * reservations for the last place cannot both succeed. A limit is the day's own, else
- * the operations settings' default. Call `reserve` and `release` inside the
- * transaction that places or cancels the order (`TransactionRunner.run`).
+ * the vendor's daily limit (`vendor_capacities`), else the operations settings'
+ * default. Call `reserve` and `release` inside the transaction that places or cancels
+ * the order (`TransactionRunner.run`).
  */
 @Injectable()
 export class CapacityService {
@@ -33,21 +35,26 @@ export class CapacityService {
     to: CalendarDate,
   ): Promise<Map<CalendarDate, DayBooking>> {
     const rows = await this.query(
-      () => this.db.client.$queryRaw<
-        { date: string; ordersBooked: number; ordersLimit: number | null }[]
-      >`
+      () => this.db.client.$queryRaw<(DayBooking & { date: string })[]>`
         SELECT to_char("date", 'YYYY-MM-DD') AS "date",
-               "orders_booked" AS "ordersBooked", "orders_limit" AS "ordersLimit"
+               "orders_booked" AS "ordersBooked", "carcasses_booked" AS "carcassesBooked",
+               "orders_limit" AS "ordersLimit", "carcasses_limit" AS "carcassesLimit"
         FROM "day_capacities"
         WHERE "vendor_id" = ${vendorId}::uuid
           AND "date" BETWEEN ${from}::date AND ${to}::date`,
     );
-    return new Map(
-      rows.map((row) => [
-        row.date,
-        { ordersBooked: row.ordersBooked, ordersLimit: row.ordersLimit },
-      ]),
+    return new Map(rows.map(({ date, ...booking }) => [date, booking]));
+  }
+
+  /** The vendor's own daily limits (table `vendor_capacities`); both null without a row. */
+  async dailyLimitsOf(vendorId: string): Promise<VendorDailyLimits> {
+    const row = await this.query(() =>
+      this.db.client.vendorCapacity.findUnique({
+        where: { vendorId },
+        select: { ordersPerDay: true, carcassesPerDay: true },
+      }),
     );
+    return row ?? { ordersPerDay: null, carcassesPerDay: null };
   }
 
   /** Takes one order and `carcasses` whole carcasses on the day; DAY_FULL when either would pass its limit. */
@@ -67,8 +74,12 @@ export class CapacityService {
             "carcasses_booked" = "carcasses_booked" + ${carcasses},
             "updated_at" = now()
         WHERE "vendor_id" = ${vendorId}::uuid AND "date" = ${date}::date
-          AND "orders_booked" + 1 <= COALESCE("orders_limit", ${defaultCapacity.ordersPerDay})
-          AND "carcasses_booked" + ${carcasses} <= COALESCE("carcasses_limit", ${defaultCapacity.carcassesPerDay})`,
+          AND "orders_booked" + 1 <= COALESCE("orders_limit",
+            (SELECT "orders_per_day" FROM "vendor_capacities" WHERE "vendor_id" = ${vendorId}::uuid),
+            ${defaultCapacity.ordersPerDay})
+          AND "carcasses_booked" + ${carcasses} <= COALESCE("carcasses_limit",
+            (SELECT "carcasses_per_day" FROM "vendor_capacities" WHERE "vendor_id" = ${vendorId}::uuid),
+            ${defaultCapacity.carcassesPerDay})`,
     );
     if (changed === 0) {
       throw new AppError(ErrorCode.DAY_FULL);

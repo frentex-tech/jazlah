@@ -48,8 +48,8 @@ Which days a customer can choose, and why a day is refused: FR-SCH-03 (cut-off p
 | CLS-02 | closed day, scope delivery | D+1 closed `delivery` | D0 09:00 | days, delivery and pickup | delivery D+1 CLOSED; pickup D+1 open |
 | CLS-03 | closed day, scope pickup | D+1 closed `pickup` | D0 09:00 | days, delivery and pickup | pickup D+1 CLOSED; delivery D+1 open |
 | CLS-04 | choosing a closed day | D+1 closed `pickup` | D0 09:00 | fulfilment pickup D+1 | 409 DAY_NOT_AVAILABLE, `details.reason` CLOSED |
-| CAP-01 | vendor's own day limit reached | day row D+2: limit 2, booked 2 | D0 09:00 | days, pickup; fulfilment D+2 | D+2 FULL; 409 DAY_FULL |
-| CAP-02 | one place left | day row D+2: limit 2, booked 1 | D0 09:00 | days, pickup; fulfilment D+2 | D+2 available; 200 |
+| CAP-01 | vendor's own daily limit reached | `PUT /v1/admin/vendors/{id}/capacity` 2 a day; 2 orders placed on D+2 | D0 09:00 | days, pickup; fulfilment D+2 | D+2 FULL, D+3 available; 409 DAY_FULL |
+| CAP-02 | one place left | `PUT /v1/admin/vendors/{id}/capacity/D+2` limit 2; 1 order placed on D+2 | D0 09:00 | days, pickup; fulfilment D+2 | D+2 available; 200 |
 | CAP-03 | default limit counts placed orders | 1 order a day; customer B chose D0 first | D0 09:00 | customer A places on D0; B reads days, then places | B's D0 FULL; B's placing 409 DAY_FULL |
 | CAP-04 | carcass capacity | default 10 carcasses | D0 09:00 | `CapacityService.reserve` on D+3 with 11, then 10, then 1 | DAY_FULL, reserved, DAY_FULL |
 | CAP-05 | a rejected order frees its day | 1 order a day; an order placed on D+1 | D0 09:00 | vendor moves it to `cancelled`; days, fulfilment D+1 | D+1 FULL before; open and choosable after |
@@ -69,4 +69,3 @@ Which days a customer can choose, and why a day is refused: FR-SCH-03 (cut-off p
 | SCH-API-2, FR-SCH-06 | a day FULL in the days list because of carcasses | `computeCheckoutDays` compares orders only, and `AvailableDaysRequest` carries no carcass count; carcasses are refused only at placing (`CapacityService.reserve`, CAP-04). Every cart has 0 carcasses in Sprint 3 (DECISIONS.md, "Every cart order is `ready_meat`"). |
 | SCH-QA-1 | carcass, cooked, occasion, adha and mixed carts through the cart and the days route | Products carry no order type yet, so every cart is ready meat; these are tested on `SchedulingService` instead (TYP-*, MIX-01). |
 | Sprint 3 contract | a day freed when an unpaid order passes `expiresAt` | Only cash on delivery exists: orders have no `expiresAt` and no payment timeout yet (online payment comes after November 30). The release that exists, a rejected order, is CAP-05. |
-| SCH-DSH-1 | per-vendor capacity set through the admin routes | `/v1/admin/vendors/{id}/capacity` answers NOT_IMPLEMENTED; CAP-01 and CAP-02 write the day row directly. |
