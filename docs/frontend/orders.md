@@ -9,7 +9,7 @@ Money is integer halalas with VAT included. Days are Riyadh `yyyy-MM-dd`, times 
 | Route | Task |
 |---|---|
 | `GET /v1/public/settings/client`, `GET /v1/admin/settings/operations`, `PATCH /v1/admin/settings/operations`, `PUT /v1/admin/settings/operations/pause` | SCH-API-1 (**live**: real answers, same shapes) |
-| `GET /v1/customer/cart`, `DELETE /v1/customer/cart`, `POST /v1/customer/cart/items`, `PATCH /v1/customer/cart/items/{id}`, `DELETE /v1/customer/cart/items/{id}` | CRT-API-1 (**live**: real answers, same shapes; `coupon` stays null until CRT-API-3) |
+| `GET /v1/customer/cart`, `DELETE /v1/customer/cart`, `POST /v1/customer/cart/items`, `PATCH /v1/customer/cart/items/{id}`, `DELETE /v1/customer/cart/items/{id}` | CRT-API-1 (**live**: real answers, same shapes; `coupon` filled since CRT-API-3) |
 | `POST /v1/customer/cart/merge` | CRT-API-1, after November 30 (still 501) |
 | `PATCH /v1/customer/cart/fulfilment`, `GET /v1/customer/checkout/days` | SCH-API-2 (**live**: real answers, same shapes. Sprint 3: every cart counts as ready meat; pickup follows the operations settings, so days never answer `VENDOR_CLOSED`, and the pickup point's `hours` is null) |
 | `GET /v1/admin/vendors/{id}/capacity`, `PUT /v1/admin/vendors/{id}/capacity`, `PUT /v1/admin/vendors/{id}/capacity/{date}`, `DELETE /v1/admin/vendors/{id}/capacity/{date}` | SCH-API-2, after November 30 (still 501) |
@@ -19,7 +19,7 @@ Money is integer halalas with VAT included. Days are Riyadh `yyyy-MM-dd`, times 
 | `POST /v1/customer/orders` | ORD-API-1 (**live**, cash on delivery only: see "Paying") |
 | `POST /v1/vendor/orders/{id}/transition`, `POST /v1/admin/orders/{id}/transition` | ORD-API-2 (**live**: state-machine guarded, with history and after-commit event) |
 | `GET /v1/customer/orders`, `GET /v1/customer/orders/{id}`, `GET /v1/vendor/orders`, `GET /v1/vendor/orders/{id}`, `GET /v1/admin/orders`, `GET /v1/admin/orders/{id}` | ORD-API-3 |
-| `POST /v1/customer/cart/coupon`, `DELETE /v1/customer/cart/coupon`, `GET /v1/admin/coupons`, `POST /v1/admin/coupons`, `GET /v1/admin/coupons/{id}`, `PATCH /v1/admin/coupons/{id}`, `GET /v1/admin/coupons/{id}/usage` | CRT-API-3 |
+| `POST /v1/customer/cart/coupon`, `DELETE /v1/customer/cart/coupon`, `GET /v1/admin/coupons`, `POST /v1/admin/coupons`, `GET /v1/admin/coupons/{id}`, `PATCH /v1/admin/coupons/{id}`, `GET /v1/admin/coupons/{id}/usage` | CRT-API-3 (**live**: real answers, same shapes) |
 
 Not in Sprint 3: customer cancellation and admin cancellation/refund (CAN-API-1, Sprint 4), rescheduling (DLV-API-1), and the payment timeout job, payment webhook and late-capture handling. Rejecting a COD order under review is a move: the vendor or admin sends `{ "to": "cancelled", "note": "<reason>" }` to its transition route. The note is required; it is saved as both the history note and `cancelReason`.
 
@@ -54,6 +54,7 @@ Not in Sprint 3: customer cancellation and admin cancellation/refund (CAN-API-1,
 - One store per cart: another store's product is CART_VENDOR_MISMATCH (`details.vendorName`) until sent again with `replaceCart: true`.
 - The ids it takes: `sizeId` (`sizes[].id`), `cuttingStyleId` (`cuttings[].cuttingStyleId`), `packaging` (the enum value), `exclusionItemIds` (`exclusions[].id`). Refusals follow the catalog's price function, in its order (see [catalog.md](catalog.md)).
 - `issues` on a line block checkout: `PRICE_CHANGED` (PATCH the line with the same quantity to accept) and `ITEM_UNAVAILABLE` (remove it). A coupon that stopped applying is simply absent.
+- Coupons (CRT-API-3): one per cart; the code in any case, answered upper case. A scoped coupon discounts only its stores' and categories' lines; percent rounds down to the halala and stops at `maxDiscountHalalas`; fixed stops at the eligible lines' total; never the delivery fee. A coupon checked on the cart is checked again when the order is placed: if it stopped applying since, placing answers its coupon code (back to the cart, which no longer shows it); if two orders race for its last use, one answers COUPON_LIMIT_REACHED. A cancelled order gives its use back. Demo codes on a seeded database: `JAZLA10` (10%, at most 50 SAR) and `FIX20` (20 SAR).
 - Minimum order: compared with the subtotal before the discount; `minOrderRemainingHalalas`; `canCheckout`.
 - Guest merge after sign-in: `POST /v1/customer/cart/merge` with a `mergeId` made once per guest cart; repeating it answers the first result.
 

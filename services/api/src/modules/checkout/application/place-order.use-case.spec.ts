@@ -51,6 +51,8 @@ function cart(overrides: Partial<PricedCart> = {}): PricedCart {
     vendorName: { ar: 'م', en: 'S' },
     lines: [line('l1')],
     subtotal: Money.of(194_000),
+    coupon: null,
+    couponRefusal: null,
     discount: Money.zero(),
     deliveryFee: Money.of(2_500),
     total: Money.of(196_500),
@@ -81,6 +83,7 @@ type Setup = Readonly<{
   dayError: AppError | null;
   reserveError: AppError | null;
   accountError: AppError | null;
+  redeemError: AppError | null;
 }>;
 
 function build(setup: Partial<Setup> = {}) {
@@ -94,6 +97,7 @@ function build(setup: Partial<Setup> = {}) {
     dayError: null,
     reserveError: null,
     accountError: null,
+    redeemError: null,
     ...setup,
   };
   const outcomes = new Map<string, unknown>();
@@ -102,6 +106,7 @@ function build(setup: Partial<Setup> = {}) {
   const reserved: unknown[] = [];
   let cleared = 0;
   const calls: string[] = [];
+  const redeemed: unknown[] = [];
   const useCase = new PlaceOrderUseCase(
     { run: <T>(work: () => Promise<T>) => work() },
     {
@@ -235,12 +240,22 @@ function build(setup: Partial<Setup> = {}) {
     {
       execute: (_user, id) => Promise.resolve({ id } as Order),
     },
+    {
+      redeem: (redemption) => {
+        calls.push('redeem');
+        redeemed.push(redemption);
+        return s.redeemError === null
+          ? Promise.resolve()
+          : Promise.reject(s.redeemError);
+      },
+    },
   );
   return {
     useCase,
     created,
     transitioned,
     reserved,
+    redeemed,
     calls,
     cleared: () => cleared,
   };
@@ -502,5 +517,75 @@ describe('PlaceOrderUseCase', () => {
     await code(useCase.execute(USER, KEY, BODY));
 
     expect(reserved).toHaveLength(0);
+  });
+
+  describe('the coupon (CRT-API-3)', () => {
+    const withCoupon = cart({
+      coupon: { code: 'JAZLA10', discount: Money.of(19_400) },
+      discount: Money.of(19_400),
+      total: Money.of(177_100),
+    });
+
+    it('passes the discount and code into the order and records the use for the new order', async () => {
+      const { useCase, created, redeemed, cleared } = build({
+        cart: withCoupon,
+      });
+
+      await useCase.execute(USER, KEY, BODY);
+
+      expect(created).toEqual([
+        expect.objectContaining({
+          discount: Money.of(19_400),
+          couponCode: 'JAZLA10',
+        }),
+      ]);
+      expect(redeemed).toEqual([
+        {
+          code: 'JAZLA10',
+          userId: USER,
+          orderId: 'order-1',
+          discount: Money.of(19_400),
+        },
+      ]);
+      expect(cleared()).toBe(1);
+    });
+
+    it('records no use without a coupon', async () => {
+      const { useCase, created, redeemed } = build();
+
+      await useCase.execute(USER, KEY, BODY);
+
+      expect(created).toEqual([
+        expect.objectContaining({ discount: Money.zero(), couponCode: null }),
+      ]);
+      expect(redeemed).toEqual([]);
+    });
+
+    it('refuses a coupon that stopped applying with its code, after the minimum, before taking capacity', async () => {
+      const { useCase, created, reserved } = build({
+        cart: cart({
+          couponRefusal: new AppError(ErrorCode.COUPON_EXPIRED),
+        }),
+      });
+
+      expect(await code(useCase.execute(USER, KEY, BODY))).toEqual({
+        code: ErrorCode.COUPON_EXPIRED,
+        details: undefined,
+      });
+      expect(reserved).toEqual([]);
+      expect(created).toEqual([]);
+    });
+
+    it('fails the placement when the use is refused under the lock (the transaction rolls the order back)', async () => {
+      const { useCase, cleared } = build({
+        cart: withCoupon,
+        redeemError: new AppError(ErrorCode.COUPON_LIMIT_REACHED),
+      });
+
+      expect(await code(useCase.execute(USER, KEY, BODY))).toMatchObject({
+        code: ErrorCode.COUPON_LIMIT_REACHED,
+      });
+      expect(cleared()).toBe(0);
+    });
   });
 });

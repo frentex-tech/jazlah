@@ -8,6 +8,7 @@ import type { CartCatalog } from '../ports/cart-catalog.port';
 /** One product the fake catalog prices: its store, unit price and any refusals. */
 type FakeProduct = {
   vendorId: string;
+  categoryId: string;
   unitPriceHalalas: number;
   refusals: LineRefusal[];
   fulfilment: LineFulfilment;
@@ -20,6 +21,7 @@ export class FakeCartCatalog implements CartCatalog {
   set(productId: string, product: Partial<FakeProduct>): void {
     this.products.set(productId, {
       vendorId: 'vendor-1',
+      categoryId: 'category-1',
       unitPriceHalalas: 10_000,
       refusals: [],
       fulfilment: 'both',
@@ -39,6 +41,7 @@ export class FakeCartCatalog implements CartCatalog {
             unitPrice: Money.zero(),
             refusals: ['PRODUCT_UNAVAILABLE'],
             vendorId: null,
+            categoryId: null,
             display: null,
             imageUrl: null,
             fulfilment: null,
@@ -51,6 +54,7 @@ export class FakeCartCatalog implements CartCatalog {
               : Money.zero(),
           refusals: product.refusals,
           vendorId: product.vendorId,
+          categoryId: product.categoryId,
           display: {
             vendorName: { ar: product.vendorId, en: product.vendorId },
             name: { ar: item.productId, en: item.productId },

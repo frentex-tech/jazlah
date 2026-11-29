@@ -19,6 +19,8 @@ import type { LineDisplay } from './line-display.type';
  *   99 it is VALIDATION_FAILED on `quantity` (`max`), nothing changed.
  * - **The accepted price.** Adding or changing a line takes today's price: that is how a
  *   customer accepts a changed price.
+ * - **One coupon**, kept by its code and checked whenever the cart is priced; an
+ *   empty cart has none.
  * - An empty cart has no store and no fulfilment; replacing the store drops the
  *   fulfilment too (another store's days differ). The fulfilment is set only after the
  *   checks of `SetCartFulfilmentUseCase`.
@@ -30,6 +32,7 @@ export class Cart {
     private storeId: string | null,
     private items: CartLine[],
     private chosen: CartFulfilment | null,
+    private coupon: string | null,
   ) {}
 
   /** A cart as saved. */
@@ -39,13 +42,14 @@ export class Cart {
     vendorId: string | null,
     lines: readonly CartLine[],
     fulfilment: CartFulfilment | null = null,
+    couponCode: string | null = null,
   ): Cart {
-    return new Cart(id, userId, vendorId, [...lines], fulfilment);
+    return new Cart(id, userId, vendorId, [...lines], fulfilment, couponCode);
   }
 
   /** The cart of a customer who has none yet. */
   static empty(userId: string): Cart {
-    return new Cart(null, userId, null, [], null);
+    return new Cart(null, userId, null, [], null, null);
   }
 
   /**
@@ -74,6 +78,24 @@ export class Cart {
   /** Null until chosen. */
   get fulfilment(): CartFulfilment | null {
     return this.chosen;
+  }
+
+  /** The applied coupon's code, upper case; null for none. Checked whenever the cart is priced. */
+  get couponCode(): string | null {
+    return this.coupon;
+  }
+
+  /** Applies the coupon `code` (upper case), replacing any; CART_EMPTY for an empty cart. The caller checks it applies. */
+  applyCoupon(code: string): void {
+    if (this.items.length === 0) {
+      throw new AppError(ErrorCode.CART_EMPTY);
+    }
+    this.coupon = code;
+  }
+
+  /** Removes the coupon; none applied changes nothing. */
+  removeCoupon(): void {
+    this.coupon = null;
   }
 
   /** Sets the fulfilment the caller checked; CART_EMPTY for an empty cart. */
@@ -155,6 +177,7 @@ export class Cart {
     if (this.items.length === 0) {
       this.storeId = null;
       this.chosen = null;
+      this.coupon = null;
     }
   }
 
@@ -163,6 +186,7 @@ export class Cart {
     this.items = [];
     this.storeId = null;
     this.chosen = null;
+    this.coupon = null;
   }
 
   /** The line `lineId`, or NOT_FOUND. */

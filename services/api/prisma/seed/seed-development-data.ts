@@ -6,6 +6,7 @@ import { grantAllPanelsAccess } from './grant-all-panels-access';
 import { grantDevelopmentStaffAccess } from './grant-development-staff-access';
 import { pickId } from './pick-id';
 import type { SeedContext } from './seed-context.type';
+import { seedCoupons } from './seed-coupons';
 import { seedCoverageZones } from './seed-coverage-zones';
 import { seedCustomers } from './seed-customers';
 import { seedProducts } from './seed-products';
@@ -16,7 +17,7 @@ import { seedVendors } from './seed-vendors';
  * The whole development seed, in dependency order: the platform vendor (exactly as
  * `pnpm vendor:create-platform` creates it, through its use case), the users, the
  * admin and kitchen access, the admin lists, the applications and partner vendors, the
- * products, the customers, the sample coverage zone. Every step creates only what is missing and never deletes a
+ * products, the customers, the sample coverage zone, the demo coupons. Every step creates only what is missing and never deletes a
  * row, so running it again changes nothing. The one update: re-granting the development
  * admin re-activates that admin access if it was deactivated (grantAdminAccess).
  */
@@ -51,4 +52,5 @@ export async function seedDevelopmentData(
   await seedProducts(context, vendorIds, ownerIds, adminId);
   await seedCustomers(context, users);
   await seedCoverageZones(context);
+  await seedCoupons(context);
 }

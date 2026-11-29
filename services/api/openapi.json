@@ -12118,7 +12118,7 @@
     },
     "/v1/customer/cart/coupon": {
       "post": {
-        "description": "Customer app, cart \"coupon code\". Replaces any coupon applied. Refusals: COUPON_NOT_FOUND (unknown or switched off), COUPON_EXPIRED, COUPON_NOT_APPLICABLE (not started yet, or not for this store or these products), COUPON_MIN_ORDER (`details.minOrderHalalas`), COUPON_LIMIT_REACHED (in all or for this customer); CART_EMPTY for an empty cart. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message). Until CRT-API-3 lands: NOT_IMPLEMENTED.",
+        "description": "Customer app, cart \"coupon code\". Replaces any coupon applied. Refusals: COUPON_NOT_FOUND (unknown or switched off), COUPON_EXPIRED, COUPON_NOT_APPLICABLE (not started yet, or not for this store or these products), COUPON_MIN_ORDER (`details.minOrderHalalas`), COUPON_LIMIT_REACHED (in all or for this customer); CART_EMPTY for an empty cart. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message).",
         "operationId": "customerApplyCoupon",
         "parameters": [],
         "requestBody": {
@@ -12212,16 +12212,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -12244,7 +12234,7 @@
         ]
       },
       "delete": {
-        "description": "Customer app, cart. Removing none changes nothing. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message). Until CRT-API-3 lands: NOT_IMPLEMENTED.",
+        "description": "Customer app, cart. Removing none changes nothing. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message).",
         "operationId": "customerRemoveCoupon",
         "parameters": [],
         "responses": {
@@ -12300,16 +12290,6 @@
           },
           "500": {
             "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12470,7 +12450,7 @@
     },
     "/v1/admin/coupons": {
       "get": {
-        "description": "Admin dashboard, marketing, coupons list: newest first, by state or part of the code. Until CRT-API-3 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, marketing, coupons list: newest first, by state or part of the code.",
         "operationId": "adminListCoupons",
         "parameters": [
           {
@@ -12584,16 +12564,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -12616,7 +12586,7 @@
         ]
       },
       "post": {
-        "description": "Admin dashboard, new coupon form. COUPON_CODE_TAKEN for a code in use, in any case. Until CRT-API-3 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, new coupon form. COUPON_CODE_TAKEN for a code in use, in any case.",
         "operationId": "adminCreateCoupon",
         "parameters": [],
         "requestBody": {
@@ -12700,16 +12670,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -12734,7 +12694,7 @@
     },
     "/v1/admin/coupons/{id}": {
       "get": {
-        "description": "Admin dashboard, coupon form. NOT_FOUND for an unknown coupon. Until CRT-API-3 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, coupon form. NOT_FOUND for an unknown coupon.",
         "operationId": "adminGetCoupon",
         "parameters": [
           {
@@ -12820,16 +12780,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -12852,7 +12802,7 @@
         ]
       },
       "patch": {
-        "description": "Admin dashboard, coupon form \"save\" and \"switch off\" (`{ isActive: false }`): only the fields sent change. COUPON_CODE_TAKEN; NOT_FOUND. Until CRT-API-3 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, coupon form \"save\" and \"switch off\" (`{ isActive: false }`): only the fields sent change. COUPON_CODE_TAKEN; NOT_FOUND.",
         "operationId": "adminUpdateCoupon",
         "parameters": [
           {
@@ -12958,16 +12908,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -12992,7 +12932,7 @@
     },
     "/v1/admin/coupons/{id}/usage": {
       "get": {
-        "description": "Admin dashboard, coupon detail. NOT_FOUND for an unknown coupon. Until CRT-API-3 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, coupon detail. NOT_FOUND for an unknown coupon.",
         "operationId": "adminGetCouponUsage",
         "parameters": [
           {
@@ -13070,16 +13010,6 @@
           },
           "500": {
             "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
             "content": {
               "application/json": {
                 "schema": {

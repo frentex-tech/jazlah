@@ -14,6 +14,9 @@ export interface CartRepository {
    */
   lockForWrite(userId: string): Promise<Cart>;
 
+  /** Removes the coupon `code` from the customer's cart if it is still the one applied (it stopped applying). */
+  dropCoupon(userId: string, code: string): Promise<void>;
+
   /** Saves the cart's store and lines: new lines added, changed ones updated, missing ones deleted. */
   save(cart: Cart): Promise<void>;
 }

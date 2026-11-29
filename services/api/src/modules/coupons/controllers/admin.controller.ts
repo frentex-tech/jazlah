@@ -19,7 +19,10 @@ import { ApiErrorResponses } from '@common/decorators/api-error-responses.decora
 import { BEARER_AUTH_SCHEME } from '@common/decorators/bearer-auth.constants';
 import { IdParamDto } from '@common/dto/id-param.dto';
 import { ErrorCode } from '@common/errors/error-code.enum';
-import { notImplemented } from '@common/errors/not-implemented';
+import { toNextCursor } from '@common/pagination/to-next-cursor';
+import { toPageRequest } from '@common/pagination/to-page-request';
+import type { AuthenticatedUser } from '@common/auth/authenticated-user.type';
+import { CurrentUser } from '@common/decorators/current-user.decorator';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import { CouponPageResponseDto } from '../dto/coupon-page-response.dto';
 import { CouponResponseDto } from '../dto/coupon-response.dto';
@@ -27,20 +30,26 @@ import { CouponUsageResponseDto } from '../dto/coupon-usage-response.dto';
 import { CreateCouponDto } from '../dto/create-coupon.dto';
 import { ListCouponsQueryDto } from '../dto/list-coupons-query.dto';
 import { UpdateCouponDto } from '../dto/update-coupon.dto';
+import { CouponsService } from '../coupons.service';
+import { toCouponChanges } from '../to-coupon-changes';
+import { toNewCoupon } from '../to-new-coupon';
+import { toCouponResponse } from '../to-coupon-response';
 
 /**
- * Coupons (CRT-API-3); every change is audited. Every operation answers NOT_IMPLEMENTED (501) until its task lands; the shapes are the contract.
+ * Coupons (CRT-API-3): the admin dashboard's list, form and usage; every change is audited (CouponsService).
  */
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @Controller('admin')
 export class AdminCouponsController {
+  constructor(private readonly coupons: CouponsService) {}
+
   @Get('coupons')
   @ApiTags(API_TAGS.adminCoupons.name)
   @ApiOperation({
     operationId: 'adminListCoupons',
     summary: 'Coupons',
     description:
-      'Admin dashboard, marketing, coupons list: newest first, by state or part of the code. Until CRT-API-3 lands: NOT_IMPLEMENTED.',
+      'Admin dashboard, marketing, coupons list: newest first, by state or part of the code.',
   })
   @ApiOkResponse({
     type: CouponPageResponseDto,
@@ -48,14 +57,20 @@ export class AdminCouponsController {
   })
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
-    ErrorCode.NOT_IMPLEMENTED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
-  listCoupons(
+  async listCoupons(
     @Query() query: ListCouponsQueryDto,
   ): Promise<CouponPageResponseDto> {
-    return notImplemented('CRT-API-3', query);
+    const page = await this.coupons.list(
+      { status: query.status, q: query.q },
+      toPageRequest(query),
+    );
+    return {
+      items: page.items.map(toCouponResponse),
+      nextCursor: toNextCursor(page),
+    };
   }
 
   @Post('coupons')
@@ -64,7 +79,7 @@ export class AdminCouponsController {
     operationId: 'adminCreateCoupon',
     summary: 'Create a coupon',
     description:
-      'Admin dashboard, new coupon form. COUPON_CODE_TAKEN for a code in use, in any case. Until CRT-API-3 lands: NOT_IMPLEMENTED.',
+      'Admin dashboard, new coupon form. COUPON_CODE_TAKEN for a code in use, in any case.',
   })
   @ApiCreatedResponse({
     type: CouponResponseDto,
@@ -74,12 +89,16 @@ export class AdminCouponsController {
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.COUPON_CODE_TAKEN,
     ErrorCode.TRANSACTION_CONFLICT,
-    ErrorCode.NOT_IMPLEMENTED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
-  createCoupon(@Body() body: CreateCouponDto): Promise<CouponResponseDto> {
-    return notImplemented('CRT-API-3', body);
+  async createCoupon(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() body: CreateCouponDto,
+  ): Promise<CouponResponseDto> {
+    return toCouponResponse(
+      await this.coupons.create(toNewCoupon(body), user.userId),
+    );
   }
 
   @Get('coupons/:id')
@@ -88,7 +107,7 @@ export class AdminCouponsController {
     operationId: 'adminGetCoupon',
     summary: 'One coupon',
     description:
-      'Admin dashboard, coupon form. NOT_FOUND for an unknown coupon. Until CRT-API-3 lands: NOT_IMPLEMENTED.',
+      'Admin dashboard, coupon form. NOT_FOUND for an unknown coupon.',
   })
   @ApiOkResponse({
     type: CouponResponseDto,
@@ -97,12 +116,11 @@ export class AdminCouponsController {
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
-    ErrorCode.NOT_IMPLEMENTED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
-  getCoupon(@Param() params: IdParamDto): Promise<CouponResponseDto> {
-    return notImplemented('CRT-API-3', params);
+  async getCoupon(@Param() params: IdParamDto): Promise<CouponResponseDto> {
+    return toCouponResponse(await this.coupons.get(params.id));
   }
 
   @Patch('coupons/:id')
@@ -111,7 +129,7 @@ export class AdminCouponsController {
     operationId: 'adminUpdateCoupon',
     summary: 'Change a coupon',
     description:
-      'Admin dashboard, coupon form "save" and "switch off" (`{ isActive: false }`): only the fields sent change. COUPON_CODE_TAKEN; NOT_FOUND. Until CRT-API-3 lands: NOT_IMPLEMENTED.',
+      'Admin dashboard, coupon form "save" and "switch off" (`{ isActive: false }`): only the fields sent change. COUPON_CODE_TAKEN; NOT_FOUND.',
   })
   @ApiOkResponse({
     type: CouponResponseDto,
@@ -122,15 +140,17 @@ export class AdminCouponsController {
     ErrorCode.NOT_FOUND,
     ErrorCode.COUPON_CODE_TAKEN,
     ErrorCode.TRANSACTION_CONFLICT,
-    ErrorCode.NOT_IMPLEMENTED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
-  updateCoupon(
+  async updateCoupon(
+    @CurrentUser() user: AuthenticatedUser,
     @Param() params: IdParamDto,
     @Body() body: UpdateCouponDto,
   ): Promise<CouponResponseDto> {
-    return notImplemented('CRT-API-3', params, body);
+    return toCouponResponse(
+      await this.coupons.update(params.id, toCouponChanges(body), user.userId),
+    );
   }
 
   @Get('coupons/:id/usage')
@@ -139,7 +159,7 @@ export class AdminCouponsController {
     operationId: 'adminGetCouponUsage',
     summary: 'How a coupon was used',
     description:
-      'Admin dashboard, coupon detail. NOT_FOUND for an unknown coupon. Until CRT-API-3 lands: NOT_IMPLEMENTED.',
+      'Admin dashboard, coupon detail. NOT_FOUND for an unknown coupon.',
   })
   @ApiOkResponse({
     type: CouponUsageResponseDto,
@@ -148,11 +168,17 @@ export class AdminCouponsController {
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
-    ErrorCode.NOT_IMPLEMENTED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
-  getCouponUsage(@Param() params: IdParamDto): Promise<CouponUsageResponseDto> {
-    return notImplemented('CRT-API-3', params);
+  async getCouponUsage(
+    @Param() params: IdParamDto,
+  ): Promise<CouponUsageResponseDto> {
+    const usage = await this.coupons.usage(params.id);
+    return {
+      uses: usage.uses,
+      distinctCustomers: usage.distinctCustomers,
+      totalDiscountHalalas: usage.totalDiscount.halalas,
+    };
   }
 }

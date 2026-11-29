@@ -13,7 +13,7 @@ import type { PricedCartLine } from './priced-cart-line.type';
  *
  * - a line is available when its quote has no refusal; otherwise ITEM_UNAVAILABLE;
  * - an available line whose price today differs from the accepted one: PRICE_CHANGED;
- * - subtotal = Σ accepted unit price × quantity; discount 0 (coupons: CRT-API-3);
+ * - subtotal = Σ accepted unit price × quantity; discount 0 (the coupon: `withCoupon`);
  *   total = subtotal − discount + delivery fee; VAT = round half up of total × 15 / 115;
  * - the minimum compares the subtotal before any discount;
  * - checkout needs lines, no issue and the minimum reached.
@@ -67,6 +67,8 @@ export function priceCart(
       null,
     lines,
     subtotal,
+    coupon: null,
+    couponRefusal: null,
     discount,
     deliveryFee,
     total,

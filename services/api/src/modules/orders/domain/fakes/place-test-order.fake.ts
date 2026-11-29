@@ -69,6 +69,8 @@ export function placeTestOrder(
       hours: null,
     },
     deliveryFee: Money.zero(),
+    discount: Money.zero(),
+    couponCode: null,
     paymentMethod: options.paymentMethod ?? 'cod',
     notes: null,
     carcasses: 0,

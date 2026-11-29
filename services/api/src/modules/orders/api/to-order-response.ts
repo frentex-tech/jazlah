@@ -9,7 +9,7 @@ import type { OrderItemResponseDto } from './dto/order-item-response.dto';
 
 /**
  * An order as the apps read it (`OrderResponseDto`), from what was saved when it was
- * placed. Sprint 3 holds no payment record (cash on delivery makes none), no coupon, no
+ * placed. Sprint 3 holds no payment record (cash on delivery makes none), no
  * expiry and no refund, so those parts are empty; the moves a caller may make
  * (`allowedTransitions`) come with the state machine (ORD-API-2).
  */
@@ -47,7 +47,7 @@ export function toOrderResponse(
     discountHalalas: order.discount.halalas,
     deliveryFeeHalalas: order.deliveryFee.halalas,
     vatHalalas: order.vat.halalas,
-    couponCode: null,
+    couponCode: order.couponCode,
     notes: order.notes,
     cancelReason: order.cancelReason,
     expiresAt: null,

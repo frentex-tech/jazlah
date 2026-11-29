@@ -15,6 +15,9 @@ model Cart {
   fulfilmentAddressId String?           @map("fulfilment_address_id") @db.Uuid
   /// Null until a fulfilment is chosen: the Riyadh calendar day.
   fulfilmentDate      DateTime?         @map("fulfilment_date") @db.Date
+  /// Null when no coupon is applied: its code, upper case (a plain code, checked whenever
+  /// the cart is priced; one that stopped applying is set back to null).
+  couponCode          String?           @map("coupon_code")
   createdAt           DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt           DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
   user                User              @relation(fields: [userId], references: [id], onDelete: Cascade)

@@ -29,6 +29,7 @@ export const CartMapper = {
         display: LINE_DISPLAY_SCHEMA.parse(item.display),
       })),
       CartMapper.toFulfilment(row),
+      row.couponCode,
     );
   },
 

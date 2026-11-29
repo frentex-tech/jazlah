@@ -7,6 +7,7 @@ import { STORED_PRODUCT_CONTENT } from '@modules/catalog/infrastructure/stored-p
 import { isGeoJsonPolygon } from '@infra/database/is-geo-json-polygon';
 import { isPointInPolygon } from '@infra/database/is-point-in-polygon';
 import { SEED_CATEGORIES } from './data/categories.constants';
+import { SEED_COUPONS } from './data/coupons.constants';
 import { SEED_COVERAGE_ZONES } from './data/coverage-zones.constants';
 import { SEED_CUSTOMERS } from './data/customers.constants';
 import { SEED_CUTTING_STYLES } from './data/cutting-styles.constants';
@@ -416,6 +417,19 @@ describe('the seed data', () => {
       );
 
       expect(covered.filter((each) => !each)).toHaveLength(1);
+    });
+  });
+
+  describe('coupons', () => {
+    it('has unique upper-case codes the admin form accepts, and valid values', () => {
+      expect(unique(SEED_COUPONS.map((coupon) => coupon.code))).toBe(true);
+      for (const coupon of SEED_COUPONS) {
+        expect(coupon.code).toMatch(/^[A-Z0-9_-]{3,32}$/);
+        expect(coupon.value).toBeGreaterThanOrEqual(1);
+        expect(coupon.value).toBeLessThanOrEqual(
+          coupon.type === 'percent' ? 100 : 10_000_000,
+        );
+      }
     });
   });
 });
