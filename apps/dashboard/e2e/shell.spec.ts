@@ -65,3 +65,33 @@ test('the vendor application address stays outside the staff shell for visitors'
   await expect(page.getByRole('heading', { name: 'انضم كتاجر' })).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'القائمة الرئيسية' })).toHaveCount(0);
 });
+
+test('an English browser still opens the Arabic sign-in, and the switch there opens English', async ({ browser }) => {
+  const context = await browser.newContext({ locale: 'en-US', extraHTTPHeaders: { 'Accept-Language': 'en-US,en;q=0.9' } });
+  const page = await context.newPage();
+  await page.goto('/login');
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+  await page.getByRole('button', { name: 'اللغة: English' }).click();
+  await expect(page).toHaveURL(/\/en\/login$/);
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+  await context.close();
+});
+
+test('the top-bar switch keeps the page, the query and the session, and the choice is remembered', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  await page.goto('/admin/orders?status=new');
+  await page.getByRole('button', { name: 'اللغة: English' }).click();
+  await expect(page).toHaveURL(/\/en\/admin\/orders\?status=new$/);
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+  // A return visit without the prefix stays English.
+  await page.goto('/admin/orders');
+  await expect(page).toHaveURL(/\/en\/admin\/orders$/);
+  await page.getByRole('button', { name: 'Language: العربية' }).click();
+  await expect(page).toHaveURL(/\/admin\/orders$/);
+  await expect(page).not.toHaveURL(/\/en\//);
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await page.goto('/admin/orders');
+  await expect(page).toHaveURL(/\/admin\/orders$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+});

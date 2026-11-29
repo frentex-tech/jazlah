@@ -1,5 +1,6 @@
 import { Bell, MagnifyingGlass, User } from '@phosphor-icons/react/dist/ssr';
 import { getTranslations } from 'next-intl/server';
+import { LocaleSwitch } from './locale-switch';
 
 // Figma DS «Top bar» (16:1239): search on the start side, user and notifications on the end side.
 export async function TopBar({ userName, extra }: { userName: string; extra?: React.ReactNode }) {
@@ -17,6 +18,7 @@ export async function TopBar({ userName, extra }: { userName: string; extra?: Re
       </label>
       <div className="flex items-center gap-s12">
         {extra}
+        <LocaleSwitch />
         {/* Figma shows the name's first letter; the API has no staff name yet (see README, API gaps). */}
         <span aria-hidden className="flex size-9 items-center justify-center rounded-pill bg-brand text-gold-light">
           <User size={18} weight="fill" />

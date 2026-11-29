@@ -1,6 +1,7 @@
 import { ChartLineUp, ListChecks, LockSimple } from '@phosphor-icons/react/dist/ssr';
 import { getTranslations } from 'next-intl/server';
 import Image from 'next/image';
+import { LocaleSwitch } from '@/components/shell/locale-switch';
 import type { Session } from '@/lib/session';
 
 const photo: Record<Session, string> = { admin: '/login/admin.jpg', vendor: '/login/vendor.jpg', kitchen: '/login/vendor.jpg', customer: '/login/vendor.jpg' };
@@ -16,7 +17,10 @@ export async function LoginLayout({ panel, children }: { panel: Session; childre
   ];
   return (
     <div className="flex min-h-screen bg-bg">
-      <main className="flex flex-1 items-center justify-center px-20 py-16">
+      <main className="relative flex flex-1 items-center justify-center px-20 py-16">
+        <div className="absolute start-s24 top-s24">
+          <LocaleSwitch />
+        </div>
         <div className="flex flex-col items-center gap-s24">
           <div className="flex flex-col items-center gap-s4">
             <Image src="/logo-jazla-on-light.svg" alt="JAZLA" width={61} height={60} priority />
