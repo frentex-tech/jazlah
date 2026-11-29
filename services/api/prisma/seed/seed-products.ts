@@ -48,7 +48,7 @@ async function seedProduct(
   const { db, transactions, tally } = context;
   const id = seedId(`product:${product.key}`);
   const files = Array.from({ length: product.images }, (_, position) =>
-    productImageFile(product, position, people.ownerId),
+    productImageFile(product, index, position, people.ownerId),
   );
   // Storage first, outside the transaction (database.md, Transactions).
   for (const file of files) {
