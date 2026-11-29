@@ -17,8 +17,10 @@ import { seedTime } from './seed-time';
  * client uploads, straight to its final key: the seed is the system, so the staging
  * copy and check of MediaService.confirmUpload are skipped, but the same checks are made
  * here first (the type read from the bytes, the purpose's types and size). The upload is
- * skipped when an object of the same size and type is already there, and the row is
- * created only when its id is free: running it again changes nothing. Call it outside
+ * skipped when an object of the same size and type is already there, the row is
+ * created only when its id is free and updated only when its bucket, size, type or file
+ * name differs from the file's: running it again changes nothing, and a changed file
+ * replaces the old one in place (same id and key). Call it outside
  * any transaction (it calls the storage).
  */
 export async function ensureSeedFile(
@@ -92,10 +94,23 @@ export async function ensureSeedFile(
     skipDuplicates: true,
   });
   context.tally.one('media', count === 1);
-  // A row made while storage was disabled names the placeholder bucket: point it at the real one.
+  // A row made while storage was disabled names the placeholder bucket, and a row from
+  // an earlier version of the file (the seed's colour PNGs) its old size and type: bring
+  // it in line with the object.
+  const current = {
+    bucket: location.bucket,
+    sizeBytes: file.bytes.length,
+    detectedContentType: detected,
+    originalFileName: file.fileName,
+  };
   await context.db.client.media.updateMany({
-    where: { id: file.id, bucket: { not: location.bucket } },
-    data: { bucket: location.bucket },
+    where: {
+      id: file.id,
+      OR: Object.entries(current).map(([field, value]) => ({
+        [field]: { not: value },
+      })),
+    },
+    data: current,
   });
 }
 

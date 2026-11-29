@@ -59,7 +59,8 @@ prisma/
                                20261128140000_order_state_machine (saved address reference, cancel reason)
   seed/                       pnpm db:seed (and `prisma db seed`): development data for the frontends, idempotent,
                               refuses production. seed.ts (entry), seed.module.ts, one step per file (seed-vendors.ts,
-                              seed-products.ts…), placeholder PNG and PDF encoders, data/ (*.constants.ts data sets,
+                              seed-products.ts…), placeholder PNG and PDF encoders, assets/ (the design photos, copied beside
+                              dist-seed/ by the Dockerfile), data/ (*.constants.ts data sets,
                               their types). Outside src/: never in dist/; linted, type-checked and unit-tested with
                               the rest (seed-data.spec.ts checks the data against the schema's constraints)
 src/
