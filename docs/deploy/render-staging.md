@@ -33,7 +33,7 @@
 - **قاعدة البيانات (Neon) مش بتنتهي**، بس بتنام بعد 5 دقايق من غير استخدام، وبتصحى في ثواني. حدّها 1 جيجا و100 «CU-hour» في الشهر (حوالي 400 ساعة تشغيل بأصغر حجم). لو الساعات خلصت، بتقف لأول الشهر.
 - **Redis (Upstash) حدّه 500 ألف أمر في الشهر.** عشان كده الشغل اللي في الخلفية (الطوابير) **مقفول** على التجربة: لو اشتغل، لوحده هيخلّص الحد في أقل من أسبوع. حدود المحاولات شغالة عادي. لو الحد خلص، الـAPI ممكن يرجّع أخطاء لحد أول الشهر. متابعة الاستهلاك في الخطوة 8.
 - مفيش نسخ احتياطي للبيانات. دي نسخة تجربة، متحطش فيها بيانات حقيقية.
-- **رفع الصور والملفات متوقف** لحد ما تعمل حساب AWS (الخطوة 7). باقي كل حاجة شغالة. أي محاولة رفع بترجع رسالة إن الخدمة متوقفة، والصور التجريبية بتظهر مكسورة.
+- **الصور والملفات على AWS S3** في `us-east-2` (أوهايو)، مش في فرانكفورت، لأن ده اللي متاح على خطة AWS المجانية (الخطوة 7).
 - **750 ساعة تشغيل مجانية في الشهر** للحساب كله، والـAPI والداشبورد بيتقاسموها. لو الخدمات وقفت في نص الشهر، يبقى الساعات خلصت، وبترجع أول الشهر.
 - **دقايق البناء محدودة.** لو خلصت، Render بيوقف أي بناء جديد لأول الشهر: الموجود يفضل شغال، بس الدمج الجديد مش بينزل. الحل: ترفع الحد من **Billing**، أو تستنى أول الشهر.
 - **مفيش رسائل SMS.** رمز الدخول بيتكتب في الـLogs، أو بتدخل بحسابات المراجعة (الخطوة 2).
@@ -118,7 +118,7 @@ openssl rand -base64 32
 | `DATABASE_CONNECTION_TIMEOUT_MS` | `15000` | انسخها زي ما هي |
 | `REDIS_URL` | 🔒 من Upstash: افتح `jazlah-staging` ← **Connect** ← انسخ العنوان اللي بيبدأ بـ`rediss://` (بـ`s` زيادة، يعني مشفّر). | **إنت** |
 | `REDIS_KEY_PREFIX` | `jazla-staging` | انسخها زي ما هي |
-| `STORAGE_PROVIDER` | `disabled` | انسخها زي ما هي (بتتغيّر في الخطوة 7.5) |
+| `STORAGE_PROVIDER` | `disabled` | انسخها زي ما هي. بتتغيّر لـ`s3` في الخطوة 7.5، وده اللي في `render.yaml` |
 | `SMS_PROVIDERS` | `log` | انسخها زي ما هي |
 | `AUTH_ACCESS_TOKEN_SECRET` | 🔒 **مفتاح 1** | **إنت** (من الـTerminal) |
 | `AUTH_ACCESS_TOKEN_KEY_ID` | `staging-1` | انسخها زي ما هي |
@@ -175,7 +175,7 @@ openssl rand -base64 32
 | `OTP_LENGTH` | `6` | انسخها زي ما هي |
 | `CLIENT_IP_HEADER` | `x-forwarded-for` | انسخها زي ما هي |
 | `NEXT_PUBLIC_MAP_TILES` | `https://tile.openstreetmap.org/{z}/{x}/{y}.png` | انسخها زي ما هي |
-| `MEDIA_ORIGINS` | `https://storage-disabled.invalid` | انسخها زي ما هي (بتتغيّر في الخطوة 7.5) |
+| `MEDIA_ORIGINS` | `https://storage-disabled.invalid` | انسخها زي ما هي. بتتغيّر لعنوانين الباكتين في الخطوة 7.5 |
 | `API_URL` | **متضيفهاش دلوقتي.** بتتضاف في الخطوة 4 | **إنت**، بعدين |
 
 **ممنوع تضيف** `DASHBOARD_TEST_BUILD` ولا `DASHBOARD_API_MOCK`.
@@ -206,7 +206,7 @@ openssl rand -base64 32
 5. ادخل بحساب **الأدمن** (`0500000004` والرمز بتاعك). المفروض تدخل لوحة الأدمن وتشوف طلبات التجار والمنتجات التجريبية.
 6. اعمل خروج، وجرّب **التاجر** (`0500000002`) من `DASH/login?panel=vendor`، و**المطبخ** (`0500000003`) من `DASH/login?panel=kitchen`.
 7. ادخل بحساب **كل اللوحات** (`0500000006`) في الأدمن، وبعدين من `DASH/login?panel=vendor` بنفس الرقم. بعد الدخول التاني المفروض صفحة اختيار اللوحة تظهر.
-8. جرّب ترفع صورة. المفروض تظهر رسالة إن الخدمة متوقفة. ده متوقع لحد الخطوة 7.
+8. جرّب ترفع صورة. المفروض تظهر رسالة إن الخدمة متوقفة، والصور التجريبية مكسورة. ده متوقع لحد الخطوة 7، واختبار الرفع الحقيقي في آخر الخطوة 7.5.
 
 لو حاجة فشلت: افتح الخدمة ← **Logs**، وابعت للفريق صورة من آخر سطور حمرا. **متبعتش صفحة Environment.**
 
@@ -220,20 +220,29 @@ openssl rand -base64 32
 - **إيقاف التعبئة التلقائية:** `SEED_ON_START=false` في Environment بتاع الـAPI. بس سيبها `true` عشان لو القاعدة اتفضّت تتعبّى لوحدها.
 - **الطوابير مقفولة** (`QUEUE_WORKERS_ENABLED=false`): مفيش أي job بيشتغل على التجربة، ولا تنظيف الرفعات اللي متأكدتش. متفتحهاش على Upstash المجاني (الحساب في `services/api/.claude/DECISIONS.md`، «Staging database and Redis outside Render»).
 
-## الخطوة 7: التخزين على AWS S3 (لما تعمل الحساب)
+## الخطوة 7: التخزين على AWS S3 (شغال من 2026-11-29)
 
-ده اللي بيشغّل رفع الصور. **حساب AWS إنت اللي بتعمله بنفسك.** الفريق مش بيفتح حسابات ولا بيشوف باسووردات.
+ده اللي بيشغّل رفع الصور. **حساب AWS بتاعك إنت.** الفريق مش بيفتح حسابات ولا بيشوف باسووردات أو مفاتيح.
 
-اختار المنطقة **Europe (Frankfurt) `eu-central-1`** من فوق في الكونسول قبل أي حاجة. هتعمل باكتين، وتضيف لآخر اسمهم كلمة من عندك (مثلًا السنة):
-- `jazla-staging-public-<كلمتك>`: صور المنتجات والشعارات، أي حد يقدر يفتحها.
-- `jazla-staging-private-<كلمتك>`: مستندات طلبات التجار، مقفولة.
+**ليه AWS S3 ومش Cloudflare R2:** الـAPI بيرفع بـ**presigned POST** من S3 (`createPresignedPost` في `services/api/src/integrations/storage/providers/s3.provider.ts`)، وR2 مش بيدعمه.
+
+**اللي شغال دلوقتي** (اكتب زيه بالظبط لو هتعيده من الأول):
+
+| الحاجة | القيمة |
+|---|---|
+| المنطقة | `us-east-2` (أوهايو)، لأن خطة AWS المجانية مفتوحة عليها |
+| الباكت العام (صور المنتجات والشعارات، أي حد يقدر يفتحها) | `jazla-staging-public-029096972551` |
+| الباكت الخاص (مستندات طلبات التجار، مقفول) | `jazla-staging-private-029096972551` |
+| مستخدم IAM | `jazla-staging-api`، من غير دخول للكونسول، وصلاحياته على الباكتين دول بس |
+
+لو هتعمل باكتين جداد: الرقم اللي في آخر الاسم هو رقم حساب AWS، وده بيخلّي الاسم مش متكرر في AWS كله. وبدّل الأسامي في كل حتة تحت.
 
 ### 7.1 الباكت الخاص
-**S3** ← **Create bucket**. اكتب الاسم الخاص، والمنطقة `eu-central-1`. سيب **Block all public access** متعلّم عليه. **Create bucket**.
+**S3** ← **Create bucket**. اكتب الاسم الخاص، والمنطقة `us-east-2`. سيب **Block all public access** متعلّم عليه ← **Create bucket**.
 
 ### 7.2 الباكت العام
-1. **Create bucket** بالاسم العام. في **Block Public Access** شيل العلامة من **Block all public access**، وبعدين علّم على أول اختيارين بتوع **ACLs** تاني. سيب اختيارين الـ**policies** من غير علامة. وافق على التحذير ← **Create bucket**.
-2. افتح الباكت ← **Permissions** ← **Bucket policy** ← **Edit**. الصق ده بعد ما تحط اسم الباكت ← **Save**:
+1. **Create bucket** بالاسم العام والمنطقة `us-east-2`. في **Block Public Access** شيل العلامة من **Block all public access**، وبعدين علّم تاني على أول اختيارين بتوع **ACLs**. سيب اختيارين الـ**policies** من غير علامة. وافق على التحذير ← **Create bucket**.
+2. افتح الباكت ← **Permissions** ← **Bucket policy** ← **Edit**. الصق ده ← **Save**:
 
    ```json
    {
@@ -244,21 +253,21 @@ openssl rand -base64 32
          "Effect": "Allow",
          "Principal": "*",
          "Action": "s3:GetObject",
-         "Resource": "arn:aws:s3:::jazla-staging-public-<كلمتك>/*"
+         "Resource": "arn:aws:s3:::jazla-staging-public-029096972551/*"
        }
      ]
    }
    ```
 
 ### 7.3 الـCORS على الباكتين
-في **كل** باكت: **Permissions** ← **Cross-origin resource sharing (CORS)** ← **Edit**. الصق ده بعد ما تحط عنوان الداشبورد من الخطوة 4:
+في **كل** باكت: **Permissions** ← **Cross-origin resource sharing (CORS)** ← **Edit**. الصق ده ← **Save changes**. `localhost:3000` موجود علشان الفريق يجرّب الداشبورد على جهازه على نفس الباكتين.
 
 ```json
 [
   {
     "AllowedHeaders": ["*"],
-    "AllowedMethods": ["POST", "GET", "HEAD"],
-    "AllowedOrigins": ["https://jazla-dashboard-staging.onrender.com"],
+    "AllowedMethods": ["GET", "HEAD", "POST", "PUT"],
+    "AllowedOrigins": ["https://jazla-dashboard-staging.onrender.com", "http://localhost:3000"],
     "ExposeHeaders": ["ETag"],
     "MaxAgeSeconds": 3000
   }
@@ -266,8 +275,8 @@ openssl rand -base64 32
 ```
 
 ### 7.4 مستخدم بمفتاح للباكتين بس
-1. **IAM** ← **Users** ← **Create user**. الاسم `jazla-staging-api`، **من غير** دخول للكونسول ← **Next**.
-2. **Attach policies directly** ← **Create policy** ← **JSON**. الصق ده بالاسمين ← سمّيها `jazla-staging-storage` ← **Create policy**. ارجع للمستخدم، اعمل refresh، علّم عليها ← **Create user**.
+1. **IAM** ← **Users** ← **Create user**. الاسم `jazla-staging-api`، **من غير** دخول للكونسول ← **Next** ← **Create user**.
+2. افتح المستخدم ← **Permissions** ← **Add permissions** ← **Create inline policy** ← **JSON**. الصق ده ← سمّيها `jazla-staging-storage` ← **Create policy**:
 
    ```json
    {
@@ -276,38 +285,54 @@ openssl rand -base64 32
        {
          "Sid": "ObjectsOfTheTwoBuckets",
          "Effect": "Allow",
-         "Action": ["s3:PutObject", "s3:GetObject", "s3:DeleteObject", "s3:GetObjectAnnotation", "s3:PutObjectAnnotation"],
-         "Resource": ["arn:aws:s3:::jazla-staging-public-<كلمتك>/*", "arn:aws:s3:::jazla-staging-private-<كلمتك>/*"]
+         "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
+         "Resource": ["arn:aws:s3:::jazla-staging-public-029096972551/*", "arn:aws:s3:::jazla-staging-private-029096972551/*"]
        },
        {
          "Sid": "MissingFilesAnswerNotFound",
          "Effect": "Allow",
          "Action": "s3:ListBucket",
-         "Resource": ["arn:aws:s3:::jazla-staging-public-<كلمتك>", "arn:aws:s3:::jazla-staging-private-<كلمتك>"]
+         "Resource": ["arn:aws:s3:::jazla-staging-public-029096972551", "arn:aws:s3:::jazla-staging-private-029096972551"]
        }
      ]
    }
    ```
-3. افتح المستخدم ← **Security credentials** ← **Create access key** ← **Application running outside AWS**. **انسخ الـAccess key ID والـSecret access key دلوقتي**، لأن الـSecret بيظهر مرة واحدة بس. احفظهم في مدير الباسووردات.
+3. **Security credentials** ← **Create access key** ← **Application running outside AWS**. **انسخ الـAccess key ID والـSecret access key دلوقتي**، لأن الـSecret بيظهر مرة واحدة بس. احفظهم في مدير الباسووردات.
 
 ### 7.5 حط القيم في Render
-افتح `jazla-api-staging` ← **Environment** ← **Add Environment Variable**، وضيف الـ7 دول ← **Save Changes**:
+افتح `jazla-api-staging` ← **Environment**. ضيف دول ← **Save Changes**:
 
 | الاسم | القيمة |
 |---|---|
-| `STORAGE_REGION` | `eu-central-1` |
-| `STORAGE_ENDPOINT` | `https://s3.eu-central-1.amazonaws.com` |
-| `STORAGE_PUBLIC_BUCKET` | اسم الباكت العام |
-| `STORAGE_PRIVATE_BUCKET` | اسم الباكت الخاص |
-| `STORAGE_PUBLIC_BASE_URL` | `https://<اسم الباكت العام>.s3.eu-central-1.amazonaws.com` |
-| `STORAGE_ACCESS_KEY_ID` | الـAccess key ID |
-| `STORAGE_SECRET_ACCESS_KEY` | الـSecret access key |
+| `STORAGE_PROVIDER` | `s3` (**متغيّرهاش تاني لـ`disabled`**) |
+| `STORAGE_REGION` | `us-east-2` |
+| `STORAGE_FORCE_PATH_STYLE` | `false` |
+| `STORAGE_PUBLIC_BUCKET` | `jazla-staging-public-029096972551` |
+| `STORAGE_PRIVATE_BUCKET` | `jazla-staging-private-029096972551` |
+| `STORAGE_PUBLIC_BASE_URL` | `https://jazla-staging-public-029096972551.s3.us-east-2.amazonaws.com` |
+| `STORAGE_ACCESS_KEY_ID` | 🔒 الـAccess key ID |
+| `STORAGE_SECRET_ACCESS_KEY` | 🔒 الـSecret access key |
 
-وفي نفس الصفحة غيّر `STORAGE_PROVIDER` من `disabled` لـ`s3` ← **Save Changes**. **متغيّرهاش تاني لـ`disabled`.**
+متضيفش `STORAGE_ENDPOINT`: من غيره الـAPI بيكلّم AWS على طول.
 
-وبعدين افتح `jazla-dashboard-staging` ← **Environment** ← `MEDIA_ORIGINS` ← **Edit**. حط `https://<اسم الباكت العام>.s3.eu-central-1.amazonaws.com` (من غير `/` في الآخر) ← اختار **Save, rebuild, and deploy** (لازم rebuild، لأن القيمة دي بتتحفظ وقت البناء).
+وبعدين افتح `jazla-dashboard-staging` ← **Environment** ← `MEDIA_ORIGINS` ← **Edit**. حط العنوانين دول بينهم مسافة واحدة، ومن غير `/` في الآخر:
 
-أول ما الاتنين يشتغلوا، الرفع يشتغل، والصور التجريبية تترفع لوحدها مع أول تشغيل للـAPI. **ابعت للفريق اسم الباكت العام بس** (مش المفاتيح)، علشان يحدّثوا `render.yaml` كمرجع.
+```
+https://jazla-staging-public-029096972551.s3.us-east-2.amazonaws.com https://jazla-staging-private-029096972551.s3.us-east-2.amazonaws.com
+```
+
+اختار **Save, rebuild, and deploy**. الـrebuild لازم، لأن القيمة دي بتتحفظ في الـCSP وقت البناء: العام علشان الصور تظهر، والخاص علشان المتصفح يرفع عليه.
+
+**للتأكد:** ارفع صورة منتج من الأدمن. لازم تظهر، ولما تفتح عنوانها في نافذة خاصة لازم يفتح. لو الرفع فشل، افتح Console في المتصفح: لو فيه `Content-Security-Policy` يبقى `MEDIA_ORIGINS` غلط أو الداشبورد متبناش من جديد، ولو فيه `CORS` يبقى الخطوة 7.3.
+
+### 7.6 تغيير المفتاح (Rotation)
+اعمل كده لو المفتاح اتسرّب، أو مرة كل كام شهر. بالترتيب ده، علشان الرفع ميقفش:
+
+1. **IAM** ← **Users** ← `jazla-staging-api` ← **Security credentials** ← **Create access key**. AWS بيسمح بمفتاحين في نفس الوقت. انسخ الجديد.
+2. Render ← `jazla-api-staging` ← **Environment**: بدّل `STORAGE_ACCESS_KEY_ID` و`STORAGE_SECRET_ACCESS_KEY` بالجداد ← **Save Changes**. استنى لحد ما الـdeploy يبقى **Live**، وجرّب ترفع صورة.
+3. ارجع لـIAM، وعلى المفتاح **القديم**: **Actions** ← **Deactivate**. جرّب الرفع تاني، ولو شغال: **Delete**.
+
+لو المفتاح اتسرّب فعلًا، اعمل **Deactivate** للقديم على طول بعد الخطوة 2، من غير ما تستنى.
 
 ## الخطوة 8: تابع الاستهلاك (مرة في الأسبوع)
 

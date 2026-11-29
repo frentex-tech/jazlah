@@ -100,6 +100,37 @@ Everything between "feature complete" and "live in the stores".
 **Acceptance:**
 - [ ] Submitted to both stores with complete metadata; every review rejection addressed until approval
 
+### HRD-INF-4 — Google Maps API keys (staging + production)
+`type: Task · area: infra · size: S · prio: P0 · reqs: FR-LOC-01, FR-LOC-02, NFR-SEC · labels: needs-client`
+
+**What:** real Google Maps on staging and production builds. Until this is done, the app uses the mock map and you type the address by hand. `apps/mobile/config/README.md` covers this, under `GOOGLE_MAPS_API_KEY`. Deferred by the owner on 2026-11-29.
+
+**Output:**
+- **A Google Cloud project with billing**, owned by the client, with Frentex as editor. Its row in `docs/accounts.md` is updated.
+- **The APIs:**
+  - Maps SDK for Android and Maps SDK for iOS, for the map picker (`google_maps_flutter`, `lib/core/widgets/map_picker.dart`);
+  - the Geocoding API, which the address lookup calls (`lib/features/location/data/location_repositories.dart`);
+  - the Places API, only if address search uses it by then.
+- **Restricted keys, one set per environment (staging, prod):**
+  - an Android key restricted to the package name and SHA-1 (`sa.jazlah.app.staging`, `sa.jazlah.app`);
+  - an iOS key restricted to the bundle ID;
+  - a Dart-side key restricted to the Geocoding (and Places) API only.
+- **The staging signing problem.** The staging CI APK (`.github/workflows/staging-apk.yml`) is signed with a new debug key on every run, so a SHA-1 restriction can't hold. Fix it with either:
+  - a fixed staging keystore, kept as a CI secret, whose SHA-1 the Android key is restricted to; or
+  - an Android staging key restricted to the package name and the Maps SDK only, as a documented shortcut.
+- **Where the keys go:**
+  - `GOOGLE_MAPS_API_KEY` in `apps/mobile/config/<flavor>.json`;
+  - the native key in `android/local.properties` and `ios/Flutter/Secrets.xcconfig`;
+  - CI secrets, for the staging APK workflow and the release builds.
+- **The dashboard needs none.** Its maps use raster tiles from `NEXT_PUBLIC_MAP_TILES` (OpenStreetMap on staging), not Google. Production picks a tile service under HRD-WEB-1.
+
+**Where:** `apps/mobile/config/`, `apps/mobile/android/`, `apps/mobile/ios/Flutter/`, `.github/workflows/staging-apk.yml`, `docs/accounts.md`
+
+**Acceptance:**
+- [ ] The staging APK from CI shows the Google map and fills the address from a pin
+- [ ] Prod builds pass `Env.validate`, which refuses an empty `GOOGLE_MAPS_API_KEY`
+- [ ] Every key is restricted (by app and by API), and no key is in the repo
+
 ### HRD-INF-3 — Go-live runbook & launch
 `type: Task · area: infra · size: S · prio: P0 · reqs: NFR-AVL · depends: HRD-INF-2, HRD-MOB-1, HRD-API-1`
 

@@ -1241,12 +1241,12 @@ export interface paths {
         };
         /**
          * A vendor’s capacity
-         * @description Admin dashboard, vendor screen, capacity tab: the vendor’s daily limits and every day of the booking horizon with its own limits and what is booked. NOT_FOUND for an unknown vendor. Until SCH-API-2 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, vendor screen, capacity tab: the vendor’s daily limits and every day of the booking horizon with its own limits and what is booked. NOT_FOUND for an unknown vendor.
          */
         get: operations["adminGetVendorCapacity"];
         /**
          * Set a vendor’s daily limits
-         * @description Admin dashboard, capacity tab. Applied at once to days not yet full; audited. NOT_FOUND for an unknown vendor. Until SCH-API-2 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, capacity tab. Applied at once to days not yet full; audited. NOT_FOUND for an unknown vendor.
          */
         put: operations["adminSetVendorCapacity"];
         post?: never;
@@ -1266,13 +1266,13 @@ export interface paths {
         get?: never;
         /**
          * Set one day’s limits
-         * @description Admin dashboard, capacity calendar. A past day: VALIDATION_FAILED `notPast` on `date`. A limit below what is booked keeps the bookings and closes the day. Audited. NOT_FOUND for an unknown vendor. Until SCH-API-2 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, capacity calendar. A past day: VALIDATION_FAILED `notPast` on `date`. A limit below what is booked keeps the bookings and closes the day. Audited. NOT_FOUND for an unknown vendor.
          */
         put: operations["adminSetVendorDayCapacity"];
         post?: never;
         /**
          * Remove one day’s limits
-         * @description Admin dashboard, capacity calendar: the day goes back to the daily limits. NOT_FOUND for an unknown vendor or a day without its own limits. Audited. Until SCH-API-2 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, capacity calendar: the day goes back to the daily limits. NOT_FOUND for an unknown vendor or a day without its own limits. Audited.
          */
         delete: operations["adminClearVendorDayCapacity"];
         options?: never;
@@ -2027,7 +2027,7 @@ export interface paths {
         put?: never;
         /**
          * Move my guest cart into my account
-         * @description Customer app, right after sign-in, once per guest cart (then clear the device cart). An empty account cart or one of the same store: lines are merged (the same configuration sums its quantities, up to 99). Another store: the guest cart replaces it (`replacedPreviousCart`). Lines that can no longer be ordered are skipped and counted. Repeating with the same `mergeId` answers the first result. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message). Until CRT-API-1 lands: NOT_IMPLEMENTED.
+         * @description Customer app, right after sign-in, once per guest cart (then clear the device cart). An empty account cart or one of the same store: lines are merged (the same configuration sums its quantities, up to 99). Another store: the guest cart replaces it (`replacedPreviousCart`). Lines that can no longer be ordered are skipped and counted. Guest lines of several stores: the first line that can be ordered names the store, the others are skipped and counted. Prices are the server’s, never the client’s. Repeating with the same `mergeId` changes nothing and answers the first `replacedPreviousCart` and `skippedCount` with the cart as it is now. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message), a repeat of a merged `mergeId` too: keep the `mergeId` and retry after ordering resumes.
          */
         post: operations["customerMergeCart"];
         delete?: never;

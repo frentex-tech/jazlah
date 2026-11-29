@@ -206,7 +206,17 @@ describe('computeCheckoutDays', () => {
 
   describe('capacity', () => {
     const booked = (ordersBooked: number, ordersLimit: number | null = null) =>
-      new Map([[day(1), { ordersBooked, ordersLimit }]]);
+      new Map([
+        [
+          day(1),
+          {
+            ordersBooked,
+            ordersLimit,
+            carcassesBooked: 0,
+            carcassesLimit: null,
+          },
+        ],
+      ]);
 
     it('keeps a day open one order below the limit', () => {
       expect(reasons(rules({ bookings: booked(39) }))[1]).toBeNull();

@@ -1,0 +1,82 @@
+# Builds the customer app's staging APK (release, debug-signed) against the staging API on
+# Render, and uploads it as the artifact `jazla-staging-apk` for demos. Not a gate: Mobile CI
+# is the check.
+#
+# Render deploys "After CI Checks Pass" on every check of develop's head commit, so this job
+# must not leave a failed or cancelled check:
+# - Every step has continue-on-error. A broken setup, build or upload shows as a warning, and
+#   the job stays green.
+# - The time limit is on the build step. The job limit is a backstop.
+# - No concurrency group, so no run is cancelled automatically. #319 found the same for the
+#   progress workflow.
+# Still possible: a person cancels the run by hand. Then use Render's Manual Deploy.
+name: Staging APK
+
+on:
+  workflow_dispatch:
+  # A change to this file builds once on its PR. PR checks don't gate Render.
+  pull_request:
+    paths:
+      - '.github/workflows/staging-apk.yml'
+  push:
+    branches: [develop]
+    paths:
+      - 'apps/mobile/**'
+      - '.github/workflows/staging-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - continue-on-error: true
+        uses: actions/checkout@v4
+      - continue-on-error: true
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - continue-on-error: true
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.8'
+          channel: stable
+          cache: true
+
+      # config/staging.json is git-ignored. It needs no secret: no Maps key (the app shows the
+      # mock map) and no Firebase project yet (config/README.md).
+      - name: Staging config
+        continue-on-error: true
+        run: jq '.API_BASE_URL = "https://jazla-api-staging.onrender.com"' config/staging.example.json > config/staging.json
+
+      - id: build
+        name: Build staging APK
+        continue-on-error: true
+        timeout-minutes: 30
+        run: |
+          flutter pub get
+          flutter build apk --release --flavor staging -t lib/main_staging.dart --dart-define-from-file=config/staging.json
+
+      - name: Upload jazla-staging-apk
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: jazla-staging-apk
+          path: apps/mobile/build/app/outputs/flutter-apk/app-staging-release.apk
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Report a failed build
+        if: steps.build.outcome != 'success'
+        # Not apps/mobile, which is missing when the checkout failed.
+        working-directory: .
+        run: |
+          echo "::warning::The staging APK did not build. Read the steps above. No artifact was uploaded."
+          echo "The staging APK did not build: read the steps above." >> "$GITHUB_STEP_SUMMARY"
