@@ -167,7 +167,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     final error = ref.read(cartMergeNoticeProvider)?.error;
     showJToast(
       context,
-      message: error == null ? AppLocalizations.of(context).comingSoonTitle : errorText(context, error),
+      message: ref.read(cartMergeHoldProvider) == MergeHold.notImplemented || error == null
+          ? AppLocalizations.of(context).comingSoonTitle
+          : errorText(context, error), // ORDERING_PAUSED: the admin's message
       kind: JToastKind.error,
     );
   }
@@ -243,7 +245,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
       children: [
         if (notice != null && notice.pending)
           _Banner(
-            text: l10n.cartMergePending,
+            // Paused: the admin's message (errors.md); any other failure: the merge is waiting.
+            text: ref.watch(cartMergeHoldProvider) == MergeHold.paused
+                ? errorText(context, notice.error!)
+                : l10n.cartMergePending,
             icon: JIcons.info,
             action: l10n.retry,
             onAction: () => unawaited(ref.read(cartProvider.notifier).retryMerge()),

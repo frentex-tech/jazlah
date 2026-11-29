@@ -58,6 +58,13 @@ Future<(ProviderContainer, FakeHttp)> _guestSignsIn(Object? Function(RequestOpti
   return (c, http);
 }
 
+HttpAnswer _paused() => apiError(
+  409,
+  'ORDERING_PAUSED',
+  details: {'messageAr': 'متوقفين للجرد حتى الساعة 6', 'messageEn': 'Paused for a stock count until 6'},
+  withMessage: false,
+);
+
 Map<String, Object?> _merged({bool replaced = false, int skipped = 0}) => {
   'cart': cartJson(lines: [cartLineJson('m1')]),
   'replacedPreviousCart': replaced,
@@ -71,13 +78,13 @@ Future<void> _settle(WidgetTester t) async {
 }
 
 /// The cart screen, signed in, with two device lines whose merge failed once (held); later merges answer [merge].
-Future<FakeHttp> _heldCartScreen(WidgetTester t, Object? Function() merge) async {
+Future<FakeHttp> _heldCartScreen(WidgetTester t, Object? Function() merge, {HttpAnswer? firstAnswer}) async {
   var first = true;
   final http = FakeHttp((r) {
     if (r.path == '/v1/customer/cart/merge') {
       if (!first) return merge();
       first = false;
-      return apiError(500, 'INTERNAL');
+      return firstAnswer ?? apiError(500, 'INTERNAL');
     }
     if (r.path.startsWith('/v1/public/products/')) return productJson('p1');
     return clientSettingsJson();
@@ -105,7 +112,7 @@ Future<FakeHttp> _heldCartScreen(WidgetTester t, Object? Function() merge) async
   );
   await t.pump(const Duration(seconds: 1));
   await t.pump(const Duration(seconds: 1));
-  expect(find.textContaining('لم ننقل بعد المنتجات'), findsOneWidget);
+  if (firstAnswer == null) expect(find.textContaining('لم ننقل بعد المنتجات'), findsOneWidget);
   return http;
 }
 
@@ -282,6 +289,62 @@ void main() {
       expect(t.widget<JButton>(find.widgetWithText(JButton, 'متابعة إلى الدفع')).loading, isFalse);
       expect(http.to('/v1/customer/cart/merge'), hasLength(2));
       await t.pump(const Duration(seconds: 5)); // the toast leaves
+    });
+
+    test(
+      'ORDERING_PAUSED: the device lines stay, the pause is held (no POST on rebuild), a retry sends the same mergeId',
+      () async {
+        final (c, http) = await _guestSignsIn((_) => _paused());
+        final cart = await c.read(cartProvider.future);
+        final mergeId = c.read(localCartProvider).mergeId;
+
+        expect(cart.onDevice, isTrue);
+        expect(c.read(localCartProvider).items, hasLength(1));
+        expect(c.read(cartMergeHoldProvider), MergeHold.paused);
+        final notice = c.read(cartMergeNoticeProvider)!;
+        expect(notice.pending, isTrue);
+        expect(ApiError.from(notice.error!).code, 'ORDERING_PAUSED');
+
+        c.invalidate(cartProvider);
+        await c.read(cartProvider.future);
+        expect(http.to('/v1/customer/cart/merge'), hasLength(1));
+
+        await c.read(cartProvider.notifier).retryMerge(); // still paused: held again, the same notice
+        final posts = http.to('/v1/customer/cart/merge');
+        expect([for (final p in posts) jsonBody(p)['mergeId']], [mergeId, mergeId]);
+        expect(c.read(cartMergeHoldProvider), MergeHold.paused);
+        expect(c.read(cartMergeNoticeProvider)?.pending, isTrue);
+        expect(c.read(localCartProvider).items, hasLength(1));
+      },
+    );
+
+    test('ordering resumes: the retry merges and the device cart is cleared', () async {
+      var paused = true;
+      final (c, http) = await _guestSignsIn((_) => paused ? _paused() : _merged());
+      await c.read(cartProvider.future);
+      paused = false;
+      await c.read(cartProvider.notifier).retryMerge();
+      final cart = await c.read(cartProvider.future);
+      expect(cart.onDevice, isFalse);
+      expect([for (final l in cart.lines) l.id], ['m1']);
+      expect(c.read(localCartProvider).items, isEmpty);
+      expect(c.read(cartMergeNoticeProvider), isNull);
+      expect(http.to('/v1/customer/cart/merge'), hasLength(2));
+    });
+
+    testWidgets('ORDERING_PAUSED on screen: the notice is the admin message; checkout toasts it and stays', (t) async {
+      final http = await _heldCartScreen(t, _paused, firstAnswer: _paused());
+      const message = 'متوقفين للجرد حتى الساعة 6';
+      expect(find.text(message), findsOneWidget);
+      expect(find.textContaining('لم ننقل بعد المنتجات'), findsNothing);
+
+      await t.tap(find.text('متابعة إلى الدفع'));
+      await t.pump(const Duration(seconds: 1));
+      await t.pump(const Duration(seconds: 1));
+      expect(find.text(message), findsNWidgets(2)); // the notice and the toast
+      expect(find.text('route:/checkout'), findsNothing);
+      expect(http.to('/v1/customer/cart/merge'), hasLength(2));
+      await t.pump(const Duration(seconds: 5));
     });
   });
 

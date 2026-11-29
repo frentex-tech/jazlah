@@ -7,6 +7,7 @@ import 'package:jazlah/features/cart/data/api_cart_repository.dart';
 import 'package:jazlah/features/cart/data/cart_repository.dart';
 import 'package:jazlah/features/cart/domain/cart.dart';
 import 'package:jazlah/features/checkout/data/api_checkout_repository.dart';
+import 'package:jazlah/features/checkout/domain/fulfilment.dart';
 import 'package:jazlah/features/product/presentation/product_providers.dart';
 
 /// USE_MOCKS for the cart (a seam for tests, which build without the define).
@@ -81,7 +82,7 @@ class CartMergeNotice extends Notifier<CartMergeResult?> {
 
 /// Why the guest merge is held after a failure, so a rebuild does not POST it again; the explicit triggers (the
 /// cart screen opened, a retry, the next sign-in) reset it to [none].
-enum MergeHold { none, failed, notImplemented }
+enum MergeHold { none, failed, paused, notImplemented }
 
 final cartMergeHoldProvider = NotifierProvider<CartMergeHoldNotifier, MergeHold>(CartMergeHoldNotifier.new);
 
@@ -123,7 +124,12 @@ class CartController extends AsyncNotifier<Cart> {
         notice.set(merged.replacedPreviousCart || merged.skipped > 0 ? merged : null);
         return merged.cart;
       } on Object catch (e) {
-        hold.set(ApiError.from(e).isNotImplemented ? MergeHold.notImplemented : MergeHold.failed);
+        final err = ApiError.from(e);
+        hold.set(switch (err) {
+          _ when err.isNotImplemented => MergeHold.notImplemented,
+          _ when err.code == FulfilmentError.orderingPaused => MergeHold.paused, // retried after ordering resumes
+          _ => MergeHold.failed,
+        });
         error = e;
       }
     }
@@ -132,7 +138,7 @@ class CartController extends AsyncNotifier<Cart> {
     // (501) without a notice.
     _repo = local;
     final cart = await local.get();
-    if (hold.state == MergeHold.failed) notice.set(CartMergeResult(cart: cart, pending: true, error: error));
+    if (hold.state != MergeHold.notImplemented) notice.set(CartMergeResult(cart: cart, pending: true, error: error));
     return cart;
   }
 
