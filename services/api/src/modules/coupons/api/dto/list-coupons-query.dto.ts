@@ -3,7 +3,7 @@ import { Transform } from 'class-transformer';
 import { IsIn, IsOptional, IsString, Length } from 'class-validator';
 import { PageQueryDto } from '@common/dto/page-query.dto';
 import { trimText } from '@common/dto/trim-text';
-import { COUPON_STATUSES } from '../coupon-statuses.constants';
+import { COUPON_STATUSES } from '../../domain/coupon-statuses.constants';
 
 /** Coupons, filtered. */
 export class ListCouponsQueryDto extends PageQueryDto {

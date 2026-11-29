@@ -14,7 +14,7 @@ import {
   Min,
   ValidateIf,
 } from 'class-validator';
-import { COUPON_TYPES } from '../coupon-types.constants';
+import { COUPON_TYPES } from '../../domain/coupon-types.constants';
 
 /** A change to a coupon: only the fields sent change (`{ isActive: false }` switches it off). */
 export class UpdateCouponDto {

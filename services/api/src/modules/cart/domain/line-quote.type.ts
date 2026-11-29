@@ -11,6 +11,8 @@ export type LineQuote = Readonly<{
   refusals: readonly LineRefusal[];
   /** The product's store; null when the public cannot see the product. */
   vendorId: string | null;
+  /** The product's category; null when the public cannot see the product. */
+  categoryId: string | null;
   /** What it shows now; null when the public cannot see the product or its size is gone. */
   display: LineDisplay | null;
   /** Its first image now; null for none or when the public cannot see it. */

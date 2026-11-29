@@ -56,6 +56,16 @@ export class PrismaCartRepository implements CartRepository {
     return CartMapper.toEntity(row);
   }
 
+  /** One atomic statement: no lock needed, and a coupon applied again meanwhile stays. */
+  async dropCoupon(userId: string, code: string): Promise<void> {
+    await this.query(() =>
+      this.db.client.cart.updateMany({
+        where: { userId, couponCode: code },
+        data: { couponCode: null },
+      }),
+    );
+  }
+
   /** Call after `lockForWrite`, in its transaction. */
   async save(cart: Cart): Promise<void> {
     const client = this.db.client;
@@ -65,6 +75,7 @@ export class PrismaCartRepository implements CartRepository {
         data: {
           vendorId: cart.vendorId,
           ...CartMapper.toFulfilmentData(cart.fulfilment),
+          couponCode: cart.couponCode,
         },
         select: { id: true, items: { select: { id: true } } },
       }),

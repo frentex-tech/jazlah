@@ -23,7 +23,7 @@ class AdminCouponsApi {
   const AdminCouponsApi(this._dio);
 
   /// Create a coupon
-  /// Admin dashboard, new coupon form. COUPON_CODE_TAKEN for a code in use, in any case. Until CRT-API-3 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, new coupon form. COUPON_CODE_TAKEN for a code in use, in any case.
   ///
   /// Parameters:
   /// * [createCouponDto] 
@@ -118,7 +118,7 @@ _responseData = rawData == null ? null : deserialize<CouponResponseDto, CouponRe
   }
 
   /// One coupon
-  /// Admin dashboard, coupon form. NOT_FOUND for an unknown coupon. Until CRT-API-3 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, coupon form. NOT_FOUND for an unknown coupon.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -195,7 +195,7 @@ _responseData = rawData == null ? null : deserialize<CouponResponseDto, CouponRe
   }
 
   /// How a coupon was used
-  /// Admin dashboard, coupon detail. NOT_FOUND for an unknown coupon. Until CRT-API-3 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, coupon detail. NOT_FOUND for an unknown coupon.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -272,7 +272,7 @@ _responseData = rawData == null ? null : deserialize<CouponUsageResponseDto, Cou
   }
 
   /// Coupons
-  /// Admin dashboard, marketing, coupons list: newest first, by state or part of the code. Until CRT-API-3 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, marketing, coupons list: newest first, by state or part of the code.
   ///
   /// Parameters:
   /// * [cursor] - The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.
@@ -363,7 +363,7 @@ _responseData = rawData == null ? null : deserialize<CouponPageResponseDto, Coup
   }
 
   /// Change a coupon
-  /// Admin dashboard, coupon form \&quot;save\&quot; and \&quot;switch off\&quot; (&#x60;{ isActive: false }&#x60;): only the fields sent change. COUPON_CODE_TAKEN; NOT_FOUND. Until CRT-API-3 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, coupon form \&quot;save\&quot; and \&quot;switch off\&quot; (&#x60;{ isActive: false }&#x60;): only the fields sent change. COUPON_CODE_TAKEN; NOT_FOUND.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.

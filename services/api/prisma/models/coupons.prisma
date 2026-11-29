@@ -1,0 +1,68 @@
+// Domain: coupons. Owned by the coupons module (src/modules/coupons/): discount codes,
+// their conditions, and the orders that used them.
+
+/// How a coupon discounts (the values of `COUPON_TYPES`).
+enum CouponType {
+  percent
+  fixed
+
+  @@map("coupon_type")
+}
+
+/// A discount code (CRT-API-3, FR-CRT-04): its conditions and its period. Admins create
+/// and change it; it is never deleted (switched off with `is_active`). Money in halalas.
+model Coupon {
+  id                 String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Stored upper case, so the unique constraint is case-insensitive.
+  code               String
+  type               CouponType
+  /// percent: 1 to 100; fixed: halalas.
+  value              Int
+  /// Null: no cap (only a percent coupon reads it).
+  maxDiscountHalalas Int?               @map("max_discount_halalas")
+  /// Null: no minimum subtotal.
+  minOrderHalalas    Int?               @map("min_order_halalas")
+  /// Empty: every store. Plain ids, not foreign keys: a vendor or category that goes
+  /// leaves the coupon as it was.
+  vendorIds          String[]           @map("vendor_ids") @db.Uuid
+  /// Empty: every line.
+  categoryIds        String[]           @map("category_ids") @db.Uuid
+  startsAt           DateTime           @map("starts_at") @db.Timestamptz(3)
+  endsAt             DateTime           @map("ends_at") @db.Timestamptz(3)
+  /// Null: no limit on the orders in all.
+  usageLimit         Int?               @map("usage_limit")
+  /// Null: no limit on the orders of one customer.
+  perUserLimit       Int?               @map("per_user_limit")
+  isActive           Boolean            @map("is_active")
+  /// For a later first-order discount (decision 25): not exposed, not enforced while false.
+  firstOrderOnly     Boolean            @default(false) @map("first_order_only")
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  redemptions        CouponRedemption[]
+
+  @@unique([code], map: "coupons_code_key")
+  /// The keyset order of the admin list (newest first, then id).
+  @@index([createdAt(sort: Desc), id(sort: Desc)], map: "coupons_created_at_id_idx")
+  @@map("coupons")
+}
+
+/// One order that used a coupon, written in the order's transaction under the coupon's
+/// row lock. Insert-only. Uses count only while the order is not cancelled (the
+/// coupons repository joins `orders` for that), so a cancelled order gives its use back.
+model CouponRedemption {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  couponId        String   @map("coupon_id") @db.Uuid
+  userId          String   @map("user_id") @db.Uuid
+  orderId         String   @map("order_id") @db.Uuid
+  /// What the coupon took off the order.
+  discountHalalas BigInt   @map("discount_halalas")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  coupon          Coupon   @relation(fields: [couponId], references: [id], onDelete: Restrict)
+  user            User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  order           Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@unique([orderId], map: "coupon_redemptions_order_id_key")
+  @@index([couponId, userId])
+  @@index([userId])
+  @@map("coupon_redemptions")
+}

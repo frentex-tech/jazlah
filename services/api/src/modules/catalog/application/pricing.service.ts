@@ -113,6 +113,7 @@ export class PricingService {
         product: {
           id: product.id,
           vendorId: product.vendorId,
+          categoryId: product.category.id,
           vendorName: vendorNames.get(product.vendorId) ?? null,
           name: product.name,
           imageUrl:
