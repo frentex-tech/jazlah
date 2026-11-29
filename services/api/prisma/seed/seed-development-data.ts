@@ -9,6 +9,7 @@ import type { SeedContext } from './seed-context.type';
 import { seedCoupons } from './seed-coupons';
 import { seedCoverageZones } from './seed-coverage-zones';
 import { seedCustomers } from './seed-customers';
+import { seedPlatformVendorImages } from './seed-platform-vendor-images';
 import { seedProducts } from './seed-products';
 import { seedReferenceLists } from './seed-reference-lists';
 import { seedVendors } from './seed-vendors';
@@ -18,8 +19,10 @@ import { seedVendors } from './seed-vendors';
  * `pnpm vendor:create-platform` creates it, through its use case), the users, the
  * admin and kitchen access, the admin lists, the applications and partner vendors, the
  * products, the customers, the sample coverage zone, the demo coupons. Every step creates only what is missing and never deletes a
- * row, so running it again changes nothing. The one update: re-granting the development
- * admin re-activates that admin access if it was deactivated (grantAdminAccess).
+ * row, so running it again changes nothing. The updates: re-granting the development
+ * admin re-activates that admin access if it was deactivated (grantAdminAccess), the
+ * platform vendor gets the design logo and cover where it has none, and a seeded file
+ * whose bytes changed is uploaded again with its media row (ensureSeedFile).
  */
 export async function seedDevelopmentData(
   context: SeedContext,
@@ -31,6 +34,7 @@ export async function seedDevelopmentData(
   const users = await ensureUsers(context);
   const adminId = pickId(users, 'dev-admin', 'user');
   await grantDevelopmentStaffAccess(context, users, platform.vendor.id);
+  await seedPlatformVendorImages(context, platform.vendor.id, adminId);
   await seedReferenceLists(context, adminId);
 
   const partners = await seedVendors(context, users, adminId);

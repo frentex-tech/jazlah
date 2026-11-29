@@ -56,6 +56,8 @@ WORKDIR /app
 COPY --from=prod-deps --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/dist ./dist
 COPY --from=build --chown=node:node /app/dist-seed ./dist-seed
+# The seed's design photos, beside the compiled seed that reads them (read-seed-photo.ts).
+COPY --chown=node:node prisma/seed/assets ./dist-seed/prisma/seed/assets
 COPY --chown=node:node package.json prisma.config.ts ./
 COPY --chown=node:node prisma/schema.prisma ./prisma/schema.prisma
 COPY --chown=node:node prisma/models ./prisma/models

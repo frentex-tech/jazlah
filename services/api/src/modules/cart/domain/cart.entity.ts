@@ -16,7 +16,8 @@ import type { LineDisplay } from './line-display.type';
  *   (`details.vendorId`, `details.vendorName`: the cart's store) unless the customer
  *   agreed to replace the cart.
  * - **One line per choice.** The same choice (`configurationKey`) adds to its line; past
- *   99 it is VALIDATION_FAILED on `quantity` (`max`), nothing changed.
+ *   99 it is VALIDATION_FAILED on `quantity` (`max`), nothing changed (a guest merge caps
+ *   at 99 instead).
  * - **The accepted price.** Adding or changing a line takes today's price: that is how a
  *   customer accepts a changed price.
  * - **One coupon**, kept by its code and checked whenever the cart is priced; an
@@ -135,25 +136,45 @@ export class Cart {
       this.items = [];
       this.chosen = null;
     }
-    const key = Cart.configurationKey(item.choice);
-    const index = this.items.findIndex(
-      (line) => Cart.configurationKey(line.choice) === key,
-    );
-    const existing = index === -1 ? undefined : this.items[index];
-    const quantity = (existing?.quantity ?? 0) + item.quantity;
-    Cart.assertQuantity(quantity);
-    const line: CartLine = {
-      id: existing?.id ?? null,
-      choice: item.choice,
-      quantity,
-      unitPrice: item.unitPrice,
-      display: item.display,
-    };
-    this.items =
-      index === -1
-        ? [...this.items, line]
-        : this.items.map((other, i) => (i === index ? line : other));
+    this.put(item, (quantity) => {
+      Cart.assertQuantity(quantity);
+      return quantity;
+    });
     this.storeId = item.vendorId;
+  }
+
+  /**
+   * Moves a guest cart in (CRT-API-1 merge): `lines` are the guest lines the catalog
+   * accepts now, in the guest's order, at today's prices. The first line's store is the
+   * guest cart's store; lines of another store are left out. An empty cart or one of that
+   * store keeps its lines and the same choice sums its quantity, capped at 99 (never
+   * refused); a cart of another store is replaced, its fulfilment dropped. Answers
+   * whether it was replaced and how many lines were left out; no line, no change.
+   */
+  merge(
+    lines: readonly Readonly<{
+      choice: LineChoice;
+      quantity: number;
+      unitPrice: Money;
+      vendorId: string;
+      display: LineDisplay;
+    }>[],
+  ): { replaced: boolean; leftOut: number } {
+    const vendorId = lines[0]?.vendorId;
+    if (vendorId === undefined) {
+      return { replaced: false, leftOut: 0 };
+    }
+    const ofStore = lines.filter((line) => line.vendorId === vendorId);
+    const replaced = this.storeId !== null && this.storeId !== vendorId;
+    if (replaced) {
+      this.items = [];
+      this.chosen = null;
+    }
+    for (const line of ofStore) {
+      this.put(line, (quantity) => Math.min(quantity, CART_LIMITS.maxQuantity));
+    }
+    this.storeId = vendorId;
+    return { replaced, leftOut: lines.length - ofStore.length };
   }
 
   /** Sets a line's quantity at today's price (accepting a changed price). NOT_FOUND for a line not in the cart. */
@@ -196,6 +217,34 @@ export class Cart {
       throw new AppError(ErrorCode.NOT_FOUND);
     }
     return line;
+  }
+
+  /** Adds `item` to its choice's line (a new line when none), at its price; `total` turns the summed quantity into the one kept. */
+  private put(
+    item: Readonly<{
+      choice: LineChoice;
+      quantity: number;
+      unitPrice: Money;
+      display: LineDisplay;
+    }>,
+    total: (quantity: number) => number,
+  ): void {
+    const key = Cart.configurationKey(item.choice);
+    const index = this.items.findIndex(
+      (line) => Cart.configurationKey(line.choice) === key,
+    );
+    const existing = index === -1 ? undefined : this.items[index];
+    const line: CartLine = {
+      id: existing?.id ?? null,
+      choice: item.choice,
+      quantity: total((existing?.quantity ?? 0) + item.quantity),
+      unitPrice: item.unitPrice,
+      display: item.display,
+    };
+    this.items =
+      index === -1
+        ? [...this.items, line]
+        : this.items.map((other, i) => (i === index ? line : other));
   }
 
   private static assertQuantity(quantity: number): void {

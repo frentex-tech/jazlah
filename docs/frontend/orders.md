@@ -9,8 +9,8 @@ Money is integer halalas with VAT included. Days are Riyadh `yyyy-MM-dd`, times 
 | Route | Task |
 |---|---|
 | `GET /v1/public/settings/client`, `GET /v1/admin/settings/operations`, `PATCH /v1/admin/settings/operations`, `PUT /v1/admin/settings/operations/pause` | SCH-API-1 (**live**: real answers, same shapes) |
-| `GET /v1/customer/cart`, `DELETE /v1/customer/cart`, `POST /v1/customer/cart/items`, `PATCH /v1/customer/cart/items/{id}`, `DELETE /v1/customer/cart/items/{id}` | CRT-API-1 (**live**: real answers, same shapes; `coupon` filled since CRT-API-3) |
-| `POST /v1/customer/cart/merge` | CRT-API-1, after November 30 (still 501) |
+| `GET /v1/customer/cart`, `DELETE /v1/customer/cart`, `POST /v1/customer/cart/items`, `PATCH /v1/customer/cart/items/{id}`, `DELETE /v1/customer/cart/items/{id}` | CRT-API-1 (**live**: real answers, same shapes; `coupon` stays null until CRT-API-3) |
+| `POST /v1/customer/cart/merge` | CRT-API-1 (**live**: real answers, same shapes; see "The cart") |
 | `PATCH /v1/customer/cart/fulfilment`, `GET /v1/customer/checkout/days` | SCH-API-2 (**live**: real answers, same shapes. Sprint 3: every cart counts as ready meat; pickup follows the operations settings, so days never answer `VENDOR_CLOSED`, and the pickup point's `hours` is null) |
 | `GET /v1/admin/vendors/{id}/capacity`, `PUT /v1/admin/vendors/{id}/capacity`, `PUT /v1/admin/vendors/{id}/capacity/{date}`, `DELETE /v1/admin/vendors/{id}/capacity/{date}` | SCH-API-2 (**live**: real answers, same shapes; the vendor's daily limits count for its days and reservations from the next request; carcasses are counted from 0 until products carry an order type) |
 | `GET /v1/customer/wallet`, `GET /v1/customer/wallet/transactions`, `GET /v1/admin/customers/{id}/wallet`, `POST /v1/admin/customers/{id}/wallet/adjustments` | WAL-API-1 |
@@ -56,7 +56,7 @@ Not in Sprint 3: customer cancellation and admin cancellation/refund (CAN-API-1,
 - `issues` on a line block checkout: `PRICE_CHANGED` (PATCH the line with the same quantity to accept) and `ITEM_UNAVAILABLE` (remove it). A coupon that stopped applying is simply absent.
 - Coupons (CRT-API-3): one per cart; the code in any case, answered upper case. A scoped coupon discounts only its stores' and categories' lines; percent rounds down to the halala and stops at `maxDiscountHalalas`; fixed stops at the eligible lines' total (a fixed coupon takes no `maxDiscountHalalas`: VALIDATION_FAILED `fixedHasNoCap`); never the delivery fee. A coupon checked on the cart is checked again when the order is placed: if it stopped applying since, placing answers its coupon code (back to the cart, which no longer shows it), and COUPON_NOT_APPLICABLE if an admin changed it since (the cart shows the new discount); if two orders race for its last use, one answers COUPON_LIMIT_REACHED. A cancelled order gives its use back. Demo codes on a seeded database: `JAZLA10` (10%, at most 50 SAR) and `FIX20` (20 SAR).
 - Minimum order: compared with the subtotal before the discount; `minOrderRemainingHalalas`; `canCheckout`.
-- Guest merge after sign-in: `POST /v1/customer/cart/merge` with a `mergeId` made once per guest cart; repeating it answers the first result.
+- Guest merge after sign-in: `POST /v1/customer/cart/merge` with a `mergeId` made once per guest cart; repeating it changes nothing and answers the first `replacedPreviousCart` and `skippedCount` with the cart as it is now. Prices are the server's. The same choice sums, capped at 99 (never refused); a cart of another store is replaced (`replacedPreviousCart`); a guest cart of several stores keeps the store of its first orderable line, the other lines are skipped; lines the catalog refuses are skipped too (`skippedCount` counts both). While orders are paused every merge is refused with ORDERING_PAUSED, a repeat of an already merged `mergeId` too: keep the `mergeId` and retry after ordering resumes.
 
 ## Days, settings and capacity
 

@@ -12,6 +12,7 @@ import { ClearCartUseCase } from './application/clear-cart.use-case';
 import { GetCartUseCase } from './application/get-cart.use-case';
 import { LockCartForCheckoutUseCase } from './application/lock-cart-for-checkout.use-case';
 import { RemoveCartCouponUseCase } from './application/remove-cart-coupon.use-case';
+import { MergeCartUseCase } from './application/merge-cart.use-case';
 import { RemoveCartItemUseCase } from './application/remove-cart-item.use-case';
 import { SetCartFulfilmentUseCase } from './application/set-cart-fulfilment.use-case';
 import { UpdateCartItemUseCase } from './application/update-cart-item.use-case';
@@ -30,9 +31,9 @@ import { SchedulingServiceCartScheduling } from './infrastructure/scheduling-ser
 
 /**
  * The server cart (CRT-API-1): one store, lines priced by the catalog, the totals, and
- * the fulfilment (SCH-API-2). Four layers (DECISIONS.md, "Sprint 3 contract"). Exports
- * `GetCartUseCase` for checkout. The coupon (CRT-API-3) is checked by the coupons
- * module's engine through `CART_COUPONS`. The guest merge still answers NOT_IMPLEMENTED.
+ * the fulfilment (SCH-API-2), the guest merge. Four layers (DECISIONS.md, "Sprint 3
+ * contract"). Exports `GetCartUseCase` for checkout. The coupon (CRT-API-3) is checked by
+ * the coupons module's engine through `CART_COUPONS`.
  */
 @Module({
   imports: [
@@ -54,6 +55,7 @@ import { SchedulingServiceCartScheduling } from './infrastructure/scheduling-ser
     SetCartFulfilmentUseCase,
     ApplyCartCouponUseCase,
     RemoveCartCouponUseCase,
+    MergeCartUseCase,
     { provide: CART_REPOSITORY, useClass: PrismaCartRepository },
     { provide: CART_CATALOG, useClass: PricingServiceCartCatalog },
     { provide: CART_SETTINGS, useClass: OperationsSettingsCartSettings },
