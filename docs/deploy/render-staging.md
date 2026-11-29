@@ -285,7 +285,7 @@ openssl rand -base64 32
        {
          "Sid": "ObjectsOfTheTwoBuckets",
          "Effect": "Allow",
-         "Action": ["s3:PutObject", "s3:GetObject", "s3:DeleteObject", "s3:GetObjectAnnotation", "s3:PutObjectAnnotation"],
+         "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
          "Resource": ["arn:aws:s3:::jazla-staging-public-029096972551/*", "arn:aws:s3:::jazla-staging-private-029096972551/*"]
        },
        {
