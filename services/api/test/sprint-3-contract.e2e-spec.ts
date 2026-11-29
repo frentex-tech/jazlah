@@ -66,7 +66,6 @@ describe('Sprint 3 contract (e2e)', () => {
 
   it.each([
     ['customer', '/v1/customer/wallet', 'WAL-API-1'],
-    ['admin', `/v1/admin/vendors/${ID}/capacity`, 'SCH-API-2'],
     ['admin', '/v1/admin/coupons', 'CRT-API-3'],
     ['admin', `/v1/admin/customers/${ID}/wallet`, 'WAL-API-1'],
   ])('%s GET %s answers NOT_IMPLEMENTED for %s', async (who, path, task) => {
