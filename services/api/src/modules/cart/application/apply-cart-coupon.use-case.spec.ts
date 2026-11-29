@@ -83,6 +83,7 @@ describe('ApplyCartCouponUseCase', () => {
     expect(cart.coupon).toEqual({
       code: 'JAZLA10',
       discount: expect.objectContaining({ halalas: 1_999 }) as unknown,
+      termsAt: new Date(0),
     });
     expect(cart.subtotal.halalas).toBe(19_998);
     expect(cart.discount.halalas).toBe(1_999);

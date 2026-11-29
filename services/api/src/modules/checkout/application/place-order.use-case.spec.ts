@@ -521,7 +521,11 @@ describe('PlaceOrderUseCase', () => {
 
   describe('the coupon (CRT-API-3)', () => {
     const withCoupon = cart({
-      coupon: { code: 'JAZLA10', discount: Money.of(19_400) },
+      coupon: {
+        code: 'JAZLA10',
+        discount: Money.of(19_400),
+        termsAt: new Date('2026-11-20T00:00:00.000Z'),
+      },
       discount: Money.of(19_400),
       total: Money.of(177_100),
     });
@@ -545,6 +549,7 @@ describe('PlaceOrderUseCase', () => {
           userId: USER,
           orderId: 'order-1',
           discount: Money.of(19_400),
+          termsAt: new Date('2026-11-20T00:00:00.000Z'),
         },
       ]);
       expect(cleared()).toBe(1);

@@ -230,6 +230,7 @@ export class PlaceOrderUseCase {
         userId,
         orderId: order.id,
         discount: cart.coupon.discount,
+        termsAt: cart.coupon.termsAt,
       });
     }
     if (codRules.autoConfirm) {

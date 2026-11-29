@@ -7,4 +7,6 @@ export type CheckoutCouponRedemption = Readonly<{
   userId: string;
   orderId: string;
   discount: Money;
+  /** The coupon's terms as priced (`termsAt` of the cart's coupon). */
+  termsAt: Date;
 }>;

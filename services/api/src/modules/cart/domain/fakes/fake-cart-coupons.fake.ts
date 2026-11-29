@@ -22,6 +22,7 @@ export class FakeCartCoupons implements CartCoupons {
     return Promise.resolve({
       code: query.code,
       discount: query.subtotal.multiplyByFractionDown(rule, 100),
+      termsAt: new Date(0),
     });
   }
 }

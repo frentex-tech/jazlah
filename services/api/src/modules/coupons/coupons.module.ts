@@ -2,24 +2,37 @@ import { Module } from '@nestjs/common';
 import { CLOCK } from '@common/time/clock.port';
 import { SystemClock } from '@common/time/system-clock';
 import { AuditModule } from '@infra/audit/audit.module';
-import { AdminCouponsController } from './controllers/admin.controller';
-import { CouponService } from './coupon.service';
-import { CouponsService } from './coupons.service';
+import { AdminCouponsController } from './api/controllers/admin.controller';
+import { CreateCouponUseCase } from './application/create-coupon.use-case';
+import { GetCouponUsageUseCase } from './application/get-coupon-usage.use-case';
+import { GetCouponUseCase } from './application/get-coupon.use-case';
+import { ListCouponsUseCase } from './application/list-coupons.use-case';
+import { RedeemCouponUseCase } from './application/redeem-coupon.use-case';
+import { UpdateCouponUseCase } from './application/update-coupon.use-case';
+import { ValidateCouponUseCase } from './application/validate-coupon.use-case';
+import { COUPON_REPOSITORY } from './domain/ports/coupon.repository.port';
+import { PrismaCouponRepository } from './infrastructure/prisma-coupon.repository';
 
 /**
- * Coupons (CRT-API-3, FR-CRT-04, FR-ADM-09): CRUD-shaped, one service per
- * sub-resource: the admins' coupons (CouponsService, audited) and the engine the cart
- * and checkout ask (CouponService, exported: `validate` and `redeem`). Imports no
+ * Coupons (CRT-API-3, FR-CRT-04, FR-ADM-09), four layers (DECISIONS.md, "The cart and
+ * coupons are four-layer"): the admin routes (audited) and the engine the cart and
+ * checkout use, `ValidateCouponUseCase` and `RedeemCouponUseCase` (exported). Imports no
  * module, so the cart and checkout import it without a cycle.
  */
 @Module({
   imports: [AuditModule],
   controllers: [AdminCouponsController],
   providers: [
-    CouponsService,
-    CouponService,
+    ListCouponsUseCase,
+    GetCouponUseCase,
+    GetCouponUsageUseCase,
+    CreateCouponUseCase,
+    UpdateCouponUseCase,
+    ValidateCouponUseCase,
+    RedeemCouponUseCase,
+    { provide: COUPON_REPOSITORY, useClass: PrismaCouponRepository },
     { provide: CLOCK, useClass: SystemClock },
   ],
-  exports: [CouponService],
+  exports: [ValidateCouponUseCase, RedeemCouponUseCase],
 })
 export class CouponsModule {}

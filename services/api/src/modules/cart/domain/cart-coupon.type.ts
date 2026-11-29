@@ -4,4 +4,6 @@ import type { Money } from '@common/money/money';
 export type CartCoupon = Readonly<{
   code: string;
   discount: Money;
+  /** When the coupon's terms were last changed, as priced (passed on to redeem it). */
+  termsAt: Date;
 }>;

@@ -1,5 +1,6 @@
 export { CouponsModule } from './coupons.module';
-export { CouponService } from './coupon.service';
-export type { CouponCart } from './coupon-cart.type';
-export type { AppliedCoupon } from './applied-coupon.type';
-export type { CouponRedemptionRequest } from './coupon-redemption-request.type';
+export { ValidateCouponUseCase } from './application/validate-coupon.use-case';
+export { RedeemCouponUseCase } from './application/redeem-coupon.use-case';
+export type { CouponCart } from './domain/coupon-cart.type';
+export type { AppliedCoupon } from './domain/applied-coupon.type';
+export type { CouponRedemptionRequest } from './domain/coupon-redemption-request.type';

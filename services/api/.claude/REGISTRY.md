@@ -47,5 +47,5 @@ What exists, by area. Before writing anything, read this index, then open the ar
 - **cart** — `.claude/registry/cart.md` — `CartModule`: the server cart.
 - **customers** — `.claude/registry/customers.md` — `CustomersModule`: profiles, marketing consent, addresses.
 - **coverage** — `.claude/registry/coverage.md` — `CoverageModule`: delivery zones, `CoverageService` (is a point covered).
-- **coupons** — `.claude/registry/coupons.md` — `CouponsModule`: admin coupons, `CouponService` (validate, redeem).
+- **coupons** — `.claude/registry/coupons.md` — `CouponsModule`: admin coupons, `ValidateCouponUseCase`, `RedeemCouponUseCase`.
 - **orders** — `.claude/registry/orders.md` — `OrdersModule`: orders, `CreateOrderUseCase`; `CheckoutModule`: placing an order.

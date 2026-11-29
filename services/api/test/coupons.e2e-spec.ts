@@ -1,6 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import type { App } from 'supertest/types';
 import type { ErrorResponseBody } from '@common/filters/error-response-body.interface';
+import { Money } from '@common/money/money';
 import { PrismaService } from '@infra/database/prisma.service';
 import { SMS_PORTS } from '@integrations/sms';
 import { FakeSmsProvider } from '@integrations/sms/testing';
@@ -8,7 +9,9 @@ import { STORAGE_PORT } from '@integrations/storage';
 import { FakeStorageProvider } from '@integrations/storage/testing';
 import { CatalogJourney, type CatalogOptions } from './support/catalog-journey';
 import { CheckoutSteps, type PlacedOrderBody } from './support/checkout-steps';
+import { RedeemCouponUseCase } from '@modules/coupons';
 import { createHttpApp } from './support/create-http-app';
+import { holdRowLock } from './support/row-lock';
 import { VendorJourney, type TestUser } from './support/vendor-journey';
 
 type CouponBody = {
@@ -282,6 +285,31 @@ describe('Coupons (e2e)', () => {
         ],
       });
 
+      const capped = await catalog.http
+        .post('/v1/admin/coupons')
+        .set(...bearer(admin))
+        .send({
+          code: `${RUN}cap`,
+          type: 'fixed',
+          value: 2000,
+          maxDiscountHalalas: 1000,
+          minOrderHalalas: null,
+          vendorIds: [],
+          categoryIds: [],
+          startsAt: iso(0),
+          endsAt: iso(1),
+          usageLimit: null,
+          perUserLimit: null,
+          isActive: true,
+        })
+        .expect(400);
+      expect(capped.body).toMatchObject({
+        code: 'VALIDATION_FAILED',
+        details: [
+          { field: 'maxDiscountHalalas', constraints: ['fixedHasNoCap'] },
+        ],
+      });
+
       const nulls = await catalog.http
         .patch(`/v1/admin/coupons/${OTHER_ID}`)
         .set(...bearer(admin))
@@ -505,6 +533,60 @@ describe('Coupons (e2e)', () => {
       });
       expect(orders).toHaveLength(1);
       expect(orders[0]?.couponCode).toBe(created.code);
+      expect(
+        await prisma.couponRedemption.count({
+          where: { couponId: created.id },
+        }),
+      ).toBe(1);
+    });
+
+    it('holds the last use with the row lock: two redemptions queued behind it, exactly one recorded', async () => {
+      const created = await coupon({ usageLimit: 1 });
+      const [first, second] = await Promise.all([
+        shopper('coupons-lock-a'),
+        shopper('coupons-lock-b'),
+      ]);
+      const orders = await Promise.all(
+        [first, second].map(
+          async (user) =>
+            ((await checkout.place(user).expect(201)).body as PlacedOrderBody)
+              .order.id,
+        ),
+      );
+      const saved = await prisma.coupon.findUnique({
+        where: { id: created.id },
+      });
+      const redeem = app.get(RedeemCouponUseCase);
+      const lock = await holdRowLock(prisma, 'coupons', created.id);
+      let results: PromiseSettledResult<void>[];
+      try {
+        const both = Promise.allSettled(
+          [first, second].map((user, index) =>
+            redeem.execute({
+              code: created.code,
+              userId: user.userId,
+              orderId: orders[index] ?? '',
+              discount: Money.of(100),
+              termsAt: saved?.updatedAt ?? new Date(0),
+            }),
+          ),
+        );
+        // Both are past their pricing and wait on the lock: neither has counted yet.
+        await lock.waitForWaiters(2);
+        await lock.release();
+        results = await both;
+      } finally {
+        await lock.release();
+      }
+
+      expect(results.map((result) => result.status).sort()).toEqual([
+        'fulfilled',
+        'rejected',
+      ]);
+      const rejected = results.find((result) => result.status === 'rejected');
+      expect(rejected).toMatchObject({
+        reason: { code: 'COUPON_LIMIT_REACHED' },
+      });
       expect(
         await prisma.couponRedemption.count({
           where: { couponId: created.id },

@@ -21,7 +21,7 @@ import { CART_COUPONS } from './domain/ports/cart-coupons.port';
 import { CART_SCHEDULING } from './domain/ports/cart-scheduling.port';
 import { CART_SETTINGS } from './domain/ports/cart-settings.port';
 import { CART_REPOSITORY } from './domain/ports/cart.repository.port';
-import { CouponServiceCartCoupons } from './infrastructure/coupon-service-cart-coupons';
+import { ValidateCouponCartCoupons } from './infrastructure/validate-coupon-cart-coupons';
 import { CustomerAddressesCartAddresses } from './infrastructure/customer-addresses-cart-addresses';
 import { OperationsSettingsCartSettings } from './infrastructure/operations-settings-cart-settings';
 import { PricingServiceCartCatalog } from './infrastructure/pricing-service-cart-catalog';
@@ -58,7 +58,7 @@ import { SchedulingServiceCartScheduling } from './infrastructure/scheduling-ser
     { provide: CART_CATALOG, useClass: PricingServiceCartCatalog },
     { provide: CART_SETTINGS, useClass: OperationsSettingsCartSettings },
     { provide: CART_SCHEDULING, useClass: SchedulingServiceCartScheduling },
-    { provide: CART_COUPONS, useClass: CouponServiceCartCoupons },
+    { provide: CART_COUPONS, useClass: ValidateCouponCartCoupons },
     { provide: CART_ADDRESSES, useClass: CustomerAddressesCartAddresses },
   ],
   exports: [GetCartUseCase, LockCartForCheckoutUseCase, ClearCartUseCase],

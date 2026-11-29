@@ -14,7 +14,7 @@ import { CHECKOUT_COUPONS } from './domain/ports/checkout-coupons.port';
 import { CHECKOUT_CART_SOURCE } from './domain/ports/checkout-cart-source.port';
 import { CHECKOUT_SCHEDULING } from './domain/ports/checkout-scheduling.port';
 import { CHECKOUT_SETTINGS } from './domain/ports/checkout-settings.port';
-import { CouponServiceCheckoutCoupons } from './infrastructure/coupon-service-checkout-coupons';
+import { RedeemCouponCheckoutCoupons } from './infrastructure/redeem-coupon-checkout-coupons';
 import { GetCartCheckoutCartSource } from './infrastructure/get-cart-checkout-cart-source';
 import { OperationsSettingsCheckoutSettings } from './infrastructure/operations-settings-checkout-settings';
 import { SchedulingServiceCheckoutScheduling } from './infrastructure/scheduling-service-checkout-scheduling';
@@ -45,7 +45,7 @@ import { SchedulingServiceCheckoutScheduling } from './infrastructure/scheduling
       provide: CHECKOUT_SCHEDULING,
       useClass: SchedulingServiceCheckoutScheduling,
     },
-    { provide: CHECKOUT_COUPONS, useClass: CouponServiceCheckoutCoupons },
+    { provide: CHECKOUT_COUPONS, useClass: RedeemCouponCheckoutCoupons },
     {
       provide: CHECKOUT_SETTINGS,
       useClass: OperationsSettingsCheckoutSettings,
