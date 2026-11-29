@@ -40,7 +40,7 @@ services:
       # --- Environment -------------------------------------------------------------------
       - key: NODE_ENV
         value: production
-      # Staging is production except for the `log` SMS provider and disabled storage.
+      # Staging is production except for the `log` SMS provider.
       - key: DEPLOYMENT_ENV
         value: staging
       - key: LOG_LEVEL
@@ -50,7 +50,7 @@ services:
         value: "1"
       # Off: an idle BullMQ worker spends Upstash's 500,000 free commands a month in about
       # a week (DECISIONS.md, "Staging database and Redis outside Render"). The only queue
-      # is media cleanup, with nothing to clean while storage is disabled.
+      # is media cleanup: unconfirmed uploads stay in the staging bucket while it is off.
       # shortcut: no job runs on staging, turn on with a paid Redis plan when a queue's work
       # must be reviewed there.
       - key: QUEUE_WORKERS_ENABLED

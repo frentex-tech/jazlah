@@ -29,7 +29,7 @@ Never commit the filled files. Staging and production keys come from the team's 
 - Sign in with a review account (the guide, step 2) or read the code from the API's Render logs: no SMS is sent on staging.
 - The free API sleeps after 15 idle minutes, so the first request can take about a minute.
 - Uploads go to the staging S3 buckets (AWS, `us-east-2`; the guide, step 7).
-- A ready APK: the **Staging APK** workflow (`.github/workflows/staging-apk.yml`) builds this flavor on each push to `develop` that touches `apps/mobile`, or by hand (Actions → Staging APK → Run workflow). Download the `jazla-staging-apk` artifact from the run. It is debug-signed, so uninstall a Play build first.
+- A ready APK: the **Staging APK** workflow (`.github/workflows/staging-apk.yml`) builds this flavor on each push to `develop` that touches `apps/mobile`, or by hand (Actions → Staging APK → Run workflow). Download the `jazla-staging-apk` artifact from the run. Each run signs with a new debug key, so uninstall the previous staging APK before installing a new one.
 
 ## Start-up check
 
