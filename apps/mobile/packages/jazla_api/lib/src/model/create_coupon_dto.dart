@@ -85,7 +85,7 @@ class CreateCouponDto {
 
 
 
-      /// The most a percent coupon takes off, in halalas; null: no cap (send null for fixed).
+      /// The most a percent coupon takes off, in halalas; null: no cap. A fixed coupon takes none: a number there is VALIDATION_FAILED `fixedHasNoCap`.
           // minimum: 1
           // maximum: 10000000
   @JsonKey(

@@ -42,8 +42,6 @@ export class AdminSchedulingController {
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
-    // Kept documented: the dashboard still handles the contract's 501 (see DECISIONS.md).
-    ErrorCode.NOT_IMPLEMENTED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
@@ -69,8 +67,6 @@ export class AdminSchedulingController {
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.TRANSACTION_CONFLICT,
-    // Kept documented: the dashboard still handles the contract's 501 (see DECISIONS.md).
-    ErrorCode.NOT_IMPLEMENTED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
@@ -98,8 +94,6 @@ export class AdminSchedulingController {
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.TRANSACTION_CONFLICT,
-    // Kept documented: the dashboard still handles the contract's 501 (see DECISIONS.md).
-    ErrorCode.NOT_IMPLEMENTED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
@@ -132,8 +126,6 @@ export class AdminSchedulingController {
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.TRANSACTION_CONFLICT,
-    // Kept documented: the dashboard still handles the contract's 501 (see DECISIONS.md).
-    ErrorCode.NOT_IMPLEMENTED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
