@@ -86,7 +86,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     }, fireImmediately: true);
     // Opening the cart tries a held guest merge again.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) ref.read(cartProvider.notifier).retryMerge();
+      if (mounted) unawaited(ref.read(cartProvider.notifier).retryMerge());
     });
   }
 
@@ -153,6 +153,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     // A guest signs in first; the cart merges into the account and the cart opens again.
     if (ref.read(sessionProvider) != SessionStatus.signedIn) {
       unawaited(context.push('${Routes.phone}?from=${Uri.encodeComponent(Routes.cart)}'));
+    } else if (ref.read(cartProvider).value?.onDevice ?? false) {
+      // Signed in with a held merge: checkout needs the account cart, so the merge is tried again first.
+      unawaited(ref.read(cartProvider.notifier).retryMerge());
     } else {
       unawaited(context.push(Routes.checkout));
     }
@@ -179,10 +182,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                         error: cart.error!,
                         title: l10n.cartErrorTitle,
                         body: l10n.cartErrorBody,
-                        onRetry: () {
-                          ref.read(cartProvider.notifier).retryMerge();
-                          ref.invalidate(cartProvider);
-                        },
+                        onRetry: () => unawaited(ref.read(cartProvider.notifier).retry()),
                       ),
                     )
                   : !showData
@@ -224,7 +224,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
             text: l10n.cartMergePending,
             icon: JIcons.info,
             action: l10n.retry,
-            onAction: () => ref.read(cartProvider.notifier).retryMerge(),
+            onAction: () => unawaited(ref.read(cartProvider.notifier).retryMerge()),
           )
         else if (notice != null)
           _Banner(

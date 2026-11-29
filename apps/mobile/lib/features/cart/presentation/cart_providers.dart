@@ -125,28 +125,33 @@ class CartController extends AsyncNotifier<Cart> {
         hold.set(ApiError.from(e).isNotImplemented ? MergeHold.notImplemented : MergeHold.failed);
       }
     }
-    // Before CRT-API-1 lands (501) the device cart simply stays the cart, without a notice.
-    if (hold.state == MergeHold.notImplemented) {
-      _repo = local;
-      return local.get();
-    }
-    // The merge is waiting: the guest lines stay on the device; the account cart (else the device's) stays usable.
-    Cart cart;
-    try {
-      cart = await server.get();
-    } on Object {
-      _repo = local;
-      cart = await local.get();
-    }
-    notice.set(CartMergeResult(cart: cart, pending: true));
+    // Held: the device cart stays the cart, so lines added meanwhile join the guest lines and merge with them
+    // (the account cart is not shown: a later merge from another store would replace it). Before CRT-API-1 lands
+    // (501) without a notice.
+    _repo = local;
+    final cart = await local.get();
+    if (hold.state == MergeHold.failed) notice.set(CartMergeResult(cart: cart, pending: true));
     return cart;
   }
 
-  /// An explicit merge retry (the cart screen opened, «إعادة المحاولة», refresh): the same merge id is sent again.
-  void retryMerge() {
-    if (ref.read(cartMergeHoldProvider) == MergeHold.none) return;
-    ref.read(cartMergeHoldProvider.notifier).set(MergeHold.none);
-    ref.invalidateSelf();
+  /// An explicit merge retry (the cart screen opened, «إعادة المحاولة», checkout): the same merge id is sent again.
+  /// Queued behind the changes on their way, so an add's answer cannot overwrite the merged cart.
+  Future<void> retryMerge() => _reload(onlyHeld: true);
+
+  /// The error panel's «إعادة المحاولة»: reads the cart again (and tries a held merge again).
+  Future<void> retry() => _reload(onlyHeld: false);
+
+  Future<void> _reload({required bool onlyHeld}) {
+    final done = _tail.then((_) async {
+      if (!ref.mounted) return;
+      final held = ref.read(cartMergeHoldProvider) != MergeHold.none;
+      if (onlyHeld && !held) return;
+      if (held) ref.read(cartMergeHoldProvider.notifier).set(MergeHold.none);
+      ref.invalidateSelf();
+      await future;
+    });
+    _tail = done.then((_) {}, onError: (_) {});
+    return done;
   }
 
   /// The end of the queue of changes. Each repository call reads, waits and writes the whole cart, so

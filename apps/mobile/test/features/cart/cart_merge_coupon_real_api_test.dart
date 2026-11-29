@@ -1,10 +1,12 @@
 import 'dart:convert';
 
+import 'package:dio/dio.dart' show RequestOptions;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/core/config/env.dart';
+import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/core/storage/prefs.dart';
 import 'package:jazlah/core/storage/token_storage.dart';
 import 'package:jazlah/features/auth/data/auth_repository.dart';
@@ -25,14 +27,15 @@ import '../../helpers/pump_screen.dart';
 const _serverCart = 'srv-1';
 
 /// A guest with one device line who then signs in; [merge] answers `POST /v1/customer/cart/merge`.
-Future<(ProviderContainer, FakeHttp)> _guestSignsIn(Object? Function() merge) async {
+Future<(ProviderContainer, FakeHttp)> _guestSignsIn(Object? Function(RequestOptions r) merge) async {
   SharedPreferences.setMockInitialValues({'guest': true, 'onboardingSeen': true, 'locale': 'ar'});
   final prefs = await Prefs.load();
   final tokens = MemoryTokens();
   final http = FakeHttp((r) {
     if (r.path == '/v1/public/products/p1') return productJson('p1');
+    if (r.path == '/v1/public/products/p2') return productJson('p2', vendorId: 'v2');
     if (r.path == '/v1/public/settings/client') return clientSettingsJson();
-    if (r.path == '/v1/customer/cart/merge') return merge();
+    if (r.path == '/v1/customer/cart/merge') return merge(r);
     if (r.path == '/v1/customer/cart') return cartJson(lines: [cartLineJson(_serverCart)]);
     return null;
   });
@@ -69,12 +72,14 @@ Future<void> _settle(WidgetTester t) async {
 void main() {
   group('merge', () {
     test(
-      'a 500 keeps the device lines, shows the server cart and the notice; a rebuild sends no second POST',
+      'a 500 keeps the device lines, shows the device cart and the notice; a rebuild sends no second POST',
       () async {
-        final (c, http) = await _guestSignsIn(() => apiError(500, 'INTERNAL'));
+        final (c, http) = await _guestSignsIn((_) => apiError(500, 'INTERNAL'));
         final cart = await c.read(cartProvider.future);
 
-        expect([for (final l in cart.lines) l.id], [_serverCart]);
+        expect(cart.onDevice, isTrue); // not the account cart: a later merge could replace it
+        expect([for (final l in cart.lines) l.item.productId], ['p1']);
+        expect(http.to('/v1/customer/cart'), isEmpty);
         expect(c.read(cartMergeNoticeProvider)?.pending, isTrue);
         expect(c.read(localCartProvider).items, hasLength(1));
 
@@ -84,8 +89,73 @@ void main() {
       },
     );
 
+    test(
+      'held: a product added meanwhile (another store, replace) joins the device cart and merges on the retry',
+      () async {
+        var fail = true;
+        final (c, http) = await _guestSignsIn((r) {
+          if (fail) return apiError(500, 'INTERNAL');
+          final items = (jsonBody(r)['items'] as List).cast<Map<String, dynamic>>();
+          return {
+            'cart': cartJson(
+              lines: [for (final (i, l) in items.indexed) cartLineJson('m$i', productId: l['productId'] as String)],
+            ),
+            'replacedPreviousCart': false,
+            'skippedCount': 0,
+          };
+        });
+        await c.read(cartProvider.future);
+        final cart = c.read(cartProvider.notifier);
+        const other = CartItemInput(productId: 'p2', sizeId: 'sz-1');
+        await expectLater(cart.add(other), throwsA(isA<ApiError>()));
+        await cart.add(other, replace: true); // «استبدال السلة؟» confirmed
+        expect(http.to('/v1/customer/cart/items'), isEmpty); // nothing went to the account cart
+
+        fail = false;
+        await cart.retryMerge();
+        final merged = await c.read(cartProvider.future);
+        final posts = http.to('/v1/customer/cart/merge');
+        expect(posts, hasLength(2));
+        expect([for (final i in jsonBody(posts.last)['items'] as List) (i as Map)['productId']], ['p2']);
+        expect([for (final l in merged.lines) l.item.productId], ['p2']);
+        expect(merged.onDevice, isFalse);
+        expect(c.read(localCartProvider).items, isEmpty);
+      },
+    );
+
+    test('a retry waits for an add on its way: the merged cart is not overwritten by its answer', () async {
+      var fail = true;
+      final (c, http) = await _guestSignsIn((r) => fail ? apiError(500, 'INTERNAL') : _merged());
+      await c.read(cartProvider.future);
+      fail = false;
+      final cart = c.read(cartProvider.notifier);
+      final add = cart.add(const CartItemInput(productId: 'p1', sizeId: 'sz-1'));
+      final retry = cart.retryMerge();
+      await add;
+      await retry;
+      final shown = await c.read(cartProvider.future);
+      expect([for (final l in shown.lines) l.id], ['m1']);
+      expect((jsonBody(http.to('/v1/customer/cart/merge').last)['items'] as List).single, containsPair('quantity', 2));
+    });
+
+    test('a session the API ended keeps the unmerged guest lines and merge id; sign-out clears them', () async {
+      final (c, _) = await _guestSignsIn((_) => apiError(500, 'INTERNAL'));
+      await c.read(cartProvider.future);
+      final mergeId = c.read(localCartProvider).mergeId;
+
+      c.read(sessionEndedProvider.notifier).fire();
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+      expect(c.read(sessionProvider), SessionStatus.signedOut);
+      expect(c.read(localCartProvider).items, hasLength(1));
+      expect(c.read(localCartProvider).mergeId, mergeId);
+
+      await c.read(sessionProvider.notifier).signOut();
+      expect(c.read(localCartProvider).items, isEmpty);
+    });
+
     test('a 501 shows the device cart, with no notice and no retry on rebuild', () async {
-      final (c, http) = await _guestSignsIn(() => notImplemented('CRT-API-1'));
+      final (c, http) = await _guestSignsIn((_) => notImplemented('CRT-API-1'));
       final cart = await c.read(cartProvider.future);
 
       expect(cart.onDevice, isTrue);
@@ -99,12 +169,12 @@ void main() {
 
     test('an explicit retry sends the same mergeId; success clears the device cart', () async {
       var fail = true;
-      final (c, http) = await _guestSignsIn(() => fail ? apiError(503, 'UNAVAILABLE') : _merged());
+      final (c, http) = await _guestSignsIn((_) => fail ? apiError(503, 'UNAVAILABLE') : _merged());
       await c.read(cartProvider.future);
       final mergeId = c.read(localCartProvider).mergeId;
 
       fail = false;
-      c.read(cartProvider.notifier).retryMerge();
+      await c.read(cartProvider.notifier).retryMerge();
       final cart = await c.read(cartProvider.future);
 
       final posts = http.to('/v1/customer/cart/merge');
@@ -116,7 +186,7 @@ void main() {
     });
 
     test('replacedPreviousCart and skippedCount come from the answer', () async {
-      final (c, _) = await _guestSignsIn(() => _merged(replaced: true, skipped: 2));
+      final (c, _) = await _guestSignsIn((_) => _merged(replaced: true, skipped: 2));
       await c.read(cartProvider.future);
       final notice = c.read(cartMergeNoticeProvider)!;
       expect(notice.replacedPreviousCart, isTrue);
@@ -228,17 +298,23 @@ void main() {
       expect(http.requests.where((r) => r.method == 'DELETE'), hasLength(1));
     });
 
-    for (final code in [
-      CartError.couponNotFound,
-      CartError.couponExpired,
-      CartError.couponNotApplicable,
-      CartError.couponLimitReached,
+    testWidgets('the API message, when it comes, is the field error', (t) async {
+      await pumpCart(t, (_) => apiError(422, CartError.couponExpired));
+      await apply(t, 'X1');
+      expect(find.text(CartError.couponExpired), findsOneWidget); // the fake's message is its code
+    });
+
+    for (final (code, text) in [
+      (CartError.couponNotFound, 'رمز الخصم غير صحيح.'),
+      (CartError.couponExpired, 'انتهت صلاحية رمز الخصم.'),
+      (CartError.couponNotApplicable, 'هذا الرمز لا ينطبق على منتجات سلتك.'),
+      (CartError.couponLimitReached, 'وصل هذا الرمز إلى حد الاستخدام.'),
+      (CartError.couponMinOrder, 'قيمة سلتك أقل من الحد الأدنى لهذا الرمز.'),
     ]) {
-      testWidgets('$code shows on the field', (t) async {
-        await pumpCart(t, (_) => apiError(422, code));
+      testWidgets('$code without a message shows the app text on the field', (t) async {
+        await pumpCart(t, (_) => apiError(422, code, withMessage: false));
         await apply(t, 'X1');
-        // The API's translated message (here its code) is the field's error.
-        expect(find.text(code), findsOneWidget);
+        expect(find.text(text), findsOneWidget);
         expect(find.textContaining('الخصم ('), findsNothing);
       });
     }
