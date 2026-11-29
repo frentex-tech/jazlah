@@ -165,7 +165,7 @@ Real builds use the contract routes (#314, [orders.md](orders.md)) through the g
 
 | Gap | Screen waiting on it | The app today | Issue |
 |---|---|---|---|
-| The cart routes (read, add with replace, change, remove, merge with its merge id, coupons) | Cart; product «أضف إلى السلة»; header badge; sign-in merge | Wired to the contract; a guest's cart stays on the device until sign-in, then merges once with its merge id. The route answers 501 until it lands | CRT-API-1 #61, CRT-API-3 #62 |
+| The cart routes (read, add with replace, change, remove, merge with its merge id, coupons) | Cart; product «أضف إلى السلة»; header badge; sign-in merge | Wired to the contract; a guest's cart stays on the device until sign-in, then merges once with its merge id. Read, add, change, remove and merge are live (CRT-API-1); only the coupon routes answer 501 until CRT-API-3 lands | CRT-API-3 #62 |
 | Coupon details still open (lead review A10): the code for a scheduled or inactive coupon, the rounding of a percent discount | Cart: coupon field | The mock answers not found for an inactive coupon and not applicable for a scheduled one and floors the percent; real builds show the server's code | CRT-API-3 #62 |
 | **For Kerolles:** the first-order-only coupon (the mock's FIRST15) has no code in the contract | Cart: coupon field | The mock answers not applicable | CRT-API-3 #62 |
 

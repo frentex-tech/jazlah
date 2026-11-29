@@ -27,6 +27,7 @@ import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import { AddCartItemUseCase } from '../../application/add-cart-item.use-case';
 import { ClearCartUseCase } from '../../application/clear-cart.use-case';
 import { GetCartUseCase } from '../../application/get-cart.use-case';
+import { MergeCartUseCase } from '../../application/merge-cart.use-case';
 import { RemoveCartItemUseCase } from '../../application/remove-cart-item.use-case';
 import { SetCartFulfilmentUseCase } from '../../application/set-cart-fulfilment.use-case';
 import { UpdateCartItemUseCase } from '../../application/update-cart-item.use-case';
@@ -38,9 +39,10 @@ import { MergeCartDto } from '../dto/merge-cart.dto';
 import { SetCartFulfilmentDto } from '../dto/set-cart-fulfilment.dto';
 import { UpdateCartItemDto } from '../dto/update-cart-item.dto';
 import { toCartResponse } from '../to-cart-response';
+import { toLineChoice } from '../to-line-choice';
 
 /**
- * The customer’s cart, kept on the server: one store, lines priced by the catalog’s price function, a coupon, the fulfilment, the totals (CRT-API-1, CRT-API-3, SCH-API-2). The cart and its lines are live (CRT-API-1); the fulfilment is live (SCH-API-2); the merge and the coupon answer NOT_IMPLEMENTED (501) until their tasks land, and their shapes are the contract.
+ * The customer’s cart, kept on the server: one store, lines priced by the catalog’s price function, a coupon, the fulfilment, the totals (CRT-API-1, CRT-API-3, SCH-API-2). The cart, its lines and the guest merge are live (CRT-API-1); the fulfilment is live (SCH-API-2); the coupon answers NOT_IMPLEMENTED (501) until its task lands, and its shapes are the contract.
  */
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @Controller('customer')
@@ -52,6 +54,7 @@ export class CustomerCartController {
     private readonly updateCartItemUseCase: UpdateCartItemUseCase,
     private readonly removeCartItemUseCase: RemoveCartItemUseCase,
     private readonly setCartFulfilmentUseCase: SetCartFulfilmentUseCase,
+    private readonly mergeCartUseCase: MergeCartUseCase,
   ) {}
 
   @Get('cart')
@@ -130,17 +133,7 @@ export class CustomerCartController {
     return toCartResponse(
       await this.addCartItemUseCase.execute(
         user.userId,
-        {
-          choice: {
-            productId: body.productId,
-            sizeId: body.sizeId,
-            cuttingStyleId: body.cuttingStyleId ?? null,
-            packaging: body.packaging ?? null,
-            exclusionItemIds: [...new Set(body.exclusionItemIds ?? [])].sort(),
-            notes: body.notes ?? null,
-          },
-          quantity: body.quantity,
-        },
+        { choice: toLineChoice(body), quantity: body.quantity },
         body.replaceCart ?? false,
       ),
     );
@@ -218,7 +211,7 @@ export class CustomerCartController {
     operationId: 'customerMergeCart',
     summary: 'Move my guest cart into my account',
     description:
-      'Customer app, right after sign-in, once per guest cart (then clear the device cart). An empty account cart or one of the same store: lines are merged (the same configuration sums its quantities, up to 99). Another store: the guest cart replaces it (`replacedPreviousCart`). Lines that can no longer be ordered are skipped and counted. Repeating with the same `mergeId` answers the first result. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message). Until CRT-API-1 lands: NOT_IMPLEMENTED.',
+      'Customer app, right after sign-in, once per guest cart (then clear the device cart). An empty account cart or one of the same store: lines are merged (the same configuration sums its quantities, up to 99). Another store: the guest cart replaces it (`replacedPreviousCart`). Lines that can no longer be ordered are skipped and counted. Guest lines of several stores: the first line that can be ordered names the store, the others are skipped and counted. Prices are the server’s, never the client’s. Repeating with the same `mergeId` changes nothing and answers the first `replacedPreviousCart` and `skippedCount` with the cart as it is now. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message), a repeat of a merged `mergeId` too: keep the `mergeId` and retry after ordering resumes.',
   })
   @ApiOkResponse({
     type: MergeCartResponseDto,
@@ -232,8 +225,23 @@ export class CustomerCartController {
     ErrorCode.SERVICE_UNAVAILABLE,
     ...CUSTOMER_AUTH_ERRORS,
   )
-  mergeCart(@Body() body: MergeCartDto): Promise<MergeCartResponseDto> {
-    return notImplemented('CRT-API-1', body);
+  async mergeCart(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() body: MergeCartDto,
+  ): Promise<MergeCartResponseDto> {
+    const merged = await this.mergeCartUseCase.execute(
+      user.userId,
+      body.mergeId,
+      body.items.map((item) => ({
+        choice: toLineChoice(item),
+        quantity: item.quantity,
+      })),
+    );
+    return {
+      cart: toCartResponse(merged.cart),
+      replacedPreviousCart: merged.replacedPreviousCart,
+      skippedCount: merged.skippedCount,
+    };
   }
 
   @Post('cart/coupon')
