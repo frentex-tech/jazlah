@@ -6495,7 +6495,7 @@
     },
     "/v1/admin/vendors/{id}/capacity": {
       "get": {
-        "description": "Admin dashboard, vendor screen, capacity tab: the vendor’s daily limits and every day of the booking horizon with its own limits and what is booked. NOT_FOUND for an unknown vendor. Until SCH-API-2 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, vendor screen, capacity tab: the vendor’s daily limits and every day of the booking horizon with its own limits and what is booked. NOT_FOUND for an unknown vendor.",
         "operationId": "adminGetVendorCapacity",
         "parameters": [
           {
@@ -6613,7 +6613,7 @@
         ]
       },
       "put": {
-        "description": "Admin dashboard, capacity tab. Applied at once to days not yet full; audited. NOT_FOUND for an unknown vendor. Until SCH-API-2 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, capacity tab. Applied at once to days not yet full; audited. NOT_FOUND for an unknown vendor.",
         "operationId": "adminSetVendorCapacity",
         "parameters": [
           {
@@ -6753,7 +6753,7 @@
     },
     "/v1/admin/vendors/{id}/capacity/{date}": {
       "put": {
-        "description": "Admin dashboard, capacity calendar. A past day: VALIDATION_FAILED `notPast` on `date`. A limit below what is booked keeps the bookings and closes the day. Audited. NOT_FOUND for an unknown vendor. Until SCH-API-2 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, capacity calendar. A past day: VALIDATION_FAILED `notPast` on `date`. A limit below what is booked keeps the bookings and closes the day. Audited. NOT_FOUND for an unknown vendor.",
         "operationId": "adminSetVendorDayCapacity",
         "parameters": [
           {
@@ -6901,7 +6901,7 @@
         ]
       },
       "delete": {
-        "description": "Admin dashboard, capacity calendar: the day goes back to the daily limits. NOT_FOUND for an unknown vendor or a day without its own limits. Audited. Until SCH-API-2 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, capacity calendar: the day goes back to the daily limits. NOT_FOUND for an unknown vendor or a day without its own limits. Audited.",
         "operationId": "adminClearVendorDayCapacity",
         "parameters": [
           {

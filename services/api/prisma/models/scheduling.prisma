@@ -22,3 +22,19 @@ model DayCapacity {
   @@unique([vendorId, date], map: "day_capacities_vendor_id_date_key")
   @@map("day_capacities")
 }
+
+/// A vendor's own daily limits (SCH-API-2, admin capacity tab), used on every day without
+/// its own limits; no row, or a null limit, means the operations settings' default.
+model VendorCapacity {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  vendorId        String   @unique(map: "vendor_capacities_vendor_id_key") @map("vendor_id") @db.Uuid
+  /// Null: the default of the operations settings.
+  ordersPerDay    Int?     @map("orders_per_day")
+  /// Null: the default of the operations settings.
+  carcassesPerDay Int?     @map("carcasses_per_day")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  vendor          Vendor   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@map("vendor_capacities")
+}
