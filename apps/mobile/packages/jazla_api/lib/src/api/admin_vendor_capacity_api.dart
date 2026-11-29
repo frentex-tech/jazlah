@@ -21,7 +21,7 @@ class AdminVendorCapacityApi {
   const AdminVendorCapacityApi(this._dio);
 
   /// Remove one day’s limits
-  /// Admin dashboard, capacity calendar: the day goes back to the daily limits. NOT_FOUND for an unknown vendor or a day without its own limits. Audited. Until SCH-API-2 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, capacity calendar: the day goes back to the daily limits. NOT_FOUND for an unknown vendor or a day without its own limits. Audited.
   ///
   /// Parameters:
   /// * [id] - The vendor (UUID).
@@ -100,7 +100,7 @@ _responseData = rawData == null ? null : deserialize<VendorCapacityResponseDto, 
   }
 
   /// A vendor’s capacity
-  /// Admin dashboard, vendor screen, capacity tab: the vendor’s daily limits and every day of the booking horizon with its own limits and what is booked. NOT_FOUND for an unknown vendor. Until SCH-API-2 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, vendor screen, capacity tab: the vendor’s daily limits and every day of the booking horizon with its own limits and what is booked. NOT_FOUND for an unknown vendor.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -177,7 +177,7 @@ _responseData = rawData == null ? null : deserialize<VendorCapacityResponseDto, 
   }
 
   /// Set a vendor’s daily limits
-  /// Admin dashboard, capacity tab. Applied at once to days not yet full; audited. NOT_FOUND for an unknown vendor. Until SCH-API-2 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, capacity tab. Applied at once to days not yet full; audited. NOT_FOUND for an unknown vendor.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -274,7 +274,7 @@ _responseData = rawData == null ? null : deserialize<VendorCapacityResponseDto, 
   }
 
   /// Set one day’s limits
-  /// Admin dashboard, capacity calendar. A past day: VALIDATION_FAILED &#x60;notPast&#x60; on &#x60;date&#x60;. A limit below what is booked keeps the bookings and closes the day. Audited. NOT_FOUND for an unknown vendor. Until SCH-API-2 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, capacity calendar. A past day: VALIDATION_FAILED &#x60;notPast&#x60; on &#x60;date&#x60;. A limit below what is booked keeps the bookings and closes the day. Audited. NOT_FOUND for an unknown vendor.
   ///
   /// Parameters:
   /// * [id] - The vendor (UUID).
