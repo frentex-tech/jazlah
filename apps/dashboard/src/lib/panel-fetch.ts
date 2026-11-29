@@ -9,6 +9,8 @@ export const PRODUCT_NOT_SUBMITTABLE: Schemas['ErrorCode'] = 'PRODUCT_NOT_SUBMIT
 export const NOT_IMPLEMENTED: Schemas['ErrorCode'] = 'NOT_IMPLEMENTED';
 export const ORDER_TRANSITION_NOT_ALLOWED: Schemas['ErrorCode'] = 'ORDER_TRANSITION_NOT_ALLOWED';
 export const COUPON_CODE_TAKEN: Schemas['ErrorCode'] = 'COUPON_CODE_TAKEN';
+/** 409: another change to the same rows landed first; nothing was saved, reload and try again. */
+export const TRANSACTION_CONFLICT: Schemas['ErrorCode'] = 'TRANSACTION_CONFLICT';
 
 // A refused permission is 403 PERMISSION_DENIED: the session stays (not in panel-session's SIGNED_OUT) and the pages
 // show their not-allowed state. shortcut: no API route returns it until ADM-API-1 adds the permission checks (#111), so

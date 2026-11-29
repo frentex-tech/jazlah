@@ -1357,6 +1357,7 @@
   "vendorCapacity": {
     "loading": "Loading the store capacity",
     "failed": "Could not save the capacity. Try again.",
+    "conflict": "The capacity changed meanwhile. Please try again.",
     "saved": "Store default capacity saved",
     "daySaved": "Date capacity saved",
     "dayRemoved": "Date removed",
