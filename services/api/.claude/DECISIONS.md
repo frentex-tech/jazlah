@@ -11,6 +11,46 @@ Paths are relative to `services/api/`.
 - You make an architectural decision while working (a new shared building block, a new convention, a new dependency the user approved, a pattern the next module should copy): add a dated line under the right heading in the same change, update the rule file it affects, and update `.claude/ARCHITECTURE.md` if it changes the layout. A decision that lives only in a chat transcript will be made again, differently.
 - A decision listed here is changed only by the backend owner. If you think one is wrong, say so in your report.
 
+## Handover to Kerolles — 2026-11-29
+
+From the owner's sessions (API, OPS, DSH, MOB, coordinated by the orchestrator), 2026-11-29, for the backend owner. On the owner's instruction we built the small Sprint 3 remainders so the demo APK could run end to end. **Payments, the gateway and the wallet stay yours and were not touched.**
+
+**Merged into `develop`** (each reviewed, CI green, squash):
+
+| PR | Issue | What it did |
+|---|---|---|
+| #343 | #8 | Staging storage on **AWS S3** (`render.yaml`, staging guide step 7, rotation in 7.6) and the **Staging APK** workflow (artifact `jazla-staging-apk`; never blocks Render). |
+| #345 | #73 closed | `docs/qa/scheduling-test-plan.md` (35 cases) + `test/scheduling.e2e-spec.ts` (36 tests, `FixedClock`, serial phase). |
+| #346 | #69 | Admin per-vendor capacity routes (`VendorCapacityService`), migration `20261129170146_vendor_capacities`. Limit order: the day's own → the vendor's daily → `defaultCapacity`, in `CapacityService.reserve` and the checkout days. |
+| #350 | #61 | Real `POST /v1/customer/cart/merge` (`MergeCartUseCase`). No migration. |
+| #351 | #62 closed | Coupon engine, four layers (your 2026-11-26 decision), migration `20261129172741_coupons`; admin CRUD + usage, cart apply/remove, redeem in the order transaction. Seed coupons `JAZLA10`, `FIX20`. |
+| #352 | #48 | The seed uses JPEGs exported from the Figma design (`prisma/seed/assets/`, copied by the Dockerfile); `ensureSeedFile` updates the media row too. |
+| #353 | #69 | Capacity routes no longer document NOT_IMPLEMENTED; `fixedHasNoCap` documented. |
+| #342, #344, #354 | | Dashboard coupons + capacity and the app's merge + coupon on the real API (e2e-api and fake_api tests). |
+| #347, #349 | #348 | Deferred task HRD-INF-4: Google Maps API keys (staging + production). |
+
+**Verified on staging (2026-11-29, APK + dashboard):** guest cart → sign-in 0500000001 → real merge → `JAZLA10` (−19.00 on 190.00, total 171.00) → COD order `JZ-261129-0002` → «طلباتي»; the admin sees the discount, coupon usage 1, confirms and moves the order to ready; design photos show in the app and the dashboard. Epics #60, #66 and #80 are closed. Sprint 3: 23 of 28 closed.
+
+**Left for you:** #76 PAY-API-1, #77 PAY-API-2, #90 WAL-API-1 (+ epic #89), then the release #36 (v0.3.0). Also still yours from before: realtime events over the socket, the product order type (every cart is `ready_meat`), vendor working hours and the per-store pickup switch.
+
+**What touches your next work:**
+- **The place-order transaction now redeems the coupon** (`RedeemCouponUseCase`, after `CreateOrder`). Lock order: user → cart → capacity → order number counter → coupon row (`SELECT … FOR UPDATE`). Keep that order when payments add their writes, or two placements can deadlock. A refusal rolls back the whole order.
+- **The unpaid expiry (PAY-API-1) must give back** both the capacity day counters (they are the bookings the admin capacity tab shows) and the coupon redemption, as cancellation already does.
+- **A GET of the cart can write:** a coupon that stopped applying is dropped with one conditional update during pricing.
+- **One popular coupon serialises its placements** on its row lock. Fine at launch volumes; a counter table is the upgrade if it ever shows up.
+- **Merge dedupe is per customer** (`<userId>:<mergeId>`); the route description doesn't say so yet. While orders are paused every merge, repeats included, answers ORDERING_PAUSED; the app keeps the device cart and the `mergeId` and retries.
+- **The start script runs migrate + seed before the port opens.** On 2026-11-29 one deploy hung 15 min at `prisma migrate deploy` on Neon and Render timed it out; a manual redeploy went live in 4 min. Consider a timeout on that step.
+
+**Open, for you:**
+- **Discount and commission:** STATUS already says the commission base is after vendor-scoped discounts and platform-wide coupons belong to Jazlah; confirm how FIN-API-1 reads `discountHalalas` from the order.
+- **The days list counts orders only:** a day full of carcasses still shows open and is refused only at `reserve` (FR-SCH-06 gap; with the order type).
+- `coupons.value` is INTEGER, an exception to rule 10 (it mirrors the contract's single `value`).
+- **The order summary has no image or item names,** so «طلباتي» cards show a placeholder (ORD-API-3 follow-up).
+- **The vendor sees the customer's full phone number** on the order. Keep it, or mask it until the order is confirmed? Owner + you.
+- Review the Arabic messages of the new coupon and capacity error codes.
+
+**Storage:** AWS S3 in `us-east-2` (account free plan), not Cloudflare R2, because the API uploads with S3 presigned POST (`createPresignedPost`) and R2 doesn't support it. Buckets `jazla-staging-public-029096972551` / `jazla-staging-private-029096972551`, IAM user `jazla-staging-api`; the staging guide has the full setup and the key rotation (the owner will rotate the current key). Orders placed before storage was on keep image URLs on `storage-disabled.invalid`.
+
 ## Handover to Kerolles — 2026-11-23
 
 From the session that covered the backend from 2026-11-21 to 2026-11-23, for the backend owner. The Sprint 3 implementation is yours; nothing of it is built.

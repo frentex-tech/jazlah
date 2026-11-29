@@ -6,8 +6,8 @@
 
 | Item | Value |
 |---|---|
-| Phase | **Sprints 1–2 released; Sprint 3 frontend done, Sprint 3 backend handed to Kerolles** |
-| Current sprint | Sprint 3 — backend (Kerolles, MP-1 order); frontend moves on to Sprint 4 on mocks |
+| Phase | **Sprints 1–2 released; Sprint 3 at 23/28: cart, coupons, scheduling, COD orders done end to end; payments + wallet with Kerolles** |
+| Current sprint | Sprint 3 — remaining: #76 PAY-API-1, #77 PAY-API-2, #90 WAL-API-1 (+ #89), then #36 v0.3.0 (Kerolles); next for us: Sprint 4 on mocks |
 | Last release | v0.2.0 (includes v0.1.0), 2026-11-23 |
 | Scope baseline | SRS v1.0 (approved 2026-11-09), 44 client decisions (`docs/decisions/`) |
 | Team | Abdulrhman Magdy (`@abdulrhmanmagdy1`), Kerolles Sobhy (`@kerolles2003`) |
@@ -37,6 +37,15 @@
 - **Feed buyers** are registered platform users. Feed sellers need admin approval.
 
 ## Log
+
+### 2026-11-29 — Sprint 3 stopping point: the COD demo runs end to end (owner)
+- **Built by the owner's sessions** (the owner's call; Kerolles keeps payments, the gateway and the wallet): the real guest cart merge (#350, #61), admin per-vendor capacity (#346, #69), the coupon engine (#351, #62 closed), the scheduling test plan and e2e suite (#345, #73 closed), seed photos from the Figma design (#352), and the dashboard and app wiring (#342, #344, #354). Epics #60, #66 and #80 closed. Handover for Kerolles: `services/api/.claude/DECISIONS.md`, "Handover to Kerolles — 2026-11-29".
+- **Staging storage is on AWS S3** (`us-east-2`), not Cloudflare R2: the API uploads with S3 presigned POST and R2 doesn't support it (#343; staging guide step 7). The access key is to be rotated by the owner.
+- **Demo APK:** the Staging APK workflow builds `jazla-staging-apk` on each push to develop that touches `apps/mobile` (#343).
+- **Checked live on staging (2026-11-29):** in Arabic on an emulator, guest cart → sign-in 0500000001 → merge → coupon `JAZLA10` (−19.00 on 190.00) → COD order `JZ-261129-0002` (171.00) → «طلباتي» and the order detail with the discount; on the dashboard the admin sees the discount and coupon usage 1, confirms the order and moves it to ready; capacity and coupons e2e-api run against the real API in CI; the design photos show in the app and the dashboard.
+- **Deferred:** Google Maps keys are task HRD-INF-4 (#348, Sprint 7, needs the client); until then the app shows the mock map.
+- **Found, not built:** three design items with no task (a gift-box packaging option, "notify me when back in stock", the fulfilment badge's frame), for the owner to decide.
+- **Staging incident:** one API deploy hung 15 min at `prisma migrate deploy` on Neon and Render timed it out; a manual redeploy went live in 4 min.
 
 ### 2026-11-23 — Sprints 1 and 2 released; Sprint 3 frontend done; Sprint 3 backend to Kerolles (owner)
 - **The stopping point:** Sprint 1 and Sprint 2 are closed, frontend and backend. The Sprint 3 frontend is closed. The Sprint 3 backend starts from the merged contract (#314, 39 operations answering 501 with `details.task`) and is **Kerolles' work**. The handover is in `services/api/.claude/DECISIONS.md` (#315).
