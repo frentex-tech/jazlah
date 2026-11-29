@@ -87,6 +87,7 @@ describe('Scheduling (e2e)', () => {
   let checkout: CheckoutSteps;
   let scheduling: SchedulingService;
   let owner: TestUser;
+  let admin: TestUser;
   let vendorId: string;
   let options: CatalogOptions;
   let productId: string;
@@ -110,6 +111,7 @@ describe('Scheduling (e2e)', () => {
     checkout = new CheckoutSteps(vendors, catalog);
     const vendor = await vendors.approvedVendor('scheduling-vendor');
     owner = vendor.owner;
+    admin = vendor.admin;
     vendorId = vendor.vendorId;
     options = await catalog.options(vendor.admin);
     productId = await catalog.published(owner, vendor.admin, options);
@@ -126,6 +128,7 @@ describe('Scheduling (e2e)', () => {
   afterEach(async () => {
     // The day rows are this suite's vendor's own; no other suite reads them.
     await prisma.dayCapacity.deleteMany({ where: { vendorId } });
+    await prisma.vendorCapacity.deleteMany({ where: { vendorId } });
   });
 
   afterAll(async () => {
@@ -434,29 +437,31 @@ describe('Scheduling (e2e)', () => {
   });
 
   describe('daily capacity', () => {
-    const dayRow = (date: string, ordersLimit: number, ordersBooked: number) =>
-      prisma.dayCapacity.create({
-        data: {
-          vendorId,
-          date: new Date(`${date}T00:00:00Z`),
-          ordersLimit,
-          ordersBooked,
-        },
-      });
+    /** Sets a limit through the admin capacity routes: the vendor's daily one, or one day's. */
+    const setLimit = (path: string, body: object) =>
+      catalog.http
+        .put(`/v1/admin/vendors/${vendorId}/capacity${path}`)
+        .set(...bearer(admin))
+        .send(body)
+        .expect(200);
 
     it('CAP-01: a day booked to the vendor’s own limit is FULL, and choosing it is DAY_FULL', async () => {
-      await dayRow(day(2), 2, 2);
+      await setLimit('', { ordersPerDay: 2, carcassesPerDay: null });
+      await placedOn('sch-cap-01-a', day(2));
+      await placedOn('sch-cap-01-b', day(2));
       const user = await shopper('sch-cap-01');
 
       const days = await daysOf(user, 'pickup');
       const res = await choosePickup(user, day(2)).expect(409);
 
       expect(reasonOn(days, day(2))).toBe('FULL');
+      expect(reasonOn(days, day(3))).toBeNull();
       expect(codeOf(res.body)).toBe('DAY_FULL');
     });
 
     it('CAP-02: one place left (1 of 2 booked) is still available', async () => {
-      await dayRow(day(2), 2, 1);
+      await setLimit(`/${day(2)}`, { ordersLimit: 2, carcassesLimit: null });
+      await placedOn('sch-cap-02-a', day(2));
       const user = await shopper('sch-cap-02');
 
       const days = await daysOf(user, 'pickup');
