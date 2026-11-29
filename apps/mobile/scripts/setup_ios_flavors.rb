@@ -5,7 +5,7 @@ require 'xcodeproj'
 
 FLAVORS = {
   'dev' => { id: 'sa.jazlah.app.dev', name: 'JAZLA Dev' },
-  'staging' => { id: 'sa.jazlah.app.staging', name: 'JAZLA Staging' },
+  'staging' => { id: 'sa.jazlah.app.staging', name: 'جزلة تجريبي' },
   'prod' => { id: 'sa.jazlah.app', name: 'جزلة' },
 }
 BASES = %w[Debug Release Profile]

@@ -50,6 +50,20 @@ CI regenerates it and fails on a difference. The script patches one model the ge
 
 Screens follow `docs/design/spec/app/<node-id>.json` (node ids per screen in `docs/design/screens.md`); widgets follow `docs/design/spec/ds/`. Fonts are Readex Pro (text) and El Messiri (display), bundled from Google Fonts under the OFL (`assets/fonts/OFL-*.txt`); Figma shows Thmanyah, so compare size, weight and line height, not the family.
 
+## App icon and splash
+
+Every flavor shares one icon and one splash: the gold mark (`docs/design/brand/mark-jazla-gold.png`) on brand maroon `#4A1014`. Flavors differ only by name (`app_name` in `android/app/build.gradle.kts`, `APP_DISPLAY_NAME` in the Xcode project). The generators are not app dependencies, because their `image` package would downgrade `xml` and `vector_graphics_compiler`. To regenerate (on a clean tree: the `git checkout` lines discard edits to those files):
+
+```sh
+python3 scripts/make-launcher-sources.py              # tool/launcher/*.png (needs Pillow)
+dart pub global activate flutter_launcher_icons 0.14.4
+dart pub global run flutter_launcher_icons            # reads flutter_launcher_icons.yaml
+git checkout ios/Runner.xcodeproj/project.pbxproj     # the tool rewrites an unrelated build setting
+flutter pub add --dev flutter_native_splash:^2.4.8    # this one needs to be a project dependency
+dart run flutter_native_splash:create                 # reads flutter_native_splash.yaml
+git checkout pubspec.yaml pubspec.lock ios/Runner/Info.plist && flutter pub get
+```
+
 ## Checks
 
 ```bash
