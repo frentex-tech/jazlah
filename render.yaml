@@ -81,12 +81,26 @@ services:
         value: jazla-staging
 
       # --- Object storage ------------------------------------------------------------------
-      # disabled until the owner's AWS S3 buckets exist: uploads answer 503, the rest works
-      # (DECISIONS.md, "Staging without object storage"). To switch, the owner adds the
-      # STORAGE_* values, sets s3 here and MEDIA_ORIGINS below on Render (guide, step 7.5);
-      # a PR then updates this reference. Never switch back to disabled.
+      # AWS S3 in us-east-2, not Cloudflare R2: uploads are S3 presigned POSTs, which R2 does
+      # not support (DECISIONS.md, "Staging storage on AWS S3"; guide, step 7). Never switch
+      # back to disabled.
       - key: STORAGE_PROVIDER
-        value: disabled
+        value: s3
+      - key: STORAGE_REGION
+        value: us-east-2
+      - key: STORAGE_FORCE_PATH_STYLE
+        value: "false"
+      - key: STORAGE_PUBLIC_BUCKET
+        value: jazla-staging-public-029096972551
+      - key: STORAGE_PRIVATE_BUCKET
+        value: jazla-staging-private-029096972551
+      - key: STORAGE_PUBLIC_BASE_URL
+        value: https://jazla-staging-public-029096972551.s3.us-east-2.amazonaws.com
+      # The access key of the IAM user jazla-staging-api, typed on Render (rotation: guide, 7.6).
+      - key: STORAGE_ACCESS_KEY_ID
+        sync: false
+      - key: STORAGE_SECRET_ACCESS_KEY
+        sync: false
 
       # --- Sign-in -------------------------------------------------------------------------
       # Codes are written to the log, no SMS is sent (Msegat is not connected).
@@ -146,7 +160,7 @@ services:
         value: x-forwarded-for
       - key: NEXT_PUBLIC_MAP_TILES
         value: https://tile.openstreetmap.org/{z}/{x}/{y}.png
-      # The CSP's media hosts, fixed at build time. A placeholder while storage is disabled
-      # (a build refuses an empty value); the owner sets the bucket's origin (guide, step 7.5).
+      # The CSP's media hosts (img-src, connect-src), fixed at build time: the public bucket
+      # (logos, covers, product images) and the private one (presigned upload POSTs).
       - key: MEDIA_ORIGINS
-        value: https://storage-disabled.invalid
+        value: https://jazla-staging-public-029096972551.s3.us-east-2.amazonaws.com https://jazla-staging-private-029096972551.s3.us-east-2.amazonaws.com
