@@ -6581,16 +6581,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -6711,16 +6701,6 @@
           },
           "500": {
             "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6869,16 +6849,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -6999,16 +6969,6 @@
           },
           "500": {
             "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -20768,7 +20728,7 @@
             "minimum": 1,
             "maximum": 10000000,
             "example": 5000,
-            "description": "The most a percent coupon takes off, in halalas; null: no cap (send null for fixed)."
+            "description": "The most a percent coupon takes off, in halalas; null: no cap. A fixed coupon takes none: a number there is VALIDATION_FAILED `fixedHasNoCap`."
           },
           "minOrderHalalas": {
             "type": "integer",
@@ -20877,7 +20837,7 @@
             "minimum": 1,
             "maximum": 10000000,
             "example": 5000,
-            "description": "The most a percent coupon takes off, in halalas; null: no cap (send null for fixed). Left out: unchanged."
+            "description": "The most a percent coupon takes off, in halalas; null: no cap. A fixed coupon takes none: a number there is VALIDATION_FAILED `fixedHasNoCap`. Left out: unchanged."
           },
           "minOrderHalalas": {
             "type": "integer",

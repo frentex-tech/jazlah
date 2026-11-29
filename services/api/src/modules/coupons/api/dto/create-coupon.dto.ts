@@ -55,7 +55,7 @@ export class CreateCouponDto {
     maximum: 10_000_000,
     example: 5000,
     description:
-      'The most a percent coupon takes off, in halalas; null: no cap (send null for fixed).',
+      'The most a percent coupon takes off, in halalas; null: no cap. A fixed coupon takes none: a number there is VALIDATION_FAILED `fixedHasNoCap`.',
   })
   @ValidateIf((_dto, value) => value !== null)
   @IsInt()
