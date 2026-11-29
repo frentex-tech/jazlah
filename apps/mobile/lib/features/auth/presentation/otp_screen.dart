@@ -87,7 +87,8 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
       if (!complete) return context.go(Routes.completeProfile);
       context.go(Routes.home);
       // Home stays under the page the sign-in came from, so system back lands there instead of leaving the app.
-      if (next != null && next != Routes.home) unawaited(context.push(next));
+      final path = next == null ? null : Uri.parse(next).path;
+      if (path != null && path != '/' && path != Routes.home) unawaited(context.push(next!));
     } on ApiError catch (e) {
       if (!mounted) return;
       final l10n = AppLocalizations.of(context);
