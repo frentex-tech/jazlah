@@ -57,4 +57,6 @@ assert.equal(statusOf(coupon, at('2026-11-30T20:59:59Z')), 'scheduled');
 assert.equal(statusOf(coupon, at('2026-12-10T00:00:00Z')), 'active');
 assert.equal(statusOf(coupon, at('2026-12-31T20:59:00Z')), 'expired');
 assert.equal(statusOf({ ...coupon, isActive: false }, at('2026-12-10T00:00:00Z')), 'inactive');
+// The API's fixed-coupon cap rule (VALIDATION_FAILED fixedHasNoCap on maxDiscountHalalas) has its own message.
+assert.equal(errorKey('maxDiscountHalalas', 'fixedHasNoCap', 'fixed'), 'fixedHasNoCap');
 console.log('coupons schema: ok');

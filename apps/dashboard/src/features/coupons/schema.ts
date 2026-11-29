@@ -106,7 +106,7 @@ export const zodErrors = (e: z.ZodError): FieldErrors =>
 
 /** The message key of a field error (messages `coupons.errors.*`); `type` picks the value's wording. */
 export function errorKey(field: string, constraint: string, type: CouponInput['type']): string {
-  if (['endBeforeStart', 'taken', 'percent'].includes(constraint)) return constraint;
+  if (['endBeforeStart', 'taken', 'percent', 'fixedHasNoCap'].includes(constraint)) return constraint;
   if (field === 'value') return type === 'percent' ? 'percent' : 'amount';
   if (field.endsWith('Halalas')) return 'amount';
   if (field.endsWith('Limit')) return 'limit';

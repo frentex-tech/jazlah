@@ -14,10 +14,15 @@ const read = async (page: Page, id: string) => {
 
 test('coupons: create, list, edit, usage and deactivate', async ({ page }) => {
   await signInTo(page, 'admin', ADMIN);
-  // Until CRT-API-3 is merged its routes are 501 stubs: skip rather than fail the job; it runs for real once they land.
-  const probe = await page.request.get('/api/admin/coupons');
-  test.skip(probe.status() === 501, 'CRT-API-3 #62 not merged: 501');
-  expect(probe.ok(), await probe.text()).toBe(true);
+
+  // A fixed coupon with a cap: the form never sends one (no field), so through the dashboard's route, as the API answers it.
+  const base = new URL(page.url()).origin;
+  const capped = await page.request.post('/api/admin/coupons', {
+    headers: { Origin: base, 'Content-Type': 'application/json' },
+    data: { code: `${CODE}X`, type: 'fixed', value: 2000, maxDiscountHalalas: 500, minOrderHalalas: null, vendorIds: [], categoryIds: [], startsAt: new Date().toISOString(), endsAt: `${endsAt}T20:59:00.000Z`, usageLimit: null, perUserLimit: 1, isActive: true },
+  });
+  expect(capped.status(), await capped.text()).toBe(400);
+  expect(await capped.json()).toMatchObject({ code: 'VALIDATION_FAILED', details: [{ field: 'maxDiscountHalalas', constraints: ['fixedHasNoCap'] }] });
 
   await page.goto('/admin/marketing/coupons/new');
   await page.getByLabel('رمز الكوبون').fill(CODE.toLowerCase());

@@ -1,6 +1,5 @@
 // Admin coupons (CRT-DSH-1) behind one interface: the API through the generated client (CRT-API-3 `/v1/admin/coupons*`),
-// or the in-memory mock with the same shapes (DASHBOARD_API_MOCK=1). Until CRT-API-3 lands the routes answer
-// NOT_IMPLEMENTED: the pages show «قريبًا» from that answer.
+// or the in-memory mock with the same shapes (DASHBOARD_API_MOCK=1).
 import { apiCall as call, apiClient, apiHeaders as headers } from '@/api/client';
 import type { ApiResult } from '@/lib/auth/panel-session';
 import { mockBackends } from '@/lib/mock-backends';

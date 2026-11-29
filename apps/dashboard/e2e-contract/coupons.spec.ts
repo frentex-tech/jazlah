@@ -80,6 +80,21 @@ test('edit sends only a PATCH; usage reads distinctCustomers; deactivate sends i
   expect(api.callsTo('patch', `/v1/admin/coupons/${COUPON_ID}`)[1]!.body).toEqual({ isActive: false });
 });
 
+test('VALIDATION_FAILED fixedHasNoCap lands on the max discount field of a fixed coupon', async ({ page, api }) => {
+  api.on('post', '/v1/admin/coupons', 400, error('VALIDATION_FAILED', [{ field: 'maxDiscountHalalas', constraints: ['fixedHasNoCap'] }]));
+  await page.goto('/admin/marketing/coupons/new');
+  await page.getByLabel('رمز الكوبون').fill('fix30');
+  await page.getByLabel('نوع الخصم').selectOption('fixed');
+  await expect(page.getByLabel('أقصى خصم (ر.س)')).toHaveCount(0); // no cap on a fixed coupon
+  await page.getByLabel('قيمة الخصم (ر.س)').fill('30');
+  await page.getByLabel('ينتهي في').fill(`${riyadh(30)}T23:59`);
+  await page.getByRole('button', { name: 'إنشاء الكوبون' }).click();
+  await toast(page, 'راجع الحقول المظللة');
+  await expect(page.getByLabel('أقصى خصم (ر.س)')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByText('الكوبون الثابت لا يقبل حدًا أقصى للخصم')).toBeVisible();
+  expect(api.callsTo('post', '/v1/admin/coupons')[0]!.body).toMatchObject({ type: 'fixed', maxDiscountHalalas: null });
+});
+
 test('PERMISSION_DENIED shows not allowed', async ({ page, api }) => {
   api.on('get', '/v1/admin/coupons', 403, error('PERMISSION_DENIED'));
   await page.goto('/admin/marketing/coupons');

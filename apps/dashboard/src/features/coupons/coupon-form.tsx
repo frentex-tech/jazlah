@@ -19,7 +19,7 @@ import { fieldErrors, loadAll } from '@/features/catalog/client';
 import { bySortOrder, type RefItem } from '@/features/catalog/types';
 import { Link, useRouter } from '@/i18n/navigation';
 import { sar } from '@/lib/money';
-import { ApiError, COUPON_CODE_TAKEN, failedState, NOT_IMPLEMENTED, panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
+import { ApiError, COUPON_CODE_TAKEN, failedState, panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
 import { STATUS_BADGE } from './coupons-list';
 import { CouponSchema, emptyDraft, errorKey, fromDraft, localOf, toDraft, zodErrors, type Draft, type FieldErrors } from './schema';
 import { COUPON_TYPES, type Coupon, type CouponUsage } from './types';
@@ -37,10 +37,9 @@ type Loaded = { coupon: Coupon | null; usage: CouponUsage | null };
 export function CouponPage({ id }: { id?: string }) {
   const t = useTranslations('coupons');
   const te = useTranslations('coupons.errors');
-  const ts = useTranslations('state');
   const locale = useLocale();
   const router = useRouter();
-  const [state, setState] = useState<Loaded | 'loading' | 'error' | 'denied' | 'missing' | 'soon'>('loading');
+  const [state, setState] = useState<Loaded | 'loading' | 'error' | 'denied' | 'missing'>('loading');
   const [options, setOptions] = useState<Options>({ vendors: [], categories: [] });
   const [draft, setDraft] = useState<Draft>(() => emptyDraft());
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -55,7 +54,7 @@ export function CouponPage({ id }: { id?: string }) {
       setDraft(coupon ? toDraft(coupon) : emptyDraft());
       setErrors({});
     } catch (e) {
-      setState(e instanceof ApiError && e.code === 'NOT_FOUND' ? 'missing' : failedState(e));
+      setState(e instanceof ApiError && e.code === 'NOT_FOUND' ? 'missing' : failedState(e) === 'denied' ? 'denied' : 'error');
     }
   }, [id]);
   useEffect(() => void load(), [load]);
@@ -76,7 +75,6 @@ export function CouponPage({ id }: { id?: string }) {
         {header()}
         {state === 'error' && <StateCard kind="error" className={card} title={t('formError.title')} body={t('formError.body')} action={<Button onClick={() => void load()}>{t('error.action')}</Button>} />}
         {state === 'denied' && <StateCard kind="denied" className={card} title={t('denied.title')} body={t('denied.body')} action={back} />}
-        {state === 'soon' && <StateCard kind="soon" className={card} title={ts('soon.title')} body={ts('soon.body')} action={back} />}
         {state === 'missing' && <StateCard kind="search" className={card} title={t('missing.title')} body={t('missing.body')} action={back} />}
         {state === 'loading' && (
           <div role="status" aria-label={t('loading')} className="flex w-full flex-col gap-s24">
@@ -110,7 +108,7 @@ export function CouponPage({ id }: { id?: string }) {
       setErrors(fields);
       toast('error', t('invalid'));
     } else if (e instanceof ApiError && e.code === PERMISSION_DENIED) setState('denied');
-    else toast('error', e instanceof ApiError && e.code === NOT_IMPLEMENTED ? ts('soon.toast') : t('failed'));
+    else toast('error', t('failed'));
   }
 
   async function save() {
@@ -210,7 +208,7 @@ export function CouponPage({ id }: { id?: string }) {
               )}
             </FormField>
             {text('value', t(d.type === 'percent' ? 'form.percent' : 'form.amount'), t(d.type === 'percent' ? 'form.percentHint' : 'form.amountHint'), { inputMode: d.type === 'percent' ? 'numeric' : 'decimal' })}
-            {d.type === 'percent' && text('maxDiscountHalalas', t('form.maxDiscount'), t('form.optionalHint'), { inputMode: 'decimal' })}
+            {(d.type === 'percent' || errors.maxDiscountHalalas) && text('maxDiscountHalalas', t('form.maxDiscount'), t('form.optionalHint'), { inputMode: 'decimal' })}
           </div>
         </FormSection>
 

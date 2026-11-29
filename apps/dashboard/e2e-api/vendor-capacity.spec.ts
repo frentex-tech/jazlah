@@ -14,10 +14,6 @@ const read = async (page: Page) => {
 
 test('vendor capacity: default limits, one day added and removed', async ({ page }) => {
   await signInTo(page, 'admin', ADMIN);
-  // Until SCH-API-2 is merged its routes are 501 stubs: skip rather than fail the job; it runs for real once they land.
-  const probe = await page.request.get(CAP);
-  test.skip(probe.status() === 501, 'SCH-API-2 #69 not merged: 501');
-  expect(probe.ok(), await probe.text()).toBe(true);
 
   await page.goto(`/admin/vendors/${WADI_ID}`);
   await page.getByRole('tab', { name: 'السعة' }).click();
@@ -47,6 +43,6 @@ test('vendor capacity: default limits, one day added and removed', async ({ page
   await panel.getByLabel('الحد الأقصى للطلبات يوميًا').fill('');
   await panel.getByLabel('الحد الأقصى للذبائح يوميًا').fill('');
   await panel.getByRole('button', { name: 'حفظ السعة' }).click();
-  await toast(page, 'تم حفظ السعة الافتراضية للمتجر');
-  expect(await read(page)).toMatchObject({ ordersPerDay: null, carcassesPerDay: null });
+  // The first save's toast may still be up: wait for the read-back instead.
+  await expect.poll(async () => await read(page)).toMatchObject({ ordersPerDay: null, carcassesPerDay: null });
 });
