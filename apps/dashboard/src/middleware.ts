@@ -31,6 +31,12 @@ const home = (prefix: string, panels: Panel[]) => (panels.length === 1 ? `${pref
 
 export default async function middleware(req: NextRequest) {
   const { prefix, area, rest } = splitPath(req.nextUrl.pathname);
+  // localeDetection is off, which also makes next-intl ignore its cookie: a user who chose English keeps it here.
+  if (!prefix && req.cookies.get('NEXT_LOCALE')?.value === 'en') {
+    const url = req.nextUrl.clone();
+    url.pathname = `/en${url.pathname === '/' ? '' : url.pathname}`;
+    return NextResponse.redirect(url);
+  }
   // Every live session, the customer one too: rewriting the cookie must keep it. Only staff panels open panels.
   const sessions = parseSessions(req.cookies.get(PANELS_COOKIE)?.value);
   // A panel counts as signed in only with its refresh token too, so a half-cleared session can't loop /login ⇄ /admin.

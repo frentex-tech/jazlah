@@ -37,6 +37,10 @@
       "orders": "الطلبات الجارية"
     }
   },
+  "localeSwitch": {
+    "label": "English",
+    "aria": "اللغة: English"
+  },
   "topBar": {
     "search": "ابحث برقم الطلب أو العميل",
     "notifications": "الإشعارات"

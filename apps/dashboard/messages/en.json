@@ -37,6 +37,10 @@
       "orders": "Current orders"
     }
   },
+  "localeSwitch": {
+    "label": "العربية",
+    "aria": "Language: العربية"
+  },
   "topBar": {
     "search": "Search by order number or customer",
     "notifications": "Notifications"
