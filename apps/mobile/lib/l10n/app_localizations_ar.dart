@@ -2029,4 +2029,9 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String storyOf(String author, int index, int count) {
+    return 'قصة $author، $index من $count';
+  }
 }

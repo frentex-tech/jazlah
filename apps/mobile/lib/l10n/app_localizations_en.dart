@@ -2018,4 +2018,9 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String storyOf(String author, int index, int count) {
+    return '$author\'s story, $index of $count';
+  }
 }

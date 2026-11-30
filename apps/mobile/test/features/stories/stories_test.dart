@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jazlah/features/stories/presentation/stories_screen.dart';
@@ -129,6 +130,76 @@ void main() {
     await t.tap(find.bySemanticsLabel('زيارة المتجر: ملحمة النخبة'));
     await t.pumpAndSettle();
     expect(find.text('route:/home/store/v1'), findsOneWidget);
+  });
+
+  testWidgets('opened alone (a deep link), close goes home instead of doing nothing', (t) async {
+    await t.pumpScreen(const StoryViewerScreen(initial: 0), overrides: [apiOn(_server(_three))]);
+    await t.pump(const Duration(milliseconds: 500));
+    await t.tap(find.bySemanticsLabel('إغلاق'));
+    await t.pumpAndSettle();
+    expect(find.text('route:/home'), findsOneWidget);
+  });
+
+  testWidgets('no stories: the viewer says so and offers close, not an endless spinner', (t) async {
+    await _pumpViewer(t, _server([]));
+    expect(find.text('لا توجد قصص بعد'), findsOneWidget);
+    await t.tap(find.text('إغلاق'));
+    await t.pumpAndSettle();
+    expect(find.text('open'), findsOneWidget);
+  });
+
+  testWidgets('English: the left side goes back, the right side goes on', (t) async {
+    await t.pumpScreen(
+      Builder(
+        builder: (context) => TextButton(onPressed: () => context.push('/stories/view/1'), child: const Text('open')),
+      ),
+      prefs: {'locale': 'en'},
+      overrides: [apiOn(_server(_three))],
+      routes: [GoRoute(path: '/stories/view/:index', builder: (_, s) => const StoryViewerScreen(initial: 1))],
+    );
+    await t.tap(find.text('open'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 500));
+    expect(find.text('ريب آي للعشاء'), findsOneWidget);
+    await t.tapAt(const Offset(20, 400));
+    await t.pump();
+    expect(find.text('مفطح العزيمة'), findsOneWidget);
+    await t.tapAt(const Offset(300, 400));
+    await t.pump();
+    expect(find.text('ريب آي للعشاء'), findsOneWidget);
+  });
+
+  testWidgets('with a screen reader the story stands still; next and previous are actions', (t) async {
+    final semantics = t.ensureSemantics();
+    t.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(accessibleNavigation: true);
+    addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await _pumpViewer(t, _server(_three));
+    await t.pump(StoryViewerScreen.duration * 2);
+    expect(find.text('مفطح العزيمة'), findsOneWidget); // no auto-advance
+
+    t.semantics.performAction(find.semantics.byLabel(RegExp('قصة أم فهد، 1 من 3')), SemanticsAction.increase);
+    await t.pump();
+    expect(find.text('ريب آي للعشاء'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('home shows the story row when there are stories; a ring opens the viewer', (t) async {
+    await t.pumpScreen(
+      const Scaffold(body: StoryRow()),
+      overrides: [apiOn(_server(_three))],
+      routes: [GoRoute(path: '/stories/view/:index', builder: (_, s) => Text('viewer ${s.pathParameters['index']}'))],
+    );
+    await t.pump(const Duration(milliseconds: 500));
+    expect(find.text('قصص الاستلام'), findsOneWidget);
+    await t.tap(find.bySemanticsLabel('سعد'));
+    await t.pumpAndSettle();
+    expect(find.text('viewer 1'), findsOneWidget);
+  });
+
+  testWidgets('a failed stories call hides the row', (t) async {
+    await t.pumpScreen(const Scaffold(body: StoryRow()), overrides: [apiOn(FakeHttp((_) => apiError(500, 'X')))]);
+    await t.pump(const Duration(milliseconds: 500));
+    expect(find.text('قصص الاستلام'), findsNothing);
   });
 
   test('how long ago, in Arabic', () {

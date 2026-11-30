@@ -45,13 +45,10 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen> with Sing
   }
 
   void _show(int i) {
-    if (i < 0) {
-      unawaited(_progress.forward(from: 0));
-      return;
-    }
+    if (i < 0) return _play(from: 0);
     if (i >= _stories.length) return _close();
     setState(() => _index = i);
-    unawaited(_progress.forward(from: 0));
+    _play(from: 0);
     _precache(i + 1);
   }
 
@@ -59,7 +56,17 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen> with Sing
 
   void _close() {
     _progress.stop();
-    if (mounted && context.canPop()) context.pop();
+    if (!mounted) return;
+    // A deep link can open the viewer alone: closing then goes home instead of doing nothing.
+    context.canPop() ? context.pop() : context.go(Routes.home);
+  }
+
+  /// Screen reader: no auto-advance (WCAG 2.2.2); next and previous come as semantics actions.
+  bool get _still => MediaQuery.accessibleNavigationOf(context);
+
+  void _play({double? from}) {
+    if (_still) return;
+    unawaited(_progress.forward(from: from));
   }
 
   void _precache(int i) {
@@ -86,25 +93,31 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen> with Sing
       return Scaffold(
         backgroundColor: JColors.brandDeep,
         body: Center(
-          child: stories.hasError
-              ? JEmptyState(
-                  kind: JEmptyStateKind.error,
-                  title: l10n.storiesErrorTitle,
-                  body: l10n.storiesErrorBody,
-                  actionLabel: l10n.storiesClose,
-                  onAction: _close,
-                )
-              : const CircularProgressIndicator(color: JColors.goldLight),
+          child: list == null && !stories.hasError
+              ? const CircularProgressIndicator(color: JColors.goldLight)
+              : Padding(
+                  padding: const EdgeInsets.all(JSpace.s16),
+                  child: JEmptyState(
+                    kind: stories.hasError ? JEmptyStateKind.error : JEmptyStateKind.orders,
+                    title: stories.hasError ? l10n.storiesErrorTitle : l10n.storiesEmptyTitle,
+                    body: stories.hasError ? l10n.storiesErrorBody : l10n.storiesEmptyBody,
+                    actionLabel: l10n.storiesClose,
+                    onAction: _close,
+                  ),
+                ),
         ),
       );
     }
     if (!identical(list, _stories)) {
+      // A refreshed list keeps the story on screen by its id, not its position.
+      final current = _stories.isEmpty ? null : _stories[_index].id;
       _stories = list;
-      _index = _index.clamp(0, list.length - 1);
+      final kept = current == null ? -1 : list.indexWhere((s) => s.id == current);
+      _index = kept >= 0 ? kept : _index.clamp(0, list.length - 1);
       if (!_progress.isAnimating && _progress.value == 0) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
-          unawaited(_progress.forward(from: 0));
+          _play(from: 0);
           _precache(_index + 1);
         });
       }
@@ -120,61 +133,66 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen> with Sing
           behavior: HitTestBehavior.opaque,
           onTapUp: _tap,
           onLongPressStart: (_) => _progress.stop(),
-          onLongPressEnd: (_) => unawaited(_progress.forward()),
+          onLongPressEnd: (_) => _play(),
           onVerticalDragStart: (_) => _progress.stop(),
           onVerticalDragUpdate: (d) => setState(() => _drag = (_drag + d.delta.dy).clamp(0, 400)),
           onVerticalDragEnd: (d) {
             if (_drag > 120 || (d.primaryVelocity ?? 0) > 700) return _close();
             setState(() => _drag = 0);
-            unawaited(_progress.forward());
+            _play();
           },
-          child: Transform.translate(
-            offset: Offset(0, _drag),
-            child: Opacity(
-              opacity: (1 - _drag / 600).clamp(0.4, 1),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  KeyedSubtree(key: ValueKey(story.id), child: StoryMedia(story)),
-                  const DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0x99000000), Color(0x00000000), Color(0x00000000), Color(0xB3000000)],
-                        stops: [0, 0.22, 0.6, 1],
+          child: Semantics(
+            label: l10n.storyOf(story.authorName, _index + 1, _stories.length),
+            onIncrease: _index < _stories.length - 1 ? _next : null,
+            onDecrease: _index > 0 ? () => _show(_index - 1) : null,
+            child: Transform.translate(
+              offset: Offset(0, _drag),
+              child: Opacity(
+                opacity: (1 - _drag / 600).clamp(0.4, 1),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    KeyedSubtree(key: ValueKey(story.id), child: StoryMedia(story)),
+                    const DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0x99000000), Color(0x00000000), Color(0x00000000), Color(0xB3000000)],
+                          stops: [0, 0.22, 0.6, 1],
+                        ),
                       ),
                     ),
-                  ),
-                  Positioned(
-                    top: top + JSpace.s8,
-                    left: JSpace.s16,
-                    right: JSpace.s16,
-                    child: Column(
-                      children: [
-                        _bars(),
-                        const SizedBox(height: JSpace.s12),
-                        _header(l10n, story),
-                      ],
+                    Positioned(
+                      top: top + JSpace.s8,
+                      left: JSpace.s16,
+                      right: JSpace.s16,
+                      child: Column(
+                        children: [
+                          _bars(),
+                          const SizedBox(height: JSpace.s12),
+                          _header(l10n, story),
+                        ],
+                      ),
                     ),
-                  ),
-                  Positioned(
-                    left: JSpace.s16,
-                    right: JSpace.s16,
-                    bottom: bottom + JSpace.s16,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (story.isVideo)
-                          Text(l10n.storyVideoSoon, style: JText.caption.copyWith(color: JColors.goldLight)),
-                        if (story.caption != null)
-                          Text(story.caption!, style: JText.raw(16, FontWeight.w500, color: JColors.paper)),
-                        if (story.vendorId != null) ...[const SizedBox(height: JSpace.s12), _storeCard(l10n, story)],
-                      ],
+                    Positioned(
+                      left: JSpace.s16,
+                      right: JSpace.s16,
+                      bottom: bottom + JSpace.s16,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (story.isVideo)
+                            Text(l10n.storyVideoSoon, style: JText.caption.copyWith(color: JColors.goldLight)),
+                          if (story.caption != null)
+                            Text(story.caption!, style: JText.raw(16, FontWeight.w500, color: JColors.paper)),
+                          if (story.vendorId != null) ...[const SizedBox(height: JSpace.s12), _storeCard(l10n, story)],
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -242,7 +260,7 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen> with Sing
             behavior: HitTestBehavior.opaque,
             onTap: _close,
             child: const Padding(
-              padding: EdgeInsets.all(JSpace.s8),
+              padding: EdgeInsets.all(11), // a 48 px target
               child: Icon(Icons.close, color: JColors.paper, size: 26),
             ),
           ),
@@ -255,7 +273,11 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen> with Sing
     final name = story.vendorName!.of(context.lang);
     void open() {
       _progress.stop();
-      unawaited(context.push(Routes.store(story.vendorId!), extra: name).then((_) => _progress.forward()));
+      unawaited(
+        context.push(Routes.store(story.vendorId!), extra: name).then((_) {
+          if (mounted) _play();
+        }),
+      );
     }
 
     return Semantics(

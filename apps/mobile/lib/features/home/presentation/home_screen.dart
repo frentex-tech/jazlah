@@ -59,6 +59,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
     final l10n = AppLocalizations.of(context);
     final location = ref.watch(selectedLocationProvider);
     final feed = ref.watch(homeFeedProvider);
+    // Watched here so the stories load alongside the feed, not after it.
+    final hasStories = ref.watch(storiesProvider).value?.isNotEmpty ?? false;
     final search = JSearchBar(
       placeholder: l10n.homeSearchHint,
       clearLabel: l10n.clear,
@@ -97,7 +99,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
             : [
                 if (f.storesPaused) CatalogNotice(l10n.homeStoresPaused),
                 search,
-                const StoryRow(),
+                // Only when there are stories: an empty slot would still take the list's 16 gap.
+                if (hasStories) const StoryRow(),
                 ..._sections(context, f),
               ],
       ),

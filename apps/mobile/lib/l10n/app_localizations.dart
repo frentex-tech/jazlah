@@ -3679,6 +3679,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{count, plural, =1{قبل يوم} =2{قبل يومين} few{قبل {count} أيام} other{قبل {count} يومًا}}'**
   String storyAgoDays(int count);
+
+  /// No description provided for @storyOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'قصة {author}، {index} من {count}'**
+  String storyOf(String author, int index, int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
