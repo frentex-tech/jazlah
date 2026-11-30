@@ -19,10 +19,12 @@ import { SEED_MEAT_TYPES } from './data/meat-types.constants';
 import { SEED_PARTNER_VENDORS } from './data/partner-vendors.constants';
 import { PRODUCT_PHOTOS } from './data/product-photos.constants';
 import { SEED_PRODUCTS } from './data/products.constants';
+import { SEED_STORIES } from './data/stories.constants';
 import type { SeedReferenceItem } from './data/seed-reference-item.type';
 import { SEED_USERS } from './data/users.constants';
 import { SEED_VENDOR_APPLICATIONS } from './data/vendor-applications.constants';
 import { buildChangeContent } from './build-change-content';
+import { readSeedPhoto } from './read-seed-photo';
 
 /**
  * The seed's data sets against the schema's constraints and the catalog's rules: no
@@ -452,6 +454,23 @@ describe('the seed data', () => {
         expect(coupon.value).toBeLessThanOrEqual(
           coupon.type === 'percent' ? 100 : 10_000_000,
         );
+      }
+    });
+  });
+
+  describe('stories', () => {
+    it('has 6 to 10 unique stories of seeded vendors, each a design photo and a caption the check accepts', () => {
+      const vendors = new Set(['platform', ...keysOf(SEED_PARTNER_VENDORS)]);
+      expect(SEED_STORIES.length).toBeGreaterThanOrEqual(6);
+      expect(SEED_STORIES.length).toBeLessThanOrEqual(10);
+      expect(unique(keysOf(SEED_STORIES))).toBe(true);
+      for (const story of SEED_STORIES) {
+        expect(vendors.has(story.vendor)).toBe(true);
+        expect(readSeedPhoto(story.photo).length).toBeGreaterThan(0);
+        expect(story.authorName.length).toBeGreaterThan(0);
+        // stories_caption_length_check
+        expect(chars(story.caption)).toBeGreaterThanOrEqual(1);
+        expect(chars(story.caption)).toBeLessThanOrEqual(300);
       }
     });
   });
