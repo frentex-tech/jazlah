@@ -191,6 +191,7 @@ function build(setup: Partial<Setup> = {}) {
           city: 'Riyadh',
           location: null,
           contactPhone: '+966500000002',
+          logoUrl: null,
         }),
       commissionBasisPointsOf: () => Promise.resolve(1250),
     },

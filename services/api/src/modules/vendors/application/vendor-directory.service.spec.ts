@@ -5,7 +5,7 @@ import { ADMIN, submitted } from './vendors-test-data.fake';
 describe('VendorDirectory', () => {
   it('finds the platform vendor, null before it exists', async () => {
     const kit = buildVendorsUseCases();
-    const directory = new VendorDirectory(kit.vendors);
+    const directory = new VendorDirectory(kit.vendors, kit.media);
 
     expect(await directory.platformVendorId()).toBeNull();
     const { vendor } = await kit.createPlatformVendor.execute();
@@ -14,7 +14,7 @@ describe('VendorDirectory', () => {
 
   it('gives names by id, leaving unknown ids out', async () => {
     const kit = buildVendorsUseCases();
-    const directory = new VendorDirectory(kit.vendors);
+    const directory = new VendorDirectory(kit.vendors, kit.media);
     const application = await submitted(kit);
     const vendor = await kit.approveApplication.execute({
       applicationId: application.id,
@@ -30,7 +30,7 @@ describe('VendorDirectory', () => {
 
   it('gives the store a customer collects from, null for an unknown id', async () => {
     const kit = buildVendorsUseCases();
-    const directory = new VendorDirectory(kit.vendors);
+    const directory = new VendorDirectory(kit.vendors, kit.media);
     const application = await submitted(kit);
     const vendor = await kit.approveApplication.execute({
       applicationId: application.id,
@@ -44,9 +44,33 @@ describe('VendorDirectory', () => {
       city: vendor.city,
       location: vendor.location,
       contactPhone: vendor.contactPhone,
+      logoUrl: null,
     });
     expect(
       await directory.storeOf('00000000-0000-4000-8000-0000000000ff'),
     ).toBeNull();
+  });
+
+  it('gives the store its logo URL once the logo is ready', async () => {
+    const kit = buildVendorsUseCases();
+    const directory = new VendorDirectory(kit.vendors, kit.media);
+    const application = await submitted(kit);
+    const vendor = await kit.approveApplication.execute({
+      applicationId: application.id,
+      reviewerId: ADMIN,
+      commissionBasisPoints: 1000,
+    });
+    const logo = '00000000-0000-4000-8000-0000000000e1';
+    kit.media.add({
+      id: logo,
+      ownerId: null,
+      purpose: 'vendor.logo',
+      isReady: true,
+    });
+    await kit.vendors.updateProfile(vendor.id, { logoMediaId: logo });
+
+    expect((await directory.storeOf(vendor.id))?.logoUrl).toBe(
+      `https://cdn.example.invalid/${logo}`,
+    );
   });
 });

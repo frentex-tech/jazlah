@@ -11,4 +11,6 @@ export type VendorStore = Readonly<{
   location: GeoPoint | null;
   /** The store contact phone (#244); null when not set. */
   contactPhone: string | null;
+  /** The public URL of the store logo (an order keeps it for its list row); null without a ready logo. */
+  logoUrl: string | null;
 }>;

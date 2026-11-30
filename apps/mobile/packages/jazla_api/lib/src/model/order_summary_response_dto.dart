@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:jazla_api/src/model/localized_text_response_dto.dart';
 import 'package:jazla_api/src/model/order_vendor_response_dto.dart';
 import 'package:jazla_api/src/model/order_status.dart';
 import 'package:jazla_api/src/model/order_type.dart';
@@ -43,6 +44,12 @@ class OrderSummaryResponseDto {
     required  this.paymentMethod,
 
     required  this.totalHalalas,
+
+     this.imageUrl,
+
+     this.itemCount,
+
+     this.itemNames,
 
     required  this.createdAt,
   });
@@ -181,6 +188,45 @@ class OrderSummaryResponseDto {
 
 
 
+      /// The picture of the row: the first line’s product image as ordered, else the store logo as it was when the order was placed, else null (show a placeholder). Always sent by the API; optional in the schema only so clients built before it still compile.
+  @JsonKey(
+    
+    name: r'imageUrl',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? imageUrl;
+
+
+
+      /// How many lines the order has (lines, not the sum of their quantities); `itemCount` minus the length of `itemNames` is the \"+N more\". Always sent by the API; optional in the schema only so clients built before it still compile.
+  @JsonKey(
+    
+    name: r'itemCount',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final int? itemCount;
+
+
+
+      /// The product names of the first lines as ordered, in order, at most 3 (e.g. \"نعيمي، حري +2\"). Always sent by the API; optional in the schema only so clients built before it still compile.
+  @JsonKey(
+    
+    name: r'itemNames',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final List<LocalizedTextResponseDto>? itemNames;
+
+
+
       /// When it was placed (UTC).
   @JsonKey(
     
@@ -208,6 +254,9 @@ class OrderSummaryResponseDto {
       other.customer == customer &&
       other.paymentMethod == paymentMethod &&
       other.totalHalalas == totalHalalas &&
+      other.imageUrl == imageUrl &&
+      other.itemCount == itemCount &&
+      other.itemNames == itemNames &&
       other.createdAt == createdAt;
 
     @override
@@ -222,6 +271,9 @@ class OrderSummaryResponseDto {
         customer.hashCode +
         paymentMethod.hashCode +
         totalHalalas.hashCode +
+        (imageUrl == null ? 0 : imageUrl.hashCode) +
+        itemCount.hashCode +
+        itemNames.hashCode +
         createdAt.hashCode;
 
   factory OrderSummaryResponseDto.fromJson(Map<String, dynamic> json) => _$OrderSummaryResponseDtoFromJson(json);

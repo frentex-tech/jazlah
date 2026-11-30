@@ -14,6 +14,7 @@ const REQUEST: NewOrder = {
     phone: null,
     location: null,
     city: null,
+    logoUrl: null,
   },
   commissionBasisPoints: 1250,
   orderType: 'ready_meat',

@@ -16896,6 +16896,24 @@
             "example": 196500,
             "description": "What the customer pays in all, in halalas, VAT included."
           },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://media.example.com/p/naimi.webp",
+            "description": "The picture of the row: the first line’s product image as ordered, else the store logo as it was when the order was placed, else null (show a placeholder). Always sent by the API; optional in the schema only so clients built before it still compile."
+          },
+          "itemCount": {
+            "type": "integer",
+            "example": 4,
+            "description": "How many lines the order has (lines, not the sum of their quantities); `itemCount` minus the length of `itemNames` is the \"+N more\". Always sent by the API; optional in the schema only so clients built before it still compile."
+          },
+          "itemNames": {
+            "description": "The product names of the first lines as ordered, in order, at most 3 (e.g. \"نعيمي، حري +2\"). Always sent by the API; optional in the schema only so clients built before it still compile.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalizedTextResponseDto"
+            }
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string",
