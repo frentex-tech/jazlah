@@ -11,8 +11,8 @@ import { OrderStatusChangedEvent } from '../domain/events/order-status-changed.e
  * (ORD-API-3): both use cases already publish their domain event inside the
  * transaction, so this runs only after the commit, and never inside the caller.
  *
- * A placed order tells the store and the admins; a status change also tells the
- * customer. The payloads are ids and the new status only: a recipient re-reads the
+ * Placement and status changes tell the store, admins and owning customer.
+ * The payloads are ids and the new status only: a recipient re-reads the
  * order through its own authorized HTTP endpoint, so no address, phone, payment
  * detail or order object is ever broadcast. The rooms are the token-derived
  * conventions (`realtime-rooms.ts`), which is what keeps the recipients isolated:
@@ -36,6 +36,9 @@ export class OrderRealtimeNotifications {
       payload,
     );
     this.realtime.emitTo('admin:orders', REALTIME_EVENTS.orderCreated, payload);
+    this.realtime.emitTo(`user:${event.userId}`, REALTIME_EVENTS.orderUpdated, {
+      orderId: event.orderId,
+    });
   }
 
   @OnDomainEvent(OrderStatusChangedEvent)

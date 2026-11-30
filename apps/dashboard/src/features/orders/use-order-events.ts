@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import type { OrdersPanel } from './backend';
+import { streamFeed } from './feed';
 
 /**
  * The order events of a panel session, as the browser consumes them (ORD-API-3's realtime): the one stream the
@@ -10,16 +11,25 @@ import type { OrdersPanel } from './backend';
  *
  * `onEvent` sees every `order.updated` hint: the order's id, or an empty hint when something may have been missed
  * (the stream's own open, a reconnect). A screen decides what concerns it; it always re-reads through its own
- * authorized routes. The EventSource reconnects on its own; if the session has ended it stays closed and the screen
- * simply stops updating — its next fetch says UNAUTHORIZED.
+ * authorized routes. Unavailable streams close and use the same bounded HTTP fallback as the board.
  */
 export function useOrderEvents(panel: OrdersPanel, onEvent: (hint: { orderId?: string }) => void): void {
   const latest = useRef(onEvent);
   latest.current = onEvent;
   useEffect(() => {
-    const es = new EventSource(`/api/${panel}/orders/events`);
-    const onUpdated = (e: Event) => latest.current(JSON.parse((e as MessageEvent<string>).data) as { orderId?: string });
-    es.addEventListener('order.updated', onUpdated);
-    return () => es.close();
+    const stop = streamFeed(panel).subscribe(
+      (order) => latest.current({ orderId: order.id }),
+      undefined,
+      (hint) => latest.current('orderId' in hint ? hint : {}),
+    );
+    const resume = () => latest.current({});
+    window.addEventListener('focus', resume);
+    const visible = () => { if (document.visibilityState === 'visible') resume(); };
+    document.addEventListener('visibilitychange', visible);
+    return () => {
+      stop();
+      window.removeEventListener('focus', resume);
+      document.removeEventListener('visibilitychange', visible);
+    };
   }, [panel]);
 }

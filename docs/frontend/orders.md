@@ -48,8 +48,16 @@ Two events, both hints to re-read through the authorized HTTP routes — never o
 |---|---|---|
 | `order.created` | `{ orderId, vendorId }` | `vendor:{vendorId}`, `admin:orders` |
 | `order.updated` | `{ orderId, status, at }` | `vendor:{vendorId}`, `admin:orders`, `user:{userId}` |
+| `order.updated` on placement | `{ orderId }` | `user:{userId}` |
 
-Publication follows the commit (`EventPublisher`'s after-commit, dropped on a rollback), so a notification always describes a saved change and a failed transition publishes nothing. Delivery is not guaranteed: each consumer refetches on a reconnect or an app resume, and the dashboards keep the 15-second first-page poll as the fallback while no stream can be held. One API instance serves every connection today (render.yaml); if an order change ever originates in another process, the adapter in `src/infra/realtime/` is the one place to add a socket.io Redis adapter — no module would change.
+Publication follows the commit (`EventPublisher`'s after-commit, dropped on a rollback), so a notification describes a saved change and a failed transition publishes nothing. Delivery is not guaranteed: consumers refetch on reconnect/resume. Dashboard lists and details use a serialized 15-second HTTP fallback; mobile lists and details poll every 30 seconds only while disconnected. Current-page rows and the existing table row count refresh together. Admin overview KPIs are not implemented by this task.
+
+Deployment requirements (configuration inspected; live Render settings and instance counts have not been verified):
+
+- Staging origins recorded in the deployment guide: API `https://jazla-api-staging.onrender.com`, dashboard `https://jazla-dashboard-staging.onrender.com`. Dashboard server `API_URL` and mobile `API_BASE_URL` point to the API origin without `/v1`. Browser origins use `CORS_ORIGINS`; no new realtime environment variable is required.
+- `/rt` is a Socket.IO namespace, not the transport path. Mobile and relay require WebSocket upgrades on `/socket.io/` over the API's HTTPS port. Socket.IO's default connection timeout is 20 seconds; mobile refusal retries are 15 seconds. Access-token expiry ends the connection; fresh credentials are read on retry.
+- The dashboard host must support long-lived, unbuffered SSE at `/api/{admin,vendor}/orders/events`. Heartbeats are 25 seconds; proxy idle timeouts must exceed this. A timeout or refusal closes the browser stream and starts polling, with at most one stream retry after an HTTP refresh succeeds.
+- Supported topology: one API process containing order writers, event subscribers and the gateway. `render.yaml` is an unapplied reference, not proof of live topology. Domain events and after-commit callbacks are in-process; Redis/BullMQ does not forward them. Multiple API replicas need shared publication plus a Socket.IO adapter; standalone writers also need a cross-process event transport. An adapter alone cannot receive domain events from another process. There is no durable replay/outbox in this implementation.
 
 The dashboard's server keeps one socket per panel session (its staff access token; the browser holds no socket credential) and relays to the browser over the existing server-sent `/api/{admin,vendor}/orders/events` stream: `order.created` as the summary the board consumes, `order.updated` as the ids-only hint (empty: a reconnect or the stream's own open — re-read). The app's `OrderSocket` follows the sign-in session, re-reads on each hint and reconnects with the fresh token after a refresh.
 

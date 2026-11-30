@@ -26,11 +26,16 @@ export const streamFeed = (panel: OrdersPanel, poll: (p: OrdersPanel) => OrdersF
   subscribe(onOrder, _onPolled, onChanged) {
     let stop = () => {};
     let polled = false;
+    let disposed = false;
     const open = () => {
+      if (disposed) return;
       const es = new EventSource(`/api/${panel}/orders/events`);
+      let ended = false;
       // The one fallback path: close this stream for good (a plain server close is not
       // fatal for EventSource, which would reconnect on its own), then poll.
       const giveUp = () => {
+        if (disposed || ended) return;
+        ended = true;
         es.close();
         if (polled) return void (stop = poll(panel).subscribe(onOrder, undefined, onChanged)); // refused again: keep polling
         polled = true;
@@ -48,13 +53,15 @@ export const streamFeed = (panel: OrdersPanel, poll: (p: OrdersPanel) => OrdersF
       // The relay says its socket cannot connect: deterministic, right before the stream ends.
       es.addEventListener('realtime-down', giveUp);
       es.addEventListener('error', () => {
-        if (es.readyState !== EventSource.CLOSED) return; // the browser is retrying by itself
         giveUp();
       });
       stop = () => es.close();
     };
     open();
-    return () => stop();
+    return () => {
+      disposed = true;
+      stop();
+    };
   },
 });
 
@@ -63,21 +70,27 @@ export const streamFeed = (panel: OrdersPanel, poll: (p: OrdersPanel) => OrdersF
 export const pollFeed = (panel: OrdersPanel, everyMs = 15_000): OrdersFeed => ({
   subscribe(onOrder, onPolled, onChanged) {
     let seen: Map<string, OrderStatus> | null = null;
+    let stopped = false;
+    let pending = false;
     const tick = async () => {
+      if (stopped || pending) return;
+      pending = true;
       const page = await panelFetch<Page<OrderSummary>>(panel, `/api/${panel}/orders`).catch(() => null);
-      if (!page) return;
-      let changed: OrderSummary | undefined;
+      pending = false;
+      if (stopped || !page) return;
       for (const o of seen ? page.items : []) {
         const was = seen!.get(o.id);
         if (was === undefined) onOrder(o);
-        else if (was !== o.status) changed = o;
       }
-      if (changed) onChanged?.(changed); // once per poll: one quiet reload covers every changed row
+      onChanged?.({}); // includes details outside this first page and the initial fallback read
       seen = new Map([...(seen ?? []), ...page.items.map((o) => [o.id, o.status] as const)]);
       onPolled?.();
     };
     void tick();
     const id = setInterval(() => void tick(), everyMs);
-    return () => clearInterval(id);
+    return () => {
+      stopped = true;
+      clearInterval(id);
+    };
   },
 });

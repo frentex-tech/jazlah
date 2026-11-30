@@ -54,13 +54,16 @@ class OrderSocket implements OrderRealtime {
     final socket =
         io.io(
             '$_base/rt',
-            io.OptionBuilder().setTransports(['websocket']).setExtraHeaders({'Authorization': 'Bearer $token'}).build(),
+            io.OptionBuilder().enableForceNew().disableAutoConnect().setTransports(['websocket']).setExtraHeaders({
+              'Authorization': 'Bearer $token',
+            }).build(),
           )
           ..onConnect(_onConnect)
           ..onDisconnect(_onDisconnect)
           ..onConnectError((_) => unawaited(_refused()))
           ..on('order.updated', _onUpdated);
     _socket = socket;
+    socket.connect();
   }
 
   void _onConnect(Object? _) {

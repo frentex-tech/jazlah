@@ -76,6 +76,13 @@ class _Counting extends MockOrderRepository {
     : super(delay: Duration.zero, seedPast: true);
 
   int details = 0;
+  int lists = 0;
+
+  @override
+  Future<List<Order>> list({OrderScope? scope}) {
+    lists++;
+    return super.list(scope: scope);
+  }
 
   @override
   Future<OrderDetail> detail(String id) {
@@ -184,6 +191,61 @@ Future<void> _settle(WidgetTester t) async {
 }
 
 void main() {
+  testWidgets('a live connection dropping resumes detail polling without stacking after reconnect', (t) async {
+    final live = _FakeRealtime();
+    await _pump(t, const OrderDetailScreen(id: 'o-3'), realtimeFake: live, count: true);
+    final counted = _orders as _Counting;
+    final initial = counted.details;
+    await t.pump(OrderDetailScreen.pollEvery);
+    await _settle(t);
+    expect(counted.details, initial);
+    live.live = false;
+    await t.pump(OrderDetailScreen.pollEvery);
+    await _settle(t);
+    expect(counted.details, initial + 1);
+    live.live = true;
+    live.changed(null);
+    await _settle(t);
+    expect(counted.details, initial + 2);
+    await t.pump(OrderDetailScreen.pollEvery);
+    await _settle(t);
+    expect(counted.details, initial + 2);
+    live.close();
+  });
+
+  testWidgets('the order list polls only while disconnected and refetches on resume', (t) async {
+    final live = _FakeRealtime();
+    await _pump(t, const OrdersScreen(), realtimeFake: live, count: true);
+    final counted = _orders as _Counting;
+    final initial = counted.lists;
+    await t.pump(const Duration(seconds: 30));
+    await _settle(t);
+    expect(counted.lists, initial);
+    live.live = false;
+    await t.pump(const Duration(seconds: 30));
+    await _settle(t);
+    expect(counted.lists, initial + 1);
+    [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ].forEach(t.binding.handleAppLifecycleStateChanged);
+    await t.pump(const Duration(seconds: 60));
+    expect(counted.lists, initial + 1);
+    live.live = true;
+    [
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ].forEach(t.binding.handleAppLifecycleStateChanged);
+    await _settle(t);
+    expect(counted.lists, initial + 2);
+    await t.pump(const Duration(seconds: 30));
+    await _settle(t);
+    expect(counted.lists, initial + 2);
+    live.close();
+  });
+
   group('list', () {
     testWidgets('135-63663: tabs, newest first, badges, «اليوم» on the delivery day', (t) async {
       final c = await _pump(t, const OrdersScreen(), today: DateTime.utc(2026, 11, 11, 10));
@@ -352,6 +414,9 @@ void main() {
       expect(find.text('قيد التجهيز'), findsNothing); // no event, no poll: nothing changed
       live.close();
 
+      await t.pumpWidget(const SizedBox.shrink());
+      await t.pump(); // flush auto-disposal before replacing the provider container
+
       final down = _FakeRealtime()..live = false;
       await _pump(t, const OrderDetailScreen(id: 'o-3'), realtimeFake: down);
       _orders.transition('o-3', OrderStatus.preparing);
@@ -422,9 +487,7 @@ void main() {
       expect(find.text('حي الملقا، الرياض'), findsOneWidget);
       await c
           .read(selectedLocationProvider.notifier)
-          .select(
-            const SelectedLocation(point: GeoPoint(23.2, 45.1), line: 'حي بعيد', covered: false),
-          );
+          .select(const SelectedLocation(point: GeoPoint(23.2, 45.1), line: 'حي بعيد', covered: false));
       await _settle(t);
       expect(find.text('حي الملقا، الرياض'), findsOneWidget); // the snapshot stands
       expect(find.text('حي بعيد'), findsNothing);

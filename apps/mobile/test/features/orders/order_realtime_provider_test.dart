@@ -33,6 +33,8 @@ void main() {
       ],
     );
     addTearDown(c.dispose);
+    c.read(sessionProvider);
+    await c.pump(); // finish session restoration before an explicit sign-in
     return c;
   }
 

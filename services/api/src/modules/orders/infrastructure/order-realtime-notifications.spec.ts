@@ -36,6 +36,7 @@ describe('the order realtime notifications', () => {
     expect(calls).toEqual([
       'order.created → vendor:vendor-1 {"orderId":"order-1","vendorId":"vendor-1"}',
       'order.created → admin:orders {"orderId":"order-1","vendorId":"vendor-1"}',
+      'order.updated → user:user-1 {"orderId":"order-1"}',
     ]);
   });
 

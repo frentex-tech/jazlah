@@ -55,19 +55,24 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
   /// while it does not, never stacked on the events.
   void _startPolling() {
     _poll?.cancel();
-    if (_gone || (ref.read(orderRealtimeProvider)?.live ?? false)) return;
-    _poll = Timer.periodic(OrderDetailScreen.pollEvery, (_) => _refresh());
+    if (_gone) return;
+    _poll = Timer.periodic(OrderDetailScreen.pollEvery, (_) {
+      if (!(ref.read(orderRealtimeProvider)?.live ?? false)) _refresh();
+    });
+  }
+
+  void _listenToEvents() {
+    unawaited(_events?.cancel());
+    _events = ref.read(orderRealtimeProvider)?.orderUpdated().where((id) => id == null || id == widget.id).listen((_) {
+      _refresh();
+    });
   }
 
   @override
   void initState() {
     super.initState();
     // This order's changes, and the null hint of every (re)connect: re-read either way.
-    // A hint also means live delivery is working, so the bounded poll stops for good.
-    _events = ref.read(orderRealtimeProvider)?.orderUpdated().where((id) => id == null || id == widget.id).listen((_) {
-      _poll?.cancel();
-      _refresh();
-    });
+    _listenToEvents();
     _startPolling();
     _life = AppLifecycleListener(
       onResume: () {
@@ -88,6 +93,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(orderRealtimeProvider, (_, _) => _listenToEvents());
     final l10n = AppLocalizations.of(context);
     final detail = ref.watch(orderDetailProvider(widget.id));
     // Not this customer's order (or gone): nothing will change, so stop asking.

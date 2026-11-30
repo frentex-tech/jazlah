@@ -221,12 +221,15 @@ describe('Realtime order notifications (e2e)', () => {
   }
 
   /** A delivery order at store A by a fresh customer, through the real placement. */
-  async function placeAtA(): Promise<{
+  async function placeAtA(
+    onCustomer?: (user: TestUser) => Promise<void>,
+  ): Promise<{
     user: TestUser;
     order: PlacedOrderBody['order'];
   }> {
     counter += 1;
     const user = await checkout.namedCustomer(`realtime-customer-${counter}`);
+    await onCustomer?.(user);
     await checkout.addToCart(user, productId, options, 1);
     await checkout.chooseFulfilment(
       user,
@@ -289,10 +292,16 @@ describe('Realtime order notifications (e2e)', () => {
       listener(admin.accessToken),
       listener(customerB.accessToken),
     ]);
-    const { order } = await placeAtA();
+    let ownCustomer: Awaited<ReturnType<typeof listener>> | undefined;
+    const { order } = await placeAtA(async (user) => {
+      ownCustomer = await listener(user.accessToken);
+    });
 
     await until(
-      () => storeA.created.length === 1 && adminRoom.created.length === 1,
+      () =>
+        storeA.created.length === 1 &&
+        adminRoom.created.length === 1 &&
+        ownCustomer?.updated.length === 1,
     );
     expect(storeA.created[0]).toMatchObject({
       orderId: order.id,
@@ -303,6 +312,8 @@ describe('Realtime order notifications (e2e)', () => {
     expect(storeA.created[0]).toEqual({ orderId: order.id, vendorId: vendorA });
     expect(storeB.created).toHaveLength(0);
     expect(otherCustomer.created).toHaveLength(0);
+    expect(otherCustomer.updated).toHaveLength(0);
+    expect(ownCustomer?.updated).toEqual([{ orderId: order.id }]);
   });
 
   it("notifies the store, the admins and the order's own customer of a status change — never another customer or store", async () => {

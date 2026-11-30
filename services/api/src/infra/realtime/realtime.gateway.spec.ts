@@ -42,8 +42,15 @@ function client(options: {
   authorization?: string;
   auth?: unknown;
   origin?: string;
-}): { socket: Socket; joined: jest.SpyInstance } {
+}): {
+  socket: Socket;
+  joined: jest.SpyInstance;
+  disconnected: jest.Mock;
+  leave: () => void;
+} {
   const joined = jest.fn(() => Promise.resolve());
+  const disconnected = jest.fn();
+  let onDisconnect: (() => void) | undefined;
   const socket = {
     handshake: {
       headers: {
@@ -55,8 +62,12 @@ function client(options: {
       auth: options.auth,
     },
     join: joined,
+    disconnect: disconnected,
+    once: (_event: string, callback: () => void) => {
+      onDisconnect = callback;
+    },
   } as unknown as Socket;
-  return { socket, joined };
+  return { socket, joined, disconnected, leave: () => onDisconnect?.() };
 }
 
 /** A verifier double: every token is the given verification. */
@@ -72,6 +83,8 @@ type Middleware = (socket: Socket, next: (err?: Error) => void) => void;
 function gatewayOf(
   corsOrigins: string[],
   verification: AccessTokenVerification,
+  verifier: AccessTokenVerifier = verifierOf(verification),
+  suspended = false,
 ): Middleware {
   const registered: Middleware[] = [];
   const namespace = {
@@ -80,9 +93,10 @@ function gatewayOf(
     },
   };
   const gateway = new RealtimeGateway(
-    verifierOf(verification),
+    verifier,
     { ...HTTP, corsOrigins },
     new RealtimeService(),
+    { isSuspended: () => Promise.resolve(suspended) },
   );
   gateway.afterInit(namespace as unknown as Namespace);
   return registered[0];
@@ -117,6 +131,77 @@ async function connect(
 }
 
 describe('the realtime gateway handshake', () => {
+  it('refuses rejected verification and room joins instead of leaving a pending handshake', async () => {
+    for (const failure of ['verify', 'join']) {
+      const { socket, joined } = client({ authorization: 'Bearer token' });
+      if (failure === 'join')
+        joined.mockRejectedValue(new Error('join failed'));
+      const verification: AccessTokenVerification = {
+        status: 'valid',
+        user: CUSTOMER,
+      };
+      const middleware = gatewayOf([], verification, {
+        verify: () =>
+          failure === 'verify'
+            ? Promise.reject(new Error('verification failed'))
+            : Promise.resolve(verification),
+      });
+      const error = await new Promise<Error | undefined>((resolve) =>
+        middleware(socket, resolve),
+      );
+      expect(error).toBeInstanceOf(Error);
+    }
+  });
+
+  it('disconnects at verified expiry and clears the timer when the client leaves', async () => {
+    jest.useFakeTimers();
+    try {
+      for (const leaveEarly of [false, true]) {
+        const { socket, disconnected, leave } = client({
+          authorization: 'Bearer token',
+        });
+        const middleware = gatewayOf([], {
+          status: 'valid',
+          user: CUSTOMER,
+          expiresAt: Date.now() + 1000,
+        });
+        await new Promise<void>((resolve) =>
+          middleware(socket, () => resolve()),
+        );
+        if (leaveEarly) {
+          leave();
+        }
+        jest.advanceTimersByTime(999);
+        expect(disconnected).not.toHaveBeenCalled();
+        jest.advanceTimersByTime(1);
+        if (leaveEarly) expect(disconnected).not.toHaveBeenCalled();
+        else expect(disconnected).toHaveBeenCalledWith(true);
+        expect(jest.getTimerCount()).toBe(0);
+      }
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('refuses a suspended vendor before joining its room', async () => {
+    const { socket, joined } = client({ authorization: 'Bearer token' });
+    const verification: AccessTokenVerification = {
+      status: 'valid',
+      user: VENDOR,
+    };
+    const middleware = gatewayOf(
+      [],
+      verification,
+      verifierOf(verification),
+      true,
+    );
+    const error = await new Promise<Error | undefined>((resolve) =>
+      middleware(socket, resolve),
+    );
+    expect(error).toBeInstanceOf(Error);
+    expect(joined).not.toHaveBeenCalled();
+  });
+
   it('refuses a connection with no access token', async () => {
     const { verdict, joined } = await connect();
     expect(verdict).toBeInstanceOf(Error);

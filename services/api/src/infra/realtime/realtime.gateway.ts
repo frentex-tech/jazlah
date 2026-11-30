@@ -1,4 +1,6 @@
-import { Inject, Logger } from '@nestjs/common';
+import { Inject, Logger, Optional } from '@nestjs/common';
+import { VENDOR_STATUS_CHECKER } from '@common/auth/vendor-status-checker.constants';
+import type { VendorStatusChecker } from '@common/auth/vendor-status-checker.interface';
 import type { Namespace, Socket } from 'socket.io';
 import { WebSocketGateway } from '@nestjs/websockets';
 import { ACCESS_TOKEN_VERIFIER } from '@common/auth/access-token-verifier.constants';
@@ -48,6 +50,9 @@ export class RealtimeGateway {
     @Inject(httpConfig.KEY)
     private readonly http: Pick<HttpConfig, 'corsOrigins'>,
     private readonly realtime: RealtimeService,
+    @Optional()
+    @Inject(VENDOR_STATUS_CHECKER)
+    private readonly vendors?: VendorStatusChecker,
   ) {}
 
   afterInit(namespace: Namespace): void {
@@ -55,13 +60,18 @@ export class RealtimeGateway {
     // The only way in: refuses the handshake (CONNECT_ERROR at the client) or joins
     // the one room the token allows, before the connection is ever acknowledged.
     namespace.use((client, next) => {
-      void this.handshake(client).then((refusal) => {
-        if (refusal === null) {
-          next();
-        } else {
-          next(new Error(refusal));
-        }
-      });
+      void this.handshake(client)
+        .then((refusal) => {
+          if (refusal === null) {
+            next();
+          } else {
+            next(new Error(refusal));
+          }
+        })
+        .catch(() => {
+          this.logger.error('Socket refused: handshake dependency failed');
+          next(new Error('handshake unavailable'));
+        });
     });
   }
 
@@ -109,7 +119,25 @@ export class RealtimeGateway {
       );
       return 'a staff token without its organisation';
     }
+    if (verification.user.audience === 'vendor') {
+      const vendorId = verification.user.organisationId;
+      if (
+        !this.vendors ||
+        vendorId === null ||
+        (await this.vendors.isSuspended(vendorId))
+      ) {
+        return 'the vendor is unavailable';
+      }
+    }
     await client.join(room);
+    if (verification.expiresAt !== undefined) {
+      const expiry = setTimeout(
+        () => client.disconnect(true),
+        Math.max(0, verification.expiresAt - Date.now()),
+      );
+      expiry.unref();
+      client.once('disconnect', () => clearTimeout(expiry));
+    }
     this.logger.debug(
       { room, audience: verification.user.audience },
       'Socket joined its room',

@@ -97,7 +97,7 @@ export function OrdersList({ panel, live }: { panel: OrdersPanel; live: boolean 
   useEffect(() => {
     if (!feeding) return;
     const feed = live ? streamFeed(panel) : pollFeed(panel);
-    return feed.subscribe(
+    const stop = feed.subscribe(
       (o) => {
         setAnnounce(t('fresh', { number: o.number }));
         if (!onFirstPage.current) return;
@@ -107,8 +107,17 @@ export function OrdersList({ panel, live }: { panel: OrdersPanel; live: boolean 
       },
       undefined,
       // A committed change elsewhere (or a resync): the page reloads quietly, without the new-order tint.
-      () => onFirstPage.current && debouncedReload(),
+      () => debouncedReload(),
     );
+    const resume = () => debouncedReload();
+    window.addEventListener('focus', resume);
+    const visible = () => { if (document.visibilityState === 'visible') resume(); };
+    document.addEventListener('visibilitychange', visible);
+    return () => {
+      stop();
+      window.removeEventListener('focus', resume);
+      document.removeEventListener('visibilitychange', visible);
+    };
   }, [panel, live, t, feeding]);
   useEffect(() => () => clearTimeout(bump.current), []);
 

@@ -12,11 +12,10 @@ import { REALTIME } from './realtime.token';
  * providers where that binding is visible (`app.module.ts`).
  *
  * One process, one socket server: the API's one instance serves every connection.
- * The deployment runs a single API instance (render.yaml; workers, when enabled, run
- * in this same process), and no order change originates anywhere else — the only
- * queue is media cleanup. If that ever changes, this is the one place to adapt: a
- * socket.io Redis adapter on the namespace, or the publishing moved behind it, keeps
- * the port and the modules untouched.
+ * This supports writers and gateway in one API process. render.yaml is a reference,
+ * not evidence of live instance counts. Replicas need shared publication and a
+ * Socket.IO adapter; standalone writers also need domain-event transport. Redis
+ * and BullMQ alone do not forward the in-process after-commit events.
  */
 @Global()
 @Module({

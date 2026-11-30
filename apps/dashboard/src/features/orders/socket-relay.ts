@@ -64,11 +64,11 @@ function connect(backend: Pick<OrdersBackend, 'get'>, panel: OrdersPanel, token:
     const connection = connections.get(key);
     // A socket that has never connected (an API without the gateway, or one that is
     // down) must not hold the streams: tell the routes, so the browsers poll.
-    if (connection?.connected === false) {
-      connection.listeners.forEach((listener) => listener.onUnavailable?.());
-    }
+    connection?.listeners.forEach((listener) => listener.onUnavailable?.());
   });
   socket.on('disconnect', (reason: string) => {
+    const current = connections.get(key);
+    if (current) current.connected = false;
     // A transport drop reconnects on its own, and the connect above resyncs the streams.
     if (reason !== 'io server disconnect') return;
     // The API refused this token — expired mid-session — and socket.io never reconnects
@@ -97,7 +97,12 @@ async function relayCreated(
   orderId: string,
 ): Promise<void> {
   const result = await backend.get(token, 'ar', panel, orderId);
-  if (!result.ok) return;
+  if (!result.ok) {
+    if (result.status === 401 || result.status === 403) {
+      connections.get(key)?.listeners.forEach((listener) => listener.onUnavailable?.());
+    }
+    return;
+  }
   connections.get(key)?.listeners.forEach((listener) =>
     listener.onOrder({ id: result.data.id, number: result.data.number }),
   );
