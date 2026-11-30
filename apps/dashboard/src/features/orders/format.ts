@@ -16,3 +16,7 @@ export function hm(time: string, locale: string) {
   const [h = 0, m = 0] = time.split(':').map(Number);
   return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${locale === 'en' ? (h < 12 ? 'AM' : 'PM') : h < 12 ? 'ص' : 'م'}`;
 }
+
+/** Google Maps' universal link to a delivery or pickup point: opens the app, or the web when there is none. */
+export const mapsDirections = (p: { latitude: number; longitude: number }) =>
+  `https://www.google.com/maps/dir/?api=1&destination=${p.latitude},${p.longitude}`;

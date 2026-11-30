@@ -27,7 +27,7 @@ const ZoneMap = dynamic(() => import('./zone-map').then((m) => m.ZoneMap), { ssr
 const PAGE_SIZE = 10;
 const DRAFT_KEY = 'jz:coverage-draft';
 // City is free text, as written (Arabic expected by the API); these are suggestions only.
-const CITY_SUGGESTIONS = ['الرياض', 'جدة', 'الدمام', 'مكة المكرمة', 'المدينة المنورة'];
+const CITY_SUGGESTIONS = ['الرياض', 'مكة المكرمة', 'الطائف', 'جدة', 'الدمام', 'المدينة المنورة'];
 
 const text = (max: number) => z.string().trim().min(1, 'required').min(2, 'tooShort').max(max, 'tooLong');
 const formSchema = z.object({

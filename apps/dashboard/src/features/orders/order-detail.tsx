@@ -21,7 +21,7 @@ import { sar } from '@/lib/money';
 import { ApiError, failedState, NOT_IMPLEMENTED, ORDER_TRANSITION_NOT_ALLOWED, panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
 import type { OrdersPanel } from './backend';
 import { code39 } from './barcode';
-import { dateOf, hm, nameOf } from './format';
+import { dateOf, hm, mapsDirections, nameOf } from './format';
 import { awaitsCodReview, canReschedule } from './state-machine';
 import type { DayOption, Order, OrderStatus } from './types';
 
@@ -322,6 +322,17 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
                   <div className="h-40 overflow-hidden rounded-md bg-sand">
                     <PinMap value={place.location} label={t(o.fulfilment === 'pickup' ? 'location.pickup' : 'location.delivery')} pin="address" />
                   </div>
+                )}
+                {/* The order's saved point (delivery address or pickup store), as the pin shows it. */}
+                {place.location && (
+                  <a
+                    href={mapsDirections(place.location)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={buttonVariants({ variant: 'secondary', size: 'S' })}
+                  >
+                    {t('location.openMaps')}
+                  </a>
                 )}
                 <p className="text-body-m text-ink-2">{placeText}</p>
                 {o.address?.driverInstructions && <p className="text-body-m text-ink-2">{t('location.notes', { value: o.address.driverInstructions })}</p>}
