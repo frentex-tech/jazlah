@@ -1453,7 +1453,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String checkoutRiyadhTime(String date) {
-    return '$date · Riyadh time';
+    return '$date · Saudi time';
   }
 
   @override
@@ -1930,4 +1930,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errProfileIncomplete => 'Add your name to your profile first.';
+
+  @override
+  String get homePromoDeliveryTitle => 'Delivered on your day';
+
+  @override
+  String get homePromoDeliveryBody => 'Pick a delivery day and we bring your order fresh to your door.';
+
+  @override
+  String get homePromoFreshTitle => 'Fresh on slaughter day';
+
+  @override
+  String get homePromoFreshBody => 'Carcasses and cuts prepared the same day by verified stores.';
+
+  @override
+  String get homePromoStoresTitle => 'The best butchers in one place';
+
+  @override
+  String get homePromoStoresBody => 'Compare stores and order from the one nearest you.';
+
+  @override
+  String get homePromoTag => 'JAZLA';
+
+  @override
+  String get homeStoreOpenShop => 'Visit store';
+
+  @override
+  String get locServedCities => 'Cities we serve';
 }

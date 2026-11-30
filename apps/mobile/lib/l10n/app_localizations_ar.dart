@@ -1459,7 +1459,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String checkoutRiyadhTime(String date) {
-    return '$date · بتوقيت الرياض';
+    return '$date · بتوقيت السعودية';
   }
 
   @override
@@ -1935,4 +1935,31 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errProfileIncomplete => 'أضف اسمك إلى حسابك أولًا.';
+
+  @override
+  String get homePromoDeliveryTitle => 'توصيل في يومك';
+
+  @override
+  String get homePromoDeliveryBody => 'اختر يوم التوصيل، ونوصل طلبك طازجًا إلى بابك.';
+
+  @override
+  String get homePromoFreshTitle => 'طازج يوم الذبح';
+
+  @override
+  String get homePromoFreshBody => 'ذبائح ولحوم تُجهَّز في يومها لدى متاجر موثّقة.';
+
+  @override
+  String get homePromoStoresTitle => 'أفضل الملاحم في مكان واحد';
+
+  @override
+  String get homePromoStoresBody => 'قارن بين المتاجر واطلب من الأقرب لك.';
+
+  @override
+  String get homePromoTag => 'جزلة';
+
+  @override
+  String get homeStoreOpenShop => 'زيارة المتجر';
+
+  @override
+  String get locServedCities => 'المدن التي نخدمها';
 }

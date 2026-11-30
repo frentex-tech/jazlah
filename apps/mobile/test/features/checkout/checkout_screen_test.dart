@@ -139,7 +139,7 @@ void main() {
     expect(find.text('المنزل · حي الملقا'), findsOneWidget);
     expect(find.text('خارج نطاق التغطية'), findsOneWidget);
     expect(find.text('يصل بين 4 و 10 مساءً'), findsOneWidget);
-    expect(find.text('الأربعاء 11 نوفمبر · بتوقيت الرياض'), findsOneWidget);
+    expect(find.text('الأربعاء 11 نوفمبر · بتوقيت السعودية'), findsOneWidget);
     await t.scrollUntilVisible(find.text('دليل الأيام'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text('دليل الأيام'), findsOneWidget);
     expect(find.text('مكتمل: لا توجد سعة'), findsOneWidget);
@@ -182,7 +182,7 @@ void main() {
     await t.pump();
     await t.tap(find.text('تأكيد اليوم'));
     await t.pumpAndSettle();
-    expect(find.text('الثلاثاء 17 نوفمبر · بتوقيت الرياض'), findsOneWidget);
+    expect(find.text('الثلاثاء 17 نوفمبر · بتوقيت السعودية'), findsOneWidget);
   });
 
   testWidgets("paused (118-10052): the admin's message and no continue", (t) async {

@@ -263,7 +263,8 @@ class _GalleryBodyState extends State<_GalleryBody> {
 
   List<Widget> _productCards(AppLocalizations l) {
     Widget card({required bool available}) => SizedBox(
-      width: 165,
+      width: 175,
+      height: 289,
       child: JProductCard(
         image: const ColoredBox(color: JColors.sand),
         vendor: l.galleryVendor,

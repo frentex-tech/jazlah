@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/shell/main_shell.dart';
-import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/catalog/domain/catalog.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_providers.dart';
+import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jazlah/features/home/presentation/home_screen.dart';
 import 'package:jazlah/features/location/domain/location.dart';
 import 'package:jazlah/features/location/presentation/location_providers.dart';
@@ -75,8 +75,16 @@ void main() {
 
     testWidgets('home: a partner store opens its page', (t) async {
       await _pump(t, const MainShell(location: Routes.home, child: HomeScreen()));
-      await t.scrollUntilVisible(find.widgetWithText(JStoreCard, 'ذبائح نجد'), 200, scrollable: _vertical);
-      await t.tap(find.widgetWithText(JStoreCard, 'ذبائح نجد'));
+      final card = find.widgetWithText(StoreFeatureCard, 'ذبائح نجد');
+      await t.scrollUntilVisible(find.text('متاجر شريكة'), 200, scrollable: _vertical);
+      await t.scrollUntilVisible(
+        card,
+        200,
+        scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.left).last,
+      );
+      await t.ensureVisible(card); // both ways: past the bottom bar too
+      await t.pumpAndSettle();
+      await t.tap(card);
       await t.pumpAndSettle();
       expect(find.text('route:/home/store/v2'), findsOneWidget);
     });

@@ -137,9 +137,29 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
       decoration: BoxDecoration(color: JColors.sand, borderRadius: BorderRadius.circular(JRadius.lg)),
     ),
     TileRows(children: [for (var i = 0; i < 4; i++) const CategorySkeletonTile()]),
-    const Padding(
-      padding: EdgeInsetsDirectional.only(end: JSpace.s16),
-      child: ProductSkeletonRow(),
+    const ProductSkeletonRow(),
+  ];
+
+  /// The brand's own promos, on the bundled design photos.
+  static List<HomeBanner> _promos(AppLocalizations l10n) => [
+    HomeBanner(
+      id: 'promo-delivery',
+      tag: LocalizedText(l10n.homePromoTag, l10n.homePromoTag),
+      title: LocalizedText(l10n.homePromoDeliveryTitle, l10n.homePromoDeliveryTitle),
+      body: LocalizedText(l10n.homePromoDeliveryBody, l10n.homePromoDeliveryBody),
+      imageUrl: 'assets/images/steaks-dark.jpg',
+    ),
+    HomeBanner(
+      id: 'promo-fresh',
+      title: LocalizedText(l10n.homePromoFreshTitle, l10n.homePromoFreshTitle),
+      body: LocalizedText(l10n.homePromoFreshBody, l10n.homePromoFreshBody),
+      imageUrl: 'assets/images/lamb-raw.jpg',
+    ),
+    HomeBanner(
+      id: 'promo-stores',
+      title: LocalizedText(l10n.homePromoStoresTitle, l10n.homePromoStoresTitle),
+      body: LocalizedText(l10n.homePromoStoresBody, l10n.homePromoStoresBody),
+      imageUrl: 'assets/images/butchers.jpg',
     ),
   ];
 
@@ -147,7 +167,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
     final l10n = AppLocalizations.of(context);
     final cards = f.bestSellers;
     return [
-      if (f.banners.isNotEmpty) _Banners(f.banners),
+      // The API has no banners until CMS-API-1; the brand promos fill the slot meanwhile.
+      _Banners(f.banners.isNotEmpty ? f.banners : _promos(l10n)),
       if (f.categories.isNotEmpty) ...[
         JSectionHeader(
           title: l10n.homeCategories,
@@ -156,13 +177,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
         ),
         Column(
           children: [
-            for (var i = 0; i < f.categories.length; i += 2) ...[
+            for (var i = 0; i < f.categories.length; i += 3) ...[
               if (i > 0) const SizedBox(height: JSpace.s12),
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(child: _CategoryPhoto(f.categories[i])),
-                  const SizedBox(width: JSpace.s16),
-                  Expanded(child: i + 1 < f.categories.length ? _CategoryPhoto(f.categories[i + 1]) : const SizedBox()),
+                  for (var j = i; j < i + 3; j++) ...[
+                    if (j > i) const SizedBox(width: JSpace.s12),
+                    Expanded(child: j < f.categories.length ? _CategoryPhoto(f.categories[j]) : const SizedBox()),
+                  ],
                 ],
               ),
             ],
@@ -175,26 +198,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
           actionLabel: l10n.seeAll,
           onAction: () => context.push(Routes.search),
         ),
-        // Figma's grid: 165-wide cards from the start edge.
-        Padding(
-          padding: const EdgeInsetsDirectional.only(end: JSpace.s16),
-          child: Column(
-            children: [
-              for (var i = 0; i < cards.length; i += 2) ...[
-                if (i > 0) const SizedBox(height: JSpace.s12),
-                IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(child: ProductTile(cards[i])),
-                      const SizedBox(width: JSpace.s12),
-                      Expanded(child: i + 1 < cards.length ? ProductTile(cards[i + 1]) : const SizedBox()),
-                    ],
-                  ),
+        // The product grid's rows (ProductGrid), inside the list's own 16 padding.
+        Column(
+          children: [
+            for (var i = 0; i < cards.length; i += 2) ...[
+              if (i > 0) const SizedBox(height: JSpace.s12),
+              SizedBox(
+                height: ProductGrid.extent,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: ProductTile(cards[i])),
+                    const SizedBox(width: JSpace.s12),
+                    Expanded(child: i + 1 < cards.length ? ProductTile(cards[i + 1]) : const SizedBox()),
+                  ],
                 ),
-              ],
+              ),
             ],
-          ),
+          ],
         ),
       ],
       if (f.partnerStores.isNotEmpty) ...[
@@ -203,22 +224,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
           actionLabel: l10n.seeAll,
           onAction: () => context.push(Routes.stores),
         ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          // Flexible: the 104 cards shrink on phones narrower than 344.
-          children: [
-            for (final (i, s) in f.partnerStores.take(3).indexed) ...[
-              if (i > 0) const SizedBox(width: JSpace.s8),
-              Flexible(child: StoreCardTile(s)),
-            ],
-          ],
+        // Bleeds to the screen edges so the next card peeks in, inviting a swipe.
+        SizedBox(
+          height: StoreFeatureCard.height,
+          child: OverflowBox(
+            maxWidth: MediaQuery.sizeOf(context).width,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: JSpace.s16),
+              itemCount: f.partnerStores.length,
+              separatorBuilder: (_, _) => const SizedBox(width: JSpace.s12),
+              itemBuilder: (_, i) => StoreFeatureCard(f.partnerStores[i]),
+            ),
+          ),
         ),
       ],
     ];
   }
 }
 
-/// Home category tile: a photo under a dark gradient with the name at the bottom.
+/// Home category tile: a rounded photo with the name under it on the page, light and quick to scan.
 class _CategoryPhoto extends StatelessWidget {
   const _CategoryPhoto(this.category);
 
@@ -226,42 +251,37 @@ class _CategoryPhoto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final name = category.name.of(context.lang);
     return Semantics(
       button: true,
+      label: name,
+      excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () => context.push(Routes.category(category.id), extra: category.name.of(context.lang)),
-        child: Container(
-          height: 96,
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(JRadius.md)),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              CatalogImage(category.imageUrl),
-              const DecoratedBox(
+        onTap: () => context.push(Routes.category(category.id), extra: name),
+        child: Column(
+          children: [
+            AspectRatio(
+              aspectRatio: 1.15,
+              child: Container(
+                clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0x0D240809), Color(0xD1240809)],
-                  ),
+                  color: JColors.sand,
+                  borderRadius: BorderRadius.circular(JRadius.md),
+                  border: Border.all(color: JColors.line),
                 ),
+                child: CatalogImage(category.imageUrl),
               ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: JSpace.s12),
-                child: Align(
-                  alignment: AlignmentDirectional.bottomStart,
-                  child: Text(
-                    category.name.of(context.lang),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: JText.raw(16, FontWeight.w700, color: JColors.paper),
-                  ),
-                ),
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(height: JSpace.s8),
+            Text(
+              name,
+              maxLines: 2,
+              textAlign: TextAlign.center,
+              overflow: TextOverflow.ellipsis,
+              style: JText.labelM,
+            ),
+          ],
         ),
       ),
     );
@@ -279,7 +299,33 @@ class _Banners extends StatefulWidget {
 }
 
 class _BannersState extends State<_Banners> {
+  final _pages = PageController();
+  Timer? _auto;
   int _index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    // Turns every 5 s; a swipe restarts the wait so the customer is never fought.
+    _restart();
+  }
+
+  void _restart() {
+    _auto?.cancel();
+    if (widget.banners.length < 2) return;
+    _auto = Timer.periodic(const Duration(seconds: 5), (_) {
+      if (!_pages.hasClients) return;
+      final next = (_index + 1) % widget.banners.length;
+      unawaited(_pages.animateToPage(next, duration: const Duration(milliseconds: 450), curve: Curves.easeInOut));
+    });
+  }
+
+  @override
+  void dispose() {
+    _auto?.cancel();
+    _pages.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -287,79 +333,86 @@ class _BannersState extends State<_Banners> {
     return Column(
       children: [
         SizedBox(
-          height: 150,
-          child: PageView(
-            onPageChanged: (i) => setState(() => _index = i),
-            children: [
-              for (final b in widget.banners)
-                Container(
-                  clipBehavior: Clip.antiAlias,
-                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(22)),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      CatalogImage(b.imageUrl),
-                      const DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: AlignmentDirectional.topStart,
-                            end: AlignmentDirectional.bottomEnd,
-                            colors: [Color(0x8C240809), Color(0xEB240809)],
+          height: 168,
+          child: NotificationListener<UserScrollNotification>(
+            onNotification: (_) {
+              _restart();
+              return false;
+            },
+            child: PageView(
+              controller: _pages,
+              onPageChanged: (i) => setState(() => _index = i),
+              children: [
+                for (final b in widget.banners)
+                  Container(
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(22)),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        CatalogImage(b.imageUrl),
+                        const DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: AlignmentDirectional.topStart,
+                              end: AlignmentDirectional.bottomEnd,
+                              colors: [Color(0x8C240809), Color(0xEB240809)],
+                            ),
                           ),
                         ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: JSpace.s20, vertical: 18),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (b.tag != null) ...[
-                              Container(
-                                height: 22,
-                                padding: const EdgeInsets.symmetric(horizontal: 10),
-                                decoration: BoxDecoration(
-                                  color: JColors.goldLight,
-                                  borderRadius: BorderRadius.circular(JRadius.pill),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: JSpace.s20, vertical: 18),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (b.tag != null) ...[
+                                Container(
+                                  height: 22,
+                                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                                  decoration: BoxDecoration(
+                                    color: JColors.goldLight,
+                                    borderRadius: BorderRadius.circular(JRadius.pill),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(JIcons.starFill, size: 12, color: JColors.brandDeep),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        b.tag!.of(lang),
+                                        style: JText.raw(11, FontWeight.w700, color: JColors.brandDeep),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(JIcons.starFill, size: 12, color: JColors.brandDeep),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      b.tag!.of(lang),
-                                      style: JText.raw(11, FontWeight.w700, color: JColors.brandDeep),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                            ],
-                            Text(
-                              b.title.of(lang),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: JText.raw(22, FontWeight.w700, color: JColors.paper).copyWith(
-                                fontFamily: JText.displayFamily,
-                              ),
-                            ),
-                            if (b.body != null) ...[
-                              const SizedBox(height: 6),
+                                const SizedBox(height: 6),
+                              ],
                               Text(
-                                b.body!.of(lang),
-                                maxLines: 2,
+                                b.title.of(lang),
+                                maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: JText.raw(12, FontWeight.w400, color: JColors.paper),
+                                style: JText.raw(22, FontWeight.w700, color: JColors.paper).copyWith(
+                                  fontFamily: JText.displayFamily,
+                                ),
                               ),
+                              if (b.body != null) ...[
+                                const SizedBox(height: 6),
+                                Text(
+                                  b.body!.of(lang),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: JText.raw(12, FontWeight.w400, color: JColors.paper),
+                                ),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
         if (widget.banners.length > 1) ...[

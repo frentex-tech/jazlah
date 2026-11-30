@@ -3,7 +3,8 @@ import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/widgets/j_icons.dart';
 
 /// Figma `Product card`: image, vendor, title, subtitle, optional badge, price and an add button;
-/// default / unavailable. Width comes from the parent (165 in the spec's grid).
+/// default / unavailable. Width and height come from the parent (a grid cell); the photo takes the
+/// height the text does not need, so a card never ends in an empty band.
 /// [price] and [currency] are display strings formatted by the caller.
 class JProductCard extends StatelessWidget {
   const JProductCard({
@@ -21,7 +22,7 @@ class JProductCard extends StatelessWidget {
     this.onAdd,
   });
 
-  /// The 120-high photo (any widget; it is clipped to the card).
+  /// The photo (any widget; it is clipped to the card and fills the spare height).
   final Widget image;
   final String vendor;
   final String title;
@@ -51,10 +52,9 @@ class JProductCard extends StatelessWidget {
           boxShadow: JShadows.card,
         ),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SizedBox(height: 120, child: image),
+            Expanded(child: image),
             Padding(
               padding: const EdgeInsets.all(JSpace.s12),
               child: Column(
@@ -79,8 +79,8 @@ class JProductCard extends StatelessWidget {
                   const SizedBox(height: 6),
                   Text(
                     title,
-                    // One line as in Figma: grids give every card the same height.
-                    maxLines: 1,
+                    // Two lines at most: the photo gives up the room, so a long name is not cut.
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: JText.labelM.copyWith(color: strong),
                   ),
@@ -101,12 +101,12 @@ class JProductCard extends StatelessWidget {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
+                            // A long price («1,600.00») shrinks to fit instead of being cut.
                             Flexible(
-                              child: Text(
-                                price,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: JText.h3.copyWith(color: strong),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: AlignmentDirectional.centerStart,
+                                child: Text(price, maxLines: 1, style: JText.h3.copyWith(color: strong)),
                               ),
                             ),
                             const SizedBox(width: JSpace.s4),

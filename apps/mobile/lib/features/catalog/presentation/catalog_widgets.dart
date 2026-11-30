@@ -145,14 +145,118 @@ class StoreCardTile extends StatelessWidget {
   }
 }
 
-/// Figma's product grid: two 165-wide cards from the start edge, 12 apart.
+/// A partner store on home: its cover photo, the logo on a gold ring over the cover's edge, the full
+/// name (two lines before it is cut), then rating, delivery time or city when the store has them.
+/// The whole card opens the store.
+class StoreFeatureCard extends StatelessWidget {
+  const StoreFeatureCard(this.store, {super.key});
+
+  final Store store;
+
+  static const double height = 206;
+  static const double _cover = 92;
+  static const double _logo = 56;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final name = store.name.of(context.lang);
+    final meta = <(IconData, String)>[
+      if (store.rating != null) (JIcons.starFill, store.rating!.toStringAsFixed(1)),
+      if (store.deliveryMinutes != null) (JIcons.truck, l10n.storeDeliveryIn(store.deliveryMinutes!)),
+      if (store.rating == null && store.deliveryMinutes == null && store.city != null) (JIcons.mapPin, store.city!),
+    ];
+    return Semantics(
+      button: true,
+      label: name,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => context.push(Routes.store(store.id), extra: name),
+        child: Container(
+          width: 232,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: JColors.paper,
+            borderRadius: BorderRadius.circular(JRadius.lg),
+            border: Border.all(color: JColors.line),
+            boxShadow: JShadows.card,
+          ),
+          child: Stack(
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(height: _cover, child: CatalogImage(store.coverUrl ?? store.logoUrl)),
+                  Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(JSpace.s12, _logo / 2 + JSpace.s4, JSpace.s12, 0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: JText.labelM.copyWith(fontWeight: FontWeight.w700, height: 1.35),
+                        ),
+                        const SizedBox(height: JSpace.s4),
+                        if (meta.isEmpty)
+                          Text(l10n.homeStoreOpenShop, style: JText.caption.copyWith(color: JColors.goldText))
+                        else
+                          Row(
+                            children: [
+                              for (final (i, (icon, text)) in meta.indexed) ...[
+                                if (i > 0) const SizedBox(width: JSpace.s12),
+                                Icon(icon, size: 14, color: JColors.goldText),
+                                const SizedBox(width: JSpace.s4),
+                                Flexible(
+                                  child: Text(
+                                    text,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: JText.caption.copyWith(color: JColors.ink2),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              PositionedDirectional(
+                top: _cover - _logo / 2,
+                start: JSpace.s12,
+                child: Container(
+                  width: _logo,
+                  height: _logo,
+                  padding: const EdgeInsets.all(2),
+                  decoration: const BoxDecoration(color: JColors.goldLight, shape: BoxShape.circle),
+                  child: Container(
+                    clipBehavior: Clip.antiAlias,
+                    decoration: const BoxDecoration(color: JColors.paper, shape: BoxShape.circle),
+                    child: StoreLogo(store, letter: true),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The product grid: two cards edge to edge, 16 from the screen sides and 12 apart. The height fits the
+/// fullest card (vendor, two-line name, size line, badge, price); emptier cards give it to the photo.
 abstract final class ProductGrid {
-  static const padding = EdgeInsetsDirectional.only(start: JSpace.s16, end: 32);
+  static const padding = EdgeInsets.symmetric(horizontal: JSpace.s16);
+  static const double extent = 289;
   static const delegate = SliverGridDelegateWithFixedCrossAxisCount(
     crossAxisCount: 2,
     mainAxisSpacing: JSpace.s12,
     crossAxisSpacing: JSpace.s12,
-    mainAxisExtent: 289,
+    mainAxisExtent: extent,
   );
 }
 
