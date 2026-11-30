@@ -35,6 +35,7 @@ Map<String, dynamic> _$RequestCustomerUploadDtoToJson(
 
 const _$RequestCustomerUploadDtoPurposeEnumEnumMap = {
   RequestCustomerUploadDtoPurposeEnum.vendorPeriodDocument: 'vendor.document',
+  RequestCustomerUploadDtoPurposeEnum.storiesPeriodMedia: 'stories.media',
   RequestCustomerUploadDtoPurposeEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
 };
