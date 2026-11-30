@@ -535,4 +535,57 @@ describe('Coverage (e2e)', () => {
       ).toEqual(['داخل:true', 'خارج:false']);
     });
   });
+
+  describe('the served cities', () => {
+    it('lists every city an active zone names: distinct, oldest first, following every change', async () => {
+      const user = await admin();
+      const first = await createZone(user, {
+        name: { ar: 'أ', en: 'A' },
+        city: 'مدينة أ',
+        polygon: square(14.2),
+      });
+      const second = await createZone(user, {
+        name: { ar: 'أ ثانية', en: 'A again' },
+        city: 'مدينة أ',
+        polygon: square(14.4),
+      });
+      const third = await createZone(user, {
+        name: { ar: 'ب', en: 'B' },
+        city: 'مدينة ب',
+        polygon: square(14.6),
+        isActive: false,
+      });
+
+      // Public, no token: a duplicate city once, an inactive zone's city never.
+      expect(
+        (await http().get('/v1/public/coverage/cities').expect(200)).body,
+      ).toEqual({ cities: ['مدينة أ'] });
+
+      await http()
+        .patch(`/v1/admin/coverage-zones/${third.id}`)
+        .set(...bearer(user))
+        .send({ isActive: true })
+        .expect(200);
+      expect(
+        (await http().get('/v1/public/coverage/cities').expect(200)).body,
+      ).toEqual({ cities: ['مدينة أ', 'مدينة ب'] });
+
+      // One of the two same-city zones gone: the city is still served by the other.
+      await http()
+        .delete(`/v1/admin/coverage-zones/${first.id}`)
+        .set(...bearer(user))
+        .expect(204);
+      expect(
+        (await http().get('/v1/public/coverage/cities').expect(200)).body,
+      ).toEqual({ cities: ['مدينة أ', 'مدينة ب'] });
+      // Both gone: the city is not served any more.
+      await http()
+        .delete(`/v1/admin/coverage-zones/${second.id}`)
+        .set(...bearer(user))
+        .expect(204);
+      expect(
+        (await http().get('/v1/public/coverage/cities').expect(200)).body,
+      ).toEqual({ cities: ['مدينة ب'] });
+    });
+  });
 });

@@ -120,7 +120,6 @@ What the customer app needs from the API and does not have yet. Each row names t
 
 | Gap | Screen waiting on it | The app today | Issue |
 |---|---|---|---|
-| A public list of served cities (or of zones) | Location: out of coverage, "available areas" line | The line is hidden in real builds; the mock lists Riyadh, Jeddah, Dammam | LOC-API-1 #24 |
 | A geocoding and place-search proxy (a public geocode route) | Location: map picker address line and search | The device calls Google Geocoding with the key from the app config. Until the proxy exists, use a **separate key restricted to the Geocoding API**, with daily quota caps and billing alerts, and keep the Maps SDK key app-restricted (owner action). In dev or with the mock switch on, the app uses sample places; real builds without a key leave the fields empty for typing | API gap |
 | The app hash in the sign-in SMS, per flavor (Android SMS Retriever) | Sign-in: OTP autofill on Android (`sms_autofill`) | Keyboard suggestion only (`AutofillHints.oneTimeCode`) | API gap |
 | Account counters: orders, animals, listings | Account: the stats row | Orders count the order list without cancelled orders ("—" without the orders route); addresses are real; animals and listings show "—" | Orders: ORD-API-3 #83; animals and listings with FED-MOB-1 #152; counters: API gap |

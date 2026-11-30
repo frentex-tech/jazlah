@@ -6,6 +6,7 @@ import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import { CoverageService } from '../coverage.service';
 import { CoverageCheckQueryDto } from '../dto/coverage-check-query.dto';
 import { CoverageCheckResponseDto } from '../dto/coverage-check-response.dto';
+import { CoverageCitiesResponseDto } from '../dto/coverage-cities-response.dto';
 import { toCoverageCheckResponse } from '../to-coverage-check-response';
 
 /** Whether we deliver to a point, for anyone (FR-LOC-03). */
@@ -42,5 +43,24 @@ export class PublicCoverageController {
         longitude: Number(query.lng),
       }),
     );
+  }
+
+  @Get('cities')
+  @ApiOperation({
+    operationId: 'publicCoverageCities',
+    summary: 'Which cities do we deliver to today?',
+    description: [
+      'The out-of-coverage screen lists them, so the customer knows where to move the pin. Browsing a city is not delivery: the point itself still has to pass the check.',
+      "Every city an active coverage zone names: distinct, in the zones' oldest-first order, as written on the zone (Arabic expected).",
+      'Public: no token needed.',
+    ].join('\n\n'),
+  })
+  @ApiOkResponse({
+    type: CoverageCitiesResponseDto,
+    description: 'The cities an active coverage zone names.',
+  })
+  @ApiErrorResponses(ErrorCode.RATE_LIMITED, ErrorCode.SERVICE_UNAVAILABLE)
+  async cities(): Promise<CoverageCitiesResponseDto> {
+    return { cities: await this.coverage.cities() };
   }
 }

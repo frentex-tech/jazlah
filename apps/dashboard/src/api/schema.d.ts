@@ -1068,6 +1068,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/public/coverage/cities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Which cities do we deliver to today?
+         * @description The out-of-coverage screen lists them, so the customer knows where to move the pin. Browsing a city is not delivery: the point itself still has to pass the check.
+         *
+         *     Every city an active coverage zone names: distinct, in the zones' oldest-first order, as written on the zone (Arabic expected).
+         *
+         *     Public: no token needed.
+         */
+        get: operations["publicCoverageCities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/customer/orders": {
         parameters: {
             query?: never;
@@ -3720,6 +3744,16 @@ export interface components {
             covered: boolean;
             /** @description The zone covering the point; null when `covered` is false. */
             zone: components["schemas"]["CoveringZoneResponseDto"] | null;
+        };
+        CoverageCitiesResponseDto: {
+            /**
+             * @description Every city an active coverage zone names: distinct, in the zones' oldest-first order, as written on the zone (Arabic expected).
+             * @example [
+             *       "مكة المكرمة",
+             *       "الطائف"
+             *     ]
+             */
+            cities: string[];
         };
         /**
          * @description Where the order is.
@@ -10339,6 +10373,53 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    publicCoverageCities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The cities an active coverage zone names. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoverageCitiesResponseDto"];
                 };
             };
             /** @description Error. code: RATE_LIMITED. */
