@@ -11,7 +11,7 @@ import { DataTable } from '@/components/ui/data-table';
 import { FiltersBar } from '@/components/ui/filters-bar';
 import { Select } from '@/components/ui/select';
 import { StateCard } from '@/components/ui/state-card';
-import { Link } from '@/i18n/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
 import { dayOf } from '@/lib/date';
 import { sar } from '@/lib/money';
 import { failedState, panelFetch } from '@/lib/panel-fetch';
@@ -27,6 +27,7 @@ export const discountOf = (c: Pick<Coupon, 'type' | 'value'>, locale: string) =>
  */
 export function CouponsList() {
   const t = useTranslations('coupons');
+  const router = useRouter();
   const locale = useLocale();
   const [search, setSearch] = useState('');
   const [q, setQ] = useState('');
@@ -157,6 +158,7 @@ export function CouponsList() {
           hasNext={data !== 'loading' && !!data.next}
           onPrev={() => setCursors(cursors.slice(0, -1))}
           onNext={() => data !== 'loading' && data.next && setCursors([...cursors, data.next])}
+          onRowClick={(c) => router.push(`/admin/marketing/coupons/${c.id}`)}
           rowActions={(c) => (
             <Link href={`/admin/marketing/coupons/${c.id}`} aria-label={t('open', { code: c.code })} className="flex text-ink-2">
               <DotsThree size={22} aria-hidden />

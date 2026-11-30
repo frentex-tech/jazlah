@@ -20,12 +20,30 @@ export function SideNav({ panel, badges: given = {}, className }: { panel: Panel
   const current = activeKey(panel, pathname);
   const review = useReviewCount(panel === 'admin');
   const badges = review ? { products: review, ...given } : given;
+  const store = useStore(panel === 'vendor', locale);
 
   return (
     <nav aria-label={t('nav.label')} className={cn('sticky top-0 flex h-dvh w-[260px] shrink-0 flex-col gap-s4 overflow-y-auto bg-brand p-s12', className)}>
-      <div className="flex flex-col items-start gap-[2px] p-s12">
-        <Image src="/logo-jazla.svg" alt="JAZLA" width={41} height={40} priority />
-        <span className="text-caption text-sand">{t(`panel.${panel}`)}</span>
+      {/* No Figma frame for the header: the logo, then the panel as a gold pill, and the vendor's store under a hairline. */}
+      <div className="mb-s8 flex flex-col gap-s12 border-b border-brand-2 px-s12 pb-s16 pt-s12">
+        <div className="flex items-center gap-s12">
+          <Image src="/logo-jazla.svg" alt="JAZLA" width={46} height={45} priority />
+          <span className="rounded-pill bg-gold-light px-s12 py-[3px] text-label-m text-brand">{t(`panel.${panel}`)}</span>
+        </div>
+        {store && (
+          <div className="flex min-w-0 items-center gap-s12 rounded-sm bg-brand-2 p-s8">
+            {store.logoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element -- the API's public CDN URL, shown as is
+              <img src={store.logoUrl} alt="" className="size-9 shrink-0 rounded-pill object-cover" />
+            ) : (
+              <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-gold-light text-label-m text-brand">{store.name.slice(0, 1)}</span>
+            )}
+            <span className="flex min-w-0 flex-col">
+              <span className="text-caption text-sand">{t('nav.store')}</span>
+              <span className="truncate font-display text-label-m text-paper">{store.name}</span>
+            </span>
+          </div>
+        )}
       </div>
 
       {NAV[panel].map((item) => {
@@ -94,4 +112,26 @@ function useReviewCount(enabled: boolean) {
     };
   }, [enabled]);
   return count;
+}
+
+/** The vendor's store for the header, read once per tab. A refused read only hides it; the page handles the session. */
+let storeCache: { name: { ar: string; en: string }; logoUrl: string | null } | null = null;
+
+function useStore(enabled: boolean, locale: string) {
+  const [store, setStore] = useState(storeCache);
+  useEffect(() => {
+    if (!enabled || storeCache) return;
+    let live = true;
+    fetch('/api/vendor/profile')
+      .then((r) => (r.ok ? (r.json() as Promise<NonNullable<typeof storeCache>>) : null))
+      .then((p) => {
+        if (!p) return;
+        storeCache = { name: p.name, logoUrl: p.logoUrl };
+        if (live) setStore(storeCache);
+      }, () => {});
+    return () => {
+      live = false;
+    };
+  }, [enabled]);
+  return enabled && store ? { name: locale === 'en' ? store.name.en : store.name.ar, logoUrl: store.logoUrl } : null;
 }

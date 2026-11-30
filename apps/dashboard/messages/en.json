@@ -9,6 +9,7 @@
   },
   "nav": {
     "label": "Main menu",
+    "store": "Your store",
     "open": "Open menu",
     "close": "Close menu",
     "signOut": "Sign out",

@@ -233,6 +233,7 @@ export function ReviewQueue() {
               />
             ) : (
               <DataTable
+                onRowClick={setOpen}
                 tall
                 label={t(`tabs.${tab}`)}
                 columns={columns}
