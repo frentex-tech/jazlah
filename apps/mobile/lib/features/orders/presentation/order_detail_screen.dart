@@ -259,20 +259,20 @@ class _Body extends ConsumerWidget {
 
       // The delivery point of THIS order (its saved address), not the customer's current
       // selection: the courier/preview uses the snapshot exactly as it was ordered.
-      if (delivery && o.addressSnapshot case final address?)
+      if (delivery && o.addressSnapshot != null)
         section(l10n.orderDeliveryAddress, [
-          Text(address.label, style: JText.labelM),
-          if (addressPlace(context, address).isNotEmpty)
-            Text(addressPlace(context, address), style: JText.bodyM.copyWith(color: JColors.ink2)),
-          if (address.building case final building? when building.isNotEmpty)
+          Text(o.addressSnapshot!.label, style: JText.labelM),
+          if (addressPlace(context, o.addressSnapshot!).isNotEmpty)
+            Text(addressPlace(context, o.addressSnapshot!), style: JText.bodyM.copyWith(color: JColors.ink2)),
+          if (o.addressSnapshot!.building case final building? when building.isNotEmpty)
             Text(building, style: JText.bodyM.copyWith(color: JColors.ink2)),
-          if (address.driverInstructions case final notes? when notes.isNotEmpty)
+          if (o.addressSnapshot!.driverInstructions case final notes? when notes.isNotEmpty)
             Text(l10n.orderDriverNotes(notes), style: JText.bodyM.copyWith(color: JColors.ink2)),
           JButton(
             label: l10n.checkoutDirections,
             variant: JButtonVariant.secondary,
             expand: true,
-            onPressed: () => openDirections(context, ref, address.point),
+            onPressed: () => openDirections(context, ref, o.addressSnapshot!.point),
           ),
         ]),
       section(l10n.orderItems, [

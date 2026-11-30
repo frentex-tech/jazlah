@@ -338,7 +338,13 @@ void main() {
 
     testWidgets("delivery: «الاتجاهات» opens the order's saved address, not the app location", (t) async {
       final opened = <Uri>[];
-      await _pump(t, const OrderDetailScreen(id: 'o-3'), launcher: (uri) async => opened.add(uri));
+      // A launch "succeeds" and records where to: the seam the real url_launcher sits behind.
+      Future<bool> record(Uri uri) async {
+        opened.add(uri);
+        return true;
+      }
+
+      await _pump(t, const OrderDetailScreen(id: 'o-3'), launcher: record);
       await t.scrollUntilVisible(find.text('عنوان التوصيل'), 300, scrollable: find.byType(Scrollable).first);
       expect(find.text('المنزل'), findsOneWidget);
       expect(find.text('حي الملقا، الرياض'), findsOneWidget);

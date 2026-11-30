@@ -540,7 +540,7 @@ describe('Coverage (e2e)', () => {
     it('lists every city an active zone names: distinct, oldest first, following every change', async () => {
       const user = await admin();
       const first = await createZone(user, {
-        name: { ar: 'أ', en: 'A' },
+        name: { ar: 'منطقة أ', en: 'Zone A' },
         city: 'مدينة أ',
         polygon: square(14.2),
       });
@@ -550,7 +550,7 @@ describe('Coverage (e2e)', () => {
         polygon: square(14.4),
       });
       const third = await createZone(user, {
-        name: { ar: 'ب', en: 'B' },
+        name: { ar: 'منطقة ب', en: 'Zone B' },
         city: 'مدينة ب',
         polygon: square(14.6),
         isActive: false,
