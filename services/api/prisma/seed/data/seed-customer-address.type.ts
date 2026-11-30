@@ -1,4 +1,4 @@
-/** A saved address of a seeded customer, in Riyadh. */
+/** A saved address of a seeded customer, in Makkah or Taif. */
 export type SeedCustomerAddress = Readonly<{
   /** 1 to 30 characters. */
   label: string;

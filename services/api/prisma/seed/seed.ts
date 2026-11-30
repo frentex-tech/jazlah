@@ -16,10 +16,10 @@ import { SeedModule } from './seed.module';
  * proven by run-seed.spec.ts), and staging unless confirmed on the command line:
  * `pnpm db:seed --allow-staging` (pnpm passes the flag on to this script; with
  * `prisma db seed`, `pnpm exec prisma db seed -- --allow-staging`). Idempotent: it creates only what is missing and writes the same
- * objects to the same keys, so a second run changes nothing. It deletes nothing, and
- * updates one thing only: re-granting the development admin re-activates that admin
- * access when it was deactivated (UsersService.grantAdminAccess). It never resets the
- * database. Needs the database (migrated) and the storage (`pnpm infra:up`); no API
+ * objects to the same keys, so a second run changes nothing. What it updates or deletes
+ * is listed in seedDevelopmentData (the demo's move to Makkah and Taif converges an
+ * existing database: zones switched, retired seed addresses and vendor locations
+ * replaced). It never resets the database. Needs the database (migrated) and the storage (`pnpm infra:up`); no API
  * server. At the end it prints what it did, the row count of each table it writes,
  * and the AUTH_REVIEW_ACCOUNTS line that lets the development accounts sign in with a
  * fixed code. Exit code 0 on success, 1 otherwise.

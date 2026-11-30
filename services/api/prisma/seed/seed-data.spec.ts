@@ -17,6 +17,7 @@ import { SEED_EXCLUSION_ITEMS } from './data/exclusion-items.constants';
 import { SEED_INCOMPATIBILITIES } from './data/incompatibilities.constants';
 import { SEED_MEAT_TYPES } from './data/meat-types.constants';
 import { SEED_PARTNER_VENDORS } from './data/partner-vendors.constants';
+import { RETIRED_VENDOR_LOCATIONS } from './data/retired-vendor-locations.constants';
 import { PRODUCT_PHOTOS } from './data/product-photos.constants';
 import { SEED_PRODUCTS } from './data/products.constants';
 import type { SeedReferenceItem } from './data/seed-reference-item.type';
@@ -42,7 +43,7 @@ const activeKeys = (items: readonly SeedReferenceItem[]): Set<string> =>
 /**
  * Whether [address] lies in the bounding box of a zone's outer ring padded by [pad]
  * degrees: the demo region around a seeded zone (an address may sit just outside the
- * zone itself, like the deliberately uncovered Al Narjis).
+ * zone itself, like the deliberately uncovered Al Hada).
  */
 const nearZone = (
   polygon: GeoJsonPolygon,
@@ -391,7 +392,7 @@ describe('the seed data', () => {
           address.shortNationalAddress === null ||
             /^[A-Z]{4}[0-9]{4}$/.test(address.shortNationalAddress),
         ).toBe(true);
-        // in the demo region of a seeded zone (Al Narjis sits just outside every zone on
+        // in the demo region of a seeded zone (Al Hada sits just outside every zone on
         // purpose, so the apps can show an uncovered address too)
         expect(
           SEED_COVERAGE_ZONES.some((zone) =>
@@ -430,16 +431,54 @@ describe('the seed data', () => {
       }
     });
 
-    it('covers the seeded addresses except one, so both cases show', () => {
+    it('covers the seeded addresses with the active zones except one, so both cases show', () => {
       const covered = SEED_CUSTOMERS.flatMap(
         (customer) => customer.addresses,
       ).map((address) =>
-        SEED_COVERAGE_ZONES.some((zone) =>
-          isPointInPolygon(address, zone.polygon),
+        SEED_COVERAGE_ZONES.some(
+          (zone) => zone.isActive && isPointInPolygon(address, zone.polygon),
         ),
       );
 
       expect(covered.filter((each) => !each)).toHaveLength(1);
+    });
+
+    it('puts the demo in Makkah and Taif: the partner vendors and every address of the development customer, default in Makkah', () => {
+      const activeCities = new Set(
+        SEED_COVERAGE_ZONES.filter((zone) => zone.isActive).map(
+          (zone) => zone.city,
+        ),
+      );
+      expect(activeCities).toEqual(new Set(['مكة المكرمة', 'الطائف']));
+      const inActiveZone = (point: { latitude: number; longitude: number }) =>
+        SEED_COVERAGE_ZONES.some(
+          (zone) => zone.isActive && isPointInPolygon(point, zone.polygon),
+        );
+      for (const vendor of SEED_PARTNER_VENDORS) {
+        const application = SEED_VENDOR_APPLICATIONS.find(
+          (item) => item.key === vendor.application,
+        );
+        expect(application && inActiveZone(application)).toBe(true);
+        expect(activeCities.has(application?.city ?? '')).toBe(true);
+        expect(RETIRED_VENDOR_LOCATIONS[vendor.application]).toBeDefined();
+      }
+      const devCustomer = SEED_CUSTOMERS.find(
+        (customer) => customer.user === 'dev-customer',
+      );
+      const addresses = devCustomer?.addresses ?? [];
+      expect(addresses.map((address) => address.city).sort()).toEqual(
+        ['الطائف', 'مكة المكرمة', 'مكة المكرمة', 'مكة المكرمة'].sort(),
+      );
+      expect(addresses.every(inActiveZone)).toBe(true);
+      expect(addresses.find((address) => address.isDefault)?.city).toBe(
+        'مكة المكرمة',
+      );
+      // matched by city and district (seedCustomers): no two alike
+      expect(
+        unique(
+          addresses.map((address) => `${address.city}|${address.district}`),
+        ),
+      ).toBe(true);
     });
   });
 
