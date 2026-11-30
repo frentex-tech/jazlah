@@ -99,6 +99,26 @@ void main() {
     expect(_total(t), '89.00');
   });
 
+  testWidgets('the whole option row is the tap target: the price cell selects too', (t) async {
+    await _pump(t);
+    await _tap(t, 'مكعبات');
+    expect(_total(t), '91.00');
+    // The price cell sits outside JRadio's own target; the row's detector covers it.
+    await t.scrollUntilVisible(find.text('+5.00 ر.س'), 200, scrollable: _page);
+    await t.tap(find.text('+5.00 ر.س'));
+    await t.pump();
+    expect(t.widget<JRadio>(find.widgetWithText(JRadio, 'تغليف مفرغ')).checked, isTrue);
+    expect(_total(t), '96.00');
+  });
+
+  testWidgets('a disabled option row stays inert: the price cell picks nothing', (t) async {
+    await _pump(t, id: 'p-nukhba-hashi-hump');
+    await t.scrollUntilVisible(find.text('+5.00 ر.س'), 200, scrollable: _page);
+    await t.tap(find.text('+5.00 ر.س'));
+    await t.pump();
+    expect(_total(t), '0.00'); // out of stock: no row detector, so the tap changes nothing
+  });
+
   testWidgets('price details sheet: breakdown, delivery at checkout, total', (t) async {
     await _pump(t);
     await _tap(t, 'شرائح');
