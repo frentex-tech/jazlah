@@ -14,7 +14,7 @@ import { FiltersBar } from '@/components/ui/filters-bar';
 import { Select } from '@/components/ui/select';
 import { StateCard } from '@/components/ui/state-card';
 import type { Vendor } from '@/features/admin-vendors/types';
-import { Link } from '@/i18n/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
 import { sar } from '@/lib/money';
 import { failedState, panelFetch } from '@/lib/panel-fetch';
 import type { OrdersPanel } from './backend';
@@ -33,6 +33,7 @@ export function OrdersList({ panel, live }: { panel: OrdersPanel; live: boolean 
   const t = useTranslations('orders');
   const ts = useTranslations('state');
   const locale = useLocale();
+  const router = useRouter();
   const [search, setSearch] = useState('');
   const [q, setQ] = useState('');
   const [status, setStatus] = useState<OrderStatus | ''>('');
@@ -222,6 +223,7 @@ export function OrdersList({ panel, live }: { panel: OrdersPanel; live: boolean 
               onPrev={() => setCursors(cursors.slice(0, -1))}
               onNext={() => typeof data === 'object' && data.next && setCursors([...cursors, data.next])}
               rowClassName={(o) => (fresh.has(o.id) ? 'row-new' : undefined)}
+              onRowClick={(o) => router.push(`/${panel}/orders/${o.id}`)}
             />
           )}
         </>

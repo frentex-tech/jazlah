@@ -54,11 +54,15 @@ type Props<T> = {
   inset?: boolean;
   /** Extra classes for a row, e.g. the highlight of a row that just arrived. */
   rowClassName?: (row: T) => string | undefined;
+  /** Opens something when a click lands on the row but not on one of its interactive cells (a link, a
+   *  button, an input). Those cells keep their own behaviour; the row stays out of the tab order, so the
+   *  keyboard path is the row's own link. Omit to keep rows inert. */
+  onRowClick?: (row: T) => void;
 };
 
 // Figma DS «Data table» (16:1564): states default, loading, empty, error. Paging, sorting and filters are the caller's.
 export function DataTable<T>({
-  columns, data, status, label, hasPrev, hasNext, onPrev, onNext, loadingRows = 10, sorting = [], onSortingChange, columnVisibility, onRetry, empty, rowActions, tall, inset, rowClassName,
+  columns, data, status, label, hasPrev, hasNext, onPrev, onNext, loadingRows = 10, sorting = [], onSortingChange, columnVisibility, onRetry, empty, rowActions, tall, inset, rowClassName, onRowClick,
 }: Props<T>) {
   const t = useTranslations();
   const table = useReactTable({
@@ -122,7 +126,21 @@ export function DataTable<T>({
 
         {status === 'ready' &&
           table.getRowModel().rows.map((r) => (
-            <div key={r.id} role="row" className={cn(row, rowH, 'border-b border-line text-body-m text-ink', rowClassName?.(r.original))}>
+            <div
+              key={r.id}
+              role="row"
+              className={cn(row, rowH, 'border-b border-line text-body-m text-ink', rowClassName?.(r.original), onRowClick && 'cursor-pointer')}
+              onClick={
+                onRowClick
+                  ? (e) => {
+                      // A click on an interactive cell belongs to that cell (the number link, the ⋯ menu);
+                      // the row opens only when the click lands on the row itself or on a plain cell.
+                      if ((e.target as HTMLElement).closest('a,button,input,select,textarea,label')) return;
+                      onRowClick(r.original);
+                    }
+                  : undefined
+              }
+            >
               {r.getVisibleCells().map((c, j) => (
                 <div key={c.id} role="cell" className={cn(cell, rowH)} style={width(j, c.column.columnDef.meta?.width)}>
                   {flexRender(c.column.columnDef.cell, c.getContext())}
