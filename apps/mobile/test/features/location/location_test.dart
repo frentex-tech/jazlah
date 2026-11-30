@@ -49,7 +49,7 @@ class _SlowCoverage implements CoverageRepository {
   @override
   Future<List<String>> cities(String language) async => const [];
 
-  void answer(bool covered) => _answer.complete(Coverage(covered: covered));
+  void answer({required bool covered}) => _answer.complete(Coverage(covered: covered));
 }
 
 List<dynamic> _o(DeviceLocation device, {Geocoder? geocoder, CoverageRepository? coverage}) => [
@@ -306,7 +306,7 @@ void main() {
     await n.select(const SelectedLocation(point: GeoPoint(24.8, 46.6), line: 'حي الملقا', covered: true));
     final stale = n.recheck(); // asked against the covered point
     await n.select(const SelectedLocation(point: GeoPoint(23.2, 45.1), line: 'حي بعيد', covered: false));
-    slow.answer(true); // the old answer arrives late: it must not flip the newer selection
+    slow.answer(covered: true); // the old answer arrives late: it must not flip the newer selection
     await stale;
     expect(c.read(selectedLocationProvider)?.point, const GeoPoint(23.2, 45.1));
     expect(c.read(selectedLocationProvider)?.covered, isFalse);

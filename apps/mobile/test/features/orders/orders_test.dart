@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/core/config/env.dart';
 import 'package:jazlah/core/errors/api_error.dart';
-import 'package:jazlah/core/geo/geo_point.dart';
 import 'package:jazlah/core/storage/prefs.dart';
 import 'package:jazlah/core/storage/token_storage.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
