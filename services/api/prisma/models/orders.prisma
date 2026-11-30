@@ -110,6 +110,7 @@ model Order {
   items                 OrderItem[]
   history               OrderStatusHistory[]
   couponRedemption      CouponRedemption?
+  story                 Story?
 
   @@unique([number], map: "orders_number_key")
   @@index([vendorId, status])

@@ -212,6 +212,15 @@ enum ErrorCode {
       @JsonValue(r'ORDER_TRANSITION_NOT_ALLOWED')
       ORDER_TRANSITION_NOT_ALLOWED(r'ORDER_TRANSITION_NOT_ALLOWED'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'STORY_ORDER_NOT_DELIVERED')
+      STORY_ORDER_NOT_DELIVERED(r'STORY_ORDER_NOT_DELIVERED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'STORY_ALREADY_EXISTS')
+      STORY_ALREADY_EXISTS(r'STORY_ALREADY_EXISTS'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'STORY_ALREADY_REVIEWED')
+      STORY_ALREADY_REVIEWED(r'STORY_ALREADY_REVIEWED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'unknown_default_open_api')
       unknownDefaultOpenApi(r'unknown_default_open_api');
 

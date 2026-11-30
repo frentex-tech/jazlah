@@ -13,14 +13,15 @@ import { seedDemoOrders } from './seed-demo-orders';
 import { seedPlatformVendorImages } from './seed-platform-vendor-images';
 import { seedProducts } from './seed-products';
 import { seedReferenceLists } from './seed-reference-lists';
+import { seedStories } from './seed-stories';
 import { seedVendors } from './seed-vendors';
 
 /**
  * The whole development seed, in dependency order: the platform vendor (exactly as
  * `pnpm vendor:create-platform` creates it, through its use case), the users, the
  * admin and kitchen access, the admin lists, the applications and partner vendors, the
- * products, the customers, the sample coverage zones, the demo coupons, the demo order history
- * of the last 14 days (seedDemoOrders, relative to the run's now). Every step creates only what is missing,
+ * products, the customers, the sample coverage zones, the demo coupons, the demo pickup stories,
+ * the demo order history of the last 14 days (seedDemoOrders, relative to the run's now). Every step creates only what is missing,
  * so running it again changes nothing. The updates: re-granting the development
  * admin re-activates that admin access if it was deactivated (grantAdminAccess), the
  * platform vendor gets the design logo and cover where it has none, and a seeded file
@@ -63,5 +64,11 @@ export async function seedDevelopmentData(
   await seedCustomers(context, users);
   await seedCoverageZones(context);
   await seedCoupons(context);
+  await seedStories(
+    context,
+    vendorIds,
+    pickId(users, 'dev-customer', 'user'),
+    adminId,
+  );
   await seedDemoOrders(context, users, vendorIds, ownerIds, new Date());
 }

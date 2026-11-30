@@ -15,6 +15,7 @@ const JPEG = bytes(0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 'JFIF', 0x00, 0x01);
 const PNG = bytes(0x89, 'PNG', 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d);
 const WEBP = bytes('RIFF', 0x24, 0x00, 0x00, 0x00, 'WEBPVP8 ');
 const PDF = bytes('%PDF-1.7', 0x0a, '%', 0xe2, 0xe3);
+const MP4 = bytes(0x00, 0x00, 0x00, 0x20, 'ftypisom', 0x00, 0x00, 0x02, 0x00);
 
 describe('detectContentType', () => {
   it.each([
@@ -22,6 +23,8 @@ describe('detectContentType', () => {
     ['image/png', PNG],
     ['image/webp', WEBP],
     ['application/pdf', PDF],
+    ['video/mp4', MP4],
+    ['video/mp4', bytes(0x00, 0x00, 0x00, 0x18, 'ftypmp42', 0x00)],
   ])('recognises %s from its signature', (expected, header) => {
     expect(detectContentType(header)).toBe(expected);
   });
@@ -38,6 +41,11 @@ describe('detectContentType', () => {
     expect(
       detectContentType(bytes('MZ', 0x90, 0x00, 0x03, 0x00, 0x00, 0x00)),
     ).toBeNull();
+  });
+
+  it('does not recognise a QuickTime movie or a HEIF photo as MP4', () => {
+    expect(detectContentType(bytes(0, 0, 0, 0x14, 'ftypqt  '))).toBeNull();
+    expect(detectContentType(bytes(0, 0, 0, 0x18, 'ftypheic'))).toBeNull();
   });
 
   it('does not recognise a Linux executable', () => {

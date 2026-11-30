@@ -34,6 +34,7 @@ import 'package:jazla_api/src/model/create_cutting_packaging_incompatibility_dto
 import 'package:jazla_api/src/model/create_payment_dto.dart';
 import 'package:jazla_api/src/model/create_product_dto.dart';
 import 'package:jazla_api/src/model/create_reference_item_dto.dart';
+import 'package:jazla_api/src/model/create_story_dto.dart';
 import 'package:jazla_api/src/model/customer_address_list_response_dto.dart';
 import 'package:jazla_api/src/model/customer_address_response_dto.dart';
 import 'package:jazla_api/src/model/customer_me_response_dto.dart';
@@ -112,6 +113,8 @@ import 'package:jazla_api/src/model/public_category_list_response_dto.dart';
 import 'package:jazla_api/src/model/public_product_cutting_response_dto.dart';
 import 'package:jazla_api/src/model/public_product_response_dto.dart';
 import 'package:jazla_api/src/model/public_product_size_response_dto.dart';
+import 'package:jazla_api/src/model/public_story_page_response_dto.dart';
+import 'package:jazla_api/src/model/public_story_response_dto.dart';
 import 'package:jazla_api/src/model/public_vendor_page_response_dto.dart';
 import 'package:jazla_api/src/model/public_vendor_response_dto.dart';
 import 'package:jazla_api/src/model/readiness_checks_dto.dart';
@@ -136,6 +139,9 @@ import 'package:jazla_api/src/model/set_vendor_day_capacity_dto.dart';
 import 'package:jazla_api/src/model/signed_in_response_dto.dart';
 import 'package:jazla_api/src/model/size_availability_dto.dart';
 import 'package:jazla_api/src/model/size_price_dto.dart';
+import 'package:jazla_api/src/model/story_page_response_dto.dart';
+import 'package:jazla_api/src/model/story_response_dto.dart';
+import 'package:jazla_api/src/model/story_vendor_response_dto.dart';
 import 'package:jazla_api/src/model/submit_vendor_application_dto.dart';
 import 'package:jazla_api/src/model/time_window_dto.dart';
 import 'package:jazla_api/src/model/transition_order_dto.dart';
@@ -258,6 +264,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return CreateProductDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CreateReferenceItemDto':
           return CreateReferenceItemDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CreateStoryDto':
+          return CreateStoryDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CustomerAddressListResponseDto':
           return CustomerAddressListResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CustomerAddressResponseDto':
@@ -432,6 +440,10 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return PublicProductResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PublicProductSizeResponseDto':
           return PublicProductSizeResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PublicStoryPageResponseDto':
+          return PublicStoryPageResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PublicStoryResponseDto':
+          return PublicStoryResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PublicVendorPageResponseDto':
           return PublicVendorPageResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PublicVendorResponseDto':
@@ -480,6 +492,12 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return SizeAvailabilityDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SizePriceDto':
           return SizePriceDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'StoryPageResponseDto':
+          return StoryPageResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'StoryResponseDto':
+          return StoryResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'StoryVendorResponseDto':
+          return StoryVendorResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SubmitVendorApplicationDto':
           return SubmitVendorApplicationDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'TimeWindowDto':

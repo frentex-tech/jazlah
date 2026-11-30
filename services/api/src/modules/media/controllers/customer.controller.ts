@@ -49,7 +49,7 @@ export class CustomerMediaController {
     operationId: 'customerRequestMediaUpload',
     summary: 'Get a ticket to upload one file',
     description: [
-      'Called by the customer app when a customer applying to sell on the platform attaches the documents of the vendor application. The confirmed ids go in the application `documents[].mediaId`.',
+      'Called by the customer app when a customer applying to sell on the platform attaches the documents of the vendor application (`vendor.document`; the confirmed ids go in the application `documents[].mediaId`), or posts the photo or video of a pickup story (`stories.media`; the confirmed id goes in `POST /v1/customer/stories` `mediaId`).',
       '',
       MEDIA_OPERATION_DESCRIPTIONS.requestUpload,
       '',

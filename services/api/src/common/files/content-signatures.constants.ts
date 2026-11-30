@@ -9,6 +9,9 @@ const ascii = (text: string): number[] =>
  * - PNG: the 8-byte signature 89 50 4E 47 0D 0A 1A 0A (PNG specification, 5.2).
  * - WebP: a RIFF container, `RIFF` at 0 and the form type `WEBP` at 8 (RFC 9649, 2.4).
  * - PDF: the header `%PDF-` at 0 (ISO 32000-1, 7.5.2).
+ * - MP4: an ISO base media file, its first box `ftyp` at 4 with an MP4 major brand at 8
+ *   (ISO/IEC 14496-12, 4.3; the brands phones and encoders write). A QuickTime `.mov`
+ *   (`qt  `) or HEIF photo (`heic`) is not recognised.
  */
 export const CONTENT_SIGNATURES: readonly ContentSignature[] = [
   {
@@ -32,6 +35,23 @@ export const CONTENT_SIGNATURES: readonly ContentSignature[] = [
     contentType: 'application/pdf',
     parts: [{ offset: 0, bytes: ascii('%PDF-') }],
   },
+  ...[
+    'isom',
+    'iso2',
+    'iso5',
+    'iso6',
+    'mp41',
+    'mp42',
+    'avc1',
+    'M4V ',
+    'dash',
+  ].map((brand): ContentSignature => ({
+    contentType: 'video/mp4',
+    parts: [
+      { offset: 4, bytes: ascii('ftyp') },
+      { offset: 8, bytes: ascii(brand) },
+    ],
+  })),
 ];
 
 /** How many leading bytes `detectContentType` needs: the end of the longest signature. */

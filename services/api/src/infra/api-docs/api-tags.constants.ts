@@ -28,6 +28,11 @@ export const API_TAGS = {
     description:
       'Whether we deliver to a point on the map (the active coverage zones). Public.',
   },
+  publicStories: {
+    name: 'Public stories',
+    description:
+      'The approved pickup stories, newest first, for the home row and the stories screen. Public.',
+  },
   customerAccount: {
     name: 'Customer account',
     description:
@@ -149,6 +154,11 @@ export const API_TAGS = {
     name: 'Customer wallet',
     description: 'The wallet balance and its history. Customer app.',
   },
+  customerStories: {
+    name: 'Customer stories',
+    description:
+      'Posting a pickup story for a received order, and the customer’s own stories. Customer app.',
+  },
   vendorOrders: {
     name: 'Vendor orders',
     description:
@@ -183,6 +193,11 @@ export const API_TAGS = {
     name: 'Admin coupons',
     description:
       'Coupons: list, create, change, switch off, usage. Admin dashboard.',
+  },
+  adminStories: {
+    name: 'Admin stories',
+    description:
+      'Pickup stories: the review queue, approve and reject. Admin dashboard.',
   },
   adminWallets: {
     name: 'Admin wallets',

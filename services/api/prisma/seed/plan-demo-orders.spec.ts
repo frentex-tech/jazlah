@@ -78,9 +78,17 @@ describe('planDemoOrders', () => {
     );
   });
 
-  it('gives the development customer only finished orders', () => {
-    for (const order of orders.filter((o) => o.customer === 'dev-customer')) {
-      expect(['delivered', 'cancelled']).toContain(order.history.at(-1)?.to);
+  it('gives the development customer four finished orders spread over the days, even at 00:00', () => {
+    for (const now of [NOW, new Date('2026-11-29T21:00:00.000Z')]) {
+      const own = planDemoOrders(now).filter(
+        (o) => o.customer === 'dev-customer',
+      );
+      expect(own).toHaveLength(4);
+      expect(new Set(own.map((o) => o.key.slice(0, 10))).size).toBe(4);
+      for (const order of own) {
+        expect(['delivered', 'cancelled']).toContain(order.history.at(-1)?.to);
+      }
     }
+    expect(new Set(orders.map((o) => o.customer)).size).toBeGreaterThan(2);
   });
 });

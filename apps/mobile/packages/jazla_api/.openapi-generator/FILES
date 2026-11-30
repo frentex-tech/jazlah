@@ -13,6 +13,7 @@ lib/src/api/admin_operations_settings_api.dart
 lib/src/api/admin_orders_api.dart
 lib/src/api/admin_product_change_requests_api.dart
 lib/src/api/admin_products_api.dart
+lib/src/api/admin_stories_api.dart
 lib/src/api/admin_vendor_applications_api.dart
 lib/src/api/admin_vendor_capacity_api.dart
 lib/src/api/admin_vendors_api.dart
@@ -25,6 +26,7 @@ lib/src/api/customer_media_api.dart
 lib/src/api/customer_orders_api.dart
 lib/src/api/customer_profile_api.dart
 lib/src/api/customer_scheduling_api.dart
+lib/src/api/customer_stories_api.dart
 lib/src/api/customer_vendor_applications_api.dart
 lib/src/api/customer_wallet_api.dart
 lib/src/api/health_api.dart
@@ -33,6 +35,7 @@ lib/src/api/public_auth_api.dart
 lib/src/api/public_catalog_api.dart
 lib/src/api/public_coverage_api.dart
 lib/src/api/public_settings_api.dart
+lib/src/api/public_stories_api.dart
 lib/src/api/public_vendors_api.dart
 lib/src/api/vendor_account_api.dart
 lib/src/api/vendor_catalog_lists_api.dart
@@ -84,6 +87,7 @@ lib/src/model/create_cutting_packaging_incompatibility_dto.dart
 lib/src/model/create_payment_dto.dart
 lib/src/model/create_product_dto.dart
 lib/src/model/create_reference_item_dto.dart
+lib/src/model/create_story_dto.dart
 lib/src/model/customer_address_list_response_dto.dart
 lib/src/model/customer_address_response_dto.dart
 lib/src/model/customer_me_response_dto.dart
@@ -168,6 +172,8 @@ lib/src/model/public_category_list_response_dto.dart
 lib/src/model/public_product_cutting_response_dto.dart
 lib/src/model/public_product_response_dto.dart
 lib/src/model/public_product_size_response_dto.dart
+lib/src/model/public_story_page_response_dto.dart
+lib/src/model/public_story_response_dto.dart
 lib/src/model/public_vendor_page_response_dto.dart
 lib/src/model/public_vendor_response_dto.dart
 lib/src/model/readiness_checks_dto.dart
@@ -192,6 +198,9 @@ lib/src/model/set_vendor_day_capacity_dto.dart
 lib/src/model/signed_in_response_dto.dart
 lib/src/model/size_availability_dto.dart
 lib/src/model/size_price_dto.dart
+lib/src/model/story_page_response_dto.dart
+lib/src/model/story_response_dto.dart
+lib/src/model/story_vendor_response_dto.dart
 lib/src/model/submit_vendor_application_dto.dart
 lib/src/model/time_window_dto.dart
 lib/src/model/transition_order_dto.dart

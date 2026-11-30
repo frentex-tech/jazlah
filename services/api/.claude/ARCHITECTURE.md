@@ -72,7 +72,7 @@ src/
   create-platform-vendor.ts   pnpm vendor:create-platform: creates the platform vendor (create-platform-vendor.module.ts)
   app.module.ts               imports config, logger, database, redis, queue, event bus, rate limit, auth (after
                               rate limit: guard order), health, media, vendors, catalog, customers, coverage, settings,
-                              scheduling, cart, coupons, wallet, payments, orders, checkout, dashboard;
+                              scheduling, cart, coupons, wallet, payments, orders, checkout, stories, dashboard;
                               registers the global filter and pipe
   generate-openapi.ts         pnpm openapi:generate / openapi:check (Nest preview mode: nothing connects)
   config/                     env.schema.ts (zod), validate-env.ts, load-env.ts (the one reader of process.env),
@@ -201,6 +201,8 @@ src/
                                that join cart, orders, payments and wallet. orders/order-stats.module.ts:
                                the dashboard's read-only aggregates. dashboard/ CRUD-shaped, no table: the
                                admin and vendor home overview, composed from orders' and vendors' exports.
+    stories/                  four layers: pickup stories (posting for a received order, the admin review,
+                              the public feed); infrastructure/ adapts orders, media and vendors to its ports
 test/
   *.e2e-spec.ts               health, errors, request-id, database, queue, event-bus, api-docs, http-security,
                               rate-limit, startup, logging, redis-logging, shutdown, media (fake storage),

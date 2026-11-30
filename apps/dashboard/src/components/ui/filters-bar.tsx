@@ -2,7 +2,7 @@
 
 import { Funnel, MagnifyingGlass, X } from '@phosphor-icons/react';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { Button } from './button';
 
@@ -26,6 +26,7 @@ export function FiltersBar({
   const t = useTranslations('table');
   // Below 768px the filters fold behind «فلترة», so the list starts right under the search.
   const [open, setOpen] = useState(false);
+  const filtersId = useId();
   return (
     <div className="flex w-full flex-col gap-s12 rounded-md border border-line bg-paper p-s16">
       <div className="flex flex-wrap items-center gap-s12">
@@ -47,13 +48,13 @@ export function FiltersBar({
           )}
         </label>
         {children && (
-          <Button variant="secondary" size="S" className="h-11 md:hidden" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <Button variant="secondary" size="S" className="h-11 md:hidden" aria-expanded={open} aria-controls={filtersId} onClick={() => setOpen(!open)}>
             <Funnel size={18} aria-hidden />
             {t('filters')}
             {applied.length > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-pill bg-ember px-1 text-caption text-paper">{applied.length}</span>}
           </Button>
         )}
-        <div className={cn('contents', !open && 'max-md:hidden')}>{children}</div>
+        <div id={filtersId} className={cn('contents', !open && 'max-md:hidden')}>{children}</div>
         <span className="flex-1 max-md:hidden" />
         <Button
           variant="ghost"

@@ -42,6 +42,7 @@ export async function countSeededTables(
     ['orders', await client.order.count()],
     ['order_status_history', await client.orderStatusHistory.count()],
     ['order_number_counters', await client.orderNumberCounter.count()],
+    ['stories', await client.story.count()],
     ['audit_logs', await client.auditLog.count()],
   ];
 }

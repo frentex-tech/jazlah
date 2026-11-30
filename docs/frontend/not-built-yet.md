@@ -26,7 +26,7 @@ The batch of API changes decided after the design comparison (issue #243) is bui
 
 ## Later (recorded, not scheduled)
 
-- Ratings and reviews, loyalty points, stories and banners, Eid al-Adha campaigns.
+- Ratings and reviews, loyalty points, banners, Eid al-Adha campaigns. Customer pickup stories are built ([stories.md](stories.md)); vendor and Jazlah stories, story points and expiry are not.
 - Store opening hours and an open or closed status, a minimum order, delivery time estimates.
 - Per product: preparation time and availability by weekday.
 - Itemised rejection feedback (per field), and re-uploading a single document of an application.

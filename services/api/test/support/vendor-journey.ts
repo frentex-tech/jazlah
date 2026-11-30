@@ -13,7 +13,16 @@ import { testPhone } from './test-phone';
 export const FILE_STARTS = {
   pdf: [0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x37],
   png: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
+  // An ISO base media file: box size, `ftyp`, major brand `isom`.
+  mp4: [0x00, 0x00, 0x00, 0x20, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d],
 } as const;
+
+/** The declared type of each file start. */
+const FILE_TYPES = {
+  pdf: 'application/pdf',
+  png: 'image/png',
+  mp4: 'video/mp4',
+} as const satisfies Record<keyof typeof FILE_STARTS, string>;
 
 /** A valid Saudi IBAN (a published example), as people type it. */
 export const TEST_IBAN = 'SA03 8000 0000 6080 1016 7519';
@@ -110,7 +119,7 @@ export class VendorJourney {
     purpose: string,
     kind: keyof typeof FILE_STARTS,
   ): Promise<string> {
-    const contentType = kind === 'pdf' ? 'application/pdf' : 'image/png';
+    const contentType = FILE_TYPES[kind];
     const ticket = (
       await this.http
         .post(`/v1/${audience}/media/uploads`)

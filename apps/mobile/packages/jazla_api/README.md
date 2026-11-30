@@ -110,6 +110,9 @@ Class | Method | HTTP request | Description
 [*AdminProductsApi*](doc/AdminProductsApi.md) | [**adminSetPlatformProductAvailability**](doc/AdminProductsApi.md#adminsetplatformproductavailability) | **PATCH** /v1/admin/products/{id}/availability | Switch a JAZLA product on or off, at once
 [*AdminProductsApi*](doc/AdminProductsApi.md) | [**adminSetPlatformProductFulfilment**](doc/AdminProductsApi.md#adminsetplatformproductfulfilment) | **PATCH** /v1/admin/products/{id}/fulfilment | Set delivery, pickup or both on a JAZLA product, at once
 [*AdminProductsApi*](doc/AdminProductsApi.md) | [**adminUpdatePlatformProductContent**](doc/AdminProductsApi.md#adminupdateplatformproductcontent) | **PUT** /v1/admin/products/{id} | Replace a JAZLA product’s content
+[*AdminStoriesApi*](doc/AdminStoriesApi.md) | [**adminApproveStory**](doc/AdminStoriesApi.md#adminapprovestory) | **POST** /v1/admin/stories/{id}/approve | Approve a story
+[*AdminStoriesApi*](doc/AdminStoriesApi.md) | [**adminListStories**](doc/AdminStoriesApi.md#adminliststories) | **GET** /v1/admin/stories | Stories
+[*AdminStoriesApi*](doc/AdminStoriesApi.md) | [**adminRejectStory**](doc/AdminStoriesApi.md#adminrejectstory) | **POST** /v1/admin/stories/{id}/reject | Reject a story
 [*AdminVendorApplicationsApi*](doc/AdminVendorApplicationsApi.md) | [**adminApproveVendorApplication**](doc/AdminVendorApplicationsApi.md#adminapprovevendorapplication) | **POST** /v1/admin/vendor-applications/{id}/approve | Approve a pending application with a commission
 [*AdminVendorApplicationsApi*](doc/AdminVendorApplicationsApi.md) | [**adminGetVendorApplication**](doc/AdminVendorApplicationsApi.md#admingetvendorapplication) | **GET** /v1/admin/vendor-applications/{id} | One vendor application, with a link to each document
 [*AdminVendorApplicationsApi*](doc/AdminVendorApplicationsApi.md) | [**adminListVendorApplications**](doc/AdminVendorApplicationsApi.md#adminlistvendorapplications) | **GET** /v1/admin/vendor-applications | Vendor applications, newest first
@@ -155,6 +158,8 @@ Class | Method | HTTP request | Description
 [*CustomerProfileApi*](doc/CustomerProfileApi.md) | [**customerSetMarketingConsent**](doc/CustomerProfileApi.md#customersetmarketingconsent) | **PUT** /v1/customer/profile/marketing-consent | Grant or withdraw my marketing consent
 [*CustomerProfileApi*](doc/CustomerProfileApi.md) | [**customerUpdateProfile**](doc/CustomerProfileApi.md#customerupdateprofile) | **PATCH** /v1/customer/profile | Update my profile
 [*CustomerSchedulingApi*](doc/CustomerSchedulingApi.md) | [**customerListCheckoutDays**](doc/CustomerSchedulingApi.md#customerlistcheckoutdays) | **GET** /v1/customer/checkout/days | Days I can choose
+[*CustomerStoriesApi*](doc/CustomerStoriesApi.md) | [**customerCreateStory**](doc/CustomerStoriesApi.md#customercreatestory) | **POST** /v1/customer/stories | Post a pickup story
+[*CustomerStoriesApi*](doc/CustomerStoriesApi.md) | [**customerListStories**](doc/CustomerStoriesApi.md#customerliststories) | **GET** /v1/customer/stories | My stories
 [*CustomerVendorApplicationsApi*](doc/CustomerVendorApplicationsApi.md) | [**customerGetLatestVendorApplication**](doc/CustomerVendorApplicationsApi.md#customergetlatestvendorapplication) | **GET** /v1/customer/vendor-applications/latest | My newest vendor application
 [*CustomerVendorApplicationsApi*](doc/CustomerVendorApplicationsApi.md) | [**customerSubmitVendorApplication**](doc/CustomerVendorApplicationsApi.md#customersubmitvendorapplication) | **POST** /v1/customer/vendor-applications | Apply to become a vendor
 [*CustomerWalletApi*](doc/CustomerWalletApi.md) | [**customerGetWallet**](doc/CustomerWalletApi.md#customergetwallet) | **GET** /v1/customer/wallet | My wallet balance
@@ -173,6 +178,7 @@ Class | Method | HTTP request | Description
 [*PublicCoverageApi*](doc/PublicCoverageApi.md) | [**publicCheckCoverage**](doc/PublicCoverageApi.md#publiccheckcoverage) | **GET** /v1/public/coverage/check | Do we deliver to this point?
 [*PublicCoverageApi*](doc/PublicCoverageApi.md) | [**publicCoverageCities**](doc/PublicCoverageApi.md#publiccoveragecities) | **GET** /v1/public/coverage/cities | Which cities do we deliver to today?
 [*PublicSettingsApi*](doc/PublicSettingsApi.md) | [**publicGetClientSettings**](doc/PublicSettingsApi.md#publicgetclientsettings) | **GET** /v1/public/settings/client | Settings for the apps
+[*PublicStoriesApi*](doc/PublicStoriesApi.md) | [**publicListStories**](doc/PublicStoriesApi.md#publicliststories) | **GET** /v1/public/stories | The stories feed
 [*PublicVendorsApi*](doc/PublicVendorsApi.md) | [**publicGetVendor**](doc/PublicVendorsApi.md#publicgetvendor) | **GET** /v1/public/vendors/{id} | One active vendor
 [*PublicVendorsApi*](doc/PublicVendorsApi.md) | [**publicListVendors**](doc/PublicVendorsApi.md#publiclistvendors) | **GET** /v1/public/vendors | The active vendors, newest first
 [*VendorAccountApi*](doc/VendorAccountApi.md) | [**vendorGetMe**](doc/VendorAccountApi.md#vendorgetme) | **GET** /v1/vendor/me | Who is signed in
@@ -236,6 +242,7 @@ Class | Method | HTTP request | Description
  - [CreatePaymentDto](doc/CreatePaymentDto.md)
  - [CreateProductDto](doc/CreateProductDto.md)
  - [CreateReferenceItemDto](doc/CreateReferenceItemDto.md)
+ - [CreateStoryDto](doc/CreateStoryDto.md)
  - [CustomerAddressListResponseDto](doc/CustomerAddressListResponseDto.md)
  - [CustomerAddressResponseDto](doc/CustomerAddressResponseDto.md)
  - [CustomerMeResponseDto](doc/CustomerMeResponseDto.md)
@@ -320,6 +327,8 @@ Class | Method | HTTP request | Description
  - [PublicProductCuttingResponseDto](doc/PublicProductCuttingResponseDto.md)
  - [PublicProductResponseDto](doc/PublicProductResponseDto.md)
  - [PublicProductSizeResponseDto](doc/PublicProductSizeResponseDto.md)
+ - [PublicStoryPageResponseDto](doc/PublicStoryPageResponseDto.md)
+ - [PublicStoryResponseDto](doc/PublicStoryResponseDto.md)
  - [PublicVendorPageResponseDto](doc/PublicVendorPageResponseDto.md)
  - [PublicVendorResponseDto](doc/PublicVendorResponseDto.md)
  - [ReadinessChecksDto](doc/ReadinessChecksDto.md)
@@ -344,6 +353,9 @@ Class | Method | HTTP request | Description
  - [SignedInResponseDto](doc/SignedInResponseDto.md)
  - [SizeAvailabilityDto](doc/SizeAvailabilityDto.md)
  - [SizePriceDto](doc/SizePriceDto.md)
+ - [StoryPageResponseDto](doc/StoryPageResponseDto.md)
+ - [StoryResponseDto](doc/StoryResponseDto.md)
+ - [StoryVendorResponseDto](doc/StoryVendorResponseDto.md)
  - [SubmitVendorApplicationDto](doc/SubmitVendorApplicationDto.md)
  - [TimeWindowDto](doc/TimeWindowDto.md)
  - [TransitionOrderDto](doc/TransitionOrderDto.md)

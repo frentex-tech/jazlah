@@ -32,10 +32,16 @@ const CUSTOMERS = SEED_CUSTOMERS.filter(
     customer.addresses.some((address) => address.isDefault),
 ).map((customer) => customer.user);
 /**
- * The development customer gets only finished orders, so an open demo order never stops
- * its account deletion or locks its addresses on staging.
+ * The development customer (0500000001) signs in on the demo, so its «طلباتي» stays short:
+ * only the first order of these days back gets it, 3 days or more ago, so each is
+ * finished (delivered, or cancelled) at any hour of the run. Every other order goes to
+ * the other seeded customers.
  */
-const FINISHED_ONLY = 'dev-customer';
+const DEV_CUSTOMER = 'dev-customer';
+const DEV_CUSTOMER_DAYS_BACK = [13, 10, 6, 3];
+const OTHER_CUSTOMERS = CUSTOMERS.filter(
+  (customer) => customer !== DEV_CUSTOMER,
+);
 
 /**
  * The demo order history (issue #365): 10 to 18 delivery orders on each of the last 14
@@ -55,7 +61,15 @@ export function planDemoOrders(now: Date): DemoOrder[] {
     const date = RiyadhCalendar.addDays(today, -back);
     const count = 10 + pick(`count:${date}`, 9);
     for (let slot = 0; slot < count; slot += 1) {
-      orders.push(planOrder(`${date}:${slot}`, date, slot, count, now, today));
+      const customer =
+        slot === 0 && DEV_CUSTOMER_DAYS_BACK.includes(back)
+          ? DEV_CUSTOMER
+          : (OTHER_CUSTOMERS[
+              pick(`customer:${date}:${slot}`, OTHER_CUSTOMERS.length)
+            ] ?? DEV_CUSTOMER);
+      orders.push(
+        planOrder(`${date}:${slot}`, date, slot, count, now, today, customer),
+      );
     }
   }
   return orders;
@@ -68,6 +82,7 @@ function planOrder(
   count: number,
   now: Date,
   today: string,
+  customer: string,
 ): DemoOrder {
   const start = RiyadhCalendar.startOf(date).getTime();
   const placedAt = new Date(
@@ -120,7 +135,6 @@ function planOrder(
     at: new Date(at),
   }));
   const last = history.at(-1)?.to ?? 'new';
-  const finished = last === 'delivered' || last === 'cancelled';
 
   const vendor = VENDORS[pick(`vendor:${key}`, VENDORS.length)] ?? 'platform';
   const products = PRODUCTS.filter((product) => product.vendor === vendor);
@@ -143,14 +157,10 @@ function planOrder(
       };
     },
   );
-  const candidates = finished
-    ? CUSTOMERS
-    : CUSTOMERS.filter((customer) => customer !== FINISHED_ONLY);
   return {
     key,
     vendor,
-    customer:
-      candidates[pick(`customer:${key}`, candidates.length)] ?? FINISHED_ONLY,
+    customer,
     lines,
     placedAt,
     fulfilmentDate,
