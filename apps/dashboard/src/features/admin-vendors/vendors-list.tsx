@@ -12,7 +12,7 @@ import { FiltersBar } from '@/components/ui/filters-bar';
 import { Select } from '@/components/ui/select';
 import { StateCard } from '@/components/ui/state-card';
 import { Tabs } from '@/components/ui/tabs';
-import { Link } from '@/i18n/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
 import { dayOf } from '@/lib/date';
 import { PERMISSION_DENIED, ApiError, panelFetch } from '@/lib/panel-fetch';
 import { TABS, percentOf, type Application, type Page, type Tab, type Vendor } from './types';
@@ -33,6 +33,7 @@ type Row = { id: string; name: string; logoUrl: string | null; city: string | nu
  */
 export function VendorsList() {
   const t = useTranslations('vendors');
+  const router = useRouter();
   const locale = useLocale();
   const [tab, setTab] = useState<Tab>(DEFAULT_TAB);
   const [search, setSearch] = useState('');
@@ -199,6 +200,7 @@ export function VendorsList() {
                 hasNext={data !== 'loading' && !!data.next}
                 onPrev={() => setCursors(cursors.slice(0, -1))}
                 onNext={() => data !== 'loading' && data.next && setCursors([...cursors, data.next])}
+                onRowClick={(r) => router.push(`/admin/vendors/${r.id}`)}
                 rowActions={(r) => (
                   <Link href={`/admin/vendors/${r.id}`} aria-label={t('open', { name: r.name })} className="flex text-ink-2">
                     <DotsThree size={22} aria-hidden />

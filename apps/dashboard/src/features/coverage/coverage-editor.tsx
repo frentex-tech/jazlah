@@ -419,6 +419,7 @@ export function CoverageEditor() {
         empty={
           <StatePanel kind="search" title={t('empty.title')} body={t('empty.body')} action={<Button variant="secondary" onClick={startDrawing}>{t('newZone')}</Button>} />
         }
+        onRowClick={(z) => select(z.id)}
         rowActions={(z) => <RowActionsTrigger aria-label={t('selectZone', { zone: nameOf(z) })} onClick={() => select(z.id)} />}
       />
 

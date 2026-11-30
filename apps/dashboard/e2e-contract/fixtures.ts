@@ -154,3 +154,23 @@ export const coupon = (over: Partial<S['CouponResponseDto']> = {}): S['CouponRes
   updatedAt: '2026-11-19T21:00:00.000Z',
   ...over,
 });
+
+/** GET /v1/vendor/profile: the vendor side nav's store card reads it on every vendor page. */
+export const vendorProfile = (over: Partial<S['VendorProfileResponseDto']> = {}): S['VendorProfileResponseDto'] => ({
+  id: VENDOR_ID,
+  name: { ar: 'مجازر الفلاح', en: 'Al Falah Butchery' },
+  description: { ar: null, en: null },
+  logoUrl: null,
+  coverUrl: null,
+  city: 'الرياض',
+  commissionBasisPoints: 1250,
+  commercialRegistrationNumber: '1010101010',
+  vatNumber: null,
+  contactPhone: null,
+  contactEmail: null,
+  ibanMasked: null,
+  accountHolderName: null,
+  location: null,
+  createdAt: '2026-10-12T09:00:00.000Z',
+  ...over,
+});

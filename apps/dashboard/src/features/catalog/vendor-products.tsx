@@ -214,6 +214,7 @@ export function VendorProducts() {
               hasNext={data !== 'loading' && !!data.next}
               onPrev={() => setCursors(cursors.slice(0, -1))}
               onNext={() => data !== 'loading' && data.next && setCursors([...cursors, data.next])}
+              onRowClick={(p) => router.push(openHref(p))}
               rowActions={(p) => (
                 <RowMenu
                   label={t('menu.label', { name: nameOf(p.name) })}

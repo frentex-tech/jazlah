@@ -15,7 +15,7 @@ import { Select } from '@/components/ui/select';
 import { StateCard } from '@/components/ui/state-card';
 import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
-import { Link } from '@/i18n/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
 import { sar } from '@/lib/money';
 import { PERMISSION_DENIED, ApiError, panelFetch } from '@/lib/panel-fetch';
 import { loadAll } from './client';
@@ -33,6 +33,7 @@ export function productBadge(p: Pick<ProductCard, 'status' | 'isAvailable'>): { 
  */
 export function ProductsList() {
   const t = useTranslations('catalog.products');
+  const router = useRouter();
   const locale = useLocale();
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState<ProductStatus | ''>('');
@@ -233,6 +234,7 @@ export function ProductsList() {
           hasNext={data !== 'loading' && !!data.next}
           onPrev={() => setCursors(cursors.slice(0, -1))}
           onNext={() => data !== 'loading' && data.next && setCursors([...cursors, data.next])}
+          onRowClick={(p) => router.push(`/admin/catalog/products/${p.id}`)}
           rowActions={(p) =>
             ownProduct(p) ? (
               <Link href={`/admin/catalog/products/${p.id}`} aria-label={t('open', { name: nameOf(p.name) })} className="flex text-ink-2">

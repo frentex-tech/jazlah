@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { clientSettings, order, ORDER_ID, riyadh, summary, vendor } from './fixtures';
+import { clientSettings, order, ORDER_ID, riyadh, summary, vendor, vendorProfile } from './fixtures';
 import { error, expect, signInAs, test } from './stub';
 import { pick, pickDate } from '../e2e/pickers';
 // ORD-DSH-1 (#88) on the real build: GET /v1/{admin,vendor}/orders(/{id}), POST …/{id}/transition, and the board's
@@ -15,6 +15,7 @@ test.beforeEach(async ({ api }) => {
   api.on('get', '/v1/public/settings/client', 200, clientSettings());
   api.on('get', '/v1/admin/review-queue', 200, { items: [], nextCursor: null, count: 0 }); // the side nav badge
   api.on('get', '/v1/admin/vendors', 200, { items: [vendor()], nextCursor: null });
+  api.on('get', '/v1/vendor/profile', 200, vendorProfile()); // the vendor side nav's store card
 });
 
 test('the admin board reads the list with the contract query, and filters', async ({ page, context, api }) => {
@@ -38,6 +39,13 @@ test('the admin board reads the list with the contract query, and filters', asyn
   await expect.poll(() => api.callsTo('get', '/v1/admin/orders').at(-1)?.query.toString()).toBe(
     new URLSearchParams({ status: 'new', paymentMethod: 'cod', vendorId: vendor().id, fulfilmentDate: riyadh(1) }).toString(),
   );
+});
+
+test('the vendor side nav names the store from GET /v1/vendor/profile', async ({ page, context, api }) => {
+  await signInAs(context, ['vendor']);
+  api.on('get', '/v1/vendor/orders', 200, page1());
+  await page.goto('/vendor/orders');
+  await expect(page.getByRole('navigation', { name: 'القائمة الرئيسية' }).getByText('مجازر الفلاح')).toBeVisible();
 });
 
 test('a new order appears without a refresh (polling), tinted', async ({ page, context, api }) => {
