@@ -130,6 +130,8 @@ class _CartScreenState extends ConsumerState<CartScreen> {
       } else {
         await c.applyCoupon(code);
       }
+      // A coupon that applied (or was removed) is done with the field: the keyboard goes with it.
+      FocusManager.instance.primaryFocus?.unfocus();
     } on Object catch (e) {
       if (mounted) setState(() => _couponError = _couponText(e));
     } finally {

@@ -70,4 +70,14 @@ void main() {
     expect(find.bySemanticsLabel('رمز التحقق'), findsOneWidget);
     handle.dispose();
   });
+
+  testWidgets('a tap outside the boxes releases the focus', (tester) async {
+    await tester.pumpApp(const JOtpField());
+    await tester.enterText(input(), '481632');
+    await tester.pump();
+    expect(FocusManager.instance.primaryFocus, isNotNull);
+    await tester.tapAt(const Offset(5, 5)); // the Scaffold's corner, far from the boxes
+    await tester.pump();
+    expect(FocusManager.instance.primaryFocus, isNull);
+  });
 }

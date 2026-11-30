@@ -48,6 +48,7 @@ Widget jFieldColumn({required Widget field, String? label, String? helperText, S
 /// Figma `Input`: default / focused / filled / error / disabled.
 /// [placeholder] is the grey text inside the field, [helperText] the text below it;
 /// a non-null [errorText] switches to the error state and replaces the helper.
+/// A tap outside the field releases its focus, closing the keyboard.
 class JTextField extends StatefulWidget {
   const JTextField({
     super.key,
@@ -144,6 +145,7 @@ class _JTextFieldState extends State<JTextField> {
           obscureText: widget.obscureText,
           onChanged: widget.onChanged,
           onSubmitted: widget.onSubmitted,
+          onTapOutside: (_) => _focus.unfocus(),
           style: JText.bodyL.copyWith(color: widget.enabled ? JColors.ink : JColors.mutedSoft),
           decoration: InputDecoration.collapsed(
             hintText: widget.placeholder,

@@ -81,6 +81,8 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     try {
       final complete = await ref.read(authRepositoryProvider).verify(_challenge.phone, code);
       if (!mounted) return;
+      // The keyboard must not follow the user past sign-in: release it before the navigation.
+      FocusManager.instance.primaryFocus?.unfocus();
       if (widget.reauth) return context.pop(true);
       unawaited(ref.read(sessionProvider.notifier).signedIn());
       final next = widget.next;

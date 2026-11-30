@@ -7,6 +7,7 @@ import 'package:jazlah/core/widgets/j_digits.dart';
 /// Figma `OTP field`: one box per digit; default / filled / error.
 /// One hidden text field drives the boxes, so typing, paste and SMS autofill all work;
 /// Arabic digits are normalised to Latin. Clear it with `controller.clear()`.
+/// A tap outside the boxes releases the focus, closing the keyboard.
 class JOtpField extends StatefulWidget {
   const JOtpField({
     this.semanticLabel,
@@ -126,6 +127,7 @@ class _JOtpFieldState extends State<JOtpField> {
                       inputFormatters: [JDigitsFormatter(widget.length)],
                       showCursor: false,
                       onChanged: _onChanged,
+                      onTapOutside: (_) => _focus.unfocus(),
                       style: const TextStyle(color: Colors.transparent),
                       decoration: const InputDecoration.collapsed(hintText: null),
                     ),

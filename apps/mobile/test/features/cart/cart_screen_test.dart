@@ -114,6 +114,7 @@ void main() {
     expect(find.text('الخصم (JAZLA10)'), findsOneWidget);
     expect(find.text('-10.80 ر.س'), findsOneWidget);
     expect(find.text('97.20 ر.س'), findsOneWidget);
+    expect(FocusManager.instance.primaryFocus, isNull); // the coupon is done with the keyboard
 
     await t.tap(find.text('متابعة إلى الدفع'));
     await t.pumpAndSettle();

@@ -60,4 +60,29 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('route:/home'), findsOneWidget);
   });
+
+  testWidgets('the keyboard is released once the code signs in', (t) async {
+    final tokens = MemoryTokens();
+    await t.pumpScreen(
+      const OtpScreen(challenge: challenge),
+      overrides: [authRepositoryProvider.overrideWithValue(MockAuthRepository(tokens))],
+    );
+    await t.enterText(find.byType(TextField), '111111');
+    await t.pump(const Duration(seconds: 1));
+    await t.pumpAndSettle();
+    expect(find.text('route:/home'), findsOneWidget);
+    expect(FocusManager.instance.primaryFocus, isNull);
+  });
+
+  testWidgets('a wrong code keeps the focus so it can be corrected', (t) async {
+    final tokens = MemoryTokens();
+    await t.pumpScreen(
+      const OtpScreen(challenge: challenge),
+      overrides: [authRepositoryProvider.overrideWithValue(MockAuthRepository(tokens))],
+    );
+    await t.enterText(find.byType(TextField), '000000');
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text('الرمز غير صحيح، حاول مرة أخرى'), findsOneWidget);
+    expect(FocusManager.instance.primaryFocus, isNotNull);
+  });
 }

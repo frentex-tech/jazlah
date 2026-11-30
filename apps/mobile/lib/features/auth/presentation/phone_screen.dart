@@ -50,6 +50,8 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
     try {
       final challenge = await ref.read(authRepositoryProvider).requestCode(_digits);
       if (!mounted) return;
+      // The code screen opens its own field: this one must not keep the keyboard.
+      FocusManager.instance.primaryFocus?.unfocus();
       final from = safeNext(GoRouterState.of(context).uri.queryParameters['from']);
       await context.push(
         from == null ? Routes.otp : '${Routes.otp}?from=${Uri.encodeComponent(from)}',
