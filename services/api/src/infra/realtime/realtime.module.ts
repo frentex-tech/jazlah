@@ -24,6 +24,8 @@ import { REALTIME } from './realtime.token';
     RealtimeService,
     { provide: REALTIME, useExisting: RealtimeService },
   ],
-  exports: [REALTIME],
+  // The service class itself too: the gateway (an AppModule provider, R3) attaches the
+  // namespace to it in afterInit, which the REALTIME port alone cannot express.
+  exports: [REALTIME, RealtimeService],
 })
 export class RealtimeModule {}

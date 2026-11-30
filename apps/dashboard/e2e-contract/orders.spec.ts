@@ -45,8 +45,9 @@ test('a new order appears without a refresh (polling), tinted', async ({ page, c
   await page.clock.install();
   await page.goto('/vendor/orders');
   await expect(table(page).getByText('JZ-261123-0001')).toBeVisible();
-  // The feed starts after the first load and reads the page once as its baseline.
-  await expect.poll(() => api.callsTo('get', '/v1/vendor/orders').length).toBe(2);
+  // The live layer reads its own pages first (an open hint, then the poll baselines once
+  // the refused stream ends against this non-socket stub): a diff baseline exists.
+  await expect.poll(() => api.callsTo('get', '/v1/vendor/orders').length).toBeGreaterThanOrEqual(2);
   const fresh = summary({ id: '0a0a0a0a-2222-4222-8222-000000000009', number: 'JZ-261123-0009', createdAt: new Date().toISOString() });
   api.on('get', '/v1/vendor/orders', 200, page1(fresh, summary()));
   await page.clock.runFor(16_000);

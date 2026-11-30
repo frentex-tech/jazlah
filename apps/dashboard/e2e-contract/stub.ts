@@ -59,6 +59,13 @@ export class Stub {
       req.on('data', (c: Buffer) => chunks.push(c));
       req.on('end', () => {
         const url = new URL(req.url ?? '/', 'http://stub');
+        // The realtime relay probes this stub with socket.io handshakes it cannot answer
+        // (this is an HTTP stub): refuse them without recording, so no suite's unhandled
+        // list fills with transport noise that is not an API call.
+        if (url.pathname === '/socket.io/') {
+          res.writeHead(400).end();
+          return;
+        }
         const raw = Buffer.concat(chunks).toString();
         const call: Call = { method: req.method ?? 'GET', path: url.pathname, query: url.searchParams, body: raw ? JSON.parse(raw) : null, auth: req.headers.authorization ?? null };
         this.calls.push(call);
