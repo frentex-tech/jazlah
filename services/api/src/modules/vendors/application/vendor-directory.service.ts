@@ -4,6 +4,7 @@ import {
   VENDOR_REPOSITORY,
   type VendorRepository,
 } from '../domain/ports/vendor.repository.port';
+import type { VendorCard } from './vendor-card.type';
 import type { VendorStore } from './vendor-store.type';
 
 /**
@@ -30,6 +31,19 @@ export class VendorDirectory {
       (await this.vendors.findByIds(unique)).map((vendor) => [
         vendor.id,
         vendor.name,
+      ]),
+    );
+  }
+
+  /** Each vendor's name and logo file by id, whatever its status; unknown ids are left out (the stories feed). */
+  async cardsOf(
+    ids: readonly string[],
+  ): Promise<ReadonlyMap<string, VendorCard>> {
+    const unique = [...new Set(ids)];
+    return new Map(
+      (await this.vendors.findByIds(unique)).map((vendor) => [
+        vendor.id,
+        { name: vendor.name, logoMediaId: vendor.logoMediaId },
       ]),
     );
   }

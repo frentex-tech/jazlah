@@ -107,6 +107,7 @@ model Vendor {
   dayCapacities DayCapacity[]
   capacity      VendorCapacity?
   orders        Order[]
+  stories       Story[]
 
   @@unique([applicationId], map: "vendors_application_id_key")
   /// One vendor per commercial registration number (null for the platform vendor).

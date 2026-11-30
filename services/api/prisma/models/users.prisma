@@ -45,6 +45,8 @@ model User {
   carts             Cart[]
   orders            Order[]
   couponRedemptions CouponRedemption[]
+  stories           Story[]            @relation("StoryAuthor")
+  reviewedStories   Story[]            @relation("StoryReviewer")
 
   @@unique([phone], map: "users_phone_key")
   @@map("users")

@@ -24,6 +24,7 @@ import { WalletModule } from '@modules/wallet';
 import { PaymentsModule } from '@modules/payments';
 import { OrdersModule } from '@modules/orders';
 import { CheckoutModule } from '@modules/checkout';
+import { StoriesModule } from '@modules/stories';
 
 @Module({
   imports: [
@@ -52,6 +53,7 @@ import { CheckoutModule } from '@modules/checkout';
     PaymentsModule,
     OrdersModule,
     CheckoutModule,
+    StoriesModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },

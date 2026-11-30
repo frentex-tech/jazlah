@@ -1,0 +1,64 @@
+// Domain: stories. Owned by the stories module (src/modules/stories/): the customers'
+// pickup stories («قصص الاستلام», FR-STR-01, FR-STR-03), their review and the public feed.
+
+/// Where a story is in its review (the values of `STORY_STATUSES`).
+enum StoryStatus {
+  pending
+  approved
+  rejected
+
+  @@map("story_status")
+}
+
+/// What a story shows (from its file's type, read when it was posted).
+enum StoryMediaKind {
+  photo
+  video
+
+  @@map("story_media_kind")
+}
+
+/// A photo or short video a customer posts about an order they received. Pending until
+/// an admin approves (it then shows in the public feed) or rejects it. Never deleted by
+/// the API.
+model Story {
+  id              String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId          String         @map("user_id") @db.Uuid
+  /// Nullable: null only for a demo story the development seed made (no seeded orders).
+  /// Otherwise the customer's own order, delivered or collected when posted.
+  orderId         String?        @map("order_id") @db.Uuid
+  vendorId        String         @map("vendor_id") @db.Uuid
+  mediaId         String         @map("media_id") @db.Uuid
+  mediaKind       StoryMediaKind @map("media_kind")
+  /// The customer's first name as on the order when posted: what the feed shows.
+  authorName      String         @map("author_name")
+  /// Nullable: null exactly when `order_id` is (a seeded demo story). The order's number, for the review.
+  orderNumber     String?        @map("order_number")
+  /// Nullable: null when the customer wrote none.
+  caption         String?
+  status          StoryStatus    @default(pending)
+  /// Nullable: null unless the status is rejected.
+  rejectionReason String?        @map("rejection_reason")
+  /// Nullable: null while pending, and when the reviewing admin's account is gone.
+  reviewedBy      String?        @map("reviewed_by") @db.Uuid
+  /// Nullable: null while pending.
+  reviewedAt      DateTime?      @map("reviewed_at") @db.Timestamptz(3)
+  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user            User           @relation("StoryAuthor", fields: [userId], references: [id], onDelete: Restrict)
+  order           Order?         @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  vendor          Vendor         @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  media           Media          @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+  reviewer        User?          @relation("StoryReviewer", fields: [reviewedBy], references: [id], onDelete: SetNull)
+
+  /// One story per order.
+  @@unique([orderId], map: "stories_order_id_key")
+  /// The keyset order of the review queue and the public feed, by status.
+  @@index([status, createdAt(sort: Desc), id(sort: Desc)], map: "stories_status_created_at_id_idx")
+  /// The keyset order of the customer's own stories.
+  @@index([userId, createdAt(sort: Desc), id(sort: Desc)], map: "stories_user_id_created_at_id_idx")
+  @@index([vendorId])
+  @@index([mediaId])
+  @@index([reviewedBy])
+  @@map("stories")
+}
