@@ -1,0 +1,42 @@
+# TEMPORARY: formats apps/mobile with the exact CI toolchain and commits the result back to
+# this branch. Removed by the follow-up commit once the formatting is clean. Do not merge.
+name: Format fix (temporary)
+
+on:
+  push:
+    paths:
+      - 'apps/mobile/**'
+      - '.github/workflows/format-fix.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.8'
+          channel: stable
+          cache: true
+      - name: Resolve the package (as ci-mobile.yml does before formatting)
+        working-directory: apps/mobile
+        run: flutter pub get
+      - name: Run the formatter
+        working-directory: apps/mobile
+        run: dart format lib test integration_test
+      - name: Commit the formatting to the branch if it changed
+        run: |
+          if [ -z "$(git status --porcelain -- apps/mobile)" ]; then
+            echo "The tree already matches the formatter."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A -- apps/mobile
+          git commit -m 'chore(mobile): the formatter\'s own line breaks, by the format-fix workflow' \
+            -m 'From the exact CI toolchain (flutter 3.44.8).'
+          git push origin HEAD
