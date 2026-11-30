@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -70,7 +72,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   final photoHeight = box.maxHeight * 0.62;
                   return Stack(
                     children: [
-                      // The whole screen swipes; only the photo moves with the page.
+                      // The photo swipes with the page; the text below follows by a fling (see [_content]).
                       PageView.builder(
                         controller: _pages,
                         itemCount: 3,
@@ -80,22 +82,49 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           child: _Photo(asset: _photos[i].$1, alignment: _photos[i].$2, height: photoHeight),
                         ),
                       ),
-                      _brandRow(),
-                      PositionedDirectional(
-                        start: 0,
-                        end: 0,
-                        bottom: 0,
-                        child: Padding(
-                          padding: EdgeInsets.fromLTRB(JSpace.s24, 0, JSpace.s24, JSpace.s16 + bottom),
-                          child: _content(slides, l10n),
+                      // Below the brand row, never over it: a short screen or large text scrolls the
+                      // content, which brings its own cream ground so the text never sits on the photo.
+                      Positioned.fill(
+                        top: MediaQuery.paddingOf(context).top + _brandRowHeight,
+                        child: Align(
+                          alignment: Alignment.bottomCenter,
+                          child: SingleChildScrollView(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [JColors.bg.withValues(alpha: 0), JColors.bg],
+                                  stops: const [0, 0.12],
+                                ),
+                              ),
+                              child: Padding(
+                                padding: EdgeInsets.fromLTRB(JSpace.s24, JSpace.s32, JSpace.s24, JSpace.s16 + bottom),
+                                child: _content(slides, l10n),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
+                      _brandRow(),
                     ],
                   );
                 },
               ),
       ),
     );
+  }
+
+  static const double _brandRowHeight = JSpace.s12 + 55 + JSpace.s8;
+
+  /// A horizontal fling on the text turns the page too, as on the photo (RTL: a fling to the right goes on).
+  void _fling(DragEndDetails d) {
+    final v = d.primaryVelocity ?? 0;
+    if (v.abs() < 200) return;
+    final forward = Directionality.of(context) == TextDirection.rtl ? v > 0 : v < 0;
+    final to = (_page + (forward ? 1 : -1)).clamp(0, 2);
+    if (to == _page) return;
+    unawaited(_pages.animateToPage(to, duration: const Duration(milliseconds: 300), curve: Curves.easeOut));
   }
 
   /// Language pill at the start, the gold logo at the end, over the photo's top scrim.
@@ -116,62 +145,72 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   Widget _content(List<(String, String)> slides, AppLocalizations l10n) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // Figma's dots run left to right in both languages, at the start of the row.
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: Row(
-            textDirection: TextDirection.ltr,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (var i = 0; i < 3; i++) ...[
-                if (i > 0) const SizedBox(width: JSpace.s8),
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  width: i == _page ? 28 : 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: i == _page ? JColors.ember : JColors.line,
-                    borderRadius: BorderRadius.circular(JRadius.pill),
+    return GestureDetector(
+      onHorizontalDragEnd: _fling,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Figma's dots run left to right in both languages, at the start of the row.
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Row(
+              textDirection: TextDirection.ltr,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var i = 0; i < 3; i++) ...[
+                  if (i > 0) const SizedBox(width: JSpace.s8),
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    width: i == _page ? 28 : 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: i == _page ? JColors.ember : JColors.line,
+                      borderRadius: BorderRadius.circular(JRadius.pill),
+                    ),
                   ),
-                ),
+                ],
               ],
-            ],
-          ),
-        ),
-        const SizedBox(height: JSpace.s16),
-        // Room for a title and two body lines, so a shorter slide does not move the buttons.
-        ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 104),
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 220),
-            layoutBuilder: (current, previous) => Stack(children: [...previous, ?current]),
-            child: KeyedSubtree(
-              key: ValueKey(_page),
-              child: TitleBlock(title: slides[_page].$1, subtitle: slides[_page].$2),
             ),
           ),
-        ),
-        const SizedBox(height: JSpace.s24),
-        JButton(label: _page == 2 ? l10n.onboardingStart : l10n.onboardingNext, onPressed: _next, expand: true),
-        const SizedBox(height: JSpace.s8),
-        // The last slide has no skip (Figma 123-2651); the slot keeps its height so the layout stays still.
-        Visibility(
-          visible: _page < 2,
-          maintainSize: true,
-          maintainAnimation: true,
-          maintainState: true,
-          child: JButton(
-            label: l10n.onboardingSkip,
-            onPressed: () => _finish(guest: true),
-            variant: JButtonVariant.ghost,
-            expand: true,
+          const SizedBox(height: JSpace.s16),
+          // Room for a title and two body lines, so a shorter slide does not move the buttons.
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 104),
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 220),
+              // The outgoing slide fades without being read; the new one is announced.
+              layoutBuilder: (current, previous) => Stack(
+                children: [
+                  for (final w in previous) ExcludeSemantics(child: w),
+                  ?current,
+                ],
+              ),
+              child: Semantics(
+                key: ValueKey(_page),
+                liveRegion: true,
+                child: TitleBlock(title: slides[_page].$1, subtitle: slides[_page].$2),
+              ),
+            ),
           ),
-        ),
-      ],
+          const SizedBox(height: JSpace.s24),
+          JButton(label: _page == 2 ? l10n.onboardingStart : l10n.onboardingNext, onPressed: _next, expand: true),
+          const SizedBox(height: JSpace.s8),
+          // The last slide has no skip (Figma 123-2651); the slot keeps its height so the layout stays still.
+          Visibility(
+            visible: _page < 2,
+            maintainSize: true,
+            maintainAnimation: true,
+            maintainState: true,
+            child: JButton(
+              label: l10n.onboardingSkip,
+              onPressed: () => _finish(guest: true),
+              variant: JButtonVariant.ghost,
+              expand: true,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
