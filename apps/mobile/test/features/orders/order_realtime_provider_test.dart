@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/core/config/env.dart';
 import 'package:jazlah/core/storage/prefs.dart';
+import 'package:jazlah/features/auth/data/auth_repository.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
 import 'package:jazlah/features/checkout/data/api_order_repository.dart';
 import 'package:jazlah/features/checkout/presentation/checkout_providers.dart';
@@ -42,9 +43,10 @@ void main() {
     final tokens = MemoryTokens();
     final signed = await container(tokens);
     await signed.read(sessionProvider.notifier).signedIn();
-    final socket = signed.read(orderRealtimeProvider);
-    expect(socket, isA<OrderSocket>());
-    expect(socket!.isDisposed, isFalse); // no tokens: it connects to nothing
+    final read = signed.read(orderRealtimeProvider);
+    expect(read, isA<OrderSocket>());
+    final socket = read! as OrderSocket;
+    expect(socket.isDisposed, isFalse); // no tokens: it connects to nothing
 
     // Sign-out ends the socket with the session; a later sign-in opens a fresh one.
     await signed.read(sessionProvider.notifier).signOut();
@@ -52,8 +54,8 @@ void main() {
     expect(socket.isDisposed, isTrue);
 
     await signed.read(sessionProvider.notifier).signedIn();
-    final again = signed.read(orderRealtimeProvider);
-    expect(again, isA<OrderSocket>());
-    expect(identical(again, socket), isFalse);
+    final reopened = signed.read(orderRealtimeProvider);
+    expect(reopened, isA<OrderSocket>());
+    expect(identical(reopened, socket), isFalse);
   });
 }
