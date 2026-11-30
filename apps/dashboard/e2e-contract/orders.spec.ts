@@ -10,6 +10,22 @@ import { pick, pickDate } from '../e2e/pickers';
 const table = (page: Page) => page.getByRole('table', { name: 'الطلبات' });
 const toast = (page: Page, text: string) => expect(page.getByRole('status').getByText(text)).toBeVisible();
 const page1 = (...items: ReturnType<typeof summary>[]) => ({ items, nextCursor: null });
+/**
+ * Waits until the screen stops reading `path`. Against this non-socket stub, every successful poll retries the stream,
+ * which fails and starts a fresh poll whose first read is a new diff baseline: a reply changed before that read is
+ * absorbed into the baseline (no "new" tint). Settled means no read for a full interval.
+ */
+async function settled(api: { callsTo: (m: 'get', p: string) => unknown[] }, path: string) {
+  let last = -1;
+  await expect
+    .poll(() => {
+      const n = api.callsTo('get', path).length;
+      const same = n === last && n >= 2;
+      last = n;
+      return same;
+    }, { intervals: [800], timeout: 15_000 })
+    .toBe(true);
+}
 
 test.beforeEach(async ({ api }) => {
   api.on('get', '/v1/public/settings/client', 200, clientSettings());
@@ -54,9 +70,9 @@ test('a new order appears without a refresh (polling), tinted', async ({ page, c
   await page.clock.install();
   await page.goto('/vendor/orders');
   await expect(table(page).getByText('JZ-261123-0001')).toBeVisible();
-  // The live layer reads its own pages first (an open hint, then the poll baselines once
-  // the refused stream ends against this non-socket stub): a diff baseline exists.
-  await expect.poll(() => api.callsTo('get', '/v1/vendor/orders').length).toBeGreaterThanOrEqual(2);
+  // The live layer reads its own pages first (an open hint, then the poll baselines once the refused stream ends
+  // against this non-socket stub, and again after the retried stream fails): wait for the last baseline.
+  await settled(api, '/v1/vendor/orders');
   const fresh = summary({ id: '0a0a0a0a-2222-4222-8222-000000000009', number: 'JZ-261123-0009', createdAt: new Date().toISOString() });
   api.on('get', '/v1/vendor/orders', 200, page1(fresh, summary()));
   await page.clock.runFor(16_000);
@@ -67,10 +83,11 @@ test('a new order appears without a refresh (polling), tinted', async ({ page, c
 
 test('the vendor moves an order with its allowedTransitions; a refused move reloads the order', async ({ page, context, api }) => {
   await signInAs(context, ['vendor']);
-  const confirmed = order({ status: 'confirmed', paymentMethod: 'mada', allowedTransitions: ['preparing'] });
+  // The order as the API holds it: a live re-read (an order hint, the poll's resync) sees the move, as on the real API.
+  let current = order({ status: 'confirmed', paymentMethod: 'mada', allowedTransitions: ['preparing'] });
   api.on('get', '/v1/vendor/orders', 200, page1(summary({ status: 'confirmed', paymentMethod: 'mada' })));
-  api.on('get', '/v1/vendor/orders/{id}', 200, confirmed);
-  api.on('post', '/v1/vendor/orders/{id}/transition', 200, order({ status: 'preparing', allowedTransitions: ['ready'] }));
+  api.on('get', '/v1/vendor/orders/{id}', 200, () => current);
+  api.on('post', '/v1/vendor/orders/{id}/transition', 200, () => (current = order({ status: 'preparing', allowedTransitions: ['ready'] })));
   await page.goto(`/vendor/orders/${ORDER_ID}`);
   await expect(page.getByRole('heading', { level: 1, name: 'الطلب JZ-261123-0001' })).toBeVisible();
   // The line's options from the contract: size weight, cutting, packaging enum, exclusions.
@@ -86,12 +103,15 @@ test('the vendor moves an order with its allowedTransitions; a refused move relo
   await expect(actions.getByRole('button', { name: 'جاهز' })).toBeVisible();
 
   // Moved elsewhere meanwhile: ORDER_TRANSITION_NOT_ALLOWED, and the order is read again.
-  api.on('post', '/v1/vendor/orders/{id}/transition', 409, error('ORDER_TRANSITION_NOT_ALLOWED', { from: 'preparing', to: 'ready' }));
-  api.on('get', '/v1/vendor/orders/{id}', 200, order({ status: 'cancelled', allowedTransitions: [], cancelReason: 'طلب العميل الإلغاء' }));
+  // The refusal is the moment the API's order is already cancelled: a re-read before the click still offers «جاهز».
+  api.on('post', '/v1/vendor/orders/{id}/transition', 409, () => {
+    current = order({ status: 'cancelled', allowedTransitions: [], cancelReason: 'طلب العميل الإلغاء' });
+    return error('ORDER_TRANSITION_NOT_ALLOWED', { from: 'preparing', to: 'ready' });
+  });
   const reads = api.callsTo('get', `/v1/vendor/orders/${ORDER_ID}`).length;
   await actions.getByRole('button', { name: 'جاهز' }).click();
   await toast(page, 'تغيّرت حالة الطلب');
-  await expect.poll(() => api.callsTo('get', `/v1/vendor/orders/${ORDER_ID}`).length).toBe(reads + 1);
+  await expect.poll(() => api.callsTo('get', `/v1/vendor/orders/${ORDER_ID}`).length).toBeGreaterThan(reads); // live re-reads may add more
   await expect(actions).toHaveCount(0);
   await expect(page.getByText('طلب العميل الإلغاء')).toBeVisible();
 });
@@ -99,11 +119,14 @@ test('the vendor moves an order with its allowedTransitions; a refused move relo
 test('an admin confirms or rejects a cash-on-delivery order', async ({ page, context, api }) => {
   await signInAs(context, ['admin']);
   api.on('get', '/v1/admin/orders', 200, page1(summary()));
-  api.on('get', '/v1/admin/orders/{id}', 200, order());
+  // The order as the API holds it: a live re-read after the move sees it, as on the real API.
+  let current = order();
+  api.on('get', '/v1/admin/orders/{id}', 200, () => current);
   api.on('post', '/v1/admin/orders/{id}/transition', 200, (c) =>
-    c.body.to === 'confirmed'
-      ? order({ status: 'confirmed', allowedTransitions: ['preparing', 'cancelled'] })
-      : order({ status: 'cancelled', allowedTransitions: [], cancelReason: c.body.note ?? null }),
+    (current =
+      c.body.to === 'confirmed'
+        ? order({ status: 'confirmed', allowedTransitions: ['preparing', 'cancelled'] })
+        : order({ status: 'cancelled', allowedTransitions: [], cancelReason: c.body.note ?? null })),
   );
   await page.goto(`/admin/orders/${ORDER_ID}`);
   await expect(page.getByText('دفع عند الاستلام: راجع الطلب قبل إرساله للمتجر.')).toBeVisible();
@@ -118,7 +141,8 @@ test('an admin confirms or rejects a cash-on-delivery order', async ({ page, con
   expect(api.callsTo('post', `/v1/admin/orders/${ORDER_ID}/transition`)[0]!.body).toEqual({ to: 'cancelled', note: 'العنوان خارج التغطية' });
   await expect(page.getByText('العنوان خارج التغطية')).toBeVisible();
 
-  await page.reload(); // the stub still answers the order as new
+  current = order(); // a new COD order again, for the confirm path
+  await page.reload();
   await page.getByRole('button', { name: 'تأكيد الطلب' }).click();
   await toast(page, 'تم تأكيد الطلب JZ-261123-0001');
   expect(api.callsTo('post', `/v1/admin/orders/${ORDER_ID}/transition`)[1]!.body).toEqual({ to: 'confirmed' });
