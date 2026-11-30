@@ -203,8 +203,9 @@ void main() {
     await t.pump(OrderDetailScreen.pollEvery);
     await _settle(t);
     expect(counted.details, initial + 1);
-    live.live = true;
-    live.changed(null);
+    live
+      ..live = true
+      ..changed(null);
     await _settle(t);
     expect(counted.details, initial + 2);
     await t.pump(OrderDetailScreen.pollEvery);
