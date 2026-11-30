@@ -1,6 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { LocalizedText } from '@common/i18n/localized-text.type';
 import {
+  VENDOR_MEDIA,
+  type VendorMedia,
+} from '../domain/ports/vendor-media.port';
+import {
   VENDOR_REPOSITORY,
   type VendorRepository,
 } from '../domain/ports/vendor.repository.port';
@@ -9,12 +13,14 @@ import type { VendorStore } from './vendor-store.type';
 
 /**
  * What other modules may read about vendors (exported): the platform vendor's id and
- * vendor names, a store's pickup facts. Reads only; a vendor changes through this module's own use cases.
+ * vendor names, a store's pickup facts and logo. Reads only; a vendor changes through this module's own use cases.
  */
 @Injectable()
 export class VendorDirectory {
   constructor(
     @Inject(VENDOR_REPOSITORY) private readonly vendors: VendorRepository,
+    @Inject(VENDOR_MEDIA)
+    private readonly media: Pick<VendorMedia, 'publicUrls'>,
   ) {}
 
   /** The platform vendor's id, or null before `pnpm vendor:create-platform` has run. */
@@ -65,6 +71,12 @@ export class VendorDirectory {
       city: vendor.city,
       location: vendor.location,
       contactPhone: vendor.contactPhone,
+      logoUrl:
+        vendor.logoMediaId === null
+          ? null
+          : ((await this.media.publicUrls([vendor.logoMediaId])).get(
+              vendor.logoMediaId,
+            ) ?? null),
     };
   }
 }

@@ -11,7 +11,8 @@ export const DEVELOPMENT_ACCOUNTS: readonly DevelopmentAccount[] = [
     user: 'dev-customer',
     audience: 'customer',
     codeDigit: '1',
-    purpose: 'complete profile, three addresses, marketing consent',
+    purpose:
+      'complete profile, four addresses (Makkah, Taif), marketing consent',
   },
   {
     user: 'dev-vendor',

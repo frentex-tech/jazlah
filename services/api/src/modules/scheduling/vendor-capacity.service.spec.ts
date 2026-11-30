@@ -41,6 +41,7 @@ describe('VendorCapacityService', () => {
                   city: null,
                   location: null,
                   contactPhone: null,
+                  logoUrl: null,
                 }
               : null,
           ),

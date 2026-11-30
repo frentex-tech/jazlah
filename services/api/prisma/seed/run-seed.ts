@@ -3,6 +3,7 @@ import type { VendorsConfig } from '@config/vendors-config.type';
 import { DbContext } from '@infra/database/db-context';
 import { TransactionRunner } from '@infra/database/transaction-runner';
 import { StorageService } from '@integrations/storage';
+import { ActiveCoverageZonesCache } from '@modules/coverage';
 import { UsersService } from '@modules/users';
 import { CreatePlatformVendorUseCase } from '@modules/vendors';
 import { countSeededTables } from './count-seeded-tables';
@@ -44,6 +45,7 @@ export async function runSeed(
         storage: app.get(StorageService),
         users: app.get(UsersService),
         ibanKey: ibanConfig.ibanKey,
+        coverageZonesCache: app.get(ActiveCoverageZonesCache),
         tally,
       },
       app.get(CreatePlatformVendorUseCase),

@@ -27,6 +27,9 @@ export function toOrderSummaryResponse(
     },
     paymentMethod: toPaymentMethod(order.paymentMethod),
     totalHalalas: order.total.halalas,
+    imageUrl: order.firstItemImageUrl ?? order.vendor.logoUrl,
+    itemCount: order.itemCount,
+    itemNames: [...order.itemNames],
     createdAt: order.createdAt,
   };
 }

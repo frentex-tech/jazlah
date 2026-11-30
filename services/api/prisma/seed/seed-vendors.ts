@@ -2,6 +2,7 @@ import { encryptAes256Gcm } from '@common/crypto/encrypt-aes-256-gcm';
 import { normalizeSaudiPhoneNumber } from '@common/phone/normalize-saudi-phone-number';
 import { SEED_IBAN } from './data/seed-iban.constants';
 import { SEED_PARTNER_VENDORS } from './data/partner-vendors.constants';
+import { RETIRED_VENDOR_LOCATIONS } from './data/retired-vendor-locations.constants';
 import type { SeedPartnerVendor } from './data/seed-partner-vendor.type';
 import type { SeedVendorApplication } from './data/seed-vendor-application.type';
 import { SEED_VENDOR_APPLICATIONS } from './data/vendor-applications.constants';
@@ -22,7 +23,8 @@ import { vendorImageFile } from './vendor-image-file';
  * (UsersService.grantVendorAccess). The suspended one has its time and reason. Each
  * application and each vendor is created with everything it owns in one transaction,
  * only when its id is free, so a second run, or a vendor a developer edited, is left
- * as it is. Returns the vendor id of each SeedPartnerVendor key.
+ * as it is. The one update: a seeded application or vendor still at its retired location
+ * moves to the new one (moveRetiredLocations). Returns the vendor id of each SeedPartnerVendor key.
  */
 export async function seedVendors(
   context: SeedContext,
@@ -32,6 +34,7 @@ export async function seedVendors(
   for (const [index, application] of SEED_VENDOR_APPLICATIONS.entries()) {
     await seedApplication(context, application, index, users, adminId);
   }
+  await moveRetiredLocations(context);
   const vendorIds = new Map<string, string>();
   for (const [index, vendor] of SEED_PARTNER_VENDORS.entries()) {
     vendorIds.set(
@@ -189,4 +192,39 @@ async function seedPartnerVendor(
   });
   tally.one('partner vendors', created);
   return id;
+}
+
+/**
+ * Moves each seeded application, and the partner vendor made from it, from its retired
+ * location (RETIRED_VENDOR_LOCATIONS) to the seed's, only while the row is still exactly
+ * there: an admin's change stays, and a second run matches nothing. Orders are unaffected
+ * (they keep the vendor as it was when placed).
+ */
+async function moveRetiredLocations(context: SeedContext): Promise<void> {
+  const { db, tally } = context;
+  for (const [key, from] of Object.entries(RETIRED_VENDOR_LOCATIONS)) {
+    const application = SEED_VENDOR_APPLICATIONS.find(
+      (candidate) => candidate.key === key,
+    );
+    if (application === undefined) {
+      throw new Error(`Retired vendor location ${key} has no seed application`);
+    }
+    const applicationId = seedId(`vendor-application:${key}`);
+    const to = {
+      city: application.city,
+      latitude: application.latitude,
+      longitude: application.longitude,
+    };
+    const applications = await db.client.vendorApplication.updateMany({
+      where: { id: applicationId, ...from },
+      data: to,
+    });
+    const vendors = await db.client.vendor.updateMany({
+      where: { applicationId, ...from },
+      data: to,
+    });
+    if (applications.count + vendors.count > 0) {
+      tally.note(`${key}: moved from ${from.city} to ${to.city}`);
+    }
+  }
 }

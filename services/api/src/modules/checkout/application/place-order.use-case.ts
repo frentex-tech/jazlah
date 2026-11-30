@@ -206,6 +206,7 @@ export class PlaceOrderUseCase {
         phone: store.contactPhone,
         location: store.location,
         city: store.city,
+        logoUrl: store.logoUrl,
       },
       commissionBasisPoints: commission,
       orderType: orderTypeOf(cart.orderTypes),
