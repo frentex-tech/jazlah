@@ -2,7 +2,8 @@ import type { SeedVendorApplication } from './seed-vendor-application.type';
 
 /**
  * The seeded vendor applications, one per status: four approved (each became a partner
- * vendor), one pending (with the optional municipality licence and national id) and one rejected.
+ * vendor, located in Makkah or Taif inside the seeded zones), one pending (with the optional
+ * municipality licence and national id) and one rejected (both elsewhere: applicants can be).
  * Registration numbers (1010000NNN) and VAT numbers (15 digits, 3 at both ends) are fictitious.
  */
 export const SEED_VENDOR_APPLICATIONS: readonly SeedVendorApplication[] = [
@@ -16,10 +17,10 @@ export const SEED_VENDOR_APPLICATIONS: readonly SeedVendorApplication[] = [
       'Fresh Naimi and Harri carcasses every day, cut the way you ask.',
     commercialRegistrationNumber: '1010000101',
     vatNumber: '300000000100003',
-    city: 'الرياض',
+    city: 'مكة المكرمة',
     accountHolderName: 'مؤسسة النخبة للحوم',
-    latitude: 24.7136,
-    longitude: 46.6753,
+    latitude: 21.43,
+    longitude: 39.83,
     status: 'approved',
     rejectionReason: null,
     documents: [
@@ -38,10 +39,10 @@ export const SEED_VENDOR_APPLICATIONS: readonly SeedVendorApplication[] = [
       'From our farm to your door: local livestock and camel, slaughtered daily.',
     commercialRegistrationNumber: '1010000102',
     vatNumber: '300000000200003',
-    city: 'الرياض',
+    city: 'الطائف',
     accountHolderName: 'شركة الوادي للمواشي',
-    latitude: 24.5734,
-    longitude: 46.7507,
+    latitude: 21.27,
+    longitude: 40.4,
     status: 'approved',
     rejectionReason: null,
     documents: [
@@ -59,10 +60,10 @@ export const SEED_VENDOR_APPLICATIONS: readonly SeedVendorApplication[] = [
     descriptionEn: null,
     commercialRegistrationNumber: '1010000103',
     vatNumber: null,
-    city: 'الرياض',
+    city: 'مكة المكرمة',
     accountHolderName: 'مؤسسة ذبائح نجد',
-    latitude: 24.7743,
-    longitude: 46.7386,
+    latitude: 21.39,
+    longitude: 39.86,
     status: 'approved',
     rejectionReason: null,
     documents: ['commercial_registration', 'health_certificate'],
@@ -76,10 +77,10 @@ export const SEED_VENDOR_APPLICATIONS: readonly SeedVendorApplication[] = [
     descriptionEn: 'Local meat at market prices.',
     commercialRegistrationNumber: '1010000104',
     vatNumber: null,
-    city: 'جدة',
+    city: 'الطائف',
     accountHolderName: 'ملحمة السوق القديم',
-    latitude: 21.4858,
-    longitude: 39.1925,
+    latitude: 21.29,
+    longitude: 40.42,
     status: 'approved',
     rejectionReason: null,
     documents: [

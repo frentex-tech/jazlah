@@ -3,10 +3,9 @@ import type { SeedCoverageZone } from './seed-coverage-zone.type';
 /**
  * Demo coverage zones, each a rectangle around a city centre (the repo's own demo convention: not
  * approved service boundaries — the client's operating areas are still an open ask, see the issue).
- * The business targets Makkah and Taif, so they come first and the map opens in Makkah.
- * `riyadh-central-north` stays seeded until the client confirms switching Riyadh off on staging
- * (an admin toggle, not a seed change); existing rows keep whatever an admin left them as
- * (ON CONFLICT DO NOTHING).
+ * The client demo covers Makkah and Taif only (owner, 2026-11-30): they come first and the map
+ * opens in Makkah; `riyadh-central-north` stays as a row but inactive. `isActive` is converged
+ * on every run (seedCoverageZones); polygons and names an admin edited stay.
  */
 export const SEED_COVERAGE_ZONES: readonly SeedCoverageZone[] = [
   {
@@ -49,8 +48,7 @@ export const SEED_COVERAGE_ZONES: readonly SeedCoverageZone[] = [
     isActive: true,
     color: '#4E6B4F',
   },
-  // The demo zone of the seeded (Riyadh) customer addresses: every one is inside except Al Narjis
-  // (24.8652 N), so the apps can show both a covered and an uncovered address.
+  // Retired with the demo on Makkah and Taif: kept inactive, so the cities list and the check skip it.
   {
     key: 'riyadh-central-north',
     nameAr: 'وسط وشمال الرياض',
@@ -68,7 +66,7 @@ export const SEED_COVERAGE_ZONES: readonly SeedCoverageZone[] = [
         ],
       ],
     },
-    isActive: true,
+    isActive: false,
     color: '#6A1A20',
   },
 ];

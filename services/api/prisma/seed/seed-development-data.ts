@@ -18,11 +18,15 @@ import { seedVendors } from './seed-vendors';
  * The whole development seed, in dependency order: the platform vendor (exactly as
  * `pnpm vendor:create-platform` creates it, through its use case), the users, the
  * admin and kitchen access, the admin lists, the applications and partner vendors, the
- * products, the customers, the sample coverage zone, the demo coupons. Every step creates only what is missing and never deletes a
- * row, so running it again changes nothing. The updates: re-granting the development
+ * products, the customers, the sample coverage zones, the demo coupons. Every step creates only what is missing,
+ * so running it again changes nothing. The updates: re-granting the development
  * admin re-activates that admin access if it was deactivated (grantAdminAccess), the
  * platform vendor gets the design logo and cover where it has none, and a seeded file
- * whose bytes changed is uploaded again with its media row (ensureSeedFile).
+ * whose bytes changed is uploaded again with its media row (ensureSeedFile). For the
+ * demo on Makkah and Taif only (2026-11-30): seeded zones get the seed's `isActive`
+ * (seedCoverageZones), seeded vendors still at their old Riyadh or Jeddah point move
+ * (seedVendors), and seeded customers' addresses converge: the old seed's Riyadh rows
+ * that no order refers to are the only rows it deletes (seedCustomers).
  */
 export async function seedDevelopmentData(
   context: SeedContext,

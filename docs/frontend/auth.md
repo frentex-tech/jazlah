@@ -127,7 +127,7 @@ Locally no SMS is sent: the default SMS provider writes each message, code inclu
 
    | Audience | Phone | Code | What the account has |
    |---|---|---|---|
-   | `customer` | `0500000001` | `111111` | a complete profile, three addresses, marketing consent |
+   | `customer` | `0500000001` | `111111` | a complete profile, four addresses (three in Makkah, one in Taif), marketing consent |
    | `vendor` | `0500000002` | `222222` | owner of Al Nokhba Butchery (ملحمة النخبة), with products in every status |
    | `kitchen` | `0500000003` | `333333` | kitchen access for the platform vendor |
    | `admin` | `0500000004` | `444444` | admin access: review queues hold a pending application, products in review and a change request |

@@ -1,10 +1,11 @@
 import type { SeedCustomer } from './seed-customer.type';
 
 /**
- * The seeded customers' profiles, addresses (Riyadh districts plus one demo Makkah
- * address, fake short national addresses) and marketing consent histories. The
- * development customer has the most; `dev-customer-new` has a profile without a
- * name, so the app offers the completion screen.
+ * The seeded customers' profiles, addresses (Makkah and Taif districts inside the seeded
+ * zones except Al Hada, fake short national addresses) and marketing consent histories.
+ * The development customer has the most (three in Makkah, the default among them, and one
+ * in Taif); `dev-customer-new` has a profile without a name, so the app offers the
+ * completion screen. Addresses are matched by city and district (seedCustomers).
  */
 export const SEED_CUSTOMERS: readonly SeedCustomer[] = [
   {
@@ -15,34 +16,34 @@ export const SEED_CUSTOMERS: readonly SeedCustomer[] = [
     addresses: [
       {
         label: 'البيت',
-        latitude: 24.8121,
-        longitude: 46.6112,
-        city: 'الرياض',
-        district: 'الملقا',
-        street: 'شارع الأمير محمد بن سعد',
-        building: 'فيلا ١٢',
-        shortNationalAddress: 'RMQA1234',
+        latitude: 21.4005,
+        longitude: 39.8605,
+        city: 'مكة المكرمة',
+        district: 'العزيزية',
+        street: 'شارع العزيزية العام',
+        building: 'عمارة ١٢، شقة ٤',
+        shortNationalAddress: 'MAZA1234',
         driverInstructions: 'البوابة الجانبية، اتصل قبل الوصول.',
         isDefault: true,
       },
       {
-        label: 'العمل',
-        latitude: 24.6903,
-        longitude: 46.6851,
-        city: 'الرياض',
-        district: 'العليا',
-        street: 'طريق الملك فهد',
-        building: 'برج ٧، الدور ١٤',
-        shortNationalAddress: 'ROLA5678',
+        label: 'بيت الأهل',
+        latitude: 21.389,
+        longitude: 39.798,
+        city: 'مكة المكرمة',
+        district: 'الشوقية',
+        street: 'طريق الملك عبدالعزيز',
+        building: 'فيلا ٧',
+        shortNationalAddress: 'MSHA5678',
         driverInstructions: null,
         isDefault: false,
       },
       {
-        label: 'بيت الأهل',
-        latitude: 24.7351,
-        longitude: 46.7728,
-        city: 'الرياض',
-        district: 'الروضة',
+        label: 'المكتب',
+        latitude: 21.435,
+        longitude: 39.85,
+        city: 'مكة المكرمة',
+        district: 'النسيم',
         street: null,
         building: null,
         shortNationalAddress: null,
@@ -50,15 +51,12 @@ export const SEED_CUSTOMERS: readonly SeedCustomer[] = [
         isDefault: false,
       },
       {
-        // Demo: inside the seeded Central Makkah zone, so the checkout demo works in a target city
-        // too. Seed addresses only land on a fresh database (seed-customers skips customers with
-        // addresses), so staging keeps whatever it already has.
-        label: 'بيت مكة',
-        latitude: 21.42,
-        longitude: 39.8261,
-        city: 'مكة المكرمة',
-        district: 'العزيزية',
-        street: 'طريق الهدا',
+        label: 'استراحة الطائف',
+        latitude: 21.283,
+        longitude: 40.413,
+        city: 'الطائف',
+        district: 'الفيصلية',
+        street: 'شارع الملك فيصل',
         building: null,
         shortNationalAddress: null,
         driverInstructions: null,
@@ -83,13 +81,13 @@ export const SEED_CUSTOMERS: readonly SeedCustomer[] = [
     addresses: [
       {
         label: 'المنزل',
-        latitude: 24.8273,
-        longitude: 46.6401,
-        city: 'الرياض',
-        district: 'الياسمين',
-        street: 'شارع العليا العام',
+        latitude: 21.44,
+        longitude: 39.81,
+        city: 'مكة المكرمة',
+        district: 'الزاهر',
+        street: 'شارع أم القرى',
         building: '٤٥',
-        shortNationalAddress: 'RYSA2201',
+        shortNationalAddress: 'MZHA2201',
         driverInstructions: null,
         isDefault: true,
       },
@@ -104,22 +102,23 @@ export const SEED_CUSTOMERS: readonly SeedCustomer[] = [
     addresses: [
       {
         label: 'Home',
-        latitude: 24.7564,
-        longitude: 46.6372,
-        city: 'Riyadh',
-        district: 'Al Nakheel',
-        street: 'Uthman Bin Affan Rd',
+        latitude: 21.255,
+        longitude: 40.43,
+        city: 'Taif',
+        district: 'Shihar',
+        street: 'Shihar Rd',
         building: '18',
-        shortNationalAddress: 'RNKA3310',
+        shortNationalAddress: 'TSHA3310',
         driverInstructions: 'Leave it with the guard.',
         isDefault: true,
       },
       {
         label: 'Istiraha',
-        latitude: 24.8652,
-        longitude: 46.6648,
-        city: 'Riyadh',
-        district: 'Al Narjis',
+        // Outside every zone on purpose (west of Central Taif), so the apps show an uncovered address.
+        latitude: 21.36,
+        longitude: 40.29,
+        city: 'Taif',
+        district: 'Al Hada',
         street: null,
         building: null,
         shortNationalAddress: null,
@@ -137,13 +136,13 @@ export const SEED_CUSTOMERS: readonly SeedCustomer[] = [
     addresses: [
       {
         label: 'البيت',
-        latitude: 24.7042,
-        longitude: 46.7003,
-        city: 'الرياض',
-        district: 'السليمانية',
+        latitude: 21.415,
+        longitude: 39.785,
+        city: 'مكة المكرمة',
+        district: 'الرصيفة',
         street: null,
         building: null,
-        shortNationalAddress: 'RSLA4402',
+        shortNationalAddress: 'MRSA4402',
         driverInstructions: null,
         isDefault: true,
       },

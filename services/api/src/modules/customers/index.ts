@@ -6,4 +6,5 @@ export type { CustomerProfile } from './customer-profile.type';
 export type { MarketingConsent } from './marketing-consent.type';
 export type { PreferredLanguage } from './preferred-language.type';
 export { PREFERRED_LANGUAGES } from './preferred-languages.constants';
+export { CUSTOMER_LIMITS } from './customer-limits.constants';
 export { MarketingConsentResponseDto } from './dto/marketing-consent-response.dto';
