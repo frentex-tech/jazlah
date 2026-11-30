@@ -199,6 +199,13 @@ void main() {
       expect(find.text('route:/orders/o-3'), findsOneWidget);
     });
 
+    testWidgets('a card opens the order from anywhere on it, not only its number', (t) async {
+      await _pump(t, const OrdersScreen());
+      await t.tap(find.text('123.00 ر.س'));
+      await _settle(t);
+      expect(find.text('route:/orders/o-3'), findsOneWidget);
+    });
+
     testWidgets('loading (135-63749): skeleton cards', (t) async {
       await _pump(t, const OrdersScreen(), place: null, hang: true);
       expect(find.byType(JSkeletonRow), findsNWidgets(3));
