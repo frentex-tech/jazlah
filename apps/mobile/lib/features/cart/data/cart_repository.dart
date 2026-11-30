@@ -243,23 +243,23 @@ class MockCartRepository extends EntriesCart {
   /// The pickup point of each store that offers pickup (in the cart response, SCH-API-2 #69).
   static const pickupPoints = {
     'v-falah': PickupInfo(
-      name: LocalizedText('مجازر الفلاح · فرع العليا', 'Al Falah Butchers · Olaya branch'),
-      address: LocalizedText('الرياض، حي العليا، طريق التخصصي', 'Riyadh, Al Olaya, Takhassusi Road'),
-      point: GeoPoint(24.6950, 46.6830),
+      name: LocalizedText('مجازر الفلاح · فرع العزيزية', 'Al Falah Butchers · Al Aziziyah branch'),
+      address: LocalizedText('مكة المكرمة، حي العزيزية، شارع عبدالله عريف', 'Makkah, Al Aziziyah, Abdullah Arif St'),
+      point: GeoPoint(21.4030, 39.8620),
       opensAt: '09:00',
       closesAt: '22:00',
     ),
     'v-nukhba': PickupInfo(
-      name: LocalizedText('ملحمة النخبة · فرع الياسمين', 'Al Nukhba Butchery · Al Yasmin branch'),
-      address: LocalizedText('الرياض، حي الياسمين، طريق أنس بن مالك', 'Riyadh, Al Yasmin, Anas Ibn Malik Road'),
-      point: GeoPoint(24.8240, 46.6420),
+      name: LocalizedText('ملحمة النخبة · فرع الشهداء', 'Al Nukhba Butchery · Ash Shuhada branch'),
+      address: LocalizedText('الطائف، حي الشهداء، طريق الملك فيصل', 'Taif, Ash Shuhada, King Faisal Road'),
+      point: GeoPoint(21.2920, 40.4180),
       opensAt: '10:00',
       closesAt: '23:00',
     ),
     'v-deera': PickupInfo(
       name: LocalizedText('ذبائح الديرة', 'Al Deera Slaughterhouse'),
-      address: LocalizedText('الرياض، حي الديرة', 'Riyadh, Al Deera'),
-      point: GeoPoint(24.6310, 46.7130),
+      address: LocalizedText('مكة المكرمة، حي الشوقية', 'Makkah, Ash Shawqiyah'),
+      point: GeoPoint(21.3810, 39.7880),
       opensAt: '08:00',
       closesAt: '21:00',
     ),

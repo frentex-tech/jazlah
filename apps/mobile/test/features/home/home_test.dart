@@ -5,6 +5,7 @@ import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/shell/main_shell.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/catalog/domain/catalog.dart';
+import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jazlah/features/home/presentation/categories_screen.dart';
 import 'package:jazlah/features/home/presentation/home_screen.dart';
 import 'package:jazlah/features/location/domain/location.dart';
@@ -30,6 +31,12 @@ Future<void> _pumpHome(WidgetTester t, FakeCatalog repo) async {
 
 final Finder _vertical = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first;
 
+final Finder _horizontal = find
+    .byWidgetPredicate(
+      (w) => w is Scrollable && w.axisDirection != AxisDirection.down && w.axisDirection != AxisDirection.up,
+    )
+    .last;
+
 Finder _all(String section) =>
     find.descendant(of: find.widgetWithText(JSectionHeader, section), matching: find.text('الكل'));
 
@@ -47,7 +54,29 @@ void main() {
       expect(find.text('49.50'), findsOneWidget);
       expect(find.text('ذُبح اليوم'), findsWidgets);
       await _scrollTo(t, find.text('متاجر شريكة'));
-      expect(find.byType(JStoreCard), findsNWidgets(3));
+      expect(find.byType(StoreFeatureCard), findsWidgets);
+      // The row scrolls sideways to the last store.
+      await t.scrollUntilVisible(find.widgetWithText(StoreFeatureCard, 'مزارع الواحة'), 200, scrollable: _horizontal);
+    });
+
+    testWidgets('the banners turn every 5 s; a swipe restarts the wait', (t) async {
+      await _pumpHome(t, FakeCatalog());
+      expect(find.text('اطلب واجمع نقاط الولاء'), findsOneWidget);
+      await t.pump(const Duration(seconds: 5));
+      await t.pumpAndSettle();
+      expect(find.text('ذبائح الولائم والعقائق'), findsOneWidget);
+
+      await t.drag(find.text('ذبائح الولائم والعقائق'), const Offset(-300, 0)); // RTL: back to the first
+      await t.pumpAndSettle();
+      expect(find.text('اطلب واجمع نقاط الولاء'), findsOneWidget);
+      await t.pump(const Duration(seconds: 3)); // the wait started again at the swipe
+      await t.pumpAndSettle();
+      expect(find.text('اطلب واجمع نقاط الولاء'), findsOneWidget);
+    });
+
+    testWidgets('without banners from the API, the brand promos fill the carousel', (t) async {
+      await _pumpHome(t, _NoBanners());
+      expect(find.text('توصيل في يومك'), findsOneWidget);
     });
 
     testWidgets('loading shows the skeleton and the search bar', (t) async {
@@ -116,7 +145,7 @@ void main() {
     t.view.physicalSize = const Size(320, 844);
     await t.pump();
     await _scrollTo(t, find.text('متاجر شريكة'));
-    expect(find.byType(JStoreCard), findsNWidgets(3));
+    expect(find.byType(StoreFeatureCard), findsWidgets);
     expect(t.takeException(), isNull);
   });
 
@@ -149,7 +178,17 @@ void main() {
     });
     testWidgets(
       'store card → its page',
-      (t) => tapAndExpect(t, find.widgetWithText(JStoreCard, 'مزارع الواحة'), '/home/store/v-waha'),
+      (t) async {
+        await _pumpHome(t, FakeCatalog());
+        await _scrollTo(t, find.text('متاجر شريكة'));
+        final card = find.widgetWithText(StoreFeatureCard, 'مزارع الواحة');
+        await t.scrollUntilVisible(card, 200, scrollable: _horizontal);
+        await t.ensureVisible(card); // both ways: past the bottom bar too
+        await t.pumpAndSettle();
+        await t.tap(card);
+        await t.pumpAndSettle();
+        expect(find.text('route:/home/store/v-waha'), findsOneWidget);
+      },
     );
     testWidgets('categories "all" → categories', (t) => tapAndExpect(t, _all('الأقسام'), Routes.categories));
     testWidgets('best sellers "all" → search', (t) => tapAndExpect(t, _all('الأكثر مبيعًا'), Routes.search));
@@ -275,4 +314,12 @@ void main() {
       expect(find.text('تعذّر تحميل المنتجات'), findsOneWidget);
     });
   });
+}
+
+class _NoBanners extends FakeCatalog {
+  @override
+  Future<HomeFeed> home() async {
+    final f = await super.home();
+    return HomeFeed(categories: f.categories, bestSellers: f.bestSellers, partnerStores: f.partnerStores);
+  }
 }

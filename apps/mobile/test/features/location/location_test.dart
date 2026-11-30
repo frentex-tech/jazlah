@@ -39,6 +39,19 @@ class _FailingCoverage extends MockCoverageRepository {
   Future<Coverage> check(GeoPoint p) => Future.error(StateError('offline'));
 }
 
+/// Covers everywhere and serves the given cities.
+class _Cities implements CoverageRepository {
+  _Cities(this.names);
+
+  final List<String> names;
+
+  @override
+  Future<Coverage> check(GeoPoint p) async => const Coverage(covered: true);
+
+  @override
+  Future<List<String>> cities(String language) async => names;
+}
+
 /// A coverage check that answers only when the test releases it: for the stale-answer race.
 class _SlowCoverage implements CoverageRepository {
   final _answer = Completer<Coverage>();
@@ -83,7 +96,27 @@ void main() {
     await t.pump(const Duration(seconds: 1));
     await t.tap(find.text('السماح أثناء الاستخدام'));
     await t.pump(const Duration(seconds: 2));
-    expect(find.text('حي الملقا، شارع أنس بن مالك'), findsOneWidget);
+    expect(find.text('حي العزيزية، شارع عبدالله عريف'), findsOneWidget);
+  });
+
+  testWidgets('the served cities are chips over the map; one tap takes the pin there', (t) async {
+    await t.pumpScreen(const MapPickerScreen(initial: GeoPoint(23.2, 45.1)), overrides: _o(MockDeviceLocation()));
+    await t.pump(const Duration(seconds: 1));
+    expect(find.widgetWithText(JChip, 'مكة المكرمة'), findsOneWidget);
+    expect(_button(t, 'تأكيد الموقع').onPressed, isNull); // outside every zone
+    await t.tap(find.widgetWithText(JChip, 'الطائف'));
+    await t.pump(const Duration(seconds: 2));
+    expect(find.textContaining('حي الشهداء'), findsOneWidget);
+    expect(_button(t, 'تأكيد الموقع').onPressed, isNotNull); // inside Taif's zone
+  });
+
+  testWidgets('a served city the app has no centre for gets no chip', (t) async {
+    await t.pumpScreen(
+      const MapPickerScreen(initial: GeoPoint(21.4058, 39.8656)),
+      overrides: _o(MockDeviceLocation(), coverage: _Cities(['تبوك'])),
+    );
+    await t.pump(const Duration(seconds: 1));
+    expect(find.byType(JChip), findsNothing);
   });
 
   testWidgets('outside coverage: banner on the map and confirm disabled', (t) async {
@@ -98,7 +131,7 @@ void main() {
     await t.pump(const Duration(seconds: 1));
     expect(find.text('خارج نطاق التوصيل'), findsOneWidget);
     expect(find.text('تصفّح واستلم من المتجر'), findsOneWidget);
-    expect(find.text('المناطق المتاحة حاليًا: مكة المكرمة، الرياض، جدة، الدمام.'), findsOneWidget);
+    expect(find.text('المناطق المتاحة حاليًا: مكة المكرمة، الطائف.'), findsOneWidget);
   });
 
   testWidgets('an out-of-coverage location shows the pickup banner on home, browsing stays open', (t) async {
@@ -119,7 +152,10 @@ void main() {
     await t.pumpScreen(
       const MainShell(location: '/home', child: HomeScreen()),
       overrides: _o(MockDeviceLocation()),
-      prefs: {'locale': 'ar', 'location.selected': '{"lat":24.8,"lng":46.6,"line":"حي الملقا","covered":false}'},
+      prefs: {
+        'locale': 'ar',
+        'location.selected': '{"lat":21.4058,"lng":39.8656,"line":"حي العزيزية","covered":false}',
+      },
     );
     await t.pump();
     expect(find.text('خارج نطاق التوصيل: تصفّح واطلب الاستلام من المتجر.'), findsOneWidget);
@@ -129,7 +165,7 @@ void main() {
 
   testWidgets('no geocode result is not a dead end: the pin can be confirmed', (t) async {
     await t.pumpScreen(
-      const MapPickerScreen(initial: GeoPoint(24.8, 46.6)),
+      const MapPickerScreen(initial: GeoPoint(21.4058, 39.8656)),
       overrides: _o(MockDeviceLocation(), geocoder: _FailingGeocoder()),
     );
     await t.pump(const Duration(seconds: 1));
@@ -139,7 +175,7 @@ void main() {
 
   testWidgets('a failed coverage check offers retry', (t) async {
     await t.pumpScreen(
-      const MapPickerScreen(initial: GeoPoint(24.8, 46.6)),
+      const MapPickerScreen(initial: GeoPoint(21.4058, 39.8656)),
       overrides: _o(MockDeviceLocation(), coverage: _FailingCoverage()),
     );
     await t.pump(const Duration(seconds: 1));

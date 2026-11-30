@@ -53,7 +53,7 @@
   "galleryProductMeta": "500 جم · تقطيع شرائح",
   "galleryCurrency": "ر.س",
   "galleryAdd": "أضف إلى السلة",
-  "galleryLocation": "التوصيل إلى الملقا، الرياض",
+  "galleryLocation": "التوصيل إلى العزيزية، مكة المكرمة",
   "galleryNotifications": "الإشعارات",
   "galleryCart": "السلة",
   "galleryPageTitle": "عنوان الصفحة",
@@ -803,7 +803,7 @@
       }
     }
   },
-  "checkoutRiyadhTime": "{date} · بتوقيت الرياض",
+  "checkoutRiyadhTime": "{date} · بتوقيت السعودية",
   "@checkoutRiyadhTime": {
     "placeholders": {
       "date": {
@@ -1165,5 +1165,14 @@
     }
   },
   "errPaymentMethodNotAvailable": "طريقة الدفع هذه غير متاحة لطلبك، اختر طريقة أخرى.",
-  "errProfileIncomplete": "أضف اسمك إلى حسابك أولًا."
+  "errProfileIncomplete": "أضف اسمك إلى حسابك أولًا.",
+  "homePromoDeliveryTitle": "توصيل في يومك",
+  "homePromoDeliveryBody": "اختر يوم التوصيل، ونوصل طلبك طازجًا إلى بابك.",
+  "homePromoFreshTitle": "طازج يوم الذبح",
+  "homePromoFreshBody": "ذبائح ولحوم تُجهَّز في يومها لدى متاجر موثّقة.",
+  "homePromoStoresTitle": "أفضل الملاحم في مكان واحد",
+  "homePromoStoresBody": "قارن بين المتاجر واطلب من الأقرب لك.",
+  "homePromoTag": "جزلة",
+  "homeStoreOpenShop": "زيارة المتجر",
+  "locServedCities": "المدن التي نخدمها"
 }

@@ -139,7 +139,7 @@ void main() {
     expect(find.text('المنزل · حي الملقا'), findsOneWidget);
     expect(find.text('خارج نطاق التغطية'), findsOneWidget);
     expect(find.text('يصل بين 4 و 10 مساءً'), findsOneWidget);
-    expect(find.text('الأربعاء 11 نوفمبر · بتوقيت الرياض'), findsOneWidget);
+    expect(find.text('الأربعاء 11 نوفمبر · بتوقيت السعودية'), findsOneWidget);
     await t.scrollUntilVisible(find.text('دليل الأيام'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text('دليل الأيام'), findsOneWidget);
     expect(find.text('مكتمل: لا توجد سعة'), findsOneWidget);
@@ -151,7 +151,7 @@ void main() {
     await t.tap(find.text('استلام من المتجر'));
     await _settle(t);
     expect(find.text('موقع الاستلام'), findsOneWidget);
-    expect(find.text('مجازر الفلاح · فرع العليا'), findsOneWidget);
+    expect(find.text('مجازر الفلاح · فرع العزيزية'), findsOneWidget);
     expect(find.text('الاستلام من 9 ص إلى 10 م'), findsOneWidget);
     expect(find.text('جاهز للاستلام بين 4 و 10 مساءً'), findsOneWidget);
     expect(find.byType(MapPicker), findsOneWidget);
@@ -169,7 +169,7 @@ void main() {
     await t.tap(find.text('الاتجاهات'));
     await t.pump();
     expect(_launched.single.host, 'www.google.com');
-    expect(_launched.single.queryParameters['destination'], '24.695,46.683');
+    expect(_launched.single.queryParameters['destination'], '21.403,39.862');
   });
 
   testWidgets('calendar (118-9829): picking a day in the month updates the window', (t) async {
@@ -182,7 +182,7 @@ void main() {
     await t.pump();
     await t.tap(find.text('تأكيد اليوم'));
     await t.pumpAndSettle();
-    expect(find.text('الثلاثاء 17 نوفمبر · بتوقيت الرياض'), findsOneWidget);
+    expect(find.text('الثلاثاء 17 نوفمبر · بتوقيت السعودية'), findsOneWidget);
   });
 
   testWidgets("paused (118-10052): the admin's message and no continue", (t) async {

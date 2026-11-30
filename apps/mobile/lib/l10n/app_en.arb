@@ -53,7 +53,7 @@
   "galleryProductMeta": "500 g · sliced",
   "galleryCurrency": "SAR",
   "galleryAdd": "Add to cart",
-  "galleryLocation": "Deliver to Al Malqa, Riyadh",
+  "galleryLocation": "Deliver to Al Aziziyah, Makkah",
   "galleryNotifications": "Notifications",
   "galleryCart": "Cart",
   "galleryPageTitle": "Page title",
@@ -437,7 +437,7 @@
   "checkoutCalendar": "Calendar",
   "checkoutDeliveryWindow": "Arrives between {start} and {end}",
   "checkoutPickupWindow": "Ready for pickup between {start} and {end}",
-  "checkoutRiyadhTime": "{date} · Riyadh time",
+  "checkoutRiyadhTime": "{date} · Saudi time",
   "checkoutPickAnother": "{date} · choose another available day",
   "checkoutDaysLegend": "Day key",
   "checkoutDayClosed": "Closed: store holiday",
@@ -583,5 +583,14 @@
   "orderLineDeliveryDay": "{vendor} · delivery {day} to {place}",
   "orderLinePickupDay": "{vendor} · pickup {day} at {place}",
   "errPaymentMethodNotAvailable": "This payment method is not available for your order. Choose another one.",
-  "errProfileIncomplete": "Add your name to your profile first."
+  "errProfileIncomplete": "Add your name to your profile first.",
+  "homePromoDeliveryTitle": "Delivered on your day",
+  "homePromoDeliveryBody": "Pick a delivery day and we bring your order fresh to your door.",
+  "homePromoFreshTitle": "Fresh on slaughter day",
+  "homePromoFreshBody": "Carcasses and cuts prepared the same day by verified stores.",
+  "homePromoStoresTitle": "The best butchers in one place",
+  "homePromoStoresBody": "Compare stores and order from the one nearest you.",
+  "homePromoTag": "JAZLA",
+  "homeStoreOpenShop": "Visit store",
+  "locServedCities": "Cities we serve"
 }

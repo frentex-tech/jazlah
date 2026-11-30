@@ -413,7 +413,7 @@ abstract class AppLocalizations {
   /// No description provided for @galleryLocation.
   ///
   /// In ar, this message translates to:
-  /// **'التوصيل إلى الملقا، الرياض'**
+  /// **'التوصيل إلى العزيزية، مكة المكرمة'**
   String get galleryLocation;
 
   /// No description provided for @galleryNotifications.
@@ -2717,7 +2717,7 @@ abstract class AppLocalizations {
   /// No description provided for @checkoutRiyadhTime.
   ///
   /// In ar, this message translates to:
-  /// **'{date} · بتوقيت الرياض'**
+  /// **'{date} · بتوقيت السعودية'**
   String checkoutRiyadhTime(String date);
 
   /// No description provided for @checkoutPickAnother.
@@ -3553,6 +3553,60 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أضف اسمك إلى حسابك أولًا.'**
   String get errProfileIncomplete;
+
+  /// No description provided for @homePromoDeliveryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'توصيل في يومك'**
+  String get homePromoDeliveryTitle;
+
+  /// No description provided for @homePromoDeliveryBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر يوم التوصيل، ونوصل طلبك طازجًا إلى بابك.'**
+  String get homePromoDeliveryBody;
+
+  /// No description provided for @homePromoFreshTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'طازج يوم الذبح'**
+  String get homePromoFreshTitle;
+
+  /// No description provided for @homePromoFreshBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذبائح ولحوم تُجهَّز في يومها لدى متاجر موثّقة.'**
+  String get homePromoFreshBody;
+
+  /// No description provided for @homePromoStoresTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أفضل الملاحم في مكان واحد'**
+  String get homePromoStoresTitle;
+
+  /// No description provided for @homePromoStoresBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'قارن بين المتاجر واطلب من الأقرب لك.'**
+  String get homePromoStoresBody;
+
+  /// No description provided for @homePromoTag.
+  ///
+  /// In ar, this message translates to:
+  /// **'جزلة'**
+  String get homePromoTag;
+
+  /// No description provided for @homeStoreOpenShop.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيارة المتجر'**
+  String get homeStoreOpenShop;
+
+  /// No description provided for @locServedCities.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدن التي نخدمها'**
+  String get locServedCities;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

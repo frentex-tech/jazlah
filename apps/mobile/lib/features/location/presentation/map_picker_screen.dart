@@ -270,10 +270,45 @@ class _MapPickerScreenState extends ConsumerState<MapPickerScreen> with WidgetsB
                 const SizedBox(height: JSpace.s8),
                 _Results(results: _results, onTap: _pickResult),
               ],
+              // The served cities, one tap away whatever the GPS says (search needs a Maps key).
+              if (!_searchFocus.hasFocus) ...[const SizedBox(height: JSpace.s8), _cities(l10n)],
             ],
           ),
         ),
       ],
+    );
+  }
+
+  Widget _cities(AppLocalizations l10n) {
+    final cities = ref.watch(servedCitiesProvider(_lang)).value ?? const [];
+    final known = [
+      for (final c in cities)
+        if (cityCentres[c.trim()] case final point?) (c, point),
+    ];
+    if (known.isEmpty) return const SizedBox.shrink();
+    return Semantics(
+      label: l10n.locServedCities,
+      container: true,
+      // Only as wide as its chips, so a drag beside them still pans the map.
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: SizedBox(
+          height: 36,
+          child: ListView.separated(
+            shrinkWrap: true,
+            scrollDirection: Axis.horizontal,
+            itemCount: known.length,
+            separatorBuilder: (_, _) => const SizedBox(width: JSpace.s8),
+            itemBuilder: (_, i) {
+              final (name, point) = known[i];
+              return DecoratedBox(
+                decoration: BoxDecoration(borderRadius: BorderRadius.circular(JRadius.pill), boxShadow: JShadows.card),
+                child: JChip(label: name, onTap: () => _map.moveTo(point)),
+              );
+            },
+          ),
+        ),
+      ),
     );
   }
 

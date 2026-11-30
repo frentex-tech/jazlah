@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 
 import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/core/config/env.dart';
@@ -26,6 +27,26 @@ final geocoderProvider = Provider<Geocoder>((ref) {
 final coverageRepositoryProvider = Provider<CoverageRepository>(
   (ref) => Env.useMocks ? MockCoverageRepository() : ApiCoverageRepository(ref.watch(apiProvider)),
 );
+
+/// The cities served today (`GET /v1/public/coverage/cities`), in the given language.
+final FutureProviderFamily<List<String>, String> servedCitiesProvider = FutureProvider.autoDispose
+    .family<List<String>, String>((ref, language) => ref.watch(coverageRepositoryProvider).cities(language));
+
+/// Where the map goes when a served city is picked: a point inside its seeded zone.
+/// shortcut: the cities route names a city without a point, so the app keeps the centres of the ones it
+/// knows and a city outside this list gets no chip; drop it when the route returns each centre (#373).
+const Map<String, GeoPoint> cityCentres = {
+  'مكة المكرمة': GeoPoint.makkah,
+  'Makkah': GeoPoint.makkah,
+  'الطائف': GeoPoint(21.2703, 40.4158),
+  'Taif': GeoPoint(21.2703, 40.4158),
+  'الرياض': GeoPoint(24.7136, 46.6753),
+  'Riyadh': GeoPoint(24.7136, 46.6753),
+  'جدة': GeoPoint(21.5433, 39.1728),
+  'Jeddah': GeoPoint(21.5433, 39.1728),
+  'الدمام': GeoPoint(26.4207, 50.0888),
+  'Dammam': GeoPoint(26.4207, 50.0888),
+};
 
 final selectedLocationProvider = NotifierProvider<SelectedLocationController, SelectedLocation?>(
   SelectedLocationController.new,
