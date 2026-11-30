@@ -27,7 +27,8 @@ import 'package:jazlah/l10n/app_localizations.dart';
 /// «تفاصيل الطلب» (Figma 135-64189 before shipping, 135-64272 loading, 135-64339 error, 135-64401 another
 /// account's order). The tracking and freshness cards show their «not started yet» states as the slots that
 /// DLV-MOB-1 #101 fills; status timeline, pickup point, items, totals and payment follow (ORD-MOB-2 output).
-/// Live: `order.updated` events refresh it at once, and it re-reads every [pollEvery] while in the foreground.
+/// Live: `order.updated` hints refresh it at once (a reconnect's null hint too); the
+/// bounded [pollEvery] re-read runs only as the fallback while live delivery does not.
 class OrderDetailScreen extends ConsumerStatefulWidget {
   const OrderDetailScreen({required this.id, super.key});
 
@@ -41,7 +42,7 @@ class OrderDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
-  StreamSubscription<String>? _events;
+  StreamSubscription<String?>? _events;
   Timer? _poll;
   late final AppLifecycleListener _life;
 
@@ -50,16 +51,28 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
   /// Set once the order turned out not to be readable: no more polling.
   bool _gone = false;
 
+  /// Live delivery carries the changes; the bounded poll runs only as the fallback
+  /// while it does not, never stacked on the events.
   void _startPolling() {
     _poll?.cancel();
     if (_gone) return;
-    _poll = Timer.periodic(OrderDetailScreen.pollEvery, (_) => _refresh());
+    _poll = Timer.periodic(OrderDetailScreen.pollEvery, (_) {
+      if (!(ref.read(orderRealtimeProvider)?.live ?? false)) _refresh();
+    });
+  }
+
+  void _listenToEvents() {
+    unawaited(_events?.cancel());
+    _events = ref.read(orderRealtimeProvider)?.orderUpdated().where((id) => id == null || id == widget.id).listen((_) {
+      _refresh();
+    });
   }
 
   @override
   void initState() {
     super.initState();
-    _events = ref.read(orderRealtimeProvider)?.orderUpdated().where((id) => id == widget.id).listen((_) => _refresh());
+    // This order's changes, and the null hint of every (re)connect: re-read either way.
+    _listenToEvents();
     _startPolling();
     _life = AppLifecycleListener(
       onResume: () {
@@ -80,6 +93,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(orderRealtimeProvider, (_, _) => _listenToEvents());
     final l10n = AppLocalizations.of(context);
     final detail = ref.watch(orderDetailProvider(widget.id));
     // Not this customer's order (or gone): nothing will change, so stop asking.

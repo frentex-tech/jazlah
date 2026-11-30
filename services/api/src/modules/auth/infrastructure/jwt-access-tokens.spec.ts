@@ -83,7 +83,11 @@ describe('JwtAccessTokens', () => {
 
     const token = await tokens.sign(USER, clock.now());
 
-    expect(await tokens.verify(token)).toEqual({ status: 'valid', user: USER });
+    expect(await tokens.verify(token)).toEqual({
+      status: 'valid',
+      user: USER,
+      expiresAt: CLAIMS.exp * 1000,
+    });
   });
 
   it('carries the user, the session, one audience and the organisation, and names its key', async () => {
@@ -108,6 +112,7 @@ describe('JwtAccessTokens', () => {
     expect(await tokens.verify(token)).toEqual({
       status: 'valid',
       user: customer,
+      expiresAt: CLAIMS.exp * 1000,
     });
   });
 
@@ -155,6 +160,7 @@ describe('JwtAccessTokens', () => {
       expect(await after.tokens.verify(old)).toEqual({
         status: 'valid',
         user: USER,
+        expiresAt: CLAIMS.exp * 1000,
       });
       expect((await after.tokens.verify(fresh)).status).toBe('valid');
     });

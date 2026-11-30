@@ -86,7 +86,9 @@ describe('CreateOrderUseCase', () => {
         at: new Date('2026-11-26T10:00:00Z'),
       },
     ]);
-    expect(published).toEqual([new OrderPlacedEvent(order.id, 'vendor-1')]);
+    expect(published).toEqual([
+      new OrderPlacedEvent(order.id, 'vendor-1', 'user-1'),
+    ]);
   });
 
   it('numbers by the Riyadh day: 22:30 UTC is already the next day in Riyadh', async () => {

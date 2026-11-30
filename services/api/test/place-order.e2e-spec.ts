@@ -240,7 +240,9 @@ describe('Place order (e2e)', () => {
       expect(await bookedOn(date)).toBe(bookedBefore + 1);
       expect((await cartOf(user)).lines).toEqual([]);
       // Delivered after the commit.
-      expect(events).toEqual([{ orderId: order.id, vendorId }]);
+      expect(events).toEqual([
+        { orderId: order.id, vendorId, userId: user.userId },
+      ]);
     });
 
     it('places a pickup order: the store’s pickup point, no address, no window, no fee', async () => {

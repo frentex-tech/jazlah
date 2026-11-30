@@ -31,6 +31,7 @@ What exists, by area. Before writing anything, read this index, then open the ar
 - **database** — `.claude/registry/database.md` — Prisma setup, `DbContext`, transactions, after-commit, idempotency, error mapping.
 - **queue** — `.claude/registry/queue.md` — queue registration, processors, job ids and options, schedules, queue names.
 - **events** — `.claude/registry/events.md` — domain event base class, the event bus.
+- **realtime** — `.claude/registry/realtime.md` — the /rt socket gateway, rooms, the publishing port, order notifications.
 - **runtime** — `.claude/registry/runtime.md` — Redis, logger, shutdown deadline, `withTimeout`.
 - **phone** — `.claude/registry/phone.md` — Saudi mobile and contact-number normalising, masking, LIKE escaping, the DTO decorator, Arabic digits, invisible format characters.
 - **storage** — `.claude/registry/storage.md` — the storage integration and its fake.

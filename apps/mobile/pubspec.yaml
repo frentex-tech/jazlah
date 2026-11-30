@@ -19,6 +19,8 @@ dependencies:
   flutter_svg: ^2.4.0
   go_router: ^18.1.4
   intl: ^0.20.2
+  # The realtime orders port (ORD-API-3's /rt socket); mock builds never connect.
+  socket_io_client: ^3.1.2
   phosphor_flutter: ^2.1.0
   shared_preferences: ^2.5.6
   google_maps_flutter: ^2.18.1

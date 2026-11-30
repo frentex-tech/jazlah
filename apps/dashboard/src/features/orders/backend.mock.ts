@@ -7,7 +7,7 @@ import { mockVendors } from '@/features/admin-vendors/backend.mock';
 import { mockOperations } from '@/features/operations/backend.mock';
 import type { ApiResult } from '@/lib/auth/panel-session';
 import { addDays, riyadhToday } from '@/lib/date';
-import type { OrdersBackend, OrdersPanel } from './backend';
+import type { OrderChangeHint, OrdersBackend, OrdersPanel } from './backend';
 import { canReschedule, canTransition, nextStatuses } from './state-machine';
 import type { DayOption, Name, Order, OrderItem, OrderStatus, OrderSummary, PaymentMethod } from './types';
 
@@ -97,7 +97,9 @@ function build(s: Seed): Stored {
   };
 }
 
-type State = { orders: Map<string, Stored>; listeners: Set<(o: OrderSummary) => void>; seq: number };
+/** The mock's push: a full summary on `order.created`, the ids-only hint on `order.updated` (like the relay). */
+type MockListener = { onOrder: (o: OrderSummary) => void; onChanged: (hint: OrderChangeHint | undefined) => void };
+type State = { orders: Map<string, Stored>; listeners: Set<MockListener>; seq: number };
 const g = globalThis as { __orders?: State };
 const state: State = (g.__orders ??= { orders: new Map(SEEDS.map(build).map((o) => [o.id, o])), listeners: new Set(), seq: 484 });
 
@@ -120,6 +122,8 @@ function visible(token: string, panel: OrdersPanel, id: string): ApiResult<Store
 const move = (o: Stored, to: OrderStatus, actorType: Order['history'][number]['actorType'], note: string | null = null) => {
   o.history.push({ from: o.status, to, actorType, note, at: new Date().toISOString() });
   o.status = to;
+  // Like the API's committed event: every listener hears that this order changed.
+  state.listeners.forEach((listener) => listener.onChanged({ orderId: o.id, status: to }));
 };
 
 async function daysFor(o: Stored): Promise<DayOption[]> {
@@ -195,8 +199,19 @@ export const mockOrders: OrdersBackend = {
     if (r.data.window) r.data.window = day.window;
     return out(r.data, 'admin');
   },
-  watch(token, panel, onOrder) {
-    const listener = (o: OrderSummary) => !limited(token) && (panel === 'admin' || o.vendor.id === myVendor().id) && onOrder(structuredClone(o));
+  watch(token, panel, sinks) {
+    // Like the API's rooms: this panel hears its own orders only (an admin every order).
+    const mine = (orderId: string) => panel === 'admin' || state.orders.get(orderId)?.vendor.id === myVendor().id;
+    const listener: MockListener = {
+      onOrder: (o: OrderSummary) => {
+        if (limited(token) || (panel !== 'admin' && o.vendor.id !== myVendor().id)) return;
+        sinks.onOrder(structuredClone(o));
+      },
+      onChanged: (hint) => {
+        if (hint?.orderId === undefined || limited(token) || !mine(hint.orderId)) return;
+        sinks.onChanged(hint);
+      },
+    };
     state.listeners.add(listener);
     return () => void state.listeners.delete(listener);
   },
@@ -211,6 +226,6 @@ export function mockPlaceOrder({ vendor = 'Al Falah Butchery', customer = 'عم�
   const known = [...mockVendors.values()].some((v) => v.name.en === vendor);
   const o = build({ no, customer, phone: '+966 55 000 0000', vendor: known ? vendor : 'Al Falah Butchery', status: method === 'cod' ? 'new' : 'confirmed', method, total: 19300, at: new Date().toISOString(), items: [ribeye(), strips()] });
   state.orders.set(o.id, o);
-  state.listeners.forEach((l) => l(summary(o)));
+  state.listeners.forEach((listener) => listener.onOrder(summary(o)));
   return summary(o);
 }

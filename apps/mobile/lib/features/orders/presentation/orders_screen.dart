@@ -27,6 +27,39 @@ class OrdersScreen extends ConsumerStatefulWidget {
 
 class _OrdersScreenState extends ConsumerState<OrdersScreen> {
   OrderScope? _scope;
+  Timer? _poll;
+  late final AppLifecycleListener _life;
+
+  void _refresh() {
+    if (ref.read(sessionProvider) == SessionStatus.signedIn) ref.invalidate(ordersProvider(_scope));
+  }
+
+  void _startPolling() {
+    _poll?.cancel();
+    _poll = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (!(ref.read(orderRealtimeProvider)?.live ?? false)) _refresh();
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _startPolling();
+    _life = AppLifecycleListener(
+      onResume: () {
+        _refresh();
+        _startPolling();
+      },
+      onPause: () => _poll?.cancel(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _poll?.cancel();
+    _life.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

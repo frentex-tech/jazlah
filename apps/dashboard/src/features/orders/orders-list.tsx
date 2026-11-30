@@ -83,27 +83,43 @@ export function OrdersList({ panel, live }: { panel: OrdersPanel; live: boolean 
   );
   useEffect(() => void load(), [load]);
 
-  // Live inserts: on the first page the list reloads quietly (so the filters still apply) and the new row is tinted.
+  // Live inserts and hints: on the first page the list reloads quietly (so the filters still apply) and the new row
+  // is tinted. Bursts collapse into one reload: a trailing 1.5 s debounce, so ten events are ten tints, one read.
   const onFirstPage = useRef(true);
   onFirstPage.current = cursors.length === 1;
   const reload = useRef(load);
   reload.current = load;
+  const bump = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const debouncedReload = () => {
+    clearTimeout(bump.current);
+    bump.current = setTimeout(() => void reload.current(true), 1_500);
+  };
   useEffect(() => {
     if (!feeding) return;
     const feed = live ? streamFeed(panel) : pollFeed(panel);
-    return feed.subscribe(
+    const stop = feed.subscribe(
       (o) => {
         setAnnounce(t('fresh', { number: o.number }));
         if (!onFirstPage.current) return;
         setFresh((s) => new Set(s).add(o.id));
         setTimeout(() => setFresh((s) => (s.delete(o.id), new Set(s))), 6000);
-        void reload.current(true);
+        debouncedReload();
       },
       undefined,
-      // A status changed elsewhere: the page reloads quietly, without the new-order tint.
-      () => onFirstPage.current && void reload.current(true),
+      // A committed change elsewhere (or a resync): the page reloads quietly, without the new-order tint.
+      () => debouncedReload(),
     );
+    const resume = () => debouncedReload();
+    window.addEventListener('focus', resume);
+    const visible = () => { if (document.visibilityState === 'visible') resume(); };
+    document.addEventListener('visibilitychange', visible);
+    return () => {
+      stop();
+      window.removeEventListener('focus', resume);
+      document.removeEventListener('visibilitychange', visible);
+    };
   }, [panel, live, t, feeding]);
+  useEffect(() => () => clearTimeout(bump.current), []);
 
   const columns = useMemo<ColumnDef<OrderSummary, unknown>[]>(
     () => [
