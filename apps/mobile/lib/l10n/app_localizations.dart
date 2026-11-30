@@ -3607,6 +3607,78 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المدن التي نخدمها'**
   String get locServedCities;
+
+  /// No description provided for @storiesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قصص الاستلام'**
+  String get storiesTitle;
+
+  /// No description provided for @storiesNotice.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك صورة طلبك بعد استلامه، وألهم غيرك بأطباقهم القادمة.'**
+  String get storiesNotice;
+
+  /// No description provided for @storiesEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد قصص بعد'**
+  String get storiesEmptyTitle;
+
+  /// No description provided for @storiesEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندما يشارك العملاء صور طلباتهم ستظهر هنا.'**
+  String get storiesEmptyBody;
+
+  /// No description provided for @storiesErrorTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل القصص'**
+  String get storiesErrorTitle;
+
+  /// No description provided for @storiesErrorBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحقق من اتصالك ثم حاول مرة أخرى.'**
+  String get storiesErrorBody;
+
+  /// No description provided for @storiesClose.
+  ///
+  /// In ar, this message translates to:
+  /// **'إغلاق'**
+  String get storiesClose;
+
+  /// No description provided for @storyVisitStore.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيارة المتجر'**
+  String get storyVisitStore;
+
+  /// No description provided for @storyVideoSoon.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيديو: يُعرض في التحديث القادم'**
+  String get storyVideoSoon;
+
+  /// No description provided for @storyAgoMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{الآن} =1{قبل دقيقة} =2{قبل دقيقتين} few{قبل {count} دقائق} other{قبل {count} دقيقة}}'**
+  String storyAgoMinutes(int count);
+
+  /// No description provided for @storyAgoHours.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{قبل ساعة} =2{قبل ساعتين} few{قبل {count} ساعات} other{قبل {count} ساعة}}'**
+  String storyAgoHours(int count);
+
+  /// No description provided for @storyAgoDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{قبل يوم} =2{قبل يومين} few{قبل {count} أيام} other{قبل {count} يومًا}}'**
+  String storyAgoDays(int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

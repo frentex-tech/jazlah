@@ -1,0 +1,142 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:jazlah/features/stories/presentation/stories_screen.dart';
+import 'package:jazlah/features/stories/presentation/story_viewer_screen.dart';
+import 'package:jazlah/features/stories/presentation/story_widgets.dart';
+import 'package:jazlah/l10n/app_localizations_ar.dart';
+
+import '../../helpers/fake_api.dart';
+import '../../helpers/pump_screen.dart';
+
+/// Pickup stories (#374) on the real wiring: ApiStoriesRepository over GET /v1/public/stories
+/// (PublicStoryPageResponseDto).
+
+Map<String, Object?> _story(String id, String author, {String? caption, String kind = 'photo'}) => {
+  'id': id,
+  'mediaKind': kind,
+  'mediaUrl': null, // no network in tests: the sand placeholder shows
+  'authorName': author,
+  'caption': caption,
+  'vendor': {'id': 'v1', 'name': ar('ملحمة النخبة', 'Al Nokhba'), 'logoUrl': null},
+  'createdAt': DateTime.now().toUtc().subtract(const Duration(hours: 2)).toIso8601String(),
+};
+
+FakeHttp _server(List<Map<String, Object?>> stories) => FakeHttp(
+  (r) => r.path == '/v1/public/stories' ? {'items': stories, 'nextCursor': null} : null,
+);
+
+final List<Map<String, Object?>> _three = [
+  _story('s1', 'أم فهد', caption: 'مفطح العزيمة'),
+  _story('s2', 'سعد', caption: 'ريب آي للعشاء'),
+  _story('s3', 'خالد', kind: 'video'),
+];
+
+/// The viewer opened on [index], with the screen it came from under it.
+Future<void> _pumpViewer(WidgetTester t, FakeHttp http, {int index = 0}) async {
+  await t.pumpScreen(
+    Builder(
+      builder: (context) => TextButton(
+        onPressed: () => context.push('/stories/view/$index'),
+        child: const Text('open'),
+      ),
+    ),
+    overrides: [apiOn(http)],
+    routes: [
+      GoRoute(
+        path: '/stories/view/:index',
+        builder: (_, s) => StoryViewerScreen(initial: int.parse(s.pathParameters['index']!)),
+      ),
+    ],
+  );
+  await t.tap(find.text('open'));
+  await t.pump();
+  await t.pump(const Duration(milliseconds: 500));
+  await t.pump(); // the progress ticker's first frame
+}
+
+void main() {
+  testWidgets('the stories screen lists every story with its author and caption', (t) async {
+    final http = _server(_three);
+    await t.pumpScreen(const StoriesScreen(), overrides: [apiOn(http)]);
+    await t.pump(const Duration(milliseconds: 500));
+    expect(find.text('قصص الاستلام'), findsOneWidget);
+    expect(find.text('أم فهد'), findsOneWidget);
+    expect(find.text('ريب آي للعشاء'), findsOneWidget);
+    expect(http.to('/v1/public/stories').single.queryParameters['limit'], 30);
+  });
+
+  testWidgets('no stories: the empty state', (t) async {
+    await t.pumpScreen(const StoriesScreen(), overrides: [apiOn(_server([]))]);
+    await t.pump(const Duration(milliseconds: 500));
+    expect(find.text('لا توجد قصص بعد'), findsOneWidget);
+  });
+
+  testWidgets('a failure: the error state, whose retry reloads', (t) async {
+    var fail = true;
+    final http = FakeHttp(
+      (r) => fail ? apiError(500, 'INTERNAL') : {'items': _three, 'nextCursor': null},
+    );
+    await t.pumpScreen(const StoriesScreen(), overrides: [apiOn(http)]);
+    await t.pump(const Duration(milliseconds: 500));
+    expect(find.text('تعذّر تحميل القصص'), findsOneWidget);
+    fail = false;
+    await t.tap(find.text('إعادة المحاولة'));
+    await t.pump(const Duration(milliseconds: 500));
+    expect(find.text('أم فهد'), findsOneWidget);
+  });
+
+  testWidgets('the viewer runs on its own, and a tap on either side moves between stories', (t) async {
+    await _pumpViewer(t, _server(_three));
+    expect(find.text('مفطح العزيمة'), findsOneWidget);
+    expect(find.text('قبل ساعتين · ملحمة النخبة'), findsOneWidget);
+
+    await t.pump(StoryViewerScreen.duration + const Duration(milliseconds: 100)); // the first story ends
+    await t.pump();
+    expect(find.text('ريب آي للعشاء'), findsOneWidget);
+
+    await t.tapAt(const Offset(370, 400)); // RTL: the right is the start side, back
+    await t.pump();
+    expect(find.text('مفطح العزيمة'), findsOneWidget);
+
+    await t.tapAt(const Offset(40, 400)); // the end side: next
+    await t.pump();
+    expect(find.text('ريب آي للعشاء'), findsOneWidget);
+  });
+
+  testWidgets('holding pauses the story; the last one closes the viewer when it ends', (t) async {
+    await _pumpViewer(t, _server(_three), index: 2);
+    final gesture = await t.startGesture(const Offset(200, 400));
+    await t.pump(const Duration(seconds: 1)); // long press recognised
+    await t.pump(StoryViewerScreen.duration * 2);
+    expect(find.byType(StoryViewerScreen), findsOneWidget); // paused: still open
+    await gesture.up();
+    await t.pump(StoryViewerScreen.duration);
+    await t.pumpAndSettle();
+    expect(find.byType(StoryViewerScreen), findsNothing);
+    expect(find.text('open'), findsOneWidget);
+  });
+
+  testWidgets('a swipe down closes the viewer', (t) async {
+    await _pumpViewer(t, _server(_three));
+    await t.fling(find.byType(StoryViewerScreen), const Offset(0, 300), 1200);
+    await t.pumpAndSettle();
+    expect(find.byType(StoryViewerScreen), findsNothing);
+  });
+
+  testWidgets('the store card opens the store', (t) async {
+    await _pumpViewer(t, _server(_three));
+    await t.tap(find.bySemanticsLabel('زيارة المتجر: ملحمة النخبة'));
+    await t.pumpAndSettle();
+    expect(find.text('route:/home/store/v1'), findsOneWidget);
+  });
+
+  test('how long ago, in Arabic', () {
+    final l10n = AppLocalizationsAr();
+    final now = DateTime(2026, 11, 30, 12);
+    expect(storyAgo(l10n, now.subtract(const Duration(minutes: 1)), now: now), 'قبل دقيقة');
+    expect(storyAgo(l10n, now.subtract(const Duration(hours: 2)), now: now), 'قبل ساعتين');
+    expect(storyAgo(l10n, now.subtract(const Duration(hours: 5)), now: now), 'قبل 5 ساعات');
+    expect(storyAgo(l10n, now.subtract(const Duration(days: 11)), now: now), 'قبل 11 يومًا');
+  });
+}

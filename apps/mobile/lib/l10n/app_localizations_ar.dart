@@ -1962,4 +1962,71 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get locServedCities => 'المدن التي نخدمها';
+
+  @override
+  String get storiesTitle => 'قصص الاستلام';
+
+  @override
+  String get storiesNotice => 'شارك صورة طلبك بعد استلامه، وألهم غيرك بأطباقهم القادمة.';
+
+  @override
+  String get storiesEmptyTitle => 'لا توجد قصص بعد';
+
+  @override
+  String get storiesEmptyBody => 'عندما يشارك العملاء صور طلباتهم ستظهر هنا.';
+
+  @override
+  String get storiesErrorTitle => 'تعذّر تحميل القصص';
+
+  @override
+  String get storiesErrorBody => 'تحقق من اتصالك ثم حاول مرة أخرى.';
+
+  @override
+  String get storiesClose => 'إغلاق';
+
+  @override
+  String get storyVisitStore => 'زيارة المتجر';
+
+  @override
+  String get storyVideoSoon => 'فيديو: يُعرض في التحديث القادم';
+
+  @override
+  String storyAgoMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبل $count دقيقة',
+      few: 'قبل $count دقائق',
+      two: 'قبل دقيقتين',
+      one: 'قبل دقيقة',
+      zero: 'الآن',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String storyAgoHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبل $count ساعة',
+      few: 'قبل $count ساعات',
+      two: 'قبل ساعتين',
+      one: 'قبل ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String storyAgoDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبل $count يومًا',
+      few: 'قبل $count أيام',
+      two: 'قبل يومين',
+      one: 'قبل يوم',
+    );
+    return '$_temp0';
+  }
 }

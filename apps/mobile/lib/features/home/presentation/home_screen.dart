@@ -14,6 +14,8 @@ import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jazlah/features/location/presentation/choose_location.dart';
 import 'package:jazlah/features/location/presentation/location_providers.dart';
 import 'package:jazlah/features/location/presentation/map_picker_screen.dart';
+import 'package:jazlah/features/stories/presentation/stories_providers.dart';
+import 'package:jazlah/features/stories/presentation/story_widgets.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 
 /// Home (Figma 118-6999 and its states): location header, banners, categories, best sellers and
@@ -95,6 +97,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
             : [
                 if (f.storesPaused) CatalogNotice(l10n.homeStoresPaused),
                 search,
+                const StoryRow(),
                 ..._sections(context, f),
               ],
       ),
@@ -116,7 +119,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
           Expanded(
             child: RefreshIndicator(
               color: JColors.ember,
-              onRefresh: () => quietly(ref.refresh(homeFeedProvider.future)),
+              onRefresh: () {
+                ref.invalidate(storiesProvider);
+                return quietly(ref.refresh(homeFeedProvider.future));
+              },
               child: ListView.separated(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.all(JSpace.s16),

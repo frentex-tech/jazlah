@@ -1,0 +1,133 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:jazlah/app/router/router.dart';
+import 'package:jazlah/app/theme/theme.dart';
+import 'package:jazlah/core/widgets/widgets.dart';
+import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
+import 'package:jazlah/features/stories/domain/story.dart';
+import 'package:jazlah/features/stories/presentation/stories_providers.dart';
+import 'package:jazlah/l10n/app_localizations.dart';
+
+/// «قبل ساعتين»: how long ago a story was shared.
+String storyAgo(AppLocalizations l10n, DateTime at, {DateTime? now}) {
+  final d = (now ?? DateTime.now()).difference(at);
+  if (d.inHours < 1) return l10n.storyAgoMinutes(d.inMinutes.clamp(0, 59));
+  if (d.inDays < 1) return l10n.storyAgoHours(d.inHours);
+  return l10n.storyAgoDays(d.inDays);
+}
+
+/// The story's photo; a video shows a play mark on the brand ground until the app plays MP4.
+class StoryMedia extends StatelessWidget {
+  const StoryMedia(this.story, {super.key, this.fit = BoxFit.cover});
+
+  final Story story;
+  final BoxFit fit;
+
+  @override
+  Widget build(BuildContext context) {
+    if (story.isVideo) {
+      // shortcut: no video player in the app yet, so a video story shows its mark only; add one (#374).
+      return const ColoredBox(
+        color: JColors.brandDeep,
+        child: Center(child: Icon(Icons.play_circle_outline, size: 56, color: JColors.goldLight)),
+      );
+    }
+    return CatalogImage(story.mediaUrl);
+  }
+}
+
+/// Home's story row: a ring per story (gold gradient, like a fresh story), the author under it.
+/// Hidden while loading fails or there is nothing to show, so home never waits on it.
+class StoryRow extends ConsumerWidget {
+  const StoryRow({super.key});
+
+  static const double _ring = 68;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final stories = ref.watch(storiesProvider).value ?? const <Story>[];
+    if (stories.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        JSectionHeader(
+          title: l10n.storiesTitle,
+          actionLabel: l10n.seeAll,
+          onAction: () => context.push(Routes.stories),
+        ),
+        const SizedBox(height: JSpace.s12),
+        SizedBox(
+          height: _ring + JSpace.s8 + 20,
+          child: OverflowBox(
+            maxWidth: MediaQuery.sizeOf(context).width,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: JSpace.s16),
+              itemCount: stories.length,
+              separatorBuilder: (_, _) => const SizedBox(width: JSpace.s12),
+              itemBuilder: (_, i) => _StoryBubble(
+                story: stories[i],
+                onTap: () => context.push(Routes.storyViewer(i)),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _StoryBubble extends StatelessWidget {
+  const _StoryBubble({required this.story, required this.onTap});
+
+  final Story story;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: story.authorName,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: SizedBox(
+          width: StoryRow._ring,
+          child: Column(
+            children: [
+              Container(
+                width: StoryRow._ring,
+                height: StoryRow._ring,
+                padding: const EdgeInsets.all(2.5),
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: JColors.goldGradient,
+                  ),
+                ),
+                child: Container(
+                  padding: const EdgeInsets.all(2),
+                  decoration: const BoxDecoration(color: JColors.bg, shape: BoxShape.circle),
+                  child: ClipOval(child: StoryMedia(story)),
+                ),
+              ),
+              const SizedBox(height: JSpace.s8),
+              Text(
+                story.authorName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: JText.caption.copyWith(color: JColors.ink),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

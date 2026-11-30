@@ -1957,4 +1957,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get locServedCities => 'Cities we serve';
+
+  @override
+  String get storiesTitle => 'Pickup stories';
+
+  @override
+  String get storiesNotice => 'Share a photo of your order once it arrives, and inspire someone\'s next meal.';
+
+  @override
+  String get storiesEmptyTitle => 'No stories yet';
+
+  @override
+  String get storiesEmptyBody => 'When customers share photos of their orders, they show up here.';
+
+  @override
+  String get storiesErrorTitle => 'Couldn\'t load the stories';
+
+  @override
+  String get storiesErrorBody => 'Check your connection and try again.';
+
+  @override
+  String get storiesClose => 'Close';
+
+  @override
+  String get storyVisitStore => 'Visit store';
+
+  @override
+  String get storyVideoSoon => 'Video: playing in the next update';
+
+  @override
+  String storyAgoMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes ago',
+      one: '1 minute ago',
+      zero: 'just now',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String storyAgoHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours ago',
+      one: '1 hour ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String storyAgoDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
+  }
 }
