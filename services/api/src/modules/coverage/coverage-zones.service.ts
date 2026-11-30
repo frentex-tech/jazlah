@@ -8,11 +8,9 @@ import { AuditLogWriter } from '@infra/audit/audit-log-writer';
 import { DbContext } from '@infra/database/db-context';
 import type { CoverageZone as CoverageZoneRow } from '@infra/database/generated/prisma/client';
 import type { GeoJsonPolygon } from '@infra/database/geo-json-polygon.type';
-import type { GeoPoint } from '@infra/database/geo-point.type';
 import { keysetAfter } from '@infra/database/keyset-after';
 import { KEYSET_ORDER } from '@infra/database/keyset-order.constants';
 import { mapPrismaError } from '@infra/database/map-prisma-error';
-import { pointFromLatLng } from '@infra/database/point-from-lat-lng';
 import { polygonFromGeoJSON } from '@infra/database/polygon-from-geo-json';
 import { toGeoJSON } from '@infra/database/to-geo-json';
 import { TransactionRunner } from '@infra/database/transaction-runner';
@@ -21,7 +19,6 @@ import { ActiveCoverageZonesCache } from './active-coverage-zones.cache';
 import { COVERAGE_AUDIT } from './coverage-audit-actions.constants';
 import type { CoverageZone } from './coverage-zone.type';
 import type { CoverageZoneChanges } from './coverage-zone-changes.type';
-import type { CoveringZone } from './covering-zone.type';
 import type { NewCoverageZone } from './new-coverage-zone.type';
 
 /** Oldest first: when zones overlap, the oldest answers the coverage check. */
@@ -87,33 +84,6 @@ export class CoverageZonesService {
       city: zone.city,
       polygon: zone.polygon,
     }));
-  }
-
-  /**
-   * The oldest active zone covering `point` (ST_Covers: a point on an edge counts),
-   * found by the database on the GIST index; null when none does. The coverage check
-   * while its cache is unavailable.
-   */
-  async findActiveZoneAt(point: GeoPoint): Promise<CoveringZone | null> {
-    const rows = await this.query(
-      () => this.db.client.$queryRaw<
-        { id: string; nameAr: string; nameEn: string; city: string }[]
-      >`
-        SELECT "id", "name_ar" AS "nameAr", "name_en" AS "nameEn", "city"
-        FROM "coverage_zones"
-        WHERE "is_active"
-          AND ST_Covers("polygon", ${pointFromLatLng(point.latitude, point.longitude)})
-        ORDER BY "created_at", "id"
-        LIMIT 1`,
-    );
-    const row = rows[0];
-    return row === undefined
-      ? null
-      : {
-          id: row.id,
-          name: { ar: row.nameAr, en: row.nameEn },
-          city: row.city,
-        };
   }
 
   /** Adds a zone. INVALID_POLYGON, and nothing saved, when PostGIS finds the polygon invalid. */

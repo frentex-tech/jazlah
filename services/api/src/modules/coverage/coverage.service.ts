@@ -12,7 +12,7 @@ import type { CoveringZone } from './covering-zone.type';
  *
  * Checked in memory against the cached active zones list (ActiveCoverageZonesCache),
  * loaded from the database on a miss; while the cache is unavailable, the database
- * answers with ST_Covers on the GIST index instead. Inactive zones never count. When
+ * answers with the whole active list instead. Inactive zones never count. When
  * zones overlap, the oldest one is the answer.
  */
 @Injectable()

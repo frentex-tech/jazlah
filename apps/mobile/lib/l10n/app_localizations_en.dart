@@ -1809,6 +1809,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get orderDeliveryAddress => 'Delivery address';
+
+  @override
+  String orderDriverNotes(String notes) {
+    return 'Driver notes: $notes';
+  }
+
+  @override
+  String get orderMapsFailed => 'Couldn\'t open Maps.';
+
+  @override
   String get stepReceived => 'Order received';
 
   @override

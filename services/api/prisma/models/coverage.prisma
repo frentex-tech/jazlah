@@ -20,7 +20,7 @@ model CoverageZone {
   createdAt DateTime                               @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime                               @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  // The coverage check's fallback while the cache is unavailable (ST_Covers).
+  // For future polygon queries (the admin map); the coverage check reads the cached list in memory.
   @@index([polygon], type: Gist)
   // The admin list, newest first (keyset).
   @@index([createdAt, id])

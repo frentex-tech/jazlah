@@ -3320,6 +3320,24 @@ abstract class AppLocalizations {
   /// **'ملاحظات: {notes}'**
   String orderNotes(String notes);
 
+  /// No description provided for @orderDeliveryAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان التوصيل'**
+  String get orderDeliveryAddress;
+
+  /// No description provided for @orderDriverNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات للسائق: {notes}'**
+  String orderDriverNotes(String notes);
+
+  /// No description provided for @orderMapsFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح الخرائط.'**
+  String get orderMapsFailed;
+
   /// No description provided for @stepReceived.
   ///
   /// In ar, this message translates to:
