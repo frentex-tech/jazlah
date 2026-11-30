@@ -123,7 +123,7 @@ export function VendorCapacityTab({ vendorId }: { vendorId: string }) {
   return (
     <>
       <FormSection hug title={t('default.title')} body={t('default.body')} invalid={Object.keys(errors).length > 0}>
-        <div className="grid grid-cols-[repeat(2,342px)] gap-x-s24 gap-y-s20">
+        <div className="grid grid-cols-[repeat(2,342px)] max-lg:grid-cols-2 max-md:grid-cols-1 gap-x-s24 gap-y-s20">
           {(['ordersPerDay', 'carcassesPerDay'] as const).map((k) => (
             <InputField
               key={k}

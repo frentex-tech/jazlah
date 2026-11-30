@@ -1,6 +1,8 @@
 'use client';
 
 import * as Dialog from '@radix-ui/react-dialog';
+import { cn } from '@/lib/utils';
+import { sheet } from '@/components/ui/confirm-dialog';
 import type { ColumnDef } from '@tanstack/react-table';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -319,7 +321,7 @@ function ReviewDialog({ item, pending, lists, onClose, onDecided, onStale, onDen
     <Dialog.Root open={item !== null} onOpenChange={(o) => !o && !busy && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-scrim/55" />
-        <Dialog.Content aria-describedby={undefined} className="fixed start-1/2 top-1/2 flex max-h-[90vh] w-[680px] -translate-y-1/2 flex-col gap-s16 overflow-y-auto rounded-lg bg-paper p-s24 shadow-card ltr:-translate-x-1/2 rtl:translate-x-1/2">
+        <Dialog.Content aria-describedby={undefined} className={cn('fixed flex flex-col gap-s16 overflow-y-auto bg-paper p-s24 shadow-card sm:max-h-[90vh] sm:w-[680px]', sheet)}>
           <Dialog.Title className="text-h2 text-ink">{t('title', { name })}</Dialog.Title>
           <div className="flex items-start gap-s16">
             <dl className="flex min-w-0 flex-1 flex-col gap-s12">

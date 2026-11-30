@@ -219,16 +219,16 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
       {view === 'label' ? (
         <OrderLabel order={o} slot={slot} onBack={() => setView('detail')} />
       ) : (
-        <div className="flex w-full items-start gap-s24">
+        <div className="flex w-full items-start gap-s24 max-lg:flex-col max-lg:items-stretch">
           <div className="flex min-w-0 flex-1 flex-col gap-s24">
             <section className={card}>
               <h2 className="text-h3 text-ink">{t('items.title', { count: o.items.length })}</h2>
               <div role="table" aria-label={t('items.title', { count: o.items.length })} className="overflow-hidden rounded-md border border-line">
-                <div role="row" className="flex h-12 items-center bg-sand px-s24 text-label-m text-ink">
-                  <span role="columnheader" aria-label={t('items.image')} className="w-16 shrink-0 px-s8" />
+                <div role="row" className="flex h-12 items-center bg-sand px-s24 text-label-m text-ink max-md:px-s8">
+                  <span role="columnheader" aria-label={t('items.image')} className="w-16 shrink-0 px-s8 max-md:w-auto" />
                   <span role="columnheader" className="min-w-0 flex-1 px-s8">{t('items.product')}</span>
-                  <span role="columnheader" className="w-[90px] shrink-0 px-s8">{t('items.qty')}</span>
-                  <span role="columnheader" className="w-[140px] shrink-0 px-s8">{t('items.price')}</span>
+                  <span role="columnheader" className="w-[90px] shrink-0 px-s8 max-md:w-auto">{t('items.qty')}</span>
+                  <span role="columnheader" className="w-[140px] shrink-0 px-s8 max-md:w-auto">{t('items.price')}</span>
                 </div>
                 {o.items.map((i) => {
                   const opts = [
@@ -238,8 +238,8 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
                     i.exclusions.length > 0 && t('items.without', { value: i.exclusions.map((x) => nameOf(x.name, locale)).join('، ') }),
                   ].filter(Boolean);
                   return (
-                    <div key={i.id} role="row" className="flex min-h-16 items-center border-t border-line px-s24 text-body-m text-ink">
-                      <span role="cell" className="w-16 shrink-0 px-s8">
+                    <div key={i.id} role="row" className="flex min-h-16 items-center border-t border-line px-s24 text-body-m text-ink max-md:px-s8">
+                      <span role="cell" className="w-16 shrink-0 px-s8 max-md:w-auto">
                         {i.imageUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element -- the API's public CDN URL, shown as is
                           <img src={i.imageUrl} alt="" className="size-10 rounded-sm object-cover" />
@@ -251,8 +251,8 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
                         {nameOf(i.name, locale)}
                         {opts.length > 0 && <span className="text-caption text-ink-2">{opts.join(' · ')}</span>}
                       </span>
-                      <span role="cell" className="w-[90px] shrink-0 px-s8">{i.quantity}</span>
-                      <span role="cell" className="w-[140px] shrink-0 px-s8">{sar(i.totalHalalas, locale)}</span>
+                      <span role="cell" className="w-[90px] shrink-0 px-s8 max-md:w-auto">{i.quantity}</span>
+                      <span role="cell" className="w-[140px] shrink-0 px-s8 max-md:w-auto">{sar(i.totalHalalas, locale)}</span>
                     </div>
                   );
                 })}
@@ -291,7 +291,7 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
             </section>
           </div>
 
-          <aside className="flex w-[378px] shrink-0 flex-col gap-s24">
+          <aside className="flex w-[378px] shrink-0 flex-col gap-s24 max-lg:w-full">
             <section className={card}>
               <h2 className="text-h3 text-ink">{t('status.title')}</h2>
               <StatusTimeline label={t('status.title')} steps={stepsOf(o, (k) => to(`statuses.${k}`), (k) => t(`status.steps.${k}`), locale)} />

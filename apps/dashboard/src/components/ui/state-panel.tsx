@@ -31,7 +31,7 @@ export function StatePanel({
 }) {
   const { icon: IconCmp, circle, color } = kinds[kind];
   return (
-    <div role={kind === 'error' ? 'alert' : 'status'} className={cn('flex w-[342px] flex-col items-center gap-s12 p-s24 text-center', className)}>
+    <div role={kind === 'error' ? 'alert' : 'status'} className={cn('flex w-[342px] max-w-full flex-col items-center gap-s12 p-s24 text-center', className)}>
       <span className={cn('flex size-[88px] items-center justify-center rounded-pill', circle)}>
         <IconCmp size={40} className={color} aria-hidden />
       </span>

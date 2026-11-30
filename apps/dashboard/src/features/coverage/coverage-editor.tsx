@@ -336,7 +336,7 @@ export function CoverageEditor() {
                 </Button>
               )}
             </div>
-            <div className="grid grid-cols-[342px_342px] gap-x-s24 gap-y-s20">
+            <div className="grid grid-cols-[342px_342px] max-lg:grid-cols-2 max-md:grid-cols-1 gap-x-s24 gap-y-s20">
               <InputField label={t('nameAr')} {...form.register('nameAr')} error={err('nameAr')} />
               <InputField label={t('nameEn')} dir="ltr" {...form.register('nameEn')} error={err('nameEn')} />
               <InputField

@@ -42,7 +42,7 @@ export function Toaster() {
   return (
     <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-s24 z-50 flex flex-col items-center gap-s8">
       {list.map((t) => (
-        <div key={t.id} className="flex w-[342px] items-center gap-s12 rounded-md border border-line bg-paper px-s16 py-s12 shadow-card">
+        <div key={t.id} className="flex w-[342px] max-w-[calc(100vw-32px)] items-center gap-s12 rounded-md border border-line bg-paper px-s16 py-s12 shadow-card">
           {icons[t.kind]}
           <p className="flex-1 text-body-m text-ink">{t.message}</p>
         </div>

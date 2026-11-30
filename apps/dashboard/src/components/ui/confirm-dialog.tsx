@@ -7,6 +7,10 @@ import { Button } from './button';
 
 // Figma DS «Dialog» (16:579): default and destructive. `children` (a form field) go between the text and the buttons;
 // `wide` makes it 520, as in the review dialogs with a field (131:19351); the category dialog (131:21038) has no body.
+/** Centred from 640px; below that a sheet along the bottom edge, full width, scrolling when its form is taller than the screen. */
+export const sheet =
+  'max-sm:inset-x-0 max-sm:bottom-0 max-sm:max-h-[92dvh] max-sm:overflow-y-auto max-sm:rounded-t-lg sm:start-1/2 sm:top-1/2 sm:-translate-y-1/2 sm:rounded-lg sm:ltr:-translate-x-1/2 sm:rtl:translate-x-1/2';
+
 export function ConfirmDialog({
   open,
   onOpenChange,
@@ -37,7 +41,7 @@ export function ConfirmDialog({
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-scrim/55" />
-        <Dialog.Content {...(!body && { 'aria-describedby': undefined })} className={cn('fixed start-1/2 top-1/2 flex -translate-y-1/2 flex-col gap-s16 rounded-lg border border-line bg-paper p-s24 shadow-card ltr:-translate-x-1/2 rtl:translate-x-1/2', wide ? 'w-[520px]' : 'w-[320px]')}>
+        <Dialog.Content {...(!body && { 'aria-describedby': undefined })} className={cn('fixed flex flex-col gap-s16 border border-line bg-paper p-s24 shadow-card', sheet, wide ? 'sm:w-[520px]' : 'sm:w-[320px]')}>
           <Dialog.Title className="text-h2 text-ink">{title}</Dialog.Title>
           {body && <Dialog.Description className="text-body-m text-ink-2">{body}</Dialog.Description>}
           {children}

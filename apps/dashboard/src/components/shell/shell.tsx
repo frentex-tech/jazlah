@@ -1,5 +1,6 @@
 import { Toaster } from '@/components/ui/toast';
 import type { Panel } from '@/lib/session';
+import { MobileNav } from './mobile-nav';
 import { SideNav } from './side-nav';
 import { TopBar } from './top-bar';
 
@@ -10,10 +11,10 @@ import { TopBar } from './top-bar';
 export function Shell({ panel, userName, topBarExtra, banner, children }: { panel: Panel; userName: string; topBarExtra?: React.ReactNode; banner?: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen bg-bg">
-      <SideNav panel={panel} />
+      <SideNav panel={panel} className="max-lg:hidden" />
       <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar userName={userName} extra={topBarExtra} />
-        <main className="flex flex-1 flex-col gap-s24 p-s24">
+        <TopBar userName={userName} extra={topBarExtra} menu={<MobileNav><SideNav panel={panel} /></MobileNav>} />
+        <main className="flex flex-1 flex-col gap-s16 p-s16 md:gap-s24 md:p-s24">
           {banner}
           {children}
         </main>

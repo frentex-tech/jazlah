@@ -4,7 +4,8 @@ import { signInAs } from './helpers';
 // Mock (src/features/operations/backend.mock.ts): settings seeded from 118:11181; closed days on the coming Friday and
 // two days from today. One server and one mock store for the whole run: each test leaves ordering open again.
 
-const toast = (page: Page, text: string) => expect(page.getByRole('status').getByText(text)).toBeVisible();
+// The newest toast: an earlier one with the same text can still be up (they last 4 s).
+const toast = (page: Page, text: string) => expect(page.getByRole('status').getByText(text).last()).toBeVisible();
 const save = (page: Page) => page.getByRole('button', { name: 'حفظ التغييرات' }).click();
 const riyadh = (days = 0) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date(Date.now() + days * 86_400_000));
 
