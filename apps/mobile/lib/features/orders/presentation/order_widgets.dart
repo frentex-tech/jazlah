@@ -52,8 +52,16 @@ String orderWhen(BuildContext context, Order o, DateTime now) {
 }
 
 /// «ريب آي بقري طازج × 2، ساق خروف × 1».
-String orderItemsText(BuildContext context, Order o) =>
-    [for (final i in o.items) '${i.name.of(context.lang)} × ${i.quantity}'].join(context.lang == 'en' ? ', ' : '، ');
+/// «ريب آي × 2، كبدة × 1» from the lines; a list row has only names, so «ريب آي، كبدة +3» (empty: none).
+String orderItemsText(BuildContext context, Order o) {
+  final separator = context.lang == 'en' ? ', ' : '، ';
+  if (o.items.isNotEmpty) {
+    return [for (final i in o.items) '${i.name.of(context.lang)} × ${i.quantity}'].join(separator);
+  }
+  final names = [for (final n in o.itemNames) n.of(context.lang)].join(separator);
+  final more = (o.itemCount ?? 0) - o.itemNames.length;
+  return more > 0 && names.isNotEmpty ? '$names +$more' : names;
+}
 
 /// The status timeline steps of an order and the 1-based current stage, from its status history (each step's
 /// Riyadh time once reached). Null when no timeline applies (unpaid, cancelled, failed).

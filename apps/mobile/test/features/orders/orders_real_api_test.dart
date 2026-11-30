@@ -4,6 +4,7 @@ import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/core/storage/token_storage.dart';
 import 'package:jazlah/features/auth/data/auth_repository.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
+import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jazlah/features/orders/presentation/order_detail_screen.dart';
 import 'package:jazlah/features/orders/presentation/orders_providers.dart';
 import 'package:jazlah/features/orders/presentation/orders_screen.dart';
@@ -40,7 +41,13 @@ Map<String, Object?> _history(String at, String to, [String? from]) => {
   'at': at,
 };
 
-Map<String, Object?> _summary(String id, {String? number}) {
+Map<String, Object?> _summary(
+  String id, {
+  String? number,
+  String? imageUrl,
+  List<String> names = const [],
+  int? count,
+}) {
   final o = orderJson(id, status: 'confirmed');
   return {
     for (final k in [
@@ -58,6 +65,10 @@ Map<String, Object?> _summary(String id, {String? number}) {
     ])
       k: o[k],
     'number': ?number,
+    // #380: the first item's image (or the store logo), up to three names, the item count.
+    'imageUrl': imageUrl,
+    'itemCount': count ?? names.length,
+    'itemNames': [for (final n in names) ar(n)],
   };
 }
 
@@ -139,6 +150,32 @@ void main() {
     expect(find.text('طلب JZ-261110-0007'), findsOneWidget);
     expect(find.text('مؤكد'), findsOneWidget);
     expect(find.text('123.00 ر.س'), findsOneWidget);
+  });
+
+  testWidgets('a card shows the summary picture and item names, «+n» for the rest', (t) async {
+    final http = FakeHttp(
+      (r) => r.path == '/v1/customer/orders'
+          ? {
+              'items': [
+                _summary('o1', imageUrl: 'https://cdn.test/ribeye.jpg', names: ['ريب آي', 'كبدة', 'مفروم'], count: 5),
+              ],
+              'nextCursor': null,
+            }
+          : null,
+    );
+    await t.pumpScreen(const OrdersScreen(), overrides: _overrides(http));
+    await _settle(t);
+    expect(find.text('ريب آي، كبدة، مفروم +2'), findsOneWidget);
+    final image = t.widget<CatalogImage>(find.byType(CatalogImage).first);
+    expect(image.url, 'https://cdn.test/ribeye.jpg');
+
+    // The whole card opens the order, its empty corner too.
+    final card = t.getRect(
+      find.ancestor(of: find.text('طلب JZ-261110-0007'), matching: find.byType(GestureDetector)).first,
+    );
+    await t.tapAt(card.bottomLeft + const Offset(8, -8));
+    await t.pumpAndSettle();
+    expect(find.text('route:/orders/o1'), findsOneWidget);
   });
 
   testWidgets('a pickup order: the pickup point with its hours and the store phone («اتصال بالمتجر»)', (t) async {

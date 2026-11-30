@@ -190,7 +190,11 @@ class _OrderCard extends ConsumerWidget {
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(12),
-                  child: SizedBox(width: 56, height: 56, child: CatalogImage(order.items.firstOrNull?.image)),
+                  child: SizedBox(
+                    width: 56,
+                    height: 56,
+                    child: CatalogImage(order.items.firstOrNull?.image ?? order.imageUrl),
+                  ),
                 ),
                 const SizedBox(width: JSpace.s12),
                 Expanded(
@@ -199,8 +203,13 @@ class _OrderCard extends ConsumerWidget {
                     children: [
                       Text(order.vendorName.of(context.lang), style: JText.labelM),
                       const SizedBox(height: 2),
-                      if (order.items.isNotEmpty)
-                        Text(orderItemsText(context, order), style: JText.bodyM.copyWith(color: JColors.ink2)),
+                      if (orderItemsText(context, order) case final items when items.isNotEmpty)
+                        Text(
+                          items,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: JText.bodyM.copyWith(color: JColors.ink2),
+                        ),
                     ],
                   ),
                 ),
