@@ -13,7 +13,7 @@ import { activeKey, NAV } from './nav';
 const itemClass = 'flex h-11 shrink-0 items-center gap-s12 px-s12 text-label-m';
 
 // Figma DS «Side nav» (16:1237), variants role=admin|vendor|kitchen.
-export function SideNav({ panel, badges: given = {} }: { panel: Panel; badges?: Record<string, number | string> }) {
+export function SideNav({ panel, badges: given = {}, className }: { panel: Panel; badges?: Record<string, number | string>; className?: string }) {
   const t = useTranslations();
   const locale = useLocale();
   const pathname = usePathname();
@@ -22,7 +22,7 @@ export function SideNav({ panel, badges: given = {} }: { panel: Panel; badges?: 
   const badges = review ? { products: review, ...given } : given;
 
   return (
-    <nav aria-label={t('nav.label')} className="sticky top-0 flex h-screen w-[260px] shrink-0 flex-col gap-s4 overflow-y-auto bg-brand p-s12">
+    <nav aria-label={t('nav.label')} className={cn('sticky top-0 flex h-dvh w-[260px] shrink-0 flex-col gap-s4 overflow-y-auto bg-brand p-s12', className)}>
       <div className="flex flex-col items-start gap-[2px] p-s12">
         <Image src="/logo-jazla.svg" alt="JAZLA" width={41} height={40} priority />
         <span className="text-caption text-sand">{t(`panel.${panel}`)}</span>

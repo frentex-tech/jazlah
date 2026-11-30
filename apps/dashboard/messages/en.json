@@ -9,6 +9,8 @@
   },
   "nav": {
     "label": "Main menu",
+    "open": "Open menu",
+    "close": "Close menu",
     "signOut": "Sign out",
     "admin": {
       "overview": "Overview",
@@ -64,6 +66,7 @@
     }
   },
   "table": {
+    "filters": "Filters",
     "showing": "{count, plural, one {# row} other {# rows}} on this page",
     "prev": "Previous page",
     "next": "Next page",

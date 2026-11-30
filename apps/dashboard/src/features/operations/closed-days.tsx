@@ -48,8 +48,8 @@ export function ClosedDays({ days, today, errors, onAdd, onRemove }: {
   const nav = 'flex size-11 items-center justify-center rounded-pill border border-line bg-paper text-ink';
 
   return (
-    <div className="flex gap-s32">
-      <div className="flex w-[416px] shrink-0 flex-col gap-s12">
+    <div className="flex gap-s32 max-lg:flex-col">
+      <div className="flex w-[416px] max-w-full shrink-0 flex-col gap-s12">
         <div className="flex h-11 items-center justify-between">
           <button type="button" aria-label={t('prev')} className={nav} onClick={() => shift(-1)}>
             <CaretLeft size={20} aria-hidden className="rtl:rotate-180" />
@@ -59,7 +59,7 @@ export function ClosedDays({ days, today, errors, onAdd, onRemove }: {
             <CaretLeft size={20} aria-hidden className="ltr:rotate-180" />
           </button>
         </div>
-        <div className="grid grid-cols-[repeat(7,56px)] gap-s4">
+        <div className="grid grid-cols-[repeat(7,minmax(0,56px))] gap-s4">
           {weekdays.map((w) => (
             <span key={w} aria-hidden className="text-center text-caption text-ink-2">{w}</span>
           ))}
@@ -93,7 +93,7 @@ export function ClosedDays({ days, today, errors, onAdd, onRemove }: {
         </div>
       </div>
 
-      <div className="flex w-[300px] shrink-0 flex-col gap-s16">
+      <div className="flex w-[300px] max-w-full shrink-0 flex-col gap-s16">
         <div className="flex flex-col gap-s8">
           <p className="text-label-m text-ink">{t('legend')}</p>
           {([['closed', LockSimple], ['full', UsersThree], ['cutoff', ClockCountdown]] as const).map(([k, IconCmp]) => (

@@ -15,6 +15,13 @@ import { Button } from './button';
 import { Skeleton } from './skeleton';
 import { StatePanel } from './state-panel';
 
+// Below 1024px (phones and tablets: the fixed Figma column widths don't fit) each row is a card. Cells stack, each with
+// its column title from `data-label` (CSS only, so the DOM and the table semantics stay the same); the actions cell sits
+// at the card's top end. Shared with the tables built by hand (the categories).
+export const mobileCard = 'max-lg:relative max-lg:h-auto max-lg:flex-col max-lg:items-stretch max-lg:gap-s4 max-lg:px-s16 max-lg:py-s12';
+export const mobileCardCell =
+  "max-lg:!w-auto max-lg:h-auto max-lg:min-h-6 max-lg:gap-s12 max-lg:px-0 max-lg:data-[label]:justify-between max-lg:data-[label]:before:shrink-0 max-lg:data-[label]:before:text-label-m max-lg:data-[label]:before:text-ink-2 max-lg:data-[label]:before:content-[attr(data-label)]";
+
 declare module '@tanstack/react-table' {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   interface ColumnMeta<TData, TValue> {
@@ -82,11 +89,12 @@ export function DataTable<T>({
   const cell = 'flex shrink-0 items-center px-s8';
   const row = cn('flex items-center', tall || inset ? 'px-s24' : 'px-s32');
   const rowH = tall ? 'h-16' : 'h-14';
+  const titleOf = (c: { columnDef: ColumnDef<T, unknown> }) => (typeof c.columnDef.header === 'string' ? c.columnDef.header : undefined);
 
   return (
     <div className="w-full overflow-hidden rounded-md border border-line bg-paper" aria-busy={status === 'loading'}>
       <div role="table" aria-label={label}>
-        <div role="row" className={cn(row, 'h-12 bg-sand')}>
+        <div role="row" className={cn(row, 'h-12 bg-sand max-lg:hidden')}>
           {table.getHeaderGroups()[0]!.headers.map((h, i) => {
             const sortable = h.column.getCanSort() && !!onSortingChange;
             const dir = h.column.getIsSorted();
@@ -114,9 +122,9 @@ export function DataTable<T>({
 
         {status === 'loading' &&
           Array.from({ length: loadingRows }, (_, i) => (
-            <div key={i} role="row" className={cn(row, rowH, 'border-b border-line')}>
+            <div key={i} role="row" className={cn(row, rowH, mobileCard, 'border-b border-line')}>
               {leafColumns.map((c, j) => (
-                <div key={c.id} role="cell" className={cell} style={width(j, c.columnDef.meta?.width)}>
+                <div key={c.id} role="cell" className={cn(cell, mobileCardCell)} style={width(j, c.columnDef.meta?.width)}>
                   <Skeleton style={{ width: c.columnDef.meta?.skeleton ?? 90 }} />
                 </div>
               ))}
@@ -129,7 +137,7 @@ export function DataTable<T>({
             <div
               key={r.id}
               role="row"
-              className={cn(row, rowH, 'border-b border-line text-body-m text-ink', rowClassName?.(r.original), onRowClick && 'cursor-pointer')}
+              className={cn(row, rowH, mobileCard, 'border-b border-line text-body-m text-ink', rowClassName?.(r.original), onRowClick && 'cursor-pointer')}
               onClick={
                 onRowClick
                   ? (e) => {
@@ -142,12 +150,12 @@ export function DataTable<T>({
               }
             >
               {r.getVisibleCells().map((c, j) => (
-                <div key={c.id} role="cell" className={cn(cell, rowH)} style={width(j, c.column.columnDef.meta?.width)}>
+                <div key={c.id} role="cell" data-label={j === 0 ? undefined : titleOf(c.column)} className={cn(cell, rowH, mobileCardCell, j === 0 && cn('max-lg:font-bold', rowActions && 'max-lg:pe-[48px]'))} style={width(j, c.column.columnDef.meta?.width)}>
                   {flexRender(c.column.columnDef.cell, c.getContext())}
                 </div>
               ))}
               {rowActions && (
-                <div role="cell" className={cn(cell, rowH, 'w-[52px]')}>
+                <div role="cell" className={cn(cell, rowH, 'w-[52px] max-lg:absolute max-lg:end-s8 max-lg:top-s8 max-lg:h-10 max-lg:justify-center')}>
                   {rowActions(r.original)}
                 </div>
               )}
@@ -174,7 +182,7 @@ export function DataTable<T>({
 
       {/* No footer under the loading skeleton (no loading frame draws one); an empty page keeps it when it has neighbours. */}
       {status === 'ready' && (data.length > 0 || hasPrev || hasNext) && (
-        <nav className={cn('flex h-14 items-center justify-between', tall || inset ? 'px-s24' : 'px-s32')} aria-label={t('table.paging')}>
+        <nav className={cn('flex h-14 items-center justify-between max-lg:px-s16', tall || inset ? 'px-s24' : 'px-s32')} aria-label={t('table.paging')}>
           <p className="text-body-m text-ink-2">{t('table.showing', { count: data.length })}</p>
           <div className="flex items-center gap-s8">
             <PageButton label={t('table.prev')} disabled={!hasPrev} onClick={onPrev}>

@@ -1,6 +1,9 @@
 'use client';
 
-import { MagnifyingGlass, X } from '@phosphor-icons/react';
+import { Funnel, MagnifyingGlass, X } from '@phosphor-icons/react';
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+import { cn } from '@/lib/utils';
 import { Button } from './button';
 
 // Figma DS «Filters bar» (16:1645): search, filters, «clear all»; applied filters as chips (state=active).
@@ -20,10 +23,13 @@ export function FiltersBar({
   applied?: { key: string; label: string; onRemove: () => void }[];
 }) {
   const active = applied.length > 0 || search !== '';
+  const t = useTranslations('table');
+  // Below 768px the filters fold behind «فلترة», so the list starts right under the search.
+  const [open, setOpen] = useState(false);
   return (
     <div className="flex w-full flex-col gap-s12 rounded-md border border-line bg-paper p-s16">
       <div className="flex flex-wrap items-center gap-s12">
-        <label className="flex h-11 w-[200px] items-center gap-s8 rounded-sm border border-line bg-bg px-s12">
+        <label className="flex h-11 w-[200px] items-center max-md:min-w-0 max-md:flex-1 gap-s8 rounded-sm border border-line bg-bg px-s12">
           <MagnifyingGlass size={18} className="shrink-0 text-ink-2" aria-hidden />
           <input
             type="search"
@@ -40,11 +46,19 @@ export function FiltersBar({
             </button>
           )}
         </label>
-        {children}
-        <span className="flex-1" />
+        {children && (
+          <Button variant="secondary" size="S" className="h-11 md:hidden" aria-expanded={open} onClick={() => setOpen(!open)}>
+            <Funnel size={18} aria-hidden />
+            {t('filters')}
+            {applied.length > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-pill bg-ember px-1 text-caption text-paper">{applied.length}</span>}
+          </Button>
+        )}
+        <div className={cn('contents', !open && 'max-md:hidden')}>{children}</div>
+        <span className="flex-1 max-md:hidden" />
         <Button
           variant="ghost"
           size="S"
+          className={cn(!open && 'max-md:hidden')}
           disabled={!active}
           onClick={() => {
             onSearch('');

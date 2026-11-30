@@ -191,7 +191,7 @@ export function VendorReview({ id: routeId }: { id: string }) {
       {vendor && tab === 'capacity' ? (
         <VendorCapacityTab vendorId={vendor.id} />
       ) : (
-      <div className="flex w-full items-start gap-s24">
+      <div className="flex w-full items-start gap-s24 max-lg:flex-col max-lg:items-stretch">
         <div className="flex min-w-0 flex-1 flex-col gap-s24">
           {papers.length > 0 && <DocumentViewer docs={papers} pending={pending} onExpired={() => void fetchReview(true)} />}
           {photos.length > 0 && (
@@ -214,7 +214,7 @@ export function VendorReview({ id: routeId }: { id: string }) {
           )}
         </div>
 
-        <aside className="flex w-[360px] shrink-0 flex-col gap-s24">
+        <aside className="flex w-[360px] shrink-0 flex-col gap-s24 max-lg:w-full">
           <section className={card}>
             <h2 className="text-h2 text-ink">{t('summary.title')}</h2>
             <dl className="flex flex-col gap-s12">
@@ -431,7 +431,7 @@ function DocumentViewer({ docs, pending, onExpired }: { docs: Doc[]; pending: bo
         </div>
         <p className="text-body-m text-ink-2">{t(`kinds.${doc.kind}`)}</p>
       </div>
-      <div className="flex w-[400px] max-w-full gap-s12">
+      <div className="flex w-[400px] max-w-full flex-wrap gap-s12">
         {/* «Matches» is the reviewer's own mark on this page; asking for a new upload has no API (API gap). */}
         <Button
           variant="secondary"

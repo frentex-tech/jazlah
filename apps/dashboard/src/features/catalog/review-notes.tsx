@@ -76,8 +76,8 @@ export function ReviewNotes({ id }: { id: string }) {
     const d = decisionOf(state);
     const badge = d.kind === 'rejected' ? { type: 'danger' as const, key: 'rejected' } : d.kind === 'pending' ? { type: 'info' as const, key: 'pending_review' } : productBadge({ status: state.status, isAvailable: true });
     return (
-      <div className="flex items-start gap-s24">
-        <section className={`${card} w-[360px] shrink-0`} aria-labelledby="notes-product">
+      <div className="flex items-start gap-s24 max-lg:flex-col max-lg:items-stretch">
+        <section className={`${card} w-[360px] shrink-0 max-lg:w-full`} aria-labelledby="notes-product">
           <h2 id="notes-product" className="text-h2 text-ink">{t('product')}</h2>
           {state.images[0]?.url ? (
             // eslint-disable-next-line @next/next/no-img-element -- the API's public CDN URL, shown as is

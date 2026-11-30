@@ -15,6 +15,7 @@ import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
 import { Link } from '@/i18n/navigation';
 import { PERMISSION_DENIED, ApiError, panelFetch } from '@/lib/panel-fetch';
+import { mobileCard, mobileCardCell } from '@/components/ui/data-table';
 import { cn } from '@/lib/utils';
 import { fieldErrors, loadAll, uploadImage } from './client';
 import { CATEGORY_IMAGE_MAX, bySortOrder, IMAGE_TYPES, type RefItem } from './types';
@@ -139,13 +140,13 @@ function CategoryTable({
     onMove(next);
   };
   const cell = 'flex shrink-0 items-center px-s8';
-  const row = 'flex h-16 items-center border-b border-line px-s24';
+  const row = cn('flex h-16 items-center border-b border-line px-s24', mobileCard);
   const col = (i: number) => ({ width: COLS[i], flexGrow: i === 0 ? 1 : 0 }); // the name column takes the spare width
   const heads = [t('cols.category'), t('cols.slug'), t('cols.products'), t('cols.order'), t('cols.status')];
   return (
     <div className="w-full overflow-hidden rounded-md border border-line bg-paper" aria-busy={!rows}>
       <div role="table" aria-label={t('title')}>
-        <div role="row" className="flex h-12 items-center bg-sand px-s24">
+        <div role="row" className="flex h-12 items-center bg-sand px-s24 max-lg:hidden">
           {heads.map((h, i) => (
             <div key={h} role="columnheader" className={cn(cell, 'text-label-m text-ink')} style={col(i)}>{h}</div>
           ))}
@@ -155,9 +156,9 @@ function CategoryTable({
           ? Array.from({ length: 7 }, (_, i) => (
               <div key={i} role="row" className={row}>
                 {[70, 87, 86, 66, 106].map((w, j) => (
-                  <div key={j} role="cell" className={cell} style={col(j)}><Skeleton style={{ width: w }} /></div>
+                  <div key={j} role="cell" className={cn(cell, mobileCardCell)} style={col(j)}><Skeleton style={{ width: w }} /></div>
                 ))}
-                <div role="cell" className={cn(cell, 'w-[52px]')} />
+                <div role="cell" className={cn(cell, 'w-[52px] max-lg:hidden')} />
               </div>
             ))
           : rows.map((x, i) => (
@@ -170,7 +171,7 @@ function CategoryTable({
                 onDrop={() => dragged.current !== null && move(dragged.current, i)}
                 className={cn(row, 'text-body-m text-ink', reorder && 'cursor-grab bg-paper')}
               >
-                <div role="cell" className={cn(cell, 'gap-s12 text-label-m')} style={col(0)}>
+                <div role="cell" className={cn(cell, mobileCardCell, 'gap-s12 text-label-m max-lg:pe-[48px]')} style={col(0)}>
                   {reorder && <DotsSixVertical size={20} aria-hidden className="text-ink-2" />}
                   {x.imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element -- the API's public CDN URL, shown as is
@@ -180,14 +181,14 @@ function CategoryTable({
                   )}
                   {nameOf(x)}
                 </div>
-                <div role="cell" className={cell} style={col(1)} dir="ltr">{x.name.en}</div>
+                <div role="cell" data-label={heads[1]} className={cn(cell, mobileCardCell)} style={col(1)} dir="ltr">{x.name.en}</div>
                 {/* shortcut: no product count on a list entry, API gap: shown as a dash (#51). */}
-                <div role="cell" className={cell} style={col(2)}>—</div>
-                <div role="cell" className={cell} style={col(3)}>{reorder ? i + 1 : x.sortOrder}</div>
-                <div role="cell" className={cell} style={col(4)}>
+                <div role="cell" data-label={heads[2]} className={cn(cell, mobileCardCell)} style={col(2)}>—</div>
+                <div role="cell" data-label={heads[3]} className={cn(cell, mobileCardCell)} style={col(3)}>{reorder ? i + 1 : x.sortOrder}</div>
+                <div role="cell" data-label={heads[4]} className={cn(cell, mobileCardCell)} style={col(4)}>
                   <Badge type={x.isActive ? 'success' : 'neutral'}>{t(x.isActive ? 'visible' : 'hidden')}</Badge>
                 </div>
-                <div role="cell" className={cn(cell, 'w-[52px] gap-s4')}>
+                <div role="cell" className={cn(cell, 'w-[52px] gap-s4 max-lg:absolute max-lg:end-s8 max-lg:top-s8 max-lg:h-10')}>
                   {reorder ? (
                     // Keyboard and screen reader way to reorder, besides dragging.
                     <>
@@ -329,7 +330,7 @@ function CategoryDialog({
           }}
         />
       </div>
-      <div className="grid grid-cols-2 gap-s24">
+      <div className="grid grid-cols-2 gap-s24 max-md:grid-cols-1">
         <InputField label={t('nameAr')} hint={t('nameArHint')} value={editing.ar} maxLength={100} error={errors.ar} onChange={(e) => onChange({ ...editing, ar: e.target.value })} />
         <InputField label={t('nameEn')} hint={t('nameEnHint')} value={editing.en} maxLength={100} dir="ltr" error={errors.en} onChange={(e) => onChange({ ...editing, en: e.target.value })} />
       </div>

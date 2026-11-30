@@ -120,9 +120,10 @@ export function PauseSwitch() {
   const [open, setOpen] = useState(false);
   if (!paused) return null;
   return (
-    <div className="flex items-center gap-s12">
-      {paused.isPaused && <Badge type="warning" size="M">{t('badgePaused')}</Badge>}
-      <Switch label={t('headerSwitch')} checked={paused.isPaused} onChange={() => setOpen(true)} />
+    <div className="flex items-center gap-s8 whitespace-nowrap md:gap-s12">
+      {/* Below 640px the banner under the top bar says it. */}
+      {paused.isPaused && <span className="max-sm:hidden"><Badge type="warning" size="M">{t('badgePaused')}</Badge></span>}
+      <Switch hideLabel="mobile" label={t('headerSwitch')} checked={paused.isPaused} onChange={() => setOpen(true)} />
       <PauseDialog
         open={open}
         onOpenChange={setOpen}

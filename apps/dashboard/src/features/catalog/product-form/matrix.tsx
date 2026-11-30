@@ -45,7 +45,7 @@ export function Matrix({
 
   return (
     <>
-      <div role="table" aria-label={t('matrix.title')} className="flex flex-col gap-s8">
+      <div role="table" aria-label={t('matrix.title')} className="flex max-w-full flex-col gap-s8 overflow-x-auto">
         <div role="row" className="flex h-11 items-center">
           <span role="columnheader" className="w-[172px] shrink-0" />
           {PACKAGINGS.map((k) => (

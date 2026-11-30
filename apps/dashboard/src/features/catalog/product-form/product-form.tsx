@@ -157,15 +157,15 @@ export function ProductForm({ product, options, upload, setRule, actions, delete
     >
       <fieldset disabled={readOnly} className="contents">
       <FormSection title={t('basics.title')} body={t('basics.body')} invalid={invalid('basics')}>
-        <div className="grid grid-cols-2 gap-s24">
+        <div className="grid grid-cols-2 gap-s24 max-md:grid-cols-1">
           <InputField label={t('basics.nameAr')} hint={t('basics.nameHint')} placeholder={t('placeholder')} maxLength={100} value={s.nameAr} error={message('name.ar')} onChange={(e) => set({ nameAr: e.target.value }, ['name.ar'])} />
           <InputField label={t('basics.nameEn')} hint={t('basics.nameHint')} placeholder={t('placeholder')} maxLength={100} dir="ltr" value={s.nameEn} error={message('name.en')} onChange={(e) => set({ nameEn: e.target.value }, ['name.en'])} />
         </div>
-        <div className="grid grid-cols-2 gap-s24">
+        <div className="grid grid-cols-2 gap-s24 max-md:grid-cols-1">
           <InputField label={t('basics.descAr')} hint={t('basics.descHint')} placeholder={t('placeholder')} maxLength={1000} value={s.descAr} error={message('description.ar')} onChange={(e) => set({ descAr: e.target.value }, ['description.ar'])} />
           <InputField label={t('basics.descEn')} hint={t('basics.descHint')} placeholder={t('placeholder')} maxLength={1000} dir="ltr" value={s.descEn} error={message('description.en')} onChange={(e) => set({ descEn: e.target.value }, ['description.en'])} />
         </div>
-        <div className="grid grid-cols-2 gap-s24">
+        <div className="grid grid-cols-2 gap-s24 max-md:grid-cols-1">
           <SelectField label={t('basics.category')} hint={t('basics.categoryHint')} error={message('categoryId')} value={s.categoryId} onChange={(v) => set({ categoryId: v }, ['categoryId'])}>
             <option value="">{t('choose')}</option>
             {categories.map((c) => <option key={c.id} value={c.id}>{name(c.name)}</option>)}
@@ -186,11 +186,11 @@ export function ProductForm({ product, options, upload, setRule, actions, delete
           const patch = (p: Partial<typeof r>, field: string) => set({ sizes: s.sizes.map((x) => (x.key === r.key ? { ...x, ...p } : x)) }, [`sizes.${i}.${field}`]);
           const n = i + 1;
           return (
-            <div key={r.key} className="flex items-center gap-s12">
-              <SmallInput label={t('sizes.tagAr', { n })} placeholder={t('sizes.tagArPlaceholder')} value={r.tagAr} error={message(`sizes.${i}.tag.ar`)} onChange={(v) => patch({ tagAr: v }, 'tag')} className="w-[150px]" />
-              <SmallInput label={t('sizes.tagEn', { n })} placeholder={t('sizes.tagEnPlaceholder')} value={r.tagEn} error={message(`sizes.${i}.tag.en`)} onChange={(v) => patch({ tagEn: v }, 'tag')} className="w-[150px]" dir="ltr" />
-              <SmallInput label={t('sizes.grams', { n })} placeholder={t('sizes.gramsPlaceholder')} suffix={t('sizes.gramsUnit')} inputMode="numeric" value={r.grams} error={message(`sizes.${i}.approxWeightGrams`)} onChange={(v) => patch({ grams: v }, 'approxWeightGrams')} className="w-[150px]" />
-              <SmallInput label={t('sizes.price', { n })} placeholder="0.00" suffix={t('sar')} inputMode="decimal" value={r.price} error={message(`sizes.${i}.priceHalalas`)} onChange={(v) => patch({ price: v }, 'priceHalalas')} className="w-[170px]" />
+            <div key={r.key} className="flex flex-wrap items-center gap-s12">
+              <SmallInput label={t('sizes.tagAr', { n })} placeholder={t('sizes.tagArPlaceholder')} value={r.tagAr} error={message(`sizes.${i}.tag.ar`)} onChange={(v) => patch({ tagAr: v }, 'tag')} className="w-[150px] max-lg:w-[calc(50%-6px)]" />
+              <SmallInput label={t('sizes.tagEn', { n })} placeholder={t('sizes.tagEnPlaceholder')} value={r.tagEn} error={message(`sizes.${i}.tag.en`)} onChange={(v) => patch({ tagEn: v }, 'tag')} className="w-[150px] max-lg:w-[calc(50%-6px)]" dir="ltr" />
+              <SmallInput label={t('sizes.grams', { n })} placeholder={t('sizes.gramsPlaceholder')} suffix={t('sizes.gramsUnit')} inputMode="numeric" value={r.grams} error={message(`sizes.${i}.approxWeightGrams`)} onChange={(v) => patch({ grams: v }, 'approxWeightGrams')} className="w-[150px] max-lg:w-[calc(50%-6px)]" />
+              <SmallInput label={t('sizes.price', { n })} placeholder="0.00" suffix={t('sar')} inputMode="decimal" value={r.price} error={message(`sizes.${i}.priceHalalas`)} onChange={(v) => patch({ price: v }, 'priceHalalas')} className="w-[170px] max-lg:w-[calc(50%-6px)]" />
               {/* A live size's own availability (PATCH …/availability `sizes`, at once, no review); a new size starts available. */}
               {r.available !== null && <Switch hideLabel label={t('sizes.available', { n })} checked={r.available} onChange={(available) => patch({ available }, 'isAvailable')} />}
               <button type="button" aria-label={t('sizes.remove', { n })} onClick={() => set({ sizes: s.sizes.filter((x) => x.key !== r.key) }, ['sizes'])} className="flex size-9 items-center justify-center text-ink-2">
@@ -218,7 +218,7 @@ export function ProductForm({ product, options, upload, setRule, actions, delete
         </div>
         {s.cuts.map((c, i) => (
           <div key={c.id} className="flex items-center gap-s12">
-            <span className="w-[150px] text-body-m text-ink">{name(options.cuttingStyles.find((x) => x.id === c.id)?.name)}</span>
+            <span className="w-[150px] text-body-m max-md:w-auto max-md:flex-1 text-ink">{name(options.cuttingStyles.find((x) => x.id === c.id)?.name)}</span>
             <SmallInput
               label={t('cuts.extra', { name: name(options.cuttingStyles.find((x) => x.id === c.id)?.name) })}
               placeholder={t('free')}
@@ -290,7 +290,7 @@ export function ProductForm({ product, options, upload, setRule, actions, delete
         {message('fulfilment') && <p role="alert" className="text-body-m text-danger">{message('fulfilment')}</p>}
         {/* shortcut: API gap, no order type (slaughtered on order), minimum quantity or preparation time on a product; shown disabled (#69). */}
         <Switch label={t('fulfilment.onOrder')} checked={false} onChange={() => {}} disabled />
-        <div className="grid grid-cols-2 gap-s24">
+        <div className="grid grid-cols-2 gap-s24 max-md:grid-cols-1">
           <InputField label={t('fulfilment.prep')} hint={t('fulfilment.prepHint')} placeholder={t('placeholder')} disabled />
           <InputField label={t('fulfilment.minQty')} hint={t('fulfilment.minQtyHint')} placeholder={t('placeholder')} disabled />
         </div>
@@ -302,7 +302,7 @@ export function ProductForm({ product, options, upload, setRule, actions, delete
         <div className="flex flex-wrap gap-s8">
           {(['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const).map((d) => <Chip key={d} disabled>{t(`availability.days.${d}`)}</Chip>)}
         </div>
-        <div className="grid grid-cols-2 gap-s24">
+        <div className="grid grid-cols-2 gap-s24 max-md:grid-cols-1">
           <InputField label={t('availability.daily')} hint={t('availability.dailyHint')} placeholder={t('placeholder')} disabled />
           <InputField label={t('availability.pause')} hint={t('availability.pauseHint')} placeholder={t('placeholder')} disabled />
         </div>
@@ -311,8 +311,8 @@ export function ProductForm({ product, options, upload, setRule, actions, delete
       </fieldset>
       {notice}
       {!readOnly && (
-        <div className="flex items-center justify-between gap-s12 rounded-md border border-line bg-paper px-s24 py-s16">
-          <div className="flex gap-s12">
+        <div className="flex flex-wrap items-center justify-between gap-s12 rounded-md border border-line bg-paper px-s24 py-s16 max-md:px-s16">
+          <div className="flex flex-wrap gap-s12">
             {actions.map((a) => (
               <Button key={a.intent} type={a.variant === 'primary' ? 'submit' : 'button'} variant={a.variant} loading={busy === a.intent} disabled={busy !== null && busy !== a.intent} onClick={a.variant === 'primary' ? undefined : () => !busy && void submit(a.intent)}>
                 {a.label}
