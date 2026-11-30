@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { LocalizedTextResponseDto } from '@common/dto/localized-text-response.dto';
 import { PAYMENT_METHOD_NAMES } from '@modules/payments';
 import { FULFILMENT_METHODS } from '../../domain/fulfilment-methods.constants';
@@ -81,27 +81,27 @@ export class OrderSummaryResponseDto {
   })
   totalHalalas!: number;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: String,
     nullable: true,
     example: 'https://media.example.com/p/naimi.webp',
     description:
-      'The picture of the row: the first line’s product image as ordered, else the store logo as it was when the order was placed, else null (show a placeholder).',
+      'The picture of the row: the first line’s product image as ordered, else the store logo as it was when the order was placed, else null (show a placeholder). Always sent by the API; optional in the schema only so clients built before it still compile.',
   })
   imageUrl!: string | null;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: 'integer',
     example: 4,
     description:
-      'How many lines the order has (lines, not the sum of their quantities); `itemCount` minus the length of `itemNames` is the "+N more".',
+      'How many lines the order has (lines, not the sum of their quantities); `itemCount` minus the length of `itemNames` is the "+N more". Always sent by the API; optional in the schema only so clients built before it still compile.',
   })
   itemCount!: number;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: [LocalizedTextResponseDto],
     description:
-      'The product names of the first lines as ordered, in order, at most 3 (e.g. "نعيمي، حري +2").',
+      'The product names of the first lines as ordered, in order, at most 3 (e.g. "نعيمي، حري +2"). Always sent by the API; optional in the schema only so clients built before it still compile.',
   })
   itemNames!: LocalizedTextResponseDto[];
 

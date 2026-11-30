@@ -27,7 +27,7 @@ Not in Sprint 3: customer cancellation and admin cancellation/refund (CAN-API-1,
 
 `OrderResponseDto` is the same for the customer app and the dashboard; lists use `OrderSummaryResponseDto` (its first fields).
 
-- **List rows** (`OrderSummaryResponseDto`, customer, vendor and admin lists): `imageUrl` is the row's picture (the first line's product image as ordered, else the store logo when the order was placed, else null: show a placeholder); `itemNames` the names of the first lines (at most 3, in order) and `itemCount` the number of lines, so `itemCount - itemNames.length` is the "+N" ("نعيمي، حري +2").
+- **List rows** (`OrderSummaryResponseDto`, customer, vendor and admin lists): `imageUrl` is the row's picture (the first line's product image as ordered, else the store logo when the order was placed, else null: show a placeholder); `itemNames` the names of the first lines (at most 3, in order) and `itemCount` the number of lines, so `itemCount - itemNames.length` is the "+N" ("نعيمي، حري +2"). The API always sends all three; the schema marks them optional only so clients built before them compile.
 
 - **Number** `JZ-YYMMDD-XXXX`: the Riyadh date it was placed and a 4-digit sequence of that day.
 - **Status:** `pending_payment`, `new` (cash on delivery waiting for review), `confirmed`, `preparing`, `ready`, `picked_up`, `out_for_delivery`, `delivered`, `collected` (pickup), `cancelled`, `delivery_failed`, `returned`.
