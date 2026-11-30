@@ -45,11 +45,11 @@ class OrderSummaryResponseDto {
 
     required  this.totalHalalas,
 
-    required  this.imageUrl,
+     this.imageUrl,
 
-    required  this.itemCount,
+     this.itemCount,
 
-    required  this.itemNames,
+     this.itemNames,
 
     required  this.createdAt,
   });
@@ -188,12 +188,12 @@ class OrderSummaryResponseDto {
 
 
 
-      /// The picture of the row: the first line’s product image as ordered, else the store logo as it was when the order was placed, else null (show a placeholder).
+      /// The picture of the row: the first line’s product image as ordered, else the store logo as it was when the order was placed, else null (show a placeholder). Always sent by the API; optional in the schema only so clients built before it still compile.
   @JsonKey(
     
     name: r'imageUrl',
-    required: true,
-    includeIfNull: true,
+    required: false,
+    includeIfNull: false,
   )
 
 
@@ -201,29 +201,29 @@ class OrderSummaryResponseDto {
 
 
 
-      /// How many lines the order has (lines, not the sum of their quantities); `itemCount` minus the length of `itemNames` is the \"+N more\".
+      /// How many lines the order has (lines, not the sum of their quantities); `itemCount` minus the length of `itemNames` is the \"+N more\". Always sent by the API; optional in the schema only so clients built before it still compile.
   @JsonKey(
     
     name: r'itemCount',
-    required: true,
+    required: false,
     includeIfNull: false,
   )
 
 
-  final int itemCount;
+  final int? itemCount;
 
 
 
-      /// The product names of the first lines as ordered, in order, at most 3 (e.g. \"نعيمي، حري +2\").
+      /// The product names of the first lines as ordered, in order, at most 3 (e.g. \"نعيمي، حري +2\"). Always sent by the API; optional in the schema only so clients built before it still compile.
   @JsonKey(
     
     name: r'itemNames',
-    required: true,
+    required: false,
     includeIfNull: false,
   )
 
 
-  final List<LocalizedTextResponseDto> itemNames;
+  final List<LocalizedTextResponseDto>? itemNames;
 
 
 
