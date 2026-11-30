@@ -75,4 +75,7 @@ export const ERROR_STATUSES: Readonly<Record<ErrorCode, number>> = {
   [ErrorCode.PAYMENT_IN_PROGRESS]: 409,
   [ErrorCode.IDEMPOTENCY_KEY_REUSED]: 422,
   [ErrorCode.ORDER_TRANSITION_NOT_ALLOWED]: 409,
+  [ErrorCode.STORY_ORDER_NOT_DELIVERED]: 409,
+  [ErrorCode.STORY_ALREADY_EXISTS]: 409,
+  [ErrorCode.STORY_ALREADY_REVIEWED]: 409,
 };

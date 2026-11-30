@@ -75,6 +75,7 @@ The storage must accept the browser's origin (CORS on the bucket). Locally, MinI
 | Purpose | Who uploads it (endpoint) | Types | Max size | Visibility | Used in |
 |---|---|---|---|---|---|
 | `vendor.document` | customer (`POST /v1/customer/media/uploads`) | `application/pdf`, `image/jpeg`, `image/png` | 10 MiB | private | a vendor application's `documents[].mediaId` |
+| `stories.media` | customer (`POST /v1/customer/media/uploads`) | `image/jpeg`, `image/png`, `image/webp`, `video/mp4` | 30 MiB | public | a pickup story's `mediaId` ([stories.md](stories.md)) |
 | `vendor.logo` | vendor (`POST /v1/vendor/media/uploads`), admin (`POST /v1/admin/media/uploads`) | `image/jpeg`, `image/png`, `image/webp` | 2 MiB | public | the vendor profile's `logoMediaId` |
 | `vendor.cover` | vendor (`POST /v1/vendor/media/uploads`), admin (`POST /v1/admin/media/uploads`) | `image/jpeg`, `image/png`, `image/webp` | 2 MiB | public | the vendor profile's `coverMediaId` |
 | `catalog.category-image` | admin (`POST /v1/admin/media/uploads`) | `image/jpeg`, `image/png`, `image/webp` | 2 MiB | public | a category's `imageMediaId` |

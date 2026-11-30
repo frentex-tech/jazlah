@@ -180,4 +180,10 @@ export enum ErrorCode {
   IDEMPOTENCY_KEY_REUSED = 'IDEMPOTENCY_KEY_REUSED',
   /** The order cannot move to that status now, or not by this caller. Details: `{ from, to }`. Reload the order. */
   ORDER_TRANSITION_NOT_ALLOWED = 'ORDER_TRANSITION_NOT_ALLOWED',
+  /** A story can be posted only for an order the customer has received (delivered or collected). Details: `{ status }`, the order's status now. */
+  STORY_ORDER_NOT_DELIVERED = 'STORY_ORDER_NOT_DELIVERED',
+  /** This order already has a story: one story per order. */
+  STORY_ALREADY_EXISTS = 'STORY_ALREADY_EXISTS',
+  /** The story was already approved or rejected. Reload the queue. */
+  STORY_ALREADY_REVIEWED = 'STORY_ALREADY_REVIEWED',
 }

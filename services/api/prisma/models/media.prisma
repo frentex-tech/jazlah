@@ -82,6 +82,7 @@ model Media {
   vendorApplicationDocuments VendorApplicationDocument[]
   productImages              ProductImage[]
   categoryImages             Category[]
+  stories                    Story[]
 
   @@unique([bucket, objectKey], map: "media_bucket_object_key_key")
   @@index([status, expiresAt])

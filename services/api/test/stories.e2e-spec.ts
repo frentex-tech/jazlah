@@ -1,0 +1,367 @@
+import type { INestApplication } from '@nestjs/common';
+import type { App } from 'supertest/types';
+import type { ErrorResponseBody } from '@common/filters/error-response-body.interface';
+import { PrismaService } from '@infra/database/prisma.service';
+import { SMS_PORTS } from '@integrations/sms';
+import { FakeSmsProvider } from '@integrations/sms/testing';
+import { STORAGE_PORT } from '@integrations/storage';
+import { FakeStorageProvider } from '@integrations/storage/testing';
+import { CatalogJourney, type CatalogOptions } from './support/catalog-journey';
+import { CheckoutSteps, type PlacedOrderBody } from './support/checkout-steps';
+import { createHttpApp } from './support/create-http-app';
+import { VendorJourney, type TestUser } from './support/vendor-journey';
+
+type StoryBody = {
+  id: string;
+  status: string;
+  mediaKind: string;
+  mediaUrl: string | null;
+  authorName: string;
+  caption: string | null;
+  orderId: string | null;
+  orderNumber: string | null;
+  rejectionReason: string | null;
+  reviewedAt: string | null;
+  vendor: { id: string; name: { ar: string; en: string } } | null;
+  createdAt: string;
+};
+type StoryPage = { items: StoryBody[]; nextCursor: string | null };
+
+const UNKNOWN_ID = '7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b';
+
+/**
+ * Pickup stories end to end (PLD-DES-1): a customer uploads a `stories.media` file and
+ * posts it for a collected order, the refusals (an order not received, a second story,
+ * another's order or file), the admin review queue, approve and reject (audited), the
+ * public feed of approved stories only, and the audiences of each route. Orders are
+ * real: placed for pickup, then moved by the admin to `collected`.
+ */
+describe('Stories (e2e)', () => {
+  let app: INestApplication<App>;
+  let prisma: PrismaService;
+  let vendors: VendorJourney;
+  let catalog: CatalogJourney;
+  let checkout: CheckoutSteps;
+  let admin: TestUser;
+  let vendorId: string;
+  let options: CatalogOptions;
+  let productId: string;
+
+  beforeAll(async () => {
+    const sms = new FakeSmsProvider();
+    const storage = new FakeStorageProvider();
+    app = await createHttpApp({
+      overrides: [
+        { provide: SMS_PORTS, useValue: [sms] },
+        { provide: STORAGE_PORT, useValue: storage },
+      ],
+    });
+    prisma = app.get(PrismaService);
+    vendors = new VendorJourney(app, sms, storage);
+    catalog = new CatalogJourney(app, vendors);
+    checkout = new CheckoutSteps(vendors, catalog);
+    const vendor = await vendors.approvedVendor('stories-vendor');
+    admin = vendor.admin;
+    vendorId = vendor.vendorId;
+    options = await catalog.options(admin);
+    productId = await catalog.published(vendor.owner, admin, options);
+  });
+
+  afterAll(async () => {
+    if (app === undefined) {
+      return;
+    }
+    // Stories restrict their order, customer, store and file.
+    const stories = await prisma.story.findMany({
+      where: { vendorId },
+      select: { id: true },
+    });
+    const storyIds = stories.map((story) => story.id);
+    await prisma.auditLog.deleteMany({ where: { entityId: { in: storyIds } } });
+    await prisma.story.deleteMany({ where: { id: { in: storyIds } } });
+    const orders = await prisma.order.findMany({
+      where: { vendorId },
+      select: { id: true },
+    });
+    await prisma.auditLog.deleteMany({
+      where: { entityId: { in: orders.map((order) => order.id) } },
+    });
+    await prisma.order.deleteMany({ where: { vendorId } });
+    await catalog.cleanUp();
+    await vendors.cleanUp();
+    await app.close();
+  });
+
+  const bearer = (user: TestUser): [string, string] => [
+    'Authorization',
+    `Bearer ${user.accessToken}`,
+  ];
+  const codeOf = (body: unknown) => (body as ErrorResponseBody).code;
+
+  /** A named customer with a pickup order of the product, moved by the admin up to `until`. */
+  async function orderOf(
+    label: string,
+    until: 'new' | 'ready' | 'collected' = 'collected',
+  ): Promise<{ user: TestUser; orderId: string; number: string }> {
+    const user = await checkout.namedCustomer(label);
+    await checkout.addToCart(user, productId, options, 1);
+    await checkout.choosePickupDay(user);
+    const { order } = (await checkout.place(user).expect(201))
+      .body as PlacedOrderBody;
+    const steps = { new: [], ready: ['confirmed', 'preparing', 'ready'] };
+    for (const to of until === 'collected'
+      ? [...steps.ready, 'collected']
+      : steps[until]) {
+      await catalog.http
+        .post(`/v1/admin/orders/${order.id}/transition`)
+        .set(...bearer(admin))
+        .send({ to })
+        .expect(200);
+    }
+    return { user, orderId: order.id, number: order.number };
+  }
+
+  const photoOf = (user: TestUser) =>
+    vendors.uploadedFile(user, 'customer', 'stories.media', 'png');
+
+  const post = (user: TestUser, body: object) =>
+    catalog.http
+      .post('/v1/customer/stories')
+      .set(...bearer(user))
+      .send(body);
+
+  const review = (id: string, action: 'approve' | 'reject', body = {}) =>
+    catalog.http
+      .post(`/v1/admin/stories/${id}/${action}`)
+      .set(...bearer(admin))
+      .send(body);
+
+  async function publicIds(): Promise<string[]> {
+    const page = (
+      await catalog.http.get('/v1/public/stories?limit=50').expect(200)
+    ).body as StoryPage;
+    return page.items.map((story) => story.id);
+  }
+
+  it('uploads a photo and posts it for a collected order: pending, with the first name, the order and the store', async () => {
+    const { user, orderId, number } = await orderOf('stories-post');
+    const mediaId = await photoOf(user);
+
+    const res = await post(user, {
+      orderId,
+      mediaId,
+      caption: '  مفطح العزيمة وصل طازج  ',
+    }).expect(201);
+
+    const story = res.body as StoryBody;
+    expect(story).toMatchObject({
+      status: 'pending',
+      mediaKind: 'photo',
+      caption: 'مفطح العزيمة وصل طازج',
+      orderId,
+      orderNumber: number,
+      rejectionReason: null,
+      reviewedAt: null,
+      vendor: { id: vendorId },
+    });
+    expect(story.authorName).not.toContain(' ');
+    expect(story.mediaUrl).toMatch(/^https?:\/\//);
+    const mine = (
+      await catalog.http
+        .get('/v1/customer/stories')
+        .set(...bearer(user))
+        .expect(200)
+    ).body as StoryPage;
+    expect(mine.items.map((item) => item.id)).toEqual([story.id]);
+    expect(await publicIds()).not.toContain(story.id);
+  });
+
+  it('posts an MP4 video as a video story, without a caption', async () => {
+    const { user, orderId } = await orderOf('stories-video');
+    const mediaId = await vendors.uploadedFile(
+      user,
+      'customer',
+      'stories.media',
+      'mp4',
+    );
+
+    const res = await post(user, { orderId, mediaId, caption: ' ' }).expect(
+      201,
+    );
+
+    expect(res.body as StoryBody).toMatchObject({
+      mediaKind: 'video',
+      caption: null,
+    });
+  });
+
+  it('refuses an order not received yet (STORY_ORDER_NOT_DELIVERED) and a second story of the order (STORY_ALREADY_EXISTS)', async () => {
+    const pending = await orderOf('stories-not-delivered', 'ready');
+    const media = await photoOf(pending.user);
+    const refused = await post(pending.user, {
+      orderId: pending.orderId,
+      mediaId: media,
+    }).expect(409);
+    expect(refused.body as ErrorResponseBody).toMatchObject({
+      code: 'STORY_ORDER_NOT_DELIVERED',
+      details: { status: 'ready' },
+    });
+
+    const { user, orderId } = await orderOf('stories-duplicate');
+    const first = await photoOf(user);
+    const second = await photoOf(user);
+    await post(user, { orderId, mediaId: first }).expect(201);
+    const again = await post(user, { orderId, mediaId: second }).expect(409);
+    expect(codeOf(again.body)).toBe('STORY_ALREADY_EXISTS');
+  });
+
+  it('answers NOT_FOUND for another customer’s order and MEDIA_NOT_FOUND for another’s file or purpose, VALIDATION_FAILED for bad input', async () => {
+    const owner = await orderOf('stories-owner');
+    const stranger = await orderOf('stories-stranger');
+    const strangerFile = await photoOf(stranger.user);
+
+    const notMine = await post(stranger.user, {
+      orderId: owner.orderId,
+      mediaId: strangerFile,
+    }).expect(404);
+    expect(codeOf(notMine.body)).toBe('NOT_FOUND');
+    const theirFile = await post(owner.user, {
+      orderId: owner.orderId,
+      mediaId: strangerFile,
+    }).expect(404);
+    expect(codeOf(theirFile.body)).toBe('MEDIA_NOT_FOUND');
+    const document = await vendors.uploadedFile(
+      owner.user,
+      'customer',
+      'vendor.document',
+      'pdf',
+    );
+    const wrongPurpose = await post(owner.user, {
+      orderId: owner.orderId,
+      mediaId: document,
+    }).expect(404);
+    expect(codeOf(wrongPurpose.body)).toBe('MEDIA_NOT_FOUND');
+    const invalid = await post(owner.user, {
+      orderId: 'not-a-uuid',
+      mediaId: strangerFile,
+      caption: 'x'.repeat(301),
+    }).expect(400);
+    expect(codeOf(invalid.body)).toBe('VALIDATION_FAILED');
+  });
+
+  it('lets an admin approve and reject from the queue, audited; the feed shows approved stories only', async () => {
+    const a = await orderOf('stories-approve');
+    const b = await orderOf('stories-reject');
+    const approved = (
+      await post(a.user, {
+        orderId: a.orderId,
+        mediaId: await photoOf(a.user),
+      }).expect(201)
+    ).body as StoryBody;
+    const rejected = (
+      await post(b.user, {
+        orderId: b.orderId,
+        mediaId: await photoOf(b.user),
+      }).expect(201)
+    ).body as StoryBody;
+
+    const queue = (
+      await catalog.http
+        .get('/v1/admin/stories?status=pending&limit=50')
+        .set(...bearer(admin))
+        .expect(200)
+    ).body as StoryPage;
+    expect(queue.items.map((item) => item.id)).toEqual(
+      expect.arrayContaining([approved.id, rejected.id]),
+    );
+    expect(queue.items.every((item) => item.status === 'pending')).toBe(true);
+
+    const yes = (await review(approved.id, 'approve').expect(200))
+      .body as StoryBody;
+    expect(yes.status).toBe('approved');
+    expect(yes.reviewedAt).not.toBeNull();
+    const no = (
+      await review(rejected.id, 'reject', {
+        reason: 'الصورة غير واضحة',
+      }).expect(200)
+    ).body as StoryBody;
+    expect(no).toMatchObject({
+      status: 'rejected',
+      rejectionReason: 'الصورة غير واضحة',
+    });
+    expect(
+      codeOf(
+        (await review(approved.id, 'reject', { reason: 'لا' }).expect(409))
+          .body,
+      ),
+    ).toBe('STORY_ALREADY_REVIEWED');
+    expect(codeOf((await review(UNKNOWN_ID, 'approve').expect(404)).body)).toBe(
+      'NOT_FOUND',
+    );
+    expect(
+      codeOf((await review(rejected.id, 'reject', {}).expect(400)).body),
+    ).toBe('VALIDATION_FAILED');
+    expect(
+      await prisma.auditLog.findMany({
+        where: { entityId: { in: [approved.id, rejected.id] } },
+        select: { action: true, actorId: true, entityId: true },
+        orderBy: { action: 'asc' },
+      }),
+    ).toEqual([
+      {
+        action: 'stories.story.approved',
+        actorId: admin.userId,
+        entityId: approved.id,
+      },
+      {
+        action: 'stories.story.rejected',
+        actorId: admin.userId,
+        entityId: rejected.id,
+      },
+    ]);
+
+    const feed = await publicIds();
+    expect(feed).toContain(approved.id);
+    expect(feed).not.toContain(rejected.id);
+    const publicStory = (
+      (await catalog.http.get('/v1/public/stories?limit=50').expect(200))
+        .body as { items: Record<string, unknown>[] }
+    ).items.find((item) => item['id'] === approved.id);
+    expect(Object.keys(publicStory ?? {}).sort()).toEqual([
+      'authorName',
+      'caption',
+      'createdAt',
+      'id',
+      'mediaKind',
+      'mediaUrl',
+      'vendor',
+    ]);
+    const mine = (
+      await catalog.http.get('/v1/customer/stories').set(...bearer(b.user))
+    ).body as StoryPage;
+    expect(mine.items[0]?.rejectionReason).toBe('الصورة غير واضحة');
+  });
+
+  it('keeps each route to its audience: 401 without a token, 403 with another audience’s', async () => {
+    const customer = await checkout.namedCustomer('stories-auth');
+
+    expect(
+      codeOf((await catalog.http.get('/v1/customer/stories').expect(401)).body),
+    ).toBe('UNAUTHORIZED');
+    await catalog.http.post('/v1/customer/stories').send({}).expect(401);
+    await catalog.http.get('/v1/admin/stories').expect(401);
+    await catalog.http
+      .get('/v1/admin/stories')
+      .set(...bearer(customer))
+      .expect(403);
+    await catalog.http
+      .post(`/v1/admin/stories/${UNKNOWN_ID}/approve`)
+      .set(...bearer(customer))
+      .expect(403);
+    await catalog.http
+      .get('/v1/customer/stories')
+      .set(...bearer(admin))
+      .expect(403);
+    await catalog.http.get('/v1/public/stories').expect(200);
+  });
+});

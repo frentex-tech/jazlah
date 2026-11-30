@@ -39,6 +39,7 @@ export async function countSeededTables(
     ['consent_records', await client.consentRecord.count()],
     ['coverage_zones', await client.coverageZone.count()],
     ['coupons', await client.coupon.count()],
+    ['stories', await client.story.count()],
     ['audit_logs', await client.auditLog.count()],
   ];
 }

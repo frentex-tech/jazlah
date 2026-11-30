@@ -32,6 +32,12 @@ export const UPLOAD_PURPOSES = {
     contentTypes: ['image/jpeg', 'image/png', 'image/webp'],
     maxSizeBytes: 2 * MEGABYTE,
   },
+  // A short pickup video fits in 30 MB; a photo is far smaller (one limit per purpose).
+  'stories.media': {
+    visibility: 'public',
+    contentTypes: ['image/jpeg', 'image/png', 'image/webp', 'video/mp4'],
+    maxSizeBytes: 30 * MEGABYTE,
+  },
   'vendor.document': {
     visibility: 'private',
     contentTypes: ['application/pdf', 'image/jpeg', 'image/png'],

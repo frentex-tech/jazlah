@@ -284,4 +284,16 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     ar: 'ما ينفع تغيّر حالة الطلب لهالخطوة، حدّث الصفحة',
     en: 'This order cannot be moved to that status.',
   },
+  [ErrorCode.STORY_ORDER_NOT_DELIVERED]: {
+    ar: 'تقدر تنشر قصتك بعد ما يوصلك الطلب',
+    en: 'You can post a story once your order has arrived.',
+  },
+  [ErrorCode.STORY_ALREADY_EXISTS]: {
+    ar: 'نشرت قصة لهالطلب من قبل',
+    en: 'You have already posted a story for this order.',
+  },
+  [ErrorCode.STORY_ALREADY_REVIEWED]: {
+    ar: 'القصة تمت مراجعتها من قبل، حدّث الصفحة',
+    en: 'This story has already been reviewed.',
+  },
 };
