@@ -3685,6 +3685,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'قصة {author}، {index} من {count}'**
   String storyOf(String author, int index, int count);
+
+  /// No description provided for @ordersItemsMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'{names} و{count} أخرى'**
+  String ordersItemsMore(String names, int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

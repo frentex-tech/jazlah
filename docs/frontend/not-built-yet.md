@@ -209,7 +209,7 @@ Real builds use the contract routes (#314, [orders.md](orders.md)) through the g
 | What the app needs | Screen | Today | Issue |
 |---|---|---|---|
 | The customer order list and detail routes | Orders tab; order detail | Wired (`OrderSummaryResponseDto`, `OrderResponseDto`: status, money, vendor phone and location, pickup point phone, payment, expires at); «اتصال بالمتجر» and «الاتجاهات» show with the phone and the point. The routes answer 501 until they land | ORD-API-3 #83 |
-| **For Kerolles:** the order summary carries no item names, image or window | Orders: card items line, thumbnail, «اليوم، 4:00 م» | On the card the items line is hidden, the thumbnail is the placeholder and the day has no time; the detail shows them | ORD-API-3 #83 |
+| **For Kerolles:** the order summary carries no delivery window | Orders: card «اليوم، 4:00 م» | The card's picture and item names come from the summary (#380); the day has no time; the detail shows it | ORD-API-3 #83 |
 | **For Kerolles:** support contacts (the store phone is there; the platform's support phone or WhatsApp is not) | Order detail: «تواصل مع الدعم» | Hidden | SCH-API-1 #68 |
 | A customer cancel route and «can cancel» | Order detail: «إلغاء الطلب» | Hidden | CAN-API-1 (Sprint 4) |
 | Complaints | Order detail: «الإبلاغ عن مشكلة» | Hidden | CMP (Sprint 5) |

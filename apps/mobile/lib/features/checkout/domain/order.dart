@@ -110,6 +110,9 @@ class Order {
     this.vendorPoint,
     this.cardLast4,
     this.expiresAt,
+    this.imageUrl,
+    this.itemNames = const [],
+    this.itemCount,
   });
 
   final String id;
@@ -160,6 +163,12 @@ class Order {
   /// While unpaid: when the order is cancelled (ORD-API-2, 15 minutes). UTC.
   final DateTime? expiresAt;
 
+  /// A list row's picture and items (`OrderSummaryResponseDto`): the first item's image, else the store logo;
+  /// up to three item names and how many items there are. A full order has [items] instead.
+  final String? imageUrl;
+  final List<LocalizedText> itemNames;
+  final int? itemCount;
+
   Order copyWith({String? status, String? paymentMethod, int? walletAmount}) => Order(
     id: id,
     number: number,
@@ -186,6 +195,9 @@ class Order {
     vendorPoint: vendorPoint,
     cardLast4: cardLast4,
     expiresAt: expiresAt,
+    imageUrl: imageUrl,
+    itemNames: itemNames,
+    itemCount: itemCount,
   );
 }
 
