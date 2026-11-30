@@ -40,6 +40,24 @@ Not in Sprint 3: customer cancellation and admin cancellation/refund (CAN-API-1,
 - **The customer:** `customer { id, name, phone }`; the phone is in full for admins and masked for the vendor.
 - **History:** `history [{ from, to, actorType, note, at }]`, oldest first. `refunds` is empty until Sprint 4.
 
+## Realtime order notifications (#362)
+
+The API's `/rt` socket.io namespace rides its own HTTP server: the handshake carries the caller's access token (the `Authorization` header or the `auth` payload — never the URL), verified exactly as the HTTP guard verifies it, and the server derives the one room the connection joins (`user:{id}`, `vendor:{id}`, `kitchen:{id}`, `admin:orders`) — a client never names a room, and the gateway handles no client message. A browser origin must be in `CORS_ORIGINS` exactly (non-browser clients send no `Origin`); with no list, every browser origin is refused.
+
+Two events, both hints to re-read through the authorized HTTP routes — never order objects, addresses or phones:
+
+| Event | Payload | Rooms |
+|---|---|---|
+| `order.created` | `{ orderId, vendorId }` | `vendor:{vendorId}`, `admin:orders` |
+| `order.updated` | `{ orderId, status, at }` | `vendor:{vendorId}`, `admin:orders`, `user:{userId}` |
+| `order.updated` on placement | `{ orderId }` | `user:{userId}` |
+
+Publication follows the commit (`EventPublisher`'s after-commit, dropped on a rollback), so a notification describes a saved change and a failed transition publishes nothing. Delivery is not guaranteed: consumers refetch on reconnect/resume. Dashboard lists and details use a serialized 15-second HTTP fallback; mobile lists and details poll every 30 seconds only while disconnected. Current-page rows and the existing table row count refresh together. Admin overview KPIs are not implemented by this task.
+
+See [realtime deployment requirements](../deploy/order-realtime.md) for origins, client configuration, proxy timeouts and the supported single-process topology.
+
+The dashboard's server keeps one socket per panel session (its staff access token; the browser holds no socket credential) and relays to the browser over the existing server-sent `/api/{admin,vendor}/orders/events` stream: `order.created` as the summary the board consumes, `order.updated` as the ids-only hint (empty: a reconnect or the stream's own open — re-read). The app's `OrderSocket` follows the sign-in session, re-reads on each hint and reconnects with the fresh token after a refresh.
+
 ## Paying
 
 - Place with `POST /v1/customer/orders`, header **`Idempotency-Key`** (a UUID made once per attempt; send it again on a retry of that attempt, with the same body, and the first success is answered again). The same key with a **different body** is `IDEMPOTENCY_KEY_REUSED` (422): make a new key. A refusal is not kept: fix it and send the same key.
@@ -91,5 +109,4 @@ Rename these when wiring; the document is the contract.
 - The vendor's weekly working hours (pickup's `VENDOR_CLOSED` uses them inside the API).
 - Support contacts (phone, WhatsApp) in the client settings, instructions on the pickup point, saved cards on the payment methods, and `canComplain` (complaints are Sprint 5).
 - The admin wallet credit takes an `Idempotency-Key` too: a double click credits once.
-- Realtime events: `order.created` (the list row) and `order.updated` (`{ id, status }`) come with ORD-API-3 over the socket; until then, poll.
 - A reschedule-days read and the Sprint 4 cancel, refund and reschedule routes.

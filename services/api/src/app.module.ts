@@ -8,6 +8,8 @@ import { EventBusModule } from '@infra/event-bus/event-bus.module';
 import { HealthModule } from '@infra/health/health.module';
 import { LoggerModule } from '@infra/logger/logger.module';
 import { QueueModule } from '@infra/queue/queue.module';
+import { RealtimeGateway } from '@infra/realtime/realtime.gateway';
+import { RealtimeModule } from '@infra/realtime/realtime.module';
 import { RateLimitModule } from '@infra/rate-limit/rate-limit.module';
 import { RedisModule } from '@infra/redis/redis.module';
 import { AuthModule } from '@modules/auth';
@@ -35,6 +37,7 @@ import { StoriesModule } from '@modules/stories';
     RedisModule,
     QueueModule,
     EventBusModule,
+    RealtimeModule,
     RateLimitModule,
     // After RateLimitModule, always: it registers the authentication guard, which must
     // run after the rate limit guard, and the organisation status guard after it
@@ -58,6 +61,10 @@ import { StoriesModule } from '@modules/stories';
     StoriesModule,
   ],
   providers: [
+    // The realtime gateway, registered here (not in RealtimeModule) because its
+    // handshake verifies access tokens through the auth module's ACCESS_TOKEN_VERIFIER
+    // binding, and infra may not import modules (R3); the entry wires the two.
+    RealtimeGateway,
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
     { provide: APP_PIPE, useClass: AppValidationPipe },
   ],

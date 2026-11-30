@@ -99,6 +99,7 @@ export class JwtAccessTokens implements AccessTokens, AccessTokenVerifier {
     }
     return {
       status: 'valid',
+      expiresAt: claims.data.exp * 1000,
       user: {
         userId: claims.data.sub,
         sessionId: claims.data.sid,

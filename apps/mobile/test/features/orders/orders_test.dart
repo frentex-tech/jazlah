@@ -76,6 +76,13 @@ class _Counting extends MockOrderRepository {
     : super(delay: Duration.zero, seedPast: true);
 
   int details = 0;
+  int lists = 0;
+
+  @override
+  Future<List<Order>> list({OrderScope? scope}) {
+    lists++;
+    return super.list(scope: scope);
+  }
 
   @override
   Future<OrderDetail> detail(String id) {
@@ -94,6 +101,25 @@ class _Hanging extends MockOrderRepository {
   Future<OrderDetail> detail(String id) => Completer<OrderDetail>().future;
 }
 
+/// A controllable realtime double: what it emits is exactly what the test wants the
+/// screen to see, and [live] decides whether the polling fallback may run.
+class _FakeRealtime implements OrderRealtime {
+  final StreamController<String?> _events = StreamController<String?>.broadcast();
+  bool _live = true;
+
+  @override
+  bool get live => _live;
+
+  set live(bool value) => _live = value;
+
+  @override
+  Stream<String?> orderUpdated() => _events.stream;
+
+  void changed(String? id) => _events.add(id);
+
+  void close() => _events.close();
+}
+
 /// [place]: a method to place one order with (the seeded past orders are always there unless [seed] is off).
 Future<ProviderContainer> _pump(
   WidgetTester t,
@@ -107,6 +133,7 @@ Future<ProviderContainer> _pump(
   bool fail = false,
   bool count = false,
   bool realtime = true,
+  OrderRealtime? realtimeFake,
   Future<bool> Function(Uri)? launcher,
   DateTime? today,
   String lang = 'ar',
@@ -148,7 +175,7 @@ Future<ProviderContainer> _pump(
         ordersRepositoryProvider.overrideWith((ref) => ApiOrderRepository(ref.watch(apiProvider))),
         apiOn(FakeHttp((_) => notImplemented('ORD-API-3'))),
       ],
-      orderRealtimeProvider.overrideWithValue(mocks && realtime ? _orders : null),
+      orderRealtimeProvider.overrideWithValue(realtimeFake ?? (mocks && realtime ? _orders : null)),
       ordersClockProvider.overrideWithValue(() => today ?? _now),
       if (launcher != null) urlLauncherProvider.overrideWithValue(launcher),
     ],
@@ -164,6 +191,62 @@ Future<void> _settle(WidgetTester t) async {
 }
 
 void main() {
+  testWidgets('a live connection dropping resumes detail polling without stacking after reconnect', (t) async {
+    final live = _FakeRealtime();
+    await _pump(t, const OrderDetailScreen(id: 'o-3'), realtimeFake: live, count: true);
+    final counted = _orders as _Counting;
+    final initial = counted.details;
+    await t.pump(OrderDetailScreen.pollEvery);
+    await _settle(t);
+    expect(counted.details, initial);
+    live.live = false;
+    await t.pump(OrderDetailScreen.pollEvery);
+    await _settle(t);
+    expect(counted.details, initial + 1);
+    live
+      ..live = true
+      ..changed(null);
+    await _settle(t);
+    expect(counted.details, initial + 2);
+    await t.pump(OrderDetailScreen.pollEvery);
+    await _settle(t);
+    expect(counted.details, initial + 2);
+    live.close();
+  });
+
+  testWidgets('the order list polls only while disconnected and refetches on resume', (t) async {
+    final live = _FakeRealtime();
+    await _pump(t, const OrdersScreen(), realtimeFake: live, count: true);
+    final counted = _orders as _Counting;
+    final initial = counted.lists;
+    await t.pump(const Duration(seconds: 30));
+    await _settle(t);
+    expect(counted.lists, initial);
+    live.live = false;
+    await t.pump(const Duration(seconds: 30));
+    await _settle(t);
+    expect(counted.lists, initial + 1);
+    [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ].forEach(t.binding.handleAppLifecycleStateChanged);
+    await t.pump(const Duration(seconds: 60));
+    expect(counted.lists, initial + 1);
+    live.live = true;
+    [
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ].forEach(t.binding.handleAppLifecycleStateChanged);
+    await _settle(t);
+    expect(counted.lists, initial + 2);
+    await t.pump(const Duration(seconds: 30));
+    await _settle(t);
+    expect(counted.lists, initial + 2);
+    live.close();
+  });
+
   group('list', () {
     testWidgets('135-63663: tabs, newest first, badges, «اليوم» on the delivery day', (t) async {
       final c = await _pump(t, const OrdersScreen(), today: DateTime.utc(2026, 11, 11, 10));
@@ -311,6 +394,41 @@ void main() {
       expect(find.text('قيد التجهيز'), findsOneWidget);
     });
 
+    testWidgets("a reconnect hint (null) re-reads the open detail, and another order's id is ignored", (t) async {
+      final fake = _FakeRealtime();
+      await _pump(t, const OrderDetailScreen(id: 'o-3'), realtimeFake: fake);
+      _orders.transition('o-3', OrderStatus.preparing); // the data changed, but the double decides delivery
+      fake.changed('o-9'); // another account's order: the screen must not move
+      await _settle(t);
+      expect(find.text('قيد التجهيز'), findsNothing);
+      fake.changed(null); // the socket reconnected: re-read everything shown
+      await _settle(t);
+      expect(find.text('قيد التجهيز'), findsOneWidget);
+      fake.close();
+    });
+
+    testWidgets('while delivery is live the poll stays off; without it the bounded poll runs', (t) async {
+      final live = _FakeRealtime();
+      await _pump(t, const OrderDetailScreen(id: 'o-3'), realtimeFake: live);
+      _orders.transition('o-3', OrderStatus.preparing);
+      await t.pump(OrderDetailScreen.pollEvery + const Duration(seconds: 5));
+      expect(find.text('قيد التجهيز'), findsNothing); // no event, no poll: nothing changed
+      live.close();
+
+      await t.pumpWidget(const SizedBox.shrink());
+      await t.pump(); // flush auto-disposal before replacing the provider container
+
+      final down = _FakeRealtime()..live = false;
+      await _pump(t, const OrderDetailScreen(id: 'o-3'), realtimeFake: down);
+      _orders.transition('o-3', OrderStatus.preparing);
+      await _settle(t);
+      expect(find.text('قيد التجهيز'), findsNothing);
+      await t.pump(OrderDetailScreen.pollEvery);
+      await _settle(t);
+      expect(find.text('قيد التجهيز'), findsOneWidget); // the fallback picked it up
+      down.close();
+    });
+
     testWidgets('an unpaid order opens the payment step', (t) async {
       await _pump(t, const OrderDetailScreen(id: 'o-3'), place: PaymentMethodCode.mada);
       expect(find.text('بانتظار الدفع'), findsWidgets);
@@ -370,9 +488,7 @@ void main() {
       expect(find.text('حي الملقا، الرياض'), findsOneWidget);
       await c
           .read(selectedLocationProvider.notifier)
-          .select(
-            const SelectedLocation(point: GeoPoint(23.2, 45.1), line: 'حي بعيد', covered: false),
-          );
+          .select(const SelectedLocation(point: GeoPoint(23.2, 45.1), line: 'حي بعيد', covered: false));
       await _settle(t);
       expect(find.text('حي الملقا، الرياض'), findsOneWidget); // the snapshot stands
       expect(find.text('حي بعيد'), findsNothing);

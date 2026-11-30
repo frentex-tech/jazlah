@@ -66,7 +66,7 @@ export class CreateOrderUseCase {
       });
       this.events.publish(
         OrderPlacedEvent,
-        new OrderPlacedEvent(order.id, order.vendorId),
+        new OrderPlacedEvent(order.id, order.vendorId, order.userId),
       );
       return order;
     });

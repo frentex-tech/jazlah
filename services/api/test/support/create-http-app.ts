@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { Test } from '@nestjs/testing';
+import { IoAdapter } from '@nestjs/platform-socket.io';
 import { RedisService } from '@infra/redis/redis.service';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { httpConfig } from '@config/http.config';
@@ -80,6 +81,8 @@ export async function createHttpApp(
   // Fails the suite on an error code openapi.json does not list for its route
   // (documented-error-codes.ts); it only reads the answers.
   recordUndocumentedErrorCodes(app);
+  // As in main.ts: the realtime gateway rides the same HTTP server.
+  app.useWebSocketAdapter(new IoAdapter(app));
   configureHttpApp(app);
   await app.init();
   // As a load balancer waits for readiness: until the shared Redis client has

@@ -31,6 +31,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.92.0",
+    "socket.io-client": "4.8.1",
     "tailwind-merge": "^3.7.0",
     "terra-draw": "^1.40.0",
     "terra-draw-maplibre-gl-adapter": "^1.5.0",

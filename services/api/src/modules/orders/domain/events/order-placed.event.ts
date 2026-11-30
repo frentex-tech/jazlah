@@ -10,6 +10,8 @@ export class OrderPlacedEvent extends DomainEvent<'orders.order.placed'> {
   constructor(
     readonly orderId: string,
     readonly vendorId: string,
+    /** The customer whose order it is: the realtime notification's own room. */
+    readonly userId: string,
   ) {
     super();
   }

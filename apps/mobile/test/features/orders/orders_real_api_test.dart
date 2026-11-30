@@ -5,6 +5,7 @@ import 'package:jazlah/core/storage/token_storage.dart';
 import 'package:jazlah/features/auth/data/auth_repository.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
 import 'package:jazlah/features/orders/presentation/order_detail_screen.dart';
+import 'package:jazlah/features/orders/presentation/orders_providers.dart';
 import 'package:jazlah/features/orders/presentation/orders_screen.dart';
 
 import '../../helpers/fake_api.dart';
@@ -20,6 +21,8 @@ List<dynamic> _overrides(FakeHttp http) {
     tokenStorageProvider.overrideWithValue(tokens),
     authRepositoryProvider.overrideWithValue(MockAuthRepository(tokens)),
     apiOn(http),
+    // These tests exercise HTTP wiring; transport is tested separately.
+    orderRealtimeProvider.overrideWithValue(null),
   ];
 }
 

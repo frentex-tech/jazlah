@@ -141,6 +141,47 @@ test('while polling, a status changed elsewhere updates the row', async ({ page,
   await expect(row).not.toHaveClass(/row-new/);
 });
 
+test('on the live stream, a status changed elsewhere updates the row without a refresh', async ({ page, context }) => {
+  await signInAs(context, ['vendor', 'admin']);
+  const o = await place(context);
+  await page.goto('/vendor/orders');
+  const row = table(page).getByRole('row').filter({ hasText: o.number });
+  await expect(row.getByText('جديد')).toBeVisible();
+  // The admin moves it elsewhere; the customer app's cancel would reach the boards the same way.
+  const moved = await page.evaluate(async (u) => (await fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"to":"preparing"}' })).status, `/api/admin/orders/${o.id}/transition`);
+  expect(moved).toBe(200);
+  await expect(row.getByText('قيد التجهيز')).toBeVisible({ timeout: 10_000 });
+  await expect(row).not.toHaveClass(/row-new/); // a quiet reload: no fresh tint for a change
+});
+
+test('the open order detail follows a change made elsewhere', async ({ page, context }) => {
+  await signInAs(context, ['vendor', 'admin']);
+  const o = await place(context);
+  await page.goto(`/vendor/orders/${o.id}`);
+  await expect(page.getByRole('heading', { level: 1, name: `الطلب ${o.number}` })).toBeVisible();
+  const actions = page.getByRole('group', { name: 'تحديث حالة الطلب' });
+  await expect(actions.getByRole('button', { name: 'بدء التجهيز' })).toBeVisible();
+  const moved = await page.evaluate(async (u) => (await fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"to":"preparing"}' })).status, `/api/admin/orders/${o.id}/transition`);
+  expect(moved).toBe(200);
+  // The detail re-read itself: the timeline moved on and the vendor's next action is «جاهز».
+  await expect(page.locator('[aria-current=step]')).toContainText('جارٍ التجهيز', { timeout: 10_000 });
+  await expect(actions.getByRole('button', { name: 'جاهز' })).toBeVisible();
+});
+
+test('a burst of new orders collapses into one list read', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  let reads = 0;
+  page.on('response', (r) => void (new URL(r.url()).pathname === '/api/admin/orders' && r.request().method() === 'GET' && reads++));
+  await page.goto('/admin/orders');
+  await expect.poll(() => reads).toBe(1); // the page's own read
+  await expect.poll(() => reads).toBe(2); // the stream's open resync, exactly one quiet reload
+  await place(context, { customer: 'دفعة أولى' });
+  await place(context, { customer: 'دفعة ثانية' });
+  await place(context, { customer: 'دفعة ثالثة' });
+  await page.waitForTimeout(4_000); // past the board's 1.5 s debounce
+  await expect.poll(() => reads).toBe(3); // one quiet reload for all three
+});
+
 test('the mock order route wants our own origin and a session', async ({ playwright }) => {
   const base = `http://localhost:${process.env.PORT ?? 3001}`;
   const api = await playwright.request.newContext({ baseURL: base });
