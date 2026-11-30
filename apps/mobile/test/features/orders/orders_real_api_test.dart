@@ -152,7 +152,7 @@ void main() {
     expect(find.text('123.00 ر.س'), findsOneWidget);
   });
 
-  testWidgets('a card shows the summary picture and item names, «+n» for the rest', (t) async {
+  testWidgets('a card shows the summary picture and item names, the count of the rest', (t) async {
     final http = FakeHttp(
       (r) => r.path == '/v1/customer/orders'
           ? {
@@ -165,7 +165,7 @@ void main() {
     );
     await t.pumpScreen(const OrdersScreen(), overrides: _overrides(http));
     await _settle(t);
-    expect(find.text('ريب آي، كبدة، مفروم +2'), findsOneWidget);
+    expect(find.text('ريب آي، كبدة، مفروم و2 أخرى'), findsOneWidget);
     final image = t.widget<CatalogImage>(find.byType(CatalogImage).first);
     expect(image.url, 'https://cdn.test/ribeye.jpg');
 
@@ -176,6 +176,27 @@ void main() {
     await t.tapAt(card.bottomLeft + const Offset(8, -8));
     await t.pumpAndSettle();
     expect(find.text('route:/orders/o1'), findsOneWidget);
+  });
+
+  testWidgets('a summary without picture or names (an older API): placeholder, no items line', (t) async {
+    final http = FakeHttp(
+      (r) => r.path == '/v1/customer/orders'
+          ? {
+              'items': [
+                {..._summary('o1')}
+                  ..remove('imageUrl')
+                  ..remove('itemNames')
+                  ..remove('itemCount'),
+              ],
+              'nextCursor': null,
+            }
+          : null,
+    );
+    await t.pumpScreen(const OrdersScreen(), overrides: _overrides(http));
+    await _settle(t);
+    expect(find.text('طلب JZ-261110-0007'), findsOneWidget);
+    expect(t.widget<CatalogImage>(find.byType(CatalogImage).first).url, isNull);
+    expect(find.textContaining('أخرى'), findsNothing);
   });
 
   testWidgets('a pickup order: the pickup point with its hours and the store phone («اتصال بالمتجر»)', (t) async {

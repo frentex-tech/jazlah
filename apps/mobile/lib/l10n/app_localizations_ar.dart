@@ -2034,4 +2034,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String storyOf(String author, int index, int count) {
     return 'قصة $author، $index من $count';
   }
+
+  @override
+  String ordersItemsMore(String names, int count) {
+    return '$names و$count أخرى';
+  }
 }

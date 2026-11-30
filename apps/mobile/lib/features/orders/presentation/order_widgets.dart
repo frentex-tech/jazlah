@@ -52,7 +52,7 @@ String orderWhen(BuildContext context, Order o, DateTime now) {
 }
 
 /// «ريب آي بقري طازج × 2، ساق خروف × 1».
-/// «ريب آي × 2، كبدة × 1» from the lines; a list row has only names, so «ريب آي، كبدة +3» (empty: none).
+/// «ريب آي × 2، كبدة × 1» from the lines; a list row has only names, so «ريب آي، كبدة و3 أخرى» (empty: none).
 String orderItemsText(BuildContext context, Order o) {
   final separator = context.lang == 'en' ? ', ' : '، ';
   if (o.items.isNotEmpty) {
@@ -60,7 +60,8 @@ String orderItemsText(BuildContext context, Order o) {
   }
   final names = [for (final n in o.itemNames) n.of(context.lang)].join(separator);
   final more = (o.itemCount ?? 0) - o.itemNames.length;
-  return more > 0 && names.isNotEmpty ? '$names +$more' : names;
+  // In words, not «+2»: a bare plus flips to «2+» inside an Arabic line.
+  return more > 0 && names.isNotEmpty ? AppLocalizations.of(context).ordersItemsMore(names, more) : names;
 }
 
 /// The status timeline steps of an order and the 1-based current stage, from its status history (each step's
