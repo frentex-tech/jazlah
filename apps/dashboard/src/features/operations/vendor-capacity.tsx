@@ -7,8 +7,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BackButton } from '@/components/shell/back-button';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { DatePicker } from '@/components/ui/date-picker';
 import { DataTable } from '@/components/ui/data-table';
-import { FormField, InputField, TextInput } from '@/components/ui/form-field';
+import { FormField, InputField } from '@/components/ui/form-field';
 import { FormSection } from '@/components/ui/form-section';
 import { StatePanel } from '@/components/ui/state-panel';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -205,7 +206,7 @@ function AddDayDialog({ url, onClose, onSaved, onFailed }: { url: string; onClos
     <ConfirmDialog open onOpenChange={(o) => !o && !busy && onClose()} title={t('title')} body={t('body')} confirmLabel={t('confirm')} loading={busy} wide onConfirm={() => void confirm()}>
       <FormField label={t('date')} error={err('date')}>
         {({ id, describedBy, invalid }) => (
-          <TextInput id={id} type="date" min={today} dir="ltr" className="rtl:text-end" aria-describedby={describedBy} invalid={invalid} value={v.date} onChange={(e) => set('date', e.target.value)} />
+          <DatePicker id={id} field min={today} aria-describedby={describedBy} invalid={invalid} value={v.date} onChange={(d) => set('date', d)} />
         )}
       </FormField>
       <InputField label={t('ordersLimit')} hint={t('limitHint')} error={err('ordersLimit')} inputMode="numeric" value={v.ordersLimit} onChange={(e) => set('ordersLimit', e.target.value)} />

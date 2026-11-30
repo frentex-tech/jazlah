@@ -1,5 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { follow, signInAs } from './helpers';
+import { pick, pickDate } from './pickers';
 
 // Mock (src/features/orders/backend.mock.ts): seeds follow 135:47501 (JZ-261110-0482 «سعد العتيبي», مجازر الفلاح, preparing;
 // JZ-261110-0481 ذبائح الرياض, delivered …). The vendor session is مجازر الفلاح. One server and one mock store for the
@@ -34,23 +35,23 @@ test('the admin list filters by status, store, method and date, and shows the em
   await expect(page.getByRole('navigation', { name: 'القائمة الرئيسية' }).getByRole('link', { name: 'الطلبات' })).toHaveAttribute('aria-current', 'page');
   await expect(table(page).getByText('JZ-261110-0481')).toBeVisible();
 
-  await page.getByLabel('الحالة', { exact: true }).selectOption('preparing');
+  await pick(page.getByLabel('الحالة', { exact: true }), 'preparing');
   await expect(page.getByText('الحالة: قيد التجهيز')).toBeVisible();
   await expect(table(page).getByText('JZ-261110-0482')).toBeVisible();
   await expect(table(page).getByText('JZ-261108-0476')).toBeVisible();
   await expect(table(page).getByText('JZ-261110-0481')).toHaveCount(0);
 
-  await page.getByLabel('المتجر', { exact: true }).selectOption({ label: 'مجازر الفلاح' });
+  await pick(page.getByLabel('المتجر', { exact: true }), { label: 'مجازر الفلاح' });
   await expect(page.getByText('المتجر: مجازر الفلاح')).toBeVisible();
   await expect(table(page).getByText('JZ-261108-0476')).toHaveCount(0);
   await expect(table(page).getByText('JZ-261110-0482')).toBeVisible();
 
   await page.getByRole('button', { name: 'مسح الكل', exact: true }).click();
-  await page.getByLabel('طريقة الدفع').selectOption('applepay');
+  await pick(page.getByLabel('طريقة الدفع'), 'applepay');
   await expect(table(page).getByRole('row')).toHaveCount(3); // header + the two Apple Pay seeds
   await page.getByRole('button', { name: 'مسح الكل', exact: true }).click();
 
-  await page.getByLabel('التاريخ', { exact: true }).fill('2026-01-01');
+  await pickDate(page.getByLabel('التاريخ', { exact: true }), '2026-01-01');
   await expect(page.getByText('لا توجد طلبات مطابقة')).toBeVisible();
   // The bar stays: the date chip can be removed on its own.
   await expect(page.getByRole('button', { name: /^مسح الكل: التاريخ/ })).toBeVisible();
@@ -265,10 +266,16 @@ test('an admin reschedules to an available day only', async ({ page, context }) 
   await page.getByRole('button', { name: 'إعادة جدولة' }).click();
   const dialog = page.getByRole('dialog', { name: 'إعادة جدولة التوصيل' });
   const day = dialog.getByLabel('اليوم الجديد');
-  await expect(day.locator('option', { hasText: 'فات وقت الطلب' })).toBeDisabled();
-  await expect(day.locator('option', { hasText: 'الموعد الحالي' })).toBeDisabled();
-  const chosen = await day.locator('option:not([disabled])').last().textContent();
-  await day.selectOption({ label: chosen! });
+  await expect(async () => {
+    await day.click({ timeout: 2_000 });
+    await expect(page.getByRole('listbox')).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 10_000 });
+  const list = page.getByRole('listbox');
+  await expect(list.getByRole('option').filter({ hasText: 'فات وقت الطلب' }).first()).toHaveAttribute('aria-disabled', 'true');
+  await expect(list.getByRole('option').filter({ hasText: 'الموعد الحالي' })).toHaveAttribute('aria-disabled', 'true');
+  const last = list.locator('[role=option]:not([aria-disabled])').last();
+  const chosen = await last.textContent();
+  await last.click();
   // The window is the operations setting (another spec may have changed it).
   await expect(dialog.getByText(new RegExp(`سيصل إشعار للعميل بالموعد الجديد: ${chosen}، من \\d+:00 م إلى \\d+:00 م\\.`))).toBeVisible();
   await dialog.getByRole('button', { name: 'حفظ الموعد' }).click();

@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { follow, signInAs } from './helpers';
+import { pick } from './pickers';
 
 // Mock (src/features/catalog/backend.ts): categories of 131:19875, products of 131:21286 (مندي لحم للولائم, ضلوع غنم
 // للمشاوي and لحم مفروم ناعم are JAZLA's own), the cuts, packagings and "without" items of 131:35405. An access token
@@ -50,14 +51,14 @@ test('products: filters by status, store and category, the empty state, and the 
   await expect(products(page).getByText('ريب آي بقري طازج')).toBeVisible();
   await expect(products(page).getByText('89.00 ر.س')).toBeVisible();
 
-  await page.getByLabel('حالة المنتج').selectOption('pending_review');
-  await page.getByLabel('المتجر', { exact: true }).selectOption({ label: 'ذبائح الرياض' });
+  await pick(page.getByLabel('حالة المنتج'), 'pending_review');
+  await pick(page.getByLabel('المتجر', { exact: true }), { label: 'ذبائح الرياض' });
   await expect(page.getByText('الحالة: قيد المراجعة')).toBeVisible();
   await expect(page.getByText('المتجر: ذبائح الرياض')).toBeVisible();
   await expect(products(page).getByText('فخذ غنم نعيمي')).toBeVisible();
   await expect(products(page).getByText('ريب آي بقري طازج')).toHaveCount(0);
 
-  await page.getByLabel('التصنيف', { exact: true }).selectOption({ label: 'الدواجن' });
+  await pick(page.getByLabel('التصنيف', { exact: true }), { label: 'الدواجن' });
   await expect(page.getByText('لا توجد منتجات مطابقة')).toBeVisible();
   await page.getByRole('button', { name: 'مسح التصفية' }).click();
   await expect(products(page).getByText('ريب آي بقري طازج')).toBeVisible();
@@ -83,8 +84,8 @@ test('exit criteria: a JAZLA carcass with 3 sizes, cuts (one priced), packaging 
 
   await page.getByLabel('اسم المنتج', { exact: true }).fill('ذبيحة نعيمي كاملة');
   await page.getByLabel('اسم المنتج بالإنجليزية').fill('Whole Naimi carcass');
-  await page.getByLabel('التصنيف', { exact: true }).selectOption({ label: 'الأغنام' });
-  await page.getByLabel('نوع اللحم').selectOption({ label: 'نعيمي' });
+  await pick(page.getByLabel('التصنيف', { exact: true }), { label: 'الأغنام' });
+  await pick(page.getByLabel('نوع اللحم'), { label: 'نعيمي' });
   await page.locator('input[type=file]').setInputFiles({ name: 'carcass.png', mimeType: 'image/png', buffer: PNG });
   await expect(page.getByRole('button', { name: 'صورة الغلاف، 1 من 1' })).toBeVisible();
 
@@ -186,7 +187,7 @@ test('validation: the form checks what the frame shows, and the API errors land 
 
   await page.getByLabel('اسم المنتج', { exact: true }).fill('ذبيحة حري');
   await page.getByLabel('اسم المنتج بالإنجليزية').fill('H'); // the API wants 2 to 100 characters
-  await page.getByLabel('التصنيف', { exact: true }).selectOption({ label: 'الأغنام' });
+  await pick(page.getByLabel('التصنيف', { exact: true }), { label: 'الأغنام' });
   await page.getByLabel('وزن الحجم 1 بالجرام').fill('9000');
   await page.getByLabel('سعر الحجم 1').fill('900');
   await page.getByRole('button', { name: 'حفظ كمسودة' }).click();

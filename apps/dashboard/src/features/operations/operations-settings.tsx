@@ -247,7 +247,7 @@ export function OperationsSettingsPage() {
             {moneyInput('cod.maxOrderHalalas', t('cod.max'), t('cod.maxHint'))}
             <FormField label={t('cod.confirmation')} hint={t(`cod.confirmationHint.${d.cod.confirmation}`)}>
               {({ id, describedBy }) => (
-                <Select id={id} aria-describedby={describedBy} className="h-[52px] w-full" value={d.cod.confirmation} onChange={(e) => edit('cod.confirmation', e.target.value)}>
+                <Select id={id} aria-describedby={describedBy} field value={d.cod.confirmation} onChange={(e) => edit('cod.confirmation', e.target.value)}>
                   <option value="auto">{t('cod.auto')}</option>
                   <option value="review">{t('cod.review')}</option>
                 </Select>

@@ -1,18 +1,18 @@
 'use client';
 
-import { CaretDown, Trash } from '@phosphor-icons/react';
+import { Trash } from '@phosphor-icons/react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Chip } from '@/components/ui/chip';
-import { FormField, InputField, fieldClass } from '@/components/ui/form-field';
+import { FormField, InputField } from '@/components/ui/form-field';
+import { Select } from '@/components/ui/select';
 import { FormSection } from '@/components/ui/form-section';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
 import { PRODUCT_NOT_SUBMITTABLE, ApiError } from '@/lib/panel-fetch';
-import { cn } from '@/lib/utils';
 import { fieldErrors } from '../client';
 import { MAX_IMAGES, PACKAGINGS, type Packaging, type Product, type RefItem, type Rule } from '../types';
 import { Gallery } from './gallery';
@@ -351,12 +351,9 @@ function SelectField({ label, hint, error, value, onChange, children }: { label:
   return (
     <FormField label={label} hint={hint} error={error}>
       {({ id, describedBy, invalid }) => (
-        <span className="relative">
-          <select id={id} aria-describedby={describedBy} aria-invalid={invalid || undefined} value={value} onChange={(e) => onChange(e.target.value)} className={cn(fieldClass(invalid), 'appearance-none pe-[44px]', !value && 'text-muted')}>
-            {children}
-          </select>
-          <CaretDown size={16} aria-hidden className="pointer-events-none absolute end-s16 top-1/2 -translate-y-1/2 text-ink-2" />
-        </span>
+        <Select id={id} field aria-describedby={describedBy} invalid={invalid} value={value} onChange={(e) => onChange(e.target.value)}>
+          {children}
+        </Select>
       )}
     </FormField>
   );

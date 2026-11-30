@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { signInAs } from './helpers';
+import { pick } from './pickers';
 
 // Mock (src/features/admin-vendors/backend.ts): seeds follow 131:16744. Pending: ملحمة النخبة (جدة), مزارع الواحة;
 // active: مجازر الفلاح, ذبائح الرياض; suspended: أسواق الراعي. An access token ending in «-limited» is refused (PERMISSION_DENIED).
@@ -23,7 +24,7 @@ test('the list: status tabs, search, city filter and the empty state', async ({ 
   await expect(table(page).getByRole('link', { name: 'مزارع الواحة', exact: true })).toHaveCount(0);
   await expect(table(page).getByRole('link', { name: 'ملحمة النخبة', exact: true })).toBeVisible();
 
-  await page.getByLabel('المدينة').selectOption('تبوك');
+  await pick(page.getByLabel('المدينة'), 'تبوك');
   await expect(page.getByText('لا توجد متاجر مطابقة')).toBeVisible();
   await page.getByRole('button', { name: 'مسح التصفية' }).click();
   await expect(page.getByRole('tab', { name: 'نشطة' })).toHaveAttribute('aria-selected', 'true');

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { signInAs } from './helpers';
+import { pick, pickDate } from './pickers';
 
 // Mock (src/features/operations/backend.mock.ts): settings seeded from 118:11181; closed days on the coming Friday and
 // two days from today. One server and one mock store for the whole run: each test leaves ordering open again.
@@ -36,7 +37,7 @@ test('every section edits, saves and reloads', async ({ page, context }) => {
   await page.getByLabel('رسوم التوصيل (ر.س)').fill('20.5');
   await page.getByLabel('أقصى مبلغ للطلب (ر.س)').fill('');
   await page.getByRole('checkbox', { name: 'طبخ' }).click();
-  await page.getByLabel('تأكيد الطلب').selectOption('review');
+  await pick(page.getByLabel('تأكيد الطلب'), 'review');
   await page.getByLabel('مدة قبول الشكوى (ساعة)').fill('72');
   await save(page);
   await toast(page, 'تم حفظ الإعدادات التشغيلية');
@@ -51,7 +52,7 @@ test('every section edits, saves and reloads', async ({ page, context }) => {
   await expect(page.getByLabel('رسوم التوصيل (ر.س)')).toHaveValue('20.50');
   await expect(page.getByLabel('أقصى مبلغ للطلب (ر.س)')).toHaveValue('');
   await expect(page.getByRole('checkbox', { name: 'طبخ' })).toBeChecked();
-  await expect(page.getByLabel('تأكيد الطلب')).toHaveValue('review');
+  await expect(page.getByLabel('تأكيد الطلب')).toHaveAttribute('data-value', 'review');
   await expect(page.getByLabel('مدة قبول الشكوى (ساعة)')).toHaveValue('72');
 
   // The settings tabs (links) reach the coverage zones and back.
@@ -97,12 +98,16 @@ test('add and remove a closed day', async ({ page, context }) => {
 
   await page.getByRole('button', { name: 'إضافة يوم مغلق' }).click();
   const dialog = page.getByRole('dialog', { name: 'إضافة يوم مغلق' });
-  await dialog.getByLabel('التاريخ').fill(riyadh(-1));
+  // A past day can't be picked; the reasons are required.
+  await dialog.getByLabel('التاريخ').click();
+  const grid = page.getByRole('grid');
+  if (!(await grid.locator(`[data-date="${riyadh(-1)}"]`).count())) await page.getByRole('button', { name: 'الشهر السابق' }).click();
+  await expect(grid.locator(`[data-date="${riyadh(-1)}"]`)).toBeDisabled();
+  await page.keyboard.press('Escape');
   await dialog.getByRole('button', { name: 'إضافة' }).click();
-  await expect(dialog.getByText('لا يمكن اختيار يوم مضى')).toBeVisible();
   await expect(dialog.getByText('اكتب السبب (100 حرف على الأكثر)')).toHaveCount(2);
-  await dialog.getByLabel('التاريخ').fill(date);
-  await dialog.getByLabel('ما يُغلق').selectOption('pickup');
+  await pickDate(dialog.getByLabel('التاريخ'), date);
+  await pick(dialog.getByLabel('ما يُغلق'), 'pickup');
   await dialog.getByLabel('السبب بالعربية').fill('صيانة الثلاجات');
   await dialog.getByLabel('السبب بالإنجليزية').fill('Fridge maintenance');
   await dialog.getByRole('button', { name: 'إضافة' }).click();
@@ -218,7 +223,7 @@ test('per-vendor capacity: default override and a specific date', async ({ page,
 
   await panel.getByRole('button', { name: 'إضافة تاريخ' }).click();
   const dialog = page.getByRole('dialog', { name: 'سعة تاريخ محدد' });
-  await dialog.getByLabel('التاريخ').fill(riyadh(5));
+  await pickDate(dialog.getByLabel('التاريخ'), riyadh(5));
   await dialog.getByLabel('حد الذبائح').fill('3');
   await dialog.getByRole('button', { name: 'حفظ' }).click();
   await toast(page, 'تم حفظ سعة التاريخ');

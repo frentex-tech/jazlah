@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { ADMIN, PNG, RUN, apiGet, publicCard, signInTo, toast } from './helpers';
+import { pick } from '../e2e/pickers';
 
 // CAT-DSH-1 against the real API: a JAZLA carcass with 3 sizes, cuts (one with an extra price), packaging and
 // exclusions, saved as a draft, published (it reaches GET /v1/public/products), then a live price edit (PATCH prices)
@@ -14,12 +15,11 @@ test('create, save, publish and edit a price of a JAZLA product', async ({ page 
   await signInTo(page, 'admin', ADMIN);
   await page.goto('/admin/catalog/products/new');
   await expect(page.getByRole('heading', { level: 1, name: 'منتج جديد' })).toBeVisible();
-  await expect(page.getByLabel('التصنيف', { exact: true }).locator('option', { hasText: 'ذبائح كاملة' })).toHaveCount(1, { timeout: 15_000 });
 
   await page.getByLabel('اسم المنتج', { exact: true }).fill(NAME);
   await page.getByLabel('اسم المنتج بالإنجليزية').fill(NAME_EN);
-  await page.getByLabel('التصنيف', { exact: true }).selectOption({ label: 'ذبائح كاملة' });
-  await page.getByLabel('نوع اللحم').selectOption({ label: 'نعيمي' });
+  await pick(page.getByLabel('التصنيف', { exact: true }), { label: 'ذبائح كاملة' });
+  await pick(page.getByLabel('نوع اللحم'), { label: 'نعيمي' });
   await page.locator('input[type=file]').setInputFiles({ name: 'carcass.png', mimeType: 'image/png', buffer: PNG });
   await expect(page.getByRole('button', { name: 'صورة الغلاف، 1 من 1' })).toBeVisible({ timeout: 15_000 });
 
@@ -106,10 +106,9 @@ test("the API's refusal lands on its field: publishing without an image", async 
   const name = `ذبيحة بلا صورة ${RUN}`;
   await signInTo(page, 'admin', ADMIN);
   await page.goto('/admin/catalog/products/new');
-  await expect(page.getByLabel('التصنيف', { exact: true }).locator('option', { hasText: 'ذبائح كاملة' })).toHaveCount(1, { timeout: 15_000 });
   await page.getByLabel('اسم المنتج', { exact: true }).fill(name);
   await page.getByLabel('اسم المنتج بالإنجليزية').fill(`Acceptance imageless carcass ${RUN}`);
-  await page.getByLabel('التصنيف', { exact: true }).selectOption({ label: 'ذبائح كاملة' });
+  await pick(page.getByLabel('التصنيف', { exact: true }), { label: 'ذبائح كاملة' });
   await page.getByRole('button', { name: 'إضافة حجم' }).click();
   await page.getByLabel('وزن الحجم 1 بالجرام').fill('9000');
   await page.getByLabel('سعر الحجم 1').fill('900');

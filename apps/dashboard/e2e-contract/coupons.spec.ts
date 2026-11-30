@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { clientSettings, coupon, COUPON_ID, vendor } from './fixtures';
 import { error, expect, signInAs, test } from './stub';
+import { pick, fillDateTime } from '../e2e/pickers';
 
 // CRT-DSH-1 (#63) on the real build: GET/POST /v1/admin/coupons, GET/PATCH …/{id}, GET …/{id}/usage.
 
@@ -25,7 +26,7 @@ test('the list reads status and usage, and filters with the contract query', asy
   await expect(row).toContainText('132 / 500');
   await expect(table(page).getByRole('row').filter({ hasText: 'OLD10' })).toContainText('منتهي');
 
-  await page.getByLabel('حالة الكوبون').selectOption('expired');
+  await pick(page.getByLabel('حالة الكوبون'), 'expired');
   await page.getByRole('searchbox', { name: 'ابحث برمز الكوبون' }).fill('old');
   await expect.poll(() => api.callsTo('get', '/v1/admin/coupons').at(-1)?.query.toString()).toBe('status=expired&q=old');
 });
@@ -34,10 +35,10 @@ test('create sends CreateCouponDto; COUPON_CODE_TAKEN lands on the code', async 
   api.on('post', '/v1/admin/coupons', 409, error('COUPON_CODE_TAKEN'));
   await page.goto('/admin/marketing/coupons/new');
   await page.getByLabel('رمز الكوبون').fill('eid10');
-  await page.getByLabel('نوع الخصم').selectOption('fixed');
+  await pick(page.getByLabel('نوع الخصم'), 'fixed');
   await page.getByLabel('قيمة الخصم (ر.س)').fill('30');
-  await page.getByLabel('يبدأ في').fill(`${riyadh(2)}T10:00`);
-  await page.getByLabel('ينتهي في').fill(`${riyadh(30)}T23:59`);
+  await fillDateTime(page, 'يبدأ في', `${riyadh(2)}T10:00`);
+  await fillDateTime(page, 'ينتهي في', `${riyadh(30)}T23:59`);
   await page.getByLabel('الحد الأدنى للطلب (ر.س)').fill('150');
   await page.getByRole('button', { name: 'مجازر الفلاح' }).click();
   await page.getByRole('button', { name: 'إنشاء الكوبون' }).click();
@@ -84,10 +85,10 @@ test('VALIDATION_FAILED fixedHasNoCap lands on the max discount field of a fixed
   api.on('post', '/v1/admin/coupons', 400, error('VALIDATION_FAILED', [{ field: 'maxDiscountHalalas', constraints: ['fixedHasNoCap'] }]));
   await page.goto('/admin/marketing/coupons/new');
   await page.getByLabel('رمز الكوبون').fill('fix30');
-  await page.getByLabel('نوع الخصم').selectOption('fixed');
+  await pick(page.getByLabel('نوع الخصم'), 'fixed');
   await expect(page.getByLabel('أقصى خصم (ر.س)')).toHaveCount(0); // no cap on a fixed coupon
   await page.getByLabel('قيمة الخصم (ر.س)').fill('30');
-  await page.getByLabel('ينتهي في').fill(`${riyadh(30)}T23:59`);
+  await fillDateTime(page, 'ينتهي في', `${riyadh(30)}T23:59`);
   await page.getByRole('button', { name: 'إنشاء الكوبون' }).click();
   await toast(page, 'راجع الحقول المظللة');
   await expect(page.getByLabel('أقصى خصم (ر.س)')).toHaveAttribute('aria-invalid', 'true');

@@ -65,6 +65,18 @@
       "print": "طباعة بطاقات التحضير"
     }
   },
+  "select": {
+    "search": "ابحث",
+    "none": "لا نتائج"
+  },
+  "datePicker": {
+    "pick": "اختر تاريخًا",
+    "prev": "الشهر السابق",
+    "next": "الشهر التالي",
+    "today": "اليوم",
+    "clear": "مسح التاريخ",
+    "time": "الوقت: {label}"
+  },
   "table": {
     "filters": "فلترة",
     "showing": "{count, plural, zero {لا صفوف} one {صف واحد} two {صفّان} few {# صفوف} many {# صفًا} other {# صف}} في هذه الصفحة",
