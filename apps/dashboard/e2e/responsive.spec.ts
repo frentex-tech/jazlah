@@ -54,8 +54,11 @@ test('below 1024px the side nav is a drawer from the top-bar menu', async ({ pag
   await page.goto('/vendor');
   const nav = page.getByRole('navigation', { name: 'القائمة الرئيسية' });
   await expect(nav).toBeHidden();
-  await page.getByRole('button', { name: 'فتح القائمة' }).click();
-  await expect(nav).toBeVisible();
+  // A tap before hydration does nothing: tap again until the drawer is open.
+  await expect(async () => {
+    await page.getByRole('button', { name: 'فتح القائمة' }).click();
+    await expect(nav).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 10_000 });
   await nav.getByRole('link', { name: 'منتجاتي' }).click();
   await expect(page).toHaveURL(/\/vendor\/products$/);
   await expect(nav).toBeHidden();
