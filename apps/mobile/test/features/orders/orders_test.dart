@@ -98,10 +98,12 @@ class _Hanging extends MockOrderRepository {
 /// screen to see, and [live] decides whether the polling fallback may run.
 class _FakeRealtime implements OrderRealtime {
   final StreamController<String?> _events = StreamController<String?>.broadcast();
-  bool live = true;
+  bool _live = true;
 
   @override
-  bool get live => live;
+  bool get live => _live;
+
+  set live(bool value) => _live = value;
 
   @override
   Stream<String?> orderUpdated() => _events.stream;

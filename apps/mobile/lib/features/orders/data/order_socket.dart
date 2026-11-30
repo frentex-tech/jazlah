@@ -63,7 +63,7 @@ class OrderSocket implements OrderRealtime {
     _socket = socket;
   }
 
-  void _onConnect() {
+  void _onConnect(Object? _) {
     _retry?.cancel();
     _live = true;
     // Every connect — the first one included, which covers the gap between the

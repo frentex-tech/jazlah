@@ -14,6 +14,7 @@ import { FakeStorageProvider } from '@integrations/storage/testing';
 import { CatalogJourney, type CatalogOptions } from './support/catalog-journey';
 import { CheckoutSteps, type PlacedOrderBody } from './support/checkout-steps';
 import { createHttpApp } from './support/create-http-app';
+import { LogCapture } from './support/log-capture';
 import { holdRowLock } from './support/row-lock';
 import { sent, type SentRequest } from './support/sent-request';
 import { VendorJourney, type TestUser } from './support/vendor-journey';
@@ -68,14 +69,18 @@ describe('Realtime order notifications (e2e)', () => {
   const zoneIds: string[] = [];
   /** Every connected socket, closed in afterAll. */
   const sockets: Socket[] = [];
+  /** The app's captured log, printed in afterAll when it holds errors. */
+  const logs = new LogCapture();
 
   beforeAll(async () => {
     const sms = new FakeSmsProvider();
     const storage = new FakeStorageProvider();
+    // The app's log, captured: a failure in CI names its cause, not a bare 500.
     app = await createHttpApp({
+      logDestination: logs.stream,
       overrides: [
         { provide: SMS_PORTS, useValue: [sms] },
-        { provide: STORAGE_PORT, useValue: [storage] },
+        { provide: STORAGE_PORT, useValue: storage },
       ],
     });
     prisma = app.get(PrismaService);
@@ -115,6 +120,12 @@ describe('Realtime order notifications (e2e)', () => {
   afterAll(async () => {
     if (app === undefined) {
       return;
+    }
+    // The captured log's error lines: a failure in CI names its cause, not a bare 500.
+    for (const line of logs.lines) {
+      if (Number(line.level) >= 40) {
+        console.log('realtime suite log:', JSON.stringify(line));
+      }
     }
     for (const socket of sockets) {
       socket.disconnect();
