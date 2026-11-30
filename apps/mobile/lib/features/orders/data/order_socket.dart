@@ -18,9 +18,7 @@ import 'package:socket_io_client/socket_io_client.dart' as io;
 /// re-read at once and the fresh token reconnects, or the same token is retried on a
 /// bounded schedule while [live] stays false, so the screens poll as the fallback.
 class OrderSocket implements OrderRealtime {
-  OrderSocket({required String base, required Future<AuthTokens?> Function() tokens})
-    : _base = base,
-      _tokens = tokens {
+  OrderSocket({required String base, required Future<AuthTokens?> Function() tokens}) : _base = base, _tokens = tokens {
     unawaited(_start());
   }
 
@@ -53,14 +51,15 @@ class OrderSocket implements OrderRealtime {
 
   void _connect(String token) {
     _usedToken = token;
-    final socket = io.io(
-      '$_base/rt',
-      io.OptionBuilder().setTransports(['websocket']).setExtraHeaders({'Authorization': 'Bearer $token'}).build(),
-    )
-      ..onConnect(_onConnect)
-      ..onDisconnect(_onDisconnect)
-      ..onConnectError((_) => unawaited(_refused()))
-      ..on('order.updated', _onUpdated);
+    final socket =
+        io.io(
+            '$_base/rt',
+            io.OptionBuilder().setTransports(['websocket']).setExtraHeaders({'Authorization': 'Bearer $token'}).build(),
+          )
+          ..onConnect(_onConnect)
+          ..onDisconnect(_onDisconnect)
+          ..onConnectError((_) => unawaited(_refused()))
+          ..on('order.updated', _onUpdated);
     _socket = socket;
   }
 

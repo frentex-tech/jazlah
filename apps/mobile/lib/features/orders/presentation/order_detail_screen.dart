@@ -64,14 +64,10 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
     super.initState();
     // This order's changes, and the null hint of every (re)connect: re-read either way.
     // A hint also means live delivery is working, so the bounded poll stops for good.
-    _events = ref
-        .read(orderRealtimeProvider)
-        ?.orderUpdated()
-        .where((id) => id == null || id == widget.id)
-        .listen((_) {
-          _poll?.cancel();
-          _refresh();
-        });
+    _events = ref.read(orderRealtimeProvider)?.orderUpdated().where((id) => id == null || id == widget.id).listen((_) {
+      _poll?.cancel();
+      _refresh();
+    });
     _startPolling();
     _life = AppLifecycleListener(
       onResume: () {
