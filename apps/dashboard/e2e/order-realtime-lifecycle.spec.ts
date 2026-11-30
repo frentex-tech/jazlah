@@ -13,9 +13,13 @@ declare global {
 
 test('detail closes unavailable streams and uses bounded polling until unmounted', async ({ page, context }) => {
   await signInAs(context, ['admin']);
-  const response = await context.request.get('/api/admin/orders');
-  expect(response.ok()).toBe(true);
-  const data = await response.json() as { items: { id: string; number: string }[] };
+  // Use browser fetch like the other order tests: mock display cookies contain Unicode.
+  await page.goto('/login/vendor.jpg');
+  const data = await page.evaluate(async () => {
+    const response = await fetch('/api/admin/orders');
+    if (!response.ok) throw new Error(`Order setup returned ${response.status}`);
+    return await response.json() as { items: { id: string; number: string }[] };
+  });
   const order = data.items[0];
   expect(order).toBeDefined();
   await page.addInitScript(() => {
