@@ -592,5 +592,18 @@
   "homePromoStoresBody": "Compare stores and order from the one nearest you.",
   "homePromoTag": "JAZLA",
   "homeStoreOpenShop": "Visit store",
-  "locServedCities": "Cities we serve"
+  "locServedCities": "Cities we serve",
+  "storiesTitle": "Pickup stories",
+  "storiesNotice": "Share a photo of your order once it arrives, and inspire someone's next meal.",
+  "storiesEmptyTitle": "No stories yet",
+  "storiesEmptyBody": "When customers share photos of their orders, they show up here.",
+  "storiesErrorTitle": "Couldn't load the stories",
+  "storiesErrorBody": "Check your connection and try again.",
+  "storiesClose": "Close",
+  "storyVisitStore": "Visit store",
+  "storyVideoSoon": "Video: playing in the next update",
+  "storyAgoMinutes": "{count, plural, =0{just now} =1{1 minute ago} other{{count} minutes ago}}",
+  "storyAgoHours": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
+  "storyAgoDays": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "storyOf": "{author}'s story, {index} of {count}"
 }

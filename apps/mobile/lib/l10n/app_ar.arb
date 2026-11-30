@@ -1174,5 +1174,22 @@
   "homePromoStoresBody": "قارن بين المتاجر واطلب من الأقرب لك.",
   "homePromoTag": "جزلة",
   "homeStoreOpenShop": "زيارة المتجر",
-  "locServedCities": "المدن التي نخدمها"
+  "locServedCities": "المدن التي نخدمها",
+  "storiesTitle": "قصص الاستلام",
+  "storiesNotice": "شارك صورة طلبك بعد استلامه، وألهم غيرك بأطباقهم القادمة.",
+  "storiesEmptyTitle": "لا توجد قصص بعد",
+  "storiesEmptyBody": "عندما يشارك العملاء صور طلباتهم ستظهر هنا.",
+  "storiesErrorTitle": "تعذّر تحميل القصص",
+  "storiesErrorBody": "تحقق من اتصالك ثم حاول مرة أخرى.",
+  "storiesClose": "إغلاق",
+  "storyVisitStore": "زيارة المتجر",
+  "storyVideoSoon": "فيديو: يُعرض في التحديث القادم",
+  "storyAgoMinutes": "{count, plural, =0{الآن} =1{قبل دقيقة} =2{قبل دقيقتين} few{قبل {count} دقائق} other{قبل {count} دقيقة}}",
+  "@storyAgoMinutes": {"placeholders": {"count": {"type": "int"}}},
+  "storyAgoHours": "{count, plural, =1{قبل ساعة} =2{قبل ساعتين} few{قبل {count} ساعات} other{قبل {count} ساعة}}",
+  "@storyAgoHours": {"placeholders": {"count": {"type": "int"}}},
+  "storyAgoDays": "{count, plural, =1{قبل يوم} =2{قبل يومين} few{قبل {count} أيام} other{قبل {count} يومًا}}",
+  "@storyAgoDays": {"placeholders": {"count": {"type": "int"}}},
+  "storyOf": "قصة {author}، {index} من {count}",
+  "@storyOf": {"placeholders": {"author": {"type": "String"}, "index": {"type": "int"}, "count": {"type": "int"}}}
 }

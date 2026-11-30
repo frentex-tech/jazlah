@@ -34,6 +34,8 @@ import 'package:jazlah/features/profile/presentation/settings_screen.dart';
 import 'package:jazlah/features/search/presentation/search_screen.dart';
 import 'package:jazlah/features/store/presentation/category_screen.dart';
 import 'package:jazlah/features/store/presentation/store_screen.dart';
+import 'package:jazlah/features/stories/presentation/stories_screen.dart';
+import 'package:jazlah/features/stories/presentation/story_viewer_screen.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 
 abstract final class Routes {
@@ -47,6 +49,8 @@ abstract final class Routes {
   static const stores = '/home/stores';
   static String category(String id) => '/home/category/$id';
   static String store(String id) => '/home/store/$id';
+  static const stories = '/stories';
+  static String storyViewer(int index) => '/stories/view/$index';
   static String product(String id) => '/product/$id';
   static const search = '/search';
   static const notifications = '/notifications';
@@ -162,6 +166,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/product/:id',
         builder: (_, state) => productPage(state.pathParameters['id']!),
+      ),
+      // Stories and their viewer: full screen (Figma 352-32934, 352-33025).
+      GoRoute(path: Routes.stories, builder: (_, _) => const StoriesScreen()),
+      GoRoute(
+        path: '/stories/view/:index',
+        pageBuilder: (_, state) => CustomTransitionPage(
+          key: state.pageKey,
+          opaque: false,
+          child: StoryViewerScreen(initial: int.tryParse(state.pathParameters['index']!) ?? 0),
+          transitionsBuilder: (_, animation, _, child) => FadeTransition(opacity: animation, child: child),
+        ),
       ),
       // Full screen like Figma (no tab bar).
       GoRoute(path: Routes.search, builder: (_, _) => const SearchScreen()),
