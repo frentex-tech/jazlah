@@ -6,6 +6,7 @@ import 'package:jazlah/features/auth/presentation/phone_screen.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
 
 import '../../helpers/fakes.dart';
+import '../../helpers/focus.dart';
 import '../../helpers/pump_screen.dart';
 
 void main() {
@@ -52,7 +53,7 @@ void main() {
     await t.pump(const Duration(seconds: 1));
     await t.pumpAndSettle();
     expect(find.text('route:/login/otp'), findsOneWidget);
-    expect(FocusManager.instance.primaryFocus, isNull);
+    expect(anyFieldFocused(t), isFalse);
   });
 
   testWidgets('the language pill switches every string and the direction at once', (t) async {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 
+import '../../helpers/focus.dart';
 import '../../helpers/pump_app.dart';
 
 void main() {
@@ -11,15 +12,15 @@ void main() {
     await tester.pumpApp(JTextField(controller: controller));
     await tester.enterText(find.byType(TextField), 'نص');
     await tester.pump();
-    expect(FocusManager.instance.primaryFocus, isNotNull);
+    expect(anyFieldFocused(tester), isTrue);
 
     await tester.tapAt(const Offset(5, 5)); // the Scaffold's corner, far from the field
     await tester.pump();
-    expect(FocusManager.instance.primaryFocus, isNull);
+    expect(anyFieldFocused(tester), isFalse);
 
     // Tapping the field itself keeps the focus for typing.
     await tester.tap(find.byType(TextField));
     await tester.pump();
-    expect(FocusManager.instance.primaryFocus, isNotNull);
+    expect(anyFieldFocused(tester), isTrue);
   });
 }

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 
+import '../../helpers/focus.dart';
 import '../../helpers/pump_app.dart';
 
 void main() {
@@ -75,9 +76,9 @@ void main() {
     await tester.pumpApp(const JOtpField());
     await tester.enterText(input(), '481632');
     await tester.pump();
-    expect(FocusManager.instance.primaryFocus, isNotNull);
+    expect(anyFieldFocused(tester), isTrue);
     await tester.tapAt(const Offset(5, 5)); // the Scaffold's corner, far from the boxes
     await tester.pump();
-    expect(FocusManager.instance.primaryFocus, isNull);
+    expect(anyFieldFocused(tester), isFalse);
   });
 }
