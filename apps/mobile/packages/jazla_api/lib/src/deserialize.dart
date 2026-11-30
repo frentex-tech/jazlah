@@ -22,6 +22,7 @@ import 'package:jazla_api/src/model/coupon_page_response_dto.dart';
 import 'package:jazla_api/src/model/coupon_response_dto.dart';
 import 'package:jazla_api/src/model/coupon_usage_response_dto.dart';
 import 'package:jazla_api/src/model/coverage_check_response_dto.dart';
+import 'package:jazla_api/src/model/coverage_cities_response_dto.dart';
 import 'package:jazla_api/src/model/coverage_zone_page_response_dto.dart';
 import 'package:jazla_api/src/model/coverage_zone_response_dto.dart';
 import 'package:jazla_api/src/model/covering_zone_response_dto.dart';
@@ -224,6 +225,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return CouponUsageResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CoverageCheckResponseDto':
           return CoverageCheckResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CoverageCitiesResponseDto':
+          return CoverageCitiesResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CoverageZonePageResponseDto':
           return CoverageZonePageResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CoverageZoneResponseDto':

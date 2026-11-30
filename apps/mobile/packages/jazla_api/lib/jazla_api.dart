@@ -71,6 +71,7 @@ export 'package:jazla_api/src/model/coupon_page_response_dto.dart';
 export 'package:jazla_api/src/model/coupon_response_dto.dart';
 export 'package:jazla_api/src/model/coupon_usage_response_dto.dart';
 export 'package:jazla_api/src/model/coverage_check_response_dto.dart';
+export 'package:jazla_api/src/model/coverage_cities_response_dto.dart';
 export 'package:jazla_api/src/model/coverage_zone_page_response_dto.dart';
 export 'package:jazla_api/src/model/coverage_zone_response_dto.dart';
 export 'package:jazla_api/src/model/covering_zone_response_dto.dart';
