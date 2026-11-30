@@ -7,6 +7,7 @@ import 'package:jazlah/features/auth/presentation/otp_screen.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
 
 import '../../helpers/fakes.dart';
+import '../../helpers/focus.dart';
 import '../../helpers/pump_screen.dart';
 
 void main() {
@@ -59,5 +60,30 @@ void main() {
     await t.binding.handlePopRoute(); // system back
     await t.pumpAndSettle();
     expect(find.text('route:/home'), findsOneWidget);
+  });
+
+  testWidgets('the keyboard is released once the code signs in', (t) async {
+    final tokens = MemoryTokens();
+    await t.pumpScreen(
+      const OtpScreen(challenge: challenge),
+      overrides: [authRepositoryProvider.overrideWithValue(MockAuthRepository(tokens))],
+    );
+    await t.enterText(find.byType(TextField), '111111');
+    await t.pump(const Duration(seconds: 1));
+    await t.pumpAndSettle();
+    expect(find.text('route:/home'), findsOneWidget);
+    expect(anyFieldFocused(t), isFalse);
+  });
+
+  testWidgets('a wrong code keeps the focus so it can be corrected', (t) async {
+    final tokens = MemoryTokens();
+    await t.pumpScreen(
+      const OtpScreen(challenge: challenge),
+      overrides: [authRepositoryProvider.overrideWithValue(MockAuthRepository(tokens))],
+    );
+    await t.enterText(find.byType(TextField), '000000');
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text('الرمز غير صحيح، حاول مرة أخرى'), findsOneWidget);
+    expect(anyFieldFocused(t), isTrue);
   });
 }

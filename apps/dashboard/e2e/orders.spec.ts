@@ -67,6 +67,25 @@ test('the admin list filters by status, store, method and date, and shows the em
   await expect(table(page).getByText('منيرة الشمري')).toBeVisible();
 });
 
+test('a row opens the order from anywhere on it; the number link keeps its own path', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  await page.goto('/admin/orders');
+  const row = table(page).getByRole('row').filter({ hasText: 'JZ-261110-0481' });
+  // The store cell is plain text next to the number link: clicking it opens the row's order.
+  await follow(page, row.getByText('ذبائح الرياض'), /\/admin\/orders\/[^/]+$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'الطلب JZ-261110-0481' })).toBeVisible();
+
+  // The number link stays its own control and the keyboard path to the same page.
+  await page.goto('/admin/orders');
+  const number = page.getByRole('link', { name: 'فتح الطلب JZ-261110-0481' });
+  await number.focus();
+  await expect(async () => {
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/admin\/orders\/[^/]+$/, { timeout: 2_000 });
+  }).toPass({ timeout: 15_000 });
+  await expect(page.getByRole('heading', { level: 1, name: 'الطلب JZ-261110-0481' })).toBeVisible();
+});
+
 test('a new order appears live, tinted, without a refresh; a vendor only gets its own', async ({ page, context }) => {
   await signInAs(context, ['admin', 'vendor']);
   const vendorPage = await context.newPage();

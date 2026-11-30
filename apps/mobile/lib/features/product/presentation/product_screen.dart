@@ -220,6 +220,7 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
                     ),
                     price: _extra(l10n, c.extraHalalas),
                     enabled: on,
+                    onTap: on ? () => _set(s.withCut(p, c.id)) : null,
                   ),
               ]),
             ),
@@ -238,6 +239,7 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
                       ),
                       price: _extra(l10n, o.extraHalalas),
                       enabled: on,
+                      onTap: on ? () => _set(s.withPackaging(p, o.id)) : null,
                     )
                   else
                     _IncompatibleOption(
@@ -559,23 +561,31 @@ class _Options extends StatelessWidget {
   );
 }
 
-/// A radio with its extra price at the end.
+/// A radio with its extra price at the end. The whole row is the tap target: the radio, the label, the
+/// price and the space between them. With [onTap], the row's detector covers what [JRadio]'s own
+/// narrower one cannot reach, and a tap still fires exactly once: the deeper recognizer wins the arena.
+/// A null [onTap] (a disabled product, or the incompatible row's quiet state) leaves the row inert and
+/// the disabled look to the radio.
 class _OptionRow extends StatelessWidget {
-  const _OptionRow({required this.radio, required this.price, this.enabled = true});
+  const _OptionRow({required this.radio, required this.price, this.enabled = true, this.onTap});
 
   final Widget radio;
   final String price;
   final bool enabled;
+  final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      Expanded(
-        child: Align(alignment: AlignmentDirectional.centerStart, child: radio),
-      ),
-      Text(price, style: JText.bodyM.copyWith(color: enabled ? JColors.ink2 : JColors.mutedSoft)),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final row = Row(
+      children: [
+        Expanded(
+          child: Align(alignment: AlignmentDirectional.centerStart, child: radio),
+        ),
+        Text(price, style: JText.bodyM.copyWith(color: enabled ? JColors.ink2 : JColors.mutedSoft)),
+      ],
+    );
+    return onTap == null ? row : GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: row);
+  }
 }
 
 /// A packaging that does not go with the chosen cut: disabled with the reason below; a tap opens the

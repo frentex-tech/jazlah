@@ -6,6 +6,7 @@ import 'package:jazlah/features/auth/presentation/phone_screen.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
 
 import '../../helpers/fakes.dart';
+import '../../helpers/focus.dart';
 import '../../helpers/pump_screen.dart';
 
 void main() {
@@ -40,6 +41,20 @@ void main() {
     await t.pump(const Duration(seconds: 1));
     await t.pumpAndSettle();
     expect(find.text('route:/login/otp'), findsOneWidget);
+  });
+
+  testWidgets('a valid number releases the keyboard before the code screen opens', (t) async {
+    await t.pumpScreen(
+      const PhoneScreen(),
+      overrides: [authRepositoryProvider.overrideWithValue(MockAuthRepository(MemoryTokens()))],
+    );
+    await t.enterText(find.byType(TextField), '551234567');
+    await t.pump(); // the send button enables on the frame after the number is typed
+    await t.tap(find.text('إرسال الرمز'));
+    await t.pump(const Duration(seconds: 1));
+    await t.pumpAndSettle();
+    expect(find.text('route:/login/otp'), findsOneWidget);
+    expect(anyFieldFocused(t), isFalse);
   });
 
   testWidgets('the language pill switches every string and the direction at once', (t) async {

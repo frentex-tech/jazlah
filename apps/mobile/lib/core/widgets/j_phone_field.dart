@@ -38,6 +38,7 @@ class JSaudiPhoneFormatter extends TextInputFormatter {
 
 /// Figma `Phone input`: +966 prefix box and the masked number; default / error / disabled.
 /// [onChanged] gets the bare national digits (up to 9).
+/// A tap outside the field releases the focus, closing the keyboard.
 class JPhoneField extends StatefulWidget {
   const JPhoneField({
     super.key,
@@ -68,6 +69,9 @@ class JPhoneField extends StatefulWidget {
 }
 
 class _JPhoneFieldState extends State<JPhoneField> {
+  // The field owns no FocusNode unless one is passed: release whatever holds the focus.
+  void _release() => (widget.focusNode ?? FocusManager.instance.primaryFocus)?.unfocus();
+
   @override
   Widget build(BuildContext context) {
     final enabled = widget.enabled;
@@ -120,6 +124,7 @@ class _JPhoneFieldState extends State<JPhoneField> {
                     onSubmitted: widget.onSubmitted == null
                         ? null
                         : (v) => widget.onSubmitted!(JSaudiPhoneFormatter.digitsOf(v)),
+                    onTapOutside: (_) => _release(),
                     style: JText.bodyL.copyWith(color: enabled ? JColors.ink : JColors.mutedSoft),
                     decoration: InputDecoration.collapsed(
                       hintText: JPhoneField.placeholder,
