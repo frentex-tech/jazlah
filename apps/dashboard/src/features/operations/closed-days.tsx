@@ -5,15 +5,14 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { FormField, InputField, TextInput } from '@/components/ui/form-field';
+import { DatePicker } from '@/components/ui/date-picker';
+import { FormField, InputField } from '@/components/ui/form-field';
 import { Select } from '@/components/ui/select';
+import { fmt, monthCells, shiftMonth, utc, weekdays } from '@/lib/calendar';
 import { cn } from '@/lib/utils';
 import { ClosedDaySchema, errorKey, zodErrors, type FieldErrors } from './schema';
 import { SCOPES, type ClosedDay } from './types';
 
-const ar = 'ar-SA-u-ca-gregory-nu-latn';
-const fmt = (locale: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : ar, { ...o, timeZone: 'UTC' });
-const utc = (date: string) => new Date(`${date}T00:00:00Z`);
 /** «الجمعة 13 نوفمبر» (the frame's list rows); dates are Riyadh days, formatted as plain calendar dates. */
 export const dayLabel = (date: string, locale: string) =>
   `${fmt(locale, { weekday: 'long' }).format(utc(date))} ${utc(date).getUTCDate()} ${fmt(locale, { month: 'long' }).format(utc(date))}`;
@@ -37,12 +36,10 @@ export function ClosedDays({ days, today, errors, onAdd, onRemove }: {
   const [adding, setAdding] = useState<string | null>(null);
 
   const first = utc(`${month}-01`);
-  const length = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
-  const offset = (first.getUTCDay() + 1) % 7; // Saturday = 0
-  const cells = [...Array<null>(offset).fill(null), ...Array.from({ length }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`)];
+  const cells = monthCells(month);
   const closed = new Map(days.map((d) => [d.date, d]));
-  const shift = (n: number) => setMonth(new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + n, 1)).toISOString().slice(0, 7));
-  const weekdays = Array.from({ length: 7 }, (_, i) => fmt(locale, { weekday: locale === 'en' ? 'short' : 'long' }).format(new Date(Date.UTC(2026, 0, 3 + i)))); // 3 Jan 2026 is a Saturday; English full names collide in the 56 px columns
+  const shift = (n: number) => setMonth(shiftMonth(month, n));
+  const days7 = weekdays(locale); // English full names collide in the 56 px columns
   const inMonth = days.map((d, i) => ({ d, i })).filter(({ d }) => d.date.startsWith(month));
   const label = (d: ClosedDay) => [dayLabel(d.date, locale), d.scope !== 'both' && t(`scope.${d.scope}`), locale === 'en' ? d.reasonEn : d.reasonAr].filter(Boolean).join(' · ');
   const nav = 'flex size-11 items-center justify-center rounded-pill border border-line bg-paper text-ink';
@@ -60,7 +57,7 @@ export function ClosedDays({ days, today, errors, onAdd, onRemove }: {
           </button>
         </div>
         <div className="grid grid-cols-[repeat(7,minmax(0,56px))] gap-s4">
-          {weekdays.map((w) => (
+          {days7.map((w) => (
             <span key={w} aria-hidden className="text-center text-caption text-ink-2">{w}</span>
           ))}
           {cells.map((date, i) => {
@@ -158,7 +155,7 @@ function AddDialog({ date, today, taken, onClose, onAdd }: { date: string; today
     <ConfirmDialog open onOpenChange={(o) => !o && onClose()} title={t('title')} confirmLabel={t('confirm')} wide onConfirm={confirm}>
       <FormField label={t('date')} error={err('date')}>
         {({ id, describedBy, invalid }) => (
-          <TextInput id={id} type="date" min={today} dir="ltr" className="rtl:text-end" aria-describedby={describedBy} invalid={invalid} value={v.date} onChange={(e) => set('date', e.target.value)} />
+          <DatePicker id={id} field min={today} aria-describedby={describedBy} invalid={invalid} value={v.date} onChange={(d) => set('date', d)} />
         )}
       </FormField>
       <FormField label={t('scope')}>

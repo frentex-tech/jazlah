@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ADMIN, signInTo, toast, WADI_ID } from './helpers';
+import { pickDate } from '../e2e/pickers';
 
 // SCH-DSH-1 (#70) against the real API (SCH-API-2, #69): on a seeded vendor's capacity tab an admin sets the default
 // limits, adds a future day's limits and removes them again; each step read back from the API (dashboard route).
@@ -26,7 +27,7 @@ test('vendor capacity: default limits, one day added and removed', async ({ page
 
   await panel.getByRole('button', { name: 'إضافة تاريخ' }).click();
   const dialog = page.getByRole('dialog', { name: 'سعة تاريخ محدد' });
-  await dialog.getByLabel('التاريخ').fill(DAY);
+  await pickDate(dialog.getByLabel('التاريخ'), DAY);
   await dialog.getByLabel('حد الطلبات').fill('7');
   await dialog.getByRole('button', { name: 'حفظ' }).click();
   await toast(page, 'تم حفظ سعة التاريخ');

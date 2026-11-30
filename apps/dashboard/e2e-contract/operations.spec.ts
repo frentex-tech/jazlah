@@ -1,5 +1,6 @@
 import { capacity, clientSettings, riyadh, settings, vendor, VENDOR_ID } from './fixtures';
 import { error, expect, signInAs, test, TOKEN } from './stub';
+import { pickDate } from '../e2e/pickers';
 
 // SCH-DSH-1 (#70) on the real build: GET/PATCH /v1/admin/settings/operations, PUT …/pause, the pause read from
 // GET /v1/public/settings/client, and the vendor capacity routes.
@@ -116,7 +117,7 @@ test('per-vendor capacity: the default and one day on the contract routes', asyn
 
   await panel.getByRole('button', { name: 'إضافة تاريخ' }).click();
   const dialog = page.getByRole('dialog', { name: 'سعة تاريخ محدد' });
-  await dialog.getByLabel('التاريخ').fill(day);
+  await pickDate(dialog.getByLabel('التاريخ'), day);
   await dialog.getByLabel('حد الذبائح').fill('3');
   await dialog.getByRole('button', { name: 'حفظ' }).click();
   await toast(page, 'تم حفظ سعة التاريخ');

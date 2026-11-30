@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { follow, signInAs } from './helpers';
+import { pick } from './pickers';
 
 // Mock (src/features/catalog/vendor-backend.ts on the admin catalog store): the vendor session is «مجازر الفلاح»
 // (ريب آي بقري طازج published, تي بون بقري rejected, ستيك مخلّل بالثوم draft). The queue starts with فخذ غنم نعيمي
@@ -30,11 +31,11 @@ test('my products: status and availability badges, the rejected notice, filters 
   await expect(mine(page).getByText('فخذ غنم نعيمي')).toHaveCount(0); // another store's
   await expect(page.getByText('منتج مرفوض بانتظار تعديلك. افتح المنتج لقراءة ملاحظات المراجعة.')).toBeVisible();
 
-  await page.getByLabel('حالة المنتج').selectOption('rejected');
+  await pick(page.getByLabel('حالة المنتج'), 'rejected');
   await expect(page.getByText('الحالة: مرفوض')).toBeVisible();
   await expect(mine(page).getByText('تي بون بقري')).toBeVisible();
   await expect(mine(page).getByText(/^ريب آي بقري طازج/)).toHaveCount(0);
-  await page.getByLabel('التوفر', { exact: true }).selectOption('out');
+  await pick(page.getByLabel('التوفر', { exact: true }), 'out');
   await expect(page.getByText('لا توجد منتجات مطابقة')).toBeVisible();
   await page.getByRole('button', { name: 'مسح التصفية' }).click();
 
@@ -61,7 +62,7 @@ test('review cycle: submit, rejected with a reason, notes, resubmit, approved', 
   await follow(page, page.getByRole('link', { name: 'إضافة منتج' }), /\/vendor\/products\/new$/);
   await page.getByLabel('اسم المنتج', { exact: true }).fill(`فخذ عجل طازج ${RUN}`);
   await page.getByLabel('اسم المنتج بالإنجليزية').fill(`Fresh veal leg ${RUN}`);
-  await page.getByLabel('التصنيف', { exact: true }).selectOption({ label: 'الأبقار' });
+  await pick(page.getByLabel('التصنيف', { exact: true }), { label: 'الأبقار' });
   await page.locator('input[type=file]').setInputFiles({ name: 'veal.png', mimeType: 'image/png', buffer: PNG });
   await expect(page.getByRole('button', { name: 'صورة الغلاف، 1 من 1' })).toBeVisible();
   await page.getByRole('button', { name: 'إضافة حجم' }).click();
@@ -174,14 +175,14 @@ test('the review queue: new products and edits in one list, filtered by kind and
   await page.goto('/admin/catalog/review');
   await expect(rowOf(page, queue(page), 'فخذ غنم نعيمي').getByText('منتج جديد')).toBeVisible();
   await expect(rowOf(page, queue(page), 'كتف غنم للتحمير').getByText('تعديل منتج')).toBeVisible();
-  await page.getByLabel('نوع الطلب').selectOption({ label: 'تعديل منتج' });
+  await pick(page.getByLabel('نوع الطلب'), { label: 'تعديل منتج' });
   await expect(rowOf(page, queue(page), 'فخذ غنم نعيمي')).toHaveCount(0);
   await expect(rowOf(page, queue(page), 'كتف غنم للتحمير')).toHaveCount(1);
-  await page.getByLabel('نوع الطلب').selectOption({ label: 'كل الأنواع' });
-  await page.getByLabel('المتجر').selectOption({ label: 'مجازر الفلاح' });
+  await pick(page.getByLabel('نوع الطلب'), { label: 'كل الأنواع' });
+  await pick(page.getByLabel('المتجر'), { label: 'مجازر الفلاح' });
   await expect(rowOf(page, queue(page), 'فخذ غنم نعيمي')).toHaveCount(0);
   await expect(rowOf(page, queue(page), 'كتف غنم للتحمير')).toHaveCount(0);
-  await page.getByLabel('المتجر').selectOption({ label: 'ذبائح الرياض' });
+  await pick(page.getByLabel('المتجر'), { label: 'ذبائح الرياض' });
   await expect(rowOf(page, queue(page), 'فخذ غنم نعيمي')).toHaveCount(1);
   await expect(rowOf(page, queue(page), 'كتف غنم للتحمير')).toHaveCount(1);
 });

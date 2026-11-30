@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { DateTimeInput } from '@/components/ui/date-picker';
 import { FormField, InputField } from '@/components/ui/form-field';
 import { FormSection } from '@/components/ui/form-section';
 import { Select } from '@/components/ui/select';
@@ -37,6 +38,7 @@ type Loaded = { coupon: Coupon | null; usage: CouponUsage | null };
 export function CouponPage({ id }: { id?: string }) {
   const t = useTranslations('coupons');
   const te = useTranslations('coupons.errors');
+  const tp = useTranslations('datePicker');
   const locale = useLocale();
   const router = useRouter();
   const [state, setState] = useState<Loaded | 'loading' | 'error' | 'denied' | 'missing'>('loading');
@@ -202,7 +204,7 @@ export function CouponPage({ id }: { id?: string }) {
             {text('code', t('form.code'), t('form.codeHint'), { dir: 'ltr', className: 'uppercase rtl:text-end', maxLength: 32, autoComplete: 'off' })}
             <FormField label={t('form.type')}>
               {({ id: fid }) => (
-                <Select id={fid} className="h-[52px] w-full" value={d.type} onChange={(e) => edit('type', e.target.value as Draft['type'])}>
+                <Select id={fid} field value={d.type} onChange={(e) => edit('type', e.target.value as Draft['type'])}>
                   {COUPON_TYPES.map((k) => <option key={k} value={k}>{t(`types.${k}`)}</option>)}
                 </Select>
               )}
@@ -242,8 +244,12 @@ export function CouponPage({ id }: { id?: string }) {
 
         <FormSection hug title={t('form.period.title')} body={t('form.period.body')} invalid={invalid('startsAt', 'endsAt', 'usageLimit', 'perUserLimit')}>
           <div className={grid}>
-            {text('startsAt', t('form.startsAt'), t('form.riyadh'), { type: 'datetime-local', dir: 'ltr', className: 'rtl:text-end' })}
-            {text('endsAt', t('form.endsAt'), t('form.riyadh'), { type: 'datetime-local', dir: 'ltr', className: 'rtl:text-end' })}
+            <FormField label={t('form.startsAt')} hint={t('form.riyadh')} error={err('startsAt')}>
+              {({ id, describedBy, invalid }) => <DateTimeInput id={id} aria-describedby={describedBy} invalid={invalid} timeLabel={tp('time', { label: t('form.startsAt') })} value={d.startsAt} onChange={(v) => edit('startsAt', v)} />}
+            </FormField>
+            <FormField label={t('form.endsAt')} hint={t('form.riyadh')} error={err('endsAt')}>
+              {({ id, describedBy, invalid }) => <DateTimeInput id={id} aria-describedby={describedBy} invalid={invalid} timeLabel={tp('time', { label: t('form.endsAt') })} value={d.endsAt} onChange={(v) => edit('endsAt', v)} />}
+            </FormField>
             {text('usageLimit', t('form.usageLimit'), t('form.unlimitedHint'), { inputMode: 'numeric' })}
             {text('perUserLimit', t('form.perUserLimit'), t('form.unlimitedHint'), { inputMode: 'numeric' })}
           </div>

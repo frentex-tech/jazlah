@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ADMIN, RUN, rowOf, signInTo, toast } from './helpers';
+import { fillDateTime } from '../e2e/pickers';
 
 // CRT-DSH-1 (#63) against the real API (CRT-API-3, #62): an admin creates a coupon, finds it in the list, edits it,
 // reads its usage and deactivates it; each step read back from the API through the dashboard's routes.
@@ -27,7 +28,7 @@ test('coupons: create, list, edit, usage and deactivate', async ({ page }) => {
   await page.goto('/admin/marketing/coupons/new');
   await page.getByLabel('رمز الكوبون').fill(CODE.toLowerCase());
   await page.getByLabel('نسبة الخصم (%)').fill('10');
-  await page.getByLabel('ينتهي في').fill(`${endsAt}T23:59`);
+  await fillDateTime(page, 'ينتهي في', `${endsAt}T23:59`);
   await page.getByRole('button', { name: 'إنشاء الكوبون' }).click();
   await toast(page, `تم إنشاء الكوبون ${CODE}`);
   await expect(page).toHaveURL(/\/admin\/marketing\/coupons\/[0-9a-f-]{36}$/);

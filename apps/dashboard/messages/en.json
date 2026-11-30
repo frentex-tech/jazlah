@@ -65,6 +65,18 @@
       "print": "Print prep cards"
     }
   },
+  "select": {
+    "search": "Search",
+    "none": "No results"
+  },
+  "datePicker": {
+    "pick": "Pick a date",
+    "prev": "Previous month",
+    "next": "Next month",
+    "today": "Today",
+    "clear": "Clear date",
+    "time": "Time: {label}"
+  },
   "table": {
     "filters": "Filters",
     "showing": "{count, plural, one {# row} other {# rows}} on this page",

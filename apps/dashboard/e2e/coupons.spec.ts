@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { follow, signInAs } from './helpers';
+import { pick, fillDateTime } from './pickers';
 
 // Mock (src/features/coupons/backend.mock.ts): six coupons around today, one per status, FALAH15 scoped to a store and a
 // category. One server and one mock store for the whole run: codes made here are unique to the run.
@@ -20,7 +21,7 @@ test('list, status filter and code search; the side nav reaches it', async ({ pa
   await expect(ramadan).toContainText('132 / 500');
   await expect(table(page).getByRole('row').filter({ hasText: 'WELCOME50' })).toContainText('/ بلا حد');
 
-  await page.getByLabel('حالة الكوبون').selectOption('expired');
+  await pick(page.getByLabel('حالة الكوبون'), 'expired');
   await expect(table(page).getByRole('link', { name: 'NATIONAL94', exact: true })).toBeVisible();
   await expect(table(page).getByRole('link', { name: 'RAMADAN25', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /الحالة: منتهي/ })).toBeVisible();
@@ -44,8 +45,8 @@ test('create with validation errors, then a duplicate code, then success', async
 
   await page.getByLabel('رمز الكوبون').fill('a b');
   await page.getByLabel('نسبة الخصم (%)').fill('150');
-  await page.getByLabel('يبدأ في').fill(`${riyadh(2)}T10:00`);
-  await page.getByLabel('ينتهي في').fill(`${riyadh(1)}T10:00`);
+  await fillDateTime(page, 'يبدأ في', `${riyadh(2)}T10:00`);
+  await fillDateTime(page, 'ينتهي في', `${riyadh(1)}T10:00`);
   await page.getByLabel('حد الاستخدام الكلي').fill('0');
   await page.getByRole('button', { name: 'إنشاء الكوبون' }).click();
   await toast(page, 'راجع الحقول المظللة');
@@ -57,9 +58,9 @@ test('create with validation errors, then a duplicate code, then success', async
 
   // A fixed amount; the code is taken by RAMADAN25 in another case.
   await page.getByLabel('رمز الكوبون').fill('ramadan25');
-  await page.getByLabel('نوع الخصم').selectOption('fixed');
+  await pick(page.getByLabel('نوع الخصم'), 'fixed');
   await page.getByLabel('قيمة الخصم (ر.س)').fill('30');
-  await page.getByLabel('ينتهي في').fill(`${riyadh(30)}T23:59`);
+  await fillDateTime(page, 'ينتهي في', `${riyadh(30)}T23:59`);
   await page.getByLabel('حد الاستخدام الكلي').fill('');
   await page.getByLabel('الحد الأدنى للطلب (ر.س)').fill('150');
   await page.getByRole('button', { name: 'مجازر الفلاح' }).click();
@@ -81,7 +82,8 @@ test('create with validation errors, then a duplicate code, then success', async
   await expect(page.getByLabel('الحد الأدنى للطلب (ر.س)')).toHaveValue('150.00');
   await expect(page.getByRole('button', { name: 'مجازر الفلاح' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('switch', { name: 'للطلب الأول فقط' })).not.toBeChecked();
-  await expect(page.getByLabel('يبدأ في')).toHaveValue(`${riyadh(2)}T10:00`);
+  await expect(page.getByLabel('يبدأ في', { exact: true })).toHaveAttribute('data-value', riyadh(2));
+  await expect(page.getByLabel('الوقت: يبدأ في')).toHaveValue('10:00');
   await expect(page.getByText('0 / بلا حد')).toBeVisible();
 });
 

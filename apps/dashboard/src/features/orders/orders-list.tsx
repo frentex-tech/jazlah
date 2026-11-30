@@ -1,6 +1,5 @@
 'use client';
 
-import { CalendarBlank } from '@phosphor-icons/react';
 import type { ColumnDef } from '@tanstack/react-table';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -10,6 +9,7 @@ import { PanelLoading } from '@/components/shell/panel-loading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/ui/data-table';
+import { DatePicker } from '@/components/ui/date-picker';
 import { FiltersBar } from '@/components/ui/filters-bar';
 import { Select } from '@/components/ui/select';
 import { StateCard } from '@/components/ui/state-card';
@@ -207,21 +207,8 @@ export function OrdersList({ panel, live }: { panel: OrdersPanel; live: boolean 
                 <option key={m} value={m}>{t(`methods.${m}`)}</option>
               ))}
             </Select>
-            {/*
-              135:47501: «calendar-blank» at the start, then «التاريخ» (or the date). The native picker opens from anywhere
-              on the field: its own glyph is stretched over the field and made invisible.
-            */}
-            <span className="relative flex shrink-0">
-              <input
-                type="date"
-                aria-label={t('date')}
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                className={`peer relative h-11 w-[160px] rounded-sm border bg-paper pe-s12 ps-[38px] text-body-m outline-none focus:border-2 focus:border-ember [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:size-full [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0 ${date ? 'border-ink-2 text-ink' : 'border-line text-transparent focus:text-ink'}`}
-              />
-              <CalendarBlank size={18} aria-hidden className="pointer-events-none absolute start-s12 top-1/2 -translate-y-1/2 text-ink-2" />
-              {!date && <span aria-hidden className="pointer-events-none absolute start-[38px] top-1/2 -translate-y-1/2 text-body-m text-ink-2 peer-focus:hidden">{t('date')}</span>}
-            </span>
+            {/* 135:47501: «calendar-blank» at the start, then «التاريخ» (or the date). */}
+            <DatePicker aria-label={t('date')} placeholder={t('date')} value={date} onChange={setDate} className="shrink-0" />
           </FiltersBar>
           {empty ? (
             // 135:48353 under the filters, so a search that finds nothing keeps its field and chips.

@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { clientSettings, order, ORDER_ID, riyadh, summary, vendor } from './fixtures';
 import { error, expect, signInAs, test } from './stub';
+import { pick, pickDate } from '../e2e/pickers';
 // ORD-DSH-1 (#88) on the real build: GET /v1/{admin,vendor}/orders(/{id}), POST …/{id}/transition, and the board's
 // live path. The stub API is not socket.io, so the server's relay cannot connect: every stream ends at once
 // (onUnavailable) and the board settles on the bounded poll — exactly the fallback the contract promises
@@ -30,10 +31,10 @@ test('the admin board reads the list with the contract query, and filters', asyn
   await expect(row).toContainText('193.00');
   await expect(table(page).getByRole('row').filter({ hasText: 'JZ-261123-0002' })).toContainText('—'); // no customer name
 
-  await page.getByLabel('الحالة', { exact: true }).selectOption('new');
-  await page.getByLabel('طريقة الدفع').selectOption('cod');
-  await page.getByLabel('المتجر', { exact: true }).selectOption({ label: 'مجازر الفلاح' });
-  await page.getByLabel('التاريخ', { exact: true }).fill(riyadh(1));
+  await pick(page.getByLabel('الحالة', { exact: true }), 'new');
+  await pick(page.getByLabel('طريقة الدفع'), 'cod');
+  await pick(page.getByLabel('المتجر', { exact: true }), { label: 'مجازر الفلاح' });
+  await pickDate(page.getByLabel('التاريخ', { exact: true }), riyadh(1));
   await expect.poll(() => api.callsTo('get', '/v1/admin/orders').at(-1)?.query.toString()).toBe(
     new URLSearchParams({ status: 'new', paymentMethod: 'cod', vendorId: vendor().id, fulfilmentDate: riyadh(1) }).toString(),
   );

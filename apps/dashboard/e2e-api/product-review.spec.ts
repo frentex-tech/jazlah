@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { ADMIN, PNG, RUN, VENDOR, publicCard, rowOf, signInTo, toast } from './helpers';
+import { pick } from '../e2e/pickers';
 
 // CAT-DSH-2 against the real API: the seeded vendor (ملحمة النخبة) submits a new product (refused first without an image,
 // PRODUCT_NOT_SUBMITTABLE), it shows in the admin review queue (GET /v1/admin/review-queue, next to the seeded edit of
@@ -13,10 +14,9 @@ test.describe.configure({ mode: 'serial' });
 test('a vendor submits a product, an admin approves it from the queue, and it is public', async ({ page }) => {
   await signInTo(page, 'vendor', VENDOR);
   await page.goto('/vendor/products/new');
-  await expect(page.getByLabel('التصنيف', { exact: true }).locator('option', { hasText: 'لحوم مقطعة' })).toHaveCount(1, { timeout: 15_000 });
   await page.getByLabel('اسم المنتج', { exact: true }).fill(NAME);
   await page.getByLabel('اسم المنتج بالإنجليزية').fill(NAME_EN);
-  await page.getByLabel('التصنيف', { exact: true }).selectOption({ label: 'لحوم مقطعة' });
+  await pick(page.getByLabel('التصنيف', { exact: true }), { label: 'لحوم مقطعة' });
   await page.getByRole('button', { name: 'إضافة حجم' }).click();
   await page.getByLabel('وزن الحجم 1 بالجرام').fill('1000');
   await page.getByLabel('سعر الحجم 1').fill('120');
@@ -42,7 +42,7 @@ test('a vendor submits a product, an admin approves it from the queue, and it is
   await expect(edit.getByText('الاسم والوصف', { exact: false })).toBeVisible();
   await edit.getByRole('button', { name: 'إغلاق' }).click();
   // The kind filter, and the count of the side nav badge (the whole queue, whatever the page size).
-  await page.getByLabel('نوع الطلب').selectOption({ label: 'منتج جديد' });
+  await pick(page.getByLabel('نوع الطلب'), { label: 'منتج جديد' });
   await expect(rowOf(page, queue, 'نعيمي كامل')).toHaveCount(0);
   await expect(rowOf(page, queue, NAME)).toHaveCount(1);
   const counted = await page.request.get('/api/admin/catalog/review-queue?limit=1');
