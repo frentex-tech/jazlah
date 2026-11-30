@@ -14,6 +14,8 @@ export const ORDER_VENDOR_SNAPSHOT_SCHEMA = z.object({
   phone: z.string().nullable(),
   location: point.nullable(),
   city: z.string().nullable(),
+  // Orders placed before the logo was kept (#366) have none.
+  logoUrl: z.string().nullable().default(null),
 });
 
 export const ORDER_ADDRESS_SNAPSHOT_SCHEMA = z.object({

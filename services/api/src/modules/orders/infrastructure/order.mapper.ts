@@ -1,8 +1,5 @@
 import { Money } from '@common/money/money';
-import type {
-  Order as OrderRow,
-  Prisma,
-} from '@infra/database/generated/prisma/client';
+import type { Prisma } from '@infra/database/generated/prisma/client';
 import { ProductPackaging } from '@infra/database/generated/prisma/enums';
 import type { Order } from '../domain/order.type';
 import type { OrderSummary } from '../domain/order-summary.type';
@@ -14,7 +11,7 @@ import {
   ORDER_PICKUP_SNAPSHOT_SCHEMA,
   ORDER_VENDOR_SNAPSHOT_SCHEMA,
 } from './order-snapshots.schema';
-import type { OrderWithDetailsRow } from './order-row.type';
+import type { OrderSummaryRow, OrderWithDetailsRow } from './order-row.type';
 
 /** Rows of `orders`, `order_items` and `order_status_history` to the `Order` and back. */
 export const OrderMapper = {
@@ -83,8 +80,8 @@ export const OrderMapper = {
     };
   },
 
-  /** A row of `orders` alone as a list row. */
-  toSummary(row: OrderRow): OrderSummary {
+  /** A row of `orders`, with its first lines and line count, as a list row. */
+  toSummary(row: OrderSummaryRow): OrderSummary {
     return {
       id: row.id,
       number: row.number,
@@ -98,6 +95,11 @@ export const OrderMapper = {
       fulfilmentDate: row.fulfilmentDate.toISOString().slice(0, 10),
       paymentMethod: row.paymentMethod,
       total: Money.of(Number(row.totalHalalas)),
+      itemCount: row._count.items,
+      itemNames: row.items.map(
+        (item) => ORDER_ITEM_NAMES_SCHEMA.parse(item.snapshot).name,
+      ),
+      firstItemImageUrl: row.items[0]?.imageUrl ?? null,
       createdAt: row.createdAt,
     };
   },

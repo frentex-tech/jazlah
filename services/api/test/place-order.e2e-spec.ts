@@ -260,6 +260,56 @@ describe('Place order (e2e)', () => {
       expect(order.totalHalalas).toBe(order.subtotalHalalas);
     });
 
+    it('lists a placed order with its first line’s image, line names and count, and keeps the store logo', async () => {
+      const logo = await vendors.uploadedFile(
+        owner,
+        'vendor',
+        'vendor.logo',
+        'png',
+      );
+      await catalog.http
+        .patch('/v1/vendor/profile')
+        .set(...bearer(owner))
+        .send({ logoMediaId: logo })
+        .expect(200);
+      const { user } = await ready('po-list-row');
+      const { order } = (await place(user).expect(201)).body as PlacedOrderBody;
+
+      const saved = await prisma.order.findUniqueOrThrow({
+        where: { id: order.id },
+        include: { items: true },
+      });
+
+      const list = await catalog.http
+        .get('/v1/customer/orders')
+        .set(...bearer(user))
+        .expect(200);
+
+      const rows = (
+        list.body as {
+          items: {
+            id: string;
+            imageUrl: string | null;
+            itemCount: number;
+            itemNames: { ar: string; en: string }[];
+          }[];
+        }
+      ).items;
+      expect(rows).toEqual([
+        expect.objectContaining({
+          id: order.id,
+          imageUrl: saved.items[0]?.imageUrl,
+          itemCount: 1,
+          itemNames: [order.items[0]?.name],
+        }),
+      ]);
+      expect(rows[0]?.imageUrl).toEqual(expect.stringContaining('http'));
+      // The logo is kept with the order: the row's fallback when a line has no image.
+      expect(saved.vendorSnapshot).toMatchObject({
+        logoUrl: expect.stringContaining(logo) as unknown,
+      });
+    });
+
     it('leaves COD as new in review mode and auto-confirms it through the state machine in auto mode', async () => {
       const saved = await prisma.operationsSettings.findUniqueOrThrow({
         where: { singleton: true },

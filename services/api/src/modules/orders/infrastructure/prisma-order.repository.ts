@@ -17,6 +17,7 @@ import type { Order } from '../domain/order.type';
 import type { OrderDraft } from '../domain/order-draft.type';
 import type { OrderListFilter } from '../domain/order-list-filter.type';
 import type { OrderSummary } from '../domain/order-summary.type';
+import { ORDER_SUMMARY_ITEM_NAMES } from '../domain/order-summary-item-names.constants';
 import type { OrderStatusChange } from '../domain/order-status-change.type';
 import type { ActiveOrderLookup } from '../domain/ports/active-order-lookup.port';
 import type { OrderAddressUsage } from '../domain/ports/order-address-usage.port';
@@ -27,6 +28,16 @@ import { OrderMapper } from './order.mapper';
 const WITH_DETAILS = {
   items: { orderBy: { position: 'asc' } },
   history: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
+} satisfies Prisma.OrderInclude;
+
+/** A list row's glimpse of the lines, read in the list query itself (no read per order). */
+const WITH_SUMMARY = {
+  items: {
+    orderBy: { position: 'asc' },
+    take: ORDER_SUMMARY_ITEM_NAMES,
+    select: { imageUrl: true, snapshot: true },
+  },
+  _count: { select: { items: true } },
 } satisfies Prisma.OrderInclude;
 
 /** `OrderRepository` on tables `orders`, `order_items`, `order_status_history` and `order_number_counters`. */
@@ -182,6 +193,7 @@ export class PrismaOrderRepository
         where: { ...toCondition(filter), ...keysetAfter(page.cursor) },
         orderBy: [...KEYSET_ORDER],
         take: page.limit + 1,
+        include: WITH_SUMMARY,
       }),
     );
     return toPage(

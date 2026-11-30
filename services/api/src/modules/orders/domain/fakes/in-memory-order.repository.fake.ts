@@ -9,6 +9,7 @@ import type { Order } from '../order.type';
 import type { OrderDraft } from '../order-draft.type';
 import type { OrderListFilter } from '../order-list-filter.type';
 import type { OrderSummary } from '../order-summary.type';
+import { ORDER_SUMMARY_ITEM_NAMES } from '../order-summary-item-names.constants';
 import type { OrderStatusChange } from '../order-status-change.type';
 import type { ActiveOrderLookup } from '../ports/active-order-lookup.port';
 import type { OrderAddressUsage } from '../ports/order-address-usage.port';
@@ -188,6 +189,11 @@ export class InMemoryOrderRepository
         fulfilmentDate: order.fulfilmentDate,
         paymentMethod: order.paymentMethod,
         total: order.total,
+        itemCount: order.items.length,
+        itemNames: order.items
+          .slice(0, ORDER_SUMMARY_ITEM_NAMES)
+          .map((item) => item.names.name),
+        firstItemImageUrl: order.items[0]?.imageUrl ?? null,
         createdAt: order.createdAt,
       })),
       nextCursor: found.nextCursor,

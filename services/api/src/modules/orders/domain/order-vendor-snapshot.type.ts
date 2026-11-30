@@ -7,4 +7,6 @@ export type OrderVendorSnapshot = Readonly<{
   phone: string | null;
   location: OrderGeoPoint | null;
   city: string | null;
+  /** The store logo's public URL when the order was placed; null without one. */
+  logoUrl: string | null;
 }>;
