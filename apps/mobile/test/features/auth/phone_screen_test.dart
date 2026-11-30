@@ -49,6 +49,7 @@ void main() {
       overrides: [authRepositoryProvider.overrideWithValue(MockAuthRepository(MemoryTokens()))],
     );
     await t.enterText(find.byType(TextField), '551234567');
+    await t.pump(); // the send button enables on the frame after the number is typed
     await t.tap(find.text('إرسال الرمز'));
     await t.pump(const Duration(seconds: 1));
     await t.pumpAndSettle();
