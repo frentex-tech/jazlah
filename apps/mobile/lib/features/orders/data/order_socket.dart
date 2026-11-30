@@ -16,9 +16,7 @@ import 'package:socket_io_client/socket_io_client.dart' as io;
 /// socket.io's own reconnection; [live] tells the screens when they must fall back to
 /// their bounded polling instead.
 class OrderSocket implements OrderRealtime {
-  OrderSocket({required String base, required Future<AuthTokens?> Function() tokens})
-    : _base = base,
-      _tokens = tokens {
+  OrderSocket({required String base, required Future<AuthTokens?> Function() tokens}) : _base = base, _tokens = tokens {
     unawaited(_start());
   }
 
@@ -41,7 +39,6 @@ class OrderSocket implements OrderRealtime {
   @override
   Stream<String?> orderUpdated() => _events.stream;
 
-
   Future<void> _start() async {
     final tokens = await _tokens();
     if (_disposed || tokens == null) return; // no session: nothing to connect to
@@ -50,14 +47,15 @@ class OrderSocket implements OrderRealtime {
 
   void _connect(String token) {
     _usedToken = token;
-    final socket = io.io(
-      '$_base/rt',
-      io.OptionBuilder().setTransports(['websocket']).setExtraHeaders({'Authorization': 'Bearer $token'}).build(),
-    )
-      ..onConnect(_onConnect)
-      ..onDisconnect((_) => _live = false)
-      ..onConnectError((_) => unawaited(_reconnectWithFreshToken()))
-      ..on('order.updated', _onUpdated);
+    final socket =
+        io.io(
+            '$_base/rt',
+            io.OptionBuilder().setTransports(['websocket']).setExtraHeaders({'Authorization': 'Bearer $token'}).build(),
+          )
+          ..onConnect(_onConnect)
+          ..onDisconnect((_) => _live = false)
+          ..onConnectError((_) => unawaited(_reconnectWithFreshToken()))
+          ..on('order.updated', _onUpdated);
     _socket = socket;
   }
 
