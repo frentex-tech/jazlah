@@ -59,6 +59,7 @@ test('a new order appears without a refresh (polling), tinted', async ({ page, c
 test('the vendor moves an order with its allowedTransitions; a refused move reloads the order', async ({ page, context, api }) => {
   await signInAs(context, ['vendor']);
   const confirmed = order({ status: 'confirmed', paymentMethod: 'mada', allowedTransitions: ['preparing'] });
+  api.on('get', '/v1/vendor/orders', 200, page1(summary({ status: 'confirmed', paymentMethod: 'mada' })));
   api.on('get', '/v1/vendor/orders/{id}', 200, confirmed);
   api.on('post', '/v1/vendor/orders/{id}/transition', 200, order({ status: 'preparing', allowedTransitions: ['ready'] }));
   await page.goto(`/vendor/orders/${ORDER_ID}`);
@@ -88,6 +89,7 @@ test('the vendor moves an order with its allowedTransitions; a refused move relo
 
 test('an admin confirms or rejects a cash-on-delivery order', async ({ page, context, api }) => {
   await signInAs(context, ['admin']);
+  api.on('get', '/v1/admin/orders', 200, page1(summary()));
   api.on('get', '/v1/admin/orders/{id}', 200, order());
   api.on('post', '/v1/admin/orders/{id}/transition', 200, (c) =>
     c.body.to === 'confirmed'
@@ -115,6 +117,7 @@ test('an admin confirms or rejects a cash-on-delivery order', async ({ page, con
 
 test('the COD review offers only what allowedTransitions holds', async ({ page, context, api }) => {
   await signInAs(context, ['admin']);
+  api.on('get', '/v1/admin/orders', 200, page1(summary()));
   api.on('get', '/v1/admin/orders/{id}', 200, order({ allowedTransitions: [] }));
   await page.goto(`/admin/orders/${ORDER_ID}`);
   await expect(page.getByRole('heading', { level: 1, name: 'الطلب JZ-261123-0001' })).toBeVisible();
