@@ -14,10 +14,11 @@ import { ListAdminOrdersUseCase } from './application/list-admin-orders.use-case
 import { ListCustomerOrdersUseCase } from './application/list-customer-orders.use-case';
 import { ListVendorOrdersUseCase } from './application/list-vendor-orders.use-case';
 import { TransitionOrderUseCase } from './application/transition-order.use-case';
+import { PrismaOrderRepository } from './infrastructure/prisma-order.repository';
+import { OrderRealtimeNotifications } from './infrastructure/order-realtime-notifications';
 import { ACTIVE_ORDER_LOOKUP } from './domain/ports/active-order-lookup.port';
 import { ORDER_ADDRESS_USAGE } from './domain/ports/order-address-usage.port';
 import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
-import { PrismaOrderRepository } from './infrastructure/prisma-order.repository';
 
 /**
  * Orders: making an order (ORD-API-1), guarded state transitions and COD confirmation
@@ -44,6 +45,7 @@ import { PrismaOrderRepository } from './infrastructure/prisma-order.repository'
     ListAdminOrdersUseCase,
     TransitionOrderUseCase,
     PrismaOrderRepository,
+    OrderRealtimeNotifications,
     { provide: ORDER_REPOSITORY, useExisting: PrismaOrderRepository },
     { provide: ORDER_ADDRESS_USAGE, useExisting: PrismaOrderRepository },
     { provide: ACTIVE_ORDER_LOOKUP, useExisting: PrismaOrderRepository },

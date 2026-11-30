@@ -2,12 +2,13 @@ import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { ConfigModule } from '@nestjs/config';
 import { Logger } from 'nestjs-pino';
+import { IoAdapter } from '@nestjs/platform-socket.io';
 import { appConfig } from '@config/app.config';
 import type { AppConfig } from '@config/app-config.type';
 import { EnvValidationError } from '@config/env-validation.error';
 import { loadEnv } from '@config/load-env';
-import { configureHttpApp } from '@infra/http/configure-http-app';
 import { shutdownOnSignals } from '@infra/shutdown/shutdown-on-signals';
+import { configureHttpApp } from '@infra/http/configure-http-app';
 import { AppModule } from './app.module';
 
 async function bootstrap(): Promise<void> {
@@ -37,6 +38,9 @@ async function bootstrap(): Promise<void> {
     logger,
     exit: (code) => process.exit(code),
   });
+  // The socket.io gateway rides the same HTTP server (namespace /rt): the adapter is
+  // registered before init so the gateway's server exists when the app starts.
+  app.useWebSocketAdapter(new IoAdapter(app));
   // Security headers, CORS, trusted proxies, body limit, the /v1 prefix and /docs.
   configureHttpApp(app);
   await app.listen(port);
