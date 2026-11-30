@@ -58,9 +58,10 @@ export function orderEvents(req: NextRequest, panel: OrdersPanel) {
       const off = backend.watch!(token, panel, {
         onOrder: (o) => send(`event: order.created\ndata: ${JSON.stringify(o)}\n\n`),
         onChanged: (hint) => send(`event: order.updated\ndata: ${JSON.stringify(hint ?? {})}\n\n`),
-        // The relay's socket cannot connect: end the stream, so the board polls instead
-        // of waiting for events that cannot arrive.
+        // The relay's socket cannot connect: tell the browser deterministically, then end
+        // the stream — a plain close is not fatal for EventSource, which would reconnect.
         onUnavailable: () => {
+          send('event: realtime-down\ndata: {}\n\n');
           stop();
           try {
             ctl.close();

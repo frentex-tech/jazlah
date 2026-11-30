@@ -68,8 +68,20 @@ function connect(backend: Pick<OrdersBackend, 'get'>, panel: OrdersPanel, token:
       connection.listeners.forEach((listener) => listener.onUnavailable?.());
     }
   });
-  // A refused or dropped connection is left to socket.io's own reconnection: the streams
-  // stay open, the reconnect above resyncs them, and the last unsubscribe closes it.
+  socket.on('disconnect', (reason: string) => {
+    // A transport drop reconnects on its own, and the connect above resyncs the streams.
+    if (reason !== 'io server disconnect') return;
+    // The API refused this token — expired mid-session — and socket.io never reconnects
+    // after the server ends the connection. End it and every stream of the session with
+    // it: the boards fall back to the poll, whose own panelFetch refreshes the session,
+    // and the next stream opens on the refreshed token.
+    const connection = connections.get(key);
+    connections.delete(key);
+    connection?.listeners.forEach((listener) => listener.onUnavailable?.());
+    socket.disconnect();
+  });
+  // The refusal paths above end the streams; whatever else happened is a transport
+  // drop, which socket.io reconnects on its own and the connect above resyncs.
   return socket;
 }
 

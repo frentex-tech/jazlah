@@ -11,12 +11,16 @@ import 'package:socket_io_client/socket_io_client.dart' as io;
 /// outside the handshake header.
 ///
 /// The stream is hints, never order data: `order.updated` arrives as the order's id,
-/// and a reconnect pushes `null` (re-read everything you show), because whatever
-/// happened during the gap is otherwise lost. A dropped connection is left to
-/// socket.io's own reconnection; [live] tells the screens when they must fall back to
-/// their bounded polling instead.
+/// and every (re)connect pushes `null` (re-read everything you show), because whatever
+/// happened during the gap is otherwise lost. Two failure kinds are told apart:
+/// a transport drop is left to socket.io's own reconnection, while the server ending
+/// the handshake (a token that expired) never reconnects by itself — the keychain is
+/// re-read at once and the fresh token reconnects, or the same token is retried on a
+/// bounded schedule while [live] stays false, so the screens poll as the fallback.
 class OrderSocket implements OrderRealtime {
-  OrderSocket({required String base, required Future<AuthTokens?> Function() tokens}) : _base = base, _tokens = tokens {
+  OrderSocket({required String base, required Future<AuthTokens?> Function() tokens})
+    : _base = base,
+      _tokens = tokens {
     unawaited(_start());
   }
 
@@ -24,9 +28,11 @@ class OrderSocket implements OrderRealtime {
   final Future<AuthTokens?> Function() _tokens;
   final StreamController<String?> _events = StreamController<String?>.broadcast();
 
+  static const _retryEvery = Duration(seconds: 15);
+
   io.Socket? _socket;
+  Timer? _retry;
   String? _usedToken;
-  bool _everConnected = false;
   bool _disposed = false;
   bool _live = false;
 
@@ -47,24 +53,23 @@ class OrderSocket implements OrderRealtime {
 
   void _connect(String token) {
     _usedToken = token;
-    final socket =
-        io.io(
-            '$_base/rt',
-            io.OptionBuilder().setTransports(['websocket']).setExtraHeaders({'Authorization': 'Bearer $token'}).build(),
-          )
-          ..onConnect(_onConnect)
-          ..onDisconnect((_) => _live = false)
-          ..onConnectError((_) => unawaited(_reconnectWithFreshToken()))
-          ..on('order.updated', _onUpdated);
+    final socket = io.io(
+      '$_base/rt',
+      io.OptionBuilder().setTransports(['websocket']).setExtraHeaders({'Authorization': 'Bearer $token'}).build(),
+    )
+      ..onConnect(_onConnect)
+      ..onDisconnect(_onDisconnect)
+      ..onConnectError((_) => unawaited(_refused()))
+      ..on('order.updated', _onUpdated);
     _socket = socket;
   }
 
   void _onConnect() {
-    final reconnecting = _everConnected;
-    _everConnected = true;
+    _retry?.cancel();
     _live = true;
-    // A REconnect may have missed events: every listener re-reads its orders.
-    if (reconnecting && !_events.isClosed) _events.add(null);
+    // Every connect — the first one included, which covers the gap between the
+    // screen's own read and this socket coming up — tells every listener to re-read.
+    if (!_events.isClosed) _events.add(null);
   }
 
   void _onUpdated(Object? data) {
@@ -73,15 +78,31 @@ class OrderSocket implements OrderRealtime {
     }
   }
 
-  /// The token may have been refreshed while the connection was down: reconnect with
-  /// the fresh one; otherwise socket.io's own retry schedule is left to work.
-  Future<void> _reconnectWithFreshToken() async {
+  void _onDisconnect(Object? reason) {
+    _live = false;
+    // The server ended the handshake (a token it refuses): socket.io will not
+    // reconnect on its own after this, so the keychain decides what happens next.
+    if (reason.toString() != 'io server disconnect') return; // a transport drop: its own reconnection
+    unawaited(_refused());
+  }
+
+  /// A refused handshake: reconnect at once with the fresh token, or retry the same
+  /// one on a bounded schedule (the refresh may not have happened yet).
+  Future<void> _refused() async {
     if (_disposed) return;
     _live = false;
     final tokens = await _tokens();
-    if (_disposed || tokens == null || tokens.accessToken == _usedToken) return;
-    _socket?.dispose();
-    _connect(tokens.accessToken);
+    if (_disposed || tokens == null) return;
+    if (tokens.accessToken != _usedToken) {
+      _socket?.dispose();
+      _connect(tokens.accessToken);
+      return;
+    }
+    _retry?.cancel();
+    _retry = Timer(_retryEvery, () {
+      _socket?.dispose();
+      unawaited(_start());
+    });
   }
 
   /// Sign-out, account switch or session end: the connection and its listeners end
@@ -89,6 +110,7 @@ class OrderSocket implements OrderRealtime {
   void dispose() {
     _disposed = true;
     _live = false;
+    _retry?.cancel();
     _socket?.dispose();
     unawaited(_events.close());
   }

@@ -28,19 +28,28 @@ export const streamFeed = (panel: OrdersPanel, poll: (p: OrdersPanel) => OrdersF
     let polled = false;
     const open = () => {
       const es = new EventSource(`/api/${panel}/orders/events`);
-      es.addEventListener('order.created', (e) => onOrder(JSON.parse((e as MessageEvent<string>).data) as OrderSummary));
-      es.addEventListener('order.updated', (e) => onChanged?.(JSON.parse((e as MessageEvent<string>).data) as OrderChangeHint));
-      es.addEventListener('error', () => {
-        if (polled) return void (stop = poll(panel).subscribe(onOrder, undefined, onChanged)); // reopened and refused again: keep polling
+      // The one fallback path: close this stream for good (a plain server close is not
+      // fatal for EventSource, which would reconnect on its own), then poll.
+      const giveUp = () => {
+        es.close();
+        if (polled) return void (stop = poll(panel).subscribe(onOrder, undefined, onChanged)); // refused again: keep polling
         polled = true;
         stop = poll(panel).subscribe(
           (o) => onOrder(o),
           () => {
             stop();
-            open();
+            open(); // after a successful poll the stream is worth one more try (a refreshed session may hold it)
           },
           onChanged,
         );
+      };
+      es.addEventListener('order.created', (e) => onOrder(JSON.parse((e as MessageEvent<string>).data) as OrderSummary));
+      es.addEventListener('order.updated', (e) => onChanged?.(JSON.parse((e as MessageEvent<string>).data) as OrderChangeHint));
+      // The relay says its socket cannot connect: deterministic, right before the stream ends.
+      es.addEventListener('realtime-down', giveUp);
+      es.addEventListener('error', () => {
+        if (es.readyState !== EventSource.CLOSED) return; // the browser is retrying by itself
+        giveUp();
       });
       stop = () => es.close();
     };

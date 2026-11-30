@@ -32,8 +32,11 @@ const BEARER = /^Bearer +([^\s]+)$/i;
  * signed-out or disabled user keeps their socket until the token expires, which is
  * the documented policy — their refetches then fail and the clients sign out. A
  * connection with a missing, invalid or expired token, or a vendor/kitchen token
- * without its organisation, is refused at once (`disconnect(true)`); the token
- * value is never logged.
+ * without its organisation, is refused on the namespace's connect middleware, which
+ * answers the handshake with a CONNECT_ERROR before any connection exists (a plain
+ * `disconnect(true)` in `handleConnection` would instead let the client see a
+ * completed connect first, and socket.io never reconnects after the server ends it);
+ * the token value is never logged.
  */
 @WebSocketGateway({ namespace: REALTIME_NAMESPACE })
 export class RealtimeGateway {
@@ -49,9 +52,25 @@ export class RealtimeGateway {
 
   afterInit(namespace: Namespace): void {
     this.realtime.attach(namespace);
+    // The only way in: refuses the handshake (CONNECT_ERROR at the client) or joins
+    // the one room the token allows, before the connection is ever acknowledged.
+    namespace.use((client, next) => {
+      void this.handshake(client).then((refusal) => {
+        if (refusal === null) {
+          next();
+        } else {
+          next(new Error(refusal));
+        }
+      });
+    });
   }
 
-  async handleConnection(client: Socket): Promise<void> {
+  /**
+   * The handshake's verdict: null when the connection may join its room, or the
+   * refusal its client sees as CONNECT_ERROR. Everything here is derived from the
+   * verified token — the client never names a room.
+   */
+  private async handshake(client: Socket): Promise<string | null> {
     const origin = client.handshake.headers.origin;
     if (
       origin !== undefined &&
@@ -62,8 +81,7 @@ export class RealtimeGateway {
         { origin: client.handshake.headers.origin },
         'Socket refused: an origin CORS_ORIGINS does not list',
       );
-      client.disconnect(true);
-      return;
+      return 'the origin is not allowed';
     }
     const token =
       BEARER.exec(client.handshake.headers.authorization ?? '')?.[1] ??
@@ -72,8 +90,7 @@ export class RealtimeGateway {
         : undefined);
     if (token === undefined) {
       this.logger.warn('Socket refused: no access token on the handshake');
-      client.disconnect(true);
-      return;
+      return 'no access token on the handshake';
     }
     const verification = await this.tokens.verify(token);
     if (verification.status !== 'valid') {
@@ -82,8 +99,7 @@ export class RealtimeGateway {
         { status: verification.status },
         'Socket refused: the access token could not be verified',
       );
-      client.disconnect(true);
-      return;
+      return 'the access token could not be verified';
     }
     const room = roomOf(verification.user);
     if (room === null) {
@@ -91,13 +107,13 @@ export class RealtimeGateway {
         { audience: verification.user.audience },
         'Socket refused: a staff token without an organisation',
       );
-      client.disconnect(true);
-      return;
+      return 'a staff token without its organisation';
     }
     await client.join(room);
     this.logger.debug(
       { room, audience: verification.user.audience },
       'Socket joined its room',
     );
+    return null;
   }
 }

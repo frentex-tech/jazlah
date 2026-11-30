@@ -1,8 +1,8 @@
+import type { Namespace, Socket } from 'socket.io';
 import type { AccessTokenVerification } from '@common/auth/access-token-verification.type';
 import type { AccessTokenVerifier } from '@common/auth/access-token-verifier.interface';
 import type { AuthenticatedUser } from '@common/auth/authenticated-user.type';
 import type { HttpConfig } from '@config/http-config.type';
-import type { Socket } from 'socket.io';
 import { roomOf } from './realtime-rooms';
 import { RealtimeGateway } from './realtime.gateway';
 import { RealtimeService } from './realtime.service';
@@ -37,17 +37,12 @@ const KITCHEN: AuthenticatedUser = {
 
 const HTTP: Pick<HttpConfig, 'corsOrigins'> = { corsOrigins: [] };
 
-/** A socket.io client double: what the gateway may call on it, as spies. */
+/** A socket.io client double: the handshake the gateway may read, and a join spy. */
 function client(options: {
   authorization?: string;
   auth?: unknown;
   origin?: string;
-}): {
-  socket: Socket;
-  disconnected: jest.SpyInstance;
-  joined: jest.SpyInstance;
-} {
-  const disconnected = jest.fn();
+}): { socket: Socket; joined: jest.SpyInstance } {
   const joined = jest.fn(() => Promise.resolve());
   const socket = {
     handshake: {
@@ -59,10 +54,9 @@ function client(options: {
       },
       auth: options.auth,
     },
-    disconnect: disconnected,
     join: joined,
   } as unknown as Socket;
-  return { socket, disconnected, joined };
+  return { socket, joined };
 }
 
 /** A verifier double: every token is the given verification. */
@@ -72,7 +66,32 @@ function verifierOf(
   return { verify: () => Promise.resolve(verification) };
 }
 
-/** Runs the gateway's connection handling for one client. */
+type Middleware = (socket: Socket, next: (err?: Error) => void) => void;
+
+/** The gateway with its namespace middleware registered, exactly as afterInit leaves it. */
+function gatewayOf(
+  corsOrigins: string[],
+  verification: AccessTokenVerification,
+): Middleware {
+  const registered: Middleware[] = [];
+  const namespace = {
+    use: (middleware: Middleware) => {
+      registered.push(middleware);
+    },
+  };
+  const gateway = new RealtimeGateway(
+    verifierOf(verification),
+    { ...HTTP, corsOrigins },
+    new RealtimeService(),
+  );
+  gateway.afterInit(namespace as unknown as Namespace);
+  return registered[0];
+}
+
+/**
+ * Runs the registered handshake for one client and resolves once the middleware has
+ * given its verdict: the refusal (CONNECT_ERROR at the client) or acceptance.
+ */
 async function connect(
   options: {
     authorization?: string;
@@ -81,31 +100,36 @@ async function connect(
     corsOrigins?: string[];
     verification?: AccessTokenVerification;
   } = {},
-): Promise<{ disconnected: jest.SpyInstance; joined: jest.SpyInstance }> {
-  const { socket, disconnected, joined } = client(options);
-  const gateway = new RealtimeGateway(
-    verifierOf(options.verification ?? { status: 'invalid' }),
-    { ...HTTP, corsOrigins: options.corsOrigins ?? [] },
-    new RealtimeService(),
+): Promise<{ verdict: Error | undefined; joined: jest.SpyInstance }> {
+  const { socket, joined } = client(options);
+  const middleware = gatewayOf(
+    options.corsOrigins ?? [],
+    options.verification ?? { status: 'invalid' },
   );
-  await gateway.handleConnection(socket);
-  return { disconnected, joined };
+  let verdict: Error | undefined = undefined;
+  await new Promise<void>((resolve) => {
+    middleware(socket, (error) => {
+      verdict = error;
+      resolve();
+    });
+  });
+  return { verdict, joined };
 }
 
-describe('the realtime gateway connection handling', () => {
+describe('the realtime gateway handshake', () => {
   it('refuses a connection with no access token', async () => {
-    const { disconnected, joined } = await connect();
-    expect(disconnected).toHaveBeenCalledWith(true);
+    const { verdict, joined } = await connect();
+    expect(verdict).toBeInstanceOf(Error);
     expect(joined).not.toHaveBeenCalled();
   });
 
   it('refuses an invalid and an expired token alike', async () => {
     for (const status of ['invalid', 'expired'] as const) {
-      const { disconnected, joined } = await connect({
+      const { verdict, joined } = await connect({
         authorization: 'Bearer a-token',
         verification: { status },
       });
-      expect(disconnected).toHaveBeenCalledWith(true);
+      expect(verdict).toBeInstanceOf(Error);
       expect(joined).not.toHaveBeenCalled();
     }
   });
@@ -117,7 +141,7 @@ describe('the realtime gateway connection handling', () => {
       origin: 'https://dashboard.example.com',
       verification: { status: 'valid', user: CUSTOMER },
     });
-    expect(refused.disconnected).toHaveBeenCalledWith(true);
+    expect(refused.verdict).toBeInstanceOf(Error);
     expect(refused.joined).not.toHaveBeenCalled();
 
     const listed = await connect({
@@ -126,7 +150,7 @@ describe('the realtime gateway connection handling', () => {
       corsOrigins: ['https://dashboard.example.com'],
       verification: { status: 'valid', user: CUSTOMER },
     });
-    expect(listed.disconnected).not.toHaveBeenCalled();
+    expect(listed.verdict).toBeUndefined();
     expect(listed.joined).toHaveBeenCalledWith('user:user-1');
 
     const wildcard = await connect({
@@ -135,24 +159,24 @@ describe('the realtime gateway connection handling', () => {
       corsOrigins: ['*'],
       verification: { status: 'valid', user: CUSTOMER },
     });
-    expect(wildcard.disconnected).not.toHaveBeenCalled();
+    expect(wildcard.verdict).toBeUndefined();
   });
 
   it('accepts a connection without an Origin header, as the apps and the dashboard relay send none', async () => {
-    const { disconnected, joined } = await connect({
+    const { verdict, joined } = await connect({
       authorization: 'Bearer a-token',
       verification: { status: 'valid', user: CUSTOMER },
     });
-    expect(disconnected).not.toHaveBeenCalled();
+    expect(verdict).toBeUndefined();
     expect(joined).toHaveBeenCalledWith('user:user-1');
   });
 
   it('takes the token from the handshake auth payload as well as the header', async () => {
-    const { disconnected, joined } = await connect({
+    const { verdict, joined } = await connect({
       auth: { token: 'the-token' },
       verification: { status: 'valid', user: CUSTOMER },
     });
-    expect(disconnected).not.toHaveBeenCalled();
+    expect(verdict).toBeUndefined();
     expect(joined).toHaveBeenCalledWith('user:user-1');
   });
 
@@ -164,22 +188,22 @@ describe('the realtime gateway connection handling', () => {
       [KITCHEN, 'kitchen:vendor-1'],
     ];
     for (const [user, room] of cases) {
-      const { disconnected, joined } = await connect({
+      const { verdict, joined } = await connect({
         authorization: 'Bearer a-token',
         verification: { status: 'valid', user },
       });
-      expect(disconnected).not.toHaveBeenCalled();
+      expect(verdict).toBeUndefined();
       expect(joined).toHaveBeenCalledWith(room);
     }
   });
 
   it('refuses a vendor or kitchen token that carries no organisation, rather than a shared room', async () => {
     const staffless: AuthenticatedUser = { ...VENDOR, organisationId: null };
-    const { disconnected, joined } = await connect({
+    const { verdict, joined } = await connect({
       authorization: 'Bearer a-token',
       verification: { status: 'valid', user: staffless },
     });
-    expect(disconnected).toHaveBeenCalledWith(true);
+    expect(verdict).toBeInstanceOf(Error);
     expect(joined).not.toHaveBeenCalled();
     expect(roomOf(staffless)).toBeNull();
   });
