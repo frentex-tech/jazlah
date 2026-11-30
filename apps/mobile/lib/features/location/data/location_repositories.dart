@@ -136,10 +136,18 @@ class ApiCoverageRepository implements CoverageRepository {
     }
   }
 
-  /// shortcut: the API has no public list of served cities (LOC-API-1 #24, API gap, see docs/frontend/not-built-yet.md),
-  /// so the real build lists none rather than claim cities that may not be served.
+  /// `GET /v1/public/coverage/cities`: every city an active zone names, as written on the
+  /// zone (one string per zone — the API has no per-language city), so [language] is
+  /// unused here and only the mock honours it.
   @override
-  Future<List<String>> cities(String language) async => const [];
+  Future<List<String>> cities(String language) async {
+    try {
+      final res = await _api.getPublicCoverageApi().publicCoverageCities();
+      return res.data!.cities;
+    } catch (e) {
+      throw ApiError.from(e);
+    }
+  }
 }
 
 /// Staging or production without a Maps key: no fake addresses, the customer types them.

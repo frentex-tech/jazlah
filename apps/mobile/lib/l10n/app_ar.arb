@@ -1087,6 +1087,16 @@
   "orderAwaitingPayment": "بانتظار الدفع",
   "orderPayNow": "إكمال الدفع",
   "orderNotes": "ملاحظات: {notes}",
+  "orderDeliveryAddress": "عنوان التوصيل",
+  "orderDriverNotes": "ملاحظات للسائق: {notes}",
+  "@orderDriverNotes": {
+    "placeholders": {
+      "notes": {
+        "type": "String"
+      }
+    }
+  },
+  "orderMapsFailed": "تعذّر فتح الخرائط.",
   "@orderNotes": {
     "placeholders": {
       "notes": {
