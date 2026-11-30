@@ -363,9 +363,11 @@ void main() {
       final c = await _pump(t, const OrderDetailScreen(id: 'o-3'));
       await t.scrollUntilVisible(find.text('عنوان التوصيل'), 300, scrollable: find.byType(Scrollable).first);
       expect(find.text('حي الملقا، الرياض'), findsOneWidget);
-      await c.read(selectedLocationProvider.notifier).select(
-        const SelectedLocation(point: GeoPoint(23.2, 45.1), line: 'حي بعيد', covered: false),
-      );
+      await c
+          .read(selectedLocationProvider.notifier)
+          .select(
+            const SelectedLocation(point: GeoPoint(23.2, 45.1), line: 'حي بعيد', covered: false),
+          );
       await _settle(t);
       expect(find.text('حي الملقا، الرياض'), findsOneWidget); // the snapshot stands
       expect(find.text('حي بعيد'), findsNothing);

@@ -237,7 +237,10 @@ void main() {
       const MapPickerScreen(),
       overrides: _o(MockDeviceLocation(state: LocationAccess.granted, position: const GeoPoint(23.2, 45.1))),
       routes: [
-        GoRoute(path: '/location/outside', builder: (_, s) => OutOfCoverageScreen(point: s.extra! as GeoPoint)),
+        GoRoute(
+          path: '/location/outside',
+          builder: (_, s) => OutOfCoverageScreen(point: s.extra! as GeoPoint),
+        ),
       ],
     );
     await t.pump(const Duration(seconds: 3));

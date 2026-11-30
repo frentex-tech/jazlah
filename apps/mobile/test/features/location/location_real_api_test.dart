@@ -36,7 +36,9 @@ FakeHttp _server() => FakeHttp((r) {
     case '/v1/public/coverage/cities':
       // openapi: GET, no parameters; another method fails here.
       if (r.method != 'GET') return null;
-      return {'cities': ['مكة المكرمة', 'الطائف']};
+      return {
+        'cities': ['مكة المكرمة', 'الطائف'],
+      };
     case '/v1/public/categories':
       return {'items': <Object>[]};
     case '/v1/public/vendors':
