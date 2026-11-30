@@ -47,12 +47,14 @@ void main() {
   });
 
   testWidgets('a small phone at twice the text size scrolls the text instead of covering the brand row', (t) async {
+    await t.pumpScreen(const OnboardingScreen(), prefs: {'locale': 'ar'});
+    // After pumpScreen, which sets its own 390x844 view.
     t.view
       ..physicalSize = const Size(360, 640)
       ..devicePixelRatio = 1;
     t.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
-    await t.pumpScreen(const OnboardingScreen(), prefs: {'locale': 'ar'});
+    await t.pumpAndSettle();
     expect(t.takeException(), isNull);
     expect(find.text('English').hitTestable(), findsOneWidget); // the language pill stays reachable
     await t.scrollUntilVisible(find.text('تخطي'), 200, scrollable: find.byType(Scrollable).last);
