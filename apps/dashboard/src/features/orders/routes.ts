@@ -31,9 +31,12 @@ export async function transitionOrder(req: NextRequest, panel: OrdersPanel, { pa
 }
 
 /**
- * Server-sent `order.created` events for the board, while the backend can push (the mock; ORD-API-3's socket.io once
- * wired). 404 otherwise: the page then polls. Reads only the access cookie: a missing or ended session gets 401 and the
- * page keeps its list (the next list call refreshes the session).
+ * Server-sent order events for the board (ORD-API-3's realtime, relayed from the API's `/rt` socket by
+ * `socket-relay.ts` while the mock pushes its own). Reads only the access cookie: a missing or ended session gets 401
+ * and the page keeps its list (the next list call refreshes the session). `order.created` carries the order's
+ * summary as the board consumes it; `order.updated` carries the ids-only hint of a committed change, or `{}` when
+ * something may have been missed (the stream's own open, or a socket reconnect): the page re-reads what it shows.
+ * 404 when the backend cannot watch: the page then polls.
  */
 export function orderEvents(req: NextRequest, panel: OrdersPanel) {
   const backend = ordersBackend();
@@ -52,7 +55,12 @@ export function orderEvents(req: NextRequest, panel: OrdersPanel) {
         }
       };
       send(': connected\n\n');
-      const off = backend.watch!(token, panel, (o) => send(`event: order.created\ndata: ${JSON.stringify(o)}\n\n`));
+      const off = backend.watch!(token, panel, {
+        onOrder: (o) => send(`event: order.created\ndata: ${JSON.stringify(o)}\n\n`),
+        onChanged: (hint) => send(`event: order.updated\ndata: ${JSON.stringify(hint ?? {})}\n\n`),
+      });
+      // The startup gap: a change between the page's first read and this stream's first event is still caught.
+      send('event: order.updated\ndata: {}\n\n');
       const ping = setInterval(() => send(': ping\n\n'), 25_000);
       stop = () => {
         off();

@@ -23,6 +23,7 @@ import type { OrdersPanel } from './backend';
 import { code39 } from './barcode';
 import { dateOf, hm, mapsDirections, nameOf } from './format';
 import { awaitsCodReview, canReschedule } from './state-machine';
+import { useOrderEvents } from './use-order-events';
 import type { DayOption, Order, OrderStatus } from './types';
 
 const PinMap = dynamic(() => import('@/features/vendor-onboarding/pin-map').then((m) => m.PinMap), { ssr: false });
@@ -67,6 +68,10 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
     },
     [panel, id],
   );
+  // Live: a committed change to this order (or a resync hint) re-reads it quietly; the manual actions below still do.
+  useOrderEvents(panel, (hint) => {
+    if (hint.orderId === undefined || hint.orderId === id) void fetchOrder(true);
+  });
   useEffect(() => void fetchOrder(), [fetchOrder]);
 
   const o = typeof order === 'object' ? order : null;

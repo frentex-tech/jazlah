@@ -1,0 +1,85 @@
+import { io, type Socket } from 'socket.io-client';
+import type { OrderChangeHint, OrdersBackend, OrdersPanel, OrdersWatch } from './backend';
+
+/**
+ * The server-side socket relay (ORD-API-3's realtime, `docs/frontend/orders.md`): the dashboard's server keeps ONE
+ * socket.io connection to the API's `/rt` namespace per panel session (its staff access token — the same one
+ * `withPanelSession` refreshes; the browser never holds a socket credential), and every open SSE stream of that
+ * session shares it. The browser keeps its HTTP-only cookies and talks to `/api/{panel}/orders/events` only.
+ *
+ * A notification is a hint, never the order: `order.updated` is relayed as its ids-only payload, and `order.created`
+ * is re-read through the session's own authorized route before it is pushed, so the browser receives exactly the
+ * shapes it already consumes. Delivery is losable by design — a reconnect pushes an empty hint so every listener
+ * refetches what it shows, and each stream also opens with one (the startup gap: a change between the page's first
+ * read and the stream's first event is still caught).
+ */
+type Connection = { socket: Socket; listeners: Set<OrdersWatch>; connected: boolean };
+
+const connections = new Map<string, Connection>();
+
+const keyOf = (panel: OrdersPanel, token: string) => `${panel}:${token}`;
+
+/** One listener on the session's connection; the returned function ends it. */
+export function watchOrders(
+  backend: Pick<OrdersBackend, 'get'>,
+  panel: OrdersPanel,
+  token: string,
+  sinks: OrdersWatch,
+): () => void {
+  const key = keyOf(panel, token);
+  let connection = connections.get(key);
+  if (!connection) {
+    connection = { socket: connect(backend, panel, token), listeners: new Set(), connected: false };
+    connections.set(key, connection);
+  }
+  connection.listeners.add(sinks);
+  return () => {
+    const current = connections.get(key);
+    if (!current || !current.listeners.delete(sinks) || current.listeners.size > 0) return;
+    current.socket.disconnect();
+    connections.delete(key);
+  };
+}
+
+/** The API's socket namespace, authenticated with the session's access token (never the URL). */
+function connect(backend: Pick<OrdersBackend, 'get'>, panel: OrdersPanel, token: string): Socket {
+  const key = keyOf(panel, token);
+  const base = process.env.API_URL ?? 'http://localhost:3000';
+  const socket = io(`${base}/rt`, { auth: { token }, transports: ['websocket'] });
+  socket.on('connect', () => {
+    const connection = connections.get(key);
+    if (!connection) return;
+    // The first connect only registers; a REconnect means events may have been lost.
+    if (connection.connected) {
+      connection.listeners.forEach((listener) => listener.onChanged(undefined));
+    }
+    connection.connected = true;
+  });
+  socket.on('order.created', (payload: { orderId: string }) => {
+    void relayCreated(backend, key, panel, token, payload.orderId);
+  });
+  socket.on('order.updated', (payload: OrderChangeHint) => {
+    connections.get(key)?.listeners.forEach((listener) => listener.onChanged(payload));
+  });
+  // A refused or dropped connection is left to socket.io's own reconnection: the streams
+  // stay open, the reconnect above resyncs them, and the last unsubscribe closes it.
+  return socket;
+}
+
+/**
+ * Re-reads the new order through the session's own route, then pushes what the board announces and tints. A session
+ * that may not read the order hears nothing, exactly as its own routes would answer.
+ */
+async function relayCreated(
+  backend: Pick<OrdersBackend, 'get'>,
+  key: string,
+  panel: OrdersPanel,
+  token: string,
+  orderId: string,
+): Promise<void> {
+  const result = await backend.get(token, 'ar', panel, orderId);
+  if (!result.ok) return;
+  connections.get(key)?.listeners.forEach((listener) =>
+    listener.onOrder({ id: result.data.id, number: result.data.number }),
+  );
+}

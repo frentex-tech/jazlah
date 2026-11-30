@@ -1,3 +1,4 @@
+import { watchOrders } from './socket-relay';
 // Orders for the admin and vendor boards (ORD-DSH-1) behind one interface: the API through the generated client
 // (ORD-API-3 `GET /v1/{vendor,admin}/orders`, `…/{id}`; ORD-API-2 `POST …/{id}/transition`), or the in-memory mock with
 // the same shapes (DASHBOARD_API_MOCK=1). Until its task lands a route answers NOT_IMPLEMENTED: the page shows «قريبًا»
@@ -23,16 +24,27 @@ export interface OrdersBackend {
   /** Sprint 4 (DLV-API-1). */
   reschedule?(token: string, lang: string, id: string, date: string): Promise<ApiResult<Order>>;
   /**
-   * New orders pushed for the caller; returns the unsubscribe. Only the mock pushes: the contract has no realtime for the
-   * dashboard yet (orders.md: poll until ORD-API-3's socket), so on the API the board polls (feed.ts).
+   * Live order changes for the caller's session, pushed through the panel's server-side socket relay (ORD-API-3's
+   * `/rt`); returns the unsubscribe. `onOrder` gets the order's summary (the relay re-reads it through this token);
+   * `onChanged` gets the ids-only hint of a committed status change, or undefined on a reconnect: whatever the
+   * screen shows, it re-reads through its own authorized routes — a hint is never the order itself.
    */
-  watch?(token: string, panel: OrdersPanel, onOrder: (o: OrderSummary) => void): () => void;
+  watch?(token: string, panel: OrdersPanel, sinks: OrdersWatch): () => void;
 }
+
+export interface OrdersWatch {
+  /** The mock pushes its full summary; the relay pushes what the board announces and tints. */
+  onOrder: (o: Pick<OrderSummary, 'id' | 'number'>) => void;
+  onChanged: (hint: OrderChangeHint | undefined) => void;
+}
+
+/** A committed status change elsewhere: ids and the new status only, never an order object. */
+export type OrderChangeHint = Readonly<{ orderId?: string; status?: OrderStatus }>;
 
 function apiBackend(): OrdersBackend {
   const api = apiClient();
   const path = (id: string) => ({ path: { id } });
-  return {
+  const backend: OrdersBackend = {
     list: (token, lang, panel, query) =>
       panel === 'admin'
         ? call(api.GET('/v1/admin/orders', { params: { query }, headers: headers(token, lang) }))
@@ -45,7 +57,9 @@ function apiBackend(): OrdersBackend {
           ? api.POST('/v1/admin/orders/{id}/transition', { params: path(id), body, headers: headers(token, lang) })
           : api.POST('/v1/vendor/orders/{id}/transition', { params: path(id), body, headers: headers(token, lang) }),
       ),
+    watch: (token, panel, sinks) => watchOrders(backend, panel, token, sinks),
   };
+  return backend;
 }
 
 export function ordersBackend(): OrdersBackend {
