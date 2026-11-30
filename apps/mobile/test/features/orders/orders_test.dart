@@ -331,7 +331,7 @@ void main() {
       expect(find.text('قيد التجهيز'), findsOneWidget);
     });
 
-    testWidgets('a reconnect hint (null) re-reads the open detail, and another order\'s id is ignored', (t) async {
+    testWidgets("a reconnect hint (null) re-reads the open detail, and another order's id is ignored", (t) async {
       final fake = _FakeRealtime();
       await _pump(t, const OrderDetailScreen(id: 'o-3'), realtimeFake: fake);
       _orders.transition('o-3', OrderStatus.preparing); // the data changed, but the double decides delivery

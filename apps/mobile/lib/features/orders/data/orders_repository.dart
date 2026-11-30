@@ -17,7 +17,6 @@ abstract interface class OrdersRepository {
 /// Id only on purpose (lead review M10): the order is then read again, whatever the
 /// event payload becomes. The socket (`OrderSocket`) serves the real build; the mock
 /// serves the mock builds, so nothing invents a connection in either.
-// ignore: one_member_abstracts, the seam between the socket and the USE_MOCKS events.
 abstract interface class OrderRealtime {
   Stream<String?> orderUpdated();
 

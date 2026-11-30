@@ -25,8 +25,8 @@ final orderRealtimeProvider = Provider<OrderRealtime?>((ref) {
   if (orders is MockOrderRepository) return orders;
   if (ref.watch(sessionProvider) != SessionStatus.signedIn) return null;
   final socket = OrderSocket(
-    base: ref.watch(envProvider).apiBaseUrl,
-    tokens: () => ref.read(tokenStorageProvider).read(),
+    ref.watch(envProvider).apiBaseUrl,
+    () => ref.read(tokenStorageProvider).read(),
   );
   ref.onDispose(socket.dispose);
   return socket;

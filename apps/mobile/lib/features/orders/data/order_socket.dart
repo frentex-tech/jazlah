@@ -18,7 +18,7 @@ import 'package:socket_io_client/socket_io_client.dart' as io;
 /// re-read at once and the fresh token reconnects, or the same token is retried on a
 /// bounded schedule while [live] stays false, so the screens poll as the fallback.
 class OrderSocket implements OrderRealtime {
-  OrderSocket({required String base, required Future<AuthTokens?> Function() tokens}) : _base = base, _tokens = tokens {
+  OrderSocket(this._base, this._tokens) {
     unawaited(_start());
   }
 
@@ -72,8 +72,9 @@ class OrderSocket implements OrderRealtime {
   }
 
   void _onUpdated(Object? data) {
-    if (data case final Map<String, Object?> payload when payload['orderId'] is String) {
-      if (!_events.isClosed) _events.add(payload['orderId'] as String);
+    if (data case final Map<String, Object?> payload) {
+      final id = payload['orderId'];
+      if (id is String && !_events.isClosed) _events.add(id);
     }
   }
 

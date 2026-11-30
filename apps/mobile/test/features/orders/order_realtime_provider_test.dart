@@ -3,8 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/core/config/env.dart';
 import 'package:jazlah/core/storage/prefs.dart';
-import 'package:jazlah/core/storage/token_storage.dart';
-import 'package:jazlah/features/auth/data/auth_repository.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
 import 'package:jazlah/features/checkout/data/api_order_repository.dart';
 import 'package:jazlah/features/checkout/presentation/checkout_providers.dart';
@@ -38,15 +36,15 @@ void main() {
   }
 
   test('the socket follows the session: none while signed out, one per sign-in, disposed with it', () async {
-    final c = await container(MemoryTokens(null));
+    final c = await container(MemoryTokens());
     expect(c.read(orderRealtimeProvider), isNull); // restored as signed out: nothing connects
 
-    final tokens = MemoryTokens(null);
+    final tokens = MemoryTokens();
     final signed = await container(tokens);
     await signed.read(sessionProvider.notifier).signedIn();
     final socket = signed.read(orderRealtimeProvider);
     expect(socket, isA<OrderSocket>());
-    expect((socket as OrderSocket).isDisposed, isFalse); // no tokens: it connects to nothing
+    expect(socket!.isDisposed, isFalse); // no tokens: it connects to nothing
 
     // Sign-out ends the socket with the session; a later sign-in opens a fresh one.
     await signed.read(sessionProvider.notifier).signOut();
