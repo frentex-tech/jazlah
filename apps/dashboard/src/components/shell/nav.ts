@@ -32,6 +32,8 @@ export const NAV: Record<Panel, NavItem[]> = {
     { key: 'settings', href: '/admin/settings', icon: Gear },
   ],
   vendor: [
+    // No home item in the vendor shell frame (135:39184): added with the store's overview (#371).
+    { key: 'home', href: '/vendor', icon: ChartLineUp, activeWeight: 'regular' },
     { key: 'orders', href: '/vendor/orders', icon: ListChecks },
     { key: 'products', href: '/vendor/products', icon: Package, weight: 'fill' },
     { key: 'earnings', href: '/vendor/earnings', icon: Wallet },

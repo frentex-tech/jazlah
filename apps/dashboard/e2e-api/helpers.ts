@@ -30,8 +30,8 @@ export async function signIn(page: Page, who: { phone: string; code: string }) {
 export async function signInTo(page: Page, panel: 'admin' | 'vendor', who: { phone: string; code: string }) {
   await page.goto(`/login?panel=${panel}`);
   await signIn(page, who);
-  // The vendor panel opens on its orders (/vendor redirects to /vendor/orders): wait for the page it lands on.
-  await expect(page).toHaveURL(new RegExp(panel === 'vendor' ? '/vendor/orders$' : '/admin$'));
+  // Each panel opens on its home (the vendor's overview since #371): wait for the page it lands on.
+  await expect(page).toHaveURL(new RegExp(`/${panel}$`));
 }
 
 /** A customer access token for `who`, from the API's own sign-in (the account is made on its first sign-in). */

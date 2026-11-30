@@ -7,3 +7,5 @@ export { mockOperations as operations } from './operations/backend.mock';
 export { mockVendorCatalog as vendorCatalog } from './catalog/vendor-backend.mock';
 export { mockOnboarding as onboarding, mockStorage as storage } from './vendor-onboarding/backend.mock';
 export { mockOrders as orders, mockPlaceOrder as placeOrder } from './orders/backend.mock';
+export { mockHome as home } from './home/backend.mock';
+export { mockStories as stories } from './stories/backend.mock';

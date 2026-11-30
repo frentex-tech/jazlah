@@ -14,7 +14,7 @@ test('a vendor session cannot open the admin panel', async ({ page, context }) =
 
 for (const [panel, title, items] of [
   ['admin', 'لوحة المعلومات', 13],
-  ['vendor', 'الطلبات', 6],
+  ['vendor', 'لوحة متجرك', 7],
   ['kitchen', 'لوحة المطبخ · اليوم', 1],
 ] as const) {
   test(`${panel} shell renders its side nav, top bar and header`, async ({ page, context }) => {
