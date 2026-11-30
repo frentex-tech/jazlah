@@ -134,5 +134,9 @@ import { VendorsApplicantData } from './infrastructure/vendors-applicant-data';
     { provide: APP_GUARD, useClass: AuthenticationGuard },
     { provide: APP_GUARD, useClass: OrganisationStatusGuard },
   ],
+  // The realtime gateway's handshake verifies with the same binding, so the token is
+  // exported: AppModule wires the gateway where this binding is visible (R3 keeps
+  // infra from importing modules, and the gateway lives in infra).
+  exports: [ACCESS_TOKEN_VERIFIER],
 })
 export class AuthModule {}

@@ -1,9 +1,10 @@
 import type { Page } from '@playwright/test';
 import { clientSettings, order, ORDER_ID, riyadh, summary, vendor } from './fixtures';
 import { error, expect, signInAs, test } from './stub';
-
 // ORD-DSH-1 (#88) on the real build: GET /v1/{admin,vendor}/orders(/{id}), POST …/{id}/transition, and the board's
-// polling (the contract has no dashboard realtime yet: orders.md).
+// live path. The stub API is not socket.io, so the server's relay cannot connect: every stream ends at once
+// (onUnavailable) and the board settles on the bounded poll — exactly the fallback the contract promises
+// (orders.md, "Realtime order notifications"): this suite pins that fallback end to end.
 
 const table = (page: Page) => page.getByRole('table', { name: 'الطلبات' });
 const toast = (page: Page, text: string) => expect(page.getByRole('status').getByText(text)).toBeVisible();
@@ -19,6 +20,9 @@ test('the admin board reads the list with the contract query, and filters', asyn
   await signInAs(context, ['admin']);
   api.on('get', '/v1/admin/orders', 200, page1(summary(), summary({ id: '0a0a0a0a-2222-4222-8222-000000000002', number: 'JZ-261123-0002', status: 'preparing', paymentMethod: 'mada', customer: { id: '0b0b0b0b-3333-4333-8333-000000000002', name: null, phone: '+966500000000' } })));
   await page.goto('/admin/orders');
+  // The board's live layer settles first (its own open hint, then the poll baseline
+  // once the stream ends against this non-socket stub), so the filter reads come last.
+  await expect.poll(() => api.callsTo('get', '/v1/admin/orders').length).toBeGreaterThanOrEqual(2);
   const row = table(page).getByRole('row').filter({ hasText: 'JZ-261123-0001' });
   await expect(row).toContainText('سعد العتيبي');
   await expect(row).toContainText('مجازر الفلاح');

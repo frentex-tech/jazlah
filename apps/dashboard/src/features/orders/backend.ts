@@ -36,6 +36,8 @@ export interface OrdersWatch {
   /** The mock pushes its full summary; the relay pushes what the board announces and tints. */
   onOrder: (o: Pick<OrderSummary, 'id' | 'number'>) => void;
   onChanged: (hint: OrderChangeHint | undefined) => void;
+  /** Live delivery is down (the socket cannot connect): end the stream, so the board polls. */
+  onUnavailable?: () => void;
 }
 
 /** A committed status change elsewhere: ids and the new status only, never an order object. */

@@ -49,10 +49,9 @@ function connect(backend: Pick<OrdersBackend, 'get'>, panel: OrdersPanel, token:
   socket.on('connect', () => {
     const connection = connections.get(key);
     if (!connection) return;
-    // The first connect only registers; a REconnect means events may have been lost.
-    if (connection.connected) {
-      connection.listeners.forEach((listener) => listener.onChanged(undefined));
-    }
+    // Every connect — the first one included, which covers the startup gap between a
+    // page's own read and this socket coming up — resyncs every listener.
+    connection.listeners.forEach((listener) => listener.onChanged(undefined));
     connection.connected = true;
   });
   socket.on('order.created', (payload: { orderId: string }) => {
@@ -60,6 +59,14 @@ function connect(backend: Pick<OrdersBackend, 'get'>, panel: OrdersPanel, token:
   });
   socket.on('order.updated', (payload: OrderChangeHint) => {
     connections.get(key)?.listeners.forEach((listener) => listener.onChanged(payload));
+  });
+  socket.on('connect_error', () => {
+    const connection = connections.get(key);
+    // A socket that has never connected (an API without the gateway, or one that is
+    // down) must not hold the streams: tell the routes, so the browsers poll.
+    if (connection?.connected === false) {
+      connection.listeners.forEach((listener) => listener.onUnavailable?.());
+    }
   });
   // A refused or dropped connection is left to socket.io's own reconnection: the streams
   // stay open, the reconnect above resyncs them, and the last unsubscribe closes it.

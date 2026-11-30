@@ -58,6 +58,14 @@ export function orderEvents(req: NextRequest, panel: OrdersPanel) {
       const off = backend.watch!(token, panel, {
         onOrder: (o) => send(`event: order.created\ndata: ${JSON.stringify(o)}\n\n`),
         onChanged: (hint) => send(`event: order.updated\ndata: ${JSON.stringify(hint ?? {})}\n\n`),
+        // The relay's socket cannot connect: end the stream, so the board polls instead
+        // of waiting for events that cannot arrive.
+        onUnavailable: () => {
+          stop();
+          try {
+            ctl.close();
+          } catch {}
+        },
       });
       // The startup gap: a change between the page's first read and this stream's first event is still caught.
       send('event: order.updated\ndata: {}\n\n');
