@@ -1,5 +1,6 @@
 import 'package:jazla_api/src/model/add_cart_item_dto.dart';
 import 'package:jazla_api/src/model/adjust_wallet_dto.dart';
+import 'package:jazla_api/src/model/admin_dashboard_overview_response_dto.dart';
 import 'package:jazla_api/src/model/admin_vendor_page_response_dto.dart';
 import 'package:jazla_api/src/model/admin_vendor_response_dto.dart';
 import 'package:jazla_api/src/model/apply_coupon_dto.dart';
@@ -43,6 +44,13 @@ import 'package:jazla_api/src/model/cutoffs_dto.dart';
 import 'package:jazla_api/src/model/cutting_packaging_incompatibility_page_response_dto.dart';
 import 'package:jazla_api/src/model/cutting_packaging_incompatibility_response_dto.dart';
 import 'package:jazla_api/src/model/cutting_price_dto.dart';
+import 'package:jazla_api/src/model/dashboard_amount_kpi_response_dto.dart';
+import 'package:jazla_api/src/model/dashboard_attention_response_dto.dart';
+import 'package:jazla_api/src/model/dashboard_count_kpi_response_dto.dart';
+import 'package:jazla_api/src/model/dashboard_day_orders_response_dto.dart';
+import 'package:jazla_api/src/model/dashboard_on_time_kpi_response_dto.dart';
+import 'package:jazla_api/src/model/dashboard_status_split_response_dto.dart';
+import 'package:jazla_api/src/model/dashboard_top_vendor_response_dto.dart';
 import 'package:jazla_api/src/model/default_capacity_dto.dart';
 import 'package:jazla_api/src/model/error_response_dto.dart';
 import 'package:jazla_api/src/model/error_response_dto_details.dart';
@@ -157,6 +165,7 @@ import 'package:jazla_api/src/model/vendor_capacity_day_response_dto.dart';
 import 'package:jazla_api/src/model/vendor_capacity_response_dto.dart';
 import 'package:jazla_api/src/model/vendor_commission_change_page_response_dto.dart';
 import 'package:jazla_api/src/model/vendor_commission_change_response_dto.dart';
+import 'package:jazla_api/src/model/vendor_dashboard_overview_response_dto.dart';
 import 'package:jazla_api/src/model/vendor_incompatibility_list_response_dto.dart';
 import 'package:jazla_api/src/model/vendor_incompatibility_response_dto.dart';
 import 'package:jazla_api/src/model/vendor_profile_response_dto.dart';
@@ -187,6 +196,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return AddCartItemDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdjustWalletDto':
           return AdjustWalletDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdminDashboardOverviewResponseDto':
+          return AdminDashboardOverviewResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminVendorPageResponseDto':
           return AdminVendorPageResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminVendorResponseDto':
@@ -273,6 +284,20 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return CuttingPackagingIncompatibilityResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CuttingPriceDto':
           return CuttingPriceDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'DashboardAmountKpiResponseDto':
+          return DashboardAmountKpiResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'DashboardAttentionResponseDto':
+          return DashboardAttentionResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'DashboardCountKpiResponseDto':
+          return DashboardCountKpiResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'DashboardDayOrdersResponseDto':
+          return DashboardDayOrdersResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'DashboardOnTimeKpiResponseDto':
+          return DashboardOnTimeKpiResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'DashboardStatusSplitResponseDto':
+          return DashboardStatusSplitResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'DashboardTopVendorResponseDto':
+          return DashboardTopVendorResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'DefaultCapacityDto':
           return DefaultCapacityDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ErrorCode':
@@ -519,6 +544,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return VendorCommissionChangePageResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'VendorCommissionChangeResponseDto':
           return VendorCommissionChangeResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'VendorDashboardOverviewResponseDto':
+          return VendorDashboardOverviewResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'VendorIncompatibilityListResponseDto':
           return VendorIncompatibilityListResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'VendorIncompatibilityResponseDto':

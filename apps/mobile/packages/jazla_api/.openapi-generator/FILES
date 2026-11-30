@@ -7,6 +7,7 @@ lib/src/api/admin_account_api.dart
 lib/src/api/admin_catalog_lists_api.dart
 lib/src/api/admin_coupons_api.dart
 lib/src/api/admin_coverage_zones_api.dart
+lib/src/api/admin_dashboard_api.dart
 lib/src/api/admin_media_api.dart
 lib/src/api/admin_operations_settings_api.dart
 lib/src/api/admin_orders_api.dart
@@ -38,6 +39,7 @@ lib/src/api/public_stories_api.dart
 lib/src/api/public_vendors_api.dart
 lib/src/api/vendor_account_api.dart
 lib/src/api/vendor_catalog_lists_api.dart
+lib/src/api/vendor_dashboard_api.dart
 lib/src/api/vendor_media_api.dart
 lib/src/api/vendor_orders_api.dart
 lib/src/api/vendor_products_api.dart
@@ -51,6 +53,7 @@ lib/src/auth/oauth.dart
 lib/src/deserialize.dart
 lib/src/model/add_cart_item_dto.dart
 lib/src/model/adjust_wallet_dto.dart
+lib/src/model/admin_dashboard_overview_response_dto.dart
 lib/src/model/admin_vendor_page_response_dto.dart
 lib/src/model/admin_vendor_response_dto.dart
 lib/src/model/apply_coupon_dto.dart
@@ -94,6 +97,13 @@ lib/src/model/cutoffs_dto.dart
 lib/src/model/cutting_packaging_incompatibility_page_response_dto.dart
 lib/src/model/cutting_packaging_incompatibility_response_dto.dart
 lib/src/model/cutting_price_dto.dart
+lib/src/model/dashboard_amount_kpi_response_dto.dart
+lib/src/model/dashboard_attention_response_dto.dart
+lib/src/model/dashboard_count_kpi_response_dto.dart
+lib/src/model/dashboard_day_orders_response_dto.dart
+lib/src/model/dashboard_on_time_kpi_response_dto.dart
+lib/src/model/dashboard_status_split_response_dto.dart
+lib/src/model/dashboard_top_vendor_response_dto.dart
 lib/src/model/default_capacity_dto.dart
 lib/src/model/error_code.dart
 lib/src/model/error_response_dto.dart
@@ -214,6 +224,7 @@ lib/src/model/vendor_capacity_day_response_dto.dart
 lib/src/model/vendor_capacity_response_dto.dart
 lib/src/model/vendor_commission_change_page_response_dto.dart
 lib/src/model/vendor_commission_change_response_dto.dart
+lib/src/model/vendor_dashboard_overview_response_dto.dart
 lib/src/model/vendor_incompatibility_list_response_dto.dart
 lib/src/model/vendor_incompatibility_response_dto.dart
 lib/src/model/vendor_profile_response_dto.dart

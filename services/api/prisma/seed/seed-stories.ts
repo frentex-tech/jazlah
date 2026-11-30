@@ -9,7 +9,7 @@ import { seedTime } from './seed-time';
 /**
  * The demo pickup stories (`SEED_STORIES`): each a design photo, a `stories.media` file
  * of the development customer (ensureSeedFile), and an approved story with no order
- * (the seed places no orders; `stories.order_id` is null only for these), inserted only
+ * (seeded stories link no order, not even the demo orders; `stories.order_id` is null only for these), inserted only
  * when its id is free (`createMany` with `skipDuplicates`): one an admin rejected stays
  * rejected. The first in the list is the newest. Call outside any transaction (it calls
  * the storage).

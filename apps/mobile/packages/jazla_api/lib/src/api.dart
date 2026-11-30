@@ -11,6 +11,7 @@ import 'package:jazla_api/src/api/admin_account_api.dart';
 import 'package:jazla_api/src/api/admin_catalog_lists_api.dart';
 import 'package:jazla_api/src/api/admin_coupons_api.dart';
 import 'package:jazla_api/src/api/admin_coverage_zones_api.dart';
+import 'package:jazla_api/src/api/admin_dashboard_api.dart';
 import 'package:jazla_api/src/api/admin_media_api.dart';
 import 'package:jazla_api/src/api/admin_operations_settings_api.dart';
 import 'package:jazla_api/src/api/admin_orders_api.dart';
@@ -42,6 +43,7 @@ import 'package:jazla_api/src/api/public_stories_api.dart';
 import 'package:jazla_api/src/api/public_vendors_api.dart';
 import 'package:jazla_api/src/api/vendor_account_api.dart';
 import 'package:jazla_api/src/api/vendor_catalog_lists_api.dart';
+import 'package:jazla_api/src/api/vendor_dashboard_api.dart';
 import 'package:jazla_api/src/api/vendor_media_api.dart';
 import 'package:jazla_api/src/api/vendor_orders_api.dart';
 import 'package:jazla_api/src/api/vendor_products_api.dart';
@@ -121,6 +123,12 @@ class JazlaApi {
   /// by doing that all interceptors will not be executed
   AdminCoverageZonesApi getAdminCoverageZonesApi() {
     return AdminCoverageZonesApi(dio);
+  }
+
+  /// Get AdminDashboardApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  AdminDashboardApi getAdminDashboardApi() {
+    return AdminDashboardApi(dio);
   }
 
   /// Get AdminMediaApi instance, base route and serializer can be overridden by a given but be careful,
@@ -307,6 +315,12 @@ class JazlaApi {
   /// by doing that all interceptors will not be executed
   VendorCatalogListsApi getVendorCatalogListsApi() {
     return VendorCatalogListsApi(dio);
+  }
+
+  /// Get VendorDashboardApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  VendorDashboardApi getVendorDashboardApi() {
+    return VendorDashboardApi(dio);
   }
 
   /// Get VendorMediaApi instance, base route and serializer can be overridden by a given but be careful,

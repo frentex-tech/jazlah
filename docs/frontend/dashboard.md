@@ -1,0 +1,53 @@
+# Dashboard home: the overview figures
+
+The home screen of the admin dashboard (لوحة المعلومات) and of the vendor dashboard reads one endpoint each. Every figure is worked out on the server from the orders, on each request.
+
+| App | Endpoint | Scope |
+|---|---|---|
+| Admin dashboard | `GET /v1/admin/dashboard/overview?range=7d` (`adminGetDashboardOverview`) | every store |
+| Vendor dashboard | `GET /v1/vendor/dashboard/overview?range=7d` (`vendorGetDashboardOverview`) | the signed-in vendor's own orders (the store comes from the token) |
+
+`range` is `7d` (default), `14d` or `30d`: the last 7, 14 or 30 Riyadh days, today included. It sets the length of `ordersPerDay` and the window of `topVendors`; the today/yesterday cards do not depend on it. Another value gets `VALIDATION_FAILED`. Auth errors are the usual ones of each audience (`UNAUTHORIZED`, `ACCESS_TOKEN_EXPIRED`, `FORBIDDEN`, `RATE_LIMITED`; `VENDOR_SUSPENDED` on the vendor route), and `SERVICE_UNAVAILABLE` when the database is down.
+
+```json
+{
+  "range": "7d",
+  "orders": { "today": 128, "yesterday": 114, "changePercent": 12.3 },
+  "revenue": { "todayHalalas": 4835000, "yesterdayHalalas": 4476852, "changePercent": 8 },
+  "averageOrderValue": { "todayHalalas": 37773, "yesterdayHalalas": 36695, "changePercent": 2.9 },
+  "onTimeDelivery": { "todayPercent": 94, "yesterdayPercent": 92, "changePoints": 2 },
+  "ordersPerDay": [{ "date": "2026-11-24", "orders": 101 }, "… 7 entries, oldest first, today last"],
+  "todayByStatus": { "delivered": 79, "preparing": 28, "onTheWay": 15, "cancelled": 6 },
+  "topVendors": [{ "vendorId": "…", "name": { "ar": "مجازر الفلاح", "en": "Al Falah" }, "salesHalalas": 1842000, "orders": 41 }],
+  "attention": { "openComplaints": null, "lateShipments": 3, "payoutsAwaitingApproval": null }
+}
+```
+
+`topVendors` and `attention` are on the admin's answer only.
+
+## What each figure means
+
+- **Days are Riyadh days** (UTC+3), midnight to midnight. "Today" is today so far; "yesterday" is all of yesterday.
+- **Which orders count.** An order counts on the day it was **placed**. An unpaid `pending_payment` order is an open checkout, not an order: it is never counted anywhere.
+- **Sales** (`revenue`, `averageOrderValue`, `topVendors`) are the order totals (VAT and delivery included, after any coupon) of orders that are not `cancelled` or `returned`. A status is read as it is now: an order cancelled today leaves yesterday's sales.
+- **Average order value**: sales divided by the orders they come from, half a halala up; `null` on a day without sales.
+- **On-time delivery**: of the orders handed over that day (moved to `delivered` or `collected`), the percent handed over on or before their fulfilment day (Riyadh). `null` on a day without hand-overs. `changePoints` is today minus yesterday in percentage points.
+- **`changePercent`** is (today − yesterday) / yesterday × 100, one decimal, negative when down; `null` when yesterday is 0 or null. Show it with a dash, not as 0%.
+- **`ordersPerDay`**: orders placed each day of the window, zero-filled, oldest first, today last. The design's "week total" is their sum.
+- **`todayByStatus`**: today's orders by group; the four add up to `orders.today`.
+
+| Group | Statuses |
+|---|---|
+| `delivered` | `delivered`, `collected` |
+| `preparing` | `new`, `confirmed`, `preparing`, `ready` |
+| `onTheWay` | `picked_up`, `out_for_delivery`, `delivery_failed` |
+| `cancelled` | `cancelled`, `returned` |
+
+- **`topVendors`**: the five stores with the most sales over the window, biggest first (fewer when fewer sold). `name` is the store's name now.
+- **`attention`**: `lateShipments` counts open orders (not delivered, collected, cancelled, returned or unpaid) whose fulfilment day is before today. `openComplaints` and `payoutsAwaitingApproval` are always `null` until complaints and vendor payouts are built: show the card without a number, or hide it.
+
+Amounts are integer halalas, as everywhere ([conventions.md](conventions.md)).
+
+## Demo data on staging
+
+The development and staging seed adds about 200 demo orders over the last 14 days (10 to 18 a day, mostly delivered, some cancelled, today's still on their way) on the seeded stores and customers, so the home screen has something to show. Each start adds only the days not seeded yet. They are ordinary orders: they appear in the order lists too.

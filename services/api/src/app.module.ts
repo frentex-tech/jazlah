@@ -26,6 +26,7 @@ import { WalletModule } from '@modules/wallet';
 import { PaymentsModule } from '@modules/payments';
 import { OrdersModule } from '@modules/orders';
 import { CheckoutModule } from '@modules/checkout';
+import { DashboardModule } from '@modules/dashboard';
 import { StoriesModule } from '@modules/stories';
 
 @Module({
@@ -56,6 +57,7 @@ import { StoriesModule } from '@modules/stories';
     PaymentsModule,
     OrdersModule,
     CheckoutModule,
+    DashboardModule,
     StoriesModule,
   ],
   providers: [

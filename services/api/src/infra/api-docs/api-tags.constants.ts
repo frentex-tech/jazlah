@@ -169,6 +169,16 @@ export const API_TAGS = {
     description:
       'Every order: list, detail, status moves, the cash-on-delivery review. Admin dashboard.',
   },
+  vendorDashboard: {
+    name: 'Vendor dashboard',
+    description:
+      'The vendor dashboard home: the store’s own orders, sales and deliveries today against yesterday, and over the last days. Vendor dashboard.',
+  },
+  adminDashboard: {
+    name: 'Admin dashboard',
+    description:
+      'The admin dashboard home: orders, sales and deliveries of every store today against yesterday and over the last days, the best-selling stores, what needs attention. Admin dashboard.',
+  },
   adminOperationsSettings: {
     name: 'Admin operations settings',
     description:

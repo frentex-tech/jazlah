@@ -1,0 +1,351 @@
+import { randomUUID } from 'node:crypto';
+import type { INestApplication } from '@nestjs/common';
+import type { App } from 'supertest/types';
+import { CLOCK } from '@common/time/clock.port';
+import { FixedClock } from '@common/time/fixed-clock.fake';
+import type { ErrorResponseBody } from '@common/filters/error-response-body.interface';
+import { PrismaService } from '@infra/database/prisma.service';
+import type { OrderStatus } from '@infra/database/generated/prisma/enums';
+import { SMS_PORTS } from '@integrations/sms';
+import { FakeSmsProvider } from '@integrations/sms/testing';
+import { STORAGE_PORT } from '@integrations/storage';
+import { FakeStorageProvider } from '@integrations/storage/testing';
+import { createHttpApp } from './support/create-http-app';
+import { VendorJourney, type TestUser } from './support/vendor-journey';
+
+/** A Riyadh wall-clock time (UTC+3) as an instant. */
+const riyadh = (at: string) => new Date(`${at}:00.000+03:00`);
+
+type Overview = {
+  range: string;
+  orders: { today: number; yesterday: number; changePercent: number | null };
+  revenue: {
+    todayHalalas: number;
+    yesterdayHalalas: number;
+    changePercent: number | null;
+  };
+  averageOrderValue: {
+    todayHalalas: number | null;
+    yesterdayHalalas: number | null;
+    changePercent: number | null;
+  };
+  onTimeDelivery: {
+    todayPercent: number | null;
+    yesterdayPercent: number | null;
+    changePoints: number | null;
+  };
+  ordersPerDay: { date: string; orders: number }[];
+  todayByStatus: Record<string, number>;
+  topVendors?: {
+    vendorId: string;
+    name: { ar: string; en: string };
+    salesHalalas: number;
+    orders: number;
+  }[];
+  attention?: Record<string, number | null>;
+};
+
+/**
+ * The dashboard overview (issue #365) on the real database, with the time frozen on
+ * 2025-03-12 12:00 in Riyadh through the shared `CLOCK`. Orders are saved straight into
+ * the tables with the times this suite chooses. No other suite has orders placed or due
+ * in March 2025, so even the admin's platform-wide figures are this suite's alone.
+ */
+describe('Dashboard overview (e2e)', () => {
+  let app: INestApplication<App>;
+  let prisma: PrismaService;
+  let vendors: VendorJourney;
+  let admin: TestUser;
+  let ownerA: TestUser;
+  let ownerB: TestUser;
+  let vendorA: string;
+  let vendorB: string;
+  let customer: TestUser;
+  const tag = Date.now().toString(36).toUpperCase();
+  let counter = 0;
+
+  beforeAll(async () => {
+    const sms = new FakeSmsProvider();
+    const storage = new FakeStorageProvider();
+    app = await createHttpApp({
+      overrides: [
+        { provide: SMS_PORTS, useValue: [sms] },
+        { provide: STORAGE_PORT, useValue: storage },
+        {
+          provide: CLOCK,
+          useValue: new FixedClock(riyadh('2025-03-12T12:00')),
+        },
+      ],
+    });
+    prisma = app.get(PrismaService);
+    vendors = new VendorJourney(app, sms, storage);
+    const first = await vendors.approvedVendor('dashboard-a');
+    const second = await vendors.approvedVendor('dashboard-b');
+    admin = first.admin;
+    ownerA = first.owner;
+    ownerB = second.owner;
+    vendorA = first.vendorId;
+    vendorB = second.vendorId;
+    customer = await vendors.customer('dashboard-customer');
+
+    // Store A, today (the 12th): handed over on time, new, cancelled, unpaid, and one
+    // placed at the very first instant of the day.
+    await save(vendorA, 'delivered', '2025-03-12T10:00', 10_000, '2025-03-12', [
+      '2025-03-12T11:00',
+    ]);
+    await save(vendorA, 'new', '2025-03-12T10:30', 20_000, '2025-03-14');
+    await save(vendorA, 'cancelled', '2025-03-12T10:40', 50_000, '2025-03-14');
+    await save(
+      vendorA,
+      'pending_payment',
+      '2025-03-12T10:50',
+      70_000,
+      '2025-03-14',
+    );
+    await save(
+      vendorA,
+      'out_for_delivery',
+      '2025-03-12T00:00',
+      5_000,
+      '2025-03-12',
+    );
+    // Placed at the last instant of yesterday, handed over today after its day: late.
+    await save(
+      vendorA,
+      'delivered',
+      riyadh('2025-03-12T00:00').getTime() - 1,
+      10_000,
+      '2025-03-11',
+      ['2025-03-12T08:00'],
+    );
+    // Handed over yesterday, on its day; still preparing past its day (late); and one
+    // outside the 7-day window.
+    await save(vendorA, 'delivered', '2025-03-08T09:00', 30_000, '2025-03-11', [
+      '2025-03-11T15:00',
+    ]);
+    await save(vendorA, 'preparing', '2025-03-07T09:00', 40_000, '2025-03-10');
+    await save(vendorA, 'delivered', '2025-03-01T09:00', 99_000, '2025-03-02', [
+      '2025-03-02T09:00',
+    ]);
+    // Store B, today: one order handed over on time.
+    await save(
+      vendorB,
+      'delivered',
+      '2025-03-12T08:00',
+      100_000,
+      '2025-03-12',
+      ['2025-03-12T09:00'],
+    );
+  });
+
+  afterAll(async () => {
+    if (app === undefined) {
+      return;
+    }
+    await prisma.order.deleteMany({
+      where: { vendorId: { in: [vendorA, vendorB] } },
+    });
+    await vendors.cleanUp();
+    await app.close();
+  });
+
+  /**
+   * Saves an order placed at `placed` (Riyadh `yyyy-MM-ddTHH:mm`, or an instant in ms)
+   * with its first history row, then a move to its status at each of `moves`.
+   */
+  async function save(
+    vendorId: string,
+    status: OrderStatus,
+    placed: string | number,
+    totalHalalas: number,
+    fulfilmentDate: string,
+    moves: string[] = [],
+  ): Promise<void> {
+    counter += 1;
+    const at = typeof placed === 'number' ? new Date(placed) : riyadh(placed);
+    const productId = randomUUID();
+    const sizeId = randomUUID();
+    await prisma.order.create({
+      data: {
+        number: `JZ-E2E-${tag}-D${counter}`,
+        userId: customer.userId,
+        vendorId,
+        status,
+        orderType: 'ready_meat',
+        fulfilmentMethod: 'pickup',
+        fulfilmentDate: new Date(`${fulfilmentDate}T00:00:00Z`),
+        paymentMethod: status === 'pending_payment' ? 'mada' : 'cod',
+        subtotalHalalas: BigInt(totalHalalas),
+        vatHalalas: 0n,
+        totalHalalas: BigInt(totalHalalas),
+        deliveryFeeHalalas: 0,
+        commissionBasisPoints: 1250,
+        customerName: 'Abdullah Alharbi',
+        customerPhone: `+96650000${8000 + counter}`,
+        vendorSnapshot: {
+          name: { ar: 'متجر', en: 'Store' },
+          phone: null,
+          location: null,
+          city: null,
+        },
+        pickupSnapshot: {
+          name: { ar: 'متجر', en: 'Store' },
+          address: null,
+          location: null,
+          phone: null,
+          hours: null,
+        },
+        createdAt: at,
+        items: {
+          create: {
+            position: 0,
+            productId,
+            sizeId,
+            quantity: 1,
+            unitPriceHalalas: totalHalalas,
+            totalHalalas: BigInt(totalHalalas),
+            snapshot: {
+              name: { ar: 'نعيمي', en: 'Naimi' },
+              size: { id: sizeId, approxWeightGrams: 8000, tag: null },
+              cutting: null,
+              exclusions: [],
+            },
+          },
+        },
+        history: {
+          create: [
+            {
+              fromStatus: null,
+              toStatus: moves.length === 0 ? status : 'new',
+              actorType: 'customer',
+              actorId: customer.userId,
+              createdAt: at,
+            },
+            ...moves.map((move) => ({
+              fromStatus: 'ready' as const,
+              toStatus: status,
+              actorType: 'vendor' as const,
+              createdAt: riyadh(move),
+            })),
+          ],
+        },
+      },
+    });
+  }
+
+  const get = (path: string, user: TestUser | null, query = {}) => {
+    const req = vendors.http.get(path).query(query);
+    return user === null
+      ? req
+      : req.set('Authorization', `Bearer ${user.accessToken}`);
+  };
+  const codeOf = (body: unknown) => (body as ErrorResponseBody).code;
+
+  it('gives a store its own figures: today against yesterday, by Riyadh day', async () => {
+    const res = await get('/v1/vendor/dashboard/overview', ownerA).expect(200);
+    const body = res.body as Overview;
+    expect(body.range).toBe('7d');
+    // Today: delivered, new, cancelled and the one placed at 00:00; the unpaid one is not counted.
+    expect(body.orders).toEqual({ today: 4, yesterday: 1, changePercent: 300 });
+    expect(body.revenue).toEqual({
+      todayHalalas: 35_000,
+      yesterdayHalalas: 10_000,
+      changePercent: 250,
+    });
+    // 35,000 / 3 orders, half a halala up.
+    expect(body.averageOrderValue).toEqual({
+      todayHalalas: 11_667,
+      yesterdayHalalas: 10_000,
+      changePercent: 16.7,
+    });
+    expect(body.onTimeDelivery).toEqual({
+      todayPercent: 50,
+      yesterdayPercent: 100,
+      changePoints: -50,
+    });
+    expect(body.todayByStatus).toEqual({
+      delivered: 1,
+      preparing: 1,
+      onTheWay: 1,
+      cancelled: 1,
+    });
+    expect(body.ordersPerDay).toEqual([
+      { date: '2025-03-06', orders: 0 },
+      { date: '2025-03-07', orders: 1 },
+      { date: '2025-03-08', orders: 1 },
+      { date: '2025-03-09', orders: 0 },
+      { date: '2025-03-10', orders: 0 },
+      { date: '2025-03-11', orders: 1 },
+      { date: '2025-03-12', orders: 4 },
+    ]);
+    expect(body).not.toHaveProperty('topVendors');
+  });
+
+  it('widens the window with range=14d', async () => {
+    const res = await get('/v1/vendor/dashboard/overview', ownerA, {
+      range: '14d',
+    }).expect(200);
+    const body = res.body as Overview;
+    expect(body.ordersPerDay).toHaveLength(14);
+    expect(body.ordersPerDay[0]).toEqual({ date: '2025-02-27', orders: 0 });
+    expect(body.ordersPerDay[2]).toEqual({ date: '2025-03-01', orders: 1 });
+  });
+
+  it('shows another store none of these orders', async () => {
+    const res = await get('/v1/vendor/dashboard/overview', ownerB).expect(200);
+    const body = res.body as Overview;
+    expect(body.orders).toEqual({
+      today: 1,
+      yesterday: 0,
+      changePercent: null,
+    });
+    expect(body.revenue.todayHalalas).toBe(100_000);
+    expect(body.onTimeDelivery.todayPercent).toBe(100);
+  });
+
+  it('gives the admin every store, the best sellers and the late orders', async () => {
+    const res = await get('/v1/admin/dashboard/overview', admin).expect(200);
+    const body = res.body as Overview;
+    expect(body.orders).toEqual({ today: 5, yesterday: 1, changePercent: 400 });
+    expect(body.revenue.todayHalalas).toBe(135_000);
+    expect(body.onTimeDelivery.todayPercent).toBe(66.7);
+    expect(
+      body.topVendors?.map(({ vendorId, salesHalalas, orders }) => ({
+        vendorId,
+        salesHalalas,
+        orders,
+      })),
+    ).toEqual([
+      { vendorId: vendorA, salesHalalas: 115_000, orders: 6 },
+      { vendorId: vendorB, salesHalalas: 100_000, orders: 1 },
+    ]);
+    expect(body.topVendors?.[0]?.name.ar).toEqual(expect.any(String));
+    expect(body.attention).toEqual({
+      openComplaints: null,
+      lateShipments: 1,
+      payoutsAwaitingApproval: null,
+    });
+  });
+
+  it('refuses an unknown range', async () => {
+    const res = await get('/v1/admin/dashboard/overview', admin, {
+      range: '1d',
+    }).expect(400);
+    expect(codeOf(res.body)).toBe('VALIDATION_FAILED');
+  });
+
+  it('needs a token of the route’s audience', async () => {
+    const anonymous = await get('/v1/admin/dashboard/overview', null).expect(
+      401,
+    );
+    expect(codeOf(anonymous.body)).toBe('UNAUTHORIZED');
+    const vendor = await get('/v1/admin/dashboard/overview', ownerA).expect(
+      403,
+    );
+    expect(codeOf(vendor.body)).toBe('FORBIDDEN');
+    const shopper = await get('/v1/vendor/dashboard/overview', customer).expect(
+      403,
+    );
+    expect(codeOf(shopper.body)).toBe('FORBIDDEN');
+  });
+});

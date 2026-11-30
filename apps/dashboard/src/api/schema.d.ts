@@ -2333,6 +2333,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/dashboard/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Dashboard overview
+         * @description Admin dashboard, home (لوحة المعلومات): today’s orders, sales, average order value and on-time delivery against yesterday, orders per day over the window, today’s orders by status group, the five best-selling stores of the window and the attention counts, over every store. Riyadh days; amounts in halalas. Definitions: docs/frontend/dashboard.md.
+         */
+        get: operations["adminGetDashboardOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vendor/dashboard/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Dashboard overview
+         * @description Vendor dashboard, home: the same figures as the admin overview without the best sellers and attention counts, over the signed-in vendor’s own orders only (the store comes from the token). Definitions: docs/frontend/dashboard.md.
+         */
+        get: operations["vendorGetDashboardOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/customer/stories": {
         parameters: {
             query?: never;
@@ -6330,6 +6370,173 @@ export interface components {
              * @example اتصل قبل الوصول
              */
             notes?: string;
+        };
+        DashboardCountKpiResponseDto: {
+            /**
+             * @description Today so far.
+             * @example 128
+             */
+            today: number;
+            /**
+             * @description All of yesterday.
+             * @example 114
+             */
+            yesterday: number;
+            /**
+             * @description Change from yesterday in percent, one decimal (negative: down); null when yesterday is 0.
+             * @example 12.3
+             */
+            changePercent: number | null;
+        };
+        DashboardAmountKpiResponseDto: {
+            /**
+             * @description Today so far, in halalas (VAT included). Null only for the average order value on a day without sales.
+             * @example 4835000
+             */
+            todayHalalas: number | null;
+            /**
+             * @description All of yesterday, in halalas. Null only for the average order value on a day without sales.
+             * @example 4476852
+             */
+            yesterdayHalalas: number | null;
+            /**
+             * @description Change from yesterday in percent, one decimal; null when yesterday is 0 or null.
+             * @example 8
+             */
+            changePercent: number | null;
+        };
+        DashboardOnTimeKpiResponseDto: {
+            /**
+             * @description Of the orders handed over today (moved to `delivered` or `collected`), the percent handed over on or before their fulfilment day, one decimal; null when none was handed over.
+             * @example 94
+             */
+            todayPercent: number | null;
+            /**
+             * @description The same for yesterday; null when none was handed over.
+             * @example 92
+             */
+            yesterdayPercent: number | null;
+            /**
+             * @description Today minus yesterday, in percentage points; null when either is null.
+             * @example 2
+             */
+            changePoints: number | null;
+        };
+        DashboardDayOrdersResponseDto: {
+            /**
+             * Format: date
+             * @description The Riyadh day, `yyyy-MM-dd`.
+             * @example 2026-11-30
+             */
+            date: string;
+            /**
+             * @description Orders placed that day (0 when none).
+             * @example 112
+             */
+            orders: number;
+        };
+        DashboardStatusSplitResponseDto: {
+            /**
+             * @description Delivered or collected.
+             * @example 79
+             */
+            delivered: number;
+            /**
+             * @description New, confirmed, preparing or ready.
+             * @example 28
+             */
+            preparing: number;
+            /**
+             * @description Picked up, out for delivery, or a failed delivery attempt.
+             * @example 15
+             */
+            onTheWay: number;
+            /**
+             * @description Cancelled or returned.
+             * @example 6
+             */
+            cancelled: number;
+        };
+        DashboardTopVendorResponseDto: {
+            /**
+             * Format: uuid
+             * @description The store (UUID).
+             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            vendorId: string;
+            /** @description The store’s name now. */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+            /**
+             * @description Its sales over the window, in halalas: totals of its orders placed in the window, not cancelled, returned or unpaid.
+             * @example 1842000
+             */
+            salesHalalas: number;
+            /**
+             * @description The orders those sales come from.
+             * @example 41
+             */
+            orders: number;
+        };
+        DashboardAttentionResponseDto: {
+            /**
+             * @description Open customer complaints. Always null for now: complaints are not built yet.
+             * @example null
+             */
+            openComplaints: number | null;
+            /**
+             * @description Late orders: still open (not delivered, collected, cancelled or returned, and not unpaid) with a fulfilment day before today.
+             * @example 3
+             */
+            lateShipments: number;
+            /**
+             * @description Vendor payouts waiting for approval. Always null for now: payouts (finance) are not built yet.
+             * @example null
+             */
+            payoutsAwaitingApproval: number | null;
+        };
+        AdminDashboardOverviewResponseDto: {
+            /**
+             * @description The window used for `ordersPerDay` (and the admin’s `topVendors`).
+             * @example 7d
+             * @enum {string}
+             */
+            range: "7d" | "14d" | "30d";
+            /** @description Orders placed (طلبات اليوم). */
+            orders: components["schemas"]["DashboardCountKpiResponseDto"];
+            /** @description Sales (إيراد اليوم): the totals of the orders placed that day, not cancelled, returned or unpaid; never null. */
+            revenue: components["schemas"]["DashboardAmountKpiResponseDto"];
+            /** @description Average order value (متوسط قيمة الطلب): sales divided by their orders, half a halala up; null on a day without sales. */
+            averageOrderValue: components["schemas"]["DashboardAmountKpiResponseDto"];
+            /** @description On-time delivery (التسليم في الوقت). */
+            onTimeDelivery: components["schemas"]["DashboardOnTimeKpiResponseDto"];
+            /** @description Orders placed on each day of the window, oldest first, today last, zero-filled (7, 14 or 30 entries). */
+            ordersPerDay: components["schemas"]["DashboardDayOrdersResponseDto"][];
+            /** @description Today’s orders by status group (حالات الطلبات اليوم). */
+            todayByStatus: components["schemas"]["DashboardStatusSplitResponseDto"];
+            /** @description The five stores with the most sales over the window, biggest first (fewer when fewer sold). */
+            topVendors: components["schemas"]["DashboardTopVendorResponseDto"][];
+            /** @description Needs your attention (تحتاج انتباهك). */
+            attention: components["schemas"]["DashboardAttentionResponseDto"];
+        };
+        VendorDashboardOverviewResponseDto: {
+            /**
+             * @description The window used for `ordersPerDay` (and the admin’s `topVendors`).
+             * @example 7d
+             * @enum {string}
+             */
+            range: "7d" | "14d" | "30d";
+            /** @description Orders placed (طلبات اليوم). */
+            orders: components["schemas"]["DashboardCountKpiResponseDto"];
+            /** @description Sales (إيراد اليوم): the totals of the orders placed that day, not cancelled, returned or unpaid; never null. */
+            revenue: components["schemas"]["DashboardAmountKpiResponseDto"];
+            /** @description Average order value (متوسط قيمة الطلب): sales divided by their orders, half a halala up; null on a day without sales. */
+            averageOrderValue: components["schemas"]["DashboardAmountKpiResponseDto"];
+            /** @description On-time delivery (التسليم في الوقت). */
+            onTimeDelivery: components["schemas"]["DashboardOnTimeKpiResponseDto"];
+            /** @description Orders placed on each day of the window, oldest first, today last, zero-filled (7, 14 or 30 entries). */
+            ordersPerDay: components["schemas"]["DashboardDayOrdersResponseDto"][];
+            /** @description Today’s orders by status group (حالات الطلبات اليوم). */
+            todayByStatus: components["schemas"]["DashboardStatusSplitResponseDto"];
         };
         CreateStoryDto: {
             /**
@@ -17243,6 +17450,160 @@ export interface operations {
             };
             /** @description Error. code: NOT_IMPLEMENTED. */
             501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminGetDashboardOverview: {
+        parameters: {
+            query?: {
+                /** @description The window of `ordersPerDay` and `topVendors`: the last 7, 14 or 30 Riyadh days, today included. Default `7d`. The today/yesterday figures do not depend on it. */
+                range?: "7d" | "14d" | "30d";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The overview. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminDashboardOverviewResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorGetDashboardOverview: {
+        parameters: {
+            query?: {
+                /** @description The window of `ordersPerDay` and `topVendors`: the last 7, 14 or 30 Riyadh days, today included. Default `7d`. The today/yesterday figures do not depend on it. */
+                range?: "7d" | "14d" | "30d";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The overview of the vendor’s own orders. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorDashboardOverviewResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };

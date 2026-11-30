@@ -3,6 +3,7 @@
 export { ORDER_TYPES } from './domain/order-types.constants';
 export { FULFILMENT_METHODS } from './domain/fulfilment-methods.constants';
 export { orderTypeOf } from './domain/order-type-of';
+export { formatOrderNumber } from './domain/format-order-number';
 export { OrdersModule } from './orders.module';
 export { CreateOrderUseCase } from './application/create-order.use-case';
 export { TransitionOrderUseCase } from './application/transition-order.use-case';
@@ -25,3 +26,6 @@ export { OrderItemSizeResponseDto } from './api/dto/order-item-size-response.dto
 export { OrderOptionResponseDto } from './api/dto/order-option-response.dto';
 export { OrderResponseDto } from './api/dto/order-response.dto';
 export { PickupPointResponseDto } from './api/dto/pickup-point-response.dto';
+export { OrderStatsModule } from './order-stats.module';
+export { GetOrderOverviewUseCase } from './application/get-order-overview.use-case';
+export type { OrderOverview } from './domain/order-overview.type';

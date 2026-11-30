@@ -87,6 +87,7 @@ Class | Method | HTTP request | Description
 [*AdminCoverageZonesApi*](doc/AdminCoverageZonesApi.md) | [**adminGetCoverageZone**](doc/AdminCoverageZonesApi.md#admingetcoveragezone) | **GET** /v1/admin/coverage-zones/{id} | One coverage zone
 [*AdminCoverageZonesApi*](doc/AdminCoverageZonesApi.md) | [**adminListCoverageZones**](doc/AdminCoverageZonesApi.md#adminlistcoveragezones) | **GET** /v1/admin/coverage-zones | The coverage zones, newest first
 [*AdminCoverageZonesApi*](doc/AdminCoverageZonesApi.md) | [**adminUpdateCoverageZone**](doc/AdminCoverageZonesApi.md#adminupdatecoveragezone) | **PATCH** /v1/admin/coverage-zones/{id} | Edit a zone, redraw it, or switch it on or off
+[*AdminDashboardApi*](doc/AdminDashboardApi.md) | [**adminGetDashboardOverview**](doc/AdminDashboardApi.md#admingetdashboardoverview) | **GET** /v1/admin/dashboard/overview | Dashboard overview
 [*AdminMediaApi*](doc/AdminMediaApi.md) | [**adminConfirmMediaUpload**](doc/AdminMediaApi.md#adminconfirmmediaupload) | **POST** /v1/admin/media/{id}/confirm | Confirm an uploaded file
 [*AdminMediaApi*](doc/AdminMediaApi.md) | [**adminRequestMediaUpload**](doc/AdminMediaApi.md#adminrequestmediaupload) | **POST** /v1/admin/media/uploads | Get a ticket to upload one file
 [*AdminOperationsSettingsApi*](doc/AdminOperationsSettingsApi.md) | [**adminGetOperationsSettings**](doc/AdminOperationsSettingsApi.md#admingetoperationssettings) | **GET** /v1/admin/settings/operations | The operations settings
@@ -184,6 +185,7 @@ Class | Method | HTTP request | Description
 [*VendorAccountApi*](doc/VendorAccountApi.md) | [**vendorLogoutAll**](doc/VendorAccountApi.md#vendorlogoutall) | **POST** /v1/vendor/auth/logout-all | Sign out of every vendor session of this user
 [*VendorCatalogListsApi*](doc/VendorCatalogListsApi.md) | [**vendorListCatalogListEntries**](doc/VendorCatalogListsApi.md#vendorlistcataloglistentries) | **GET** /v1/vendor/lists/{list} | The active entries of a list, for the product form
 [*VendorCatalogListsApi*](doc/VendorCatalogListsApi.md) | [**vendorListCuttingPackagingIncompatibilities**](doc/VendorCatalogListsApi.md#vendorlistcuttingpackagingincompatibilities) | **GET** /v1/vendor/cutting-packaging-incompatibilities | The cutting and packaging pairs a customer cannot choose
+[*VendorDashboardApi*](doc/VendorDashboardApi.md) | [**vendorGetDashboardOverview**](doc/VendorDashboardApi.md#vendorgetdashboardoverview) | **GET** /v1/vendor/dashboard/overview | Dashboard overview
 [*VendorMediaApi*](doc/VendorMediaApi.md) | [**vendorConfirmMediaUpload**](doc/VendorMediaApi.md#vendorconfirmmediaupload) | **POST** /v1/vendor/media/{id}/confirm | Confirm an uploaded file
 [*VendorMediaApi*](doc/VendorMediaApi.md) | [**vendorRequestMediaUpload**](doc/VendorMediaApi.md#vendorrequestmediaupload) | **POST** /v1/vendor/media/uploads | Get a ticket to upload one file
 [*VendorOrdersApi*](doc/VendorOrdersApi.md) | [**vendorGetOrder**](doc/VendorOrdersApi.md#vendorgetorder) | **GET** /v1/vendor/orders/{id} | One order
@@ -206,6 +208,7 @@ Class | Method | HTTP request | Description
 
  - [AddCartItemDto](doc/AddCartItemDto.md)
  - [AdjustWalletDto](doc/AdjustWalletDto.md)
+ - [AdminDashboardOverviewResponseDto](doc/AdminDashboardOverviewResponseDto.md)
  - [AdminVendorPageResponseDto](doc/AdminVendorPageResponseDto.md)
  - [AdminVendorResponseDto](doc/AdminVendorResponseDto.md)
  - [ApplyCouponDto](doc/ApplyCouponDto.md)
@@ -249,6 +252,13 @@ Class | Method | HTTP request | Description
  - [CuttingPackagingIncompatibilityPageResponseDto](doc/CuttingPackagingIncompatibilityPageResponseDto.md)
  - [CuttingPackagingIncompatibilityResponseDto](doc/CuttingPackagingIncompatibilityResponseDto.md)
  - [CuttingPriceDto](doc/CuttingPriceDto.md)
+ - [DashboardAmountKpiResponseDto](doc/DashboardAmountKpiResponseDto.md)
+ - [DashboardAttentionResponseDto](doc/DashboardAttentionResponseDto.md)
+ - [DashboardCountKpiResponseDto](doc/DashboardCountKpiResponseDto.md)
+ - [DashboardDayOrdersResponseDto](doc/DashboardDayOrdersResponseDto.md)
+ - [DashboardOnTimeKpiResponseDto](doc/DashboardOnTimeKpiResponseDto.md)
+ - [DashboardStatusSplitResponseDto](doc/DashboardStatusSplitResponseDto.md)
+ - [DashboardTopVendorResponseDto](doc/DashboardTopVendorResponseDto.md)
  - [DefaultCapacityDto](doc/DefaultCapacityDto.md)
  - [ErrorCode](doc/ErrorCode.md)
  - [ErrorResponseDto](doc/ErrorResponseDto.md)
@@ -369,6 +379,7 @@ Class | Method | HTTP request | Description
  - [VendorCapacityResponseDto](doc/VendorCapacityResponseDto.md)
  - [VendorCommissionChangePageResponseDto](doc/VendorCommissionChangePageResponseDto.md)
  - [VendorCommissionChangeResponseDto](doc/VendorCommissionChangeResponseDto.md)
+ - [VendorDashboardOverviewResponseDto](doc/VendorDashboardOverviewResponseDto.md)
  - [VendorIncompatibilityListResponseDto](doc/VendorIncompatibilityListResponseDto.md)
  - [VendorIncompatibilityResponseDto](doc/VendorIncompatibilityResponseDto.md)
  - [VendorProfileResponseDto](doc/VendorProfileResponseDto.md)
