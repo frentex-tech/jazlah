@@ -3061,7 +3061,7 @@
     },
     "/v1/customer/media/uploads": {
       "post": {
-        "description": "Called by the customer app when a customer applying to sell on the platform attaches the documents of the vendor application. The confirmed ids go in the application `documents[].mediaId`.\n\nStep 1 of 3 of a file upload. The file never passes through this API: this returns a ticket for a direct upload to storage.\n\n1. Call this with the purpose, the file Content-Type and, optionally, its name. Nothing is uploaded yet.\n2. Before `expiresAt` (5 minutes after the request by default), send `POST` to `url` as `multipart/form-data`: first one text part for every entry of `fields`, name and value exactly as given (add none, change none), then the file itself as the **last** part, named `file`. Send no Authorization header to the storage. The storage answers 204 with no body when it stored the file. It refuses an empty file, a file larger than the purpose allows, a changed field or an expired ticket with an error status (4xx) and an XML body of its own, not this API error format. Until `expiresAt` the same ticket can be used again (after a network failure): the last upload replaces the earlier one.\n3. Only after the storage answered 204, and before `confirmBy` (1 hour after the request by default), confirm the file: `POST .../media/{mediaId}/confirm`. Only a confirmed file can be used, and only by the user who uploaded it.\n\nRead both times from the response: they are server settings and may change.\n\nLimits: 30 ticket requests a minute per client address and 100 an hour per user; over them, 429 RATE_LIMITED with Retry-After.\n\nErrors:\n- MEDIA_CONTENT_TYPE_NOT_ALLOWED (415): the purpose does not accept this `contentType`; `details.allowed` lists the types it accepts. Nothing was created.\n- VALIDATION_FAILED (400): a purpose this app may not upload, or a missing or too long `contentType` or `fileName`.\n- SERVICE_UNAVAILABLE (503): the storage or the database cannot be reached, or the upload limits cannot be counted right now (uploads are then refused). Nothing was created; try again shortly.\n\nPurposes accepted here (accepted types; size; who can read the file):\n- `vendor.document`: application/pdf, image/jpeg, image/png; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API).",
+        "description": "Called by the customer app when a customer applying to sell on the platform attaches the documents of the vendor application (`vendor.document`; the confirmed ids go in the application `documents[].mediaId`), or posts the photo or video of a pickup story (`stories.media`; the confirmed id goes in `POST /v1/customer/stories` `mediaId`).\n\nStep 1 of 3 of a file upload. The file never passes through this API: this returns a ticket for a direct upload to storage.\n\n1. Call this with the purpose, the file Content-Type and, optionally, its name. Nothing is uploaded yet.\n2. Before `expiresAt` (5 minutes after the request by default), send `POST` to `url` as `multipart/form-data`: first one text part for every entry of `fields`, name and value exactly as given (add none, change none), then the file itself as the **last** part, named `file`. Send no Authorization header to the storage. The storage answers 204 with no body when it stored the file. It refuses an empty file, a file larger than the purpose allows, a changed field or an expired ticket with an error status (4xx) and an XML body of its own, not this API error format. Until `expiresAt` the same ticket can be used again (after a network failure): the last upload replaces the earlier one.\n3. Only after the storage answered 204, and before `confirmBy` (1 hour after the request by default), confirm the file: `POST .../media/{mediaId}/confirm`. Only a confirmed file can be used, and only by the user who uploaded it.\n\nRead both times from the response: they are server settings and may change.\n\nLimits: 30 ticket requests a minute per client address and 100 an hour per user; over them, 429 RATE_LIMITED with Retry-After.\n\nErrors:\n- MEDIA_CONTENT_TYPE_NOT_ALLOWED (415): the purpose does not accept this `contentType`; `details.allowed` lists the types it accepts. Nothing was created.\n- VALIDATION_FAILED (400): a purpose this app may not upload, or a missing or too long `contentType` or `fileName`.\n- SERVICE_UNAVAILABLE (503): the storage or the database cannot be reached, or the upload limits cannot be counted right now (uploads are then refused). Nothing was created; try again shortly.\n\nPurposes accepted here (accepted types; size; who can read the file):\n- `vendor.document`: application/pdf, image/jpeg, image/png; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API).\n- `stories.media`: image/jpeg, image/png, image/webp, video/mp4; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).",
         "operationId": "customerRequestMediaUpload",
         "parameters": [],
         "requestBody": {
@@ -14063,6 +14063,699 @@
           "Customer checkout"
         ]
       }
+    },
+    "/v1/customer/stories": {
+      "post": {
+        "description": "Customer app, «تصوير القصة» then «انشر قصتك»: a photo or MP4 video of an order the customer received, uploaded first as `stories.media` (`POST /v1/customer/media/uploads`, upload, confirm). The story is `pending` until an admin approves it; only then does it show in the public feed. NOT_FOUND for an order not the customer’s; STORY_ORDER_NOT_DELIVERED before delivered or collected; STORY_ALREADY_EXISTS for a second story of the order; MEDIA_NOT_FOUND, MEDIA_NOT_READY for the file.",
+        "operationId": "customerCreateStory",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The story, pending review.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoryResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, MEDIA_NOT_FOUND.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: STORY_ORDER_NOT_DELIVERED, STORY_ALREADY_EXISTS, MEDIA_NOT_READY.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Post a pickup story",
+        "tags": [
+          "Customer stories"
+        ]
+      },
+      "get": {
+        "description": "Customer app: the customer’s own stories in every state, newest first, with the rejection reason of a rejected one.",
+        "operationId": "customerListStories",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.",
+            "schema": {
+              "example": "WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "How many items to return, 1 to 50.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the customer’s stories.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoryPageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "My stories",
+        "tags": [
+          "Customer stories"
+        ]
+      }
+    },
+    "/v1/admin/stories": {
+      "get": {
+        "description": "Admin dashboard, «مراجعة القصص»: stories newest first; `status=pending` is the review queue, `approved` the published, `rejected` the refused.",
+        "operationId": "adminListStories",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.",
+            "schema": {
+              "example": "WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "How many items to return, 1 to 50.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Only stories in this state; `pending` is the review queue. Left out: every story.",
+            "schema": {
+              "example": "pending",
+              "type": "string",
+              "enum": [
+                "pending",
+                "approved",
+                "rejected"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of stories.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoryPageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Stories",
+        "tags": [
+          "Admin stories"
+        ]
+      }
+    },
+    "/v1/admin/stories/{id}/approve": {
+      "post": {
+        "description": "Admin dashboard, «نشر»: the pending story shows in the public feed from now. NOT_FOUND; STORY_ALREADY_REVIEWED once approved or rejected.",
+        "operationId": "adminApproveStory",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The story, approved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoryResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: STORY_ALREADY_REVIEWED, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Approve a story",
+        "tags": [
+          "Admin stories"
+        ]
+      }
+    },
+    "/v1/admin/stories/{id}/reject": {
+      "post": {
+        "description": "Admin dashboard, «رفض»: the pending story never shows in the feed; the reason is shown to the customer. NOT_FOUND; STORY_ALREADY_REVIEWED once approved or rejected.",
+        "operationId": "adminRejectStory",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The story, rejected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoryResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: STORY_ALREADY_REVIEWED, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reject a story",
+        "tags": [
+          "Admin stories"
+        ]
+      }
+    },
+    "/v1/public/stories": {
+      "get": {
+        "description": "Customer app, the home screen’s stories row and «قصص الاستلام» (one card per story: the photo or video, the customer’s first name, the caption, the store): approved stories only, newest first, at most 50 a page. No sign-in needed.",
+        "operationId": "publicListStories",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.",
+            "schema": {
+              "example": "WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "How many items to return, 1 to 50.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of approved stories.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicStoryPageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The stories feed",
+        "tags": [
+          "Public stories"
+        ],
+        "security": []
+      }
     }
   },
   "info": {
@@ -14087,6 +14780,10 @@
     {
       "name": "Public coverage",
       "description": "Whether we deliver to a point on the map (the active coverage zones). Public."
+    },
+    {
+      "name": "Public stories",
+      "description": "The approved pickup stories, newest first, for the home row and the stories screen. Public."
     },
     {
       "name": "Customer account",
@@ -14189,6 +14886,10 @@
       "description": "The wallet balance and its history. Customer app."
     },
     {
+      "name": "Customer stories",
+      "description": "Posting a pickup story for a received order, and the customer’s own stories. Customer app."
+    },
+    {
       "name": "Vendor orders",
       "description": "The vendor’s orders: list, detail, status moves. Vendor dashboard."
     },
@@ -14207,6 +14908,10 @@
     {
       "name": "Admin coupons",
       "description": "Coupons: list, create, change, switch off, usage. Admin dashboard."
+    },
+    {
+      "name": "Admin stories",
+      "description": "Pickup stories: the review queue, approve and reject. Admin dashboard."
     },
     {
       "name": "Admin wallets",
@@ -14375,7 +15080,10 @@
           "ORDER_NOT_PAYABLE",
           "PAYMENT_IN_PROGRESS",
           "IDEMPOTENCY_KEY_REUSED",
-          "ORDER_TRANSITION_NOT_ALLOWED"
+          "ORDER_TRANSITION_NOT_ALLOWED",
+          "STORY_ORDER_NOT_DELIVERED",
+          "STORY_ALREADY_EXISTS",
+          "STORY_ALREADY_REVIEWED"
         ],
         "description": "Stable error code. Clients branch on it; it is never renamed or reused."
       },
@@ -15870,10 +16578,11 @@
           "purpose": {
             "type": "string",
             "enum": [
-              "vendor.document"
+              "vendor.document",
+              "stories.media"
             ],
             "example": "vendor.document",
-            "description": "Why the file is uploaded: decides the accepted types, the size limit and who can read the file. Accepted here:\n\n- `vendor.document`: application/pdf, image/jpeg, image/png; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API)."
+            "description": "Why the file is uploaded: decides the accepted types, the size limit and who can read the file. Accepted here:\n\n- `vendor.document`: application/pdf, image/jpeg, image/png; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API).\n- `stories.media`: image/jpeg, image/png, image/webp, video/mp4; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL)."
           }
         },
         "required": [
@@ -21421,6 +22130,274 @@
         },
         "required": [
           "paymentMethod"
+        ]
+      },
+      "CreateStoryDto": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "7f3a1c2e-1b2d-4c5e-8f90-1a2b3c4d5e6f",
+            "description": "The customer’s own order, delivered or collected (STORY_ORDER_NOT_DELIVERED before; NOT_FOUND for another’s). One story per order (STORY_ALREADY_EXISTS)."
+          },
+          "mediaId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0b9e6a1d-2f3c-4d5e-8a7b-6c5d4e3f2a1b",
+            "description": "The confirmed `stories.media` upload of this customer (a photo or an MP4 video): `POST /v1/customer/media/uploads`, upload, then confirm. MEDIA_NOT_FOUND for another file, MEDIA_NOT_READY before it is confirmed."
+          },
+          "caption": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 1,
+            "maxLength": 300,
+            "example": "مفطح العزيمة وصل طازج وفي وقته",
+            "description": "What the customer says about it, 1 to 300 characters; trimmed, and blank or left out is no caption."
+          }
+        },
+        "required": [
+          "orderId",
+          "mediaId"
+        ]
+      },
+      "StoryVendorResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "3c2b1a0f-9e8d-4c7b-a6f5-e4d3c2b1a0f9",
+            "description": "The store’s id."
+          },
+          "name": {
+            "description": "The store’s name.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          },
+          "logoUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://cdn.example.com/vendor/logo/2026/11/3c2b.jpg",
+            "description": "The store’s logo; null when it has none."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "logoUrl"
+        ]
+      },
+      "StoryResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "9d8c7b6a-5f4e-4d3c-b2a1-0f9e8d7c6b5a",
+            "description": "The story’s id."
+          },
+          "mediaKind": {
+            "type": "string",
+            "enum": [
+              "photo",
+              "video"
+            ],
+            "example": "photo",
+            "description": "`photo` or `video` (MP4): how to show `mediaUrl`."
+          },
+          "mediaUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://cdn.example.com/stories/media/2026/11/9d8c.jpg",
+            "description": "The photo or video, at a stable URL; null only if the file is gone (skip the story)."
+          },
+          "authorName": {
+            "type": "string",
+            "example": "خالد",
+            "description": "The first name of the customer who posted it."
+          },
+          "caption": {
+            "type": "string",
+            "nullable": true,
+            "example": "مفطح العزيمة وصل طازج وفي وقته",
+            "description": "The customer’s caption; null for none."
+          },
+          "vendor": {
+            "nullable": true,
+            "description": "The store the order came from; null only if the store no longer exists.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StoryVendorResponseDto"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-30T09:15:00.000Z",
+            "description": "When the customer posted it (UTC)."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ],
+            "example": "pending",
+            "description": "`pending` until an admin reviews it; `approved` shows in the public feed; `rejected` never does."
+          },
+          "orderId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "example": "7f3a1c2e-1b2d-4c5e-8f90-1a2b3c4d5e6f",
+            "description": "The order it was posted for; null only for a demo story of the development seed."
+          },
+          "orderNumber": {
+            "type": "string",
+            "nullable": true,
+            "example": "JZ-261130-0012",
+            "description": "That order’s number; null exactly when `orderId` is."
+          },
+          "rejectionReason": {
+            "type": "string",
+            "nullable": true,
+            "example": "الصورة غير واضحة",
+            "description": "Why an admin rejected it, for the customer; null unless rejected."
+          },
+          "reviewedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "example": "2026-11-30T10:00:00.000Z",
+            "description": "When it was approved or rejected (UTC); null while pending."
+          }
+        },
+        "required": [
+          "id",
+          "mediaKind",
+          "mediaUrl",
+          "authorName",
+          "caption",
+          "vendor",
+          "createdAt",
+          "status",
+          "orderId",
+          "orderNumber",
+          "rejectionReason",
+          "reviewedAt"
+        ]
+      },
+      "StoryPageResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "The stories on this page.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StoryResponseDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "example": "eyJjIjoiMjAyNi0xMS0yMFQwODowMDowMC4wMDBaIn0",
+            "description": "Send as `cursor` for the next page; null on the last."
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "PublicStoryResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "9d8c7b6a-5f4e-4d3c-b2a1-0f9e8d7c6b5a",
+            "description": "The story’s id."
+          },
+          "mediaKind": {
+            "type": "string",
+            "enum": [
+              "photo",
+              "video"
+            ],
+            "example": "photo",
+            "description": "`photo` or `video` (MP4): how to show `mediaUrl`."
+          },
+          "mediaUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://cdn.example.com/stories/media/2026/11/9d8c.jpg",
+            "description": "The photo or video, at a stable URL; null only if the file is gone (skip the story)."
+          },
+          "authorName": {
+            "type": "string",
+            "example": "خالد",
+            "description": "The first name of the customer who posted it."
+          },
+          "caption": {
+            "type": "string",
+            "nullable": true,
+            "example": "مفطح العزيمة وصل طازج وفي وقته",
+            "description": "The customer’s caption; null for none."
+          },
+          "vendor": {
+            "nullable": true,
+            "description": "The store the order came from; null only if the store no longer exists.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StoryVendorResponseDto"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-30T09:15:00.000Z",
+            "description": "When the customer posted it (UTC)."
+          }
+        },
+        "required": [
+          "id",
+          "mediaKind",
+          "mediaUrl",
+          "authorName",
+          "caption",
+          "vendor",
+          "createdAt"
+        ]
+      },
+      "PublicStoryPageResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "The stories on this page.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicStoryResponseDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "example": "eyJjIjoiMjAyNi0xMS0yMFQwODowMDowMC4wMDBaIn0",
+            "description": "Send as `cursor` for the next page; null on the last."
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
         ]
       }
     }

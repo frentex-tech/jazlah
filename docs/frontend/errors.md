@@ -151,6 +151,9 @@ Business refusals have their own code, never VALIDATION_FAILED. Until a route's 
 | `PAYMENT_IN_PROGRESS` | 409 | A payment for this order is still in progress. | **Reopen** the open payment, or wait and reload the order. |
 | `IDEMPOTENCY_KEY_REUSED` | 422 | This request was already sent with different details. Please try again. | Customer app: **make a new `Idempotency-Key`** for a new attempt; send the same key only with the same body. |
 | `ORDER_TRANSITION_NOT_ALLOWED` | 409 | This order cannot be moved to that status. | Dashboard: **reload** the order; its `allowedTransitions` changed. |
+| `STORY_ORDER_NOT_DELIVERED` | 409 | You can post a story once your order has arrived. | Customer app: **show**; offer «انشر قصتك» only on a delivered or collected order. `details.status` is the order's status now. |
+| `STORY_ALREADY_EXISTS` | 409 | You have already posted a story for this order. | Customer app: **show**; hide the post button for that order. |
+| `STORY_ALREADY_REVIEWED` | 409 | This story has already been reviewed. | Admin dashboard: **reload** the review queue. |
 
 ## Which codes an endpoint returns
 

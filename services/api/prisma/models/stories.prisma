@@ -34,7 +34,7 @@ model Story {
   authorName      String         @map("author_name")
   /// Nullable: null exactly when `order_id` is (a seeded demo story). The order's number, for the review.
   orderNumber     String?        @map("order_number")
-  /// Nullable: null when the customer wrote none.
+  /// Nullable: null when the customer wrote none; else 1 to 300 characters (`stories_caption_length_check`).
   caption         String?
   status          StoryStatus    @default(pending)
   /// Nullable: null unless the status is rejected.

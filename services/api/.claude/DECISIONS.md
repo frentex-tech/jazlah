@@ -11,6 +11,14 @@ Paths are relative to `services/api/`.
 - You make an architectural decision while working (a new shared building block, a new convention, a new dependency the user approved, a pattern the next module should copy): add a dated line under the right heading in the same change, update the rule file it affects, and update `.claude/ARCHITECTURE.md` if it changes the layout. A decision that lives only in a chat transcript will be made again, differently.
 - A decision listed here is changed only by the backend owner. If you think one is wrong, say so in your report.
 
+## Handover to Kerolles — 2026-11-30: pickup stories (#367)
+
+Built by the coordinating session on the owner's demo feedback of 2026-11-30 (PLD-DES-1, FR-STR-01, FR-STR-03; Figma 352-32934 app, 352-34228 admin). Touches orders only through `FindCustomerOrderUseCase` (exported already) and nothing of realtime. Details: "Stories" below.
+
+- **Built:** module `stories` (four layers, in `FOUR_LAYER_MODULES`), migration `20261130125243_stories`; `POST`/`GET /v1/customer/stories`, `GET /v1/admin/stories?status=`, `POST /v1/admin/stories/{id}/approve|reject` (audited), `GET /v1/public/stories`; upload purpose `stories.media` (customer); MP4 detection in `detectContentType`; `VendorDirectory.cardsOf`; codes STORY_ORDER_NOT_DELIVERED, STORY_ALREADY_EXISTS, STORY_ALREADY_REVIEWED (Arabic texts await the owner's review); 8 approved demo stories in the seed.
+- **Not built:** vendor and Jazlah stories (FR-STR-02); a display period from settings and moving from a story to the product or store (FR-STR-03); points for a story and the weekly prize (loyalty); the admin tab counts and weekly stats; likes, share, report; the viewer's "order like this" product card; removing a story or hiding it again after approval; hiding the stories of a deleted account (see "Stories").
+- **Next for you:** account deletion should discard the customer's stories (`MediaService.discardOwnFiles` for `stories.media` and the rows), or the feed keeps a deleted customer's first name and photo.
+
 ## Handover to Kerolles — 2026-11-29
 
 From the owner's sessions (API, OPS, DSH, MOB, coordinated by the orchestrator), 2026-11-29, for the backend owner. On the owner's instruction we built the small Sprint 3 remainders so the demo APK could run end to end. **Payments, the gateway and the wallet stay yours and were not touched.**
@@ -445,6 +453,15 @@ Built by the coordinating session on the project owner's word of 2026-11-29 (Ker
 - **Guest cart merge** (owner's decision, relayed by the orchestrator on 2026-11-29; for CRT-API-1's merge): the store of the first guest line the catalog accepts wins ("the guest cart wins"); the app's device cart is single-store anyway.
 - **Open:** how a discount enters the commission (the contract leaves it undecided; commission is still on the lines' total) and who funds it (vendor or platform, the plan's `discountVendorFunded/PlatformFunded`): not built.
 - Seed: `JAZLA10` (10%, at most 5000 halalas) and `FIX20` (2000 halalas), active until the end of 2030, created only when their code is free.
+
+### Stories (PLD-DES-1, issue #367, 2026-11-30)
+
+- **Four layers** (session, on the brief): a review state machine in waiting; `stories` joins `FOUR_LAYER_MODULES` and modules.md's list. Ports `StoryOrders`, `StoryMedia`, `StoryVendors` with adapters over `FindCustomerOrderUseCase`, `MediaService` and `VendorDirectory.cardsOf` (new: name and logo file).
+- **One story per order** (`stories_order_id_key` → STORY_ALREADY_EXISTS, checked first and by the constraint for a race); only for an order **delivered or collected** (STORY_ORDER_NOT_DELIVERED, `details.status`); another customer's order NOT_FOUND (orders' own answer); the file must be the customer's ready `stories.media` upload (MEDIA_NOT_FOUND / MEDIA_NOT_READY, as vendor logos and category images).
+- **The feed is one card per story, recent first** (the design's «قصص الاستلام» is a grid of single stories, each with the customer's name and caption), keyset-paged like every list (at most 50), approved only. It shows the customer's **first name** only (`author_name`, copied from the order when posted: the order's name snapshot), the store's name and logo, the caption, the file's URL and `mediaKind`.
+- **`stories.media` is public** (stable URL, no presigned GET per card in the feed). A pending or rejected story's file is therefore readable by whoever has its unguessable URL, which the API gives only to its customer and admins. Images and `video/mp4`, one limit of 30 MB (a purpose has one size). MP4 is recognised by `ftyp` at 4 and a known MP4 brand at 8; QuickTime `.mov` and HEIF are not accepted (the app records or converts to MP4).
+- **Review:** approve or reject (reason 1 to 500, the shared `ReasonDto`, shown to the customer) only while pending, under the row lock, audited `stories.story.approved|rejected`; again is STORY_ALREADY_REVIEWED. No un-publish yet.
+- **Seed: demo stories without orders** (session): the seed places no orders, and seeding delivered orders would put fake orders in the admin's orders, capacity and coupon counts. So `stories.order_id` is nullable, null **only** for the 8 seeded demo stories (approved, the design's photos, names and captions, the development customer's `stories.media` files, spread over the seeded vendors); created when their id is free, so a story an admin rejected stays rejected. Every API-made story has an order.
 
 ### HTTP, API documentation and security
 
