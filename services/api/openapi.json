@@ -14063,6 +14063,216 @@
           "Customer checkout"
         ]
       }
+    },
+    "/v1/admin/dashboard/overview": {
+      "get": {
+        "description": "Admin dashboard, home (لوحة المعلومات): today’s orders, sales, average order value and on-time delivery against yesterday, orders per day over the window, today’s orders by status group, the five best-selling stores of the window and the attention counts, over every store. Riyadh days; amounts in halalas. Definitions: docs/frontend/dashboard.md.",
+        "operationId": "adminGetDashboardOverview",
+        "parameters": [
+          {
+            "name": "range",
+            "required": false,
+            "in": "query",
+            "description": "The window of `ordersPerDay` and `topVendors`: the last 7, 14 or 30 Riyadh days, today included. Default `7d`. The today/yesterday figures do not depend on it.",
+            "schema": {
+              "default": "7d",
+              "example": "7d",
+              "type": "string",
+              "enum": [
+                "7d",
+                "14d",
+                "30d"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The overview.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminDashboardOverviewResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Dashboard overview",
+        "tags": [
+          "Admin dashboard"
+        ]
+      }
+    },
+    "/v1/vendor/dashboard/overview": {
+      "get": {
+        "description": "Vendor dashboard, home: the same figures as the admin overview without the best sellers and attention counts, over the signed-in vendor’s own orders only (the store comes from the token). Definitions: docs/frontend/dashboard.md.",
+        "operationId": "vendorGetDashboardOverview",
+        "parameters": [
+          {
+            "name": "range",
+            "required": false,
+            "in": "query",
+            "description": "The window of `ordersPerDay` and `topVendors`: the last 7, 14 or 30 Riyadh days, today included. Default `7d`. The today/yesterday figures do not depend on it.",
+            "schema": {
+              "default": "7d",
+              "example": "7d",
+              "type": "string",
+              "enum": [
+                "7d",
+                "14d",
+                "30d"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The overview of the vendor’s own orders.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendorDashboardOverviewResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, VENDOR_SUSPENDED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Dashboard overview",
+        "tags": [
+          "Vendor dashboard"
+        ]
+      }
     }
   },
   "info": {
@@ -14195,6 +14405,14 @@
     {
       "name": "Admin orders",
       "description": "Every order: list, detail, status moves, the cash-on-delivery review. Admin dashboard."
+    },
+    {
+      "name": "Vendor dashboard",
+      "description": "The vendor dashboard home: the store’s own orders, sales and deliveries today against yesterday, and over the last days. Vendor dashboard."
+    },
+    {
+      "name": "Admin dashboard",
+      "description": "The admin dashboard home: orders, sales and deliveries of every store today against yesterday and over the last days, the best-selling stores, what needs attention. Admin dashboard."
     },
     {
       "name": "Admin operations settings",
@@ -21439,6 +21657,360 @@
         },
         "required": [
           "paymentMethod"
+        ]
+      },
+      "DashboardCountKpiResponseDto": {
+        "type": "object",
+        "properties": {
+          "today": {
+            "type": "integer",
+            "example": 128,
+            "description": "Today so far."
+          },
+          "yesterday": {
+            "type": "integer",
+            "example": 114,
+            "description": "All of yesterday."
+          },
+          "changePercent": {
+            "type": "number",
+            "nullable": true,
+            "example": 12.3,
+            "description": "Change from yesterday in percent, one decimal (negative: down); null when yesterday is 0."
+          }
+        },
+        "required": [
+          "today",
+          "yesterday",
+          "changePercent"
+        ]
+      },
+      "DashboardAmountKpiResponseDto": {
+        "type": "object",
+        "properties": {
+          "todayHalalas": {
+            "type": "integer",
+            "nullable": true,
+            "example": 4835000,
+            "description": "Today so far, in halalas (VAT included). Null only for the average order value on a day without sales."
+          },
+          "yesterdayHalalas": {
+            "type": "integer",
+            "nullable": true,
+            "example": 4476852,
+            "description": "All of yesterday, in halalas. Null only for the average order value on a day without sales."
+          },
+          "changePercent": {
+            "type": "number",
+            "nullable": true,
+            "example": 8,
+            "description": "Change from yesterday in percent, one decimal; null when yesterday is 0 or null."
+          }
+        },
+        "required": [
+          "todayHalalas",
+          "yesterdayHalalas",
+          "changePercent"
+        ]
+      },
+      "DashboardOnTimeKpiResponseDto": {
+        "type": "object",
+        "properties": {
+          "todayPercent": {
+            "type": "number",
+            "nullable": true,
+            "example": 94,
+            "description": "Of the orders handed over today (moved to `delivered` or `collected`), the percent handed over on or before their fulfilment day, one decimal; null when none was handed over."
+          },
+          "yesterdayPercent": {
+            "type": "number",
+            "nullable": true,
+            "example": 92,
+            "description": "The same for yesterday; null when none was handed over."
+          },
+          "changePoints": {
+            "type": "number",
+            "nullable": true,
+            "example": 2,
+            "description": "Today minus yesterday, in percentage points; null when either is null."
+          }
+        },
+        "required": [
+          "todayPercent",
+          "yesterdayPercent",
+          "changePoints"
+        ]
+      },
+      "DashboardDayOrdersResponseDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-11-30",
+            "description": "The Riyadh day, `yyyy-MM-dd`."
+          },
+          "orders": {
+            "type": "integer",
+            "example": 112,
+            "description": "Orders placed that day (0 when none)."
+          }
+        },
+        "required": [
+          "date",
+          "orders"
+        ]
+      },
+      "DashboardStatusSplitResponseDto": {
+        "type": "object",
+        "properties": {
+          "delivered": {
+            "type": "integer",
+            "example": 79,
+            "description": "Delivered or collected."
+          },
+          "preparing": {
+            "type": "integer",
+            "example": 28,
+            "description": "New, confirmed, preparing or ready."
+          },
+          "onTheWay": {
+            "type": "integer",
+            "example": 15,
+            "description": "Picked up, out for delivery, or a failed delivery attempt."
+          },
+          "cancelled": {
+            "type": "integer",
+            "example": 6,
+            "description": "Cancelled or returned."
+          }
+        },
+        "required": [
+          "delivered",
+          "preparing",
+          "onTheWay",
+          "cancelled"
+        ]
+      },
+      "DashboardTopVendorResponseDto": {
+        "type": "object",
+        "properties": {
+          "vendorId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+            "description": "The store (UUID)."
+          },
+          "name": {
+            "description": "The store’s name now.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          },
+          "salesHalalas": {
+            "type": "integer",
+            "example": 1842000,
+            "description": "Its sales over the window, in halalas: totals of its orders placed in the window, not cancelled, returned or unpaid."
+          },
+          "orders": {
+            "type": "integer",
+            "example": 41,
+            "description": "The orders those sales come from."
+          }
+        },
+        "required": [
+          "vendorId",
+          "name",
+          "salesHalalas",
+          "orders"
+        ]
+      },
+      "DashboardAttentionResponseDto": {
+        "type": "object",
+        "properties": {
+          "openComplaints": {
+            "type": "integer",
+            "nullable": true,
+            "example": null,
+            "description": "Open customer complaints. Always null for now: complaints are not built yet."
+          },
+          "lateShipments": {
+            "type": "integer",
+            "example": 3,
+            "description": "Late orders: still open (not delivered, collected, cancelled or returned, and not unpaid) with a fulfilment day before today."
+          },
+          "payoutsAwaitingApproval": {
+            "type": "integer",
+            "nullable": true,
+            "example": null,
+            "description": "Vendor payouts waiting for approval. Always null for now: payouts (finance) are not built yet."
+          }
+        },
+        "required": [
+          "openComplaints",
+          "lateShipments",
+          "payoutsAwaitingApproval"
+        ]
+      },
+      "AdminDashboardOverviewResponseDto": {
+        "type": "object",
+        "properties": {
+          "range": {
+            "type": "string",
+            "enum": [
+              "7d",
+              "14d",
+              "30d"
+            ],
+            "example": "7d",
+            "description": "The window used for `ordersPerDay` (and the admin’s `topVendors`)."
+          },
+          "orders": {
+            "description": "Orders placed (طلبات اليوم).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DashboardCountKpiResponseDto"
+              }
+            ]
+          },
+          "revenue": {
+            "description": "Sales (إيراد اليوم): the totals of the orders placed that day, not cancelled, returned or unpaid; never null.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DashboardAmountKpiResponseDto"
+              }
+            ]
+          },
+          "averageOrderValue": {
+            "description": "Average order value (متوسط قيمة الطلب): sales divided by their orders, half a halala up; null on a day without sales.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DashboardAmountKpiResponseDto"
+              }
+            ]
+          },
+          "onTimeDelivery": {
+            "description": "On-time delivery (التسليم في الوقت).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DashboardOnTimeKpiResponseDto"
+              }
+            ]
+          },
+          "ordersPerDay": {
+            "description": "Orders placed on each day of the window, oldest first, today last, zero-filled (7, 14 or 30 entries).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DashboardDayOrdersResponseDto"
+            }
+          },
+          "todayByStatus": {
+            "description": "Today’s orders by status group (حالات الطلبات اليوم).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DashboardStatusSplitResponseDto"
+              }
+            ]
+          },
+          "topVendors": {
+            "description": "The five stores with the most sales over the window, biggest first (fewer when fewer sold).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DashboardTopVendorResponseDto"
+            }
+          },
+          "attention": {
+            "description": "Needs your attention (تحتاج انتباهك).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DashboardAttentionResponseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "range",
+          "orders",
+          "revenue",
+          "averageOrderValue",
+          "onTimeDelivery",
+          "ordersPerDay",
+          "todayByStatus",
+          "topVendors",
+          "attention"
+        ]
+      },
+      "VendorDashboardOverviewResponseDto": {
+        "type": "object",
+        "properties": {
+          "range": {
+            "type": "string",
+            "enum": [
+              "7d",
+              "14d",
+              "30d"
+            ],
+            "example": "7d",
+            "description": "The window used for `ordersPerDay` (and the admin’s `topVendors`)."
+          },
+          "orders": {
+            "description": "Orders placed (طلبات اليوم).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DashboardCountKpiResponseDto"
+              }
+            ]
+          },
+          "revenue": {
+            "description": "Sales (إيراد اليوم): the totals of the orders placed that day, not cancelled, returned or unpaid; never null.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DashboardAmountKpiResponseDto"
+              }
+            ]
+          },
+          "averageOrderValue": {
+            "description": "Average order value (متوسط قيمة الطلب): sales divided by their orders, half a halala up; null on a day without sales.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DashboardAmountKpiResponseDto"
+              }
+            ]
+          },
+          "onTimeDelivery": {
+            "description": "On-time delivery (التسليم في الوقت).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DashboardOnTimeKpiResponseDto"
+              }
+            ]
+          },
+          "ordersPerDay": {
+            "description": "Orders placed on each day of the window, oldest first, today last, zero-filled (7, 14 or 30 entries).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DashboardDayOrdersResponseDto"
+            }
+          },
+          "todayByStatus": {
+            "description": "Today’s orders by status group (حالات الطلبات اليوم).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DashboardStatusSplitResponseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "range",
+          "orders",
+          "revenue",
+          "averageOrderValue",
+          "onTimeDelivery",
+          "ordersPerDay",
+          "todayByStatus"
         ]
       }
     }

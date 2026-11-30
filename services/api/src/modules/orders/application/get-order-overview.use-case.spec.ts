@@ -1,0 +1,63 @@
+import { FixedClock } from '@common/time/fixed-clock.fake';
+import { InMemoryOrderStatsRepository } from '../domain/fakes/in-memory-order-stats.repository.fake';
+import { GetOrderOverviewUseCase } from './get-order-overview.use-case';
+
+function setUp(now: string) {
+  const stats = new InMemoryOrderStatsRepository();
+  const useCase = new GetOrderOverviewUseCase(
+    stats,
+    new FixedClock(new Date(now)),
+  );
+  return { stats, useCase };
+}
+
+describe('GetOrderOverviewUseCase', () => {
+  it('reads the last days from Riyadh midnight, today included', async () => {
+    // 21:00 UTC is midnight in Riyadh: the 30th has just begun.
+    const { stats, useCase } = setUp('2026-11-29T21:00:00.000Z');
+    const overview = await useCase.execute({ vendorId: 'vendor-1' }, 7);
+    expect(overview.ordersPerDay.map((day) => day.date)).toEqual([
+      '2026-11-24',
+      '2026-11-25',
+      '2026-11-26',
+      '2026-11-27',
+      '2026-11-28',
+      '2026-11-29',
+      '2026-11-30',
+    ]);
+    expect(stats.asked).toContainEqual({
+      scope: { vendorId: 'vendor-1' },
+      from: new Date('2026-11-23T21:00:00.000Z'),
+    });
+    expect(stats.asked).toContainEqual({
+      scope: { vendorId: 'vendor-1' },
+      today: '2026-11-30',
+    });
+  });
+
+  it('is still the day before one millisecond before Riyadh midnight', async () => {
+    const { useCase } = setUp('2026-11-29T20:59:59.999Z');
+    const overview = await useCase.execute({}, 7);
+    expect(overview.ordersPerDay.at(-1)?.date).toBe('2026-11-29');
+  });
+
+  it('summarizes what the repository counted, with the top five stores', async () => {
+    const { stats, useCase } = setUp('2026-11-30T09:00:00.000Z');
+    stats.byDayAndStatus = [
+      { dayIndex: 13, status: 'delivered', orders: 3, totalHalalas: 30_000 },
+      { dayIndex: 12, status: 'delivered', orders: 2, totalHalalas: 10_000 },
+    ];
+    stats.vendors = Array.from({ length: 6 }, (_, index) => ({
+      vendorId: `vendor-${index}`,
+      salesHalalas: 1_000 - index,
+      orders: 1,
+    }));
+    stats.late = 4;
+    const overview = await useCase.execute({}, 14);
+    expect(overview.orders).toEqual({ today: 3, yesterday: 2, change: 50 });
+    expect(overview.revenue.today.halalas).toBe(30_000);
+    expect(overview.ordersPerDay).toHaveLength(14);
+    expect(overview.topVendors).toHaveLength(5);
+    expect(overview.lateOrders).toBe(4);
+  });
+});

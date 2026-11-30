@@ -56,7 +56,8 @@ prisma/
                                20261126120000_day_capacities_and_cart_fulfilment;
                                20261126194426_orders; 20261127003832_order_list_keyset_indexes;
                                20261128120000_remove_redundant_orders_user_created_at_index;
-                               20261128140000_order_state_machine (saved address reference, cancel reason)
+                               20261128140000_order_state_machine (saved address reference, cancel reason);
+                               20261130132211_dashboard_overview_indexes
   seed/                       pnpm db:seed (and `prisma db seed`): development data for the frontends, idempotent,
                               refuses production. seed.ts (entry), seed.module.ts, one step per file (seed-vendors.ts,
                               seed-products.ts…), placeholder PNG and PDF encoders, assets/ (the design photos, copied beside
@@ -71,7 +72,7 @@ src/
   create-platform-vendor.ts   pnpm vendor:create-platform: creates the platform vendor (create-platform-vendor.module.ts)
   app.module.ts               imports config, logger, database, redis, queue, event bus, rate limit, auth (after
                               rate limit: guard order), health, media, vendors, catalog, customers, coverage, settings,
-                              scheduling, cart, coupons, wallet, payments, orders, checkout;
+                              scheduling, cart, coupons, wallet, payments, orders, checkout, dashboard;
                               registers the global filter and pipe
   generate-openapi.ts         pnpm openapi:generate / openapi:check (Nest preview mode: nothing connects)
   config/                     env.schema.ts (zod), validate-env.ts, load-env.ts (the one reader of process.env),
@@ -197,7 +198,9 @@ src/
                                state-transition use case and address/activity ports. Payment expiry,
                                webhook/late capture, and realtime subscribers remain deferred. Payment enums
                                live in payments/domain, order enums in orders/domain; checkout holds routes
-                               that join cart, orders, payments and wallet.
+                               that join cart, orders, payments and wallet. orders/order-stats.module.ts:
+                               the dashboard's read-only aggregates. dashboard/ CRUD-shaped, no table: the
+                               admin and vendor home overview, composed from orders' and vendors' exports.
 test/
   *.e2e-spec.ts               health, errors, request-id, database, queue, event-bus, api-docs, http-security,
                               rate-limit, startup, logging, redis-logging, shutdown, media (fake storage),

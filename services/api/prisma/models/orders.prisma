@@ -118,6 +118,8 @@ model Order {
   @@index([userId, createdAt(sort: Desc), id(sort: Desc)], map: "orders_user_id_created_at_id_idx")
   @@index([vendorId, createdAt(sort: Desc), id(sort: Desc)], map: "orders_vendor_id_created_at_id_idx")
   @@index([createdAt(sort: Desc), id(sort: Desc)], map: "orders_created_at_id_idx")
+  /// The dashboard's late orders: open statuses whose fulfilment day has passed.
+  @@index([status, fulfilmentDate], map: "orders_status_fulfilment_date_idx")
   @@map("orders")
 }
 
@@ -164,6 +166,8 @@ model OrderStatusHistory {
   order      Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@index([orderId, createdAt])
+  /// The dashboard's hand-overs: moves to `delivered` or `collected` since a day.
+  @@index([toStatus, createdAt], map: "order_status_history_to_status_created_at_idx")
   @@map("order_status_history")
 }
 

@@ -1,0 +1,36 @@
+import type { OrderDayStatusCount } from '../order-day-status-count.type';
+import type { OrderDeliveryDayCount } from '../order-delivery-day-count.type';
+import type { OrderOverviewScope } from '../order-overview-scope.type';
+import type { VendorSales } from '../vendor-sales.type';
+
+/** Injection token of the OrderStatsRepository. */
+export const ORDER_STATS_REPOSITORY = Symbol('ORDER_STATS_REPOSITORY');
+
+/**
+ * Aggregates over orders for the dashboard overview, summed in the database. A window
+ * starts at `from` (a Riyadh midnight) and is cut into 24-hour days counted from 0
+ * (Riyadh has no daylight saving time, RIYADH_UTC_OFFSET_MS); nothing is read before it.
+ */
+export interface OrderStatsRepository {
+  /** Orders placed since `from`, by day of placing and current status. */
+  countByDayAndStatus(
+    scope: OrderOverviewScope,
+    from: Date,
+  ): Promise<OrderDayStatusCount[]>;
+
+  /** Orders moved to `delivered` or `collected` since `from`, by day of that move and fulfilment day. */
+  countDeliveriesByDay(
+    scope: OrderOverviewScope,
+    from: Date,
+  ): Promise<OrderDeliveryDayCount[]>;
+
+  /** The `limit` stores with the most sales since `from` (ORDER_OVERVIEW_STATUSES), biggest first, ties by id. */
+  topVendors(
+    scope: OrderOverviewScope,
+    from: Date,
+    limit: number,
+  ): Promise<VendorSales[]>;
+
+  /** Open orders (not final, not uncounted) whose fulfilment day is before `today` (`yyyy-MM-dd`). */
+  countLate(scope: OrderOverviewScope, today: string): Promise<number>;
+}
