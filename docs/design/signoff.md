@@ -204,6 +204,17 @@ The Figma file has no coupons frame. These screens are built from the design sys
 | form multi-selects | A selected store that is no longer active (or a category turned off) stays listed while selected so it can be removed; an id the lists do not know reads «غير متاح» | Coupons keep their scope after a store is suspended |
 | deactivate | Destructive Confirm dialog (320) «إيقاف الكوبون CODE؟» with «إيقاف» / «إلغاء», then a success toast; the title may wrap to two lines at 320 | DS Dialog (16:579) |
 
+## Build differences, dashboard homes and stories review (#371) (pending owner sign-off, not agreed)
+Built on the real `/v1/{admin,vendor}/dashboard/overview` and `/v1/admin/stories*` (docs/frontend/dashboard.md, stories.md).
+| Screen | What was built | Why |
+|---|---|---|
+| admin home (135:46622) | As the frame: four KPI cards with the change against yesterday (success up, danger down, a dash when the API has no comparison), orders per day (today in ember), today's orders by status, top stores, «تحتاج انتباهك». «آخر 7 أيام» is a select (7, 14 or 30 days) instead of a button; «تصدير التقرير» downloads the figures on screen as a CSV | The API offers the three ranges; no report endpoint |
+| admin home attention | Only the late shipments row; complaints and payouts rows are left out | The API answers null for them until they are built (not-built-yet.md) |
+| vendor home (no frame) | The admin home's KPI cards, orders per day and status card for the store, without the top stores and attention cards; a new first vendor nav item «الرئيسية» | The vendor shell frame (135:39184) has no home |
+| homes, live | An order event refetches the figures (at most every 3 s) | Realtime from #363 |
+| stories review (352-34228) | Status tabs (قيد المراجعة / منشورة / مرفوضة) without counts; story cards with photo or video, author, order number and store, caption; «نشر» and «رفض» (reject dialog with ready reasons and a reason field shown to the customer); a published or rejected card shows its badge and reason; «عرض المزيد» for the next page; the info notice under the pending grid | Counts, the stats row, the «مُبلَّغ عنها» tab, the points, «تصدير» and «إعدادات القصص» are not in the API (not-built-yet.md) |
+| stories states (352-40294 / 40470 / 40629) | Loading card skeletons; empty per tab (the pending one with «عرض المنشورة»); error with retry; not allowed | As the frames |
+
 ## Build differences, Sprint 2 mobile: STF-MOB-1, STF-MOB-3, STF-MOB-4 (owner, 2026-11-21)
 After the design QA (`reviews/qa-design-mobile-2.md`). Everything else follows Figma; the M1–M5 and M7 copy and layout findings were fixed in the build. The last two rows need a Figma update.
 

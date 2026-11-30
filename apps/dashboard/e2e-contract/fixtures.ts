@@ -174,3 +174,39 @@ export const vendorProfile = (over: Partial<S['VendorProfileResponseDto']> = {})
   createdAt: '2026-10-12T09:00:00.000Z',
   ...over,
 });
+
+/** GET /v1/vendor/dashboard/overview (dashboard.md); the admin's adds topVendors and attention. */
+export const vendorOverview = (over: Partial<S['VendorDashboardOverviewResponseDto']> = {}): S['VendorDashboardOverviewResponseDto'] => ({
+  range: '7d',
+  orders: { today: 12, yesterday: 0, changePercent: null },
+  revenue: { todayHalalas: 523050, yesterdayHalalas: 0, changePercent: null },
+  averageOrderValue: { todayHalalas: 43588, yesterdayHalalas: null, changePercent: null },
+  onTimeDelivery: { todayPercent: null, yesterdayPercent: null, changePoints: null },
+  ordersPerDay: Array.from({ length: 7 }, (_, i) => ({ date: riyadh(i - 6), orders: i === 6 ? 12 : 0 })),
+  todayByStatus: { delivered: 0, preparing: 9, onTheWay: 2, cancelled: 1 },
+  ...over,
+});
+export const adminOverview = (over: Partial<S['AdminDashboardOverviewResponseDto']> = {}): S['AdminDashboardOverviewResponseDto'] => ({
+  ...vendorOverview(),
+  topVendors: [{ vendorId: VENDOR_ID, name: { ar: 'مجازر الفلاح', en: 'Al Falah Butchery' }, salesHalalas: 523050, orders: 12 }],
+  attention: { openComplaints: null, lateShipments: 0, payoutsAwaitingApproval: null },
+  ...over,
+});
+
+export const STORY_ID = '5a000000-0000-4000-8000-0000000000aa';
+/** One story of GET /v1/admin/stories (stories.md). */
+export const story = (over: Partial<S['StoryResponseDto']> = {}): S['StoryResponseDto'] => ({
+  id: STORY_ID,
+  mediaKind: 'photo',
+  mediaUrl: null,
+  authorName: 'خالد',
+  caption: 'شوي الاستراحة',
+  vendor: { id: VENDOR_ID, name: { ar: 'مجازر الفلاح', en: 'Al Falah Butchery' }, logoUrl: null },
+  createdAt: '2026-11-30T09:15:00.000Z',
+  status: 'pending',
+  orderId: null,
+  orderNumber: null,
+  rejectionReason: null,
+  reviewedAt: null,
+  ...over,
+});

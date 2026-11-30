@@ -90,8 +90,7 @@ test('a row opens the order from anywhere on it; the number link keeps its own p
 test('a new order appears live, tinted, without a refresh; a vendor only gets its own', async ({ page, context }) => {
   await signInAs(context, ['admin', 'vendor']);
   const vendorPage = await context.newPage();
-  await vendorPage.goto('/vendor');
-  await expect(vendorPage).toHaveURL(/\/vendor\/orders$/);
+  await vendorPage.goto('/vendor/orders');
   await expect(table(vendorPage).getByText('JZ-261110-0482')).toBeVisible();
   await page.goto('/admin/orders');
   await expect(table(page).getByText('JZ-261110-0482')).toBeVisible();
