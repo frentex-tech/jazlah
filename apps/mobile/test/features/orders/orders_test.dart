@@ -94,6 +94,23 @@ class _Hanging extends MockOrderRepository {
   Future<OrderDetail> detail(String id) => Completer<OrderDetail>().future;
 }
 
+/// A controllable realtime double: what it emits is exactly what the test wants the
+/// screen to see, and [live] decides whether the polling fallback may run.
+class _FakeRealtime implements OrderRealtime {
+  final StreamController<String?> _events = StreamController<String?>.broadcast();
+  bool live = true;
+
+  @override
+  bool get live => live;
+
+  @override
+  Stream<String?> orderUpdated() => _events.stream;
+
+  void changed(String? id) => _events.add(id);
+
+  void close() => _events.close();
+}
+
 /// [place]: a method to place one order with (the seeded past orders are always there unless [seed] is off).
 Future<ProviderContainer> _pump(
   WidgetTester t,
@@ -107,6 +124,7 @@ Future<ProviderContainer> _pump(
   bool fail = false,
   bool count = false,
   bool realtime = true,
+  OrderRealtime? realtimeFake,
   Future<bool> Function(Uri)? launcher,
   DateTime? today,
   String lang = 'ar',
@@ -148,7 +166,7 @@ Future<ProviderContainer> _pump(
         ordersRepositoryProvider.overrideWith((ref) => ApiOrderRepository(ref.watch(apiProvider))),
         apiOn(FakeHttp((_) => notImplemented('ORD-API-3'))),
       ],
-      orderRealtimeProvider.overrideWithValue(mocks && realtime ? _orders : null),
+      orderRealtimeProvider.overrideWithValue(realtimeFake ?? (mocks && realtime ? _orders : null)),
       ordersClockProvider.overrideWithValue(() => today ?? _now),
       if (launcher != null) urlLauncherProvider.overrideWithValue(launcher),
     ],
@@ -309,6 +327,38 @@ void main() {
       await t.pump(OrderDetailScreen.pollEvery);
       await _settle(t);
       expect(find.text('قيد التجهيز'), findsOneWidget);
+    });
+
+    testWidgets('a reconnect hint (null) re-reads the open detail, and another order\'s id is ignored', (t) async {
+      final fake = _FakeRealtime();
+      await _pump(t, const OrderDetailScreen(id: 'o-3'), realtimeFake: fake);
+      _orders.transition('o-3', OrderStatus.preparing); // the data changed, but the double decides delivery
+      fake.changed('o-9'); // another account's order: the screen must not move
+      await _settle(t);
+      expect(find.text('قيد التجهيز'), findsNothing);
+      fake.changed(null); // the socket reconnected: re-read everything shown
+      await _settle(t);
+      expect(find.text('قيد التجهيز'), findsOneWidget);
+      fake.close();
+    });
+
+    testWidgets('while delivery is live the poll stays off; without it the bounded poll runs', (t) async {
+      final live = _FakeRealtime();
+      await _pump(t, const OrderDetailScreen(id: 'o-3'), realtimeFake: live);
+      _orders.transition('o-3', OrderStatus.preparing);
+      await t.pump(OrderDetailScreen.pollEvery + const Duration(seconds: 5));
+      expect(find.text('قيد التجهيز'), findsNothing); // no event, no poll: nothing changed
+      live.close();
+
+      final down = _FakeRealtime()..live = false;
+      await _pump(t, const OrderDetailScreen(id: 'o-3'), realtimeFake: down);
+      _orders.transition('o-3', OrderStatus.preparing);
+      await _settle(t);
+      expect(find.text('قيد التجهيز'), findsNothing);
+      await t.pump(OrderDetailScreen.pollEvery);
+      await _settle(t);
+      expect(find.text('قيد التجهيز'), findsOneWidget); // the fallback picked it up
+      down.close();
     });
 
     testWidgets('an unpaid order opens the payment step', (t) async {

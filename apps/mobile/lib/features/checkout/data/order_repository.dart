@@ -211,13 +211,19 @@ class MockOrderRepository implements OrderRepository, OrdersRepository, OrderRea
 
   var _count = 0;
   final _history = <String, List<OrderStatusChange>>{};
-  final _events = StreamController<String>.broadcast();
+  final _events = StreamController<String?>.broadcast();
 
   /// A status change made elsewhere (the dashboard), for QA and tests.
   void transition(String orderId, String to) => _save(_order(orderId).copyWith(status: to));
 
+  /// A missed-everything hint (a socket reconnecting), for QA and tests.
+  void resync() => _events.add(null);
+
   @override
-  Stream<String> orderUpdated() => _events.stream;
+  bool get live => true;
+
+  @override
+  Stream<String?> orderUpdated() => _events.stream;
 
   void dispose() => unawaited(_events.close());
 

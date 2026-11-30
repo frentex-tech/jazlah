@@ -12,10 +12,16 @@ abstract interface class OrdersRepository {
   Future<OrderDetail> detail(String id);
 }
 
-/// The realtime port (ORD-API-3 `order.updated` to the `user:{id}` room): the ids of the caller's orders that
-/// changed. Id only on purpose (lead review M10): the order is then read again, whatever the event payload
-/// becomes. The socket client replaces the mock once the gateway exists.
+/// The realtime port (ORD-API-3's `order.updated` to the `user:{id}` room): the id of a
+/// changed order, or null on a reconnect or a resume — re-read everything shown.
+/// Id only on purpose (lead review M10): the order is then read again, whatever the
+/// event payload becomes. The socket (`OrderSocket`) serves the real build; the mock
+/// serves the mock builds, so nothing invents a connection in either.
 // ignore: one_member_abstracts, the seam between the socket and the USE_MOCKS events.
 abstract interface class OrderRealtime {
-  Stream<String> orderUpdated();
+  Stream<String?> orderUpdated();
+
+  /// Whether live delivery works right now: a screen polls as its bounded fallback
+  /// while it does not, instead of stacking the poll on the events.
+  bool get live;
 }

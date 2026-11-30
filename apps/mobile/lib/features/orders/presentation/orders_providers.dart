@@ -1,9 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 
+import 'package:jazlah/app/providers.dart';
+import 'package:jazlah/features/auth/presentation/session_controller.dart';
 import 'package:jazlah/features/checkout/data/order_repository.dart';
 import 'package:jazlah/features/checkout/domain/order.dart';
 import 'package:jazlah/features/checkout/presentation/checkout_providers.dart';
+import 'package:jazlah/features/orders/data/order_socket.dart';
 import 'package:jazlah/features/orders/data/orders_repository.dart';
 
 /// The customer's orders on the API (ORD-API-3); the mock order server's with USE_MOCKS.
@@ -11,12 +14,22 @@ final ordersRepositoryProvider = Provider<OrdersRepository>(
   (ref) => ref.watch(orderRepositoryProvider) as OrdersRepository, // both the API and the mock serve the list
 );
 
-/// `order.updated` events; null in real builds: the socket (`order.updated { id, status }`) comes with ORD-API-3
-/// and is not in the contract yet, so the detail polls.
-// shortcut: polling until ORD-API-3 #83 opens the socket gateway (not-built-yet.md).
+/// The realtime orders port (ORD-API-3): the mock's events in mock builds; in real
+/// builds one `OrderSocket` that follows the session — a guest or a signed-out device
+/// connects to nothing, and a sign-out or an account switch disposes the socket with
+/// the provider (no listener of the old identity survives). Notifications are hints:
+/// every consumer re-reads through its own authorized routes, and a reconnect or an
+/// app resume re-reads everything (the stream's null hint).
 final orderRealtimeProvider = Provider<OrderRealtime?>((ref) {
   final orders = ref.watch(orderRepositoryProvider);
-  return orders is MockOrderRepository ? orders : null;
+  if (orders is MockOrderRepository) return orders;
+  if (ref.watch(sessionProvider) != SessionStatus.signedIn) return null;
+  final socket = OrderSocket(
+    base: ref.watch(envProvider).apiBaseUrl,
+    tokens: () => ref.read(tokenStorageProvider).read(),
+  );
+  ref.onDispose(socket.dispose);
+  return socket;
 });
 
 /// "Now", for «اليوم» on the order cards (a seam for tests).
