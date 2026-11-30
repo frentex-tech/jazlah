@@ -60,7 +60,9 @@ void main() {
     );
   });
 
-  test('the real build lists no served cities until the API has them', () async {
-    expect(await _repo(_Answer(200, {})).cities('ar'), isEmpty);
+  test('cities come from the public route, as written on the zones', () async {
+    final a = _Answer(200, {'cities': ['مكة المكرمة', 'الطائف']});
+    expect(await _repo(a).cities('ar'), ['مكة المكرمة', 'الطائف']);
+    expect(a.last!.path, '/v1/public/coverage/cities');
   });
 }

@@ -20,7 +20,7 @@ class _RefusingDevice extends MockDeviceLocation {
   Future<LocationAccess> request() async => state = LocationAccess.denied;
 }
 
-/// Covered inside the Riyadh box only (lat 24..25.5, lng 46..47.5); the catalog lists stay empty.
+/// Covered inside the Riyadh and Makkah boxes (as the seeds serve both); the catalog lists stay empty.
 FakeHttp _server() => FakeHttp((r) {
   switch (r.path) {
     case '/v1/public/coverage/check':
@@ -28,11 +28,12 @@ FakeHttp _server() => FakeHttp((r) {
       if (r.method != 'GET') return null;
       final lat = double.parse('${r.queryParameters['lat']}');
       final lng = double.parse('${r.queryParameters['lng']}');
-      final covered = lat > 24 && lat < 25.5 && lng > 46 && lng < 47.5;
-      return {
-        'covered': covered,
-        'zone': covered ? {'id': 'z1', 'name': ar('شمال الرياض'), 'city': 'الرياض'} : null,
-      };
+      final covered = (lat > 24 && lat < 25.5 && lng > 46 && lng < 47.5) ||
+          (lat > 21.3 && lat < 21.5 && lng > 39.7 && lng < 39.95);
+      final zone = covered
+          ? (lat < 22 ? {'id': 'z2', 'name': ar('وسط مكة المكرمة'), 'city': 'مكة المكرمة'} : {'id': 'z1', 'name': ar('شمال الرياض'), 'city': 'الرياض'})
+          : null;
+      return {'covered': covered, 'zone': zone};
     case '/v1/public/coverage/cities':
       // openapi: GET, no parameters; another method fails here.
       if (r.method != 'GET') return null;
@@ -58,7 +59,7 @@ JButton _button(WidgetTester t, String label) => t.widget<JButton>(find.widgetWi
 void main() {
   testWidgets('denying the permission falls back to manual selection, which the API confirms', (t) async {
     final http = _server();
-    await t.pumpScreen(const MapPickerScreen(initial: GeoPoint(24.8, 46.6)), overrides: _o(http, _RefusingDevice()));
+    await t.pumpScreen(const MapPickerScreen(), overrides: _o(http, _RefusingDevice()));
     await t.pump(const Duration(seconds: 1));
     await t.tap(find.text('السماح أثناء الاستخدام'));
     await t.pump(const Duration(seconds: 1));

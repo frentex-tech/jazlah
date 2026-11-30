@@ -159,9 +159,11 @@ class NoKeyGeocoder implements Geocoder {
   Future<List<PlaceSuggestion>> search(String query, String language) async => const [];
 }
 
-/// Rough boxes around Riyadh, Jeddah and Dammam: for USE_MOCKS and tests.
+/// Rough boxes around Makkah, Riyadh, Jeddah and Dammam: for USE_MOCKS and tests. Makkah
+/// first — the map opens there by default ([GeoPoint.makkah]), inside a served zone.
 class MockCoverageRepository implements CoverageRepository {
   static const List<({String ar, String en, double south, double west, double north, double east})> _zones = [
+    (ar: 'مكة المكرمة', en: 'Makkah', south: 21.3, west: 39.7, north: 21.5, east: 39.95),
     (ar: 'الرياض', en: 'Riyadh', south: 24.40, west: 46.40, north: 25.05, east: 47.05),
     (ar: 'جدة', en: 'Jeddah', south: 21.30, west: 39.05, north: 21.80, east: 39.35),
     (ar: 'الدمام', en: 'Dammam', south: 26.25, west: 49.90, north: 26.55, east: 50.25),

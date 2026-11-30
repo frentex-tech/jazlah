@@ -63,7 +63,7 @@ JButton _button(WidgetTester t, String label) => t.widget<JButton>(find.widgetWi
 
 void main() {
   testWidgets('the app explains before asking; refusing falls back to manual selection', (t) async {
-    await t.pumpScreen(const MapPickerScreen(initial: GeoPoint(24.8, 46.6)), overrides: _o(_RefusingDevice()));
+    await t.pumpScreen(const MapPickerScreen(), overrides: _o(_RefusingDevice()));
     await t.pump(const Duration(seconds: 1));
     expect(find.text('السماح بالوصول إلى موقعك'), findsOneWidget);
 
@@ -98,7 +98,7 @@ void main() {
     await t.pump(const Duration(seconds: 1));
     expect(find.text('خارج نطاق التوصيل'), findsOneWidget);
     expect(find.text('تصفّح واستلم من المتجر'), findsOneWidget);
-    expect(find.text('المناطق المتاحة حاليًا: الرياض، جدة، الدمام.'), findsOneWidget);
+    expect(find.text('المناطق المتاحة حاليًا: مكة المكرمة، الرياض، جدة، الدمام.'), findsOneWidget);
   });
 
   testWidgets('an out-of-coverage location shows the pickup banner on home, browsing stays open', (t) async {
@@ -223,13 +223,14 @@ void main() {
     expect(find.text('route:/location/outside'), findsOneWidget);
   });
 
-  testWidgets('no saved location: the map opens on Makkah, a business target city', (t) async {
+  testWidgets('no saved location: the map opens on Makkah, inside a served zone', (t) async {
     await t.pumpScreen(const MapPickerScreen(), overrides: _o(_RefusingDevice()));
     await t.pump(const Duration(seconds: 1));
     await t.tap(find.text('إدخال العنوان يدويًا'));
     await t.pump(const Duration(seconds: 1));
-    // The mock zones have no Makkah box, so the default pin lands out of coverage by design.
-    expect(find.text('عذرًا، لا نوصّل إلى هذا الموقع حاليًا.'), findsOneWidget);
+    // The default pin (GeoPoint.makkah) is inside the mock's Makkah box: covered, confirm on.
+    expect(find.text('عذرًا، لا نوصّل إلى هذا الموقع حاليًا.'), findsNothing);
+    expect(_button(t, 'تأكيد الموقع').onPressed, isNotNull);
   });
 
   testWidgets('«تغيير الموقع» returns to the map with the search ready', (t) async {
@@ -243,11 +244,11 @@ void main() {
         ),
       ],
     );
-    await t.pump(const Duration(seconds: 3));
-    await t.pumpAndSettle();
+    await t.pump(const Duration(seconds: 3)); // locate, check, push
+    await t.pump(const Duration(seconds: 1)); // the screen's own check and cities
     expect(find.text('تغيير الموقع'), findsOneWidget);
     await t.tap(find.text('تغيير الموقع'));
-    await t.pumpAndSettle();
+    await t.pump(const Duration(seconds: 1));
     // Back on the map: the search took the focus, its active hint is showing.
     expect(find.text('ابحث عن عنوان أو حي'), findsOneWidget);
   });
@@ -261,7 +262,7 @@ void main() {
     await t.pump();
     expect(find.text('تغيير العنوان'), findsOneWidget);
     await t.tap(find.text('تغيير العنوان'));
-    await t.pumpAndSettle();
+    await t.pump(const Duration(seconds: 1)); // the push, and the home feed's own timer ends
     expect(find.text('route:/location'), findsOneWidget); // the picker opened
   });
 
