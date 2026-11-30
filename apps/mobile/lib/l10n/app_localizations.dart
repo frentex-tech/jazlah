@@ -413,7 +413,7 @@ abstract class AppLocalizations {
   /// No description provided for @galleryLocation.
   ///
   /// In ar, this message translates to:
-  /// **'التوصيل إلى الملقا، الرياض'**
+  /// **'التوصيل إلى العزيزية، مكة المكرمة'**
   String get galleryLocation;
 
   /// No description provided for @galleryNotifications.

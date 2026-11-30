@@ -102,7 +102,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('معلومات المتجر'), findsOneWidget);
     expect(find.text('8:00 ص – 11:00 م'), findsOneWidget);
-    expect(find.text('الرياض'), findsOneWidget);
+    expect(find.text('مكة المكرمة'), findsOneWidget);
     expect(find.text('متاح'), findsOneWidget);
   });
 

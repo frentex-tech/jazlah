@@ -168,7 +168,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get galleryAdd => 'أضف إلى السلة';
 
   @override
-  String get galleryLocation => 'التوصيل إلى الملقا، الرياض';
+  String get galleryLocation => 'التوصيل إلى العزيزية، مكة المكرمة';
 
   @override
   String get galleryNotifications => 'الإشعارات';

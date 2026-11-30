@@ -450,7 +450,7 @@ void main() {
       await _pump(t, const OrderDetailScreen(id: 'o-3'), pickup: true);
       expect(find.text('لم يبدأ التوصيل بعد'), findsNothing);
       await t.scrollUntilVisible(find.text('موقع الاستلام'), 300, scrollable: find.byType(Scrollable).first);
-      expect(find.text('مجازر الفلاح · فرع العليا'), findsWidgets);
+      expect(find.text('مجازر الفلاح · فرع العزيزية'), findsWidgets);
     });
 
     testWidgets("delivery: «الاتجاهات» opens the order's saved address, not the app location", (t) async {

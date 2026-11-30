@@ -159,14 +159,12 @@ class NoKeyGeocoder implements Geocoder {
   Future<List<PlaceSuggestion>> search(String query, String language) async => const [];
 }
 
-/// Rough boxes around Makkah, Riyadh, Jeddah and Dammam: for USE_MOCKS and tests. Makkah
+/// Rough boxes around Makkah and Taif, the served cities on staging: for USE_MOCKS and tests. Makkah
 /// first — the map opens there by default ([GeoPoint.makkah]), inside a served zone.
 class MockCoverageRepository implements CoverageRepository {
   static const List<({String ar, String en, double south, double west, double north, double east})> _zones = [
     (ar: 'مكة المكرمة', en: 'Makkah', south: 21.3, west: 39.7, north: 21.5, east: 39.95),
-    (ar: 'الرياض', en: 'Riyadh', south: 24.40, west: 46.40, north: 25.05, east: 47.05),
-    (ar: 'جدة', en: 'Jeddah', south: 21.30, west: 39.05, north: 21.80, east: 39.35),
-    (ar: 'الدمام', en: 'Dammam', south: 26.25, west: 49.90, north: 26.55, east: 50.25),
+    (ar: 'الطائف', en: 'Taif', south: 21.2, west: 40.35, north: 21.32, east: 40.5),
   ];
 
   @override
@@ -186,7 +184,7 @@ class MockCoverageRepository implements CoverageRepository {
 
 /// Offline device location and geocoding for USE_MOCKS, tests, and builds without a Maps key.
 class MockDeviceLocation implements DeviceLocation {
-  MockDeviceLocation({this.state = LocationAccess.notAsked, this.position = const GeoPoint(24.8168, 46.6195)});
+  MockDeviceLocation({this.state = LocationAccess.notAsked, this.position = const GeoPoint(21.4058, 39.8656)});
 
   LocationAccess state;
   final GeoPoint position;
@@ -212,10 +210,10 @@ class MockDeviceLocation implements DeviceLocation {
 
 class MockGeocoder implements Geocoder {
   static const List<({String ar, String en, double lat, double lng})> _places = [
-    (ar: 'حي الملقا، شارع أنس بن مالك', en: 'Al Malqa, Anas Ibn Malik St', lat: 24.8168, lng: 46.6195),
-    (ar: 'حي الملقا، الرياض', en: 'Al Malqa, Riyadh', lat: 24.8100, lng: 46.6100),
-    (ar: 'ملقا مول، الرياض', en: 'Malqa Mall, Riyadh', lat: 24.8050, lng: 46.6250),
-    (ar: 'حي النرجس، طريق أبو بكر الصديق', en: 'An Narjis, Abu Bakr As Siddiq Rd', lat: 24.8400, lng: 46.6600),
+    (ar: 'حي العزيزية، شارع عبدالله عريف', en: 'Al Aziziyah, Abdullah Arif St', lat: 21.4058, lng: 39.8656),
+    (ar: 'حي العزيزية، مكة المكرمة', en: 'Al Aziziyah, Makkah', lat: 21.4000, lng: 39.8600),
+    (ar: 'حي الشوقية، مكة المكرمة', en: 'Ash Shawqiyah, Makkah', lat: 21.3805, lng: 39.7860),
+    (ar: 'حي الشهداء، الطائف', en: 'Ash Shuhada, Taif', lat: 21.2900, lng: 40.4200),
   ];
 
   @override
@@ -229,7 +227,9 @@ class MockGeocoder implements Geocoder {
           : b,
     );
     final parts = (language == 'en' ? near.en : near.ar).split(language == 'en' ? ', ' : '، ');
-    return PlaceAddress(city: language == 'en' ? 'Riyadh' : 'الرياض', district: parts.first, street: parts.last);
+    final taif = near.lat < 21.33; // the Taif sample sits south of the Makkah box
+    final city = language == 'en' ? (taif ? 'Taif' : 'Makkah') : (taif ? 'الطائف' : 'مكة المكرمة');
+    return PlaceAddress(city: city, district: parts.first, street: parts.last);
   }
 
   @override

@@ -225,6 +225,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
           onAction: () => context.push(Routes.stores),
         ),
         // Bleeds to the screen edges so the next card peeks in, inviting a swipe.
+        // shortcut: the 16 px bleed strips draw but take no touches (outside the list's padded bounds);
+        // move the row out of the padded list if that matters (#373).
         SizedBox(
           height: StoreFeatureCard.height,
           child: OverflowBox(
@@ -303,16 +305,28 @@ class _BannersState extends State<_Banners> {
   Timer? _auto;
   int _index = 0;
 
+  // Turns every 5 s; a swipe restarts the wait so the customer is never fought. Never with a screen reader
+  // or reduced motion: the page must not move while it is being read (WCAG 2.2.2).
+  bool _still = false;
+
   @override
-  void initState() {
-    super.initState();
-    // Turns every 5 s; a swipe restarts the wait so the customer is never fought.
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _still = MediaQuery.accessibleNavigationOf(context) || MediaQuery.disableAnimationsOf(context);
+    _restart();
+  }
+
+  @override
+  void didUpdateWidget(_Banners old) {
+    super.didUpdateWidget(old);
+    if (old.banners.length == widget.banners.length) return;
+    _index = _index.clamp(0, widget.banners.length - 1);
     _restart();
   }
 
   void _restart() {
     _auto?.cancel();
-    if (widget.banners.length < 2) return;
+    if (_still || widget.banners.length < 2) return;
     _auto = Timer.periodic(const Duration(seconds: 5), (_) {
       if (!_pages.hasClients) return;
       final next = (_index + 1) % widget.banners.length;

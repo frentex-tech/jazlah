@@ -306,10 +306,10 @@ class MockOrderRepository implements OrderRepository, OrdersRepository, OrderRea
   static const _seedAddress = Address(
     id: 'a-seed',
     label: 'المنزل',
-    point: GeoPoint(24.8168, 46.6195),
+    point: GeoPoint(21.4058, 39.8656),
     isDefault: true,
-    city: 'الرياض',
-    district: 'حي الملقا',
+    city: 'مكة المكرمة',
+    district: 'حي العزيزية',
   );
 
   /// What is left to pay goes to [method]: COD and wallet settle at once (ORD-API-2 confirmation rules), a

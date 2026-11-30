@@ -59,6 +59,26 @@ void main() {
       await t.scrollUntilVisible(find.widgetWithText(StoreFeatureCard, 'مزارع الواحة'), 200, scrollable: _horizontal);
     });
 
+    testWidgets('the banners turn every 5 s; a swipe restarts the wait', (t) async {
+      await _pumpHome(t, FakeCatalog());
+      expect(find.text('اطلب واجمع نقاط الولاء'), findsOneWidget);
+      await t.pump(const Duration(seconds: 5));
+      await t.pumpAndSettle();
+      expect(find.text('ذبائح الولائم والعقائق'), findsOneWidget);
+
+      await t.drag(find.text('ذبائح الولائم والعقائق'), const Offset(-300, 0)); // RTL: back to the first
+      await t.pumpAndSettle();
+      expect(find.text('اطلب واجمع نقاط الولاء'), findsOneWidget);
+      await t.pump(const Duration(seconds: 3)); // the wait started again at the swipe
+      await t.pumpAndSettle();
+      expect(find.text('اطلب واجمع نقاط الولاء'), findsOneWidget);
+    });
+
+    testWidgets('without banners from the API, the brand promos fill the carousel', (t) async {
+      await _pumpHome(t, _NoBanners());
+      expect(find.text('توصيل في يومك'), findsOneWidget);
+    });
+
     testWidgets('loading shows the skeleton and the search bar', (t) async {
       await _pumpHome(t, FakeCatalog(mode: Mode.hang));
       expect(find.byType(JSearchBar), findsOneWidget);
@@ -294,4 +314,12 @@ void main() {
       expect(find.text('تعذّر تحميل المنتجات'), findsOneWidget);
     });
   });
+}
+
+class _NoBanners extends FakeCatalog {
+  @override
+  Future<HomeFeed> home() async {
+    final f = await super.home();
+    return HomeFeed(categories: f.categories, bestSellers: f.bestSellers, partnerStores: f.partnerStores);
+  }
 }

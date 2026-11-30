@@ -55,7 +55,7 @@ class FakeCatalog extends MockCatalogRepository {
 class _Located extends SelectedLocationController {
   @override
   SelectedLocation? build() =>
-      const SelectedLocation(point: GeoPoint(24.8168, 46.6195), line: 'حي الملقا، الرياض', covered: true);
+      const SelectedLocation(point: GeoPoint(21.4058, 39.8656), line: 'حي العزيزية، مكة المكرمة', covered: true);
 }
 
 List<dynamic> catalogOverrides(FakeCatalog repo) => [

@@ -147,15 +147,16 @@ class StoreCardTile extends StatelessWidget {
 
 /// A partner store on home: its cover photo, the logo on a gold ring over the cover's edge, the full
 /// name (two lines before it is cut), then rating, delivery time or city when the store has them.
-/// The whole card opens the store.
+/// The cover takes the height the text leaves, so the card never ends in an empty band. The whole card
+/// opens the store.
 class StoreFeatureCard extends StatelessWidget {
   const StoreFeatureCard(this.store, {super.key});
 
   final Store store;
 
-  static const double height = 206;
-  static const double _cover = 92;
-  static const double _logo = 56;
+  static const double height = 184;
+  static const double width = 200;
+  static const double _logo = 52;
 
   @override
   Widget build(BuildContext context) {
@@ -166,14 +167,16 @@ class StoreFeatureCard extends StatelessWidget {
       if (store.deliveryMinutes != null) (JIcons.truck, l10n.storeDeliveryIn(store.deliveryMinutes!)),
       if (store.rating == null && store.deliveryMinutes == null && store.city != null) (JIcons.mapPin, store.city!),
     ];
+    final metaText = meta.isEmpty ? l10n.homeStoreOpenShop : [for (final m in meta) m.$2].join('، ');
     return Semantics(
       button: true,
-      label: name,
+      label: '$name، $metaText',
+      excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => context.push(Routes.store(store.id), extra: name),
         child: Container(
-          width: 232,
+          width: width,
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             color: JColors.paper,
@@ -181,14 +184,20 @@ class StoreFeatureCard extends StatelessWidget {
             border: Border.all(color: JColors.line),
             boxShadow: JShadows.card,
           ),
-          child: Stack(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+              Expanded(child: CatalogImage(store.coverUrl ?? store.logoUrl)),
+              Stack(
+                clipBehavior: Clip.none,
                 children: [
-                  SizedBox(height: _cover, child: CatalogImage(store.coverUrl ?? store.logoUrl)),
                   Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(JSpace.s12, _logo / 2 + JSpace.s4, JSpace.s12, 0),
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      JSpace.s12,
+                      _logo / 2 + JSpace.s4,
+                      JSpace.s12,
+                      JSpace.s12,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -200,7 +209,7 @@ class StoreFeatureCard extends StatelessWidget {
                         ),
                         const SizedBox(height: JSpace.s4),
                         if (meta.isEmpty)
-                          Text(l10n.homeStoreOpenShop, style: JText.caption.copyWith(color: JColors.goldText))
+                          Text(metaText, style: JText.caption.copyWith(color: JColors.goldText))
                         else
                           Row(
                             children: [
@@ -222,22 +231,22 @@ class StoreFeatureCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                ],
-              ),
-              PositionedDirectional(
-                top: _cover - _logo / 2,
-                start: JSpace.s12,
-                child: Container(
-                  width: _logo,
-                  height: _logo,
-                  padding: const EdgeInsets.all(2),
-                  decoration: const BoxDecoration(color: JColors.goldLight, shape: BoxShape.circle),
-                  child: Container(
-                    clipBehavior: Clip.antiAlias,
-                    decoration: const BoxDecoration(color: JColors.paper, shape: BoxShape.circle),
-                    child: StoreLogo(store, letter: true),
+                  PositionedDirectional(
+                    top: -_logo / 2,
+                    start: JSpace.s12,
+                    child: Container(
+                      width: _logo,
+                      height: _logo,
+                      padding: const EdgeInsets.all(2),
+                      decoration: const BoxDecoration(color: JColors.goldLight, shape: BoxShape.circle),
+                      child: Container(
+                        clipBehavior: Clip.antiAlias,
+                        decoration: const BoxDecoration(color: JColors.paper, shape: BoxShape.circle),
+                        child: StoreLogo(store, letter: true),
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
             ],
           ),
