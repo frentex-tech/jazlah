@@ -16,6 +16,18 @@ Delivery areas are polygons that admins draw on a map. A point is **covered** wh
 
 **Saved addresses** carry the same answer as `isCovered` on every address of `GET /v1/customer/addresses` (and on each single address the address endpoints return). It is worked out on every read, so it changes when the zones change. See [customer-profile.md](customer-profile.md).
 
+## The served cities
+
+`GET /v1/public/coverage/cities` needs no token either. The out-of-coverage screen lists them, so the customer knows where to move the pin.
+
+```json
+{ "cities": ["مكة المكرمة", "الطائف"] }
+```
+
+- Every city an **active** zone names, distinct, in the zones' oldest-first order, as written on the zone (Arabic expected). An inactive zone's city never appears.
+- The list follows every zone change from the next request, like the check.
+- Browsing a city is not delivery: the chosen point still has to pass the check above.
+
 ## Admin dashboard: the zones map
 
 All under `/v1/admin/coverage-zones`, with an admin token. Every change is audited.

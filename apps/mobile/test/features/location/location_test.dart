@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,6 +14,7 @@ import 'package:jazlah/features/catalog/presentation/catalog_providers.dart';
 import 'package:jazlah/features/home/presentation/home_screen.dart';
 import 'package:jazlah/features/location/data/location_repositories.dart';
 import 'package:jazlah/features/location/domain/location.dart';
+import 'package:jazlah/features/location/presentation/choose_location.dart';
 import 'package:jazlah/features/location/presentation/location_providers.dart';
 import 'package:jazlah/features/location/presentation/map_picker_screen.dart';
 import 'package:jazlah/features/location/presentation/out_of_coverage_screen.dart';
@@ -34,6 +37,19 @@ class _FailingGeocoder extends MockGeocoder {
 class _FailingCoverage extends MockCoverageRepository {
   @override
   Future<Coverage> check(GeoPoint p) => Future.error(StateError('offline'));
+}
+
+/// A coverage check that answers only when the test releases it: for the stale-answer race.
+class _SlowCoverage implements CoverageRepository {
+  final _answer = Completer<Coverage>();
+
+  @override
+  Future<Coverage> check(GeoPoint p) => _answer.future;
+
+  @override
+  Future<List<String>> cities(String language) async => const [];
+
+  void answer({required bool covered}) => _answer.complete(Coverage(covered: covered));
 }
 
 List<dynamic> _o(DeviceLocation device, {Geocoder? geocoder, CoverageRepository? coverage}) => [
@@ -82,7 +98,7 @@ void main() {
     await t.pump(const Duration(seconds: 1));
     expect(find.text('خارج نطاق التوصيل'), findsOneWidget);
     expect(find.text('تصفّح واستلم من المتجر'), findsOneWidget);
-    expect(find.text('المناطق المتاحة حاليًا: الرياض، جدة، الدمام.'), findsOneWidget);
+    expect(find.text('المناطق المتاحة حاليًا: مكة المكرمة، الرياض، جدة، الدمام.'), findsOneWidget);
   });
 
   testWidgets('an out-of-coverage location shows the pickup banner on home, browsing stays open', (t) async {
@@ -205,5 +221,95 @@ void main() {
     await t.pump(const Duration(seconds: 3));
     await t.pumpAndSettle();
     expect(find.text('route:/location/outside'), findsOneWidget);
+  });
+
+  testWidgets('no saved location: the map opens on Makkah, inside a served zone', (t) async {
+    await t.pumpScreen(const MapPickerScreen(), overrides: _o(_RefusingDevice()));
+    await t.pump(const Duration(seconds: 1));
+    await t.tap(find.text('إدخال العنوان يدويًا'));
+    await t.pump(const Duration(seconds: 1));
+    // The default pin (GeoPoint.makkah) is inside the mock's Makkah box: covered, confirm on.
+    expect(find.text('عذرًا، لا نوصّل إلى هذا الموقع حاليًا.'), findsNothing);
+    expect(_button(t, 'تأكيد الموقع').onPressed, isNotNull);
+  });
+
+  testWidgets('«تغيير الموقع» returns to the map with the search ready', (t) async {
+    await t.pumpScreen(
+      const MapPickerScreen(),
+      overrides: _o(MockDeviceLocation(state: LocationAccess.granted, position: const GeoPoint(23.2, 45.1))),
+      routes: [
+        GoRoute(
+          path: '/location/outside',
+          builder: (_, s) => OutOfCoverageScreen(point: s.extra! as GeoPoint),
+        ),
+      ],
+    );
+    await t.pump(const Duration(seconds: 3)); // locate, check, push
+    await t.pump(const Duration(seconds: 1)); // the screen's own check and cities
+    expect(find.text('تغيير الموقع'), findsOneWidget);
+    await t.tap(find.text('تغيير الموقع'));
+    await t.pump(const Duration(seconds: 1));
+    // Back on the map: the search took the focus, its active hint is showing.
+    expect(find.text('ابحث عن عنوان أو حي'), findsOneWidget);
+  });
+
+  testWidgets('the out-of-coverage banner on home offers changing the location', (t) async {
+    await t.pumpScreen(
+      const MainShell(location: '/home', child: HomeScreen()),
+      overrides: _o(MockDeviceLocation()),
+      prefs: {'locale': 'ar', 'location.selected': '{"lat":23.2,"lng":45.1,"line":"حي بعيد","covered":false}'},
+    );
+    await t.pump();
+    expect(find.text('تغيير العنوان'), findsOneWidget);
+    await t.tap(find.text('تغيير العنوان'));
+    await t.pump(const Duration(seconds: 1)); // the push, and the home feed's own timer ends
+    expect(find.text('route:/location'), findsOneWidget); // the picker opened
+  });
+
+  testWidgets('canceling the picker keeps the previous selection', (t) async {
+    final container = await t.pumpScreen(
+      Consumer(
+        builder: (context, ref, _) =>
+            TextButton(onPressed: () => chooseLocation(context, ref), child: const Text('choose')),
+      ),
+      overrides: _o(MockDeviceLocation()),
+      prefs: {
+        'locale': 'ar',
+        'onboardingSeen': true,
+        'location.selected': '{"lat":24.8,"lng":46.6,"line":"حي الملقا","covered":true}',
+      },
+      routes: [GoRoute(path: '/location', builder: (_, _) => const MapPickerScreen())],
+    );
+    expect(container.read(selectedLocationProvider)?.line, 'حي الملقا');
+    await t.tap(find.text('choose'));
+    await t.pumpAndSettle(const Duration(seconds: 1)); // the picker is up (its permission sheet too)
+    await t.binding.handlePopRoute(); // the picker's cancel: back with no picked place
+    await t.pumpAndSettle(const Duration(seconds: 1));
+    expect(find.text('choose'), findsOneWidget); // back at the caller
+    final kept = container.read(selectedLocationProvider);
+    expect(kept?.line, 'حي الملقا'); // the previous selection stands
+    expect(kept?.covered, isTrue);
+  });
+
+  test('a coverage answer that lands after a newer selection never overwrites it', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await Prefs.load();
+    final slow = _SlowCoverage();
+    final c = ProviderContainer(
+      overrides: [
+        envProvider.overrideWithValue(const Env(Flavor.dev)),
+        prefsProvider.overrideWithValue(prefs),
+        coverageRepositoryProvider.overrideWithValue(slow),
+      ],
+    );
+    addTearDown(c.dispose);
+    final n = c.read(selectedLocationProvider.notifier);
+    await n.select(const SelectedLocation(point: GeoPoint(24.8, 46.6), line: 'حي الملقا', covered: true));
+    final stale = n.recheck(); // asked against the covered point
+    await n.select(const SelectedLocation(point: GeoPoint(23.2, 45.1), line: 'حي بعيد', covered: false));
+    slow.answer(covered: true); // the old answer arrives late: it must not flip the newer selection
+    await stale;
+    expect(c.read(selectedLocationProvider)?.point, const GeoPoint(23.2, 45.1));
+    expect(c.read(selectedLocationProvider)?.covered, isFalse);
   });
 }

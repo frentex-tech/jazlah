@@ -538,6 +538,16 @@
   "orderAwaitingPayment": "Awaiting payment",
   "orderPayNow": "Complete payment",
   "orderNotes": "Notes: {notes}",
+  "orderDeliveryAddress": "Delivery address",
+  "orderDriverNotes": "Driver notes: {notes}",
+  "@orderDriverNotes": {
+    "placeholders": {
+      "notes": {
+        "type": "String"
+      }
+    }
+  },
+  "orderMapsFailed": "Couldn't open Maps.",
   "stepReceived": "Order received",
   "stepPreparing": "Slaughter and preparation",
   "stepReadyDelivery": "Ready for delivery",

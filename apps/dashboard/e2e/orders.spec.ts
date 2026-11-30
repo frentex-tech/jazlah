@@ -279,3 +279,18 @@ test('English mirrors the board', async ({ page, context }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Orders' })).toBeVisible();
   await expect(page.getByRole('table', { name: 'Orders' }).getByText('Al Falah Butchery').first()).toBeVisible();
 });
+
+test('the delivery location opens in Google Maps from the order’s saved coordinates', async ({ page, context }) => {
+  await signInAs(context, ['vendor']);
+  const mine = await place(context, { customer: 'عنوان توصيل تجريبي' });
+  await page.goto('/vendor/orders');
+  await follow(page, page.getByRole('link', { name: `فتح الطلب ${mine.number}` }), /\/vendor\/orders\/[^/]+$/);
+  await expect(page.getByRole('heading', { level: 1, name: `الطلب ${mine.number}` })).toBeVisible();
+
+  // The order's saved delivery point (the snapshot's coordinates), opening outside the app.
+  const maps = page.getByRole('link', { name: 'فتح في خرائط Google' });
+  await expect(maps).toBeVisible();
+  await expect(maps).toHaveAttribute('href', 'https://www.google.com/maps/dir/?api=1&destination=24.8125,46.6114');
+  await expect(maps).toHaveAttribute('target', '_blank');
+  await expect(maps).toHaveAttribute('rel', 'noopener noreferrer');
+});

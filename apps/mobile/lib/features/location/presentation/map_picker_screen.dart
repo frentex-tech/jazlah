@@ -61,7 +61,7 @@ class _MapPickerScreenState extends ConsumerState<MapPickerScreen> with WidgetsB
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _point = widget.initial ?? ref.read(selectedLocationProvider)?.point ?? GeoPoint.riyadh;
+    _point = widget.initial ?? ref.read(selectedLocationProvider)?.point ?? GeoPoint.makkah;
     _searchFocus.addListener(() => setState(() {}));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(_resolve(_point));
@@ -125,7 +125,11 @@ class _MapPickerScreenState extends ConsumerState<MapPickerScreen> with WidgetsB
       final coverage = await ref.read(coverageRepositoryProvider).check(here);
       if (!mounted || coverage.covered) return;
       final choice = await context.push<OutOfCoverageChoice>(Routes.outOfCoverage, extra: here);
-      if (choice == OutOfCoverageChoice.pickup && mounted) await _pickup(here, coverage);
+      if (!mounted) return;
+      if (choice == OutOfCoverageChoice.pickup) await _pickup(here, coverage);
+      // «Change the location»: the search is the way to a served area, so it takes the
+      // focus back on the map instead of leaving the same uncovered pin staring back.
+      if (choice == OutOfCoverageChoice.change) _searchFocus.requestFocus();
     } on Object {
       // The map shows the point; its panel reports a failed check or geocode on its own.
     }
@@ -469,11 +473,16 @@ class _Results extends StatelessWidget {
   }
 }
 
-/// Warning banner (warning-bg, radius 18, warning icon in danger). Also on home when out of coverage.
+/// Warning banner (warning-bg, radius 18, warning icon in danger). Also on home when out of
+/// coverage, where [actionLabel] offers the way out (change the location).
 class LocationBanner extends StatelessWidget {
-  const LocationBanner({required this.text, super.key});
+  const LocationBanner({required this.text, this.actionLabel, this.onAction, super.key});
 
   final String text;
+
+  /// One inline action when the banner has a way out; none on the map picker.
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -486,6 +495,10 @@ class LocationBanner extends StatelessWidget {
           const Icon(JIcons.warning, size: 20, color: JColors.danger),
           const SizedBox(width: JSpace.s8),
           Expanded(child: Text(text, style: JText.bodyM)),
+          if (actionLabel case final label?) ...[
+            const SizedBox(width: JSpace.s8),
+            JButton(label: label, variant: JButtonVariant.ghost, size: JButtonSize.s, onPressed: onAction),
+          ],
         ],
       ),
     );

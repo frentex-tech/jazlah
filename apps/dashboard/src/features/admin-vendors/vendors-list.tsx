@@ -19,7 +19,7 @@ import { TABS, percentOf, type Application, type Page, type Tab, type Vendor } f
 
 // shortcut: a fixed list of the main cities, API gap (no cities endpoint); the API filters vendors by exact city (#46).
 const CITIES = [
-  ['الرياض', 'Riyadh'], ['جدة', 'Jeddah'], ['مكة المكرمة', 'Makkah'], ['المدينة المنورة', 'Madinah'], ['الدمام', 'Dammam'],
+  ['الرياض', 'Riyadh'], ['مكة المكرمة', 'Makkah'], ['الطائف', 'Taif'], ['جدة', 'Jeddah'], ['المدينة المنورة', 'Madinah'], ['الدمام', 'Dammam'],
   ['الخبر', 'Khobar'], ['الأحساء', 'Al-Ahsa'], ['بريدة', 'Buraydah'], ['أبها', 'Abha'], ['تبوك', 'Tabuk'], ['حائل', 'Hail'], ['جازان', 'Jazan'],
 ] as const;
 /** A city as stored (Arabic), in the page's language when it is one of the list. */

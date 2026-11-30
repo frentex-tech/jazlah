@@ -23,6 +23,8 @@ type ZoneBody = {
   color: string;
 };
 
+type CitiesBody = { cities: string[] };
+
 type CheckBody = {
   covered: boolean;
   zone: { id: string; name: { ar: string; en: string }; city: string } | null;
@@ -533,6 +535,61 @@ describe('Coverage (e2e)', () => {
       expect(
         list.items.map((each) => `${each.label}:${each.isCovered}`),
       ).toEqual(['داخل:true', 'خارج:false']);
+    });
+  });
+
+  describe('the served cities', () => {
+    it('lists every city an active zone names: distinct, following every change', async () => {
+      const user = await admin();
+      // The suite's earlier tests left their own zones in the database (cleaned up in
+      // afterAll), so only what this test says about its own cities is asserted.
+      const served = async (): Promise<CitiesBody> =>
+        (await http().get('/v1/public/coverage/cities').expect(200))
+          .body as CitiesBody;
+
+      const first = await createZone(user, {
+        name: { ar: 'منطقة أ', en: 'Zone A' },
+        city: 'مدينة أ',
+        polygon: square(14.2),
+      });
+      const second = await createZone(user, {
+        name: { ar: 'منطقة أ ثانية', en: 'Zone A again' },
+        city: 'مدينة أ',
+        polygon: square(14.4),
+      });
+      const third = await createZone(user, {
+        name: { ar: 'منطقة ب', en: 'Zone B' },
+        city: 'مدينة ب',
+        polygon: square(14.6),
+        isActive: false,
+      });
+
+      // Public, no token: a duplicate city once, an inactive zone's city never.
+      expect(
+        (await served()).cities.filter((each) => each === 'مدينة أ'),
+      ).toHaveLength(1);
+      expect((await served()).cities).not.toContain('مدينة ب');
+
+      await http()
+        .patch(`/v1/admin/coverage-zones/${third.id}`)
+        .set(...bearer(user))
+        .send({ isActive: true })
+        .expect(200);
+      expect((await served()).cities).toContain('مدينة ب');
+
+      // One of the two same-city zones gone: the city is still served by the other.
+      await http()
+        .delete(`/v1/admin/coverage-zones/${first.id}`)
+        .set(...bearer(user))
+        .expect(204);
+      expect((await served()).cities).toContain('مدينة أ');
+
+      // Both gone: the city is not served any more.
+      await http()
+        .delete(`/v1/admin/coverage-zones/${second.id}`)
+        .set(...bearer(user))
+        .expect(204);
+      expect((await served()).cities).not.toContain('مدينة أ');
     });
   });
 });

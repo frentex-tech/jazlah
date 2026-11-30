@@ -66,7 +66,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
     );
     final children = <Widget>[
       // Outside every zone the app still browses; pickup replaces delivery.
-      if (location != null && !location.covered) LocationBanner(text: l10n.locHomeOutOfCoverage),
+      if (location != null && !location.covered)
+        LocationBanner(
+          text: l10n.locHomeOutOfCoverage,
+          actionLabel: l10n.homeChangeAddress,
+          onAction: () => chooseLocation(context, ref),
+        ),
       ...feed.when(
         loading: () => [search, ..._loading()],
         error: (e, _) => [

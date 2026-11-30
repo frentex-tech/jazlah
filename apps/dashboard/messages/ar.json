@@ -1575,7 +1575,8 @@
     "location": {
       "delivery": "موقع التسليم",
       "pickup": "موقع الاستلام",
-      "notes": "ملاحظة العنوان: {value}"
+      "notes": "ملاحظة العنوان: {value}",
+      "openMaps": "فتح في خرائط Google"
     },
     "label": {
       "title": "ملصق الطلب A6 (معاينة)",

@@ -102,6 +102,7 @@ describe('API documentation (e2e)', () => {
         'CouponResponseDto',
         'CouponUsageResponseDto',
         'CoverageCheckResponseDto',
+        'CoverageCitiesResponseDto',
         'CoverageZonePageResponseDto',
         'CoverageZoneResponseDto',
         'CoveringZoneResponseDto',

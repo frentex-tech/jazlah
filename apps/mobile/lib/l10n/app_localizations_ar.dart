@@ -1814,6 +1814,17 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get orderDeliveryAddress => 'عنوان التوصيل';
+
+  @override
+  String orderDriverNotes(String notes) {
+    return 'ملاحظات للسائق: $notes';
+  }
+
+  @override
+  String get orderMapsFailed => 'تعذّر فتح الخرائط.';
+
+  @override
   String get stepReceived => 'تم استلام الطلب';
 
   @override

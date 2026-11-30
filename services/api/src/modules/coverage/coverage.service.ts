@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { GeoPoint } from '@infra/database/geo-point.type';
 import { isPointInPolygon } from '@infra/database/is-point-in-polygon';
+import type { ActiveCoverageZone } from './active-coverage-zone.type';
 import { ActiveCoverageZonesCache } from './active-coverage-zones.cache';
 import { CoverageZonesService } from './coverage-zones.service';
 import type { CoveringZone } from './covering-zone.type';
@@ -11,7 +12,7 @@ import type { CoveringZone } from './covering-zone.type';
  *
  * Checked in memory against the cached active zones list (ActiveCoverageZonesCache),
  * loaded from the database on a miss; while the cache is unavailable, the database
- * answers with ST_Covers on the GIST index instead. Inactive zones never count. When
+ * answers with the whole active list instead. Inactive zones never count. When
  * zones overlap, the oldest one is the answer.
  */
 @Injectable()
@@ -21,18 +22,25 @@ export class CoverageService {
     private readonly cache: ActiveCoverageZonesCache,
   ) {}
 
-  /** The active zone `point` lies in, or null when no zone covers it. */
-  async findZone(point: GeoPoint): Promise<CoveringZone | null> {
+  /** Every active zone: the cached list when Redis answers, the database when it cannot. */
+  private async activeZones(): Promise<readonly ActiveCoverageZone[]> {
     const cached = await this.cache.read();
     if (cached === null) {
-      return this.zones.findActiveZoneAt(point);
+      return this.zones.listActive();
     }
     let zones = cached.zones;
     if (zones === null) {
       zones = await this.zones.listActive();
       await this.cache.write(cached.version, zones);
     }
-    const zone = zones.find((each) => isPointInPolygon(point, each.polygon));
+    return zones;
+  }
+
+  /** The active zone `point` lies in, or null when no zone covers it. */
+  async findZone(point: GeoPoint): Promise<CoveringZone | null> {
+    const zone = (await this.activeZones()).find((each) =>
+      isPointInPolygon(point, each.polygon),
+    );
     return zone === undefined
       ? null
       : { id: zone.id, name: zone.name, city: zone.city };
@@ -41,5 +49,10 @@ export class CoverageService {
   /** Whether an active zone covers `point`. */
   async isCovered(point: GeoPoint): Promise<boolean> {
     return (await this.findZone(point)) !== null;
+  }
+
+  /** The cities served today: every city an active zone names, distinct, oldest zone first. */
+  async cities(): Promise<string[]> {
+    return [...new Set((await this.activeZones()).map((zone) => zone.city))];
   }
 }

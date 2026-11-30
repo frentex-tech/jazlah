@@ -136,10 +136,18 @@ class ApiCoverageRepository implements CoverageRepository {
     }
   }
 
-  /// shortcut: the API has no public list of served cities (LOC-API-1 #24, API gap, see docs/frontend/not-built-yet.md),
-  /// so the real build lists none rather than claim cities that may not be served.
+  /// `GET /v1/public/coverage/cities`: every city an active zone names, as written on the
+  /// zone (one string per zone — the API has no per-language city), so [language] is
+  /// unused here and only the mock honours it.
   @override
-  Future<List<String>> cities(String language) async => const [];
+  Future<List<String>> cities(String language) async {
+    try {
+      final res = await _api.getPublicCoverageApi().publicCoverageCities();
+      return res.data!.cities;
+    } catch (e) {
+      throw ApiError.from(e);
+    }
+  }
 }
 
 /// Staging or production without a Maps key: no fake addresses, the customer types them.
@@ -151,9 +159,11 @@ class NoKeyGeocoder implements Geocoder {
   Future<List<PlaceSuggestion>> search(String query, String language) async => const [];
 }
 
-/// Rough boxes around Riyadh, Jeddah and Dammam: for USE_MOCKS and tests.
+/// Rough boxes around Makkah, Riyadh, Jeddah and Dammam: for USE_MOCKS and tests. Makkah
+/// first — the map opens there by default ([GeoPoint.makkah]), inside a served zone.
 class MockCoverageRepository implements CoverageRepository {
   static const List<({String ar, String en, double south, double west, double north, double east})> _zones = [
+    (ar: 'مكة المكرمة', en: 'Makkah', south: 21.3, west: 39.7, north: 21.5, east: 39.95),
     (ar: 'الرياض', en: 'Riyadh', south: 24.40, west: 46.40, north: 25.05, east: 47.05),
     (ar: 'جدة', en: 'Jeddah', south: 21.30, west: 39.05, north: 21.80, east: 39.35),
     (ar: 'الدمام', en: 'Dammam', south: 26.25, west: 49.90, north: 26.55, east: 50.25),

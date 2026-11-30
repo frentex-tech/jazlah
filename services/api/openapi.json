@@ -5318,6 +5318,60 @@
         "security": []
       }
     },
+    "/v1/public/coverage/cities": {
+      "get": {
+        "description": "The out-of-coverage screen lists them, so the customer knows where to move the pin. Browsing a city is not delivery: the point itself still has to pass the check.\n\nEvery city an active coverage zone names: distinct, in the zones' oldest-first order, as written on the zone (Arabic expected).\n\nPublic: no token needed.",
+        "operationId": "publicCoverageCities",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The cities an active coverage zone names.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverageCitiesResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Which cities do we deliver to today?",
+        "tags": [
+          "Public coverage"
+        ],
+        "security": []
+      }
+    },
     "/v1/customer/orders": {
       "get": {
         "description": "Customer app, orders tab: newest first, `current` or `past`. Status is the value last committed by the order state machine; customers cannot move statuses in Sprint 3.",
@@ -16621,6 +16675,25 @@
         "required": [
           "covered",
           "zone"
+        ]
+      },
+      "CoverageCitiesResponseDto": {
+        "type": "object",
+        "properties": {
+          "cities": {
+            "description": "Every city an active coverage zone names: distinct, in the zones' oldest-first order, as written on the zone (Arabic expected).",
+            "example": [
+              "مكة المكرمة",
+              "الطائف"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "cities"
         ]
       },
       "OrderStatus": {

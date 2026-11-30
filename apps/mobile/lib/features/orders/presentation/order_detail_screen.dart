@@ -9,6 +9,7 @@ import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/errors/api_error.dart';
+import 'package:jazlah/core/geo/geo_point.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/cart/presentation/cart_screen.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
@@ -252,8 +253,27 @@ class _Body extends ConsumerWidget {
               label: l10n.checkoutDirections,
               variant: JButtonVariant.secondary,
               expand: true,
-              onPressed: () => ref.read(urlLauncherProvider)(directionsUri(point)),
+              onPressed: () => openDirections(context, ref, point),
             ),
+        ]),
+
+      // The delivery point of THIS order (its saved address), not the customer's current
+      // selection: the courier/preview uses the snapshot exactly as it was ordered.
+      if (delivery && o.addressSnapshot != null)
+        section(l10n.orderDeliveryAddress, [
+          Text(o.addressSnapshot!.label, style: JText.labelM),
+          if (addressPlace(context, o.addressSnapshot!).isNotEmpty)
+            Text(addressPlace(context, o.addressSnapshot!), style: JText.bodyM.copyWith(color: JColors.ink2)),
+          if (o.addressSnapshot!.building case final building? when building.isNotEmpty)
+            Text(building, style: JText.bodyM.copyWith(color: JColors.ink2)),
+          if (o.addressSnapshot!.driverInstructions case final notes? when notes.isNotEmpty)
+            Text(l10n.orderDriverNotes(notes), style: JText.bodyM.copyWith(color: JColors.ink2)),
+          JButton(
+            label: l10n.checkoutDirections,
+            variant: JButtonVariant.secondary,
+            expand: true,
+            onPressed: () => openDirections(context, ref, o.addressSnapshot!.point),
+          ),
         ]),
       section(l10n.orderItems, [
         for (final i in o.items)
@@ -308,5 +328,16 @@ class _Body extends ConsumerWidget {
         for (final (i, c) in children.indexed) ...[if (i > 0) const SizedBox(height: JSpace.s12), c],
       ],
     );
+  }
+}
+
+/// Opens Google Maps on [point] — the universal link opens the app, or the web when there
+/// is none; a refused launch says so instead of doing nothing. The same button serves the
+/// pickup point and the order's delivery address.
+Future<void> openDirections(BuildContext context, WidgetRef ref, GeoPoint point) async {
+  if (!await ref.read(urlLauncherProvider)(directionsUri(point))) {
+    if (context.mounted) {
+      showJToast(context, message: AppLocalizations.of(context).orderMapsFailed, kind: JToastKind.error);
+    }
   }
 }

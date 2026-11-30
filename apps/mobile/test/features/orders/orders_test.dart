@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/core/config/env.dart';
 import 'package:jazlah/core/errors/api_error.dart';
-import 'package:jazlah/core/geo/geo_point.dart';
 import 'package:jazlah/core/storage/prefs.dart';
 import 'package:jazlah/core/storage/token_storage.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
@@ -24,6 +23,8 @@ import 'package:jazlah/features/checkout/data/checkout_repository.dart';
 import 'package:jazlah/features/checkout/data/order_repository.dart';
 import 'package:jazlah/features/checkout/domain/order.dart';
 import 'package:jazlah/features/checkout/presentation/checkout_providers.dart';
+import 'package:jazlah/features/location/domain/location.dart';
+import 'package:jazlah/features/location/presentation/location_providers.dart';
 import 'package:jazlah/features/orders/data/orders_repository.dart';
 import 'package:jazlah/features/orders/presentation/order_detail_screen.dart';
 import 'package:jazlah/features/orders/presentation/orders_providers.dart';
@@ -106,6 +107,7 @@ Future<ProviderContainer> _pump(
   bool fail = false,
   bool count = false,
   bool realtime = true,
+  Future<bool> Function(Uri)? launcher,
   DateTime? today,
   String lang = 'ar',
 }) async {
@@ -148,6 +150,7 @@ Future<ProviderContainer> _pump(
       ],
       orderRealtimeProvider.overrideWithValue(mocks && realtime ? _orders : null),
       ordersClockProvider.overrideWithValue(() => today ?? _now),
+      if (launcher != null) urlLauncherProvider.overrideWithValue(launcher),
     ],
   );
   await _settle(t);
@@ -330,6 +333,49 @@ void main() {
       expect(find.text('لم يبدأ التوصيل بعد'), findsNothing);
       await t.scrollUntilVisible(find.text('موقع الاستلام'), 300, scrollable: find.byType(Scrollable).first);
       expect(find.text('مجازر الفلاح · فرع العليا'), findsWidgets);
+    });
+
+    testWidgets("delivery: «الاتجاهات» opens the order's saved address, not the app location", (t) async {
+      final opened = <Uri>[];
+      // A launch "succeeds" and records where to: the seam the real url_launcher sits behind.
+      Future<bool> record(Uri uri) async {
+        opened.add(uri);
+        return true;
+      }
+
+      await _pump(t, const OrderDetailScreen(id: 'o-3'), launcher: record);
+      await t.scrollUntilVisible(find.text('عنوان التوصيل'), 300, scrollable: find.byType(Scrollable).first);
+      expect(find.text('المنزل'), findsOneWidget);
+      expect(find.text('حي الملقا، الرياض'), findsOneWidget);
+      await t.tap(find.widgetWithText(JButton, 'الاتجاهات'));
+      await _settle(t);
+      expect(opened, hasLength(1)); // exactly one launch, from the saved snapshot's coordinates
+      expect(opened.single.host, 'www.google.com');
+      expect(opened.single.path, '/maps/dir/');
+      expect(opened.single.queryParameters['api'], '1');
+      expect(opened.single.queryParameters['destination'], '24.8168,46.6195');
+    });
+
+    testWidgets('delivery: a refused Maps launch says so instead of doing nothing', (t) async {
+      await _pump(t, const OrderDetailScreen(id: 'o-3'), launcher: (_) async => false);
+      await t.scrollUntilVisible(find.text('عنوان التوصيل'), 300, scrollable: find.byType(Scrollable).first);
+      await t.tap(find.widgetWithText(JButton, 'الاتجاهات'));
+      await _settle(t);
+      expect(find.text('تعذّر فتح الخرائط.'), findsOneWidget);
+    });
+
+    testWidgets("changing the app location never rewrites an order's saved address", (t) async {
+      final c = await _pump(t, const OrderDetailScreen(id: 'o-3'));
+      await t.scrollUntilVisible(find.text('عنوان التوصيل'), 300, scrollable: find.byType(Scrollable).first);
+      expect(find.text('حي الملقا، الرياض'), findsOneWidget);
+      await c
+          .read(selectedLocationProvider.notifier)
+          .select(
+            const SelectedLocation(point: GeoPoint(23.2, 45.1), line: 'حي بعيد', covered: false),
+          );
+      await _settle(t);
+      expect(find.text('حي الملقا، الرياض'), findsOneWidget); // the snapshot stands
+      expect(find.text('حي بعيد'), findsNothing);
     });
 
     testWidgets('loading (135-64272)', (t) async {

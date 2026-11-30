@@ -4,6 +4,7 @@ import { normalizeSaudiPhoneNumber } from '@common/phone/normalize-saudi-phone-n
 // a seeded change request must be one the API can read back, and this test fails as soon
 // as the stored format changes.
 import { STORED_PRODUCT_CONTENT } from '@modules/catalog/infrastructure/stored-product-content.schema';
+import type { GeoJsonPolygon } from '@infra/database/geo-json-polygon.type';
 import { isGeoJsonPolygon } from '@infra/database/is-geo-json-polygon';
 import { isPointInPolygon } from '@infra/database/is-point-in-polygon';
 import { SEED_CATEGORIES } from './data/categories.constants';
@@ -37,6 +38,28 @@ const unique = (values: readonly string[]): boolean =>
   new Set(values).size === values.length;
 const activeKeys = (items: readonly SeedReferenceItem[]): Set<string> =>
   new Set(items.filter((item) => item.isActive).map((item) => item.key));
+
+/**
+ * Whether [address] lies in the bounding box of a zone's outer ring padded by [pad]
+ * degrees: the demo region around a seeded zone (an address may sit just outside the
+ * zone itself, like the deliberately uncovered Al Narjis).
+ */
+const nearZone = (
+  polygon: GeoJsonPolygon,
+  address: { latitude: number; longitude: number },
+  pad: number,
+): boolean => {
+  const ring = polygon.coordinates[0] ?? [];
+  const lats = ring.map(([, lat]) => lat);
+  const lngs = ring.map(([lng]) => lng);
+  return (
+    lats.length > 0 &&
+    address.latitude > Math.min(...lats) - pad &&
+    address.latitude < Math.max(...lats) + pad &&
+    address.longitude > Math.min(...lngs) - pad &&
+    address.longitude < Math.max(...lngs) + pad
+  );
+};
 
 const ACTIVE_VENDORS = new Set([
   'platform',
@@ -368,11 +391,13 @@ describe('the seed data', () => {
           address.shortNationalAddress === null ||
             /^[A-Z]{4}[0-9]{4}$/.test(address.shortNationalAddress),
         ).toBe(true);
-        // Riyadh
-        expect(address.latitude).toBeGreaterThan(24.4);
-        expect(address.latitude).toBeLessThan(25.1);
-        expect(address.longitude).toBeGreaterThan(46.4);
-        expect(address.longitude).toBeLessThan(47);
+        // in the demo region of a seeded zone (Al Narjis sits just outside every zone on
+        // purpose, so the apps can show an uncovered address too)
+        expect(
+          SEED_COVERAGE_ZONES.some((zone) =>
+            nearZone(zone.polygon, address, 0.1),
+          ),
+        ).toBe(true);
         for (const text of [
           address.city,
           address.district,

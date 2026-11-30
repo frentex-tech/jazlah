@@ -1,10 +1,10 @@
 import type { SeedCustomer } from './seed-customer.type';
 
 /**
- * The seeded customers' profiles, addresses (Riyadh districts, fake short national
- * addresses) and marketing consent histories. The development customer has the most;
- * `dev-customer-new` has a profile without a name, so the app offers the completion
- * screen.
+ * The seeded customers' profiles, addresses (Riyadh districts plus one demo Makkah
+ * address, fake short national addresses) and marketing consent histories. The
+ * development customer has the most; `dev-customer-new` has a profile without a
+ * name, so the app offers the completion screen.
  */
 export const SEED_CUSTOMERS: readonly SeedCustomer[] = [
   {
@@ -44,6 +44,21 @@ export const SEED_CUSTOMERS: readonly SeedCustomer[] = [
         city: 'الرياض',
         district: 'الروضة',
         street: null,
+        building: null,
+        shortNationalAddress: null,
+        driverInstructions: null,
+        isDefault: false,
+      },
+      {
+        // Demo: inside the seeded Central Makkah zone, so the checkout demo works in a target city
+        // too. Seed addresses only land on a fresh database (seed-customers skips customers with
+        // addresses), so staging keeps whatever it already has.
+        label: 'بيت مكة',
+        latitude: 21.42,
+        longitude: 39.8261,
+        city: 'مكة المكرمة',
+        district: 'العزيزية',
+        street: 'طريق الهدا',
         building: null,
         shortNationalAddress: null,
         driverInstructions: null,

@@ -20,7 +20,7 @@ class _RefusingDevice extends MockDeviceLocation {
   Future<LocationAccess> request() async => state = LocationAccess.denied;
 }
 
-/// Covered inside the Riyadh box only (lat 24..25.5, lng 46..47.5); the catalog lists stay empty.
+/// Covered inside the Riyadh and Makkah boxes (as the seeds serve both); the catalog lists stay empty.
 FakeHttp _server() => FakeHttp((r) {
   switch (r.path) {
     case '/v1/public/coverage/check':
@@ -28,10 +28,19 @@ FakeHttp _server() => FakeHttp((r) {
       if (r.method != 'GET') return null;
       final lat = double.parse('${r.queryParameters['lat']}');
       final lng = double.parse('${r.queryParameters['lng']}');
-      final covered = lat > 24 && lat < 25.5 && lng > 46 && lng < 47.5;
+      final covered =
+          (lat > 24 && lat < 25.5 && lng > 46 && lng < 47.5) || (lat > 21.3 && lat < 21.5 && lng > 39.7 && lng < 39.95);
+      final zone = covered
+          ? (lat < 22
+                ? {'id': 'z2', 'name': ar('وسط مكة المكرمة'), 'city': 'مكة المكرمة'}
+                : {'id': 'z1', 'name': ar('شمال الرياض'), 'city': 'الرياض'})
+          : null;
+      return {'covered': covered, 'zone': zone};
+    case '/v1/public/coverage/cities':
+      // openapi: GET, no parameters; another method fails here.
+      if (r.method != 'GET') return null;
       return {
-        'covered': covered,
-        'zone': covered ? {'id': 'z1', 'name': ar('شمال الرياض'), 'city': 'الرياض'} : null,
+        'cities': ['مكة المكرمة', 'الطائف'],
       };
     case '/v1/public/categories':
       return {'items': <Object>[]};
@@ -76,15 +85,17 @@ void main() {
     expect(find.text('تصفّح واستلم من المتجر'), findsOneWidget); // the pickup suggestion on the map
   });
 
-  testWidgets('outside coverage: the screen suggests pickup (no served-cities list without the API)', (t) async {
+  testWidgets('outside coverage: the screen suggests pickup and lists the served cities from the API', (t) async {
+    final http = _server();
     await t.pumpScreen(
       const OutOfCoverageScreen(point: GeoPoint(23.2, 45.1)),
-      overrides: _o(_server(), MockDeviceLocation()),
+      overrides: _o(http, MockDeviceLocation()),
     );
     await t.pump(const Duration(seconds: 1));
     expect(find.text('خارج نطاق التوصيل'), findsOneWidget);
     expect(find.text('تصفّح واستلم من المتجر'), findsOneWidget);
-    expect(find.textContaining('المناطق المتاحة حاليًا'), findsNothing); // LOC-API-1 #24 gap: no list
+    expect(http.to('/v1/public/coverage/cities'), isNotEmpty);
+    expect(find.text('المناطق المتاحة حاليًا: مكة المكرمة، الطائف.'), findsOneWidget);
   });
 
   testWidgets('a saved location the API says is outside shows the pickup banner on home', (t) async {
