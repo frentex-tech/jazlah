@@ -37,6 +37,6 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A -- apps/mobile
-          git commit -m 'chore(mobile): the formatter\'s own line breaks, by the format-fix workflow' \
+          git commit -m "chore(mobile): the formatter's own line breaks, by the format-fix workflow" \
             -m 'From the exact CI toolchain (flutter 3.44.8).'
           git push origin HEAD
