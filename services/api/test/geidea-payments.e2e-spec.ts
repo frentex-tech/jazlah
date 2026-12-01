@@ -50,6 +50,7 @@ describe('Geidea payments (e2e)', () => {
       ...GEIDEA_STUB_CREDENTIALS,
       baseUrl,
       hppBaseUrl,
+      sessionDiagnostics: false,
     };
     const payments: PaymentsConfig = {
       activeProvider: 'geidea',

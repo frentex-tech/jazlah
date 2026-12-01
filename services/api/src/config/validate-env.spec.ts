@@ -1006,6 +1006,17 @@ describe('validateEnv', () => {
       ]);
     });
 
+    it('refuses Geidea session diagnostics in production and allows them elsewhere', () => {
+      expect(
+        problemsOf({ ...PRODUCTION, GEIDEA_SESSION_DIAGNOSTICS: 'true' }),
+      ).toContain(
+        'GEIDEA_SESSION_DIAGNOSTICS: Geidea session diagnostics are unavailable in production',
+      );
+      expect(
+        validateEnv({ ...VALID, GEIDEA_SESSION_DIAGNOSTICS: 'true' }),
+      ).toMatchObject({ GEIDEA_SESSION_DIAGNOSTICS: true });
+    });
+
     it('still refuses Geidea in production until the ledger (#399)', () => {
       expect(problemsOf({ ...PRODUCTION, ...GEIDEA })).toContain(
         'PAYMENT_PROVIDER: live Geidea requires the payment and refund ledger (#399)',

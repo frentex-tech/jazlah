@@ -69,6 +69,13 @@ function orders(...list: unknown[]) {
 }
 
 function setUp(...replies: (Response | Error)[]) {
+  return setUpWith(false, ...replies);
+}
+
+function setUpWith(
+  sessionDiagnostics: boolean,
+  ...replies: (Response | Error)[]
+) {
   const calls: Call[] = [];
   const http: GeideaFetch = (url, init) => {
     calls.push({
@@ -92,6 +99,7 @@ function setUp(...replies: (Response | Error)[]) {
       baseUrl: 'https://geidea.test',
       hppBaseUrl: 'https://hpp.geidea.test',
       callbackUrl: 'https://api.jazla.test/v1/webhooks/payments/geidea',
+      sessionDiagnostics,
     },
     http,
     () => AT,
@@ -327,6 +335,91 @@ describe('GeideaPaymentProvider', () => {
           }),
         );
         expect(calls).toHaveLength(1);
+      },
+    );
+  });
+
+  describe('failure logs', () => {
+    const intent = {
+      paymentId: PAYMENT_ID,
+      amount: Money.of(1999),
+      returnUrl: 'https://api.jazla.test/return',
+      callbackUrl: 'https://api.jazla.test/v1/webhooks/payments/geidea',
+      lang: 'en',
+    } as const;
+    const refusal = {
+      responseCode: '110',
+      responseMessage: 'Integration error',
+      detailedResponseCode: '078',
+      detailedResponseMessage: 'Example detailed message from Geidea',
+    };
+    const failureLine = () =>
+      logged.find(
+        ([level, , message]) =>
+          level === 'warn' &&
+          (message === 'Geidea call failed' ||
+            message === 'Geidea refused the call'),
+      );
+
+    it.each([
+      ['a 200 with a failure code', json(refusal), 'Geidea call failed'],
+      ['a 400', json(refusal, 400), 'Geidea refused the call'],
+    ])(
+      "logs Geidea's codes and messages for %s, without the request",
+      async (_label, reply, message) => {
+        const { provider } = setUp(reply);
+        await unavailable(provider.createIntent(intent));
+        const line = failureLine();
+        expect(line?.[2]).toBe(message);
+        expect(line?.[1]).toMatchObject({ operation: 'session', ...refusal });
+        expect(line?.[1]).not.toHaveProperty('sentFields');
+        expect(JSON.stringify(line)).not.toContain(SESSION_SIGNATURE);
+        expect(JSON.stringify(line)).not.toContain('callbackUrl');
+      },
+    );
+
+    it('caps a long Geidea message', async () => {
+      const { provider } = setUp(
+        json({ responseCode: '110', responseMessage: 'x'.repeat(1000) }),
+      );
+      await unavailable(provider.createIntent(intent));
+      expect(
+        (failureLine()?.[1] as { responseMessage: string }).responseMessage,
+      ).toHaveLength(300);
+    });
+
+    it.each([
+      ['a 200 with a failure code', json(refusal)],
+      ['a 400', json(refusal, 400)],
+    ])(
+      'with diagnostics on, also logs the sent field names and the non-secret values for %s',
+      async (_label, reply) => {
+        const { provider } = setUpWith(true, reply);
+        await unavailable(provider.createIntent(intent));
+        const line = failureLine();
+        expect(line?.[1]).toMatchObject({
+          ...refusal,
+          sentFields: [
+            'amount',
+            'currency',
+            'timestamp',
+            'merchantReferenceId',
+            'signature',
+            'paymentOperation',
+            'language',
+            'callbackUrl',
+            'returnUrl',
+            'hideWallets',
+          ],
+          sentTimestamp: TIMESTAMP,
+          sentCallbackUrl: intent.callbackUrl,
+          sentReturnUrl: intent.returnUrl,
+          sentCurrency: 'SAR',
+          sentAmount: 19.99,
+        });
+        const text = JSON.stringify(line);
+        expect(text).not.toContain(SESSION_SIGNATURE);
+        expect(text).not.toContain(PUBLIC_KEY);
       },
     );
   });

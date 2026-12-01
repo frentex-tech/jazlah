@@ -9,5 +9,6 @@ export const geideaConfig = registerAs('geidea', () => {
     apiPassword: env.GEIDEA_API_PASSWORD,
     baseUrl: env.GEIDEA_BASE_URL ?? 'https://api.ksamerchant.geidea.net',
     hppBaseUrl: env.GEIDEA_HPP_BASE_URL ?? 'https://www.ksamerchant.geidea.net',
+    sessionDiagnostics: env.GEIDEA_SESSION_DIAGNOSTICS === true,
   };
 });

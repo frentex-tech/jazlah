@@ -18,6 +18,8 @@ GEIDEA_BASE_URL=
 GEIDEA_HPP_BASE_URL=
 ```
 
+While diagnosing a failed session, also set `GEIDEA_SESSION_DIAGNOSTICS=true` (refused in production). The warn line `Geidea call failed` (or `Geidea refused the call`) then lists the field names sent and the sent `timestamp`, `callbackUrl`, `returnUrl`, `currency` and `amount`, next to Geidea's `responseCode`, `responseMessage`, `detailedResponseCode` and `detailedResponseMessage`. Keys and the signature are never logged.
+
 `PAYMENTS_PUBLIC_BASE_URL` builds the callback URL (`/v1/webhooks/payments/geidea`). Geidea only calls an `https` URL it can reach:
 
 - **Staging** (Render, https): callbacks arrive; this is the full test.

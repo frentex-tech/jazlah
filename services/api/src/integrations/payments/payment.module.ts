@@ -20,7 +20,8 @@ function geideaProvider(
   geidea: GeideaConfig,
   payments: PaymentsConfig,
 ): GeideaPaymentProvider | null {
-  const { publicKey, apiPassword, baseUrl, hppBaseUrl } = geidea;
+  const { publicKey, apiPassword, baseUrl, hppBaseUrl, sessionDiagnostics } =
+    geidea;
   if (
     publicKey === undefined ||
     apiPassword === undefined ||
@@ -33,6 +34,7 @@ function geideaProvider(
     apiPassword,
     baseUrl,
     hppBaseUrl,
+    sessionDiagnostics,
     callbackUrl: new URL('/v1/webhooks/payments/geidea', payments.publicBaseUrl)
       .href,
   });

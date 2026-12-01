@@ -308,6 +308,14 @@ export const envSchema = z
       (value) => (value === '' ? undefined : value),
       z.url({ protocol: /^https?$/u }).optional(),
     ),
+    // Development and staging only: a failed Geidea session also logs the request's field
+    // names and its timestamp, URLs, currency and amount (never keys or the signature).
+    GEIDEA_SESSION_DIAGNOSTICS: z
+      .enum(['true', 'false'], { error: 'expected true or false' })
+      .optional()
+      .transform((value) =>
+        value === undefined ? undefined : value === 'true',
+      ),
     // Authentication (src/modules/auth/). The key that signs access tokens (HS256) and
     // its id, which goes in each token's header. Required in production; elsewhere an
     // unset secret is a random value made at startup, so tokens end with the process.
@@ -510,6 +518,16 @@ export const envSchema = z
         code: 'custom',
         path: ['PAYMENT_PROVIDER'],
         message: 'live Geidea requires the payment and refund ledger (#399)',
+      });
+    }
+    if (
+      env.GEIDEA_SESSION_DIAGNOSTICS === true &&
+      env.DEPLOYMENT_ENV === 'production'
+    ) {
+      context.addIssue({
+        code: 'custom',
+        path: ['GEIDEA_SESSION_DIAGNOSTICS'],
+        message: 'Geidea session diagnostics are unavailable in production',
       });
     }
     if (env.PAYMENT_PROVIDER === 'geidea') {

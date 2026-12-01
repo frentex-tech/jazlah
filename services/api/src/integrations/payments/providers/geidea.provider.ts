@@ -35,6 +35,12 @@ export interface GeideaProviderConfig {
   hppBaseUrl: string;
   /** Our webhook route; Geidea posts refund results here too. */
   callbackUrl: string;
+  /**
+   * GEIDEA_SESSION_DIAGNOSTICS (development and staging only): a failed session also logs
+   * the request's field names and its timestamp, callbackUrl, returnUrl, currency and
+   * amount. Never the keys or the signature.
+   */
+  sessionDiagnostics?: boolean;
 }
 
 export type GeideaFetch = (url: string, init: RequestInit) => Promise<Response>;
@@ -205,28 +211,41 @@ export class GeideaPaymentProvider implements PaymentProvider {
   async createIntent(request: CreatePaymentIntent): Promise<PaymentIntent> {
     const amount = request.amount.toSarDecimal();
     const timestamp = geideaTimestamp(this.now());
+    const sent = {
+      amount: Number(amount),
+      currency: 'SAR',
+      timestamp,
+      merchantReferenceId: request.paymentId,
+      signature: signSessionRequest(this.config.apiPassword, {
+        publicKey: this.config.publicKey,
+        amount,
+        currency: 'SAR',
+        merchantReferenceId: request.paymentId,
+        timestamp,
+      }),
+      paymentOperation: 'Pay',
+      language: request.lang,
+      callbackUrl: request.callbackUrl,
+      returnUrl: request.returnUrl,
+      hideWallets: ['apple-pay'],
+    };
+    const diagnostics =
+      this.config.sessionDiagnostics === true
+        ? {
+            sentFields: Object.keys(sent),
+            sentTimestamp: sent.timestamp,
+            sentCallbackUrl: sent.callbackUrl,
+            sentReturnUrl: sent.returnUrl,
+            sentCurrency: sent.currency,
+            sentAmount: sent.amount,
+          }
+        : {};
     const body = await this.call(
       'session',
       'POST',
       '/payment-intent/api/v2/direct/session',
-      {
-        amount: Number(amount),
-        currency: 'SAR',
-        timestamp,
-        merchantReferenceId: request.paymentId,
-        signature: signSessionRequest(this.config.apiPassword, {
-          publicKey: this.config.publicKey,
-          amount,
-          currency: 'SAR',
-          merchantReferenceId: request.paymentId,
-          timestamp,
-        }),
-        paymentOperation: 'Pay',
-        language: request.lang,
-        callbackUrl: request.callbackUrl,
-        returnUrl: request.returnUrl,
-        hideWallets: ['apple-pay'],
-      },
+      sent,
+      diagnostics,
     );
     const parsed = sessionResponse.safeParse(body);
     if (
@@ -234,7 +253,13 @@ export class GeideaPaymentProvider implements PaymentProvider {
       parsed.data.responseCode !== SUCCESS_CODE ||
       !parsed.data.session
     ) {
-      this.fail('session', request.paymentId, 'unexpected response', body);
+      this.fail(
+        'session',
+        request.paymentId,
+        'unexpected response',
+        body,
+        diagnostics,
+      );
     }
     const page = new URL('/hpp/checkout/', this.config.hppBaseUrl).href;
     return {
@@ -426,6 +451,7 @@ export class GeideaPaymentProvider implements PaymentProvider {
     method: 'GET' | 'POST',
     path: string,
     body?: Record<string, unknown>,
+    diagnostics: Record<string, unknown> = {},
   ): Promise<unknown> {
     const credentials = Buffer.from(
       `${this.config.publicKey}:${this.config.apiPassword}`,
@@ -458,7 +484,12 @@ export class GeideaPaymentProvider implements PaymentProvider {
     }
     if (!response.ok) {
       this.logger.warn(
-        { operation, httpStatus: response.status, ...this.codesOf(parsed) },
+        {
+          operation,
+          httpStatus: response.status,
+          ...this.codesOf(parsed),
+          ...diagnostics,
+        },
         'Geidea refused the call',
       );
       throw paymentProviderUnavailable();
@@ -471,26 +502,38 @@ export class GeideaPaymentProvider implements PaymentProvider {
     paymentId: string,
     reason: string,
     body: unknown,
+    diagnostics: Record<string, unknown> = {},
   ): never {
     this.logger.warn(
-      { operation, paymentId, reason, ...this.codesOf(body) },
+      { operation, paymentId, reason, ...this.codesOf(body), ...diagnostics },
       'Geidea call failed',
     );
     throw paymentProviderUnavailable();
   }
 
-  /** Only Geidea's response codes are logged: never payloads, card data or credentials. */
+  /**
+   * Only Geidea's response codes and its own messages are logged (capped): never our
+   * request body, the signature, credentials or card data.
+   */
   private codesOf(body: unknown) {
+    const message = z
+      .string()
+      .nullish()
+      .transform((text) => (text == null ? null : text.slice(0, 300)));
     const codes = z
       .looseObject({
         responseCode: z.string().nullish(),
         detailedResponseCode: z.string().nullish(),
+        responseMessage: message,
+        detailedResponseMessage: message,
       })
       .safeParse(body);
     return codes.success
       ? {
           responseCode: codes.data.responseCode ?? null,
           detailedResponseCode: codes.data.detailedResponseCode ?? null,
+          responseMessage: codes.data.responseMessage ?? null,
+          detailedResponseMessage: codes.data.detailedResponseMessage ?? null,
         }
       : {};
   }
