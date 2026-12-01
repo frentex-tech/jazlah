@@ -28,9 +28,11 @@ export class ReconcileOrderPaymentUseCase {
     @Inject(PAYMENT_REPOSITORY)
     private readonly payments: Pick<PaymentRepository, 'latest'>,
     @Inject(CLOCK) private readonly clock: Clock,
-    private readonly expiry: ExpireOrderUseCase,
+    @Inject(ExpireOrderUseCase)
+    private readonly expiry: Pick<ExpireOrderUseCase, 'execute'>,
     private readonly providers: PaymentProviderService,
-    private readonly apply: ApplyPaymentStatusUseCase,
+    @Inject(ApplyPaymentStatusUseCase)
+    private readonly apply: Pick<ApplyPaymentStatusUseCase, 'execute'>,
   ) {}
 
   async execute(order: Order): Promise<{

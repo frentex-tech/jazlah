@@ -21,8 +21,10 @@ export class ExpireOrderUseCase {
       'latest' | 'lockForWrite' | 'move'
     >,
     @Inject(CLOCK) private readonly clock: Clock,
-    private readonly transactions: TransactionRunner,
-    private readonly transition: TransitionOrderUseCase,
+    @Inject(TransactionRunner)
+    private readonly transactions: Pick<TransactionRunner, 'run'>,
+    @Inject(TransitionOrderUseCase)
+    private readonly transition: Pick<TransitionOrderUseCase, 'execute'>,
   ) {}
 
   execute(id: string, vendorId?: string): Promise<Order | null> {
