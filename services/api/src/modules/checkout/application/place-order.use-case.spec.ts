@@ -250,6 +250,11 @@ function build(setup: Partial<Setup> = {}) {
           : Promise.reject(s.redeemError);
       },
     },
+    { execute: () => Promise.resolve() },
+    { activeProvider: undefined },
+    {
+      create: () => Promise.reject(new Error('Online payment not configured')),
+    },
   );
   return {
     useCase,

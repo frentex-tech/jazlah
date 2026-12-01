@@ -19,6 +19,7 @@ export type LockableTable =
   | 'auth_sessions'
   | 'carts'
   | 'orders'
+  | 'day_capacities'
   | 'coupons';
 
 const WAIT_LIMIT_MS = 10_000;
@@ -70,11 +71,15 @@ export async function holdRowLock(
                   ? await tx.$queryRaw<{ pid: number }[]>`
               SELECT pg_backend_pid() AS pid FROM "orders"
               WHERE "id" = ${id}::uuid FOR UPDATE`
-                  : table === 'coupons'
+                  : table === 'day_capacities'
                     ? await tx.$queryRaw<{ pid: number }[]>`
+              SELECT pg_backend_pid() AS pid FROM "day_capacities"
+              WHERE "id" = ${id}::uuid FOR UPDATE`
+                    : table === 'coupons'
+                      ? await tx.$queryRaw<{ pid: number }[]>`
               SELECT pg_backend_pid() AS pid FROM "coupons"
               WHERE "id" = ${id}::uuid FOR UPDATE`
-                    : await tx.$queryRaw<{ pid: number }[]>`
+                      : await tx.$queryRaw<{ pid: number }[]>`
               SELECT pg_backend_pid() AS pid FROM "product_change_requests"
               WHERE "id" = ${id}::uuid FOR UPDATE`;
       const row = rows[0];

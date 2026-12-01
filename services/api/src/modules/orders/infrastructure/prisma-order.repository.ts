@@ -121,6 +121,43 @@ export class PrismaOrderRepository
     return this.findById(id);
   }
 
+  async lockExpiredForDay(
+    vendorId: string,
+    day: CalendarDate,
+    now: Date,
+  ): Promise<string[]> {
+    const rows = await this.query(
+      () => this.db.client.$queryRaw<{ id: string }[]>`
+      SELECT id FROM orders
+      WHERE vendor_id = ${vendorId}::uuid AND fulfilment_date = ${day}::date
+        AND status = 'pending_payment' AND expires_at < ${now}
+      ORDER BY id FOR UPDATE SKIP LOCKED
+    `,
+    );
+    return rows.map(({ id }) => id);
+  }
+
+  async expiredCapacity(
+    vendorId: string,
+    from: CalendarDate,
+    to: CalendarDate,
+    now: Date,
+  ) {
+    return this.query(
+      () => this.db.client.$queryRaw<
+        { date: CalendarDate; orders: number; carcasses: number }[]
+      >`
+      SELECT to_char(fulfilment_date, 'YYYY-MM-DD') AS date,
+        count(*)::int AS orders, sum(carcasses)::int AS carcasses
+      FROM orders
+      WHERE vendor_id = ${vendorId}::uuid
+        AND fulfilment_date BETWEEN ${from}::date AND ${to}::date
+        AND status = 'pending_payment' AND expires_at < ${now}
+      GROUP BY fulfilment_date
+    `,
+    );
+  }
+
   async transition(change: OrderStatusChange): Promise<Order> {
     const updated = await this.query(() =>
       this.db.client.order.updateMany({

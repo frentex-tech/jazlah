@@ -55,10 +55,17 @@ describe('order state machine', () => {
     ).toEqual(['out_for_delivery', 'returned']);
   });
 
-  it('returns a capacity-release rule only for COD rejection from new', () => {
+  it('releases capacity for COD rejection and for system expiry only', () => {
     const rule = orderTransitionRuleFor('new', 'cancelled', 'pickup', 'admin');
 
     expect(rule?.releaseCapacity).toBe(true);
+    expect(
+      orderTransitionRuleFor('pending_payment', 'cancelled', 'pickup', 'system')
+        ?.releaseCapacity,
+    ).toBe(true);
+    expect(
+      orderTransitionRuleFor('pending_payment', 'cancelled', 'pickup', 'admin'),
+    ).toBeNull();
     expect(
       orderTransitionRuleFor('confirmed', 'preparing', 'pickup', 'admin')
         ?.releaseCapacity,

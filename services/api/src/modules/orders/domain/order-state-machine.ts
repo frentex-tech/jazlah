@@ -6,11 +6,16 @@ import type { OrderTransitionRule } from './order-transition-rule.type';
 /**
  * The Sprint 3 transitions. Keep actor and fulfilment constraints here so the same
  * table controls both a requested transition and `allowedTransitions` in the response.
- * `pending_payment → confirmed` is the state-machine seam for a later payment capture;
- * its webhook is not part of ORD-API-2.
+ * Only the system confirms or expires an order waiting for online payment.
  */
 export const ORDER_TRANSITION_RULES: readonly OrderTransitionRule[] = [
   { from: 'pending_payment', to: 'confirmed', actors: ['system'] },
+  {
+    from: 'pending_payment',
+    to: 'cancelled',
+    actors: ['system'],
+    releaseCapacity: true,
+  },
   { from: 'new', to: 'confirmed', actors: ['system', 'admin', 'vendor'] },
   {
     from: 'new',

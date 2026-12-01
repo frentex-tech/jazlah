@@ -17,7 +17,13 @@ function setUp() {
   return {
     carts,
     settings,
-    useCase: new ListPaymentMethodsUseCase(carts, settings),
+    useCase: new ListPaymentMethodsUseCase(
+      carts,
+      settings,
+      { activeProvider: undefined },
+      { execute: () => Promise.reject(new AppError(ErrorCode.NOT_FOUND)) },
+      { execute: () => Promise.resolve(null) },
+    ),
   };
 }
 

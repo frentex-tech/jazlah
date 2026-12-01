@@ -23,9 +23,10 @@ import { IdempotencyKey } from '@common/decorators/idempotency-key.decorator';
 import { CUSTOMER_AUTH_ERRORS } from '@common/decorators/customer-auth-errors.constants';
 import { IdParamDto } from '@common/dto/id-param.dto';
 import { ErrorCode } from '@common/errors/error-code.enum';
-import { notImplemented } from '@common/errors/not-implemented';
+import { resolveLanguage } from '@common/i18n/resolve-language';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
-import { toOrderResponse } from '@modules/orders';
+import { RetryOrderPaymentUseCase, toOrderResponse } from '@modules/orders';
+import { CheckoutPaymentResponseUseCase } from '../../application/checkout-payment-response.use-case';
 import { ListCheckoutDaysUseCase } from '../../application/list-checkout-days.use-case';
 import { ListPaymentMethodsUseCase } from '../../application/list-payment-methods.use-case';
 import { PlaceOrderUseCase } from '../../application/place-order.use-case';
@@ -41,7 +42,7 @@ import { toPaymentMethodListResponse } from '../to-payment-method-list-response'
 
 /**
  * The days the cart can be fulfilled on (SCH-API-2: the route reads the cart, so it lives
- * here, not in scheduling), paying: the methods, placing the cart as an order in one transaction (ORD-API-1), and paying an unpaid order again (PAY-API-1). It joins the cart, the orders, the payments and the wallet. The days, the cart's payment methods and placing an order (cash on delivery) are live; paying again (`orderId`) and paying answer NOT_IMPLEMENTED (501) until PAY-API-1 lands.
+ * here), the available payment methods, placing an order, and retrying online payment.
  */
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @Controller('customer')
@@ -50,6 +51,8 @@ export class CustomerCheckoutController {
     private readonly listCheckoutDaysUseCase: ListCheckoutDaysUseCase,
     private readonly listPaymentMethodsUseCase: ListPaymentMethodsUseCase,
     private readonly placeOrderUseCase: PlaceOrderUseCase,
+    private readonly retryPayment: RetryOrderPaymentUseCase,
+    private readonly paymentResponse: CheckoutPaymentResponseUseCase,
   ) {}
 
   @Get('checkout/days')
@@ -87,7 +90,7 @@ export class CustomerCheckoutController {
     operationId: 'customerListPaymentMethods',
     summary: 'How I can pay',
     description:
-      'Customer app, checkout payment step (or paying an unpaid order again with `orderId`): the methods for the cart’s (or the order’s) total and kinds, and the wallet balance. NOT_FOUND for an order that is not the customer’s; ORDER_NOT_PAYABLE for one no longer waiting for payment; CART_EMPTY without `orderId` and an empty cart. Sprint 3 lists cash on delivery only, with a wallet balance of 0; paying again with `orderId` answers NOT_IMPLEMENTED until PAY-API-1 lands.',
+      'Lists available methods for the cart, or for an unpaid order when orderId is supplied. Mada and card require a configured provider. Wallet balance is 0. NOT_FOUND for an unknown order and ORDER_NOT_PAYABLE for a closed order.',
   })
   @ApiOkResponse({
     type: PaymentMethodListResponseDto,
@@ -98,7 +101,6 @@ export class CustomerCheckoutController {
     ErrorCode.NOT_FOUND,
     ErrorCode.ORDER_NOT_PAYABLE,
     ErrorCode.CART_EMPTY,
-    ErrorCode.NOT_IMPLEMENTED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...CUSTOMER_AUTH_ERRORS,
   )
@@ -106,11 +108,8 @@ export class CustomerCheckoutController {
     @CurrentUser() user: AuthenticatedUser,
     @Query() query: ListPaymentMethodsQueryDto,
   ): Promise<PaymentMethodListResponseDto> {
-    if (query.orderId !== undefined) {
-      return notImplemented('PAY-API-1', query);
-    }
     return toPaymentMethodListResponse(
-      await this.listPaymentMethodsUseCase.execute(user.userId),
+      await this.listPaymentMethodsUseCase.execute(user.userId, query.orderId),
     );
   }
 
@@ -120,13 +119,13 @@ export class CustomerCheckoutController {
     operationId: 'customerCreateOrderPayment',
     summary: 'Pay an unpaid order again',
     description:
-      'Customer app, after a failed or abandoned payment, while the order is `pending_payment` (see `expiresAt`). One open payment per order: while the latest is still `initiated` with the same method, it is answered again (with its `nextAction`) and nothing new is made; with another method, PAYMENT_IN_PROGRESS (`details.paymentId`) until it ends. An `initiated` payment ends when the provider reports it, or 10 minutes after it started (then `cancelled`, checked when read, so another method can still be chosen before the order expires). `wallet` or a wallet part is taken at once; cash on delivery follows the confirmation setting. ORDER_NOT_PAYABLE: the order is paid, cancelled or expired. PAYMENT_METHOD_NOT_AVAILABLE (`details.method`); WALLET_INSUFFICIENT (`details.balanceHalalas`). NOT_FOUND for another customer’s order. Until PAY-API-1 lands: NOT_IMPLEMENTED.',
+      'Creates or resumes a mada or card attempt for a pending order. A different method while an attempt is open gives PAYMENT_IN_PROGRESS. After 10 minutes the provider is checked before a new attempt. Expired or closed orders give ORDER_NOT_PAYABLE.',
   })
   @ApiHeader({
     name: 'Idempotency-Key',
     required: true,
     description:
-      'A UUID the app makes once per attempt and sends again on a retry of the same attempt: the same key answers the first success again (the body is not compared); a refusal is not kept, so the same key may be sent again after fixing it. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.',
+      'Reuse this UUID with the same body to resume an attempt. A different body gives IDEMPOTENCY_KEY_REUSED. Missing or invalid UUID gives VALIDATION_FAILED.',
     schema: {
       type: 'string',
       format: 'uuid',
@@ -145,16 +144,34 @@ export class CustomerCheckoutController {
     ErrorCode.PAYMENT_METHOD_NOT_AVAILABLE,
     ErrorCode.WALLET_INSUFFICIENT,
     ErrorCode.TRANSACTION_CONFLICT,
-    ErrorCode.NOT_IMPLEMENTED,
+    ErrorCode.IDEMPOTENCY_KEY_REUSED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...CUSTOMER_AUTH_ERRORS,
   )
-  createOrderPayment(
+  async createOrderPayment(
+    @CurrentUser() user: AuthenticatedUser,
     @Param() params: IdParamDto,
-    @Headers('idempotency-key') idempotencyKey: string | undefined,
+    @IdempotencyKey() idempotencyKey: string,
+    @Headers('accept-language') language: string | undefined,
     @Body() body: CreatePaymentDto,
   ): Promise<OrderWithPaymentResponseDto> {
-    return notImplemented('PAY-API-1', params, idempotencyKey, body);
+    const { order, payment, knownStatus, deferSession } =
+      await this.retryPayment.execute(
+        user.userId,
+        params.id,
+        idempotencyKey,
+        body,
+      );
+    return {
+      order: toOrderResponse(order, 'customer', payment),
+      payment: await this.paymentResponse.execute(
+        order,
+        resolveLanguage(language),
+        payment,
+        knownStatus,
+        deferSession,
+      ),
+    };
   }
 
   @Post('orders')
@@ -163,13 +180,13 @@ export class CustomerCheckoutController {
     operationId: 'customerPlaceOrder',
     summary: 'Place my order',
     description:
-      'Customer app, checkout "place order". Checks the cart again, then in one transaction: reserves the day’s capacity, uses the coupon, takes the wallet part, creates the order (`pending_payment`, or `new`/`confirmed` for cash on delivery and wallet only) and its payment attempt, and empties the cart. Open `payment.nextAction.redirectUrl` when it is not null; an unpaid order is cancelled after 15 minutes (`order.expiresAt`), giving back the capacity, the coupon and the wallet part. Refusals send the customer back: to the cart for CART_EMPTY, PRICE_CHANGED and ITEM_UNAVAILABLE (`details.lineIds`), MIN_ORDER_NOT_MET (`details.minOrderHalalas`, `details.remainingHalalas`) and the coupon codes; to the fulfilment step for FULFILMENT_REQUIRED, ADDRESS_NOT_COVERED, DAY_FULL and DAY_NOT_AVAILABLE; to the payment step for PAYMENT_METHOD_NOT_AVAILABLE and WALLET_INSUFFICIENT; to the profile for PROFILE_INCOMPLETE (no full name). ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message). Sprint 3 takes cash on delivery only (`paymentMethod: cod`, no wallet part): another method is PAYMENT_METHOD_NOT_AVAILABLE and a wallet part WALLET_INSUFFICIENT. The order starts `new` and `payment` is null (no payment record for cash). A line that can no longer be ordered, or whose price moved since it was accepted, is ITEM_UNAVAILABLE or PRICE_CHANGED with `details.lineIds`; nothing is charged at a price the customer did not see. IDEMPOTENCY_KEY_REUSED when the key was already used with a different body.',
+      'Checks the cart and reserves the day. Cash on delivery follows the configured confirmation rule. Mada and card create a pending order and return a hosted payment action when available. Unpaid orders expire after 15 minutes. Coupon discounts are included in the order total.',
   })
   @ApiHeader({
     name: 'Idempotency-Key',
     required: true,
     description:
-      'A UUID the app makes once per attempt and sends again on a retry of the same attempt: the same key with the same body answers the first order again (as it is now, whatever the cart is now); the same key with a different body is IDEMPOTENCY_KEY_REUSED. A refusal is not kept, so the same key may be sent again after fixing it. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.',
+      'Reuse this UUID with the same body to resume an attempt. A different body gives IDEMPOTENCY_KEY_REUSED. Missing or invalid UUID gives VALIDATION_FAILED.',
     schema: {
       type: 'string',
       format: 'uuid',
@@ -209,6 +226,7 @@ export class CustomerCheckoutController {
   async placeOrder(
     @CurrentUser() user: AuthenticatedUser,
     @IdempotencyKey() idempotencyKey: string,
+    @Headers('accept-language') language: string | undefined,
     @Body() body: PlaceOrderDto,
   ): Promise<OrderWithPaymentResponseDto> {
     const order = await this.placeOrderUseCase.execute(
@@ -216,6 +234,10 @@ export class CustomerCheckoutController {
       idempotencyKey,
       body,
     );
-    return { order: toOrderResponse(order), payment: null };
+    const payment = await this.paymentResponse.execute(
+      order,
+      resolveLanguage(language),
+    );
+    return { order: toOrderResponse(order, 'customer', payment), payment };
   }
 }

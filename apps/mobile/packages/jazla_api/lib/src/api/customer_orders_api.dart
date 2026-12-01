@@ -20,7 +20,7 @@ class CustomerOrdersApi {
   const CustomerOrdersApi(this._dio);
 
   /// One of my orders
-  /// Customer app, order detail, and the payment result: poll it after the payment page closes (every 2 s, up to 60 s): paid once the status is neither &#x60;pending_payment&#x60; nor &#x60;cancelled&#x60;. Carries the store’s phone and location. Customer cancellation is Sprint 4 (CAN-API-1). Payment timeout and expiry are deferred to a later payment task. NOT_FOUND for another customer’s order.
+  /// Customer order detail and payment result. Pending payments are checked with the provider. Unpaid orders expire after 15 minutes. NOT_FOUND for an unknown order.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.

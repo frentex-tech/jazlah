@@ -69,7 +69,11 @@ export class TransitionOrderUseCase {
           details: { from: order.status, to },
         });
       }
-      if (to === 'cancelled' && (note === null || note.trim().length === 0)) {
+      if (
+        to === 'cancelled' &&
+        actor.type !== 'system' &&
+        (note === null || note.trim().length === 0)
+      ) {
         throw new AppError(ErrorCode.VALIDATION_FAILED, {
           details: [{ field: 'note', constraints: ['isNotEmpty'] }],
         });

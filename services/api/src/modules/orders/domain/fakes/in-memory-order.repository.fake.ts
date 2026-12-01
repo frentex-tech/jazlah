@@ -28,6 +28,49 @@ export class InMemoryOrderRepository
     return Promise.resolve(next);
   }
 
+  lockExpiredForDay(
+    vendorId: string,
+    day: string,
+    now: Date,
+  ): Promise<string[]> {
+    return Promise.resolve(
+      this.saved
+        .filter(
+          (order) =>
+            order.vendorId === vendorId &&
+            order.fulfilmentDate === day &&
+            order.status === 'pending_payment' &&
+            order.expiresAt !== null &&
+            order.expiresAt < now,
+        )
+        .map(({ id }) => id),
+    );
+  }
+
+  expiredCapacity(vendorId: string, from: string, to: string, now: Date) {
+    const counts = new Map<
+      string,
+      { date: string; orders: number; carcasses: number }
+    >();
+    for (const order of this.saved) {
+      const date = order.fulfilmentDate;
+      if (
+        order.vendorId !== vendorId ||
+        date < from ||
+        date > to ||
+        order.status !== 'pending_payment' ||
+        order.expiresAt === null ||
+        order.expiresAt >= now
+      )
+        continue;
+      const count = counts.get(date) ?? { date, orders: 0, carcasses: 0 };
+      count.orders += 1;
+      count.carcasses += order.carcasses;
+      counts.set(date, count);
+    }
+    return Promise.resolve([...counts.values()]);
+  }
+
   create(draft: OrderDraft): Promise<Order> {
     const { request, pricing } = draft;
     const order: Order = {
@@ -39,6 +82,7 @@ export class InMemoryOrderRepository
       vendor: request.vendor,
       commissionBasisPoints: request.commissionBasisPoints,
       status: draft.status,
+      expiresAt: draft.expiresAt,
       savedAddressId: request.savedAddressId,
       cancelReason: null,
       orderType: request.orderType,

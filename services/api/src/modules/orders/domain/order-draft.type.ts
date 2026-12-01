@@ -9,5 +9,6 @@ export type OrderDraft = Readonly<{
   request: NewOrder;
   pricing: PricedOrder;
   status: OrderStatus;
+  expiresAt: Date | null;
   firstEntry: OrderHistoryEntry;
 }>;

@@ -376,7 +376,7 @@ class OrderResponseDto {
 
 
 
-      /// Reserved for the payment-expiry task; null in the COD-only API while that task is deferred.
+      /// The online payment deadline, 15 minutes after placement. Null for cash on delivery.
   @JsonKey(
     
     name: r'expiresAt',

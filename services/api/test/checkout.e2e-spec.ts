@@ -376,7 +376,7 @@ describe('Checkout (e2e)', () => {
       }
     });
 
-    it('is CART_EMPTY for an empty cart, and NOT_IMPLEMENTED to pay an order again', async () => {
+    it('is CART_EMPTY for an empty cart, and NOT_FOUND for an unknown order', async () => {
       const customer = await vendors.customer('pay-empty');
 
       const empty = await catalog.http
@@ -388,10 +388,10 @@ describe('Checkout (e2e)', () => {
           '/v1/customer/checkout/payment-methods?orderId=7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b',
         )
         .set(...bearer(customer))
-        .expect(501);
+        .expect(404);
 
       expect(codeOf(empty.body)).toBe('CART_EMPTY');
-      expect(again.body).toMatchObject({ details: { task: 'PAY-API-1' } });
+      expect(codeOf(again.body)).toBe('NOT_FOUND');
     });
   });
 

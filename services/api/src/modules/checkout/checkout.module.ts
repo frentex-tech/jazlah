@@ -3,6 +3,7 @@ import { CartModule } from '@modules/cart';
 import { CouponsModule } from '@modules/coupons';
 import { CustomersModule } from '@modules/customers';
 import { OrdersModule } from '@modules/orders';
+import { PaymentsModule } from '@modules/payments';
 import { SchedulingModule } from '@modules/scheduling';
 import { SettingsModule } from '@modules/settings';
 import { VendorsModule } from '@modules/vendors';
@@ -10,6 +11,7 @@ import { CustomerCheckoutController } from './api/controllers/customer.controlle
 import { ListCheckoutDaysUseCase } from './application/list-checkout-days.use-case';
 import { ListPaymentMethodsUseCase } from './application/list-payment-methods.use-case';
 import { PlaceOrderUseCase } from './application/place-order.use-case';
+import { CheckoutPaymentResponseUseCase } from './application/checkout-payment-response.use-case';
 import { CHECKOUT_COUPONS } from './domain/ports/checkout-coupons.port';
 import { CHECKOUT_CART_SOURCE } from './domain/ports/checkout-cart-source.port';
 import { CHECKOUT_SCHEDULING } from './domain/ports/checkout-scheduling.port';
@@ -31,6 +33,7 @@ import { SchedulingServiceCheckoutScheduling } from './infrastructure/scheduling
     CouponsModule,
     CustomersModule,
     OrdersModule,
+    PaymentsModule,
     SchedulingModule,
     SettingsModule,
     VendorsModule,
@@ -40,6 +43,7 @@ import { SchedulingServiceCheckoutScheduling } from './infrastructure/scheduling
     ListCheckoutDaysUseCase,
     ListPaymentMethodsUseCase,
     PlaceOrderUseCase,
+    CheckoutPaymentResponseUseCase,
     { provide: CHECKOUT_CART_SOURCE, useClass: GetCartCheckoutCartSource },
     {
       provide: CHECKOUT_SCHEDULING,

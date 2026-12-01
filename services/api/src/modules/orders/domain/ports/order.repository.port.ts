@@ -33,6 +33,19 @@ export interface OrderRepository {
   /** Locks the order row for a transition; a vendor's lookup is scoped to its own store. */
   lockForWrite(id: string, vendorId?: string): Promise<Order | null>;
 
+  lockExpiredForDay(
+    vendorId: string,
+    day: string,
+    now: Date,
+  ): Promise<string[]>;
+
+  expiredCapacity(
+    vendorId: string,
+    from: string,
+    to: string,
+    now: Date,
+  ): Promise<{ date: string; orders: number; carcasses: number }[]>;
+
   /** Updates the status and inserts its one history row at the same timestamp. */
   transition(change: OrderStatusChange): Promise<Order>;
 

@@ -5498,13 +5498,13 @@
         ]
       },
       "post": {
-        "description": "Customer app, checkout \"place order\". Checks the cart again, then in one transaction: reserves the day’s capacity, uses the coupon, takes the wallet part, creates the order (`pending_payment`, or `new`/`confirmed` for cash on delivery and wallet only) and its payment attempt, and empties the cart. Open `payment.nextAction.redirectUrl` when it is not null; an unpaid order is cancelled after 15 minutes (`order.expiresAt`), giving back the capacity, the coupon and the wallet part. Refusals send the customer back: to the cart for CART_EMPTY, PRICE_CHANGED and ITEM_UNAVAILABLE (`details.lineIds`), MIN_ORDER_NOT_MET (`details.minOrderHalalas`, `details.remainingHalalas`) and the coupon codes; to the fulfilment step for FULFILMENT_REQUIRED, ADDRESS_NOT_COVERED, DAY_FULL and DAY_NOT_AVAILABLE; to the payment step for PAYMENT_METHOD_NOT_AVAILABLE and WALLET_INSUFFICIENT; to the profile for PROFILE_INCOMPLETE (no full name). ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message). Sprint 3 takes cash on delivery only (`paymentMethod: cod`, no wallet part): another method is PAYMENT_METHOD_NOT_AVAILABLE and a wallet part WALLET_INSUFFICIENT. The order starts `new` and `payment` is null (no payment record for cash). A line that can no longer be ordered, or whose price moved since it was accepted, is ITEM_UNAVAILABLE or PRICE_CHANGED with `details.lineIds`; nothing is charged at a price the customer did not see. IDEMPOTENCY_KEY_REUSED when the key was already used with a different body.",
+        "description": "Checks the cart and reserves the day. Cash on delivery follows the configured confirmation rule. Mada and card create a pending order and return a hosted payment action when available. Unpaid orders expire after 15 minutes. Coupon discounts are included in the order total.",
         "operationId": "customerPlaceOrder",
         "parameters": [
           {
             "name": "Idempotency-Key",
             "in": "header",
-            "description": "A UUID the app makes once per attempt and sends again on a retry of the same attempt: the same key with the same body answers the first order again (as it is now, whatever the cart is now); the same key with a different body is IDEMPOTENCY_KEY_REUSED. A refusal is not kept, so the same key may be sent again after fixing it. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.",
+            "description": "Reuse this UUID with the same body to resume an attempt. A different body gives IDEMPOTENCY_KEY_REUSED. Missing or invalid UUID gives VALIDATION_FAILED.",
             "required": true,
             "schema": {
               "type": "string",
@@ -5628,7 +5628,7 @@
     },
     "/v1/customer/orders/{id}": {
       "get": {
-        "description": "Customer app, order detail, and the payment result: poll it after the payment page closes (every 2 s, up to 60 s): paid once the status is neither `pending_payment` nor `cancelled`. Carries the store’s phone and location. Customer cancellation is Sprint 4 (CAN-API-1). Payment timeout and expiry are deferred to a later payment task. NOT_FOUND for another customer’s order.",
+        "description": "Customer order detail and payment result. Pending payments are checked with the provider. Unpaid orders expire after 15 minutes. NOT_FOUND for an unknown order.",
         "operationId": "customerGetOrder",
         "parameters": [
           {
@@ -6134,6 +6134,111 @@
         "tags": [
           "Vendor orders"
         ]
+      }
+    },
+    "/v1/webhooks/payments/{provider}": {
+      "post": {
+        "description": "Called by the payment provider. A verified capture confirms its order. A capture on an order already paid or cancelled is refunded in full and alerted. UNAUTHORIZED for a missing or wrong signature; NOT_FOUND for an unknown provider or attempt. The body is the provider’s own.",
+        "operationId": "webhooksReceivePaymentEvent",
+        "parameters": [
+          {
+            "name": "provider",
+            "required": true,
+            "in": "path",
+            "description": "The provider’s name in our configuration, lower case (`fake` on staging).",
+            "schema": {
+              "example": "fake",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The event was recorded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentWebhookAckResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "A payment provider’s event",
+        "tags": [
+          "Webhooks payments"
+        ],
+        "security": []
       }
     },
     "/v1/admin/orders": {
@@ -13545,121 +13650,6 @@
         ]
       }
     },
-    "/v1/webhooks/payments/{provider}": {
-      "post": {
-        "description": "Called by the payment provider, never by the apps. A captured payment confirms its order; a capture on an order already paid or cancelled is refunded in full and alerted. UNAUTHORIZED for a missing or wrong signature (logged as an alert); NOT_FOUND for a provider we do not use. The body is the provider’s own. Until PAY-API-1 lands: NOT_IMPLEMENTED.",
-        "operationId": "webhooksReceivePaymentEvent",
-        "parameters": [
-          {
-            "name": "provider",
-            "required": true,
-            "in": "path",
-            "description": "The provider’s name in our configuration, lower case (`fake` on staging).",
-            "schema": {
-              "example": "fake",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The event was recorded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaymentWebhookAckResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Error. code: VALIDATION_FAILED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Error. code: UNAUTHORIZED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Error. code: NOT_FOUND.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Error. code: TRANSACTION_CONFLICT.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Error. code: RATE_LIMITED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Error. code: SERVICE_UNAVAILABLE.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "A payment provider’s event",
-        "tags": [
-          "Webhooks payments"
-        ],
-        "security": []
-      }
-    },
     "/v1/customer/checkout/days": {
       "get": {
         "description": "Customer app, checkout day picker. Every day of the booking horizon from today (Riyadh), for the cart’s store and kinds of order: the cut-offs and lead days, closed days, the store’s capacity and, for pickup, its hours decide each day. Refetch after changing the method or the address. Unpaid orders past `expiresAt` no longer count against a day. CART_EMPTY for an empty cart; FULFILMENT_NOT_SUPPORTED when the cart’s products do not allow the method. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message).",
@@ -13785,7 +13775,7 @@
     },
     "/v1/customer/checkout/payment-methods": {
       "get": {
-        "description": "Customer app, checkout payment step (or paying an unpaid order again with `orderId`): the methods for the cart’s (or the order’s) total and kinds, and the wallet balance. NOT_FOUND for an order that is not the customer’s; ORDER_NOT_PAYABLE for one no longer waiting for payment; CART_EMPTY without `orderId` and an empty cart. Sprint 3 lists cash on delivery only, with a wallet balance of 0; paying again with `orderId` answers NOT_IMPLEMENTED until PAY-API-1 lands.",
+        "description": "Lists available methods for the cart, or for an unpaid order when orderId is supplied. Mada and card require a configured provider. Wallet balance is 0. NOT_FOUND for an unknown order and ORDER_NOT_PAYABLE for a closed order.",
         "operationId": "customerListPaymentMethods",
         "parameters": [
           {
@@ -13881,16 +13871,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -13915,7 +13895,7 @@
     },
     "/v1/customer/orders/{id}/payments": {
       "post": {
-        "description": "Customer app, after a failed or abandoned payment, while the order is `pending_payment` (see `expiresAt`). One open payment per order: while the latest is still `initiated` with the same method, it is answered again (with its `nextAction`) and nothing new is made; with another method, PAYMENT_IN_PROGRESS (`details.paymentId`) until it ends. An `initiated` payment ends when the provider reports it, or 10 minutes after it started (then `cancelled`, checked when read, so another method can still be chosen before the order expires). `wallet` or a wallet part is taken at once; cash on delivery follows the confirmation setting. ORDER_NOT_PAYABLE: the order is paid, cancelled or expired. PAYMENT_METHOD_NOT_AVAILABLE (`details.method`); WALLET_INSUFFICIENT (`details.balanceHalalas`). NOT_FOUND for another customer’s order. Until PAY-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Creates or resumes a mada or card attempt for a pending order. A different method while an attempt is open gives PAYMENT_IN_PROGRESS. After 10 minutes the provider is checked before a new attempt. Expired or closed orders give ORDER_NOT_PAYABLE.",
         "operationId": "customerCreateOrderPayment",
         "parameters": [
           {
@@ -13932,7 +13912,7 @@
           {
             "name": "Idempotency-Key",
             "in": "header",
-            "description": "A UUID the app makes once per attempt and sends again on a retry of the same attempt: the same key answers the first success again (the body is not compared); a refusal is not kept, so the same key may be sent again after fixing it. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.",
+            "description": "Reuse this UUID with the same body to resume an attempt. A different body gives IDEMPOTENCY_KEY_REUSED. Missing or invalid UUID gives VALIDATION_FAILED.",
             "required": true,
             "schema": {
               "type": "string",
@@ -14013,7 +13993,7 @@
             }
           },
           "422": {
-            "description": "Error. code: PAYMENT_METHOD_NOT_AVAILABLE.",
+            "description": "Error. code: PAYMENT_METHOD_NOT_AVAILABLE, IDEMPOTENCY_KEY_REUSED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14034,16 +14014,6 @@
           },
           "500": {
             "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18530,7 +18500,7 @@
             "type": "string",
             "nullable": true,
             "example": "2026-11-22T10:15:00.000Z",
-            "description": "Reserved for the payment-expiry task; null in the COD-only API while that task is deferred."
+            "description": "The online payment deadline, 15 minutes after placement. Null for cash on delivery."
           },
           "payment": {
             "description": "How it is paid.",
@@ -18616,6 +18586,19 @@
         },
         "required": [
           "to"
+        ]
+      },
+      "PaymentWebhookAckResponseDto": {
+        "type": "object",
+        "properties": {
+          "received": {
+            "type": "boolean",
+            "example": true,
+            "description": "Always true: the event was recorded (a repeat of an event already processed changes nothing)."
+          }
+        },
+        "required": [
+          "received"
         ]
       },
       "VendorCapacityDayResponseDto": {
@@ -22116,19 +22099,6 @@
           "type",
           "amountHalalas",
           "reason"
-        ]
-      },
-      "PaymentWebhookAckResponseDto": {
-        "type": "object",
-        "properties": {
-          "received": {
-            "type": "boolean",
-            "example": true,
-            "description": "Always true: the event was recorded (a repeat of an event already processed changes nothing)."
-          }
-        },
-        "required": [
-          "received"
         ]
       },
       "CheckoutDayResponseDto": {

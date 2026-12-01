@@ -2,6 +2,8 @@ import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { Money } from '@common/money/money';
+import { PaymentProviderService } from '@integrations/payments';
+import { ExpireOrderUseCase, FindCustomerOrderUseCase } from '@modules/orders';
 import type { PaymentMethodOption } from '../domain/payment-method-option.type';
 import { paymentMethodsFor } from '../domain/payment-methods-for';
 import {
@@ -24,21 +26,51 @@ export class ListPaymentMethodsUseCase {
   constructor(
     @Inject(CHECKOUT_CART_SOURCE) private readonly carts: CheckoutCartSource,
     @Inject(CHECKOUT_SETTINGS) private readonly settings: CheckoutSettings,
+    @Inject(PaymentProviderService)
+    private readonly providers: Pick<PaymentProviderService, 'activeProvider'>,
+    @Inject(FindCustomerOrderUseCase)
+    private readonly orders: Pick<FindCustomerOrderUseCase, 'execute'>,
+    @Inject(ExpireOrderUseCase)
+    private readonly expiry: Pick<ExpireOrderUseCase, 'execute'>,
   ) {}
 
-  async execute(userId: string): Promise<
+  async execute(
+    userId: string,
+    orderId?: string,
+  ): Promise<
     Readonly<{
       items: PaymentMethodOption[];
       walletBalance: Money;
       total: Money;
     }>
   > {
+    const online: PaymentMethodOption[] =
+      this.providers.activeProvider === undefined
+        ? []
+        : [
+            { method: 'mada', isAvailable: true, reason: null },
+            { method: 'card', isAvailable: true, reason: null },
+          ];
+    if (orderId !== undefined) {
+      const saved = await this.orders.execute(userId, orderId);
+      const order =
+        saved.status === 'pending_payment'
+          ? await this.expiry.execute(orderId)
+          : saved;
+      if (order?.status !== 'pending_payment')
+        throw new AppError(ErrorCode.ORDER_NOT_PAYABLE);
+      return {
+        items: online,
+        walletBalance: Money.zero(),
+        total: order.total,
+      };
+    }
     const cart = await this.carts.cartOf(userId);
     if (cart.vendorId === null) {
       throw new AppError(ErrorCode.CART_EMPTY);
     }
     return {
-      items: paymentMethodsFor(cart, await this.settings.cod()),
+      items: [...paymentMethodsFor(cart, await this.settings.cod()), ...online],
       walletBalance: Money.zero(),
       total: cart.total,
     };

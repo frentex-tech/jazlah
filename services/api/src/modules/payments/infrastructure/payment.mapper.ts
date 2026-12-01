@@ -1,0 +1,17 @@
+import { Money } from '@common/money/money';
+import type { Payment } from '@infra/database/generated/prisma/client';
+import type { PaymentAttempt } from '../domain/payment-attempt.type';
+
+export function toPaymentAttempt(row: Payment): PaymentAttempt {
+  return {
+    id: row.id,
+    orderId: row.orderId,
+    provider: row.provider,
+    method: row.method,
+    amount: Money.of(Number(row.amountHalalas)),
+    status: row.status,
+    providerRef: row.providerRef,
+    redirectUrl: row.redirectUrl,
+    createdAt: row.createdAt,
+  };
+}

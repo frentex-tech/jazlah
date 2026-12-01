@@ -3,6 +3,7 @@ import { CLOCK } from '@common/time/clock.port';
 import { SystemClock } from '@common/time/system-clock';
 import { AuditModule } from '@infra/audit/audit.module';
 import { SchedulingModule } from '@modules/scheduling';
+import { PaymentsModule } from '@modules/payments';
 import { AdminOrdersController } from './api/controllers/admin.controller';
 import { CustomerOrdersController } from './api/controllers/customer.controller';
 import { VendorOrdersController } from './api/controllers/vendor.controller';
@@ -14,6 +15,18 @@ import { ListAdminOrdersUseCase } from './application/list-admin-orders.use-case
 import { ListCustomerOrdersUseCase } from './application/list-customer-orders.use-case';
 import { ListVendorOrdersUseCase } from './application/list-vendor-orders.use-case';
 import { TransitionOrderUseCase } from './application/transition-order.use-case';
+import { ReadExpiredCapacityUseCase } from './application/read-expired-capacity.use-case';
+import { ExpireOrderUseCase } from './application/expire-order.use-case';
+import { ExpireOrdersForDayUseCase } from './application/expire-orders-for-day.use-case';
+import { EnsurePaymentSessionUseCase } from './application/ensure-payment-session.use-case';
+import { ApplyPaymentStatusUseCase } from './application/apply-payment-status.use-case';
+import { ReconcileOrderPaymentUseCase } from './application/reconcile-order-payment.use-case';
+import { ReceivePaymentWebhookUseCase } from './application/receive-payment-webhook.use-case';
+import { RetryOrderPaymentUseCase } from './application/retry-order-payment.use-case';
+import { PaymentWebhooksController } from './api/controllers/payment-webhook.controller';
+import { FakePaymentPagesController } from './api/controllers/fake-payment-pages.controller';
+import { ReadOrderPaymentUseCase } from './application/read-order-payment.use-case';
+import { ExpireOrderPageUseCase } from './application/expire-order-page.use-case';
 import { PrismaOrderRepository } from './infrastructure/prisma-order.repository';
 import { OrderRealtimeNotifications } from './infrastructure/order-realtime-notifications';
 import { ACTIVE_ORDER_LOOKUP } from './domain/ports/active-order-lookup.port';
@@ -29,10 +42,12 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
   // Through forwardRef: the file imports are circular (scheduling imports settings,
   // which imports ORDER_TYPES from this module's index), and the lazy reference keeps
   // the decorator from capturing a half-evaluated SchedulingModule.
-  imports: [AuditModule, forwardRef(() => SchedulingModule)],
+  imports: [AuditModule, PaymentsModule, forwardRef(() => SchedulingModule)],
   controllers: [
     CustomerOrdersController,
     VendorOrdersController,
+    PaymentWebhooksController,
+    FakePaymentPagesController,
     AdminOrdersController,
   ],
   providers: [
@@ -44,6 +59,16 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
     ListVendorOrdersUseCase,
     ListAdminOrdersUseCase,
     TransitionOrderUseCase,
+    ReadExpiredCapacityUseCase,
+    ExpireOrderUseCase,
+    ExpireOrdersForDayUseCase,
+    EnsurePaymentSessionUseCase,
+    ApplyPaymentStatusUseCase,
+    ReconcileOrderPaymentUseCase,
+    ReceivePaymentWebhookUseCase,
+    ReadOrderPaymentUseCase,
+    ExpireOrderPageUseCase,
+    RetryOrderPaymentUseCase,
     PrismaOrderRepository,
     OrderRealtimeNotifications,
     { provide: ORDER_REPOSITORY, useExisting: PrismaOrderRepository },
@@ -55,6 +80,12 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
     CreateOrderUseCase,
     FindCustomerOrderUseCase,
     TransitionOrderUseCase,
+    ReadExpiredCapacityUseCase,
+    ExpireOrderUseCase,
+    ExpireOrdersForDayUseCase,
+    EnsurePaymentSessionUseCase,
+    ReconcileOrderPaymentUseCase,
+    RetryOrderPaymentUseCase,
     ORDER_ADDRESS_USAGE,
     ACTIVE_ORDER_LOOKUP,
   ],
