@@ -95,12 +95,13 @@ export async function publishedVendorProduct(
   kit: CatalogKit,
 ): Promise<ProductView> {
   const draft = await vendorDraft(kit);
-  await kit.submitProduct.execute({
+  const submitted = await kit.submitProduct.execute({
     vendorId: VENDOR,
     productId: draft.product.id,
   });
   return kit.approveProduct.execute({
     reviewerId: ADMIN,
     productId: draft.product.id,
+    reviewedSubmittedAt: submitted.product.submittedAt as Date,
   });
 }

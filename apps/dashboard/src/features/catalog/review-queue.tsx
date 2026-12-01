@@ -301,9 +301,13 @@ function ReviewDialog({ item, pending, lists, onClose, onDecided, onStale, onDen
     const r = reason.trim();
     if (action === 'reject' && (r.length === 0 || r.length > 500)) return setError(t(r.length ? 'tooLong' : 'required'));
     const url = item.changeRequestId ? `${BASE}/change-requests/${item.changeRequestId}/${action}` : `${BASE}/products/${item.productId}/${action}`;
+    // A product is decided as submitted: the `submittedAt` this dialog loaded, so a resubmission since is refused (stale).
+    const submittedAt = product?.submittedAt;
+    if (!item.changeRequestId && !submittedAt) return onStale();
     setBusy(action);
     try {
-      await panelFetch('admin', url, { method: 'POST', ...(action === 'reject' && { body: JSON.stringify({ reason: r }) }) });
+      const body = item.changeRequestId ? (action === 'reject' ? { reason: r } : null) : { submittedAt, ...(action === 'reject' && { reason: r }) };
+      await panelFetch('admin', url, { method: 'POST', ...(body && { body: JSON.stringify(body) }) });
       onDecided(item, t(action === 'approve' ? 'approved' : 'rejected', { name }));
     } catch (e) {
       const code = e instanceof ApiError ? e.code : '';

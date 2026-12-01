@@ -9925,7 +9925,7 @@
     },
     "/v1/admin/products/{id}/approve": {
       "post": {
-        "description": "Admin dashboard, review queue. Moves a `pending_review` product to `published`: customers see it at once if it is available, its vendor active and its category active. Later content edits by the vendor go through change requests. Recorded in the audit log. No body. Errors: PRODUCT_NOT_EDITABLE when the product is not under review, also when another admin decided first (`details.status`; reload the queue); NOT_FOUND for an unknown id.",
+        "description": "Admin dashboard, review queue. Moves a `pending_review` product to `published`: customers see it at once if it is available, its vendor active and its category active. Later content edits by the vendor go through change requests. Recorded in the audit log. Body: the `submittedAt` the admin reviewed (from the review queue item or the product). Errors: PRODUCT_CHANGE_REQUEST_SUPERSEDED when the vendor has submitted the product again since that `submittedAt` (reload: the new submission is in the queue); PRODUCT_NOT_EDITABLE when the product is not under review, also when another admin decided first (`details.status`; reload the queue); NOT_FOUND for an unknown id.",
         "operationId": "adminApproveProduct",
         "parameters": [
           {
@@ -9940,6 +9940,16 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewedSubmissionDto"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "The product, now `published`.",
@@ -9992,7 +10002,7 @@
             }
           },
           "409": {
-            "description": "Error. code: PRODUCT_NOT_EDITABLE, TRANSACTION_CONFLICT.",
+            "description": "Error. code: PRODUCT_CHANGE_REQUEST_SUPERSEDED, PRODUCT_NOT_EDITABLE, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10045,7 +10055,7 @@
     },
     "/v1/admin/products/{id}/reject": {
       "post": {
-        "description": "Admin dashboard, review queue. Moves a `pending_review` product to `rejected` with the reason the vendor reads on the product (`rejectionReason`); the vendor edits it and submits it again. Recorded in the audit log. Errors: PRODUCT_NOT_EDITABLE when the product is not under review, also when another admin decided first (`details.status`; reload the queue); NOT_FOUND for an unknown id.",
+        "description": "Admin dashboard, review queue. Moves a `pending_review` product to `rejected` with the reason the vendor reads on the product (`rejectionReason`); the vendor edits it and submits it again. Body: the `submittedAt` the admin reviewed, and the reason. Recorded in the audit log. Errors: PRODUCT_CHANGE_REQUEST_SUPERSEDED when the vendor has submitted the product again since that `submittedAt` (reload: the new submission is in the queue); PRODUCT_NOT_EDITABLE when the product is not under review, also when another admin decided first (`details.status`; reload the queue); NOT_FOUND for an unknown id.",
         "operationId": "adminRejectProduct",
         "parameters": [
           {
@@ -10065,7 +10075,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ReasonDto"
+                "$ref": "#/components/schemas/RejectProductDto"
               }
             }
           }
@@ -10122,7 +10132,7 @@
             }
           },
           "409": {
-            "description": "Error. code: PRODUCT_NOT_EDITABLE, TRANSACTION_CONFLICT.",
+            "description": "Error. code: PRODUCT_CHANGE_REQUEST_SUPERSEDED, PRODUCT_NOT_EDITABLE, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -20595,6 +20605,42 @@
         "required": [
           "items",
           "nextCursor"
+        ]
+      },
+      "ReviewedSubmissionDto": {
+        "type": "object",
+        "properties": {
+          "submittedAt": {
+            "type": "string",
+            "description": "The `submittedAt` of the product as the admin reviewed it (ISO 8601, as returned). If the vendor has submitted the product again since, the decision is refused with PRODUCT_CHANGE_REQUEST_SUPERSEDED: reload and review the new submission.",
+            "format": "date-time",
+            "example": "2026-11-30T10:15:00.000Z"
+          }
+        },
+        "required": [
+          "submittedAt"
+        ]
+      },
+      "RejectProductDto": {
+        "type": "object",
+        "properties": {
+          "submittedAt": {
+            "type": "string",
+            "description": "The `submittedAt` of the product as the admin reviewed it (ISO 8601, as returned). If the vendor has submitted the product again since, the decision is refused with PRODUCT_CHANGE_REQUEST_SUPERSEDED: reload and review the new submission.",
+            "format": "date-time",
+            "example": "2026-11-30T10:15:00.000Z"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why, in the words of the admin, 1 to 500 characters; trimmed. Shown to the vendor on the product, so write it for them.",
+            "minLength": 1,
+            "maxLength": 500,
+            "example": "الصورة غير واضحة"
+          }
+        },
+        "required": [
+          "submittedAt",
+          "reason"
         ]
       },
       "ReviewQueueItemResponseDto": {

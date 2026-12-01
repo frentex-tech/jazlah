@@ -31,8 +31,8 @@ export interface AdminCatalogBackend {
   confirmUpload(token: string, lang: string, id: string): R<MediaFile>;
   // The review queue (CAT-DSH-2): new products and edits of published ones in one list, with the count of the side nav.
   reviewQueue(token: string, lang: string, query: ReviewQuery): R<ReviewPage>;
-  approve(token: string, lang: string, id: string): R<Product>;
-  reject(token: string, lang: string, id: string, reason: string): R<Product>;
+  approve(token: string, lang: string, id: string, submittedAt: string): R<Product>;
+  reject(token: string, lang: string, id: string, submittedAt: string, reason: string): R<Product>;
   approveChange(token: string, lang: string, id: string): R<Product>;
   rejectChange(token: string, lang: string, id: string, reason: string): R<null>;
 }
@@ -60,8 +60,9 @@ function apiBackend(): AdminCatalogBackend {
     setPrices: (token, lang, x, body) => call(api.PATCH('/v1/admin/products/{id}/prices', { params: id(x), body, headers: headers(token, lang) })),
     requestUpload: (token, lang, body) => call(api.POST('/v1/admin/media/uploads', { body, headers: headers(token, lang) })),
     confirmUpload: (token, lang, x) => call(api.POST('/v1/admin/media/{id}/confirm', { params: id(x), headers: headers(token, lang) })),
-    approve: (token, lang, x) => call(api.POST('/v1/admin/products/{id}/approve', { params: id(x), headers: headers(token, lang) })),
-    reject: (token, lang, x, reason) => call(api.POST('/v1/admin/products/{id}/reject', { params: id(x), body: { reason }, headers: headers(token, lang) })),
+    approve: (token, lang, x, submittedAt) => call(api.POST('/v1/admin/products/{id}/approve', { params: id(x), body: { submittedAt }, headers: headers(token, lang) })),
+    reject: (token, lang, x, submittedAt, reason) =>
+      call(api.POST('/v1/admin/products/{id}/reject', { params: id(x), body: { submittedAt, reason }, headers: headers(token, lang) })),
     reviewQueue: (token, lang, query) => call(api.GET('/v1/admin/review-queue', { params: { query }, headers: headers(token, lang) })),
     approveChange: (token, lang, x) => call(api.POST('/v1/admin/product-change-requests/{id}/approve', { params: id(x), headers: headers(token, lang) })),
     rejectChange: (token, lang, x, reason) =>

@@ -13,6 +13,7 @@ import {
   type ProductRepository,
 } from '../domain/ports/product.repository.port';
 import { ProductStatusMachine } from '../domain/product-status.state-machine';
+import { assertReviewedSubmission } from './assert-reviewed-submission';
 import { lockProduct } from './lock-product';
 import type { ProductView } from './product-view.type';
 import { toProductView } from './to-product-view';
@@ -20,7 +21,9 @@ import { toProductView } from './to-product-view';
 /**
  * An admin rejects a product under review with a reason the vendor sees; the vendor
  * edits it and submits again. NOT_FOUND for an unknown product; PRODUCT_NOT_EDITABLE
- * unless it is under review. One transaction: the move and its audit entry.
+ * unless it is under review; PRODUCT_CHANGE_REQUEST_SUPERSEDED when the vendor has
+ * submitted it again since the submission the admin reviewed (assertReviewedSubmission,
+ * under the product lock). One transaction: the move and its audit entry.
  */
 @Injectable()
 export class RejectProductUseCase {
@@ -34,11 +37,17 @@ export class RejectProductUseCase {
   ) {}
 
   async execute(
-    input: Readonly<{ reviewerId: string; productId: string; reason: string }>,
+    input: Readonly<{
+      reviewerId: string;
+      productId: string;
+      reviewedSubmittedAt: Date;
+      reason: string;
+    }>,
   ): Promise<ProductView> {
     const product = await this.transactions.run(async () => {
       const live = await lockProduct(input.productId, null, this.products);
       ProductStatusMachine.assertCanMove(live.status, 'rejected');
+      assertReviewedSubmission(live, input.reviewedSubmittedAt);
       const moved = await this.products.transition(live.id, live.status, {
         to: 'rejected',
         reviewerId: input.reviewerId,

@@ -28,13 +28,14 @@ describe('SubmitProductUseCase', () => {
     const kit = buildCatalogUseCases();
     seedCatalog(kit);
     const draft = await vendorDraft(kit);
-    await kit.submitProduct.execute({
+    const submitted = await kit.submitProduct.execute({
       vendorId: VENDOR,
       productId: draft.product.id,
     });
     await kit.rejectProduct.execute({
       reviewerId: ADMIN,
       productId: draft.product.id,
+      reviewedSubmittedAt: submitted.product.submittedAt as Date,
       reason: 'Blurry photo',
     });
 
@@ -89,7 +90,7 @@ describe('SubmitProductUseCase', () => {
         vendorId: VENDOR,
         productId: draft.product.id,
       });
-    await submit();
+    const submitted = await submit();
 
     await expect(submit()).rejects.toMatchObject({
       code: ErrorCode.PRODUCT_NOT_EDITABLE,
@@ -97,6 +98,7 @@ describe('SubmitProductUseCase', () => {
     await kit.approveProduct.execute({
       reviewerId: ADMIN,
       productId: draft.product.id,
+      reviewedSubmittedAt: submitted.product.submittedAt as Date,
     });
     await expect(submit()).rejects.toMatchObject({
       code: ErrorCode.PRODUCT_NOT_EDITABLE,
