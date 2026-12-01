@@ -70,6 +70,8 @@ src/
                               environment prints its problems and exits with code 1
   create-admin.ts             pnpm admin:create <phone>: grants admin access (create-admin.module.ts)
   create-platform-vendor.ts   pnpm vendor:create-platform: creates the platform vendor (create-platform-vendor.module.ts)
+  geidea-refund-check.ts      pnpm payments:geidea-refund-check <paymentId>: sandbox-only Geidea refund check, refuses
+                              production (geidea-refund-check.module.ts; docs/geidea-sandbox.md)
   app.module.ts               imports config, logger, database, redis, queue, event bus, rate limit, auth (after
                               rate limit: guard order), health, media, vendors, catalog, customers, coverage, settings,
                               scheduling, cart, coupons, wallet, payments, orders, checkout, stories, dashboard;

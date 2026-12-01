@@ -55,16 +55,40 @@ After paying, the browser goes to `returnUrl` (`/v1/webhooks/payments/geidea/ret
 GET /v1/customer/orders/<orderId>
 ```
 
-Expect `status: "confirmed"` for a paid card (`cancelled` only if 15 minutes passed first; then a late capture is refunded, step 5). A declined card leaves the order `pending_payment` until it is paid again (`POST /v1/customer/orders/<id>/payments`) or expires. In the database, `payments.status` is `captured` and `payment_events` holds one row per callback (staging).
+Expect `status: "confirmed"` for a paid card. A declined card leaves the order `pending_payment` until it is paid again (`POST /v1/customer/orders/<id>/payments`) or expires. In the database, `payments.status` is `captured` and `payment_events` holds one row per callback (staging).
 
 What to note for Geidea and DECISIONS.md: the real callback body (field names and casing), the `timestamp` format Geidea accepts, the `status` / `detailedStatus` values seen, and whether the callback signature verified. A callback refused with 401 in the logs (`Rejected payment webhook signature`) means the body or signature assumption is wrong.
 
 ## 5. Refund
 
-JAZLA refunds automatically only a late capture (an order already cancelled or paid by another attempt). To exercise it:
+JAZLA refunds automatically only a late capture: a payment captured on an order that is already cancelled or already paid. That cannot be staged by hand: the Geidea session and our order both expire after 15 minutes, so the page cannot be paid after the order expires, and the app blocks a second attempt while one is open. The automated proof of that path is the e2e test `test/geidea-payments.e2e-spec.ts` ("refunds a late capture once and takes the refund callback without changing the order"), against a local Geidea stub.
 
-1. Place a card order and open the hosted page, but wait until the order is past `expiresAt` (15 minutes), then pay.
-2. The callback (or the next read) finds the capture on a cancelled order: the order stays `cancelled`, a `refunds` row goes `pending` → `refunded`, and the audit log has `payments.payment.late_captured`.
-3. In the Geidea merchant portal the order shows as refunded. Geidea then posts a refund callback; it must answer 200 and change nothing.
+On the sandbox, check the refund call itself with the dev-only script. It refunds one captured attempt in full through the payment port, the same `refund` call a late capture makes, and prints Geidea's answer. It changes nothing in the database (the attempt stays `captured`), and it refuses to run when `DEPLOYMENT_ENV=production`.
 
-A refund for any other reason is not built yet (Sprint 4); do it from the Geidea merchant portal and expect JAZLA to log "Geidea reports a partial refund made outside JAZLA" for a partial one.
+1. Take a payment you captured in step 3, for example the Visa one. Its ID is `payment.id` in the place-order response, or:
+
+   ```
+   SELECT id, status, amount_halalas FROM payments WHERE provider = 'geidea' ORDER BY created_at DESC;
+   ```
+
+2. Refund it:
+
+   ```
+   pnpm payments:geidea-refund-check <paymentId>
+   ```
+
+   Expected output (one line):
+
+   ```
+   {"paymentId":"<paymentId>","amount":"<SAR amount>","geideaOrderId":"<Geidea order ID>","status":"refunded"}
+   ```
+
+   The script asked Geidea for the attempt's orders first, found the paid one and sent the refund for the full amount. The merchant portal now shows that order as refunded.
+
+3. Run the same command again. The output is the same line, but no refund was sent: Geidea already reports the amount refunded (`totalRefundedAmount`), so the provider answers "refunded" without calling the Refund API. This is the query-first rule that stands in for the idempotency key Geidea lacks. To confirm, the merchant portal shows a single refund on the order.
+
+4. On staging, Geidea also posts a refund callback to the webhook. It must be answered 200 and change nothing (the order stays `confirmed`). Note its body and `detailedStatus` (DECISIONS.md assumes `Refunded`).
+
+A failure prints `Refund failed: SERVICE_UNAVAILABLE` after the warn or error log: `Geidea refund found no paid order` means the payment was never captured at Geidea; `Geidea refused the call` gives Geidea's response codes.
+
+A refund for any other business reason is not built yet (Sprint 4). A partial refund made in the merchant portal is reported on the next status check as "Geidea reports a partial refund made outside JAZLA".
