@@ -51,7 +51,7 @@ class RequestCustomerUploadDto {
 
 
 
-      /// Why the file is uploaded: decides the accepted types, the size limit and who can read the file. Accepted here:  - `vendor.document`: application/pdf, image/jpeg, image/png; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API). - `stories.media`: image/jpeg, image/png, image/webp, video/mp4; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).
+      /// Why the file is uploaded: decides the accepted types, the size limit and who can read the file. Accepted here:  - `vendor.document`: application/pdf, image/jpeg, image/png; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API). - `stories.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).
   @JsonKey(
     
     name: r'purpose',
@@ -90,15 +90,15 @@ class RequestCustomerUploadDto {
 
 }
 
-/// Why the file is uploaded: decides the accepted types, the size limit and who can read the file. Accepted here:  - `vendor.document`: application/pdf, image/jpeg, image/png; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API). - `stories.media`: image/jpeg, image/png, image/webp, video/mp4; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).
+/// Why the file is uploaded: decides the accepted types, the size limit and who can read the file. Accepted here:  - `vendor.document`: application/pdf, image/jpeg, image/png; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API). - `stories.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).
 enum RequestCustomerUploadDtoPurposeEnum {
-    /// Why the file is uploaded: decides the accepted types, the size limit and who can read the file. Accepted here:  - `vendor.document`: application/pdf, image/jpeg, image/png; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API). - `stories.media`: image/jpeg, image/png, image/webp, video/mp4; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).
+    /// Why the file is uploaded: decides the accepted types, the size limit and who can read the file. Accepted here:  - `vendor.document`: application/pdf, image/jpeg, image/png; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API). - `stories.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).
 @JsonValue(r'vendor.document')
 vendorPeriodDocument(r'vendor.document'),
-    /// Why the file is uploaded: decides the accepted types, the size limit and who can read the file. Accepted here:  - `vendor.document`: application/pdf, image/jpeg, image/png; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API). - `stories.media`: image/jpeg, image/png, image/webp, video/mp4; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).
+    /// Why the file is uploaded: decides the accepted types, the size limit and who can read the file. Accepted here:  - `vendor.document`: application/pdf, image/jpeg, image/png; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API). - `stories.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).
 @JsonValue(r'stories.media')
 storiesPeriodMedia(r'stories.media'),
-    /// Why the file is uploaded: decides the accepted types, the size limit and who can read the file. Accepted here:  - `vendor.document`: application/pdf, image/jpeg, image/png; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API). - `stories.media`: image/jpeg, image/png, image/webp, video/mp4; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).
+    /// Why the file is uploaded: decides the accepted types, the size limit and who can read the file. Accepted here:  - `vendor.document`: application/pdf, image/jpeg, image/png; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API). - `stories.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).
 @JsonValue(r'unknown_default_open_api')
 unknownDefaultOpenApi(r'unknown_default_open_api');
 
