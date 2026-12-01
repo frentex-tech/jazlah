@@ -43,6 +43,7 @@ describe('Stories (e2e)', () => {
   let catalog: CatalogJourney;
   let checkout: CheckoutSteps;
   let admin: TestUser;
+  let vendorOwner: TestUser;
   let vendorId: string;
   let options: CatalogOptions;
   let productId: string;
@@ -62,6 +63,7 @@ describe('Stories (e2e)', () => {
     checkout = new CheckoutSteps(vendors, catalog);
     const vendor = await vendors.approvedVendor('stories-vendor');
     admin = vendor.admin;
+    vendorOwner = vendor.owner;
     vendorId = vendor.vendorId;
     options = await catalog.options(admin);
     productId = await catalog.published(vendor.owner, admin, options);
@@ -357,6 +359,26 @@ describe('Stories (e2e)', () => {
     await catalog.http
       .post(`/v1/admin/stories/${UNKNOWN_ID}/approve`)
       .set(...bearer(customer))
+      .expect(403);
+    // A vendor, even the owner of the story's store, is not an admin: 403 before the
+    // story is looked up (an unknown id would be 404 for an admin).
+    for (const verb of ['approve', 'reject'] as const) {
+      const refused = await catalog.http
+        .post(`/v1/admin/stories/${UNKNOWN_ID}/${verb}`)
+        .set(...bearer(vendorOwner))
+        .send(verb === 'reject' ? { reason: 'لا' } : {})
+        .expect(403);
+      expect(codeOf(refused.body)).toBe('FORBIDDEN');
+    }
+    const customerReject = await catalog.http
+      .post(`/v1/admin/stories/${UNKNOWN_ID}/reject`)
+      .set(...bearer(customer))
+      .send({ reason: 'لا' })
+      .expect(403);
+    expect(codeOf(customerReject.body)).toBe('FORBIDDEN');
+    await catalog.http
+      .get('/v1/admin/stories')
+      .set(...bearer(vendorOwner))
       .expect(403);
     await catalog.http
       .get('/v1/customer/stories')

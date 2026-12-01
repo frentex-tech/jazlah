@@ -25,6 +25,7 @@ describe('detectContentType', () => {
     ['application/pdf', PDF],
     ['video/mp4', MP4],
     ['video/mp4', bytes(0x00, 0x00, 0x00, 0x18, 'ftypmp42', 0x00)],
+    ['video/quicktime', bytes(0x00, 0x00, 0x00, 0x14, 'ftypqt  ', 0x00)],
   ])('recognises %s from its signature', (expected, header) => {
     expect(detectContentType(header)).toBe(expected);
   });
@@ -43,9 +44,14 @@ describe('detectContentType', () => {
     ).toBeNull();
   });
 
-  it('does not recognise a QuickTime movie or a HEIF photo as MP4', () => {
-    expect(detectContentType(bytes(0, 0, 0, 0x14, 'ftypqt  '))).toBeNull();
+  it('tells a QuickTime movie from an MP4, and recognises neither a HEIF photo nor 3GP', () => {
+    expect(detectContentType(bytes(0, 0, 0, 0x14, 'ftypqt  '))).toBe(
+      'video/quicktime',
+    );
     expect(detectContentType(bytes(0, 0, 0, 0x18, 'ftypheic'))).toBeNull();
+    expect(detectContentType(bytes(0, 0, 0, 0x14, 'ftyp3gp4'))).toBeNull();
+    expect(detectContentType(bytes(0, 0, 0, 0x14, 'ftyp3g2a'))).toBeNull();
+    expect(detectContentType(bytes(0, 0, 0, 0x14, 'ftypqt'))).toBeNull();
   });
 
   it('does not recognise a Linux executable', () => {

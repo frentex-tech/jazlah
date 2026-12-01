@@ -50,6 +50,14 @@ const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 const PDF = [0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x37];
 /** A Windows executable ("MZ") renamed to .jpg. */
 const EXE = [0x4d, 0x5a, 0x90, 0x00, 0x03, 0x00];
+/** An ISO base media start: box size, `ftyp`, then the major brand. */
+const ftyp = (brand: string): number[] => [
+  0x00,
+  0x00,
+  0x00,
+  0x14,
+  ...[...`ftyp${brand}`].map((character) => character.charCodeAt(0)),
+];
 
 /**
  * The service as production builds it (no cleanup scope), or limited to `scope`. The
@@ -87,7 +95,11 @@ async function uploaded(
   context: Context,
   bytes: Uint8Array,
   options: {
-    purpose?: 'catalog.product-image' | 'vendor.document' | 'vendor.logo';
+    purpose?:
+      | 'catalog.product-image'
+      | 'stories.media'
+      | 'vendor.document'
+      | 'vendor.logo';
     contentType?: string;
     ownerId?: string;
   } = {},
@@ -399,6 +411,51 @@ describe('MediaService', () => {
         expect(error.details).toEqual({ reason });
         expect(context.storage.objectLocations()).toEqual([]);
       }
+    });
+
+    it('makes an iPhone QuickTime movie a ready story file, and an MP4 too', async () => {
+      const context = setup();
+      for (const [brand, contentType] of [
+        ['qt  ', 'video/quicktime'],
+        ['isom', 'video/mp4'],
+      ] as const) {
+        const { mediaId } = await uploaded(context, file(ftyp(brand)), {
+          purpose: 'stories.media',
+          contentType,
+        });
+
+        await expect(
+          context.service.confirmUpload(mediaId),
+        ).resolves.toMatchObject({ status: 'ready', contentType });
+      }
+    });
+
+    it('rejects a 3GP movie for a story, declared as MP4 or as QuickTime', async () => {
+      const context = setup();
+      for (const contentType of ['video/mp4', 'video/quicktime'] as const) {
+        const { mediaId } = await uploaded(context, file(ftyp('3gp4')), {
+          purpose: 'stories.media',
+          contentType,
+        });
+
+        const error = await errorOf(context.service.confirmUpload(mediaId));
+
+        expect(error.code).toBe(ErrorCode.MEDIA_UPLOAD_REJECTED);
+        expect(error.details).toEqual({ reason: 'TYPE_NOT_ALLOWED' });
+      }
+    });
+
+    it('refuses a QuickTime upload for any other purpose when it is requested', async () => {
+      const context = setup();
+
+      const error = await errorOf(
+        context.service.requestUpload({
+          purpose: 'catalog.product-image',
+          contentType: 'video/quicktime',
+        }),
+      );
+
+      expect(error.code).toBe(ErrorCode.MEDIA_CONTENT_TYPE_NOT_ALLOWED);
     });
 
     it('is idempotent for a rejection too', async () => {

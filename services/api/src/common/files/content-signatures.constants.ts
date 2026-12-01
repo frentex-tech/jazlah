@@ -11,7 +11,10 @@ const ascii = (text: string): number[] =>
  * - PDF: the header `%PDF-` at 0 (ISO 32000-1, 7.5.2).
  * - MP4: an ISO base media file, its first box `ftyp` at 4 with an MP4 major brand at 8
  *   (ISO/IEC 14496-12, 4.3; the brands phones and encoders write). A QuickTime `.mov`
- *   (`qt  `) or HEIF photo (`heic`) is not recognised.
+ *   or HEIF photo (`heic`) is not recognised, nor is 3GP (`3gp4`, `3g2a`: refused).
+ * - QuickTime: the same `ftyp` box with the brand `qt  ` (an iPhone `.mov`, Apple's
+ *   QuickTime File Format specification). Recognised everywhere, accepted only by the
+ *   purposes that list `video/quicktime` (UPLOAD_PURPOSES: `stories.media`).
  */
 export const CONTENT_SIGNATURES: readonly ContentSignature[] = [
   {
@@ -52,6 +55,13 @@ export const CONTENT_SIGNATURES: readonly ContentSignature[] = [
       { offset: 8, bytes: ascii(brand) },
     ],
   })),
+  {
+    contentType: 'video/quicktime',
+    parts: [
+      { offset: 4, bytes: ascii('ftyp') },
+      { offset: 8, bytes: ascii('qt  ') },
+    ],
+  },
 ];
 
 /** How many leading bytes `detectContentType` needs: the end of the longest signature. */
