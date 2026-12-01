@@ -287,6 +287,27 @@ export const envSchema = z
       (value) => (value === '' ? undefined : value),
       z.url({ protocol: /^https?$/u }).optional(),
     ),
+    // Geidea Checkout v2 (src/integrations/payments/providers/geidea.provider.ts). The
+    // merchant public key and API password: required when PAYMENT_PROVIDER is geidea.
+    // When both are set the provider is registered even if PAYMENT_PROVIDER moved away,
+    // so attempts already taken by Geidea can still be checked and refunded. The two
+    // URLs default to the KSA environment (src/config/geidea.config.ts).
+    GEIDEA_PUBLIC_KEY: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.string().min(1).optional(),
+    ),
+    GEIDEA_API_PASSWORD: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.string().min(1).optional(),
+    ),
+    GEIDEA_BASE_URL: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.url({ protocol: /^https?$/u }).optional(),
+    ),
+    GEIDEA_HPP_BASE_URL: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.url({ protocol: /^https?$/u }).optional(),
+    ),
     // Authentication (src/modules/auth/). The key that signs access tokens (HS256) and
     // its id, which goes in each token's header. Required in production; elsewhere an
     // unset secret is a random value made at startup, so tokens end with the process.
@@ -481,15 +502,30 @@ export const envSchema = z
   })
   .superRefine((env, context) => {
     const smsProviders = env.SMS_PROVIDERS ?? [];
-    if (env.PAYMENT_PROVIDER === 'geidea') {
+    if (
+      env.PAYMENT_PROVIDER === 'geidea' &&
+      env.DEPLOYMENT_ENV === 'production'
+    ) {
       context.addIssue({
         code: 'custom',
         path: ['PAYMENT_PROVIDER'],
-        message:
-          env.DEPLOYMENT_ENV === 'production'
-            ? 'live Geidea requires the payment and refund ledger (#399)'
-            : 'Geidea is unavailable until its provider is implemented (#77)',
+        message: 'live Geidea requires the payment and refund ledger (#399)',
       });
+    }
+    if (env.PAYMENT_PROVIDER === 'geidea') {
+      for (const key of [
+        'GEIDEA_PUBLIC_KEY',
+        'GEIDEA_API_PASSWORD',
+        'PAYMENTS_PUBLIC_BASE_URL',
+      ] as const) {
+        if (env[key] === undefined) {
+          context.addIssue({
+            code: 'custom',
+            path: [key],
+            message: 'required when PAYMENT_PROVIDER is geidea',
+          });
+        }
+      }
     }
     if (
       env.PAYMENT_PROVIDER === 'fake' &&

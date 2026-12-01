@@ -11,6 +11,7 @@ import { rateLimitConfig } from './rate-limit.config';
 import { redisConfig } from './redis.config';
 import { smsConfig } from './sms.config';
 import { paymentsConfig } from './payments.config';
+import { geideaConfig } from './geidea.config';
 import { storageConfig } from './storage.config';
 import { vendorsConfig } from './vendors.config';
 
@@ -36,6 +37,7 @@ import { vendorsConfig } from './vendors.config';
         mediaConfig,
         smsConfig,
         paymentsConfig,
+        geideaConfig,
         authConfig,
         vendorsConfig,
       ],

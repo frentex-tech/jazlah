@@ -977,4 +977,39 @@ describe('validateEnv', () => {
       ).toEqual(variables);
     });
   });
+
+  describe('Geidea', () => {
+    /** Obviously fake merchant credentials. */
+    const GEIDEA = {
+      PAYMENT_PROVIDER: 'geidea',
+      PAYMENTS_PUBLIC_BASE_URL: 'https://api.example.com',
+      GEIDEA_PUBLIC_KEY: 'example-public-key',
+      GEIDEA_API_PASSWORD: 'example-api-password',
+    };
+
+    it('accepts Geidea outside production with its credentials', () => {
+      expect(validateEnv({ ...VALID, ...GEIDEA })).toMatchObject({
+        PAYMENT_PROVIDER: 'geidea',
+        GEIDEA_PUBLIC_KEY: 'example-public-key',
+      });
+    });
+
+    it('requires the credentials and the public origin for Geidea', () => {
+      expect(
+        problemsOf({ ...VALID, PAYMENT_PROVIDER: 'geidea' }).map(
+          (problem) => problem.split(':')[0],
+        ),
+      ).toEqual([
+        'GEIDEA_PUBLIC_KEY',
+        'GEIDEA_API_PASSWORD',
+        'PAYMENTS_PUBLIC_BASE_URL',
+      ]);
+    });
+
+    it('still refuses Geidea in production until the ledger (#399)', () => {
+      expect(problemsOf({ ...PRODUCTION, ...GEIDEA })).toContain(
+        'PAYMENT_PROVIDER: live Geidea requires the payment and refund ledger (#399)',
+      );
+    });
+  });
 });
