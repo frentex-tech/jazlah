@@ -1,10 +1,11 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { Money } from '@common/money/money';
 import type { Page } from '@common/pagination/page.type';
 import type { PageRequest } from '@common/pagination/page-request.type';
 import { toPage } from '@common/pagination/to-page';
 import { escapeLikePattern } from '@common/text/escape-like-pattern';
+import { CLOCK, type Clock } from '@common/time/clock.port';
 import { DbContext } from '@infra/database/db-context';
 import type { Prisma } from '@infra/database/generated/prisma/client';
 import { keysetAfter } from '@infra/database/keyset-after';
@@ -20,7 +21,7 @@ import type { NewCoupon } from '../domain/new-coupon.type';
 import type { CouponRepository } from '../domain/ports/coupon.repository.port';
 import type { RedemptionToRecord } from '../domain/redemption-to-record.type';
 import { toCoupon } from './coupon.mapper';
-import { LIVE_REDEMPTIONS } from './live-redemptions.constants';
+import { liveRedemptions } from './live-redemptions';
 
 /** The unique constraints a write can hit, by name (database.md 17a). */
 const CODE_TAKEN = { coupons_code_key: ErrorCode.COUPON_CODE_TAKEN } as const;
@@ -32,7 +33,10 @@ const CODE_TAKEN = { coupons_code_key: ErrorCode.COUPON_CODE_TAKEN } as const;
  */
 @Injectable()
 export class PrismaCouponRepository implements CouponRepository {
-  constructor(private readonly db: DbContext) {}
+  constructor(
+    private readonly db: DbContext,
+    @Inject(CLOCK) private readonly clock: Clock,
+  ) {}
 
   async list(
     filter: CouponListFilter,
@@ -110,7 +114,7 @@ export class PrismaCouponRepository implements CouponRepository {
   }
 
   async usesOf(couponId: string, userId: string): Promise<CouponUses> {
-    const where = { couponId, ...LIVE_REDEMPTIONS };
+    const where = { couponId, ...liveRedemptions(this.clock.now()) };
     const total = await this.query(() =>
       this.db.client.couponRedemption.count({ where }),
     );
@@ -129,7 +133,10 @@ export class PrismaCouponRepository implements CouponRepository {
     const groups = await this.query(() =>
       this.db.client.couponRedemption.groupBy({
         by: ['couponId'],
-        where: { couponId: { in: [...couponIds] }, ...LIVE_REDEMPTIONS },
+        where: {
+          couponId: { in: [...couponIds] },
+          ...liveRedemptions(this.clock.now()),
+        },
         _count: { _all: true },
       }),
     );
@@ -137,7 +144,7 @@ export class PrismaCouponRepository implements CouponRepository {
   }
 
   async usageOf(couponId: string): Promise<CouponUsage> {
-    const where = { couponId, ...LIVE_REDEMPTIONS };
+    const where = { couponId, ...liveRedemptions(this.clock.now()) };
     const sums = await this.query(() =>
       this.db.client.couponRedemption.aggregate({
         where,

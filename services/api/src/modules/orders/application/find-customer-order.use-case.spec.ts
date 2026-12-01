@@ -74,6 +74,7 @@ async function setUp() {
       vat: Money.of(12_652),
     },
     status: 'new',
+    expiresAt: null,
     firstEntry: {
       from: null,
       to: 'new',

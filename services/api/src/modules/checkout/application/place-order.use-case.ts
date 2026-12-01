@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { hashRequestBody } from '@common/crypto/hash-request-body';
+import { PaymentProviderService } from '@integrations/payments';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { IdempotencyRunner } from '@infra/database/idempotency-runner';
@@ -11,6 +12,7 @@ import {
 } from '@modules/customers';
 import {
   CreateOrderUseCase,
+  ExpireOrdersForDayUseCase,
   FindCustomerOrderUseCase,
   TransitionOrderUseCase,
   orderTypeOf,
@@ -19,6 +21,7 @@ import {
   type OrderAddressSnapshot,
   type OrderPickupSnapshot,
 } from '@modules/orders';
+import { PAYMENT_REPOSITORY, type PaymentRepository } from '@modules/payments';
 import { CapacityService, SchedulingService } from '@modules/scheduling';
 import { VendorDirectory } from '@modules/vendors';
 import { assertLinesOrderable } from '../domain/assert-lines-orderable';
@@ -117,6 +120,12 @@ export class PlaceOrderUseCase {
     @Inject(FindCustomerOrderUseCase)
     private readonly findOrder: Pick<FindCustomerOrderUseCase, 'execute'>,
     @Inject(CHECKOUT_COUPONS) private readonly coupons: CheckoutCoupons,
+    @Inject(ExpireOrdersForDayUseCase)
+    private readonly expireOrders: Pick<ExpireOrdersForDayUseCase, 'execute'>,
+    @Inject(PaymentProviderService)
+    private readonly providers: Pick<PaymentProviderService, 'activeProvider'>,
+    @Inject(PAYMENT_REPOSITORY)
+    private readonly payments: Pick<PaymentRepository, 'create'>,
   ) {}
 
   async execute(
@@ -129,7 +138,7 @@ export class PlaceOrderUseCase {
       const stored = await this.idempotency.runOnce<PlacedOrderOutcome>(
         PLACE_ORDER_OPERATION,
         `${userId}:${idempotencyKey}`,
-        () => this.place(userId, request, bodyHash),
+        () => this.place(userId, idempotencyKey, request, bodyHash),
       );
       if (stored.bodyHash !== bodyHash) {
         throw new AppError(ErrorCode.IDEMPOTENCY_KEY_REUSED);
@@ -141,6 +150,7 @@ export class PlaceOrderUseCase {
 
   private async place(
     userId: string,
+    idempotencyKey: string,
     request: PlaceOrderRequest,
     bodyHash: string,
   ): Promise<PlacedOrderOutcome> {
@@ -175,7 +185,18 @@ export class PlaceOrderUseCase {
       { vendorId, method: fulfilment.method, orderTypes: cart.orderTypes },
       fulfilment.date,
     );
-    const codRules = await this.assertPaymentAllowed(checkoutCart, request);
+    const { paymentMethod } = request;
+    const provider = this.providers.activeProvider;
+    if (
+      paymentMethod !== 'cod' &&
+      (provider === undefined ||
+        (paymentMethod !== 'mada' && paymentMethod !== 'card'))
+    ) {
+      throw new AppError(ErrorCode.PAYMENT_METHOD_NOT_AVAILABLE, {
+        details: { method: paymentMethod },
+      });
+    }
+    const autoConfirm = await this.assertPaymentAllowed(checkoutCart, request);
     const [store, commission] = await Promise.all([
       this.vendors.storeOf(vendorId),
       this.vendors.commissionBasisPointsOf(vendorId),
@@ -192,6 +213,7 @@ export class PlaceOrderUseCase {
     // ASSUMPTION (DECISIONS.md, "Every cart order is ready_meat in Sprint 3"): no
     // carcasses are counted until products have an order type.
     const carcasses = 0;
+    await this.expireOrders.execute(vendorId, fulfilment.date);
     await this.capacity.reserve({
       vendorId,
       date: fulfilment.date,
@@ -221,7 +243,7 @@ export class PlaceOrderUseCase {
       deliveryFee: cart.deliveryFee,
       discount: cart.discount,
       couponCode: cart.coupon?.code ?? null,
-      paymentMethod: 'cod',
+      paymentMethod,
       notes: request.notes ?? null,
       carcasses,
     } satisfies NewOrder);
@@ -234,7 +256,19 @@ export class PlaceOrderUseCase {
         termsAt: cart.coupon.termsAt,
       });
     }
-    if (codRules.autoConfirm) {
+    if (paymentMethod !== 'cod' && provider !== undefined) {
+      await this.payments.create(
+        {
+          orderId: order.id,
+          provider,
+          method: paymentMethod,
+          amount: order.total,
+          createdAt: order.createdAt,
+        },
+        idempotencyKey,
+      );
+    }
+    if (autoConfirm) {
       await this.transitionOrder.execute(order.id, 'confirmed', {
         type: 'system',
         id: null,
@@ -279,17 +313,13 @@ export class PlaceOrderUseCase {
   private async assertPaymentAllowed(
     cart: CheckoutCart,
     request: PlaceOrderRequest,
-  ): Promise<Awaited<ReturnType<CheckoutSettings['cod']>>> {
-    if (request.paymentMethod !== 'cod') {
-      throw new AppError(ErrorCode.PAYMENT_METHOD_NOT_AVAILABLE, {
-        details: { method: request.paymentMethod },
-      });
-    }
+  ): Promise<boolean> {
     if ((request.walletAmountHalalas ?? 0) > 0) {
       throw new AppError(ErrorCode.WALLET_INSUFFICIENT, {
         details: { balanceHalalas: 0 },
       });
     }
+    if (request.paymentMethod !== 'cod') return false;
     const codRules = await this.settings.cod();
     const offered = paymentMethodsFor(cart, codRules);
     if (!offered.some((option) => option.method === 'cod')) {
@@ -297,6 +327,6 @@ export class PlaceOrderUseCase {
         details: { method: 'cod' },
       });
     }
-    return codRules;
+    return codRules.autoConfirm;
   }
 }

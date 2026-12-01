@@ -15,6 +15,8 @@ import { ErrorCode } from '@common/errors/error-code.enum';
 import { toNextCursor } from '@common/pagination/to-next-cursor';
 import { toPageRequest } from '@common/pagination/to-page-request';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
+import { ReadOrderPaymentUseCase } from '../../application/read-order-payment.use-case';
+import { ExpireOrderPageUseCase } from '../../application/expire-order-page.use-case';
 import { FindCustomerOrderUseCase } from '../../application/find-customer-order.use-case';
 import { ListCustomerOrdersUseCase } from '../../application/list-customer-orders.use-case';
 import { ListCustomerOrdersQueryDto } from '../dto/list-customer-orders-query.dto';
@@ -32,6 +34,8 @@ export class CustomerOrdersController {
   constructor(
     private readonly listOrders: ListCustomerOrdersUseCase,
     private readonly findOrder: FindCustomerOrderUseCase,
+    private readonly readPayment: ReadOrderPaymentUseCase,
+    private readonly expirePage: ExpireOrderPageUseCase,
   ) {}
 
   @Get('orders')
@@ -61,7 +65,9 @@ export class CustomerOrdersController {
       toPageRequest(query),
     );
     return {
-      items: page.items.map(toOrderSummaryResponse),
+      items: (await this.expirePage.execute(page)).items.map(
+        toOrderSummaryResponse,
+      ),
       nextCursor: toNextCursor(page),
     };
   }
@@ -72,7 +78,7 @@ export class CustomerOrdersController {
     operationId: 'customerGetOrder',
     summary: 'One of my orders',
     description:
-      'Customer app, order detail, and the payment result: poll it after the payment page closes (every 2 s, up to 60 s): paid once the status is neither `pending_payment` nor `cancelled`. Carries the store’s phone and location. Customer cancellation is Sprint 4 (CAN-API-1). Payment timeout and expiry are deferred to a later payment task. NOT_FOUND for another customer’s order.',
+      'Customer order detail and payment result. Pending payments are checked with the provider. Unpaid orders expire after 15 minutes. NOT_FOUND for an unknown order.',
   })
   @ApiOkResponse({
     type: OrderResponseDto,
@@ -88,9 +94,9 @@ export class CustomerOrdersController {
     @CurrentUser() user: AuthenticatedUser,
     @Param() params: IdParamDto,
   ): Promise<OrderResponseDto> {
-    return toOrderResponse(
+    const { order, payment } = await this.readPayment.execute(
       await this.findOrder.execute(user.userId, params.id),
-      'customer',
     );
+    return toOrderResponse(order, 'customer', payment);
   }
 }

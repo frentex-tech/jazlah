@@ -25,6 +25,9 @@ import { ErrorCode } from '@common/errors/error-code.enum';
 import { toNextCursor } from '@common/pagination/to-next-cursor';
 import { toPageRequest } from '@common/pagination/to-page-request';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
+import { ReadOrderPaymentUseCase } from '../../application/read-order-payment.use-case';
+import { ExpireOrderPageUseCase } from '../../application/expire-order-page.use-case';
+import { ExpireOrderUseCase } from '../../application/expire-order.use-case';
 import { FindVendorOrderUseCase } from '../../application/find-vendor-order.use-case';
 import { ListVendorOrdersUseCase } from '../../application/list-vendor-orders.use-case';
 import { TransitionOrderUseCase } from '../../application/transition-order.use-case';
@@ -44,6 +47,9 @@ export class VendorOrdersController {
   constructor(
     private readonly listOrders: ListVendorOrdersUseCase,
     private readonly findOrder: FindVendorOrderUseCase,
+    private readonly readPayment: ReadOrderPaymentUseCase,
+    private readonly expirePage: ExpireOrderPageUseCase,
+    private readonly expireOrder: ExpireOrderUseCase,
     private readonly moveOrder: TransitionOrderUseCase,
   ) {}
 
@@ -79,7 +85,9 @@ export class VendorOrdersController {
       toPageRequest(query),
     );
     return {
-      items: page.items.map(toOrderSummaryResponse),
+      items: (await this.expirePage.execute(page)).items.map(
+        toOrderSummaryResponse,
+      ),
       nextCursor: toNextCursor(page),
     };
   }
@@ -106,10 +114,10 @@ export class VendorOrdersController {
     @CurrentUser() user: AuthenticatedUser,
     @Param() params: IdParamDto,
   ): Promise<OrderResponseDto> {
-    return toOrderResponse(
+    const { order, payment } = await this.readPayment.execute(
       await this.findOrder.execute(organisationOf(user), params.id),
-      'vendor',
     );
+    return toOrderResponse(order, 'vendor', payment);
   }
 
   @Post('orders/:id/transition')
@@ -138,6 +146,7 @@ export class VendorOrdersController {
     @Param() params: IdParamDto,
     @Body() body: TransitionOrderDto,
   ): Promise<OrderResponseDto> {
+    await this.expireOrder.execute(params.id, organisationOf(user));
     const order = await this.moveOrder.execute(
       params.id,
       body.to,

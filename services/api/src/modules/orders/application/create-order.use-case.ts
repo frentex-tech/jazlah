@@ -13,6 +13,7 @@ import {
   type OrderRepository,
 } from '../domain/ports/order.repository.port';
 import { priceOrder } from '../domain/price-order';
+import { PAYMENT_WINDOW_MS } from '../domain/payment-window.constants';
 
 /**
  * The core that makes an order, whatever its source (ORD-API-1; a cart now, occasions
@@ -55,6 +56,10 @@ export class CreateOrderUseCase {
           request.discount,
         ),
         status,
+        expiresAt:
+          status === 'pending_payment'
+            ? new Date(placedAt.getTime() + PAYMENT_WINDOW_MS)
+            : null,
         firstEntry: {
           from: null,
           to: status,

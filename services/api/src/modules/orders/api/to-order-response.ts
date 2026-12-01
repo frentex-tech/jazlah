@@ -1,4 +1,4 @@
-import { PAYMENT_METHOD_NAMES } from '@modules/payments';
+import { PAYMENT_METHOD_NAMES, type PaymentAttempt } from '@modules/payments';
 import { PRODUCT_PACKAGINGS } from '@modules/catalog';
 import { allowedOrderTransitions } from '../domain/order-state-machine';
 import type { OrderActorType } from '../domain/order-actor-type.type';
@@ -16,6 +16,7 @@ import type { OrderItemResponseDto } from './dto/order-item-response.dto';
 export function toOrderResponse(
   order: Order,
   actorType: OrderActorType = 'customer',
+  payment: Pick<PaymentAttempt, 'id' | 'method' | 'status'> | null = null,
 ): OrderResponseDto {
   return {
     id: order.id,
@@ -50,11 +51,11 @@ export function toOrderResponse(
     couponCode: order.couponCode,
     notes: order.notes,
     cancelReason: order.cancelReason,
-    expiresAt: null,
+    expiresAt: order.expiresAt,
     payment: {
-      method: toPaymentMethod(order.paymentMethod),
-      status: null,
-      paymentId: null,
+      method: payment?.method ?? toPaymentMethod(order.paymentMethod),
+      status: payment?.status ?? null,
+      paymentId: payment?.id ?? null,
       walletHalalas: 0,
       walletRestoredHalalas: 0,
       cardLast4: null,
