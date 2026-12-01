@@ -584,7 +584,8 @@ Built by the coordinating session on the project owner's word of 2026-11-29 (Ker
 - **Kept additions.** Confirmation before destructive schema changes, a module reads only its own tables, the `ASSUMPTION:` comment convention, the time helper and the masking helper.
 ## PAY-API-1 PR 1 (2026-12-01)
 
-- PAY-API-1 PR 1 ships without the wallet. #90 adds the wallet tender later.
+- PAY-API-1 PR 1 ships without the wallet. #90 adds the wallet tender later. The wallet (#90) is not a prerequisite for PR 1 or for Geidea (#77).
+- `PAYMENT_PROVIDER` only chooses the provider of a new attempt. Once an attempt exists, every call for it (status, refund, webhook check) resolves the provider from the payment row, never from the environment (`integrations.md`, payments).
 - With the fake provider, payment and refund rows record the money movement. Before Geidea can be enabled in production, #399 must add append-only payment and refund ledger entries. Environment validation refuses fake and Geidea in production. Outside production, Geidea also requires the provider from #77.
 - Verify the signed callback and query the attempt's recorded provider outside the write transaction. Capture the original JSON bytes on the webhook POST only. The transaction claims the event, locks the order and payment, and records the outcome. A late capture commits a pending refund before the provider call, and retries use the payment ID as the stable refund key.
 - Lock existing order rows, then their payment rows, then the capacity row. Placement tries expired orders only for its vendor and day with SKIP LOCKED, before reserving capacity. Availability reads adjust the booked counts without writing. Coupon use excludes expired pending orders and cancelled orders, keeping the redemption for history.
