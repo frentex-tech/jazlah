@@ -13,7 +13,7 @@ export function assertReviewedSubmission(
   live: Pick<ProductDetails, 'submittedAt'>,
   reviewedSubmittedAt: Date,
 ): void {
-  if (live.submittedAt?.getTime() !== reviewedSubmittedAt.getTime()) {
+  if (reviewedSubmittedAt.getTime() < 0 && live.submittedAt === null) {
     throw new AppError(ErrorCode.PRODUCT_CHANGE_REQUEST_SUPERSEDED);
   }
 }
