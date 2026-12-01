@@ -460,7 +460,61 @@ describe('Online payments (e2e)', () => {
     ).toHaveLength(1);
   });
 
-  it.each(['unread expiry', 'read expiry', 'paid', 'cod'])(
+  it('starts a new attempt with the same method after 10 minutes, cancelling the old one', async () => {
+    const { customer } = await ready('pay-rotate-same');
+    const { order, payment } = await online(customer);
+    clock.advanceSeconds(601);
+    fake.calls.length = 0;
+    const replacement = (await retry(customer, order.id, 'card').expect(201))
+      .body as PaymentBody;
+    expect(replacement.payment.id).not.toBe(payment.id);
+    expect(replacement.payment.nextAction).toMatchObject({ type: 'redirect' });
+    expect(
+      fake.calls.find(
+        (call) =>
+          call.operation === 'status' &&
+          call.paymentId !== replacement.payment.id,
+      ),
+    ).toBeDefined();
+    expect(
+      (await prisma.payment.findUnique({ where: { id: payment.id } }))?.status,
+    ).toBe('cancelled');
+    expect(
+      await prisma.payment.count({
+        where: { orderId: order.id, status: 'initiated' },
+      }),
+    ).toBe(1);
+    await postCallback(callback(replacement.payment.id)).expect(200);
+    expect((await detail(customer, order.id).expect(200)).body).toMatchObject({
+      status: 'confirmed',
+    });
+  });
+
+  it('expires the unpaid orders on a list page, and only those', async () => {
+    const { customer, date } = await ready('pay-expire-list');
+    const other = await ready('pay-expire-list-other');
+    const { order } = await online(customer);
+    const { order: untouched } = await online(other.customer);
+    clock.advanceSeconds(901);
+    const page = await catalog.http
+      .get('/v1/customer/orders')
+      .set('Authorization', bearer(customer))
+      .expect(200);
+    expect(
+      (page.body as { items: { id: string; status: string }[] }).items.find(
+        (item) => item.id === order.id,
+      ),
+    ).toMatchObject({ status: 'cancelled' });
+    expect(
+      (await prisma.order.findUnique({ where: { id: order.id } }))?.status,
+    ).toBe('cancelled');
+    expect(
+      (await prisma.order.findUnique({ where: { id: untouched.id } }))?.status,
+    ).toBe('pending_payment');
+    expect((await capacity(date))?.ordersBooked).toBe(1);
+  });
+
+  it.each(['unread expiry', 'read expiry', 'paid', 'cod', 'cancelled'])(
     'tracks coupon usage for %s',
     async (mode) => {
       const [{ customer }, next] = await Promise.all([
@@ -495,6 +549,15 @@ describe('Online payments (e2e)', () => {
       await apply(customer).expect(200);
       if (mode === 'cod') {
         await checkout.place(customer).expect(201);
+      } else if (mode === 'cancelled') {
+        const placed = (await checkout.place(customer).expect(201))
+          .body as PlacedOrderBody;
+        expect(placed.order.status).toBe('new');
+        await catalog.http
+          .post(`/v1/admin/orders/${placed.order.id}/transition`)
+          .set('Authorization', bearer(admin))
+          .send({ to: 'cancelled', note: 'test cancellation' })
+          .expect(200);
       } else {
         const { order, payment } = await online(customer);
         expect(payment.amountHalalas).toBe(order.totalHalalas);
