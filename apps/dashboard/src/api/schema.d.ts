@@ -1724,7 +1724,7 @@ export interface paths {
         put?: never;
         /**
          * Approve a product under review: it is published
-         * @description Admin dashboard, review queue. Moves a `pending_review` product to `published`: customers see it at once if it is available, its vendor active and its category active. Later content edits by the vendor go through change requests. Recorded in the audit log. No body. Errors: PRODUCT_NOT_EDITABLE when the product is not under review, also when another admin decided first (`details.status`; reload the queue); NOT_FOUND for an unknown id.
+         * @description Admin dashboard, review queue. Moves a `pending_review` product to `published`: customers see it at once if it is available, its vendor active and its category active. Later content edits by the vendor go through change requests. Recorded in the audit log. Body: the `submittedAt` the admin reviewed (from the review queue item or the product). Errors: PRODUCT_CHANGE_REQUEST_SUPERSEDED when the vendor has submitted the product again since that `submittedAt` (reload: the new submission is in the queue); PRODUCT_NOT_EDITABLE when the product is not under review, also when another admin decided first (`details.status`; reload the queue); NOT_FOUND for an unknown id.
          */
         post: operations["adminApproveProduct"];
         delete?: never;
@@ -1744,7 +1744,7 @@ export interface paths {
         put?: never;
         /**
          * Reject a product under review with a reason
-         * @description Admin dashboard, review queue. Moves a `pending_review` product to `rejected` with the reason the vendor reads on the product (`rejectionReason`); the vendor edits it and submits it again. Recorded in the audit log. Errors: PRODUCT_NOT_EDITABLE when the product is not under review, also when another admin decided first (`details.status`; reload the queue); NOT_FOUND for an unknown id.
+         * @description Admin dashboard, review queue. Moves a `pending_review` product to `rejected` with the reason the vendor reads on the product (`rejectionReason`); the vendor edits it and submits it again. Body: the `submittedAt` the admin reviewed, and the reason. Recorded in the audit log. Errors: PRODUCT_CHANGE_REQUEST_SUPERSEDED when the vendor has submitted the product again since that `submittedAt` (reload: the new submission is in the queue); PRODUCT_NOT_EDITABLE when the product is not under review, also when another admin decided first (`details.status`; reload the queue); NOT_FOUND for an unknown id.
          */
         post: operations["adminRejectProduct"];
         delete?: never;
@@ -5402,6 +5402,27 @@ export interface components {
              * @example null
              */
             nextCursor: string | null;
+        };
+        ReviewedSubmissionDto: {
+            /**
+             * Format: date-time
+             * @description The `submittedAt` of the product as the admin reviewed it (ISO 8601, as returned). If the vendor has submitted the product again since, the decision is refused with PRODUCT_CHANGE_REQUEST_SUPERSEDED: reload and review the new submission.
+             * @example 2026-11-30T10:15:00.000Z
+             */
+            submittedAt: string;
+        };
+        RejectProductDto: {
+            /**
+             * Format: date-time
+             * @description The `submittedAt` of the product as the admin reviewed it (ISO 8601, as returned). If the vendor has submitted the product again since, the decision is refused with PRODUCT_CHANGE_REQUEST_SUPERSEDED: reload and review the new submission.
+             * @example 2026-11-30T10:15:00.000Z
+             */
+            submittedAt: string;
+            /**
+             * @description Why, in the words of the admin, 1 to 500 characters; trimmed. Shown to the vendor on the product, so write it for them.
+             * @example الصورة غير واضحة
+             */
+            reason: string;
         };
         ReviewQueueItemResponseDto: {
             /**
@@ -14318,7 +14339,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewedSubmissionDto"];
+            };
+        };
         responses: {
             /** @description The product, now `published`. */
             200: {
@@ -14365,7 +14390,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: PRODUCT_NOT_EDITABLE, TRANSACTION_CONFLICT. */
+            /** @description Error. code: PRODUCT_CHANGE_REQUEST_SUPERSEDED, PRODUCT_NOT_EDITABLE, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -14415,7 +14440,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ReasonDto"];
+                "application/json": components["schemas"]["RejectProductDto"];
             };
         };
         responses: {
@@ -14464,7 +14489,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: PRODUCT_NOT_EDITABLE, TRANSACTION_CONFLICT. */
+            /** @description Error. code: PRODUCT_CHANGE_REQUEST_SUPERSEDED, PRODUCT_NOT_EDITABLE, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;

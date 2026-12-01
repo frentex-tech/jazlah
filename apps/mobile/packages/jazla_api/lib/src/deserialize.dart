@@ -123,12 +123,14 @@ import 'package:jazla_api/src/model/reason_dto.dart';
 import 'package:jazla_api/src/model/reference_item_page_response_dto.dart';
 import 'package:jazla_api/src/model/reference_item_response_dto.dart';
 import 'package:jazla_api/src/model/refresh_token_dto.dart';
+import 'package:jazla_api/src/model/reject_product_dto.dart';
 import 'package:jazla_api/src/model/request_admin_upload_dto.dart';
 import 'package:jazla_api/src/model/request_customer_upload_dto.dart';
 import 'package:jazla_api/src/model/request_otp_dto.dart';
 import 'package:jazla_api/src/model/request_vendor_upload_dto.dart';
 import 'package:jazla_api/src/model/review_queue_item_response_dto.dart';
 import 'package:jazla_api/src/model/review_queue_page_response_dto.dart';
+import 'package:jazla_api/src/model/reviewed_submission_dto.dart';
 import 'package:jazla_api/src/model/set_cart_fulfilment_dto.dart';
 import 'package:jazla_api/src/model/set_marketing_consent_dto.dart';
 import 'package:jazla_api/src/model/set_ordering_pause_dto.dart';
@@ -460,6 +462,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return ReferenceItemResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'RefreshTokenDto':
           return RefreshTokenDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'RejectProductDto':
+          return RejectProductDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'RequestAdminUploadDto':
           return RequestAdminUploadDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'RequestCustomerUploadDto':
@@ -472,6 +476,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return ReviewQueueItemResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ReviewQueuePageResponseDto':
           return ReviewQueuePageResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ReviewedSubmissionDto':
+          return ReviewedSubmissionDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SetCartFulfilmentDto':
           return SetCartFulfilmentDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SetMarketingConsentDto':
