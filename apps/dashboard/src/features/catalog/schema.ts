@@ -58,6 +58,9 @@ export const PricesSchema = z.object({
   packagings: z.array(z.object({ packaging: z.enum(PACKAGINGS as [string, ...string[]]), extraPriceHalalas: halalas(0) })).max(4).optional(),
 });
 export const ReasonSchema = z.object({ reason: z.string().trim().min(1).max(500) });
+// The submission an approval or rejection of a product applies to: the `submittedAt` the admin reviewed.
+export const SubmissionSchema = z.object({ submittedAt: z.iso.datetime({ offset: true }) });
+export const RejectionSchema = SubmissionSchema.extend(ReasonSchema.shape);
 export const ReviewQuerySchema = z.object({
   kind: z.enum(['product', 'change_request']).optional(),
   vendorId: uuid.optional(),

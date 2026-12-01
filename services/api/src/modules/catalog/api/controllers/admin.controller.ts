@@ -27,6 +27,8 @@ import { CurrentUser } from '@common/decorators/current-user.decorator';
 import { IdParamDto } from '@common/dto/id-param.dto';
 import { PageQueryDto } from '@common/dto/page-query.dto';
 import { ReasonDto } from '@common/dto/reason.dto';
+import { RejectProductDto } from '../dto/reject-product.dto';
+import { ReviewedSubmissionDto } from '../dto/reviewed-submission.dto';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { toNextCursor } from '@common/pagination/to-next-cursor';
 import { toPageRequest } from '@common/pagination/to-page-request';
@@ -381,8 +383,8 @@ export class AdminCatalogController {
     operationId: 'adminApproveProduct',
     summary: 'Approve a product under review: it is published',
     description:
-      'Admin dashboard, review queue. Moves a `pending_review` product to `published`: customers see it at once if it is available, its vendor active and its category active. Later content edits by the vendor go through change requests. Recorded in the audit log. No body. ' +
-      'Errors: PRODUCT_NOT_EDITABLE when the product is not under review, also when another admin decided first (`details.status`; reload the queue); NOT_FOUND for an unknown id.',
+      'Admin dashboard, review queue. Moves a `pending_review` product to `published`: customers see it at once if it is available, its vendor active and its category active. Later content edits by the vendor go through change requests. Recorded in the audit log. Body: the `submittedAt` the admin reviewed (from the review queue item or the product). ' +
+      'Errors: PRODUCT_CHANGE_REQUEST_SUPERSEDED when the vendor has submitted the product again since that `submittedAt` (reload: the new submission is in the queue); PRODUCT_NOT_EDITABLE when the product is not under review, also when another admin decided first (`details.status`; reload the queue); NOT_FOUND for an unknown id.',
   })
   @ApiOkResponse({
     type: ProductResponseDto,
@@ -391,6 +393,7 @@ export class AdminCatalogController {
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
+    ErrorCode.PRODUCT_CHANGE_REQUEST_SUPERSEDED,
     ErrorCode.PRODUCT_NOT_EDITABLE,
     ErrorCode.TRANSACTION_CONFLICT,
     ErrorCode.SERVICE_UNAVAILABLE,
@@ -399,11 +402,13 @@ export class AdminCatalogController {
   async approve(
     @CurrentUser() user: AuthenticatedUser,
     @Param() params: IdParamDto,
+    @Body() body: ReviewedSubmissionDto,
   ): Promise<ProductResponseDto> {
     return toProductResponse(
       await this.approveProduct.execute({
         reviewerId: user.userId,
         productId: params.id,
+        reviewedSubmittedAt: new Date(body.submittedAt),
       }),
     );
   }
@@ -415,8 +420,8 @@ export class AdminCatalogController {
     operationId: 'adminRejectProduct',
     summary: 'Reject a product under review with a reason',
     description:
-      'Admin dashboard, review queue. Moves a `pending_review` product to `rejected` with the reason the vendor reads on the product (`rejectionReason`); the vendor edits it and submits it again. Recorded in the audit log. ' +
-      'Errors: PRODUCT_NOT_EDITABLE when the product is not under review, also when another admin decided first (`details.status`; reload the queue); NOT_FOUND for an unknown id.',
+      'Admin dashboard, review queue. Moves a `pending_review` product to `rejected` with the reason the vendor reads on the product (`rejectionReason`); the vendor edits it and submits it again. Body: the `submittedAt` the admin reviewed, and the reason. Recorded in the audit log. ' +
+      'Errors: PRODUCT_CHANGE_REQUEST_SUPERSEDED when the vendor has submitted the product again since that `submittedAt` (reload: the new submission is in the queue); PRODUCT_NOT_EDITABLE when the product is not under review, also when another admin decided first (`details.status`; reload the queue); NOT_FOUND for an unknown id.',
   })
   @ApiOkResponse({
     type: ProductResponseDto,
@@ -425,6 +430,7 @@ export class AdminCatalogController {
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
+    ErrorCode.PRODUCT_CHANGE_REQUEST_SUPERSEDED,
     ErrorCode.PRODUCT_NOT_EDITABLE,
     ErrorCode.TRANSACTION_CONFLICT,
     ErrorCode.SERVICE_UNAVAILABLE,
@@ -433,12 +439,13 @@ export class AdminCatalogController {
   async reject(
     @CurrentUser() user: AuthenticatedUser,
     @Param() params: IdParamDto,
-    @Body() body: ReasonDto,
+    @Body() body: RejectProductDto,
   ): Promise<ProductResponseDto> {
     return toProductResponse(
       await this.rejectProduct.execute({
         reviewerId: user.userId,
         productId: params.id,
+        reviewedSubmittedAt: new Date(body.submittedAt),
         reason: body.reason,
       }),
     );

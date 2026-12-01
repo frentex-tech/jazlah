@@ -26,7 +26,7 @@ async function queueOfTwo() {
     },
   });
   const draft = await vendorDraft(kit);
-  await kit.submitProduct.execute({
+  const submitted = await kit.submitProduct.execute({
     vendorId: VENDOR,
     productId: draft.product.id,
   });
@@ -35,6 +35,7 @@ async function queueOfTwo() {
     liveId: live.product.id,
     requestId: edit.changeRequest?.id ?? '',
     draftId: draft.product.id,
+    submittedAt: submitted.product.submittedAt as Date,
   };
 }
 
@@ -101,10 +102,11 @@ describe('ListReviewQueueUseCase', () => {
   });
 
   it('leaves out decided items: an approved product is no longer waiting', async () => {
-    const { kit, draftId } = await queueOfTwo();
+    const { kit, draftId, submittedAt } = await queueOfTwo();
     await kit.approveProduct.execute({
       reviewerId: 'admin',
       productId: draftId,
+      reviewedSubmittedAt: submittedAt,
     });
 
     const result = await kit.listReviewQueue.execute({ kind: 'product' }, page);

@@ -317,10 +317,10 @@ export const mockAdminCatalog: AdminCatalogBackend = {
     if (limited(token)) return forbidden;
     return mockMedia.confirm(id);
   },
-  async approve(token, _l, id) {
+  async approve(token, _l, id, _submittedAt) {
     return decide(token, id, () => ({ status: 'published', rejectionReason: null, publishedAt: new Date().toISOString() }));
   },
-  async reject(token, _l, id, reason) {
+  async reject(token, _l, id, _submittedAt, reason) {
     return decide(token, id, () => ({ status: 'rejected', rejectionReason: reason.trim() }));
   },
   async reviewQueue(token, _l, { kind, vendorId, cursor, limit }) {

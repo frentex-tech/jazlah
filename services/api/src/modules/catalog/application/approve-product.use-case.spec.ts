@@ -8,12 +8,14 @@ import {
   vendorDraft,
 } from './catalog-test-data.fake';
 
+const NEVER_SUBMITTED = new Date(0);
+
 describe('ApproveProductUseCase', () => {
   it('publishes a product under review, audited', async () => {
     const kit = buildCatalogUseCases();
     seedCatalog(kit);
     const draft = await vendorDraft(kit);
-    await kit.submitProduct.execute({
+    const submitted = await kit.submitProduct.execute({
       vendorId: VENDOR,
       productId: draft.product.id,
     });
@@ -21,6 +23,7 @@ describe('ApproveProductUseCase', () => {
     const view = await kit.approveProduct.execute({
       reviewerId: ADMIN,
       productId: draft.product.id,
+      reviewedSubmittedAt: submitted.product.submittedAt as Date,
     });
 
     expect(view.product).toMatchObject({ status: 'published' });
@@ -40,20 +43,23 @@ describe('ApproveProductUseCase', () => {
     const kit = buildCatalogUseCases();
     seedCatalog(kit);
     const draft = await vendorDraft(kit);
+    let reviewed = NEVER_SUBMITTED;
     const approve = () =>
       kit.approveProduct.execute({
         reviewerId: ADMIN,
         productId: draft.product.id,
+        reviewedSubmittedAt: reviewed,
       });
 
     await expect(approve()).rejects.toMatchObject({
       code: ErrorCode.PRODUCT_NOT_EDITABLE,
       details: { status: 'draft' },
     });
-    await kit.submitProduct.execute({
+    const submitted = await kit.submitProduct.execute({
       vendorId: VENDOR,
       productId: draft.product.id,
     });
+    reviewed = submitted.product.submittedAt as Date;
     await approve();
     await expect(approve()).rejects.toMatchObject({
       code: ErrorCode.PRODUCT_NOT_EDITABLE,
@@ -66,7 +72,50 @@ describe('ApproveProductUseCase', () => {
     const kit = buildCatalogUseCases();
 
     await expect(
-      kit.approveProduct.execute({ reviewerId: ADMIN, productId: UNKNOWN }),
+      kit.approveProduct.execute({
+        reviewerId: ADMIN,
+        productId: UNKNOWN,
+        reviewedSubmittedAt: NEVER_SUBMITTED,
+      }),
     ).rejects.toMatchObject({ code: ErrorCode.NOT_FOUND });
+  });
+
+  it('refuses an approval of an earlier submission: rejected, edited, submitted again; the product stays under review', async () => {
+    const kit = buildCatalogUseCases();
+    seedCatalog(kit);
+    const draft = await vendorDraft(kit);
+    const first = await kit.submitProduct.execute({
+      vendorId: VENDOR,
+      productId: draft.product.id,
+    });
+    const reviewedFirst = first.product.submittedAt as Date;
+    await kit.rejectProduct.execute({
+      reviewerId: ADMIN,
+      productId: draft.product.id,
+      reviewedSubmittedAt: reviewedFirst,
+      reason: 'Blurry',
+    });
+    const second = await kit.submitProduct.execute({
+      vendorId: VENDOR,
+      productId: draft.product.id,
+    });
+    const audited = kit.audit.rows.length;
+
+    await expect(
+      kit.approveProduct.execute({
+        reviewerId: ADMIN,
+        productId: draft.product.id,
+        reviewedSubmittedAt: reviewedFirst,
+      }),
+    ).rejects.toMatchObject({
+      code: ErrorCode.PRODUCT_CHANGE_REQUEST_SUPERSEDED,
+    });
+    expect(kit.audit.rows).toHaveLength(audited);
+    const view = await kit.approveProduct.execute({
+      reviewerId: ADMIN,
+      productId: draft.product.id,
+      reviewedSubmittedAt: second.product.submittedAt as Date,
+    });
+    expect(view.product.status).toBe('published');
   });
 });

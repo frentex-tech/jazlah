@@ -144,13 +144,16 @@ export class CatalogJourney {
     overrides: Record<string, unknown> = {},
   ): Promise<string> {
     const id = await this.draft(owner, options, overrides);
-    await this.http
+    const submitted = await this.http
       .post(`/v1/vendor/products/${id}/submit`)
       .set('Authorization', `Bearer ${owner.accessToken}`)
       .expect(200);
     await this.http
       .post(`/v1/admin/products/${id}/approve`)
       .set('Authorization', `Bearer ${admin.accessToken}`)
+      .send({
+        submittedAt: (submitted.body as { submittedAt: string }).submittedAt,
+      })
       .expect(200);
     return id;
   }

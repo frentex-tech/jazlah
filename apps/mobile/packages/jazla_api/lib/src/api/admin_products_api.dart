@@ -15,8 +15,9 @@ import 'package:jazla_api/src/model/error_response_dto.dart';
 import 'package:jazla_api/src/model/product_card_page_response_dto.dart';
 import 'package:jazla_api/src/model/product_content_dto.dart';
 import 'package:jazla_api/src/model/product_response_dto.dart';
-import 'package:jazla_api/src/model/reason_dto.dart';
+import 'package:jazla_api/src/model/reject_product_dto.dart';
 import 'package:jazla_api/src/model/review_queue_page_response_dto.dart';
+import 'package:jazla_api/src/model/reviewed_submission_dto.dart';
 import 'package:jazla_api/src/model/set_product_availability_dto.dart';
 import 'package:jazla_api/src/model/set_product_fulfilment_dto.dart';
 
@@ -27,10 +28,11 @@ class AdminProductsApi {
   const AdminProductsApi(this._dio);
 
   /// Approve a product under review: it is published
-  /// Admin dashboard, review queue. Moves a &#x60;pending_review&#x60; product to &#x60;published&#x60;: customers see it at once if it is available, its vendor active and its category active. Later content edits by the vendor go through change requests. Recorded in the audit log. No body. Errors: PRODUCT_NOT_EDITABLE when the product is not under review, also when another admin decided first (&#x60;details.status&#x60;; reload the queue); NOT_FOUND for an unknown id.
+  /// Admin dashboard, review queue. Moves a &#x60;pending_review&#x60; product to &#x60;published&#x60;: customers see it at once if it is available, its vendor active and its category active. Later content edits by the vendor go through change requests. Recorded in the audit log. Body: the &#x60;submittedAt&#x60; the admin reviewed (from the review queue item or the product). Errors: PRODUCT_CHANGE_REQUEST_SUPERSEDED when the vendor has submitted the product again since that &#x60;submittedAt&#x60; (reload: the new submission is in the queue); PRODUCT_NOT_EDITABLE when the product is not under review, also when another admin decided first (&#x60;details.status&#x60;; reload the queue); NOT_FOUND for an unknown id.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
+  /// * [reviewedSubmissionDto] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -42,6 +44,7 @@ class AdminProductsApi {
   /// Throws [DioException] if API call or serialization fails
   Future<Response<ProductResponseDto>> adminApproveProduct({ 
     required String id,
+    required ReviewedSubmissionDto reviewedSubmissionDto,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -65,11 +68,29 @@ class AdminProductsApi {
         ],
         ...?extra,
       },
+      contentType: 'application/json',
       validateStatus: validateStatus,
     );
 
+    dynamic _bodyData;
+
+    try {
+_bodyData=jsonEncode(reviewedSubmissionDto);
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
     final _response = await _dio.request<Object>(
       _path,
+      data: _bodyData,
       options: _options,
       cancelToken: cancelToken,
       onSendProgress: onSendProgress,
@@ -632,11 +653,11 @@ _responseData = rawData == null ? null : deserialize<ProductResponseDto, Product
   }
 
   /// Reject a product under review with a reason
-  /// Admin dashboard, review queue. Moves a &#x60;pending_review&#x60; product to &#x60;rejected&#x60; with the reason the vendor reads on the product (&#x60;rejectionReason&#x60;); the vendor edits it and submits it again. Recorded in the audit log. Errors: PRODUCT_NOT_EDITABLE when the product is not under review, also when another admin decided first (&#x60;details.status&#x60;; reload the queue); NOT_FOUND for an unknown id.
+  /// Admin dashboard, review queue. Moves a &#x60;pending_review&#x60; product to &#x60;rejected&#x60; with the reason the vendor reads on the product (&#x60;rejectionReason&#x60;); the vendor edits it and submits it again. Body: the &#x60;submittedAt&#x60; the admin reviewed, and the reason. Recorded in the audit log. Errors: PRODUCT_CHANGE_REQUEST_SUPERSEDED when the vendor has submitted the product again since that &#x60;submittedAt&#x60; (reload: the new submission is in the queue); PRODUCT_NOT_EDITABLE when the product is not under review, also when another admin decided first (&#x60;details.status&#x60;; reload the queue); NOT_FOUND for an unknown id.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
-  /// * [reasonDto] 
+  /// * [rejectProductDto] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -648,7 +669,7 @@ _responseData = rawData == null ? null : deserialize<ProductResponseDto, Product
   /// Throws [DioException] if API call or serialization fails
   Future<Response<ProductResponseDto>> adminRejectProduct({ 
     required String id,
-    required ReasonDto reasonDto,
+    required RejectProductDto rejectProductDto,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -679,7 +700,7 @@ _responseData = rawData == null ? null : deserialize<ProductResponseDto, Product
     dynamic _bodyData;
 
     try {
-_bodyData=jsonEncode(reasonDto);
+_bodyData=jsonEncode(rejectProductDto);
     } catch(error, stackTrace) {
       throw DioException(
          requestOptions: _options.compose(

@@ -22,7 +22,8 @@ type ProductBody = {
   fulfilment: string;
   name: { ar: string; en: string };
   minPriceHalalas: number | null;
-  sizes: { id: string; priceHalalas: number }[];
+  submittedAt: string | null;
+  sizes: { id: string; approxWeightGrams: number; priceHalalas: number }[];
   images: { mediaId: string; url: string | null }[];
   rejectionReason: string | null;
   changeRequest: {
@@ -784,11 +785,13 @@ describe('Catalog (e2e)', () => {
       const { owner, admin, options, vendorId } = await setUp();
       const toApprove = await catalog.draft(owner, options);
       const toReject = await catalog.draft(owner, options);
+      const submittedAt = new Map<string, string>();
       for (const id of [toApprove, toReject]) {
-        await catalog.http
+        const submitted = await catalog.http
           .post(`/v1/vendor/products/${id}/submit`)
           .set(...bearer(owner))
           .expect(200);
+        submittedAt.set(id, (submitted.body as ProductBody).submittedAt!);
       }
 
       const queue = await catalog.http
@@ -802,24 +805,35 @@ describe('Catalog (e2e)', () => {
       const approved = await catalog.http
         .post(`/v1/admin/products/${toApprove}/approve`)
         .set(...bearer(admin))
+        .send({ submittedAt: submittedAt.get(toApprove) })
         .expect(200);
       const rejected = await catalog.http
         .post(`/v1/admin/products/${toReject}/reject`)
         .set(...bearer(admin))
-        .send({ reason: 'الصورة غير واضحة' })
+        .send({
+          submittedAt: submittedAt.get(toReject),
+          reason: 'الصورة غير واضحة',
+        })
         .expect(200);
       const twice = await catalog.http
         .post(`/v1/admin/products/${toApprove}/approve`)
         .set(...bearer(admin))
+        .send({ submittedAt: submittedAt.get(toApprove) })
         .expect(409);
       const noReason = await catalog.http
         .post(`/v1/admin/products/${toReject}/reject`)
+        .set(...bearer(admin))
+        .send({ submittedAt: submittedAt.get(toReject) })
+        .expect(400);
+      const noSubmission = await catalog.http
+        .post(`/v1/admin/products/${toApprove}/approve`)
         .set(...bearer(admin))
         .send({})
         .expect(400);
       const unknown = await catalog.http
         .post(`/v1/admin/products/${randomUUID()}/approve`)
         .set(...bearer(admin))
+        .send({ submittedAt: new Date().toISOString() })
         .expect(404);
       const vendorView = await catalog.http
         .get(`/v1/vendor/products/${toReject}`)
@@ -836,6 +850,9 @@ describe('Catalog (e2e)', () => {
       expect((rejected.body as ProductBody).status).toBe('rejected');
       expect(errorCode(twice.body)).toBe('PRODUCT_NOT_EDITABLE');
       expect(noReason.body).toMatchObject({ details: [{ field: 'reason' }] });
+      expect(noSubmission.body).toMatchObject({
+        details: [{ field: 'submittedAt' }],
+      });
       expect(errorCode(unknown.body)).toBe('NOT_FOUND');
       expect((vendorView.body as ProductBody).rejectionReason).toBe(
         'الصورة غير واضحة',
@@ -850,6 +867,110 @@ describe('Catalog (e2e)', () => {
           .map((entry) => entry.action)
           .sort(),
       ).toEqual(['catalog.product.approved', 'catalog.product.rejected']);
+    });
+
+    describe('a decision applies to the submission the admin reviewed', () => {
+      /** A product submitted, rejected, edited and submitted again: two submissions. */
+      async function resubmitted() {
+        const { owner, admin, options } = await setUp();
+        const id = await catalog.draft(owner, options);
+        const submit = async () =>
+          (
+            (
+              await catalog.http
+                .post(`/v1/vendor/products/${id}/submit`)
+                .set(...bearer(owner))
+                .expect(200)
+            ).body as ProductBody
+          ).submittedAt!;
+        const first = await submit();
+        await catalog.http
+          .post(`/v1/admin/products/${id}/reject`)
+          .set(...bearer(admin))
+          .send({ submittedAt: first, reason: 'Rename it' })
+          .expect(200);
+        const live = (
+          await catalog.http
+            .get(`/v1/vendor/products/${id}`)
+            .set(...bearer(owner))
+            .expect(200)
+        ).body as ProductBody;
+        await catalog.http
+          .put(`/v1/vendor/products/${id}`)
+          .set(...bearer(owner))
+          .send(
+            catalog.body(options, [live.images[0].mediaId], {
+              fulfilment: undefined,
+              name: { ar: 'جديد', en: 'Unreviewed name' },
+              sizes: live.sizes.map((size) => ({
+                id: size.id,
+                approxWeightGrams: size.approxWeightGrams,
+                priceHalalas: size.priceHalalas,
+              })),
+            }),
+          )
+          .expect(200);
+        const second = await submit();
+        const decide = (verb: 'approve' | 'reject', submittedAt: string) =>
+          catalog.http
+            .post(`/v1/admin/products/${id}/${verb}`)
+            .set(...bearer(admin))
+            .send(
+              verb === 'reject'
+                ? { submittedAt, reason: 'Not this one' }
+                : { submittedAt },
+            );
+        const read = async () =>
+          (
+            await catalog.http
+              .get(`/v1/admin/products/${id}`)
+              .set(...bearer(admin))
+              .expect(200)
+          ).body as ProductBody;
+        return { id, first, second, decide, read };
+      }
+
+      it('refuses an approval or a rejection naming the earlier submission: 409, the product stays under review, unpublished', async () => {
+        const { id, first, second, decide, read } = await resubmitted();
+        expect(second).not.toBe(first);
+
+        const approved = await decide('approve', first).expect(409);
+        const rejected = await decide('reject', first).expect(409);
+        const after = await read();
+
+        expect(errorCode(approved.body)).toBe(
+          'PRODUCT_CHANGE_REQUEST_SUPERSEDED',
+        );
+        expect(errorCode(rejected.body)).toBe(
+          'PRODUCT_CHANGE_REQUEST_SUPERSEDED',
+        );
+        expect(after).toMatchObject({
+          status: 'pending_review',
+          submittedAt: second,
+          name: { en: 'Unreviewed name' },
+        });
+        expect(
+          await prisma.auditLog.count({
+            where: {
+              entityId: id,
+              action: {
+                in: ['catalog.product.approved', 'catalog.product.rejected'],
+              },
+            },
+          }),
+        ).toBe(1); // the first submission's rejection only
+      });
+
+      it('publishes the resubmitted content when the decision names the new submission', async () => {
+        const { second, decide, read } = await resubmitted();
+
+        await decide('approve', second).expect(200);
+
+        expect(await read()).toMatchObject({
+          status: 'published',
+          name: { en: 'Unreviewed name' },
+        });
+      });
     });
 
     it('keeps the live product while a change request waits; a second edit supersedes it; approval applies the newer one', async () => {
