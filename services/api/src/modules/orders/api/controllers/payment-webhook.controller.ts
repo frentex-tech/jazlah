@@ -5,7 +5,6 @@ import {
   Param,
   Post,
   Req,
-  type RawBodyRequest,
 } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
@@ -57,12 +56,12 @@ export class PaymentWebhooksController {
   )
   async receivePaymentEvent(
     @Param() params: PaymentProviderParamDto,
-    @Req() request: RawBodyRequest<Request>,
+    @Req() request: Request<Record<string, string>, unknown, unknown>,
   ): Promise<PaymentWebhookAckResponseDto> {
     await this.receive.execute(
       params.provider,
       request.headers,
-      request.rawBody ?? Buffer.alloc(0),
+      Buffer.isBuffer(request.body) ? request.body : Buffer.alloc(0),
     );
     return { received: true };
   }
