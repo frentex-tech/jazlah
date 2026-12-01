@@ -22,11 +22,11 @@ class CustomerCheckoutApi {
   const CustomerCheckoutApi(this._dio);
 
   /// Pay an unpaid order again
-  /// Customer app, after a failed or abandoned payment, while the order is &#x60;pending_payment&#x60; (see &#x60;expiresAt&#x60;). One open payment per order: while the latest is still &#x60;initiated&#x60; with the same method, it is answered again (with its &#x60;nextAction&#x60;) and nothing new is made; with another method, PAYMENT_IN_PROGRESS (&#x60;details.paymentId&#x60;) until it ends. An &#x60;initiated&#x60; payment ends when the provider reports it, or 10 minutes after it started (then &#x60;cancelled&#x60;, checked when read, so another method can still be chosen before the order expires). &#x60;wallet&#x60; or a wallet part is taken at once; cash on delivery follows the confirmation setting. ORDER_NOT_PAYABLE: the order is paid, cancelled or expired. PAYMENT_METHOD_NOT_AVAILABLE (&#x60;details.method&#x60;); WALLET_INSUFFICIENT (&#x60;details.balanceHalalas&#x60;). NOT_FOUND for another customer’s order. Until PAY-API-1 lands: NOT_IMPLEMENTED.
+  /// Creates or resumes a mada or card attempt for a pending order. A different method while an attempt is open gives PAYMENT_IN_PROGRESS. After 10 minutes the provider is checked before a new attempt. Expired or closed orders give ORDER_NOT_PAYABLE.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
-  /// * [idempotencyKey] - A UUID the app makes once per attempt and sends again on a retry of the same attempt: the same key answers the first success again (the body is not compared); a refusal is not kept, so the same key may be sent again after fixing it. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.
+  /// * [idempotencyKey] - Reuse this UUID with the same body to resume an attempt. A different body gives IDEMPOTENCY_KEY_REUSED. Missing or invalid UUID gives VALIDATION_FAILED.
   /// * [createPaymentDto] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
@@ -122,7 +122,7 @@ _responseData = rawData == null ? null : deserialize<OrderWithPaymentResponseDto
   }
 
   /// How I can pay
-  /// Customer app, checkout payment step (or paying an unpaid order again with &#x60;orderId&#x60;): the methods for the cart’s (or the order’s) total and kinds, and the wallet balance. NOT_FOUND for an order that is not the customer’s; ORDER_NOT_PAYABLE for one no longer waiting for payment; CART_EMPTY without &#x60;orderId&#x60; and an empty cart. Sprint 3 lists cash on delivery only, with a wallet balance of 0; paying again with &#x60;orderId&#x60; answers NOT_IMPLEMENTED until PAY-API-1 lands.
+  /// Lists available methods for the cart, or for an unpaid order when orderId is supplied. Mada and card require a configured provider. Wallet balance is 0. NOT_FOUND for an unknown order and ORDER_NOT_PAYABLE for a closed order.
   ///
   /// Parameters:
   /// * [orderId] - An unpaid order of the customer (UUID), to pay again; left out: the cart.
@@ -204,10 +204,10 @@ _responseData = rawData == null ? null : deserialize<PaymentMethodListResponseDt
   }
 
   /// Place my order
-  /// Customer app, checkout \&quot;place order\&quot;. Checks the cart again, then in one transaction: reserves the day’s capacity, uses the coupon, takes the wallet part, creates the order (&#x60;pending_payment&#x60;, or &#x60;new&#x60;/&#x60;confirmed&#x60; for cash on delivery and wallet only) and its payment attempt, and empties the cart. Open &#x60;payment.nextAction.redirectUrl&#x60; when it is not null; an unpaid order is cancelled after 15 minutes (&#x60;order.expiresAt&#x60;), giving back the capacity, the coupon and the wallet part. Refusals send the customer back: to the cart for CART_EMPTY, PRICE_CHANGED and ITEM_UNAVAILABLE (&#x60;details.lineIds&#x60;), MIN_ORDER_NOT_MET (&#x60;details.minOrderHalalas&#x60;, &#x60;details.remainingHalalas&#x60;) and the coupon codes; to the fulfilment step for FULFILMENT_REQUIRED, ADDRESS_NOT_COVERED, DAY_FULL and DAY_NOT_AVAILABLE; to the payment step for PAYMENT_METHOD_NOT_AVAILABLE and WALLET_INSUFFICIENT; to the profile for PROFILE_INCOMPLETE (no full name). ORDERING_PAUSED while orders are paused (&#x60;details.messageAr&#x60;, &#x60;details.messageEn&#x60;: the admin’s message). Sprint 3 takes cash on delivery only (&#x60;paymentMethod: cod&#x60;, no wallet part): another method is PAYMENT_METHOD_NOT_AVAILABLE and a wallet part WALLET_INSUFFICIENT. The order starts &#x60;new&#x60; and &#x60;payment&#x60; is null (no payment record for cash). A line that can no longer be ordered, or whose price moved since it was accepted, is ITEM_UNAVAILABLE or PRICE_CHANGED with &#x60;details.lineIds&#x60;; nothing is charged at a price the customer did not see. IDEMPOTENCY_KEY_REUSED when the key was already used with a different body.
+  /// Checks the cart and reserves the day. Cash on delivery follows the configured confirmation rule. Mada and card create a pending order and return a hosted payment action when available. Unpaid orders expire after 15 minutes. Coupon discounts are included in the order total.
   ///
   /// Parameters:
-  /// * [idempotencyKey] - A UUID the app makes once per attempt and sends again on a retry of the same attempt: the same key with the same body answers the first order again (as it is now, whatever the cart is now); the same key with a different body is IDEMPOTENCY_KEY_REUSED. A refusal is not kept, so the same key may be sent again after fixing it. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.
+  /// * [idempotencyKey] - Reuse this UUID with the same body to resume an attempt. A different body gives IDEMPOTENCY_KEY_REUSED. Missing or invalid UUID gives VALIDATION_FAILED.
   /// * [placeOrderDto] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
