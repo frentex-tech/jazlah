@@ -25,6 +25,29 @@ export class Money {
     return new Money(0);
   }
 
+  /** Parses a provider amount expressed as nonnegative SAR with two decimal digits. */
+  static fromSarDecimal(value: string, currency: string = 'SAR'): Money {
+    if (
+      currency !== 'SAR' ||
+      !/^[0-9]+\.[0-9]{2}$/u.test(value) ||
+      value.trim() !== value
+    ) {
+      throw new RangeError(
+        'Expected a nonnegative SAR amount with two decimal digits',
+      );
+    }
+    return Money.of(Number(value.replace('.', '')));
+  }
+
+  /** Formats a nonnegative amount for a payment provider in SAR. */
+  toSarDecimal(currency: string = 'SAR'): string {
+    if (currency !== 'SAR' || this.halalas < 0) {
+      throw new RangeError('Expected a nonnegative SAR amount');
+    }
+    const digits = String(this.halalas).padStart(3, '0');
+    return `${digits.slice(0, -2)}.${digits.slice(-2)}`;
+  }
+
   /** The total of `amounts`; zero for none. */
   static sum(amounts: readonly Money[]): Money {
     return amounts.reduce((total, amount) => total.add(amount), Money.zero());

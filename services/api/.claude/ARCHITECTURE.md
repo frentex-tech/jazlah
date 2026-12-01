@@ -238,7 +238,7 @@ The first of each kind becomes the reference, which later ones copy file for fil
 - **List endpoint** (vendors): keyset pagination as `http.md`, "Lists" — `PageQueryDto`, a port returning `Page<T>`, `keysetAfter` + `KEYSET_ORDER` + `toPage` in the repository, a `<noun>-page-response.dto.ts`.
 - **Second global guard behind a common interface** (`OrganisationStatusGuard` + `VendorStatusChecker`): the interface in `src/common/auth/`, bound by the module that knows the data, a startup check refusing routes that could escape it.
 
-None built yet: payments integration. Until then follow ARCHITECTURE.md and the area's rule file.
+**Integration with provider affinity** (payments): `src/integrations/payments/` — environment selection for new payments and row-based resolution for existing attempts. The staged hosted fake is the runtime provider. Failure controls live in the test fake.
 
 ## Target layout (folders appear when their step comes)
 
@@ -306,7 +306,7 @@ test/                         e2e tests, one file per module: <module>.e2e-spec.
 - API documentation: `/docs` and `/docs-json`, outside the prefix.
 - Every route is under an audience prefix or marked `@Public()`; the authentication guard denies anything else, and the application refuses to start with it.
 - Business routes are grouped by audience, starting with the first business module: `/v1/public/...` (no authentication), `/v1/customer/...`, `/v1/vendor/...`, `/v1/kitchen/...`, `/v1/admin/...`. One controller per audience.
-- Incoming webhooks: `/v1/webhooks/<capability>/<provider>`, for example `/v1/webhooks/payments/geidea`. Where the webhook controller lives is still open (`.claude/DECISIONS.md`).
+- Incoming webhooks: `/v1/webhooks/<capability>/<provider>`, for example `/v1/webhooks/payments/geidea`. Payment webhooks are handled by the orders module because confirmation uses its state machine and order lock.
 
 ## Conventions (each rule lives in one file; this is where)
 

@@ -4,6 +4,40 @@ const halalas = (amounts: readonly Money[]) =>
   amounts.map((amount) => amount.halalas);
 
 describe('Money', () => {
+  describe('provider SAR decimals', () => {
+    it.each([
+      [0, '0.00'],
+      [1, '0.01'],
+      [99, '0.99'],
+      [100, '1.00'],
+      [1999, '19.99'],
+      [Number.MAX_SAFE_INTEGER, '90071992547409.91'],
+    ])('round trips %i halalas as %s', (amount, decimal) => {
+      expect(Money.of(amount).toSarDecimal()).toBe(decimal);
+      expect(Money.fromSarDecimal(decimal).halalas).toBe(amount);
+    });
+
+    it.each([
+      '-1.00',
+      'NaN',
+      '1.000',
+      '1',
+      '1.0',
+      ' 1.00',
+      '1.00\n',
+      '1e2',
+      '90071992547409.92',
+    ])('refuses %j', (value) => {
+      expect(() => Money.fromSarDecimal(value)).toThrow(RangeError);
+    });
+
+    it('refuses other currencies and refuses formatting negative amounts', () => {
+      expect(() => Money.fromSarDecimal('1.00', 'USD')).toThrow(RangeError);
+      expect(() => Money.of(100).toSarDecimal('USD')).toThrow(RangeError);
+      expect(() => Money.of(-1).toSarDecimal()).toThrow(RangeError);
+    });
+  });
+
   describe('of', () => {
     it('holds zero, one halala and large whole amounts', () => {
       expect(Money.of(0).halalas).toBe(0);

@@ -1,4 +1,5 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import { json } from 'express';
 import helmet from 'helmet';
 import type { HttpLogger } from 'pino-http';
 import { CORS_WILDCARD } from '@config/is-cors-origin';
@@ -54,10 +55,22 @@ export function configureHttpApp(app: NestExpressApplication): void {
   }
   app.use(app.get(PreRoutingRateLimiter).handle);
   app.use(requireJsonBody);
-  app.useBodyParser('json', {
-    limit: `${config.requestBodyLimitKb}kb`,
-    type: [...JSON_BODY_TYPES],
-  });
+  app.use(
+    json({
+      limit: `${config.requestBodyLimitKb}kb`,
+      type: [...JSON_BODY_TYPES],
+      verify: (request, _response, body) => {
+        if (
+          request.method === 'POST' &&
+          /^\/v1\/webhooks\/payments\/[a-z][a-z0-9-]{1,30}\/?$/u.test(
+            request.url?.split('?')[0] ?? '',
+          )
+        ) {
+          Object.defineProperty(request, 'rawBody', { value: body });
+        }
+      },
+    }),
+  );
   app.setGlobalPrefix(GLOBAL_PREFIX);
   if (config.apiDocsEnabled) {
     setupApiDocs(app);

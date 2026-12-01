@@ -279,6 +279,14 @@ export const envSchema = z
     // How long one provider call may take before it counts as a retryable failure and
     // the next provider is tried. Each provider gets the whole time.
     SMS_PROVIDER_TIMEOUT_MS: integerEnvVar(500, 30_000, 5_000),
+    PAYMENT_PROVIDER: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.enum(['fake', 'geidea']).optional(),
+    ),
+    PAYMENTS_PUBLIC_BASE_URL: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.url({ protocol: /^https?$/u }).optional(),
+    ),
     // Authentication (src/modules/auth/). The key that signs access tokens (HS256) and
     // its id, which goes in each token's header. Required in production; elsewhere an
     // unset secret is a random value made at startup, so tokens end with the process.
@@ -473,6 +481,36 @@ export const envSchema = z
   })
   .superRefine((env, context) => {
     const smsProviders = env.SMS_PROVIDERS ?? [];
+    if (env.PAYMENT_PROVIDER === 'geidea') {
+      context.addIssue({
+        code: 'custom',
+        path: ['PAYMENT_PROVIDER'],
+        message:
+          env.DEPLOYMENT_ENV === 'production'
+            ? 'live Geidea requires the payment and refund ledger (#399)'
+            : 'Geidea is unavailable until its provider is implemented (#77)',
+      });
+    }
+    if (
+      env.PAYMENT_PROVIDER === 'fake' &&
+      env.DEPLOYMENT_ENV === 'production'
+    ) {
+      context.addIssue({
+        code: 'custom',
+        path: ['PAYMENT_PROVIDER'],
+        message: 'fake payments are unavailable in production',
+      });
+    }
+    if (
+      env.PAYMENT_PROVIDER === 'fake' &&
+      env.PAYMENTS_PUBLIC_BASE_URL === undefined
+    ) {
+      context.addIssue({
+        code: 'custom',
+        path: ['PAYMENTS_PUBLIC_BASE_URL'],
+        message: 'required when PAYMENT_PROVIDER is fake',
+      });
+    }
     if (new Set(smsProviders).size !== smsProviders.length) {
       context.addIssue({
         code: 'custom',

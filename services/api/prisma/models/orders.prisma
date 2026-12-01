@@ -68,6 +68,8 @@ model Order {
   /// Nullable for pickup, legacy test orders, or when the saved address was deleted; the snapshot remains.
   savedAddressId        String?              @map("saved_address_id") @db.Uuid
   status                OrderStatus
+  /// The online payment deadline, null for orders that never awaited payment.
+  expiresAt             DateTime?            @map("expires_at") @db.Timestamptz(3)
   orderType             OrderType            @map("order_type")
   fulfilmentMethod      FulfilmentMethod     @map("fulfilment_method")
   /// The delivery or pickup day, a Riyadh calendar day.
@@ -111,6 +113,7 @@ model Order {
   history               OrderStatusHistory[]
   couponRedemption      CouponRedemption?
   story                 Story?
+  payments              Payment[]
 
   @@unique([number], map: "orders_number_key")
   @@index([vendorId, status])
@@ -121,6 +124,7 @@ model Order {
   @@index([createdAt(sort: Desc), id(sort: Desc)], map: "orders_created_at_id_idx")
   /// The dashboard's late orders: open statuses whose fulfilment day has passed.
   @@index([status, fulfilmentDate], map: "orders_status_fulfilment_date_idx")
+  @@index([vendorId, fulfilmentDate, status, expiresAt], map: "orders_capacity_expiry_idx")
   @@map("orders")
 }
 
