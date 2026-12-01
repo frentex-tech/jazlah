@@ -22,12 +22,11 @@ import { seedVendors } from './seed-vendors';
  * admin and kitchen access, the admin lists, the applications and partner vendors, the
  * products, the customers, the sample coverage zones, the demo coupons, the demo pickup stories,
  * the demo order history of the last 14 days (seedDemoOrders, relative to the run's now). Every step creates only what is missing,
- * so running it again changes nothing. The updates: re-granting the development
+ * so running it again changes nothing (the coverage zones are created once and never touched again: seedCoverageZones). The updates: re-granting the development
  * admin re-activates that admin access if it was deactivated (grantAdminAccess), the
  * platform vendor gets the design logo and cover where it has none, and a seeded file
  * whose bytes changed is uploaded again with its media row (ensureSeedFile). For the
- * demo on Makkah and Taif only (2026-11-30): seeded zones get the seed's `isActive`
- * (seedCoverageZones), seeded vendors still at their old Riyadh or Jeddah point move
+ * demo on Makkah and Taif only (2026-11-30): seeded vendors still at their old Riyadh or Jeddah point move
  * (seedVendors), and seeded customers' addresses converge: the old seed's Riyadh rows
  * that no order refers to are the only rows it deletes (seedCustomers).
  */

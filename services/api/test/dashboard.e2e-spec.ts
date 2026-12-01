@@ -347,5 +347,17 @@ describe('Dashboard overview (e2e)', () => {
       403,
     );
     expect(codeOf(shopper.body)).toBe('FORBIDDEN');
+    const staff = await get('/v1/vendor/dashboard/overview', admin).expect(403);
+    expect(codeOf(staff.body)).toBe('FORBIDDEN');
+    const customerOnAdmin = await get(
+      '/v1/admin/dashboard/overview',
+      customer,
+    ).expect(403);
+    expect(codeOf(customerOnAdmin.body)).toBe('FORBIDDEN');
+    const anonymousVendor = await get(
+      '/v1/vendor/dashboard/overview',
+      null,
+    ).expect(401);
+    expect(codeOf(anonymousVendor.body)).toBe('UNAUTHORIZED');
   });
 });

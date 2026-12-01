@@ -692,7 +692,7 @@ export interface paths {
          *
          *     Purposes accepted here (accepted types; size; who can read the file):
          *     - `vendor.document`: application/pdf, image/jpeg, image/png; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API).
-         *     - `stories.media`: image/jpeg, image/png, image/webp, video/mp4; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).
+         *     - `stories.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).
          */
         post: operations["customerRequestMediaUpload"];
         delete?: never;
@@ -3393,7 +3393,7 @@ export interface components {
              * @description Why the file is uploaded: decides the accepted types, the size limit and who can read the file. Accepted here:
              *
              *     - `vendor.document`: application/pdf, image/jpeg, image/png; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API).
-             *     - `stories.media`: image/jpeg, image/png, image/webp, video/mp4; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).
+             *     - `stories.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).
              * @example vendor.document
              * @enum {string}
              */

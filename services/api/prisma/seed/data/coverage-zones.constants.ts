@@ -4,8 +4,8 @@ import type { SeedCoverageZone } from './seed-coverage-zone.type';
  * Demo coverage zones, each a rectangle around a city centre (the repo's own demo convention: not
  * approved service boundaries — the client's operating areas are still an open ask, see the issue).
  * The client demo covers Makkah and Taif only (owner, 2026-11-30): they come first and the map
- * opens in Makkah; `riyadh-central-north` stays as a row but inactive. `isActive` is converged
- * on every run (seedCoverageZones); polygons and names an admin edited stay.
+ * opens in Makkah; `riyadh-central-north` stays as a row but inactive. The zones are created once
+ * and never touched again (seedCoverageZones): an admin's on/off, edit or delete stays.
  */
 export const SEED_COVERAGE_ZONES: readonly SeedCoverageZone[] = [
   {
