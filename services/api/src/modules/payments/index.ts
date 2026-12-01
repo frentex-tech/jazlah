@@ -2,3 +2,11 @@ export { PaymentsModule } from './payments.module';
 export { PAYMENT_METHOD_NAMES } from './domain/payment-method-names.constants';
 export { PAYMENT_STATUS_NAMES } from './domain/payment-status-names.constants';
 export { PaymentResponseDto } from './api/dto/payment-response.dto';
+export {
+  PAYMENT_REPOSITORY,
+  type PaymentRepository,
+} from './domain/ports/payment-repository.port';
+export type { PaymentAttempt } from './domain/payment-attempt.type';
+export type { PaymentEventRecord } from './domain/payment-event-record.type';
+export { PaymentProviderParamDto } from './api/dto/payment-provider-param.dto';
+export { PaymentWebhookAckResponseDto } from './api/dto/payment-webhook-ack-response.dto';

@@ -1,0 +1,138 @@
+import { Injectable } from '@nestjs/common';
+import { AppError } from '@common/errors/app-error';
+import { ErrorCode } from '@common/errors/error-code.enum';
+import { DbContext } from '@infra/database/db-context';
+import { mapPrismaError } from '@infra/database/map-prisma-error';
+import type { PaymentAttempt } from '../domain/payment-attempt.type';
+import type { PaymentEventRecord } from '../domain/payment-event-record.type';
+import { canMovePayment } from '../domain/payment-status-transition';
+import type { PaymentRepository } from '../domain/ports/payment-repository.port';
+import { toPaymentAttempt } from './payment.mapper';
+
+@Injectable()
+export class PrismaPaymentRepository implements PaymentRepository {
+  constructor(private readonly db: DbContext) {}
+
+  async create(
+    payment: Pick<
+      PaymentAttempt,
+      'orderId' | 'provider' | 'method' | 'amount' | 'createdAt'
+    >,
+    idempotencyKey: string,
+  ): Promise<PaymentAttempt> {
+    const row = await this.query(() =>
+      this.db.client.payment.create({
+        data: {
+          orderId: payment.orderId,
+          provider: payment.provider,
+          method: payment.method,
+          amountHalalas: BigInt(payment.amount.halalas),
+          createdAt: payment.createdAt,
+          idempotencyKey,
+          status: 'initiated',
+        },
+      }),
+    );
+    return toPaymentAttempt(row);
+  }
+
+  async find(id: string): Promise<PaymentAttempt | null> {
+    const row = await this.query(() =>
+      this.db.client.payment.findUnique({ where: { id } }),
+    );
+    return row === null ? null : toPaymentAttempt(row);
+  }
+
+  async latest(orderId: string): Promise<PaymentAttempt | null> {
+    const row = await this.query(() =>
+      this.db.client.payment.findFirst({
+        where: { orderId },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      }),
+    );
+    return row === null ? null : toPaymentAttempt(row);
+  }
+
+  /** Existing rows lock in this order: order, payment, then capacity if needed. */
+  async lockForWrite(id: string): Promise<PaymentAttempt | null> {
+    await this.query(
+      () => this.db.client.$queryRaw`
+      SELECT "id" FROM "payments" WHERE "id" = ${id}::uuid FOR UPDATE
+    `,
+    );
+    return this.find(id);
+  }
+
+  async storeIntent(
+    id: string,
+    providerRef: string,
+    redirectUrl: string,
+  ): Promise<void> {
+    await this.query(() =>
+      this.db.client.payment.updateMany({
+        where: { id, status: 'initiated', providerRef: null },
+        data: { providerRef, redirectUrl },
+      }),
+    );
+  }
+
+  async move(
+    payment: PaymentAttempt,
+    status: PaymentAttempt['status'],
+  ): Promise<void> {
+    if (!canMovePayment(payment.status, status)) {
+      throw new AppError(ErrorCode.ORDER_NOT_PAYABLE);
+    }
+    const updated = await this.query(() =>
+      this.db.client.payment.updateMany({
+        where: { id: payment.id, status: payment.status },
+        data: { status },
+      }),
+    );
+    if (updated.count !== 1) throw new AppError(ErrorCode.TRANSACTION_CONFLICT);
+  }
+
+  async recordEvent(event: PaymentEventRecord): Promise<void> {
+    await this.query(() => this.db.client.paymentEvent.create({ data: event }));
+  }
+
+  async startRefund(payment: PaymentAttempt): Promise<void> {
+    await this.query(() =>
+      this.db.client.refund.create({
+        data: {
+          paymentId: payment.id,
+          amountHalalas: BigInt(payment.amount.halalas),
+          status: 'pending',
+          reason: 'late_capture',
+        },
+      }),
+    );
+  }
+
+  async hasPendingRefund(paymentId: string): Promise<boolean> {
+    const refund = await this.query(() =>
+      this.db.client.refund.findUnique({
+        where: { paymentId },
+        select: { status: true },
+      }),
+    );
+    return refund?.status === 'pending';
+  }
+
+  async completeRefund(paymentId: string, providerRef: string): Promise<void> {
+    await this.query(() =>
+      this.db.client.refund.update({
+        where: { paymentId },
+        data: { providerRef, status: 'refunded' },
+      }),
+    );
+  }
+
+  private async query<T>(run: () => Promise<T>): Promise<T> {
+    try {
+      return await run();
+    } catch (error) {
+      mapPrismaError(error);
+    }
+  }
+}

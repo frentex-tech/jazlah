@@ -88,6 +88,7 @@ export function placeTestOrder(
       vat: Money.of(12_652),
     },
     status,
+    expiresAt: null,
     firstEntry: {
       from: null,
       to: status,

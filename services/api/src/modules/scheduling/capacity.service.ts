@@ -1,9 +1,11 @@
-import { Injectable } from '@nestjs/common';
+import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import type { CalendarDate } from '@common/time/calendar-date.type';
 import { DbContext } from '@infra/database/db-context';
 import { mapPrismaError } from '@infra/database/map-prisma-error';
+import { TransactionRunner } from '@infra/database/transaction-runner';
+import { ReadExpiredCapacityUseCase } from '@modules/orders';
 import { OperationsSettingsService } from '@modules/settings';
 import type { CapacityRequest } from './capacity-request.type';
 import type { DayBooking } from './day-booking.type';
@@ -26,10 +28,45 @@ export class CapacityService {
   constructor(
     private readonly db: DbContext,
     private readonly settings: OperationsSettingsService,
+    @Inject(forwardRef(() => ReadExpiredCapacityUseCase))
+    private readonly expiredCapacity: ReadExpiredCapacityUseCase,
+    private readonly transactions: TransactionRunner,
   ) {}
 
   /** The vendor's bookings from `from` to `to` (both included), by day; days without a row are left out. */
   async bookingsOf(
+    vendorId: string,
+    from: CalendarDate,
+    to: CalendarDate,
+  ): Promise<Map<CalendarDate, DayBooking>> {
+    return this.transactions.run(
+      async () => {
+        // One repeatable snapshot on standalone reads. When joining placement, read
+        // counters first so a concurrent release cannot make a slot look twice as free.
+        const bookings = await this.storedBookingsOf(vendorId, from, to);
+        for (const expired of await this.expiredCapacity.execute(
+          vendorId,
+          from,
+          to,
+        )) {
+          const booking = bookings.get(expired.date);
+          if (booking === undefined) continue;
+          bookings.set(expired.date, {
+            ...booking,
+            ordersBooked: Math.max(0, booking.ordersBooked - expired.orders),
+            carcassesBooked: Math.max(
+              0,
+              booking.carcassesBooked - expired.carcasses,
+            ),
+          });
+        }
+        return bookings;
+      },
+      { isolationLevel: 'RepeatableRead' },
+    );
+  }
+
+  private async storedBookingsOf(
     vendorId: string,
     from: CalendarDate,
     to: CalendarDate,

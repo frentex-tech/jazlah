@@ -1,8 +1,9 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { CLOCK } from '@common/time/clock.port';
 import { SystemClock } from '@common/time/system-clock';
 import { AuditModule } from '@infra/audit/audit.module';
 import { SettingsModule } from '@modules/settings';
+import { OrdersModule } from '@modules/orders';
 import { VendorsModule } from '@modules/vendors';
 import { CapacityService } from './capacity.service';
 import { AdminSchedulingController } from './controllers/admin.controller';
@@ -16,7 +17,12 @@ import { VendorCapacityService } from './vendor-capacity.service';
  * routes set each vendor's limits (`VendorCapacityService`, not exported).
  */
 @Module({
-  imports: [AuditModule, SettingsModule, VendorsModule],
+  imports: [
+    AuditModule,
+    SettingsModule,
+    VendorsModule,
+    forwardRef(() => OrdersModule),
+  ],
   controllers: [AdminSchedulingController],
   providers: [
     SchedulingService,

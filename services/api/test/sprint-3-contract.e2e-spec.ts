@@ -94,17 +94,11 @@ describe('Sprint 3 contract (e2e)', () => {
     },
   );
 
-  it('keeps admin routes from customers and takes webhooks without a token', async () => {
+  it('keeps admin routes from customers', async () => {
     const asCustomer = await http()
       .get(`/v1/admin/customers/${ID}/wallet`)
       .set(...token(customer))
       .expect(403);
-    const webhook = await http()
-      .post('/v1/webhooks/payments/fake')
-      .send({})
-      .expect(501);
-
     expect(codeOf(asCustomer.body)).toBe('FORBIDDEN');
-    expect(webhook.body).toMatchObject({ details: { task: 'PAY-API-1' } });
   });
 });

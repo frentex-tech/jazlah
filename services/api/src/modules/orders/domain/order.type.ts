@@ -20,6 +20,7 @@ export type Order = Readonly<{
   vendor: OrderVendorSnapshot;
   commissionBasisPoints: number;
   status: OrderStatus;
+  expiresAt: Date | null;
   /** The saved address used at checkout; null for pickup or after its deletion. */
   savedAddressId: string | null;
   /** Null unless the order was rejected. */
