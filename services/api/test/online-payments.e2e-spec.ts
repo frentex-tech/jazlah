@@ -512,7 +512,7 @@ describe('Online payments (e2e)', () => {
       }
       if (mode === 'paid' || mode === 'cod') {
         await apply(next.customer)
-          .expect(409)
+          .expect(422)
           .expect(({ body }) => {
             expect(body).toMatchObject({ code: 'COUPON_LIMIT_REACHED' });
           });
