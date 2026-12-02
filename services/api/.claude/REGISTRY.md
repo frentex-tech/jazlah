@@ -53,3 +53,6 @@ What exists, by area. Before writing anything, read this index, then open the ar
 - **stories** — `.claude/registry/stories.md` — `StoriesModule`: pickup stories, their review and the public feed.
 - **orders** — `.claude/registry/orders.md` — `OrdersModule`: orders, `CreateOrderUseCase`; `CheckoutModule`: placing an order; `OrderStatsModule`: the dashboard's aggregates.
 - **dashboard** — `.claude/registry/dashboard.md` — `DashboardModule`: the admin and vendor dashboard home.
+
+- **push** — `.claude/registry/push.md` — push integration and test fake.
+- **notifications** — `.claude/registry/notifications.md` — durable customer notifications, devices and inbox.

@@ -332,3 +332,7 @@ A multi-vendor meat and livestock ordering platform for Saudi Arabia, Arabic-fir
 - Each merchant has a commission percentage. Merchants are paid by weekly transfers and see sales, commission, net amount and transfers.
 - A delivery company delivers and collects cash on delivery, which is reconciled later.
 - Orders range from small meat orders to whole animals worth thousands of riyals. Refunds, partial refunds and weight adjustments are routine. Demand spikes sharply around Eid al-Adha.
+
+## Durable notifications (#104 PR1)
+
+`infra/database/OutboxWriter` persists facts in business transactions; `OutboxStore` exposes committed facts to the owning consumer. `modules/notifications/` has four-layer dispatch/delivery, lightweight inbox/device CRUD, a recovery scheduler and separate delivery/maintenance queues. Push integration has the log sink and test-only fake; real FCM is PR2. Account deletion erases notification data synchronously. Details and guarantees: DECISIONS.md, NOT-API-1 PR1.
