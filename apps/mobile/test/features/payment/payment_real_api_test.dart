@@ -208,6 +208,8 @@ void main() {
     await t.pump(const Duration(seconds: 5)); // the toast goes
     expect(find.text('متابعة الدفع'), findsOneWidget); // the same method: its page again
     provider.retryError = 'PAYMENT_IN_PROGRESS';
+    await t.ensureVisible(find.text('Apple Pay')); // below the fold behind the two pay buttons
+    await t.pump();
     await t.tap(find.text('Apple Pay'));
     await t.pump();
     await t.tap(find.text('ادفع الحين'));
@@ -224,6 +226,8 @@ void main() {
     provider
       ..decide('pay1', approve: true) // captured after the page was closed
       ..retryError = 'ORDER_NOT_PAYABLE';
+    await t.ensureVisible(find.text('Apple Pay')); // below the fold behind the two pay buttons
+    await t.pump();
     await t.tap(find.text('Apple Pay'));
     await t.pump();
     await t.tap(find.text('ادفع الحين'));
@@ -289,6 +293,8 @@ void main() {
     // A retry with another method: a new payment on the same order, with its own Idempotency-Key.
     page.approve = true;
     await t.pump(const Duration(seconds: 5));
+    await t.ensureVisible(find.text('Apple Pay')); // below the fold behind the two pay buttons
+    await t.pump();
     await t.tap(find.text('Apple Pay'));
     await t.pump();
     await t.tap(find.text('إعادة المحاولة'));
