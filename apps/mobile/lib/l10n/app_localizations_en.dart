@@ -1709,10 +1709,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get payConfirming => "We're still confirming your payment. Check again in a moment.";
+  String get payConfirming => 'We\'re still confirming your payment. Check again in a moment.';
 
   @override
-  String get payNoPage => "We couldn't open the payment page. Try again.";
+  String get payNoPage => 'We couldn\'t open the payment page. Try again.';
 
   @override
   String get payInProgressOther => 'A payment with another method is still open. Finish it or wait for it to end.';
