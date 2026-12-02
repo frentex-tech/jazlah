@@ -300,6 +300,634 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/customer/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Register my push device
+         * @description Upsert by token. A token previously registered to another account moves to this account. Returns an opaque device id, never the token. Re-register after token refresh and remove on logout.
+         */
+        post: operations["customerRegisterDevice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/devices/{deviceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove my push device
+         * @description Owner scoped. Unknown or another customer’s device returns NOT_FOUND. The path contains an opaque device id, never a token.
+         */
+        delete: operations["customerUnregisterDevice"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read my notification inbox
+         * @description Newest first, cursor paging. Both languages and allowlisted order deep-link data are returned. Entries older than 180 days are purged by workers.
+         */
+        get: operations["customerListNotifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/notifications/unread-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Count my unread notifications
+         * @description Only the authenticated customer’s unread inbox rows.
+         */
+        get: operations["customerUnreadNotificationCount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark my inbox read
+         * @description Idempotently marks currently unread rows. Concurrently arriving notifications may remain unread.
+         */
+        post: operations["customerReadAllNotifications"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/notifications/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark my notification read
+         * @description Idempotent. Unknown or another customer’s notification returns NOT_FOUND.
+         */
+        post: operations["customerReadNotification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update my profile
+         * @description Customer app, the profile screen (and the name step after the first sign-in). Saves the fields sent at once; a field left out keeps its value. fullName and preferredLanguage can be changed but not removed (null is VALIDATION_FAILED); email null or blank removes it. The profile is complete once it has a full name: the app can be used without one, but placing an order will require it. Returns the whole profile; read it later with GET /v1/customer/me. ACCOUNT_DISABLED: the account was disabled by the platform; show a message, do not retry. UNAUTHORIZED can also mean the account was deleted while the token was still valid: sign out. TRANSACTION_CONFLICT: another change to this account was saved at the same moment; send the request again.
+         */
+        patch: operations["customerUpdateProfile"];
+        trace?: never;
+    };
+    "/v1/customer/profile/marketing-consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Grant or withdraw my marketing consent
+         * @description Customer app, the marketing messages switch (settings, or the consent step after sign-up). Marketing is opt-in: until the customer grants it, the consent is not granted. Applied at once. Each change is recorded and kept, so the consent can be proven later; sending the current choice again records nothing and returns it unchanged (safe to repeat). The current consent is also part of GET /v1/customer/me. ACCOUNT_DISABLED: the account was disabled by the platform; show a message, do not retry. UNAUTHORIZED can also mean the account was deleted while the token was still valid: sign out. TRANSACTION_CONFLICT: another change to this account was saved at the same moment; send the request again.
+         */
+        put: operations["customerSetMarketingConsent"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/addresses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My saved addresses
+         * @description Customer app, the address book and the delivery address picker at checkout. Returns every address of the customer (at most 10): the default first, then newest first. Not paged (no cursor, no limit): the list is short by rule. An empty list means none is saved yet. ACCOUNT_DISABLED: the account was disabled by the platform; show a message, do not retry. UNAUTHORIZED can also mean the account was deleted while the token was still valid: sign out.
+         */
+        get: operations["customerListAddresses"];
+        put?: never;
+        /**
+         * Save an address
+         * @description Customer app, "add address": the customer picks a point on the map, the app fills the readable fields from it (reverse geocoding) and the customer may edit them. Saved at once. label and location are required; the readable fields are optional, and blank or null is saved as null. The first address becomes the default; isDefault true makes a later one the default instead of the current one. At most 10 addresses per customer. Whether the point is inside a delivery area is not checked here. ADDRESS_LIMIT_REACHED: the customer already has 10 (details.limit); nothing was saved, ask them to delete one first. ACCOUNT_DISABLED: the account was disabled by the platform; show a message, do not retry. UNAUTHORIZED can also mean the account was deleted while the token was still valid: sign out. TRANSACTION_CONFLICT: another change to this account was saved at the same moment; send the request again.
+         */
+        post: operations["customerCreateAddress"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/addresses/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One of my saved addresses
+         * @description Customer app, the edit address screen. Returns one saved address of the signed-in customer. VALIDATION_FAILED: the id is not a UUID. NOT_FOUND: no such address, or it belongs to another customer (both answer the same); it may have been deleted on another device, so reload the list. ACCOUNT_DISABLED: the account was disabled by the platform; show a message, do not retry. UNAUTHORIZED can also mean the account was deleted while the token was still valid: sign out.
+         */
+        get: operations["customerGetAddress"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a saved address
+         * @description Customer app, the address book. Deletes the address at once and for good. When it was the default, the newest remaining address becomes the default (reload the list to show it); deleting the last one leaves none. Orders keep the address snapshot as it was at checkout. While a non-final order uses this address, `isLocked` is true and deletion is refused with ADDRESS_IN_USE. NOT_FOUND: no such address, or it belongs to another customer; also when it was already deleted (a repeated request, or another device), so treat it as gone and reload the list. ACCOUNT_DISABLED: the account was disabled by the platform; show a message, do not retry. UNAUTHORIZED can also mean the account was deleted while the token was still valid: sign out. TRANSACTION_CONFLICT: another change to this account was saved at the same moment; send the request again.
+         */
+        delete: operations["customerDeleteAddress"];
+        options?: never;
+        head?: never;
+        /**
+         * Change a saved address
+         * @description Customer app, the edit address screen. Saves the fields sent at once; a field left out keeps its value. For the readable fields (city, district, street, building, shortNationalAddress, driverInstructions), null or blank clears the field. label and location can be changed but not removed (null is VALIDATION_FAILED). Whether the address is the default does not change here: use POST /v1/customer/addresses/{id}/default. Orders keep the address snapshot as it was at checkout. While a non-final order uses this address, `isLocked` is true and changes are refused with ADDRESS_IN_USE. NOT_FOUND: no such address, or it belongs to another customer (both answer the same); it may have been deleted on another device, so reload the list. ACCOUNT_DISABLED: the account was disabled by the platform; show a message, do not retry. UNAUTHORIZED can also mean the account was deleted while the token was still valid: sign out. TRANSACTION_CONFLICT: another change to this account was saved at the same moment; send the request again.
+         */
+        patch: operations["customerUpdateAddress"];
+        trace?: never;
+    };
+    "/v1/customer/addresses/{id}/default": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make an address my default
+         * @description Customer app, the address book ("set as default"). No request body. Applied at once: this address becomes the default and the old default stops being one, so exactly one address is the default. Sent for the address that is already the default, it changes nothing (safe to repeat). NOT_FOUND: no such address, or it belongs to another customer (both answer the same); it may have been deleted on another device, so reload the list. ACCOUNT_DISABLED: the account was disabled by the platform; show a message, do not retry. UNAUTHORIZED can also mean the account was deleted while the token was still valid: sign out. TRANSACTION_CONFLICT: another change to this account was saved at the same moment; send the request again.
+         */
+        post: operations["customerSetDefaultAddress"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/coverage-zones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The coverage zones, newest first
+         * @description Admin dashboard, the coverage zones map and list. Every zone, active and inactive, with its polygon, newest first. Keyset paging: send `nextCursor` back as `cursor` until it is null; no total count.
+         */
+        get: operations["adminListCoverageZones"];
+        put?: never;
+        /**
+         * Add a coverage zone
+         * @description Admin dashboard, the zone editor: the admin draws the boundary on the map. Active at once unless `isActive` is false; `color` (`#RRGGBB`, the map colour) defaults to #6A1A20; the coverage check uses it from the next request. INVALID_POLYGON: the boundary is not a valid polygon (a ring not closed or with fewer than four positions, a position out of range, edges that cross); nothing was saved, let the admin redraw it.
+         */
+        post: operations["adminCreateCoverageZone"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/coverage-zones/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One coverage zone
+         * @description Admin dashboard, the zone editor. NOT_FOUND for an unknown id.
+         */
+        get: operations["adminGetCoverageZone"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a coverage zone
+         * @description Admin dashboard, the zone editor. Deletes the zone for good; addresses in it stop being covered from the next request. To pause a zone instead, set `isActive` to false. NOT_FOUND for an unknown id, also when already deleted.
+         */
+        delete: operations["adminDeleteCoverageZone"];
+        options?: never;
+        head?: never;
+        /**
+         * Edit a zone, redraw it, or switch it on or off
+         * @description Admin dashboard, the zone editor. Changes only the fields sent (name, city, polygon, isActive, color); applies to the coverage check from the next request. NOT_FOUND for an unknown id. INVALID_POLYGON: the new boundary is not a valid polygon; nothing was saved.
+         */
+        patch: operations["adminUpdateCoverageZone"];
+        trace?: never;
+    };
+    "/v1/public/coverage/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Do we deliver to this point?
+         * @description Customer app, the map pin (before or after sign-in): whether an active coverage zone covers the point, and which. Public: no token needed.
+         *
+         *     Inactive zones never count. Saved addresses also carry `isCovered` (GET /v1/customer/addresses).
+         *
+         *     VALIDATION_FAILED for a missing or out-of-range lat or lng.
+         */
+        get: operations["publicCheckCoverage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/coverage/cities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Which cities do we deliver to today?
+         * @description The out-of-coverage screen lists them, so the customer knows where to move the pin. Browsing a city is not delivery: the point itself still has to pass the check.
+         *
+         *     Every city an active coverage zone names: distinct, in the zones' oldest-first order, as written on the zone (Arabic expected).
+         *
+         *     Public: no token needed.
+         */
+        get: operations["publicCoverageCities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My orders
+         * @description Customer app, orders tab: newest first, `current` or `past`. Status is the value last committed by the order state machine; customers cannot move statuses in Sprint 3.
+         */
+        get: operations["customerListOrders"];
+        put?: never;
+        /**
+         * Place my order
+         * @description Checks the cart and reserves the day. Cash on delivery follows the configured confirmation rule. Mada and card create a pending order and return a hosted payment action when available. Unpaid orders expire after 15 minutes. Coupon discounts are included in the order total.
+         */
+        post: operations["customerPlaceOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One of my orders
+         * @description Customer order detail and payment result. Pending payments are checked with the provider. Unpaid orders expire after 15 minutes. NOT_FOUND for an unknown order.
+         */
+        get: operations["customerGetOrder"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vendor/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Orders
+         * @description Vendor dashboard, orders list: the vendor’s own orders, newest first. Status is the value last committed by the order state machine. The payment timeout is deferred to a later payment task.
+         */
+        get: operations["vendorListOrders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vendor/orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One order
+         * @description Vendor dashboard, order detail, with `allowedTransitions` for this vendor. Status is the value last committed by the state machine. NOT_FOUND for an unknown order or another vendor’s.
+         */
+        get: operations["vendorGetOrder"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vendor/orders/{id}/transition": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move an order to another status
+         * @description Vendor dashboard, the vendor of this order moves it along its state machine: `to` must be one of the order’s `allowedTransitions`, else ORDER_TRANSITION_NOT_ALLOWED (`details.from`, `details.to`). The move and one history row are saved together and published as `order.status.changed` after commit. A COD rejection is `{ to: "cancelled", note: <reason> }`. NOT_FOUND for an unknown order or another vendor’s.
+         */
+        post: operations["vendorTransitionOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/webhooks/payments/{provider}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A payment provider’s event
+         * @description Called by the payment provider. A verified capture confirms its order. A capture on an order already paid or cancelled is refunded in full and alerted. UNAUTHORIZED for a missing or wrong signature; NOT_FOUND for an unknown provider or attempt. The body is the provider’s own.
+         */
+        post: operations["webhooksReceivePaymentEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Orders
+         * @description Admin dashboard, orders list: every order, with a vendor filter, newest first. Status is the value last committed by the order state machine. The payment timeout is deferred to a later payment task.
+         */
+        get: operations["adminListOrders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One order
+         * @description Admin dashboard, order detail, with `allowedTransitions` for this admin. Status is the value last committed by the state machine. NOT_FOUND for an unknown order.
+         */
+        get: operations["adminGetOrder"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/orders/{id}/transition": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move an order to another status
+         * @description Admin dashboard, order actions. Moves the order along its state machine: `to` must be one of the order’s `allowedTransitions`, else ORDER_TRANSITION_NOT_ALLOWED (`details.from`, `details.to`). The move and one history row are saved together and published as `order.status.changed` after commit. Rejecting a COD order under review is `{ to: "cancelled", note: <reason> }`. Admins alone can retry a failed delivery or return it. NOT_FOUND for an unknown order.
+         */
+        post: operations["adminTransitionOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/vendors/{id}/capacity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A vendor’s capacity
+         * @description Admin dashboard, vendor screen, capacity tab: the vendor’s daily limits and every day of the booking horizon with its own limits and what is booked. NOT_FOUND for an unknown vendor.
+         */
+        get: operations["adminGetVendorCapacity"];
+        /**
+         * Set a vendor’s daily limits
+         * @description Admin dashboard, capacity tab. Applied at once to days not yet full; audited. NOT_FOUND for an unknown vendor.
+         */
+        put: operations["adminSetVendorCapacity"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/vendors/{id}/capacity/{date}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set one day’s limits
+         * @description Admin dashboard, capacity calendar. A past day: VALIDATION_FAILED `notPast` on `date`. A limit below what is booked keeps the bookings and closes the day. Audited. NOT_FOUND for an unknown vendor.
+         */
+        put: operations["adminSetVendorDayCapacity"];
+        post?: never;
+        /**
+         * Remove one day’s limits
+         * @description Admin dashboard, capacity calendar: the day goes back to the daily limits. NOT_FOUND for an unknown vendor or a day without its own limits. Audited.
+         */
+        delete: operations["adminClearVendorDayCapacity"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/settings/operations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The operations settings
+         * @description Admin dashboard, operations page.
+         */
+        get: operations["adminGetOperationsSettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change the operations settings
+         * @description Admin dashboard, operations page "save": only the keys sent change (a stale tab cannot undo another change it did not send); the pause is not here. A closed day added in the past: VALIDATION_FAILED `notPast` on `closedDays.<i>.date`; a window ending before it starts: `endBeforeStart`. The next cart and checkout reads use the new values.
+         */
+        patch: operations["adminUpdateOperationsSettings"];
+        trace?: never;
+    };
+    "/v1/admin/settings/operations/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Pause or resume new orders
+         * @description Admin dashboard, the pause switch. Pausing makes every cart change and checkout call answer ORDERING_PAUSED with the message; orders already placed carry on.
+         */
+        put: operations["adminSetOrderingPause"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/settings/client": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Settings for the apps
+         * @description Customer app (cart, checkout) and the dashboard’s pause banner: delivery window, booking horizon, minimum order, delivery fee, cash on delivery and the pause. Public; cache for a minute at most.
+         */
+        get: operations["publicGetClientSettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/customer/vendor-applications": {
         parameters: {
             query?: never;
@@ -875,514 +1503,6 @@ export interface paths {
          *     - SERVICE_UNAVAILABLE (503): the storage or the database cannot be reached, or the limit cannot be counted right now. Confirm again shortly, before `confirmBy`.
          */
         post: operations["adminConfirmMediaUpload"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/customer/profile": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Update my profile
-         * @description Customer app, the profile screen (and the name step after the first sign-in). Saves the fields sent at once; a field left out keeps its value. fullName and preferredLanguage can be changed but not removed (null is VALIDATION_FAILED); email null or blank removes it. The profile is complete once it has a full name: the app can be used without one, but placing an order will require it. Returns the whole profile; read it later with GET /v1/customer/me. ACCOUNT_DISABLED: the account was disabled by the platform; show a message, do not retry. UNAUTHORIZED can also mean the account was deleted while the token was still valid: sign out. TRANSACTION_CONFLICT: another change to this account was saved at the same moment; send the request again.
-         */
-        patch: operations["customerUpdateProfile"];
-        trace?: never;
-    };
-    "/v1/customer/profile/marketing-consent": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Grant or withdraw my marketing consent
-         * @description Customer app, the marketing messages switch (settings, or the consent step after sign-up). Marketing is opt-in: until the customer grants it, the consent is not granted. Applied at once. Each change is recorded and kept, so the consent can be proven later; sending the current choice again records nothing and returns it unchanged (safe to repeat). The current consent is also part of GET /v1/customer/me. ACCOUNT_DISABLED: the account was disabled by the platform; show a message, do not retry. UNAUTHORIZED can also mean the account was deleted while the token was still valid: sign out. TRANSACTION_CONFLICT: another change to this account was saved at the same moment; send the request again.
-         */
-        put: operations["customerSetMarketingConsent"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/customer/addresses": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * My saved addresses
-         * @description Customer app, the address book and the delivery address picker at checkout. Returns every address of the customer (at most 10): the default first, then newest first. Not paged (no cursor, no limit): the list is short by rule. An empty list means none is saved yet. ACCOUNT_DISABLED: the account was disabled by the platform; show a message, do not retry. UNAUTHORIZED can also mean the account was deleted while the token was still valid: sign out.
-         */
-        get: operations["customerListAddresses"];
-        put?: never;
-        /**
-         * Save an address
-         * @description Customer app, "add address": the customer picks a point on the map, the app fills the readable fields from it (reverse geocoding) and the customer may edit them. Saved at once. label and location are required; the readable fields are optional, and blank or null is saved as null. The first address becomes the default; isDefault true makes a later one the default instead of the current one. At most 10 addresses per customer. Whether the point is inside a delivery area is not checked here. ADDRESS_LIMIT_REACHED: the customer already has 10 (details.limit); nothing was saved, ask them to delete one first. ACCOUNT_DISABLED: the account was disabled by the platform; show a message, do not retry. UNAUTHORIZED can also mean the account was deleted while the token was still valid: sign out. TRANSACTION_CONFLICT: another change to this account was saved at the same moment; send the request again.
-         */
-        post: operations["customerCreateAddress"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/customer/addresses/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * One of my saved addresses
-         * @description Customer app, the edit address screen. Returns one saved address of the signed-in customer. VALIDATION_FAILED: the id is not a UUID. NOT_FOUND: no such address, or it belongs to another customer (both answer the same); it may have been deleted on another device, so reload the list. ACCOUNT_DISABLED: the account was disabled by the platform; show a message, do not retry. UNAUTHORIZED can also mean the account was deleted while the token was still valid: sign out.
-         */
-        get: operations["customerGetAddress"];
-        put?: never;
-        post?: never;
-        /**
-         * Delete a saved address
-         * @description Customer app, the address book. Deletes the address at once and for good. When it was the default, the newest remaining address becomes the default (reload the list to show it); deleting the last one leaves none. Orders keep the address snapshot as it was at checkout. While a non-final order uses this address, `isLocked` is true and deletion is refused with ADDRESS_IN_USE. NOT_FOUND: no such address, or it belongs to another customer; also when it was already deleted (a repeated request, or another device), so treat it as gone and reload the list. ACCOUNT_DISABLED: the account was disabled by the platform; show a message, do not retry. UNAUTHORIZED can also mean the account was deleted while the token was still valid: sign out. TRANSACTION_CONFLICT: another change to this account was saved at the same moment; send the request again.
-         */
-        delete: operations["customerDeleteAddress"];
-        options?: never;
-        head?: never;
-        /**
-         * Change a saved address
-         * @description Customer app, the edit address screen. Saves the fields sent at once; a field left out keeps its value. For the readable fields (city, district, street, building, shortNationalAddress, driverInstructions), null or blank clears the field. label and location can be changed but not removed (null is VALIDATION_FAILED). Whether the address is the default does not change here: use POST /v1/customer/addresses/{id}/default. Orders keep the address snapshot as it was at checkout. While a non-final order uses this address, `isLocked` is true and changes are refused with ADDRESS_IN_USE. NOT_FOUND: no such address, or it belongs to another customer (both answer the same); it may have been deleted on another device, so reload the list. ACCOUNT_DISABLED: the account was disabled by the platform; show a message, do not retry. UNAUTHORIZED can also mean the account was deleted while the token was still valid: sign out. TRANSACTION_CONFLICT: another change to this account was saved at the same moment; send the request again.
-         */
-        patch: operations["customerUpdateAddress"];
-        trace?: never;
-    };
-    "/v1/customer/addresses/{id}/default": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Make an address my default
-         * @description Customer app, the address book ("set as default"). No request body. Applied at once: this address becomes the default and the old default stops being one, so exactly one address is the default. Sent for the address that is already the default, it changes nothing (safe to repeat). NOT_FOUND: no such address, or it belongs to another customer (both answer the same); it may have been deleted on another device, so reload the list. ACCOUNT_DISABLED: the account was disabled by the platform; show a message, do not retry. UNAUTHORIZED can also mean the account was deleted while the token was still valid: sign out. TRANSACTION_CONFLICT: another change to this account was saved at the same moment; send the request again.
-         */
-        post: operations["customerSetDefaultAddress"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/coverage-zones": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * The coverage zones, newest first
-         * @description Admin dashboard, the coverage zones map and list. Every zone, active and inactive, with its polygon, newest first. Keyset paging: send `nextCursor` back as `cursor` until it is null; no total count.
-         */
-        get: operations["adminListCoverageZones"];
-        put?: never;
-        /**
-         * Add a coverage zone
-         * @description Admin dashboard, the zone editor: the admin draws the boundary on the map. Active at once unless `isActive` is false; `color` (`#RRGGBB`, the map colour) defaults to #6A1A20; the coverage check uses it from the next request. INVALID_POLYGON: the boundary is not a valid polygon (a ring not closed or with fewer than four positions, a position out of range, edges that cross); nothing was saved, let the admin redraw it.
-         */
-        post: operations["adminCreateCoverageZone"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/coverage-zones/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * One coverage zone
-         * @description Admin dashboard, the zone editor. NOT_FOUND for an unknown id.
-         */
-        get: operations["adminGetCoverageZone"];
-        put?: never;
-        post?: never;
-        /**
-         * Delete a coverage zone
-         * @description Admin dashboard, the zone editor. Deletes the zone for good; addresses in it stop being covered from the next request. To pause a zone instead, set `isActive` to false. NOT_FOUND for an unknown id, also when already deleted.
-         */
-        delete: operations["adminDeleteCoverageZone"];
-        options?: never;
-        head?: never;
-        /**
-         * Edit a zone, redraw it, or switch it on or off
-         * @description Admin dashboard, the zone editor. Changes only the fields sent (name, city, polygon, isActive, color); applies to the coverage check from the next request. NOT_FOUND for an unknown id. INVALID_POLYGON: the new boundary is not a valid polygon; nothing was saved.
-         */
-        patch: operations["adminUpdateCoverageZone"];
-        trace?: never;
-    };
-    "/v1/public/coverage/check": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Do we deliver to this point?
-         * @description Customer app, the map pin (before or after sign-in): whether an active coverage zone covers the point, and which. Public: no token needed.
-         *
-         *     Inactive zones never count. Saved addresses also carry `isCovered` (GET /v1/customer/addresses).
-         *
-         *     VALIDATION_FAILED for a missing or out-of-range lat or lng.
-         */
-        get: operations["publicCheckCoverage"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/public/coverage/cities": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Which cities do we deliver to today?
-         * @description The out-of-coverage screen lists them, so the customer knows where to move the pin. Browsing a city is not delivery: the point itself still has to pass the check.
-         *
-         *     Every city an active coverage zone names: distinct, in the zones' oldest-first order, as written on the zone (Arabic expected).
-         *
-         *     Public: no token needed.
-         */
-        get: operations["publicCoverageCities"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/customer/orders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * My orders
-         * @description Customer app, orders tab: newest first, `current` or `past`. Status is the value last committed by the order state machine; customers cannot move statuses in Sprint 3.
-         */
-        get: operations["customerListOrders"];
-        put?: never;
-        /**
-         * Place my order
-         * @description Checks the cart and reserves the day. Cash on delivery follows the configured confirmation rule. Mada and card create a pending order and return a hosted payment action when available. Unpaid orders expire after 15 minutes. Coupon discounts are included in the order total.
-         */
-        post: operations["customerPlaceOrder"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/customer/orders/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * One of my orders
-         * @description Customer order detail and payment result. Pending payments are checked with the provider. Unpaid orders expire after 15 minutes. NOT_FOUND for an unknown order.
-         */
-        get: operations["customerGetOrder"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/vendor/orders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Orders
-         * @description Vendor dashboard, orders list: the vendor’s own orders, newest first. Status is the value last committed by the order state machine. The payment timeout is deferred to a later payment task.
-         */
-        get: operations["vendorListOrders"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/vendor/orders/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * One order
-         * @description Vendor dashboard, order detail, with `allowedTransitions` for this vendor. Status is the value last committed by the state machine. NOT_FOUND for an unknown order or another vendor’s.
-         */
-        get: operations["vendorGetOrder"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/vendor/orders/{id}/transition": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Move an order to another status
-         * @description Vendor dashboard, the vendor of this order moves it along its state machine: `to` must be one of the order’s `allowedTransitions`, else ORDER_TRANSITION_NOT_ALLOWED (`details.from`, `details.to`). The move and one history row are saved together and published as `order.status.changed` after commit. A COD rejection is `{ to: "cancelled", note: <reason> }`. NOT_FOUND for an unknown order or another vendor’s.
-         */
-        post: operations["vendorTransitionOrder"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/webhooks/payments/{provider}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * A payment provider’s event
-         * @description Called by the payment provider. A verified capture confirms its order. A capture on an order already paid or cancelled is refunded in full and alerted. UNAUTHORIZED for a missing or wrong signature; NOT_FOUND for an unknown provider or attempt. The body is the provider’s own.
-         */
-        post: operations["webhooksReceivePaymentEvent"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/orders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Orders
-         * @description Admin dashboard, orders list: every order, with a vendor filter, newest first. Status is the value last committed by the order state machine. The payment timeout is deferred to a later payment task.
-         */
-        get: operations["adminListOrders"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/orders/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * One order
-         * @description Admin dashboard, order detail, with `allowedTransitions` for this admin. Status is the value last committed by the state machine. NOT_FOUND for an unknown order.
-         */
-        get: operations["adminGetOrder"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/orders/{id}/transition": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Move an order to another status
-         * @description Admin dashboard, order actions. Moves the order along its state machine: `to` must be one of the order’s `allowedTransitions`, else ORDER_TRANSITION_NOT_ALLOWED (`details.from`, `details.to`). The move and one history row are saved together and published as `order.status.changed` after commit. Rejecting a COD order under review is `{ to: "cancelled", note: <reason> }`. Admins alone can retry a failed delivery or return it. NOT_FOUND for an unknown order.
-         */
-        post: operations["adminTransitionOrder"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/vendors/{id}/capacity": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * A vendor’s capacity
-         * @description Admin dashboard, vendor screen, capacity tab: the vendor’s daily limits and every day of the booking horizon with its own limits and what is booked. NOT_FOUND for an unknown vendor.
-         */
-        get: operations["adminGetVendorCapacity"];
-        /**
-         * Set a vendor’s daily limits
-         * @description Admin dashboard, capacity tab. Applied at once to days not yet full; audited. NOT_FOUND for an unknown vendor.
-         */
-        put: operations["adminSetVendorCapacity"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/vendors/{id}/capacity/{date}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Set one day’s limits
-         * @description Admin dashboard, capacity calendar. A past day: VALIDATION_FAILED `notPast` on `date`. A limit below what is booked keeps the bookings and closes the day. Audited. NOT_FOUND for an unknown vendor.
-         */
-        put: operations["adminSetVendorDayCapacity"];
-        post?: never;
-        /**
-         * Remove one day’s limits
-         * @description Admin dashboard, capacity calendar: the day goes back to the daily limits. NOT_FOUND for an unknown vendor or a day without its own limits. Audited.
-         */
-        delete: operations["adminClearVendorDayCapacity"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/settings/operations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * The operations settings
-         * @description Admin dashboard, operations page.
-         */
-        get: operations["adminGetOperationsSettings"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Change the operations settings
-         * @description Admin dashboard, operations page "save": only the keys sent change (a stale tab cannot undo another change it did not send); the pause is not here. A closed day added in the past: VALIDATION_FAILED `notPast` on `closedDays.<i>.date`; a window ending before it starts: `endBeforeStart`. The next cart and checkout reads use the new values.
-         */
-        patch: operations["adminUpdateOperationsSettings"];
-        trace?: never;
-    };
-    "/v1/admin/settings/operations/pause": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Pause or resume new orders
-         * @description Admin dashboard, the pause switch. Pausing makes every cart change and checkout call answer ORDERING_PAUSED with the message; orders already placed carry on.
-         */
-        put: operations["adminSetOrderingPause"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/public/settings/client": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Settings for the apps
-         * @description Customer app (cart, checkout) and the dashboard’s pause banner: delivery window, booking horizon, minimum order, delivery fee, cash on delivery and the pause. Public; cache for a minute at most.
-         */
-        get: operations["publicGetClientSettings"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2742,794 +2862,119 @@ export interface components {
             /** @description Whether the customer agreed to receive marketing messages. */
             marketingConsent: components["schemas"]["MarketingConsentResponseDto"];
         };
-        LocalizedNameDto: {
+        RegisterDeviceDto: {
             /**
-             * @description The name in Arabic, 2 to 100 characters; trimmed.
-             * @example ملحمة النخبة
+             * @description Opaque push registration token, at most 2048 UTF-8 bytes. Never include it in logs.
+             * @example opaque-registration-from-device
              */
-            ar: string;
+            fcmToken: string;
             /**
-             * @description The name in English, 2 to 100 characters; trimmed.
-             * @example Al Nokhba Butchery
-             */
-            en: string;
-        };
-        LocalizedDescriptionDto: {
-            /**
-             * @description The text in Arabic, up to 1000 characters; trimmed. In an update, omit it to keep the current text, or send null or a blank text to clear it.
-             * @example لحوم بلدية طازجة يوميًا
-             */
-            ar?: string | null;
-            /**
-             * @description The text in English, up to 1000 characters; trimmed. In an update, omit it to keep the current text, or send null or a blank text to clear it.
-             * @example Fresh local meat every day
-             */
-            en?: string | null;
-        };
-        GeoPointDto: {
-            /**
-             * @description Latitude in decimal degrees (WGS 84), -90 to 90; a JSON number.
-             * @example 24.7136
-             */
-            latitude: number;
-            /**
-             * @description Longitude in decimal degrees (WGS 84), -180 to 180; a JSON number.
-             * @example 46.6753
-             */
-            longitude: number;
-        };
-        VendorApplicationDocumentDto: {
-            /**
-             * @description What the document shows: commercial_registration, health_certificate, facility_photo, municipality_licence (optional) or national_id (optional).
-             * @example commercial_registration
+             * @description Mobile platform.
+             * @example ios
              * @enum {string}
              */
-            kind: "commercial_registration" | "health_certificate" | "facility_photo" | "municipality_licence" | "national_id";
+            platform: "ios" | "android";
+            /**
+             * @description App version for support diagnostics.
+             * @example 1.0.0
+             */
+            appVersion: string;
+        };
+        DeviceResponseDto: {
             /**
              * Format: uuid
-             * @description The id (UUID) of a file the signed-in customer uploaded with purpose vendor.document and confirmed (PDF, JPEG or PNG, up to 10 MB).
-             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
-             */
-            mediaId: string;
-        };
-        SubmitVendorApplicationDto: {
-            /** @description The store name customers will see, in Arabic and English (both required). */
-            name: components["schemas"]["LocalizedNameDto"];
-            /** @description An optional store description in Arabic and English; omit it, or either language, when there is none. */
-            description?: components["schemas"]["LocalizedDescriptionDto"];
-            /**
-             * @description The commercial registration number: 10 digits, Latin or Arabic.
-             * @example 1010123456
-             */
-            commercialRegistrationNumber: string;
-            /**
-             * @description The VAT registration number, optional: 15 digits starting and ending with 3, Latin or Arabic. Omit it when the business is not registered for VAT.
-             * @example 310123456700003
-             */
-            vatNumber?: string;
-            /**
-             * @description The city the store is in, as written (Arabic expected): 2 to 50 characters after invisible format characters are removed and spaces trimmed. Shown on the public store page.
-             * @example الرياض
-             */
-            city: string;
-            /**
-             * @description The Saudi IBAN of the account payouts go to (SA and 22 more characters; spaces allowed). Never returned: responses show it masked.
-             * @example SA03 8000 0000 6080 1016 7519
-             */
-            iban: string;
-            /**
-             * @description The name on the payout bank account, 2 to 100 characters; trimmed.
-             * @example مؤسسة النخبة للحوم
-             */
-            accountHolderName: string;
-            /** @description Where the facility (shop or slaughterhouse) is. */
-            location: components["schemas"]["GeoPointDto"];
-            /** @description At least one document of each required kind (commercial_registration, health_certificate, facility_photo); the other kinds (municipality_licence, national_id) are optional. Each file once, at most 10 in all. */
-            documents: components["schemas"]["VendorApplicationDocumentDto"][];
-        };
-        LocalizedTextResponseDto: {
-            /**
-             * @description The text in Arabic.
-             * @example ملحمة النخبة
-             */
-            ar: string;
-            /**
-             * @description The text in English.
-             * @example Al Nokhba Butchery
-             */
-            en: string;
-        };
-        OptionalLocalizedTextResponseDto: {
-            /**
-             * @description The text in Arabic; null when there is none.
-             * @example لحوم بلدية طازجة يوميًا
-             */
-            ar: string | null;
-            /**
-             * @description The text in English; null when there is none.
-             * @example Fresh local meat every day
-             */
-            en: string | null;
-        };
-        VendorApplicationDocumentResponseDto: {
-            /**
-             * @description What the document shows: the commercial registration, the health certificate, a photo of the facility, the municipality licence or the national id.
-             * @example health_certificate
-             * @enum {string}
-             */
-            kind: "commercial_registration" | "health_certificate" | "facility_photo" | "municipality_licence" | "national_id";
-            /**
-             * Format: uuid
-             * @description The uploaded file (UUID, purpose vendor.document).
-             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
-             */
-            mediaId: string;
-        };
-        VendorApplicationResponseDto: {
-            /**
-             * Format: uuid
-             * @description The application id, a UUID.
-             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             * @description Opaque device id for owner-scoped unregister.
+             * @example aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa
              */
             id: string;
             /**
-             * Format: uuid
-             * @description The user (UUID) who applied.
-             * @example 5b1d9e2a-3c4f-4a6b-8d7e-9f0a1b2c3d4e
-             */
-            applicantId: string;
-            /**
-             * @description pending: waiting for an admin. approved: the vendor exists and the applicant can sign in to the vendor dashboard. rejected: see rejectionReason; the applicant may apply again. An application is reviewed once and never changes after.
-             * @example pending
+             * @description Registered device platform.
+             * @example ios
              * @enum {string}
              */
-            status: "pending" | "approved" | "rejected";
-            /** @description The store name in Arabic and English. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
-            /** @description The store description in Arabic and English; either language is null when not written. */
-            description: components["schemas"]["OptionalLocalizedTextResponseDto"];
+            platform: "ios" | "android" | "web";
             /**
-             * @description The commercial registration number, 10 Latin digits.
-             * @example 1010123456
+             * @description Last registered app version.
+             * @example 1.0.0
              */
-            commercialRegistrationNumber: string;
-            /**
-             * @description The VAT registration number, 15 Latin digits starting and ending with 3; null when the applicant gave none.
-             * @example 310123456700003
-             */
-            vatNumber: string | null;
-            /**
-             * @description The city the store is in, as the applicant wrote it; null only for applications submitted before the city was asked.
-             * @example الرياض
-             */
-            city: string | null;
-            /**
-             * @description The payout IBAN with every character hidden but the country and the last four; the full IBAN is never sent.
-             * @example SA** **** **** **** **** 7519
-             */
-            ibanMasked: string;
-            /**
-             * @description The name on the payout bank account.
-             * @example مؤسسة النخبة للحوم
-             */
-            accountHolderName: string;
-            /** @description Where the facility is. */
-            location: components["schemas"]["GeoPointDto"];
-            /** @description The attached documents, with their kinds. */
-            documents: components["schemas"]["VendorApplicationDocumentResponseDto"][];
-            /**
-             * @description The admin’s reason, written for the applicant to read (1 to 500 characters); null unless rejected.
-             * @example null
-             */
-            rejectionReason: string | null;
-            /**
-             * Format: date-time
-             * @description When an admin approved or rejected it, UTC ISO 8601; null while pending.
-             * @example null
-             */
-            reviewedAt: string | null;
-            /**
-             * Format: date-time
-             * @description When it was submitted, UTC ISO 8601.
-             * @example 2026-11-15T10:00:00.000Z
-             */
-            createdAt: string;
+            appVersion: string;
         };
-        VendorProfileResponseDto: {
+        NotificationDataDto: {
+            /**
+             * @description Allowlisted route key; open the authenticated order detail.
+             * @example order
+             * @enum {string}
+             */
+            route: "order";
             /**
              * Format: uuid
-             * @description The vendor (store) id, a UUID.
-             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             * @description Order id; the order endpoint still enforces ownership.
+             * @example bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb
              */
             id: string;
-            /** @description The store name in Arabic and English, as approved from its application. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
-            /** @description The store description in Arabic and English; either language is null when not written. */
-            description: components["schemas"]["OptionalLocalizedTextResponseDto"];
+        };
+        NotificationResponseDto: {
             /**
-             * @description The logo’s stable public URL, to show as is (it does not expire); null when the vendor has no logo.
-             * @example https://cdn.example.com/vendor/logo/2026/11/15/7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b/2c9d4e1f-6a7b-4c8d-9e0f-1a2b3c4d5e6f
+             * Format: uuid
+             * @description Inbox entry id.
+             * @example aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa
              */
-            logoUrl: string | null;
+            id: string;
             /**
-             * @description The cover photo’s stable public URL (the wide image at the top of the store page), to show as is; null when the vendor has none.
-             * @example https://cdn.example.com/vendor/cover/2026/11/17/7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b/3d0e5f2a-7b8c-4d9e-8f1a-2b3c4d5e6f7a
+             * @description Stable transactional event type.
+             * @example confirmed
              */
-            coverUrl: string | null;
+            type: string;
             /**
-             * @description The city the store is in, as written (usually Arabic); null for stores approved before the city was asked and for the platform vendor.
-             * @example الرياض
+             * @description Arabic title.
+             * @example تأكد طلبك
              */
-            city: string | null;
+            titleAr: string;
             /**
-             * @description The platform commission on future orders, in basis points (an integer, 0 to 10000): 1250 is 12.5%. Orders already placed keep the commission they were placed with.
-             * @example 1250
+             * @description English title.
+             * @example Order confirmed
              */
-            commissionBasisPoints: number;
+            titleEn: string;
             /**
-             * @description The commercial registration number, 10 Latin digits; null only for the platform vendor.
-             * @example 1010123456
+             * @description Arabic message.
+             * @example طلبك تأكد، وبنجهزه لك في الموعد.
              */
-            commercialRegistrationNumber: string | null;
+            bodyAr: string;
             /**
-             * @description The VAT registration number, 15 Latin digits starting and ending with 3; null when none was given. Not public.
-             * @example 310123456700003
+             * @description English message.
+             * @example Your order is confirmed for your selected date.
              */
-            vatNumber: string | null;
-            /**
-             * @description The store’s contact number for the platform, in E.164 (a Saudi mobile +9665… or landline +9661…); null until set. Not public.
-             * @example +966112345678
-             */
-            contactPhone: string | null;
-            /**
-             * @description The store’s contact email for the platform, lowercase and not verified; null until set. Not public.
-             * @example contact@example.com
-             */
-            contactEmail: string | null;
-            /**
-             * @description The payout IBAN with every character hidden but the country and the last four (the full IBAN is never sent); null only for the platform vendor.
-             * @example SA** **** **** **** **** 7519
-             */
-            ibanMasked: string | null;
-            /**
-             * @description The name on the payout bank account; null only for the platform vendor.
-             * @example مؤسسة النخبة للحوم
-             */
-            accountHolderName: string | null;
-            /** @description Where the facility is, from the application; null only for the platform vendor. */
-            location: components["schemas"]["GeoPointDto"] | null;
+            bodyEn: string;
+            /** @description Allowlisted navigation data without PII. */
+            data: components["schemas"]["NotificationDataDto"];
             /**
              * Format: date-time
-             * @description When the vendor was created (its application approved), UTC ISO 8601.
-             * @example 2026-11-15T10:00:00.000Z
+             * @description UTC read timestamp, null until read.
+             * @example null
+             */
+            readAt: string | null;
+            /**
+             * Format: date-time
+             * @description UTC creation timestamp.
+             * @example 2026-12-02T12:00:00.000Z
              */
             createdAt: string;
         };
-        UpdateVendorProfileDto: {
+        NotificationPageDto: {
+            /** @description This page of the customer inbox, newest first. */
+            items: components["schemas"]["NotificationResponseDto"][];
             /**
-             * Format: uuid
-             * @description The id (UUID) of a file the signed-in user uploaded with purpose vendor.logo and confirmed (JPEG, PNG or WebP, up to 2 MB); null removes the logo; omit it to keep the current one.
-             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
-             */
-            logoMediaId?: string | null;
-            /**
-             * Format: uuid
-             * @description The id (UUID) of a file the signed-in user uploaded with purpose vendor.cover and confirmed (JPEG, PNG or WebP, up to 2 MB): the wide photo at the top of the store page. null removes it; omit it to keep the current one.
-             * @example 8a4b3d2f-1c0e-4f6a-9b7c-2d3e4f5a6b7c
-             */
-            coverMediaId?: string | null;
-            /**
-             * @description The store’s contact number for the platform (not shown to customers): a Saudi mobile or landline (area code 011 to 017), in any usual form (05…, 011…, +966…, Arabic digits, spaces). Stored and returned in E.164 (+966…). null removes it; omit it to keep the current one. VALIDATION_FAILED with isSaudiPhoneNumber otherwise.
-             * @example 0112345678
-             */
-            contactPhone?: string | null;
-            /**
-             * @description The store’s contact email for the platform (not shown to customers), up to 254 characters; stored lowercase and not verified. null or blank removes it; omit it to keep the current one.
-             * @example contact@example.com
-             */
-            contactEmail?: string | null;
-            /**
-             * @description The VAT registration number: 15 digits starting and ending with 3, Latin or Arabic. null removes it; omit it to keep the current one.
-             * @example 310123456700003
-             */
-            vatNumber?: string | null;
-            /** @description The store description: an object, never null. Inside it a language left out stays as it is, and null or a blank text clears it. Omit the whole field to keep both. */
-            description?: components["schemas"]["LocalizedDescriptionDto"];
-        };
-        VendorApplicationPageResponseDto: {
-            /** @description The applications of this page, newest first. */
-            items: components["schemas"]["VendorApplicationResponseDto"][];
-            /**
-             * @description Send as `cursor` to get the next page; null on the last page. Opaque: never build or change it.
-             * @example WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0
+             * @description Opaque next-page cursor; null on the last page.
+             * @example null
              */
             nextCursor: string | null;
         };
-        VendorApplicationDocumentLinkResponseDto: {
+        UnreadCountDto: {
             /**
-             * @description What the document shows: the commercial registration, the health certificate, a photo of the facility, the municipality licence or the national id.
-             * @example health_certificate
-             * @enum {string}
+             * @description Unread entries owned by the signed-in customer.
+             * @example 3
              */
-            kind: "commercial_registration" | "health_certificate" | "facility_photo" | "municipality_licence" | "national_id";
-            /**
-             * Format: uuid
-             * @description The uploaded file (UUID, purpose vendor.document).
-             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
-             */
-            mediaId: string;
-            /**
-             * @description A presigned URL to open the file (the documents are private). It stops working at expiresAt: read the application again for a fresh one; never store it.
-             * @example https://storage.example.com/jazla-private/vendor/document/2026/11/15/7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b/2c9d4e1f-6a7b-4c8d-9e0f-1a2b3c4d5e6f?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Expires=300&X-Amz-Signature=3f2a
-             */
-            url: string;
-            /**
-             * Format: date-time
-             * @description When the URL stops working, UTC ISO 8601 (a few minutes after the read); null if the file is public and its URL does not expire.
-             * @example 2026-11-15T10:05:00.000Z
-             */
-            expiresAt: string | null;
-        };
-        VendorApplicationDetailResponseDto: {
-            /**
-             * Format: uuid
-             * @description The application id, a UUID.
-             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
-             */
-            id: string;
-            /**
-             * Format: uuid
-             * @description The user (UUID) who applied.
-             * @example 5b1d9e2a-3c4f-4a6b-8d7e-9f0a1b2c3d4e
-             */
-            applicantId: string;
-            /**
-             * @description pending: waiting for an admin. approved: the vendor exists and the applicant can sign in to the vendor dashboard. rejected: see rejectionReason; the applicant may apply again. An application is reviewed once and never changes after.
-             * @example pending
-             * @enum {string}
-             */
-            status: "pending" | "approved" | "rejected";
-            /** @description The store name in Arabic and English. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
-            /** @description The store description in Arabic and English; either language is null when not written. */
-            description: components["schemas"]["OptionalLocalizedTextResponseDto"];
-            /**
-             * @description The commercial registration number, 10 Latin digits.
-             * @example 1010123456
-             */
-            commercialRegistrationNumber: string;
-            /**
-             * @description The VAT registration number, 15 Latin digits starting and ending with 3; null when the applicant gave none.
-             * @example 310123456700003
-             */
-            vatNumber: string | null;
-            /**
-             * @description The city the store is in, as the applicant wrote it; null only for applications submitted before the city was asked.
-             * @example الرياض
-             */
-            city: string | null;
-            /**
-             * @description The payout IBAN with every character hidden but the country and the last four; the full IBAN is never sent.
-             * @example SA** **** **** **** **** 7519
-             */
-            ibanMasked: string;
-            /**
-             * @description The name on the payout bank account.
-             * @example مؤسسة النخبة للحوم
-             */
-            accountHolderName: string;
-            /** @description Where the facility is. */
-            location: components["schemas"]["GeoPointDto"];
-            /**
-             * @description The admin’s reason, written for the applicant to read (1 to 500 characters); null unless rejected.
-             * @example null
-             */
-            rejectionReason: string | null;
-            /**
-             * Format: date-time
-             * @description When an admin approved or rejected it, UTC ISO 8601; null while pending.
-             * @example null
-             */
-            reviewedAt: string | null;
-            /**
-             * Format: date-time
-             * @description When it was submitted, UTC ISO 8601.
-             * @example 2026-11-15T10:00:00.000Z
-             */
-            createdAt: string;
-            /** @description The attached documents, each with a short-lived link to open it. */
-            documents: components["schemas"]["VendorApplicationDocumentLinkResponseDto"][];
-            /**
-             * Format: uuid
-             * @description The admin (user UUID) who approved or rejected it; null while pending.
-             * @example null
-             */
-            reviewedById: string | null;
-        };
-        CommissionDto: {
-            /**
-             * @description The platform commission on future orders, in basis points: a whole number from 0 (0%) to 10000 (100%); 1250 is 12.5%. A fraction (12.5) is VALIDATION_FAILED.
-             * @example 1250
-             */
-            commissionBasisPoints: number;
-        };
-        AdminVendorResponseDto: {
-            /**
-             * Format: uuid
-             * @description The vendor (store) id, a UUID.
-             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
-             */
-            id: string;
-            /** @description The store name in Arabic and English, as approved from its application. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
-            /** @description The store description in Arabic and English; either language is null when not written. */
-            description: components["schemas"]["OptionalLocalizedTextResponseDto"];
-            /**
-             * @description The logo’s stable public URL, to show as is (it does not expire); null when the vendor has no logo.
-             * @example https://cdn.example.com/vendor/logo/2026/11/15/7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b/2c9d4e1f-6a7b-4c8d-9e0f-1a2b3c4d5e6f
-             */
-            logoUrl: string | null;
-            /**
-             * @description The cover photo’s stable public URL (the wide image at the top of the store page), to show as is; null when the vendor has none.
-             * @example https://cdn.example.com/vendor/cover/2026/11/17/7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b/3d0e5f2a-7b8c-4d9e-8f1a-2b3c4d5e6f7a
-             */
-            coverUrl: string | null;
-            /**
-             * @description The city the store is in, as written (usually Arabic); null for stores approved before the city was asked and for the platform vendor.
-             * @example الرياض
-             */
-            city: string | null;
-            /**
-             * @description The platform commission on future orders, in basis points (an integer, 0 to 10000): 1250 is 12.5%. Orders already placed keep the commission they were placed with.
-             * @example 1250
-             */
-            commissionBasisPoints: number;
-            /**
-             * @description The commercial registration number, 10 Latin digits; null only for the platform vendor.
-             * @example 1010123456
-             */
-            commercialRegistrationNumber: string | null;
-            /**
-             * @description The VAT registration number, 15 Latin digits starting and ending with 3; null when none was given. Not public.
-             * @example 310123456700003
-             */
-            vatNumber: string | null;
-            /**
-             * @description The store’s contact number for the platform, in E.164 (a Saudi mobile +9665… or landline +9661…); null until set. Not public.
-             * @example +966112345678
-             */
-            contactPhone: string | null;
-            /**
-             * @description The store’s contact email for the platform, lowercase and not verified; null until set. Not public.
-             * @example contact@example.com
-             */
-            contactEmail: string | null;
-            /**
-             * @description The payout IBAN with every character hidden but the country and the last four (the full IBAN is never sent); null only for the platform vendor.
-             * @example SA** **** **** **** **** 7519
-             */
-            ibanMasked: string | null;
-            /**
-             * @description The name on the payout bank account; null only for the platform vendor.
-             * @example مؤسسة النخبة للحوم
-             */
-            accountHolderName: string | null;
-            /** @description Where the facility is, from the application; null only for the platform vendor. */
-            location: components["schemas"]["GeoPointDto"] | null;
-            /**
-             * Format: date-time
-             * @description When the vendor was created (its application approved), UTC ISO 8601.
-             * @example 2026-11-15T10:00:00.000Z
-             */
-            createdAt: string;
-            /**
-             * @description Whether this is the platform’s own vendor (JAZLA’s products). It has no owner, application or business and bank details; admins manage its profile and products.
-             * @example false
-             */
-            isPlatform: boolean;
-            /**
-             * @description active: trades and is listed publicly. suspended: hidden from customers, and its users are refused on vendor routes, at sign-in and on refresh (VENDOR_SUSPENDED) until an admin reinstates it.
-             * @example active
-             * @enum {string}
-             */
-            status: "active" | "suspended";
-            /**
-             * Format: date-time
-             * @description When it was suspended, UTC ISO 8601; null while active. Example of a suspended vendor: 2026-11-15T10:00:00.000Z.
-             * @example null
-             */
-            suspendedAt: string | null;
-            /**
-             * @description The admin’s reason for the suspension, 1 to 500 characters, shown to admins only; null while active.
-             * @example null
-             */
-            suspensionReason: string | null;
-            /**
-             * Format: uuid
-             * @description The id (UUID) of the approved application the vendor came from; null only for the platform vendor.
-             * @example 5b1d9e2a-3c4f-4a6b-8d7e-9f0a1b2c3d4e
-             */
-            applicationId: string | null;
-        };
-        ReasonDto: {
-            /**
-             * @description Why, in the words of the admin, 1 to 500 characters; trimmed. A rejection reason is shown to the vendor or applicant, so write it for them.
-             * @example السجل التجاري منتهي، جدّده وقدّم من جديد
-             */
-            reason: string;
-        };
-        AdminVendorPageResponseDto: {
-            /** @description The vendors of this page, newest first. */
-            items: components["schemas"]["AdminVendorResponseDto"][];
-            /**
-             * @description Send as `cursor` to get the next page; null on the last page. Opaque: never build or change it.
-             * @example WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0
-             */
-            nextCursor: string | null;
-        };
-        UpdateVendorProfileAsAdminDto: {
-            /**
-             * Format: uuid
-             * @description The id (UUID) of a file the signed-in user uploaded with purpose vendor.logo and confirmed (JPEG, PNG or WebP, up to 2 MB); null removes the logo; omit it to keep the current one.
-             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
-             */
-            logoMediaId?: string | null;
-            /**
-             * Format: uuid
-             * @description The id (UUID) of a file the signed-in user uploaded with purpose vendor.cover and confirmed (JPEG, PNG or WebP, up to 2 MB): the wide photo at the top of the store page. null removes it; omit it to keep the current one.
-             * @example 8a4b3d2f-1c0e-4f6a-9b7c-2d3e4f5a6b7c
-             */
-            coverMediaId?: string | null;
-            /**
-             * @description The store’s contact number for the platform (not shown to customers): a Saudi mobile or landline (area code 011 to 017), in any usual form (05…, 011…, +966…, Arabic digits, spaces). Stored and returned in E.164 (+966…). null removes it; omit it to keep the current one. VALIDATION_FAILED with isSaudiPhoneNumber otherwise.
-             * @example 0112345678
-             */
-            contactPhone?: string | null;
-            /**
-             * @description The store’s contact email for the platform (not shown to customers), up to 254 characters; stored lowercase and not verified. null or blank removes it; omit it to keep the current one.
-             * @example contact@example.com
-             */
-            contactEmail?: string | null;
-            /**
-             * @description The VAT registration number: 15 digits starting and ending with 3, Latin or Arabic. null removes it; omit it to keep the current one.
-             * @example 310123456700003
-             */
-            vatNumber?: string | null;
-            /** @description The store description: an object, never null. Inside it a language left out stays as it is, and null or a blank text clears it. Omit the whole field to keep both. */
-            description?: components["schemas"]["LocalizedDescriptionDto"];
-            /**
-             * @description The city the store is in, as written (Arabic expected): 2 to 50 characters after invisible format characters are removed and spaces trimmed. Shown on the public store page. Omit it to keep the current one; null is VALIDATION_FAILED (a city is changed, not removed).
-             * @example جدة
-             */
-            city?: string;
-        };
-        VendorCommissionChangeResponseDto: {
-            /**
-             * Format: uuid
-             * @description The history entry id, a UUID.
-             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
-             */
-            id: string;
-            /**
-             * @description The commission set, in basis points (0 to 10000): 1250 is 12.5%.
-             * @example 1250
-             */
-            commissionBasisPoints: number;
-            /**
-             * @description The commission before this change, in basis points; null for the vendor’s first commission (set at approval).
-             * @example 1000
-             */
-            previousCommissionBasisPoints: number | null;
-            /**
-             * Format: uuid
-             * @description The admin (user UUID) who set it; null when the system did (the platform vendor’s creation).
-             * @example 5b1d9e2a-3c4f-4a6b-8d7e-9f0a1b2c3d4e
-             */
-            changedById: string | null;
-            /**
-             * Format: date-time
-             * @description When the change was made, UTC ISO 8601.
-             * @example 2026-11-15T10:00:00.000Z
-             */
-            createdAt: string;
-        };
-        VendorCommissionChangePageResponseDto: {
-            /** @description The commission changes of this page, newest first. */
-            items: components["schemas"]["VendorCommissionChangeResponseDto"][];
-            /**
-             * @description Send as `cursor` to get the next page; null on the last page. Opaque: never build or change it.
-             * @example WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0
-             */
-            nextCursor: string | null;
-        };
-        PublicVendorResponseDto: {
-            /**
-             * Format: uuid
-             * @description The vendor (store) id, a UUID.
-             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
-             */
-            id: string;
-            /** @description The store name in Arabic and English, as approved from its application. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
-            /** @description The store description in Arabic and English; either language is null when not written. */
-            description: components["schemas"]["OptionalLocalizedTextResponseDto"];
-            /**
-             * @description The logo’s stable public URL, to show as is (it does not expire); null when the vendor has no logo.
-             * @example https://cdn.example.com/vendor/logo/2026/11/15/7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b/2c9d4e1f-6a7b-4c8d-9e0f-1a2b3c4d5e6f
-             */
-            logoUrl: string | null;
-            /**
-             * @description The cover photo’s stable public URL (the wide image at the top of the store page), to show as is; null when the vendor has none.
-             * @example https://cdn.example.com/vendor/cover/2026/11/17/7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b/3d0e5f2a-7b8c-4d9e-8f1a-2b3c4d5e6f7a
-             */
-            coverUrl: string | null;
-            /**
-             * @description The city the store is in, as written (usually Arabic); null for stores approved before the city was asked and for the platform vendor.
-             * @example الرياض
-             */
-            city: string | null;
-        };
-        PublicVendorPageResponseDto: {
-            /** @description The active vendors of this page, newest first. */
-            items: components["schemas"]["PublicVendorResponseDto"][];
-            /**
-             * @description Send as `cursor` to get the next page; null on the last page. Opaque: never build or change it.
-             * @example WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0
-             */
-            nextCursor: string | null;
-        };
-        RequestCustomerUploadDto: {
-            /**
-             * @description The MIME type of the file, one of the types its purpose accepts (see `purpose`; otherwise 415 MEDIA_CONTENT_TYPE_NOT_ALLOWED). The ticket pins it: the storage stores the file with this type, and confirmation rejects a file whose real content is another type. 1 to 100 characters.
-             * @example image/jpeg
-             */
-            contentType: string;
-            /**
-             * @description The file name on the device, at most 255 characters. Optional. Kept for display only, cleaned up (no folders, no control characters, at most 200 characters) and returned as `originalFileName`; never used to name the stored file.
-             * @example IMG_2041.jpg
-             */
-            fileName?: string;
-            /**
-             * @description Why the file is uploaded: decides the accepted types, the size limit and who can read the file. Accepted here:
-             *
-             *     - `vendor.document`: application/pdf, image/jpeg, image/png; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API).
-             *     - `stories.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).
-             * @example vendor.document
-             * @enum {string}
-             */
-            purpose: "vendor.document" | "stories.media";
-        };
-        UploadTicketResponseDto: {
-            /**
-             * Format: uuid
-             * @description The id of the file (UUID). Confirm it with `POST .../media/{mediaId}/confirm` once uploaded; once confirmed, it is the id to give the endpoint that uses the file.
-             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
-             */
-            mediaId: string;
-            /**
-             * @description Where to upload the file: send `POST` to this URL as `multipart/form-data`, with `fields` and then the file. It is the storage, not this API: send no Authorization header.
-             * @example https://storage.example.com/jazla-private
-             */
-            url: string;
-            /**
-             * @description The form fields of the upload, each sent as one text part with its name and value exactly as given, all before the file; then the file as the last part, named `file`. The names depend on the storage (the object key, the declared Content-Type, the signed policy and its signature): send every entry, add none and change none, or the storage refuses the upload.
-             * @example {
-             *       "bucket": "jazla-private",
-             *       "key": "staging/catalog/product-image/2026/11/15/7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
-             *       "Content-Type": "image/jpeg",
-             *       "X-Amz-Algorithm": "AWS4-HMAC-SHA256",
-             *       "X-Amz-Credential": "…/20261115/…/s3/aws4_request",
-             *       "X-Amz-Date": "20261115T100000Z",
-             *       "Policy": "…",
-             *       "X-Amz-Signature": "…"
-             *     }
-             */
-            fields: {
-                [key: string]: string;
-            };
-            /**
-             * Format: date-time
-             * @description Until when the storage accepts the upload (UTC, ISO 8601): 5 minutes after the request by default, a server setting. Until then the ticket may be used again; the last upload replaces the earlier one. After it, request a new ticket.
-             * @example 2026-11-15T10:05:00.000Z
-             */
-            expiresAt: string;
-            /**
-             * Format: date-time
-             * @description The last moment the upload may be confirmed (UTC, ISO 8601): 1 hour after the request by default, a server setting, always after `expiresAt`. Past it, confirmation answers MEDIA_UPLOAD_EXPIRED and the upload is removed.
-             * @example 2026-11-15T11:00:00.000Z
-             */
-            confirmBy: string;
-        };
-        MediaFileResponseDto: {
-            /**
-             * Format: uuid
-             * @description The id of the file (UUID), the ticket `mediaId`. Give it to the endpoint that uses the file (a product `imageMediaIds`, the vendor `logoMediaId`, a vendor application `documents[].mediaId`); only the user who uploaded it can.
-             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
-             */
-            id: string;
-            /**
-             * @description The upload purpose the ticket was requested for (`catalog.product-image`, `catalog.category-image`, `vendor.logo`, `vendor.cover`, `vendor.document`); only an endpoint expecting this purpose accepts the file.
-             * @example catalog.product-image
-             */
-            purpose: string;
-            /**
-             * @description Who can read the file, decided by the purpose. `public` (product images, logos): anyone, at a stable URL the endpoints that show the file return. `private` (vendor application documents): only through a short-lived link the API gives to those allowed.
-             * @example public
-             * @enum {string}
-             */
-            visibility: "public" | "private";
-            /**
-             * @description Always `ready` here: the file passed the checks and can be used.
-             * @example ready
-             * @enum {string}
-             */
-            status: "ready";
-            /**
-             * @description The size of the file in bytes, at least 1 and at most the limit of its purpose.
-             * @example 482133
-             */
-            sizeBytes: number;
-            /**
-             * @description The MIME type read from the file content itself; equal to the `contentType` declared for the ticket.
-             * @example image/jpeg
-             */
-            contentType: string;
-            /**
-             * @description The file name sent with the ticket request, cleaned up for display (no folders, no control characters, at most 200 characters). Null when none was sent or nothing usable was left.
-             * @example نعيمي-كامل.jpg
-             */
-            originalFileName: string | null;
-            /**
-             * Format: date-time
-             * @description When the file was confirmed (UTC, ISO 8601): the first successful confirmation.
-             * @example 2026-11-15T10:01:00.000Z
-             */
-            confirmedAt: string;
-        };
-        RequestVendorUploadDto: {
-            /**
-             * @description The MIME type of the file, one of the types its purpose accepts (see `purpose`; otherwise 415 MEDIA_CONTENT_TYPE_NOT_ALLOWED). The ticket pins it: the storage stores the file with this type, and confirmation rejects a file whose real content is another type. 1 to 100 characters.
-             * @example image/jpeg
-             */
-            contentType: string;
-            /**
-             * @description The file name on the device, at most 255 characters. Optional. Kept for display only, cleaned up (no folders, no control characters, at most 200 characters) and returned as `originalFileName`; never used to name the stored file.
-             * @example IMG_2041.jpg
-             */
-            fileName?: string;
-            /**
-             * @description Why the file is uploaded: decides the accepted types, the size limit and who can read the file. Accepted here:
-             *
-             *     - `vendor.logo`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).
-             *     - `vendor.cover`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).
-             *     - `catalog.product-image`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); public (anyone can read it at a stable URL).
-             * @example vendor.logo
-             * @enum {string}
-             */
-            purpose: "vendor.logo" | "vendor.cover" | "catalog.product-image";
-        };
-        RequestAdminUploadDto: {
-            /**
-             * @description The MIME type of the file, one of the types its purpose accepts (see `purpose`; otherwise 415 MEDIA_CONTENT_TYPE_NOT_ALLOWED). The ticket pins it: the storage stores the file with this type, and confirmation rejects a file whose real content is another type. 1 to 100 characters.
-             * @example image/jpeg
-             */
-            contentType: string;
-            /**
-             * @description The file name on the device, at most 255 characters. Optional. Kept for display only, cleaned up (no folders, no control characters, at most 200 characters) and returned as `originalFileName`; never used to name the stored file.
-             * @example IMG_2041.jpg
-             */
-            fileName?: string;
-            /**
-             * @description Why the file is uploaded: decides the accepted types, the size limit and who can read the file. Accepted here:
-             *
-             *     - `vendor.logo`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).
-             *     - `vendor.cover`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).
-             *     - `catalog.product-image`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); public (anyone can read it at a stable URL).
-             *     - `catalog.category-image`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).
-             * @example vendor.logo
-             * @enum {string}
-             */
-            purpose: "vendor.logo" | "vendor.cover" | "catalog.product-image" | "catalog.category-image";
+            count: number;
         };
         UpdateCustomerProfileDto: {
             /**
@@ -3578,6 +3023,18 @@ export interface components {
              * @example true
              */
             granted: boolean;
+        };
+        GeoPointDto: {
+            /**
+             * @description Latitude in decimal degrees (WGS 84), -90 to 90; a JSON number.
+             * @example 24.7136
+             */
+            latitude: number;
+            /**
+             * @description Longitude in decimal degrees (WGS 84), -180 to 180; a JSON number.
+             * @example 46.6753
+             */
+            longitude: number;
         };
         CustomerAddressResponseDto: {
             /**
@@ -3739,6 +3196,18 @@ export interface components {
             /** @description A new point on the map, in degrees (JSON numbers). Left out keeps the current one; null is VALIDATION_FAILED (an address always has a location). */
             location?: components["schemas"]["GeoPointDto"];
         };
+        LocalizedTextResponseDto: {
+            /**
+             * @description The text in Arabic.
+             * @example ملحمة النخبة
+             */
+            ar: string;
+            /**
+             * @description The text in English.
+             * @example Al Nokhba Butchery
+             */
+            en: string;
+        };
         GeoJsonPolygonDto: {
             /**
              * @description Always `Polygon`.
@@ -3822,6 +3291,18 @@ export interface components {
              * @example null
              */
             nextCursor: string | null;
+        };
+        LocalizedNameDto: {
+            /**
+             * @description The name in Arabic, 2 to 100 characters; trimmed.
+             * @example ملحمة النخبة
+             */
+            ar: string;
+            /**
+             * @description The name in English, 2 to 100 characters; trimmed.
+             * @example Al Nokhba Butchery
+             */
+            en: string;
         };
         CreateCoverageZoneDto: {
             /** @description The zone name in Arabic and English (a district or area name). */
@@ -4709,6 +4190,759 @@ export interface components {
             codMaxOrderHalalas: number | null;
             /** @description Whether new orders are paused, with the message to show. */
             paused: components["schemas"]["OrderingPauseResponseDto"];
+        };
+        LocalizedDescriptionDto: {
+            /**
+             * @description The text in Arabic, up to 1000 characters; trimmed. In an update, omit it to keep the current text, or send null or a blank text to clear it.
+             * @example لحوم بلدية طازجة يوميًا
+             */
+            ar?: string | null;
+            /**
+             * @description The text in English, up to 1000 characters; trimmed. In an update, omit it to keep the current text, or send null or a blank text to clear it.
+             * @example Fresh local meat every day
+             */
+            en?: string | null;
+        };
+        VendorApplicationDocumentDto: {
+            /**
+             * @description What the document shows: commercial_registration, health_certificate, facility_photo, municipality_licence (optional) or national_id (optional).
+             * @example commercial_registration
+             * @enum {string}
+             */
+            kind: "commercial_registration" | "health_certificate" | "facility_photo" | "municipality_licence" | "national_id";
+            /**
+             * Format: uuid
+             * @description The id (UUID) of a file the signed-in customer uploaded with purpose vendor.document and confirmed (PDF, JPEG or PNG, up to 10 MB).
+             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            mediaId: string;
+        };
+        SubmitVendorApplicationDto: {
+            /** @description The store name customers will see, in Arabic and English (both required). */
+            name: components["schemas"]["LocalizedNameDto"];
+            /** @description An optional store description in Arabic and English; omit it, or either language, when there is none. */
+            description?: components["schemas"]["LocalizedDescriptionDto"];
+            /**
+             * @description The commercial registration number: 10 digits, Latin or Arabic.
+             * @example 1010123456
+             */
+            commercialRegistrationNumber: string;
+            /**
+             * @description The VAT registration number, optional: 15 digits starting and ending with 3, Latin or Arabic. Omit it when the business is not registered for VAT.
+             * @example 310123456700003
+             */
+            vatNumber?: string;
+            /**
+             * @description The city the store is in, as written (Arabic expected): 2 to 50 characters after invisible format characters are removed and spaces trimmed. Shown on the public store page.
+             * @example الرياض
+             */
+            city: string;
+            /**
+             * @description The Saudi IBAN of the account payouts go to (SA and 22 more characters; spaces allowed). Never returned: responses show it masked.
+             * @example SA03 8000 0000 6080 1016 7519
+             */
+            iban: string;
+            /**
+             * @description The name on the payout bank account, 2 to 100 characters; trimmed.
+             * @example مؤسسة النخبة للحوم
+             */
+            accountHolderName: string;
+            /** @description Where the facility (shop or slaughterhouse) is. */
+            location: components["schemas"]["GeoPointDto"];
+            /** @description At least one document of each required kind (commercial_registration, health_certificate, facility_photo); the other kinds (municipality_licence, national_id) are optional. Each file once, at most 10 in all. */
+            documents: components["schemas"]["VendorApplicationDocumentDto"][];
+        };
+        OptionalLocalizedTextResponseDto: {
+            /**
+             * @description The text in Arabic; null when there is none.
+             * @example لحوم بلدية طازجة يوميًا
+             */
+            ar: string | null;
+            /**
+             * @description The text in English; null when there is none.
+             * @example Fresh local meat every day
+             */
+            en: string | null;
+        };
+        VendorApplicationDocumentResponseDto: {
+            /**
+             * @description What the document shows: the commercial registration, the health certificate, a photo of the facility, the municipality licence or the national id.
+             * @example health_certificate
+             * @enum {string}
+             */
+            kind: "commercial_registration" | "health_certificate" | "facility_photo" | "municipality_licence" | "national_id";
+            /**
+             * Format: uuid
+             * @description The uploaded file (UUID, purpose vendor.document).
+             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            mediaId: string;
+        };
+        VendorApplicationResponseDto: {
+            /**
+             * Format: uuid
+             * @description The application id, a UUID.
+             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @description The user (UUID) who applied.
+             * @example 5b1d9e2a-3c4f-4a6b-8d7e-9f0a1b2c3d4e
+             */
+            applicantId: string;
+            /**
+             * @description pending: waiting for an admin. approved: the vendor exists and the applicant can sign in to the vendor dashboard. rejected: see rejectionReason; the applicant may apply again. An application is reviewed once and never changes after.
+             * @example pending
+             * @enum {string}
+             */
+            status: "pending" | "approved" | "rejected";
+            /** @description The store name in Arabic and English. */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+            /** @description The store description in Arabic and English; either language is null when not written. */
+            description: components["schemas"]["OptionalLocalizedTextResponseDto"];
+            /**
+             * @description The commercial registration number, 10 Latin digits.
+             * @example 1010123456
+             */
+            commercialRegistrationNumber: string;
+            /**
+             * @description The VAT registration number, 15 Latin digits starting and ending with 3; null when the applicant gave none.
+             * @example 310123456700003
+             */
+            vatNumber: string | null;
+            /**
+             * @description The city the store is in, as the applicant wrote it; null only for applications submitted before the city was asked.
+             * @example الرياض
+             */
+            city: string | null;
+            /**
+             * @description The payout IBAN with every character hidden but the country and the last four; the full IBAN is never sent.
+             * @example SA** **** **** **** **** 7519
+             */
+            ibanMasked: string;
+            /**
+             * @description The name on the payout bank account.
+             * @example مؤسسة النخبة للحوم
+             */
+            accountHolderName: string;
+            /** @description Where the facility is. */
+            location: components["schemas"]["GeoPointDto"];
+            /** @description The attached documents, with their kinds. */
+            documents: components["schemas"]["VendorApplicationDocumentResponseDto"][];
+            /**
+             * @description The admin’s reason, written for the applicant to read (1 to 500 characters); null unless rejected.
+             * @example null
+             */
+            rejectionReason: string | null;
+            /**
+             * Format: date-time
+             * @description When an admin approved or rejected it, UTC ISO 8601; null while pending.
+             * @example null
+             */
+            reviewedAt: string | null;
+            /**
+             * Format: date-time
+             * @description When it was submitted, UTC ISO 8601.
+             * @example 2026-11-15T10:00:00.000Z
+             */
+            createdAt: string;
+        };
+        VendorProfileResponseDto: {
+            /**
+             * Format: uuid
+             * @description The vendor (store) id, a UUID.
+             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            id: string;
+            /** @description The store name in Arabic and English, as approved from its application. */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+            /** @description The store description in Arabic and English; either language is null when not written. */
+            description: components["schemas"]["OptionalLocalizedTextResponseDto"];
+            /**
+             * @description The logo’s stable public URL, to show as is (it does not expire); null when the vendor has no logo.
+             * @example https://cdn.example.com/vendor/logo/2026/11/15/7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b/2c9d4e1f-6a7b-4c8d-9e0f-1a2b3c4d5e6f
+             */
+            logoUrl: string | null;
+            /**
+             * @description The cover photo’s stable public URL (the wide image at the top of the store page), to show as is; null when the vendor has none.
+             * @example https://cdn.example.com/vendor/cover/2026/11/17/7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b/3d0e5f2a-7b8c-4d9e-8f1a-2b3c4d5e6f7a
+             */
+            coverUrl: string | null;
+            /**
+             * @description The city the store is in, as written (usually Arabic); null for stores approved before the city was asked and for the platform vendor.
+             * @example الرياض
+             */
+            city: string | null;
+            /**
+             * @description The platform commission on future orders, in basis points (an integer, 0 to 10000): 1250 is 12.5%. Orders already placed keep the commission they were placed with.
+             * @example 1250
+             */
+            commissionBasisPoints: number;
+            /**
+             * @description The commercial registration number, 10 Latin digits; null only for the platform vendor.
+             * @example 1010123456
+             */
+            commercialRegistrationNumber: string | null;
+            /**
+             * @description The VAT registration number, 15 Latin digits starting and ending with 3; null when none was given. Not public.
+             * @example 310123456700003
+             */
+            vatNumber: string | null;
+            /**
+             * @description The store’s contact number for the platform, in E.164 (a Saudi mobile +9665… or landline +9661…); null until set. Not public.
+             * @example +966112345678
+             */
+            contactPhone: string | null;
+            /**
+             * @description The store’s contact email for the platform, lowercase and not verified; null until set. Not public.
+             * @example contact@example.com
+             */
+            contactEmail: string | null;
+            /**
+             * @description The payout IBAN with every character hidden but the country and the last four (the full IBAN is never sent); null only for the platform vendor.
+             * @example SA** **** **** **** **** 7519
+             */
+            ibanMasked: string | null;
+            /**
+             * @description The name on the payout bank account; null only for the platform vendor.
+             * @example مؤسسة النخبة للحوم
+             */
+            accountHolderName: string | null;
+            /** @description Where the facility is, from the application; null only for the platform vendor. */
+            location: components["schemas"]["GeoPointDto"] | null;
+            /**
+             * Format: date-time
+             * @description When the vendor was created (its application approved), UTC ISO 8601.
+             * @example 2026-11-15T10:00:00.000Z
+             */
+            createdAt: string;
+        };
+        UpdateVendorProfileDto: {
+            /**
+             * Format: uuid
+             * @description The id (UUID) of a file the signed-in user uploaded with purpose vendor.logo and confirmed (JPEG, PNG or WebP, up to 2 MB); null removes the logo; omit it to keep the current one.
+             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            logoMediaId?: string | null;
+            /**
+             * Format: uuid
+             * @description The id (UUID) of a file the signed-in user uploaded with purpose vendor.cover and confirmed (JPEG, PNG or WebP, up to 2 MB): the wide photo at the top of the store page. null removes it; omit it to keep the current one.
+             * @example 8a4b3d2f-1c0e-4f6a-9b7c-2d3e4f5a6b7c
+             */
+            coverMediaId?: string | null;
+            /**
+             * @description The store’s contact number for the platform (not shown to customers): a Saudi mobile or landline (area code 011 to 017), in any usual form (05…, 011…, +966…, Arabic digits, spaces). Stored and returned in E.164 (+966…). null removes it; omit it to keep the current one. VALIDATION_FAILED with isSaudiPhoneNumber otherwise.
+             * @example 0112345678
+             */
+            contactPhone?: string | null;
+            /**
+             * @description The store’s contact email for the platform (not shown to customers), up to 254 characters; stored lowercase and not verified. null or blank removes it; omit it to keep the current one.
+             * @example contact@example.com
+             */
+            contactEmail?: string | null;
+            /**
+             * @description The VAT registration number: 15 digits starting and ending with 3, Latin or Arabic. null removes it; omit it to keep the current one.
+             * @example 310123456700003
+             */
+            vatNumber?: string | null;
+            /** @description The store description: an object, never null. Inside it a language left out stays as it is, and null or a blank text clears it. Omit the whole field to keep both. */
+            description?: components["schemas"]["LocalizedDescriptionDto"];
+        };
+        VendorApplicationPageResponseDto: {
+            /** @description The applications of this page, newest first. */
+            items: components["schemas"]["VendorApplicationResponseDto"][];
+            /**
+             * @description Send as `cursor` to get the next page; null on the last page. Opaque: never build or change it.
+             * @example WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0
+             */
+            nextCursor: string | null;
+        };
+        VendorApplicationDocumentLinkResponseDto: {
+            /**
+             * @description What the document shows: the commercial registration, the health certificate, a photo of the facility, the municipality licence or the national id.
+             * @example health_certificate
+             * @enum {string}
+             */
+            kind: "commercial_registration" | "health_certificate" | "facility_photo" | "municipality_licence" | "national_id";
+            /**
+             * Format: uuid
+             * @description The uploaded file (UUID, purpose vendor.document).
+             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            mediaId: string;
+            /**
+             * @description A presigned URL to open the file (the documents are private). It stops working at expiresAt: read the application again for a fresh one; never store it.
+             * @example https://storage.example.com/jazla-private/vendor/document/2026/11/15/7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b/2c9d4e1f-6a7b-4c8d-9e0f-1a2b3c4d5e6f?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Expires=300&X-Amz-Signature=3f2a
+             */
+            url: string;
+            /**
+             * Format: date-time
+             * @description When the URL stops working, UTC ISO 8601 (a few minutes after the read); null if the file is public and its URL does not expire.
+             * @example 2026-11-15T10:05:00.000Z
+             */
+            expiresAt: string | null;
+        };
+        VendorApplicationDetailResponseDto: {
+            /**
+             * Format: uuid
+             * @description The application id, a UUID.
+             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @description The user (UUID) who applied.
+             * @example 5b1d9e2a-3c4f-4a6b-8d7e-9f0a1b2c3d4e
+             */
+            applicantId: string;
+            /**
+             * @description pending: waiting for an admin. approved: the vendor exists and the applicant can sign in to the vendor dashboard. rejected: see rejectionReason; the applicant may apply again. An application is reviewed once and never changes after.
+             * @example pending
+             * @enum {string}
+             */
+            status: "pending" | "approved" | "rejected";
+            /** @description The store name in Arabic and English. */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+            /** @description The store description in Arabic and English; either language is null when not written. */
+            description: components["schemas"]["OptionalLocalizedTextResponseDto"];
+            /**
+             * @description The commercial registration number, 10 Latin digits.
+             * @example 1010123456
+             */
+            commercialRegistrationNumber: string;
+            /**
+             * @description The VAT registration number, 15 Latin digits starting and ending with 3; null when the applicant gave none.
+             * @example 310123456700003
+             */
+            vatNumber: string | null;
+            /**
+             * @description The city the store is in, as the applicant wrote it; null only for applications submitted before the city was asked.
+             * @example الرياض
+             */
+            city: string | null;
+            /**
+             * @description The payout IBAN with every character hidden but the country and the last four; the full IBAN is never sent.
+             * @example SA** **** **** **** **** 7519
+             */
+            ibanMasked: string;
+            /**
+             * @description The name on the payout bank account.
+             * @example مؤسسة النخبة للحوم
+             */
+            accountHolderName: string;
+            /** @description Where the facility is. */
+            location: components["schemas"]["GeoPointDto"];
+            /**
+             * @description The admin’s reason, written for the applicant to read (1 to 500 characters); null unless rejected.
+             * @example null
+             */
+            rejectionReason: string | null;
+            /**
+             * Format: date-time
+             * @description When an admin approved or rejected it, UTC ISO 8601; null while pending.
+             * @example null
+             */
+            reviewedAt: string | null;
+            /**
+             * Format: date-time
+             * @description When it was submitted, UTC ISO 8601.
+             * @example 2026-11-15T10:00:00.000Z
+             */
+            createdAt: string;
+            /** @description The attached documents, each with a short-lived link to open it. */
+            documents: components["schemas"]["VendorApplicationDocumentLinkResponseDto"][];
+            /**
+             * Format: uuid
+             * @description The admin (user UUID) who approved or rejected it; null while pending.
+             * @example null
+             */
+            reviewedById: string | null;
+        };
+        CommissionDto: {
+            /**
+             * @description The platform commission on future orders, in basis points: a whole number from 0 (0%) to 10000 (100%); 1250 is 12.5%. A fraction (12.5) is VALIDATION_FAILED.
+             * @example 1250
+             */
+            commissionBasisPoints: number;
+        };
+        AdminVendorResponseDto: {
+            /**
+             * Format: uuid
+             * @description The vendor (store) id, a UUID.
+             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            id: string;
+            /** @description The store name in Arabic and English, as approved from its application. */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+            /** @description The store description in Arabic and English; either language is null when not written. */
+            description: components["schemas"]["OptionalLocalizedTextResponseDto"];
+            /**
+             * @description The logo’s stable public URL, to show as is (it does not expire); null when the vendor has no logo.
+             * @example https://cdn.example.com/vendor/logo/2026/11/15/7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b/2c9d4e1f-6a7b-4c8d-9e0f-1a2b3c4d5e6f
+             */
+            logoUrl: string | null;
+            /**
+             * @description The cover photo’s stable public URL (the wide image at the top of the store page), to show as is; null when the vendor has none.
+             * @example https://cdn.example.com/vendor/cover/2026/11/17/7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b/3d0e5f2a-7b8c-4d9e-8f1a-2b3c4d5e6f7a
+             */
+            coverUrl: string | null;
+            /**
+             * @description The city the store is in, as written (usually Arabic); null for stores approved before the city was asked and for the platform vendor.
+             * @example الرياض
+             */
+            city: string | null;
+            /**
+             * @description The platform commission on future orders, in basis points (an integer, 0 to 10000): 1250 is 12.5%. Orders already placed keep the commission they were placed with.
+             * @example 1250
+             */
+            commissionBasisPoints: number;
+            /**
+             * @description The commercial registration number, 10 Latin digits; null only for the platform vendor.
+             * @example 1010123456
+             */
+            commercialRegistrationNumber: string | null;
+            /**
+             * @description The VAT registration number, 15 Latin digits starting and ending with 3; null when none was given. Not public.
+             * @example 310123456700003
+             */
+            vatNumber: string | null;
+            /**
+             * @description The store’s contact number for the platform, in E.164 (a Saudi mobile +9665… or landline +9661…); null until set. Not public.
+             * @example +966112345678
+             */
+            contactPhone: string | null;
+            /**
+             * @description The store’s contact email for the platform, lowercase and not verified; null until set. Not public.
+             * @example contact@example.com
+             */
+            contactEmail: string | null;
+            /**
+             * @description The payout IBAN with every character hidden but the country and the last four (the full IBAN is never sent); null only for the platform vendor.
+             * @example SA** **** **** **** **** 7519
+             */
+            ibanMasked: string | null;
+            /**
+             * @description The name on the payout bank account; null only for the platform vendor.
+             * @example مؤسسة النخبة للحوم
+             */
+            accountHolderName: string | null;
+            /** @description Where the facility is, from the application; null only for the platform vendor. */
+            location: components["schemas"]["GeoPointDto"] | null;
+            /**
+             * Format: date-time
+             * @description When the vendor was created (its application approved), UTC ISO 8601.
+             * @example 2026-11-15T10:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Whether this is the platform’s own vendor (JAZLA’s products). It has no owner, application or business and bank details; admins manage its profile and products.
+             * @example false
+             */
+            isPlatform: boolean;
+            /**
+             * @description active: trades and is listed publicly. suspended: hidden from customers, and its users are refused on vendor routes, at sign-in and on refresh (VENDOR_SUSPENDED) until an admin reinstates it.
+             * @example active
+             * @enum {string}
+             */
+            status: "active" | "suspended";
+            /**
+             * Format: date-time
+             * @description When it was suspended, UTC ISO 8601; null while active. Example of a suspended vendor: 2026-11-15T10:00:00.000Z.
+             * @example null
+             */
+            suspendedAt: string | null;
+            /**
+             * @description The admin’s reason for the suspension, 1 to 500 characters, shown to admins only; null while active.
+             * @example null
+             */
+            suspensionReason: string | null;
+            /**
+             * Format: uuid
+             * @description The id (UUID) of the approved application the vendor came from; null only for the platform vendor.
+             * @example 5b1d9e2a-3c4f-4a6b-8d7e-9f0a1b2c3d4e
+             */
+            applicationId: string | null;
+        };
+        ReasonDto: {
+            /**
+             * @description Why, in the words of the admin, 1 to 500 characters; trimmed. A rejection reason is shown to the vendor or applicant, so write it for them.
+             * @example السجل التجاري منتهي، جدّده وقدّم من جديد
+             */
+            reason: string;
+        };
+        AdminVendorPageResponseDto: {
+            /** @description The vendors of this page, newest first. */
+            items: components["schemas"]["AdminVendorResponseDto"][];
+            /**
+             * @description Send as `cursor` to get the next page; null on the last page. Opaque: never build or change it.
+             * @example WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0
+             */
+            nextCursor: string | null;
+        };
+        UpdateVendorProfileAsAdminDto: {
+            /**
+             * Format: uuid
+             * @description The id (UUID) of a file the signed-in user uploaded with purpose vendor.logo and confirmed (JPEG, PNG or WebP, up to 2 MB); null removes the logo; omit it to keep the current one.
+             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            logoMediaId?: string | null;
+            /**
+             * Format: uuid
+             * @description The id (UUID) of a file the signed-in user uploaded with purpose vendor.cover and confirmed (JPEG, PNG or WebP, up to 2 MB): the wide photo at the top of the store page. null removes it; omit it to keep the current one.
+             * @example 8a4b3d2f-1c0e-4f6a-9b7c-2d3e4f5a6b7c
+             */
+            coverMediaId?: string | null;
+            /**
+             * @description The store’s contact number for the platform (not shown to customers): a Saudi mobile or landline (area code 011 to 017), in any usual form (05…, 011…, +966…, Arabic digits, spaces). Stored and returned in E.164 (+966…). null removes it; omit it to keep the current one. VALIDATION_FAILED with isSaudiPhoneNumber otherwise.
+             * @example 0112345678
+             */
+            contactPhone?: string | null;
+            /**
+             * @description The store’s contact email for the platform (not shown to customers), up to 254 characters; stored lowercase and not verified. null or blank removes it; omit it to keep the current one.
+             * @example contact@example.com
+             */
+            contactEmail?: string | null;
+            /**
+             * @description The VAT registration number: 15 digits starting and ending with 3, Latin or Arabic. null removes it; omit it to keep the current one.
+             * @example 310123456700003
+             */
+            vatNumber?: string | null;
+            /** @description The store description: an object, never null. Inside it a language left out stays as it is, and null or a blank text clears it. Omit the whole field to keep both. */
+            description?: components["schemas"]["LocalizedDescriptionDto"];
+            /**
+             * @description The city the store is in, as written (Arabic expected): 2 to 50 characters after invisible format characters are removed and spaces trimmed. Shown on the public store page. Omit it to keep the current one; null is VALIDATION_FAILED (a city is changed, not removed).
+             * @example جدة
+             */
+            city?: string;
+        };
+        VendorCommissionChangeResponseDto: {
+            /**
+             * Format: uuid
+             * @description The history entry id, a UUID.
+             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            id: string;
+            /**
+             * @description The commission set, in basis points (0 to 10000): 1250 is 12.5%.
+             * @example 1250
+             */
+            commissionBasisPoints: number;
+            /**
+             * @description The commission before this change, in basis points; null for the vendor’s first commission (set at approval).
+             * @example 1000
+             */
+            previousCommissionBasisPoints: number | null;
+            /**
+             * Format: uuid
+             * @description The admin (user UUID) who set it; null when the system did (the platform vendor’s creation).
+             * @example 5b1d9e2a-3c4f-4a6b-8d7e-9f0a1b2c3d4e
+             */
+            changedById: string | null;
+            /**
+             * Format: date-time
+             * @description When the change was made, UTC ISO 8601.
+             * @example 2026-11-15T10:00:00.000Z
+             */
+            createdAt: string;
+        };
+        VendorCommissionChangePageResponseDto: {
+            /** @description The commission changes of this page, newest first. */
+            items: components["schemas"]["VendorCommissionChangeResponseDto"][];
+            /**
+             * @description Send as `cursor` to get the next page; null on the last page. Opaque: never build or change it.
+             * @example WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0
+             */
+            nextCursor: string | null;
+        };
+        PublicVendorResponseDto: {
+            /**
+             * Format: uuid
+             * @description The vendor (store) id, a UUID.
+             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            id: string;
+            /** @description The store name in Arabic and English, as approved from its application. */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+            /** @description The store description in Arabic and English; either language is null when not written. */
+            description: components["schemas"]["OptionalLocalizedTextResponseDto"];
+            /**
+             * @description The logo’s stable public URL, to show as is (it does not expire); null when the vendor has no logo.
+             * @example https://cdn.example.com/vendor/logo/2026/11/15/7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b/2c9d4e1f-6a7b-4c8d-9e0f-1a2b3c4d5e6f
+             */
+            logoUrl: string | null;
+            /**
+             * @description The cover photo’s stable public URL (the wide image at the top of the store page), to show as is; null when the vendor has none.
+             * @example https://cdn.example.com/vendor/cover/2026/11/17/7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b/3d0e5f2a-7b8c-4d9e-8f1a-2b3c4d5e6f7a
+             */
+            coverUrl: string | null;
+            /**
+             * @description The city the store is in, as written (usually Arabic); null for stores approved before the city was asked and for the platform vendor.
+             * @example الرياض
+             */
+            city: string | null;
+        };
+        PublicVendorPageResponseDto: {
+            /** @description The active vendors of this page, newest first. */
+            items: components["schemas"]["PublicVendorResponseDto"][];
+            /**
+             * @description Send as `cursor` to get the next page; null on the last page. Opaque: never build or change it.
+             * @example WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0
+             */
+            nextCursor: string | null;
+        };
+        RequestCustomerUploadDto: {
+            /**
+             * @description The MIME type of the file, one of the types its purpose accepts (see `purpose`; otherwise 415 MEDIA_CONTENT_TYPE_NOT_ALLOWED). The ticket pins it: the storage stores the file with this type, and confirmation rejects a file whose real content is another type. 1 to 100 characters.
+             * @example image/jpeg
+             */
+            contentType: string;
+            /**
+             * @description The file name on the device, at most 255 characters. Optional. Kept for display only, cleaned up (no folders, no control characters, at most 200 characters) and returned as `originalFileName`; never used to name the stored file.
+             * @example IMG_2041.jpg
+             */
+            fileName?: string;
+            /**
+             * @description Why the file is uploaded: decides the accepted types, the size limit and who can read the file. Accepted here:
+             *
+             *     - `vendor.document`: application/pdf, image/jpeg, image/png; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API).
+             *     - `stories.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).
+             * @example vendor.document
+             * @enum {string}
+             */
+            purpose: "vendor.document" | "stories.media";
+        };
+        UploadTicketResponseDto: {
+            /**
+             * Format: uuid
+             * @description The id of the file (UUID). Confirm it with `POST .../media/{mediaId}/confirm` once uploaded; once confirmed, it is the id to give the endpoint that uses the file.
+             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            mediaId: string;
+            /**
+             * @description Where to upload the file: send `POST` to this URL as `multipart/form-data`, with `fields` and then the file. It is the storage, not this API: send no Authorization header.
+             * @example https://storage.example.com/jazla-private
+             */
+            url: string;
+            /**
+             * @description The form fields of the upload, each sent as one text part with its name and value exactly as given, all before the file; then the file as the last part, named `file`. The names depend on the storage (the object key, the declared Content-Type, the signed policy and its signature): send every entry, add none and change none, or the storage refuses the upload.
+             * @example {
+             *       "bucket": "jazla-private",
+             *       "key": "staging/catalog/product-image/2026/11/15/7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+             *       "Content-Type": "image/jpeg",
+             *       "X-Amz-Algorithm": "AWS4-HMAC-SHA256",
+             *       "X-Amz-Credential": "…/20261115/…/s3/aws4_request",
+             *       "X-Amz-Date": "20261115T100000Z",
+             *       "Policy": "…",
+             *       "X-Amz-Signature": "…"
+             *     }
+             */
+            fields: {
+                [key: string]: string;
+            };
+            /**
+             * Format: date-time
+             * @description Until when the storage accepts the upload (UTC, ISO 8601): 5 minutes after the request by default, a server setting. Until then the ticket may be used again; the last upload replaces the earlier one. After it, request a new ticket.
+             * @example 2026-11-15T10:05:00.000Z
+             */
+            expiresAt: string;
+            /**
+             * Format: date-time
+             * @description The last moment the upload may be confirmed (UTC, ISO 8601): 1 hour after the request by default, a server setting, always after `expiresAt`. Past it, confirmation answers MEDIA_UPLOAD_EXPIRED and the upload is removed.
+             * @example 2026-11-15T11:00:00.000Z
+             */
+            confirmBy: string;
+        };
+        MediaFileResponseDto: {
+            /**
+             * Format: uuid
+             * @description The id of the file (UUID), the ticket `mediaId`. Give it to the endpoint that uses the file (a product `imageMediaIds`, the vendor `logoMediaId`, a vendor application `documents[].mediaId`); only the user who uploaded it can.
+             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            id: string;
+            /**
+             * @description The upload purpose the ticket was requested for (`catalog.product-image`, `catalog.category-image`, `vendor.logo`, `vendor.cover`, `vendor.document`); only an endpoint expecting this purpose accepts the file.
+             * @example catalog.product-image
+             */
+            purpose: string;
+            /**
+             * @description Who can read the file, decided by the purpose. `public` (product images, logos): anyone, at a stable URL the endpoints that show the file return. `private` (vendor application documents): only through a short-lived link the API gives to those allowed.
+             * @example public
+             * @enum {string}
+             */
+            visibility: "public" | "private";
+            /**
+             * @description Always `ready` here: the file passed the checks and can be used.
+             * @example ready
+             * @enum {string}
+             */
+            status: "ready";
+            /**
+             * @description The size of the file in bytes, at least 1 and at most the limit of its purpose.
+             * @example 482133
+             */
+            sizeBytes: number;
+            /**
+             * @description The MIME type read from the file content itself; equal to the `contentType` declared for the ticket.
+             * @example image/jpeg
+             */
+            contentType: string;
+            /**
+             * @description The file name sent with the ticket request, cleaned up for display (no folders, no control characters, at most 200 characters). Null when none was sent or nothing usable was left.
+             * @example نعيمي-كامل.jpg
+             */
+            originalFileName: string | null;
+            /**
+             * Format: date-time
+             * @description When the file was confirmed (UTC, ISO 8601): the first successful confirmation.
+             * @example 2026-11-15T10:01:00.000Z
+             */
+            confirmedAt: string;
+        };
+        RequestVendorUploadDto: {
+            /**
+             * @description The MIME type of the file, one of the types its purpose accepts (see `purpose`; otherwise 415 MEDIA_CONTENT_TYPE_NOT_ALLOWED). The ticket pins it: the storage stores the file with this type, and confirmation rejects a file whose real content is another type. 1 to 100 characters.
+             * @example image/jpeg
+             */
+            contentType: string;
+            /**
+             * @description The file name on the device, at most 255 characters. Optional. Kept for display only, cleaned up (no folders, no control characters, at most 200 characters) and returned as `originalFileName`; never used to name the stored file.
+             * @example IMG_2041.jpg
+             */
+            fileName?: string;
+            /**
+             * @description Why the file is uploaded: decides the accepted types, the size limit and who can read the file. Accepted here:
+             *
+             *     - `vendor.logo`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).
+             *     - `vendor.cover`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).
+             *     - `catalog.product-image`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); public (anyone can read it at a stable URL).
+             * @example vendor.logo
+             * @enum {string}
+             */
+            purpose: "vendor.logo" | "vendor.cover" | "catalog.product-image";
+        };
+        RequestAdminUploadDto: {
+            /**
+             * @description The MIME type of the file, one of the types its purpose accepts (see `purpose`; otherwise 415 MEDIA_CONTENT_TYPE_NOT_ALLOWED). The ticket pins it: the storage stores the file with this type, and confirmation rejects a file whose real content is another type. 1 to 100 characters.
+             * @example image/jpeg
+             */
+            contentType: string;
+            /**
+             * @description The file name on the device, at most 255 characters. Optional. Kept for display only, cleaned up (no folders, no control characters, at most 200 characters) and returned as `originalFileName`; never used to name the stored file.
+             * @example IMG_2041.jpg
+             */
+            fileName?: string;
+            /**
+             * @description Why the file is uploaded: decides the accepted types, the size limit and who can read the file. Accepted here:
+             *
+             *     - `vendor.logo`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).
+             *     - `vendor.cover`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).
+             *     - `catalog.product-image`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); public (anyone can read it at a stable URL).
+             *     - `catalog.category-image`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).
+             * @example vendor.logo
+             * @enum {string}
+             */
+            purpose: "vendor.logo" | "vendor.cover" | "catalog.product-image" | "catalog.category-image";
         };
         LivenessResponseDto: {
             /**
@@ -7619,7 +7853,7 @@ export interface operations {
             };
         };
     };
-    customerSubmitVendorApplication: {
+    customerRegisterDevice: {
         parameters: {
             query?: never;
             header?: never;
@@ -7628,17 +7862,17 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SubmitVendorApplicationDto"];
+                "application/json": components["schemas"]["RegisterDeviceDto"];
             };
         };
         responses: {
-            /** @description The new application, pending. */
+            /** @description Registered device without its token. */
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["VendorApplicationResponseDto"];
+                    "application/json": components["schemas"]["DeviceResponseDto"];
                 };
             };
             /** @description Error. code: VALIDATION_FAILED. */
@@ -7659,90 +7893,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: MEDIA_NOT_FOUND. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: MEDIA_NOT_READY, VENDOR_APPLICATION_ALREADY_PENDING, VENDOR_ACCESS_ALREADY_HELD, VENDOR_CR_EXISTS, TRANSACTION_CONFLICT. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    customerGetLatestVendorApplication: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The customer’s newest application, in any status. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VendorApplicationResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -7760,159 +7911,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    vendorGetProfile: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The vendor’s own profile. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VendorProfileResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN, VENDOR_SUSPENDED. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    vendorUpdateProfile: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateVendorProfileDto"];
-            };
-        };
-        responses: {
-            /** @description The profile after the change. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VendorProfileResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN, VENDOR_SUSPENDED. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: MEDIA_NOT_FOUND. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: MEDIA_NOT_READY. */
+            /** @description Error. code: TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -7950,109 +7949,24 @@ export interface operations {
             };
         };
     };
-    adminListVendorApplications: {
-        parameters: {
-            query?: {
-                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
-                cursor?: string;
-                /** @description How many items to return, 1 to 50. */
-                limit?: number;
-                /** @description Search: part of the store name in Arabic or English (any case) or of the commercial registration number (Latin or Arabic digits). 2 to 100 characters after trimming; % and _ match themselves. */
-                q?: string;
-                /** @description Only applications in this status: pending (waiting for review), approved or rejected. Omit it for every status. */
-                status?: "pending" | "approved" | "rejected";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description One page of applications. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VendorApplicationPageResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    adminGetVendorApplication: {
+    customerUnregisterDevice: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
-                id: string;
+                /** @description Opaque device id returned by registration. */
+                deviceId: string;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description The application with a link to each document. */
-            200: {
+            /** @description Operation completed. */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["VendorApplicationDetailResponseDto"];
-                };
+                content?: never;
             };
             /** @description Error. code: VALIDATION_FAILED. */
             400: {
@@ -8072,7 +7986,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -8090,7 +8004,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: MEDIA_NOT_READY. */
+            /** @description Error. code: TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -8128,859 +8042,7 @@ export interface operations {
             };
         };
     };
-    adminApproveVendorApplication: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CommissionDto"];
-            };
-        };
-        responses: {
-            /** @description The new vendor. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdminVendorResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_FOUND. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: VENDOR_APPLICATION_NOT_PENDING, VENDOR_ACCESS_ALREADY_HELD, VENDOR_CR_EXISTS, TRANSACTION_CONFLICT. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    adminRejectVendorApplication: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReasonDto"];
-            };
-        };
-        responses: {
-            /** @description The application, now rejected. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VendorApplicationResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_FOUND. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: VENDOR_APPLICATION_NOT_PENDING, TRANSACTION_CONFLICT. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    adminListVendors: {
-        parameters: {
-            query?: {
-                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
-                cursor?: string;
-                /** @description How many items to return, 1 to 50. */
-                limit?: number;
-                /** @description Search: part of the store name in Arabic or English (any case) or of the commercial registration number (Latin or Arabic digits). 2 to 100 characters after trimming; % and _ match themselves. */
-                q?: string;
-                /** @description Only vendors in this status: active or suspended. Omit it for every vendor, the platform vendor included. */
-                status?: "active" | "suspended";
-                /** @description Only vendors in exactly this city, as stored (trimmed; 2 to 50 characters). Vendors without a city are left out. */
-                city?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description One page of vendors. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdminVendorPageResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    adminGetVendor: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The vendor. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdminVendorResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_FOUND. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    adminSuspendVendor: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReasonDto"];
-            };
-        };
-        responses: {
-            /** @description The vendor, now suspended. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdminVendorResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_FOUND. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: CONFLICT, TRANSACTION_CONFLICT. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    adminReinstateVendor: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The vendor, now active. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdminVendorResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_FOUND. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: CONFLICT, TRANSACTION_CONFLICT. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    adminUpdateVendorProfile: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateVendorProfileAsAdminDto"];
-            };
-        };
-        responses: {
-            /** @description The vendor after the change. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdminVendorResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: MEDIA_NOT_FOUND, NOT_FOUND. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: MEDIA_NOT_READY, TRANSACTION_CONFLICT. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    adminSetVendorCommission: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CommissionDto"];
-            };
-        };
-        responses: {
-            /** @description The vendor with its commission. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdminVendorResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_FOUND. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: CONFLICT, TRANSACTION_CONFLICT. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    adminListVendorCommissionChanges: {
-        parameters: {
-            query?: {
-                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
-                cursor?: string;
-                /** @description How many items to return, 1 to 50. */
-                limit?: number;
-            };
-            header?: never;
-            path: {
-                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description One page of commission changes. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VendorCommissionChangePageResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_FOUND. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    publicListVendors: {
+    customerListNotifications: {
         parameters: {
             query?: {
                 /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
@@ -8994,13 +8056,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description One page of active vendors. */
+            /** @description One page of the customer inbox. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PublicVendorPageResponseDto"];
+                    "application/json": components["schemas"]["NotificationPageDto"];
                 };
             };
             /** @description Error. code: VALIDATION_FAILED. */
@@ -9012,8 +8074,8 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9021,49 +8083,8 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    publicGetVendor: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The vendor as customers see it. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PublicVendorResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9080,6 +8101,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
             /** @description Error. code: RATE_LIMITED. */
             429: {
                 headers: {
@@ -9109,26 +8139,22 @@ export interface operations {
             };
         };
     };
-    customerRequestMediaUpload: {
+    customerUnreadNotificationCount: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RequestCustomerUploadDto"];
-            };
-        };
+        requestBody?: never;
         responses: {
-            /** @description The upload ticket: where and how to upload the file, until when, and the id to confirm. */
-            201: {
+            /** @description Current unread count. */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UploadTicketResponseDto"];
+                    "application/json": components["schemas"]["UnreadCountDto"];
                 };
             };
             /** @description Error. code: VALIDATION_FAILED. */
@@ -9149,7 +8175,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -9158,8 +8184,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: MEDIA_CONTENT_TYPE_NOT_ALLOWED. */
-            415: {
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9196,7 +8231,97 @@ export interface operations {
             };
         };
     };
-    customerConfirmMediaUpload: {
+    customerReadAllNotifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Operation completed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerReadNotification: {
         parameters: {
             query?: never;
             header?: never;
@@ -9208,14 +8333,12 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The checked file, ready to be used by its id (also when it was already confirmed). */
-            200: {
+            /** @description Operation completed. */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["MediaFileResponseDto"];
-                };
+                content?: never;
             };
             /** @description Error. code: VALIDATION_FAILED. */
             400: {
@@ -9235,7 +8358,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -9244,7 +8367,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: MEDIA_NOT_FOUND. */
+            /** @description Error. code: NOT_FOUND. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -9253,399 +8376,8 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: MEDIA_UPLOAD_EXPIRED. */
-            410: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: MEDIA_UPLOAD_REJECTED. */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    vendorRequestMediaUpload: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RequestVendorUploadDto"];
-            };
-        };
-        responses: {
-            /** @description The upload ticket: where and how to upload the file, until when, and the id to confirm. */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UploadTicketResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN, VENDOR_SUSPENDED. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: MEDIA_CONTENT_TYPE_NOT_ALLOWED. */
-            415: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    vendorConfirmMediaUpload: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The checked file, ready to be used by its id (also when it was already confirmed). */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MediaFileResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN, VENDOR_SUSPENDED. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: MEDIA_NOT_FOUND. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: MEDIA_UPLOAD_EXPIRED. */
-            410: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: MEDIA_UPLOAD_REJECTED. */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    adminRequestMediaUpload: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RequestAdminUploadDto"];
-            };
-        };
-        responses: {
-            /** @description The upload ticket: where and how to upload the file, until when, and the id to confirm. */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UploadTicketResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: MEDIA_CONTENT_TYPE_NOT_ALLOWED. */
-            415: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    adminConfirmMediaUpload: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The checked file, ready to be used by its id (also when it was already confirmed). */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MediaFileResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: MEDIA_NOT_FOUND. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: MEDIA_UPLOAD_EXPIRED. */
-            410: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: MEDIA_UPLOAD_REJECTED. */
-            422: {
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -12487,6 +11219,2069 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ClientSettingsResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerSubmitVendorApplication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitVendorApplicationDto"];
+            };
+        };
+        responses: {
+            /** @description The new application, pending. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorApplicationResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: MEDIA_NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: MEDIA_NOT_READY, VENDOR_APPLICATION_ALREADY_PENDING, VENDOR_ACCESS_ALREADY_HELD, VENDOR_CR_EXISTS, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerGetLatestVendorApplication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The customer’s newest application, in any status. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorApplicationResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorGetProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The vendor’s own profile. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorProfileResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorUpdateProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateVendorProfileDto"];
+            };
+        };
+        responses: {
+            /** @description The profile after the change. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorProfileResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: MEDIA_NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: MEDIA_NOT_READY. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminListVendorApplications: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+                /** @description Search: part of the store name in Arabic or English (any case) or of the commercial registration number (Latin or Arabic digits). 2 to 100 characters after trimming; % and _ match themselves. */
+                q?: string;
+                /** @description Only applications in this status: pending (waiting for review), approved or rejected. Omit it for every status. */
+                status?: "pending" | "approved" | "rejected";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of applications. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorApplicationPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminGetVendorApplication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The application with a link to each document. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorApplicationDetailResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: MEDIA_NOT_READY. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminApproveVendorApplication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommissionDto"];
+            };
+        };
+        responses: {
+            /** @description The new vendor. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminVendorResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: VENDOR_APPLICATION_NOT_PENDING, VENDOR_ACCESS_ALREADY_HELD, VENDOR_CR_EXISTS, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminRejectVendorApplication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonDto"];
+            };
+        };
+        responses: {
+            /** @description The application, now rejected. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorApplicationResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: VENDOR_APPLICATION_NOT_PENDING, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminListVendors: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+                /** @description Search: part of the store name in Arabic or English (any case) or of the commercial registration number (Latin or Arabic digits). 2 to 100 characters after trimming; % and _ match themselves. */
+                q?: string;
+                /** @description Only vendors in this status: active or suspended. Omit it for every vendor, the platform vendor included. */
+                status?: "active" | "suspended";
+                /** @description Only vendors in exactly this city, as stored (trimmed; 2 to 50 characters). Vendors without a city are left out. */
+                city?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of vendors. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminVendorPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminGetVendor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The vendor. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminVendorResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminSuspendVendor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonDto"];
+            };
+        };
+        responses: {
+            /** @description The vendor, now suspended. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminVendorResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: CONFLICT, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminReinstateVendor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The vendor, now active. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminVendorResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: CONFLICT, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminUpdateVendorProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateVendorProfileAsAdminDto"];
+            };
+        };
+        responses: {
+            /** @description The vendor after the change. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminVendorResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: MEDIA_NOT_FOUND, NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: MEDIA_NOT_READY, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminSetVendorCommission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommissionDto"];
+            };
+        };
+        responses: {
+            /** @description The vendor with its commission. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminVendorResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: CONFLICT, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminListVendorCommissionChanges: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of commission changes. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorCommissionChangePageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    publicListVendors: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of active vendors. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicVendorPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    publicGetVendor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The vendor as customers see it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicVendorResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerRequestMediaUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestCustomerUploadDto"];
+            };
+        };
+        responses: {
+            /** @description The upload ticket: where and how to upload the file, until when, and the id to confirm. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadTicketResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: MEDIA_CONTENT_TYPE_NOT_ALLOWED. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerConfirmMediaUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The checked file, ready to be used by its id (also when it was already confirmed). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaFileResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: MEDIA_NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: MEDIA_UPLOAD_EXPIRED. */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: MEDIA_UPLOAD_REJECTED. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorRequestMediaUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestVendorUploadDto"];
+            };
+        };
+        responses: {
+            /** @description The upload ticket: where and how to upload the file, until when, and the id to confirm. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadTicketResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: MEDIA_CONTENT_TYPE_NOT_ALLOWED. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorConfirmMediaUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The checked file, ready to be used by its id (also when it was already confirmed). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaFileResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: MEDIA_NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: MEDIA_UPLOAD_EXPIRED. */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: MEDIA_UPLOAD_REJECTED. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminRequestMediaUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestAdminUploadDto"];
+            };
+        };
+        responses: {
+            /** @description The upload ticket: where and how to upload the file, until when, and the id to confirm. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadTicketResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: MEDIA_CONTENT_TYPE_NOT_ALLOWED. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminConfirmMediaUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The checked file, ready to be used by its id (also when it was already confirmed). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaFileResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: MEDIA_NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: MEDIA_UPLOAD_EXPIRED. */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: MEDIA_UPLOAD_REJECTED. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
             /** @description Error. code: RATE_LIMITED. */

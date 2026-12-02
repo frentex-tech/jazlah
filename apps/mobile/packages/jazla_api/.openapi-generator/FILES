@@ -23,6 +23,7 @@ lib/src/api/customer_addresses_api.dart
 lib/src/api/customer_cart_api.dart
 lib/src/api/customer_checkout_api.dart
 lib/src/api/customer_media_api.dart
+lib/src/api/customer_notifications_api.dart
 lib/src/api/customer_orders_api.dart
 lib/src/api/customer_profile_api.dart
 lib/src/api/customer_scheduling_api.dart
@@ -105,6 +106,7 @@ lib/src/model/dashboard_on_time_kpi_response_dto.dart
 lib/src/model/dashboard_status_split_response_dto.dart
 lib/src/model/dashboard_top_vendor_response_dto.dart
 lib/src/model/default_capacity_dto.dart
+lib/src/model/device_response_dto.dart
 lib/src/model/error_code.dart
 lib/src/model/error_response_dto.dart
 lib/src/model/error_response_dto_details.dart
@@ -123,6 +125,9 @@ lib/src/model/merge_cart_dto.dart
 lib/src/model/merge_cart_response_dto.dart
 lib/src/model/named_reference_list_response_dto.dart
 lib/src/model/named_reference_response_dto.dart
+lib/src/model/notification_data_dto.dart
+lib/src/model/notification_page_dto.dart
+lib/src/model/notification_response_dto.dart
 lib/src/model/operations_settings_response_dto.dart
 lib/src/model/optional_localized_text_response_dto.dart
 lib/src/model/order_address_response_dto.dart
@@ -182,6 +187,7 @@ lib/src/model/reason_dto.dart
 lib/src/model/reference_item_page_response_dto.dart
 lib/src/model/reference_item_response_dto.dart
 lib/src/model/refresh_token_dto.dart
+lib/src/model/register_device_dto.dart
 lib/src/model/reject_product_dto.dart
 lib/src/model/request_admin_upload_dto.dart
 lib/src/model/request_customer_upload_dto.dart
@@ -206,6 +212,7 @@ lib/src/model/story_vendor_response_dto.dart
 lib/src/model/submit_vendor_application_dto.dart
 lib/src/model/time_window_dto.dart
 lib/src/model/transition_order_dto.dart
+lib/src/model/unread_count_dto.dart
 lib/src/model/update_cart_item_dto.dart
 lib/src/model/update_coupon_dto.dart
 lib/src/model/update_coverage_zone_dto.dart

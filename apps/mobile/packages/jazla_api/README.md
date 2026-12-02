@@ -153,6 +153,12 @@ Class | Method | HTTP request | Description
 [*CustomerCheckoutApi*](doc/CustomerCheckoutApi.md) | [**customerPlaceOrder**](doc/CustomerCheckoutApi.md#customerplaceorder) | **POST** /v1/customer/orders | Place my order
 [*CustomerMediaApi*](doc/CustomerMediaApi.md) | [**customerConfirmMediaUpload**](doc/CustomerMediaApi.md#customerconfirmmediaupload) | **POST** /v1/customer/media/{id}/confirm | Confirm an uploaded file
 [*CustomerMediaApi*](doc/CustomerMediaApi.md) | [**customerRequestMediaUpload**](doc/CustomerMediaApi.md#customerrequestmediaupload) | **POST** /v1/customer/media/uploads | Get a ticket to upload one file
+[*CustomerNotificationsApi*](doc/CustomerNotificationsApi.md) | [**customerListNotifications**](doc/CustomerNotificationsApi.md#customerlistnotifications) | **GET** /v1/customer/notifications | Read my notification inbox
+[*CustomerNotificationsApi*](doc/CustomerNotificationsApi.md) | [**customerReadAllNotifications**](doc/CustomerNotificationsApi.md#customerreadallnotifications) | **POST** /v1/customer/notifications/read-all | Mark my inbox read
+[*CustomerNotificationsApi*](doc/CustomerNotificationsApi.md) | [**customerReadNotification**](doc/CustomerNotificationsApi.md#customerreadnotification) | **POST** /v1/customer/notifications/{id}/read | Mark my notification read
+[*CustomerNotificationsApi*](doc/CustomerNotificationsApi.md) | [**customerRegisterDevice**](doc/CustomerNotificationsApi.md#customerregisterdevice) | **POST** /v1/customer/devices | Register my push device
+[*CustomerNotificationsApi*](doc/CustomerNotificationsApi.md) | [**customerUnreadNotificationCount**](doc/CustomerNotificationsApi.md#customerunreadnotificationcount) | **GET** /v1/customer/notifications/unread-count | Count my unread notifications
+[*CustomerNotificationsApi*](doc/CustomerNotificationsApi.md) | [**customerUnregisterDevice**](doc/CustomerNotificationsApi.md#customerunregisterdevice) | **DELETE** /v1/customer/devices/{deviceId} | Remove my push device
 [*CustomerOrdersApi*](doc/CustomerOrdersApi.md) | [**customerGetOrder**](doc/CustomerOrdersApi.md#customergetorder) | **GET** /v1/customer/orders/{id} | One of my orders
 [*CustomerOrdersApi*](doc/CustomerOrdersApi.md) | [**customerListOrders**](doc/CustomerOrdersApi.md#customerlistorders) | **GET** /v1/customer/orders | My orders
 [*CustomerProfileApi*](doc/CustomerProfileApi.md) | [**customerSetMarketingConsent**](doc/CustomerProfileApi.md#customersetmarketingconsent) | **PUT** /v1/customer/profile/marketing-consent | Grant or withdraw my marketing consent
@@ -260,6 +266,7 @@ Class | Method | HTTP request | Description
  - [DashboardStatusSplitResponseDto](doc/DashboardStatusSplitResponseDto.md)
  - [DashboardTopVendorResponseDto](doc/DashboardTopVendorResponseDto.md)
  - [DefaultCapacityDto](doc/DefaultCapacityDto.md)
+ - [DeviceResponseDto](doc/DeviceResponseDto.md)
  - [ErrorCode](doc/ErrorCode.md)
  - [ErrorResponseDto](doc/ErrorResponseDto.md)
  - [ErrorResponseDtoDetails](doc/ErrorResponseDtoDetails.md)
@@ -278,6 +285,9 @@ Class | Method | HTTP request | Description
  - [MergeCartResponseDto](doc/MergeCartResponseDto.md)
  - [NamedReferenceListResponseDto](doc/NamedReferenceListResponseDto.md)
  - [NamedReferenceResponseDto](doc/NamedReferenceResponseDto.md)
+ - [NotificationDataDto](doc/NotificationDataDto.md)
+ - [NotificationPageDto](doc/NotificationPageDto.md)
+ - [NotificationResponseDto](doc/NotificationResponseDto.md)
  - [OperationsSettingsResponseDto](doc/OperationsSettingsResponseDto.md)
  - [OptionalLocalizedTextResponseDto](doc/OptionalLocalizedTextResponseDto.md)
  - [OrderAddressResponseDto](doc/OrderAddressResponseDto.md)
@@ -337,6 +347,7 @@ Class | Method | HTTP request | Description
  - [ReferenceItemPageResponseDto](doc/ReferenceItemPageResponseDto.md)
  - [ReferenceItemResponseDto](doc/ReferenceItemResponseDto.md)
  - [RefreshTokenDto](doc/RefreshTokenDto.md)
+ - [RegisterDeviceDto](doc/RegisterDeviceDto.md)
  - [RejectProductDto](doc/RejectProductDto.md)
  - [RequestAdminUploadDto](doc/RequestAdminUploadDto.md)
  - [RequestCustomerUploadDto](doc/RequestCustomerUploadDto.md)
@@ -361,6 +372,7 @@ Class | Method | HTTP request | Description
  - [SubmitVendorApplicationDto](doc/SubmitVendorApplicationDto.md)
  - [TimeWindowDto](doc/TimeWindowDto.md)
  - [TransitionOrderDto](doc/TransitionOrderDto.md)
+ - [UnreadCountDto](doc/UnreadCountDto.md)
  - [UpdateCartItemDto](doc/UpdateCartItemDto.md)
  - [UpdateCouponDto](doc/UpdateCouponDto.md)
  - [UpdateCoverageZoneDto](doc/UpdateCoverageZoneDto.md)

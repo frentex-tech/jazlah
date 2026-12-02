@@ -52,6 +52,7 @@ import 'package:jazla_api/src/model/dashboard_on_time_kpi_response_dto.dart';
 import 'package:jazla_api/src/model/dashboard_status_split_response_dto.dart';
 import 'package:jazla_api/src/model/dashboard_top_vendor_response_dto.dart';
 import 'package:jazla_api/src/model/default_capacity_dto.dart';
+import 'package:jazla_api/src/model/device_response_dto.dart';
 import 'package:jazla_api/src/model/error_response_dto.dart';
 import 'package:jazla_api/src/model/error_response_dto_details.dart';
 import 'package:jazla_api/src/model/field_error_dto.dart';
@@ -68,6 +69,9 @@ import 'package:jazla_api/src/model/merge_cart_dto.dart';
 import 'package:jazla_api/src/model/merge_cart_response_dto.dart';
 import 'package:jazla_api/src/model/named_reference_list_response_dto.dart';
 import 'package:jazla_api/src/model/named_reference_response_dto.dart';
+import 'package:jazla_api/src/model/notification_data_dto.dart';
+import 'package:jazla_api/src/model/notification_page_dto.dart';
+import 'package:jazla_api/src/model/notification_response_dto.dart';
 import 'package:jazla_api/src/model/operations_settings_response_dto.dart';
 import 'package:jazla_api/src/model/optional_localized_text_response_dto.dart';
 import 'package:jazla_api/src/model/order_address_response_dto.dart';
@@ -123,6 +127,7 @@ import 'package:jazla_api/src/model/reason_dto.dart';
 import 'package:jazla_api/src/model/reference_item_page_response_dto.dart';
 import 'package:jazla_api/src/model/reference_item_response_dto.dart';
 import 'package:jazla_api/src/model/refresh_token_dto.dart';
+import 'package:jazla_api/src/model/register_device_dto.dart';
 import 'package:jazla_api/src/model/reject_product_dto.dart';
 import 'package:jazla_api/src/model/request_admin_upload_dto.dart';
 import 'package:jazla_api/src/model/request_customer_upload_dto.dart';
@@ -147,6 +152,7 @@ import 'package:jazla_api/src/model/story_vendor_response_dto.dart';
 import 'package:jazla_api/src/model/submit_vendor_application_dto.dart';
 import 'package:jazla_api/src/model/time_window_dto.dart';
 import 'package:jazla_api/src/model/transition_order_dto.dart';
+import 'package:jazla_api/src/model/unread_count_dto.dart';
 import 'package:jazla_api/src/model/update_cart_item_dto.dart';
 import 'package:jazla_api/src/model/update_coupon_dto.dart';
 import 'package:jazla_api/src/model/update_coverage_zone_dto.dart';
@@ -302,6 +308,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return DashboardTopVendorResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'DefaultCapacityDto':
           return DefaultCapacityDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'DeviceResponseDto':
+          return DeviceResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ErrorCode':
           
           
@@ -340,6 +348,12 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return NamedReferenceListResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'NamedReferenceResponseDto':
           return NamedReferenceResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'NotificationDataDto':
+          return NotificationDataDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'NotificationPageDto':
+          return NotificationPageDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'NotificationResponseDto':
+          return NotificationResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'OperationsSettingsResponseDto':
           return OperationsSettingsResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'OptionalLocalizedTextResponseDto':
@@ -462,6 +476,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return ReferenceItemResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'RefreshTokenDto':
           return RefreshTokenDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'RegisterDeviceDto':
+          return RegisterDeviceDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'RejectProductDto':
           return RejectProductDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'RequestAdminUploadDto':
@@ -510,6 +526,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return TimeWindowDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'TransitionOrderDto':
           return TransitionOrderDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'UnreadCountDto':
+          return UnreadCountDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'UpdateCartItemDto':
           return UpdateCartItemDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'UpdateCouponDto':
