@@ -544,6 +544,17 @@ export const envSchema = z
           });
         }
       }
+      if (
+        env.PAYMENTS_PUBLIC_BASE_URL !== undefined &&
+        !env.PAYMENTS_PUBLIC_BASE_URL.startsWith('https://')
+      ) {
+        context.addIssue({
+          code: 'custom',
+          path: ['PAYMENTS_PUBLIC_BASE_URL'],
+          message:
+            'must be a public https:// origin when PAYMENT_PROVIDER is geidea',
+        });
+      }
     }
     if (
       env.PAYMENT_PROVIDER === 'fake' &&

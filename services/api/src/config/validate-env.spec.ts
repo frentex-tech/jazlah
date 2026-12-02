@@ -1017,6 +1017,17 @@ describe('validateEnv', () => {
       ).toMatchObject({ GEIDEA_SESSION_DIAGNOSTICS: true });
     });
 
+    it.each(['http://localhost:3000', 'http://api.example.com'])(
+      'refuses Geidea with a public origin that is not https (%s)',
+      (origin) => {
+        expect(
+          problemsOf({ ...VALID, ...GEIDEA, PAYMENTS_PUBLIC_BASE_URL: origin }),
+        ).toEqual([
+          'PAYMENTS_PUBLIC_BASE_URL: must be a public https:// origin when PAYMENT_PROVIDER is geidea',
+        ]);
+      },
+    );
+
     it('still refuses Geidea in production until the ledger (#399)', () => {
       expect(problemsOf({ ...PRODUCTION, ...GEIDEA })).toContain(
         'PAYMENT_PROVIDER: live Geidea requires the payment and refund ledger (#399)',

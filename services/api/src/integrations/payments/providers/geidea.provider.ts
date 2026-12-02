@@ -227,7 +227,6 @@ export class GeideaPaymentProvider implements PaymentProvider {
       language: request.lang,
       callbackUrl: request.callbackUrl,
       returnUrl: request.returnUrl,
-      hideWallets: ['apple-pay'],
     };
     const diagnostics =
       this.config.sessionDiagnostics === true

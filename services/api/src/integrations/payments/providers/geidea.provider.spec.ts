@@ -305,7 +305,6 @@ describe('GeideaPaymentProvider', () => {
         language: 'en',
         callbackUrl: 'https://api.jazla.test/v1/webhooks/payments/geidea',
         returnUrl: 'https://api.jazla.test/return',
-        hideWallets: ['apple-pay'],
       });
     });
 
@@ -409,7 +408,6 @@ describe('GeideaPaymentProvider', () => {
             'language',
             'callbackUrl',
             'returnUrl',
-            'hideWallets',
           ],
           sentTimestamp: TIMESTAMP,
           sentCallbackUrl: intent.callbackUrl,

@@ -610,4 +610,6 @@ Built by the coordinating session on the project owner's word of 2026-11-29 (Ker
 - ASSUMPTION: the request `timestamp` is `Y/m/d H:i:s` in UTC (the PHP sample); we sign exactly what we send.
 - ASSUMPTION: a full refund reads `detailedStatus: Refunded`; the docs only show `PartiallyRefunded`. The status vocabulary beyond the documented examples is unconfirmed.
 - ASSUMPTION: the event ID is `orderId:status:detailedStatus`; Geidea documents no event ID.
-- Open with Geidea: partial refunds on the account (not used), sub-merchant settlement (blocking question 3), Apple Pay inside the hosted page (`hideWallets: ["apple-pay"]` is sent).
+- Open with Geidea: partial refunds on the account (not used), sub-merchant settlement (blocking question 3), Apple Pay inside the hosted page.
+- **Apple Pay must stay disabled on the Geidea merchant account until Apple Pay support ships.** We don't send `hideWallets`, because Geidea rejects it (110/111, "Apple pay is toggled off for this merchant") when Apple Pay is off; our API still refuses `paymentMethod: applepay` (sandbox run, 2026-12-02).
+- `PAYMENT_PROVIDER=geidea` refuses to boot unless `PAYMENTS_PUBLIC_BASE_URL` is `https://`: Geidea refuses a non-public or http return URL (110/078, "Invalid return url").

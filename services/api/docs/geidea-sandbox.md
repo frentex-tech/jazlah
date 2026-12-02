@@ -20,7 +20,9 @@ GEIDEA_HPP_BASE_URL=
 
 While diagnosing a failed session, also set `GEIDEA_SESSION_DIAGNOSTICS=true` (refused in production). The warn line `Geidea call failed` (or `Geidea refused the call`) then lists the field names sent and the sent `timestamp`, `callbackUrl`, `returnUrl`, `currency` and `amount`, next to Geidea's `responseCode`, `responseMessage`, `detailedResponseCode` and `detailedResponseMessage`. Keys and the signature are never logged.
 
-`PAYMENTS_PUBLIC_BASE_URL` builds the callback URL (`/v1/webhooks/payments/geidea`). Geidea only calls an `https` URL it can reach:
+**Apple Pay must stay disabled on the Geidea merchant account** until Apple Pay support ships. We don't send `hideWallets`, because Geidea rejects it (110/111) when Apple Pay is off; the API refuses `paymentMethod: applepay` anyway.
+
+`PAYMENTS_PUBLIC_BASE_URL` must be a public `https://` origin (the API refuses to start otherwise with Geidea). It builds the callback URL (`/v1/webhooks/payments/geidea`). Geidea only calls an `https` URL it can reach:
 
 - **Staging** (Render, https): callbacks arrive; this is the full test.
 - **Local**: Geidea cannot reach `localhost`. Either expose the API through an https tunnel and use its origin, or skip callbacks: reading the order asks Geidea for the status (at most once per 10 s), which confirms it too.
@@ -94,3 +96,13 @@ On the sandbox, check the refund call itself with the dev-only script. It refund
 A failure prints `Refund failed: SERVICE_UNAVAILABLE` after the warn or error log: `Geidea refund found no paid order` means the payment was never captured at Geidea; `Geidea refused the call` gives Geidea's response codes.
 
 A refund for any other business reason is not built yet (Sprint 4). A partial refund made in the merchant portal is reported on the next status check as "Geidea reports a partial refund made outside JAZLA".
+
+## Troubleshooting
+
+Failures log `Geidea call failed` or `Geidea refused the call` with Geidea's codes and messages; set `GEIDEA_SESSION_DIAGNOSTICS=true` (never in production) to see what was sent.
+
+| responseCode / detailedResponseCode                      | Geidea's message                           | Cause and fix                                                                                                                            |
+| -------------------------------------------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| 110 / 078                                                | Invalid return url                         | The return URL is not public https (http or localhost is refused). Use an https tunnel or staging origin as `PAYMENTS_PUBLIC_BASE_URL`.  |
+| 110 / 111                                                | Apple pay is toggled off for this merchant | Seen when `hideWallets` was sent with Apple Pay off. We no longer send it; keep Apple Pay disabled on the merchant account.              |
+| — (401 in our log: `Rejected payment webhook signature`) | —                                          | The callback body or signature differs from the DECISIONS.md assumption: send the raw callback body (no card data) to the backend owner. |
