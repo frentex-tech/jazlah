@@ -1701,6 +1701,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payOrderGone => 'This order is no longer available.';
 
   @override
+  String get payNow => 'Pay now';
+
+  @override
+  String payTimeLeft(String time) {
+    return '$time left to pay, then the order is cancelled.';
+  }
+
+  @override
+  String get payConfirming => 'We\'re still confirming your payment. Check again in a moment.';
+
+  @override
+  String get payNoPage => 'We couldn\'t open the payment page. Try again.';
+
+  @override
+  String get payInProgressOther => 'A payment with another method is still open. Finish it or wait for it to end.';
+
+  @override
+  String get payOrderAgain => 'Order again';
+
+  @override
   String get ordersAll => 'All';
 
   @override

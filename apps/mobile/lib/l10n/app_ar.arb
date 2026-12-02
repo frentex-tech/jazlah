@@ -1003,6 +1003,19 @@
   "placedConfirmed": "تم تأكيد طلبك.",
   "payStillProcessing": "لا يزال الدفع قيد المعالجة، سنحدّث حالة طلبك فور وصول النتيجة.",
   "payOrderGone": "هذا الطلب لم يعد متاحًا.",
+  "payNow": "ادفع الحين",
+  "payTimeLeft": "باقي {time} عشان تكمّل الدفع، بعدها ينلغي الطلب.",
+  "@payTimeLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "payConfirming": "لسّا نتأكد من دفعتك، تحقق مرة ثانية بعد شوي.",
+  "payNoPage": "ما قدرنا نفتح صفحة الدفع، جرّب مرة ثانية.",
+  "payInProgressOther": "عندك دفعة مفتوحة بطريقة ثانية، كمّلها أو انتظر لين تنتهي.",
+  "payOrderAgain": "اطلب من جديد",
   "ordersAll": "الكل",
   "ordersCurrent": "الجارية",
   "ordersPast": "المكتملة",

@@ -349,12 +349,17 @@ void main() {
     expect(find.text(_declined), findsOneWidget);
   });
 
-  testWidgets('unpaid after 15 minutes: resumed → the order was cancelled, back to the cart', (t) async {
-    await _pump(t);
+  testWidgets('unpaid after 15 minutes: resumed → expired; «order again» goes to the store (the cart is empty)', (
+    t,
+  ) async {
+    final c = await _pump(t);
     _clock = _clock.add(const Duration(minutes: 15));
     await _resume(t);
-    expect(find.text('route:/cart'), findsOneWidget);
     expect(find.text('أُلغي الطلب لانتهاء مهلة الدفع (15 دقيقة).'), findsOneWidget);
+    expect(c.read(prefsProvider).pendingPayment, isNull);
+    await t.tap(find.text('اطلب من جديد'));
+    await _settle(t);
+    expect(find.text('route:/home'), findsOneWidget); // the placement emptied the cart
   });
 
   testWidgets('opened again without the placement: reads the status (paid → placed)', (t) async {
@@ -433,6 +438,7 @@ void main() {
     await t.pump();
     expect(find.text('لا يزال الدفع قيد المعالجة، سنحدّث حالة طلبك فور وصول النتيجة.'), findsOneWidget);
     expect(_button(t).loading, isFalse);
+    expect(find.text('لسّا نتأكد من دفعتك، تحقق مرة ثانية بعد شوي.'), findsOneWidget);
     // Still open: «تحقق من حالة الدفع» re-reads instead of starting another payment.
     expect(find.text('تحقق من حالة الدفع'), findsOneWidget);
     await t.pump(const Duration(seconds: 5));

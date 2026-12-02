@@ -137,3 +137,24 @@ String paymentMethodLabel(AppLocalizations l10n, PaymentMethodOption m, {bool sh
       },
   ].join(' · ');
 }
+
+/// One line about where the payment stands on the payment step: the time left to pay, «we're still confirming»,
+/// or, with [warn], a problem (the order expired, the payment page could not be opened).
+class PaymentNotice extends StatelessWidget {
+  const PaymentNotice({required this.text, super.key, this.warn = false});
+
+  final String text;
+  final bool warn;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: warn ? JColors.warningBg : JColors.infoBg,
+      borderRadius: BorderRadius.circular(JRadius.sm),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.all(JSpace.s12),
+      child: Text(text, style: JText.bodyM.copyWith(color: warn ? JColors.warning : JColors.info)),
+    ),
+  );
+}

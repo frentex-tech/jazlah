@@ -48,6 +48,14 @@ NavigationDecision hostedNavigation(String url, PaymentAction action, VoidCallba
   return NavigationDecision.prevent;
 }
 
+/// The fallback for a return the navigation hook did not see (a form POST): a page starting at the return url
+/// ends the step. True when it did; [onReturn] must itself end the step only once.
+bool hostedPageStarted(String url, PaymentAction action, VoidCallback onReturn) {
+  if (!isReturnUrl(url, action.returnUrl)) return false;
+  onReturn();
+  return true;
+}
+
 class _HostedPage extends StatefulWidget {
   const _HostedPage({required this.action});
 
@@ -63,9 +71,15 @@ class _HostedPageState extends State<_HostedPage> {
     ..setNavigationDelegate(
       NavigationDelegate(
         onNavigationRequest: (r) => hostedNavigation(r.url, widget.action, _back),
-        onPageStarted: (_) => _failed ? setState(() => _failed = false) : null,
-        // A sub-resource failing (an image, a tracker) is not the page failing.
-        onWebResourceError: (e) => e.isForMainFrame ?? true ? setState(() => _failed = true) : null,
+        onPageStarted: (url) {
+          // A return posted by a form never reaches onNavigationRequest on Android: catch it as it starts.
+          if (hostedPageStarted(url, widget.action, _back)) return;
+          if (_failed) setState(() => _failed = false);
+        },
+        // A sub-resource failing (an image, a tracker) is not the page failing; nor is the return page once done.
+        onWebResourceError: (e) {
+          if (!_done && mounted && (e.isForMainFrame ?? true)) setState(() => _failed = true);
+        },
       ),
     )
     ..loadRequest(Uri.parse(widget.action.redirectUrl));
