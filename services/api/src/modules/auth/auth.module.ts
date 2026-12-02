@@ -81,7 +81,6 @@ import { VendorsApplicantData } from './infrastructure/vendors-applicant-data';
 @Module({
   imports: [
     DiscoveryModule,
-    NotificationsModule,
     // Secrets and options are given at each call (JwtAccessTokens), never as defaults.
     JwtModule.register({}),
     RateLimitModule,
@@ -91,6 +90,8 @@ import { VendorsApplicantData } from './infrastructure/vendors-applicant-data';
     VendorsModule,
     CustomersModule,
     OrdersModule,
+    // Append new dependencies: Swagger preserves Nest module discovery order.
+    NotificationsModule,
   ],
   controllers: [
     PublicAuthController,
