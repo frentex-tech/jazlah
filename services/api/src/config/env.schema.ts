@@ -116,6 +116,10 @@ export const envSchema = z
         })
         .optional(),
     ),
+    PUSH_PROVIDER: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.enum(['log']).default('log'),
+    ),
     PORT: z.coerce
       .number({ error: 'expected an integer from 1 to 65535' })
       .int({ error: 'expected an integer from 1 to 65535' })
