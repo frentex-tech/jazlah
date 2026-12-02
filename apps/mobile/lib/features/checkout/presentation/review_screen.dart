@@ -83,7 +83,8 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
           .place(idempotencyKey: _key, paymentMethod: method.method, walletAmount: walletAmount);
       container.invalidate(cartProvider); // the server cleared the cart (and the badge)
       if (!mounted) return;
-      if (placed.nextAction != null) {
+      // Unpaid (a page to open, or a session that failed to open): the payment step, never the placed screen.
+      if (placed.nextAction != null || placed.order.status == OrderStatus.pendingPayment) {
         context.go(Routes.payment(placed.order.id), extra: placed);
       } else {
         context.go(Routes.orderPlaced, extra: placedArgs(placed.order, options));

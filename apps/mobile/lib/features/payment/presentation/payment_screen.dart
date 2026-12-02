@@ -10,6 +10,7 @@ import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/core/errors/error_text.dart';
 import 'package:jazlah/core/storage/prefs.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
+import 'package:jazlah/features/cart/presentation/cart_providers.dart';
 import 'package:jazlah/features/cart/presentation/cart_screen.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jazlah/features/checkout/data/order_repository.dart';
@@ -33,9 +34,12 @@ enum _Phase { loading, processing, failed, ready }
 /// is retried on the same order with a new payment idempotency key (another method may be chosen). Opened
 /// again (or the app resumed), it re-reads the status first.
 class PaymentScreen extends ConsumerStatefulWidget {
-  const PaymentScreen({required this.orderId, super.key, this.placed});
+  const PaymentScreen({required this.orderId, super.key, this.placed, this.now = DateTime.now});
 
   final String orderId;
+
+  /// The device clock for the time left to pay (tests set it); the server still decides the expiry.
+  final DateTime Function() now;
 
   /// The placement's answer when coming from the review: its next action starts at once.
   final PlacedOrder? placed;
@@ -76,6 +80,19 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
   /// opened again (the order answer carries no next action).
   PaymentAction? _action;
 
+  /// The 60 s wait after the hosted page ended without an outcome: «we're still confirming your payment».
+  bool _confirming = false;
+
+  /// The last payment came back without a hosted page (the provider's session could not be opened).
+  bool _noPage = false;
+
+  /// The 15-minute timeout cancelled the order: the expired notice with «order again».
+  bool _expired = false;
+
+  /// Redraws the time left to pay each second; at zero the order is read once (the server expires it on read).
+  Timer? _tick;
+  bool _expiryRead = false;
+
   /// Polls before the screen stops waiting (about 60 s) and lets the customer leave.
   static const _maxPolls = 30;
 
@@ -94,12 +111,48 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
     _paymentId = placed?.nextAction?.paymentId;
     // Kept until the outcome is known, so a cold start after the app was killed mid-payment comes back here.
     unawaited(_prefs.setPendingPayment(widget.orderId));
+    _tick = Timer.periodic(const Duration(seconds: 1), (_) => _onTick());
     if (placed?.nextAction case final action?) {
       _phase = _Phase.processing;
       WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_run(action)));
     } else {
+      // A card order placed without a page: the provider's session failed; paying again opens a new one.
+      _noPage = placed != null && PaymentMethodCode.gateway.contains(placed.order.paymentMethod);
       unawaited(_check());
     }
+  }
+
+  /// The time left to pay, while the order waits for a payment and none is in flight here; null otherwise.
+  Duration? get _timeLeft {
+    final o = _order;
+    final at = o?.expiresAt;
+    if (o == null || at == null || _expired || o.status != OrderStatus.pendingPayment) return null;
+    if (_phase != _Phase.ready && _phase != _Phase.failed) return null;
+    final left = at.difference(widget.now().toUtc());
+    return left.isNegative ? Duration.zero : left;
+  }
+
+  void _onTick() {
+    final left = _timeLeft;
+    if (!mounted || left == null) return;
+    setState(() {});
+    if (left == Duration.zero && !_expiryRead) {
+      _expiryRead = true; // once: the server says whether it expired, the device clock does not
+      unawaited(_check());
+    }
+  }
+
+  /// «Order again» after the timeout: the cart when it still holds the items, otherwise the store.
+  Future<void> _orderAgain() async {
+    var hasItems = false;
+    try {
+      hasItems = (await ref.read(cartRepositoryProvider).get()).lines.isNotEmpty;
+    } on Object {
+      hasItems = false;
+    }
+    if (!mounted) return;
+    unawaited(_prefs.setPendingPayment(null));
+    context.go(hasItems ? Routes.cart : Routes.home);
   }
 
   @override
@@ -109,6 +162,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
       unawaited(_prefs.setPendingPayment(null));
     }
     _life.dispose();
+    _tick?.cancel();
     _toastTimer?.cancel();
     super.dispose();
   }
@@ -124,6 +178,8 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
     _paymentId = action.paymentId;
     _action = action;
     _unsettled = false;
+    _confirming = false;
+    _noPage = false;
     setState(() => _phase = _Phase.processing);
     final result = await ref.read(paymentGatewayProvider).startPayment(context, action);
     if (!mounted || flow != _flow) return;
@@ -139,7 +195,10 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
         // Still open at the gateway: stop holding the customer; resume or reopening reads it again.
         _flow++;
         _unsettled = true;
-        setState(() => _phase = _Phase.ready);
+        setState(() {
+          _confirming = true;
+          _phase = _Phase.ready;
+        });
         _showToast(l10n.payStillProcessing);
         return;
       }
@@ -202,6 +261,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
     final l10n = AppLocalizations.of(context);
     final o = s.order;
     _order = o;
+    _method ??= o.paymentMethod; // opened again: paying again keeps the order's method unless another is chosen
     _restored = s.walletRestored;
     final paid = o.status != OrderStatus.pendingPayment && o.status != OrderStatus.cancelled;
     final failed =
@@ -238,9 +298,15 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
       setState(() => _phase = _Phase.failed);
       _showToast(l10n.payDeclined);
     } else {
-      // ORD-API-2's 15-minute job cancelled the unpaid order (and gave the wallet part back).
-      showJToast(context, message: l10n.payExpired, kind: JToastKind.error, duration: const Duration(seconds: 5));
-      context.go(Routes.cart);
+      // ORD-API-2's 15-minute job cancelled the unpaid order (and gave the wallet part back): say so, offer
+      // «order again».
+      unawaited(_prefs.setPendingPayment(null));
+      setState(() {
+        _expired = true;
+        _confirming = false;
+        _noPage = false;
+        _phase = _Phase.ready;
+      });
     }
     return true;
   }
@@ -248,8 +314,9 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
   /// A new payment on the same order with the chosen method; one per tap (the button is busy meanwhile).
   Future<void> _pay(PaymentMethodOption method) async {
     final repo = _repo;
-    if (_phase == _Phase.processing) return;
-    if (_unsettled) return _check(asked: true); // never a second payment while one may capture
+    // No hosted page is open here (processing covers it). An open payment is no obstacle: the API answers the same
+    // method with that payment and its page, and another method with PAYMENT_IN_PROGRESS.
+    if (_phase == _Phase.processing || _expired) return;
     final flow = _flow;
     _paymentId = ''; // the old payment's failure is not this attempt's
     final key = _payKey ??= newIdempotencyKey();
@@ -261,6 +328,13 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
       if (!mounted || flow != _flow) return;
       if (placed.nextAction case final action?) {
         await _run(action);
+      } else if (PaymentMethodCode.gateway.contains(method.method)) {
+        // A card payment without a page: the provider's session failed. Nothing to wait for; try again.
+        setState(() {
+          _noPage = true;
+          _unsettled = false;
+          _phase = _Phase.ready;
+        });
       } else {
         await _follow(flow); // COD or wallet: settled at once
       }
@@ -274,10 +348,12 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
         ref.invalidate(paymentMethodsProvider(widget.orderId)); // stay and read the methods again
       }
       if (code == PaymentError.paymentInProgress) {
-        // An earlier payment is still open at the provider: follow it instead of starting another.
+        // An earlier payment with another method is still open at the provider: finish it or wait for it to end.
         _paymentId = null;
         _unsettled = true;
-        return _check(asked: true);
+        await _check(asked: true);
+        if (mounted) _showToast(AppLocalizations.of(context).payInProgressOther);
+        return;
       }
       setState(() => _phase = _Phase.ready);
       _showToast(errorText(context, e));
@@ -293,12 +369,27 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
     final chosen = chosenMethod(options, _method);
     final busy = _phase == _Phase.processing || _phase == _Phase.loading;
     final o = _order;
+    final left = _timeLeft;
+    final warn = _expired || _noPage;
+    final notice = _expired
+        ? l10n.payExpired
+        : _noPage
+        ? l10n.payNoPage
+        : _confirming && _unsettled
+        ? l10n.payConfirming
+        : left != null
+        ? l10n.payTimeLeft(_clockText(left))
+        : null;
 
     final body = ListView(
       padding: const EdgeInsets.all(JSpace.s16),
       children: [
         const CheckoutSteps(step: 2),
         const SizedBox(height: JSpace.s8),
+        if (notice != null) ...[
+          PaymentNotice(text: notice, warn: warn),
+          const SizedBox(height: JSpace.s8),
+        ],
         if (o == null)
           for (var i = 0; i < 4; i++) const JSkeletonRow()
         else ...[
@@ -329,8 +420,8 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
         PaymentMethodsCard(
           methods: methods,
           chosen: chosen,
-          // A kept key (no answer yet) belongs to one method; an open payment allows none.
-          frozen: busy || _payKey != null || _unsettled,
+          // A kept key (no answer yet) belongs to one method; an expired order takes none.
+          frozen: busy || _payKey != null || _expired,
           onChoose: (m) => setState(() => _method = m),
           onRetry: () => ref.invalidate(paymentMethodsProvider(widget.orderId)),
           notice: [
@@ -353,32 +444,50 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // The open payment's hosted page again: the same url, no new payment.
-            if (_unsettled && _action != null && !busy) ...[
-              JButton(label: l10n.payContinue, expand: true, onPressed: () => _run(_action!)),
-              const SizedBox(height: JSpace.s8),
+            if (_expired)
+              JButton(label: l10n.payOrderAgain, expand: true, onPressed: () => unawaited(_orderAgain()))
+            else ...[
+              if (_unsettled && !busy) ...[
+                // The open payment's hosted page again (same method): the same url, no new payment.
+                if (_action != null && chosen?.method == _action!.method)
+                  JButton(label: l10n.payContinue, expand: true, onPressed: () => _run(_action!))
+                else
+                  // Its page is not known here (opened again, or the session failed), or another method: pay again.
+                  // The API answers the same method with that payment's page (or a new session), another method
+                  // with PAYMENT_IN_PROGRESS.
+                  JButton(
+                    label: _noPage ? l10n.retry : l10n.payNow,
+                    expand: true,
+                    onPressed: chosen == null || o == null ? null : () => _pay(chosen),
+                  ),
+                const SizedBox(height: JSpace.s8),
+              ],
+              JButton(
+                label: _unsettled
+                    ? l10n.payCheckStatus
+                    : _phase == _Phase.failed || _noPage
+                    ? l10n.retry
+                    : l10n.reviewConfirm,
+                expand: true,
+                variant: _unsettled && !busy ? JButtonVariant.secondary : JButtonVariant.primary,
+                loading: busy,
+                onPressed: _unsettled
+                    ? () => _check(asked: true)
+                    : chosen == null || o == null
+                    ? null
+                    : () => _pay(chosen),
+              ),
             ],
-            JButton(
-              label: _unsettled
-                  ? l10n.payCheckStatus
-                  : _phase == _Phase.failed
-                  ? l10n.retry
-                  : l10n.reviewConfirm,
-              expand: true,
-              variant: _unsettled && _action != null ? JButtonVariant.secondary : JButtonVariant.primary,
-              loading: busy,
-              onPressed: _unsettled
-                  ? () => _check(asked: true)
-                  : chosen == null || o == null
-                  ? null
-                  : () => _pay(chosen),
-            ),
           ],
         ),
       ),
     );
   }
 }
+
+/// mm:ss for the time left to pay (under 15 minutes).
+String _clockText(Duration d) =>
+    '${d.inMinutes.toString().padLeft(2, '0')}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
 
 extension on String {
   String? get nullIfEmpty => isEmpty ? null : this;

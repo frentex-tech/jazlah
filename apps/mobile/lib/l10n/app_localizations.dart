@@ -3128,6 +3128,42 @@ abstract class AppLocalizations {
   /// **'هذا الطلب لم يعد متاحًا.'**
   String get payOrderGone;
 
+  /// No description provided for @payNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع الحين'**
+  String get payNow;
+
+  /// No description provided for @payTimeLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي {time} عشان تكمّل الدفع، بعدها ينلغي الطلب.'**
+  String payTimeLeft(String time);
+
+  /// No description provided for @payConfirming.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسّا نتأكد من دفعتك، تحقق مرة ثانية بعد شوي.'**
+  String get payConfirming;
+
+  /// No description provided for @payNoPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرنا نفتح صفحة الدفع، جرّب مرة ثانية.'**
+  String get payNoPage;
+
+  /// No description provided for @payInProgressOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندك دفعة مفتوحة بطريقة ثانية، كمّلها أو انتظر لين تنتهي.'**
+  String get payInProgressOther;
+
+  /// No description provided for @payOrderAgain.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب من جديد'**
+  String get payOrderAgain;
+
   /// No description provided for @ordersAll.
   ///
   /// In ar, this message translates to:
