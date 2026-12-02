@@ -7,4 +7,6 @@
 export const QUEUE_NAMES = {
   /** Removes uploads not confirmed in time (media module). */
   mediaCleanup: 'media-cleanup',
+  notifications: 'notifications',
+  notificationMaintenance: 'notification-maintenance',
 } as const satisfies Readonly<Record<string, string>>;

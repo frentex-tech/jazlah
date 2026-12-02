@@ -1,3 +1,4 @@
+import { OutboxWriter } from '@infra/database/outbox-writer';
 import { Injectable } from '@nestjs/common';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
@@ -45,7 +46,10 @@ const WITH_SUMMARY = {
 export class PrismaOrderRepository
   implements OrderRepository, OrderAddressUsage, ActiveOrderLookup
 {
-  constructor(private readonly db: DbContext) {}
+  constructor(
+    private readonly db: DbContext,
+    private readonly outbox: OutboxWriter,
+  ) {}
 
   async nextSequence(day: CalendarDate): Promise<number> {
     const rows = await this.query(
@@ -174,7 +178,7 @@ export class PrismaOrderRepository
         details: { from: change.from, to: change.to },
       });
     }
-    await this.query(() =>
+    const history = await this.query(() =>
       this.db.client.orderStatusHistory.create({
         data: {
           orderId: change.orderId,
@@ -188,6 +192,24 @@ export class PrismaOrderRepository
       }),
     );
     const order = await this.findById(change.orderId);
+    if (
+      order !== null &&
+      change.to !== 'new' &&
+      change.to !== 'pending_payment'
+    ) {
+      await this.outbox.write(
+        `order-history:${history.id}`,
+        'notifications.transactional',
+        {
+          userId: order.userId,
+          orderId: order.id,
+          kind:
+            change.from === 'pending_payment' && change.to === 'cancelled'
+              ? 'payment_expired'
+              : change.to,
+        },
+      );
+    }
     if (order === null) {
       throw new AppError(ErrorCode.NOT_FOUND);
     }

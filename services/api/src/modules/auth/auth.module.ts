@@ -1,3 +1,4 @@
+import { NotificationsModule } from '@modules/notifications';
 import { Module } from '@nestjs/common';
 import { APP_GUARD, DiscoveryModule } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
@@ -80,6 +81,7 @@ import { VendorsApplicantData } from './infrastructure/vendors-applicant-data';
 @Module({
   imports: [
     DiscoveryModule,
+    NotificationsModule,
     // Secrets and options are given at each call (JwtAccessTokens), never as defaults.
     JwtModule.register({}),
     RateLimitModule,
