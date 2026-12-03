@@ -610,10 +610,17 @@ describe('Delivery and COD reconciliation (e2e)', () => {
 
   it('serializes competing settlement batches so cash cannot be reconciled twice', async () => {
     const shipment = await delivered('settlement-race');
-    const responses = await Promise.all([
-      createSettlement([shipment.id], 'race-a'),
-      createSettlement([shipment.id], 'race-b'),
-    ]);
+    const lock = await holdRowLock(prisma, 'shipments', shipment.id);
+    let first!: ReturnType<typeof sent>;
+    let second!: ReturnType<typeof sent>;
+    try {
+      first = sent(createSettlement([shipment.id], 'race-a'));
+      second = sent(createSettlement([shipment.id], 'race-b'));
+      await lock.waitForWaiters(2);
+    } finally {
+      await lock.release();
+    }
+    const responses = await Promise.all([first.response, second.response]);
     for (const response of responses) {
       if (response.status === 201) {
         settlementIds.push((response.body as SettlementBody).id);
@@ -716,5 +723,121 @@ describe('Delivery and COD reconciliation (e2e)', () => {
         (item) => item.shipmentId === shipment.id,
       ),
     ).toMatchObject({ amountHalalas: order.totalHalalas });
+  });
+  it('rejects order progression after shipment cancellation and collects COD after replacement', async () => {
+    const { order, shipment } = await ready('cancelled-progress');
+    await moveShipment(shipment.id, 'cancelled', 'vendor', owner).expect(200);
+    const historyBefore = await prisma.orderStatusHistory.findMany({
+      where: { orderId: order.id },
+      orderBy: { createdAt: 'asc' },
+    });
+    const rejected = await moveOrder(order.id, 'picked_up').expect(409);
+    expect(rejected.body).toMatchObject({ code: 'ORDER_SHIPMENT_REQUIRED' });
+    expect(
+      await prisma.order.findUnique({ where: { id: order.id } }),
+    ).toMatchObject({ status: 'ready' });
+    expect(
+      await prisma.orderStatusHistory.findMany({
+        where: { orderId: order.id },
+        orderBy: { createdAt: 'asc' },
+      }),
+    ).toEqual(historyBefore);
+    expect(
+      await prisma.shipmentCashCollection.count({
+        where: { shipmentId: shipment.id },
+      }),
+    ).toBe(0);
+    expect(
+      (await outstanding()).items.find(
+        (item) => item.shipmentId === shipment.id,
+      ),
+    ).toBeUndefined();
+    const probe = await checkout.namedCustomer('dlv98-cancelled-progress-days');
+    await checkout.addToCart(probe, productId, options, 1);
+    const days = await vendors.http
+      .get('/v1/customer/checkout/days?method=delivery')
+      .set(...bearer(probe))
+      .expect(200);
+    const day = (
+      days.body as { items: { date: string; isAvailable: boolean }[] }
+    ).items.find(
+      (item) => item.isAvailable && item.date !== order.fulfilmentDate,
+    );
+    expect(day).toBeDefined();
+    const response = await vendors.http
+      .post(`/v1/admin/orders/${order.id}/reschedule`)
+      .set(...bearer(admin))
+      .send({ date: day!.date })
+      .expect(200);
+    const replacement = response.body as ShipmentBody;
+    expect(replacement.id).not.toBe(shipment.id);
+    for (const status of ['picked_up', 'out_for_delivery', 'delivered'])
+      await moveOrder(order.id, status).expect(200);
+    expect(
+      await prisma.order.findUnique({ where: { id: order.id } }),
+    ).toMatchObject({ status: 'delivered' });
+    const collections = await prisma.shipmentCashCollection.findMany({
+      where: { shipment: { orderId: order.id } },
+    });
+    expect(collections).toHaveLength(1);
+    expect(collections[0]).toMatchObject({
+      shipmentId: replacement.id,
+      amountHalalas: BigInt(order.totalHalalas),
+    });
+    expect(
+      (await outstanding()).items.find(
+        (item) => item.shipmentId === replacement.id,
+      ),
+    ).toMatchObject({ amountHalalas: order.totalHalalas });
+  });
+
+  it('serializes overlapping receipt confirmations without collecting or settling cash twice', async () => {
+    const shipment = await delivered('receipt-race');
+    const created = await createSettlement(
+      [shipment.id],
+      'receipt-race',
+    ).expect(201);
+    const batch = created.body as SettlementBody;
+    settlementIds.push(batch.id);
+    const originalCollections = await prisma.shipmentCashCollection.findMany({
+      where: { shipmentId: shipment.id },
+    });
+    const lock = await holdRowLock(prisma, 'cod_settlements', batch.id);
+    let first!: ReturnType<typeof sent>;
+    let second!: ReturnType<typeof sent>;
+    const confirm = () =>
+      vendors.http
+        .post(`/v1/admin/cod/settlements/${batch.id}/settle`)
+        .set(...bearer(admin));
+    try {
+      first = sent(confirm());
+      second = sent(confirm());
+      await lock.waitForWaiters(2);
+    } finally {
+      await lock.release();
+    }
+    const responses = await Promise.all([first.response, second.response]);
+    expect(responses.map((response) => response.status)).toEqual([200, 200]);
+    expect(responses[0].body).toEqual(responses[1].body);
+    expect(responses[0].body).toMatchObject({
+      id: batch.id,
+      status: 'settled',
+      totalHalalas: shipment.codAmountHalalas,
+    });
+    expect(
+      await prisma.shipmentCashCollection.findMany({
+        where: { shipmentId: shipment.id },
+      }),
+    ).toEqual(originalCollections);
+    expect(
+      await prisma.codSettlementItem.count({
+        where: { shipmentId: shipment.id },
+      }),
+    ).toBe(1);
+    expect(
+      (await outstanding()).items.find(
+        (item) => item.shipmentId === shipment.id,
+      ),
+    ).toBeUndefined();
   });
 });

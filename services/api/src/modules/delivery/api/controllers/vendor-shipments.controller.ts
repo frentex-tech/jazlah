@@ -45,6 +45,7 @@ import { VENDOR_AUTH_ERRORS } from '@common/decorators/vendor-auth-errors.consta
   ErrorCode.NOT_FOUND,
   ErrorCode.CONFLICT,
   ErrorCode.ORDER_TRANSITION_NOT_ALLOWED,
+  ErrorCode.ORDER_SHIPMENT_REQUIRED,
   ErrorCode.TRANSACTION_CONFLICT,
   ErrorCode.SERVICE_UNAVAILABLE,
 )

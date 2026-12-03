@@ -23,6 +23,11 @@ export class EnsureOrderShipmentUseCase implements OrderTransitionEffect {
     if (order.fulfilment !== 'delivery') return;
     const existing = await this.shipments.activeOfOrder(order.id);
     const mirroredStatus = shipmentStatusForOrder(order.status);
+    // The order transition still holds its root lock and transaction here: a throw
+    // rolls back the attempted status, history, audit and any pending events.
+    if (mirroredStatus !== null && existing === null) {
+      throw new AppError(ErrorCode.ORDER_SHIPMENT_REQUIRED);
+    }
     if (existing !== null && mirroredStatus !== null) {
       await this.shipments.change(
         existing.id,

@@ -22,3 +22,5 @@ Use assign first, then picked_up, in_transit, delivered (or failed). Duplicate a
 `POST /v1/admin/cod/settlements/{id}/settle` confirms receipt idempotently. It removes those collections from outstanding without editing their amounts.
 
 No real delivery webhook endpoint is exposed by manual mode. Provider raw data is never included in shipment responses. Order status changes continue through the existing transition path and its existing events; this task adds no customer notification implementation.
+
+A delivery order cannot progress to picked_up, out_for_delivery, delivered, delivery_failed or returned without an active shipment. ORDER_SHIPMENT_REQUIRED (409) rejects the whole order transition, including its history. After shipment cancellation, use the existing admin reschedule path to create a replacement before progressing.

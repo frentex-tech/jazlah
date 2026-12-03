@@ -6085,7 +6085,7 @@
             }
           },
           "409": {
-            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6601,7 +6601,7 @@
             }
           },
           "409": {
-            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15039,7 +15039,7 @@
             }
           },
           "409": {
-            "description": "Error. code: CONFLICT, ORDER_TRANSITION_NOT_ALLOWED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: CONFLICT, ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15159,7 +15159,7 @@
             }
           },
           "409": {
-            "description": "Error. code: CONFLICT, ORDER_TRANSITION_NOT_ALLOWED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: CONFLICT, ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15289,7 +15289,7 @@
             }
           },
           "409": {
-            "description": "Error. code: CONFLICT, ORDER_TRANSITION_NOT_ALLOWED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: CONFLICT, ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15419,7 +15419,7 @@
             }
           },
           "409": {
-            "description": "Error. code: CONFLICT, ORDER_TRANSITION_NOT_ALLOWED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: CONFLICT, ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15562,7 +15562,7 @@
             }
           },
           "409": {
-            "description": "Error. code: CONFLICT, ORDER_TRANSITION_NOT_ALLOWED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: CONFLICT, ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15682,7 +15682,7 @@
             }
           },
           "409": {
-            "description": "Error. code: CONFLICT, ORDER_TRANSITION_NOT_ALLOWED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: CONFLICT, ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15812,7 +15812,7 @@
             }
           },
           "409": {
-            "description": "Error. code: CONFLICT, ORDER_TRANSITION_NOT_ALLOWED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: CONFLICT, ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15942,7 +15942,7 @@
             }
           },
           "409": {
-            "description": "Error. code: CONFLICT, ORDER_TRANSITION_NOT_ALLOWED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: CONFLICT, ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16809,6 +16809,7 @@
           "PAYMENT_IN_PROGRESS",
           "IDEMPOTENCY_KEY_REUSED",
           "ORDER_TRANSITION_NOT_ALLOWED",
+          "ORDER_SHIPMENT_REQUIRED",
           "STORY_ORDER_NOT_DELIVERED",
           "STORY_ALREADY_EXISTS",
           "STORY_ALREADY_REVIEWED"

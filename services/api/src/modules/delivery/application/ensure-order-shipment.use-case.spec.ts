@@ -145,7 +145,9 @@ describe('EnsureOrderShipmentUseCase', () => {
       'delivered',
     ] as const)
       await useCase.apply(order({ status }));
-    await useCase.apply(order({ status: 'delivered' }));
+    await expect(
+      useCase.apply(order({ status: 'delivered' })),
+    ).rejects.toMatchObject({ code: 'ORDER_SHIPMENT_REQUIRED' });
     expect(await shipments.find(shipment.id)).toMatchObject({
       status: 'delivered',
       active: false,
@@ -155,4 +157,29 @@ describe('EnsureOrderShipmentUseCase', () => {
     ]);
     expect((await shipments.outstanding()).totalHalalas).toBe(1001);
   });
+  it.each([
+    'picked_up',
+    'out_for_delivery',
+    'delivered',
+    'delivery_failed',
+    'returned',
+  ] as const)(
+    'rejects delivery %s without an active shipment, including after cancellation',
+    async (status) => {
+      const { shipments, useCase } = build();
+      await expect(useCase.apply(order({ status }))).rejects.toMatchObject({
+        code: 'ORDER_SHIPMENT_REQUIRED',
+      });
+      const shipment = await shipments.seed();
+      await shipments.change(shipment.id, 'cancelled', 'admin');
+      await expect(useCase.apply(order({ status }))).rejects.toMatchObject({
+        code: 'ORDER_SHIPMENT_REQUIRED',
+      });
+      expect(shipments.collections).toEqual([]);
+      expect(deferred).toEqual([]);
+      await expect(
+        useCase.apply(order({ status, fulfilment: 'pickup' })),
+      ).resolves.toBeUndefined();
+    },
+  );
 });

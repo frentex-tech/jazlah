@@ -606,3 +606,5 @@ Built by the coordinating session on the project owner's word of 2026-11-29 (Ker
 - Migration generated offline with the pinned Prisma schema diff from origin/develop (no local database or Docker started); CI applies and drift-checks it. The active-shipment partial unique index and nonnegative/settled-time checks are added as SQL Prisma cannot model.
 
 - ASSUMPTION (DLV-API-1): existing generic order logistics transitions remain available. Their authoritative order facts mirror into shipment history and COD collection under the same transactional effect; no courier assignment is invented for those existing callers.
+
+- Lead decision (DLV-API-1, PR #416 P1 follow-up): under the same locked order transaction, delivery moves to picked_up/out_for_delivery/delivered/delivery_failed/returned require an active shipment or fail with ORDER_SHIPMENT_REQUIRED (409). A cancelled shipment must be replaced through rescheduling/new-shipment composition before progress; never silently omit its COD ledger collection.
