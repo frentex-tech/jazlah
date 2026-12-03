@@ -40,7 +40,9 @@ Future<void> pumpInbox(WidgetTester tester, FakeHttp http, {String locale = 'ar'
     const NotificationsScreen(),
     prefs: {'locale': locale, 'onboardingSeen': true},
     overrides: [
-      apiAdapterProvider.overrideWithValue(http),
+      apiProvider.overrideWithValue(
+        JazlaApi(dio: Dio(BaseOptions(baseUrl: 'https://api.test'))..httpClientAdapter = http),
+      ),
       tokenStorageProvider.overrideWithValue(tokens),
       authRepositoryProvider.overrideWithValue(MockAuthRepository(tokens)),
     ],
@@ -73,7 +75,6 @@ void main() {
 
   testWidgets('header displays unread badge with accessible count', (tester) async {
     final semantics = tester.ensureSemantics();
-    addTearDown(semantics.dispose);
     await tester.pumpScreen(
       Scaffold(
         body: JAppHeader.home(
@@ -88,6 +89,7 @@ void main() {
     );
     expect(find.text('3'), findsOneWidget);
     expect(find.bySemanticsLabel('Notifications 3'), findsOneWidget);
+    semantics.dispose();
   });
 
   testWidgets('unknown navigation data is marked read without opening a route', (tester) async {
