@@ -5,12 +5,18 @@ import type { OrderDraft } from '../order-draft.type';
 import type { OrderListFilter } from '../order-list-filter.type';
 import type { OrderSummary } from '../order-summary.type';
 import type { OrderStatusChange } from '../order-status-change.type';
+import type { TimeWindow } from '../time-window.type';
 
 /** Injection token of the OrderRepository. */
 export const ORDER_REPOSITORY = Symbol('ORDER_REPOSITORY');
 
 /** Where orders are kept (tables `orders`, `order_items`, `order_status_history`, `order_number_counters`). */
 export interface OrderRepository {
+  reschedule(
+    id: string,
+    date: string,
+    window: TimeWindow | null,
+  ): Promise<Order>;
   /**
    * The next order sequence of the Riyadh day, from 1: one atomic upsert, so two
    * concurrent orders never get one number. Call inside `TransactionRunner.run`: the

@@ -13,6 +13,7 @@ import { smsConfig } from './sms.config';
 import { paymentsConfig } from './payments.config';
 import { storageConfig } from './storage.config';
 import { vendorsConfig } from './vendors.config';
+import { deliveryConfig } from './delivery.config';
 
 /**
  * Loads `.env` files into the environment and provides the typed namespaces
@@ -38,6 +39,7 @@ import { vendorsConfig } from './vendors.config';
         paymentsConfig,
         authConfig,
         vendorsConfig,
+        deliveryConfig,
       ],
     }),
   ],
