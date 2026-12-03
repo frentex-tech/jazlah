@@ -15,6 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/fake_api.dart';
 import '../../helpers/fakes.dart';
+import 'notifications_test.dart' show repository;
 
 class TokenSource implements DeviceTokenSource {
   @override
@@ -49,7 +50,7 @@ void main() {
     final prefs = await preferences();
     final http = FakeHttp(
       (r) => r.method == 'POST'
-          ? HttpAnswer(201, {'id': 'device-1', 'platform': 'android', 'appVersion': '1.0.0'})
+          ? const HttpAnswer(201, {'id': 'device-1', 'platform': 'android', 'appVersion': '1.0.0'})
           : const HttpAnswer(204, ''),
     );
     await DeviceRegistration(TokenSource(), repository(http), prefs).register();
@@ -63,7 +64,7 @@ void main() {
     final source = DelayedToken();
     final http = FakeHttp(
       (r) => r.method == 'POST'
-          ? HttpAnswer(201, {'id': 'd1', 'platform': 'android', 'appVersion': '1.0.0'})
+          ? const HttpAnswer(201, {'id': 'd1', 'platform': 'android', 'appVersion': '1.0.0'})
           : const HttpAnswer(204, ''),
     );
     final registration = DeviceRegistration(source, repository(http), await preferences());
@@ -81,7 +82,7 @@ void main() {
     final http = FakeHttp((r) {
       expect(tokens.tokens, isNotNull);
       return r.method == 'POST'
-          ? HttpAnswer(201, {'id': 'd1', 'platform': 'android', 'appVersion': '1.0.0'})
+          ? const HttpAnswer(201, {'id': 'd1', 'platform': 'android', 'appVersion': '1.0.0'})
           : const HttpAnswer(204, '');
     });
     final container = ProviderContainer(

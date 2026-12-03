@@ -108,7 +108,7 @@ void main() {
   testWidgets('root inbox back falls back to home', (tester) async {
     await pumpInbox(
       tester,
-      FakeHttp((r) => r.path.endsWith('unread-count') ? {'count': 0} : {'items': [], 'nextCursor': null}),
+      FakeHttp((r) => r.path.endsWith('unread-count') ? {'count': 0} : {'items': <Object>[], 'nextCursor': null}),
     );
     final back = find.byIcon(JIcons.caretRight);
     await tapVisible(tester, back);
@@ -139,13 +139,14 @@ void main() {
     final http = FakeHttp((r) {
       if (r.path.endsWith('unread-count')) return {'count': 3};
       if (r.path.endsWith('/devices') && r.method == 'POST') {
-        return HttpAnswer(201, {'id': 'device-1', 'platform': 'android', 'appVersion': '1.0.0'});
+        return const HttpAnswer(201, {'id': 'device-1', 'platform': 'android', 'appVersion': '1.0.0'});
       }
-      if (r.method == 'GET')
+      if (r.method == 'GET') {
         return {
           'items': [entry('n1')],
           'nextCursor': 'next',
         };
+      }
       return const HttpAnswer(204, '');
     });
     final repo = repository(http);
@@ -226,7 +227,7 @@ void main() {
   testWidgets('empty inbox', (tester) async {
     await pumpInbox(
       tester,
-      FakeHttp((r) => r.path.endsWith('unread-count') ? {'count': 0} : {'items': [], 'nextCursor': null}),
+      FakeHttp((r) => r.path.endsWith('unread-count') ? {'count': 0} : {'items': <Object>[], 'nextCursor': null}),
     );
     expect(find.text('ما عندك إشعارات للحين'), findsOneWidget);
   });

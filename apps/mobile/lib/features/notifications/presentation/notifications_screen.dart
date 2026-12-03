@@ -90,7 +90,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               Align(
                 alignment: AlignmentDirectional.centerEnd,
                 child: TextButton(
-                  onPressed: _busy || !hasUnread ? null : () => _read(),
+                  onPressed: _busy || !hasUnread ? null : _read,
                   child: Text(l10n.notificationsReadAll),
                 ),
               ),

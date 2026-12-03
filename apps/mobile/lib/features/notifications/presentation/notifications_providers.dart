@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:jazla_api/jazla_api.dart';
 import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
@@ -16,12 +17,13 @@ final deviceRegistrationProvider = Provider<DeviceRegistration>(
     ref.watch(prefsProvider),
   ),
 );
-final notificationPageProvider = FutureProvider.autoDispose.family<NotificationPageDto, String?>((ref, cursor) {
-  final session = ref.watch(sessionProvider);
-  ref.watch(accountDataClearedProvider);
-  if (session != SessionStatus.signedIn) return NotificationPageDto(items: [], nextCursor: null);
-  return ref.watch(notificationsRepositoryProvider).list(cursor: cursor);
-}, retry: (_, _) => null);
+final FutureProviderFamily<NotificationPageDto, String?> notificationPageProvider = FutureProvider.autoDispose
+    .family<NotificationPageDto, String?>((ref, cursor) {
+      final session = ref.watch(sessionProvider);
+      ref.watch(accountDataClearedProvider);
+      if (session != SessionStatus.signedIn) return NotificationPageDto(items: [], nextCursor: null);
+      return ref.watch(notificationsRepositoryProvider).list(cursor: cursor);
+    }, retry: (_, _) => null);
 final unreadNotificationsProvider = FutureProvider<int>((ref) {
   final session = ref.watch(sessionProvider);
   ref.watch(accountDataClearedProvider);

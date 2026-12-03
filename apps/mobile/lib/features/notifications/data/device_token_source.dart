@@ -3,6 +3,7 @@ import 'package:jazlah/core/storage/prefs.dart';
 import 'package:jazlah/features/notifications/data/notifications_repository.dart';
 
 /// Token acquisition is a port: no Firebase project or permission prompt yet.
+// ignore: one_member_abstracts, token acquisition is a replaceable platform port.
 abstract interface class DeviceTokenSource {
   Future<RegisterDeviceDto?> current();
 }
