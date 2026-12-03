@@ -52,6 +52,9 @@ Future<void> pumpInbox(WidgetTester tester, FakeHttp http, {String locale = 'ar'
 
 Future<void> tapVisible(WidgetTester tester, Finder target) async {
   await tester.ensureVisible(target);
+  // ensureVisible can jump the scroll offset. Finish layout before hit-testing
+  // the next tap, especially after retry replaces a tall error panel.
+  await tester.pumpAndSettle();
   await tester.tap(target);
   await tester.pumpAndSettle();
 }
@@ -251,12 +254,16 @@ void main() {
     expect(find.text('ما قدرنا نحمّل الإشعارات. حاول مرة ثانية.'), findsOneWidget);
     fail = false;
     await tapVisible(tester, find.text('إعادة المحاولة'));
-    await tapVisible(tester, find.text('عرض المزيد'));
+    final more = find.widgetWithText(TextButton, 'عرض المزيد');
+    expect(tester.widget<TextButton>(more).onPressed, isNotNull);
+    await tapVisible(tester, more);
     expect(http.requests.where((r) => r.queryParameters['cursor'] == 'next'), hasLength(1));
     final older = find.text('تحديث أقدم');
     await tester.scrollUntilVisible(older, 100);
     await tester.ensureVisible(older);
     expect(older, findsOneWidget);
+    expect(find.text('تأكد طلبك'), findsOneWidget);
+    expect(find.text('عرض المزيد'), findsNothing);
   });
 
   testWidgets('failed mark read shows error and does not navigate', (tester) async {
