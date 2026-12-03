@@ -212,6 +212,9 @@ enum ErrorCode {
       @JsonValue(r'ORDER_TRANSITION_NOT_ALLOWED')
       ORDER_TRANSITION_NOT_ALLOWED(r'ORDER_TRANSITION_NOT_ALLOWED'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'ORDER_SHIPMENT_REQUIRED')
+      ORDER_SHIPMENT_REQUIRED(r'ORDER_SHIPMENT_REQUIRED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'STORY_ORDER_NOT_DELIVERED')
       STORY_ORDER_NOT_DELIVERED(r'STORY_ORDER_NOT_DELIVERED'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
