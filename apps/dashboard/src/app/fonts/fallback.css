@@ -1,0 +1,19 @@
+/* Preserve next/font/google's fallback metrics to avoid changing layout during font loading.
+   Values from Next.js 15.5.29's bundled Google font metrics. */
+@font-face {
+  font-family: 'Readex Pro Fallback';
+  src: local('Arial');
+  ascent-override: 92.30%;
+  descent-override: 23.07%;
+  line-gap-override: 0.00%;
+  size-adjust: 108.34%;
+}
+
+@font-face {
+  font-family: 'El Messiri Fallback';
+  src: local('Arial');
+  ascent-override: 106.39%;
+  descent-override: 56.80%;
+  line-gap-override: 0.00%;
+  size-adjust: 95.78%;
+}
