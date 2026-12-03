@@ -1,0 +1,94 @@
+enum ShipmentStatus {
+  created
+  assigned
+  picked_up
+  in_transit
+  delivered
+  failed
+  cancelled
+  returned
+  @@map("shipment_status")
+}
+
+enum CodSettlementStatus {
+  pending
+  settled
+  @@map("cod_settlement_status")
+}
+
+model Shipment {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId String @map("order_id") @db.Uuid
+  vendorId String @map("vendor_id") @db.Uuid
+  provider String
+  externalId String? @map("external_id")
+  status ShipmentStatus @default(created)
+  active Boolean @default(true)
+  courierName String? @map("courier_name")
+  courierPhone String? @map("courier_phone")
+  trackingUrl String? @map("tracking_url")
+  lastLocation Json? @map("last_location")
+  pickupPoint Json @map("pickup_point")
+  deliveryAddress Json @map("delivery_address")
+  codAmountHalalas BigInt @map("cod_amount_halalas")
+  attempts Int @default(1)
+  rawLast Json? @map("raw_last")
+  dispatchStartedAt DateTime? @map("dispatch_started_at") @db.Timestamptz(3)
+  dispatchedAt DateTime? @map("dispatched_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  history ShipmentStatusHistory[]
+  collection ShipmentCashCollection?
+  settlementItem CodSettlementItem?
+  @@index([orderId, createdAt, id])
+  @@index([vendorId, createdAt, id])
+  @@index([createdAt, id])
+  @@map("shipments")
+}
+
+model ShipmentStatusHistory {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  shipmentId String @map("shipment_id") @db.Uuid
+  fromStatus ShipmentStatus? @map("from_status")
+  toStatus ShipmentStatus @map("to_status")
+  actorId String? @map("actor_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  shipment Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  @@index([shipmentId, createdAt])
+  @@map("shipment_status_history")
+}
+
+/// Append-only courier cash collection ledger. A delivery can collect its COD once.
+model ShipmentCashCollection {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  shipmentId String @unique @map("shipment_id") @db.Uuid
+  amountHalalas BigInt @map("amount_halalas")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  shipment Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  @@map("shipment_cash_collections")
+}
+
+model CodSettlement {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  provider String
+  reference String
+  period String
+  totalHalalas BigInt @map("total_halalas")
+  status CodSettlementStatus @default(pending)
+  settledAt DateTime? @map("settled_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  items CodSettlementItem[]
+  @@unique([provider, reference])
+  @@index([createdAt, id])
+  @@map("cod_settlements")
+}
+
+model CodSettlementItem {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  settlementId String @map("settlement_id") @db.Uuid
+  shipmentId String @unique @map("shipment_id") @db.Uuid
+  settlement CodSettlement @relation(fields: [settlementId], references: [id], onDelete: Cascade)
+  shipment Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  @@index([settlementId])
+  @@map("cod_settlement_items")
+}

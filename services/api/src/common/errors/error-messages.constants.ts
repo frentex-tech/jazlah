@@ -12,6 +12,10 @@ import { ErrorCode } from './error-code.enum';
  * The backend owner reviews Arabic wording before release. English stays plain English.
  */
 export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
+  [ErrorCode.ORDER_SHIPMENT_REQUIRED]: {
+    ar: 'الطلب يحتاج شحنة نشطة، أعد جدولة التوصيل لإنشاء شحنة بديلة',
+    en: 'This delivery order needs an active shipment. Reschedule delivery to create a replacement before progressing the order.',
+  },
   [ErrorCode.VALIDATION_FAILED]: {
     ar: 'فيه بيانات ناقصة أو غير صحيحة، راجعها وجرّب مرة ثانية',
     en: 'The request data is invalid.',

@@ -28,6 +28,7 @@ import { OrdersModule } from '@modules/orders';
 import { CheckoutModule } from '@modules/checkout';
 import { DashboardModule } from '@modules/dashboard';
 import { StoriesModule } from '@modules/stories';
+import { DeliveryModule } from '@modules/delivery';
 
 @Module({
   imports: [
@@ -59,6 +60,7 @@ import { StoriesModule } from '@modules/stories';
     CheckoutModule,
     DashboardModule,
     StoriesModule,
+    DeliveryModule,
   ],
   providers: [
     // The realtime gateway, registered here (not in RealtimeModule) because its
