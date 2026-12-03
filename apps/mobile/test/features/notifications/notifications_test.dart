@@ -30,6 +30,13 @@ Map<String, Object?> entry(String id, {bool read = false, String route = 'order'
   'createdAt': '2026-12-01T09:00:00Z',
 };
 
+Map<String, Object?> notificationPage({String? cursor}) => {
+  'items': [
+    {...entry(cursor == null ? 'n1' : 'n2'), if (cursor != null) 'titleAr': 'تحديث أقدم'},
+  ],
+  'nextCursor': cursor == null ? 'next' : null,
+};
+
 ApiNotificationsRepository repository(FakeHttp http) => ApiNotificationsRepository(
   JazlaApi(dio: Dio(BaseOptions(baseUrl: 'https://api.test'))..httpClientAdapter = http),
 );
@@ -57,6 +64,17 @@ Future<void> tapVisible(WidgetTester tester, Finder target) async {
   await tester.pumpAndSettle();
   await tester.tap(target);
   await tester.pumpAndSettle();
+}
+
+/// Dio starts requests on the event queue. A static loading skeleton can leave
+/// no scheduled frame before the adapter runs, so frame settling alone is not
+/// a completion signal for a page created during the pagination rebuild.
+Future<void> pumpUntil(WidgetTester tester, bool Function() complete, String reason) async {
+  for (var attempt = 0; attempt < 100; attempt++) {
+    if (complete()) return;
+    await tester.pump(const Duration(milliseconds: 20));
+  }
+  fail(reason);
 }
 
 void main() {
@@ -138,6 +156,21 @@ void main() {
     );
     await tapVisible(tester, find.text('تحديد الكل كمقروء'));
     expect(readAll, isTrue);
+  });
+
+  test('pagination fixture exposes nextCursor through the generated repository', () async {
+    final first = notificationPage();
+    expect(first.keys, unorderedEquals(['items', 'nextCursor']));
+    expect(first['nextCursor'], 'next');
+    final http = FakeHttp((r) => notificationPage(cursor: r.queryParameters['cursor'] as String?));
+    final repo = repository(http);
+    final page = await repo.list();
+    expect(page.nextCursor, 'next');
+    expect(page.items.single.id, 'n1');
+    final last = await repo.list(cursor: page.nextCursor);
+    expect(last.items.single.id, 'n2');
+    expect(last.nextCursor, isNull);
+    expect(http.requests.last.queryParameters['cursor'], 'next');
   });
 
   test('generated client lists pages, counts, marks read, registers and unregisters', () async {
@@ -242,13 +275,7 @@ void main() {
     final http = FakeHttp((r) {
       if (r.path.endsWith('unread-count')) return {'count': 0};
       if (fail) return apiError(500, 'INTERNAL_ERROR');
-      final next = r.queryParameters['cursor'] == 'next';
-      return {
-        'items': [
-          {...entry(next ? 'n2' : 'n1'), if (next) 'titleAr': 'تحديث أقدم'},
-        ],
-        'nextCursor': next ? null : 'next',
-      };
+      return notificationPage(cursor: r.queryParameters['cursor'] as String?);
     });
     await pumpInbox(tester, http);
     expect(find.text('ما قدرنا نحمّل الإشعارات. حاول مرة ثانية.'), findsOneWidget);
@@ -257,8 +284,14 @@ void main() {
     final more = find.widgetWithText(TextButton, 'عرض المزيد');
     expect(tester.widget<TextButton>(more).onPressed, isNotNull);
     await tapVisible(tester, more);
+    await pumpUntil(
+      tester,
+      () => http.requests.any((r) => r.queryParameters['cursor'] == 'next'),
+      'Show more must send the next-cursor request',
+    );
     expect(http.requests.where((r) => r.queryParameters['cursor'] == 'next'), hasLength(1));
     final older = find.text('تحديث أقدم');
+    await pumpUntil(tester, () => older.evaluate().isNotEmpty, 'The next page must render its older notification');
     await tester.scrollUntilVisible(older, 100);
     await tester.ensureVisible(older);
     expect(older, findsOneWidget);
