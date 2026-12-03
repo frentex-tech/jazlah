@@ -1206,5 +1206,14 @@
   "storyOf": "قصة {author}، {index} من {count}",
   "@storyOf": {"placeholders": {"author": {"type": "String"}, "index": {"type": "int"}, "count": {"type": "int"}}},
   "ordersItemsMore": "{names} و{count} أخرى",
-  "@ordersItemsMore": {"placeholders": {"names": {"type": "String"}, "count": {"type": "int"}}}
+  "@ordersItemsMore": {"placeholders": {"names": {"type": "String"}, "count": {"type": "int"}}},
+  "trackingPickedUp": "استلم المندوب الطلب",
+  "trackingCallCourier": "اتصل بالمندوب",
+  "trackingOpen": "تتبع الشحنة",
+  "trackingOpenFailed": "ما قدرنا نفتح الرابط. حاول مرة ثانية.",
+  "freshnessMediaError": "ما قدرنا نعرض المقطع أو الصورة.",
+  "freshnessViewPhoto": "عرض صورة شهادة الطزاجة",
+  "freshnessSlaughteredAt": "وقت الذبح: {time}",
+  "freshnessVet": "الطبيب البيطري: {name}",
+  "freshnessVideo": "مقطع توثيق الذبح"
 }

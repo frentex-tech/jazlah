@@ -3727,6 +3727,60 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{names} و{count} أخرى'**
   String ordersItemsMore(String names, int count);
+
+  /// No description provided for @trackingPickedUp.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلم المندوب الطلب'**
+  String get trackingPickedUp;
+
+  /// No description provided for @trackingCallCourier.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصل بالمندوب'**
+  String get trackingCallCourier;
+
+  /// No description provided for @trackingOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'تتبع الشحنة'**
+  String get trackingOpen;
+
+  /// No description provided for @trackingOpenFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرنا نفتح الرابط. حاول مرة ثانية.'**
+  String get trackingOpenFailed;
+
+  /// No description provided for @freshnessMediaError.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرنا نعرض المقطع أو الصورة.'**
+  String get freshnessMediaError;
+
+  /// No description provided for @freshnessViewPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض صورة شهادة الطزاجة'**
+  String get freshnessViewPhoto;
+
+  /// No description provided for @freshnessSlaughteredAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت الذبح: {time}'**
+  String freshnessSlaughteredAt(Object time);
+
+  /// No description provided for @freshnessVet.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطبيب البيطري: {name}'**
+  String freshnessVet(Object name);
+
+  /// No description provided for @freshnessVideo.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقطع توثيق الذبح'**
+  String get freshnessVideo;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -13,11 +13,12 @@ class JTimelineStep {
 /// Figma `Status timeline` (stage=1..n): steps before [stage] are done (green check),
 /// step [stage] is current (ember ring), later ones upcoming (sand). The last stage marks every step done.
 class JStatusTimeline extends StatelessWidget {
-  const JStatusTimeline({required this.steps, required this.stage, super.key, this.title})
+  const JStatusTimeline({required this.steps, required this.stage, super.key, this.title, this.completeLast = true})
     : assert(stage >= 1 && stage <= steps.length, 'stage is 1-based');
 
   final List<JTimelineStep> steps;
   final int stage;
+  final bool completeLast;
 
   /// An H3 title inside the card, above the steps.
   final String? title;
@@ -44,7 +45,7 @@ class JStatusTimeline extends StatelessWidget {
 
   Widget _step(int i) {
     final last = i == steps.length - 1;
-    final allDone = stage == steps.length;
+    final allDone = completeLast && stage == steps.length;
     final done = i < stage - 1 || (allDone && last);
     final current = i == stage - 1 && !done;
     final reached = done || current;
@@ -96,32 +97,35 @@ class JStatusTimeline extends StatelessWidget {
     );
 
     // Each step but the last is 52 high: the 24 dot and a 28 connector.
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            dot,
-            if (!last)
-              Container(
-                width: 2,
-                height: 28,
-                decoration: BoxDecoration(
-                  color: done ? JColors.success : JColors.line,
-                  borderRadius: BorderRadius.circular(1),
+    return Semantics(
+      selected: current,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              dot,
+              if (!last)
+                Container(
+                  width: 2,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    color: done ? JColors.success : JColors.line,
+                    borderRadius: BorderRadius.circular(1),
+                  ),
                 ),
-              ),
-          ],
-        ),
-        const SizedBox(width: JSpace.s12),
-        Flexible(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: last ? 24 : 52),
-            child: text,
+            ],
           ),
-        ),
-      ],
+          const SizedBox(width: JSpace.s12),
+          Flexible(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: last ? 24 : 52),
+              child: text,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -347,7 +347,7 @@ void main() {
   });
 
   group('detail', () {
-    testWidgets('before shipping (135-64189): header, timeline, the two reserved slots, items, totals, payment', (
+    testWidgets('before shipping (135-64189): header, timeline, hidden nullable cards, items, totals, payment', (
       t,
     ) async {
       await _pump(t, const OrderDetailScreen(id: 'o-3'));
@@ -359,12 +359,10 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('تم استلام الطلب'), findsOneWidget);
-      expect(find.text('1:00 م'), findsOneWidget); // placed at 13:00 Riyadh
-      expect(find.text('لم يبدأ التوصيل بعد'), findsOneWidget);
-      expect(find.text('بانتظار الذبح والتجهيز'), findsOneWidget);
-      // The drawn cards first (header, tracking, freshness), then the added ones, titles inside their cards.
-      double y(String text) => t.getTopLeft(find.text(text)).dy;
-      expect(y('شهادة الطزاجة'), lessThan(y('حالة الطلب')));
+      expect(find.textContaining('1:00 م'), findsOneWidget); // placed at 13:00 Riyadh
+      expect(find.text('لم يبدأ التوصيل بعد'), findsNothing);
+      expect(find.text('بانتظار الذبح والتجهيز'), findsNothing);
+      expect(find.text('شهادة الطزاجة'), findsNothing);
       expect(find.ancestor(of: find.text('حالة الطلب'), matching: find.byType(JStatusTimeline)), findsOneWidget);
       expect(find.text('إلغاء الطلب'), findsNothing);
       expect(find.text('الإبلاغ عن مشكلة'), findsNothing);

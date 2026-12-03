@@ -2059,4 +2059,35 @@ class AppLocalizationsAr extends AppLocalizations {
   String ordersItemsMore(String names, int count) {
     return '$names و$count أخرى';
   }
+
+  @override
+  String get trackingPickedUp => 'استلم المندوب الطلب';
+
+  @override
+  String get trackingCallCourier => 'اتصل بالمندوب';
+
+  @override
+  String get trackingOpen => 'تتبع الشحنة';
+
+  @override
+  String get trackingOpenFailed => 'ما قدرنا نفتح الرابط. حاول مرة ثانية.';
+
+  @override
+  String get freshnessMediaError => 'ما قدرنا نعرض المقطع أو الصورة.';
+
+  @override
+  String get freshnessViewPhoto => 'عرض صورة شهادة الطزاجة';
+
+  @override
+  String freshnessSlaughteredAt(Object time) {
+    return 'وقت الذبح: $time';
+  }
+
+  @override
+  String freshnessVet(Object name) {
+    return 'الطبيب البيطري: $name';
+  }
+
+  @override
+  String get freshnessVideo => 'مقطع توثيق الذبح';
 }

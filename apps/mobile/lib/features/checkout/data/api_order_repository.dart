@@ -61,6 +61,7 @@ class ApiOrderRepository implements OrderRepository, OrdersRepository {
       order: orderFrom(o),
       history: [for (final h in o.history) OrderStatusChange(h.to.value, h.at.toUtc())],
       paymentStatus: o.payment.status?.value,
+      cancelReason: o.cancelReason,
       // Cancelling is Sprint 4 (CAN-API-1) and complaints Sprint 5: the contract answers neither yet.
     );
   });
