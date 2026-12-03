@@ -1206,5 +1206,11 @@
   "storyOf": "قصة {author}، {index} من {count}",
   "@storyOf": {"placeholders": {"author": {"type": "String"}, "index": {"type": "int"}, "count": {"type": "int"}}},
   "ordersItemsMore": "{names} و{count} أخرى",
-  "@ordersItemsMore": {"placeholders": {"names": {"type": "String"}, "count": {"type": "int"}}}
+  "@ordersItemsMore": {"placeholders": {"names": {"type": "String"}, "count": {"type": "int"}}},
+  "notificationsReadAll": "تحديد الكل كمقروء",
+  "notificationsEmpty": "ما عندك إشعارات للحين",
+  "notificationsEmptyBody": "تحديثات طلباتك بتوصلك هنا.",
+  "notificationsError": "ما قدرنا نحمّل الإشعارات. حاول مرة ثانية.",
+  "notificationsUnread": "غير مقروء",
+  "notificationsMore": "عرض المزيد"
 }

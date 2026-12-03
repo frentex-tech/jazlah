@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:jazlah/app/locale.dart';
 import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/core/config/env.dart';
 import 'package:jazlah/features/auth/data/auth_repository.dart';
 import 'package:jazlah/features/auth/presentation/onboarding_controller.dart';
+import 'package:jazlah/features/notifications/presentation/notifications_providers.dart';
 import 'package:jazlah/features/profile/data/profile_repository.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
@@ -50,6 +50,7 @@ class SessionController extends Notifier<SessionStatus> {
   /// Auto-login: a stored session survives killing the app.
   Future<void> _restore() async {
     final has = await ref.read(authRepositoryProvider).hasSession();
+    if (has) unawaited(ref.read(deviceRegistrationProvider).register());
     state = has
         ? SessionStatus.signedIn
         : ref.read(prefsProvider).guest
@@ -60,6 +61,7 @@ class SessionController extends Notifier<SessionStatus> {
   /// After a successful code. Adopts the account's language unless the user picked one in the app.
   Future<void> signedIn() async {
     final prefs = ref.read(prefsProvider);
+    unawaited(ref.read(deviceRegistrationProvider).register());
     state = SessionStatus.signedIn; // first, so the router already allows the next screen
     // cartProvider watches this state: on sign-in it merges the guest cart into the account cart.
     await prefs.setGuest(value: false);
@@ -81,6 +83,7 @@ class SessionController extends Notifier<SessionStatus> {
   void startSignIn() => state = SessionStatus.signedOut;
 
   Future<void> signOut() async {
+    await ref.read(deviceRegistrationProvider).unregister();
     await ref.read(authRepositoryProvider).signOut();
     await ref.read(prefsProvider).clearAccountData();
     ref.read(accountDataClearedProvider.notifier).fire();
@@ -89,6 +92,7 @@ class SessionController extends Notifier<SessionStatus> {
 
   /// After the account is deleted: forget everything, onboarding included.
   Future<void> accountDeleted() async {
+    await ref.read(deviceRegistrationProvider).unregister();
     await ref.read(tokenStorageProvider).clear();
     await ref.read(prefsProvider).clearAccountData(keepOnboarding: false);
     ref.read(accountDataClearedProvider.notifier).fire();

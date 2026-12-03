@@ -111,7 +111,11 @@ class _AccountBody extends ConsumerWidget {
         const SizedBox(height: JSpace.s16),
         _MenuGroup(
           items: [
-            _MenuItem(icon: JIcons.bell, label: l10n.menuNotifications),
+            _MenuItem(
+              icon: JIcons.bell,
+              label: l10n.menuNotifications,
+              onTap: () => context.push(Routes.notifications),
+            ),
             _MenuItem(
               icon: JIcons.gear,
               label: l10n.menuSettings,
