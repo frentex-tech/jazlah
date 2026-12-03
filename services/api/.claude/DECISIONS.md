@@ -592,3 +592,18 @@ Built by the coordinating session on the project owner's word of 2026-11-29 (Ker
 - Detail and pay check expired orders before returning them. Lists expire only pending orders on the returned page. Provider status on detail is checked no more than once per payment every 10 seconds per instance.
 - ASSUMPTION: The fake provider holds sessions and the signing key in memory, so staging fake payment sessions require the same running instance. The configured public origin supplies the webhook and the return location intercepted by the app.
 - The hosted provider ships without test failure controls. Those controls stay in the test fake. The hosted callback retries once with the same signed event on a transport or server error. Webhook replays can resume a committed pending refund. Customer-facing refund history remains part of Sprint 4.
+
+## Issue #336 stability audit — 2026-12-03
+
+ASSUMPTION (#336): the six terse issue items refer to the fixes already merged in #337 and the corrected diagnosis in #339. Audit baseline: origin/develop at 7ef098e. No runtime fix remains; this entry records the evidence rather than reapplying merged changes. No new regression test is needed for this documentation-only audit; existing regression coverage stays in CI.
+
+| Item | Result on develop | Evidence (repository-relative path:line) |
+| --- | --- | --- |
+| readRow race | Already fixed by 5b5e714 (supersedes the selector-isolation hypothesis in 434afd5). Prisma Boolean-unique findUnique batching is avoided with findFirst. | `services/api/src/modules/settings/operations-settings.service.ts:223`; 100 concurrent HTTP reads: `services/api/test/operations-settings.e2e-spec.ts:136`. |
+| e2e settings isolation | Already fixed by a17dce2. Settings-writing suites are excluded from the parallel phase and run in a separate serial phase. Current settings writers still match those four suites. | `services/api/scripts/e2e.mjs:166`; `services/api/test/jest-e2e.json:6`; `services/api/test/jest-e2e-settings.json:5`. |
+| Stop hook path | Already fixed by 521e383. Launcher resolves hooks from either monorepo or API project root; API shim delegates to the root launcher. | `.claude/hooks/run-api-hook.mjs:20`; `services/api/.claude/hooks/run-api-hook.mjs:2`; `services/api/.claude/settings.json:25`. |
+| Line endings | Already fixed by 8a23621. Repository text checkouts use LF, with binary exceptions. | `.gitattributes:1`; confirmed with git ls-files --eol. |
+| Redundant orders index | Already fixed by 9c5ca05. Migration drops the shorter user/created-at index; the user/created-at/id keyset index remains. | `services/api/prisma/migrations/20261128120000_remove_redundant_orders_user_created_at_index/migration.sql:1`; `services/api/prisma/models/orders.prisma:122`. |
+| Shared checkout test helpers | Already fixed by 6461f31. CheckoutSteps owns customer setup, cart add, fulfilment selection and order placement; multiple suites reuse it. | `services/api/test/support/checkout-steps.ts:47`; `services/api/test/place-order.e2e-spec.ts:12`; `services/api/test/coupons.e2e-spec.ts:11`. |
+
+Remaining items: none. No migrations, API contract, runtime code, Docker files or test behaviour changed. Overlap: #410 also edits this decisions log, so its eventual merge may require reconciling appended entries; none of its source files are edited. #411 vendor-order-actions currently changes only `docs/delivery/sprints/sprint-4.md`, which this audit does not edit.
