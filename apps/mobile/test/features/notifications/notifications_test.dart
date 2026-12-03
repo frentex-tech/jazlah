@@ -241,7 +241,9 @@ void main() {
       if (fail) return apiError(500, 'INTERNAL_ERROR');
       final next = r.queryParameters['cursor'] == 'next';
       return {
-        'items': [entry(next ? 'n2' : 'n1')],
+        'items': [
+          {...entry(next ? 'n2' : 'n1'), if (next) 'titleAr': 'تحديث أقدم'},
+        ],
         'nextCursor': next ? null : 'next',
       };
     });
@@ -250,7 +252,11 @@ void main() {
     fail = false;
     await tapVisible(tester, find.text('إعادة المحاولة'));
     await tapVisible(tester, find.text('عرض المزيد'));
-    expect(find.text('تأكد طلبك'), findsNWidgets(2));
+    expect(http.requests.where((r) => r.queryParameters['cursor'] == 'next'), hasLength(1));
+    final older = find.text('تحديث أقدم');
+    await tester.scrollUntilVisible(older, 100);
+    await tester.ensureVisible(older);
+    expect(older, findsOneWidget);
   });
 
   testWidgets('failed mark read shows error and does not navigate', (tester) async {
