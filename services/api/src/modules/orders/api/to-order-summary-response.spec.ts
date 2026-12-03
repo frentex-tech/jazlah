@@ -56,6 +56,16 @@ describe('toOrderSummaryResponse', () => {
     ).toBe('https://cdn.example.invalid/logo');
   });
 
+  it('preserves an empty summary for a legacy order without lines', () => {
+    const order = { ...summary(null, null), itemCount: 0, itemNames: [] };
+
+    expect(toOrderSummaryResponse(order)).toMatchObject({
+      imageUrl: null,
+      itemCount: 0,
+      itemNames: [],
+    });
+  });
+
   it('is null with neither an image nor a logo', () => {
     expect(toOrderSummaryResponse(summary(null, null)).imageUrl).toBeNull();
   });
