@@ -112,11 +112,10 @@ class FreshnessCard extends ConsumerWidget {
         Text(l10n.orderFreshnessTitle, style: JText.h3),
         Text(l10n.freshnessSlaughteredAt(orderTimestamp(l10n, data.slaughteredAt)), style: JText.bodyM),
         if (data.vetName case final name? when name.isNotEmpty) Text(l10n.freshnessVet(name), style: JText.bodyM),
-        for (final id in data.mediaIds)
-          if (data.assets[id] case final asset? when safeTrackingUrl(asset.url))
+        for (final asset in data.media)
+          if (safeTrackingUrl(asset.url))
             if (asset.isVideo) ref.watch(inlineFreshnessVideoProvider)(asset.url) else photo(asset.url),
-        if (data.assets[data.vetStampMediaId] case final stamp? when !stamp.isVideo && safeTrackingUrl(stamp.url))
-          photo(stamp.url),
+        if (data.vetStampUrl case final stamp? when safeTrackingUrl(stamp)) photo(stamp),
       ],
     );
   }

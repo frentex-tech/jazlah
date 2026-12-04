@@ -239,7 +239,7 @@ class OrderStatusChange {
 }
 
 /// `GET /v1/customer/orders/:id` (ORD-API-3): the order with its payment, status timeline and what the
-/// customer may do. Tracking/freshness stay null until their customer contract lands.
+/// customer may do, including freshness proof when the order has a record.
 @immutable
 class OrderDetail {
   const OrderDetail({

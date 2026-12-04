@@ -106,13 +106,42 @@ void main() {
     expect(timeline.$2, 4);
   });
 
-  test('customer contract maps cancellation reason but exposes no staff shipment or invented freshness', () async {
+  test('customer detail maps cancellation reason and keeps absent freshness null', () async {
     final json = orderJson('o1', status: 'cancelled')..['cancelReason'] = 'Vendor cannot fulfil order';
     final http = FakeHttp((_) => json);
     final result = await repository(http).detail('o1');
     expect(result.cancelReason, 'Vendor cannot fulfil order');
     expect(result.tracking, isNull);
     expect(result.freshness, isNull);
+    expect(http.requests.single.path, '/v1/customer/orders/o1');
+  });
+
+  test('customer detail maps signed freshness proof using the response content type', () async {
+    const photo = 'https://media.test/proof-photo?signature=photo-fixture';
+    const video = 'https://media.test/proof-video?signature=video-fixture';
+    const stamp = 'https://media.test/vet-stamp?signature=stamp-fixture';
+    final json = orderJson('o1', status: 'preparing')
+      ..['freshness'] = {
+        'orderId': 'o1',
+        'slaughteredAt': '2026-12-03T10:00:00Z',
+        'mediaIds': ['photo', 'video', 'unavailable'],
+        'media': [
+          {'id': 'photo', 'url': photo, 'contentType': 'image/jpeg'},
+          {'id': 'video', 'url': video, 'contentType': 'video/mp4'},
+        ],
+        'vetName': 'Dr. Salem',
+        'vetStampMediaId': 'stamp',
+        'vetStampUrl': stamp,
+      };
+    final http = FakeHttp((_) => json);
+    final result = await repository(http).detail('o1');
+    final freshness = result.freshness!;
+    expect(freshness.slaughteredAt, at);
+    expect(freshness.vetName, 'Dr. Salem');
+    expect(freshness.vetStampUrl, Uri.parse(stamp));
+    expect(freshness.media.map((asset) => asset.url), [Uri.parse(photo), Uri.parse(video)]);
+    expect(freshness.media.map((asset) => asset.isVideo), [false, true]);
+    expect(result.tracking, isNull);
     expect(http.requests.single.path, '/v1/customer/orders/o1');
   });
 
@@ -243,15 +272,14 @@ void main() {
     expect(find.text('Could not open the link. Try again.'), findsOneWidget);
   });
 
-  testWidgets('nullable freshness is hidden; populated AR record resolves ids and embeds video', (tester) async {
+  testWidgets('nullable freshness is hidden; populated AR record embeds video', (tester) async {
     await screen(tester, const Scaffold(body: FreshnessCard(record: null)));
     expect(find.text('شهادة الطزاجة'), findsNothing);
     final uri = Uri.parse('https://media.test/slaughter.mp4');
     final record = FreshnessRecord(
       slaughteredAt: at,
-      mediaIds: const ['video', 'unresolved'],
       vetName: 'د. سالم',
-      assets: {'video': FreshnessAsset(url: uri, isVideo: true)},
+      media: [FreshnessAsset(url: uri, isVideo: true)],
     );
     await screen(
       tester,
@@ -269,10 +297,7 @@ void main() {
   testWidgets('photo load failure still allows opening and closing the zoom viewer', (tester) async {
     final record = FreshnessRecord(
       slaughteredAt: at,
-      mediaIds: const ['photo'],
-      assets: {
-        'photo': FreshnessAsset(url: Uri.parse('https://media.test/photo.jpg')),
-      },
+      media: [FreshnessAsset(url: Uri.parse('https://media.test/photo.jpg'))],
     );
     await screen(
       tester,

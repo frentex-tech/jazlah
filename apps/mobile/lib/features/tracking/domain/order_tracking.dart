@@ -7,21 +7,14 @@ class OrderTracking {
   final Uri? trackingUrl;
 }
 
-/// App-side shape awaiting #108. Media ids retain the planned record shape;
-/// resolved assets must come from the eventual authorized customer response.
+/// Freshness proof returned with the authorized customer order detail.
 class FreshnessRecord {
-  const FreshnessRecord({
-    required this.slaughteredAt,
-    this.mediaIds = const [],
-    this.vetName,
-    this.vetStampMediaId,
-    this.assets = const {},
-  });
+  const FreshnessRecord({required this.slaughteredAt, this.media = const [], this.vetName, this.vetStampUrl});
+
   final DateTime slaughteredAt;
-  final List<String> mediaIds;
+  final List<FreshnessAsset> media;
   final String? vetName;
-  final String? vetStampMediaId;
-  final Map<String, FreshnessAsset> assets;
+  final Uri? vetStampUrl;
 }
 
 class FreshnessAsset {
