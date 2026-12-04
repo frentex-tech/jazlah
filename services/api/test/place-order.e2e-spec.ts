@@ -310,6 +310,45 @@ describe('Place order (e2e)', () => {
       expect(saved.vendorSnapshot).toMatchObject({
         logoUrl: expect.stringContaining(logo) as unknown,
       });
+      await prisma.orderItem.updateMany({
+        where: { orderId: order.id },
+        data: { imageUrl: null },
+      });
+      const fallback = await catalog.http
+        .get('/v1/customer/orders')
+        .set(...bearer(user))
+        .expect(200);
+      expect(fallback.body).toMatchObject({
+        items: [
+          { id: order.id, imageUrl: expect.stringContaining(logo) as unknown },
+        ],
+      });
+      // Orders predating the logo snapshot still deserialize and show a placeholder.
+      await prisma.order.update({
+        where: { id: order.id },
+        data: {
+          vendorSnapshot: {
+            name: { ar: 'متجر', en: 'Store' },
+            phone: null,
+            location: null,
+            city: null,
+          },
+        },
+      });
+      const legacy = await catalog.http
+        .get('/v1/customer/orders')
+        .set(...bearer(user))
+        .expect(200);
+      expect(legacy.body).toMatchObject({
+        items: [
+          {
+            id: order.id,
+            imageUrl: null,
+            itemCount: 1,
+            itemNames: [order.items[0]?.name],
+          },
+        ],
+      });
     });
 
     it('leaves COD as new in review mode and auto-confirms it through the state machine in auto mode', async () => {

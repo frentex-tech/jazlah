@@ -593,6 +593,8 @@ Built by the coordinating session on the project owner's word of 2026-11-29 (Ker
 - ASSUMPTION: The fake provider holds sessions and the signing key in memory, so staging fake payment sessions require the same running instance. The configured public origin supplies the webhook and the return location intercepted by the app.
 - The hosted provider ships without test failure controls. Those controls stay in the test fake. The hosted callback retries once with the same signed event on a transport or server error. Webhook replays can resume a committed pending refund. Customer-facing refund history remains part of Sprint 4.
 
+- ASSUMPTION (#366): The existing first-three localized line names, line count, and snapshotted first-line image/vendor-logo fallback satisfy the issue. Implementation and generated clients already exist on develop (1a6bcae, 5f42bd0); this follow-up protects legacy orders and schema compatibility rather than introducing duplicate fields. Older orders without a saved logo retain a null image.
+
 ## DLV-API-1 — manual delivery (2026-12-03, issue #98)
 
 - ASSUMPTION (DLV-API-1): delivery owns a state machine and cash reconciliation, so it starts with four layers. Orders owns the synchronous ORDER_TRANSITION_EFFECT port; the global DeliveryModule binds it. This database-only effect creates the shipment inside the order transition transaction. The existing status event and notification hook remain unchanged. Provider dispatch is after commit, selected from the shipment's recorded provider.
