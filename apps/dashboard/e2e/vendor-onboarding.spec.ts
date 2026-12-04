@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 import { signInAs } from './helpers';
 
@@ -15,14 +16,19 @@ async function signInAsApplicant(page: Page, phone: string) {
 const pdf = (name: string) => ({ name, mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 mock') });
 
 test('a full application, from the phone to the pending status, survives a session that ends mid-way', async ({ page, context }) => {
+  // The server's mock store survives browser contexts and failed test attempts. Keep the whole
+  // application's identity unique, not just its phone, so a previous pending row cannot match.
+  const identity = randomUUID();
+  const nameAr = `ملحمة الاختبار ${identity}`;
+  const nameEn = `Test Butchery ${identity}`;
   const phone = `05${String(Math.floor(Math.random() * 1e7)).padStart(7, '0')}3`;
   await page.goto('/vendor/apply');
   await signInAsApplicant(page, phone);
 
   // 1. Business details: the client checks mirror the API.
   await expect(page.getByRole('heading', { level: 1, name: 'بيانات المنشأة' })).toBeVisible();
-  await page.getByLabel('اسم المتجر بالعربية').fill('ملحمة الاختبار');
-  await page.getByLabel('اسم المتجر بالإنجليزية').fill('Test Butchery');
+  await page.getByLabel('اسم المتجر بالعربية').fill(nameAr);
+  await page.getByLabel('اسم المتجر بالإنجليزية').fill(nameEn);
   await page.getByLabel('رقم السجل التجاري').fill('10104582');
   await page.getByLabel('الرقم الضريبي (اختياري)').fill('210123456700003');
   await page.getByRole('button', { name: 'التالي' }).click();
@@ -93,7 +99,7 @@ test('a full application, from the phone to the pending status, survives a sessi
   await expect(page.getByRole('heading', { name: 'استلمنا طلبك' })).toBeVisible();
   await expect(page.getByText('قيد المراجعة', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'عرض الطلب المرسل' }).click();
-  await expect(page.getByText('ملحمة الاختبار · Test Butchery')).toBeVisible();
+  await expect(page.getByText(`${nameAr} · ${nameEn}`)).toBeVisible();
   // A pending application cannot be sent twice: the form sends back to the status.
   await page.goto('/vendor/apply');
   await expect(page).toHaveURL(/\/vendor\/application$/);
@@ -101,12 +107,16 @@ test('a full application, from the phone to the pending status, survives a sessi
   await signInAs(context, ['admin']);
   await page.goto('/admin/vendors');
   await page.getByRole('tab', { name: 'قيد المراجعة' }).click();
-  await page.getByRole('table', { name: 'المتاجر' }).getByRole('link', { name: 'ملحمة الاختبار', exact: true }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'مراجعة: ملحمة الاختبار' })).toBeVisible();
+  // Filter server-side too: older applications must neither match nor push ours off the first page.
+  await page.getByRole('searchbox', { name: 'ابحث باسم المتجر أو السجل التجاري' }).fill(nameAr);
+  const application = page.getByRole('table', { name: 'المتاجر' }).getByRole('link', { name: nameAr, exact: true });
+  await expect(application).toHaveCount(1);
+  await application.click();
+  await expect(page.getByRole('heading', { level: 1, name: `مراجعة: ${nameAr}` })).toBeVisible();
   await expect(page.getByRole('link', { name: 'فتح الملف' })).toBeVisible();
   // Its registration number is held by an active store: the approval is refused on that field, the application stays pending.
   await page.getByRole('button', { name: 'اعتماد المتجر' }).click();
-  const dialog = page.getByRole('dialog', { name: 'اعتماد ملحمة الاختبار' });
+  const dialog = page.getByRole('dialog', { name: `اعتماد ${nameAr}` });
   await dialog.getByLabel('نسبة العمولة (%)').fill('10');
   await dialog.getByRole('button', { name: 'اعتماد وتفعيل' }).click();
   await expect(page.getByRole('status').getByText('لم يُعتمد الطلب: يوجد متجر مسجّل بالسجل التجاري نفسه')).toBeVisible();
@@ -115,7 +125,7 @@ test('a full application, from the phone to the pending status, survives a sessi
 });
 
 test('a draft is never shown to another applicant on the same device', async ({ page, context }) => {
-  const first = `05${String(Math.floor(Math.random() * 1e7)).padStart(7, '0')}6`;
+  const first = `051${String(Math.floor(Math.random() * 1e6)).padStart(6, '0')}6`;
   await page.goto('/vendor/apply');
   await signInAsApplicant(page, first);
   await page.getByLabel('اسم المتجر بالعربية').fill('مسودة المتقدم الأول');
@@ -125,7 +135,7 @@ test('a draft is never shown to another applicant on the same device', async ({ 
   // drafts belong to the user id, not to the shown phone.
   await context.clearCookies();
   await page.reload();
-  await signInAsApplicant(page, `05${String(Math.floor(Math.random() * 1e5)).padStart(5, '0')}${first.slice(-3)}`);
+  await signInAsApplicant(page, `052${first.slice(3)}`);
   await expect(page.getByRole('heading', { level: 1, name: 'بيانات المنشأة' })).toBeVisible();
   await expect(page.getByLabel('اسم المتجر بالعربية')).toHaveValue('');
   await expect(page.getByText(/استعدنا ما كتبته/)).toHaveCount(0);
