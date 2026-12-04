@@ -37,6 +37,7 @@ class FcmDeviceTokenSource implements RefreshingDeviceTokenSource {
     }
     if (settings.authorizationStatus != AuthorizationStatus.authorized) return null;
     await _messaging.setAutoInitEnabled(true);
+    // Registration needs the FCM token accepted by the current devices endpoint.
     // ignore: deprecated_member_use
     final token = await _messaging.getToken();
     return token == null ? null : _device(token);
@@ -47,6 +48,7 @@ class FcmDeviceTokenSource implements RefreshingDeviceTokenSource {
     try {
       await _messaging.setAutoInitEnabled(false);
     } finally {
+      // Revoke the legacy FCM token that was attached to this account.
       // ignore: deprecated_member_use
       await _messaging.deleteToken();
     }
