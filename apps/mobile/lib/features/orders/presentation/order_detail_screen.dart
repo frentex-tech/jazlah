@@ -1,10 +1,8 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
-
 import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
@@ -22,11 +20,12 @@ import 'package:jazlah/features/orders/presentation/orders_providers.dart';
 import 'package:jazlah/features/payment/domain/payment_method.dart';
 import 'package:jazlah/features/payment/presentation/payment_widgets.dart';
 import 'package:jazlah/features/product/domain/product.dart';
+import 'package:jazlah/features/tracking/presentation/tracking_cards.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 
 /// «تفاصيل الطلب» (Figma 135-64189 before shipping, 135-64272 loading, 135-64339 error, 135-64401 another
-/// account's order). The tracking and freshness cards show their «not started yet» states as the slots that
-/// DLV-MOB-1 #101 fills; status timeline, pickup point, items, totals and payment follow (ORD-MOB-2 output).
+/// account's order). Nullable customer-safe tracking and freshness cards stay hidden
+/// until their customer contract is available (#98/#108); status history is live.
 /// Live: `order.updated` hints refresh it at once (a reconnect's null hint too); the
 /// bounded [pollEvery] re-read runs only as the fallback while live delivery does not.
 class OrderDetailScreen extends ConsumerStatefulWidget {
@@ -190,7 +189,6 @@ class _Body extends ConsumerWidget {
         ? (o.addressSnapshot == null ? '' : addressPlace(context, o.addressSnapshot!))
         : o.pickupSnapshot?.name.of(lang) ?? '';
     final timeline = orderTimeline(l10n, detail);
-    const before = {OrderStatus.pendingPayment, OrderStatus.created, OrderStatus.confirmed, OrderStatus.preparing};
 
     Widget section(String title, List<Widget> children, {double gap = JSpace.s8}) => CartCard(
       gap: gap,
@@ -200,17 +198,6 @@ class _Body extends ConsumerWidget {
         ...children,
       ],
     );
-    Widget slot(String title, String label, String body) => section(title, [
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: JText.labelM),
-          const SizedBox(height: 2),
-          Text(body, style: JText.bodyM.copyWith(color: JColors.ink2)),
-        ],
-      ),
-    ], gap: JSpace.s12);
-
     final children = <Widget>[
       CartCard(
         gap: JSpace.s8,
@@ -234,13 +221,12 @@ class _Body extends ConsumerWidget {
           ),
         ],
       ),
-      // Reserved for DLV-MOB-1 #101: the frame's own «not started yet» states, never a made-up driver.
-      if (delivery && before.contains(o.status))
-        slot(l10n.orderTrackingTitle, l10n.orderTrackingNotStarted, l10n.orderTrackingNotStartedBody),
-      if (before.contains(o.status))
-        slot(l10n.orderFreshnessTitle, l10n.orderFreshnessWaiting, l10n.orderFreshnessWaitingBody),
-      // The sections no frame draws come after the drawn cards, each titled inside its card (signoff.md).
-      if (timeline != null) JStatusTimeline(title: l10n.orderStatusTitle, steps: timeline.$1, stage: timeline.$2),
+      TrackingCard(detail: detail),
+      FreshnessCard(record: detail.freshness),
+      if (detail.cancelReason case final reason? when o.status == OrderStatus.cancelled)
+        section(l10n.statusCancelled, [Text(reason, style: JText.bodyM)]),
+      if (timeline != null)
+        JStatusTimeline(title: l10n.orderStatusTitle, steps: timeline.$1, stage: timeline.$2, completeLast: false),
       if (!delivery && o.pickupSnapshot != null)
         section(l10n.checkoutPickupPlace, [
           Text(o.pickupSnapshot!.name.of(lang), style: JText.labelM),

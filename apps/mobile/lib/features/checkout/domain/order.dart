@@ -3,7 +3,6 @@
 library;
 
 import 'package:flutter/foundation.dart';
-
 import 'package:jazlah/core/geo/geo_point.dart';
 import 'package:jazlah/features/addresses/domain/address.dart';
 import 'package:jazlah/features/cart/domain/cart.dart';
@@ -11,6 +10,7 @@ import 'package:jazlah/features/catalog/domain/catalog.dart';
 import 'package:jazlah/features/checkout/domain/fulfilment.dart';
 import 'package:jazlah/features/payment/domain/payment_method.dart';
 import 'package:jazlah/features/product/domain/product.dart';
+import 'package:jazlah/features/tracking/domain/order_tracking.dart';
 
 /// ORD-API-2 statuses.
 abstract final class OrderStatus {
@@ -239,7 +239,7 @@ class OrderStatusChange {
 }
 
 /// `GET /v1/customer/orders/:id` (ORD-API-3): the order with its payment, status timeline and what the
-/// customer may do. The tracking block (Sprint 4) and the invoice link (Sprint 6) are not read yet.
+/// customer may do, including freshness proof when the order has a record.
 @immutable
 class OrderDetail {
   const OrderDetail({
@@ -248,6 +248,9 @@ class OrderDetail {
     this.paymentStatus,
     this.canCancel = false,
     this.canComplain = false,
+    this.tracking,
+    this.freshness,
+    this.cancelReason,
   });
 
   final Order order;
@@ -257,6 +260,9 @@ class OrderDetail {
   final String? paymentStatus;
   final bool canCancel;
   final bool canComplain;
+  final OrderTracking? tracking;
+  final FreshnessRecord? freshness;
+  final String? cancelReason;
 }
 
 /// Statuses a customer sees as done (the «المكتملة» tab, ORD-API-3 scope past).

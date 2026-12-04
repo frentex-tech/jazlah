@@ -125,13 +125,13 @@ void main() {
     await t.pumpScreen(const OrderDetailScreen(id: 'o1'), overrides: _overrides(http));
     await _settle(t);
     expect(find.text('طلب JZ-261110-0007'), findsOneWidget);
-    expect(find.text('مؤكد'), findsOneWidget);
+    expect(find.text('مؤكد'), findsNWidgets(2)); // badge and current timeline step
 
     status = 'preparing'; // the vendor moved it (ORD-API-2)
     await t.pump(OrderDetailScreen.pollEvery);
     await _settle(t);
     expect(find.text('قيد التجهيز'), findsOneWidget);
-    expect(find.text('10:00 ص'), findsOneWidget); // the step's time, Riyadh, from the history
+    expect(find.textContaining('10:00 ص'), findsOneWidget); // the step's time, Riyadh, from the history
     expect(http.to('/v1/customer/orders/o1').length, greaterThanOrEqualTo(2));
   });
 

@@ -618,5 +618,14 @@
   "notificationsEmptyBody": "Your order updates will appear here.",
   "notificationsError": "Could not load notifications. Try again.",
   "notificationsUnread": "Unread",
-  "notificationsMore": "Show more"
+  "notificationsMore": "Show more",
+  "trackingPickedUp": "Picked up by courier",
+  "trackingCallCourier": "Call courier",
+  "trackingOpen": "Track shipment",
+  "trackingOpenFailed": "Could not open the link. Try again.",
+  "freshnessMediaError": "Could not display this media.",
+  "freshnessViewPhoto": "View freshness photo",
+  "freshnessSlaughteredAt": "Slaughtered at: {time}",
+  "freshnessVet": "Veterinarian: {name}",
+  "freshnessVideo": "Slaughter record video"
 }

@@ -1212,5 +1212,14 @@
   "notificationsEmptyBody": "تحديثات طلباتك بتوصلك هنا.",
   "notificationsError": "ما قدرنا نحمّل الإشعارات. حاول مرة ثانية.",
   "notificationsUnread": "غير مقروء",
-  "notificationsMore": "عرض المزيد"
+  "notificationsMore": "عرض المزيد",
+  "trackingPickedUp": "استلم المندوب الطلب",
+  "trackingCallCourier": "اتصل بالمندوب",
+  "trackingOpen": "تتبع الشحنة",
+  "trackingOpenFailed": "ما قدرنا نفتح الرابط. حاول مرة ثانية.",
+  "freshnessMediaError": "ما قدرنا نعرض المقطع أو الصورة.",
+  "freshnessViewPhoto": "عرض صورة شهادة الطزاجة",
+  "freshnessSlaughteredAt": "وقت الذبح: {time}",
+  "freshnessVet": "الطبيب البيطري: {name}",
+  "freshnessVideo": "مقطع توثيق الذبح"
 }

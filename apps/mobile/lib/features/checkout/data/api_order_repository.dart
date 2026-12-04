@@ -8,6 +8,7 @@ import 'package:jazlah/features/checkout/domain/fulfilment.dart';
 import 'package:jazlah/features/checkout/domain/order.dart';
 import 'package:jazlah/features/orders/data/orders_repository.dart';
 import 'package:jazlah/features/payment/domain/payment_method.dart';
+import 'package:jazlah/features/tracking/domain/order_tracking.dart';
 
 /// Orders on the API: placing (ORD-API-1, `POST /v1/customer/orders` with `Idempotency-Key`) and the customer's
 /// list and detail (ORD-API-3, `GET /v1/customer/orders`, `GET /v1/customer/orders/{id}`).
@@ -61,9 +62,25 @@ class ApiOrderRepository implements OrderRepository, OrdersRepository {
       order: orderFrom(o),
       history: [for (final h in o.history) OrderStatusChange(h.to.value, h.at.toUtc())],
       paymentStatus: o.payment.status?.value,
+      cancelReason: o.cancelReason,
+      freshness: _freshnessFrom(o.freshness),
       // Cancelling is Sprint 4 (CAN-API-1) and complaints Sprint 5: the contract answers neither yet.
     );
   });
+}
+
+FreshnessRecord? _freshnessFrom(FreshnessResponseDto? proof) {
+  if (proof == null) return null;
+  return FreshnessRecord(
+    slaughteredAt: proof.slaughteredAt.toUtc(),
+    vetName: proof.vetName,
+    vetStampUrl: proof.vetStampUrl == null ? null : Uri.tryParse(proof.vetStampUrl!),
+    media: [
+      for (final item in proof.media)
+        if (Uri.tryParse(item.url) case final uri? when safeTrackingUrl(uri))
+          FreshnessAsset(url: uri, isVideo: item.contentType?.startsWith('video/') ?? false),
+    ],
+  );
 }
 
 PaymentMethod paymentMethodFrom(String method) =>

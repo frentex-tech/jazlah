@@ -2066,4 +2066,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsMore => 'Show more';
+
+  @override
+  String get trackingPickedUp => 'Picked up by courier';
+
+  @override
+  String get trackingCallCourier => 'Call courier';
+
+  @override
+  String get trackingOpen => 'Track shipment';
+
+  @override
+  String get trackingOpenFailed => 'Could not open the link. Try again.';
+
+  @override
+  String get freshnessMediaError => 'Could not display this media.';
+
+  @override
+  String get freshnessViewPhoto => 'View freshness photo';
+
+  @override
+  String freshnessSlaughteredAt(Object time) {
+    return 'Slaughtered at: $time';
+  }
+
+  @override
+  String freshnessVet(Object name) {
+    return 'Veterinarian: $name';
+  }
+
+  @override
+  String get freshnessVideo => 'Slaughter record video';
 }
