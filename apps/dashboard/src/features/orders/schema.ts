@@ -12,6 +12,16 @@ export const OrderQuerySchema = z.object({
   cursor: z.string().min(1).optional(),
   limit: z.coerce.number().int().min(1).max(50).optional(),
 });
-export const TransitionSchema = z.object({ to: z.enum(STATUSES), note: z.string().trim().max(500).optional() });
+export const FreshnessUploadSchema = z.object({
+  purpose: z.literal('freshness.media'),
+  contentType: z.enum(['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/quicktime']),
+  fileName: z.string().max(255).optional(),
+});
+export const FreshnessSchema = z.object({
+  slaughteredAt: z.iso.datetime({ offset: true }),
+  mediaIds: z.array(z.uuid()).min(1).max(10),
+});
+export const StartPreparingSchema = z.object({ slaughteredAt: z.iso.datetime({ offset: true }).optional() });
+export const TransitionSchema = StartPreparingSchema.extend({ to: z.enum(STATUSES), note: z.string().trim().max(500).optional() });
 export const CancelSchema = z.object({ reason: z.string().trim().min(1).max(500), refundTo: z.enum(['wallet', 'original']) });
 export const RescheduleSchema = z.object({ date: day });

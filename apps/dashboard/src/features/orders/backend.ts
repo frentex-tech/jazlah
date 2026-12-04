@@ -9,6 +9,9 @@ import type { ApiResult } from '@/lib/auth/panel-session';
 import { mockBackends } from '@/lib/mock-backends';
 import type { CancelBody, DayOption, Order, OrderQuery, OrderStatus, OrderSummary, Page } from './types';
 
+import type { Schemas } from '@/api/client';
+import type { OrderAction } from './types';
+
 export type OrdersPanel = 'admin' | 'vendor';
 
 export interface OrdersBackend {
@@ -16,7 +19,9 @@ export interface OrdersBackend {
   list(token: string, lang: string, panel: OrdersPanel, query: OrderQuery): Promise<ApiResult<Page<OrderSummary>>>;
   get(token: string, lang: string, panel: OrdersPanel, id: string): Promise<ApiResult<Order>>;
   /** `to` is one of the order's `allowedTransitions`; a cancel needs its `note` (a COD reject's reason). */
-  transition(token: string, lang: string, panel: OrdersPanel, id: string, body: { to: OrderStatus; note?: string }): Promise<ApiResult<Order>>;
+  transition(token: string, lang: string, panel: OrdersPanel, id: string, body: { to: OrderStatus; note?: string; slaughteredAt?: string }): Promise<ApiResult<Order>>;
+  action(token: string, lang: string, panel: OrdersPanel, id: string, action: OrderAction, body: { slaughteredAt?: string }): Promise<ApiResult<Order>>;
+  saveFreshness(token: string, lang: string, panel: OrdersPanel, id: string, body: Schemas['PutFreshnessDto']): Promise<ApiResult<Schemas['FreshnessResponseDto']>>;
   /** Sprint 4 (CAN-API-1): absent on the API; the page shows the action disabled. */
   cancel?(token: string, lang: string, id: string, body: CancelBody): Promise<ApiResult<Order>>;
   /** Not in any sprint yet: the days a reschedule may pick. */
@@ -59,6 +64,15 @@ function apiBackend(): OrdersBackend {
           ? api.POST('/v1/admin/orders/{id}/transition', { params: path(id), body, headers: headers(token, lang) })
           : api.POST('/v1/vendor/orders/{id}/transition', { params: path(id), body, headers: headers(token, lang) }),
       ),
+    async action(token, lang, panel, id, action, body) {
+      const options = { params: path(id), headers: headers(token, lang) };
+      if (action === 'start-preparing') {
+        return call(api.POST(`/v1/${panel}/orders/{id}/start-preparing`, { ...options, body }));
+      }
+      return call(api.POST(`/v1/${panel}/orders/{id}/${action}`, options));
+    },
+    saveFreshness: (token, lang, panel, id, body) =>
+      call(api.PUT(`/v1/${panel}/orders/{id}/freshness`, { params: path(id), headers: headers(token, lang), body })),
     watch: (token, panel, sinks) => watchOrders(backend, panel, token, sinks),
   };
   return backend;

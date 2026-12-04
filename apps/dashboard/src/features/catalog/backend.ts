@@ -9,7 +9,7 @@ import type {
   ProductContent, ProductQuery, RefItem, ReviewPage, ReviewQuery, Rule, UpdateItem, UploadTicket,
 } from './types';
 
-export type UploadBody = { purpose: 'catalog.product-image' | 'catalog.category-image'; contentType: string; fileName?: string };
+export type UploadBody = { purpose: 'catalog.product-image' | 'catalog.category-image' | 'freshness.media'; contentType: string; fileName?: string };
 type R<T> = Promise<ApiResult<T>>;
 
 export interface AdminCatalogBackend {
