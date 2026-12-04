@@ -52,6 +52,7 @@ config/*.json
 android/key.properties
 ios/Runner/GoogleService-Info.plist
 android/app/google-services.json
+android/app/src/**/google-services.json
 ios/Flutter/Secrets.xcconfig
 
 # Design QA renders (tool/screenshots)

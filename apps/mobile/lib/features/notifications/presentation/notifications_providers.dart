@@ -9,14 +9,17 @@ import 'package:jazlah/features/notifications/data/notifications_repository.dart
 final notificationsRepositoryProvider = Provider<NotificationsRepository>(
   (ref) => ApiNotificationsRepository(ref.watch(apiProvider)),
 );
+final pushTapsProvider = Provider<Stream<Map<String, dynamic>>>((ref) => const Stream.empty());
 final deviceTokenSourceProvider = Provider<DeviceTokenSource>((ref) => NoopDeviceTokenSource());
-final deviceRegistrationProvider = Provider<DeviceRegistration>(
-  (ref) => DeviceRegistration(
+final deviceRegistrationProvider = Provider<DeviceRegistration>((ref) {
+  final registration = DeviceRegistration(
     ref.watch(deviceTokenSourceProvider),
     ref.watch(notificationsRepositoryProvider),
     ref.watch(prefsProvider),
-  ),
-);
+  );
+  ref.onDispose(registration.dispose);
+  return registration;
+});
 final FutureProviderFamily<NotificationPageDto, String?> notificationPageProvider = FutureProvider.autoDispose
     .family<NotificationPageDto, String?>((ref, cursor) {
       final session = ref.watch(sessionProvider);

@@ -56,7 +56,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
       unawaited(ref.read(selectedLocationProvider.notifier).recheck());
       ref.invalidate(unreadNotificationsProvider);
       if (ref.read(sessionProvider) == SessionStatus.signedIn) {
-        unawaited(ref.read(deviceRegistrationProvider).register());
+        unawaited(ref.read(deviceRegistrationProvider).retry());
       }
     }
   }

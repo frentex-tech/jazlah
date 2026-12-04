@@ -56,11 +56,23 @@ jobs:
           cache: true
 
       # config/staging.json is git-ignored. It needs no secret: no Maps key (the app shows the
-      # mock map) and no Firebase project yet (config/README.md).
+      # mock map). Firebase configuration is optional (config/README.md).
       - id: config
         name: Staging config
         continue-on-error: true
         run: jq '.API_BASE_URL = "https://jazla-api-staging.onrender.com"' config/staging.example.json > config/staging.json
+
+      - id: firebase
+        name: Configure staging Firebase
+        continue-on-error: true
+        env:
+          GOOGLE_SERVICES_JSON_STAGING: ${{ secrets.GOOGLE_SERVICES_JSON_STAGING }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON_STAGING" ]; then
+            umask 077
+            mkdir -p android/app/src/staging
+            printf '%s' "$GOOGLE_SERVICES_JSON_STAGING" | base64 --decode > android/app/src/staging/google-services.json
+          fi
 
       - id: build
         name: Build staging APK
@@ -93,6 +105,7 @@ jobs:
             setup-java=${{ steps.java.outcome }}
             flutter-action=${{ steps.flutter.outcome }}
             staging-config=${{ steps.config.outcome }}
+            staging-firebase=${{ steps.firebase.outcome }}
             build=${{ steps.build.outcome }}
             upload=${{ steps.upload.outcome }}
         run: |

@@ -12,7 +12,6 @@ flutter run --flavor staging -t lib/main_staging.dart --dart-define-from-file=co
 | `INITIAL_ROUTE` | dev/staging only: start on this route (e.g. `/gallery`) for design QA | `/` |
 | `USE_MOCKS` | `true` serves the feature repositories from memory, so the app runs without a backend (each feature adds its mock with its screens) | real API |
 | `GOOGLE_MAPS_API_KEY` | Google Maps key for the Dart side: shows the Google map and enables Google reverse geocoding and search. Set the same key natively: `GOOGLE_MAPS_API_KEY=` in `android/local.properties`, and in `ios/Flutter/Secrets.xcconfig` (copy `Secrets.example.xcconfig`); all three are git-ignored | a pannable mock map; sample places in dev or with `USE_MOCKS`, otherwise no address fill (typed by hand). Prod stops at start-up |
-| `FIREBASE_*` | Firebase options of the flavor's project, read when push lands (NOT-MOB-1); the dev/staging projects do not exist yet | Firebase is not initialised |
 
 Never commit the filled files. Staging and production keys come from the team's secret store, not from this folder.
 
@@ -34,3 +33,31 @@ Never commit the filled files. Staging and production keys come from the team's 
 ## Start-up check
 
 Staging and prod builds stop at start-up when `API_BASE_URL` is not an `https://` URL, and prod also when `GOOGLE_MAPS_API_KEY` is empty or `USE_MOCKS` is true (`Env.validate`). Dev builds and staging builds with `USE_MOCKS` skip it.
+
+## Android push (FCM)
+
+Download each Android app's `google-services.json` from its Firebase project.
+
+| Flavor | Firebase Android package | Path relative to `apps/mobile` |
+|---|---|---|
+| dev | `sa.jazlah.app.dev` | `android/app/src/dev/google-services.json` |
+| staging | `sa.jazlah.app.staging` | `android/app/src/staging/google-services.json` |
+
+These paths are git-ignored. Builds without a file use the no-op push port. Configured
+Android builds request permission after sign-in and display order updates on the
+`transactional` channel. The staging Firebase project must match the backend's FCM
+sender project.
+
+To supply staging config to GitHub Actions, run this from the folder containing
+the Firebase download. It sends the base64 value directly to GitHub without
+printing it.
+
+```bash
+base64 -w 0 google-services.json | gh secret set GOOGLE_SERVICES_JSON_STAGING --repo frentex-tech/jazlah
+```
+
+Staging APK and Mobile CI decode this optional repository secret into the staging
+flavor's path. Mobile CI also builds dev without Firebase config.
+
+Production Firebase setup and iOS APNs remain pending. iOS uses the no-op port.
+The pinned Firebase iOS SDK requires an iOS 15 deployment target.
