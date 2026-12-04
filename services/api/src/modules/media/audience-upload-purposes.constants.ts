@@ -9,12 +9,20 @@ import type { UploadPurpose } from './upload-purpose.type';
  */
 export const AUDIENCE_UPLOAD_PURPOSES = {
   customer: ['vendor.document', 'stories.media'],
-  vendor: ['vendor.logo', 'vendor.cover', 'catalog.product-image'],
+  vendor: [
+    'vendor.logo',
+    'vendor.cover',
+    'catalog.product-image',
+    'freshness.media',
+    'freshness.vet-stamp',
+  ],
   admin: [
     'vendor.logo',
     'vendor.cover',
     'catalog.product-image',
     'catalog.category-image',
+    'freshness.media',
+    'freshness.vet-stamp',
   ],
 } as const satisfies Readonly<
   Record<'customer' | 'vendor' | 'admin', readonly UploadPurpose[]>

@@ -1,3 +1,4 @@
+import { StartPreparingOrderDto } from './start-preparing-order.dto';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsDefined, IsIn, IsString, ValidateIf } from 'class-validator';
@@ -6,7 +7,7 @@ import { trimText } from '@common/dto/trim-text';
 import { ORDER_STATUSES } from '../../domain/order-statuses.constants';
 
 /** Moves an order to another status. */
-export class TransitionOrderDto {
+export class TransitionOrderDto extends StartPreparingOrderDto {
   @ApiProperty({
     enum: ORDER_STATUSES,
     enumName: 'OrderStatus',

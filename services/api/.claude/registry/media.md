@@ -7,3 +7,5 @@ One line per building block: name, path, purpose; the detail is in that file's d
 - **detectContentType** — `src/common/files/detect-content-type.ts` — a file's type from its first bytes: `src/common/files/content-signatures.constants.ts`, `src/common/files/content-signature.type.ts`, `src/common/files/detectable-content-type.type.ts`.
 - **sanitizeFileName** — `src/common/files/sanitize-file-name.ts` — a client's file name made safe to store and show.
 - **Audience upload purposes** — `src/modules/media/audience-upload-purposes.constants.ts` — `AUDIENCE_UPLOAD_PURPOSES`: which purposes each audience's upload endpoint accepts; extend with a new purpose.
+
+- **IsoBmffDurationReader** — `src/modules/media/iso-bmff-duration.reader.ts`, `src/modules/media/iso-box.type.ts`, `src/modules/media/video-inspection.constants.ts` — bounded fast-start metadata validation for freshness videos; rejects unknown/compressed/fragmented metadata and rounds the longest movie/track/media duration up to milliseconds.

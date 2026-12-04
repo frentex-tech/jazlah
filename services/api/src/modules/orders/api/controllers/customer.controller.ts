@@ -1,4 +1,12 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Param,
+  Query,
+  Inject,
+  forwardRef,
+} from '@nestjs/common';
+import { FreshnessService } from '@modules/freshness';
 import {
   ApiBearerAuth,
   ApiOkResponse,
@@ -36,6 +44,8 @@ export class CustomerOrdersController {
     private readonly findOrder: FindCustomerOrderUseCase,
     private readonly readPayment: ReadOrderPaymentUseCase,
     private readonly expirePage: ExpireOrderPageUseCase,
+    @Inject(forwardRef(() => FreshnessService))
+    private readonly freshness: FreshnessService,
   ) {}
 
   @Get('orders')
@@ -97,6 +107,9 @@ export class CustomerOrdersController {
     const { order, payment } = await this.readPayment.execute(
       await this.findOrder.execute(user.userId, params.id),
     );
-    return toOrderResponse(order, 'customer', payment);
+    return {
+      ...toOrderResponse(order, 'customer', payment),
+      freshness: await this.freshness.getForOrder(order.id),
+    };
   }
 }

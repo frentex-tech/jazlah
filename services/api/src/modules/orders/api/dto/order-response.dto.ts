@@ -1,4 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { FreshnessResponseDto } from '@modules/freshness';
 import { TimeWindowDto } from '@common/dto/time-window.dto';
 import { PAYMENT_METHOD_NAMES } from '@modules/payments';
 import { FULFILMENT_METHODS } from '../../domain/fulfilment-methods.constants';
@@ -15,6 +16,22 @@ import { PickupPointResponseDto } from './pickup-point-response.dto';
 
 /** One order, the same shape for the customer app and the dashboard: the list row plus its lines, place, money, payment, refunds and history. */
 export class OrderResponseDto {
+  @ApiPropertyOptional({
+    type: FreshnessResponseDto,
+    nullable: true,
+    description:
+      'Optional freshness proof with private media links; included on authorized customer detail. Null without a record.',
+  })
+  freshness?: FreshnessResponseDto | null;
+
+  @ApiPropertyOptional({
+    type: Date,
+    nullable: true,
+    description: 'Recorded slaughter time (UTC), null before it is supplied.',
+    example: '2026-12-03T08:00:00.000Z',
+  })
+  slaughteredAt?: Date | null;
+
   @ApiProperty({
     format: 'uuid',
     example: '7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b',

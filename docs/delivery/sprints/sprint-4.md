@@ -319,9 +319,11 @@ This task also covers:
 The vendor's live board: sound alerts, status updates, slaughter time, freshness media, and requesting the courier.
 
 ### VOP-API-1 — Vendor order actions & freshness record
-`type: Feature · area: api · size: M · prio: P0 · reqs: FR-VND-04, FR-FRS-01, FR-FRS-02 · depends: ORD-API-3, FND-API-4`
+`type: Feature · area: api · size: M · prio: P0 · reqs: FR-VND-04, FR-FRS-01, FR-FRS-02 · depends: ORD-API-3, FND-API-4, DLV-API-1`
 
 **What:** the actions a vendor takes on an order.
+
+DLV-API-1 must merge first: mark-ready relies on its ready-status listener to create a shipment, and request-courier needs its delivery port and manual provider.
 
 This task also covers:
 - **Freshness record:** optional proof of freshness shown to the customer (recommended, not mandatory).

@@ -13,8 +13,11 @@ export type MediaFile = Readonly<{
   sizeBytes: number | null;
   /** The type read from the file's first bytes; null until the file is ready. */
   contentType: string | null;
+  /** Verified ISO BMFF duration for purpose-limited videos; null for images/other purposes. */
+  durationMs?: number | null;
   originalFileName: string | null;
   ownerId: string | null;
+  organisationId: string | null;
   rejectionReason: MediaRejectionReason | null;
   createdAt: Date;
   confirmedAt: Date | null;
