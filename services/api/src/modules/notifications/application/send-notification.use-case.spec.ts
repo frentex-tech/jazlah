@@ -13,7 +13,16 @@ function setup() {
   const service = new SendNotificationUseCase(
     repo,
     new PushService(fake),
-    new SmsService([sms], { providers: ['log'], providerTimeoutMs: 100 }),
+    new SmsService([sms], {
+      providers: ['log'],
+      providerTimeoutMs: 100,
+      twilio: {
+        accountSid: undefined,
+        authToken: undefined,
+        messagingServiceSid: undefined,
+        endpoint: 'https://api.twilio.com/2010-04-01',
+      },
+    }),
   );
   const attempt: DeliveryAttempt = {
     id: 'one',
@@ -89,6 +98,22 @@ describe('SendNotificationUseCase', () => {
     await service.execute('sms', signal);
     await service.execute('one', signal);
     await service.execute('sms', signal);
+    expect(sms.calls).toHaveLength(1);
+  });
+  it('records a misconfigured SMS provider as terminal on the first attempt', async () => {
+    const { repo, sms, service, attempt } = setup();
+    repo.attempts.set('one', {
+      ...attempt,
+      channel: 'sms',
+      destination: '+966500000001',
+    });
+    sms.failNext(new SmsError('provider-misconfigured'));
+    await service.execute('one', signal);
+    await service.execute('one', signal);
+    expect(repo.outcomes.get('one')).toMatchObject({
+      status: 'failed',
+      reason: 'provider-misconfigured',
+    });
     expect(sms.calls).toHaveLength(1);
   });
   it('terminates on the fifth retryable attempt', async () => {

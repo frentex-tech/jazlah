@@ -65,7 +65,12 @@ export class SendNotificationUseCase {
         error instanceof PushError
       ) {
         retryable = error.retryable;
-        reason = error instanceof SmsError ? error.reason : 'provider-failed';
+        reason =
+          error instanceof SmsError
+            ? error.reason
+            : error instanceof SmsNotSentError
+              ? (error.failures.at(-1)?.error.reason ?? 'provider-failed')
+              : 'provider-failed';
       } else {
         retryable = true;
         reason = 'unavailable';

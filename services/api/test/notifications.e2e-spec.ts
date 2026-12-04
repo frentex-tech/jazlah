@@ -114,7 +114,15 @@ describe('Customer notifications (CI only)', () => {
       await prisma.outboxEvent.deleteMany({
         where: { payload: { path: ['userId'], equals: id } },
       });
-    await prisma.auditLog.deleteMany({ where: { entityId: { in: orderIds } } });
+    const shipments = await prisma.shipment.findMany({
+      where: { orderId: { in: orderIds } },
+      select: { id: true },
+    });
+    await prisma.auditLog.deleteMany({
+      where: {
+        entityId: { in: [...orderIds, ...shipments.map(({ id }) => id)] },
+      },
+    });
     await prisma.order.deleteMany({ where: { id: { in: orderIds } } });
     await journey.cleanUp();
     await app.close();
@@ -370,6 +378,48 @@ describe('Customer notifications (CI only)', () => {
     ).toBe('new');
     await order(user, 'card');
     expect(await materialize(user)).toHaveLength(0);
+  });
+  it('creates an inbox entry and SMS delivery when a shipment goes in transit', async () => {
+    const user = await customer('shipment-in-transit');
+    const placed = await order(user);
+    const transition = app.get(TransitionOrderUseCase);
+    for (const status of ['confirmed', 'preparing', 'ready'] as const)
+      await transition.execute(placed.id, status, {
+        type: 'vendor',
+        id: owner.userId,
+        vendorId,
+      });
+    const shipment = await prisma.shipment.findFirstOrThrow({
+      where: { orderId: placed.id, active: true },
+    });
+    const path = `/v1/admin/shipments/${shipment.id}`;
+    await journey.http
+      .post(`${path}/assign`)
+      .set(...bearer(admin))
+      .send({ courierName: 'Test courier', courierPhone: '+966500000123' })
+      .expect(200);
+    for (const status of ['picked_up', 'in_transit'])
+      await journey.http
+        .post(`${path}/status`)
+        .set(...bearer(admin))
+        .send({ status })
+        .expect(200);
+
+    await materialize(user);
+
+    const inbox = await prisma.notification.findMany({
+      where: {
+        userId: user.userId,
+        orderId: placed.id,
+        type: 'out_for_delivery',
+      },
+    });
+    expect(inbox).toHaveLength(1);
+    expect(
+      await prisma.notificationDelivery.count({
+        where: { notificationId: inbox[0].id, channel: 'sms' },
+      }),
+    ).toBe(1);
   });
   it('gives redelivery a new history identity, and defaults push language to Arabic', async () => {
     const user = await customer('redelivery');

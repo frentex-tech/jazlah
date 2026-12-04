@@ -132,6 +132,7 @@ export class AdminOrdersController {
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.ORDER_TRANSITION_NOT_ALLOWED,
+    ErrorCode.ORDER_SHIPMENT_REQUIRED,
     ErrorCode.TRANSACTION_CONFLICT,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,

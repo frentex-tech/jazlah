@@ -88,6 +88,14 @@ Class | Method | HTTP request | Description
 [*AdminCoverageZonesApi*](doc/AdminCoverageZonesApi.md) | [**adminListCoverageZones**](doc/AdminCoverageZonesApi.md#adminlistcoveragezones) | **GET** /v1/admin/coverage-zones | The coverage zones, newest first
 [*AdminCoverageZonesApi*](doc/AdminCoverageZonesApi.md) | [**adminUpdateCoverageZone**](doc/AdminCoverageZonesApi.md#adminupdatecoveragezone) | **PATCH** /v1/admin/coverage-zones/{id} | Edit a zone, redraw it, or switch it on or off
 [*AdminDashboardApi*](doc/AdminDashboardApi.md) | [**adminGetDashboardOverview**](doc/AdminDashboardApi.md#admingetdashboardoverview) | **GET** /v1/admin/dashboard/overview | Dashboard overview
+[*AdminDeliveryApi*](doc/AdminDeliveryApi.md) | [**adminAssignShipment**](doc/AdminDeliveryApi.md#adminassignshipment) | **POST** /v1/admin/shipments/{id}/assign | Assign a courier
+[*AdminDeliveryApi*](doc/AdminDeliveryApi.md) | [**adminChangeShipmentStatus**](doc/AdminDeliveryApi.md#adminchangeshipmentstatus) | **POST** /v1/admin/shipments/{id}/status | Move shipment status
+[*AdminDeliveryApi*](doc/AdminDeliveryApi.md) | [**adminCreateCodSettlement**](doc/AdminDeliveryApi.md#admincreatecodsettlement) | **POST** /v1/admin/cod/settlements | Create a COD settlement batch
+[*AdminDeliveryApi*](doc/AdminDeliveryApi.md) | [**adminGetCodOutstanding**](doc/AdminDeliveryApi.md#admingetcodoutstanding) | **GET** /v1/admin/cod/outstanding | Outstanding courier cash
+[*AdminDeliveryApi*](doc/AdminDeliveryApi.md) | [**adminGetShipment**](doc/AdminDeliveryApi.md#admingetshipment) | **GET** /v1/admin/shipments/{id} | Get shipment
+[*AdminDeliveryApi*](doc/AdminDeliveryApi.md) | [**adminListShipments**](doc/AdminDeliveryApi.md#adminlistshipments) | **GET** /v1/admin/shipments | List shipments
+[*AdminDeliveryApi*](doc/AdminDeliveryApi.md) | [**adminRescheduleDelivery**](doc/AdminDeliveryApi.md#adminrescheduledelivery) | **POST** /v1/admin/orders/{id}/reschedule | Reschedule an open delivery
+[*AdminDeliveryApi*](doc/AdminDeliveryApi.md) | [**adminSettleCodSettlement**](doc/AdminDeliveryApi.md#adminsettlecodsettlement) | **POST** /v1/admin/cod/settlements/{id}/settle | Confirm received courier cash
 [*AdminMediaApi*](doc/AdminMediaApi.md) | [**adminConfirmMediaUpload**](doc/AdminMediaApi.md#adminconfirmmediaupload) | **POST** /v1/admin/media/{id}/confirm | Confirm an uploaded file
 [*AdminMediaApi*](doc/AdminMediaApi.md) | [**adminRequestMediaUpload**](doc/AdminMediaApi.md#adminrequestmediaupload) | **POST** /v1/admin/media/uploads | Get a ticket to upload one file
 [*AdminOperationsSettingsApi*](doc/AdminOperationsSettingsApi.md) | [**adminGetOperationsSettings**](doc/AdminOperationsSettingsApi.md#admingetoperationssettings) | **GET** /v1/admin/settings/operations | The operations settings
@@ -192,6 +200,10 @@ Class | Method | HTTP request | Description
 [*VendorCatalogListsApi*](doc/VendorCatalogListsApi.md) | [**vendorListCatalogListEntries**](doc/VendorCatalogListsApi.md#vendorlistcataloglistentries) | **GET** /v1/vendor/lists/{list} | The active entries of a list, for the product form
 [*VendorCatalogListsApi*](doc/VendorCatalogListsApi.md) | [**vendorListCuttingPackagingIncompatibilities**](doc/VendorCatalogListsApi.md#vendorlistcuttingpackagingincompatibilities) | **GET** /v1/vendor/cutting-packaging-incompatibilities | The cutting and packaging pairs a customer cannot choose
 [*VendorDashboardApi*](doc/VendorDashboardApi.md) | [**vendorGetDashboardOverview**](doc/VendorDashboardApi.md#vendorgetdashboardoverview) | **GET** /v1/vendor/dashboard/overview | Dashboard overview
+[*VendorDeliveryApi*](doc/VendorDeliveryApi.md) | [**vendorAssignShipment**](doc/VendorDeliveryApi.md#vendorassignshipment) | **POST** /v1/vendor/shipments/{id}/assign | Assign a courier
+[*VendorDeliveryApi*](doc/VendorDeliveryApi.md) | [**vendorChangeShipmentStatus**](doc/VendorDeliveryApi.md#vendorchangeshipmentstatus) | **POST** /v1/vendor/shipments/{id}/status | Move shipment status
+[*VendorDeliveryApi*](doc/VendorDeliveryApi.md) | [**vendorGetShipment**](doc/VendorDeliveryApi.md#vendorgetshipment) | **GET** /v1/vendor/shipments/{id} | Get shipment
+[*VendorDeliveryApi*](doc/VendorDeliveryApi.md) | [**vendorListShipments**](doc/VendorDeliveryApi.md#vendorlistshipments) | **GET** /v1/vendor/shipments | List shipments
 [*VendorMediaApi*](doc/VendorMediaApi.md) | [**vendorConfirmMediaUpload**](doc/VendorMediaApi.md#vendorconfirmmediaupload) | **POST** /v1/vendor/media/{id}/confirm | Confirm an uploaded file
 [*VendorMediaApi*](doc/VendorMediaApi.md) | [**vendorRequestMediaUpload**](doc/VendorMediaApi.md#vendorrequestmediaupload) | **POST** /v1/vendor/media/uploads | Get a ticket to upload one file
 [*VendorOrdersApi*](doc/VendorOrdersApi.md) | [**vendorGetOrder**](doc/VendorOrdersApi.md#vendorgetorder) | **GET** /v1/vendor/orders/{id} | One order
@@ -218,6 +230,7 @@ Class | Method | HTTP request | Description
  - [AdminVendorPageResponseDto](doc/AdminVendorPageResponseDto.md)
  - [AdminVendorResponseDto](doc/AdminVendorResponseDto.md)
  - [ApplyCouponDto](doc/ApplyCouponDto.md)
+ - [AssignShipmentDto](doc/AssignShipmentDto.md)
  - [AuthTokensResponseDto](doc/AuthTokensResponseDto.md)
  - [CartCouponResponseDto](doc/CartCouponResponseDto.md)
  - [CartFulfilmentResponseDto](doc/CartFulfilmentResponseDto.md)
@@ -227,11 +240,15 @@ Class | Method | HTTP request | Description
  - [CartResponseDto](doc/CartResponseDto.md)
  - [CartVendorResponseDto](doc/CartVendorResponseDto.md)
  - [ChangeProductPricesDto](doc/ChangeProductPricesDto.md)
+ - [ChangeShipmentStatusDto](doc/ChangeShipmentStatusDto.md)
  - [CheckoutDayListResponseDto](doc/CheckoutDayListResponseDto.md)
  - [CheckoutDayResponseDto](doc/CheckoutDayResponseDto.md)
  - [ClientSettingsResponseDto](doc/ClientSettingsResponseDto.md)
  - [ClosedDayDto](doc/ClosedDayDto.md)
+ - [CodOutstandingItemResponseDto](doc/CodOutstandingItemResponseDto.md)
+ - [CodOutstandingResponseDto](doc/CodOutstandingResponseDto.md)
  - [CodSettingsDto](doc/CodSettingsDto.md)
+ - [CodSettlementResponseDto](doc/CodSettlementResponseDto.md)
  - [CommissionDto](doc/CommissionDto.md)
  - [CouponPageResponseDto](doc/CouponPageResponseDto.md)
  - [CouponResponseDto](doc/CouponResponseDto.md)
@@ -241,6 +258,7 @@ Class | Method | HTTP request | Description
  - [CoverageZonePageResponseDto](doc/CoverageZonePageResponseDto.md)
  - [CoverageZoneResponseDto](doc/CoverageZoneResponseDto.md)
  - [CoveringZoneResponseDto](doc/CoveringZoneResponseDto.md)
+ - [CreateCodSettlementDto](doc/CreateCodSettlementDto.md)
  - [CreateCouponDto](doc/CreateCouponDto.md)
  - [CreateCoverageZoneDto](doc/CreateCoverageZoneDto.md)
  - [CreateCustomerAddressDto](doc/CreateCustomerAddressDto.md)
@@ -353,6 +371,7 @@ Class | Method | HTTP request | Description
  - [RequestCustomerUploadDto](doc/RequestCustomerUploadDto.md)
  - [RequestOtpDto](doc/RequestOtpDto.md)
  - [RequestVendorUploadDto](doc/RequestVendorUploadDto.md)
+ - [RescheduleDeliveryDto](doc/RescheduleDeliveryDto.md)
  - [ReviewQueueItemResponseDto](doc/ReviewQueueItemResponseDto.md)
  - [ReviewQueuePageResponseDto](doc/ReviewQueuePageResponseDto.md)
  - [ReviewedSubmissionDto](doc/ReviewedSubmissionDto.md)
@@ -363,6 +382,10 @@ Class | Method | HTTP request | Description
  - [SetProductFulfilmentDto](doc/SetProductFulfilmentDto.md)
  - [SetVendorCapacityDto](doc/SetVendorCapacityDto.md)
  - [SetVendorDayCapacityDto](doc/SetVendorDayCapacityDto.md)
+ - [ShipmentHistoryResponseDto](doc/ShipmentHistoryResponseDto.md)
+ - [ShipmentPageResponseDto](doc/ShipmentPageResponseDto.md)
+ - [ShipmentResponseDto](doc/ShipmentResponseDto.md)
+ - [ShipmentStatus](doc/ShipmentStatus.md)
  - [SignedInResponseDto](doc/SignedInResponseDto.md)
  - [SizeAvailabilityDto](doc/SizeAvailabilityDto.md)
  - [SizePriceDto](doc/SizePriceDto.md)

@@ -19,6 +19,8 @@ export type LockableTable =
   | 'auth_sessions'
   | 'carts'
   | 'orders'
+  | 'shipments'
+  | 'cod_settlements'
   | 'day_capacities'
   | 'coupons';
 
@@ -51,35 +53,43 @@ export async function holdRowLock(
   const transaction = prisma.$transaction(
     async (tx) => {
       const rows =
-        table === 'products'
+        table === 'shipments'
           ? await tx.$queryRaw<{ pid: number }[]>`
+              SELECT pg_backend_pid() AS pid FROM "shipments"
+              WHERE "id" = ${id}::uuid FOR UPDATE`
+          : table === 'cod_settlements'
+            ? await tx.$queryRaw<{ pid: number }[]>`
+              SELECT pg_backend_pid() AS pid FROM "cod_settlements"
+              WHERE "id" = ${id}::uuid FOR UPDATE`
+            : table === 'products'
+              ? await tx.$queryRaw<{ pid: number }[]>`
               SELECT pg_backend_pid() AS pid FROM "products"
               WHERE "id" = ${id}::uuid FOR UPDATE`
-          : table === 'users'
-            ? await tx.$queryRaw<{ pid: number }[]>`
+              : table === 'users'
+                ? await tx.$queryRaw<{ pid: number }[]>`
               SELECT pg_backend_pid() AS pid FROM "users"
               WHERE "id" = ${id}::uuid FOR UPDATE`
-            : table === 'carts'
-              ? await tx.$queryRaw<{ pid: number }[]>`
+                : table === 'carts'
+                  ? await tx.$queryRaw<{ pid: number }[]>`
               SELECT pg_backend_pid() AS pid FROM "carts"
               WHERE "id" = ${id}::uuid FOR UPDATE`
-              : table === 'auth_sessions'
-                ? await tx.$queryRaw<{ pid: number }[]>`
+                  : table === 'auth_sessions'
+                    ? await tx.$queryRaw<{ pid: number }[]>`
               SELECT pg_backend_pid() AS pid FROM "auth_sessions"
               WHERE "id" = ${id}::uuid FOR UPDATE`
-                : table === 'orders'
-                  ? await tx.$queryRaw<{ pid: number }[]>`
+                    : table === 'orders'
+                      ? await tx.$queryRaw<{ pid: number }[]>`
               SELECT pg_backend_pid() AS pid FROM "orders"
               WHERE "id" = ${id}::uuid FOR UPDATE`
-                  : table === 'day_capacities'
-                    ? await tx.$queryRaw<{ pid: number }[]>`
+                      : table === 'day_capacities'
+                        ? await tx.$queryRaw<{ pid: number }[]>`
               SELECT pg_backend_pid() AS pid FROM "day_capacities"
               WHERE "id" = ${id}::uuid FOR UPDATE`
-                    : table === 'coupons'
-                      ? await tx.$queryRaw<{ pid: number }[]>`
+                        : table === 'coupons'
+                          ? await tx.$queryRaw<{ pid: number }[]>`
               SELECT pg_backend_pid() AS pid FROM "coupons"
               WHERE "id" = ${id}::uuid FOR UPDATE`
-                      : await tx.$queryRaw<{ pid: number }[]>`
+                          : await tx.$queryRaw<{ pid: number }[]>`
               SELECT pg_backend_pid() AS pid FROM "product_change_requests"
               WHERE "id" = ${id}::uuid FOR UPDATE`;
       const row = rows[0];

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { signInAs } from './helpers';
 import { pick, pickDate } from './pickers';
+import { addDays, riyadhToday } from '../src/lib/date';
 
 // Mock (src/features/operations/backend.mock.ts): settings seeded from 118:11181; closed days on the coming Friday and
 // two days from today. One server and one mock store for the whole run: each test leaves ordering open again.
@@ -8,7 +9,6 @@ import { pick, pickDate } from './pickers';
 // The newest toast: an earlier one with the same text can still be up (they last 4 s).
 const toast = (page: Page, text: string) => expect(page.getByRole('status').getByText(text).last()).toBeVisible();
 const save = (page: Page) => page.getByRole('button', { name: 'حفظ التغييرات' }).click();
-const riyadh = (days = 0) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date(Date.now() + days * 86_400_000));
 
 const banner = (page: Page) => page.getByRole('status').filter({ hasText: 'استقبال الطلبات متوقف. يرى العملاء' });
 const headerSwitch = (page: Page) => page.getByRole('banner').getByRole('switch', { name: 'إيقاف كل الطلبات' });
@@ -91,19 +91,26 @@ test('validation on the page and the API errors on their fields', async ({ page,
 });
 
 test('add and remove a closed day', async ({ page, context }) => {
+  const now = new Date();
+  const today = riyadhToday(now);
+  const yesterday = addDays(today, -1);
+  // Stay beyond the mock's seeded days even if its server starts just after Riyadh midnight.
+  const date = addDays(today, 8);
+  await page.clock.setFixedTime(now);
   await signInAs(context, ['admin']);
   await open(page);
-  // The seeds close the coming Friday and today + 2: tomorrow, unless that is the Friday.
-  const date = new Date(`${riyadh(1)}T00:00:00Z`).getUTCDay() === 5 ? riyadh(3) : riyadh(1);
 
   await page.getByRole('button', { name: 'إضافة يوم مغلق' }).click();
   const dialog = page.getByRole('dialog', { name: 'إضافة يوم مغلق' });
   // A past day can't be picked; the reasons are required.
   await dialog.getByLabel('التاريخ').click();
   const grid = page.getByRole('grid');
-  if (!(await grid.locator(`[data-date="${riyadh(-1)}"]`).count())) await page.getByRole('button', { name: 'الشهر السابق' }).click();
-  await expect(grid.locator(`[data-date="${riyadh(-1)}"]`)).toBeDisabled();
+  await expect(grid).toBeVisible();
+  if (yesterday.slice(0, 7) !== today.slice(0, 7)) await page.getByRole('button', { name: 'الشهر السابق' }).click();
+  await expect(grid.locator(`[data-date="${yesterday}"]`)).toBeDisabled();
   await page.keyboard.press('Escape');
+  await expect(grid).toBeHidden();
+  await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: 'إضافة' }).click();
   await expect(dialog.getByText('اكتب السبب (100 حرف على الأكثر)')).toHaveCount(2);
   await pickDate(dialog.getByLabel('التاريخ'), date);
@@ -118,14 +125,14 @@ test('add and remove a closed day', async ({ page, context }) => {
   await toast(page, 'تم حفظ الإعدادات التشغيلية');
 
   await page.reload();
-  if (date.slice(0, 7) !== riyadh().slice(0, 7)) await page.getByRole('button', { name: 'الشهر التالي' }).click();
+  if (date.slice(0, 7) !== today.slice(0, 7)) await page.getByRole('button', { name: 'الشهر التالي' }).click();
   await expect(row).toBeVisible();
   await row.getByRole('button', { name: /^إزالة / }).click();
   await expect(row).toHaveCount(0);
   await save(page);
   await toast(page, 'تم حفظ الإعدادات التشغيلية');
   await page.reload();
-  if (date.slice(0, 7) !== riyadh().slice(0, 7)) await page.getByRole('button', { name: 'الشهر التالي' }).click();
+  if (date.slice(0, 7) !== today.slice(0, 7)) await page.getByRole('button', { name: 'الشهر التالي' }).click();
   await expect(row).toHaveCount(0);
 });
 
@@ -223,7 +230,7 @@ test('per-vendor capacity: default override and a specific date', async ({ page,
 
   await panel.getByRole('button', { name: 'إضافة تاريخ' }).click();
   const dialog = page.getByRole('dialog', { name: 'سعة تاريخ محدد' });
-  await pickDate(dialog.getByLabel('التاريخ'), riyadh(5));
+  await pickDate(dialog.getByLabel('التاريخ'), addDays(riyadhToday(), 5));
   await dialog.getByLabel('حد الذبائح').fill('3');
   await dialog.getByRole('button', { name: 'حفظ' }).click();
   await toast(page, 'تم حفظ سعة التاريخ');
