@@ -11,6 +11,7 @@ import { LOG_LEVELS } from './log-levels.constants';
 import { DEPLOYMENT_ENVS } from './deployment-envs.constants';
 import { NODE_ENVS } from './node-envs.constants';
 import { STORAGE_PROVIDERS } from './storage-providers.constants';
+import { DELIVERY_PROVIDERS } from './delivery-providers.constants';
 import { SMS_PROVIDERS } from './sms-providers.constants';
 import { SMS_PROVIDER_VARIABLES } from './sms-provider-variables.constants';
 import { findMissingProviderVariables } from './find-missing-provider-variables';
@@ -279,6 +280,7 @@ export const envSchema = z
     // How long one provider call may take before it counts as a retryable failure and
     // the next provider is tried. Each provider gets the whole time.
     SMS_PROVIDER_TIMEOUT_MS: integerEnvVar(500, 30_000, 5_000),
+    DELIVERY_PROVIDER: z.enum(DELIVERY_PROVIDERS).default('manual'),
     TWILIO_ACCOUNT_SID: z.preprocess(
       (value) => (value === '' ? undefined : value),
       z

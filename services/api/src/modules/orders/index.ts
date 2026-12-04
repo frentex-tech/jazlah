@@ -35,3 +35,7 @@ export { PickupPointResponseDto } from './api/dto/pickup-point-response.dto';
 export { OrderStatsModule } from './order-stats.module';
 export { GetOrderOverviewUseCase } from './application/get-order-overview.use-case';
 export type { OrderOverview } from './domain/order-overview.type';
+export { LockOrderUseCase } from './application/lock-order.use-case';
+export { RescheduleOrderUseCase } from './application/reschedule-order.use-case';
+export { ORDER_TRANSITION_EFFECT } from './domain/ports/order-transition-effect.port';
+export type { OrderTransitionEffect } from './domain/ports/order-transition-effect.port';

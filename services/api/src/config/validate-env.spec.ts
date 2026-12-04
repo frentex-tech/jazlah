@@ -43,6 +43,7 @@ const PRODUCTION = {
 };
 /** The defaults of the HTTP and rate limit variables. */
 const HTTP_DEFAULTS = {
+  DELIVERY_PROVIDER: 'manual',
   DEPLOYMENT_ENV: 'development',
   VENDORS_IBAN_KEY,
   VENDORS_IBAN_KEY_ID: '1',
@@ -1037,5 +1038,17 @@ describe('validateEnv', () => {
         ),
       ).toEqual(variables);
     });
+  });
+});
+
+describe('delivery provider configuration', () => {
+  it('defaults to manual without a delivery-company account', () => {
+    expect(validateEnv(VALID).DELIVERY_PROVIDER).toBe('manual');
+  });
+
+  it('rejects an unimplemented provider instead of silently falling back', () => {
+    expect(() =>
+      validateEnv({ ...VALID, DELIVERY_PROVIDER: 'unknown' }),
+    ).toThrow(EnvValidationError);
   });
 });

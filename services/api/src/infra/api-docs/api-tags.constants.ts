@@ -214,6 +214,15 @@ export const API_TAGS = {
     description:
       'Liveness and readiness probes for the load balancer and monitoring. Not for the apps.',
   },
+  adminDelivery: {
+    name: 'Admin delivery',
+    description:
+      'Shipments, manual couriers, rescheduling and COD reconciliation.',
+  },
+  vendorDelivery: {
+    name: 'Vendor delivery',
+    description: 'Own shipments and manual courier operations.',
+  },
 } as const satisfies Record<
   string,
   Readonly<{ name: string; description: string }>

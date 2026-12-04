@@ -332,3 +332,7 @@ A multi-vendor meat and livestock ordering platform for Saudi Arabia, Arabic-fir
 - Each merchant has a commission percentage. Merchants are paid by weekly transfers and see sales, commission, net amount and transfers.
 - A delivery company delivers and collects cash on delivery, which is reconciled later.
 - Orders range from small meat orders to whole animals worth thousands of riyals. Refunds, partial refunds and weight adjustments are routine. Demand spikes sharply around Eid al-Adha.
+
+## Manual delivery (#98)
+
+`src/integrations/delivery/` follows payments: typed selection, recorded provider, no fallback. `src/modules/delivery/` uses four layers (shipment state and cash reconciliation), owns `prisma/models/delivery.prisma`, and binds the orders database-only transition effect. Provider calls happen after commit. `DeliveryModule` is appended in AppModule to preserve existing Swagger traversal order.
