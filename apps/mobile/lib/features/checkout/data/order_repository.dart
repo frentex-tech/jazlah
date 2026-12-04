@@ -378,8 +378,19 @@ class MockOrderRepository implements OrderRepository, OrdersRepository, OrderRea
     final last = _payments[orderId]?.lastOrNull;
     if (last != null && last.status == PaymentStatus.captured) throw const ApiError(code: PaymentError.orderNotPayable);
     // Like a real gateway, an open payment is not cancelled by asking for another one (lead review A7).
+    // The same method gets the open payment and its page back, as on the API; another method waits for it to end.
     if (last != null && last.status == PaymentStatus.initiated) {
-      throw const ApiError(code: PaymentError.paymentInProgress);
+      if (last.method != method) throw const ApiError(code: PaymentError.paymentInProgress);
+      return _paymentByKey[idempotencyKey] = PlacedOrder(
+        order: o,
+        nextAction: PaymentAction(
+          paymentId: last.id,
+          method: last.method,
+          amount: last.amount,
+          redirectUrl: '$hostedBase/${last.id}',
+          returnUrl: last.returnUrl,
+        ),
+      );
     }
     if (method == PaymentMethodCode.wallet) {
       if (wallet.balance < o.total - o.walletAmount) throw const ApiError(code: OrderError.walletInsufficient);

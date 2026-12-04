@@ -20,6 +20,8 @@ export type Order = Readonly<{
   vendor: OrderVendorSnapshot;
   commissionBasisPoints: number;
   status: OrderStatus;
+  /** Recorded on the guarded move to preparing; null until supplied. */
+  slaughteredAt: Date | null;
   expiresAt: Date | null;
   /** The saved address used at checkout; null for pickup or after its deletion. */
   savedAddressId: string | null;

@@ -14,6 +14,7 @@ import { paymentsConfig } from './payments.config';
 import { geideaConfig } from './geidea.config';
 import { storageConfig } from './storage.config';
 import { vendorsConfig } from './vendors.config';
+import { deliveryConfig } from './delivery.config';
 
 /**
  * Loads `.env` files into the environment and provides the typed namespaces
@@ -40,6 +41,7 @@ import { vendorsConfig } from './vendors.config';
         geideaConfig,
         authConfig,
         vendorsConfig,
+        deliveryConfig,
       ],
     }),
   ],

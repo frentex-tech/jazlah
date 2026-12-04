@@ -1,0 +1,52 @@
+import { Global, Module } from '@nestjs/common';
+import { AuditModule } from '@infra/audit/audit.module';
+import { DeliveryIntegrationModule } from '@integrations/delivery';
+import { OrdersModule, ORDER_TRANSITION_EFFECT } from '@modules/orders';
+import { SHIPMENT_REPOSITORY } from './domain/ports/shipment.repository.port';
+import { PrismaShipmentRepository } from './infrastructure/prisma-shipment.repository';
+import { EnsureOrderShipmentUseCase } from './application/ensure-order-shipment.use-case';
+import { DispatchShipmentUseCase } from './application/dispatch-shipment.use-case';
+import { AssignShipmentUseCase } from './application/assign-shipment.use-case';
+import { ChangeShipmentStatusUseCase } from './application/change-shipment-status.use-case';
+import { FindShipmentUseCase } from './application/find-shipment.use-case';
+import { ListShipmentsUseCase } from './application/list-shipments.use-case';
+import { ReadCodOutstandingUseCase } from './application/read-cod-outstanding.use-case';
+import { CreateCodSettlementUseCase } from './application/create-cod-settlement.use-case';
+import { SettleCodSettlementUseCase } from './application/settle-cod-settlement.use-case';
+import { RescheduleDeliveryUseCase } from './application/reschedule-delivery.use-case';
+import { AdminShipmentsController } from './api/controllers/admin-shipments.controller';
+import { VendorShipmentsController } from './api/controllers/vendor-shipments.controller';
+import { AdminCodController } from './api/controllers/admin-cod.controller';
+import { AdminRescheduleController } from './api/controllers/admin-reschedule.controller';
+
+/** Global only to bind the orders transaction-effect port without a circular module import. */
+@Global()
+@Module({
+  imports: [AuditModule, DeliveryIntegrationModule, OrdersModule],
+  controllers: [
+    AdminShipmentsController,
+    VendorShipmentsController,
+    AdminCodController,
+    AdminRescheduleController,
+  ],
+  providers: [
+    PrismaShipmentRepository,
+    { provide: SHIPMENT_REPOSITORY, useExisting: PrismaShipmentRepository },
+    EnsureOrderShipmentUseCase,
+    {
+      provide: ORDER_TRANSITION_EFFECT,
+      useExisting: EnsureOrderShipmentUseCase,
+    },
+    DispatchShipmentUseCase,
+    AssignShipmentUseCase,
+    ChangeShipmentStatusUseCase,
+    FindShipmentUseCase,
+    ListShipmentsUseCase,
+    ReadCodOutstandingUseCase,
+    CreateCodSettlementUseCase,
+    SettleCodSettlementUseCase,
+    RescheduleDeliveryUseCase,
+  ],
+  exports: [ORDER_TRANSITION_EFFECT, EnsureOrderShipmentUseCase],
+})
+export class DeliveryModule {}

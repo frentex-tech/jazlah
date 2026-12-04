@@ -6,6 +6,7 @@ jest.mock('./validate-env');
 
 const validated: Env = {
   NODE_ENV: 'test',
+  DELIVERY_PROVIDER: 'manual',
   DEPLOYMENT_ENV: 'development',
   PORT: 3000,
   SHUTDOWN_DEADLINE_MS: 28_000,

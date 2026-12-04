@@ -8,4 +8,6 @@ export type UploadPurposePolicy = Readonly<{
   /** The types accepted, checked twice: declared (the upload policy) and real (first bytes). */
   contentTypes: readonly DetectableContentType[];
   maxSizeBytes: number;
+  /** When set, videos need verified uncompressed fast-start duration metadata. */
+  maxVideoDurationMs?: number;
 }>;

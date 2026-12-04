@@ -32,4 +32,42 @@ void main() {
     hostedNavigation(open(action.redirectUrl, 'away')!, action, () => done = true);
     expect(done, isFalse);
   });
+
+  group('Geidea: an https return url on the API', () {
+    const geidea = PaymentAction(
+      paymentId: 'pay-2',
+      method: PaymentMethodCode.card,
+      amount: 12300,
+      redirectUrl: 'https://www.ksamerchant.geidea.net/hpp/checkout/?session-1',
+      returnUrl: 'https://api.jazla.test/v1/webhooks/payments/geidea/return/o-1',
+    );
+
+    test('matches by scheme, host and path; the query Geidea adds is ignored and never read', () {
+      final back = '${geidea.returnUrl}?orderId=g-1&responseCode=000&sessionId=session-1';
+      expect(isReturnUrl(back, geidea.returnUrl), isTrue);
+      expect(isReturnUrl('http://api.jazla.test/v1/webhooks/payments/geidea/return/o-1', geidea.returnUrl), isFalse);
+      expect(isReturnUrl('https://evil.test/v1/webhooks/payments/geidea/return/o-1', geidea.returnUrl), isFalse);
+      expect(isReturnUrl('https://api.jazla.test/v1/webhooks/payments/geidea/return/o-2', geidea.returnUrl), isFalse);
+      expect(isReturnUrl(geidea.redirectUrl, geidea.returnUrl), isFalse);
+    });
+
+    test('a POST return seen only as a page start ends the step once, even if both hooks fire', () {
+      var done = false;
+      var returned = 0;
+      // The hosted page's guard: the first hook to see the return ends the step.
+      void back() {
+        if (done) return;
+        done = true;
+        returned++;
+      }
+
+      final back1 = '${geidea.returnUrl}?responseCode=000';
+      expect(hostedPageStarted('https://www.ksamerchant.geidea.net/hpp/3ds', geidea, back), isFalse);
+      expect(returned, 0);
+      expect(hostedPageStarted(back1, geidea, back), isTrue);
+      expect(hostedNavigation(back1, geidea, back), NavigationDecision.prevent);
+      expect(hostedPageStarted(back1, geidea, back), isTrue);
+      expect(returned, 1);
+    });
+  });
 }

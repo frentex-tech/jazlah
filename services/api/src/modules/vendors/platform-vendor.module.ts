@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AuditModule } from '@infra/audit/audit.module';
+import { PlatformVendorIdentity } from './application/platform-vendor-identity.service';
 import { CreatePlatformVendorUseCase } from './application/create-platform-vendor.use-case';
 import { VENDOR_COMMISSION_HISTORY } from './domain/ports/vendor-commission-history.port';
 import { VENDOR_REPOSITORY } from './domain/ports/vendor.repository.port';
@@ -17,6 +18,7 @@ import { PrismaVendorRepository } from './infrastructure/prisma-vendor.repositor
   imports: [AuditModule],
   providers: [
     CreatePlatformVendorUseCase,
+    PlatformVendorIdentity,
     { provide: VENDOR_REPOSITORY, useClass: PrismaVendorRepository },
     {
       provide: VENDOR_COMMISSION_HISTORY,
@@ -25,6 +27,7 @@ import { PrismaVendorRepository } from './infrastructure/prisma-vendor.repositor
   ],
   exports: [
     CreatePlatformVendorUseCase,
+    PlatformVendorIdentity,
     VENDOR_REPOSITORY,
     VENDOR_COMMISSION_HISTORY,
   ],

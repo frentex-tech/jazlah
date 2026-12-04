@@ -10,4 +10,5 @@ export const MEDIA_CHECK_FAILURE_REASONS = [
   'TOO_LARGE',
   'TYPE_NOT_ALLOWED',
   'CONTENT_TYPE_MISMATCH',
+  'DURATION_NOT_ALLOWED',
 ] as const satisfies readonly MediaRejectionReason[];

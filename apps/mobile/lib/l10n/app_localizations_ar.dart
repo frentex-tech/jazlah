@@ -1708,6 +1708,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String get payOrderGone => 'هذا الطلب لم يعد متاحًا.';
 
   @override
+  String get payNow => 'ادفع الحين';
+
+  @override
+  String payTimeLeft(String time) {
+    return 'باقي $time عشان تكمّل الدفع، بعدها ينلغي الطلب.';
+  }
+
+  @override
+  String get payConfirming => 'لسّا نتأكد من دفعتك، تحقق مرة ثانية بعد شوي.';
+
+  @override
+  String get payNoPage => 'ما قدرنا نفتح صفحة الدفع، جرّب مرة ثانية.';
+
+  @override
+  String get payInProgressOther => 'عندك دفعة مفتوحة بطريقة ثانية، كمّلها أو انتظر لين تنتهي.';
+
+  @override
+  String get payOrderAgain => 'اطلب من جديد';
+
+  @override
   String get ordersAll => 'الكل';
 
   @override

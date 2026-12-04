@@ -40,6 +40,9 @@ const _$RequestAdminUploadDtoPurposeEnumEnumMap = {
       'catalog.product-image',
   RequestAdminUploadDtoPurposeEnum.catalogPeriodCategoryImage:
       'catalog.category-image',
+  RequestAdminUploadDtoPurposeEnum.freshnessPeriodMedia: 'freshness.media',
+  RequestAdminUploadDtoPurposeEnum.freshnessPeriodVetStamp:
+      'freshness.vet-stamp',
   RequestAdminUploadDtoPurposeEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
 };

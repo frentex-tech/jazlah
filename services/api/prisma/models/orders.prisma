@@ -60,6 +60,9 @@ enum OrderActorType {
 /// so later changes to the product, the address or the store never change it. Money in
 /// halalas, VAT included; sums are BigInt (a whole-animal order may pass 2^31).
 model Order {
+  slaughteredAt DateTime? @map("slaughtered_at") @db.Timestamptz(3)
+  freshnessRecord FreshnessRecord?
+  shipments Shipment[]
   id                    String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   /// `JZ-YYMMDD-NNNN`: the Riyadh day it was placed and that day's sequence.
   number                String
