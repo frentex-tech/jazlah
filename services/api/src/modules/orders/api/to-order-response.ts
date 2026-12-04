@@ -20,6 +20,8 @@ export function toOrderResponse(
 ): OrderResponseDto {
   return {
     id: order.id,
+    slaughteredAt: order.slaughteredAt ?? null,
+    freshness: null,
     number: order.number,
     status: order.status,
     orderType: order.orderType,

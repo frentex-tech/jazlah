@@ -14,6 +14,7 @@ import { OrderStatusChangedEvent } from '../domain/events/order-status-changed.e
 import type { Order } from '../domain/order.type';
 import type { OrderStatus } from '../domain/order-status.type';
 import type { OrderTransitionActor } from '../domain/order-transition-actor.type';
+import { slaughterTimeFor } from '../domain/slaughter-time-for';
 import { ORDER_AUDIT } from '../domain/order-audit-actions.constants';
 import { orderTransitionRuleFor } from '../domain/order-state-machine';
 import {
@@ -56,6 +57,7 @@ export class TransitionOrderUseCase {
     to: OrderStatus,
     actor: OrderTransitionActor,
     note: string | null = null,
+    slaughteredAt?: Date,
   ): Promise<Order> {
     return this.transactions.run(async () => {
       const order = await this.orders.lockForWrite(
@@ -86,6 +88,12 @@ export class TransitionOrderUseCase {
         });
       }
 
+      const slaughterTime = slaughterTimeFor(
+        order,
+        to,
+        slaughteredAt,
+        this.clock.now(),
+      );
       const at = this.nextTimestamp(order);
       if (rule.releaseCapacity) {
         await this.capacity.release({
@@ -102,8 +110,9 @@ export class TransitionOrderUseCase {
         actorId: actor.id,
         note,
         at,
+        slaughteredAt: slaughterTime,
       });
-      if (actor.type === 'admin') {
+      if (actor.type === 'admin' || actor.type === 'vendor') {
         await this.audit.write({
           actorId: actor.id,
           ...ORDER_AUDIT.statusTransitioned,

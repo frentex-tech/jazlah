@@ -20,6 +20,7 @@ export class InMemoryMediaClient {
         status: 'pending',
         sizeBytes: null,
         detectedContentType: null,
+        durationMs: null,
         originalFileName: null,
         ownerId: null,
         bucket: null,

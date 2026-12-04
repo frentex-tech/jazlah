@@ -18,3 +18,6 @@ One line per building block: name, path, purpose; the detail is in that file's d
 - **PAY-API-1 order use cases** — `src/modules/orders/application/expire-order.use-case.ts`, `src/modules/orders/application/expire-orders-for-day.use-case.ts`, `src/modules/orders/application/read-expired-capacity.use-case.ts`, `src/modules/orders/application/ensure-payment-session.use-case.ts`, `src/modules/orders/application/reconcile-order-payment.use-case.ts`, `src/modules/orders/application/retry-order-payment.use-case.ts` — order expiry, capacity adjustments, provider sessions and status checks, and payment retries.
 
 - **Delivery composition** — `src/modules/orders/application/lock-order.use-case.ts`, `src/modules/orders/application/reschedule-order.use-case.ts`, `src/modules/orders/domain/ports/order-transition-effect.port.ts` — order-first locking, date/capacity movement, and a database-only synchronous status effect (shipment insertion is atomic with ready).
+
+- **OrderOperationsModule** — `src/modules/orders/order-operations.module.ts` — appended vendor/platform-admin actions composed through the existing TransitionOrderUseCase; scoped under the order lock.
+- **Order production rules** — `src/modules/orders/domain/slaughter-time-for.ts` — required carcass slaughter time, validated under the root lock on every path to preparing.

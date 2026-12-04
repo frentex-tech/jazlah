@@ -7,6 +7,7 @@ import 'package:jazla_api/src/model/order_refund_response_dto.dart';
 import 'package:jazla_api/src/model/order_status.dart';
 import 'package:jazla_api/src/model/order_type.dart';
 import 'package:jazla_api/src/model/pickup_point_response_dto.dart';
+import 'package:jazla_api/src/model/freshness_response_dto.dart';
 import 'package:jazla_api/src/model/order_payment_summary_response_dto.dart';
 import 'package:jazla_api/src/model/payment_method.dart';
 import 'package:jazla_api/src/model/time_window_dto.dart';
@@ -30,6 +31,10 @@ part 'order_response_dto.g.dart';
 class OrderResponseDto {
   /// Returns a new [OrderResponseDto] instance.
   OrderResponseDto({
+
+     this.freshness,
+
+     this.slaughteredAt,
 
     required  this.id,
 
@@ -85,6 +90,32 @@ class OrderResponseDto {
 
     required  this.allowedTransitions,
   });
+
+      /// Optional freshness proof with private media links; included on authorized customer detail. Null without a record.
+  @JsonKey(
+    
+    name: r'freshness',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final FreshnessResponseDto? freshness;
+
+
+
+      /// Recorded slaughter time (UTC), null before it is supplied.
+  @JsonKey(
+    
+    name: r'slaughteredAt',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final DateTime? slaughteredAt;
+
+
 
       /// The order (UUID).
   @JsonKey(
@@ -445,6 +476,8 @@ class OrderResponseDto {
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is OrderResponseDto &&
+      other.freshness == freshness &&
+      other.slaughteredAt == slaughteredAt &&
       other.id == id &&
       other.number == number &&
       other.status == status &&
@@ -475,6 +508,8 @@ class OrderResponseDto {
 
     @override
     int get hashCode =>
+        (freshness == null ? 0 : freshness.hashCode) +
+        (slaughteredAt == null ? 0 : slaughteredAt.hashCode) +
         id.hashCode +
         number.hashCode +
         status.hashCode +

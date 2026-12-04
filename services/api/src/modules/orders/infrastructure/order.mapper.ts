@@ -25,6 +25,7 @@ export const OrderMapper = {
       vendor: ORDER_VENDOR_SNAPSHOT_SCHEMA.parse(row.vendorSnapshot),
       commissionBasisPoints: row.commissionBasisPoints,
       status: row.status,
+      slaughteredAt: row.slaughteredAt,
       expiresAt: row.expiresAt,
       savedAddressId: row.savedAddressId,
       cancelReason: row.cancelReason,

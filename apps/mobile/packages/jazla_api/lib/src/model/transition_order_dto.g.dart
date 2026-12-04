@@ -10,6 +10,10 @@ TransitionOrderDto _$TransitionOrderDtoFromJson(Map<String, dynamic> json) =>
     $checkedCreate('TransitionOrderDto', json, ($checkedConvert) {
       $checkKeys(json, requiredKeys: const ['to']);
       final val = TransitionOrderDto(
+        slaughteredAt: $checkedConvert(
+          'slaughteredAt',
+          (v) => v == null ? null : DateTime.parse(v as String),
+        ),
         to: $checkedConvert(
           'to',
           (v) => $enumDecode(
@@ -25,6 +29,7 @@ TransitionOrderDto _$TransitionOrderDtoFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$TransitionOrderDtoToJson(TransitionOrderDto instance) =>
     <String, dynamic>{
+      'slaughteredAt': ?instance.slaughteredAt?.toIso8601String(),
       'to': _$OrderStatusEnumMap[instance.to]!,
       'note': ?instance.note,
     };

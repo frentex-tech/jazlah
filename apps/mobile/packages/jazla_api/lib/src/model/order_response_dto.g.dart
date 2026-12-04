@@ -42,6 +42,16 @@ OrderResponseDto _$OrderResponseDtoFromJson(
     ],
   );
   final val = OrderResponseDto(
+    freshness: $checkedConvert(
+      'freshness',
+      (v) => v == null
+          ? null
+          : FreshnessResponseDto.fromJson(v as Map<String, dynamic>),
+    ),
+    slaughteredAt: $checkedConvert(
+      'slaughteredAt',
+      (v) => v == null ? null : DateTime.parse(v as String),
+    ),
     id: $checkedConvert('id', (v) => v as String),
     number: $checkedConvert('number', (v) => v as String),
     status: $checkedConvert(
@@ -164,6 +174,8 @@ OrderResponseDto _$OrderResponseDtoFromJson(
 
 Map<String, dynamic> _$OrderResponseDtoToJson(OrderResponseDto instance) =>
     <String, dynamic>{
+      'freshness': ?instance.freshness?.toJson(),
+      'slaughteredAt': ?instance.slaughteredAt?.toIso8601String(),
       'id': instance.id,
       'number': instance.number,
       'status': _$OrderStatusEnumMap[instance.status]!,

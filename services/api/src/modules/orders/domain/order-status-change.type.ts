@@ -10,4 +10,5 @@ export type OrderStatusChange = Readonly<{
   actorId: string | null;
   note: string | null;
   at: Date;
+  slaughteredAt?: Date;
 }>;

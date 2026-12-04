@@ -1,3 +1,5 @@
+import type { UploadPurpose } from './upload-purpose.type';
+import { isoBmffVideo } from './iso-bmff-video.fake';
 import type { MediaConfig } from '@config/media-config.type';
 import type { StorageConfig } from '@config/storage-config.type';
 import { AppError } from '@common/errors/app-error';
@@ -95,11 +97,7 @@ async function uploaded(
   context: Context,
   bytes: Uint8Array,
   options: {
-    purpose?:
-      | 'catalog.product-image'
-      | 'stories.media'
-      | 'vendor.document'
-      | 'vendor.logo';
+    purpose?: UploadPurpose;
     contentType?: string;
     ownerId?: string;
   } = {},
@@ -1067,6 +1065,129 @@ describe('MediaService', () => {
       await expect(
         context.service.removeExpiredUploads(controller.signal),
       ).rejects.toThrow('shutting down');
+    });
+  });
+  describe('freshness proof uploads', () => {
+    it.each(['isom', 'qt  '])(
+      'confirms a private verified 30s video (%s)',
+      async (brand) => {
+        const context = setup();
+        const bytes = isoBmffVideo(30_000, { brand });
+        const { mediaId } = await uploaded(context, bytes, {
+          purpose: 'freshness.media',
+          contentType: brand === 'isom' ? 'video/mp4' : 'video/quicktime',
+          ownerId: 'vendor-staff',
+        });
+        const confirmed = await context.service.confirmUpload(mediaId);
+        expect(confirmed).toMatchObject({
+          visibility: 'private',
+          status: 'ready',
+          durationMs: 30_000,
+        });
+        expect(context.client.rows.get(mediaId)).toMatchObject({
+          durationMs: 30_000,
+          bucket: 'example-private',
+        });
+      },
+    );
+    it.each([31_000, 30_000.1])(
+      'rejects a video over 30 seconds (%sms), deletes it and remembers the rejection',
+      async (duration) => {
+        const context = setup();
+        const bytes = isoBmffVideo(duration, { timescale: 10_000 });
+        const { mediaId } = await uploaded(context, bytes, {
+          purpose: 'freshness.media',
+          contentType: 'video/mp4',
+        });
+        expect(
+          (await errorOf(context.service.confirmUpload(mediaId))).details,
+        ).toEqual({ reason: 'DURATION_NOT_ALLOWED' });
+        expect(context.storage.objectLocations()).toEqual([]);
+        expect(context.client.rows.get(mediaId)).toMatchObject({
+          status: 'rejected',
+          rejectionReason: 'DURATION_NOT_ALLOWED',
+        });
+        expect(
+          (await errorOf(context.service.confirmUpload(mediaId))).details,
+        ).toEqual({ reason: 'DURATION_NOT_ALLOWED' });
+      },
+    );
+    it('rejects unknown duration and keeps the existing stories behavior unchanged', async () => {
+      const context = setup();
+      const bytes = file(ftyp('isom'));
+      const freshness = await uploaded(context, bytes, {
+        purpose: 'freshness.media',
+        contentType: 'video/mp4',
+      });
+      expect(
+        (await errorOf(context.service.confirmUpload(freshness.mediaId)))
+          .details,
+      ).toEqual({ reason: 'DURATION_NOT_ALLOWED' });
+      const story = await uploaded(context, bytes, {
+        purpose: 'stories.media',
+        contentType: 'video/mp4',
+      });
+      expect(await context.service.confirmUpload(story.mediaId)).toMatchObject({
+        status: 'ready',
+        visibility: 'public',
+        durationMs: null,
+      });
+    });
+    it('enforces the 30MiB video limit both in the storage ticket and during confirmation', async () => {
+      const context = setup();
+      const ticket = await context.service.requestUpload({
+        purpose: 'freshness.media',
+        contentType: 'video/mp4',
+      });
+      const tooLarge = new Uint8Array(30 * MEGABYTE + 1);
+      tooLarge.set(isoBmffVideo(1000));
+      expect(
+        context.storage.upload(ticket, {
+          bytes: tooLarge,
+          contentType: 'video/mp4',
+        }),
+      ).toEqual({ accepted: false, code: 'EntityTooLarge' });
+      expect(
+        context.storage.upload(ticket, {
+          bytes: tooLarge.subarray(0, 30 * MEGABYTE),
+          contentType: 'video/mp4',
+        }),
+      ).toEqual({ accepted: true });
+      context.storage.putObject(
+        { bucket: 'example-private', key: String(ticket.fields.key) },
+        tooLarge,
+        'video/mp4',
+      );
+      expect(
+        (await errorOf(context.service.confirmUpload(ticket.mediaId))).details,
+      ).toEqual({ reason: 'TOO_LARGE' });
+    });
+    it('accepts private photos and private vet stamps without video metadata', async () => {
+      const context = setup();
+      for (const purpose of [
+        'freshness.media',
+        'freshness.vet-stamp',
+      ] as const) {
+        const { mediaId } = await uploaded(context, file(JPEG), { purpose });
+        expect(await context.service.confirmUpload(mediaId)).toMatchObject({
+          visibility: 'private',
+          status: 'ready',
+          durationMs: null,
+        });
+      }
+    });
+    it('never allows video in a vet stamp', async () => {
+      const context = setup();
+      expect(
+        (
+          await errorOf(
+            context.service.requestUpload({
+              purpose: 'freshness.vet-stamp',
+              contentType: 'video/mp4',
+            }),
+          )
+        ).code,
+      ).toBe(ErrorCode.MEDIA_CONTENT_TYPE_NOT_ALLOWED);
     });
   });
 });

@@ -27,6 +27,8 @@ import type { UploadPurpose } from './upload-purpose.type';
 import type { UploadPurposePolicy } from './upload-purpose-policy.type';
 import { UPLOAD_PURPOSES } from './upload-purposes.constants';
 import type { UploadTicket } from './upload-ticket.type';
+import { IsoBmffDurationReader } from './iso-bmff-duration.reader';
+import { VIDEO_INSPECTION } from './video-inspection.constants';
 
 /**
  * Tracks uploaded files, from the upload request until they are ready or rejected
@@ -178,6 +180,7 @@ export class MediaService {
             objectKey: copy.key,
             sizeBytes: verdict.sizeBytes,
             detectedContentType: verdict.contentType,
+            durationMs: verdict.durationMs,
             confirmedAt: new Date(),
           },
         }),
@@ -466,7 +469,11 @@ export class MediaService {
     policy: UploadPurposePolicy,
   ): Promise<
     | Readonly<{ reason: MediaRejectionReason }>
-    | Readonly<{ sizeBytes: number; contentType: string }>
+    | Readonly<{
+        sizeBytes: number;
+        contentType: string;
+        durationMs: number | null;
+      }>
   > {
     const metadata = await this.storage.getObjectMetadata(location);
     if (metadata === null) {
@@ -493,7 +500,26 @@ export class MediaService {
     if (metadata.contentType !== detected) {
       return { reason: 'CONTENT_TYPE_MISMATCH' };
     }
-    return { sizeBytes: metadata.sizeBytes, contentType: detected };
+    let durationMs: number | null = null;
+    if (
+      policy.maxVideoDurationMs !== undefined &&
+      detected.startsWith('video/')
+    ) {
+      // ASSUMPTION: freshness video metadata must be fast-start and complete within
+      // the first 1 MiB. Unsupported/unknown duration is rejected rather than trusted.
+      const prefix = await this.storage.readObjectStart(
+        location,
+        VIDEO_INSPECTION.maxPrefixBytes,
+      );
+      if (prefix === null) return { reason: 'OBJECT_MISSING' };
+      durationMs = new IsoBmffDurationReader(
+        prefix,
+        metadata.sizeBytes,
+      ).durationMs();
+      if (durationMs === null || durationMs > policy.maxVideoDurationMs)
+        return { reason: 'DURATION_NOT_ALLOWED' };
+    }
+    return { sizeBytes: metadata.sizeBytes, contentType: detected, durationMs };
   }
 
   /** The filter that keeps the cleanup to its scope: nothing in production. */
@@ -579,6 +605,7 @@ export class MediaService {
       status: row.status,
       sizeBytes: row.sizeBytes,
       contentType: row.detectedContentType,
+      durationMs: row.durationMs ?? null,
       originalFileName: row.originalFileName,
       ownerId: row.ownerId,
       rejectionReason: row.rejectionReason,
