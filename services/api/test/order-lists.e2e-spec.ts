@@ -1,6 +1,9 @@
 import type { INestApplication } from '@nestjs/common';
 import type { App } from 'supertest/types';
 import type { ErrorResponseBody } from '@common/filters/error-response-body.interface';
+import { CLOCK } from '@common/time/clock.port';
+import { FixedClock } from '@common/time/fixed-clock.fake';
+import { RiyadhCalendar } from '@common/time/riyadh-calendar';
 import { PrismaService } from '@infra/database/prisma.service';
 import type {
   OrderPaymentMethod,
@@ -58,8 +61,13 @@ describe('Order lists and detail (e2e)', () => {
   let options: CatalogOptions;
   let productId: string;
   let sizeId: string;
-  const tag = Date.now().toString(36).toUpperCase();
-  const base = Date.UTC(2026, 10, 20, 8, 0, 0);
+  const now = new Date();
+  const tag = now.getTime().toString(36).toUpperCase();
+  const checkoutDay = RiyadhCalendar.dateOf(now);
+  // Checkout chooses today or a future day. Both fixture days predate that window.
+  const filteredDay = RiyadhCalendar.addDays(checkoutDay, -1);
+  const defaultDay = RiyadhCalendar.addDays(checkoutDay, -2);
+  const base = RiyadhCalendar.startOf(defaultDay).getTime();
   /** Order numbers by name, and the ids saved. */
   const ids = new Map<string, string>();
   let counter = 0;
@@ -71,6 +79,7 @@ describe('Order lists and detail (e2e)', () => {
       overrides: [
         { provide: SMS_PORTS, useValue: [sms] },
         { provide: STORAGE_PORT, useValue: storage },
+        { provide: CLOCK, useValue: new FixedClock(now) },
       ],
     });
     prisma = app.get(PrismaService);
@@ -96,7 +105,7 @@ describe('Order lists and detail (e2e)', () => {
     await save('a3', customerA, vendorA, 'delivered', 3, { method: 'mada' });
     await save('a4', customerA, vendorA, 'cancelled', 4, {
       method: 'cod',
-      date: '2026-12-03',
+      date: filteredDay,
     });
     await save('a5', customerA, vendorA, 'preparing', 5, { method: 'cod' });
     await save('a6', customerA, vendorA, 'new', 5, { method: 'cod' });
@@ -162,7 +171,7 @@ describe('Order lists and detail (e2e)', () => {
         status,
         orderType: 'ready_meat',
         fulfilmentMethod: 'pickup',
-        fulfilmentDate: new Date(`${options.date ?? '2026-12-01'}T00:00:00Z`),
+        fulfilmentDate: new Date(`${options.date ?? defaultDay}T00:00:00Z`),
         paymentMethod: options.method,
         subtotalHalalas: 97_000n,
         vatHalalas: 12_652n,
@@ -485,7 +494,7 @@ describe('Order lists and detail (e2e)', () => {
         'a2',
         'a3',
       ]);
-      expect(await list({ fulfilmentDate: '2026-12-03' })).toEqual(['a4']);
+      expect(await list({ fulfilmentDate: filteredDay })).toEqual(['a4']);
       expect(await list({ q: numberOf('a3').toLowerCase() })).toEqual(['a3']);
       expect(await list({ q: 'sara' })).toEqual(['b1']);
       expect(await list({ q: '0009902' })).toEqual(['b1']);
