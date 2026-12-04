@@ -67,6 +67,7 @@ describe('Vendor order actions and freshness (e2e)', () => {
   let catalog: CatalogJourney;
   let checkout: CheckoutSteps;
   let storage: FakeStorageProvider;
+  let sms: FakeSmsProvider;
   let admin: TestUser;
   let owner: TestUser;
   let otherOwner: TestUser;
@@ -79,7 +80,7 @@ describe('Vendor order actions and freshness (e2e)', () => {
   const extraMediaIds: string[] = [];
 
   beforeAll(async () => {
-    const sms = new FakeSmsProvider();
+    sms = new FakeSmsProvider();
     storage = new FakeStorageProvider();
     app = await createHttpApp({
       overrides: [
@@ -633,6 +634,7 @@ describe('Vendor order actions and freshness (e2e)', () => {
       await prisma.otpChallenge.deleteMany({
         where: { phone: owner.phone, audience: 'vendor' },
       });
+      sms.sent.length = 0;
       const moved = await vendors.signIn(owner.phone, 'vendor');
       expect(moved.userId).toBe(owner.userId);
       await action(order.id, 'accept', moved).expect(200);
