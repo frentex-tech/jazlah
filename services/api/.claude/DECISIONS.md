@@ -631,3 +631,5 @@ Built by the coordinating session on the project owner's word of 2026-11-29 (Ker
 - ASSUMPTION (VOP-API-1): OrderOperationsModule is appended separately in AppModule, preserving existing Swagger path traversal while exposing the new operations. Freshness is a CRUD module (no money/state machine); its own rows commit with order-scoped authorization, audit and realtime after commit.
 
 - ASSUMPTION (VOP-API-1): vendor status transitions are audited in the same transaction as their history, like admin transitions. Proof and stamp IDs must be distinct because they use different upload purposes.
+
+- Review decision (VOP-API-1): freshness requires both the original uploader and the organisation captured at upload time. Admin uploads capture the platform vendor. Existing unbound uploads must be uploaded again. Generic transitions apply the same locked COD confirmation rule as the named action.

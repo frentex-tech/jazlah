@@ -17,6 +17,8 @@ import type { AuthenticatedUser } from '@common/auth/authenticated-user.type';
 import { ApiErrorResponses } from '@common/decorators/api-error-responses.decorator';
 import { ADMIN_AUTH_ERRORS } from '@common/decorators/admin-auth-errors.constants';
 import { BEARER_AUTH_SCHEME } from '@common/decorators/bearer-auth.constants';
+import { AppError } from '@common/errors/app-error';
+import { PlatformVendorIdentity } from '@modules/vendors';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
 import { IdParamDto } from '@common/dto/id-param.dto';
 import { ErrorCode } from '@common/errors/error-code.enum';
@@ -41,7 +43,10 @@ import { toUploadTicketResponse } from '../to-upload-ticket-response';
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @Controller('admin/media')
 export class AdminMediaController {
-  constructor(private readonly media: MediaService) {}
+  constructor(
+    private readonly media: MediaService,
+    private readonly vendors: PlatformVendorIdentity,
+  ) {}
 
   @Post('uploads')
   @RateLimit(MEDIA_RATE_LIMITS.address)
@@ -72,12 +77,22 @@ export class AdminMediaController {
     @CurrentUser() user: AuthenticatedUser,
     @Body() body: RequestAdminUploadDto,
   ): Promise<UploadTicketResponseDto> {
+    let organisationId: string | undefined;
+    if (
+      body.purpose === 'freshness.media' ||
+      body.purpose === 'freshness.vet-stamp'
+    ) {
+      organisationId = (await this.vendors.platformVendorId()) ?? undefined;
+      if (organisationId === undefined)
+        throw new AppError(ErrorCode.VALIDATION_FAILED);
+    }
     return toUploadTicketResponse(
       await this.media.requestUpload({
         purpose: body.purpose,
         contentType: body.contentType,
         fileName: body.fileName,
         ownerId: user.userId,
+        organisationId,
       }),
     );
   }

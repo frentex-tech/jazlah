@@ -3,6 +3,7 @@ import { provideWorkers } from '@infra/queue/provide-workers';
 import { QueueRegistrationModule } from '@infra/queue/queue-registration.module';
 import { QUEUE_NAMES } from '@infra/queue/queue-names.constants';
 import { RateLimitModule } from '@infra/rate-limit/rate-limit.module';
+import { PlatformVendorModule } from '@modules/vendors';
 import { StorageModule } from '@integrations/storage';
 import { AdminMediaController } from './controllers/admin.controller';
 import { CustomerMediaController } from './controllers/customer.controller';
@@ -20,6 +21,7 @@ import { MediaService } from './media.service';
 @Module({
   imports: [
     StorageModule,
+    PlatformVendorModule,
     // RateLimiter, for the per-user upload limit (MEDIA_RATE_LIMITS.owner).
     RateLimitModule,
     QueueRegistrationModule.register({ name: QUEUE_NAMES.mediaCleanup }),

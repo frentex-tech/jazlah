@@ -186,14 +186,10 @@ describe('Vendor order actions and freshness (e2e)', () => {
     label: string,
     method: 'delivery' | 'pickup' = 'delivery',
     platform = false,
+    selectedProductId = platform ? platformProductId : productId,
   ): Promise<{ user: TestUser; order: OrderBody }> {
     const user = await checkout.namedCustomer(`vop108-${label}`);
-    await checkout.addToCart(
-      user,
-      platform ? platformProductId : productId,
-      options,
-      1,
-    );
+    await checkout.addToCart(user, selectedProductId, options, 1);
     await checkout.chooseFulfilment(
       user,
       method,
@@ -286,6 +282,64 @@ describe('Vendor order actions and freshness (e2e)', () => {
     expect(
       await prisma.orderStatusHistory.count({
         where: { orderId: order.id, toStatus: 'confirmed' },
+      }),
+    ).toBe(1);
+  });
+
+  it('rejects generic non-COD confirmation and preserves vendor COD rejection', async () => {
+    const { order } = await place('generic-non-cod');
+    await prisma.order.update({
+      where: { id: order.id },
+      data: { paymentMethod: 'card' },
+    });
+    const generic = (id: string, body: object) =>
+      vendors.http
+        .post(`/v1/vendor/orders/${id}/transition`)
+        .set(...bearer(owner))
+        .send(body);
+    const denied = await generic(order.id, { to: 'confirmed' }).expect(409);
+    expect(denied.body).toMatchObject({ code: 'ORDER_TRANSITION_NOT_ALLOWED' });
+    const named = await action(order.id, 'accept').expect(409);
+    expect(named.body).toMatchObject({ code: 'ORDER_TRANSITION_NOT_ALLOWED' });
+    expect(
+      await prisma.order.findUnique({ where: { id: order.id } }),
+    ).toMatchObject({ status: 'new' });
+
+    const cod = await place('generic-cod-reject');
+    await generic(cod.order.id, { to: 'cancelled' }).expect(400);
+    const note = 'Vendor cannot fulfil the order';
+    const cancelled = await generic(cod.order.id, {
+      to: 'cancelled',
+      note,
+    }).expect(200);
+    expect(cancelled.body).toMatchObject({ status: 'cancelled' });
+    expect(
+      await prisma.orderStatusHistory.findFirst({
+        where: { orderId: cod.order.id, toStatus: 'cancelled' },
+      }),
+    ).toMatchObject({ note });
+  });
+
+  it('serializes concurrent mark-ready requests and creates exactly one shipment', async () => {
+    const { order } = await preparing('double-ready');
+    const lock = await holdRowLock(prisma, 'orders', order.id);
+    const first = sent(action(order.id, 'mark-ready'));
+    const second = sent(action(order.id, 'mark-ready'));
+    try {
+      await lock.waitForWaiters(2);
+    } finally {
+      await lock.release();
+    }
+    const responses = await Promise.all([first.response, second.response]);
+    expect(responses.map((response) => response.status).sort()).toEqual([
+      200, 409,
+    ]);
+    expect(await prisma.shipment.count({ where: { orderId: order.id } })).toBe(
+      1,
+    );
+    expect(
+      await prisma.orderStatusHistory.count({
+        where: { orderId: order.id, toStatus: 'ready' },
       }),
     ).toBe(1);
   });
@@ -438,9 +492,21 @@ describe('Vendor order actions and freshness (e2e)', () => {
     await action(order.id, 'start-preparing', admin, 'admin', {
       slaughteredAt: SLAUGHTERED,
     }).expect(200);
+    const photo = await vendors.uploadedFile(
+      admin,
+      'admin',
+      'freshness.media',
+      'png',
+    );
+    expect(
+      await prisma.media.findUnique({ where: { id: photo } }),
+    ).toMatchObject({
+      ownerId: admin.userId,
+      organisationId: platformVendorId,
+    });
     await saveFreshness(
       order.id,
-      { slaughteredAt: SLAUGHTERED, mediaIds: [], vetName: 'طبيب جزلة' },
+      { slaughteredAt: SLAUGHTERED, mediaIds: [photo], vetName: 'طبيب جزلة' },
       admin,
       'admin',
     ).expect(200);
@@ -528,6 +594,62 @@ describe('Vendor order actions and freshness (e2e)', () => {
       slaughteredAt: '2026-11-02T08:00:00.000Z',
       mediaIds: [photo],
     }).expect(409);
+  });
+
+  it('rejects proof uploaded before the same staff member moved to another vendor', async () => {
+    const access = await prisma.userAccess.findUniqueOrThrow({
+      where: { userId_audience: { userId: owner.userId, audience: 'vendor' } },
+    });
+    const destination = await prisma.userAccess.findUniqueOrThrow({
+      where: {
+        userId_audience: { userId: otherOwner.userId, audience: 'vendor' },
+      },
+    });
+    const photo = await vendors.uploadedFile(
+      owner,
+      'vendor',
+      'freshness.media',
+      'png',
+    );
+    expect(
+      await prisma.media.findUnique({ where: { id: photo } }),
+    ).toMatchObject({
+      ownerId: owner.userId,
+      organisationId: access.organisationId,
+    });
+    const otherProductId = await catalog.published(otherOwner, admin, options);
+    const { order } = await place(
+      'staff-moved',
+      'delivery',
+      false,
+      otherProductId,
+    );
+    await prisma.userAccess.update({
+      where: { id: access.id },
+      data: { organisationId: destination.organisationId },
+    });
+    try {
+      const moved = await vendors.signIn(owner.phone, 'vendor');
+      expect(moved.userId).toBe(owner.userId);
+      await action(order.id, 'accept', moved).expect(200);
+      await action(order.id, 'start-preparing', moved, 'vendor', {
+        slaughteredAt: SLAUGHTERED,
+      }).expect(200);
+      const rejected = await saveFreshness(
+        order.id,
+        {
+          slaughteredAt: SLAUGHTERED,
+          mediaIds: [photo],
+        },
+        moved,
+      ).expect(404);
+      expect(rejected.body).toMatchObject({ code: 'MEDIA_NOT_FOUND' });
+    } finally {
+      await prisma.userAccess.update({
+        where: { id: access.id },
+        data: { organisationId: access.organisationId },
+      });
+    }
   });
 
   it('validates freshness timestamps, duplicate IDs and text lengths', async () => {

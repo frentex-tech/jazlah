@@ -8,6 +8,7 @@ export function validateFreshnessFiles(
   mediaIds: readonly string[],
   vetStampMediaId: string | undefined,
   ownerId: string,
+  organisationId: string,
 ): void {
   if (vetStampMediaId !== undefined && mediaIds.includes(vetStampMediaId))
     throw new AppError(ErrorCode.BAD_REQUEST);
@@ -17,7 +18,11 @@ export function validateFreshnessFiles(
   ];
   for (const id of ids) {
     const file = files.find((candidate) => candidate.id === id);
-    if (file === undefined || file.ownerId !== ownerId)
+    if (
+      file === undefined ||
+      file.ownerId !== ownerId ||
+      file.organisationId !== organisationId
+    )
       throw new AppError(ErrorCode.MEDIA_NOT_FOUND);
     if (file.status !== 'ready') throw new AppError(ErrorCode.MEDIA_NOT_READY);
     const stamp = id === vetStampMediaId;

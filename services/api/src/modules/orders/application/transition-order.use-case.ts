@@ -73,7 +73,12 @@ export class TransitionOrderUseCase {
         order.fulfilment,
         actor.type,
       );
-      if (rule === null) {
+      if (
+        rule === null ||
+        (order.status === 'new' &&
+          to === 'confirmed' &&
+          order.paymentMethod !== 'cod')
+      ) {
         throw new AppError(ErrorCode.ORDER_TRANSITION_NOT_ALLOWED, {
           details: { from: order.status, to },
         });

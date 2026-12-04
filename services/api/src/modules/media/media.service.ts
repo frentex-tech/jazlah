@@ -120,6 +120,7 @@ export class MediaService {
           originalFileName:
             input.fileName == null ? null : sanitizeFileName(input.fileName),
           ownerId: input.ownerId ?? null,
+          organisationId: input.organisationId ?? null,
           expiresAt: confirmBy,
         },
       }),
@@ -608,6 +609,7 @@ export class MediaService {
       durationMs: row.durationMs ?? null,
       originalFileName: row.originalFileName,
       ownerId: row.ownerId,
+      organisationId: row.organisationId,
       rejectionReason: row.rejectionReason,
       createdAt: row.createdAt,
       confirmedAt: row.confirmedAt,

@@ -23,6 +23,7 @@ export class InMemoryMediaClient {
         durationMs: null,
         originalFileName: null,
         ownerId: null,
+        organisationId: null,
         bucket: null,
         objectKey: null,
         stagingKey: null,

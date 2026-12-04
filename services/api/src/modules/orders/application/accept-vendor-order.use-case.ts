@@ -18,7 +18,7 @@ export class AcceptVendorOrderUseCase {
   execute(id: string, actor: OrderOperationsActor): Promise<Order> {
     return this.transactions.run(async () => {
       const order = await this.scope.execute(id, actor);
-      if (order.status !== 'new' || order.paymentMethod !== 'cod')
+      if (order.status !== 'new')
         throw new AppError(ErrorCode.ORDER_TRANSITION_NOT_ALLOWED);
       return this.transition.execute(id, 'confirmed', actor);
     });

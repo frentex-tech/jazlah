@@ -73,6 +73,8 @@ model Media {
   originalFileName    String?               @map("original_file_name")
   /// Nullable: null until authentication exists, and for files the system creates.
   ownerId             String?               @map("owner_id") @db.Uuid
+  /// Vendor organisation captured at upload request time.
+  organisationId      String?               @map("organisation_id") @db.Uuid
   /// Nullable: null unless the status is rejected.
   rejectionReason     MediaRejectionReason? @map("rejection_reason")
   /// The last moment the upload may be confirmed; past it the cleanup job removes it. Always

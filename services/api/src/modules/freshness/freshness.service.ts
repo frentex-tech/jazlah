@@ -74,6 +74,7 @@ export class FreshnessService {
         input.mediaIds,
         input.vetStampMediaId,
         actor.id,
+        order.vendorId,
       );
       const values = {
         slaughteredAt,

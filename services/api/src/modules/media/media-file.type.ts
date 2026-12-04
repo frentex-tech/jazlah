@@ -17,6 +17,7 @@ export type MediaFile = Readonly<{
   durationMs?: number | null;
   originalFileName: string | null;
   ownerId: string | null;
+  organisationId: string | null;
   rejectionReason: MediaRejectionReason | null;
   createdAt: Date;
   confirmedAt: Date | null;

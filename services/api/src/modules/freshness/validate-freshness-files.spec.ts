@@ -4,6 +4,7 @@ import type { MediaFile } from '@modules/media';
 import { validateFreshnessFiles } from './validate-freshness-files';
 
 const OWNER = 'staff-1';
+const ORGANISATION = 'vendor-1';
 function file(overrides: Partial<MediaFile> = {}): MediaFile {
   return {
     id: 'proof',
@@ -14,6 +15,7 @@ function file(overrides: Partial<MediaFile> = {}): MediaFile {
     contentType: 'image/jpeg',
     originalFileName: null,
     ownerId: OWNER,
+    organisationId: ORGANISATION,
     rejectionReason: null,
     createdAt: new Date('2026-12-01T00:00:00Z'),
     confirmedAt: new Date('2026-12-01T00:00:00Z'),
@@ -24,7 +26,7 @@ function file(overrides: Partial<MediaFile> = {}): MediaFile {
 describe('validateFreshnessFiles', () => {
   it('accepts optional empty proof, a confirmed photo and a separate image stamp', () => {
     expect(() =>
-      validateFreshnessFiles([], [], undefined, OWNER),
+      validateFreshnessFiles([], [], undefined, OWNER, ORGANISATION),
     ).not.toThrow();
     expect(() =>
       validateFreshnessFiles(
@@ -32,6 +34,7 @@ describe('validateFreshnessFiles', () => {
         ['proof'],
         'stamp',
         OWNER,
+        ORGANISATION,
       ),
     ).not.toThrow();
   });
@@ -50,26 +53,41 @@ describe('validateFreshnessFiles', () => {
           ['proof'],
           undefined,
           OWNER,
+          ORGANISATION,
         ),
       ).not.toThrow();
     },
   );
   it.each([
     { ownerId: 'foreign' },
+    { organisationId: 'foreign' },
+    { organisationId: null },
     { purpose: 'catalog.product-image' },
     { visibility: 'public' as const },
   ])('hides foreign or unrelated media %j', (overrides) => {
     expect(() =>
-      validateFreshnessFiles([file(overrides)], ['proof'], undefined, OWNER),
+      validateFreshnessFiles(
+        [file(overrides)],
+        ['proof'],
+        undefined,
+        OWNER,
+        ORGANISATION,
+      ),
     ).toThrow(new AppError(ErrorCode.MEDIA_NOT_FOUND));
   });
   it('hides missing files', () =>
     expect(() =>
-      validateFreshnessFiles([], ['missing'], undefined, OWNER),
+      validateFreshnessFiles([], ['missing'], undefined, OWNER, ORGANISATION),
     ).toThrow(new AppError(ErrorCode.MEDIA_NOT_FOUND)));
   it.each(['pending', 'rejected'] as const)('rejects %s files', (status) =>
     expect(() =>
-      validateFreshnessFiles([file({ status })], ['proof'], undefined, OWNER),
+      validateFreshnessFiles(
+        [file({ status })],
+        ['proof'],
+        undefined,
+        OWNER,
+        ORGANISATION,
+      ),
     ).toThrow(new AppError(ErrorCode.MEDIA_NOT_READY)),
   );
   it.each([null, 0, 30 * 1024 * 1024 + 1])(
@@ -81,6 +99,7 @@ describe('validateFreshnessFiles', () => {
           ['proof'],
           undefined,
           OWNER,
+          ORGANISATION,
         ),
       ).toThrow(new AppError(ErrorCode.MEDIA_UPLOAD_REJECTED)),
   );
@@ -93,6 +112,7 @@ describe('validateFreshnessFiles', () => {
           ['proof'],
           undefined,
           OWNER,
+          ORGANISATION,
         ),
       ).toThrow(new AppError(ErrorCode.MEDIA_UPLOAD_REJECTED)),
   );
@@ -110,6 +130,7 @@ describe('validateFreshnessFiles', () => {
         [],
         'stamp',
         OWNER,
+        ORGANISATION,
       ),
     ).toThrow(new AppError(ErrorCode.MEDIA_CONTENT_TYPE_NOT_ALLOWED));
     expect(() =>
@@ -118,6 +139,7 @@ describe('validateFreshnessFiles', () => {
         ['proof'],
         undefined,
         OWNER,
+        ORGANISATION,
       ),
     ).toThrow(new AppError(ErrorCode.MEDIA_CONTENT_TYPE_NOT_ALLOWED));
   });
@@ -134,6 +156,7 @@ describe('validateFreshnessFiles', () => {
         [],
         'stamp',
         OWNER,
+        ORGANISATION,
       ),
     ).toThrow(new AppError(ErrorCode.MEDIA_UPLOAD_REJECTED)));
   it('requires proof and stamp to use distinct purpose-specific files', () => {
@@ -143,6 +166,7 @@ describe('validateFreshnessFiles', () => {
         ['proof'],
         'proof',
         OWNER,
+        ORGANISATION,
       ),
     ).toThrow(new AppError(ErrorCode.BAD_REQUEST));
   });

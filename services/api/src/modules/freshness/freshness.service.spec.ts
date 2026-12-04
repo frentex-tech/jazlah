@@ -52,6 +52,7 @@ function build(overrides: Partial<Order> = {}) {
       sizeBytes: 100,
       contentType: 'image/jpeg',
       ownerId: 'staff-1',
+      organisationId: order.vendorId,
       originalFileName: null,
       rejectionReason: null,
       createdAt: AT,
