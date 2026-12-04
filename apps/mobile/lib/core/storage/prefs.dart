@@ -22,6 +22,9 @@ class Prefs {
   bool get installed => _p.getBool('installed') ?? false;
   Future<void> setInstalled() => _p.setBool('installed', true);
 
+  bool get notificationPermissionRequested => _p.getBool('notifications.permissionRequested') ?? false;
+  Future<void> markNotificationPermissionRequested() => _p.setBool('notifications.permissionRequested', true);
+
   /// Newest first; cleared with the account data.
   List<String> get recentSearches => _p.getStringList('recentSearches') ?? const [];
   Future<void> setRecentSearches(List<String> value) => _p.setStringList('recentSearches', value);
@@ -40,7 +43,11 @@ class Prefs {
   Future<void> clearAccountData({bool keepOnboarding = true}) async {
     for (final key in _p.getKeys().where(
       (k) =>
-          k != 'locale' && k != 'installed' && !k.startsWith('location.') && (!keepOnboarding || k != 'onboardingSeen'),
+          k != 'notifications.permissionRequested' &&
+          k != 'locale' &&
+          k != 'installed' &&
+          !k.startsWith('location.') &&
+          (!keepOnboarding || k != 'onboardingSeen'),
     )) {
       await _p.remove(key);
     }

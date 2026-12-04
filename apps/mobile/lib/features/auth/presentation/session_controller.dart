@@ -37,6 +37,7 @@ class SessionController extends Notifier<SessionStatus> {
     ref.listen(sessionEndedProvider, (_, _) async {
       // Like sign-out: the next person on this phone must not see this account's data (recent searches …).
       try {
+        unawaited(ref.read(deviceRegistrationProvider).unregister(server: false));
         await ref.read(prefsProvider).clearAccountData();
       } finally {
         ref.read(accountDataClearedProvider.notifier).fire();
@@ -50,19 +51,19 @@ class SessionController extends Notifier<SessionStatus> {
   /// Auto-login: a stored session survives killing the app.
   Future<void> _restore() async {
     final has = await ref.read(authRepositoryProvider).hasSession();
-    if (has) unawaited(ref.read(deviceRegistrationProvider).register());
     state = has
         ? SessionStatus.signedIn
         : ref.read(prefsProvider).guest
         ? SessionStatus.guest
         : SessionStatus.signedOut;
+    if (has) unawaited(ref.read(deviceRegistrationProvider).register());
   }
 
   /// After a successful code. Adopts the account's language unless the user picked one in the app.
   Future<void> signedIn() async {
     final prefs = ref.read(prefsProvider);
-    unawaited(ref.read(deviceRegistrationProvider).register());
     state = SessionStatus.signedIn; // first, so the router already allows the next screen
+    unawaited(ref.read(deviceRegistrationProvider).register());
     // cartProvider watches this state: on sign-in it merges the guest cart into the account cart.
     await prefs.setGuest(value: false);
     if (prefs.languageCode == null) {

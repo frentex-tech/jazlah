@@ -9,6 +9,8 @@ environment:
 dependencies:
   jazla_api:
     path: packages/jazla_api
+  firebase_core: 5.2.0
+  firebase_messaging: 17.1.0
   dio: ^5.11.1
   flutter:
     sdk: flutter
