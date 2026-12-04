@@ -29,6 +29,7 @@
     "push:send-test": "node -r ts-node/register/transpile-only -r tsconfig-paths/register src/send-test-push.ts",
     "admin:create": "node -r ts-node/register/transpile-only -r tsconfig-paths/register src/create-admin.ts",
     "vendor:create-platform": "node -r ts-node/register/transpile-only -r tsconfig-paths/register src/create-platform-vendor.ts",
+    "payments:geidea-refund-check": "node -r ts-node/register/transpile-only -r tsconfig-paths/register src/geidea-refund-check.ts",
     "openapi:check": "node -r ts-node/register/transpile-only -r tsconfig-paths/register src/generate-openapi.ts check",
     "docs:check": "node scripts/check-frontend-docs.mjs",
     "infra:up": "docker compose up -d --wait",

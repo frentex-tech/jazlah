@@ -93,7 +93,12 @@ export class PrismaPaymentRepository implements PaymentRepository {
   }
 
   async recordEvent(event: PaymentEventRecord): Promise<void> {
-    await this.query(() => this.db.client.paymentEvent.create({ data: event }));
+    await this.query(() =>
+      this.db.client.paymentEvent.createMany({
+        data: event,
+        skipDuplicates: true,
+      }),
+    );
   }
 
   async startRefund(payment: PaymentAttempt): Promise<void> {

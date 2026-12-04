@@ -18,7 +18,7 @@ export class ReceivePaymentWebhookUseCase {
     @Inject(PAYMENT_REPOSITORY)
     private readonly payments: Pick<
       PaymentRepository,
-      'find' | 'hasPendingRefund'
+      'find' | 'hasPendingRefund' | 'recordEvent'
     >,
     @Inject(CLOCK) private readonly clock: Clock,
     private readonly providers: PaymentProviderService,
@@ -41,6 +41,29 @@ export class ReceivePaymentWebhookUseCase {
     const payment = await this.payments.find(callback.merchantReferenceId);
     if (payment === null || payment.provider !== name)
       throw new AppError(ErrorCode.NOT_FOUND);
+    const event = {
+      provider: payment.provider,
+      eventId: callback.eventId,
+      paymentId: payment.id,
+      payloadHash: createHash('sha256').update(rawBody).digest('hex'),
+      receivedAt: this.clock.now(),
+    };
+    if (
+      callback.status === 'failed' &&
+      (payment.status === 'captured' || payment.status === 'refunded')
+    ) {
+      await this.payments.recordEvent(event);
+      this.logger.warn(
+        {
+          orderId: payment.orderId,
+          paymentId: payment.id,
+          eventId: event.eventId,
+        },
+        'Superseded payment failure callback recorded for a terminal attempt',
+      );
+      return;
+    }
+
     let verified;
     try {
       verified = await this.providers
@@ -70,12 +93,6 @@ export class ReceivePaymentWebhookUseCase {
       );
       throw new AppError(ErrorCode.SERVICE_UNAVAILABLE);
     }
-    await this.apply.execute(payment, verified, {
-      provider: payment.provider,
-      eventId: callback.eventId,
-      paymentId: payment.id,
-      payloadHash: createHash('sha256').update(rawBody).digest('hex'),
-      receivedAt: this.clock.now(),
-    });
+    await this.apply.execute(payment, verified, event);
   }
 }
