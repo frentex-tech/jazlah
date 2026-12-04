@@ -156,10 +156,15 @@ export const mockOrders: OrdersBackend = {
     const r = visible(token, panel, id);
     return r.ok ? out(r.data, panel) : r;
   },
-  async transition(token, _lang, panel, id, { to, note }) {
+  async transition(token, _lang, panel, id, { to, note, slaughteredAt }) {
     const r = visible(token, panel, id);
     if (!r.ok) return r;
     if (!canTransition(r.data, to, panel)) return { ok: false, code: 'ORDER_TRANSITION_NOT_ALLOWED', status: 409, details: { from: r.data.status, to } };
+    if (to === 'preparing') {
+      if (slaughteredAt && Date.parse(slaughteredAt) > Date.now()) return { ok: false, code: 'SLAUGHTER_TIME_INVALID', status: 400 };
+      if (['carcass', 'adha'].includes(r.data.orderType) && !r.data.slaughteredAt && !slaughteredAt) return { ok: false, code: 'SLAUGHTER_TIME_REQUIRED', status: 400 };
+      if (slaughteredAt) r.data.slaughteredAt = slaughteredAt;
+    }
     move(r.data, to, panel, note ?? null);
     // A plain cancel (COD reject): nothing was captured, so nothing to refund; the note is the reason.
     if (to === 'cancelled') {
@@ -167,6 +172,31 @@ export const mockOrders: OrdersBackend = {
       if (r.data.payment.status && r.data.payment.status !== 'captured') r.data.payment.status = 'cancelled';
     }
     return out(r.data, panel);
+  },
+  async action(token, lang, panel, id, action, { slaughteredAt }) {
+    const result = visible(token, panel, id);
+    if (!result.ok) return result;
+    const o = result.data;
+    if (panel === 'admin' && !mockVendors.get(o.vendor.id)?.isPlatform) return { ok: false, code: 'NOT_FOUND', status: 404 };
+    if (action === 'request-courier') {
+      return o.status === 'ready' && o.fulfilment === 'delivery'
+        ? out(o, panel)
+        : { ok: false, code: 'ORDER_TRANSITION_NOT_ALLOWED', status: 409 };
+    }
+    const targets = { accept: 'confirmed', 'start-preparing': 'preparing', 'mark-ready': 'ready', 'mark-collected': 'collected' } as const;
+    return mockOrders.transition(token, lang, panel, id, { to: targets[action], slaughteredAt });
+  },
+  async saveFreshness(token, _lang, panel, id, { slaughteredAt, mediaIds }) {
+    const result = visible(token, panel, id);
+    if (!result.ok) return result;
+    const order = result.data;
+    if (panel === 'admin' && !mockVendors.get(order.vendor.id)?.isPlatform) return { ok: false, code: 'NOT_FOUND', status: 404 };
+    if (order.status !== 'preparing' && order.status !== 'ready') return { ok: false, code: 'ORDER_TRANSITION_NOT_ALLOWED', status: 409 };
+    if (Date.parse(slaughteredAt) > Date.now()) return { ok: false, code: 'SLAUGHTER_TIME_INVALID', status: 400 };
+    if (order.slaughteredAt && Date.parse(order.slaughteredAt) !== Date.parse(slaughteredAt)) return { ok: false, code: 'CONFLICT', status: 409 };
+    const freshness = { orderId: id, slaughteredAt, mediaIds, media: [], vetName: null, vetStampMediaId: null, vetStampUrl: null };
+    order.freshness = freshness;
+    return ok(freshness);
   },
   async cancel(token, _lang, id, { reason, refundTo }) {
     const r = visible(token, 'admin', id);
@@ -221,10 +251,11 @@ export const mockOrders: OrdersBackend = {
  * A new order as checkout would place it (test builds only, through /api/mock-orders): «مجازر الفلاح» unless another mock
  * vendor's English name is given; COD orders wait for review (`new`), others arrive `confirmed`.
  */
-export function mockPlaceOrder({ vendor = 'Al Falah Butchery', customer = 'عميل تجريبي', method = 'mada' }: { vendor?: string; customer?: string; method?: PaymentMethod }) {
+export function mockPlaceOrder({ vendor = 'Al Falah Butchery', customer = 'عميل تجريبي', method = 'mada', carcass = false }: { vendor?: string; customer?: string; method?: PaymentMethod; carcass?: boolean }) {
   const no = state.seq++;
   const known = [...mockVendors.values()].some((v) => v.name.en === vendor);
-  const o = build({ no, customer, phone: '+966 55 000 0000', vendor: known ? vendor : 'Al Falah Butchery', status: method === 'cod' ? 'new' : 'confirmed', method, total: 19300, at: new Date().toISOString(), items: [ribeye(), strips()] });
+  const o = build({ no, customer, phone: '+966 55 000 0000', vendor: known ? vendor : 'Al Falah Butchery', status: method === 'cod' ? 'new' : 'confirmed', method, total: 19300, at: new Date().toISOString(), items: carcass ? undefined : [ribeye(), strips()] });
+  if (carcass) o.orderType = 'carcass';
   state.orders.set(o.id, o);
   state.listeners.forEach((listener) => listener.onOrder(summary(o)));
   return summary(o);

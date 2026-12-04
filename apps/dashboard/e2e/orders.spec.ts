@@ -16,7 +16,7 @@ async function find(page: Page, q: string) {
   return (p as { items: Placed[] }).items[0]!;
 }
 /** Places an order through the mock route from one of our pages, so the session cookies and our origin go along (the route checks both). */
-async function place(context: BrowserContext, body: { vendor?: string; customer?: string; method?: string } = {}) {
+async function place(context: BrowserContext, body: { vendor?: string; customer?: string; method?: string; carcass?: boolean } = {}) {
   const tab = await context.newPage();
   await tab.goto('/login/vendor.jpg');
   const res = await tab.evaluate(async (b) => {
@@ -204,13 +204,53 @@ test('the vendor opens an order and moves it to the next status', async ({ page,
   await expect(page.getByRole('button', { name: 'إعادة جدولة' })).toHaveCount(0);
 
   const actions = page.getByRole('group', { name: 'تحديث حالة الطلب' });
+  const preparing = page.waitForRequest((r) => r.method() === 'POST' && r.url().endsWith(`/api/vendor/orders/${o.id}/start-preparing`));
   await actions.getByRole('button', { name: 'بدء التجهيز' }).click();
+  expect((await preparing).postDataJSON()).toEqual({});
   await toast(page, 'تم تحديث حالة الطلب إلى «قيد التجهيز»');
   await expect(page.locator('[aria-current=step]')).toContainText('جارٍ التجهيز');
   await actions.getByRole('button', { name: 'جاهز' }).click();
   await toast(page, 'تم تحديث حالة الطلب إلى «جاهز»');
-  // A delivery order now waits for the driver: no vendor move left.
-  await expect(actions).toHaveCount(0);
+  await actions.getByRole('button', { name: 'طلب مندوب' }).click();
+  await toast(page, 'تم طلب المندوب.');
+});
+
+test('starting a carcass order records Riyadh slaughter time and Escape closes only the calendar', async ({ page, context }) => {
+  await signInAs(context, ['vendor']);
+  const o = await place(context, { carcass: true });
+  const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date(Date.now() - 86_400_000));
+  await page.goto(`/vendor/orders/${o.id}`);
+  await page.getByRole('button', { name: 'بدء التجهيز' }).click();
+
+  const dialog = page.getByRole('dialog', { name: 'بدء التجهيز' });
+  await dialog.getByRole('button', { name: 'بدء التجهيز' }).click();
+  await expect(dialog.getByRole('alert')).toHaveText('أدخل تاريخ ووقت الذبح.');
+  const field = dialog.getByLabel('تاريخ الذبح');
+  await field.click();
+  await expect(page.getByRole('grid')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('grid')).toBeHidden();
+  await expect(field).toBeFocused();
+
+  await pickDate(field, date);
+  await dialog.getByRole('button', { name: 'بدء التجهيز' }).click();
+  await expect(dialog.getByRole('alert')).toHaveText('أدخل تاريخ ووقت الذبح.');
+  await dialog.getByLabel('وقت الذبح').fill('10:45');
+  const preparing = page.waitForRequest((r) => r.method() === 'POST' && r.url().endsWith(`/api/vendor/orders/${o.id}/start-preparing`));
+  await dialog.getByRole('button', { name: 'بدء التجهيز' }).click();
+  expect((await preparing).postDataJSON()).toEqual({ slaughteredAt: `${date}T10:45:00+03:00` });
+  await toast(page, 'تم تحديث حالة الطلب إلى «قيد التجهيز»');
+  await expect(dialog).toBeHidden();
+});
+
+test('a slaughter-time-required API response opens the form for an order the dashboard cannot classify', async ({ page, context }) => {
+  await signInAs(context, ['vendor']);
+  const o = await place(context);
+  await page.route(`**/api/vendor/orders/${o.id}/start-preparing`, (route) =>
+    route.fulfill({ status: 400, json: { code: 'SLAUGHTER_TIME_REQUIRED' } }), { times: 1 });
+  await page.goto(`/vendor/orders/${o.id}`);
+  await page.getByRole('button', { name: 'بدء التجهيز' }).click();
+  await expect(page.getByRole('dialog', { name: 'بدء التجهيز' }).getByRole('alert')).toHaveText('أدخل تاريخ ووقت الذبح.');
 });
 
 test('an admin confirms a cash-on-delivery order from the review', async ({ page, context }) => {

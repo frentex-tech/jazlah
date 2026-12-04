@@ -176,12 +176,12 @@ export function DatePicker({ id, value, onChange, min, placeholder, field, inval
 }
 
 /** 'YYYY-MM-DDTHH:mm' (the old datetime-local text): a DatePicker for the day and a time field beside it. */
-export function DateTimeInput({ id, value, onChange, invalid, timeLabel, ...rest }: Omit<Props, 'onChange' | 'field' | 'min'> & { onChange: (v: string) => void; timeLabel: string }) {
+export function DateTimeInput({ id, value, onChange, invalid, timeLabel, defaultTime = '00:00', ...rest }: Omit<Props, 'onChange' | 'field' | 'min'> & { onChange: (v: string) => void; timeLabel: string; defaultTime?: string }) {
   const [date = '', time = ''] = value.split('T');
   const join = (d: string, tm: string) => onChange(d || tm ? `${d}T${tm}` : '');
   return (
     <div className="flex gap-s8">
-      <DatePicker id={id} field invalid={invalid} value={date} onChange={(d) => join(d, time || (d ? '00:00' : ''))} className="min-w-0 flex-1 px-s12 focus:px-[11px]" {...rest} />
+      <DatePicker id={id} field invalid={invalid} value={date} onChange={(d) => join(d, time || (d ? defaultTime : ''))} className="min-w-0 flex-1 px-s12 focus:px-[11px]" {...rest} />
       <TextInput type="time" dir="ltr" aria-label={timeLabel} aria-describedby={rest['aria-describedby']} invalid={invalid} value={time} onChange={(e) => join(date, e.target.value)} className="w-[150px] shrink-0 px-s12 focus:px-[11px] rtl:text-end" />
     </div>
   );

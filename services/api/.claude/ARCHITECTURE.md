@@ -337,6 +337,10 @@ A multi-vendor meat and livestock ordering platform for Saudi Arabia, Arabic-fir
 
 `src/integrations/delivery/` follows payments: typed selection, recorded provider, no fallback. `src/modules/delivery/` uses four layers (shipment state and cash reconciliation), owns `prisma/models/delivery.prisma`, and binds the orders database-only transition effect. Provider calls happen after commit. `DeliveryModule` is appended in AppModule to preserve existing Swagger traversal order.
 
+## Vendor production operations (#108)
+
+`OrderOperationsModule` (orders/order-operations.module.ts) appends vendor/platform-admin actions through the existing transition use case. `orders.slaughtered_at` belongs to orders. The CRUD `freshness` module owns `prisma/models/freshness.prisma`, private proof associations and authorized links in customer order detail; it is globally exported to compose reads without reordering existing route modules.
+
 ## Durable notifications (#104 PR1)
 
 `infra/database/OutboxWriter` persists facts in business transactions; `OutboxStore` exposes committed facts to the owning consumer. `modules/notifications/` has four-layer dispatch/delivery, lightweight inbox/device CRUD, a recovery scheduler and separate delivery/maintenance queues. Push integration has the log sink and test-only fake; real FCM is PR2. Account deletion erases notification data synchronously. Details and guarantees: DECISIONS.md, NOT-API-1 PR1.

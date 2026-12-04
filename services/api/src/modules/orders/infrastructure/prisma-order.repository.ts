@@ -188,6 +188,7 @@ export class PrismaOrderRepository
         where: { id: change.orderId, status: change.from },
         data: {
           status: change.to,
+          slaughteredAt: change.slaughteredAt,
           updatedAt: change.at,
           ...(change.to === 'cancelled' ? { cancelReason: change.note } : {}),
         },

@@ -1607,6 +1607,26 @@
     }
   },
   "orderDetail": {
+    "freshness": {
+      "title": "Freshness proof",
+      "replaces": "Saving a photo or video replaces the existing freshness proof, including any veterinarian details.",
+      "media": "Slaughter photo or video",
+      "limits": "One photo or video up to 30 MB. Videos may be up to 30 seconds.",
+      "save": "Save freshness proof",
+      "saved": "Freshness proof saved.",
+      "recorded": "Slaughter time in Riyadh: {time}",
+      "timeConflict": "The slaughter time has changed. Reload the order and try again.",
+      "denied": "You do not have permission to update freshness proof.",
+      "failed": "Could not save the proof. Check the file type, size and video duration, then try again."
+    },
+      "requestCourier": "Request courier",
+      "slaughter": {
+        "date": "Slaughter date",
+        "time": "Slaughter time",
+        "hint": "Enter the actual slaughter date and time in Riyadh time.",
+        "required": "Enter the slaughter date and time.",
+        "invalid": "Enter a valid slaughter date and time that is not in the future."
+      },
     "breadcrumb": "Orders / {number}",
     "breadcrumbLoading": "Orders",
     "title": "Order {number}",
@@ -1734,6 +1754,10 @@
       "back": "Back to details"
     },
     "toast": {
+        "courierRequested": "Courier requested.",
+        "shipmentRequired": "A shipment is required before this order can move to the next status.",
+        "unavailable": "The service is temporarily unavailable. Try again shortly.",
+        "missing": "This order or action is no longer available.",
       "transitioned": "Order status updated to “{status}”",
       "codConfirmed": "Order {number} confirmed",
       "cancelled": "Order {number} cancelled",

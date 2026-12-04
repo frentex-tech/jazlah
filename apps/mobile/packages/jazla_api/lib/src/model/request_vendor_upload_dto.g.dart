@@ -38,6 +38,9 @@ const _$RequestVendorUploadDtoPurposeEnumEnumMap = {
   RequestVendorUploadDtoPurposeEnum.vendorPeriodCover: 'vendor.cover',
   RequestVendorUploadDtoPurposeEnum.catalogPeriodProductImage:
       'catalog.product-image',
+  RequestVendorUploadDtoPurposeEnum.freshnessPeriodMedia: 'freshness.media',
+  RequestVendorUploadDtoPurposeEnum.freshnessPeriodVetStamp:
+      'freshness.vet-stamp',
   RequestVendorUploadDtoPurposeEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
 };

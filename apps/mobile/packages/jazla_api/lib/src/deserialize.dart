@@ -62,6 +62,8 @@ import 'package:jazla_api/src/model/device_response_dto.dart';
 import 'package:jazla_api/src/model/error_response_dto.dart';
 import 'package:jazla_api/src/model/error_response_dto_details.dart';
 import 'package:jazla_api/src/model/field_error_dto.dart';
+import 'package:jazla_api/src/model/freshness_media_response_dto.dart';
+import 'package:jazla_api/src/model/freshness_response_dto.dart';
 import 'package:jazla_api/src/model/geo_json_polygon_dto.dart';
 import 'package:jazla_api/src/model/geo_point_dto.dart';
 import 'package:jazla_api/src/model/incompatible_pair_response_dto.dart';
@@ -127,6 +129,7 @@ import 'package:jazla_api/src/model/public_story_page_response_dto.dart';
 import 'package:jazla_api/src/model/public_story_response_dto.dart';
 import 'package:jazla_api/src/model/public_vendor_page_response_dto.dart';
 import 'package:jazla_api/src/model/public_vendor_response_dto.dart';
+import 'package:jazla_api/src/model/put_freshness_dto.dart';
 import 'package:jazla_api/src/model/readiness_checks_dto.dart';
 import 'package:jazla_api/src/model/readiness_response_dto.dart';
 import 'package:jazla_api/src/model/reason_dto.dart';
@@ -156,6 +159,7 @@ import 'package:jazla_api/src/model/shipment_response_dto.dart';
 import 'package:jazla_api/src/model/signed_in_response_dto.dart';
 import 'package:jazla_api/src/model/size_availability_dto.dart';
 import 'package:jazla_api/src/model/size_price_dto.dart';
+import 'package:jazla_api/src/model/start_preparing_order_dto.dart';
 import 'package:jazla_api/src/model/story_page_response_dto.dart';
 import 'package:jazla_api/src/model/story_response_dto.dart';
 import 'package:jazla_api/src/model/story_vendor_response_dto.dart';
@@ -341,6 +345,10 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return ErrorResponseDtoDetails.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'FieldErrorDto':
           return FieldErrorDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'FreshnessMediaResponseDto':
+          return FreshnessMediaResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'FreshnessResponseDto':
+          return FreshnessResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'FulfilmentMethod':
           
           
@@ -486,6 +494,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return PublicVendorPageResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PublicVendorResponseDto':
           return PublicVendorResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PutFreshnessDto':
+          return PutFreshnessDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ReadinessChecksDto':
           return ReadinessChecksDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ReadinessResponseDto':
@@ -547,6 +557,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return SizeAvailabilityDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SizePriceDto':
           return SizePriceDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'StartPreparingOrderDto':
+          return StartPreparingOrderDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'StoryPageResponseDto':
           return StoryPageResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'StoryResponseDto':

@@ -6,6 +6,9 @@ import type { Schemas } from '../../api/client.ts';
 export const STATUSES = [
   'pending_payment', 'new', 'confirmed', 'preparing', 'ready', 'picked_up', 'out_for_delivery', 'delivered', 'collected', 'cancelled', 'delivery_failed', 'returned',
 ] as const satisfies readonly Schemas['OrderStatus'][];
+export const ORDER_ACTIONS = ['accept', 'start-preparing', 'mark-ready', 'mark-collected', 'request-courier'] as const;
+export type OrderAction = (typeof ORDER_ACTIONS)[number];
+
 export type OrderStatus = Schemas['OrderStatus'];
 export const METHODS = ['mada', 'card', 'applepay', 'cod', 'wallet'] as const satisfies readonly Schemas['PaymentMethod'][];
 export type PaymentMethod = Schemas['PaymentMethod'];

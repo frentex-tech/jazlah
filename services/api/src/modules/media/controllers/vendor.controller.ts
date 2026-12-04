@@ -17,6 +17,7 @@ import type { AuthenticatedUser } from '@common/auth/authenticated-user.type';
 import { ApiErrorResponses } from '@common/decorators/api-error-responses.decorator';
 import { VENDOR_AUTH_ERRORS } from '@common/decorators/vendor-auth-errors.constants';
 import { BEARER_AUTH_SCHEME } from '@common/decorators/bearer-auth.constants';
+import { organisationOf } from '@common/auth/organisation-of';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
 import { IdParamDto } from '@common/dto/id-param.dto';
 import { ErrorCode } from '@common/errors/error-code.enum';
@@ -78,6 +79,7 @@ export class VendorMediaController {
         contentType: body.contentType,
         fileName: body.fileName,
         ownerId: user.userId,
+        organisationId: organisationOf(user),
       }),
     );
   }

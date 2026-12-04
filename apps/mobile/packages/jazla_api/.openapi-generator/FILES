@@ -119,6 +119,8 @@ lib/src/model/error_code.dart
 lib/src/model/error_response_dto.dart
 lib/src/model/error_response_dto_details.dart
 lib/src/model/field_error_dto.dart
+lib/src/model/freshness_media_response_dto.dart
+lib/src/model/freshness_response_dto.dart
 lib/src/model/fulfilment_method.dart
 lib/src/model/geo_json_polygon_dto.dart
 lib/src/model/geo_point_dto.dart
@@ -189,6 +191,7 @@ lib/src/model/public_story_page_response_dto.dart
 lib/src/model/public_story_response_dto.dart
 lib/src/model/public_vendor_page_response_dto.dart
 lib/src/model/public_vendor_response_dto.dart
+lib/src/model/put_freshness_dto.dart
 lib/src/model/readiness_checks_dto.dart
 lib/src/model/readiness_response_dto.dart
 lib/src/model/reason_dto.dart
@@ -219,6 +222,7 @@ lib/src/model/shipment_status.dart
 lib/src/model/signed_in_response_dto.dart
 lib/src/model/size_availability_dto.dart
 lib/src/model/size_price_dto.dart
+lib/src/model/start_preparing_order_dto.dart
 lib/src/model/story_page_response_dto.dart
 lib/src/model/story_response_dto.dart
 lib/src/model/story_vendor_response_dto.dart

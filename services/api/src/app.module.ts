@@ -30,6 +30,8 @@ import { CheckoutModule } from '@modules/checkout';
 import { DashboardModule } from '@modules/dashboard';
 import { StoriesModule } from '@modules/stories';
 import { DeliveryModule } from '@modules/delivery';
+import { OrderOperationsModule } from '@modules/orders';
+import { FreshnessModule } from '@modules/freshness';
 
 @Module({
   imports: [
@@ -62,6 +64,8 @@ import { DeliveryModule } from '@modules/delivery';
     DashboardModule,
     StoriesModule,
     DeliveryModule,
+    OrderOperationsModule,
+    FreshnessModule,
     NotificationsModule,
   ],
   providers: [

@@ -7,6 +7,8 @@
  * in error-statuses.constants.ts.
  */
 export enum ErrorCode {
+  SLAUGHTER_TIME_REQUIRED = 'SLAUGHTER_TIME_REQUIRED',
+  SLAUGHTER_TIME_INVALID = 'SLAUGHTER_TIME_INVALID',
   /** The input was wrong. Produced only by the validation pipe, with per-field details. */
   VALIDATION_FAILED = 'VALIDATION_FAILED',
   /** A 400 that is not a validation failure, and any 4xx without a code of its own. */
