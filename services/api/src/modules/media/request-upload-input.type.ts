@@ -9,4 +9,5 @@ export type RequestUploadInput = Readonly<{
   fileName?: string | null;
   /** Null until authentication exists. */
   ownerId?: string | null;
+  organisationId?: string | null;
 }>;

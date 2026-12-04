@@ -1,13 +1,29 @@
 import { UPLOAD_PURPOSES } from './upload-purposes.constants';
 
 describe('UPLOAD_PURPOSES', () => {
-  it('accepts a QuickTime movie for stories.media only', () => {
+  it('accepts a QuickTime movie only for stories and freshness', () => {
     const accepting = Object.entries(UPLOAD_PURPOSES)
       .filter(([, policy]) =>
         (policy.contentTypes as readonly string[]).includes('video/quicktime'),
       )
       .map(([purpose]) => purpose);
-    expect(accepting).toEqual(['stories.media']);
+    expect(accepting).toEqual(['stories.media', 'freshness.media']);
+  });
+
+  it('keeps freshness private, bounds proof at 30MiB/30s, and restricts stamps to images', () => {
+    expect(UPLOAD_PURPOSES['freshness.media']).toMatchObject({
+      visibility: 'private',
+      maxSizeBytes: 30 * 1024 * 1024,
+      maxVideoDurationMs: 30_000,
+    });
+    expect(UPLOAD_PURPOSES['freshness.vet-stamp']).toEqual({
+      visibility: 'private',
+      contentTypes: ['image/jpeg', 'image/png', 'image/webp'],
+      maxSizeBytes: 5 * 1024 * 1024,
+    });
+    expect('maxVideoDurationMs' in UPLOAD_PURPOSES['stories.media']).toBe(
+      false,
+    );
   });
 
   it('accepts no 3GP type anywhere', () => {

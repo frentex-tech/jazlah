@@ -50,4 +50,21 @@ export const UPLOAD_PURPOSES = {
     contentTypes: ['application/pdf', 'image/jpeg', 'image/png'],
     maxSizeBytes: 10 * MEGABYTE,
   },
+  'freshness.media': {
+    visibility: 'private',
+    contentTypes: [
+      'image/jpeg',
+      'image/png',
+      'image/webp',
+      'video/mp4',
+      'video/quicktime',
+    ],
+    maxSizeBytes: 30 * MEGABYTE,
+    maxVideoDurationMs: 30_000,
+  },
+  'freshness.vet-stamp': {
+    visibility: 'private',
+    contentTypes: ['image/jpeg', 'image/png', 'image/webp'],
+    maxSizeBytes: 5 * MEGABYTE,
+  },
 } as const satisfies Readonly<Record<string, UploadPurposePolicy>>;
