@@ -9,12 +9,14 @@ import { PanelLoading } from '@/components/shell/panel-loading';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { DateTimeInput } from '@/components/ui/date-picker';
 import { FormField, InputField } from '@/components/ui/form-field';
 import { Notice } from '@/components/ui/notice';
 import { Select } from '@/components/ui/select';
 import { StateCard } from '@/components/ui/state-card';
 import { StatusTimeline, type TimelineStep } from '@/components/ui/status-timeline';
 import { toast } from '@/components/ui/toast';
+import { loadAll } from '@/features/catalog/client';
 import { Link } from '@/i18n/navigation';
 import { timeOf } from '@/lib/date';
 import { sar } from '@/lib/money';
@@ -22,14 +24,19 @@ import { ApiError, failedState, NOT_IMPLEMENTED, ORDER_TRANSITION_NOT_ALLOWED, p
 import type { OrdersPanel } from './backend';
 import { code39 } from './barcode';
 import { dateOf, hm, mapsDirections, nameOf } from './format';
+import { FreshnessForm } from './freshness-form';
+import { slaughterInstant } from './slaughter-time';
 import { awaitsCodReview, canReschedule } from './state-machine';
 import { useOrderEvents } from './use-order-events';
-import type { DayOption, Order, OrderStatus } from './types';
+import type { DayOption, Order, OrderAction, OrderStatus } from './types';
 
 const PinMap = dynamic(() => import('@/features/vendor-onboarding/pin-map').then((m) => m.PinMap), { ssr: false });
 
 const card = 'flex w-full flex-col gap-s16 rounded-md border border-line bg-paper p-s20';
-type Dialog = 'cancel' | 'codReject' | 'reschedule' | null;
+const actions: Partial<Record<OrderStatus, OrderAction>> = {
+  confirmed: 'accept', preparing: 'start-preparing', ready: 'mark-ready', collected: 'mark-collected',
+};
+type Dialog = 'startPreparing' | 'cancel' | 'codReject' | 'reschedule' | null;
 type State = Order | 'loading' | 'error' | 'denied' | 'notFound' | 'soon';
 
 /** What a cancel gives back (PAY-API-1 / WAL-API-1), as the mock does: the wallet part always to the wallet, the gateway part only once captured. */
@@ -56,6 +63,15 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
   const [refundTo, setRefundTo] = useState<'original' | 'wallet'>('original');
   const [days, setDays] = useState<DayOption[] | 'loading' | 'error'>('loading');
   const [day, setDay] = useState('');
+  const [slaughterTime, setSlaughterTime] = useState('');
+  const [slaughterError, setSlaughterError] = useState<string>();
+  const [platformVendorId, setPlatformVendorId] = useState<string>();
+
+  useEffect(() => {
+    if (panel !== 'admin') return;
+    void loadAll<{ id: string; isPlatform: boolean }>('admin', '/api/admin/vendors')
+      .then((vendors) => setPlatformVendorId(vendors.find((vendor) => vendor.isPlatform)?.id), () => {});
+  }, [panel]);
 
   const fetchOrder = useCallback(
     async (quiet = false) => {
@@ -127,6 +143,8 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
   }
 
   function openDialog(d: Dialog) {
+    setSlaughterTime('');
+    setSlaughterError(undefined);
     setReason('');
     setReasonError(undefined);
     setRefundTo('original');
@@ -150,6 +168,7 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
     try {
       const next = await panelFetch<Order>(panel, url, { method: 'POST', body: JSON.stringify(body) });
       setOrder(next);
+      if (key !== 'cancel' && key !== 'reschedule') void fetchOrder(true);
       setDialog(null);
       toast('success', success);
     } catch (e) {
@@ -159,20 +178,53 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
         toast('error', t('toast.dayGone'));
         return openDialog('reschedule');
       }
+      if (key === 'preparing' && code === 'SLAUGHTER_TIME_REQUIRED') {
+        if (dialog !== 'startPreparing') openDialog('startPreparing');
+        setSlaughterError(t('slaughter.required'));
+        return;
+      }
+      if (dialog === 'startPreparing' && (code === 'SLAUGHTER_TIME_INVALID' || code === 'VALIDATION_FAILED')) {
+        setSlaughterError(t('slaughter.invalid'));
+        return;
+      }
       setDialog(null);
       if (code === PERMISSION_DENIED) return setOrder('denied');
-      toast('error', code === NOT_IMPLEMENTED ? ts('soon.toast') : t(code === ORDER_TRANSITION_NOT_ALLOWED ? 'toast.conflict' : 'toast.failed'));
+      const conflict = code === ORDER_TRANSITION_NOT_ALLOWED || code === 'TRANSACTION_CONFLICT';
+      toast('error', code === NOT_IMPLEMENTED ? ts('soon.toast') : t(
+        conflict ? 'toast.conflict' : code === 'ORDER_SHIPMENT_REQUIRED' ? 'toast.shipmentRequired' :
+          code === 'SERVICE_UNAVAILABLE' ? 'toast.unavailable' : code === 'NOT_FOUND' ? 'toast.missing' : 'toast.failed',
+      ));
       // The moves changed (another user, the customer, an expiry): reload for the new allowedTransitions.
-      if (code === ORDER_TRANSITION_NOT_ALLOWED || code === 'NOT_FOUND') void fetchOrder(true);
+      if (conflict || code === 'NOT_FOUND') void fetchOrder(true);
     } finally {
       setBusy(null);
     }
   }
 
-  const move = (s: OrderStatus) =>
-    act(s, `/api/${panel}/orders/${id}/transition`, { to: s }, s === 'confirmed' && awaitsCodReview(o) ? t('toast.codConfirmed', { number: o.number }) : t('toast.transitioned', { status: to(`statuses.${s}`) }));
+  const actionUrl = (action: string) => `/api/${panel}/orders/${id}/${action}`;
+  const transitionMessage = (status: OrderStatus) => status === 'confirmed' && awaitsCodReview(o)
+    ? t('toast.codConfirmed', { number: o.number })
+    : t('toast.transitioned', { status: to(`statuses.${status}`) });
+
+  function move(status: OrderStatus) {
+    if (status === 'preparing' && !o!.slaughteredAt && (o!.orderType === 'carcass' || o!.orderType === 'adha')) {
+      openDialog('startPreparing');
+      return;
+    }
+    const action = actions[status];
+    void act(status, actionUrl(action ?? 'transition'), action ? {} : { to: status }, transitionMessage(status));
+  }
 
   function confirmDialog() {
+    if (dialog === 'startPreparing') {
+      const slaughteredAt = slaughterInstant(slaughterTime);
+      if (!slaughteredAt) {
+        setSlaughterError(t(slaughterTime ? 'slaughter.invalid' : 'slaughter.required'));
+        return;
+      }
+      void act('preparing', actionUrl('start-preparing'), { slaughteredAt }, transitionMessage('preparing'));
+      return;
+    }
     if (dialog === 'reschedule') {
       if (day) void act('reschedule', `/api/admin/orders/${id}/reschedule`, { date: day }, t('toast.rescheduled'));
       return;
@@ -199,6 +251,7 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
   const canConfirm = codReview && o.allowedTransitions.includes('confirmed');
   const canReject = codReview && o.allowedTransitions.includes('cancelled');
   const transitions = o.allowedTransitions.filter((s) => s !== 'cancelled' && !(s === 'confirmed' && codReview));
+  const canRequestCourier = (!admin || o.vendor.id === platformVendorId) && o.status === 'ready' && o.fulfilment === 'delivery';
   const place = o.fulfilment === 'pickup' ? o.pickupPoint : o.address;
   const placeText = o.address
     ? [o.address.district, o.address.street, o.address.building, o.address.city].filter(Boolean).join('، ')
@@ -309,16 +362,28 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
                   </div>
                 </>
               )}
-              {transitions.length > 0 && (
+              {(transitions.length > 0 || canRequestCourier) && (
                 <div role="group" aria-label={t('status.actions')} className="flex flex-wrap gap-s12">
                   {transitions.map((s, i) => (
                     <Button key={s} size="S" variant={i === 0 ? 'primary' : 'secondary'} className="flex-1" loading={busy === s} disabled={!!busy} onClick={() => void move(s)}>
                       {t(`next.${s}`)}
                     </Button>
                   ))}
+                  {canRequestCourier && (
+                    <Button size="S" variant="secondary" className="flex-1" loading={busy === 'request-courier'} disabled={!!busy}
+                      onClick={() => void act('request-courier', actionUrl('request-courier'), {}, t('toast.courierRequested'))}>
+                      {t('requestCourier')}
+                    </Button>
+                  )}
                 </div>
               )}
             </section>
+
+            {(!admin || o.vendor.id === platformVendorId) && (o.status === 'preparing' || o.status === 'ready') && (
+              <section className={card}>
+                <FreshnessForm key={o.id} panel={panel} order={o} />
+              </section>
+            )}
 
             {place && (
               <section className={card}>
@@ -350,9 +415,9 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
       <ConfirmDialog
         open={dialog !== null}
         onOpenChange={(v) => !v && !busy && setDialog(null)}
-        title={dialog === 'reschedule' ? t('rescheduleDialog.title') : dialog === 'codReject' ? t('codReject.title', { number: o.number }) : t('cancel.title', { number: o.number })}
+        title={dialog === 'startPreparing' ? t('next.preparing') : dialog === 'reschedule' ? t('rescheduleDialog.title') : dialog === 'codReject' ? t('codReject.title', { number: o.number }) : t('cancel.title', { number: o.number })}
         body={
-          dialog === 'reschedule'
+          dialog === 'startPreparing' ? t('slaughter.hint') : dialog === 'reschedule'
             ? chosen?.window
               ? t('rescheduleDialog.body', { date: dateOf(chosen.date, locale), start: hm(chosen.window.start, locale), end: hm(chosen.window.end, locale) })
               : t('rescheduleDialog.pick')
@@ -360,13 +425,21 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
               ? t('codReject.body')
               : refundText
         }
-        confirmLabel={dialog === 'reschedule' ? t('rescheduleDialog.confirm') : dialog === 'codReject' ? t('codReject.confirm') : t('cancel.confirm')}
-        cancelLabel={dialog === 'reschedule' ? undefined : t('cancel.back')}
-        destructive={dialog !== 'reschedule'}
-        loading={busy === 'cancel' || busy === 'reschedule'}
+        confirmLabel={dialog === 'startPreparing' ? t('next.preparing') : dialog === 'reschedule' ? t('rescheduleDialog.confirm') : dialog === 'codReject' ? t('codReject.confirm') : t('cancel.confirm')}
+        cancelLabel={dialog === 'cancel' || dialog === 'codReject' ? t('cancel.back') : undefined}
+        destructive={dialog === 'cancel' || dialog === 'codReject'}
+        loading={busy === 'cancel' || busy === 'reschedule' || busy === 'preparing'}
         wide
         onConfirm={confirmDialog}
       >
+        {dialog === 'startPreparing' && (
+          <FormField label={t('slaughter.date')} error={slaughterError}>
+            {({ id: fieldId, describedBy }) => (
+              <DateTimeInput id={fieldId} value={slaughterTime} timeLabel={t('slaughter.time')} defaultTime="" invalid={!!slaughterError}
+                aria-describedby={describedBy} onChange={(value) => { setSlaughterTime(value); setSlaughterError(undefined); }} />
+            )}
+          </FormField>
+        )}
         {dialog === 'reschedule' &&
           (days === 'loading' ? (
             <p role="status" className="text-body-m text-ink-2">{ts('loading')}</p>

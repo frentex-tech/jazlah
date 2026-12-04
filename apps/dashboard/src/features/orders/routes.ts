@@ -5,7 +5,8 @@ import { withPanelSession } from '@/lib/auth/panel-session';
 import { invalidBody, langOf } from '@/lib/route';
 import { accessCookie } from '@/lib/session';
 import { ordersBackend, type OrdersPanel } from './backend';
-import { OrderQuerySchema, TransitionSchema } from './schema';
+import { ORDER_ACTIONS } from './types';
+import { FreshnessSchema, OrderQuerySchema, StartPreparingSchema, TransitionSchema } from './schema';
 
 // The order routes shared by /api/admin/orders and /api/vendor/orders (ORD-DSH-1): same calls, the panel's session.
 export type IdCtx = { params: Promise<{ id: string }> };
@@ -28,6 +29,35 @@ export async function transitionOrder(req: NextRequest, panel: OrdersPanel, { pa
   if (!isId(id)) return notFound();
   const parsed = TransitionSchema.safeParse(await req.json().catch(() => null));
   return withPanelSession(req, panel, async (token) => (parsed.success ? ordersBackend().transition(token, langOf(req), panel, id, parsed.data) : invalidBody(parsed.error)));
+}
+
+export async function saveFreshness(req: NextRequest, panel: OrdersPanel, { params }: IdCtx) {
+  const { id } = await params;
+  if (!isId(id)) return notFound();
+  const body = FreshnessSchema.safeParse(await req.json().catch(() => null));
+  return withPanelSession(req, panel, (token) => body.success
+    ? ordersBackend().saveFreshness(token, langOf(req), panel, id, body.data)
+    : Promise.resolve(invalidBody(body.error)));
+}
+
+export async function orderAction(req: NextRequest, panel: OrdersPanel, { params }: { params: Promise<{ id: string; action: string }> }) {
+  const { id, action } = await params;
+  const parsedAction = z.enum(ORDER_ACTIONS).safeParse(action);
+  if (!isId(id) || !parsedAction.success) return notFound();
+  const schema = parsedAction.data === 'start-preparing' ? StartPreparingSchema : z.object({}).strict();
+  const parsed = schema.safeParse(await req.json().catch(() => null));
+  return withPanelSession(req, panel, async (token) => {
+    if (!parsed.success) return invalidBody(parsed.error);
+    const backend = ordersBackend();
+    const lang = langOf(req);
+    const result = await backend.action(token, lang, panel, id, parsedAction.data, parsed.data);
+    // Named admin actions are platform-scoped. Preserve the existing admin moves on partner orders.
+    if (panel === 'admin' && !result.ok && result.code === 'NOT_FOUND' && parsedAction.data !== 'request-courier') {
+      const targets = { accept: 'confirmed', 'start-preparing': 'preparing', 'mark-ready': 'ready', 'mark-collected': 'collected' } as const;
+      return backend.transition(token, lang, panel, id, { to: targets[parsedAction.data], ...parsed.data });
+    }
+    return result;
+  });
 }
 
 /**
