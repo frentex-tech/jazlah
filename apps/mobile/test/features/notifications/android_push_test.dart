@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jazlah/app/app.dart';
+import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
 import 'package:jazlah/features/notifications/data/android_push.dart';
@@ -28,9 +29,9 @@ class FakeNotificationSettings extends Fake implements NotificationSettings {
 class FakeMessaging extends Fake implements FirebaseMessaging {
   final refresh = StreamController<String>(sync: true);
   final autoInit = <bool>[];
-  var status = AuthorizationStatus.authorized;
-  var permissionRequests = 0;
-  var deleted = false;
+  AuthorizationStatus status = AuthorizationStatus.authorized;
+  int permissionRequests = 0;
+  bool deleted = false;
 
   @override
   Stream<String> get onTokenRefresh => refresh.stream;

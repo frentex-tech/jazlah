@@ -22,6 +22,8 @@ class FcmDeviceTokenSource implements RefreshingDeviceTokenSource {
   final String appVersion;
 
   @override
+  // The backend registers FCM tokens. Keep the token flow while it uses those identifiers.
+  // ignore: deprecated_member_use
   Stream<RegisterDeviceDto> get refreshed => _messaging.onTokenRefresh.map(_device);
 
   @override
@@ -35,6 +37,7 @@ class FcmDeviceTokenSource implements RefreshingDeviceTokenSource {
     }
     if (settings.authorizationStatus != AuthorizationStatus.authorized) return null;
     await _messaging.setAutoInitEnabled(true);
+    // ignore: deprecated_member_use
     final token = await _messaging.getToken();
     return token == null ? null : _device(token);
   }
@@ -44,6 +47,7 @@ class FcmDeviceTokenSource implements RefreshingDeviceTokenSource {
     try {
       await _messaging.setAutoInitEnabled(false);
     } finally {
+      // ignore: deprecated_member_use
       await _messaging.deleteToken();
     }
   }
