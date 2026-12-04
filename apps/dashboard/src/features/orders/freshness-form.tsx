@@ -10,7 +10,7 @@ import { toast } from '@/components/ui/toast';
 import { uploadImage } from '@/features/catalog/client';
 import { ApiError, panelFetch } from '@/lib/panel-fetch';
 import type { OrdersPanel } from './backend';
-import { slaughterInstant } from './slaughter-time';
+import { validateSlaughterTime } from './slaughter-time';
 import type { Order } from './types';
 
 export function FreshnessForm({ panel, order }: { panel: OrdersPanel; order: Order }) {
@@ -20,28 +20,25 @@ export function FreshnessForm({ panel, order }: { panel: OrdersPanel; order: Ord
   const [file, setFile] = useState<File>();
   const [uploaded, setUploaded] = useState<string>();
   const [savedAt, setSavedAt] = useState<string>();
-  const [confirming, setConfirming] = useState(false);
+  const [confirmedTime, setConfirmedTime] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const fixedTime = order.slaughteredAt ?? savedAt ?? order.freshness?.slaughteredAt;
 
   function confirmSave() {
-    if (!(fixedTime ?? slaughterInstant(local))) {
-      setError(t(local ? 'slaughter.invalid' : 'slaughter.required'));
+    const time = fixedTime ? { slaughteredAt: fixedTime } : validateSlaughterTime(local);
+    if (time.error) {
+      setError(t(time.error));
       return;
     }
     setError(undefined);
-    setConfirming(true);
+    setConfirmedTime(time.slaughteredAt);
   }
 
   async function save() {
-    if (!file || busy) return;
-    const slaughteredAt = fixedTime ?? slaughterInstant(local);
-    if (!slaughteredAt) {
-      setError(t(local ? 'slaughter.invalid' : 'slaughter.required'));
-      return;
-    }
-    setConfirming(false);
+    if (!file || busy || !confirmedTime) return;
+    const slaughteredAt = confirmedTime;
+    setConfirmedTime(undefined);
     setBusy(true);
     setError(undefined);
     try {
@@ -86,7 +83,7 @@ export function FreshnessForm({ panel, order }: { panel: OrdersPanel; order: Ord
         }} />
       {error && <p role="alert" className="text-body-m text-danger">{error}</p>}
       <Button size="S" disabled={!file || busy} loading={busy} onClick={confirmSave}>{t('freshness.save')}</Button>
-      <ConfirmDialog open={confirming} onOpenChange={setConfirming}
+      <ConfirmDialog open={!!confirmedTime} onOpenChange={(open) => !open && setConfirmedTime(undefined)}
         title={t('freshness.save')} body={t('freshness.replaces')} confirmLabel={t('freshness.save')}
         onConfirm={() => void save()} />
     </>

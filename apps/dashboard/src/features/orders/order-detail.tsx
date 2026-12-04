@@ -25,7 +25,7 @@ import type { OrdersPanel } from './backend';
 import { code39 } from './barcode';
 import { dateOf, hm, mapsDirections, nameOf } from './format';
 import { FreshnessForm } from './freshness-form';
-import { slaughterInstant } from './slaughter-time';
+import { validateSlaughterTime } from './slaughter-time';
 import { awaitsCodReview, canReschedule } from './state-machine';
 import { useOrderEvents } from './use-order-events';
 import type { DayOption, Order, OrderAction, OrderStatus } from './types';
@@ -217,12 +217,12 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
 
   function confirmDialog() {
     if (dialog === 'startPreparing') {
-      const slaughteredAt = slaughterInstant(slaughterTime);
-      if (!slaughteredAt) {
-        setSlaughterError(t(slaughterTime ? 'slaughter.invalid' : 'slaughter.required'));
+      const time = validateSlaughterTime(slaughterTime);
+      if (time.error) {
+        setSlaughterError(t(time.error));
         return;
       }
-      void act('preparing', actionUrl('start-preparing'), { slaughteredAt }, transitionMessage('preparing'));
+      void act('preparing', actionUrl('start-preparing'), time, transitionMessage('preparing'));
       return;
     }
     if (dialog === 'reschedule') {
