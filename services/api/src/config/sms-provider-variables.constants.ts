@@ -9,4 +9,9 @@ export const SMS_PROVIDER_VARIABLES: Readonly<
   Record<SmsProviderName, readonly string[]>
 > = {
   log: [],
+  twilio: [
+    'TWILIO_ACCOUNT_SID',
+    'TWILIO_AUTH_TOKEN',
+    'TWILIO_MESSAGING_SERVICE_SID',
+  ],
 };

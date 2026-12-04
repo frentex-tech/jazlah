@@ -72,7 +72,9 @@ export class SmsService {
       } catch (error) {
         const failure = toSmsError(error);
         failures.push({ provider: provider.name, error: failure });
-        this.logger.warn(
+        const level =
+          failure.reason === 'provider-misconfigured' ? 'error' : 'warn';
+        this.logger[level](
           {
             ...context,
             provider: provider.name,

@@ -18,7 +18,7 @@ Each capability has the files of the reference integration (ARCHITECTURE.md), ex
 
 ## Mail, SMS, push: ordered fallback
 
-The config gives an ordered provider list; the service moves on **only on a retryable failure** (an undocumented vendor error counts as retryable; map and test it). Providers make one attempt and know nothing of fallback, which lives in one place: before writing it for a second capability, find the first (registry); if it is inline in another service, ask rather than copy or refactor. Service tests against the fake: the five cases of the skill.
+The config gives an ordered provider list; the service moves on **only on a retryable failure** (an undocumented vendor error counts as retryable; map and test it). SMS `provider-misconfigured` is permanent and logged at error for operator action. Providers make one attempt and know nothing of fallback, which lives in one place: before writing it for a second capability, find the first (registry); if it is inline in another service, ask rather than copy or refactor. Service tests against the fake: the five cases of the skill.
 
 ## Payments, delivery, bnpl: no failover, no blind retry
 
