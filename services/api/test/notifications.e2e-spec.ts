@@ -316,9 +316,12 @@ describe('Customer notifications (CI only)', () => {
     );
     await app.get(RelayNotificationsUseCase).execute();
     await Promise.all(sent);
-    expect(push.calls.find((call) => call.data.id === placed.id)).toMatchObject(
-      { title: 'Order confirmed', data: { route: 'order', id: placed.id } },
-    );
+    expect(
+      push.calls.find((call) => call.data?.id === placed.id),
+    ).toMatchObject({
+      title: 'Order confirmed',
+      data: { route: 'order', id: placed.id },
+    });
     expect(
       await prisma.notification.count({ where: { userId: user.userId } }),
     ).toBe(1);
@@ -463,7 +466,7 @@ describe('Customer notifications (CI only)', () => {
     await app
       .get(SendNotificationUseCase)
       .execute(delivery.id, new AbortController().signal);
-    expect(push.calls.find((call) => call.data.id === placed.id)?.title).toBe(
+    expect(push.calls.find((call) => call.data?.id === placed.id)?.title).toBe(
       'تأكد طلبك',
     );
   });
@@ -579,7 +582,7 @@ describe('Customer notifications (CI only)', () => {
       .get(SendNotificationUseCase)
       .execute(delivery.id, new AbortController().signal);
     expect(
-      push.calls.filter((call) => call.data.id === placed.id),
+      push.calls.filter((call) => call.data?.id === placed.id),
     ).toHaveLength(0);
     expect(
       (

@@ -16,7 +16,10 @@ export class PushService {
     const controller = new AbortController();
     const combined = AbortSignal.any([signal, controller.signal]);
     try {
-      return await withTimeout(this.provider.send(message, combined), 10_000);
+      return await withTimeout(
+        this.provider.send(message, combined),
+        this.provider.timeoutMsFor?.(message) ?? 10_000,
+      );
     } catch (error) {
       if (error instanceof PushError) throw error;
       throw new PushError(true);

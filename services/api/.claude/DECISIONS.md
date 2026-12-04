@@ -11,6 +11,13 @@ Paths are relative to `services/api/`.
 - You make an architectural decision while working (a new shared building block, a new convention, a new dependency the user approved, a pattern the next module should copy): add a dated line under the right heading in the same change, update the rule file it affects, and update `.claude/ARCHITECTURE.md` if it changes the layout. A decision that lives only in a chat transcript will be made again, differently.
 - A decision listed here is changed only by the backend owner. If you think one is wrong, say so in your report.
 
+## FCM transactional push (NOT-API-1 PR2)
+
+- ASSUMPTION (NOT-API-1 PR2): Standard padded base64 of the downloaded service-account JSON is the single credential format for local and Render environments.
+- ASSUMPTION (NOT-API-1 PR2): The mobile app owns the Android `transactional` channel. Transactional alerts use high Android priority and APNs alert priority 10 with the default sound.
+- ASSUMPTION (NOT-API-1 PR2): The development smoke command sends a localized test alert without an order link or inbox entry.
+- ASSUMPTION (NOT-API-1 PR2): The SDK may finish an in-flight request after the caller times out, so a durable retry can result in a duplicate alert.
+
 ## Handover to Kerolles — 2026-11-30: dashboard overview and demo order history (issue #365)
 
 From the owner's demo feedback. `GET /v1/admin/dashboard/overview` and `GET /v1/vendor/dashboard/overview` (`?range=7d|14d|30d`, default 7d), guide `docs/frontend/dashboard.md`.

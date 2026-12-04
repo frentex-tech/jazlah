@@ -70,7 +70,7 @@ describe('SendNotificationUseCase', () => {
     ]);
   });
   it('removes an invalid destination and records a permanent failure', async () => {
-    const { repo, fake, service } = setup();
+    const { repo, fake, service, attempt } = setup();
     fake.failures.set('test-registration-one', {
       destination: 'test-registration-one',
       accepted: false,
@@ -78,6 +78,14 @@ describe('SendNotificationUseCase', () => {
       retryable: false,
     });
     await service.execute('one', signal);
+    repo.attempts.set('two', {
+      ...attempt,
+      id: 'two',
+      deviceId: 'device-two',
+      destination: 'test-registration-two',
+    });
+    await service.execute('two', signal);
+    expect(repo.outcomes.get('two')?.status).toBe('sent');
     expect(repo.removed).toEqual(['device-one']);
     expect(repo.outcomes.get('one')?.status).toBe('failed');
   });
@@ -146,6 +154,22 @@ describe('SendNotificationUseCase', () => {
       reason: 'provider-misconfigured',
     });
     expect(sms.calls).toHaveLength(1);
+  });
+  it('waits until the provider retry deadline when it exceeds the local backoff', async () => {
+    const { repo, fake, service, attempt } = setup();
+    const retryAfterAt = Date.now() + 600_000;
+    fake.failures.set(attempt.destination, {
+      destination: attempt.destination,
+      accepted: false,
+      reason: 'throttled',
+      retryable: true,
+      retryAfterAt,
+    });
+    await service.execute('one', signal);
+    expect(repo.outcomes.get('one')).toMatchObject({
+      status: 'pending',
+      nextAttemptAt: new Date(retryAfterAt),
+    });
   });
   it('terminates on the fifth retryable attempt', async () => {
     const { repo, sms, service, attempt } = setup();

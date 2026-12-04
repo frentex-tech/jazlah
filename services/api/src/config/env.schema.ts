@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { createPrivateKey, randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import { integerEnvVar } from './integer-env-var';
 import { CORS_WILDCARD, isCorsOrigin } from './is-cors-origin';
@@ -94,6 +94,16 @@ function keyId() {
     .regex(/^[A-Za-z0-9_-]{1,32}$/, { error: AUTH_KEY_ID_EXPECTED });
 }
 
+const FIREBASE_KEY_EXPECTED =
+  'expected base64-encoded Firebase service-account JSON with an RSA private key';
+
+const serviceAccountSchema = z.object({
+  type: z.literal('service_account'),
+  project_id: z.string().trim().min(1),
+  client_email: z.email(),
+  private_key: z.string().min(1),
+});
+
 /**
  * Every environment variable the API reads, validated at startup.
  * Add a variable here only when code uses it, and list it in `.env.example`.
@@ -119,7 +129,38 @@ export const envSchema = z
     ),
     PUSH_PROVIDER: z.preprocess(
       (value) => (value === '' ? undefined : value),
-      z.enum(['log']).default('log'),
+      z.enum(['log', 'fcm']).default('log'),
+    ),
+    FIREBASE_SERVICE_ACCOUNT_JSON: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z
+        .string({ error: FIREBASE_KEY_EXPECTED })
+        .optional()
+        .transform((value, context) => {
+          if (value === undefined) return undefined;
+          try {
+            const bytes = Buffer.from(value, 'base64');
+            if (bytes.toString('base64') === value) {
+              const account = serviceAccountSchema.parse(
+                JSON.parse(bytes.toString('utf8')),
+              );
+              if (
+                createPrivateKey(account.private_key).asymmetricKeyType ===
+                'rsa'
+              ) {
+                return {
+                  projectId: account.project_id,
+                  clientEmail: account.client_email,
+                  privateKey: account.private_key,
+                };
+              }
+            }
+          } catch {
+            // Parsing errors may contain parts of the credential.
+          }
+          context.addIssue({ code: 'custom', message: FIREBASE_KEY_EXPECTED });
+          return z.NEVER;
+        }),
     ),
     PORT: z.coerce
       .number({ error: 'expected an integer from 1 to 65535' })
@@ -381,6 +422,18 @@ export const envSchema = z
         }
         return accounts;
       }),
+  })
+  .superRefine((env, context) => {
+    if (
+      env.PUSH_PROVIDER === 'fcm' &&
+      env.FIREBASE_SERVICE_ACCOUNT_JSON === undefined
+    ) {
+      context.addIssue({
+        code: 'custom',
+        path: ['FIREBASE_SERVICE_ACCOUNT_JSON'],
+        message: 'required when PUSH_PROVIDER=fcm',
+      });
+    }
   })
   .superRefine((env, context) => {
     if (env.NODE_ENV === 'production') {
