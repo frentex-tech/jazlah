@@ -12,6 +12,14 @@ import { ErrorCode } from './error-code.enum';
  * The backend owner reviews Arabic wording before release. English stays plain English.
  */
 export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
+  [ErrorCode.SLAUGHTER_TIME_REQUIRED]: {
+    ar: 'أدخل وقت الذبح قبل ما تبدأ تجهيز الطلب',
+    en: 'Record the slaughter time before preparing a carcass order.',
+  },
+  [ErrorCode.SLAUGHTER_TIME_INVALID]: {
+    ar: 'وقت الذبح غير صحيح، تأكد من الوقت وجرّب مرة ثانية',
+    en: 'The slaughter time must be valid, not in the future, and supplied only when starting preparation.',
+  },
   [ErrorCode.ORDER_SHIPMENT_REQUIRED]: {
     ar: 'الطلب يحتاج شحنة نشطة، أعد جدولة التوصيل لإنشاء شحنة بديلة',
     en: 'This delivery order needs an active shipment. Reschedule delivery to create a replacement before progressing the order.',

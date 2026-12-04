@@ -3,6 +3,7 @@ import { smsConfig } from '@config/sms.config';
 import type { SmsConfig } from '@config/sms-config.type';
 import type { SmsProviderName } from '@config/sms-provider-name.type';
 import { LogSmsProvider } from './providers/log.provider';
+import { TwilioSmsProvider } from './providers/twilio.provider';
 import { SMS_PORTS, type SmsPort } from './sms.port';
 import { SmsService } from './sms.service';
 
@@ -36,5 +37,6 @@ export class SmsModule {
     Record<SmsProviderName, new (config: SmsConfig) => SmsPort>
   > = {
     log: LogSmsProvider,
+    twilio: TwilioSmsProvider,
   };
 }

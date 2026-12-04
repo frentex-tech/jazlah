@@ -95,6 +95,7 @@ export class InMemoryOrderRepository
       vendor: request.vendor,
       commissionBasisPoints: request.commissionBasisPoints,
       status: draft.status,
+      slaughteredAt: null,
       expiresAt: draft.expiresAt,
       savedAddressId: request.savedAddressId,
       cancelReason: null,
@@ -170,6 +171,7 @@ export class InMemoryOrderRepository
     const updated: Order = {
       ...order,
       status: change.to,
+      slaughteredAt: change.slaughteredAt ?? order.slaughteredAt,
       cancelReason:
         change.to === 'cancelled' ? change.note : order.cancelReason,
       history: [

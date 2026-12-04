@@ -6,7 +6,7 @@ Applies to `src/modules/`. Procedure: the add-module skill. Paths are relative t
 
 ## Shape
 
-- **auth, vendors, catalog, cart, coupons, orders, checkout, payments, refunds, wallet, finance, stories, delivery** have four layers (auth is the reference, ARCHITECTURE.md). Every other module starts as controllers + service + dto and is promoted when it gains a state machine or money logic: propose the promotion and wait; never half-convert, never hide a state machine in a plain service, never add empty layers.
+- **auth, vendors, catalog, cart, coupons, orders, checkout, payments, refunds, wallet, finance, stories, delivery, notifications** have four layers (auth is the reference, ARCHITECTURE.md). Every other module starts as controllers + service + dto and is promoted when it gains a state machine or money logic: propose the promotion and wait; never half-convert, never hide a state machine in a plain service, never add empty layers.
 - **No inventory module**: availability is `catalog`'s, slot capacity `scheduling`'s.
 - CRUD modules: `<module>.module.ts`, `<module>.service.ts` (through `DbContext`), `controllers/`, `dto/`. One service per sub-resource (`<sub-resource>.service.ts`, as `customers`) when one class would have several reasons to change.
 
@@ -36,9 +36,11 @@ Use only what a module exports from its `index.ts` (R7), never its internals or 
 
 1. An event class in the publishing module (`domain/events/<entity>-<action>.event.ts`; CRUD `events/`) extends `DomainEvent<'domain.entity.action'>` with the same `static readonly eventName`, is exported from `index.ts`, and is published with its class: `publish(OrderPlacedEvent, new OrderPlacedEvent(…))`.
 2. A past-tense fact (`orders.order.placed`), never a request: to ask, call the service. Payload: ids and routing facts only.
-3. Only for effects whose loss is acceptable (notifications, realtime, cache): delivery is in memory. An effect that must happen: the subscriber enqueues a job with `buildJobId`. What must survive a crash between commit and dispatch never uses the bus (ledger in the same transaction; webhooks through an outbox).
+3. Only for effects whose loss is acceptable (realtime, cache; transactional notifications use the outbox): delivery is in memory. An effect that must happen: the subscriber enqueues a job with `buildJobId`. What must survive a crash between commit and dispatch never uses the bus (ledger in the same transaction; webhooks through an outbox).
 4. Publish inside the transaction that makes it true: delivered after the outermost commit, dropped on rollback, at once outside one; publishing never waits for a subscriber.
 5. A subscriber is a method in your module's `<name>.subscriber.ts`, `@OnDomainEvent(EventClass)`; it runs on its own and its errors are logged. **Every subscriber is idempotent.** Events published before startup ends reach no one.
+
+**Notifications:** dispatch/delivery uses four layers; inbox/device sub-resources remain lightweight CRUD services (approved #104 PR1).
 
 ## Jobs
 

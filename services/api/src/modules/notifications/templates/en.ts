@@ -1,0 +1,49 @@
+import type { NotificationKind } from '../domain/notification-kind.type';
+import type { NotificationCopy } from '../domain/notification-copy.type';
+export const EN_TEMPLATES = {
+  confirmed: {
+    title: 'Order confirmed',
+    body: 'Your order is confirmed for your selected date.',
+  },
+  preparing: {
+    title: 'Preparing your order',
+    body: 'Preparation has started. We will let you know when it is ready.',
+  },
+  ready: { title: 'Order ready', body: 'Your order is ready.' },
+  picked_up: {
+    title: 'Courier collected your order',
+    body: 'The courier has collected your order from the store.',
+  },
+  collected: {
+    title: 'Order collected',
+    body: 'Your order has been collected. Enjoy!',
+  },
+  out_for_delivery: {
+    title: 'Order on the way',
+    body: 'Your courier is on the way. Please keep your phone nearby.',
+  },
+  delivered: {
+    title: 'Order delivered',
+    body: 'Your order has been delivered. Enjoy!',
+  },
+  delivery_failed: {
+    title: 'Delivery unsuccessful',
+    body: 'We could not deliver your order. Please contact us for help.',
+  },
+  returned: {
+    title: 'Order returned',
+    body: 'Your order has returned to the store. Contact us if you need help.',
+  },
+  cancelled: {
+    title: 'Order cancelled',
+    body: 'Your order was cancelled. See the app for details.',
+  },
+  payment_expired: {
+    title: 'Payment time expired',
+    body: 'Your order was cancelled because the payment time expired. You can place a new order.',
+  },
+  refund_completed: {
+    title: 'Refund issued',
+    body: 'Your order payment was refunded. Your payment provider determines when it appears.',
+  },
+} as const satisfies Record<NotificationKind, NotificationCopy>;

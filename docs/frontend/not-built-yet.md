@@ -213,7 +213,7 @@ Real builds use the contract routes (#314, [orders.md](orders.md)) through the g
 | **For Kerolles:** support contacts (the store phone is there; the platform's support phone or WhatsApp is not) | Order detail: «تواصل مع الدعم» | Hidden | SCH-API-1 #68 |
 | A customer cancel route and «can cancel» | Order detail: «إلغاء الطلب» | Hidden | CAN-API-1 (Sprint 4) |
 | Complaints | Order detail: «الإبلاغ عن مشكلة» | Hidden | CMP (Sprint 5) |
-| Customer shipment projection and freshness record | Order detail: tracking and freshness cards | #101 builds nullable cards, inline media, and all-status timeline. #416 exposes courier fields only on staff shipment routes; customer tracking remains null, no staff endpoint is called. Freshness remains null until #108 provides its record and resolved media URLs. No location/ETA field exists for customers | DLV-API-1 #98 / DLV-API-2 #99; VOP-API-1 #108; Refs #101 |
+| Tracking (driver, ETA, map) and the freshness certificate | Order detail: «تتبع التوصيل», «شهادة الطزاجة»; tracking screen | The frame's own not started states before shipping; nothing after; no tracking screen | DLV-MOB-1 #101 |
 | Invoice and rating | Order detail | Not shown | INV-MOB-1 #32, RAT-MOB-1 #159 |
 
 ### Search and filters (STF-MOB-4 #57)

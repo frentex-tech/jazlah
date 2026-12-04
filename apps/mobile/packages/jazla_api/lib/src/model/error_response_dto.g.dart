@@ -37,6 +37,8 @@ Map<String, dynamic> _$ErrorResponseDtoToJson(ErrorResponseDto instance) =>
     };
 
 const _$ErrorCodeEnumMap = {
+  ErrorCode.SLAUGHTER_TIME_REQUIRED: 'SLAUGHTER_TIME_REQUIRED',
+  ErrorCode.SLAUGHTER_TIME_INVALID: 'SLAUGHTER_TIME_INVALID',
   ErrorCode.VALIDATION_FAILED: 'VALIDATION_FAILED',
   ErrorCode.BAD_REQUEST: 'BAD_REQUEST',
   ErrorCode.NOT_FOUND: 'NOT_FOUND',

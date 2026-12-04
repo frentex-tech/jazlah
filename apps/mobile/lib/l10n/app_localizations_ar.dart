@@ -2061,6 +2061,24 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get notificationsReadAll => 'تحديد الكل كمقروء';
+
+  @override
+  String get notificationsEmpty => 'ما عندك إشعارات للحين';
+
+  @override
+  String get notificationsEmptyBody => 'تحديثات طلباتك بتوصلك هنا.';
+
+  @override
+  String get notificationsError => 'ما قدرنا نحمّل الإشعارات. حاول مرة ثانية.';
+
+  @override
+  String get notificationsUnread => 'غير مقروء';
+
+  @override
+  String get notificationsMore => 'عرض المزيد';
+
+  @override
   String get trackingPickedUp => 'استلم المندوب الطلب';
 
   @override

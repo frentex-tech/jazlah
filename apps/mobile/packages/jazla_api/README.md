@@ -101,8 +101,14 @@ Class | Method | HTTP request | Description
 [*AdminOperationsSettingsApi*](doc/AdminOperationsSettingsApi.md) | [**adminGetOperationsSettings**](doc/AdminOperationsSettingsApi.md#admingetoperationssettings) | **GET** /v1/admin/settings/operations | The operations settings
 [*AdminOperationsSettingsApi*](doc/AdminOperationsSettingsApi.md) | [**adminSetOrderingPause**](doc/AdminOperationsSettingsApi.md#adminsetorderingpause) | **PUT** /v1/admin/settings/operations/pause | Pause or resume new orders
 [*AdminOperationsSettingsApi*](doc/AdminOperationsSettingsApi.md) | [**adminUpdateOperationsSettings**](doc/AdminOperationsSettingsApi.md#adminupdateoperationssettings) | **PATCH** /v1/admin/settings/operations | Change the operations settings
+[*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminAcceptOrder**](doc/AdminOrdersApi.md#adminacceptorder) | **POST** /v1/admin/orders/{id}/accept | Accept a COD order
 [*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminGetOrder**](doc/AdminOrdersApi.md#admingetorder) | **GET** /v1/admin/orders/{id} | One order
 [*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminListOrders**](doc/AdminOrdersApi.md#adminlistorders) | **GET** /v1/admin/orders | Orders
+[*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminMarkOrderCollected**](doc/AdminOrdersApi.md#adminmarkordercollected) | **POST** /v1/admin/orders/{id}/mark-collected | Confirm pickup collection
+[*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminMarkOrderReady**](doc/AdminOrdersApi.md#adminmarkorderready) | **POST** /v1/admin/orders/{id}/mark-ready | Mark prepared order ready
+[*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminPutOrderFreshness**](doc/AdminOrdersApi.md#adminputorderfreshness) | **PUT** /v1/admin/orders/{id}/freshness | Replace freshness proof
+[*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminRequestOrderCourier**](doc/AdminOrdersApi.md#adminrequestordercourier) | **POST** /v1/admin/orders/{id}/request-courier | Request courier assistance
+[*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminStartPreparingOrder**](doc/AdminOrdersApi.md#adminstartpreparingorder) | **POST** /v1/admin/orders/{id}/start-preparing | Start preparation
 [*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminTransitionOrder**](doc/AdminOrdersApi.md#admintransitionorder) | **POST** /v1/admin/orders/{id}/transition | Move an order to another status
 [*AdminProductChangeRequestsApi*](doc/AdminProductChangeRequestsApi.md) | [**adminApproveProductChangeRequest**](doc/AdminProductChangeRequestsApi.md#adminapproveproductchangerequest) | **POST** /v1/admin/product-change-requests/{id}/approve | Approve a change request: it becomes the live product
 [*AdminProductChangeRequestsApi*](doc/AdminProductChangeRequestsApi.md) | [**adminListProductChangeRequests**](doc/AdminProductChangeRequestsApi.md#adminlistproductchangerequests) | **GET** /v1/admin/product-change-requests | Pending change requests on published products, newest first
@@ -161,6 +167,12 @@ Class | Method | HTTP request | Description
 [*CustomerCheckoutApi*](doc/CustomerCheckoutApi.md) | [**customerPlaceOrder**](doc/CustomerCheckoutApi.md#customerplaceorder) | **POST** /v1/customer/orders | Place my order
 [*CustomerMediaApi*](doc/CustomerMediaApi.md) | [**customerConfirmMediaUpload**](doc/CustomerMediaApi.md#customerconfirmmediaupload) | **POST** /v1/customer/media/{id}/confirm | Confirm an uploaded file
 [*CustomerMediaApi*](doc/CustomerMediaApi.md) | [**customerRequestMediaUpload**](doc/CustomerMediaApi.md#customerrequestmediaupload) | **POST** /v1/customer/media/uploads | Get a ticket to upload one file
+[*CustomerNotificationsApi*](doc/CustomerNotificationsApi.md) | [**customerListNotifications**](doc/CustomerNotificationsApi.md#customerlistnotifications) | **GET** /v1/customer/notifications | Read my notification inbox
+[*CustomerNotificationsApi*](doc/CustomerNotificationsApi.md) | [**customerReadAllNotifications**](doc/CustomerNotificationsApi.md#customerreadallnotifications) | **POST** /v1/customer/notifications/read-all | Mark my inbox read
+[*CustomerNotificationsApi*](doc/CustomerNotificationsApi.md) | [**customerReadNotification**](doc/CustomerNotificationsApi.md#customerreadnotification) | **POST** /v1/customer/notifications/{id}/read | Mark my notification read
+[*CustomerNotificationsApi*](doc/CustomerNotificationsApi.md) | [**customerRegisterDevice**](doc/CustomerNotificationsApi.md#customerregisterdevice) | **POST** /v1/customer/devices | Register my push device
+[*CustomerNotificationsApi*](doc/CustomerNotificationsApi.md) | [**customerUnreadNotificationCount**](doc/CustomerNotificationsApi.md#customerunreadnotificationcount) | **GET** /v1/customer/notifications/unread-count | Count my unread notifications
+[*CustomerNotificationsApi*](doc/CustomerNotificationsApi.md) | [**customerUnregisterDevice**](doc/CustomerNotificationsApi.md#customerunregisterdevice) | **DELETE** /v1/customer/devices/{deviceId} | Remove my push device
 [*CustomerOrdersApi*](doc/CustomerOrdersApi.md) | [**customerGetOrder**](doc/CustomerOrdersApi.md#customergetorder) | **GET** /v1/customer/orders/{id} | One of my orders
 [*CustomerOrdersApi*](doc/CustomerOrdersApi.md) | [**customerListOrders**](doc/CustomerOrdersApi.md#customerlistorders) | **GET** /v1/customer/orders | My orders
 [*CustomerProfileApi*](doc/CustomerProfileApi.md) | [**customerSetMarketingConsent**](doc/CustomerProfileApi.md#customersetmarketingconsent) | **PUT** /v1/customer/profile/marketing-consent | Grant or withdraw my marketing consent
@@ -200,8 +212,14 @@ Class | Method | HTTP request | Description
 [*VendorDeliveryApi*](doc/VendorDeliveryApi.md) | [**vendorListShipments**](doc/VendorDeliveryApi.md#vendorlistshipments) | **GET** /v1/vendor/shipments | List shipments
 [*VendorMediaApi*](doc/VendorMediaApi.md) | [**vendorConfirmMediaUpload**](doc/VendorMediaApi.md#vendorconfirmmediaupload) | **POST** /v1/vendor/media/{id}/confirm | Confirm an uploaded file
 [*VendorMediaApi*](doc/VendorMediaApi.md) | [**vendorRequestMediaUpload**](doc/VendorMediaApi.md#vendorrequestmediaupload) | **POST** /v1/vendor/media/uploads | Get a ticket to upload one file
+[*VendorOrdersApi*](doc/VendorOrdersApi.md) | [**vendorAcceptOrder**](doc/VendorOrdersApi.md#vendoracceptorder) | **POST** /v1/vendor/orders/{id}/accept | Accept a COD order
 [*VendorOrdersApi*](doc/VendorOrdersApi.md) | [**vendorGetOrder**](doc/VendorOrdersApi.md#vendorgetorder) | **GET** /v1/vendor/orders/{id} | One order
 [*VendorOrdersApi*](doc/VendorOrdersApi.md) | [**vendorListOrders**](doc/VendorOrdersApi.md#vendorlistorders) | **GET** /v1/vendor/orders | Orders
+[*VendorOrdersApi*](doc/VendorOrdersApi.md) | [**vendorMarkOrderCollected**](doc/VendorOrdersApi.md#vendormarkordercollected) | **POST** /v1/vendor/orders/{id}/mark-collected | Confirm pickup collection
+[*VendorOrdersApi*](doc/VendorOrdersApi.md) | [**vendorMarkOrderReady**](doc/VendorOrdersApi.md#vendormarkorderready) | **POST** /v1/vendor/orders/{id}/mark-ready | Mark prepared order ready
+[*VendorOrdersApi*](doc/VendorOrdersApi.md) | [**vendorPutOrderFreshness**](doc/VendorOrdersApi.md#vendorputorderfreshness) | **PUT** /v1/vendor/orders/{id}/freshness | Replace freshness proof
+[*VendorOrdersApi*](doc/VendorOrdersApi.md) | [**vendorRequestOrderCourier**](doc/VendorOrdersApi.md#vendorrequestordercourier) | **POST** /v1/vendor/orders/{id}/request-courier | Request courier assistance
+[*VendorOrdersApi*](doc/VendorOrdersApi.md) | [**vendorStartPreparingOrder**](doc/VendorOrdersApi.md#vendorstartpreparingorder) | **POST** /v1/vendor/orders/{id}/start-preparing | Start preparation
 [*VendorOrdersApi*](doc/VendorOrdersApi.md) | [**vendorTransitionOrder**](doc/VendorOrdersApi.md#vendortransitionorder) | **POST** /v1/vendor/orders/{id}/transition | Move an order to another status
 [*VendorProductsApi*](doc/VendorProductsApi.md) | [**vendorChangeProductPrices**](doc/VendorProductsApi.md#vendorchangeproductprices) | **PATCH** /v1/vendor/products/{id}/prices | Change size, cutting and packaging prices
 [*VendorProductsApi*](doc/VendorProductsApi.md) | [**vendorCreateProduct**](doc/VendorProductsApi.md#vendorcreateproduct) | **POST** /v1/vendor/products | Create a draft product
@@ -278,10 +296,13 @@ Class | Method | HTTP request | Description
  - [DashboardStatusSplitResponseDto](doc/DashboardStatusSplitResponseDto.md)
  - [DashboardTopVendorResponseDto](doc/DashboardTopVendorResponseDto.md)
  - [DefaultCapacityDto](doc/DefaultCapacityDto.md)
+ - [DeviceResponseDto](doc/DeviceResponseDto.md)
  - [ErrorCode](doc/ErrorCode.md)
  - [ErrorResponseDto](doc/ErrorResponseDto.md)
  - [ErrorResponseDtoDetails](doc/ErrorResponseDtoDetails.md)
  - [FieldErrorDto](doc/FieldErrorDto.md)
+ - [FreshnessMediaResponseDto](doc/FreshnessMediaResponseDto.md)
+ - [FreshnessResponseDto](doc/FreshnessResponseDto.md)
  - [FulfilmentMethod](doc/FulfilmentMethod.md)
  - [GeoJsonPolygonDto](doc/GeoJsonPolygonDto.md)
  - [GeoPointDto](doc/GeoPointDto.md)
@@ -296,6 +317,9 @@ Class | Method | HTTP request | Description
  - [MergeCartResponseDto](doc/MergeCartResponseDto.md)
  - [NamedReferenceListResponseDto](doc/NamedReferenceListResponseDto.md)
  - [NamedReferenceResponseDto](doc/NamedReferenceResponseDto.md)
+ - [NotificationDataDto](doc/NotificationDataDto.md)
+ - [NotificationPageDto](doc/NotificationPageDto.md)
+ - [NotificationResponseDto](doc/NotificationResponseDto.md)
  - [OperationsSettingsResponseDto](doc/OperationsSettingsResponseDto.md)
  - [OptionalLocalizedTextResponseDto](doc/OptionalLocalizedTextResponseDto.md)
  - [OrderAddressResponseDto](doc/OrderAddressResponseDto.md)
@@ -349,12 +373,14 @@ Class | Method | HTTP request | Description
  - [PublicStoryResponseDto](doc/PublicStoryResponseDto.md)
  - [PublicVendorPageResponseDto](doc/PublicVendorPageResponseDto.md)
  - [PublicVendorResponseDto](doc/PublicVendorResponseDto.md)
+ - [PutFreshnessDto](doc/PutFreshnessDto.md)
  - [ReadinessChecksDto](doc/ReadinessChecksDto.md)
  - [ReadinessResponseDto](doc/ReadinessResponseDto.md)
  - [ReasonDto](doc/ReasonDto.md)
  - [ReferenceItemPageResponseDto](doc/ReferenceItemPageResponseDto.md)
  - [ReferenceItemResponseDto](doc/ReferenceItemResponseDto.md)
  - [RefreshTokenDto](doc/RefreshTokenDto.md)
+ - [RegisterDeviceDto](doc/RegisterDeviceDto.md)
  - [RejectProductDto](doc/RejectProductDto.md)
  - [RequestAdminUploadDto](doc/RequestAdminUploadDto.md)
  - [RequestCustomerUploadDto](doc/RequestCustomerUploadDto.md)
@@ -378,12 +404,14 @@ Class | Method | HTTP request | Description
  - [SignedInResponseDto](doc/SignedInResponseDto.md)
  - [SizeAvailabilityDto](doc/SizeAvailabilityDto.md)
  - [SizePriceDto](doc/SizePriceDto.md)
+ - [StartPreparingOrderDto](doc/StartPreparingOrderDto.md)
  - [StoryPageResponseDto](doc/StoryPageResponseDto.md)
  - [StoryResponseDto](doc/StoryResponseDto.md)
  - [StoryVendorResponseDto](doc/StoryVendorResponseDto.md)
  - [SubmitVendorApplicationDto](doc/SubmitVendorApplicationDto.md)
  - [TimeWindowDto](doc/TimeWindowDto.md)
  - [TransitionOrderDto](doc/TransitionOrderDto.md)
+ - [UnreadCountDto](doc/UnreadCountDto.md)
  - [UpdateCartItemDto](doc/UpdateCartItemDto.md)
  - [UpdateCouponDto](doc/UpdateCouponDto.md)
  - [UpdateCoverageZoneDto](doc/UpdateCoverageZoneDto.md)

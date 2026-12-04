@@ -117,6 +117,10 @@ export const envSchema = z
         })
         .optional(),
     ),
+    PUSH_PROVIDER: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.enum(['log']).default('log'),
+    ),
     PORT: z.coerce
       .number({ error: 'expected an integer from 1 to 65535' })
       .int({ error: 'expected an integer from 1 to 65535' })
@@ -281,6 +285,33 @@ export const envSchema = z
     // the next provider is tried. Each provider gets the whole time.
     SMS_PROVIDER_TIMEOUT_MS: integerEnvVar(500, 30_000, 5_000),
     DELIVERY_PROVIDER: z.enum(DELIVERY_PROVIDERS).default('manual'),
+    TWILIO_ACCOUNT_SID: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z
+        .string()
+        .regex(/^AC[0-9a-fA-F]{32}$/, {
+          error: 'expected AC followed by 32 hexadecimal characters',
+        })
+        .optional(),
+    ),
+    TWILIO_AUTH_TOKEN: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z
+        .string()
+        .regex(/^[0-9a-fA-F]{32}$/, {
+          error: 'expected 32 hexadecimal characters',
+        })
+        .optional(),
+    ),
+    TWILIO_MESSAGING_SERVICE_SID: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z
+        .string()
+        .regex(/^MG[0-9a-fA-F]{32}$/, {
+          error: 'expected MG followed by 32 hexadecimal characters',
+        })
+        .optional(),
+    ),
     PAYMENT_PROVIDER: z.preprocess(
       (value) => (value === '' ? undefined : value),
       z.enum(['fake', 'geidea']).optional(),

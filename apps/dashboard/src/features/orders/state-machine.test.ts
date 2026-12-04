@@ -10,7 +10,7 @@ assert.deepEqual(nextStatuses(d('confirmed'), 'admin'), ['preparing', 'cancelled
 assert.deepEqual(nextStatuses(d('ready'), 'vendor'), [], 'a delivery order leaves the vendor with the driver');
 assert.deepEqual(nextStatuses(p('ready'), 'vendor'), ['collected']);
 assert.deepEqual(nextStatuses(d('ready'), 'admin'), ['picked_up', 'cancelled']);
-assert.deepEqual(nextStatuses(d('new'), 'vendor'), [], 'only admins review COD');
+assert.deepEqual(nextStatuses(d('new'), 'vendor'), ['confirmed'], 'vendors can accept COD orders');
 assert.ok(canTransition(d('new'), 'confirmed', 'admin'));
 assert.ok(!canTransition(d('delivered'), 'cancelled', 'admin'));
 assert.ok(!canTransition(d('out_for_delivery'), 'cancelled', 'admin'));

@@ -1,3 +1,4 @@
+import { EventEmitter } from 'node:events';
 import type { Queue } from 'bullmq';
 import { keepJobScheduled } from './keep-job-scheduled';
 import {
@@ -56,6 +57,41 @@ describe('keepJobScheduled', () => {
   afterEach(() => {
     jest.useRealTimers();
   });
+
+  it.each(['ready', 'interval'])(
+    'restores a removed schedule on %s without restarting',
+    async (trigger) => {
+      const client = new EventEmitter();
+      const schedules = new Set<string>();
+      const upsert = jest.fn((id: string) =>
+        Promise.resolve(schedules.add(id)),
+      );
+      const target = {
+        getBackend: () => ({ connection: { client: Promise.resolve(client) } }),
+        upsertJobScheduler: upsert,
+        getJobScheduler: (id: string) =>
+          Promise.resolve(schedules.has(id) ? {} : undefined),
+      } as unknown as Queue;
+      const handle = keepJobScheduled(
+        target,
+        { ...SCHEDULE, refreshEveryMs: 300_000 },
+        logger(),
+      );
+      await handle.registered;
+      await jest.advanceTimersByTimeAsync(300_000);
+      expect(upsert).toHaveBeenCalledTimes(1);
+
+      schedules.clear();
+      if (trigger === 'ready') client.emit('ready');
+      await jest.advanceTimersByTimeAsync(trigger === 'ready' ? 0 : 300_000);
+      expect(schedules.has(SCHEDULE.schedulerId)).toBe(true);
+      expect(upsert).toHaveBeenCalledTimes(2);
+
+      handle.stop();
+      expect(client.listenerCount('ready')).toBe(0);
+      expect(jest.getTimerCount()).toBe(0);
+    },
+  );
 
   it('registers the schedule once when Redis answers', async () => {
     const { queue: target, upsert } = queue(['ok']);

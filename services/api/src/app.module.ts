@@ -1,3 +1,4 @@
+import { NotificationsModule } from '@modules/notifications';
 import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { AppConfigModule } from '@config/app-config.module';
@@ -29,6 +30,8 @@ import { CheckoutModule } from '@modules/checkout';
 import { DashboardModule } from '@modules/dashboard';
 import { StoriesModule } from '@modules/stories';
 import { DeliveryModule } from '@modules/delivery';
+import { OrderOperationsModule } from '@modules/orders';
+import { FreshnessModule } from '@modules/freshness';
 
 @Module({
   imports: [
@@ -61,6 +64,9 @@ import { DeliveryModule } from '@modules/delivery';
     DashboardModule,
     StoriesModule,
     DeliveryModule,
+    OrderOperationsModule,
+    FreshnessModule,
+    NotificationsModule,
   ],
   providers: [
     // The realtime gateway, registered here (not in RealtimeModule) because its

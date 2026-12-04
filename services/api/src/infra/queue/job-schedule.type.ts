@@ -5,4 +5,5 @@ export type JobSchedule = Readonly<{
   /** The name of each job it produces, which the processor receives. */
   jobName: string;
   everyMs: number;
+  refreshEveryMs?: number;
 }>;

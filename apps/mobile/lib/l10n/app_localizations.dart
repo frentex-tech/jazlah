@@ -3728,6 +3728,42 @@ abstract class AppLocalizations {
   /// **'{names} و{count} أخرى'**
   String ordersItemsMore(String names, int count);
 
+  /// No description provided for @notificationsReadAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد الكل كمقروء'**
+  String get notificationsReadAll;
+
+  /// No description provided for @notificationsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما عندك إشعارات للحين'**
+  String get notificationsEmpty;
+
+  /// No description provided for @notificationsEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديثات طلباتك بتوصلك هنا.'**
+  String get notificationsEmptyBody;
+
+  /// No description provided for @notificationsError.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرنا نحمّل الإشعارات. حاول مرة ثانية.'**
+  String get notificationsError;
+
+  /// No description provided for @notificationsUnread.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير مقروء'**
+  String get notificationsUnread;
+
+  /// No description provided for @notificationsMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض المزيد'**
+  String get notificationsMore;
+
   /// No description provided for @trackingPickedUp.
   ///
   /// In ar, this message translates to:

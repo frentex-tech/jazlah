@@ -54,6 +54,26 @@ describe('API documentation (e2e)', () => {
       });
     });
 
+    it('keeps order summary additions optional for existing clients', () => {
+      const schema = document.components.schemas['OrderSummaryResponseDto'];
+      expect(schema).toMatchObject({
+        properties: {
+          imageUrl: { type: 'string', nullable: true },
+          itemCount: { type: 'integer' },
+          itemNames: {
+            type: 'array',
+            items: { $ref: '#/components/schemas/LocalizedTextResponseDto' },
+          },
+        },
+      });
+      for (const field of ['imageUrl', 'itemCount', 'itemNames']) {
+        expect(schema).toHaveProperty(
+          'required',
+          expect.not.arrayContaining([field]),
+        );
+      }
+    });
+
     it('documents the health endpoints with their bodies and the shared error schema', () => {
       const liveness = document.paths['/v1/health'].get.responses;
       expect(liveness['200']).toMatchObject({
@@ -138,9 +158,12 @@ describe('API documentation (e2e)', () => {
         'DashboardStatusSplitResponseDto',
         'DashboardTopVendorResponseDto',
         'DefaultCapacityDto',
+        'DeviceResponseDto',
         'ErrorCode',
         'ErrorResponseDto',
         'FieldErrorDto',
+        'FreshnessMediaResponseDto',
+        'FreshnessResponseDto',
         'FulfilmentMethod',
         'GeoJsonPolygonDto',
         'GeoPointDto',
@@ -155,6 +178,9 @@ describe('API documentation (e2e)', () => {
         'MergeCartResponseDto',
         'NamedReferenceListResponseDto',
         'NamedReferenceResponseDto',
+        'NotificationDataDto',
+        'NotificationPageDto',
+        'NotificationResponseDto',
         'OperationsSettingsResponseDto',
         'OptionalLocalizedTextResponseDto',
         'OrderAddressResponseDto',
@@ -208,12 +234,14 @@ describe('API documentation (e2e)', () => {
         'PublicStoryResponseDto',
         'PublicVendorPageResponseDto',
         'PublicVendorResponseDto',
+        'PutFreshnessDto',
         'ReadinessChecksDto',
         'ReadinessResponseDto',
         'ReasonDto',
         'ReferenceItemPageResponseDto',
         'ReferenceItemResponseDto',
         'RefreshTokenDto',
+        'RegisterDeviceDto',
         'RejectProductDto',
         'RequestAdminUploadDto',
         'RequestCustomerUploadDto',
@@ -237,12 +265,14 @@ describe('API documentation (e2e)', () => {
         'SignedInResponseDto',
         'SizeAvailabilityDto',
         'SizePriceDto',
+        'StartPreparingOrderDto',
         'StoryPageResponseDto',
         'StoryResponseDto',
         'StoryVendorResponseDto',
         'SubmitVendorApplicationDto',
         'TimeWindowDto',
         'TransitionOrderDto',
+        'UnreadCountDto',
         'UpdateCartItemDto',
         'UpdateCouponDto',
         'UpdateCoverageZoneDto',

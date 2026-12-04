@@ -10,3 +10,5 @@ export type { PaymentAttempt } from './domain/payment-attempt.type';
 export type { PaymentEventRecord } from './domain/payment-event-record.type';
 export { PaymentProviderParamDto } from './api/dto/payment-provider-param.dto';
 export { PaymentWebhookAckResponseDto } from './api/dto/payment-webhook-ack-response.dto';
+
+export { RefundCompletedEvent } from './domain/events/refund-completed.event';

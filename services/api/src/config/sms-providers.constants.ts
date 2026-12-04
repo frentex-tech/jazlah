@@ -4,4 +4,4 @@
  * `src/integrations/sms/sms.module.ts`. The fake is not here: tests replace the
  * providers directly, so configuration can never select it.
  */
-export const SMS_PROVIDERS = ['log'] as const;
+export const SMS_PROVIDERS = ['log', 'twilio'] as const;

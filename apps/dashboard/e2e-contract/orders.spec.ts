@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { clientSettings, order, ORDER_ID, riyadh, summary, vendor, vendorProfile } from './fixtures';
 import { error, expect, signInAs, test } from './stub';
 import { pick, pickDate } from '../e2e/pickers';
-// ORD-DSH-1 (#88) on the real build: GET /v1/{admin,vendor}/orders(/{id}), POST …/{id}/transition, and the board's
+// ORD-DSH-1 (#88) on the real build: GET /v1/{admin,vendor}/orders(/{id}), named order actions, and the board's
 // live path. The stub API is not socket.io, so the server's relay cannot connect: every stream ends at once
 // (onUnavailable) and the board settles on the bounded poll — exactly the fallback the contract promises
 // (orders.md, "Realtime order notifications"): this suite pins that fallback end to end.
@@ -87,7 +87,7 @@ test('the vendor moves an order with its allowedTransitions; a refused move relo
   let current = order({ status: 'confirmed', paymentMethod: 'mada', allowedTransitions: ['preparing'] });
   api.on('get', '/v1/vendor/orders', 200, page1(summary({ status: 'confirmed', paymentMethod: 'mada' })));
   api.on('get', '/v1/vendor/orders/{id}', 200, () => current);
-  api.on('post', '/v1/vendor/orders/{id}/transition', 200, () => (current = order({ status: 'preparing', allowedTransitions: ['ready'] })));
+  api.on('post', '/v1/vendor/orders/{id}/start-preparing', 200, () => (current = order({ status: 'preparing', allowedTransitions: ['ready'] })));
   await page.goto(`/vendor/orders/${ORDER_ID}`);
   await expect(page.getByRole('heading', { level: 1, name: 'الطلب JZ-261123-0001' })).toBeVisible();
   // The line's options from the contract: size weight, cutting, packaging enum, exclusions.
@@ -99,12 +99,12 @@ test('the vendor moves an order with its allowedTransitions; a refused move relo
   await expect(actions.getByRole('button')).toHaveCount(1); // only what allowedTransitions offers
   await actions.getByRole('button', { name: 'بدء التجهيز' }).click();
   await toast(page, 'تم تحديث حالة الطلب إلى «قيد التجهيز»');
-  expect(api.callsTo('post', `/v1/vendor/orders/${ORDER_ID}/transition`)[0]!.body).toEqual({ to: 'preparing' });
+  expect(api.callsTo('post', `/v1/vendor/orders/${ORDER_ID}/start-preparing`)[0]!.body).toEqual({});
   await expect(actions.getByRole('button', { name: 'جاهز' })).toBeVisible();
 
   // Moved elsewhere meanwhile: ORDER_TRANSITION_NOT_ALLOWED, and the order is read again.
   // The refusal is the moment the API's order is already cancelled: a re-read before the click still offers «جاهز».
-  api.on('post', '/v1/vendor/orders/{id}/transition', 409, () => {
+  api.on('post', '/v1/vendor/orders/{id}/mark-ready', 409, () => {
     current = order({ status: 'cancelled', allowedTransitions: [], cancelReason: 'طلب العميل الإلغاء' });
     return error('ORDER_TRANSITION_NOT_ALLOWED', { from: 'preparing', to: 'ready' });
   });
@@ -123,10 +123,10 @@ test('an admin confirms or rejects a cash-on-delivery order', async ({ page, con
   let current = order();
   api.on('get', '/v1/admin/orders/{id}', 200, () => current);
   api.on('post', '/v1/admin/orders/{id}/transition', 200, (c) =>
-    (current =
-      c.body.to === 'confirmed'
-        ? order({ status: 'confirmed', allowedTransitions: ['preparing', 'cancelled'] })
-        : order({ status: 'cancelled', allowedTransitions: [], cancelReason: c.body.note ?? null })),
+    (current = order({ status: 'cancelled', allowedTransitions: [], cancelReason: c.body.note ?? null })),
+  );
+  api.on('post', '/v1/admin/orders/{id}/accept', 200, () =>
+    (current = order({ status: 'confirmed', allowedTransitions: ['preparing', 'cancelled'] })),
   );
   await page.goto(`/admin/orders/${ORDER_ID}`);
   await expect(page.getByText('دفع عند الاستلام: راجع الطلب قبل إرساله للمتجر.')).toBeVisible();
@@ -145,7 +145,8 @@ test('an admin confirms or rejects a cash-on-delivery order', async ({ page, con
   await page.reload();
   await page.getByRole('button', { name: 'تأكيد الطلب' }).click();
   await toast(page, 'تم تأكيد الطلب JZ-261123-0001');
-  expect(api.callsTo('post', `/v1/admin/orders/${ORDER_ID}/transition`)[1]!.body).toEqual({ to: 'confirmed' });
+  expect(api.callsTo('post', `/v1/admin/orders/${ORDER_ID}/accept`)).toHaveLength(1);
+  expect(api.callsTo('post', `/v1/admin/orders/${ORDER_ID}/transition`)).toHaveLength(1);
 });
 
 test('the COD review offers only what allowedTransitions holds', async ({ page, context, api }) => {

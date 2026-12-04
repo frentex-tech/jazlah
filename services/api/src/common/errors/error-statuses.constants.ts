@@ -6,6 +6,8 @@ import { ErrorCode } from './error-code.enum';
  * domain code may throw AppError (R8).
  */
 export const ERROR_STATUSES: Readonly<Record<ErrorCode, number>> = {
+  [ErrorCode.SLAUGHTER_TIME_REQUIRED]: 400,
+  [ErrorCode.SLAUGHTER_TIME_INVALID]: 400,
   [ErrorCode.ORDER_SHIPMENT_REQUIRED]: 409,
   [ErrorCode.VALIDATION_FAILED]: 400,
   [ErrorCode.BAD_REQUEST]: 400,

@@ -25,6 +25,7 @@ import 'package:jazlah/features/home/presentation/home_screen.dart';
 import 'package:jazlah/features/home/presentation/stores_screen.dart';
 import 'package:jazlah/features/location/presentation/map_picker_screen.dart';
 import 'package:jazlah/features/location/presentation/out_of_coverage_screen.dart';
+import 'package:jazlah/features/notifications/presentation/notifications_screen.dart';
 import 'package:jazlah/features/orders/presentation/order_detail_screen.dart';
 import 'package:jazlah/features/orders/presentation/orders_screen.dart';
 import 'package:jazlah/features/payment/presentation/payment_screen.dart';
@@ -36,7 +37,6 @@ import 'package:jazlah/features/store/presentation/category_screen.dart';
 import 'package:jazlah/features/store/presentation/store_screen.dart';
 import 'package:jazlah/features/stories/presentation/stories_screen.dart';
 import 'package:jazlah/features/stories/presentation/story_viewer_screen.dart';
-import 'package:jazlah/l10n/app_localizations.dart';
 
 abstract final class Routes {
   static const splash = '/splash';
@@ -139,10 +139,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/home/store/:id',
         builder: (_, state) => StoreScreen(id: state.pathParameters['id']!, name: state.extra as String?),
       ),
-      // shortcut: placeholder until NOT-MOB-1 (#105) builds the notification center.
       GoRoute(
         path: Routes.notifications,
-        builder: (context, _) => ComingSoonPage(title: AppLocalizations.of(context).menuNotifications),
+        builder: (context, _) => const NotificationsScreen(),
       ),
       GoRoute(path: Routes.cart, builder: (_, _) => const CartScreen()),
       GoRoute(path: Routes.checkout, builder: (_, _) => const CheckoutScreen()),

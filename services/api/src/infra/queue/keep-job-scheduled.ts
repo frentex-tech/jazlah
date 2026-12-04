@@ -20,6 +20,8 @@ import {
  * retried after QUEUE_SCHEDULE_RETRY_MS, doubling up to QUEUE_SCHEDULE_MAX_RETRY_MS,
  * until it succeeds (`registered` resolves) or `stop` is called. A schedule registered by an
  * earlier start keeps producing jobs meanwhile.
+ * With refreshEveryMs, a Redis ready event or an interval tick checks for a lost
+ * schedule and recreates it. Existing schedules keep their next run.
  *
  * The jobs it produces have no payload and BullMQ's generated ids; their processor must
  * be idempotent like any other (`.claude/rules/modules.md`, "Jobs").
@@ -35,25 +37,29 @@ export function keepJobScheduled(
     markRegistered = resolve;
   });
   let timer: NodeJS.Timeout | undefined;
+  let active = false;
+  let unsubscribe: (() => void) | undefined;
   let retryMs = QUEUE_SCHEDULE_RETRY_MS;
 
   const attempt = (): void => {
-    void withTimeout(
-      queue.upsertJobScheduler(
-        schedule.schedulerId,
-        { every: schedule.everyMs },
-        { name: schedule.jobName },
-      ),
-      QUEUE_SCHEDULE_TIMEOUT_MS,
-    ).then(
-      () => {
-        logger.log(
-          { queue: queue.name, schedulerId: schedule.schedulerId },
-          'Job schedule registered',
-        );
+    if (stopped || active) return;
+    active = true;
+    clearTimeout(timer);
+    void withTimeout(ensure(), QUEUE_SCHEDULE_TIMEOUT_MS).then(
+      (changed) => {
+        active = false;
+        retryMs = QUEUE_SCHEDULE_RETRY_MS;
+        if (stopped) return;
+        if (changed) {
+          logger.log(
+            { queue: queue.name, schedulerId: schedule.schedulerId },
+            'Job schedule registered',
+          );
+        }
         markRegistered();
       },
       (error: unknown) => {
+        active = false;
         if (stopped) {
           return;
         }
@@ -74,12 +80,45 @@ export function keepJobScheduled(
     );
   };
 
+  let configured = false;
+  async function ensure(): Promise<boolean> {
+    if (configured && (await queue.getJobScheduler(schedule.schedulerId)))
+      return false;
+    if (stopped) return false;
+    await queue.upsertJobScheduler(
+      schedule.schedulerId,
+      { every: schedule.everyMs },
+      { name: schedule.jobName },
+    );
+    configured = schedule.refreshEveryMs !== undefined;
+    return true;
+  }
+
+  const refresh =
+    schedule.refreshEveryMs === undefined
+      ? undefined
+      : setInterval(attempt, schedule.refreshEveryMs);
+  refresh?.unref();
+  if (refresh !== undefined) {
+    void queue.getBackend().connection.client.then(
+      (client) => {
+        if (stopped) return;
+        client.on('ready', attempt);
+        unsubscribe = () => {
+          client.off('ready', attempt);
+        };
+      },
+      () => undefined,
+    );
+  }
   attempt();
   return {
     registered,
     stop: () => {
       stopped = true;
       clearTimeout(timer);
+      clearInterval(refresh);
+      unsubscribe?.();
     },
   };
 }
