@@ -8,3 +8,5 @@ One line per building block: name, path, purpose; the detail is in that file's d
 - **EraseApplicantDataUseCase** — `src/modules/vendors/application/erase-applicant-data.use-case.ts` — an account deletion's part in vendors: pending and rejected applications removed, their documents discarded; approved ones kept (the auth module's deletion).
 - **VendorDirectory.cardsOf** — `src/modules/vendors/application/vendor-directory.service.ts` — vendors' name and logo file by id (`VendorCard`, `src/modules/vendors/application/vendor-card.type.ts`): the stories feed.
 - **VendorDirectory.commissionBasisPointsOf** — `src/modules/vendors/application/vendor-directory.service.ts` — a vendor's commission now, copied onto each order when placed.
+
+- **PlatformVendorIdentity** — `src/modules/vendors/application/platform-vendor-identity.service.ts` — reads the platform vendor ID without loading vendor media.

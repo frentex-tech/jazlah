@@ -19,10 +19,25 @@ class TransitionOrderDto {
   /// Returns a new [TransitionOrderDto] instance.
   TransitionOrderDto({
 
+     this.slaughteredAt,
+
     required  this.to,
 
      this.note,
   });
+
+      /// Actual slaughter time with timezone, not in the future. Required for orders containing carcasses.
+  @JsonKey(
+    
+    name: r'slaughteredAt',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final DateTime? slaughteredAt;
+
+
 
       /// The status to move to; one of the order’s `allowedTransitions` (ORDER_TRANSITION_NOT_ALLOWED otherwise).
   @JsonKey(
@@ -55,11 +70,13 @@ class TransitionOrderDto {
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is TransitionOrderDto &&
+      other.slaughteredAt == slaughteredAt &&
       other.to == to &&
       other.note == note;
 
     @override
     int get hashCode =>
+        slaughteredAt.hashCode +
         to.hashCode +
         note.hashCode;
 

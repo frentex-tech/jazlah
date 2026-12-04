@@ -7,6 +7,8 @@
  * in error-statuses.constants.ts.
  */
 export enum ErrorCode {
+  SLAUGHTER_TIME_REQUIRED = 'SLAUGHTER_TIME_REQUIRED',
+  SLAUGHTER_TIME_INVALID = 'SLAUGHTER_TIME_INVALID',
   /** The input was wrong. Produced only by the validation pipe, with per-field details. */
   VALIDATION_FAILED = 'VALIDATION_FAILED',
   /** A 400 that is not a validation failure, and any 4xx without a code of its own. */
@@ -180,6 +182,8 @@ export enum ErrorCode {
   IDEMPOTENCY_KEY_REUSED = 'IDEMPOTENCY_KEY_REUSED',
   /** The order cannot move to that status now, or not by this caller. Details: `{ from, to }`. Reload the order. */
   ORDER_TRANSITION_NOT_ALLOWED = 'ORDER_TRANSITION_NOT_ALLOWED',
+  /** A delivery order cannot progress without an active shipment. Reschedule to replace a cancelled shipment. */
+  ORDER_SHIPMENT_REQUIRED = 'ORDER_SHIPMENT_REQUIRED',
   /** A story can be posted only for an order the customer has received (delivered or collected). Details: `{ status }`, the order's status now. */
   STORY_ORDER_NOT_DELIVERED = 'STORY_ORDER_NOT_DELIVERED',
   /** This order already has a story: one story per order. */

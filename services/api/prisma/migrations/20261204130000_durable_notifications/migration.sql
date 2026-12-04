@@ -77,6 +77,9 @@ CREATE UNIQUE INDEX "notifications_event_id_user_id_key" ON "notifications"("eve
 CREATE INDEX "notification_deliveries_status_next_attempt_at_idx" ON "notification_deliveries"("status", "next_attempt_at");
 
 -- CreateIndex
+CREATE INDEX "notification_deliveries_status_lease_until_idx" ON "notification_deliveries"("status", "lease_until");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "notification_deliveries_notification_id_channel_destination_key" ON "notification_deliveries"("notification_id", "channel", "destination");
 
 -- CreateIndex

@@ -1,0 +1,30 @@
+// Optional freshness proof, owned by the freshness module.
+model FreshnessRecord {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ orderId String @unique(map: "freshness_records_order_id_key") @map("order_id") @db.Uuid
+ slaughteredAt DateTime @map("slaughtered_at") @db.Timestamptz(3)
+ /// Null when no veterinarian name was supplied.
+ vetName String? @map("vet_name")
+ /// Null when no veterinarian stamp image was supplied.
+ vetStampMediaId String? @map("vet_stamp_media_id") @db.Uuid
+ createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+ updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+ order Order @relation(fields:[orderId], references:[id], onDelete:Cascade)
+ vetStamp Media? @relation("FreshnessVetStamp", fields:[vetStampMediaId], references:[id], onDelete:Restrict)
+ media FreshnessRecordMedia[]
+ @@index([vetStampMediaId])
+ @@map("freshness_records")
+}
+
+model FreshnessRecordMedia {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ recordId String @map("record_id") @db.Uuid
+ mediaId String @map("media_id") @db.Uuid
+ position Int
+ record FreshnessRecord @relation(fields:[recordId],references:[id],onDelete:Cascade)
+ media Media @relation(fields:[mediaId],references:[id],onDelete:Restrict)
+ @@unique([recordId,mediaId],map:"freshness_record_media_record_id_media_id_key")
+ @@unique([recordId,position],map:"freshness_record_media_record_id_position_key")
+ @@index([mediaId])
+ @@map("freshness_record_media")
+}

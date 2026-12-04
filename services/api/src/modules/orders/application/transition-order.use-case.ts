@@ -1,4 +1,8 @@
-import { Inject, Injectable, forwardRef } from '@nestjs/common';
+import { Inject, Injectable, Optional, forwardRef } from '@nestjs/common';
+import {
+  ORDER_TRANSITION_EFFECT,
+  type OrderTransitionEffect,
+} from '../domain/ports/order-transition-effect.port';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { CLOCK, type Clock } from '@common/time/clock.port';
@@ -10,6 +14,7 @@ import { OrderStatusChangedEvent } from '../domain/events/order-status-changed.e
 import type { Order } from '../domain/order.type';
 import type { OrderStatus } from '../domain/order-status.type';
 import type { OrderTransitionActor } from '../domain/order-transition-actor.type';
+import { slaughterTimeFor } from '../domain/slaughter-time-for';
 import { ORDER_AUDIT } from '../domain/order-audit-actions.constants';
 import { orderTransitionRuleFor } from '../domain/order-state-machine';
 import {
@@ -42,6 +47,9 @@ export class TransitionOrderUseCase {
     private readonly events: Pick<EventPublisher, 'publish'>,
     @Inject(AuditLogWriter)
     private readonly audit: Pick<AuditLogWriter, 'write'>,
+    @Optional()
+    @Inject(ORDER_TRANSITION_EFFECT)
+    private readonly effects?: OrderTransitionEffect,
   ) {}
 
   execute(
@@ -49,6 +57,7 @@ export class TransitionOrderUseCase {
     to: OrderStatus,
     actor: OrderTransitionActor,
     note: string | null = null,
+    slaughteredAt?: Date,
   ): Promise<Order> {
     return this.transactions.run(async () => {
       const order = await this.orders.lockForWrite(
@@ -64,7 +73,12 @@ export class TransitionOrderUseCase {
         order.fulfilment,
         actor.type,
       );
-      if (rule === null) {
+      if (
+        rule === null ||
+        (order.status === 'new' &&
+          to === 'confirmed' &&
+          order.paymentMethod !== 'cod')
+      ) {
         throw new AppError(ErrorCode.ORDER_TRANSITION_NOT_ALLOWED, {
           details: { from: order.status, to },
         });
@@ -79,6 +93,12 @@ export class TransitionOrderUseCase {
         });
       }
 
+      const slaughterTime = slaughterTimeFor(
+        order,
+        to,
+        slaughteredAt,
+        this.clock.now(),
+      );
       const at = this.nextTimestamp(order);
       if (rule.releaseCapacity) {
         await this.capacity.release({
@@ -95,8 +115,9 @@ export class TransitionOrderUseCase {
         actorId: actor.id,
         note,
         at,
+        slaughteredAt: slaughterTime,
       });
-      if (actor.type === 'admin') {
+      if (actor.type === 'admin' || actor.type === 'vendor') {
         await this.audit.write({
           actorId: actor.id,
           ...ORDER_AUDIT.statusTransitioned,
@@ -104,6 +125,7 @@ export class TransitionOrderUseCase {
           metadata: { from: order.status, to },
         });
       }
+      await this.effects?.apply(updated);
       this.events.publish(
         OrderStatusChangedEvent,
         new OrderStatusChangedEvent(

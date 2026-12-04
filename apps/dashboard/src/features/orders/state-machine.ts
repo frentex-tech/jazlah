@@ -5,7 +5,7 @@ import type { Actor, OrderStatus } from './types.ts';
 type Rule = { to: OrderStatus; by: Actor[]; only?: 'delivery' | 'pickup' };
 const TABLE: Record<OrderStatus, Rule[]> = {
   pending_payment: [{ to: 'new', by: ['system'] }, { to: 'confirmed', by: ['system'] }, { to: 'cancelled', by: ['system', 'customer', 'admin'] }],
-  new: [{ to: 'confirmed', by: ['system', 'admin'] }, { to: 'cancelled', by: ['customer', 'admin'] }],
+  new: [{ to: 'confirmed', by: ['system', 'admin', 'vendor'] }, { to: 'cancelled', by: ['customer', 'admin'] }],
   confirmed: [{ to: 'preparing', by: ['vendor', 'kitchen', 'admin'] }, { to: 'cancelled', by: ['admin'] }],
   preparing: [{ to: 'ready', by: ['vendor', 'kitchen', 'admin'] }, { to: 'cancelled', by: ['admin'] }],
   ready: [

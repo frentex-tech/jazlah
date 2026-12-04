@@ -14,23 +14,38 @@ export class NotificationScheduler
   implements OnApplicationBootstrap, OnModuleDestroy
 {
   private readonly logger = new Logger(NotificationScheduler.name);
-  private schedule: JobScheduleHandle | undefined;
+  private schedules: JobScheduleHandle[] = [];
   constructor(
     @InjectQueue(QUEUE_NAMES.notificationMaintenance)
     private readonly queue: Queue,
+    @InjectQueue(QUEUE_NAMES.notificationRetention)
+    private readonly retention: Queue,
   ) {}
   onApplicationBootstrap(): void {
-    this.schedule = keepJobScheduled(
-      this.queue,
-      {
-        schedulerId: 'notification-recovery',
-        jobName: 'scan',
-        everyMs: 30_000,
-      },
-      this.logger,
-    );
+    this.schedules = [
+      keepJobScheduled(
+        this.queue,
+        {
+          schedulerId: 'notification-recovery',
+          jobName: 'scan',
+          everyMs: 30_000,
+          refreshEveryMs: 300_000,
+        },
+        this.logger,
+      ),
+      keepJobScheduled(
+        this.retention,
+        {
+          schedulerId: 'notification-retention',
+          jobName: 'purge',
+          everyMs: 3_600_000,
+          refreshEveryMs: 300_000,
+        },
+        this.logger,
+      ),
+    ];
   }
   onModuleDestroy(): void {
-    this.schedule?.stop();
+    for (const schedule of this.schedules) schedule.stop();
   }
 }

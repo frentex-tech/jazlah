@@ -137,6 +137,9 @@ export class VendorOrdersController {
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.ORDER_TRANSITION_NOT_ALLOWED,
+    ErrorCode.SLAUGHTER_TIME_REQUIRED,
+    ErrorCode.SLAUGHTER_TIME_INVALID,
+    ErrorCode.ORDER_SHIPMENT_REQUIRED,
     ErrorCode.TRANSACTION_CONFLICT,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...VENDOR_AUTH_ERRORS,
@@ -156,6 +159,9 @@ export class VendorOrdersController {
         vendorId: organisationOf(user),
       },
       body.note ?? null,
+      body.slaughteredAt === undefined
+        ? undefined
+        : new Date(body.slaughteredAt),
     );
     return toOrderResponse(order, 'vendor');
   }

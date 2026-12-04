@@ -182,10 +182,22 @@ export class PrismaNotificationDeliveryRepository implements NotificationDeliver
     });
   }
   async purge(): Promise<void> {
-    await this.db.client.notification.deleteMany({
-      where: {
-        createdAt: { lt: new Date(Date.now() - 180 * 24 * 60 * 60 * 1000) },
-      },
-    });
+    const cutoff = new Date(Date.now() - 180 * 24 * 60 * 60 * 1000);
+    const batchSize = 1_000;
+    for (let batch = 0; batch < 5; batch += 1) {
+      const deleted = await this.db.client.$executeRaw`
+        WITH expired AS (
+          SELECT id FROM notifications
+          WHERE created_at < ${cutoff}
+          ORDER BY created_at
+          LIMIT ${batchSize}
+          FOR UPDATE SKIP LOCKED
+        )
+        DELETE FROM notifications
+        USING expired
+        WHERE notifications.id = expired.id
+      `;
+      if (deleted < batchSize) break;
+    }
   }
 }

@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { VENDOR_STATUS_CHECKER } from '@common/auth/vendor-status-checker.constants';
 import { AuditModule } from '@infra/audit/audit.module';
 import { MediaModule } from '@modules/media';
@@ -51,7 +51,12 @@ import { PlatformVendorModule } from './platform-vendor.module';
  * EraseApplicantDataUseCase (exported), which the auth module's account deletion calls.
  */
 @Module({
-  imports: [AuditModule, MediaModule, UsersModule, PlatformVendorModule],
+  imports: [
+    AuditModule,
+    forwardRef(() => MediaModule),
+    UsersModule,
+    PlatformVendorModule,
+  ],
   controllers: [
     CustomerVendorsController,
     VendorVendorsController,

@@ -8,6 +8,12 @@ import 'package:json_annotation/json_annotation.dart';
 /// Stable error code. Clients branch on it; it is never renamed or reused.
 enum ErrorCode {
           /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'SLAUGHTER_TIME_REQUIRED')
+      SLAUGHTER_TIME_REQUIRED(r'SLAUGHTER_TIME_REQUIRED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'SLAUGHTER_TIME_INVALID')
+      SLAUGHTER_TIME_INVALID(r'SLAUGHTER_TIME_INVALID'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'VALIDATION_FAILED')
       VALIDATION_FAILED(r'VALIDATION_FAILED'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
@@ -211,6 +217,9 @@ enum ErrorCode {
           /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'ORDER_TRANSITION_NOT_ALLOWED')
       ORDER_TRANSITION_NOT_ALLOWED(r'ORDER_TRANSITION_NOT_ALLOWED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'ORDER_SHIPMENT_REQUIRED')
+      ORDER_SHIPMENT_REQUIRED(r'ORDER_SHIPMENT_REQUIRED'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'STORY_ORDER_NOT_DELIVERED')
       STORY_ORDER_NOT_DELIVERED(r'STORY_ORDER_NOT_DELIVERED'),

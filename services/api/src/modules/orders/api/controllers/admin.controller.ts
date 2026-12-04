@@ -132,6 +132,9 @@ export class AdminOrdersController {
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.ORDER_TRANSITION_NOT_ALLOWED,
+    ErrorCode.SLAUGHTER_TIME_REQUIRED,
+    ErrorCode.SLAUGHTER_TIME_INVALID,
+    ErrorCode.ORDER_SHIPMENT_REQUIRED,
     ErrorCode.TRANSACTION_CONFLICT,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
@@ -147,6 +150,9 @@ export class AdminOrdersController {
       body.to,
       { type: 'admin', id: user.userId },
       body.note ?? null,
+      body.slaughteredAt === undefined
+        ? undefined
+        : new Date(body.slaughteredAt),
     );
     return toOrderResponse(order, 'admin');
   }

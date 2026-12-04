@@ -11,6 +11,7 @@ import type { OrderListFilter } from '../order-list-filter.type';
 import type { OrderSummary } from '../order-summary.type';
 import { ORDER_SUMMARY_ITEM_NAMES } from '../order-summary-item-names.constants';
 import type { OrderStatusChange } from '../order-status-change.type';
+import type { TimeWindow } from '../time-window.type';
 import type { ActiveOrderLookup } from '../ports/active-order-lookup.port';
 import type { OrderAddressUsage } from '../ports/order-address-usage.port';
 import type { OrderRepository } from '../ports/order.repository.port';
@@ -20,6 +21,18 @@ export class InMemoryOrderRepository
   implements OrderRepository, OrderAddressUsage, ActiveOrderLookup
 {
   readonly saved: Order[] = [];
+  reschedule(
+    id: string,
+    date: string,
+    window: TimeWindow | null,
+  ): Promise<Order> {
+    const index = this.saved.findIndex((order) => order.id === id);
+    const order = this.saved[index];
+    if (order === undefined) throw new AppError(ErrorCode.NOT_FOUND);
+    const updated = { ...order, fulfilmentDate: date, window };
+    this.saved[index] = updated;
+    return Promise.resolve(updated);
+  }
   private readonly counters = new Map<string, number>();
 
   nextSequence(day: string): Promise<number> {
@@ -82,6 +95,7 @@ export class InMemoryOrderRepository
       vendor: request.vendor,
       commissionBasisPoints: request.commissionBasisPoints,
       status: draft.status,
+      slaughteredAt: null,
       expiresAt: draft.expiresAt,
       savedAddressId: request.savedAddressId,
       cancelReason: null,
@@ -157,6 +171,7 @@ export class InMemoryOrderRepository
     const updated: Order = {
       ...order,
       status: change.to,
+      slaughteredAt: change.slaughteredAt ?? order.slaughteredAt,
       cancelReason:
         change.to === 'cancelled' ? change.note : order.cancelReason,
       history: [

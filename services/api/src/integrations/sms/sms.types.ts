@@ -40,9 +40,11 @@ export type SmsSent = Readonly<{
  * - `invalid-number`: the provider refused the number.
  * - `sender-rejected`: the sender name is missing, not activated or refused.
  * - `invalid-message`: the text is empty, too long or refused.
+ * - `provider-misconfigured`: credentials or account access refused; logged at error.
  * - `insufficient-balance`: the account cannot pay for the message.
  */
 export type SmsFailureReason =
+  | 'provider-misconfigured'
   | 'unavailable'
   | 'timeout'
   | 'throttled'
