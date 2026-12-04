@@ -267,10 +267,14 @@ void main() {
 
     testWidgets('the scope tabs: current and completed', (t) async {
       await _pump(t, const OrdersScreen());
+      await t.ensureVisible(find.text('الجارية'));
+      await t.pump();
       await t.tap(find.text('الجارية'));
       await _settle(t);
       expect(find.text('بانتظار التأكيد'), findsOneWidget);
       expect(find.text('تم التسليم'), findsNothing);
+      await t.ensureVisible(find.text('المكتملة'));
+      await t.pump();
       await t.tap(find.text('المكتملة'));
       await _settle(t);
       expect(find.text('بانتظار التأكيد'), findsNothing);
@@ -280,6 +284,8 @@ void main() {
 
     testWidgets('a card opens the order', (t) async {
       await _pump(t, const OrdersScreen());
+      await t.ensureVisible(find.text('طلب JZ-261110-0003'));
+      await t.pump();
       await t.tap(find.text('طلب JZ-261110-0003'));
       await _settle(t);
       expect(find.text('route:/orders/o-3'), findsOneWidget);
@@ -287,6 +293,8 @@ void main() {
 
     testWidgets('a card opens the order from anywhere on it, not only its number', (t) async {
       await _pump(t, const OrdersScreen());
+      await t.ensureVisible(find.text('123.00 ر.س'));
+      await t.pump();
       await t.tap(find.text('123.00 ر.س'));
       await _settle(t);
       expect(find.text('route:/orders/o-3'), findsOneWidget);
@@ -303,6 +311,8 @@ void main() {
       await _pump(t, const OrdersScreen(), place: null, seed: false);
       expect(find.text('لا توجد طلبات بعد'), findsOneWidget);
       expect(find.text('الكل'), findsNothing);
+      await t.ensureVisible(find.text('ابدأ أول طلب'));
+      await t.pump();
       await t.tap(find.text('ابدأ أول طلب'));
       await _settle(t);
       expect(find.text('route:/home'), findsOneWidget);
@@ -333,6 +343,8 @@ void main() {
     testWidgets('not signed in (135-64028): sign in, back to the orders', (t) async {
       await _pump(t, const OrdersScreen(), signedIn: false);
       expect(find.text('سجّل دخولك لعرض الطلبات'), findsOneWidget);
+      await t.ensureVisible(find.text('تسجيل الدخول'));
+      await t.pump();
       await t.tap(find.text('تسجيل الدخول'));
       await _settle(t);
       expect(find.text('route:/login'), findsOneWidget);
@@ -359,7 +371,8 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('تم استلام الطلب'), findsOneWidget);
-      expect(find.textContaining('1:00 م'), findsOneWidget); // placed at 13:00 Riyadh
+      final timeline = t.widget<JStatusTimeline>(find.byType(JStatusTimeline));
+      expect(timeline.steps.first.time, '10 نوفمبر 2026 · 1:00 م'); // placed at 13:00 Riyadh
       expect(find.text('لم يبدأ التوصيل بعد'), findsNothing);
       expect(find.text('بانتظار الذبح والتجهيز'), findsNothing);
       expect(find.text('شهادة الطزاجة'), findsNothing);
@@ -430,6 +443,8 @@ void main() {
     testWidgets('an unpaid order opens the payment step', (t) async {
       await _pump(t, const OrderDetailScreen(id: 'o-3'), place: PaymentMethodCode.mada);
       expect(find.text('بانتظار الدفع'), findsWidgets);
+      await t.ensureVisible(find.text('إكمال الدفع'));
+      await t.pump();
       await t.tap(find.text('إكمال الدفع'));
       await _settle(t);
       expect(find.text('route:/checkout/pay/o-3'), findsOneWidget);
@@ -463,6 +478,8 @@ void main() {
       await t.scrollUntilVisible(find.text('عنوان التوصيل'), 300, scrollable: find.byType(Scrollable).first);
       expect(find.text('المنزل'), findsOneWidget);
       expect(find.text('حي الملقا، الرياض'), findsOneWidget);
+      await t.ensureVisible(find.widgetWithText(JButton, 'الاتجاهات'));
+      await t.pump();
       await t.tap(find.widgetWithText(JButton, 'الاتجاهات'));
       await _settle(t);
       expect(opened, hasLength(1)); // exactly one launch, from the saved snapshot's coordinates
@@ -475,6 +492,8 @@ void main() {
     testWidgets('delivery: a refused Maps launch says so instead of doing nothing', (t) async {
       await _pump(t, const OrderDetailScreen(id: 'o-3'), launcher: (_) async => false);
       await t.scrollUntilVisible(find.text('عنوان التوصيل'), 300, scrollable: find.byType(Scrollable).first);
+      await t.ensureVisible(find.widgetWithText(JButton, 'الاتجاهات'));
+      await t.pump();
       await t.tap(find.widgetWithText(JButton, 'الاتجاهات'));
       await _settle(t);
       expect(find.text('تعذّر فتح الخرائط.'), findsOneWidget);

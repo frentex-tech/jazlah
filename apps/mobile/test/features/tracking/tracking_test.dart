@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:jazla_api/jazla_api.dart' show JazlaApi, OrderResponseDto;
 import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
@@ -57,6 +58,7 @@ Future<void> tap(WidgetTester tester, Finder target) async {
 }
 
 void main() {
+  setUpAll(initializeDateFormatting);
   const labels = {
     'pending_payment': 'Awaiting payment',
     'new': 'Order received',
