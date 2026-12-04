@@ -10,6 +10,8 @@ No infrastructure configuration is changed here. Staging currently sets QUEUE_WO
 
 ## Recovery and inspection
 
+Workers restore missing Redis schedules on reconnect and check every five minutes while running. The 30-second relay scan and the hourly retention job use separate queues. Retention deletes inbox entries older than 180 days, up to five batches of 1,000 per run.
+
 Outbox facts are written with order history/refund completion in the same database transaction. A committed fact is materialized once per event/user. Every push device and the SMS have separate NotificationDelivery records. Pending rows are retried from persisted nextAttemptAt with jitter, five attempts maximum. A crashed claim is recovered after its lease (at least 60 seconds, longer than the configured SMS failover timeout budget). Accepted channels are never retried because a different destination failed.
 
 Inspect terminal NotificationDelivery status=failed and failureReason with an authorized database tool; use ids only when sharing diagnostics. Log push message ids start with log- and mean no real device delivery. Providers may accept before a worker crashes; recovery can send again. This accepted at-least-once window cannot be fixed with a queue job id.

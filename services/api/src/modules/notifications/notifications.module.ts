@@ -16,6 +16,7 @@ import { InboxService } from './inbox.service';
 import { CustomerNotificationsController } from './controllers/customer.controller';
 import { NotificationProcessor } from './notification.processor';
 import { NotificationMaintenanceProcessor } from './notification-maintenance.processor';
+import { NotificationRetentionProcessor } from './notification-retention.processor';
 import { NotificationScheduler } from './notification.scheduler';
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { NotificationScheduler } from './notification.scheduler';
     QueueRegistrationModule.register(
       { name: QUEUE_NAMES.notifications },
       { name: QUEUE_NAMES.notificationMaintenance },
+      { name: QUEUE_NAMES.notificationRetention },
     ),
   ],
   controllers: [CustomerNotificationsController],
@@ -42,6 +44,7 @@ import { NotificationScheduler } from './notification.scheduler';
     ...provideWorkers(
       NotificationProcessor,
       NotificationMaintenanceProcessor,
+      NotificationRetentionProcessor,
       NotificationScheduler,
     ),
   ],
