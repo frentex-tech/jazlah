@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, forwardRef } from '@nestjs/common';
 import { MediaService } from '@modules/media';
 import type { FileLink } from '../domain/file-link.type';
 import type { VendorMedia } from '../domain/ports/vendor-media.port';
@@ -7,7 +7,10 @@ import type { VendorMediaFile } from '../domain/vendor-media-file.type';
 /** The vendors module's view of uploaded files, through MediaService. */
 @Injectable()
 export class MediaServiceVendorMedia implements VendorMedia {
-  constructor(private readonly media: MediaService) {}
+  constructor(
+    @Inject(forwardRef(() => MediaService))
+    private readonly media: MediaService,
+  ) {}
 
   async findFiles(ids: readonly string[]): Promise<VendorMediaFile[]> {
     return (await this.media.findFiles(ids)).map((file) => ({

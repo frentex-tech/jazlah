@@ -629,6 +629,10 @@ describe('Vendor order actions and freshness (e2e)', () => {
       data: { organisationId: destination.organisationId },
     });
     try {
+      // Start a new login after reassignment without waiting on the fixture login's resend cooldown.
+      await prisma.otpChallenge.deleteMany({
+        where: { phone: owner.phone, audience: 'vendor' },
+      });
       const moved = await vendors.signIn(owner.phone, 'vendor');
       expect(moved.userId).toBe(owner.userId);
       await action(order.id, 'accept', moved).expect(200);
