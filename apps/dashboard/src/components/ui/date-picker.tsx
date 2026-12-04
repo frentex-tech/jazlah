@@ -3,7 +3,7 @@
 import { CalendarBlank, CaretLeft } from '@phosphor-icons/react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useLocale, useTranslations } from 'next-intl';
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { fmt, monthCells, shiftDay, shiftMonth, utc, weekdays } from '@/lib/calendar';
 import { cn } from '@/lib/utils';
 import { sheet } from './confirm-dialog';
@@ -43,6 +43,19 @@ export function DatePicker({ id, value, onChange, min, placeholder, field, inval
   const grid = useRef<HTMLDivElement>(null);
   const month = focus.slice(0, 7);
   const blocked = (d: string) => !!min && d < min;
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    // Radix handles Escape in document capture. Close the picker before an enclosing dialog can handle it.
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      setOpen(false);
+    };
+    window.addEventListener('keydown', handleEscape, true);
+    return () => window.removeEventListener('keydown', handleEscape, true);
+  }, [open]);
 
   function go(d: string) {
     setFocus(d);
