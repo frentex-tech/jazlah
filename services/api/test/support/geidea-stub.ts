@@ -77,6 +77,30 @@ export class GeideaStub {
     return paid;
   }
 
+  /**
+   * A failed attempt under the same reference: how the sandbox reads a declined hosted
+   * page (`Failed`/`OrderFailed`, and `InProgress`/`PayFailed` while the session stays
+   * retryable). Used for stale failure callbacks after a later success.
+   */
+  fail(merchantReferenceId: string, detailedStatus = 'OrderFailed'): StubOrder {
+    const session = this.sessions.find(
+      (candidate) => candidate.merchantReferenceId === merchantReferenceId,
+    );
+    if (session === undefined) throw new Error('No Geidea session');
+    const failed: StubOrder = {
+      orderId: `00000000-0000-4000-8000-${String(++this.counter).padStart(12, '0')}`,
+      amount: session.amount,
+      currency: 'SAR',
+      status: detailedStatus === 'PayFailed' ? 'InProgress' : 'Failed',
+      detailedStatus,
+      merchantReferenceId,
+      totalRefundedAmount: 0,
+      createdDate: `2026-12-01T08:01:${String(this.counter).padStart(2, '0')}.0000000`,
+    };
+    this.orders.push(failed);
+    return failed;
+  }
+
   /** A callback for `order` as it stands, signed as Geidea would sign it. */
   callback(
     order: StubOrder,

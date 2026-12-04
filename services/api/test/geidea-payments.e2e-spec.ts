@@ -191,4 +191,65 @@ describe('Geidea payments (e2e)', () => {
         ?.status,
     ).toBe('refunded');
   });
+
+  it('reads a declined hosted page attempt as failed and opens a fresh session on pay-again', async () => {
+    const { customer, body } = await cardOrder('geidea-declined');
+    const declined = stub.fail(body.payment.id, 'PayFailed');
+    await postCallback(stub.callback(declined)).expect(200);
+    expect(
+      (await prisma.payment.findUnique({ where: { id: body.payment.id } }))
+        ?.status,
+    ).toBe('failed');
+    expect(
+      (await detail(customer, body.order.id).expect(200)).body,
+    ).toMatchObject({
+      status: 'pending_payment',
+    });
+    const retry = await catalog.http
+      .post(`/v1/customer/orders/${body.order.id}/payments`)
+      .set('Authorization', bearer(customer))
+      .set('Idempotency-Key', randomUUID())
+      .send({ paymentMethod: 'card' })
+      .expect(201);
+    const next = retry.body as PaymentBody;
+    expect(next.payment.id).not.toBe(body.payment.id);
+    const session = stub.sessions.find(
+      (candidate) => candidate.merchantReferenceId === next.payment.id,
+    );
+    expect(next.payment.nextAction).toMatchObject({
+      redirectUrl: `${hppBaseUrl}/hpp/checkout/?${session?.id}`,
+    });
+  });
+
+  it('accepts a superseded failure callback for a captured attempt once, changing nothing', async () => {
+    const { customer, body } = await cardOrder('geidea-stale-failure');
+    const paid = stub.pay(body.payment.id);
+    await postCallback(stub.callback(paid)).expect(200);
+    expect(
+      (await detail(customer, body.order.id).expect(200)).body,
+    ).toMatchObject({
+      status: 'confirmed',
+    });
+    const stale = stub.fail(body.payment.id);
+    const failureCallback = stub.callback(stale);
+    const requestCount = stub.requests.length;
+    await postCallback(failureCallback).expect(200);
+    await postCallback(failureCallback).expect(200);
+    expect(stub.requests).toHaveLength(requestCount);
+    expect(
+      (await prisma.payment.findUnique({ where: { id: body.payment.id } }))
+        ?.status,
+    ).toBe('captured');
+    expect(
+      (await prisma.order.findUnique({ where: { id: body.order.id } }))?.status,
+    ).toBe('confirmed');
+    expect(
+      await prisma.paymentEvent.count({
+        where: {
+          paymentId: body.payment.id,
+          eventId: `${stale.orderId}:Failed:OrderFailed`,
+        },
+      }),
+    ).toBe(1);
+  });
 });

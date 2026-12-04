@@ -47,6 +47,8 @@ export type GeideaFetch = (url: string, init: RequestInit) => Promise<Response>;
 
 const SUCCESS_CODE = '000';
 const PAID = new Set(['Paid', 'Captured']);
+/** Observed in the sandbox (2026-12-04): a declined attempt on the hosted page. */
+const FAILED_DETAILS = new Set(['PayFailed', 'OrderFailed']);
 const REFUNDABLE = new Set([
   'Paid',
   'Captured',
@@ -136,8 +138,11 @@ export type GeideaStatusKind = 'known' | 'partial-refund' | 'unrecognised';
 
 /**
  * Geidea's `status` and `detailedStatus` as our status. The docs give examples, not an
- * enum: Success/Failed, Paid/OrderFailed/PartiallyRefunded, and InProgress in prose.
- * Only an explicit Success + Paid/Captured is captured; anything unknown stays initiated.
+ * enum; the sandbox (2026-12-04) showed: `Success`/`Paid` on capture, `Failed`/
+ * `OrderFailed` on a failed attempt, and `InProgress`/`PayFailed` on a declined hosted
+ * page attempt whose session stays retryable. Only an explicit Success + Paid/Captured
+ * is captured; an explicit failure status or detail reads failed; anything unknown
+ * stays initiated.
  */
 export function mapGeideaStatus(
   status: string | null | undefined,
@@ -154,7 +159,11 @@ export function mapGeideaStatus(
     return { status: 'refunded', kind: 'known' };
   if (detailedStatus === 'PartiallyRefunded')
     return { status: 'initiated', kind: 'partial-refund' };
-  if (status === 'Failed') return { status: 'failed', kind: 'known' };
+  if (
+    status === 'Failed' ||
+    (detailedStatus != null && FAILED_DETAILS.has(detailedStatus))
+  )
+    return { status: 'failed', kind: 'known' };
   if (status === 'InProgress' || detailedStatus === 'InProgress')
     return { status: 'initiated', kind: 'known' };
   return { status: 'initiated', kind: 'unrecognised' };

@@ -259,6 +259,9 @@ describe('GeideaPaymentProvider', () => {
       ['Success', 'Refunded', 'refunded', 'known'],
       ['Success', 'PartiallyRefunded', 'initiated', 'partial-refund'],
       ['Failed', 'OrderFailed', 'failed', 'known'],
+      ['Failed', 'PayFailed', 'failed', 'known'],
+      ['InProgress', 'PayFailed', 'failed', 'known'],
+      ['InProgress', 'OrderFailed', 'failed', 'known'],
       ['InProgress', null, 'initiated', 'known'],
       ['Success', null, 'initiated', 'unrecognised'],
       ['Success', 'Authorized', 'initiated', 'unrecognised'],
@@ -525,6 +528,17 @@ describe('GeideaPaymentProvider', () => {
         { paymentId: PAYMENT_ID, paidOrders: 2 },
         'Geidea reports more than one paid order for one attempt',
       ]);
+    });
+
+    it('reads a declined hosted page attempt as failed', async () => {
+      const { provider } = setUp(
+        orders(order({ status: 'InProgress', detailedStatus: 'PayFailed' })),
+      );
+      await expect(
+        provider.getStatus({ providerRef: PAYMENT_ID }),
+      ).resolves.toMatchObject({
+        status: 'failed',
+      });
     });
 
     it('otherwise uses the latest order', async () => {
