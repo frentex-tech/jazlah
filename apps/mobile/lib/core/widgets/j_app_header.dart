@@ -17,6 +17,7 @@ class JAppHeader extends StatelessWidget {
     this.onNotifications,
     this.onCart,
     this.cartCount = 0,
+    this.notificationCount = 0,
   }) : _home = true,
        onBack = null;
 
@@ -28,6 +29,7 @@ class JAppHeader extends StatelessWidget {
     this.onBack,
     this.onCart,
     this.cartCount = 0,
+    this.notificationCount = 0,
   }) : _home = false,
        location = null,
        notificationsLabel = null,
@@ -44,6 +46,7 @@ class JAppHeader extends StatelessWidget {
   final VoidCallback? onCart;
   final VoidCallback? onBack;
   final int cartCount;
+  final int notificationCount;
 
   @override
   Widget build(BuildContext context) {
@@ -97,7 +100,7 @@ class JAppHeader extends StatelessWidget {
         // RTL: the last child sits at the far left, where the spec puts the bell.
         cart,
         const SizedBox(width: JSpace.s8),
-        _CircleButton(icon: JIcons.bell, label: notificationsLabel!, onTap: onNotifications),
+        _CircleButton(icon: JIcons.bell, label: notificationsLabel!, onTap: onNotifications, count: notificationCount),
       ],
     );
   }

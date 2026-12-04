@@ -2048,4 +2048,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String ordersItemsMore(String names, int count) {
     return '$names +$count more';
   }
+
+  @override
+  String get notificationsReadAll => 'Mark all as read';
+
+  @override
+  String get notificationsEmpty => 'No notifications yet';
+
+  @override
+  String get notificationsEmptyBody => 'Your order updates will appear here.';
+
+  @override
+  String get notificationsError => 'Could not load notifications. Try again.';
+
+  @override
+  String get notificationsUnread => 'Unread';
+
+  @override
+  String get notificationsMore => 'Show more';
 }

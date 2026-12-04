@@ -1,0 +1,321 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jazla_api/jazla_api.dart';
+import 'package:jazlah/app/providers.dart';
+import 'package:jazlah/core/errors/api_error.dart';
+import 'package:jazlah/core/storage/token_storage.dart';
+import 'package:jazlah/core/widgets/widgets.dart';
+import 'package:jazlah/features/auth/data/auth_repository.dart';
+import 'package:jazlah/features/auth/presentation/session_controller.dart';
+import 'package:jazlah/features/notifications/data/notifications_repository.dart';
+import 'package:jazlah/features/notifications/presentation/notifications_providers.dart';
+import 'package:jazlah/features/notifications/presentation/notifications_screen.dart';
+
+import '../../helpers/fake_api.dart';
+import '../../helpers/fakes.dart';
+import '../../helpers/pump_screen.dart';
+
+Map<String, Object?> entry(String id, {bool read = false, String route = 'order'}) => {
+  'id': id,
+  'type': 'order.confirmed',
+  'titleAr': 'تأكد طلبك',
+  'titleEn': 'Order confirmed',
+  'bodyAr': 'طلبك تحت التجهيز',
+  'bodyEn': 'We are preparing your order',
+  'data': {'route': route, 'id': 'order-1'},
+  'readAt': read ? '2026-12-01T10:00:00Z' : null,
+  'createdAt': '2026-12-01T09:00:00Z',
+};
+
+Map<String, Object?> notificationPage({String? cursor}) => {
+  'items': [
+    {...entry(cursor == null ? 'n1' : 'n2'), if (cursor != null) 'titleAr': 'تحديث أقدم'},
+  ],
+  'nextCursor': cursor == null ? 'next' : null,
+};
+
+ApiNotificationsRepository repository(FakeHttp http) => ApiNotificationsRepository(
+  JazlaApi(dio: Dio(BaseOptions(baseUrl: 'https://api.test'))..httpClientAdapter = http),
+);
+
+Future<void> pumpInbox(WidgetTester tester, FakeHttp http, {String locale = 'ar'}) async {
+  final tokens = MemoryTokens(const AuthTokens(accessToken: 'a', refreshToken: 'r'));
+  await tester.pumpScreen(
+    const NotificationsScreen(),
+    prefs: {'locale': locale, 'onboardingSeen': true},
+    overrides: [
+      apiProvider.overrideWithValue(
+        JazlaApi(dio: Dio(BaseOptions(baseUrl: 'https://api.test'))..httpClientAdapter = http),
+      ),
+      tokenStorageProvider.overrideWithValue(tokens),
+      authRepositoryProvider.overrideWithValue(MockAuthRepository(tokens)),
+    ],
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> tapVisible(WidgetTester tester, Finder target) async {
+  await tester.ensureVisible(target);
+  // ensureVisible can jump the scroll offset. Finish layout before hit-testing
+  // the next tap, especially after retry replaces a tall error panel.
+  await tester.pumpAndSettle();
+  await tester.tap(target);
+  await tester.pumpAndSettle();
+}
+
+/// Dio starts requests on the event queue. A static loading skeleton can leave
+/// no scheduled frame before the adapter runs, so frame settling alone is not
+/// a completion signal for a page created during the pagination rebuild.
+Future<void> pumpUntil(WidgetTester tester, bool Function() complete, String reason) async {
+  for (var attempt = 0; attempt < 100; attempt++) {
+    if (complete()) return;
+    await tester.pump(const Duration(milliseconds: 20));
+  }
+  fail(reason);
+}
+
+void main() {
+  testWidgets('loading inbox uses skeleton rows', (tester) async {
+    final pending = Completer<NotificationPageDto>();
+    await tester.pumpScreen(
+      const NotificationsScreen(),
+      overrides: [
+        sessionProvider.overrideWith(SignedInSession.new),
+        notificationPageProvider(null).overrideWith((ref) => pending.future),
+        unreadNotificationsProvider.overrideWith((ref) => 0),
+      ],
+    );
+    await tester.pump();
+    expect(find.byType(JSkeletonRow), findsOneWidget);
+    pending.complete(NotificationPageDto(items: [], nextCursor: null));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('header displays unread badge with accessible count', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpScreen(
+      Scaffold(
+        body: JAppHeader.home(
+          title: 'JAZLA',
+          location: 'Riyadh',
+          notificationsLabel: 'Notifications',
+          cartLabel: 'Cart',
+          notificationCount: 3,
+          onNotifications: () {},
+        ),
+      ),
+    );
+    expect(find.text('3'), findsOneWidget);
+    expect(find.bySemanticsLabel('Notifications 3'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('unknown navigation data is marked read without opening a route', (tester) async {
+    final http = FakeHttp((r) {
+      if (r.path.endsWith('unread-count')) return {'count': 1};
+      if (r.method == 'POST') return const HttpAnswer(204, '');
+      return {
+        'items': [entry('n1', route: 'external')],
+        'nextCursor': null,
+      };
+    });
+    await pumpInbox(tester, http);
+    await tapVisible(tester, find.text('تأكد طلبك'));
+    expect(find.byType(NotificationsScreen), findsOneWidget);
+    expect(http.to('/v1/customer/notifications/n1/read'), hasLength(1));
+  });
+
+  testWidgets('root inbox back falls back to home', (tester) async {
+    await pumpInbox(
+      tester,
+      FakeHttp((r) => r.path.endsWith('unread-count') ? {'count': 0} : {'items': <Object>[], 'nextCursor': null}),
+    );
+    final back = find.byIcon(JIcons.caretRight);
+    await tapVisible(tester, back);
+    expect(find.text('route:/home'), findsOneWidget);
+  });
+
+  testWidgets('read-all stays available when unread count fails', (tester) async {
+    var readAll = false;
+    await pumpInbox(
+      tester,
+      FakeHttp((r) {
+        if (r.path.endsWith('unread-count')) return apiError(500, 'INTERNAL_ERROR');
+        if (r.path.endsWith('read-all')) {
+          readAll = true;
+          return const HttpAnswer(204, '');
+        }
+        return {
+          'items': [entry('n1', read: readAll)],
+          'nextCursor': null,
+        };
+      }),
+    );
+    await tapVisible(tester, find.text('تحديد الكل كمقروء'));
+    expect(readAll, isTrue);
+  });
+
+  test('pagination fixture exposes nextCursor through the generated repository', () async {
+    final first = notificationPage();
+    expect(first.keys, unorderedEquals(['items', 'nextCursor']));
+    expect(first['nextCursor'], 'next');
+    final http = FakeHttp((r) => notificationPage(cursor: r.queryParameters['cursor'] as String?));
+    final repo = repository(http);
+    final page = await repo.list();
+    expect(page.nextCursor, 'next');
+    expect(page.items.single.id, 'n1');
+    final last = await repo.list(cursor: page.nextCursor);
+    expect(last.items.single.id, 'n2');
+    expect(last.nextCursor, isNull);
+    expect(http.requests.last.queryParameters['cursor'], 'next');
+  });
+
+  test('generated client lists pages, counts, marks read, registers and unregisters', () async {
+    final http = FakeHttp((r) {
+      if (r.path.endsWith('unread-count')) return {'count': 3};
+      if (r.path.endsWith('/devices') && r.method == 'POST') {
+        return const HttpAnswer(201, {'id': 'device-1', 'platform': 'android', 'appVersion': '1.0.0'});
+      }
+      if (r.method == 'GET') {
+        return {
+          'items': [entry('n1')],
+          'nextCursor': 'next',
+        };
+      }
+      return const HttpAnswer(204, '');
+    });
+    final repo = repository(http);
+    final page = await repo.list(cursor: 'cursor');
+    expect(page.items.single.titleAr, 'تأكد طلبك');
+    expect(page.nextCursor, 'next');
+    expect(http.requests.first.queryParameters, {'cursor': 'cursor', 'limit': 20});
+    expect(await repo.unreadCount(), 3);
+    await repo.read('n1');
+    await repo.readAll();
+    expect(
+      await repo.register(
+        RegisterDeviceDto(fcmToken: 'token', platform: RegisterDeviceDtoPlatformEnum.android, appVersion: '1.0.0'),
+      ),
+      'device-1',
+    );
+    await repo.unregister('device-1');
+    expect(
+      http.requests.map((r) => '${r.method} ${r.path}'),
+      containsAll([
+        'POST /v1/customer/notifications/n1/read',
+        'POST /v1/customer/notifications/read-all',
+        'POST /v1/customer/devices',
+        'DELETE /v1/customer/devices/device-1',
+      ]),
+    );
+  });
+
+  test('repository maps HTTP failures to ApiError', () async {
+    final repo = repository(FakeHttp((_) => apiError(503, 'SERVICE_UNAVAILABLE')));
+    await expectLater(repo.list(), throwsA(isA<ApiError>()));
+    await expectLater(repo.read('n1'), throwsA(isA<ApiError>()));
+    await expectLater(repo.readAll(), throwsA(isA<ApiError>()));
+    await expectLater(repo.unregister('d1'), throwsA(isA<ApiError>()));
+  });
+
+  testWidgets('Arabic list marks unread item and opens authenticated order route', (tester) async {
+    var read = false;
+    final http = FakeHttp((r) {
+      if (r.path.endsWith('unread-count')) return {'count': read ? 0 : 1};
+      if (r.path.endsWith('/read')) {
+        read = true;
+        return const HttpAnswer(204, '');
+      }
+      return {
+        'items': [entry('n1', read: read)],
+        'nextCursor': null,
+      };
+    });
+    await pumpInbox(tester, http);
+    expect(find.text('غير مقروء'), findsOneWidget);
+    expect(Directionality.of(tester.element(find.text('تأكد طلبك'))), TextDirection.rtl);
+    await tapVisible(tester, find.text('تأكد طلبك'));
+    expect(read, isTrue);
+    expect(find.text('route:/orders/order-1'), findsOneWidget);
+  });
+
+  testWidgets('English read all updates unread state without navigation', (tester) async {
+    var read = false;
+    final http = FakeHttp((r) {
+      if (r.path.endsWith('unread-count')) return {'count': read ? 0 : 1};
+      if (r.path.endsWith('read-all')) {
+        read = true;
+        return const HttpAnswer(204, '');
+      }
+      return {
+        'items': [entry('n1', read: read)],
+        'nextCursor': null,
+      };
+    });
+    await pumpInbox(tester, http, locale: 'en');
+    expect(find.text('Order confirmed'), findsOneWidget);
+    await tapVisible(tester, find.text('Mark all as read'));
+    expect(read, isTrue);
+    expect(find.text('Unread'), findsNothing);
+  });
+
+  testWidgets('empty inbox', (tester) async {
+    await pumpInbox(
+      tester,
+      FakeHttp((r) => r.path.endsWith('unread-count') ? {'count': 0} : {'items': <Object>[], 'nextCursor': null}),
+    );
+    expect(find.text('ما عندك إشعارات للحين'), findsOneWidget);
+  });
+
+  testWidgets('error retries and pagination loads older notifications', (tester) async {
+    var fail = true;
+    final http = FakeHttp((r) {
+      if (r.path.endsWith('unread-count')) return {'count': 0};
+      if (fail) return apiError(500, 'INTERNAL_ERROR');
+      return notificationPage(cursor: r.queryParameters['cursor'] as String?);
+    });
+    await pumpInbox(tester, http);
+    expect(find.text('ما قدرنا نحمّل الإشعارات. حاول مرة ثانية.'), findsOneWidget);
+    fail = false;
+    await tapVisible(tester, find.text('إعادة المحاولة'));
+    final more = find.widgetWithText(TextButton, 'عرض المزيد');
+    expect(tester.widget<TextButton>(more).onPressed, isNotNull);
+    await tapVisible(tester, more);
+    await pumpUntil(
+      tester,
+      () => http.requests.any((r) => r.queryParameters['cursor'] == 'next'),
+      'Show more must send the next-cursor request',
+    );
+    expect(http.requests.where((r) => r.queryParameters['cursor'] == 'next'), hasLength(1));
+    final older = find.text('تحديث أقدم');
+    await pumpUntil(tester, () => older.evaluate().isNotEmpty, 'The next page must render its older notification');
+    await tester.scrollUntilVisible(older, 100);
+    await tester.ensureVisible(older);
+    expect(older, findsOneWidget);
+    expect(find.text('تأكد طلبك'), findsOneWidget);
+    expect(find.text('عرض المزيد'), findsNothing);
+  });
+
+  testWidgets('failed mark read shows error and does not navigate', (tester) async {
+    final http = FakeHttp((r) {
+      if (r.path.endsWith('unread-count')) return {'count': 1};
+      if (r.method == 'POST') return apiError(500, 'INTERNAL_ERROR');
+      return {
+        'items': [entry('n1')],
+        'nextCursor': null,
+      };
+    });
+    await pumpInbox(tester, http);
+    await tapVisible(tester, find.text('تأكد طلبك'));
+    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.text('غير مقروء'), findsOneWidget);
+  });
+}
+
+class SignedInSession extends SessionController {
+  @override
+  SessionStatus build() => SessionStatus.signedIn;
+}

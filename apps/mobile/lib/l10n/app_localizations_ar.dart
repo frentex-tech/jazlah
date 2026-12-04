@@ -2059,4 +2059,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String ordersItemsMore(String names, int count) {
     return '$names و$count أخرى';
   }
+
+  @override
+  String get notificationsReadAll => 'تحديد الكل كمقروء';
+
+  @override
+  String get notificationsEmpty => 'ما عندك إشعارات للحين';
+
+  @override
+  String get notificationsEmptyBody => 'تحديثات طلباتك بتوصلك هنا.';
+
+  @override
+  String get notificationsError => 'ما قدرنا نحمّل الإشعارات. حاول مرة ثانية.';
+
+  @override
+  String get notificationsUnread => 'غير مقروء';
+
+  @override
+  String get notificationsMore => 'عرض المزيد';
 }
