@@ -43,6 +43,7 @@ const PRODUCTION = {
 };
 /** The defaults of the HTTP and rate limit variables. */
 const HTTP_DEFAULTS = {
+  DELIVERY_PROVIDER: 'manual',
   DEPLOYMENT_ENV: 'development',
   VENDORS_IBAN_KEY,
   VENDORS_IBAN_KEY_ID: '1',
@@ -71,6 +72,9 @@ const HTTP_DEFAULTS = {
   MEDIA_CLEANUP_INTERVAL_SECONDS: 900,
   SMS_PROVIDERS: ['log'],
   SMS_PROVIDER_TIMEOUT_MS: 5_000,
+  TWILIO_ACCOUNT_SID: undefined,
+  TWILIO_AUTH_TOKEN: undefined,
+  TWILIO_MESSAGING_SERVICE_SID: undefined,
   ...AUTH_SECRETS,
   AUTH_ACCESS_TOKEN_KEY_ID: '1',
   AUTH_ACCESS_TOKEN_PREVIOUS_SECRET: undefined,
@@ -769,6 +773,62 @@ describe('validateEnv', () => {
     });
   });
 
+  describe('Twilio variables', () => {
+    // Generated synthetic data only; no account or token belongs to a real service.
+    const twilio = {
+      TWILIO_ACCOUNT_SID: `AC${'0'.repeat(32)}`,
+      TWILIO_AUTH_TOKEN: '0'.repeat(32),
+      TWILIO_MESSAGING_SERVICE_SID: `MG${'0'.repeat(32)}`,
+    };
+    it('accepts Twilio in production and preserves provider order', () => {
+      expect(
+        validateEnv({ ...PRODUCTION, ...twilio, SMS_PROVIDERS: 'twilio' })
+          .SMS_PROVIDERS,
+      ).toEqual(['twilio']);
+      expect(
+        validateEnv({ ...VALID, ...twilio, SMS_PROVIDERS: 'twilio,log' })
+          .SMS_PROVIDERS,
+      ).toEqual(['twilio', 'log']);
+    });
+    it.each(Object.keys(twilio))('requires %s only when selected', (key) => {
+      for (const value of [undefined, '']) {
+        expect(
+          problemsOf({
+            ...VALID,
+            ...twilio,
+            SMS_PROVIDERS: 'twilio',
+            [key]: value,
+          }),
+        ).toContain(`${key}: required when SMS_PROVIDERS lists twilio`);
+        expect(() => validateEnv({ ...VALID, [key]: value })).not.toThrow();
+      }
+    });
+    it.each(Object.keys(twilio))(
+      'rejects malformed %s without exposing its value',
+      (key) => {
+        const invalid = 'invalid-private-value';
+        const message = messageOf({
+          ...VALID,
+          ...twilio,
+          SMS_PROVIDERS: 'twilio',
+          [key]: invalid,
+        });
+        expect(message).toContain(key);
+        expect(message).not.toContain(invalid);
+      },
+    );
+    it('rejects duplicate Twilio and log in production', () => {
+      expect(
+        problemsOf({ ...VALID, ...twilio, SMS_PROVIDERS: 'twilio,twilio' }),
+      ).toContain('SMS_PROVIDERS: a provider is listed more than once');
+      expect(
+        problemsOf({ ...PRODUCTION, ...twilio, SMS_PROVIDERS: 'twilio,log' }),
+      ).toContain(
+        'SMS_PROVIDERS: the log provider writes message text (OTP codes) to the log: not allowed when DEPLOYMENT_ENV is production',
+      );
+    });
+  });
+
   describe('sms variables', () => {
     it('reads an ordered, comma-separated provider list', () => {
       expect(
@@ -795,7 +855,9 @@ describe('validateEnv', () => {
     it('refuses an unknown provider at startup', () => {
       expect(
         problemsOf({ ...VALID, SMS_PROVIDERS: 'log,carrier-pigeon' }),
-      ).toEqual(['SMS_PROVIDERS.1: expected a comma-separated list of: log']);
+      ).toEqual([
+        'SMS_PROVIDERS.1: expected a comma-separated list of: log, twilio',
+      ]);
     });
 
     it('refuses a provider listed twice', () => {
@@ -976,5 +1038,17 @@ describe('validateEnv', () => {
         ),
       ).toEqual(variables);
     });
+  });
+});
+
+describe('delivery provider configuration', () => {
+  it('defaults to manual without a delivery-company account', () => {
+    expect(validateEnv(VALID).DELIVERY_PROVIDER).toBe('manual');
+  });
+
+  it('rejects an unimplemented provider instead of silently falling back', () => {
+    expect(() =>
+      validateEnv({ ...VALID, DELIVERY_PROVIDER: 'unknown' }),
+    ).toThrow(EnvValidationError);
   });
 });

@@ -54,7 +54,7 @@ const DOMAIN_SAFE_COMMON = [
 
 /** The modules that have four layers (DECISIONS.md, "Settled"); R14 gives them no CRUD exception. */
 const FOUR_LAYER_MODULES =
-  '{auth,vendors,catalog,cart,coupons,orders,checkout,payments,refunds,wallet,finance,stories}';
+  '{auth,vendors,catalog,cart,coupons,orders,checkout,payments,refunds,wallet,finance,stories,delivery}';
 
 /**
  * Packages a file under a module's `domain/` folder may import (R8). Empty: domain
@@ -503,7 +503,9 @@ const noAssertionFromUnknown = {
     return { TSAsExpression: check, TSTypeAssertion: check };
   },
 };
-const jazla = { rules: { 'no-assertion-from-unknown': noAssertionFromUnknown } };
+const jazla = {
+  rules: { 'no-assertion-from-unknown': noAssertionFromUnknown },
+};
 
 /**
  * Rules a comment may never disable (R12): the boundaries (R0 to R8 and R14), R9 and

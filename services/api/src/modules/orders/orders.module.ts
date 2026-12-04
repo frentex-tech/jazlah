@@ -15,6 +15,8 @@ import { ListAdminOrdersUseCase } from './application/list-admin-orders.use-case
 import { ListCustomerOrdersUseCase } from './application/list-customer-orders.use-case';
 import { ListVendorOrdersUseCase } from './application/list-vendor-orders.use-case';
 import { TransitionOrderUseCase } from './application/transition-order.use-case';
+import { LockOrderUseCase } from './application/lock-order.use-case';
+import { RescheduleOrderUseCase } from './application/reschedule-order.use-case';
 import { ReadExpiredCapacityUseCase } from './application/read-expired-capacity.use-case';
 import { ExpireOrderUseCase } from './application/expire-order.use-case';
 import { ExpireOrdersForDayUseCase } from './application/expire-orders-for-day.use-case';
@@ -59,6 +61,8 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
     ListVendorOrdersUseCase,
     ListAdminOrdersUseCase,
     TransitionOrderUseCase,
+    LockOrderUseCase,
+    RescheduleOrderUseCase,
     ReadExpiredCapacityUseCase,
     ExpireOrderUseCase,
     ExpireOrdersForDayUseCase,
@@ -77,6 +81,8 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
     { provide: CLOCK, useClass: SystemClock },
   ],
   exports: [
+    RescheduleOrderUseCase,
+    LockOrderUseCase,
     CreateOrderUseCase,
     FindCustomerOrderUseCase,
     TransitionOrderUseCase,

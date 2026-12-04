@@ -19,6 +19,7 @@ import type { OrderListFilter } from '../domain/order-list-filter.type';
 import type { OrderSummary } from '../domain/order-summary.type';
 import { ORDER_SUMMARY_ITEM_NAMES } from '../domain/order-summary-item-names.constants';
 import type { OrderStatusChange } from '../domain/order-status-change.type';
+import type { TimeWindow } from '../domain/time-window.type';
 import type { ActiveOrderLookup } from '../domain/ports/active-order-lookup.port';
 import type { OrderAddressUsage } from '../domain/ports/order-address-usage.port';
 import { PAST_ORDER_STATUSES } from '../domain/past-order-statuses.constants';
@@ -46,6 +47,25 @@ export class PrismaOrderRepository
   implements OrderRepository, OrderAddressUsage, ActiveOrderLookup
 {
   constructor(private readonly db: DbContext) {}
+
+  async reschedule(
+    id: string,
+    date: string,
+    window: TimeWindow | null,
+  ): Promise<Order> {
+    const row = await this.query(() =>
+      this.db.client.order.update({
+        where: { id },
+        data: {
+          fulfilmentDate: new Date(`${date}T00:00:00Z`),
+          windowStart: window?.start ?? null,
+          windowEnd: window?.end ?? null,
+        },
+        include: WITH_DETAILS,
+      }),
+    );
+    return OrderMapper.toOrder(row);
+  }
 
   async nextSequence(day: CalendarDate): Promise<number> {
     const rows = await this.query(

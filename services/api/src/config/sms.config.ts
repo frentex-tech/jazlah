@@ -11,5 +11,11 @@ export const smsConfig = registerAs('sms', () => {
   return {
     providers: env.SMS_PROVIDERS,
     providerTimeoutMs: env.SMS_PROVIDER_TIMEOUT_MS,
+    twilio: {
+      accountSid: env.TWILIO_ACCOUNT_SID,
+      authToken: env.TWILIO_AUTH_TOKEN,
+      messagingServiceSid: env.TWILIO_MESSAGING_SERVICE_SID,
+      endpoint: 'https://api.twilio.com/2010-04-01',
+    },
   };
 });

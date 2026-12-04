@@ -6,7 +6,16 @@ import { SmsConfigurationError, SmsError, SmsNotSentError } from './sms.errors';
 import { SmsService } from './sms.service';
 
 const TIMEOUT_MS = 1_000;
-const CONFIG: SmsConfig = { providers: ['log'], providerTimeoutMs: TIMEOUT_MS };
+const CONFIG: SmsConfig = {
+  providers: ['log'],
+  providerTimeoutMs: TIMEOUT_MS,
+  twilio: {
+    accountSid: undefined,
+    authToken: undefined,
+    messagingServiceSid: undefined,
+    endpoint: 'https://api.twilio.com/2010-04-01',
+  },
+};
 /** An obviously fictitious number, in a local form the service normalises. */
 const TO = '0512345678';
 const TO_E164 = '+966512345678';
@@ -52,6 +61,24 @@ describe('SmsService', () => {
     expect(sent).toEqual({ provider: 'first', messageId: 'first-1' });
     expect(providers[0].sent).toEqual([{ to: TO_E164, text: TEXT }]);
     expect(providers[1].calls).toEqual([]);
+  });
+
+  it('logs provider misconfiguration at error and stops failover', async () => {
+    const errorLog = jest.spyOn(Logger.prototype, 'error').mockImplementation();
+    const { service, providers } = setup('first', 'second');
+    providers[0].failNext(new SmsError('provider-misconfigured'));
+    const failure = await notSent(service.send({ to: TO, text: TEXT }));
+    expect(failure.retryable).toBe(false);
+    expect(providers[1].calls).toEqual([]);
+    expect(warn).not.toHaveBeenCalled();
+    expect(errorLog).toHaveBeenCalledWith(
+      expect.objectContaining({
+        reason: 'provider-misconfigured',
+        retryable: false,
+        to: '+966*******78',
+      }),
+      'SMS provider failed',
+    );
   });
 
   it('moves to the next provider on a retryable failure', async () => {

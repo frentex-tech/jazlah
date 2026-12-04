@@ -1,4 +1,8 @@
-import { Inject, Injectable, forwardRef } from '@nestjs/common';
+import { Inject, Injectable, Optional, forwardRef } from '@nestjs/common';
+import {
+  ORDER_TRANSITION_EFFECT,
+  type OrderTransitionEffect,
+} from '../domain/ports/order-transition-effect.port';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { CLOCK, type Clock } from '@common/time/clock.port';
@@ -42,6 +46,9 @@ export class TransitionOrderUseCase {
     private readonly events: Pick<EventPublisher, 'publish'>,
     @Inject(AuditLogWriter)
     private readonly audit: Pick<AuditLogWriter, 'write'>,
+    @Optional()
+    @Inject(ORDER_TRANSITION_EFFECT)
+    private readonly effects?: OrderTransitionEffect,
   ) {}
 
   execute(
@@ -104,6 +111,7 @@ export class TransitionOrderUseCase {
           metadata: { from: order.status, to },
         });
       }
+      await this.effects?.apply(updated);
       this.events.publish(
         OrderStatusChangedEvent,
         new OrderStatusChangedEvent(

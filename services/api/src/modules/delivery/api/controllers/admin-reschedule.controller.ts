@@ -1,0 +1,65 @@
+import {
+  Body,
+  Controller,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+} from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
+import type { AuthenticatedUser } from '@common/auth/authenticated-user.type';
+import { CurrentUser } from '@common/decorators/current-user.decorator';
+import { ApiErrorResponses } from '@common/decorators/api-error-responses.decorator';
+import { BEARER_AUTH_SCHEME } from '@common/decorators/bearer-auth.constants';
+import { ADMIN_AUTH_ERRORS } from '@common/decorators/admin-auth-errors.constants';
+import { IdParamDto } from '@common/dto/id-param.dto';
+import { ErrorCode } from '@common/errors/error-code.enum';
+import { API_TAGS } from '@infra/api-docs/api-tags.constants';
+import { RescheduleDeliveryUseCase } from '../../application/reschedule-delivery.use-case';
+import { RescheduleDeliveryDto } from '../dto/reschedule-delivery.dto';
+import { ShipmentResponseDto } from '../dto/shipment-response.dto';
+import { toShipmentResponse } from '../to-shipment-response';
+@ApiBearerAuth(BEARER_AUTH_SCHEME)
+@ApiTags(API_TAGS.adminDelivery.name)
+@ApiErrorResponses(
+  ...ADMIN_AUTH_ERRORS,
+  ErrorCode.VALIDATION_FAILED,
+  ErrorCode.NOT_FOUND,
+  ErrorCode.CONFLICT,
+  ErrorCode.DAY_FULL,
+  ErrorCode.DAY_NOT_AVAILABLE,
+  ErrorCode.TRANSACTION_CONFLICT,
+  ErrorCode.SERVICE_UNAVAILABLE,
+)
+@Controller('admin/orders')
+export class AdminRescheduleController {
+  constructor(private readonly reschedule: RescheduleDeliveryUseCase) {}
+  @Post(':id/reschedule')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    operationId: 'adminRescheduleDelivery',
+    summary: 'Reschedule an open delivery',
+    description:
+      'Ready or failed delivery only: atomically moves capacity, cancels the previous shipment, and creates its replacement. The order status is preserved. Provider work occurs after commit.',
+  })
+  @ApiOkResponse({
+    description: 'The requested result.',
+    type: ShipmentResponseDto,
+  })
+  async execute(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param() params: IdParamDto,
+    @Body() body: RescheduleDeliveryDto,
+  ): Promise<ShipmentResponseDto | null> {
+    const shipment = await this.reschedule.execute(params.id, body.date, {
+      type: 'admin',
+      id: user.userId,
+    });
+    return shipment === null ? null : toShipmentResponse(shipment);
+  }
+}

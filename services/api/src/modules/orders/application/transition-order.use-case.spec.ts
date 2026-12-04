@@ -6,6 +6,7 @@ import type { CapacityRequest } from '@modules/scheduling';
 import { OrderStatusChangedEvent } from '../domain/events/order-status-changed.event';
 import { InMemoryOrderRepository } from '../domain/fakes/in-memory-order.repository.fake';
 import { placeTestOrder } from '../domain/fakes/place-test-order.fake';
+import type { Order } from '../domain/order.type';
 import type { OrderRepository } from '../domain/ports/order.repository.port';
 import { TransitionOrderUseCase } from './transition-order.use-case';
 
@@ -16,6 +17,7 @@ function build(
   options: {
     releaseFailure?: Error;
     transitionFailure?: Error;
+    effectFailure?: Error;
   } = {},
 ) {
   const orders = new InMemoryOrderRepository();
@@ -23,18 +25,26 @@ function build(
   const released: CapacityRequest[] = [];
   const published: unknown[] = [];
   const auditRows: unknown[] = [];
+  const effectRows: Order[] = [];
+  const effectContexts: boolean[] = [];
+  let transactionOpen = false;
   const transaction = {
     async run<T>(work: () => Promise<T>): Promise<T> {
       const saved = [...orders.saved];
       const capacityBefore = capacity;
       const auditBefore = [...auditRows];
+      const effectsBefore = [...effectRows];
+      transactionOpen = true;
       try {
         return await work();
       } catch (error) {
         orders.saved.splice(0, orders.saved.length, ...saved);
         capacity = capacityBefore;
         auditRows.splice(0, auditRows.length, ...auditBefore);
+        effectRows.splice(0, effectRows.length, ...effectsBefore);
         throw error;
+      } finally {
+        transactionOpen = false;
       }
     },
   };
@@ -76,6 +86,15 @@ function build(
         return Promise.resolve();
       },
     },
+    {
+      apply: (order) => {
+        effectContexts.push(transactionOpen);
+        effectRows.push(order);
+        if (options.effectFailure !== undefined)
+          return Promise.reject(options.effectFailure);
+        return Promise.resolve();
+      },
+    },
   );
 
   return {
@@ -84,6 +103,8 @@ function build(
     released,
     published,
     auditRows,
+    effectRows,
+    effectContexts,
     bookings: () => capacity,
     async place(status: 'new' | 'out_for_delivery' = 'new') {
       return placeTestOrder(orders, {
@@ -266,5 +287,57 @@ describe('TransitionOrderUseCase', () => {
     });
     expect(kit.published).toEqual([]);
     expect(kit.auditRows).toEqual([]);
+  });
+
+  it('applies database effects inside the status transaction before publishing', async () => {
+    const kit = build();
+    await kit.place();
+    const updated = await kit.useCase.execute(ORDER_ID, 'confirmed', {
+      type: 'admin',
+      id: 'admin-1',
+    });
+    expect(kit.effectRows).toEqual([updated]);
+    expect(kit.effectContexts).toEqual([true]);
+    expect(kit.published).toHaveLength(1);
+  });
+
+  it('rolls back status, history, audit and effect rows when an atomic effect fails', async () => {
+    const failure = new AppError(ErrorCode.INTERNAL_ERROR);
+    const kit = build({ effectFailure: failure });
+    const before = await kit.place();
+    await expect(
+      kit.useCase.execute(ORDER_ID, 'confirmed', {
+        type: 'admin',
+        id: 'admin-1',
+      }),
+    ).rejects.toBe(failure);
+    expect(await kit.orders.findById(ORDER_ID)).toEqual(before);
+    expect(kit.effectRows).toEqual([]);
+    expect(kit.effectContexts).toEqual([true]);
+    expect(kit.auditRows).toEqual([]);
+    expect(kit.published).toEqual([]);
+  });
+
+  it('never calls an effect for forbidden transitions, invalid notes or cross-vendor access', async () => {
+    const kit = build();
+    await kit.place();
+    await expect(
+      kit.useCase.execute(ORDER_ID, 'ready', { type: 'admin', id: 'admin-1' }),
+    ).rejects.toMatchObject({ code: ErrorCode.ORDER_TRANSITION_NOT_ALLOWED });
+    await expect(
+      kit.useCase.execute(ORDER_ID, 'cancelled', {
+        type: 'admin',
+        id: 'admin-1',
+      }),
+    ).rejects.toMatchObject({ code: ErrorCode.VALIDATION_FAILED });
+    await expect(
+      kit.useCase.execute(ORDER_ID, 'confirmed', {
+        type: 'vendor',
+        id: 'vendor-user',
+        vendorId: 'other-vendor',
+      }),
+    ).rejects.toMatchObject({ code: ErrorCode.NOT_FOUND });
+    expect(kit.effectRows).toEqual([]);
+    expect(kit.effectContexts).toEqual([]);
   });
 });
