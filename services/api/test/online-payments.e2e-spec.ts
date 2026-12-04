@@ -433,6 +433,18 @@ describe('Online payments (e2e)', () => {
       await prisma.refund.findUnique({ where: { paymentId: payment.id } }),
     ).toMatchObject({ status: 'refunded' });
     expect(
+      await prisma.outboxEvent.count({
+        where: { sourceKey: `refund:${payment.id}` },
+      }),
+    ).toBe(1);
+    expect(
+      (
+        await prisma.outboxEvent.findUnique({
+          where: { sourceKey: `refund:${payment.id}` },
+        })
+      )?.payload,
+    ).toMatchObject({ kind: 'refund_completed', orderId: order.id });
+    expect(
       await prisma.auditLog.count({
         where: {
           entityId: payment.id,

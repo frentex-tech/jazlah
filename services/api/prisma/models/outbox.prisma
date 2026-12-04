@@ -1,0 +1,12 @@
+// Infrastructure-owned durable facts, written only in a business transaction.
+model OutboxEvent {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sourceKey String @unique(map: "outbox_events_source_key_key") @map("source_key")
+  topic String
+  payload Json
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  /// Null until the owning consumer has materialized durable delivery records.
+  processedAt DateTime? @map("processed_at") @db.Timestamptz(3)
+  @@index([topic, processedAt, createdAt])
+  @@map("outbox_events")
+}

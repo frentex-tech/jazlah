@@ -1,0 +1,41 @@
+import type { NotificationKind } from '../domain/notification-kind.type';
+import type { NotificationCopy } from '../domain/notification-copy.type';
+/** Version 1. Saudi Arabic; lead review required before release. */
+export const AR_TEMPLATES = {
+  confirmed: { title: 'تأكد طلبك', body: 'طلبك تأكد، وبنجهزه لك في الموعد.' },
+  preparing: {
+    title: 'نجهز طلبك',
+    body: 'بدأ تجهيز طلبك، وبنعلمك أول ما يجهز.',
+  },
+  ready: { title: 'طلبك جاهز', body: 'خلص تجهيز طلبك وصار جاهز.' },
+  picked_up: {
+    title: 'المندوب استلم طلبك',
+    body: 'المندوب استلم طلبك من المتجر.',
+  },
+  collected: { title: 'استلمت طلبك', body: 'تم استلام طلبك، بالعافية عليك.' },
+  out_for_delivery: {
+    title: 'طلبك في الطريق',
+    body: 'المندوب في الطريق لك، خلك قريب من جوالك.',
+  },
+  delivered: { title: 'وصلك طلبك', body: 'تم توصيل طلبك، بالعافية عليك.' },
+  delivery_failed: {
+    title: 'ما قدرنا نوصل طلبك',
+    body: 'ما تم توصيل طلبك، تواصل معنا عشان نساعدك.',
+  },
+  returned: {
+    title: 'رجع طلبك',
+    body: 'رجع طلبك للمتجر، تواصل معنا إذا تحتاج مساعدة.',
+  },
+  cancelled: {
+    title: 'انلغى طلبك',
+    body: 'تم إلغاء طلبك، تقدر تشوف التفاصيل في التطبيق.',
+  },
+  payment_expired: {
+    title: 'انتهى وقت الدفع',
+    body: 'انلغى طلبك لأن وقت الدفع انتهى، تقدر تطلب من جديد.',
+  },
+  refund_completed: {
+    title: 'تم استرجاع المبلغ',
+    body: 'تم استرجاع مبلغ طلبك، وقت ظهوره يعتمد على جهة الدفع.',
+  },
+} as const satisfies Record<NotificationKind, NotificationCopy>;

@@ -9,6 +9,11 @@
  * a tag renames a class in every generated client.
  */
 export const API_TAGS = {
+  customerNotifications: {
+    name: 'Customer notifications',
+    description:
+      'Customer devices and durable transactional notification inbox.',
+  },
   publicAuth: {
     name: 'Public auth',
     description:

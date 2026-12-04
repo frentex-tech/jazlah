@@ -1,3 +1,4 @@
+import { NotificationsModule } from '@modules/notifications';
 import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { AppConfigModule } from '@config/app-config.module';
@@ -65,6 +66,7 @@ import { FreshnessModule } from '@modules/freshness';
     DeliveryModule,
     OrderOperationsModule,
     FreshnessModule,
+    NotificationsModule,
   ],
   providers: [
     // The realtime gateway, registered here (not in RealtimeModule) because its

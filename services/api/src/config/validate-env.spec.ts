@@ -44,6 +44,7 @@ const PRODUCTION = {
 /** The defaults of the HTTP and rate limit variables. */
 const HTTP_DEFAULTS = {
   DELIVERY_PROVIDER: 'manual',
+  PUSH_PROVIDER: 'log',
   DEPLOYMENT_ENV: 'development',
   VENDORS_IBAN_KEY,
   VENDORS_IBAN_KEY_ID: '1',

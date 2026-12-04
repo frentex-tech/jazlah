@@ -1,0 +1,65 @@
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import { z } from 'zod';
+import { TransactionRunner } from '@infra/database/transaction-runner';
+import { OutboxStore } from '@infra/database/outbox-store';
+import { UsersService } from '@modules/users';
+import {
+  NOTIFICATION_DELIVERIES,
+  type NotificationDeliveryRepository,
+} from '../domain/ports/notification-delivery.repository.port';
+import { NOTIFICATION_KINDS } from '../domain/notification-kinds.constants';
+import { criticalNotification } from '../domain/critical-notification';
+import { AR_TEMPLATES } from '../templates/ar';
+import { EN_TEMPLATES } from '../templates/en';
+@Injectable()
+export class MaterializeNotificationUseCase {
+  private readonly logger = new Logger(MaterializeNotificationUseCase.name);
+  constructor(
+    @Inject(NOTIFICATION_DELIVERIES)
+    private readonly deliveries: NotificationDeliveryRepository,
+    private readonly transactions: TransactionRunner,
+    private readonly outbox: OutboxStore,
+    private readonly users: UsersService,
+  ) {}
+  async execute(eventId: string): Promise<void> {
+    await this.transactions.run(async () => {
+      const event = await this.outbox.find(eventId);
+      if (
+        event === null ||
+        event.processedAt !== null ||
+        event.topic !== 'notifications.transactional'
+      )
+        return;
+      const parsed = z
+        .object({
+          userId: z.uuid(),
+          orderId: z.uuid(),
+          kind: z.enum(NOTIFICATION_KINDS),
+        })
+        .safeParse(event.payload);
+      if (!parsed.success) {
+        this.logger.error(
+          { eventId, reason: 'invalid-event' },
+          'Notification event rejected',
+        );
+        await this.outbox.complete(eventId);
+        return;
+      }
+      const { userId, orderId, kind } = parsed.data;
+      const user = await this.users.lockForWrite(userId);
+      if ((await this.outbox.find(eventId))?.processedAt != null) return;
+      if (user !== null && user.disabledAt === null) {
+        await this.deliveries.save({
+          eventId,
+          userId,
+          orderId,
+          kind,
+          ar: AR_TEMPLATES[kind],
+          en: EN_TEMPLATES[kind],
+          sms: criticalNotification(kind),
+        });
+      }
+      await this.outbox.complete(eventId);
+    });
+  }
+}

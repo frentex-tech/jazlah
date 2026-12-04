@@ -1,3 +1,6 @@
+import { EventPublisher } from '@infra/event-bus/event-publisher';
+import { RefundCompletedEvent } from '@modules/payments';
+import { OutboxWriter } from '@infra/database/outbox-writer';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
@@ -37,6 +40,8 @@ export class ApplyPaymentStatusUseCase {
     private readonly expiry: ExpireOrderUseCase,
     private readonly audit: AuditLogWriter,
     private readonly providers: PaymentProviderService,
+    private readonly outbox: OutboxWriter,
+    private readonly events: EventPublisher,
   ) {}
 
   /** Applies verified status, then resumes any pending late refund after commit. */
@@ -154,11 +159,26 @@ export class ApplyPaymentStatusUseCase {
     if (result.status !== 'refunded')
       throw new AppError(ErrorCode.SERVICE_UNAVAILABLE);
     await this.transactions.run(async () => {
-      await this.orders.lockForWrite(attempt.orderId);
+      const order = await this.orders.lockForWrite(attempt.orderId);
       const payment = await this.payments.lockForWrite(attempt.id);
       if (payment?.status !== 'captured') return;
       await this.payments.completeRefund(payment.id, result.providerRef);
       await this.payments.move(payment, 'refunded');
+      if (order !== null)
+        this.events.publish(
+          RefundCompletedEvent,
+          new RefundCompletedEvent(payment.id, order.id, order.userId),
+        );
+      if (order !== null)
+        await this.outbox.write(
+          `refund:${payment.id}`,
+          'notifications.transactional',
+          {
+            userId: order.userId,
+            orderId: order.id,
+            kind: 'refund_completed',
+          },
+        );
     });
   }
 }
