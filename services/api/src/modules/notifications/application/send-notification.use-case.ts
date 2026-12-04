@@ -1,5 +1,5 @@
 import { randomInt } from 'node:crypto';
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { SmsError, SmsNotSentError, SmsService } from '@integrations/sms';
 import { PushError, PushService } from '@integrations/push';
 import {
@@ -9,6 +9,8 @@ import {
 import { deliveryRetryAt } from '../domain/delivery-retry-at';
 @Injectable()
 export class SendNotificationUseCase {
+  private readonly logger = new Logger(SendNotificationUseCase.name);
+
   constructor(
     @Inject(NOTIFICATION_DELIVERIES)
     private readonly deliveries: NotificationDeliveryRepository,
@@ -46,14 +48,20 @@ export class SendNotificationUseCase {
           },
           signal,
         );
-        const result = results[0];
+        const result = results.find(
+          ({ destination }) => destination === attempt.destination,
+        );
+        if (
+          results.some(({ destination }) => destination !== attempt.destination)
+        ) {
+          this.logger.warn({ deliveryId: id }, 'Ignored unmatched push result');
+        }
         if (result?.accepted) {
-          if (result.destination !== attempt.destination)
-            throw new PushError(true);
           messageId = result.messageId;
         } else {
           reason = result?.reason ?? 'unavailable';
-          retryable = result?.retryable ?? true;
+          retryable =
+            reason === 'misconfigured' ? false : (result?.retryable ?? true);
           if (reason === 'invalid-destination')
             await this.deliveries.removeInvalidDestination(attempt);
         }

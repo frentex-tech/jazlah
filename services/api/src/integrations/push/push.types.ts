@@ -10,8 +10,12 @@ export type PushResult = Readonly<
     | { accepted: true; messageId: string }
     | {
         accepted: false;
-        reason:
-          'invalid-destination' | 'unavailable' | 'throttled' | 'misconfigured';
+        reason: 'misconfigured' | 'invalid-destination';
+        retryable: false;
+      }
+    | {
+        accepted: false;
+        reason: 'unavailable' | 'throttled';
         retryable: boolean;
       }
   )

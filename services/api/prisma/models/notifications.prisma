@@ -51,5 +51,6 @@ model NotificationDelivery {
   notification Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
   @@unique([notificationId, channel, destination], map: "notification_deliveries_notification_id_channel_destination_key")
   @@index([status, nextAttemptAt])
+  @@index([status, leaseUntil])
   @@map("notification_deliveries")
 }

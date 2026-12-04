@@ -81,6 +81,37 @@ describe('SendNotificationUseCase', () => {
     expect(repo.removed).toEqual(['device-one']);
     expect(repo.outcomes.get('one')?.status).toBe('failed');
   });
+  it('records a misconfigured push provider as terminal on the first attempt', async () => {
+    const { repo, fake, service, attempt } = setup();
+    fake.failures.set(attempt.destination, {
+      destination: attempt.destination,
+      accepted: false,
+      reason: 'misconfigured',
+      retryable: false,
+    });
+    await service.execute('one', signal);
+    await service.execute('one', signal);
+    expect(repo.outcomes.get('one')).toMatchObject({
+      status: 'failed',
+      reason: 'misconfigured',
+    });
+    expect(fake.calls).toHaveLength(1);
+  });
+  it('ignores a mismatched invalid destination without removing the attempted token', async () => {
+    const { repo, fake, service, attempt } = setup();
+    fake.failures.set(attempt.destination, {
+      destination: 'different-token',
+      accepted: false,
+      reason: 'invalid-destination',
+      retryable: false,
+    });
+    await service.execute('one', signal);
+    expect(repo.removed).toEqual([]);
+    expect(repo.outcomes.get('one')).toMatchObject({
+      status: 'pending',
+      reason: 'unavailable',
+    });
+  });
   it('does not resend a successful SMS because push failed', async () => {
     const { repo, sms, fake, service, attempt } = setup();
     repo.attempts.set('sms', {
