@@ -2048,4 +2048,53 @@ class AppLocalizationsEn extends AppLocalizations {
   String ordersItemsMore(String names, int count) {
     return '$names +$count more';
   }
+
+  @override
+  String get notificationsReadAll => 'Mark all as read';
+
+  @override
+  String get notificationsEmpty => 'No notifications yet';
+
+  @override
+  String get notificationsEmptyBody => 'Your order updates will appear here.';
+
+  @override
+  String get notificationsError => 'Could not load notifications. Try again.';
+
+  @override
+  String get notificationsUnread => 'Unread';
+
+  @override
+  String get notificationsMore => 'Show more';
+
+  @override
+  String get trackingPickedUp => 'Picked up by courier';
+
+  @override
+  String get trackingCallCourier => 'Call courier';
+
+  @override
+  String get trackingOpen => 'Track shipment';
+
+  @override
+  String get trackingOpenFailed => 'Could not open the link. Try again.';
+
+  @override
+  String get freshnessMediaError => 'Could not display this media.';
+
+  @override
+  String get freshnessViewPhoto => 'View freshness photo';
+
+  @override
+  String freshnessSlaughteredAt(Object time) {
+    return 'Slaughtered at: $time';
+  }
+
+  @override
+  String freshnessVet(Object name) {
+    return 'Veterinarian: $name';
+  }
+
+  @override
+  String get freshnessVideo => 'Slaughter record video';
 }

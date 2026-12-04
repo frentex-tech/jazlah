@@ -17,3 +17,11 @@ export function loadEnv(): Env {
   loaded ??= validateEnv(process.env);
   return loaded;
 }
+
+/** The smoke command requires an explicitly selected development environment. */
+export function testPushEnabled(): boolean {
+  return (
+    process.env.NODE_ENV === 'development' &&
+    process.env.PUSH_PROVIDER === 'fcm'
+  );
+}

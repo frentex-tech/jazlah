@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
+import 'package:jazlah/features/auth/presentation/session_controller.dart';
 import 'package:jazlah/features/cart/presentation/cart_providers.dart';
 import 'package:jazlah/features/catalog/domain/catalog.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_providers.dart';
@@ -14,6 +14,7 @@ import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jazlah/features/location/presentation/choose_location.dart';
 import 'package:jazlah/features/location/presentation/location_providers.dart';
 import 'package:jazlah/features/location/presentation/map_picker_screen.dart';
+import 'package:jazlah/features/notifications/presentation/notifications_providers.dart';
 import 'package:jazlah/features/stories/presentation/stories_providers.dart';
 import 'package:jazlah/features/stories/presentation/story_widgets.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
@@ -51,7 +52,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) unawaited(ref.read(selectedLocationProvider.notifier).recheck());
+    if (state == AppLifecycleState.resumed) {
+      unawaited(ref.read(selectedLocationProvider.notifier).recheck());
+      ref.invalidate(unreadNotificationsProvider);
+      if (ref.read(sessionProvider) == SessionStatus.signedIn) {
+        unawaited(ref.read(deviceRegistrationProvider).retry());
+      }
+    }
   }
 
   @override
@@ -113,6 +120,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
             title: l10n.appName,
             location: location?.line.isNotEmpty ?? false ? location!.line : l10n.locChoose,
             notificationsLabel: l10n.menuNotifications,
+            notificationCount: ref.watch(unreadNotificationsProvider).value ?? 0,
             cartLabel: l10n.cart,
             onLocationTap: () => chooseLocation(context, ref),
             onNotifications: () => context.push(Routes.notifications),

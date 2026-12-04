@@ -1,0 +1,24 @@
+export type PushMessage = Readonly<{
+  notificationId: string;
+  destinations: readonly string[];
+  title: string;
+  body: string;
+  data?: Readonly<{ route: 'order'; id: string }>;
+}>;
+export type PushResult = Readonly<
+  { destination: string } & (
+    | { accepted: true; messageId: string }
+    | {
+        accepted: false;
+        reason: 'misconfigured' | 'invalid-destination';
+        retryable: false;
+      }
+    | {
+        accepted: false;
+        reason: 'unavailable' | 'throttled';
+        retryable: boolean;
+        /** Earliest retry requested by the provider, in epoch milliseconds. */
+        retryAfterAt?: number;
+      }
+  )
+>;

@@ -1,3 +1,5 @@
+import { OutboxWriter } from './outbox-writer';
+import { OutboxStore } from './outbox-store';
 import { Global, Module } from '@nestjs/common';
 import { DbContext } from './db-context';
 import { IdempotencyRunner } from './idempotency-runner';
@@ -13,7 +15,21 @@ import { TransactionRunner } from './transaction-runner';
  */
 @Global()
 @Module({
-  providers: [PrismaService, DbContext, TransactionRunner, IdempotencyRunner],
-  exports: [PrismaService, DbContext, TransactionRunner, IdempotencyRunner],
+  providers: [
+    OutboxWriter,
+    OutboxStore,
+    PrismaService,
+    DbContext,
+    TransactionRunner,
+    IdempotencyRunner,
+  ],
+  exports: [
+    OutboxWriter,
+    OutboxStore,
+    PrismaService,
+    DbContext,
+    TransactionRunner,
+    IdempotencyRunner,
+  ],
 })
 export class DatabaseModule {}

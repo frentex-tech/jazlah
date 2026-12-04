@@ -58,3 +58,6 @@ What exists, by area. Before writing anything, read this index, then open the ar
 - **delivery** — `.claude/registry/delivery.md` — manual shipments and COD reconciliation.
 
 - **freshness** — `.claude/registry/freshness.md` — private order freshness records and authorized media links.
+
+- **push** — `.claude/registry/push.md` — push integration and test fake.
+- **notifications** — `.claude/registry/notifications.md` — durable customer notifications, devices and inbox.

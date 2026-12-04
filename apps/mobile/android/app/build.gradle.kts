@@ -1,3 +1,5 @@
+import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
+import com.google.gms.googleservices.GoogleServicesTask
 import java.util.Properties
 
 // Google Maps key from android/local.properties (git-ignored); empty → the app uses the mock map.
@@ -8,8 +10,23 @@ val googleMapsApiKey: String = Properties().run {
 
 plugins {
     id("com.android.application")
+    id("com.google.gms.google-services")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+googleServices {
+    missingGoogleServicesStrategy = MissingGoogleServicesStrategy.IGNORE
+}
+
+// The plugin's missing-file path returns before clearing output from a prior build.
+tasks.withType<GoogleServicesTask>().configureEach {
+    doLast {
+        if (googleServicesJsonFiles.get().none { it.isFile }) {
+            outputDirectory.get().asFile.deleteRecursively()
+            gmpAppId.get().asFile.delete()
+        }
+    }
 }
 
 android {
@@ -18,6 +35,7 @@ android {
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -25,6 +43,7 @@ android {
     defaultConfig {
         applicationId = "sa.jazlah.app"
         minSdk = 26
+        resValue("string", "transactional_channel_id", "transactional")
         manifestPlaceholders["googleMapsApiKey"] = googleMapsApiKey
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
@@ -60,6 +79,10 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
 
 kotlin {

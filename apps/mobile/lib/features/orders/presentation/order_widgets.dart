@@ -64,33 +64,58 @@ String orderItemsText(BuildContext context, Order o) {
   return more > 0 && names.isNotEmpty ? AppLocalizations.of(context).ordersItemsMore(names, more) : names;
 }
 
-/// The status timeline steps of an order and the 1-based current stage, from its status history (each step's
-/// Riyadh time once reached). Null when no timeline applies (unpaid, cancelled, failed).
+/// Actual transitions retain their timestamps, including exceptions and repeated
+/// delivery attempts. Upcoming steps are shown only for the active happy path.
 (List<JTimelineStep>, int)? orderTimeline(AppLocalizations l10n, OrderDetail d) {
-  final o = d.order;
-  final delivery = o.fulfilment == Fulfilment.delivery;
-  // Each step and the statuses that reach it.
-  final steps = <(String, Set<String>)>[
-    (l10n.stepReceived, {OrderStatus.created, OrderStatus.confirmed}),
-    (l10n.stepPreparing, {OrderStatus.preparing}),
-    (delivery ? l10n.stepReadyDelivery : l10n.stepReadyPickup, {OrderStatus.ready}),
-    if (delivery) (l10n.stepOnTheWay, {OrderStatus.pickedUp, OrderStatus.outForDelivery}),
-    if (delivery) (l10n.stepDelivered, {OrderStatus.delivered}) else (l10n.stepCollected, {OrderStatus.collected}),
+  final delivery = d.order.fulfilment == Fulfilment.delivery;
+  String label(String status) => switch (status) {
+    OrderStatus.pendingPayment => l10n.statusPendingPayment,
+    OrderStatus.created => l10n.stepReceived,
+    OrderStatus.confirmed => l10n.statusConfirmed,
+    OrderStatus.preparing => l10n.stepPreparing,
+    OrderStatus.ready => delivery ? l10n.stepReadyDelivery : l10n.stepReadyPickup,
+    OrderStatus.pickedUp => l10n.trackingPickedUp,
+    OrderStatus.outForDelivery => l10n.stepOnTheWay,
+    OrderStatus.delivered => l10n.stepDelivered,
+    OrderStatus.collected => l10n.stepCollected,
+    OrderStatus.deliveryFailed => l10n.statusDeliveryFailed,
+    OrderStatus.returned => l10n.statusReturned,
+    OrderStatus.cancelled => l10n.statusCancelled,
+    _ => status,
+  };
+  final history = [...d.history]..sort((a, b) => a.at.compareTo(b.at));
+  final steps = [
+    for (final h in history) JTimelineStep(title: label(h.to), time: orderTimestamp(l10n, h.at)),
   ];
-  final stage = steps.indexWhere((s) => s.$2.contains(o.status)) + 1;
-  if (stage == 0) return null;
-  String? timeOf(Set<String> statuses) {
-    final at = d.history.where((h) => statuses.contains(h.to)).firstOrNull?.at;
-    if (at == null) return null;
-    final r = at.toUtc().add(const Duration(hours: 3));
-    return clock12(l10n, '${r.hour.toString().padLeft(2, '0')}:${r.minute.toString().padLeft(2, '0')}');
+  if (history.isEmpty || history.last.to != d.order.status) {
+    steps.add(JTimelineStep(title: label(d.order.status)));
   }
+  final current = steps.length;
+  final path = [
+    OrderStatus.pendingPayment,
+    OrderStatus.created,
+    OrderStatus.confirmed,
+    OrderStatus.preparing,
+    OrderStatus.ready,
+    if (delivery) ...[
+      OrderStatus.pickedUp,
+      OrderStatus.outForDelivery,
+      OrderStatus.delivered,
+    ] else
+      OrderStatus.collected,
+  ];
+  final index = path.indexOf(d.order.status);
+  if (index >= 0) {
+    for (final status in path.skip(index + 1)) {
+      steps.add(JTimelineStep(title: label(status)));
+    }
+  }
+  return (steps, current);
+}
 
-  return (
-    [
-      for (final (i, (title, statuses)) in steps.indexed)
-        JTimelineStep(title: title, time: i < stage ? timeOf(statuses) : null),
-    ],
-    stage,
-  );
+/// Display conversion only; business time decisions stay on the server.
+String orderTimestamp(AppLocalizations l10n, DateTime at) {
+  final r = at.toUtc().add(const Duration(hours: 3));
+  final hhmm = '${r.hour.toString().padLeft(2, '0')}:${r.minute.toString().padLeft(2, '0')}';
+  return '${DateFormat('yMMMd', l10n.localeName).format(r)} · ${clock12(l10n, hhmm)}';
 }

@@ -1,3 +1,4 @@
+import { NotificationsModule } from '@modules/notifications';
 import { Module } from '@nestjs/common';
 import { APP_GUARD, DiscoveryModule } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
@@ -89,6 +90,8 @@ import { VendorsApplicantData } from './infrastructure/vendors-applicant-data';
     VendorsModule,
     CustomersModule,
     OrdersModule,
+    // Append new dependencies: Swagger preserves Nest module discovery order.
+    NotificationsModule,
   ],
   controllers: [
     PublicAuthController,

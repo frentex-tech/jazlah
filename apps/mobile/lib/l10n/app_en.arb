@@ -612,5 +612,20 @@
   "storyAgoHours": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
   "storyAgoDays": "{count, plural, =1{1 day ago} other{{count} days ago}}",
   "storyOf": "{author}'s story, {index} of {count}",
-  "ordersItemsMore": "{names} +{count} more"
+  "ordersItemsMore": "{names} +{count} more",
+  "notificationsReadAll": "Mark all as read",
+  "notificationsEmpty": "No notifications yet",
+  "notificationsEmptyBody": "Your order updates will appear here.",
+  "notificationsError": "Could not load notifications. Try again.",
+  "notificationsUnread": "Unread",
+  "notificationsMore": "Show more",
+  "trackingPickedUp": "Picked up by courier",
+  "trackingCallCourier": "Call courier",
+  "trackingOpen": "Track shipment",
+  "trackingOpenFailed": "Could not open the link. Try again.",
+  "freshnessMediaError": "Could not display this media.",
+  "freshnessViewPhoto": "View freshness photo",
+  "freshnessSlaughteredAt": "Slaughtered at: {time}",
+  "freshnessVet": "Veterinarian: {name}",
+  "freshnessVideo": "Slaughter record video"
 }

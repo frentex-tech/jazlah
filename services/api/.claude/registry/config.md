@@ -6,3 +6,5 @@ One line per building block: name, path, purpose; the detail is in that file's d
 - **Environment schema** — `src/config/env.schema.ts` — a new variable also goes in a namespace and `.env.example`.
 - **SMS providers** — `src/config/sms-providers.constants.ts` — names SMS_PROVIDERS may list; variables in `src/config/sms-provider-variables.constants.ts`.
 - **Deployment environments** — `src/config/deployment-envs.constants.ts` — values of DEPLOYMENT_ENV (development, staging, production), read as `app.deploymentEnv`.
+
+- **Push config** — `src/config/push.config.ts` — PUSH_PROVIDER and base64 Firebase service-account credentials; validated in the shared environment schema.
