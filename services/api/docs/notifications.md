@@ -1,6 +1,6 @@
 # Transactional notifications — PR1
 
-PR1 serves customers only. Campaigns, preferences and FCM are later PRs. `PUSH_PROVIDER=` defaults to the safe `log` sink; it logs only the internal notification id and destination count, never text or registration tokens. It does not deliver to devices. Production refuses this sink until PR2 supplies real push.
+Transactional notifications serve customers. Campaigns and preferences are tracked separately. `PUSH_PROVIDER=` defaults to the safe `log` sink; it logs only the internal notification id and destination count, never text or registration tokens. It does not deliver to devices. Production requires FCM. See the [FCM runbook](fcm-push.md).
 
 SMS uses the existing SMS_PROVIDERS and SMS_PROVIDER_TIMEOUT_MS settings, without changing OTP. Twilio PR #405 was open at this baseline; do not copy credentials or its implementation into this branch.
 

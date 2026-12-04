@@ -22,6 +22,7 @@ export class SendNotificationUseCase {
     if (attempt === null) return;
     let reason: string | null = null;
     let retryable = false;
+    let retryAfterAt = 0;
     let messageId: string | null = null;
     try {
       if (signal.aborted) {
@@ -62,6 +63,8 @@ export class SendNotificationUseCase {
           reason = result?.reason ?? 'unavailable';
           retryable =
             reason === 'misconfigured' ? false : (result?.retryable ?? true);
+          if (result && 'retryAfterAt' in result)
+            retryAfterAt = result.retryAfterAt ?? 0;
           if (reason === 'invalid-destination')
             await this.deliveries.removeInvalidDestination(attempt);
         }
@@ -84,6 +87,11 @@ export class SendNotificationUseCase {
         reason = 'unavailable';
       }
     }
+    const backoff = deliveryRetryAt(
+      new Date(),
+      attempt.attempts,
+      randomInt(0, 1001) / 1000,
+    );
     await this.deliveries.finish(attempt, {
       status:
         messageId !== null
@@ -93,11 +101,7 @@ export class SendNotificationUseCase {
             : 'failed',
       reason,
       messageId,
-      nextAttemptAt: deliveryRetryAt(
-        new Date(),
-        attempt.attempts,
-        randomInt(0, 1001) / 1000,
-      ),
+      nextAttemptAt: new Date(Math.max(backoff.getTime(), retryAfterAt)),
     });
   }
 }

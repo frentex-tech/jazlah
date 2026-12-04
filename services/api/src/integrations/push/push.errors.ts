@@ -9,8 +9,8 @@ export class PushError extends AppError {
 
 /** Startup failure, never a customer-facing response. */
 export class PushConfigurationError extends Error {
-  constructor() {
-    super('log push is unavailable in production; real push is PR2');
+  constructor(message: string) {
+    super(message);
     this.name = 'PushConfigurationError';
   }
 }
