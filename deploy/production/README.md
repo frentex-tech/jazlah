@@ -2,8 +2,8 @@
 
 One server runs the whole stack with Docker Compose (`compose.yml`): PostgreSQL + PostGIS, Redis, MinIO (S3 storage), the API, the queue worker (notifications), the dashboard, and Caddy (HTTPS, automatic certificates).
 
-- **Server:** `/opt/jazla/src` is a clone of this repository (read-only deploy key), `/opt/jazla/.env` holds the secrets (`env.example` lists them), `/opt/jazla/backups` the backups.
-- **Deploy:** every push to `main` runs `.github/workflows/deploy-production.yml`, which SSHes in and runs `deploy.sh`: pull, build, migrate (the `migrate` service), restart. By hand: `ssh root@<server> /opt/jazla/src/deploy/production/deploy.sh`.
+- **Server:** `/opt/jazla/src` holds the deployed commit (copied by the workflow; the repository does not allow deploy keys), `/opt/jazla/.env` holds the secrets (`env.example` lists them), `/opt/jazla/backups` the backups.
+- **Deploy:** every push to `main` runs `.github/workflows/deploy-production.yml`, which copies the commit to the server with rsync and runs `deploy.sh`: build, migrate (the `migrate` service), restart.
 - **Backups:** `backup.sh` from cron (`/etc/cron.d/jazla-backup`): the database every day and the media on Sundays, 14 days locally. With an rclone remote named `backup:` (e.g. Google Drive) the files are copied there too and kept for 30 days.
 - **Restore the database:** `docker compose --env-file /opt/jazla/.env exec -T postgres pg_restore -U jazla -d jazla --clean < /opt/jazla/backups/db_<stamp>.dump`.
 - **Logs:** `cd /opt/jazla/src/deploy/production && docker compose --env-file /opt/jazla/.env logs -f api worker`.

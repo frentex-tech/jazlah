@@ -119,8 +119,8 @@ services:
 
   dashboard:
     build:
-      context: ../../apps/dashboard
-      dockerfile: ../../deploy/production/dashboard.Dockerfile
+      context: ../..
+      dockerfile: deploy/production/dashboard.Dockerfile
       args:
         MEDIA_ORIGINS: https://${MEDIA_HOST}
     image: jazla-dashboard:latest
@@ -140,7 +140,6 @@ services:
       API_HOST: ${API_HOST}
       DASHBOARD_HOST: ${DASHBOARD_HOST}
       MEDIA_HOST: ${MEDIA_HOST}
-      ACME_EMAIL: ${ACME_EMAIL:-}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data

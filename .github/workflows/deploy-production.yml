@@ -14,7 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - name: Deploy over SSH
+      - uses: actions/checkout@v4
+      - name: Copy the commit to the server and deploy
         env:
           SSH_KEY: ${{ secrets.PROD_SSH_KEY }}
           KNOWN_HOSTS: ${{ secrets.PROD_KNOWN_HOSTS }}
@@ -23,4 +24,6 @@ jobs:
           install -m 700 -d ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-          ssh -o BatchMode=yes "root@$HOST" "/opt/jazla/src/deploy/production/deploy.sh main"
+          echo "$GITHUB_SHA" > REVISION
+          rsync -az --delete --exclude .git --exclude node_modules ./ "root@$HOST:/opt/jazla/src/"
+          ssh -o BatchMode=yes "root@$HOST" /opt/jazla/src/deploy/production/deploy.sh

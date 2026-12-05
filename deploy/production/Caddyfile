@@ -1,7 +1,3 @@
-{
-	email {$ACME_EMAIL}
-}
-
 # The API: REST, the payment webhooks and the realtime socket (/socket.io/, WebSocket upgrade passes through).
 {$API_HOST} {
 	encode gzip
