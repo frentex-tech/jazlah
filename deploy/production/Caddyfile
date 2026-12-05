@@ -1,0 +1,25 @@
+{
+	email {$ACME_EMAIL}
+}
+
+# The API: REST, the payment webhooks and the realtime socket (/socket.io/, WebSocket upgrade passes through).
+{$API_HOST} {
+	encode gzip
+	reverse_proxy api:3000
+}
+
+# The dashboard. flush_interval -1 keeps the orders event stream (SSE) unbuffered.
+{$DASHBOARD_HOST} {
+	encode gzip
+	reverse_proxy dashboard:3000 {
+		flush_interval -1
+	}
+}
+
+# Object storage (MinIO, S3 API): presigned uploads and public media.
+{$MEDIA_HOST} {
+	request_body {
+		max_size 60MB
+	}
+	reverse_proxy minio:9000
+}
