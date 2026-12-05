@@ -1,0 +1,154 @@
+# JAZLA production stack (one server). Run from this folder with the .env beside it:
+#   docker compose --env-file .env up -d --build
+# Only Caddy publishes ports (80/443); everything else stays on the internal network.
+name: jazla
+
+x-api-env: &api-env
+  NODE_ENV: production
+  DEPLOYMENT_ENV: ${DEPLOYMENT_ENV}
+  LOG_LEVEL: info
+  TRUST_PROXY_HOPS: '1'
+  API_DOCS_ENABLED: ${API_DOCS_ENABLED:-false}
+  CORS_ORIGINS: https://${DASHBOARD_HOST}
+  DATABASE_URL: postgresql://jazla:${POSTGRES_PASSWORD}@postgres:5432/jazla
+  REDIS_URL: redis://redis:6379
+  REDIS_KEY_PREFIX: jazla
+  STORAGE_PROVIDER: s3
+  STORAGE_ENDPOINT: https://${MEDIA_HOST}
+  STORAGE_REGION: us-east-1
+  STORAGE_FORCE_PATH_STYLE: 'true'
+  STORAGE_PUBLIC_BUCKET: jazla-public
+  STORAGE_PRIVATE_BUCKET: jazla-private
+  STORAGE_PUBLIC_BASE_URL: https://${MEDIA_HOST}/jazla-public
+  STORAGE_ACCESS_KEY_ID: ${MINIO_ROOT_USER}
+  STORAGE_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD}
+  SMS_PROVIDERS: ${SMS_PROVIDERS}
+  TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
+  TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
+  TWILIO_MESSAGING_SERVICE_SID: ${TWILIO_MESSAGING_SERVICE_SID:-}
+  PUSH_PROVIDER: ${PUSH_PROVIDER:-log}
+  FIREBASE_SERVICE_ACCOUNT_JSON: ${FIREBASE_SERVICE_ACCOUNT_JSON:-}
+  PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-}
+  PAYMENTS_PUBLIC_BASE_URL: ${PAYMENTS_PUBLIC_BASE_URL:-}
+  GEIDEA_PUBLIC_KEY: ${GEIDEA_PUBLIC_KEY:-}
+  GEIDEA_API_PASSWORD: ${GEIDEA_API_PASSWORD:-}
+  AUTH_ACCESS_TOKEN_SECRET: ${AUTH_ACCESS_TOKEN_SECRET}
+  AUTH_ACCESS_TOKEN_KEY_ID: prod-1
+  AUTH_OTP_SECRET: ${AUTH_OTP_SECRET}
+  AUTH_REVIEW_ACCOUNTS: ${AUTH_REVIEW_ACCOUNTS:-}
+  VENDORS_IBAN_KEY: ${VENDORS_IBAN_KEY}
+  VENDORS_IBAN_KEY_ID: prod-1
+
+services:
+  postgres:
+    image: postgis/postgis:17-3.5
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: jazla
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: jazla
+    volumes: [postgres-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U jazla -d jazla']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # AOF so queued jobs survive a restart; noeviction because BullMQ needs every key.
+    command: ['redis-server', '--appendonly', 'yes', '--appendfsync', 'everysec', '--maxmemory-policy', 'noeviction']
+    volumes: [redis-data:/data]
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  minio:
+    image: cgr.dev/chainguard/minio@sha256:0f9fda72fbc6bd3560ea903aec2ceefa20f6ba82628d67656f37fb370c39ae9c
+    restart: unless-stopped
+    entrypoint: ['sh', '/init/entrypoint.sh']
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      # Browser uploads (presigned POST) come from the dashboard only.
+      MINIO_API_CORS_ALLOW_ORIGIN: https://${DASHBOARD_HOST}
+      MC_HOST_local: http://${MINIO_ROOT_USER}:${MINIO_ROOT_PASSWORD}@localhost:9000
+      MC_CONFIG_DIR: /tmp/.mc
+    volumes:
+      - minio-data:/data
+      - ./minio:/init:ro
+    healthcheck:
+      test: ['CMD', 'sh', '-c', 'test -f /tmp/buckets-ready && mc ready local']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  migrate:
+    build: { context: ../../services/api }
+    image: jazla-api:latest
+    environment: *api-env
+    command: ['./node_modules/.bin/prisma', 'migrate', 'deploy']
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: 'no'
+
+  api:
+    image: jazla-api:latest
+    restart: unless-stopped
+    environment:
+      <<: *api-env
+      QUEUE_WORKERS_ENABLED: 'false'
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+      minio: { condition: service_healthy }
+
+  worker:
+    image: jazla-api:latest
+    restart: unless-stopped
+    environment:
+      <<: *api-env
+      QUEUE_WORKERS_ENABLED: 'true'
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+      minio: { condition: service_healthy }
+
+  dashboard:
+    build:
+      context: ../..
+      dockerfile: deploy/production/dashboard.Dockerfile
+      args:
+        MEDIA_ORIGINS: https://${MEDIA_HOST}
+    image: jazla-dashboard:latest
+    restart: unless-stopped
+    environment:
+      API_URL: http://api:3000
+      OTP_LENGTH: '6'
+      CLIENT_IP_HEADER: x-forwarded-for
+      NEXT_TELEMETRY_DISABLED: '1'
+    depends_on: [api]
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ['80:80', '443:443', '443:443/udp']
+    environment:
+      API_HOST: ${API_HOST}
+      DASHBOARD_HOST: ${DASHBOARD_HOST}
+      MEDIA_HOST: ${MEDIA_HOST}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on: [api, dashboard, minio]
+
+volumes:
+  postgres-data:
+  redis-data:
+  minio-data:
+  caddy-data:
+  caddy-config:

@@ -1,0 +1,7 @@
+*
+!apps/dashboard
+apps/dashboard/node_modules
+apps/dashboard/.next
+!docs/design/tokens.json
+!packages/config
+!docs/design/spec/ds/design-system.json
