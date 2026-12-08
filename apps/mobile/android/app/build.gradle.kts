@@ -97,17 +97,12 @@ android {
     }
 }
 
-// A prod build without a Maps key would ship the mock map: stop with a clear message instead.
-tasks.configureEach {
-    if (name.startsWith("preProd") && name.endsWith("Build")) {
-        doFirst {
-            if (googleMapsApiKey.isBlank()) {
-                throw GradleException(
-                    "GOOGLE_MAPS_API_KEY is empty: set it in android/local.properties (or -PGOOGLE_MAPS_API_KEY) for prod builds.",
-                )
-            }
-        }
-    }
+// A prod build without a Maps key would ship the mock map: stop with a clear message instead. Checked on the
+// requested tasks (e.g. bundleProdRelease): other flavors' builds also run prod's pre-build tasks.
+if (googleMapsApiKey.isBlank() && gradle.startParameter.taskNames.any { "Prod" in it }) {
+    throw GradleException(
+        "GOOGLE_MAPS_API_KEY is empty: set it in android/local.properties (or -PGOOGLE_MAPS_API_KEY) for prod builds.",
+    )
 }
 
 dependencies {
