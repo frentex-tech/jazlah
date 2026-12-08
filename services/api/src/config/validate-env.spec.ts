@@ -1091,9 +1091,18 @@ describe('validateEnv', () => {
       },
     );
 
-    it('still refuses Geidea in production until the ledger (#399)', () => {
-      expect(problemsOf({ ...PRODUCTION, ...GEIDEA })).toContain(
-        'PAYMENT_PROVIDER: live Geidea requires the payment and refund ledger (#399)',
+    it('accepts Geidea in production now that the ledger exists (#399)', () => {
+      expect(validateEnv({ ...PRODUCTION, ...GEIDEA })).toMatchObject({
+        DEPLOYMENT_ENV: 'production',
+        PAYMENT_PROVIDER: 'geidea',
+      });
+    });
+
+    it('still refuses the fake provider in production', () => {
+      expect(
+        problemsOf({ ...PRODUCTION, ...GEIDEA, PAYMENT_PROVIDER: 'fake' }),
+      ).toContain(
+        'PAYMENT_PROVIDER: fake payments are unavailable in production',
       );
     });
   });

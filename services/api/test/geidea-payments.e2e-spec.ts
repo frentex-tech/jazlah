@@ -80,6 +80,7 @@ describe('Geidea payments (e2e)', () => {
     if (!prisma || !vendorId) return;
     const payment = { order: { vendorId } };
     await prisma.refund.deleteMany({ where: { payment } });
+    await prisma.paymentLedgerEntry.deleteMany({ where: { payment } });
     await prisma.paymentEvent.deleteMany({ where: { payment } });
     const attempts = await prisma.payment.findMany({
       where: payment,

@@ -597,16 +597,6 @@ export const envSchema = z
   .superRefine((env, context) => {
     const smsProviders = env.SMS_PROVIDERS ?? [];
     if (
-      env.PAYMENT_PROVIDER === 'geidea' &&
-      env.DEPLOYMENT_ENV === 'production'
-    ) {
-      context.addIssue({
-        code: 'custom',
-        path: ['PAYMENT_PROVIDER'],
-        message: 'live Geidea requires the payment and refund ledger (#399)',
-      });
-    }
-    if (
       env.GEIDEA_SESSION_DIAGNOSTICS === true &&
       env.DEPLOYMENT_ENV === 'production'
     ) {

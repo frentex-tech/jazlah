@@ -2,7 +2,7 @@
 
 A by-hand check of the Geidea provider (#77) against the Geidea sandbox merchant. CI never reaches Geidea; this is the only place the real API is exercised. Never commit or paste the credentials: they go in your local `.env` (or the staging service's environment) only.
 
-Geidea stays refused when `DEPLOYMENT_ENV=production` until the ledger (#399) lands. Design and assumptions: `.claude/DECISIONS.md`, "Geidea provider, #77".
+Production accepts Geidea since the payment ledger (#399): captures and refunds are recorded in `payment_ledger_entries`. Design and assumptions: `.claude/DECISIONS.md`, "Geidea provider, #77".
 
 ## 1. Configure
 
