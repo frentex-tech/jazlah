@@ -2,11 +2,16 @@ import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesS
 import com.google.gms.googleservices.GoogleServicesTask
 import java.util.Properties
 
-// Google Maps key from android/local.properties (git-ignored); empty → the app uses the mock map.
+// Google Maps key from android/local.properties (git-ignored) or -PGOOGLE_MAPS_API_KEY; empty → the app uses the
+// mock map. Prod builds stop without it (below).
 val googleMapsApiKey: String = Properties().run {
     rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
-    getProperty("GOOGLE_MAPS_API_KEY", "")
+    getProperty("GOOGLE_MAPS_API_KEY") ?: providers.gradleProperty("GOOGLE_MAPS_API_KEY").getOrElse("")
 }
+
+// Upload keystore from android/key.properties (git-ignored, see README). Absent → release builds use debug signing.
+val keyProperties: Properties? = rootProject.file("key.properties").takeIf { it.exists() }
+    ?.let { file -> Properties().apply { file.inputStream().use { load(it) } } }
 
 plugins {
     id("com.android.application")
@@ -73,10 +78,34 @@ android {
         }
     }
 
+    signingConfigs {
+        if (keyProperties != null) {
+            create("release") {
+                storeFile = rootProject.file(keyProperties.getProperty("storeFile"))
+                storePassword = keyProperties.getProperty("storePassword")
+                keyAlias = keyProperties.getProperty("keyAlias")
+                keyPassword = keyProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // shortcut: debug signing until the release keystore exists (HRD release task).
-            signingConfig = signingConfigs.getByName("debug")
+            // Debug signing only when key.properties is absent (CI, dev); store uploads need the release key.
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+        }
+    }
+}
+
+// A prod build without a Maps key would ship the mock map: stop with a clear message instead.
+tasks.configureEach {
+    if (name.startsWith("preProd") && name.endsWith("Build")) {
+        doFirst {
+            if (googleMapsApiKey.isBlank()) {
+                throw GradleException(
+                    "GOOGLE_MAPS_API_KEY is empty: set it in android/local.properties (or -PGOOGLE_MAPS_API_KEY) for prod builds.",
+                )
+            }
         }
     }
 }

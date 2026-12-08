@@ -7,7 +7,7 @@ import 'package:jazlah/core/config/env.dart';
 import 'package:jazlah/core/config/native_maps.dart';
 import 'package:jazlah/core/storage/prefs.dart';
 import 'package:jazlah/core/storage/token_storage.dart';
-import 'package:jazlah/features/notifications/data/android_push.dart';
+import 'package:jazlah/features/notifications/data/fcm_push.dart';
 import 'package:jazlah/features/notifications/presentation/notifications_providers.dart';
 
 Future<void> bootstrap(Flavor flavor) async {
@@ -22,7 +22,7 @@ Future<void> bootstrap(Flavor flavor) async {
       // The keychain refused: try again on the next start.
     }
   }
-  final push = Env.useMocks ? null : await AndroidPush.start(prefs);
+  final push = Env.useMocks ? null : await FcmPush.start(prefs);
   runApp(
     ProviderScope(
       overrides: [

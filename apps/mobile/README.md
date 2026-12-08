@@ -75,3 +75,37 @@ CI also fails when `flutter gen-l10n` changes `lib/l10n` or the code is not form
 ```bash
 flutter test integration_test --flavor dev --dart-define=USE_MOCKS=true -d <device>
 ```
+
+## Store release
+
+The version is `version:` in `pubspec.yaml` (`1.0.0+1`: name+build number); raise the build number for every upload. Prod talks to `https://api.jazla-sa.com`. The Services tab is hidden from the tab bar until its feature lands (`MainShell._paths`).
+
+Files to place first (all git-ignored, from the team's secret store):
+
+| File (relative to `apps/mobile`) | Contents |
+|---|---|
+| `config/prod.json` | copy of `config/prod.example.json` with `GOOGLE_MAPS_API_KEY` filled |
+| `android/local.properties` | `GOOGLE_MAPS_API_KEY=…` (or pass `-PGOOGLE_MAPS_API_KEY=…`); prod builds fail without it |
+| `ios/Flutter/Secrets.xcconfig` | `GOOGLE_MAPS_API_KEY = …` (copy `Secrets.example.xcconfig`); prod builds fail without it |
+| `android/key.properties` | upload keystore: `storeFile` (path relative to `android/`), `storePassword`, `keyAlias`, `keyPassword` |
+| the keystore, e.g. `android/upload-keystore.jks` | the upload key; keep a backup, Play needs the same key for every update |
+| `android/app/src/prod/google-services.json` | prod Firebase Android app (`sa.jazlah.app`); without it push is off |
+| `ios/config/prod/GoogleService-Info.plist` | prod Firebase iOS app (`sa.jazlah.app`); without it push is off |
+
+Without `android/key.properties`, release builds fall back to debug signing (CI and local builds keep working); Play rejects those. Create an upload key once with:
+
+```bash
+keytool -genkey -v -keystore android/upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+```
+
+Build:
+
+```bash
+flutter build appbundle --flavor prod -t lib/main_prod.dart --dart-define-from-file=config/prod.json
+# build/app/outputs/bundle/prodRelease/app-prod-release.aab → Play Console
+
+flutter build ipa --flavor prod -t lib/main_prod.dart --dart-define-from-file=config/prod.json
+# build/ios/ipa/*.ipa → Transporter or Xcode Organizer
+```
+
+iOS signing uses Xcode automatic signing (the team set in the project) and needs the App ID `sa.jazlah.app` with the Push Notifications capability, plus the APNs key uploaded to Firebase (`config/README.md`, Push). Store listing links: terms `https://jazla-sa.com/ar/terms/`, privacy `https://jazla-sa.com/ar/privacy/`, account deletion `https://jazla-sa.com/ar/delete-account/` (also under `/en/`). The app opens them from the phone screen and the Account tab; Help & support writes to info@jazla-sa.com.

@@ -10,16 +10,23 @@ import 'package:jazlah/core/storage/prefs.dart';
 import 'package:jazlah/features/notifications/data/device_token_source.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 
-const _androidPush = MethodChannel('jazlah/push');
+const _push = MethodChannel('jazlah/push');
 const _channel = 'transactional';
 
 class FcmDeviceTokenSource implements RefreshingDeviceTokenSource {
-  FcmDeviceTokenSource(this._messaging, this._prefs, {required this.afterFrame, required this.appVersion});
+  FcmDeviceTokenSource(
+    this._messaging,
+    this._prefs, {
+    required this.afterFrame,
+    required this.appVersion,
+    this.platform = RegisterDeviceDtoPlatformEnum.android,
+  });
 
   final FirebaseMessaging _messaging;
   final Prefs _prefs;
   final Future<void> Function() afterFrame;
   final String appVersion;
+  final RegisterDeviceDtoPlatformEnum platform;
 
   @override
   // The backend registers FCM tokens. Keep the token flow while it uses those identifiers.
@@ -37,7 +44,8 @@ class FcmDeviceTokenSource implements RefreshingDeviceTokenSource {
     }
     if (settings.authorizationStatus != AuthorizationStatus.authorized) return null;
     await _messaging.setAutoInitEnabled(true);
-    // Registration needs the FCM token accepted by the current devices endpoint.
+    // Registration needs the FCM token accepted by the current devices endpoint. On iOS this throws until
+    // APNs hands over its token; `refreshed` then delivers the first FCM token and registers it.
     // ignore: deprecated_member_use
     final token = await _messaging.getToken();
     return token == null ? null : _device(token);
@@ -55,55 +63,68 @@ class FcmDeviceTokenSource implements RefreshingDeviceTokenSource {
   }
 
   RegisterDeviceDto _device(String token) =>
-      RegisterDeviceDto(fcmToken: token, platform: RegisterDeviceDtoPlatformEnum.android, appVersion: appVersion);
+      RegisterDeviceDto(fcmToken: token, platform: platform, appVersion: appVersion);
 }
 
-class AndroidPush {
-  AndroidPush._(this.source);
+/// FCM on Android and iOS. Android shows foreground alerts through its own channel; iOS lets the system
+/// present them.
+class FcmPush {
+  FcmPush._(this.source);
 
   final DeviceTokenSource source;
   final _taps = StreamController<Map<String, dynamic>>();
   Stream<Map<String, dynamic>> get taps => _taps.stream;
 
   /// A missing flavor configuration leaves the default no-op port installed.
-  static Future<AndroidPush?> start(Prefs prefs) async {
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return null;
-    final appVersion = await _androidPush.invokeMethod<String>('configuredAppVersion');
+  static Future<FcmPush?> start(Prefs prefs) async {
+    final ios = defaultTargetPlatform == TargetPlatform.iOS;
+    if (kIsWeb || (defaultTargetPlatform != TargetPlatform.android && !ios)) return null;
+    // Null when the build has no google-services.json / GoogleService-Info.plist.
+    final appVersion = await _push.invokeMethod<String>('configuredAppVersion');
     if (appVersion == null) return null;
 
     await Firebase.initializeApp();
     final messaging = FirebaseMessaging.instance;
-    final push = AndroidPush._(
+    final push = FcmPush._(
       FcmDeviceTokenSource(
         messaging,
         prefs,
         appVersion: appVersion,
+        platform: ios ? RegisterDeviceDtoPlatformEnum.ios : RegisterDeviceDtoPlatformEnum.android,
         afterFrame: () => WidgetsBinding.instance.endOfFrame,
       ),
     );
+    FirebaseMessaging.onMessageOpenedApp.listen((message) => push._taps.add(message.data));
+    if (ios) {
+      await messaging.setForegroundNotificationPresentationOptions(alert: true, badge: true, sound: true);
+    } else {
+      await _startAndroid(prefs, push);
+    }
+    final initial = await messaging.getInitialMessage();
+    if (initial != null) push._taps.add(initial.data);
+    return push;
+  }
+
+  static Future<void> _startAndroid(Prefs prefs, FcmPush push) async {
     final platformLanguage = prefs.languageCode ?? WidgetsBinding.instance.platformDispatcher.locale.languageCode;
     final l10n = lookupAppLocalizations(Locale(platformLanguage == 'en' ? 'en' : 'ar'));
-    await _androidPush.invokeMethod<void>('createChannel', {'id': _channel, 'name': l10n.settingsOrderNotifications});
-    _androidPush.setMethodCallHandler((call) async {
+    await _push.invokeMethod<void>('createChannel', {'id': _channel, 'name': l10n.settingsOrderNotifications});
+    _push.setMethodCallHandler((call) async {
       if (call.method == 'opened') {
         push._taps.add({'route': 'order', 'id': call.arguments});
       }
     });
-    FirebaseMessaging.onMessageOpenedApp.listen((message) => push._taps.add(message.data));
     FirebaseMessaging.onMessage.listen((message) => unawaited(_show(message)));
 
-    final order = await _androidPush.invokeMethod<String>('takeInitialOrder');
+    final order = await _push.invokeMethod<String>('takeInitialOrder');
     if (order != null) push._taps.add({'route': 'order', 'id': order});
-    final initial = await messaging.getInitialMessage();
-    if (initial != null) push._taps.add(initial.data);
-    return push;
   }
 
   static Future<void> _show(RemoteMessage message) async {
     final notification = message.notification;
     if (notification == null) return;
     final id = message.data['id'];
-    await _androidPush.invokeMethod<void>('show', {
+    await _push.invokeMethod<void>('show', {
       'channel': _channel,
       'title': notification.title,
       'body': notification.body,

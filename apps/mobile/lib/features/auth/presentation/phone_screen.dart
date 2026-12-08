@@ -4,8 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
+import 'package:jazlah/core/config/site_links.dart';
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/core/errors/error_text.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
@@ -107,10 +109,52 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                 const TrustRow(),
                 // Figma shows the terms line only in the empty default state.
                 if (_controller.text.isEmpty && !_invalid && !_loading)
-                  Text(l10n.termsNotice, style: JText.bodyM.copyWith(color: JColors.ink2)),
+                  _TermsNotice(open: (page) => ref.read(urlLauncherProvider)(sitePage(page, l10n.localeName))),
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The terms line with «terms» and «privacy» as links to the public pages.
+class _TermsNotice extends StatelessWidget {
+  const _TermsNotice({required this.open});
+
+  final void Function(String page) open;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final style = JText.bodyM.copyWith(color: JColors.ink2);
+    InlineSpan link(String label, String page) => WidgetSpan(
+      alignment: PlaceholderAlignment.baseline,
+      baseline: TextBaseline.alphabetic,
+      child: Semantics(
+        link: true,
+        child: GestureDetector(
+          onTap: () => open(page),
+          child: Text(
+            label,
+            style: style.copyWith(color: JColors.brand, decoration: TextDecoration.underline),
+          ),
+        ),
+      ),
+    );
+    // Placeholders keep each language's word order; the markers are split back out into links.
+    final parts = l10n.termsNotice('\u0000terms\u0000', '\u0000privacy\u0000').split('\u0000');
+    return Text.rich(
+      TextSpan(
+        style: style,
+        children: [
+          for (final (i, part) in parts.indexed)
+            switch (part) {
+              'terms' when i.isOdd => link(l10n.termsLink, 'terms'),
+              'privacy' when i.isOdd => link(l10n.privacyLink, 'privacy'),
+              _ => TextSpan(text: part),
+            },
         ],
       ),
     );

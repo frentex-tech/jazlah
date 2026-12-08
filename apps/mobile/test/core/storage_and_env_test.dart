@@ -17,10 +17,11 @@ void main() {
     expect(await storage.read(), isNull);
   });
 
-  test('staging and prod refuse to start without an https API URL; dev does not check', () {
-    // Tests run without --dart-define, so API_BASE_URL is empty.
+  test('staging refuses to start without an https API URL, prod without a Maps key; dev does not check', () {
+    // Tests run without --dart-define, so API_BASE_URL and GOOGLE_MAPS_API_KEY are empty.
     expect(const Env(Flavor.dev).validate, returnsNormally);
     expect(const Env(Flavor.staging).validate, throwsStateError);
+    expect(const Env(Flavor.prod).apiBaseUrl, 'https://api.jazla-sa.com');
     expect(const Env(Flavor.prod).validate, throwsStateError);
   });
 
