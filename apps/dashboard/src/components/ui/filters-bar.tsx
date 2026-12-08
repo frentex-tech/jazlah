@@ -11,6 +11,7 @@ export function FiltersBar({
   search,
   onSearch,
   searchLabel,
+  searchPlaceholder,
   clearLabel,
   children,
   applied = [],
@@ -18,6 +19,8 @@ export function FiltersBar({
   search: string;
   onSearch: (v: string) => void;
   searchLabel: string;
+  /** A shorter text in the field when the label does not fit it; the label stays the accessible name. */
+  searchPlaceholder?: string;
   clearLabel: string;
   children?: React.ReactNode;
   applied?: { key: string; label: string; onRemove: () => void }[];
@@ -36,7 +39,7 @@ export function FiltersBar({
             type="search"
             value={search}
             onChange={(e) => onSearch(e.target.value)}
-            placeholder={searchLabel}
+            placeholder={searchPlaceholder ?? searchLabel}
             aria-label={searchLabel}
             className="min-w-0 flex-1 bg-transparent text-body-m text-ink outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:appearance-none"
           />

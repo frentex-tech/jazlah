@@ -45,7 +45,7 @@ export function ClosedDays({ days, today, errors, onAdd, onRemove }: {
   const nav = 'flex size-11 items-center justify-center rounded-pill border border-line bg-paper text-ink';
 
   return (
-    <div className="flex gap-s32 max-lg:flex-col">
+    <div className="flex gap-s32 max-xl:flex-col">
       <div className="flex w-[416px] max-w-full shrink-0 flex-col gap-s12">
         <div className="flex h-11 items-center justify-between">
           <button type="button" aria-label={t('prev')} className={nav} onClick={() => shift(-1)}>

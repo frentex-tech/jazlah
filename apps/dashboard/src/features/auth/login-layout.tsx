@@ -17,11 +17,12 @@ export async function LoginLayout({ panel, children }: { panel: Session; childre
   ];
   return (
     <div className="flex min-h-screen bg-bg">
-      <main className="relative flex flex-1 items-center justify-center px-20 py-16">
-        <div className="absolute start-s24 top-s24">
+      {/* Below 1024px one column: the form only (its logo heads it), the photo panel goes. */}
+      <main className="relative flex min-w-0 flex-1 items-center justify-center px-s16 pb-s32 pt-20 sm:px-s20 lg:px-20 lg:py-16">
+        <div className="absolute start-s16 top-s16 sm:start-s24 sm:top-s24">
           <LocaleSwitch />
         </div>
-        <div className="flex flex-col items-center gap-s24">
+        <div className="flex w-full max-w-[422px] flex-col items-center gap-s24">
           <div className="flex flex-col items-center gap-s4">
             <Image src="/logo-jazla-on-light.svg" alt="JAZLA" width={61} height={60} priority />
             <p className="text-body-m text-muted">{t('brand')}</p>
@@ -30,7 +31,7 @@ export async function LoginLayout({ panel, children }: { panel: Session; childre
         </div>
       </main>
 
-      <aside className="relative flex w-1/2 shrink-0 flex-col items-start justify-between isolate overflow-hidden p-16">
+      <aside className="relative flex w-1/2 shrink-0 max-lg:hidden flex-col items-start justify-between isolate overflow-hidden p-16">
         <Image src={photo[panel]} alt="" fill priority sizes="50vw" className="-z-10 object-cover" />
         <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-[rgb(36_8_9/0.6)] to-[rgb(36_8_9/0.96)]" />
         <Image src="/logo-jazla.svg" alt="" width={98} height={96} />
@@ -63,7 +64,7 @@ export const otpLength = () => Math.min(8, Math.max(4, Number(process.env.OTP_LE
 
 /** The 422px white card that holds each step. */
 export function LoginCard({ children }: { children: React.ReactNode }) {
-  return <div className="flex w-[422px] flex-col items-stretch gap-s24 rounded-lg bg-paper p-s32">{children}</div>;
+  return <div className="flex w-full max-w-[422px] flex-col items-stretch gap-s24 rounded-lg bg-paper p-s32 max-sm:p-s20">{children}</div>;
 }
 
 export function CardTitle({ title, subtitle }: { title: string; subtitle: React.ReactNode }) {

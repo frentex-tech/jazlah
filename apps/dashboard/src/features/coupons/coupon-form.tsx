@@ -27,7 +27,7 @@ import { COUPON_TYPES, type Coupon, type CouponUsage } from './types';
 
 const BASE = '/api/admin/coupons';
 const LIST = '/admin/marketing/coupons';
-const grid = 'grid grid-cols-[repeat(2,342px)] max-lg:grid-cols-2 max-md:grid-cols-1 gap-x-s24 gap-y-s20';
+const grid = 'grid grid-cols-[repeat(2,342px)] max-xl:grid-cols-2 max-md:grid-cols-1 gap-x-s24 gap-y-s20';
 type Options = { vendors: Vendor[]; categories: RefItem[] };
 type Loaded = { coupon: Coupon | null; usage: CouponUsage | null };
 

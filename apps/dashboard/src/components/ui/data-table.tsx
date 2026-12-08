@@ -201,7 +201,7 @@ export function DataTable<T>({
 /** The ⋯ trigger used in the actions cell. */
 export function RowActionsTrigger(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button type="button" {...props} className="flex items-center text-ink-2">
+    <button type="button" {...props} className="-m-s8 flex size-10 shrink-0 items-center justify-center rounded-sm text-ink-2">
       <DotsThree size={22} aria-hidden />
     </button>
   );

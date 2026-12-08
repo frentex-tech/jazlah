@@ -160,7 +160,7 @@ export function CouponsList() {
           onNext={() => data !== 'loading' && data.next && setCursors([...cursors, data.next])}
           onRowClick={(c) => router.push(`/admin/marketing/coupons/${c.id}`)}
           rowActions={(c) => (
-            <Link href={`/admin/marketing/coupons/${c.id}`} aria-label={t('open', { code: c.code })} className="flex text-ink-2">
+            <Link href={`/admin/marketing/coupons/${c.id}`} aria-label={t('open', { code: c.code })} className="-m-s8 flex size-10 shrink-0 items-center justify-center rounded-sm text-ink-2">
               <DotsThree size={22} aria-hidden />
             </Link>
           )}

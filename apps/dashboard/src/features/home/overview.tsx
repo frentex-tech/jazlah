@@ -75,7 +75,7 @@ export function Overview({ panel }: { panel: 'admin' | 'vendor' }) {
         <StateCard kind="error" title={t('error.title')} body={t('error.body')} action={<Button onClick={() => void load()}>{t('error.action')}</Button>} />
       ) : (
         <div className="flex flex-col gap-s24" aria-busy={!ready}>
-          <div className="grid grid-cols-2 gap-s16 md:gap-s24 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-s16 sm:grid-cols-2 md:gap-s24 xl:grid-cols-4">
             <Kpi label={t('kpi.orders')} value={ready && String(ready.orders.today)} change={ready?.orders.changePercent} />
             <Kpi label={t('kpi.revenue')} value={ready && (ready.revenue.todayHalalas === null ? '—' : sar(ready.revenue.todayHalalas, locale))} change={ready?.revenue.changePercent} />
             <Kpi label={t('kpi.average')} value={ready && (ready.averageOrderValue.todayHalalas === null ? '—' : sar(ready.averageOrderValue.todayHalalas, locale))} change={ready?.averageOrderValue.changePercent} />
@@ -134,7 +134,7 @@ function Kpi({ label, value, change, points }: { label: string; value: string | 
   return (
     <section className="flex min-w-0 flex-col gap-s8 rounded-md border border-line bg-paper p-s20" aria-label={label}>
       <h2 className="text-body-m text-ink-2">{label}</h2>
-      {value ? <p className="truncate text-display-l text-ink max-md:text-h1">{value}</p> : <Skeleton className="h-9 w-24" />}
+      {value ? <p className="break-words text-display-l text-ink max-md:text-h1">{value}</p> : <Skeleton className="h-9 w-24" />}
       {value && (
         // changePercent is null when yesterday had nothing: a dash, never 0% (dashboard.md).
         <p className={cn('flex items-center gap-s4 text-label-m', change == null || change === 0 ? 'text-ink-2' : change > 0 ? 'text-success' : 'text-danger')}>
@@ -173,8 +173,16 @@ function Bars({ days }: { days: { date: string; orders: number }[] }) {
         <li key={d.date} className="flex min-w-0 flex-1 flex-col items-center gap-s8" title={t('dayOrders', { day: fmt(locale, { day: 'numeric', month: 'long' }).format(utc(d.date)), count: d.orders })}>
           <span className="sr-only">{t('dayOrders', { day: fmt(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(utc(d.date)), count: d.orders })}</span>
           <span aria-hidden className={cn('w-full rounded-[12px]', wide && 'max-w-8', i === days.length - 1 ? 'bg-ember' : 'bg-brand')} style={{ height: `${Math.max(4, (d.orders / max) * 192)}px` }} />
+          {/* Below 768px the weekday names do not fit 7 columns: the day and month instead («24/11»). */}
           <span aria-hidden className="w-full truncate text-center text-caption text-ink-2">
-            {wide ? fmt(locale, { weekday: locale === 'en' ? 'short' : 'long' }).format(utc(d.date)) : utc(d.date).getUTCDate()}
+            {wide ? (
+              <>
+                <span className="max-md:hidden">{fmt(locale, { weekday: locale === 'en' ? 'short' : 'long' }).format(utc(d.date))}</span>
+                <span className="md:hidden">{`${utc(d.date).getUTCDate()}/${utc(d.date).getUTCMonth() + 1}`}</span>
+              </>
+            ) : (
+              utc(d.date).getUTCDate()
+            )}
           </span>
         </li>
       ))}
