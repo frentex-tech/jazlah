@@ -14,17 +14,18 @@ export const OtpField = forwardRef<
   // Figma's cells are 56 wide with a 12 gap for 4 digits; longer codes narrow the cells to fit the 358 card width.
   const cellWidth = length <= 4 ? 56 : Math.floor((358 - 12 * (length - 1)) / length);
   return (
-    <div className="flex flex-col items-center gap-s8">
-      <div dir="ltr" className="relative flex gap-s12">
+    <div className="flex w-full flex-col items-center gap-s8">
+      {/* The cells shrink with a narrow card (a 360 phone), never past their Figma width. */}
+      <div dir="ltr" className="relative flex w-full max-w-[358px] justify-center gap-s8 sm:gap-s12">
         {Array.from({ length }, (_, i) => {
           const active = focused && !error && i === Math.min(value.length, length - 1);
           return (
             <span
               key={i}
               aria-hidden
-              style={{ width: cellWidth }}
+              style={{ maxWidth: cellWidth }}
               className={cn(
-                'flex h-16 items-center justify-center rounded-md border text-h1 text-ink',
+                'flex h-16 min-w-0 flex-1 items-center justify-center rounded-md border text-h1 text-ink',
                 error ? 'border-danger bg-danger-bg' : active ? 'border-2 border-ember bg-paper' : 'border-line bg-paper',
               )}
             >

@@ -670,6 +670,7 @@
     "export": "Export",
     "invite": "Invite vendor",
     "search": "Search by store name or CR number",
+    "searchShort": "Store or CR number",
     "clear": "Clear all",
     "category": "Category",
     "city": "City",

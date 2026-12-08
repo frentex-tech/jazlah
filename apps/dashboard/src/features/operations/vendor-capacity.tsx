@@ -124,7 +124,7 @@ export function VendorCapacityTab({ vendorId }: { vendorId: string }) {
   return (
     <>
       <FormSection hug title={t('default.title')} body={t('default.body')} invalid={Object.keys(errors).length > 0}>
-        <div className="grid grid-cols-[repeat(2,342px)] max-lg:grid-cols-2 max-md:grid-cols-1 gap-x-s24 gap-y-s20">
+        <div className="grid grid-cols-[repeat(2,342px)] max-xl:grid-cols-2 max-md:grid-cols-1 gap-x-s24 gap-y-s20">
           {(['ordersPerDay', 'carcassesPerDay'] as const).map((k) => (
             <InputField
               key={k}
@@ -155,7 +155,7 @@ export function VendorCapacityTab({ vendorId }: { vendorId: string }) {
           onNext={() => {}}
           empty={<StatePanel kind="orders" title={t('days.emptyTitle')} body={t('days.emptyBody')} />}
           rowActions={(d) => (
-            <button type="button" aria-label={t('days.remove', { date: dayOf(`${d.date}T12:00:00+03:00`, locale) })} onClick={() => void removeDay(d.date)} className="flex items-center text-ink-2">
+            <button type="button" aria-label={t('days.remove', { date: dayOf(`${d.date}T12:00:00+03:00`, locale) })} onClick={() => void removeDay(d.date)} className="-m-s8 flex size-10 shrink-0 items-center justify-center rounded-sm text-ink-2">
               <X size={20} aria-hidden />
             </button>
           )}

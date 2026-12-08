@@ -39,7 +39,7 @@ export async function PublicFrame({ signOut, children }: { signOut?: boolean; ch
   const link = 'text-[14px] font-medium text-ember hover:underline';
   return (
     <div className="min-h-screen bg-bg">
-      <header className="flex items-center justify-between border-b border-line bg-paper px-12 py-[14px] max-md:px-s20">
+      <header className="flex items-center justify-between border-b border-line bg-paper px-12 py-[14px] max-lg:px-s20 max-sm:px-s16">
         <div className="flex items-center gap-[10px]">
           <Image src="/logo-jazla-on-light.svg" alt="JAZLA" width={45} height={44} priority />
           <span className="text-[14px] text-muted max-md:hidden">{t('brand')}</span>
@@ -52,7 +52,7 @@ export async function PublicFrame({ signOut, children }: { signOut?: boolean; ch
           </Link>
         )}
       </header>
-      <main className="flex flex-col items-center px-s20 pb-16 pt-10 max-md:pb-s32 max-md:pt-s20">
+      <main className="flex flex-col items-center px-s16 sm:px-s20 pb-16 pt-10 max-md:pb-s32 max-md:pt-s20">
         <div className="flex w-full max-w-[760px] flex-col gap-s24">{children}</div>
       </main>
     </div>

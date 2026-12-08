@@ -237,7 +237,7 @@ export function ProductsList() {
           onRowClick={(p) => router.push(`/admin/catalog/products/${p.id}`)}
           rowActions={(p) =>
             ownProduct(p) ? (
-              <Link href={`/admin/catalog/products/${p.id}`} aria-label={t('open', { name: nameOf(p.name) })} className="flex text-ink-2">
+              <Link href={`/admin/catalog/products/${p.id}`} aria-label={t('open', { name: nameOf(p.name) })} className="-m-s8 flex size-10 shrink-0 items-center justify-center rounded-sm text-ink-2">
                 <DotsThree size={22} aria-hidden />
               </Link>
             ) : null

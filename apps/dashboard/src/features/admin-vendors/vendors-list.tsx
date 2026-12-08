@@ -142,7 +142,7 @@ export function VendorsList() {
           </>
         }
       />
-      <FiltersBar search={search} onSearch={setSearch} searchLabel={t('search')} clearLabel={t('clear')} applied={data === 'denied' ? [] : applied}>
+      <FiltersBar search={search} onSearch={setSearch} searchLabel={t('search')} searchPlaceholder={t('searchShort')} clearLabel={t('clear')} applied={data === 'denied' ? [] : applied}>
         {/* shortcut: no category or date filter in the API, API gap: shown disabled (#46). */}
         <Select aria-label={t('category')} value="" disabled className="flex-1">
           <option value="">{t('category')}</option>
@@ -202,7 +202,7 @@ export function VendorsList() {
                 onNext={() => data !== 'loading' && data.next && setCursors([...cursors, data.next])}
                 onRowClick={(r) => router.push(`/admin/vendors/${r.id}`)}
                 rowActions={(r) => (
-                  <Link href={`/admin/vendors/${r.id}`} aria-label={t('open', { name: r.name })} className="flex text-ink-2">
+                  <Link href={`/admin/vendors/${r.id}`} aria-label={t('open', { name: r.name })} className="-m-s8 flex size-10 shrink-0 items-center justify-center rounded-sm text-ink-2">
                     <DotsThree size={22} aria-hidden />
                   </Link>
                 )}

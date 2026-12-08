@@ -23,8 +23,8 @@ const overflow = (page: Page) =>
   });
 
 for (const [panel, paths] of Object.entries(LISTS)) {
-  test(`${panel} pages have no sideways scroll at 360, 768 and 1280`, async ({ page, context }) => {
-    test.setTimeout(240_000);
+  test(`${panel} pages have no sideways scroll at 360, 768, 820, 1024 and 1280`, async ({ page, context }) => {
+    test.setTimeout(420_000);
     await signInAs(context, [panel]);
     const all = [...paths];
     for (const p of paths) {
@@ -34,7 +34,8 @@ for (const [panel, paths] of Object.entries(LISTS)) {
       if (href && !all.includes(href)) all.push(href);
     }
     const bad: string[] = [];
-    for (const width of [360, 768, 1280]) {
+    // 1024–1279: the side nav is back beside the content, the tightest desktop width.
+    for (const width of [360, 768, 820, 1024, 1280]) {
       await page.setViewportSize({ width, height: 800 });
       for (const p of all) {
         await page.goto(p);
@@ -47,6 +48,46 @@ for (const [panel, paths] of Object.entries(LISTS)) {
     expect(bad).toEqual([]);
   });
 }
+
+/** Shoots and checks the page as it is now; `name` labels it. */
+async function check(page: Page, bad: string[], width: number, name: string) {
+  await page.waitForLoadState('networkidle');
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${width}_public_${name}.png`, fullPage: true });
+  const o = await overflow(page);
+  if (o.length) bad.push(`${width} ${name}: ${o.join(' | ')}`);
+}
+
+// Signed out: the sign-in pages (every panel, English, the code step), the vendor application's own sign-in, the
+// panel picker, and the not-found page. The sign-in photo panel is desktop only.
+test('the public pages have no sideways scroll at 360, 390, 768, 820 and 1024', async ({ browser }) => {
+  test.setTimeout(300_000);
+  const bad: string[] = [];
+  for (const width of [360, 390, 768, 820, 1024]) {
+    const context = await browser.newContext({ viewport: { width, height: 800 }, locale: 'ar-SA' });
+    const page = await context.newPage();
+    for (const p of ['/login', '/login?panel=vendor', '/login?panel=kitchen', '/en/login', '/vendor/apply', '/vendor/application', '/nowhere']) {
+      await page.goto(p);
+      await check(page, bad, width, p.replace(/[/?=]/g, '_'));
+    }
+    // /en/login above left NEXT_LOCALE=en: the code step runs in Arabic again.
+    await context.clearCookies();
+    await page.goto('/login');
+    await page.getByLabel('رقم الجوال').fill('0500000004');
+    await page.getByRole('button', { name: 'إرسال الرمز' }).click();
+    await expect(page.getByRole('heading', { name: 'أدخل رمز التحقق' })).toBeVisible();
+    await check(page, bad, width, 'otp');
+    await expect(page.getByRole('button', { name: 'تأكيد' })).toBeInViewport();
+    if (width < 1024) await expect(page.locator('aside')).toBeHidden();
+    await context.close();
+    const picker = await browser.newContext({ viewport: { width, height: 800 }, locale: 'ar-SA' });
+    await signInAs(picker, ['admin', 'vendor']);
+    const pp = await picker.newPage();
+    await pp.goto('/login/choose');
+    await check(pp, bad, width, 'choose');
+    await picker.close();
+  }
+  expect(bad).toEqual([]);
+});
 
 test('below 1024px the side nav is a drawer from the top-bar menu', async ({ page, context }) => {
   await signInAs(context, ['vendor']);

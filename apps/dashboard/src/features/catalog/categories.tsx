@@ -200,7 +200,7 @@ function CategoryTable({
                       </button>
                     </>
                   ) : (
-                    <button type="button" aria-label={t('edit', { name: nameOf(x) })} onClick={() => onEdit(x)} className="flex text-ink-2">
+                    <button type="button" aria-label={t('edit', { name: nameOf(x) })} onClick={() => onEdit(x)} className="-m-s8 flex size-10 shrink-0 items-center justify-center rounded-sm text-ink-2">
                       <DotsThree size={22} aria-hidden />
                     </button>
                   )}
