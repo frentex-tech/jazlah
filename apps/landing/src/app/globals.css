@@ -1,0 +1,97 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-bg font-body text-ink antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.75;
+  }
+  :focus-visible {
+    outline: 3px solid theme('colors.gold-light');
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  .on-light :focus-visible {
+    outline-color: theme('colors.ember');
+  }
+  [id] {
+    scroll-margin-top: 6rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+  .display {
+    @apply font-display;
+    font-weight: 700;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  /* The arch: the Hijazi doorway the photos sit in, the one shape the site repeats. */
+  .arch {
+    border-start-start-radius: 50% 40%;
+    border-start-end-radius: 50% 40%;
+    overflow: hidden;
+  }
+  .arch-sm {
+    border-start-start-radius: 50% 28%;
+    border-start-end-radius: 50% 28%;
+    overflow: hidden;
+  }
+  /* The perforated edge of the order slip. */
+  .perforated {
+    background-image: radial-gradient(circle at 50% 0, transparent 7px, theme('colors.paper') 7.5px);
+    background-size: 22px 14px;
+    background-repeat: repeat-x;
+    height: 14px;
+  }
+  .prose-legal {
+    @apply text-ink-2;
+    max-width: 70ch;
+  }
+  .prose-legal h2 {
+    @apply display mt-12 text-2xl text-brand;
+  }
+  .prose-legal h3 {
+    @apply mt-8 text-lg font-bold text-ink;
+  }
+  .prose-legal p,
+  .prose-legal ul,
+  .prose-legal ol {
+    @apply mt-4;
+  }
+  .prose-legal ul {
+    @apply list-disc ps-6;
+  }
+  .prose-legal ol {
+    @apply list-decimal ps-6;
+  }
+  .prose-legal li {
+    @apply mt-2;
+  }
+  .prose-legal a {
+    @apply font-medium text-ember underline underline-offset-4;
+  }
+  .prose-legal strong {
+    @apply text-ink;
+  }
+}

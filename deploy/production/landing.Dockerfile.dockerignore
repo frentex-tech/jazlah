@@ -1,0 +1,8 @@
+*
+!apps/landing
+apps/landing/node_modules
+apps/landing/.next
+apps/landing/out
+!docs/design/tokens.json
+!packages/config
+!docs/design/spec/ds/design-system.json
