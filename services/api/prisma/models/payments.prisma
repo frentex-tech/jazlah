@@ -22,6 +22,13 @@ enum PaymentStatus {
   @@map("payment_status")
 }
 
+enum PaymentLedgerEntryKind {
+  capture
+  refund
+
+  @@map("payment_ledger_entry_kind")
+}
+
 enum RefundStatus {
   pending
   refunded
@@ -46,6 +53,7 @@ model Payment {
   order          Order               @relation(fields: [orderId], references: [id], onDelete: Restrict)
   events         PaymentEvent[]
   refund         Refund?
+  ledgerEntries  PaymentLedgerEntry[]
 
   @@unique([provider, providerRef], map: "payments_provider_provider_ref_key")
   @@index([orderId, createdAt(sort: Desc), id(sort: Desc)], map: "payments_order_id_created_at_id_idx")
@@ -80,4 +88,18 @@ model Refund {
   payment       Payment      @relation(fields: [paymentId], references: [id], onDelete: Restrict)
 
   @@map("refunds")
+}
+
+/// Append-only payment ledger (#399): one capture and at most one refund per payment, never updated or deleted.
+model PaymentLedgerEntry {
+  id            String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  paymentId     String                 @map("payment_id") @db.Uuid
+  kind          PaymentLedgerEntryKind
+  /// Always positive: the kind gives the direction.
+  amountHalalas BigInt                 @map("amount_halalas")
+  createdAt     DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  payment       Payment                @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+
+  @@unique([paymentId, kind], map: "payment_ledger_entries_payment_id_kind_key")
+  @@map("payment_ledger_entries")
 }

@@ -90,6 +90,19 @@ export class PrismaPaymentRepository implements PaymentRepository {
       }),
     );
     if (updated.count !== 1) throw new AppError(ErrorCode.TRANSACTION_CONFLICT);
+    if (status === 'captured' || status === 'refunded') {
+      // Ledger entry in the move's transaction (#399); full refunds only, so both carry the attempt amount.
+      await this.query(() =>
+        this.db.client.paymentLedgerEntry.createMany({
+          data: {
+            paymentId: payment.id,
+            kind: status === 'captured' ? 'capture' : 'refund',
+            amountHalalas: BigInt(payment.amount.halalas),
+          },
+          skipDuplicates: true,
+        }),
+      );
+    }
   }
 
   async recordEvent(event: PaymentEventRecord): Promise<void> {

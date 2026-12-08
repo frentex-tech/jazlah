@@ -88,6 +88,7 @@ describe('Online payments (e2e)', () => {
     if (!prisma || !vendorId) return;
     const payment = { order: { vendorId } };
     await prisma.refund.deleteMany({ where: { payment } });
+    await prisma.paymentLedgerEntry.deleteMany({ where: { payment } });
     await prisma.paymentEvent.deleteMany({ where: { payment } });
     const attempts = await prisma.payment.findMany({
       where: payment,
@@ -189,6 +190,14 @@ describe('Online payments (e2e)', () => {
       expect(
         await prisma.paymentEvent.count({ where: { paymentId: payment.id } }),
       ).toBe(1);
+      expect(
+        await prisma.paymentLedgerEntry.findMany({
+          where: { paymentId: payment.id },
+          select: { kind: true, amountHalalas: true },
+        }),
+      ).toEqual([
+        { kind: 'capture', amountHalalas: BigInt(payment.amountHalalas) },
+      ]);
       expect(
         await prisma.orderStatusHistory.count({
           where: { orderId: order.id, toStatus: 'confirmed' },
@@ -432,6 +441,17 @@ describe('Online payments (e2e)', () => {
     expect(
       await prisma.refund.findUnique({ where: { paymentId: payment.id } }),
     ).toMatchObject({ status: 'refunded' });
+    // Replayed webhook and resumed refund: one capture and one refund entry, netting to zero.
+    expect(
+      await prisma.paymentLedgerEntry.findMany({
+        where: { paymentId: payment.id },
+        select: { kind: true, amountHalalas: true },
+        orderBy: { kind: 'asc' },
+      }),
+    ).toEqual([
+      { kind: 'capture', amountHalalas: BigInt(payment.amountHalalas) },
+      { kind: 'refund', amountHalalas: BigInt(payment.amountHalalas) },
+    ]);
     expect(
       await prisma.outboxEvent.count({
         where: { sourceKey: `refund:${payment.id}` },
