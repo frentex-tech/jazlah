@@ -132,6 +132,14 @@ services:
       NEXT_TELEMETRY_DISABLED: '1'
     depends_on: [api]
 
+  # Public landing site (static export served by Caddy inside the image).
+  landing:
+    build:
+      context: ../..
+      dockerfile: deploy/production/landing.Dockerfile
+    image: jazla-landing:latest
+    restart: unless-stopped
+
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
@@ -140,11 +148,12 @@ services:
       API_HOST: ${API_HOST}
       DASHBOARD_HOST: ${DASHBOARD_HOST}
       MEDIA_HOST: ${MEDIA_HOST}
+      SITE_HOST: ${SITE_HOST}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
       - caddy-config:/config
-    depends_on: [api, dashboard, minio]
+    depends_on: [api, dashboard, minio, landing]
 
 volumes:
   postgres-data:

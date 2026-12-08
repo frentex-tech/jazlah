@@ -19,3 +19,13 @@
 	}
 	reverse_proxy minio:9000
 }
+
+# Public landing site; www redirects to the bare domain.
+{$SITE_HOST} {
+	encode gzip
+	reverse_proxy landing:80
+}
+
+www.{$SITE_HOST} {
+	redir https://{$SITE_HOST}{uri} permanent
+}
