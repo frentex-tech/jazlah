@@ -11,8 +11,8 @@ import 'package:jazlah/app/app.dart';
 import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
-import 'package:jazlah/features/notifications/data/android_push.dart';
 import 'package:jazlah/features/notifications/data/device_token_source.dart';
+import 'package:jazlah/features/notifications/data/fcm_push.dart';
 import 'package:jazlah/features/notifications/presentation/notifications_providers.dart';
 
 import '../../helpers/fake_api.dart';
@@ -125,24 +125,26 @@ void main() {
     expect(messaging.autoInit, isEmpty);
   });
 
-  test('Android with no Firebase resources leaves push on the no-op port', () async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.android;
-    addTearDown(() => debugDefaultTargetPlatformOverride = null);
-    const channel = MethodChannel('jazlah/push');
-    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    final calls = <String>[];
-    messenger.setMockMethodCallHandler(channel, (call) async {
-      calls.add(call.method);
-      return null;
-    });
-    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    test('${platform.name} with no Firebase config leaves push on the no-op port', () async {
+      debugDefaultTargetPlatformOverride = platform;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      const channel = MethodChannel('jazlah/push');
+      final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      final calls = <String>[];
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        calls.add(call.method);
+        return null;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
 
-    expect(await AndroidPush.start(await preferences()), isNull);
-    expect(calls, ['configuredAppVersion']);
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
-    expect(await container.read(deviceTokenSourceProvider).current(), isNull);
-  });
+      expect(await FcmPush.start(await preferences()), isNull);
+      expect(calls, ['configuredAppVersion']);
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      expect(await container.read(deviceTokenSourceProvider).current(), isNull);
+    });
+  }
 
   testWidgets('routes cold and live notification taps to the order and ignores unknown routes', (tester) async {
     final taps = StreamController<Map<String, dynamic>>();

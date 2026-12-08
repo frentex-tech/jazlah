@@ -1,5 +1,5 @@
 {
-  "API_BASE_URL": "",
+  "API_BASE_URL": "https://api.jazla-sa.com",
   "USE_MOCKS": "false",
   "GOOGLE_MAPS_API_KEY": "",
   "FIREBASE_API_KEY": "",

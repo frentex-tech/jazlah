@@ -8,10 +8,10 @@ flutter run --flavor staging -t lib/main_staging.dart --dart-define-from-file=co
 
 | Key | Meaning | Empty means |
 |---|---|---|
-| `API_BASE_URL` | API host without `/v1` (the paths in openapi.json start with `/v1`) | dev: `http://localhost:3000` (iOS simulator); use `http://10.0.2.2:3000` on the Android emulator. Staging/prod: the app stops at start-up |
+| `API_BASE_URL` | API host without `/v1` (the paths in openapi.json start with `/v1`) | dev: `http://localhost:3000` (iOS simulator); use `http://10.0.2.2:3000` on the Android emulator. Staging: the app stops at start-up. Prod: `https://api.jazla-sa.com` |
 | `INITIAL_ROUTE` | dev/staging only: start on this route (e.g. `/gallery`) for design QA | `/` |
 | `USE_MOCKS` | `true` serves the feature repositories from memory, so the app runs without a backend (each feature adds its mock with its screens) | real API |
-| `GOOGLE_MAPS_API_KEY` | Google Maps key for the Dart side: shows the Google map and enables Google reverse geocoding and search. Set the same key natively: `GOOGLE_MAPS_API_KEY=` in `android/local.properties`, and in `ios/Flutter/Secrets.xcconfig` (copy `Secrets.example.xcconfig`); all three are git-ignored | a pannable mock map; sample places in dev or with `USE_MOCKS`, otherwise no address fill (typed by hand). Prod stops at start-up |
+| `GOOGLE_MAPS_API_KEY` | Google Maps key for the Dart side: shows the Google map and enables Google reverse geocoding and search. Set the same key natively: `GOOGLE_MAPS_API_KEY=` in `android/local.properties`, and in `ios/Flutter/Secrets.xcconfig` (copy `Secrets.example.xcconfig`); all three are git-ignored | a pannable mock map; sample places in dev or with `USE_MOCKS`, otherwise no address fill (typed by hand). Prod builds fail (Gradle and Xcode check the native key) and prod stops at start-up without the Dart key |
 
 Never commit the filled files. Staging and production keys come from the team's secret store, not from this folder.
 
@@ -34,30 +34,38 @@ Never commit the filled files. Staging and production keys come from the team's 
 
 Staging and prod builds stop at start-up when `API_BASE_URL` is not an `https://` URL, and prod also when `GOOGLE_MAPS_API_KEY` is empty or `USE_MOCKS` is true (`Env.validate`). Dev builds and staging builds with `USE_MOCKS` skip it.
 
-## Android push (FCM)
+## Push (FCM)
 
-Download each Android app's `google-services.json` from its Firebase project.
+Download each app's Firebase config. The paths are git-ignored; a build without its file
+uses the no-op push port.
 
-| Flavor | Firebase Android package | Path relative to `apps/mobile` |
+| Flavor | Android (`google-services.json`) | iOS (`GoogleService-Info.plist`) |
 |---|---|---|
-| dev | `sa.jazlah.app.dev` | `android/app/src/dev/google-services.json` |
-| staging | `sa.jazlah.app.staging` | `android/app/src/staging/google-services.json` |
+| dev | `android/app/src/dev/` (package `sa.jazlah.app.dev`) | `ios/config/dev/` (bundle `sa.jazlah.app.dev`) |
+| staging | `android/app/src/staging/` (`sa.jazlah.app.staging`) | `ios/config/staging/` (`sa.jazlah.app.staging`) |
+| prod | `android/app/src/prod/` (`sa.jazlah.app`) | `ios/config/prod/` (`sa.jazlah.app`) |
 
-These paths are git-ignored. Builds without a file use the no-op push port. Configured
-Android builds request permission after sign-in and display order updates on the
-`transactional` channel. The staging Firebase project must match the backend's FCM
-sender project.
+Configured builds request permission after sign-in, register the FCM token, replace it on
+refresh, unregister at logout, and open the order on a notification tap. Android shows
+foreground alerts on the `transactional` channel; iOS shows them as system banners. The
+Firebase project must match the backend's FCM sender project.
 
-To supply staging config to GitHub Actions, run this from the folder containing
-the Firebase download. It sends the base64 value directly to GitHub without
-printing it.
+iOS: the Xcode "Firebase config" build phase copies `ios/config/<flavor>/GoogleService-Info.plist`
+into the app when present. The Firebase project needs the APNs authentication key (Apple
+Developer → Keys) uploaded under Cloud Messaging, and the App ID needs the Push Notifications
+capability. `Runner.entitlements` (`aps-environment` production) signs Release/Profile,
+`RunnerDebug.entitlements` (development) signs Debug. The pinned Firebase iOS SDK requires an
+iOS 15 deployment target.
+
+To supply config to GitHub Actions, run this from the folder containing the Firebase
+download. It sends the base64 value directly to GitHub without printing it.
 
 ```bash
 base64 -w 0 google-services.json | gh secret set GOOGLE_SERVICES_JSON_STAGING --repo frentex-tech/jazlah
 ```
 
-Staging APK and Mobile CI decode this optional repository secret into the staging
-flavor's path. Mobile CI also builds dev without Firebase config.
-
-Production Firebase setup and iOS APNs remain pending. iOS uses the no-op port.
-The pinned Firebase iOS SDK requires an iOS 15 deployment target.
+Optional repository secrets: `GOOGLE_SERVICES_JSON_STAGING`, `GOOGLE_SERVICES_JSON_PROD`,
+`GOOGLE_SERVICE_INFO_PLIST_STAGING`, `GOOGLE_SERVICE_INFO_PLIST_PROD` (base64, macOS:
+`base64 -i GoogleService-Info.plist`). Mobile CI decodes each one present into the paths above
+and builds staging with Firebase when its Android file exists; Staging APK uses the staging
+Android file. CI builds dev without Firebase config and builds no iOS app (no macOS runner).

@@ -857,8 +857,20 @@ abstract class AppLocalizations {
   /// No description provided for @termsNotice.
   ///
   /// In ar, this message translates to:
-  /// **'بالمتابعة فأنت توافق على الشروط وسياسة الخصوصية.'**
-  String get termsNotice;
+  /// **'بالمتابعة فأنت توافق على {terms} و{privacy}.'**
+  String termsNotice(String terms, String privacy);
+
+  /// No description provided for @termsLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشروط'**
+  String get termsLink;
+
+  /// No description provided for @privacyLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'سياسة الخصوصية'**
+  String get privacyLink;
 
   /// No description provided for @sendCode.
   ///
@@ -1135,6 +1147,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المساعدة والدعم'**
   String get menuHelp;
+
+  /// No description provided for @menuTerms.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشروط والأحكام'**
+  String get menuTerms;
+
+  /// No description provided for @menuPrivacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'سياسة الخصوصية'**
+  String get menuPrivacy;
+
+  /// No description provided for @menuDeleteAccountInfo.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الحساب وبياناته'**
+  String get menuDeleteAccountInfo;
 
   /// No description provided for @signOut.
   ///

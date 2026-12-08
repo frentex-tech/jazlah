@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
+import 'package:jazlah/core/config/site_links.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/addresses/presentation/address_providers.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
@@ -74,6 +76,8 @@ class _AccountBody extends ConsumerWidget {
 
   Widget _content(BuildContext context, WidgetRef ref, AppLocalizations l10n, CustomerProfile p) {
     final language = Localizations.localeOf(context).languageCode == 'ar' ? 'العربية' : 'English';
+    final open = ref.read(urlLauncherProvider);
+    void openPage(String page) => open(sitePage(page, l10n.localeName));
     return ListView(
       padding: const EdgeInsets.all(JSpace.s16),
       children: [
@@ -122,7 +126,15 @@ class _AccountBody extends ConsumerWidget {
               trailing: language,
               onTap: () => context.go(Routes.settings),
             ),
-            _MenuItem(icon: JIcons.chatCircleText, label: l10n.menuHelp),
+            _MenuItem(icon: JIcons.chatCircleText, label: l10n.menuHelp, onTap: () => open(supportEmail)),
+          ],
+        ),
+        const SizedBox(height: JSpace.s16),
+        _MenuGroup(
+          items: [
+            _MenuItem(icon: JIcons.info, label: l10n.menuTerms, onTap: () => openPage('terms')),
+            _MenuItem(icon: JIcons.lockSimple, label: l10n.menuPrivacy, onTap: () => openPage('privacy')),
+            _MenuItem(icon: JIcons.trash, label: l10n.menuDeleteAccountInfo, onTap: () => openPage('delete-account')),
           ],
         ),
         const SizedBox(height: JSpace.s16),

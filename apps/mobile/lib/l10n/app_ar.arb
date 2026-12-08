@@ -127,7 +127,19 @@
   "trustVerified": "متاجر موثّقة",
   "trustFresh": "طازج يوم الذبح",
   "trustDelivery": "توصيل في يومك",
-  "termsNotice": "بالمتابعة فأنت توافق على الشروط وسياسة الخصوصية.",
+  "termsNotice": "بالمتابعة فأنت توافق على {terms} و{privacy}.",
+  "@termsNotice": {
+    "placeholders": {
+      "terms": {
+        "type": "String"
+      },
+      "privacy": {
+        "type": "String"
+      }
+    }
+  },
+  "termsLink": "الشروط",
+  "privacyLink": "سياسة الخصوصية",
   "sendCode": "إرسال الرمز",
   "otpTitle": "أدخل رمز التحقق",
   "otpSubtitle": "أرسلنا رمزًا من {length} أرقام إلى {phone}",
@@ -205,6 +217,9 @@
   "menuNotifications": "الإشعارات",
   "menuSettings": "الإعدادات",
   "menuHelp": "المساعدة والدعم",
+  "menuTerms": "الشروط والأحكام",
+  "menuPrivacy": "سياسة الخصوصية",
+  "menuDeleteAccountInfo": "حذف الحساب وبياناته",
   "signOut": "تسجيل الخروج",
   "settingsTitle": "الإعدادات",
   "settingsLanguage": "اللغة",

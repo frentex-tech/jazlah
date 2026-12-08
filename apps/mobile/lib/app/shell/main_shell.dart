@@ -7,19 +7,20 @@ import 'package:jazlah/l10n/app_localizations.dart';
 
 enum MainTab { home, services, orders, account }
 
-/// The four tabs (Figma `Bottom tab bar`, home at the start). Services is a placeholder until its task lands.
+/// The tabs (Figma `Bottom tab bar`, home at the start). Services (a placeholder until OCC-MOB-1 #124) is left
+/// out of the bar for the 1.0 release; add it back to [_paths] and the items when it lands.
 class MainShell extends StatelessWidget {
   const MainShell({required this.location, required this.child, super.key});
 
   final String location;
   final Widget child;
 
-  static const List<String> _paths = [Routes.home, Routes.services, Routes.orders, Routes.account];
+  static const List<String> _paths = [Routes.home, Routes.orders, Routes.account];
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final active = _paths.lastIndexWhere(location.startsWith).clamp(0, 3);
+    final active = _paths.lastIndexWhere(location.startsWith).clamp(0, _paths.length - 1);
     return Scaffold(
       body: child,
       bottomNavigationBar: JBottomTabBar(
@@ -27,7 +28,6 @@ class MainShell extends StatelessWidget {
         onTap: (i) => context.go(_paths[i]),
         items: [
           JBottomTabItem(icon: JIcons.house, activeIcon: JIcons.houseFill, label: l10n.tabHome),
-          JBottomTabItem(icon: JIcons.squaresFour, activeIcon: JIcons.squaresFourFill, label: l10n.tabServices),
           JBottomTabItem(icon: JIcons.receipt, activeIcon: JIcons.receiptFill, label: l10n.tabOrders),
           JBottomTabItem(icon: JIcons.user, activeIcon: JIcons.userFill, label: l10n.tabAccount),
         ],

@@ -390,7 +390,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trustDelivery => 'توصيل في يومك';
 
   @override
-  String get termsNotice => 'بالمتابعة فأنت توافق على الشروط وسياسة الخصوصية.';
+  String termsNotice(String terms, String privacy) {
+    return 'بالمتابعة فأنت توافق على $terms و$privacy.';
+  }
+
+  @override
+  String get termsLink => 'الشروط';
+
+  @override
+  String get privacyLink => 'سياسة الخصوصية';
 
   @override
   String get sendCode => 'إرسال الرمز';
@@ -537,6 +545,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get menuHelp => 'المساعدة والدعم';
+
+  @override
+  String get menuTerms => 'الشروط والأحكام';
+
+  @override
+  String get menuPrivacy => 'سياسة الخصوصية';
+
+  @override
+  String get menuDeleteAccountInfo => 'حذف الحساب وبياناته';
 
   @override
   String get signOut => 'تسجيل الخروج';

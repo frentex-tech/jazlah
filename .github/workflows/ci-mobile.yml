@@ -61,15 +61,36 @@ jobs:
       - run: flutter analyze
       - run: flutter test
 
-      - name: Configure staging Firebase
+      # Text rasterises per OS, so Linux goldens can only be regenerated here: download the
+      # *_testImage.png files and commit them as the new goldens after checking them.
+      - name: Upload golden failures
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-failures
+          path: apps/mobile/test/**/failures/
+          if-no-files-found: ignore
+
+      # Optional base64 secrets (config/README.md, Push). iOS files are decoded for completeness:
+      # this Linux job builds no iOS app.
+      - name: Configure Firebase
         env:
           GOOGLE_SERVICES_JSON_STAGING: ${{ secrets.GOOGLE_SERVICES_JSON_STAGING }}
+          GOOGLE_SERVICES_JSON_PROD: ${{ secrets.GOOGLE_SERVICES_JSON_PROD }}
+          GOOGLE_SERVICE_INFO_PLIST_STAGING: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST_STAGING }}
+          GOOGLE_SERVICE_INFO_PLIST_PROD: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST_PROD }}
         run: |
-          if [ -n "$GOOGLE_SERVICES_JSON_STAGING" ]; then
-            umask 077
-            mkdir -p android/app/src/staging
-            printf '%s' "$GOOGLE_SERVICES_JSON_STAGING" | base64 --decode > android/app/src/staging/google-services.json
-          fi
+          umask 077
+          decode() {
+            if [ -n "$1" ]; then
+              mkdir -p "$(dirname "$2")"
+              printf '%s' "$1" | base64 --decode > "$2"
+            fi
+          }
+          decode "$GOOGLE_SERVICES_JSON_STAGING" android/app/src/staging/google-services.json
+          decode "$GOOGLE_SERVICES_JSON_PROD" android/app/src/prod/google-services.json
+          decode "$GOOGLE_SERVICE_INFO_PLIST_STAGING" ios/config/staging/GoogleService-Info.plist
+          decode "$GOOGLE_SERVICE_INFO_PLIST_PROD" ios/config/prod/GoogleService-Info.plist
 
       - name: Build Android debug (dev flavor)
         run: flutter build apk --debug --flavor dev -t lib/main_dev.dart

@@ -391,7 +391,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trustDelivery => 'Delivery on your day';
 
   @override
-  String get termsNotice => 'By continuing you agree to the Terms and the Privacy Policy.';
+  String termsNotice(String terms, String privacy) {
+    return 'By continuing you agree to the $terms and the $privacy.';
+  }
+
+  @override
+  String get termsLink => 'Terms';
+
+  @override
+  String get privacyLink => 'Privacy Policy';
 
   @override
   String get sendCode => 'Send code';
@@ -538,6 +546,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get menuHelp => 'Help & support';
+
+  @override
+  String get menuTerms => 'Terms and conditions';
+
+  @override
+  String get menuPrivacy => 'Privacy policy';
+
+  @override
+  String get menuDeleteAccountInfo => 'Deleting your account and data';
 
   @override
   String get signOut => 'Sign out';
