@@ -95,7 +95,8 @@ function gatewayOf(
   const gateway = new RealtimeGateway(
     verifier,
     { ...HTTP, corsOrigins },
-    new RealtimeService(),
+    // Never started here: the gateway only attaches its namespace to it.
+    new RealtimeService({} as never, { keyPrefix: 'jazla-test' }),
     { isSuspended: () => Promise.resolve(suspended) },
   );
   gateway.afterInit(namespace as unknown as Namespace);

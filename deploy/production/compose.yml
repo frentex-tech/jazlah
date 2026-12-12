@@ -98,6 +98,11 @@ services:
   api:
     image: jazla-api:latest
     restart: unless-stopped
+    # One Node process uses one CPU core: API_REPLICAS containers share the load, and Caddy
+    # spreads the requests over them (Caddyfile). 1 unless /opt/jazla/.env says otherwise.
+    # Each replica opens up to 10 database connections (DATABASE_POOL_SIZE).
+    deploy:
+      replicas: ${API_REPLICAS:-1}
     environment:
       <<: *api-env
       QUEUE_WORKERS_ENABLED: 'false'

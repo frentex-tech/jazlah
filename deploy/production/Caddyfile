@@ -1,7 +1,19 @@
 # The API: REST, the payment webhooks and the realtime socket (/socket.io/, WebSocket upgrade passes through).
+# Every replica of the api service gets requests: Docker's DNS lists the containers behind
+# the name `api`, read again every 5 seconds, and each request goes to the replica with the
+# fewest in progress. A replica that refuses connections is left out for 10 seconds, and a
+# request that could not be handed over is tried on another for up to 5 seconds (a restart).
 {$API_HOST} {
 	encode gzip
-	reverse_proxy api:3000
+	reverse_proxy {
+		dynamic a api 3000 {
+			refresh 5s
+			versions ipv4
+		}
+		lb_policy least_conn
+		lb_try_duration 5s
+		fail_duration 10s
+	}
 }
 
 # The dashboard. flush_interval -1 keeps the orders event stream (SSE) unbuffered.

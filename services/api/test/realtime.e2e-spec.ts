@@ -6,6 +6,7 @@ import type { App } from 'supertest/types';
 import { ACCESS_TOKENS } from '@modules/auth/domain/ports/access-tokens.port';
 import type { AccessTokens } from '@modules/auth/domain/ports/access-tokens.port';
 import type { AuthenticatedUser } from '@common/auth/authenticated-user.type';
+import { redisConfig } from '@config/redis.config';
 import { PrismaService } from '@infra/database/prisma.service';
 import { SMS_PORTS } from '@integrations/sms';
 import { FakeSmsProvider } from '@integrations/sms/testing';
@@ -51,6 +52,8 @@ const WITHIN_MS = 1_000;
  */
 describe('Realtime order notifications (e2e)', () => {
   let app: INestApplication<App>;
+  let replica: INestApplication<App>;
+  let replicaUrl: string;
   let prisma: PrismaService;
   let vendors: VendorJourney;
   let catalog: CatalogJourney;
@@ -76,13 +79,24 @@ describe('Realtime order notifications (e2e)', () => {
     const sms = new FakeSmsProvider();
     const storage = new FakeStorageProvider();
     // The app's log, captured: a failure in CI names its cause, not a bare 500.
-    app = await createHttpApp({
-      logDestination: logs.stream,
-      overrides: [
-        { provide: SMS_PORTS, useValue: [sms] },
-        { provide: STORAGE_PORT, useValue: storage },
-      ],
-    });
+    // Notifications travel through Redis, so every app that shares a key prefix hears
+    // them: this suite's apps get a prefix of their own, or the admins' room would also
+    // hear the orders other suites place meanwhile. Still under the run's prefix, so the
+    // run's cleanup removes its keys (scripts/e2e.mjs).
+    const shared = redisConfig();
+    const redis = {
+      ...shared,
+      keyPrefix: `${shared.keyPrefix}:realtime-suite`,
+    };
+    const overrides = [
+      { provide: SMS_PORTS, useValue: [sms] },
+      { provide: STORAGE_PORT, useValue: storage },
+      { provide: redisConfig.KEY, useValue: redis },
+    ];
+    app = await createHttpApp({ logDestination: logs.stream, overrides });
+    // A second process of the same API, as a second replica would be: its own socket
+    // server, the same database and Redis.
+    replica = await createHttpApp({ overrides });
     prisma = app.get(PrismaService);
     vendors = new VendorJourney(app, sms, storage);
     catalog = new CatalogJourney(app, vendors);
@@ -115,6 +129,11 @@ describe('Realtime order notifications (e2e)', () => {
       app.getHttpServer() as { address(): AddressInfo }
     ).address();
     url = `http://127.0.0.1:${port}/rt`;
+    await replica.listen(0);
+    const other = (
+      replica.getHttpServer() as { address(): AddressInfo }
+    ).address();
+    replicaUrl = `http://127.0.0.1:${other.port}/rt`;
   });
 
   afterAll(async () => {
@@ -130,6 +149,7 @@ describe('Realtime order notifications (e2e)', () => {
     for (const socket of sockets) {
       socket.disconnect();
     }
+    await replica.close();
     await app.close();
     const orders = await prisma.order.findMany({
       where: { vendorId: { in: vendorIds } },
@@ -157,8 +177,9 @@ describe('Realtime order notifications (e2e)', () => {
   async function connect(
     token?: string,
     extraHeaders: Record<string, string> = {},
+    target = url,
   ): Promise<{ socket: Socket; error?: string }> {
-    const socket = io(url, {
+    const socket = io(target, {
       auth: token === undefined ? undefined : { token },
       extraHeaders,
       transports: ['websocket'],
@@ -185,12 +206,15 @@ describe('Realtime order notifications (e2e)', () => {
   }
 
   /** A connected client that records `order.created` and `order.updated`. */
-  async function listener(token: string): Promise<{
+  async function listener(
+    token: string,
+    target = url,
+  ): Promise<{
     socket: Socket;
     created: Notification[];
     updated: Notification[];
   }> {
-    const { socket, error } = await connect(token);
+    const { socket, error } = await connect(token, {}, target);
     expect(error).toBeUndefined();
     const created: Notification[] = [];
     const updated: Notification[] = [];
@@ -374,6 +398,30 @@ describe('Realtime order notifications (e2e)', () => {
     });
     // Store A never heard store B's order.
     expect(storeA.created).toHaveLength(0);
+  });
+
+  it('reaches a client connected to another process of the API, once', async () => {
+    const { user: customerA, order } = await placeAtA();
+    const [elsewhere, here, otherCustomer] = await Promise.all([
+      listener(customerA.accessToken, replicaUrl),
+      listener(customerA.accessToken),
+      listener(customerB.accessToken, replicaUrl),
+    ]);
+
+    // The order changes through the first process; the customer's socket is on the second.
+    await vendorTransition(ownerA, order.id, { to: 'confirmed' }).expect(200);
+
+    await until(
+      () => elsewhere.updated.length === 1 && here.updated.length === 1,
+    );
+    const expected = { orderId: order.id, status: 'confirmed' };
+    expect(elsewhere.updated[0]).toMatchObject(expected);
+    expect(here.updated[0]).toMatchObject(expected);
+    // Each process delivers a publication once, and only to the order's own room.
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(elsewhere.updated).toHaveLength(1);
+    expect(here.updated).toHaveLength(1);
+    expect(otherCustomer.updated).toHaveLength(0);
   });
 
   it('publishes only the transition that committed: a rolled-back move stays silent', async () => {

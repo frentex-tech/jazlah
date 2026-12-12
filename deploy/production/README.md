@@ -8,4 +8,4 @@ One server runs the whole stack with Docker Compose (`compose.yml`): PostgreSQL 
 - **Restore the database:** `docker compose --env-file /opt/jazla/.env exec -T postgres pg_restore -U jazla -d jazla --clean < /opt/jazla/backups/db_<stamp>.dump`.
 - **Logs:** `cd /opt/jazla/src/deploy/production && docker compose --env-file /opt/jazla/.env logs -f api worker`.
 - **Production mode:** `DEPLOYMENT_ENV=staging` until a real SMS provider is configured; then set `DEPLOYMENT_ENV=production`, `SMS_PROVIDERS=twilio` and the Twilio keys, and redeploy.
-- Realtime supports one API replica (docs/deploy/order-realtime.md): do not scale `api`.
+- **API replicas:** `API_REPLICAS` in `/opt/jazla/.env` sets how many `api` containers run behind Caddy (1 when unset; 3 on the 4-core server), then redeploy. Realtime notifications reach a client on any replica through Redis (docs/deploy/order-realtime.md). The worker stays one container: it alone runs the scheduled jobs. Keep 1 replica while `PAYMENT_PROVIDER=fake`.
