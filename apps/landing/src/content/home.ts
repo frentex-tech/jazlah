@@ -20,7 +20,7 @@ const ar = {
       'وإذا عندك ملحمة أو حلال، جزلة تفتح لك باب توصل منه لعملاء جدد في مدينتك، بلوحة تحكم تدير منها منتجاتك وطلباتك.',
     ],
     quote: 'الذبيحة الجزلة مو مجرد طلب، هي أمانة نوصلها لكل بيت.',
-    imageAlt: 'جزّاران يجهّزان اللحم في ملحمة',
+    imageAlt: 'ضلع لحم طازج على طاولة التقطيع في ملحمة',
   },
   livestock: {
     title: 'الذبايح والمواشي',
@@ -146,7 +146,7 @@ const en: HomeContent = {
       'If you run a butcher shop or sell livestock, Jazla opens a door to new customers in your city, with a dashboard to manage your products and orders.',
     ],
     quote: 'A Jazla order is more than a delivery. It is a trust we carry to every home.',
-    imageAlt: 'Two butchers preparing meat in a butcher shop',
+    imageAlt: 'A fresh rib cut on a butcher block',
   },
   livestock: {
     title: 'Livestock',
