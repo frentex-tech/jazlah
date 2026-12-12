@@ -1,0 +1,5 @@
+{
+  "how": "log_statement=all on the local database for one request of each kind; statements counted between markers. Transaction statements (BEGIN, COMMIT, SET) are included for the writes.",
+  "public": { "settings": 1, "categories": 2, "products": 4, "product": 12, "stories": 3, "vendors": 2, "coverage": 0 },
+  "customer": { "cart": 16, "cart_add": 42, "payment_methods": 17, "days": 24, "fulfilment": 48, "order_create": 61, "order_read": 4 }
+}

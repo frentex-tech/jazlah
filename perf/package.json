@@ -1,0 +1,17 @@
+{
+  "name": "jazlah-perf",
+  "private": true,
+  "type": "module",
+  "description": "Load and performance tests for the Jazlah API (k6, autocannon, Clinic.js). See README.md.",
+  "scripts": {
+    "env:local": "node local-env.mjs",
+    "k6:local": "node run-k6.mjs local",
+    "k6:prod": "node run-k6.mjs prod",
+    "autocannon": "node autocannon/run.mjs",
+    "clinic": "node clinic.mjs"
+  },
+  "devDependencies": {
+    "autocannon": "^9.0.0",
+    "clinic": "^13.0.0"
+  }
+}
