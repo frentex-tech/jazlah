@@ -39,11 +39,17 @@ import { CATALOG_VENDORS } from './domain/ports/catalog-vendors.port';
 import { CUTTING_PACKAGING_INCOMPATIBILITY_REPOSITORY } from './domain/ports/cutting-packaging-incompatibility.repository.port';
 import { PRODUCT_CHANGE_REQUEST_REPOSITORY } from './domain/ports/product-change-request.repository.port';
 import { PRODUCT_REPOSITORY } from './domain/ports/product.repository.port';
+import {
+  PUBLIC_CATALOG_CACHE,
+  type PublicCatalogCache,
+} from './domain/ports/public-catalog-cache.port';
 import { REFERENCE_LIST_REPOSITORY } from './domain/ports/reference-list.repository.port';
 import { MediaServiceCatalogMedia } from './infrastructure/media-service-catalog-media';
 import { PrismaCuttingPackagingIncompatibilityRepository } from './infrastructure/prisma-cutting-packaging-incompatibility.repository';
 import { PrismaProductChangeRequestRepository } from './infrastructure/prisma-product-change-request.repository';
 import { PrismaProductRepository } from './infrastructure/prisma-product.repository';
+import { invalidateAfterWrites } from './infrastructure/invalidate-after-writes';
+import { RedisPublicCatalogCache } from './infrastructure/redis-public-catalog-cache';
 import { PrismaReferenceListRepository } from './infrastructure/prisma-reference-list.repository';
 import { VendorDirectoryCatalogVendors } from './infrastructure/vendor-directory-catalog-vendors';
 
@@ -89,18 +95,54 @@ import { VendorDirectoryCatalogVendors } from './infrastructure/vendor-directory
     PricingService,
     ListReviewQueueUseCase,
     { provide: REVIEW_QUEUE_REPOSITORY, useClass: PrismaReviewQueueRepository },
-    { provide: PRODUCT_REPOSITORY, useClass: PrismaProductRepository },
+    // Every write that can change what the public catalog shows forgets the cached
+    // answers (invalidateAfterWrites): products, the admin lists (a category switched
+    // off, a renamed cutting style) and the cutting and packaging rules.
+    PrismaProductRepository,
+    {
+      provide: PRODUCT_REPOSITORY,
+      inject: [PrismaProductRepository, PUBLIC_CATALOG_CACHE],
+      useFactory: (
+        repository: PrismaProductRepository,
+        cache: PublicCatalogCache,
+      ) =>
+        invalidateAfterWrites(
+          repository,
+          [
+            'saveContent',
+            'transition',
+            'setAvailability',
+            'setFulfilment',
+            'setPrices',
+          ],
+          cache,
+        ),
+    },
+    PrismaReferenceListRepository,
+    PrismaCuttingPackagingIncompatibilityRepository,
+    { provide: PUBLIC_CATALOG_CACHE, useClass: RedisPublicCatalogCache },
     {
       provide: PRODUCT_CHANGE_REQUEST_REPOSITORY,
       useClass: PrismaProductChangeRequestRepository,
     },
     {
       provide: REFERENCE_LIST_REPOSITORY,
-      useClass: PrismaReferenceListRepository,
+      inject: [PrismaReferenceListRepository, PUBLIC_CATALOG_CACHE],
+      useFactory: (
+        repository: PrismaReferenceListRepository,
+        cache: PublicCatalogCache,
+      ) => invalidateAfterWrites(repository, ['create', 'update'], cache),
     },
     {
       provide: CUTTING_PACKAGING_INCOMPATIBILITY_REPOSITORY,
-      useClass: PrismaCuttingPackagingIncompatibilityRepository,
+      inject: [
+        PrismaCuttingPackagingIncompatibilityRepository,
+        PUBLIC_CATALOG_CACHE,
+      ],
+      useFactory: (
+        repository: PrismaCuttingPackagingIncompatibilityRepository,
+        cache: PublicCatalogCache,
+      ) => invalidateAfterWrites(repository, ['create', 'delete'], cache),
     },
     { provide: CATALOG_MEDIA, useClass: MediaServiceCatalogMedia },
     { provide: CATALOG_VENDORS, useClass: VendorDirectoryCatalogVendors },
