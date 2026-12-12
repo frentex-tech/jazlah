@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import { Controller, Get, Inject, Param, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApiErrorResponses } from '@common/decorators/api-error-responses.decorator';
 import { IdParamDto } from '@common/dto/id-param.dto';
@@ -9,10 +9,19 @@ import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import { GetPublicProductUseCase } from '../../application/get-public-product.use-case';
 import { ListPublicProductsUseCase } from '../../application/list-public-products.use-case';
 import { ListPublicCategoriesUseCase } from '../../application/list-public-categories.use-case';
+import {
+  PUBLIC_CATALOG_CACHE,
+  type PublicCatalogCache,
+} from '../../domain/ports/public-catalog-cache.port';
 import { ListPublicProductsQueryDto } from '../dto/list-public-products-query.dto';
 import { ProductCardPageResponseDto } from '../dto/product-card-page-response.dto';
 import { PublicProductResponseDto } from '../dto/public-product-response.dto';
 import { PublicCategoryListResponseDto } from '../dto/public-category-list-response.dto';
+import {
+  CACHED_PRODUCT_CARD_PAGE,
+  CACHED_PUBLIC_PRODUCT,
+} from '../public-catalog-cache.schemas';
+import { publicProductListCacheKey } from '../public-product-list-cache-key';
 import { toProductCardResponse } from '../to-product-card-response';
 import { toPublicProductResponse } from '../to-public-product-response';
 import { toPublicProductFilter } from '../to-public-product-filter';
@@ -22,6 +31,10 @@ import { toReferenceItemResponse } from '../to-reference-item-response';
  * Browsing the catalog without signing in (FR-CAT-01, FR-CAT-03, FR-PRD-01 to 05, 07).
  * Only published, available products of active vendors in active categories appear; any
  * other product is NOT_FOUND, exactly like a missing one.
+ *
+ * The product list and a product's page are answered from the public catalog cache
+ * (PublicCatalogCache: 30 seconds, forgotten at once by any catalog change). Both are the
+ * same for everyone: no language, city or user changes them.
  */
 @ApiTags(API_TAGS.publicCatalog.name)
 @Controller('public')
@@ -30,6 +43,7 @@ export class PublicCatalogController {
     private readonly listCategories: ListPublicCategoriesUseCase,
     private readonly listProducts: ListPublicProductsUseCase,
     private readonly getProduct: GetPublicProductUseCase,
+    @Inject(PUBLIC_CATALOG_CACHE) private readonly cache: PublicCatalogCache,
   ) {}
 
   @Get('categories')
@@ -70,14 +84,20 @@ export class PublicCatalogController {
   async products(
     @Query() query: ListPublicProductsQueryDto,
   ): Promise<ProductCardPageResponseDto> {
-    const page = await this.listProducts.execute(
-      toPublicProductFilter(query),
-      toPageRequest(query),
-    );
-    return {
-      items: page.items.map(toProductCardResponse),
-      nextCursor: toNextCursor(page),
+    const load = async (): Promise<ProductCardPageResponseDto> => {
+      const page = await this.listProducts.execute(
+        toPublicProductFilter(query),
+        toPageRequest(query),
+      );
+      return {
+        items: page.items.map(toProductCardResponse),
+        nextCursor: toNextCursor(page),
+      };
     };
+    const key = publicProductListCacheKey(query);
+    return key === null
+      ? load()
+      : this.cache.remember(key, CACHED_PRODUCT_CARD_PAGE, load);
   }
 
   @Get('products/:id')
@@ -101,6 +121,12 @@ export class PublicCatalogController {
   async product(
     @Param() params: IdParamDto,
   ): Promise<PublicProductResponseDto> {
-    return toPublicProductResponse(await this.getProduct.execute(params.id));
+    // A missing or hidden product throws NOT_FOUND from the load: never cached.
+    return this.cache.remember(
+      `product:${params.id}`,
+      CACHED_PUBLIC_PRODUCT,
+      async () =>
+        toPublicProductResponse(await this.getProduct.execute(params.id)),
+    );
   }
 }
