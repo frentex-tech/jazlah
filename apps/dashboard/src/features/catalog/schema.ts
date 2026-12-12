@@ -23,6 +23,8 @@ export const CreateRuleSchema = z.object({ cuttingStyleId: uuid, packaging: z.en
 export const ProductQuerySchema = z.object({
   status: z.enum(PRODUCT_STATUSES as [string, ...string[]]).optional(),
   vendorId: uuid.optional(),
+  categoryId: uuid.optional(),
+  q: z.string().trim().min(2).max(100).optional(),
   cursor: z.string().min(1).optional(),
   limit: z.coerce.number().int().min(1).max(50).optional(),
 });

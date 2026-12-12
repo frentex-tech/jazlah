@@ -322,9 +322,9 @@ export class AdminCatalogController {
   @ApiTags(API_TAGS.adminProducts.name)
   @ApiOperation({
     operationId: 'adminListProducts',
-    summary: 'Products of every vendor, newest first',
+    summary: 'Products of every vendor, by category',
     description:
-      'Admin dashboard, products and the review queue. Products of every vendor (JAZLA’s own included) in every status, newest first, optionally of one `status` and one `vendorId`. `status=pending_review` is the review queue of new products (approve or reject them with POST …/{id}/approve and …/{id}/reject); edits of published products wait in GET /v1/admin/product-change-requests instead. Keyset paging: send `nextCursor` back as `cursor` until it is null; no total count.',
+      'Admin dashboard, products and the review queue. Products of every vendor (JAZLA’s own included) in every status, optionally of one `status`, one `vendorId` and one `categoryId`, and matching the text `q`. Ordered by the categories’ display order (as GET /v1/public/categories), newest first inside one category. `status=pending_review` is the review queue of new products, newest first across categories (approve or reject them with POST …/{id}/approve and …/{id}/reject); edits of published products wait in GET /v1/admin/product-change-requests instead. Keyset paging: send `nextCursor` back as `cursor` until it is null; no total count.',
   })
   @ApiOkResponse({
     type: ProductCardPageResponseDto,
@@ -343,6 +343,10 @@ export class AdminCatalogController {
       {
         ...(query.status === undefined ? {} : { status: query.status }),
         ...(query.vendorId === undefined ? {} : { vendorId: query.vendorId }),
+        ...(query.categoryId === undefined
+          ? {}
+          : { categoryId: query.categoryId }),
+        ...(query.q === undefined ? {} : { text: query.q }),
       },
       toPageRequest(query),
     );

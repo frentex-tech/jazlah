@@ -117,7 +117,7 @@ Class | Method | HTTP request | Description
 [*AdminProductsApi*](doc/AdminProductsApi.md) | [**adminChangePlatformProductPrices**](doc/AdminProductsApi.md#adminchangeplatformproductprices) | **PATCH** /v1/admin/products/{id}/prices | Change a JAZLA product’s prices, at once
 [*AdminProductsApi*](doc/AdminProductsApi.md) | [**adminCreatePlatformProduct**](doc/AdminProductsApi.md#admincreateplatformproduct) | **POST** /v1/admin/products | Create a JAZLA product (a draft of the platform vendor)
 [*AdminProductsApi*](doc/AdminProductsApi.md) | [**adminGetProduct**](doc/AdminProductsApi.md#admingetproduct) | **GET** /v1/admin/products/{id} | One product of any vendor, with its latest change request
-[*AdminProductsApi*](doc/AdminProductsApi.md) | [**adminListProducts**](doc/AdminProductsApi.md#adminlistproducts) | **GET** /v1/admin/products | Products of every vendor, newest first
+[*AdminProductsApi*](doc/AdminProductsApi.md) | [**adminListProducts**](doc/AdminProductsApi.md#adminlistproducts) | **GET** /v1/admin/products | Products of every vendor, by category
 [*AdminProductsApi*](doc/AdminProductsApi.md) | [**adminListReviewQueue**](doc/AdminProductsApi.md#adminlistreviewqueue) | **GET** /v1/admin/review-queue | The one review queue: new products and edits, newest first, with a count
 [*AdminProductsApi*](doc/AdminProductsApi.md) | [**adminPublishPlatformProduct**](doc/AdminProductsApi.md#adminpublishplatformproduct) | **POST** /v1/admin/products/{id}/publish | Publish a JAZLA draft directly
 [*AdminProductsApi*](doc/AdminProductsApi.md) | [**adminRejectProduct**](doc/AdminProductsApi.md#adminrejectproduct) | **POST** /v1/admin/products/{id}/reject | Reject a product under review with a reason

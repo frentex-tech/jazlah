@@ -106,7 +106,16 @@ export class PrismaProductRepository implements ProductRepository {
     filter: ProductListFilter,
     page: PageRequest,
   ): Promise<Page<ProductSummary>> {
-    return this.summaries({ ...filter }, page);
+    const { text, order, ...fields } = filter;
+    const words = text === undefined ? undefined : await this.searchWords(text);
+    // As listPublic: a text that leaves no word names no product.
+    if (words?.length === 0) {
+      return { items: [], nextCursor: null };
+    }
+    const where = { ...fields, ...this.searchWhere(words) };
+    return order === 'category'
+      ? this.summariesByCategory(where, page)
+      : this.summaries(where, page);
   }
 
   async saveContent(
@@ -314,23 +323,10 @@ export class PrismaProductRepository implements ProductRepository {
     if (words?.length === 0) {
       return { items: [], nextCursor: null };
     }
-    // Every word: anywhere in the product's names, or at the start of a word of its
-    // store's names (stored after a space; DECISIONS.md).
-    const search =
-      words === undefined
-        ? {}
-        : {
-            AND: words.map((word) => ({
-              OR: [
-                { searchText: { contains: word } },
-                { storeSearchText: { contains: ` ${word}` } },
-              ],
-            })),
-          };
     return this.summaries(
       {
         ...this.publicWhere(),
-        ...search,
+        ...this.searchWhere(words),
         ...(filter.categoryId === undefined
           ? {}
           : { categoryId: filter.categoryId }),
@@ -387,6 +383,25 @@ export class PrismaProductRepository implements ProductRepository {
   }
 
   /**
+   * Every word: anywhere in the product's names, or at the start of a word of its
+   * store's names (stored after a space; DECISIONS.md). No words given: no condition.
+   */
+  private searchWhere(
+    words: readonly string[] | undefined,
+  ): Prisma.ProductWhereInput {
+    return words === undefined
+      ? {}
+      : {
+          AND: words.map((word) => ({
+            OR: [
+              { searchText: { contains: word } },
+              { storeSearchText: { contains: ` ${word}` } },
+            ],
+          })),
+        };
+  }
+
+  /**
    * What the public may see: published and available (index conditions of the
    * `products_listing_*` indexes), of an active vendor (a read-only join to
    * `vendors.status`), in an active category.
@@ -412,6 +427,62 @@ export class PrismaProductRepository implements ProductRepository {
       const rows = await this.db.client.product.findMany({
         where: { ...where, ...keysetAfter(page.cursor) },
         orderBy: [...KEYSET_ORDER],
+        take: page.limit + 1,
+        select: PRODUCT_SUMMARY_SELECT,
+      });
+      return toPage(rows.map(toProductSummary), page.limit);
+    } catch (error) {
+      mapPrismaError(error);
+    }
+  }
+
+  /**
+   * A page in the categories' display order: `sort_order`, the category's id (two
+   * categories may share a number), then newest first inside the category. The cursor
+   * names a product; where it stands is read from its category as stored now, so the
+   * page starts strictly after it: the rest of its category, then the categories after.
+   *
+   * shortcut: sorts every matching row (no index leads with the category's order); fine
+   * for an admin list of some hundreds of products, add `sort_order` to the cursor and an
+   * index when that list reaches tens of thousands.
+   */
+  private async summariesByCategory(
+    where: Prisma.ProductWhereInput,
+    page: PageRequest,
+  ): Promise<Page<ProductSummary>> {
+    try {
+      const client = this.db.client;
+      let after: Prisma.ProductWhereInput = {};
+      if (page.cursor !== null) {
+        const last = await client.product.findUnique({
+          where: { id: page.cursor.id },
+          select: {
+            categoryId: true,
+            category: { select: { sortOrder: true } },
+          },
+        });
+        if (last === null) {
+          return { items: [], nextCursor: null };
+        }
+        const { sortOrder } = last.category;
+        after = {
+          OR: [
+            { category: { is: { sortOrder: { gt: sortOrder } } } },
+            {
+              category: { is: { sortOrder } },
+              categoryId: { gt: last.categoryId },
+            },
+            { categoryId: last.categoryId, ...keysetAfter(page.cursor) },
+          ],
+        };
+      }
+      const rows = await client.product.findMany({
+        where: { AND: [where, after] },
+        orderBy: [
+          { category: { sortOrder: 'asc' } },
+          { categoryId: 'asc' },
+          ...KEYSET_ORDER,
+        ],
         take: page.limit + 1,
         select: PRODUCT_SUMMARY_SELECT,
       });

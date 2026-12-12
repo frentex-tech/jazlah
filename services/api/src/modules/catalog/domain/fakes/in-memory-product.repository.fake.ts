@@ -1,6 +1,7 @@
 import { searchTextOf } from './search-text.fake';
 import { Money } from '@common/money/money';
 import { keysetPage } from '@common/pagination/keyset-page.fake';
+import { toPage } from '@common/pagination/to-page';
 import type { Page } from '@common/pagination/page.type';
 import type { PageRequest } from '@common/pagination/page-request.type';
 import type { NewProduct } from '../new-product.type';
@@ -108,19 +109,39 @@ export class InMemoryProductRepository implements ProductRepository {
     filter: ProductListFilter,
     page: PageRequest,
   ): Promise<Page<ProductSummary>> {
-    return Promise.resolve(
-      keysetPage(
-        this.rows
-          .filter(
-            (row) =>
-              (filter.vendorId === undefined ||
-                row.vendorId === filter.vendorId) &&
-              (filter.status === undefined || row.status === filter.status),
-          )
-          .map((row) => this.summaryOf(row)),
-        page,
-      ),
-    );
+    const rows = this.rows
+      .filter(
+        (row) =>
+          (filter.vendorId === undefined || row.vendorId === filter.vendorId) &&
+          (filter.status === undefined || row.status === filter.status) &&
+          (filter.categoryId === undefined ||
+            row.content.categoryId === filter.categoryId) &&
+          (filter.text === undefined || this.matchesWords(row, filter.text)),
+      )
+      .map((row) => this.summaryOf(row));
+    if (filter.order !== 'category') {
+      return Promise.resolve(keysetPage(rows, page));
+    }
+    // The categories in display order, each one's products newest first.
+    const sortOrder = (id: string): number =>
+      this.lists.find('categories', id)?.sortOrder ?? 0;
+    const newestFirst = (
+      list: readonly ProductSummary[],
+    ): readonly ProductSummary[] =>
+      keysetPage(list, { cursor: null, limit: list.length }).items;
+    const sorted = [...new Set(rows.map((row) => row.categoryId))]
+      .sort(
+        (a, b) => sortOrder(a) - sortOrder(b) || (a < b ? -1 : a > b ? 1 : 0),
+      )
+      .flatMap((id) =>
+        newestFirst(rows.filter((row) => row.categoryId === id)),
+      );
+    const { cursor } = page;
+    const start =
+      cursor === null ? 0 : sorted.findIndex((row) => row.id === cursor.id) + 1;
+    // A cursor of no product ends the list, as the repository does.
+    const rest = cursor !== null && start === 0 ? [] : sorted.slice(start);
+    return Promise.resolve(toPage(rest.slice(0, page.limit + 1), page.limit));
   }
 
   saveContent(id: string, content: ProductContent): Promise<ProductDetails> {

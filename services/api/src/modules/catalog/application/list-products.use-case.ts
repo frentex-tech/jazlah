@@ -19,9 +19,10 @@ import type { ProductReadScope } from './product-read-scope.type';
 import { toProductCards } from './to-product-cards';
 
 /**
- * Products newest first, optionally of one status: a vendor's own (its id from the
- * token replaces any vendor filter) or any vendor's (admins, the review queue with
- * status pending_review).
+ * Products, optionally filtered: a vendor's own (its id from the token replaces any
+ * vendor filter), newest first, or any vendor's (admins). The admins' list follows the
+ * categories' display order; with status pending_review it is the review queue and
+ * stays newest first.
  */
 @Injectable()
 export class ListProductsUseCase {
@@ -39,7 +40,10 @@ export class ListProductsUseCase {
     const scoped: ProductListFilter =
       scope.kind === 'vendor'
         ? { ...filter, vendorId: scope.vendorId }
-        : filter;
+        : {
+            ...filter,
+            order: filter.status === 'pending_review' ? 'newest' : 'category',
+          };
     return toProductCards(
       await this.products.list(scoped, page),
       this.media,

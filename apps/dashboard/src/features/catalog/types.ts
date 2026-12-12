@@ -39,7 +39,7 @@ export const PRODUCT_IMAGE_MAX = 5 * 1024 * 1024;
 export const CATEGORY_IMAGE_MAX = 2 * 1024 * 1024;
 export const MAX_IMAGES = 10;
 
-export type ProductQuery = { status?: ProductStatus; vendorId?: string; cursor?: string; limit?: number };
+export type ProductQuery = { status?: ProductStatus; vendorId?: string; categoryId?: string; q?: string; cursor?: string; limit?: number };
 export type PageQuery = { cursor?: string; limit?: number };
 export type ReviewQuery = PageQuery & { kind?: ReviewItem['kind']; vendorId?: string };
 export type VendorList = 'meat-types' | 'cutting-styles' | 'exclusion-items';

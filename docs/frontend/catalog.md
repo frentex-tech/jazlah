@@ -165,7 +165,7 @@ The admin list endpoints stay admin-only: a vendor token there is `FORBIDDEN`.
 
 ## Admin dashboard: products and review
 
-**All products:** `GET /v1/admin/products`, with optional `status` and `vendorId`. It is paged.
+**All products:** `GET /v1/admin/products`, with optional `status`, `vendorId`, `categoryId` and `q` (a text search of the names, 2 to 100 characters, as the public list's). The API filters, so a filter covers every page: start again without `cursor` when one changes. It is paged, in the categories' display order (newest first inside one category); with `status=pending_review` it is newest first.
 
 **One product:** `GET /v1/admin/products/{id}`. It includes the latest change request: compare the live product with `changeRequest`.
 

@@ -58,10 +58,37 @@ test('products: filters by status, store and category, the empty state, and the 
   await expect(products(page).getByText('فخذ غنم نعيمي')).toBeVisible();
   await expect(products(page).getByText('ريب آي بقري طازج')).toHaveCount(0);
 
+  // The category goes to the API with the other filters (#446): it covers every page, not the loaded one.
+  const byCategory = page.waitForRequest((r) => r.url().includes('/api/admin/catalog/products?') && r.url().includes('categoryId='));
   await pick(page.getByLabel('التصنيف', { exact: true }), { label: 'الدواجن' });
+  const sent = new URL((await byCategory).url()).searchParams;
+  expect(sent.get('status')).toBe('pending_review');
+  expect(sent.get('vendorId')).toMatch(/^[0-9a-f-]{36}$/);
+  expect(sent.get('categoryId')).toMatch(/^[0-9a-f-]{36}$/);
+  expect(sent.get('cursor')).toBeNull();
   await expect(page.getByText('لا توجد منتجات مطابقة')).toBeVisible();
+  await expect(page.getByText('لا توجد طلبات بعد')).toHaveCount(0);
   await page.getByRole('button', { name: 'مسح التصفية' }).click();
   await expect(products(page).getByText('ريب آي بقري طازج')).toBeVisible();
+
+  // The search too, once typing pauses: one request for the whole text, none for a single character.
+  const search = page.getByRole('searchbox', { name: 'ابحث باسم المنتج أو المتجر' });
+  const searches: string[] = [];
+  page.on('request', (r) => {
+    const q = new URL(r.url()).searchParams.get('q');
+    if (r.url().includes('/api/admin/catalog/products?') && q !== null) searches.push(q);
+  });
+  await search.pressSequentially('ريب آي');
+  await expect(products(page).getByText('ريب آي بقري طازج')).toBeVisible();
+  await expect(products(page).getByText('ضلوع غنم للمشاوي', { exact: true })).toHaveCount(0);
+  expect(searches).toEqual(['ريب آي']);
+  await search.fill('منتج غير موجود');
+  await expect(page.getByText('لا توجد منتجات مطابقة')).toBeVisible();
+  await expect(page.getByText('لا توجد طلبات بعد')).toHaveCount(0);
+  await search.fill('م');
+  await expect(products(page).getByText('ضلوع غنم للمشاوي', { exact: true })).toBeVisible();
+  expect(searches).toEqual(['ريب آي', 'منتج غير موجود']);
+  await search.fill('');
 
   // JAZLA's own product: switched off at once, the badge follows; other vendors' products have no switch.
   const ribs = page.getByRole('switch', { name: 'ضلوع غنم للمشاوي متاح للطلب' });
