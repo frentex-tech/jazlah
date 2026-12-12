@@ -32,3 +32,10 @@ build/
 **/android/.gradle/
 **/android/local.properties
 site/
+# Load tests (perf/): the k6 binary, logs, raw Clinic data and the two Clinic reports over
+# 10 MB stay local; the summaries and the doctor report are kept.
+perf/.bin/
+perf/.logs/
+perf/results/**/clinic-data/
+perf/results/**/clinic-flame.html
+perf/results/**/clinic-bubbleprof.html
