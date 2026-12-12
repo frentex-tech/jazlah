@@ -319,7 +319,7 @@ Everything else follows 135-63663, 135-63749, 135-63826, 135-63940, 135-64028, 1
 - Scripts `90` and `91` were recovered from the live session and not re-run from the repo. Later one-off passes of the same day (account side menu, split sign-in, image remapping, store monograms, the two new app screens, the 390 web set, the clipped-layout fix, the explicit prototype button map) were applied directly in the file and have no script.
 - Some fills added on 2026-11-13 use raw colours instead of variables (gradient overlays on photos, the store monogram green, canvas titles).
 - Dashboards are 900 px or taller.
-- New photos are from Unsplash (free licence). Store logos are letter monograms, not real logos.
+- New photos are from Unsplash (free licence). Landing "about" photo: Kyle Mackie, unsplash.com/photos/c161c1788242 (replaced the two-butchers photo on the client's request, 2026-12-12). Store logos are letter monograms, not real logos.
 - The `deploy` check of the progress dashboard fails on pull requests: the `github-pages` environment only accepts `develop`.
 - The emblem in the file is a PNG, not a vector: on light backgrounds (web header, onboarding) it is darkened with an image filter. A vector redraw in two colours (gold for dark, gold-text for light) is still needed, and `docs/design/brand/` still holds only options A and B.
 - The wordmark waits for the client's written approval (decision 1).

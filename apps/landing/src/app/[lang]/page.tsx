@@ -50,7 +50,7 @@ export default async function HomePage({ params }: LangParams) {
           <section id="about" aria-labelledby="about-title" className="py-20 md:py-28">
             <div className="wrap grid items-center gap-12 md:grid-cols-[1fr_1.25fr] md:gap-20">
               <div className="arch mx-auto aspect-[3/4] w-full max-w-sm bg-sand">
-                <img src="/images/butchers.jpg" alt={t.about.imageAlt} width={656} height={1200} loading="lazy" className="h-full w-full object-cover" />
+                <img src="/images/butcher-block.jpg" alt={t.about.imageAlt} width={656} height={1200} loading="lazy" className="h-full w-full object-cover" />
               </div>
               <div>
                 <h2 id="about-title" className="display text-4xl text-brand md:text-5xl">{t.about.title}</h2>
