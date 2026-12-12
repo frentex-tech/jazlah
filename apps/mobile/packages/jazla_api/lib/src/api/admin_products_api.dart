@@ -393,14 +393,16 @@ _responseData = rawData == null ? null : deserialize<ProductResponseDto, Product
     );
   }
 
-  /// Products of every vendor, newest first
-  /// Admin dashboard, products and the review queue. Products of every vendor (JAZLA’s own included) in every status, newest first, optionally of one &#x60;status&#x60; and one &#x60;vendorId&#x60;. &#x60;status&#x3D;pending_review&#x60; is the review queue of new products (approve or reject them with POST …/{id}/approve and …/{id}/reject); edits of published products wait in GET /v1/admin/product-change-requests instead. Keyset paging: send &#x60;nextCursor&#x60; back as &#x60;cursor&#x60; until it is null; no total count.
+  /// Products of every vendor, by category
+  /// Admin dashboard, products and the review queue. Products of every vendor (JAZLA’s own included) in every status, optionally of one &#x60;status&#x60;, one &#x60;vendorId&#x60; and one &#x60;categoryId&#x60;, and matching the text &#x60;q&#x60;. Ordered by the categories’ display order (as GET /v1/public/categories), newest first inside one category. &#x60;status&#x3D;pending_review&#x60; is the review queue of new products, newest first across categories (approve or reject them with POST …/{id}/approve and …/{id}/reject); edits of published products wait in GET /v1/admin/product-change-requests instead. Keyset paging: send &#x60;nextCursor&#x60; back as &#x60;cursor&#x60; until it is null; no total count.
   ///
   /// Parameters:
   /// * [cursor] - The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.
   /// * [limit] - How many items to return, 1 to 50.
   /// * [status] - Only products in this status: `draft` (not yet submitted), `pending_review` (waiting for admin review), `published` (live), `rejected` (sent back with a reason). Left out: every status.
   /// * [vendorId] - Only the products of this vendor (its id, a UUID; JAZLA’s own products are those of the platform vendor). Left out: every vendor.
+  /// * [categoryId] - Only products of this category (its id, a UUID, from GET /v1/admin/lists/categories), active or not. Left out: every category.
+  /// * [q] - Only products where every word of this text (split on spaces, in any order; words of one letter are ignored) appears anywhere in the product's name, or at the start of a word of its store's name, in Arabic or English; surrounding spaces are removed, then 2 to 100 characters. Matching is the public search's (GET /v1/public/products). Combined with every other filter and the paging. No match: an empty page. Left out: no text search.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -415,6 +417,8 @@ _responseData = rawData == null ? null : deserialize<ProductResponseDto, Product
     num? limit = 20,
     String? status,
     String? vendorId,
+    String? categoryId,
+    String? q,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -446,6 +450,8 @@ _responseData = rawData == null ? null : deserialize<ProductResponseDto, Product
       if (limit != null) r'limit': limit,
       if (status != null) r'status': status,
       if (vendorId != null) r'vendorId': vendorId,
+      if (categoryId != null) r'categoryId': categoryId,
+      if (q != null) r'q': q,
     };
 
     final _response = await _dio.request<Object>(
