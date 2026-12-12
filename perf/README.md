@@ -71,3 +71,11 @@ and for each load level and endpoint.
   (the ports `local-env.mjs` writes).
 - `clinic.mjs` calls the Clinic tools as libraries: the `clinic` command of 13.0.0 exits without
   profiling on Node 24. The flame and bubbleprof reports (18 MB and 30 MB) are git-ignored.
+
+## Several API processes (as `API_REPLICAS` in production)
+
+Start one API per port (`PORT=3000`, `PORT=3010`, `PORT=3020`, each `node dist/main`) and the
+worker, put Caddy in front as production does (the command is in `Caddyfile.local`), then
+`BASE_URL=http://localhost:8080 SUMMARY_NAME=local-3-processes npm run k6:local`. For a fair
+"before", run the same through Caddy with one upstream. `results/2026-12-12/k6-local-1-process.json`
+and `k6-local-3-processes.json` are that pair (#438).

@@ -11,11 +11,10 @@ import { REALTIME } from './realtime.token';
  * the entry that wires the whole application, registers the gateway in its own
  * providers where that binding is visible (`app.module.ts`).
  *
- * One process, one socket server: the API's one instance serves every connection.
- * This supports writers and gateway in one API process. render.yaml is a reference,
- * not evidence of live instance counts. Replicas need shared publication and a
- * Socket.IO adapter; standalone writers also need domain-event transport. Redis
- * and BullMQ alone do not forward the in-process after-commit events.
+ * Each process has its own socket server; a notification reaches the sockets of every
+ * process through Redis publish/subscribe (`realtime.service.ts`), so API replicas and
+ * the worker can all publish. Domain events themselves stay in-process: the process
+ * where the order changed runs the subscriber that publishes.
  */
 @Global()
 @Module({

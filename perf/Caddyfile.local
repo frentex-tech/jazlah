@@ -1,0 +1,10 @@
+# Load balancer for the local load test of several API processes, as Caddy does in production
+# (deploy/production/Caddyfile). The API processes run on the host; Caddy runs in Docker:
+#   docker run --rm -p 8080:8080 -e UPSTREAMS="host.docker.internal:3000 host.docker.internal:3010" \
+#     -v "$PWD/Caddyfile.local:/etc/caddy/Caddyfile:ro" caddy:2-alpine
+# then: BASE_URL=http://localhost:8080 npm run k6:local
+:8080 {
+	reverse_proxy {$UPSTREAMS} {
+		lb_policy least_conn
+	}
+}
