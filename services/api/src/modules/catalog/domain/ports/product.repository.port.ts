@@ -43,7 +43,10 @@ export interface ProductRepository {
     vendorId: string | null,
   ): Promise<ProductDetails | null>;
 
-  /** Newest first. */
+  /**
+   * In the filter's order (ProductListFilter). In `category` order the cursor is read
+   * with its product's category as stored now; a cursor of no product ends the list.
+   */
   list(
     filter: ProductListFilter,
     page: PageRequest,

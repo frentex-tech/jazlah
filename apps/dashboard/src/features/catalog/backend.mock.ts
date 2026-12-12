@@ -261,9 +261,13 @@ export const mockAdminCatalog: AdminCatalogBackend = {
     mock.rules.splice(i, 1);
     return { ok: true, data: null, status: 204 };
   },
-  async listProducts(token, _l, { status, vendorId, cursor, limit }) {
+  async listProducts(token, _l, { status, vendorId, categoryId, q, cursor, limit }) {
     if (limited(token)) return forbidden;
-    return page([...mock.products.values()].filter((p) => (!status || p.status === status) && (!vendorId || p.vendorId === vendorId)).map(card), cursor, limit);
+    const text = q?.toLowerCase();
+    const matches = (p: Product) =>
+      (!status || p.status === status) && (!vendorId || p.vendorId === vendorId) && (!categoryId || p.category.id === categoryId) &&
+      (!text || [p.name.ar, p.name.en].some((v) => v.toLowerCase().includes(text)));
+    return page([...mock.products.values()].filter(matches).map(card), cursor, limit);
   },
   async product(token, _l, id) {
     if (limited(token)) return forbidden;

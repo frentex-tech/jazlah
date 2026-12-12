@@ -13,6 +13,7 @@ import { DataTable } from '@/components/ui/data-table';
 import { FiltersBar } from '@/components/ui/filters-bar';
 import { Select } from '@/components/ui/select';
 import { StateCard } from '@/components/ui/state-card';
+import { StatePanel } from '@/components/ui/state-panel';
 import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
 import { Link, useRouter } from '@/i18n/navigation';
@@ -28,14 +29,15 @@ export function productBadge(p: Pick<ProductCard, 'status' | 'isAvailable'>): { 
 }
 
 /**
- * CAT-DSH-1: «المنتجات» (131:21286 and its states, 131:22654 filtered). GET /v1/admin/products with `status` and
- * `vendorId`; the availability switch is PATCH …/{id}/availability, on JAZLA's own products only (the API refuses others).
+ * CAT-DSH-1: «المنتجات» (131:21286 and its states, 131:22654 filtered). GET /v1/admin/products with `status`,
+ * `vendorId`, `categoryId` and `q` (the API filters, so they cover every page: #446); the availability switch is PATCH …/{id}/availability, on JAZLA's own products only (the API refuses others).
  */
 export function ProductsList() {
   const t = useTranslations('catalog.products');
   const router = useRouter();
   const locale = useLocale();
   const [search, setSearch] = useState('');
+  const [q, setQ] = useState('');
   const [status, setStatus] = useState<ProductStatus | ''>('');
   const [vendorId, setVendorId] = useState('');
   const [categoryId, setCategoryId] = useState('');
@@ -56,7 +58,15 @@ export function ProductsList() {
   // switch, and the API refuses another store's product (NOT_FOUND, shown as a toast).
   const ownProduct = useCallback((p: ProductCard) => (vendors === 'failed' ? true : p.vendor.id === platformId), [vendors, platformId]);
 
-  const key = `${status}|${vendorId}`;
+  // The search waits for a pause in typing; the API takes 2 to 100 characters.
+  useEffect(() => {
+    const text = search.trim().slice(0, 100);
+    const id = setTimeout(() => setQ(text.length < 2 ? '' : text), 300);
+    return () => clearTimeout(id);
+  }, [search]);
+
+  // A changed filter starts again from the first page.
+  const key = `${status}|${vendorId}|${categoryId}|${q}`;
   const cursors = paging.key === key ? paging.cursors : [undefined];
   const setCursors = (next: (string | undefined)[]) => setPaging({ key, cursors: next });
   const cursor = cursors[cursors.length - 1];
@@ -65,14 +75,14 @@ export function ProductsList() {
   const load = useCallback(async () => {
     const req = ++latest.current;
     setData('loading');
-    const query = new URLSearchParams({ ...(status && { status }), ...(vendorId && { vendorId }), ...(cursor && { cursor }) });
+    const query = new URLSearchParams({ ...(status && { status }), ...(vendorId && { vendorId }), ...(categoryId && { categoryId }), ...(q && { q }), ...(cursor && { cursor }) });
     try {
       const p = await panelFetch<Page<ProductCard>>('admin', `/api/admin/catalog/products?${query}`);
       if (req === latest.current) setData({ items: p.items, next: p.nextCursor });
     } catch (e) {
       if (req === latest.current) setData(e instanceof ApiError && e.code === PERMISSION_DENIED ? 'denied' : 'error');
     }
-  }, [status, vendorId, cursor]);
+  }, [status, vendorId, categoryId, q, cursor]);
   useEffect(() => void load(), [load]);
 
   const nameOf = useCallback((n: { ar: string; en: string } | null | undefined) => (n ? (locale === 'en' ? n.en : n.ar) : '—'), [locale]);
@@ -152,23 +162,14 @@ export function ProductsList() {
     [t, locale, nameOf, categoryName, ownProduct, switching, toggle],
   );
 
-  // shortcut: no search or category filter on GET /v1/admin/products, API gap: both apply to the loaded page only (#51).
-  const q = search.trim().toLowerCase();
-  const rows =
-    typeof data === 'object'
-      ? data.items.filter(
-          (p) =>
-            (!categoryId || p.categoryId === categoryId) &&
-            (q.length < 2 || [p.name.ar, p.name.en, p.vendor.name?.ar ?? '', p.vendor.name?.en ?? ''].some((v) => v.toLowerCase().includes(q))),
-        )
-      : [];
+  const rows = typeof data === 'object' ? data.items : [];
   const vendorName = nameOf(vendorList.find((v) => v.id === vendorId)?.name);
   const applied = [
     ...(status ? [{ key: 'status', label: t('chip.status', { value: t(`status.${status}`) }), onRemove: () => setStatus('') }] : []),
     ...(vendorId ? [{ key: 'vendor', label: t('chip.vendor', { value: vendorName }), onRemove: () => setVendorId('') }] : []),
     ...(categoryId ? [{ key: 'category', label: t('chip.category', { value: categoryName(categoryId) }), onRemove: () => setCategoryId('') }] : []),
   ];
-  const filtered = applied.length > 0 || q.length >= 2;
+  const filtered = applied.length > 0 || q !== '';
   const clear = () => {
     setSearch('');
     setStatus('');
@@ -228,6 +229,7 @@ export function ProductsList() {
           label={t('title')}
           columns={columns}
           data={rows}
+          empty={<StatePanel kind="search" title={t(filtered ? 'empty.title' : 'empty.noneTitle')} body={t(filtered ? 'empty.body' : 'empty.noneBody')} />}
           status={data === 'loading' ? 'loading' : 'ready'}
           loadingRows={6}
           hasPrev={cursors.length > 1}

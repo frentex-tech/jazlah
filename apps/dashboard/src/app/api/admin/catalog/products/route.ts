@@ -5,7 +5,7 @@ import type { CreateProduct, ProductQuery } from '@/features/catalog/types';
 import { withPanelSession } from '@/lib/auth/panel-session';
 import { invalidBody, langOf } from '@/lib/route';
 
-// Every vendor's products (filters status, vendorId), and a new JAZLA product as a draft (CAT-DSH-1).
+// Every vendor's products (filters status, vendorId, categoryId, q), and a new JAZLA product as a draft (CAT-DSH-1).
 export function GET(req: NextRequest) {
   const query = ProductQuerySchema.safeParse(queryOf(req.nextUrl));
   return withPanelSession(req, 'admin', async (token) =>

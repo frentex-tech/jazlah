@@ -1817,8 +1817,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Products of every vendor, newest first
-         * @description Admin dashboard, products and the review queue. Products of every vendor (JAZLA’s own included) in every status, newest first, optionally of one `status` and one `vendorId`. `status=pending_review` is the review queue of new products (approve or reject them with POST …/{id}/approve and …/{id}/reject); edits of published products wait in GET /v1/admin/product-change-requests instead. Keyset paging: send `nextCursor` back as `cursor` until it is null; no total count.
+         * Products of every vendor, by category
+         * @description Admin dashboard, products and the review queue. Products of every vendor (JAZLA’s own included) in every status, optionally of one `status`, one `vendorId` and one `categoryId`, and matching the text `q`. Ordered by the categories’ display order (as GET /v1/public/categories), newest first inside one category. `status=pending_review` is the review queue of new products, newest first across categories (approve or reject them with POST …/{id}/approve and …/{id}/reject); edits of published products wait in GET /v1/admin/product-change-requests instead. Keyset paging: send `nextCursor` back as `cursor` until it is null; no total count.
          */
         get: operations["adminListProducts"];
         put?: never;
@@ -15693,6 +15693,10 @@ export interface operations {
                 status?: "draft" | "pending_review" | "published" | "rejected";
                 /** @description Only the products of this vendor (its id, a UUID; JAZLA’s own products are those of the platform vendor). Left out: every vendor. */
                 vendorId?: string;
+                /** @description Only products of this category (its id, a UUID, from GET /v1/admin/lists/categories), active or not. Left out: every category. */
+                categoryId?: string;
+                /** @description Only products where every word of this text (split on spaces, in any order; words of one letter are ignored) appears anywhere in the product's name, or at the start of a word of its store's name, in Arabic or English; surrounding spaces are removed, then 2 to 100 characters. Matching is the public search's (GET /v1/public/products). Combined with every other filter and the paging. No match: an empty page. Left out: no text search. */
+                q?: string;
             };
             header?: never;
             path?: never;

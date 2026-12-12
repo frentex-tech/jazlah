@@ -10212,7 +10212,7 @@
     },
     "/v1/admin/products": {
       "get": {
-        "description": "Admin dashboard, products and the review queue. Products of every vendor (JAZLA’s own included) in every status, newest first, optionally of one `status` and one `vendorId`. `status=pending_review` is the review queue of new products (approve or reject them with POST …/{id}/approve and …/{id}/reject); edits of published products wait in GET /v1/admin/product-change-requests instead. Keyset paging: send `nextCursor` back as `cursor` until it is null; no total count.",
+        "description": "Admin dashboard, products and the review queue. Products of every vendor (JAZLA’s own included) in every status, optionally of one `status`, one `vendorId` and one `categoryId`, and matching the text `q`. Ordered by the categories’ display order (as GET /v1/public/categories), newest first inside one category. `status=pending_review` is the review queue of new products, newest first across categories (approve or reject them with POST …/{id}/approve and …/{id}/reject); edits of published products wait in GET /v1/admin/product-change-requests instead. Keyset paging: send `nextCursor` back as `cursor` until it is null; no total count.",
         "operationId": "adminListProducts",
         "parameters": [
           {
@@ -10262,6 +10262,29 @@
             "schema": {
               "format": "uuid",
               "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoryId",
+            "required": false,
+            "in": "query",
+            "description": "Only products of this category (its id, a UUID, from GET /v1/admin/lists/categories), active or not. Left out: every category.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Only products where every word of this text (split on spaces, in any order; words of one letter are ignored) appears anywhere in the product's name, or at the start of a word of its store's name, in Arabic or English; surrounding spaces are removed, then 2 to 100 characters. Matching is the public search's (GET /v1/public/products). Combined with every other filter and the paging. No match: an empty page. Left out: no text search.",
+            "schema": {
+              "minLength": 2,
+              "maxLength": 100,
+              "example": "نعيمي",
               "type": "string"
             }
           }
@@ -10343,7 +10366,7 @@
             "bearer": []
           }
         ],
-        "summary": "Products of every vendor, newest first",
+        "summary": "Products of every vendor, by category",
         "tags": [
           "Admin products"
         ]
