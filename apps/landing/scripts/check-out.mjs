@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 
 const out = new URL('../out/', import.meta.url);
 const read = (p) => readFileSync(new URL(p, out), 'utf8');
-const pages = ['', 'privacy/', 'terms/', 'delete-account/', 'contact/'];
+const pages = ['', 'products/', 'privacy/', 'terms/', 'delete-account/', 'contact/'];
 
 for (const lang of ['ar', 'en']) {
   for (const page of pages) {
@@ -18,6 +18,11 @@ for (const lang of ['ar', 'en']) {
     assert.equal((html.match(/<h1[\s>]/g) ?? []).length, 1, `${path}: one h1`);
     assert.doesNotMatch(html, /الرياض|Riyadh|24\/7/, `${path}: wrong coverage or claim`);
   }
+  // One static product page per language (the product comes from ?id=), kept out of search results and the sitemap.
+  const item = read(`${lang}/products/item/index.html`);
+  assert.match(item, /<meta name="robots" content="noindex/, `${lang}/products/item/: noindex`);
+  // The site shows the catalog; ordering is in the app only.
+  for (const page of ['products/', 'products/item/']) assert.doesNotMatch(read(`${lang}/${page}index.html`), /checkout|السلة|أضف إلى/i, `${lang}/${page}: no cart`);
 }
 assert.match(read('index.html'), /url=\/ar\//, 'root redirects to /ar/');
 const sitemap = read('sitemap.xml');

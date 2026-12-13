@@ -19,6 +19,7 @@ export function Footer({ lang }: { lang: Locale }) {
       title: f.company,
       links: [
         { href: `${url(lang)}#about`, label: t.nav.about },
+        { href: url(lang, 'products/'), label: t.nav.products },
         { href: url(lang, 'contact/'), label: f.contact },
         { href: `mailto:${CONTACT_EMAIL}`, label: CONTACT_EMAIL, ltr: true },
       ],

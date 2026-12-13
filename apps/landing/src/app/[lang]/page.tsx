@@ -5,6 +5,7 @@ import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { StoreButtons } from '@/components/StoreButtons';
 import { Diamond } from '@/components/Diamond';
+import { FeaturedProducts } from '@/components/catalog/FeaturedProducts';
 
 export async function generateMetadata({ params }: LangParams) {
   const lang = await langOf(params);
@@ -95,6 +96,9 @@ export default async function HomePage({ params }: LangParams) {
               <p className="mt-10 max-w-[70ch] text-[0.95rem] text-muted">{t.livestock.note}</p>
             </div>
           </section>
+
+          {/* From our products: read from the catalog when the page opens */}
+          <FeaturedProducts lang={lang} />
         </div>
 
         {/* How it works: the order slip */}
