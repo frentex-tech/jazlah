@@ -43,8 +43,7 @@ export function ProductView({ lang }: { lang: Locale }) {
   if (product === 'gone') {
     return (
       <div className="wrap py-10">
-        <h1 className="sr-only">{t.gone.title}</h1>
-        <StatePanel title={t.gone.title} body={t.gone.body}>
+        <StatePanel page title={t.gone.title} body={t.gone.body}>
           {all}
         </StatePanel>
       </div>
@@ -53,8 +52,7 @@ export function ProductView({ lang }: { lang: Locale }) {
   if (product === 'error') {
     return (
       <div className="wrap py-10">
-        <h1 className="sr-only">{t.itemError.title}</h1>
-        <StatePanel alert title={t.itemError.title} body={t.error.body}>
+        <StatePanel page alert title={t.itemError.title} body={t.error.body}>
           <button type="button" className={BUTTON} onClick={() => void load()}>
             {t.error.retry}
           </button>
