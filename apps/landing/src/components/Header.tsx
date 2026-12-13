@@ -8,11 +8,12 @@ export function Header({ lang, path }: { lang: Locale; path: PagePath }) {
   const t = common[lang];
   const other: Locale = lang === 'ar' ? 'en' : 'ar';
   const links = [
+    { href: url(lang, 'products/'), label: t.nav.products },
     ...SECTIONS.map((s) => ({ href: `${url(lang)}#${s}`, label: t.nav[s] })),
     { href: url(lang, 'contact/'), label: t.nav.contact },
   ];
   const switcher = (
-    <a href={url(other, path)} hrefLang={other} lang={other} aria-label={t.switchLang} className="rounded-pill border border-gold/50 px-4 py-1.5 text-sm text-gold-light hover:border-gold-light hover:text-paper">
+    <a href={url(other, path)} data-lang-switch hrefLang={other} lang={other} aria-label={t.switchLang} className="rounded-pill border border-gold/50 px-4 py-1.5 text-sm text-gold-light hover:border-gold-light hover:text-paper">
       {t.switchLabel}
     </a>
   );

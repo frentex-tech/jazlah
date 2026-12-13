@@ -7,6 +7,7 @@ export const common = {
     tagline: 'ذبايح ومواشي طازجة من تجار تثق فيهم',
     skip: 'تخطَّ إلى المحتوى',
     nav: {
+      products: 'منتجاتنا',
       about: 'عن جزلة',
       livestock: 'الذبايح',
       how: 'كيف تطلب',
@@ -45,6 +46,7 @@ export const common = {
     tagline: 'Fresh livestock and meat from butchers you can trust',
     skip: 'Skip to content',
     nav: {
+      products: 'Products',
       about: 'About',
       livestock: 'Livestock',
       how: 'How it works',
