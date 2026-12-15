@@ -3109,6 +3109,11 @@ export interface components {
              * @example 60
              */
             resendAfterSeconds: number;
+            /**
+             * @description Verification code returned only when the `log` SMS provider handled the request. Absent when a real SMS provider (such as Twilio) sent the message.
+             * @example 123456
+             */
+            devCode?: string;
         };
         FieldErrorDto: {
             /**

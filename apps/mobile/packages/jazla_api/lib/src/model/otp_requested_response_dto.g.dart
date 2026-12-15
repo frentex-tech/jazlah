@@ -16,6 +16,7 @@ OtpRequestedResponseDto _$OtpRequestedResponseDtoFromJson(
   final val = OtpRequestedResponseDto(
     expiresInSeconds: $checkedConvert('expiresInSeconds', (v) => v as num),
     resendAfterSeconds: $checkedConvert('resendAfterSeconds', (v) => v as num),
+    devCode: $checkedConvert('devCode', (v) => v as String?),
   );
   return val;
 });
@@ -25,4 +26,5 @@ Map<String, dynamic> _$OtpRequestedResponseDtoToJson(
 ) => <String, dynamic>{
   'expiresInSeconds': instance.expiresInSeconds,
   'resendAfterSeconds': instance.resendAfterSeconds,
+  'devCode': ?instance.devCode,
 };
