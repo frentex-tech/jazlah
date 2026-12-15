@@ -56,6 +56,39 @@ describe('RequestOtpUseCase', () => {
       ]);
     });
 
+    it('returns devCode when the log provider handled the OTP', async () => {
+      const kit = buildAuthUseCases();
+      kit.codes.nextCodes = ['482913'];
+      kit.sender.provider = 'log';
+
+      const result = await kit.requestOtp.execute({
+        phone: PHONE,
+        audience: 'customer',
+        language: 'ar',
+      });
+
+      expect(result).toEqual({
+        expiresInSeconds: 300,
+        resendAfterSeconds: 60,
+        devCode: '482913',
+      });
+    });
+
+    it('omits devCode when a real provider like twilio handled the OTP', async () => {
+      const kit = buildAuthUseCases();
+      kit.codes.nextCodes = ['482913'];
+      kit.sender.provider = 'twilio';
+
+      const result = await kit.requestOtp.execute({
+        phone: PHONE,
+        audience: 'customer',
+        language: 'ar',
+      });
+
+      expect(result).toEqual({ expiresInSeconds: 300, resendAfterSeconds: 60 });
+      expect('devCode' in result).toBe(false);
+    });
+
     it('writes the message in English when English is asked', async () => {
       const kit = buildAuthUseCases();
       kit.codes.nextCodes = ['482913'];

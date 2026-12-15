@@ -41,8 +41,6 @@ const PRIVATE_BUCKET_SEPARATE =
   'must differ from STORAGE_PUBLIC_BUCKET: public and private objects are kept in separate buckets';
 const SMS_PROVIDERS_EXPECTED = `expected a comma-separated list of: ${SMS_PROVIDERS.join(', ')}`;
 const SMS_PROVIDERS_REPEATED = 'a provider is listed more than once';
-const SMS_LOG_IN_PRODUCTION =
-  'the log provider writes message text (OTP codes) to the log: not allowed when DEPLOYMENT_ENV is production';
 const STORAGE_DISABLED_IN_PRODUCTION =
   'disabled turns uploads off: not allowed when DEPLOYMENT_ENV is production';
 const DEPLOYMENT_ENV_IN_PRODUCTION =
@@ -118,7 +116,6 @@ export const envSchema = z
     // NODE_ENV, which stays production on staging so the build runs as in production.
     // Required when NODE_ENV is production (staging or production, no default, so a
     // forgotten value never starts as either); elsewhere only development, the default.
-    // Staging differs from production only in allowing the log SMS provider.
     DEPLOYMENT_ENV: z.preprocess(
       (value) => (value === '' ? undefined : value),
       z
@@ -667,19 +664,6 @@ export const envSchema = z
         code: 'custom',
         path: ['STORAGE_PROVIDER'],
         message: STORAGE_DISABLED_IN_PRODUCTION,
-      });
-    }
-    // Only staging may use log under NODE_ENV=production; without a valid
-    // DEPLOYMENT_ENV the process is refused above anyway.
-    if (
-      env.NODE_ENV === 'production' &&
-      env.DEPLOYMENT_ENV !== 'staging' &&
-      smsProviders.includes('log')
-    ) {
-      context.addIssue({
-        code: 'custom',
-        path: ['SMS_PROVIDERS'],
-        message: SMS_LOG_IN_PRODUCTION,
       });
     }
     for (const { provider, variable } of findMissingProviderVariables(

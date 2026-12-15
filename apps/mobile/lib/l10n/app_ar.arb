@@ -1236,5 +1236,9 @@
   "freshnessViewPhoto": "عرض صورة شهادة الطزاجة",
   "freshnessSlaughteredAt": "وقت الذبح: {time}",
   "freshnessVet": "الطبيب البيطري: {name}",
-  "freshnessVideo": "مقطع توثيق الذبح"
+  "freshnessVideo": "مقطع توثيق الذبح",
+  "otpDevCodeTitle": "رمز التحقق",
+  "otpDevCodeCopy": "نسخ",
+  "otpDevCodeCopied": "تم النسخ",
+  "otpDevCodeUse": "استخدام هذا الرمز"
 }

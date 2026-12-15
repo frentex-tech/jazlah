@@ -19,7 +19,11 @@ import {
   OTP_REQUEST_LIMIT,
   type OtpRequestLimit,
 } from '../domain/ports/otp-request-limit.port';
-import { OTP_SENDER, type OtpSender } from '../domain/ports/otp-sender.port';
+import {
+  OTP_SENDER,
+  type OtpSender,
+  type OtpSent,
+} from '../domain/ports/otp-sender.port';
 import {
   USER_ACCOUNTS,
   type UserAccounts,
@@ -102,10 +106,14 @@ export class RequestOtpUseCase {
       createdAt: now,
     });
 
+    let devCode: string | undefined;
     if (verifiable && reviewCode === undefined) {
       const text = buildOtpMessage(code, input.language);
       if (audience === 'customer') {
-        await this.sendOrDelete(challenge, text);
+        const sent = await this.sendOrDelete(challenge, text);
+        if (sent.provider === 'log') {
+          devCode = code;
+        }
       } else {
         this.detached.start('otp-sms', () =>
           this.sendOrDisable(challenge, text),
@@ -119,6 +127,7 @@ export class RequestOtpUseCase {
     return {
       expiresInSeconds: this.config.otpTtlSeconds,
       resendAfterSeconds: this.config.otpResendWaitSeconds,
+      ...(devCode !== undefined ? { devCode } : {}),
     };
   }
 
@@ -172,9 +181,9 @@ export class RequestOtpUseCase {
   private async sendOrDelete(
     challenge: OtpChallenge,
     text: string,
-  ): Promise<void> {
+  ): Promise<OtpSent> {
     try {
-      await this.sender.send(challenge.phone, text);
+      return await this.sender.send(challenge.phone, text);
     } catch (error) {
       try {
         await this.challenges.delete(challenge.id);

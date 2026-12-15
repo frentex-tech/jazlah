@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:jazlah/app/router/router.dart';
+import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/core/errors/error_text.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
@@ -47,6 +49,9 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     _controller.addListener(() {
       if (_error != null && _controller.text.length < _challenge.codeLength) setState(() => _error = null);
     });
+    if (_challenge.devCode != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_maybeShowDevCode()));
+    }
   }
 
   @override
@@ -125,6 +130,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
       });
       _controller.clear();
       _startCountdown();
+      unawaited(_maybeShowDevCode());
     } on ApiError catch (e) {
       if (!mounted) return;
       if (e.retryAfter != null) setState(() => _startCountdownFrom(e.retryAfter!));
@@ -137,6 +143,20 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   void _startCountdownFrom(Duration wait) {
     _challenge = OtpChallenge(phone: _challenge.phone, resendAfter: wait, codeLength: _challenge.codeLength);
     _startCountdown();
+  }
+
+  Future<void> _maybeShowDevCode() async {
+    final code = _challenge.devCode;
+    if (code == null || code.isEmpty || !mounted) return;
+    final l10n = AppLocalizations.of(context);
+    final useCode = await showJBottomSheet<bool>(
+      context,
+      title: l10n.otpDevCodeTitle,
+      builder: (sheetContext) => _DevCodeSheetBody(code: code, onUse: () => Navigator.of(sheetContext).pop(true)),
+    );
+    if (useCode != true || !mounted) return;
+    _controller.text = code;
+    unawaited(_verify());
   }
 
   @override
@@ -194,6 +214,62 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _DevCodeSheetBody extends StatefulWidget {
+  const _DevCodeSheetBody({required this.code, required this.onUse});
+
+  final String code;
+  final VoidCallback onUse;
+
+  @override
+  State<_DevCodeSheetBody> createState() => _DevCodeSheetBodyState();
+}
+
+class _DevCodeSheetBodyState extends State<_DevCodeSheetBody> {
+  bool _copied = false;
+
+  Future<void> _copy() async {
+    await Clipboard.setData(ClipboardData(text: widget.code));
+    if (!mounted) return;
+    setState(() => _copied = true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(vertical: JSpace.s20, horizontal: JSpace.s16),
+          decoration: BoxDecoration(
+            color: JColors.bg,
+            borderRadius: BorderRadius.circular(JRadius.md),
+            border: Border.all(color: JColors.line),
+          ),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Text(
+              widget.code,
+              textAlign: TextAlign.center,
+              style: JText.h1.copyWith(color: JColors.brand, letterSpacing: 8),
+            ),
+          ),
+        ),
+        const SizedBox(height: JSpace.s20),
+        JButton(
+          label: _copied ? l10n.otpDevCodeCopied : l10n.otpDevCodeCopy,
+          variant: JButtonVariant.secondary,
+          expand: true,
+          onPressed: _copy,
+        ),
+        const SizedBox(height: JSpace.s12),
+        JButton(label: l10n.otpDevCodeUse, expand: true, onPressed: widget.onUse),
+      ],
     );
   }
 }

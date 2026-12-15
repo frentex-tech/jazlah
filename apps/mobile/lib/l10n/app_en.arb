@@ -632,5 +632,9 @@
   "freshnessViewPhoto": "View freshness photo",
   "freshnessSlaughteredAt": "Slaughtered at: {time}",
   "freshnessVet": "Veterinarian: {name}",
-  "freshnessVideo": "Slaughter record video"
+  "freshnessVideo": "Slaughter record video",
+  "otpDevCodeTitle": "Your verification code",
+  "otpDevCodeCopy": "Copy",
+  "otpDevCodeCopied": "Copied",
+  "otpDevCodeUse": "Use this code"
 }

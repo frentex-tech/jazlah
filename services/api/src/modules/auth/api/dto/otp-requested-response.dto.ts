@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 /** The answer to a code request: how long the code lives and when to offer a resend. */
 export class OtpRequestedResponseDto {
@@ -19,4 +19,11 @@ export class OtpRequestedResponseDto {
     maximum: 600,
   })
   resendAfterSeconds!: number;
+
+  @ApiPropertyOptional({
+    description:
+      'Verification code returned only when the `log` SMS provider handled the request. Absent when a real SMS provider (such as Twilio) sent the message.',
+    example: '123456',
+  })
+  devCode?: string;
 }
