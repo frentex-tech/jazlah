@@ -53,76 +53,79 @@ class OrderPlacedScreen extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(JSpace.s16),
                   child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Spacer(),
-                Center(
-                  child: Container(
-                    width: 88,
-                    height: 88,
-                    decoration: const BoxDecoration(color: JColors.sand, shape: BoxShape.circle),
-                    child: const Icon(JIcons.checkCircleFill, size: 48, color: JColors.success),
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Spacer(),
+                      Center(
+                        child: Container(
+                          width: 88,
+                          height: 88,
+                          decoration: const BoxDecoration(color: JColors.sand, shape: BoxShape.circle),
+                          child: const Icon(JIcons.checkCircleFill, size: 48, color: JColors.success),
+                        ),
+                      ),
+                      const SizedBox(height: JSpace.s12),
+                      Text(l10n.placedTitle, style: JText.h1, textAlign: TextAlign.center),
+                      const SizedBox(height: JSpace.s12),
+                      Text(l10n.placedNumber(o.number), style: JText.h3, textAlign: TextAlign.center),
+                      // Only COD under review stays new until the admin confirms it (ops.cod.confirmation); a paid order is
+                      // confirmed and never reads «سنراجع طلبك…».
+                      const SizedBox(height: JSpace.s4),
+                      Text(
+                        o.status == OrderStatus.created && o.paymentMethod == PaymentMethodCode.cod
+                            ? l10n.placedUnderReview
+                            : l10n.placedConfirmed,
+                        style: JText.bodyM.copyWith(color: JColors.ink2),
+                        textAlign: TextAlign.center,
+                      ),
+                      const Spacer(),
+                      const SizedBox(height: JSpace.s12),
+                      CartCard(
+                        gap: JSpace.s12,
+                        padding: JSpace.s16,
+                        children: [
+                          fact(
+                            l10n.placedFresh(DateFormat('EEEE', lang).format(date)),
+                            l10n.placedDateVendor(
+                              '${date.day} ${DateFormat('MMMM', lang).format(date)} ${date.year}',
+                              o.vendorName.of(lang),
+                            ),
+                          ),
+                          fact(
+                            switch ((delivery, window)) {
+                              (true, (final s, final e)?) => l10n.placedDeliveryWindow(s, e),
+                              (false, (final s, final e)?) => l10n.placedPickupWindow(s, e),
+                              (true, null) => l10n.checkoutDelivery,
+                              (false, null) => l10n.checkoutPickup,
+                            },
+                            delivery
+                                ? (address == null ? '' : addressPlace(context, address))
+                                : o.pickupSnapshot?.name.of(lang) ?? '',
+                          ),
+                          fact(
+                            l10n.placedTotal(formatHalalas(o.total)),
+                            paymentMethodLabel(l10n, args.method, short: true),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: JSpace.s12),
+                      const Spacer(),
+                      const SizedBox(height: JSpace.s12),
+                      JButton(
+                        label: l10n.placedTrack,
+                        expand: true,
+                        onPressed: () => context.go(Routes.order(o.id)),
+                      ),
+                      const SizedBox(height: JSpace.s12),
+                      JButton(
+                        label: l10n.placedHome,
+                        expand: true,
+                        variant: JButtonVariant.ghost,
+                        onPressed: () => context.go(Routes.home),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: JSpace.s12),
-                Text(l10n.placedTitle, style: JText.h1, textAlign: TextAlign.center),
-                const SizedBox(height: JSpace.s12),
-                Text(l10n.placedNumber(o.number), style: JText.h3, textAlign: TextAlign.center),
-                // Only COD under review stays new until the admin confirms it (ops.cod.confirmation); a paid order is
-                // confirmed and never reads «سنراجع طلبك…».
-                const SizedBox(height: JSpace.s4),
-                Text(
-                  o.status == OrderStatus.created && o.paymentMethod == PaymentMethodCode.cod
-                      ? l10n.placedUnderReview
-                      : l10n.placedConfirmed,
-                  style: JText.bodyM.copyWith(color: JColors.ink2),
-                  textAlign: TextAlign.center,
-                ),
-                const Spacer(),
-                const SizedBox(height: JSpace.s12),
-                CartCard(
-                  gap: JSpace.s12,
-                  padding: JSpace.s16,
-                  children: [
-                    fact(
-                      l10n.placedFresh(DateFormat('EEEE', lang).format(date)),
-                      l10n.placedDateVendor(
-                        '${date.day} ${DateFormat('MMMM', lang).format(date)} ${date.year}',
-                        o.vendorName.of(lang),
-                      ),
-                    ),
-                    fact(
-                      switch ((delivery, window)) {
-                        (true, (final s, final e)?) => l10n.placedDeliveryWindow(s, e),
-                        (false, (final s, final e)?) => l10n.placedPickupWindow(s, e),
-                        (true, null) => l10n.checkoutDelivery,
-                        (false, null) => l10n.checkoutPickup,
-                      },
-                      delivery
-                          ? (address == null ? '' : addressPlace(context, address))
-                          : o.pickupSnapshot?.name.of(lang) ?? '',
-                    ),
-                    fact(l10n.placedTotal(formatHalalas(o.total)), paymentMethodLabel(l10n, args.method, short: true)),
-                  ],
-                ),
-                const SizedBox(height: JSpace.s12),
-                const Spacer(),
-                const SizedBox(height: JSpace.s12),
-                JButton(
-                  label: l10n.placedTrack,
-                  expand: true,
-                  onPressed: () => context.go(Routes.order(o.id)),
-                ),
-                const SizedBox(height: JSpace.s12),
-                JButton(
-                  label: l10n.placedHome,
-                  expand: true,
-                  variant: JButtonVariant.ghost,
-                      onPressed: () => context.go(Routes.home),
-                    ),
-                  ],
-                ),
-              ),
               ),
             ],
           ),

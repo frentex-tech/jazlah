@@ -1099,39 +1099,39 @@ class _CalendarSheetState extends State<_CalendarSheet> {
                       ],
                     ],
                   ),
-                for (var week = 0; week * 7 < cells.length; week++) ...[
-                  const SizedBox(height: JSpace.s4),
-                  Row(
-                    children: [
-                      for (var i = week * 7; i < week * 7 + 7; i++) ...[
-                        if (i > week * 7) const SizedBox(width: JSpace.s4),
-                        if (i < cells.length && byDay[cells[i]] != null)
-                          _DayCell(
-                            day: byDay[cells[i]]!,
-                            selected: byDay[cells[i]]!.date == _selected,
-                            compact: true,
-                            onTap: () => setState(() => _selected = byDay[cells[i]]!.date),
-                          )
-                        else
-                          SizedBox(
-                            width: 44,
-                            height: 44,
-                            child: i < cells.length && cells[i] != null
-                                ? Center(
-                                    child: Text(
-                                      '${cells[i]}',
-                                      style: JText.labelM.copyWith(color: JColors.ink2),
-                                    ),
-                                  )
-                                : null,
-                          ),
+                  for (var week = 0; week * 7 < cells.length; week++) ...[
+                    const SizedBox(height: JSpace.s4),
+                    Row(
+                      children: [
+                        for (var i = week * 7; i < week * 7 + 7; i++) ...[
+                          if (i > week * 7) const SizedBox(width: JSpace.s4),
+                          if (i < cells.length && byDay[cells[i]] != null)
+                            _DayCell(
+                              day: byDay[cells[i]]!,
+                              selected: byDay[cells[i]]!.date == _selected,
+                              compact: true,
+                              onTap: () => setState(() => _selected = byDay[cells[i]]!.date),
+                            )
+                          else
+                            SizedBox(
+                              width: 44,
+                              height: 44,
+                              child: i < cells.length && cells[i] != null
+                                  ? Center(
+                                      child: Text(
+                                        '${cells[i]}',
+                                        style: JText.labelM.copyWith(color: JColors.ink2),
+                                      ),
+                                    )
+                                  : null,
+                            ),
+                        ],
                       ],
-                    ],
-                  ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
           ),
         ),
         const SizedBox(height: JSpace.s16),
