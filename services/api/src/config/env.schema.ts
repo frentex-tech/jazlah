@@ -14,6 +14,7 @@ import { STORAGE_PROVIDERS } from './storage-providers.constants';
 import { DELIVERY_PROVIDERS } from './delivery-providers.constants';
 import { SMS_PROVIDERS } from './sms-providers.constants';
 import { SMS_PROVIDER_VARIABLES } from './sms-provider-variables.constants';
+import { AUTH_OTP_DELIVERIES } from './auth-otp-deliveries.constants';
 import { findMissingProviderVariables } from './find-missing-provider-variables';
 import { parseReviewAccounts } from './parse-review-accounts';
 
@@ -70,6 +71,9 @@ const AUTH_REVIEW_ACCOUNTS_EXPECTED =
   'expected a comma-separated list of phone:code pairs (a Saudi mobile number and a code of digits), each phone once';
 const AUTH_REVIEW_CODE_LENGTH =
   'every review code must have AUTH_OTP_LENGTH digits';
+const AUTH_OTP_DELIVERY_EXPECTED = `expected one of ${AUTH_OTP_DELIVERIES.join(', ')}`;
+const TWILIO_VERIFY_LENGTH =
+  'must be 6 when AUTH_OTP_DELIVERY is twilio_verify';
 
 /** An optional secret: unset or empty is undefined; otherwise at least 32 characters. */
 function optionalSecret() {
@@ -352,6 +356,15 @@ export const envSchema = z
         })
         .optional(),
     ),
+    TWILIO_VERIFY_SERVICE_SID: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z
+        .string()
+        .regex(/^VA[0-9a-fA-F]{32}$/, {
+          error: 'expected VA followed by 32 hexadecimal characters',
+        })
+        .optional(),
+    ),
     PAYMENT_PROVIDER: z.preprocess(
       (value) => (value === '' ? undefined : value),
       z.enum(['fake', 'geidea']).optional(),
@@ -410,6 +423,12 @@ export const envSchema = z
     AUTH_REFRESH_TOKEN_TTL_SECONDS: integerEnvVar(86_400, 7_776_000, 2_592_000),
     // A verification code: how long it lives, how many attempts it allows, its number
     // of digits, and how long a client waits before asking for another.
+    AUTH_OTP_DELIVERY: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z
+        .enum(AUTH_OTP_DELIVERIES, { error: AUTH_OTP_DELIVERY_EXPECTED })
+        .default('local'),
+    ),
     AUTH_OTP_TTL_SECONDS: integerEnvVar(60, 900, 300),
     AUTH_OTP_MAX_ATTEMPTS: integerEnvVar(1, 10, 5),
     AUTH_OTP_LENGTH: integerEnvVar(4, 8, 6),
@@ -545,6 +564,28 @@ export const envSchema = z
         path: ['AUTH_REVIEW_ACCOUNTS'],
         message: AUTH_REVIEW_CODE_LENGTH,
       });
+    }
+    if (env.AUTH_OTP_DELIVERY === 'twilio_verify') {
+      for (const variable of [
+        'TWILIO_ACCOUNT_SID',
+        'TWILIO_AUTH_TOKEN',
+        'TWILIO_VERIFY_SERVICE_SID',
+      ] as const) {
+        if (env[variable] === undefined) {
+          context.addIssue({
+            code: 'custom',
+            path: [variable],
+            message: 'required when AUTH_OTP_DELIVERY is twilio_verify',
+          });
+        }
+      }
+      if (env.AUTH_OTP_LENGTH !== 6) {
+        context.addIssue({
+          code: 'custom',
+          path: ['AUTH_OTP_LENGTH'],
+          message: TWILIO_VERIFY_LENGTH,
+        });
+      }
     }
   })
   .superRefine((env, context) => {

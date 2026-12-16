@@ -11,6 +11,17 @@ Paths are relative to `services/api/`.
 - You make an architectural decision while working (a new shared building block, a new convention, a new dependency the user approved, a pattern the next module should copy): add a dated line under the right heading in the same change, update the rule file it affects, and update `.claude/ARCHITECTURE.md` if it changes the layout. A decision that lives only in a chat transcript will be made again, differently.
 - A decision listed here is changed only by the backend owner. If you think one is wrong, say so in your report.
 
+## Customer OTP via Twilio Verify (`AUTH_OTP_DELIVERY=twilio_verify`, 2026-12-16)
+
+- **Why:** Saudi mobile networks block Twilio Programmable Messaging numeric senders, and Twilio cannot register alphanumeric sender IDs for Saudi domestic brands. Twilio Verify uses pre-registered sender routes that deliver Arabic OTP SMS to Saudi numbers reliably.
+- **Scope:** Customer OTPs (`audience=customer`) only. Non-OTP transactional SMS (`SendNotificationUseCase`) and staff OTPs continue to use `SMS_PROVIDERS`. Review accounts (`AUTH_REVIEW_ACCOUNTS`) continue to verify locally without calling Verify. Local rate limits, resend wait, and attempt counters still run in front of Verify, and `devCode` is never returned when `AUTH_OTP_DELIVERY=twilio_verify`.
+- **Code length:** `AUTH_OTP_LENGTH` must be `6` when `AUTH_OTP_DELIVERY=twilio_verify` (startup fails otherwise) to match the Twilio Verify service and the released mobile app.
+- **Runbook — switch to Twilio Verify:**
+  1. Set `AUTH_OTP_DELIVERY=twilio_verify`, `TWILIO_VERIFY_SERVICE_SID`, `TWILIO_ACCOUNT_SID`, and `TWILIO_AUTH_TOKEN` in production env.
+  2. Keep or update `SMS_PROVIDERS` for non-OTP SMS as needed (does not affect customer OTP when `AUTH_OTP_DELIVERY=twilio_verify`).
+  3. Restart the API.
+- **Runbook — roll back:** Set `AUTH_OTP_DELIVERY=local` and restart the API.
+
 ## Temporary: `SMS_PROVIDERS=log` in production with `devCode` (2026-12-15)
 
 - **Why:** Twilio is temporarily blocked during the Android APK release window. To avoid shipping a new APK once Twilio is unblocked, `SMS_PROVIDERS=log` is temporarily allowed when `DEPLOYMENT_ENV=production`.

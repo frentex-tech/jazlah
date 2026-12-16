@@ -561,4 +561,68 @@ describe('VerifyOtpUseCase', () => {
       ).toBe(ErrorCode.OTP_EXPIRED);
     });
   });
+
+  describe('when AUTH_OTP_DELIVERY is twilio_verify', () => {
+    it('signs in a customer when Twilio Verify approves the code', async () => {
+      const kit = buildAuthUseCases({ otpDelivery: 'twilio_verify' });
+      await request(kit);
+      kit.verifier.checkResult = 'approved';
+
+      const result = await kit.verifyOtp.execute(input({ code: '999999' }));
+
+      expect(result.principal.phone).toBe(PHONE);
+      expect(kit.verifier.checked).toEqual([{ phone: PHONE, code: '999999' }]);
+    });
+
+    it('returns OTP_INVALID when Twilio Verify denies the code', async () => {
+      const kit = buildAuthUseCases({ otpDelivery: 'twilio_verify' });
+      await request(kit);
+      kit.verifier.checkResult = 'denied';
+
+      expect(
+        await codeOf(kit.verifyOtp.execute(input({ code: '000000' }))),
+      ).toBe(ErrorCode.OTP_INVALID);
+    });
+
+    it('returns OTP_EXPIRED when Twilio Verify reports expired or not found', async () => {
+      const kit = buildAuthUseCases({ otpDelivery: 'twilio_verify' });
+      await request(kit);
+      kit.verifier.checkResult = 'expired';
+
+      expect(await codeOf(kit.verifyOtp.execute(input()))).toBe(
+        ErrorCode.OTP_EXPIRED,
+      );
+    });
+
+    it('enforces local attempt limits before calling Twilio Verify', async () => {
+      const kit = buildAuthUseCases({
+        otpDelivery: 'twilio_verify',
+        otpMaxAttempts: 2,
+      });
+      await request(kit);
+      kit.verifier.checkResult = 'denied';
+
+      await codeOf(kit.verifyOtp.execute(input({ code: '000001' })));
+      await codeOf(kit.verifyOtp.execute(input({ code: '000002' })));
+      expect(kit.verifier.checked).toHaveLength(2);
+
+      expect(await codeOf(kit.verifyOtp.execute(input()))).toBe(
+        ErrorCode.OTP_EXPIRED,
+      );
+      expect(kit.verifier.checked).toHaveLength(2);
+    });
+
+    it('verifies review accounts locally without calling Twilio Verify', async () => {
+      const kit = buildAuthUseCases({
+        otpDelivery: 'twilio_verify',
+        reviewAccounts: [{ phone: PHONE, code: '135790' }],
+      });
+      await request(kit);
+
+      const result = await kit.verifyOtp.execute(input({ code: '135790' }));
+
+      expect(result.principal.phone).toBe(PHONE);
+      expect(kit.verifier.checked).toEqual([]);
+    });
+  });
 });

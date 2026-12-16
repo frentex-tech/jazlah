@@ -21,7 +21,9 @@ function setup() {
         accountSid: undefined,
         authToken: undefined,
         messagingServiceSid: undefined,
+        verifyServiceSid: undefined,
         endpoint: 'https://api.twilio.com/2010-04-01',
+        verifyEndpoint: 'https://verify.twilio.com/v2',
       },
     }),
   );

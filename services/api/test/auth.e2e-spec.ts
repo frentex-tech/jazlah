@@ -6,6 +6,7 @@ import type { Redis } from 'ioredis';
 import { ERROR_MESSAGES } from '@common/errors/error-messages.constants';
 import type { ErrorResponseBody } from '@common/filters/error-response-body.interface';
 import { authConfig } from '@config/auth.config';
+import { smsConfig } from '@config/sms.config';
 import { rateLimitConfig } from '@config/rate-limit.config';
 import { redisConfig } from '@config/redis.config';
 import type { RedisConfig } from '@config/redis-config.type';
@@ -1296,6 +1297,89 @@ describe('Authentication (e2e)', () => {
       await client.me('customer', fresh.accessToken).expect(401);
       await retired.client.me('customer', old.accessToken).expect(401);
       await retired.client.me('customer', fresh.accessToken).expect(200);
+    });
+  });
+
+  describe('Twilio Verify OTP (HTTP mocked)', () => {
+    const TWILIO_VERIFY_SMS = {
+      accountSid: `AC${'0'.repeat(32)}`,
+      authToken: '0'.repeat(32),
+      messagingServiceSid: undefined,
+      verifyServiceSid: `VA${'1'.repeat(32)}`,
+      endpoint: 'https://api.twilio.com/2010-04-01',
+      verifyEndpoint: 'https://verify.twilio.com/v2',
+    };
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('requests and verifies a customer OTP via Twilio Verify without devCode', async () => {
+      const verifyApp = await start({
+        overrides: [
+          {
+            provide: authConfig.KEY,
+            useValue: { ...authConfig(), otpDelivery: 'twilio_verify' },
+          },
+          {
+            provide: smsConfig.KEY,
+            useValue: { ...smsConfig(), twilio: TWILIO_VERIFY_SMS },
+          },
+        ],
+      });
+      const customerPhone = phone('twilio-verify');
+      const http = jest
+        .spyOn(globalThis, 'fetch')
+        .mockResolvedValueOnce(
+          new Response(
+            JSON.stringify({ sid: `VE${'2'.repeat(32)}`, status: 'pending' }),
+            { status: 201 },
+          ),
+        )
+        .mockResolvedValueOnce(
+          new Response(JSON.stringify({ status: 'pending', valid: false }), {
+            status: 200,
+          }),
+        )
+        .mockResolvedValueOnce(
+          new Response(JSON.stringify({ status: 'approved', valid: true }), {
+            status: 200,
+          }),
+        );
+
+      const requested = await request(verifyApp.app.getHttpServer())
+        .post('/v1/public/auth/otp/request')
+        .set('Accept-Language', 'ar')
+        .send({ phone: customerPhone, audience: 'customer' })
+        .expect(200);
+
+      expect(requested.body).not.toHaveProperty('devCode');
+      expect(http).toHaveBeenCalledTimes(1);
+
+      const wrong = await request(verifyApp.app.getHttpServer())
+        .post('/v1/public/auth/otp/verify')
+        .send({
+          phone: customerPhone,
+          audience: 'customer',
+          code: '000000',
+          devicePlatform: 'android',
+        })
+        .expect(422);
+
+      expect((wrong.body as ErrorResponseBody).code).toBe('OTP_INVALID');
+
+      const ok = await request(verifyApp.app.getHttpServer())
+        .post('/v1/public/auth/otp/verify')
+        .send({
+          phone: customerPhone,
+          audience: 'customer',
+          code: '123456',
+          devicePlatform: 'android',
+        })
+        .expect(200);
+
+      expect((ok.body as SignedInBody).accessToken).toEqual(expect.any(String));
+      expect(http).toHaveBeenCalledTimes(3);
     });
   });
 });

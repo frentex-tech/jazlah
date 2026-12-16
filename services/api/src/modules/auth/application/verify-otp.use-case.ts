@@ -26,6 +26,10 @@ import {
 } from '../domain/ports/otp-challenge.repository.port';
 import { OTP_CODES, type OtpCodes } from '../domain/ports/otp-codes.port';
 import {
+  OTP_VERIFIER,
+  type OtpVerifier,
+} from '../domain/ports/otp-verifier.port';
+import {
   REFRESH_TOKEN_REPOSITORY,
   type RefreshTokenRepository,
 } from '../domain/ports/refresh-token.repository.port';
@@ -95,11 +99,15 @@ export class VerifyOtpUseCase {
       | 'accessTokenTtlSeconds'
       | 'refreshTokenTtlSeconds'
       | 'reviewAccounts'
-    >,
+    > &
+      Partial<Pick<AuthConfig, 'otpDelivery'>>,
     // Bound by the vendors module; without it no vendor can sign in.
     @Optional()
     @Inject(VENDOR_STATUS_CHECKER)
     private readonly vendors?: VendorStatusChecker,
+    @Optional()
+    @Inject(OTP_VERIFIER)
+    private readonly verifier?: OtpVerifier,
   ) {}
 
   async execute(input: VerifyOtpInput): Promise<SignedIn> {
@@ -118,7 +126,25 @@ export class VerifyOtpUseCase {
     ) {
       throw new AppError(ErrorCode.OTP_EXPIRED);
     }
-    if (
+    const isReviewAccount = this.config.reviewAccounts.some(
+      (account) => account.phone === phone,
+    );
+    const useExternalVerify =
+      audience === 'customer' &&
+      !isReviewAccount &&
+      this.config.otpDelivery === 'twilio_verify';
+    if (useExternalVerify) {
+      if (this.verifier === undefined) {
+        throw new AppError(ErrorCode.INTERNAL_ERROR);
+      }
+      const outcome = await this.verifier.check(phone, input.code);
+      if (outcome === 'expired') {
+        throw new AppError(ErrorCode.OTP_EXPIRED);
+      }
+      if (outcome !== 'approved') {
+        throw new AppError(ErrorCode.OTP_INVALID);
+      }
+    } else if (
       !this.codes.matches({ phone, audience }, input.code, challenge.codeHash)
     ) {
       throw new AppError(ErrorCode.OTP_INVALID);
@@ -165,9 +191,6 @@ export class VerifyOtpUseCase {
     });
 
     const accessToken = await this.accessTokens.sign(signedIn, now);
-    const isReviewAccount = this.config.reviewAccounts.some(
-      (account) => account.phone === phone,
-    );
     const fields = {
       userId: signedIn.userId,
       sessionId: signedIn.sessionId,

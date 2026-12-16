@@ -525,4 +525,57 @@ describe('RequestOtpUseCase', () => {
       ]);
     });
   });
+
+  describe('when AUTH_OTP_DELIVERY is twilio_verify', () => {
+    it('starts Twilio Verify for a customer, never calls SmsOtpSender, and omits devCode', async () => {
+      const kit = buildAuthUseCases({ otpDelivery: 'twilio_verify' });
+      kit.sender.provider = 'log';
+
+      const result = await kit.requestOtp.execute({
+        phone: PHONE,
+        audience: 'customer',
+        language: 'ar',
+      });
+
+      expect(result).toEqual({ expiresInSeconds: 300, resendAfterSeconds: 60 });
+      expect('devCode' in result).toBe(false);
+      expect(kit.verifier.started).toEqual([{ phone: PHONE, language: 'ar' }]);
+      expect(kit.sender.sent).toEqual([]);
+      expect(kit.challenges.rows).toHaveLength(1);
+    });
+
+    it('deletes the challenge and rethrows when Twilio Verify start fails', async () => {
+      const kit = buildAuthUseCases({ otpDelivery: 'twilio_verify' });
+      kit.verifier.startError = new AppError(ErrorCode.SERVICE_UNAVAILABLE);
+
+      const error = await errorOf(
+        kit.requestOtp.execute({
+          phone: PHONE,
+          audience: 'customer',
+          language: 'en',
+        }),
+      );
+
+      expect(error).toMatchObject({ code: ErrorCode.SERVICE_UNAVAILABLE });
+      expect(kit.challenges.rows).toHaveLength(0);
+    });
+
+    it('bypasses Twilio Verify for review accounts', async () => {
+      const kit = buildAuthUseCases({
+        otpDelivery: 'twilio_verify',
+        reviewAccounts: [{ phone: PHONE, code: '135790' }],
+      });
+
+      const result = await kit.requestOtp.execute({
+        phone: PHONE,
+        audience: 'customer',
+        language: 'ar',
+      });
+
+      expect(result).toEqual({ expiresInSeconds: 300, resendAfterSeconds: 60 });
+      expect('devCode' in result).toBe(false);
+      expect(kit.verifier.started).toEqual([]);
+      expect(kit.sender.sent).toEqual([]);
+    });
+  });
 });

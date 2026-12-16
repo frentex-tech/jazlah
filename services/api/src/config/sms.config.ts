@@ -16,7 +16,9 @@ export const smsConfig = registerAs('sms', () => {
       accountSid: env.TWILIO_ACCOUNT_SID,
       authToken: env.TWILIO_AUTH_TOKEN,
       messagingServiceSid: env.TWILIO_MESSAGING_SERVICE_SID,
+      verifyServiceSid: env.TWILIO_VERIFY_SERVICE_SID,
       endpoint: 'https://api.twilio.com/2010-04-01',
+      verifyEndpoint: 'https://verify.twilio.com/v2',
     },
   };
 });
