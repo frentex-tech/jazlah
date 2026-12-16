@@ -58,7 +58,7 @@ describe('Startup (e2e)', () => {
     expect(result.stdout).toBe('');
   }, 60_000);
 
-  it('refuses the log SMS provider when DEPLOYMENT_ENV is production', () => {
+  it('accepts production with the log SMS provider (only an unrelated PORT is refused)', () => {
     const result = startApi(
       'NODE_ENV=production',
       'DEPLOYMENT_ENV=production',
@@ -67,10 +67,11 @@ describe('Startup (e2e)', () => {
       ...AUTH_SECRETS,
       VENDORS_IBAN_KEY,
       'SMS_PROVIDERS=log',
+      'PORT=0',
     );
     expect(result.stderr).toBe(
       'Invalid environment configuration:\n' +
-        '  - SMS_PROVIDERS: the log provider writes message text (OTP codes) to the log: not allowed when DEPLOYMENT_ENV is production\n',
+        '  - PORT: expected an integer from 1 to 65535\n',
     );
     expect(result.status).toBe(1);
     expect(result.stdout).toBe('');
