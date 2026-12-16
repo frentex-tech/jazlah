@@ -552,7 +552,7 @@ void main() {
     });
 
     testWidgets('delivered order marks final timeline step as complete', (t) async {
-      await _pump(t, const OrderDetailScreen(id: 'o-1'));
+      await _pump(t, const OrderDetailScreen(id: 'o-2'));
       final timeline = t.widget<JStatusTimeline>(find.byType(JStatusTimeline));
       expect(timeline.completeLast, isTrue);
     });
