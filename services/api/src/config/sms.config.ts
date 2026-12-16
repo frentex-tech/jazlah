@@ -9,6 +9,7 @@ import { loadEnv } from './load-env';
 export const smsConfig = registerAs('sms', () => {
   const env = loadEnv();
   return {
+    deploymentEnv: env.DEPLOYMENT_ENV,
     providers: env.SMS_PROVIDERS,
     providerTimeoutMs: env.SMS_PROVIDER_TIMEOUT_MS,
     twilio: {

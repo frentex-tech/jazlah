@@ -818,15 +818,14 @@ describe('validateEnv', () => {
         expect(message).not.toContain(invalid);
       },
     );
-    it('rejects duplicate Twilio and log in production', () => {
+    it('rejects duplicate Twilio and allows log fallback in production', () => {
       expect(
         problemsOf({ ...VALID, ...twilio, SMS_PROVIDERS: 'twilio,twilio' }),
       ).toContain('SMS_PROVIDERS: a provider is listed more than once');
       expect(
-        problemsOf({ ...PRODUCTION, ...twilio, SMS_PROVIDERS: 'twilio,log' }),
-      ).toContain(
-        'SMS_PROVIDERS: the log provider writes message text (OTP codes) to the log: not allowed when DEPLOYMENT_ENV is production',
-      );
+        validateEnv({ ...PRODUCTION, ...twilio, SMS_PROVIDERS: 'twilio,log' })
+          .SMS_PROVIDERS,
+      ).toEqual(['twilio', 'log']);
     });
   });
 
@@ -894,19 +893,17 @@ describe('validateEnv', () => {
       });
     });
 
-    it('refuses the log provider in production', () => {
+    it('allows the log provider in production', () => {
       expect(
-        problemsOf({
+        validateEnv({
           ...VALID,
           NODE_ENV: 'production',
           DEPLOYMENT_ENV: 'production',
           TRUST_PROXY_HOPS: '1',
           QUEUE_WORKERS_ENABLED: 'false',
           SMS_PROVIDERS: 'log',
-        }),
-      ).toEqual([
-        'SMS_PROVIDERS: the log provider writes message text (OTP codes) to the log: not allowed when DEPLOYMENT_ENV is production',
-      ]);
+        }).SMS_PROVIDERS,
+      ).toEqual(['log']);
     });
 
     it.each(['499', '30001', '1.5'])(
@@ -931,10 +928,11 @@ describe('validateEnv', () => {
       expect(env.SMS_PROVIDERS).toEqual(['log']);
     });
 
-    it('refuses the log provider in production', () => {
-      expect(problemsOf({ ...PRODUCTION, SMS_PROVIDERS: 'log' })).toEqual([
-        'SMS_PROVIDERS: the log provider writes message text (OTP codes) to the log: not allowed when DEPLOYMENT_ENV is production',
-      ]);
+    it('starts production with the log provider', () => {
+      const env = validateEnv({ ...PRODUCTION, SMS_PROVIDERS: 'log' });
+      expect(env.DEPLOYMENT_ENV).toBe('production');
+      expect(env.NODE_ENV).toBe('production');
+      expect(env.SMS_PROVIDERS).toEqual(['log']);
     });
 
     it('starts staging with storage disabled and no other storage variable', () => {

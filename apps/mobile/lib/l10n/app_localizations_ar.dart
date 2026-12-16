@@ -2125,4 +2125,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get freshnessVideo => 'مقطع توثيق الذبح';
+
+  @override
+  String get otpDevCodeTitle => 'رمز التحقق';
+
+  @override
+  String get otpDevCodeCopy => 'نسخ';
+
+  @override
+  String get otpDevCodeCopied => 'تم النسخ';
+
+  @override
+  String get otpDevCodeUse => 'استخدام هذا الرمز';
 }

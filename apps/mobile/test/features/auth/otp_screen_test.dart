@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/auth/data/auth_repository.dart';
@@ -85,5 +86,59 @@ void main() {
     await t.pump(const Duration(seconds: 1));
     expect(find.text('الرمز غير صحيح، حاول مرة أخرى'), findsOneWidget);
     expect(anyFieldFocused(t), isTrue);
+  });
+
+  testWidgets('devCode absent does not show the verification code sheet', (t) async {
+    await t.pumpScreen(const OtpScreen(challenge: challenge));
+    await t.pumpAndSettle();
+    expect(find.text('استخدام هذا الرمز'), findsNothing);
+    expect(find.text('نسخ'), findsNothing);
+  });
+
+  testWidgets('devCode present shows the sheet, copies code, and fills & submits on use', (t) async {
+    String? copied;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map<Object?, Object?>)['text'] as String?;
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+
+    final tokens = MemoryTokens();
+    const devChallenge = OtpChallenge(
+      phone: '551234567',
+      resendAfter: Duration(seconds: 60),
+      codeLength: 6,
+      devCode: '111111',
+    );
+    await t.pumpScreen(
+      const OtpScreen(challenge: devChallenge),
+      overrides: [authRepositoryProvider.overrideWithValue(MockAuthRepository(tokens))],
+    );
+    await t.pumpAndSettle();
+
+    expect(find.text('111111'), findsOneWidget);
+    expect(find.text('نسخ'), findsOneWidget);
+    expect(find.text('استخدام هذا الرمز'), findsOneWidget);
+
+    await t.tap(find.text('نسخ'));
+    await t.pumpAndSettle();
+    expect(copied, '111111');
+    expect(find.text('تم النسخ'), findsOneWidget);
+
+    await t.tap(find.text('استخدام هذا الرمز'));
+    await t.pump(const Duration(seconds: 1));
+    await t.pumpAndSettle();
+    expect(tokens.tokens, isNotNull);
+    expect(find.text('route:/home'), findsOneWidget);
   });
 }

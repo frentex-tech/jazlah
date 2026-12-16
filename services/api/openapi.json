@@ -18938,6 +18938,11 @@
             "example": 60,
             "minimum": 1,
             "maximum": 600
+          },
+          "devCode": {
+            "type": "string",
+            "description": "Verification code returned only when the `log` SMS provider handled the request. Absent when a real SMS provider (such as Twilio) sent the message.",
+            "example": "123456"
           }
         },
         "required": [

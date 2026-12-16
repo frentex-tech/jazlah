@@ -7,6 +7,7 @@ import { SmsService } from './sms.service';
 
 const TIMEOUT_MS = 1_000;
 const CONFIG: SmsConfig = {
+  deploymentEnv: 'development',
   providers: ['log'],
   providerTimeoutMs: TIMEOUT_MS,
   twilio: {
@@ -51,6 +52,18 @@ describe('SmsService', () => {
   afterEach(() => {
     jest.restoreAllMocks();
     jest.useRealTimers();
+  });
+
+  it('warns at startup when log is enabled in production', () => {
+    new SmsService([new FakeSmsProvider('log')], {
+      ...CONFIG,
+      deploymentEnv: 'production',
+      providers: ['log'],
+    });
+
+    expect(warn).toHaveBeenCalledWith(
+      'OTP codes are returned to the client: anyone can log in with any phone number',
+    );
   });
 
   it('sends through the first provider, with the number in E.164, and tries no other', async () => {

@@ -5,6 +5,7 @@ import { TwilioSmsProvider } from './twilio.provider';
 
 // Synthetic values constructed for HTTP stubs; never real Twilio credentials.
 const CONFIG: SmsConfig = {
+  deploymentEnv: 'development',
   providers: ['twilio'],
   providerTimeoutMs: 500,
   twilio: {
