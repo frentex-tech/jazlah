@@ -455,7 +455,11 @@ void main() {
       addTearDown(t.view.resetPhysicalSize);
       addTearDown(t.view.resetDevicePixelRatio);
       await _pump(t);
-      await confirm(t);
+      await t.ensureVisible(find.text('الدفع عند الاستلام'));
+      await t.tap(find.text('الدفع عند الاستلام'));
+      await t.pump();
+      await t.tap(find.text('تأكيد الطلب'));
+      await _settle(t);
       expect(find.text('تم استلام طلبك'), findsOneWidget);
       expect(t.takeException(), isNull);
     });
