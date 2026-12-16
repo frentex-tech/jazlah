@@ -104,12 +104,7 @@ class _AccountBody extends ConsumerWidget {
           items: [
             _MenuItem(icon: JIcons.receipt, label: l10n.menuOrders, onTap: () => context.go(Routes.orders)),
             _MenuItem(icon: JIcons.mapPin, label: l10n.menuAddresses, onTap: () => context.go(Routes.addresses)),
-            _MenuItem(icon: JIcons.pawPrint, label: l10n.menuAnimals),
-            _MenuItem(icon: JIcons.storefront, label: l10n.menuFeedListings),
-            // No points balance until loyalty lands: no made-up "0".
-            _MenuItem(icon: JIcons.starFill, label: l10n.menuPoints),
-            _MenuItem(icon: JIcons.camera, label: l10n.menuStories),
-            _MenuItem(icon: JIcons.pawPrint, label: l10n.menuCharity),
+            _MenuItem(icon: JIcons.camera, label: l10n.menuStories, onTap: () => context.push(Routes.stories)),
           ],
         ),
         const SizedBox(height: JSpace.s16),

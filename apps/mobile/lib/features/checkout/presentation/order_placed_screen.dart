@@ -46,9 +46,13 @@ class OrderPlacedScreen extends StatelessWidget {
       onPopInvokedWithResult: (didPop, _) => didPop ? null : context.go(Routes.home),
       child: Scaffold(
         body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(JSpace.s16),
-            child: Column(
+          child: CustomScrollView(
+            slivers: [
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Padding(
+                  padding: const EdgeInsets.all(JSpace.s16),
+                  child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const Spacer(),
@@ -114,10 +118,13 @@ class OrderPlacedScreen extends StatelessWidget {
                   label: l10n.placedHome,
                   expand: true,
                   variant: JButtonVariant.ghost,
-                  onPressed: () => context.go(Routes.home),
+                      onPressed: () => context.go(Routes.home),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              ),
+            ],
           ),
         ),
       ),

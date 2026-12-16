@@ -2125,4 +2125,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get freshnessVideo => 'مقطع توثيق الذبح';
+
+  @override
+  String get cartClear => 'إفراغ السلة';
+
+  @override
+  String get cartClearTitle => 'إفراغ السلة؟';
+
+  @override
+  String get cartClearBody => 'سيتم حذف جميع المنتجات من سلتك.';
+
+  @override
+  String get cartClearConfirm => 'إفراغ';
+
+  @override
+  String get notificationsSignInTitle => 'سجّل دخولك لعرض إشعاراتك';
+
+  @override
+  String get notificationsSignInBody => 'تحديثات طلباتك وعروضك ستظهر هنا بعد تسجيل الدخول.';
 }

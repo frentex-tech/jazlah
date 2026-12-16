@@ -254,4 +254,40 @@ void main() {
     await _settle(t); // the dialog has closed
     expect(find.bySemanticsLabel('السلة 1'), findsOneWidget);
   });
+
+  testWidgets('cart trash button removes the line', (t) async {
+    final server = _Server();
+    await server.add(kebab.withQuantity(2));
+    await _pump(t, server);
+    expect(find.text('كباب لحم غنم'), findsOneWidget);
+    await t.tap(find.byTooltip('حذف'));
+    await _settle(t);
+    expect(find.text('سلتك فارغة'), findsOneWidget);
+    expect((await server.get()).lines, isEmpty);
+  });
+
+  testWidgets('stepper shows trash icon at quantity 1 and removes the line', (t) async {
+    final server = _Server();
+    await server.add(kebab.withQuantity(1));
+    await _pump(t, server);
+    final stepperTrash = find.descendant(of: find.byType(JStepper), matching: find.byIcon(JIcons.trash));
+    expect(stepperTrash, findsOneWidget);
+    await t.tap(stepperTrash);
+    await _settle(t);
+    expect(find.text('سلتك فارغة'), findsOneWidget);
+    expect((await server.get()).lines, isEmpty);
+  });
+
+  testWidgets('empty cart header action confirms and clears the cart', (t) async {
+    final server = _Server();
+    await server.add(kebab.withQuantity(2));
+    await _pump(t, server);
+    await t.tap(find.byTooltip('إفراغ السلة'));
+    await t.pumpAndSettle();
+    expect(find.text('إفراغ السلة؟'), findsOneWidget);
+    await t.tap(find.text('إفراغ'));
+    await _settle(t);
+    expect(find.text('سلتك فارغة'), findsOneWidget);
+    expect((await server.get()).lines, isEmpty);
+  });
 }

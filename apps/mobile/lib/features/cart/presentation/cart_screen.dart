@@ -108,6 +108,20 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     if (mounted) setState(() => _removing.remove(line.id));
   }
 
+  Future<void> _clearCart() async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await showJDialog(
+      context,
+      title: l10n.cartClearTitle,
+      body: l10n.cartClearBody,
+      confirmLabel: l10n.cartClearConfirm,
+      cancelLabel: l10n.cancel,
+      type: JDialogType.destructive,
+    );
+    if (ok != true || !mounted) return;
+    await _guard(() => ref.read(cartProvider.notifier).clear());
+  }
+
   Future<void> _step(CartLine line, int quantity) async {
     setState(() => _pending.add(line.id));
     await _guard(() => ref.read(cartProvider.notifier).changeQuantity(line.id, quantity - line.item.quantity));
@@ -197,7 +211,18 @@ class _CartScreenState extends ConsumerState<CartScreen> {
         bottom: false,
         child: Column(
           children: [
-            JAppHeader.page(title: l10n.cart, cartLabel: l10n.cart, onBack: () => popOrHome(context)),
+            JAppHeader.page(
+              title: l10n.cart,
+              cartLabel: l10n.cart,
+              onBack: () => popOrHome(context),
+              trailing: showData && !empty
+                  ? IconButton(
+                      icon: const Icon(JIcons.trash, size: 20, color: JColors.danger),
+                      tooltip: l10n.cartClear,
+                      onPressed: _clearCart,
+                    )
+                  : null,
+            ),
             Expanded(
               child: cart.hasError && !cart.isLoading
                   ? Center(
@@ -233,10 +258,8 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     final l10n = AppLocalizations.of(context);
     final notice = ref.watch(cartMergeNoticeProvider);
     final lines = cart.lines.where((l) => !_removing.contains(l.id)).toList();
-    String nameOf(String lineId) {
-      final line = cart.lines.firstWhere((l) => l.id == lineId);
-      return line.name?.of(context.lang) ?? l10n.cartItemGone;
-    }
+    CartLine? lineById(String lineId) => cart.lines.where((l) => l.id == lineId).firstOrNull;
+    String nameOf(CartLine line) => line.name?.of(context.lang) ?? l10n.cartItemGone;
 
     final remaining = cart.minOrderRemaining ?? 0;
     return ListView(
@@ -271,26 +294,25 @@ class _CartScreenState extends ConsumerState<CartScreen> {
           ),
         for (final issue in cart.issues)
           if (!_removing.contains(issue.lineId))
-            issue.code == CartIssueCode.priceChanged
-                ? _Banner(
-                    text: l10n.cartIssuePrice(
-                      nameOf(issue.lineId),
-                      formatHalalas(issue.oldUnitPrice!),
-                      formatHalalas(issue.newUnitPrice!),
+            if (lineById(issue.lineId) case final issueLine?)
+              issue.code == CartIssueCode.priceChanged
+                  ? _Banner(
+                      text: l10n.cartIssuePrice(
+                        nameOf(issueLine),
+                        formatHalalas(issue.oldUnitPrice!),
+                        formatHalalas(issue.newUnitPrice!),
+                      ),
+                      action: l10n.cartIssueAccept,
+                      // Changing the line takes today's price.
+                      onAction: () => _guard(
+                        () => ref.read(cartProvider.notifier).setQuantity(issue.lineId, issueLine.item.quantity),
+                      ),
+                    )
+                  : _Banner(
+                      text: l10n.cartIssueUnavailable(nameOf(issueLine)),
+                      action: l10n.cartRemove,
+                      onAction: () => _remove(issueLine),
                     ),
-                    action: l10n.cartIssueAccept,
-                    // Changing the line takes today's price.
-                    onAction: () => _guard(
-                      () => ref
-                          .read(cartProvider.notifier)
-                          .setQuantity(issue.lineId, cart.lines.firstWhere((l) => l.id == issue.lineId).item.quantity),
-                    ),
-                  )
-                : _Banner(
-                    text: l10n.cartIssueUnavailable(nameOf(issue.lineId)),
-                    action: l10n.cartRemove,
-                    onAction: () => _remove(cart.lines.firstWhere((l) => l.id == issue.lineId)),
-                  ),
         CartCard(
           gap: JSpace.s16,
           children: [
@@ -497,7 +519,20 @@ class _LineRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(line.name?.of(lang) ?? l10n.cartItemGone, style: JText.labelM),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: Text(line.name?.of(lang) ?? l10n.cartItemGone, style: JText.labelM)),
+                  IconButton(
+                    icon: const Icon(JIcons.trash, size: 18, color: JColors.muted),
+                    tooltip: l10n.cartRemove,
+                    constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                    padding: EdgeInsets.zero,
+                    visualDensity: VisualDensity.compact,
+                    onPressed: onRemove,
+                  ),
+                ],
+              ),
               if (details.isNotEmpty) ...[
                 const SizedBox(height: JSpace.s4),
                 Text(details, style: JText.bodyM.copyWith(color: JColors.ink2)),
@@ -510,6 +545,8 @@ class _LineRow extends StatelessWidget {
                     max: ProductSelection.maxQuantity,
                     decreaseLabel: l10n.productDecrease,
                     increaseLabel: l10n.productIncrease,
+                    removeLabel: l10n.cartRemove,
+                    onRemove: line.available ? onRemove : null,
                     onChanged: line.available ? onQuantity : null,
                   ),
                   const SizedBox(width: JSpace.s8),

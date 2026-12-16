@@ -226,7 +226,12 @@ class _Body extends ConsumerWidget {
       if (detail.cancelReason case final reason? when o.status == OrderStatus.cancelled)
         section(l10n.statusCancelled, [Text(reason, style: JText.bodyM)]),
       if (timeline != null)
-        JStatusTimeline(title: l10n.orderStatusTitle, steps: timeline.$1, stage: timeline.$2, completeLast: false),
+        JStatusTimeline(
+          title: l10n.orderStatusTitle,
+          steps: timeline.$1,
+          stage: timeline.$2,
+          completeLast: o.status == OrderStatus.delivered || o.status == OrderStatus.collected,
+        ),
       if (!delivery && o.pickupSnapshot != null)
         section(l10n.checkoutPickupPlace, [
           Text(o.pickupSnapshot!.name.of(lang), style: JText.labelM),
@@ -308,7 +313,7 @@ class _Body extends ConsumerWidget {
       section(l10n.orderPayment, [
         Text(
           [
-            paymentMethodLabel(l10n, PaymentMethodOption(method: o.paymentMethod), short: true),
+            paymentMethodLabel(l10n, PaymentMethodOption(method: o.paymentMethod, cardLast4: o.cardLast4), short: true),
             switch (o.status) {
               OrderStatus.pendingPayment => l10n.orderAwaitingPayment,
               _ when o.paymentMethod == PaymentMethodCode.cod => null, // the method says it

@@ -383,7 +383,8 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
   /// The sticky total and add button; [p] is null while loading.
   Widget _bar(ProductDetail? p) {
     final l10n = AppLocalizations.of(context);
-    final line = p == null ? null : priceLine(p, _selection!);
+    final selection = _selection;
+    final line = (p == null || selection == null) ? null : priceLine(p, selection);
     final ok = (line?.ok ?? false) || (line?.onlyMissingChoice ?? false);
     final unavailable = p != null && !p.available;
     return Container(

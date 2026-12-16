@@ -550,6 +550,12 @@ void main() {
       expect(find.text('لا يمكنك عرض هذا الطلب'), findsOneWidget);
       expect(find.text('رجوع'), findsOneWidget);
     });
+
+    testWidgets('delivered order marks final timeline step as complete', (t) async {
+      await _pump(t, const OrderDetailScreen(id: 'o-past-1'));
+      final timeline = t.widget<JStatusTimeline>(find.byType(JStatusTimeline));
+      expect(timeline.completeLast, isTrue);
+    });
   });
 
   test('sign-out: the next account does not see the orders', () async {

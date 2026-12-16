@@ -2114,4 +2114,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get freshnessVideo => 'Slaughter record video';
+
+  @override
+  String get cartClear => 'Empty cart';
+
+  @override
+  String get cartClearTitle => 'Empty cart?';
+
+  @override
+  String get cartClearBody => 'All items will be removed from your cart.';
+
+  @override
+  String get cartClearConfirm => 'Empty';
+
+  @override
+  String get notificationsSignInTitle => 'Sign in to view your notifications';
+
+  @override
+  String get notificationsSignInBody => 'Your order updates and alerts will appear here once you sign in.';
 }

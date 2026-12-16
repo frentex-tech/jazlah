@@ -448,5 +448,16 @@ void main() {
         expect(find.text('route:/cart'), findsOneWidget);
       });
     }
+
+    testWidgets('OrderPlacedScreen does not overflow at 320dp width', (t) async {
+      t.view.physicalSize = const Size(320, 568);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.resetPhysicalSize);
+      addTearDown(t.view.resetDevicePixelRatio);
+      await _pump(t);
+      await confirm(t);
+      expect(find.text('تم استلام طلبك'), findsOneWidget);
+      expect(t.takeException(), isNull);
+    });
   });
 }

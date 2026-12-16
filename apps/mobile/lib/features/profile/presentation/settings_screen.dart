@@ -83,6 +83,7 @@ class _SettingsBodyState extends ConsumerState<_SettingsBody> {
     setState(() => _offers = granted);
     try {
       await ref.read(profileRepositoryProvider).setMarketingConsent(granted: granted);
+      ref.invalidate(profileProvider);
     } on ApiError catch (e) {
       if (!mounted) return;
       setState(() => _offers = !granted);
@@ -211,7 +212,7 @@ class _SettingsBodyState extends ConsumerState<_SettingsBody> {
                     child: Container(
                       height: 36,
                       alignment: Alignment.center,
-                      child: _busy
+                      child: _busy && !_signingOut
                           ? const SizedBox.square(
                               dimension: 16,
                               child: CircularProgressIndicator(strokeWidth: 2, color: JColors.danger),

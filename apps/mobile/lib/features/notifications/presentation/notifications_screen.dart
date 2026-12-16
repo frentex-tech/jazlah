@@ -65,7 +65,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       }
     } on Object {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).errorGeneric)));
+        showJToast(context, message: AppLocalizations.of(context).errorGeneric, kind: JToastKind.error);
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -75,7 +75,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final signedIn = ref.watch(sessionProvider) == SessionStatus.signedIn;
+    final session = ref.watch(sessionProvider);
+    final signedIn = session == SessionStatus.signedIn;
     final pages = [for (final cursor in _cursors) ref.watch(notificationPageProvider(cursor))];
     final ar = Localizations.localeOf(context).languageCode == 'ar';
     final unread = ref.watch(unreadNotificationsProvider).value;
@@ -95,12 +96,18 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 ),
               ),
             Expanded(
-              child: !signedIn
+              child: session == SessionStatus.unknown
+                  ? ListView(
+                      padding: const EdgeInsets.all(JSpace.s16),
+                      physics: const NeverScrollableScrollPhysics(),
+                      children: const [JSkeletonRow(), JSkeletonRow(), JSkeletonRow()],
+                    )
+                  : !signedIn
                   ? Center(
                       child: JEmptyState(
                         kind: JEmptyStateKind.denied,
-                        title: l10n.ordersSignInTitle,
-                        body: l10n.ordersSignInBody,
+                        title: l10n.notificationsSignInTitle,
+                        body: l10n.notificationsSignInBody,
                         actionLabel: l10n.signIn,
                         onAction: () =>
                             context.push('${Routes.phone}?from=${Uri.encodeComponent(Routes.notifications)}'),
@@ -109,7 +116,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                   : RefreshIndicator(
                       onRefresh: () async {
                         _refresh();
-                        await ref.read(notificationPageProvider(null).future);
+                        try {
+                          await ref.read(notificationPageProvider(null).future);
+                        } on Object {
+                          // Error state renders from the provider.
+                        }
                       },
                       child: ListView(
                         padding: const EdgeInsets.all(JSpace.s16),

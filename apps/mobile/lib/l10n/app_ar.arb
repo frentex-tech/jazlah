@@ -1236,5 +1236,11 @@
   "freshnessViewPhoto": "عرض صورة شهادة الطزاجة",
   "freshnessSlaughteredAt": "وقت الذبح: {time}",
   "freshnessVet": "الطبيب البيطري: {name}",
-  "freshnessVideo": "مقطع توثيق الذبح"
+  "freshnessVideo": "مقطع توثيق الذبح",
+  "cartClear": "إفراغ السلة",
+  "cartClearTitle": "إفراغ السلة؟",
+  "cartClearBody": "سيتم حذف جميع المنتجات من سلتك.",
+  "cartClearConfirm": "إفراغ",
+  "notificationsSignInTitle": "سجّل دخولك لعرض إشعاراتك",
+  "notificationsSignInBody": "تحديثات طلباتك وعروضك ستظهر هنا بعد تسجيل الدخول."
 }

@@ -54,7 +54,7 @@ class AuthHero extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsetsDirectional.fromSTEB(JSpace.s16, 4, JSpace.s16, 4),
                       child: Align(
-                        alignment: AlignmentDirectional.centerEnd,
+                        alignment: AlignmentDirectional.centerStart,
                         child: HeroBackButton(onTap: onBack!),
                       ),
                     ),

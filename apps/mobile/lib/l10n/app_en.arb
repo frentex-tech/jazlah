@@ -632,5 +632,11 @@
   "freshnessViewPhoto": "View freshness photo",
   "freshnessSlaughteredAt": "Slaughtered at: {time}",
   "freshnessVet": "Veterinarian: {name}",
-  "freshnessVideo": "Slaughter record video"
+  "freshnessVideo": "Slaughter record video",
+  "cartClear": "Empty cart",
+  "cartClearTitle": "Empty cart?",
+  "cartClearBody": "All items will be removed from your cart.",
+  "cartClearConfirm": "Empty",
+  "notificationsSignInTitle": "Sign in to view your notifications",
+  "notificationsSignInBody": "Your order updates and alerts will appear here once you sign in."
 }

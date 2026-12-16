@@ -218,6 +218,7 @@ class CartController extends AsyncNotifier<Cart> {
     return r.update(lineId, line.item.quantity + delta);
   });
   Future<void> remove(String lineId) => _run((r) => r.remove(lineId));
+  Future<void> clear() => _run((r) => r.clear(), removesCoupon: true);
   Future<void> applyCoupon(String code) => _run((r) => r.applyCoupon(code));
   Future<void> removeCoupon() => _run((r) => r.removeCoupon(), removesCoupon: true);
 }

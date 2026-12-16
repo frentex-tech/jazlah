@@ -207,7 +207,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
                           field(
                             _label,
                             l10n.addrLabel,
-                            error: _required(_label, l10n.addrLabelRequired),
+                            error: _required(_label, l10n.addrLabelRequired) ?? _server('label'),
                             maxLength: 30,
                           ),
                           const SizedBox(height: JSpace.s12),

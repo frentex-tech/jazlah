@@ -44,6 +44,7 @@ class ApiAddressRepository implements AddressRepository {
     building: d.building,
     driverInstructions: d.driverInstructions,
     covered: d.isCovered,
+    locked: d.isLocked,
   );
 
   static String? _blankToNull(String? s) => s == null || s.trim().isEmpty ? null : s.trim();

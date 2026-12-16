@@ -9,6 +9,9 @@ import 'package:jazlah/features/addresses/domain/address.dart';
 
 /// Records every request and answers like the API (the address back, default when asked).
 class _Recorder implements HttpClientAdapter {
+  _Recorder({this.isLocked = false});
+
+  final bool isLocked;
   final requests = <({String method, String path, Map<String, dynamic>? body})>[];
 
   @override
@@ -31,7 +34,7 @@ class _Recorder implements HttpClientAdapter {
       'driverInstructions': null,
       'isDefault': o.path.endsWith('/default'),
       'isCovered': true,
-      'isLocked': false,
+      'isLocked': isLocked,
       'createdAt': '2026-11-18T10:00:00.000Z',
       'updatedAt': '2026-11-18T10:00:00.000Z',
     };
@@ -114,5 +117,12 @@ void main() {
   test('isCovered from the API becomes covered', () async {
     final a = await repo.update(before, draft(district: ''));
     expect(a.covered, isTrue);
+  });
+
+  test('isLocked from the API becomes locked', () async {
+    final lockedRec = _Recorder(isLocked: true);
+    final lockedRepo = ApiAddressRepository(JazlaApi(dio: Dio()..httpClientAdapter = lockedRec));
+    final a = await lockedRepo.update(before, draft(district: ''));
+    expect(a.locked, isTrue);
   });
 }

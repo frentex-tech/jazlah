@@ -20,6 +20,7 @@ abstract interface class CartRepository {
   Future<Cart> add(CartItemInput item, {bool replace = false});
   Future<Cart> update(String lineId, int quantity);
   Future<Cart> remove(String lineId);
+  Future<Cart> clear();
   Future<Cart> applyCoupon(String code);
   Future<Cart> removeCoupon();
 
@@ -110,6 +111,13 @@ abstract class EntriesCart implements CartRepository {
     await write(entries);
     return priced(entries);
   }
+
+  @override
+  Future<Cart> clear() async {
+    onCleared();
+    await write(const []);
+    return priced(const []);
+  }
 }
 
 /// The cart kept on this device: a guest's cart, merged into the account cart on sign-in. Priced from the public
@@ -137,9 +145,15 @@ class LocalCartRepository extends EntriesCart {
 
   List<CartItemInput> get items => [for (final e in entries) e.item];
 
-  Future<void> clear() async {
+  Future<void> _clearStorage() async {
     await _prefs.remove(key);
     await _prefs.remove(mergeIdKey); // the next device cart is another merge
+  }
+
+  @override
+  Future<Cart> clear() async {
+    await _clearStorage();
+    return priced(const []);
   }
 
   @override
@@ -147,7 +161,7 @@ class LocalCartRepository extends EntriesCart {
 
   @override
   Future<void> write(List<CartEntry> entries) async {
-    if (entries.isEmpty) return clear();
+    if (entries.isEmpty) return _clearStorage();
     mergeId; // made with the first line, kept with the cart
     await _prefs.setString(key, jsonEncode([for (final e in entries) e.toJson()]));
   }
