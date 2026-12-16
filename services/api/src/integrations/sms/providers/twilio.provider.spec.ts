@@ -12,7 +12,9 @@ const CONFIG: SmsConfig = {
     accountSid: `AC${'0'.repeat(32)}`,
     authToken: '0'.repeat(32),
     messagingServiceSid: `MG${'0'.repeat(32)}`,
+    verifyServiceSid: undefined,
     endpoint: 'https://api.twilio.com/2010-04-01',
+    verifyEndpoint: 'https://verify.twilio.com/v2',
   },
 };
 const SID = `SM${'0'.repeat(32)}`;

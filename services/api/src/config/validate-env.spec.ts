@@ -76,12 +76,14 @@ const HTTP_DEFAULTS = {
   TWILIO_ACCOUNT_SID: undefined,
   TWILIO_AUTH_TOKEN: undefined,
   TWILIO_MESSAGING_SERVICE_SID: undefined,
+  TWILIO_VERIFY_SERVICE_SID: undefined,
   ...AUTH_SECRETS,
   AUTH_ACCESS_TOKEN_KEY_ID: '1',
   AUTH_ACCESS_TOKEN_PREVIOUS_SECRET: undefined,
   AUTH_ACCESS_TOKEN_PREVIOUS_KEY_ID: undefined,
   AUTH_ACCESS_TOKEN_TTL_SECONDS: 900,
   AUTH_REFRESH_TOKEN_TTL_SECONDS: 2_592_000,
+  AUTH_OTP_DELIVERY: 'local',
   AUTH_OTP_TTL_SECONDS: 300,
   AUTH_OTP_MAX_ATTEMPTS: 5,
   AUTH_OTP_LENGTH: 6,
@@ -1121,5 +1123,61 @@ describe('delivery provider configuration', () => {
     expect(() =>
       validateEnv({ ...VALID, DELIVERY_PROVIDER: 'unknown' }),
     ).toThrow(EnvValidationError);
+  });
+});
+
+describe('AUTH_OTP_DELIVERY configuration', () => {
+  const TWILIO_VERIFY = {
+    AUTH_OTP_DELIVERY: 'twilio_verify',
+    TWILIO_ACCOUNT_SID: `AC${'0'.repeat(32)}`,
+    TWILIO_AUTH_TOKEN: '0'.repeat(32),
+    TWILIO_VERIFY_SERVICE_SID: `VA${'1'.repeat(32)}`,
+  };
+
+  it('defaults to local', () => {
+    expect(validateEnv(VALID).AUTH_OTP_DELIVERY).toBe('local');
+  });
+
+  it('accepts twilio_verify with valid Twilio credentials and 6-digit OTPs', () => {
+    expect(validateEnv({ ...VALID, ...TWILIO_VERIFY })).toMatchObject({
+      AUTH_OTP_DELIVERY: 'twilio_verify',
+      TWILIO_VERIFY_SERVICE_SID: TWILIO_VERIFY.TWILIO_VERIFY_SERVICE_SID,
+    });
+  });
+
+  it('requires TWILIO_VERIFY_SERVICE_SID, TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN when twilio_verify', () => {
+    const problems = problemsOf({
+      ...VALID,
+      AUTH_OTP_DELIVERY: 'twilio_verify',
+    });
+    expect(problems).toContain(
+      'TWILIO_ACCOUNT_SID: required when AUTH_OTP_DELIVERY is twilio_verify',
+    );
+    expect(problems).toContain(
+      'TWILIO_AUTH_TOKEN: required when AUTH_OTP_DELIVERY is twilio_verify',
+    );
+    expect(problems).toContain(
+      'TWILIO_VERIFY_SERVICE_SID: required when AUTH_OTP_DELIVERY is twilio_verify',
+    );
+  });
+
+  it('rejects malformed TWILIO_VERIFY_SERVICE_SID', () => {
+    expect(
+      problemsOf({
+        ...VALID,
+        ...TWILIO_VERIFY,
+        TWILIO_VERIFY_SERVICE_SID: 'MG00000000000000000000000000000000',
+      }),
+    ).toContain(
+      'TWILIO_VERIFY_SERVICE_SID: expected VA followed by 32 hexadecimal characters',
+    );
+  });
+
+  it('rejects AUTH_OTP_LENGTH != 6 when AUTH_OTP_DELIVERY is twilio_verify', () => {
+    expect(
+      problemsOf({ ...VALID, ...TWILIO_VERIFY, AUTH_OTP_LENGTH: '4' }),
+    ).toContain(
+      'AUTH_OTP_LENGTH: must be 6 when AUTH_OTP_DELIVERY is twilio_verify',
+    );
   });
 });

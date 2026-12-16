@@ -14,7 +14,9 @@ const CONFIG: SmsConfig = {
     accountSid: undefined,
     authToken: undefined,
     messagingServiceSid: undefined,
+    verifyServiceSid: undefined,
     endpoint: 'https://api.twilio.com/2010-04-01',
+    verifyEndpoint: 'https://verify.twilio.com/v2',
   },
 };
 /** An obviously fictitious number, in a local form the service normalises. */

@@ -24,6 +24,7 @@ export const authConfig = registerAs('auth', () => {
           },
     accessTokenTtlSeconds: env.AUTH_ACCESS_TOKEN_TTL_SECONDS,
     refreshTokenTtlSeconds: env.AUTH_REFRESH_TOKEN_TTL_SECONDS,
+    otpDelivery: env.AUTH_OTP_DELIVERY,
     otpSecret: env.AUTH_OTP_SECRET,
     otpTtlSeconds: env.AUTH_OTP_TTL_SECONDS,
     otpMaxAttempts: env.AUTH_OTP_MAX_ATTEMPTS,

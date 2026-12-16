@@ -4,6 +4,8 @@ import type { SmsConfig } from '@config/sms-config.type';
 import type { SmsProviderName } from '@config/sms-provider-name.type';
 import { LogSmsProvider } from './providers/log.provider';
 import { TwilioSmsProvider } from './providers/twilio.provider';
+import { TwilioVerifyProvider } from './providers/twilio-verify.provider';
+import { OTP_VERIFY_PORT } from './otp-verify.port';
 import { SMS_PORTS, type SmsPort } from './sms.port';
 import { SmsService } from './sms.service';
 
@@ -28,8 +30,9 @@ import { SmsService } from './sms.service';
         config.providers.map((name) => new SmsModule.PROVIDERS[name](config)),
     },
     SmsService,
+    { provide: OTP_VERIFY_PORT, useClass: TwilioVerifyProvider },
   ],
-  exports: [SmsService],
+  exports: [SmsService, OTP_VERIFY_PORT],
 })
 export class SmsModule {
   /** The provider class of each SMS_PROVIDERS name. */

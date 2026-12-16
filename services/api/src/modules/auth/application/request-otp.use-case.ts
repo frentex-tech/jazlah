@@ -1,4 +1,4 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { authConfig } from '@config/auth.config';
@@ -19,11 +19,11 @@ import {
   OTP_REQUEST_LIMIT,
   type OtpRequestLimit,
 } from '../domain/ports/otp-request-limit.port';
+import { OTP_SENDER, type OtpSender } from '../domain/ports/otp-sender.port';
 import {
-  OTP_SENDER,
-  type OtpSender,
-  type OtpSent,
-} from '../domain/ports/otp-sender.port';
+  OTP_VERIFIER,
+  type OtpVerifier,
+} from '../domain/ports/otp-verifier.port';
 import {
   USER_ACCOUNTS,
   type UserAccounts,
@@ -75,7 +75,11 @@ export class RequestOtpUseCase {
     private readonly config: Pick<
       AuthConfig,
       'otpTtlSeconds' | 'otpResendWaitSeconds' | 'reviewAccounts'
-    >,
+    > &
+      Partial<Pick<AuthConfig, 'otpDelivery'>>,
+    @Optional()
+    @Inject(OTP_VERIFIER)
+    private readonly verifier?: OtpVerifier,
   ) {}
 
   async execute(input: RequestOtpInput): Promise<OtpRequested> {
@@ -95,29 +99,47 @@ export class RequestOtpUseCase {
     const reviewCode = this.config.reviewAccounts.find(
       (account) => account.phone === phone,
     )?.code;
-    const code = reviewCode ?? this.codes.generate();
+    const useExternalVerify =
+      audience === 'customer' &&
+      reviewCode === undefined &&
+      this.config.otpDelivery === 'twilio_verify';
+    const code = useExternalVerify
+      ? undefined
+      : (reviewCode ?? this.codes.generate());
     const challenge = await this.challenges.create({
       phone,
       audience,
-      codeHash: verifiable
-        ? this.codes.hash({ phone, audience }, code)
-        : this.codes.unmatchableHash(),
+      codeHash:
+        verifiable && code !== undefined
+          ? this.codes.hash({ phone, audience }, code)
+          : this.codes.unmatchableHash(),
       expiresAt: new Date(now.getTime() + this.config.otpTtlSeconds * 1000),
       createdAt: now,
     });
 
     let devCode: string | undefined;
     if (verifiable && reviewCode === undefined) {
-      const text = buildOtpMessage(code, input.language);
-      if (audience === 'customer') {
-        const sent = await this.sendOrDelete(challenge, text);
-        if (sent.provider === 'log') {
-          devCode = code;
+      if (useExternalVerify) {
+        await this.runOrDelete(challenge, () => {
+          if (this.verifier === undefined) {
+            throw new AppError(ErrorCode.INTERNAL_ERROR);
+          }
+          return this.verifier.start(challenge.phone, input.language);
+        });
+      } else if (code !== undefined) {
+        const text = buildOtpMessage(code, input.language);
+        if (audience === 'customer') {
+          const sent = await this.runOrDelete(challenge, () =>
+            this.sender.send(challenge.phone, text),
+          );
+          if (sent.provider === 'log') {
+            devCode = code;
+          }
+        } else {
+          this.detached.start('otp-sms', () =>
+            this.sendOrDisable(challenge, text),
+          );
         }
-      } else {
-        this.detached.start('otp-sms', () =>
-          this.sendOrDisable(challenge, text),
-        );
       }
     }
     this.logger.log(
@@ -177,13 +199,13 @@ export class RequestOtpUseCase {
     }
   }
 
-  /** Sends the message; when that fails, removes the challenge and rethrows. */
-  private async sendOrDelete(
+  /** Runs the delivery; when that fails, removes the challenge and rethrows. */
+  private async runOrDelete<T>(
     challenge: OtpChallenge,
-    text: string,
-  ): Promise<OtpSent> {
+    deliver: () => Promise<T>,
+  ): Promise<T> {
     try {
-      return await this.sender.send(challenge.phone, text);
+      return await deliver();
     } catch (error) {
       try {
         await this.challenges.delete(challenge.id);

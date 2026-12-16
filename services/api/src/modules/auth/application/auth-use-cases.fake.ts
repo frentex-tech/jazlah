@@ -11,6 +11,7 @@ import { InMemoryOtpChallengeRepository } from '../domain/fakes/in-memory-otp-ch
 import { InMemoryOtpCodes } from '../domain/fakes/in-memory-otp-codes.fake';
 import { InMemoryOtpRequestLimit } from '../domain/fakes/in-memory-otp-request-limit.fake';
 import { InMemoryOtpSender } from '../domain/fakes/in-memory-otp-sender.fake';
+import { InMemoryOtpVerifier } from '../domain/fakes/in-memory-otp-verifier.fake';
 import { InMemoryRefreshTokenRepository } from '../domain/fakes/in-memory-refresh-token.repository.fake';
 import { InMemoryRefreshTokenSecrets } from '../domain/fakes/in-memory-refresh-token-secrets.fake';
 import { InMemoryUserAccounts } from '../domain/fakes/in-memory-user-accounts.fake';
@@ -27,6 +28,7 @@ import { VerifyOtpUseCase } from './verify-otp.use-case';
 /** The settings the use case tests run with: the defaults of the environment schema. */
 export const TEST_AUTH_CONFIG: Pick<
   AuthConfig,
+  | 'otpDelivery'
   | 'otpTtlSeconds'
   | 'otpMaxAttempts'
   | 'otpResendWaitSeconds'
@@ -34,6 +36,7 @@ export const TEST_AUTH_CONFIG: Pick<
   | 'refreshTokenTtlSeconds'
   | 'reviewAccounts'
 > = {
+  otpDelivery: 'local',
   otpTtlSeconds: 300,
   otpMaxAttempts: 5,
   otpResendWaitSeconds: 60,
@@ -60,6 +63,7 @@ export function buildAuthUseCases(
   const secrets = new InMemoryRefreshTokenSecrets();
   const accessTokens = new InMemoryAccessTokens();
   const sender = new InMemoryOtpSender();
+  const verifier = new InMemoryOtpVerifier();
   const limit = new InMemoryOtpRequestLimit();
   const users = new InMemoryUserAccounts();
   const detached = new InMemoryDetachedWork();
@@ -109,6 +113,7 @@ export function buildAuthUseCases(
     secrets,
     accessTokens,
     sender,
+    verifier,
     limit,
     users,
     detached,
@@ -126,6 +131,7 @@ export function buildAuthUseCases(
       detached,
       clock,
       settings,
+      verifier,
     ),
     verifyOtp: new VerifyOtpUseCase(
       challenges,
@@ -140,6 +146,7 @@ export function buildAuthUseCases(
       profiles,
       settings,
       vendors,
+      verifier,
     ),
     refreshSession: new RefreshSessionUseCase(
       refreshTokens,

@@ -38,6 +38,7 @@ import { OTP_CHALLENGE_REPOSITORY } from './domain/ports/otp-challenge.repositor
 import { OTP_CODES } from './domain/ports/otp-codes.port';
 import { OTP_REQUEST_LIMIT } from './domain/ports/otp-request-limit.port';
 import { OTP_SENDER } from './domain/ports/otp-sender.port';
+import { OTP_VERIFIER } from './domain/ports/otp-verifier.port';
 import { REFRESH_TOKEN_REPOSITORY } from './domain/ports/refresh-token.repository.port';
 import { REFRESH_TOKEN_SECRETS } from './domain/ports/refresh-token-secrets.port';
 import { USER_ACCOUNTS } from './domain/ports/user-accounts.port';
@@ -51,6 +52,7 @@ import { PrismaRefreshTokenRepository } from './infrastructure/prisma-refresh-to
 import { RandomRefreshTokenSecrets } from './infrastructure/random-refresh-token-secrets';
 import { RateLimitedOtpRequests } from './infrastructure/rate-limited-otp-requests';
 import { SmsOtpSender } from './infrastructure/sms-otp-sender';
+import { TwilioOtpVerifier } from './infrastructure/twilio-otp-verifier';
 import { SystemClock } from './infrastructure/system-clock';
 import { TrackedDetachedWork } from './infrastructure/tracked-detached-work';
 import { UsersServiceUserAccounts } from './infrastructure/users-service-user-accounts';
@@ -124,6 +126,7 @@ import { VendorsApplicantData } from './infrastructure/vendors-applicant-data';
     { provide: OTP_CODES, useClass: HmacOtpCodes },
     { provide: REFRESH_TOKEN_SECRETS, useClass: RandomRefreshTokenSecrets },
     { provide: OTP_SENDER, useClass: SmsOtpSender },
+    { provide: OTP_VERIFIER, useClass: TwilioOtpVerifier },
     { provide: OTP_REQUEST_LIMIT, useClass: RateLimitedOtpRequests },
     { provide: USER_ACCOUNTS, useClass: UsersServiceUserAccounts },
     { provide: CUSTOMER_PROFILES, useClass: CustomersServiceCustomerProfiles },
