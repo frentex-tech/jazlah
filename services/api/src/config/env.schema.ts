@@ -41,6 +41,8 @@ const PRIVATE_BUCKET_SEPARATE =
   'must differ from STORAGE_PUBLIC_BUCKET: public and private objects are kept in separate buckets';
 const SMS_PROVIDERS_EXPECTED = `expected a comma-separated list of: ${SMS_PROVIDERS.join(', ')}`;
 const SMS_PROVIDERS_REPEATED = 'a provider is listed more than once';
+const SMS_LOG_FALLBACK_IN_PRODUCTION =
+  'log returns OTP codes to the app: in production it may only be listed alone, never as a fallback behind a real provider';
 const STORAGE_DISABLED_IN_PRODUCTION =
   'disabled turns uploads off: not allowed when DEPLOYMENT_ENV is production';
 const DEPLOYMENT_ENV_IN_PRODUCTION =
@@ -654,6 +656,18 @@ export const envSchema = z
         code: 'custom',
         path: ['SMS_PROVIDERS'],
         message: SMS_PROVIDERS_REPEATED,
+      });
+    }
+    // A real provider failing must never silently fall back to showing codes in the app.
+    if (
+      env.DEPLOYMENT_ENV === 'production' &&
+      smsProviders.includes('log') &&
+      smsProviders.length > 1
+    ) {
+      context.addIssue({
+        code: 'custom',
+        path: ['SMS_PROVIDERS'],
+        message: SMS_LOG_FALLBACK_IN_PRODUCTION,
       });
     }
     if (
