@@ -123,7 +123,7 @@ class _MapPickerScreenState extends ConsumerState<MapPickerScreen> with WidgetsB
     _map.moveTo(here);
     try {
       final coverage = await ref.read(coverageRepositoryProvider).check(here);
-      if (!mounted || coverage.covered) return;
+      if (!mounted || coverage.covered || widget.allowOutOfCoverage) return;
       final choice = await context.push<OutOfCoverageChoice>(Routes.outOfCoverage, extra: here);
       if (!mounted) return;
       if (choice == OutOfCoverageChoice.pickup) await _pickup(here, coverage);

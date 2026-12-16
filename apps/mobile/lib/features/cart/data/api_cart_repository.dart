@@ -57,6 +57,9 @@ class ApiCartRepository implements CartRepository {
   Future<Cart> remove(String lineId) => _call(() => _cart.customerRemoveCartItem(id: lineId));
 
   @override
+  Future<Cart> clear() => _call(() => _cart.customerClearCart());
+
+  @override
   Future<Cart> applyCoupon(String code) =>
       _call(() => _cart.customerApplyCoupon(applyCouponDto: ApplyCouponDto(code: code.trim())));
 

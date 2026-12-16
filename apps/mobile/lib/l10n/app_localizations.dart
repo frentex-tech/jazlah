@@ -3871,6 +3871,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'استخدام هذا الرمز'**
   String get otpDevCodeUse;
+
+  /// No description provided for @cartClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'إفراغ السلة'**
+  String get cartClear;
+
+  /// No description provided for @cartClearTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إفراغ السلة؟'**
+  String get cartClearTitle;
+
+  /// No description provided for @cartClearBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم حذف جميع المنتجات من سلتك.'**
+  String get cartClearBody;
+
+  /// No description provided for @cartClearConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'إفراغ'**
+  String get cartClearConfirm;
+
+  /// No description provided for @notificationsSignInTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل دخولك لعرض إشعاراتك'**
+  String get notificationsSignInTitle;
+
+  /// No description provided for @notificationsSignInBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديثات طلباتك وعروضك ستظهر هنا بعد تسجيل الدخول.'**
+  String get notificationsSignInBody;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

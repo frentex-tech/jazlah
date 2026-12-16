@@ -19,15 +19,17 @@ class JAppHeader extends StatelessWidget {
     this.cartCount = 0,
     this.notificationCount = 0,
   }) : _home = true,
-       onBack = null;
+       onBack = null,
+       trailing = null;
 
-  /// type=page: back at the start, centred title, cart at the end.
+  /// type=page: back at the start, centred title, cart (or [trailing]) at the end.
   const JAppHeader.page({
     required this.title,
     required this.cartLabel,
     super.key,
     this.onBack,
     this.onCart,
+    this.trailing,
     this.cartCount = 0,
     this.notificationCount = 0,
   }) : _home = false,
@@ -45,6 +47,7 @@ class JAppHeader extends StatelessWidget {
   final VoidCallback? onNotifications;
   final VoidCallback? onCart;
   final VoidCallback? onBack;
+  final Widget? trailing;
   final int cartCount;
   final int notificationCount;
 
@@ -125,7 +128,7 @@ class JAppHeader extends StatelessWidget {
             style: JText.h2,
           ),
         ),
-        cart,
+        trailing ?? cart,
       ],
     );
   }

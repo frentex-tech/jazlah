@@ -2137,4 +2137,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get otpDevCodeUse => 'استخدام هذا الرمز';
+
+  @override
+  String get cartClear => 'إفراغ السلة';
+
+  @override
+  String get cartClearTitle => 'إفراغ السلة؟';
+
+  @override
+  String get cartClearBody => 'سيتم حذف جميع المنتجات من سلتك.';
+
+  @override
+  String get cartClearConfirm => 'إفراغ';
+
+  @override
+  String get notificationsSignInTitle => 'سجّل دخولك لعرض إشعاراتك';
+
+  @override
+  String get notificationsSignInBody => 'تحديثات طلباتك وعروضك ستظهر هنا بعد تسجيل الدخول.';
 }

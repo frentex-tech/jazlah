@@ -35,6 +35,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
   bool _nameTouched = false;
   bool _submitted = false;
   bool _loading = false;
+  late bool _prefilling = widget.editing;
   String? _emailServerError;
 
   @override
@@ -61,7 +62,13 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
     } on Object catch (e) {
       if (!mounted) return;
       showJToast(context, message: errorText(context, e), kind: JToastKind.error);
-      context.pop();
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go(Routes.account);
+      }
+    } finally {
+      if (mounted) setState(() => _prefilling = false);
     }
   }
 
@@ -139,8 +146,8 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
             child: PinnedBottomBody(
               bottom: JButton(
                 label: widget.editing ? l10n.save : l10n.saveAndContinue,
-                onPressed: hasName || _loading ? _save : null,
-                loading: _loading,
+                onPressed: !_prefilling && (hasName || _loading) ? _save : null,
+                loading: _loading || _prefilling,
                 expand: true,
               ),
               children: [

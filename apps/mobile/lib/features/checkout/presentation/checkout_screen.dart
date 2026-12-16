@@ -249,8 +249,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       await addAddress(context, ref);
       if (!mounted) return;
       // A new covered address is the one the customer wants to use.
-      final added = (await ref.read(addressesProvider.future)).where((a) => a.covered && !before.contains(a.id));
-      if (added.isNotEmpty && mounted) setState(() => _addressId = added.first.id);
+      try {
+        final added = (await ref.read(addressesProvider.future)).where((a) => a.covered && !before.contains(a.id));
+        if (added.isNotEmpty && mounted) setState(() => _addressId = added.first.id);
+      } on Object {
+        // The addresses error card handles retry if reload fails.
+      }
     }
 
     if (addresses.hasError && !addresses.isLoading) {
@@ -978,16 +982,15 @@ class _DaysSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox(
     height: 76,
-    child: Row(
-      children: [
-        for (var i = 0; i < 5; i++) ...[
-          if (i > 0) const SizedBox(width: JSpace.s8),
-          Container(
-            width: 64,
-            decoration: BoxDecoration(color: JColors.sand, borderRadius: BorderRadius.circular(JRadius.md)),
-          ),
-        ],
-      ],
+    child: ListView.separated(
+      scrollDirection: Axis.horizontal,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: 5,
+      separatorBuilder: (_, _) => const SizedBox(width: JSpace.s8),
+      itemBuilder: (_, _) => Container(
+        width: 64,
+        decoration: BoxDecoration(color: JColors.sand, borderRadius: BorderRadius.circular(JRadius.md)),
+      ),
     ),
   );
 }
@@ -1073,57 +1076,61 @@ class _CalendarSheetState extends State<_CalendarSheet> {
         ),
         const SizedBox(height: JSpace.s16),
         Center(
-          child: SizedBox(
-            width: 7 * 44 + 6 * 4,
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    for (final (i, w) in weekdays.indexed) ...[
-                      if (i > 0) const SizedBox(width: JSpace.s4),
-                      SizedBox(
-                        width: 44,
-                        child: Text(
-                          DateFormat(lang == 'en' ? 'EEE' : 'EEEE', lang).format(w),
-                          textAlign: TextAlign.center,
-                          maxLines: 1,
-                          style: JText.caption.copyWith(color: JColors.ink2),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-                for (var week = 0; week * 7 < cells.length; week++) ...[
-                  const SizedBox(height: JSpace.s4),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: SizedBox(
+              width: 7 * 44 + 6 * 4,
+              child: Column(
+                children: [
                   Row(
                     children: [
-                      for (var i = week * 7; i < week * 7 + 7; i++) ...[
-                        if (i > week * 7) const SizedBox(width: JSpace.s4),
-                        if (i < cells.length && byDay[cells[i]] != null)
-                          _DayCell(
-                            day: byDay[cells[i]]!,
-                            selected: byDay[cells[i]]!.date == _selected,
-                            compact: true,
-                            onTap: () => setState(() => _selected = byDay[cells[i]]!.date),
-                          )
-                        else
-                          SizedBox(
-                            width: 44,
-                            height: 44,
-                            child: i < cells.length && cells[i] != null
-                                ? Center(
-                                    child: Text(
-                                      '${cells[i]}',
-                                      style: JText.labelM.copyWith(color: JColors.ink2),
-                                    ),
-                                  )
-                                : null,
+                      for (final (i, w) in weekdays.indexed) ...[
+                        if (i > 0) const SizedBox(width: JSpace.s4),
+                        SizedBox(
+                          width: 44,
+                          child: Text(
+                            DateFormat('EEE', lang).format(w),
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: JText.caption.copyWith(color: JColors.ink2),
                           ),
+                        ),
                       ],
                     ],
                   ),
+                  for (var week = 0; week * 7 < cells.length; week++) ...[
+                    const SizedBox(height: JSpace.s4),
+                    Row(
+                      children: [
+                        for (var i = week * 7; i < week * 7 + 7; i++) ...[
+                          if (i > week * 7) const SizedBox(width: JSpace.s4),
+                          if (i < cells.length && byDay[cells[i]] != null)
+                            _DayCell(
+                              day: byDay[cells[i]]!,
+                              selected: byDay[cells[i]]!.date == _selected,
+                              compact: true,
+                              onTap: () => setState(() => _selected = byDay[cells[i]]!.date),
+                            )
+                          else
+                            SizedBox(
+                              width: 44,
+                              height: 44,
+                              child: i < cells.length && cells[i] != null
+                                  ? Center(
+                                      child: Text(
+                                        '${cells[i]}',
+                                        style: JText.labelM.copyWith(color: JColors.ink2),
+                                      ),
+                                    )
+                                  : null,
+                            ),
+                        ],
+                      ],
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),

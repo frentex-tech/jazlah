@@ -13,6 +13,8 @@ class JStepper extends StatelessWidget {
     required this.max,
     super.key,
     this.min = 1,
+    this.onRemove,
+    this.removeLabel,
   });
 
   final int value;
@@ -22,10 +24,14 @@ class JStepper extends StatelessWidget {
   final int min;
   final int max;
 
+  /// When set and [value] is at [min], the decrease button shows a trash icon and calls [onRemove].
+  final VoidCallback? onRemove;
+  final String? removeLabel;
+
   @override
   Widget build(BuildContext context) {
-    Widget button(IconData icon, String label, int? next) {
-      final enabled = next != null && onChanged != null;
+    Widget button(IconData icon, String label, VoidCallback? onTap) {
+      final enabled = onTap != null && onChanged != null;
       final plus = icon == JIcons.plus;
       return Semantics(
         button: true,
@@ -34,7 +40,7 @@ class JStepper extends StatelessWidget {
         excludeSemantics: true,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: enabled ? () => onChanged!(next) : null,
+          onTap: enabled ? onTap : null,
           child: Container(
             width: 44,
             height: 44,
@@ -54,12 +60,17 @@ class JStepper extends StatelessWidget {
       );
     }
 
+    final removeAtMin = value <= min && onRemove != null;
     return Directionality(
       textDirection: TextDirection.ltr,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          button(JIcons.minus, decreaseLabel, value > min ? value - 1 : null),
+          button(
+            removeAtMin ? JIcons.trash : JIcons.minus,
+            removeAtMin ? (removeLabel ?? decreaseLabel) : decreaseLabel,
+            removeAtMin ? onRemove : (value > min ? () => onChanged!(value - 1) : null),
+          ),
           const SizedBox(width: JSpace.s12),
           SizedBox(
             width: 40,
@@ -70,7 +81,7 @@ class JStepper extends StatelessWidget {
             ),
           ),
           const SizedBox(width: JSpace.s12),
-          button(JIcons.plus, increaseLabel, value < max ? value + 1 : null),
+          button(JIcons.plus, increaseLabel, value < max ? () => onChanged!(value + 1) : null),
         ],
       ),
     );
