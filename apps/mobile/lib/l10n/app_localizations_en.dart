@@ -2116,6 +2116,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get freshnessVideo => 'Slaughter record video';
 
   @override
+  String get otpDevCodeTitle => 'Your verification code';
+
+  @override
+  String get otpDevCodeCopy => 'Copy';
+
+  @override
+  String get otpDevCodeCopied => 'Copied';
+
+  @override
+  String get otpDevCodeUse => 'Use this code';
+
+  @override
   String get cartClear => 'Empty cart';
 
   @override

@@ -3848,6 +3848,30 @@ abstract class AppLocalizations {
   /// **'مقطع توثيق الذبح'**
   String get freshnessVideo;
 
+  /// No description provided for @otpDevCodeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز التحقق'**
+  String get otpDevCodeTitle;
+
+  /// No description provided for @otpDevCodeCopy.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ'**
+  String get otpDevCodeCopy;
+
+  /// No description provided for @otpDevCodeCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم النسخ'**
+  String get otpDevCodeCopied;
+
+  /// No description provided for @otpDevCodeUse.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدام هذا الرمز'**
+  String get otpDevCodeUse;
+
   /// No description provided for @cartClear.
   ///
   /// In ar, this message translates to:

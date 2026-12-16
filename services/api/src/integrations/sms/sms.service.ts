@@ -44,6 +44,14 @@ export class SmsService {
         'SMS_PROVIDERS names no provider: list at least one (see .env.example)',
       );
     }
+    if (
+      config.deploymentEnv === 'production' &&
+      config.providers.includes('log')
+    ) {
+      this.logger.warn(
+        'OTP codes are returned to the client: anyone can log in with any phone number',
+      );
+    }
   }
 
   /** Sends one text to one number, trying each provider in order until one accepts it. */

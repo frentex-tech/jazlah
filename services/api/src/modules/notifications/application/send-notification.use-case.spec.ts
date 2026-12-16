@@ -14,6 +14,7 @@ function setup() {
     repo,
     new PushService(fake),
     new SmsService([sms], {
+      deploymentEnv: 'development',
       providers: ['log'],
       providerTimeoutMs: 100,
       twilio: {

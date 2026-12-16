@@ -11,6 +11,12 @@ Paths are relative to `services/api/`.
 - You make an architectural decision while working (a new shared building block, a new convention, a new dependency the user approved, a pattern the next module should copy): add a dated line under the right heading in the same change, update the rule file it affects, and update `.claude/ARCHITECTURE.md` if it changes the layout. A decision that lives only in a chat transcript will be made again, differently.
 - A decision listed here is changed only by the backend owner. If you think one is wrong, say so in your report.
 
+## Temporary: `SMS_PROVIDERS=log` in production with `devCode` (2026-12-15)
+
+- **Why:** Twilio is temporarily blocked during the Android APK release window. To avoid shipping a new APK once Twilio is unblocked, `SMS_PROVIDERS=log` is temporarily allowed when `DEPLOYMENT_ENV=production`.
+- **Behaviour:** Startup logs a loud `WARN` when `DEPLOYMENT_ENV=production` and `SMS_PROVIDERS` includes `log`. When the `log` provider handles a customer OTP request, the response includes optional `devCode` so the mobile app shows it in an in-app sheet. When `twilio` (or any real provider) handles the OTP, `devCode` is absent and the popup never appears.
+- **Switch-over:** Temporary only — as soon as Twilio works, set `SMS_PROVIDERS=twilio` (with `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_MESSAGING_SERVICE_SID`) and restart the API. No APK rebuild needed.
+
 ## FCM transactional push (NOT-API-1 PR2)
 
 - ASSUMPTION (NOT-API-1 PR2): Standard padded base64 of the downloaded service-account JSON is the single credential format for local and Render environments.

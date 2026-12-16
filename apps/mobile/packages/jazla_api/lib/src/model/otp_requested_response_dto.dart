@@ -21,6 +21,8 @@ class OtpRequestedResponseDto {
     required  this.expiresInSeconds,
 
     required  this.resendAfterSeconds,
+
+     this.devCode,
   });
 
       /// How long the code can be used from now, in seconds (300 by default; between 60 and 900). After that, verifying answers OTP_EXPIRED.
@@ -53,17 +55,32 @@ class OtpRequestedResponseDto {
 
 
 
+      /// Verification code returned only when the `log` SMS provider handled the request. Absent when a real SMS provider (such as Twilio) sent the message.
+  @JsonKey(
+    
+    name: r'devCode',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? devCode;
+
+
+
 
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is OtpRequestedResponseDto &&
       other.expiresInSeconds == expiresInSeconds &&
-      other.resendAfterSeconds == resendAfterSeconds;
+      other.resendAfterSeconds == resendAfterSeconds &&
+      other.devCode == devCode;
 
     @override
     int get hashCode =>
         expiresInSeconds.hashCode +
-        resendAfterSeconds.hashCode;
+        resendAfterSeconds.hashCode +
+        devCode.hashCode;
 
   factory OtpRequestedResponseDto.fromJson(Map<String, dynamic> json) => _$OtpRequestedResponseDtoFromJson(json);
 

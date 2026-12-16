@@ -4,4 +4,6 @@ export type OtpRequested = Readonly<{
   expiresInSeconds: number;
   /** How long the client waits before it may ask for another code. */
   resendAfterSeconds: number;
+  /** Present only when the `log` SMS provider handled the OTP; absent with real providers. */
+  devCode?: string;
 }>;

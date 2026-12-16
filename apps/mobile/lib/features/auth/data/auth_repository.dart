@@ -37,6 +37,7 @@ class ApiAuthRepository implements AuthRepository {
         phone: phone,
         resendAfter: Duration(seconds: res.data!.resendAfterSeconds.toInt()),
         codeLength: _codeLength,
+        devCode: res.data!.devCode,
       );
     } catch (e) {
       throw ApiError.from(e);
