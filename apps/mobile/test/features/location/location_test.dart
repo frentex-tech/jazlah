@@ -352,7 +352,7 @@ void main() {
   testWidgets('allowOutOfCoverage: GPS outside coverage stays on map instead of pushing out-of-coverage', (t) async {
     await t.pumpScreen(
       const MapPickerScreen(allowOutOfCoverage: true),
-      overrides: _o(MockDeviceLocation(point: const GeoPoint(23.2, 45.1))),
+      overrides: _o(MockDeviceLocation(position: const GeoPoint(23.2, 45.1))),
     );
     await t.pump(const Duration(seconds: 1));
     expect(find.text('route:/location/out-of-coverage'), findsNothing);
