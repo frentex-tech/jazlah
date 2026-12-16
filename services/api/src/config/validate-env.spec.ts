@@ -818,14 +818,20 @@ describe('validateEnv', () => {
         expect(message).not.toContain(invalid);
       },
     );
-    it('rejects duplicate Twilio and allows log fallback in production', () => {
+    it('rejects duplicate Twilio and a log fallback in production', () => {
       expect(
         problemsOf({ ...VALID, ...twilio, SMS_PROVIDERS: 'twilio,twilio' }),
       ).toContain('SMS_PROVIDERS: a provider is listed more than once');
+      for (const providers of ['twilio,log', 'log,twilio']) {
+        expect(
+          problemsOf({ ...PRODUCTION, ...twilio, SMS_PROVIDERS: providers }),
+        ).toContain(
+          'SMS_PROVIDERS: log returns OTP codes to the app: in production it may only be listed alone, never as a fallback behind a real provider',
+        );
+      }
       expect(
-        validateEnv({ ...PRODUCTION, ...twilio, SMS_PROVIDERS: 'twilio,log' })
-          .SMS_PROVIDERS,
-      ).toEqual(['twilio', 'log']);
+        validateEnv({ ...PRODUCTION, SMS_PROVIDERS: 'log' }).SMS_PROVIDERS,
+      ).toEqual(['log']);
     });
   });
 
