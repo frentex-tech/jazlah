@@ -6,6 +6,7 @@ import {
   type ComponentProps,
   type ReactNode,
 } from "react";
+import { formatNumber, sar } from "./format";
 type Busy = { loading?: boolean; disabled?: boolean };
 type Action = ComponentProps<"button"> & Busy;
 export function Spinner() {
@@ -14,6 +15,22 @@ export function Spinner() {
       aria-hidden
       className="inline-block size-s20 rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin"
     />
+  );
+}
+function ActionContent({ loading, children }: Box & { loading?: boolean }) {
+  return (
+    <>
+      <span className={loading ? "block opacity-0" : "block"}>{children}</span>
+      {loading && (
+        <span
+          data-spinner
+          aria-hidden
+          className="pointer-events-none absolute inset-0 grid place-items-center"
+        >
+          <Spinner />
+        </span>
+      )}
+    </>
   );
 }
 export function Button({
@@ -30,12 +47,11 @@ export function Button({
       disabled={disabled || loading}
       aria-busy={loading}
       className={
-        "min-h-touch min-w-touch disabled:cursor-not-allowed disabled:opacity-60 " +
+        "relative min-h-touch min-w-touch disabled:cursor-not-allowed disabled:opacity-60 " +
         className
       }
     >
-      {loading && <Spinner />}
-      {children}
+      <ActionContent loading={loading}>{children}</ActionContent>
     </button>
   );
 }
@@ -55,10 +71,13 @@ export function Link({
       href={disabled || loading ? undefined : props.href}
       aria-disabled={disabled || loading}
       aria-busy={loading}
-      className={"min-h-touch min-w-touch " + className}
+      className={
+        (loading ? "relative inline-block " : "") +
+        "min-h-touch min-w-touch " +
+        className
+      }
     >
-      {loading && <Spinner />}
-      {children}
+      {loading ? <ActionContent loading>{children}</ActionContent> : children}
     </a>
   );
 }
@@ -99,13 +118,20 @@ function frame(
     <div className="min-w-0 grow break-words">
       <label
         htmlFor={name}
-        className={choice ? "flex min-h-touch items-center gap-s12" : "block"}
+        className={
+          choice
+            ? "flex min-h-touch min-w-touch cursor-pointer items-center gap-s8"
+            : "block"
+        }
       >
-        {choice && control}
+        {choice && (
+          <span className="grid size-touch shrink-0 place-items-center">
+            {control}
+          </span>
+        )}
         <span className={labelHidden ? "sr-only" : "font-medium"}>{label}</span>
         {!choice && control}
       </label>
-      {loading && <Spinner />}
       {hint && <p id={name + "-hint"}>{hint}</p>}
       {error && (
         <p role="alert" className="text-danger" id={name + "-error"}>
@@ -172,7 +198,18 @@ export function CheckboxField(p: Input) {
   return frame(
     p,
     useId(),
-    (w) => <input {...split(p)} {...w} type="checkbox" />,
+    (w) => (
+      <input
+        {...split(p)}
+        {...w}
+        type="checkbox"
+        className={
+          p.role === "switch"
+            ? "relative h-s24 w-s40 cursor-pointer appearance-none rounded-pill bg-muted checked:bg-brand before:absolute before:top-s4 before:start-s4 before:size-s16 before:rounded-full before:bg-paper checked:before:start-s20 disabled:opacity-60"
+            : "size-s24 cursor-pointer accent-brand disabled:cursor-not-allowed"
+        }
+      />
+    ),
     true,
   );
 }
@@ -186,7 +223,12 @@ export function RadioCard(p: Input) {
         p,
         useId(),
         (w) => (
-          <input {...split(p)} {...w} type="radio" />
+          <input
+            {...split(p)}
+            {...w}
+            type="radio"
+            className="size-s24 cursor-pointer accent-brand disabled:cursor-not-allowed"
+          />
         ),
         true,
       )}
@@ -249,8 +291,12 @@ export function QuantityStepper(
           className={base + " min-w-0 text-center"}
           type="number"
           min={0}
-          value={p.value}
-          onChange={(e) => p.onChange(Math.max(0, Number(e.target.value)))}
+          lang="en"
+          dir="ltr"
+          value={formatNumber(p.value)}
+          onChange={(e) =>
+            p.onChange(Math.max(0, Math.trunc(Number(e.target.value))))
+          }
         />
         <IconButton
           label={p.plus}
@@ -261,7 +307,6 @@ export function QuantityStepper(
         </IconButton>
       </div>
       <div id={name + "-help"}>
-        {p.loading && <Spinner />}
         {p.hint}
         {p.error && (
           <p className="text-danger" role="alert">
@@ -292,19 +337,39 @@ export function Toast({ children }: Box) {
     </div>
   );
 }
-export function EmptyState({ children }: Box) {
+type Feedback = {
+  icon: ReactNode;
+  title: string;
+  description: string;
+  action?: ReactNode;
+  heading?: "h1" | "h2" | "h3";
+};
+function FeedbackPanel({
+  icon,
+  title,
+  description,
+  action,
+  heading: Heading = "h3",
+  error,
+}: Feedback & { error?: boolean }) {
   return (
-    <div role="status" className="py-s24 text-center">
-      {children}
+    <div className="mx-auto flex max-w-md flex-col items-center gap-s12 py-s24 text-center">
+      <span aria-hidden className={error ? "text-danger" : "text-brand"}>
+        {icon}
+      </span>
+      <div role={error ? "alert" : "status"}>
+        <Heading className="display text-web-2xl text-brand">{title}</Heading>
+        <p className="mt-s8 text-ink-2">{description}</p>
+      </div>
+      {action}
     </div>
   );
 }
-export function ErrorState({ children }: Box) {
-  return (
-    <div role="alert" className="text-danger">
-      {children}
-    </div>
-  );
+export function EmptyState(props: Feedback) {
+  return <FeedbackPanel {...props} />;
+}
+export function ErrorState(props: Feedback) {
+  return <FeedbackPanel {...props} error />;
 }
 export function Skeleton() {
   return (
@@ -322,11 +387,8 @@ export function PriceTag({
   lang: "ar" | "en";
 }) {
   return (
-    <bdi>
-      {new Intl.NumberFormat(lang + "-SA", {
-        style: "currency",
-        currency: "SAR",
-      }).format(halalas / 100)}
+    <bdi dir={lang === "ar" ? "rtl" : "ltr"} className="whitespace-nowrap">
+      {sar(halalas, lang)}{" "}
     </bdi>
   );
 }
@@ -368,10 +430,13 @@ export function Dialog({ children, label, close, sheet, ...props }: Modal) {
         aria-label={label}
         ref={ref}
         className={
-          sheet ? "mb-0 w-full bg-paper p-s24" : "rounded-md bg-paper p-s24"
+          sheet
+            ? "mb-0 w-full max-w-md rounded-t-lg bg-paper p-s24 text-ink backdrop:bg-brand-deep/60"
+            : "w-4/5 max-w-md rounded-md bg-paper p-s24 text-ink backdrop:bg-brand-deep/60"
         }
       >
-        {children}
+        <h2 className="display text-web-2xl text-brand">{label}</h2>
+        <div className="my-s16">{children}</div>
         <Button onClick={() => ref.current?.close()}>{close}</Button>
       </dialog>
     </>
@@ -401,7 +466,7 @@ export function Tabs({
             aria-selected={i === index}
             tabIndex={i === index ? 0 : -1}
             aria-controls={id + "panel"}
-            className="px-s12 aria-selected:underline"
+            className="rounded-sm px-s12 aria-selected:bg-sand aria-selected:font-bold"
             onClick={() => set(i)}
             onKeyDown={(e) => {
               if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) {

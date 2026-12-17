@@ -37,17 +37,6 @@ export const isAbort = (e: unknown) => e instanceof DOMException && e.name === '
 /** The text in the page's language; the Arabic one when the other is missing. */
 export const text = (t: { ar: string | null; en: string | null } | null | undefined, lang: Locale) => (t ? t[lang] || t.ar || '' : '');
 
-// Halalas (VAT included) as the dashboard and the app write amounts: «1,180 ر.س» / «SAR 1,180», halalas only when there are some.
-export function sar(halalas: number, lang: Locale) {
-  const v = (halalas / 100).toLocaleString('en-US', { minimumFractionDigits: halalas % 100 ? 2 : 0, maximumFractionDigits: 2 });
-  return lang === 'en' ? `SAR ${v}` : `${v} ر.س`;
-}
-
-export function weight(grams: number, units: { kg: string; g: string }) {
-  const n = (v: number) => v.toLocaleString('en-US', { maximumFractionDigits: 2 });
-  return grams >= 1000 ? `${n(grams / 1000)} ${units.kg}` : `${n(grams)} ${units.g}`;
-}
-
 /** The language link of the header keeps ?id=, ?category= and ?q=, so switching language stays on the same product. */
 export function keepQueryOnLangSwitch() {
   document.querySelectorAll<HTMLAnchorElement>('a[data-lang-switch]').forEach((a) => {

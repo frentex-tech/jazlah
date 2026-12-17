@@ -1,6 +1,7 @@
+import { formatNumber } from '@/shared/format';
 import { Link } from '@/shared/ui';
 import { Mark, LightMark } from '@/shared/icons';
-import { CONTACT_EMAIL, VENDOR_APPLY_URL, type Locale } from '@/site';
+import { CONTACT_EMAIL, VENDOR_APPLY_URL } from '@/site';
 import { home } from '@/content/home';
 import { langOf, jsonLd, pageMetadata, type LangParams } from '@/seo';
 import { Header } from '@/components/Header';
@@ -13,8 +14,6 @@ export async function generateMetadata({ params }: LangParams) {
   const lang = await langOf(params);
   return pageMetadata(lang, '', home[lang].meta.title, home[lang].meta.description);
 }
-
-const digits = (lang: Locale, n: number) => n.toLocaleString(lang === 'ar' ? 'ar-SA' : 'en-US');
 
 export default async function HomePage({ params }: LangParams) {
   const lang = await langOf(params);
@@ -121,7 +120,7 @@ export default async function HomePage({ params }: LangParams) {
                   {t.how.steps.map((s, i) => (
                     <li key={s.title} className="flex gap-s20 py-s20">
                       <span aria-hidden="true" className="display flex h-s40 w-s40 shrink-0 items-center justify-center rounded-full border-2 border-gold text-web-lg text-gold-text">
-                        {digits(lang, i + 1)}
+                        {formatNumber(i + 1)}
                       </span>
                       <div>
                         <h3 className="font-bold text-ink">{s.title}</h3>

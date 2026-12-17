@@ -3,7 +3,8 @@ import { Link } from '@/shared/ui';
 
 import { url, type Locale } from '@/site';
 import { products } from '@/content/products';
-import { sar, text, type Card } from '@/catalog';
+import { sar } from "@/shared/format";
+import { text, type Card } from '@/catalog';
 import { ProductImage } from './ProductImage';
 
 // One product in a grid: the photo under the site's arch, the name, the lowest price. The whole card is the link.

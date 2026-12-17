@@ -1,4 +1,5 @@
 'use client';
+import { formatNumber } from "@/shared/format";
 import { Button, TextField } from '@/shared/ui';
 import { Mark, MagnifyingGlassIcon } from '@/shared/icons';
 
@@ -135,7 +136,7 @@ export function ProductsBrowser({ lang }: { lang: Locale }) {
           </nav>
 
           <p className="sr-only" role="status">
-            {list === 'loading' ? t.loading : ready ? t.shown(String(list.items.length)) : ''}
+            {list === 'loading' ? t.loading : ready ? t.shown(formatNumber(list.items.length)) : ''}
           </p>
 
           <div className="mt-s32 md:mt-s48">

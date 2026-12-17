@@ -6,7 +6,10 @@ import customer from "../../../packages/config/customer.json";
 mkdirSync("src/shared/icons", { recursive: true });
 copyFileSync("../../packages/icons/index.ts", "src/shared/icons/index.ts");
 copyFileSync("../../packages/ui/index.tsx", "src/shared/ui.tsx");
-cpSync("../../packages/icons/generated","src/shared/icons/generated",{recursive:true});
+copyFileSync("../../packages/ui/format.ts", "src/shared/format.ts");
+cpSync("../../packages/icons/generated", "src/shared/icons/generated", {
+  recursive: true,
+});
 const values = [preset.theme.extend, customer, { colors: preset.theme.colors }];
 const lines = values.flatMap((group) =>
   Object.entries(group).flatMap(([key, entries]) =>

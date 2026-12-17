@@ -4,7 +4,8 @@ import { Button, Link } from '@/shared/ui';
 import { useCallback, useEffect, useState } from 'react';
 import { url, type Locale } from '@/site';
 import { products } from '@/content/products';
-import { NotFoundError, catalog, keepQueryOnLangSwitch, sar, text, weight, type Product } from '@/catalog';
+import { sar, weight, formatNumber } from "@/shared/format";
+import { NotFoundError, catalog, keepQueryOnLangSwitch, text, type Product } from '@/catalog';
 import { Diamond } from '@/components/Diamond';
 import { ProductImage } from './ProductImage';
 import { BUTTON, BUTTON_QUIET, StatePanel } from './StatePanel';
@@ -110,7 +111,7 @@ export function ProductView({ lang }: { lang: Locale }) {
                 <li key={img.url}>
                   <Button
                     type="button"
-                    aria-label={t.image(String(i + 1))}
+                    aria-label={t.image(formatNumber(i + 1))}
                     aria-current={i === shown}
                     onClick={() => setShown(i)}
                     className={`block h-s80 w-s64 overflow-hidden rounded-sm border-2 bg-sand ${i === shown ? 'border-brand' : 'border-transparent opacity-70 hover:opacity-100'}`}
