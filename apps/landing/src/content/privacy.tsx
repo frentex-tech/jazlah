@@ -20,6 +20,7 @@ export const privacy = {
         <ul>
           <li><strong>رقم الجوال:</strong> لإنشاء حسابك وتسجيل الدخول برمز تحقق يصلك برسالة نصية.</li>
           <li><strong>الاسم:</strong> لنخاطبك به ويظهر للتاجر والمندوب عند تجهيز طلبك وتوصيله.</li>
+          <li><strong>البريد الإلكتروني (اختياري):</strong> إذا أضفته في ملفك الشخصي، نستخدمه للتواصل معك بخصوص حسابك وطلباتك.</li>
           <li><strong>العناوين:</strong> عناوين التوصيل التي تحفظها، مع موقعها على الخريطة وأي تفاصيل تضيفها (مثل رقم المبنى أو علامة مميزة).</li>
           <li><strong>محتوى الطلبات:</strong> المنتجات التي تختارها، وخيارات التقطيع والتغليف، وملاحظاتك، وموعد التوصيل.</li>
           <li><strong>رسائلك لنا:</strong> ما ترسله لفريق الدعم عبر البريد أو داخل التطبيق.</li>
@@ -124,6 +125,7 @@ export const privacy = {
         <ul>
           <li><strong>Mobile number:</strong> to create your account and sign you in with a verification code sent by SMS.</li>
           <li><strong>Name:</strong> to address you, and shown to the vendor and courier who prepare and deliver your order.</li>
+          <li><strong>Email (optional):</strong> if you add it to your profile, we use it to contact you about your account and orders.</li>
           <li><strong>Addresses:</strong> the delivery addresses you save, with their map location and any details you add (such as a building number or landmark).</li>
           <li><strong>Order contents:</strong> the products you choose, cutting and packing options, your notes and the delivery day.</li>
           <li><strong>Your messages to us:</strong> what you send our support team by email or in the app.</li>
