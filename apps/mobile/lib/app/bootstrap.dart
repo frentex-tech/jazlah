@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:jazlah/app/app.dart';
@@ -12,6 +13,7 @@ import 'package:jazlah/features/notifications/presentation/notifications_provide
 
 Future<void> bootstrap(Flavor flavor) async {
   WidgetsFlutterBinding.ensureInitialized();
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   final env = Env(flavor, nativeMapsKey: await nativeMapsKeyReady())..validate();
   final prefs = await Prefs.load();
   if (!prefs.installed) {

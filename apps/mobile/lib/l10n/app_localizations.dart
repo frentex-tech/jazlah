@@ -1373,13 +1373,13 @@ abstract class AppLocalizations {
   /// No description provided for @locPermTitle.
   ///
   /// In ar, this message translates to:
-  /// **'السماح بالوصول إلى موقعك'**
+  /// **'تحديد موقع التوصيل'**
   String get locPermTitle;
 
   /// No description provided for @locPermBody.
   ///
   /// In ar, this message translates to:
-  /// **'نستخدم موقعك لنعرض لك المتاجر القريبة ونحدد عنوان التوصيل بدقة.'**
+  /// **'نستخدم موقعك لتحديد عنوان التوصيل بدقة والتأكد أنه داخل منطقة الخدمة.'**
   String get locPermBody;
 
   /// No description provided for @locPermManual.
@@ -1391,7 +1391,7 @@ abstract class AppLocalizations {
   /// No description provided for @locPermAllow.
   ///
   /// In ar, this message translates to:
-  /// **'السماح أثناء الاستخدام'**
+  /// **'متابعة'**
   String get locPermAllow;
 
   /// No description provided for @locPermDeniedTitle.

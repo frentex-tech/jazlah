@@ -661,16 +661,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locOutOfCoverageBanner => 'Sorry, we don\'t deliver to this location yet.';
 
   @override
-  String get locPermTitle => 'Allow access to your location';
+  String get locPermTitle => 'Set your delivery location';
 
   @override
-  String get locPermBody => 'We use your location to show nearby stores and set your delivery address precisely.';
+  String get locPermBody =>
+      'We use your location to set your delivery address precisely and check that it is inside the delivery area.';
 
   @override
   String get locPermManual => 'Enter the address manually';
 
   @override
-  String get locPermAllow => 'Allow while using the app';
+  String get locPermAllow => 'Continue';
 
   @override
   String get locPermDeniedTitle => 'Location access is off';
