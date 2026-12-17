@@ -1,6 +1,5 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { existsSync } from "node:fs";
 const category = { id: "1", name: { ar: "الأغنام", en: "Sheep" } };
 const product = {
   id: "demo",
@@ -38,7 +37,7 @@ for (const lang of ["ar", "en"] as const)
       "contact",
     ]) {
       const name = [lang, width, path.replace("/", "-") || "home"].join("-");
-      test(name, async ({ page }, info) => {
+      test(name, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
         await page.clock.setFixedTime(new Date("2026-12-17T08:00:00Z"));
         await page.route("**/v1/public/**", (route) => {
@@ -98,11 +97,13 @@ for (const lang of ["ar", "en"] as const)
         expect
           .soft(await page.evaluate(() => document.documentElement.scrollWidth))
           .toBeLessThanOrEqual(width);
-        if (
-          process.env.GITHUB_HEAD_REF !== "feature/471-web-foundation" ||
-          existsSync(info.snapshotPath(file))
-        )
+        if (process.env.INITIAL_VISUAL_REVIEW === "true") {
+          // The first PR produces candidates for review. Never update a reference in CI.
+          const repeat = await page.screenshot({fullPage: true, animations: "disabled"});
+          expect.soft(repeat.equals(shot), "stable rendering").toBe(true);
+        } else {
           expect.soft(shot).toMatchSnapshot(file, { maxDiffPixels: 0 });
+        }
         const { violations } = await new AxeBuilder({ page }).analyze();
         expect(
           violations.map((v) => [

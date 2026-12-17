@@ -225,6 +225,7 @@ export function QuantityStepper(
   return (
     <div>
       <label
+        id={name + "-label"}
         htmlFor={name}
         className={p.labelHidden ? "sr-only" : "font-medium"}
       >
@@ -240,6 +241,7 @@ export function QuantityStepper(
         </IconButton>
         <input
           id={name}
+          aria-labelledby={name + "-label"}
           disabled={disabled}
           aria-busy={p.loading}
           aria-invalid={!!p.error}
