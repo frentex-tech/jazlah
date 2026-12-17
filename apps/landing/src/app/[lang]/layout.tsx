@@ -4,6 +4,7 @@ import type { Viewport } from 'next';
 import { body, display } from '../fonts';
 import { LOCALES } from '@/site';
 import { langOf, type LangParams } from '@/seo';
+import { DataProvider } from '@/client';
 import '../globals.css';
 
 export const dynamicParams = false;
@@ -14,7 +15,7 @@ export default async function RootLayout({ children, params }: { children: React
   const lang = await langOf(params);
   return (
     <html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} className={`${body.variable} ${display.variable}`}>
-      <body>{children}</body>
+      <body><DataProvider>{children}</DataProvider></body>
     </html>
   );
 }

@@ -1,0 +1,223 @@
+import { isIP } from "node:net";
+import { NextResponse, type NextRequest } from "next/server";
+import createClient from "openapi-fetch";
+import type { paths, components } from "@jazlah/api-client";
+import { localPath, routes } from "@/routes";
+import { config } from "@/server/config";
+import { consume, create, read, rotate, valid } from "@/server/session";
+
+const cookie = "__Host-jazla_sid";
+function reply(data: unknown, status = 200, retry?: string | null) {
+  const headers = new Headers({ "Cache-Control": "no-store" });
+  if (retry) headers.set("Retry-After", retry);
+  return status === 204
+    ? new NextResponse(null, { status, headers })
+    : NextResponse.json(data, { status, headers });
+}
+function setCookie(response: NextResponse, id = "", maxAge = 0) {
+  response.cookies.set(cookie, id, {
+    httpOnly: true,
+    secure: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge,
+  });
+  return response;
+}
+const expired = () => setCookie(reply({ code: "SESSION_EXPIRED" }, 401));
+function failure(
+  response: Response,
+  error?: components["schemas"]["ErrorResponseDto"],
+) {
+  return reply(
+    { code: error?.code ?? "UPSTREAM_ERROR" },
+    response.status,
+    response.headers.get("Retry-After"),
+  );
+}
+async function handle(
+  req: NextRequest,
+  { params }: { params: Promise<{ parts: string[] }> },
+) {
+  try {
+    const { api, site } = config();
+    const method = req.method.toLowerCase();
+    const parts = (await params).parts;
+    if (parts.some((p) => !/^[a-zA-Z0-9_-]+$/.test(p)))
+      return reply({ code: "NOT_FOUND" }, 404);
+    const path = "/bff/" + parts.join("/");
+    const bootstrap = path === "/bff/session" && method === "get";
+    const match = (Object.keys(routes) as (keyof typeof routes)[]).find(
+      (k) =>
+        routes[k].some((m) => m === method) &&
+        new RegExp(
+          "^" + localPath(k).replace("{id}", "[a-fA-F0-9-]{36}") + "$",
+        ).test(path),
+    );
+    if (!bootstrap && !match) return reply({ code: "NOT_FOUND" }, 404);
+    if (
+      req.headers.get("host") !== new URL(site).host ||
+      (method !== "get" && req.headers.get("origin") !== site)
+    )
+      return reply({ code: "ORIGIN_REJECTED" }, 403);
+    const session = await read(req.cookies.get(cookie)?.value ?? "");
+    if (bootstrap) {
+      if (session)
+        return reply({ csrf: session.csrf, authenticated: !!session.tokens });
+      const guest = await create();
+      return setCookie(
+        reply({ csrf: guest.csrf, authenticated: false }),
+        guest.id,
+        guest.ttl,
+      );
+    }
+    if (!match) return reply({ code: "NOT_FOUND" }, 404);
+    const coverage = match.startsWith("/v1/public/coverage/");
+    if (!coverage && !session) return expired();
+    if (method !== "get" && req.headers.get("x-csrf-token") !== session?.csrf)
+      return reply({ code: "CSRF_REJECTED" }, 403);
+    const headers = new Headers();
+    const ip = req.headers.get("x-jazla-ip") ?? "";
+    if (isIP(ip)) headers.set("X-Forwarded-For", ip);
+    for (const name of ["accept-language", "idempotency-key"]) {
+      const value = req.headers.get(name);
+      if (value) headers.set(name, value);
+    }
+    const send = (input: Request) =>
+      fetch(input, {
+        cache: "no-store",
+        redirect: "error",
+        signal: AbortSignal.timeout(6000),
+      });
+    const client = createClient<paths>({ baseUrl: api, headers, fetch: send });
+    if (match === "/v1/public/auth/logout" && session) {
+      const last = await consume(session);
+      if (!last?.tokens) return setCookie(reply(null, 204));
+      try {
+        const { response, error } = await client.POST(match, {
+          body: { refreshToken: last.tokens.refreshToken },
+        });
+        return setCookie(
+          response.ok ? reply(null, 204) : failure(response, error),
+        );
+      } catch {
+        return setCookie(reply({ code: "LOGOUT_UNCONFIRMED" }, 502));
+      }
+    }
+    let body: string | undefined;
+    if (method !== "get" && req.body) {
+      body = (await req.text()) || undefined;
+      if (body) {
+        try {
+          JSON.parse(body);
+        } catch {
+          return reply({ code: "INVALID_JSON" }, 400);
+        }
+        headers.set("content-type", "application/json");
+      }
+    }
+    if (
+      match === "/v1/public/auth/otp/request" ||
+      match === "/v1/public/auth/otp/verify"
+    ) {
+      if (!session || session.tokens)
+        return reply({ code: "ALREADY_AUTHENTICATED" }, 409);
+      const input = JSON.parse(body ?? "{}");
+      if (typeof input?.phone !== "string")
+        return reply({ code: "VALIDATION_FAILED" }, 400);
+      const phone = input.phone;
+      if (match === "/v1/public/auth/otp/request") {
+        const { response, data, error } = await client.POST(match, {
+          body: { phone, audience: "customer" },
+        });
+        if (!data) return failure(response, error);
+        const { devCode, expiresInSeconds, resendAfterSeconds } = data;
+        return reply({ devCode, expiresInSeconds, resendAfterSeconds });
+      }
+      const { response, data, error } = await client.POST(match, {
+        body: {
+          phone,
+          audience: "customer",
+          code: input.code,
+          devicePlatform: "web",
+        },
+      });
+      if (!data) return failure(response, error);
+      if (!valid(data) || !(await consume(session))) return expired();
+      const next = await create(data);
+      return setCookie(
+        reply({
+          csrf: next.csrf,
+          principal: data.principal,
+          profileComplete: data.profileComplete,
+        }),
+        next.id,
+        next.ttl,
+      );
+    }
+    if (!coverage && !session?.tokens) return expired();
+    const url = new URL(
+      match.replace(
+        "{id}",
+        parts[localPath(match).split("/").indexOf("{id}") - 2] ?? "",
+      ),
+      api,
+    );
+    if (method === "get") url.search = req.nextUrl.search;
+    const call = (token?: string) => {
+      if (token) headers.set("Authorization", "Bearer " + token);
+      return send(new Request(url, { method: req.method, headers, body }));
+    };
+    let response = await call(
+      coverage ? undefined : session?.tokens?.accessToken,
+    );
+    if (response.status === 401 && session?.tokens && !coverage) {
+      const error = await response.json().catch(() => null);
+      if (error?.code !== "ACCESS_TOKEN_EXPIRED")
+        return failure(response, error);
+      let rotated;
+      try {
+        rotated = await rotate(session, async (refreshToken) => {
+          const result = await client.POST("/v1/public/auth/refresh", {
+            body: { refreshToken },
+          });
+          if (!result.data) throw failure(result.response, result.error);
+          return result.data;
+        });
+      } catch (e) {
+        if (e instanceof NextResponse && e.status === 429)
+          return setCookie(
+            reply(
+              { code: "SESSION_EXPIRED" },
+              429,
+              e.headers.get("Retry-After"),
+            ),
+          );
+        return expired();
+      }
+      if (!rotated?.tokens) return expired();
+      response = await call(rotated.tokens.accessToken);
+      return setCookie(
+        await resultResponse(response),
+        session.id,
+        rotated.tokens.refreshTokenExpiresInSeconds,
+      );
+    }
+    return await resultResponse(response);
+  } catch {
+    return reply({ code: "UPSTREAM_UNAVAILABLE" }, 502);
+  }
+}
+async function resultResponse(response: Response) {
+  if (response.status === 204) return reply(null, 204);
+  const data = await response.json().catch(() => null);
+  return response.ok ? reply(data, response.status) : failure(response, data);
+}
+export {
+  handle as GET,
+  handle as POST,
+  handle as PATCH,
+  handle as PUT,
+  handle as DELETE,
+  handle as HEAD,
+};

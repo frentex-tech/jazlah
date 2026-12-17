@@ -1,0 +1,41 @@
+import type { paths } from "@jazlah/api-client";
+type Contract = {
+  [P in keyof paths]: Exclude<
+    {
+      [M in keyof paths[P]]: paths[P][M] extends { responses: unknown }
+        ? M
+        : never;
+    }[keyof paths[P]],
+    undefined
+  >;
+};
+export const routes = {
+  "/v1/public/auth/otp/request": ["post"],
+  "/v1/public/auth/otp/verify": ["post"],
+  "/v1/public/auth/logout": ["post"],
+  "/v1/public/coverage/check": ["get"],
+  "/v1/public/coverage/cities": ["get"],
+  "/v1/customer/me": ["get"],
+  "/v1/customer/profile": ["patch"],
+  "/v1/customer/profile/marketing-consent": ["put"],
+  "/v1/customer/addresses": ["get", "post"],
+  "/v1/customer/addresses/{id}": ["get", "patch", "delete"],
+  "/v1/customer/addresses/{id}/default": ["post"],
+  "/v1/customer/cart": ["get", "delete"],
+  "/v1/customer/cart/items": ["post"],
+  "/v1/customer/cart/items/{id}": ["patch", "delete"],
+  "/v1/customer/cart/merge": ["post"],
+  "/v1/customer/cart/coupon": ["post", "delete"],
+  "/v1/customer/cart/fulfilment": ["patch"],
+  "/v1/customer/checkout/days": ["get"],
+  "/v1/customer/checkout/payment-methods": ["get"],
+  "/v1/customer/orders": ["get", "post"],
+  "/v1/customer/orders/{id}": ["get"],
+  "/v1/customer/orders/{id}/payments": ["post"],
+  "/v1/customer/notifications": ["get"],
+  "/v1/customer/notifications/unread-count": ["get"],
+  "/v1/customer/notifications/read-all": ["post"],
+  "/v1/customer/notifications/{id}/read": ["post"],
+} as const satisfies { [P in keyof Contract]?: readonly Contract[P][] };
+export const localPath = (path: keyof typeof routes) =>
+  path.replace(/^\/v1\/(public|customer)/, "/bff");

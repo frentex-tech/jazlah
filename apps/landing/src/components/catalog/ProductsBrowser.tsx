@@ -6,7 +6,7 @@ import { Mark, MagnifyingGlassIcon } from '@/shared/icons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Locale } from '@/site';
 import { products } from '@/content/products';
-import { catalog, isAbort, keepQueryOnLangSwitch, text, type Card, type Category, type Page } from '@/catalog';
+import { catalog, isAbort, keepQueryOnLangSwitch, text, type Card, type Category, type CardPage, type Categories } from '@/catalog';
 import { CardSkeletons, GRID, ProductCard } from './ProductCard';
 import { BUTTON, BUTTON_QUIET, StatePanel } from './StatePanel';
 
@@ -39,7 +39,7 @@ export function ProductsBrowser({ lang }: { lang: Locale }) {
     const named = UUID.test(category) || category === ALL ? category : text ? ALL : null;
     if (named !== null) setFilter({ category: named, q: text });
     // A category list that fails leaves the page usable: every product, and the search.
-    catalog<{ items: Category[] }>('/categories').then(
+    catalog<Categories>('/categories/').then(
       (c) => {
         setCategories(c.items);
         if (named === null) setFilter({ category: c.items[0]?.id ?? ALL, q: '' });
@@ -64,7 +64,7 @@ export function ProductsBrowser({ lang }: { lang: Locale }) {
     if (cursor === null) setList('loading');
     else setMore('loading');
     try {
-      const page = await catalog<Page<Card>>(`/products?${query}`, controller.signal);
+      const page = await catalog<CardPage>(`/products/?${query}`, controller.signal);
       setList({ items: [...previous, ...page.items], next: page.nextCursor });
       setMore('idle');
     } catch (e) {

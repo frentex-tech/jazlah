@@ -41,12 +41,12 @@ for (const lang of ["ar", "en"] as const)
       test(name, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
         await page.clock.setFixedTime(new Date("2026-12-17T08:00:00Z"));
-        await page.route("**/v1/public/**", (route) => {
+        await page.route("**/bff/catalog/**", (route) => {
           const url = new URL(route.request().url());
           return route.fulfill({
-            json: url.pathname.endsWith("/categories")
+            json: url.pathname.endsWith("/categories/")
               ? { items: [category] }
-              : url.pathname.endsWith("/demo")
+              : url.pathname.endsWith("/demo/")
                 ? product
                 : { items: [product], nextCursor: null },
           });

@@ -22,7 +22,7 @@ export function ProductView({ lang }: { lang: Locale }) {
     if (!id) return setProduct('gone');
     setProduct('loading');
     try {
-      setProduct(await catalog<Product>(`/products/${encodeURIComponent(id)}`));
+      setProduct(await catalog<Product>(`/products/${encodeURIComponent(id)}/`));
     } catch (e) {
       setProduct(e instanceof NotFoundError ? 'gone' : 'error');
     }

@@ -1,0 +1,75 @@
+name: landing-proof
+x-api-env: &api-env
+  NODE_ENV: test
+  PORT: 3000
+  DEPLOYMENT_ENV: development
+  QUEUE_WORKERS_ENABLED: 'false'
+  STORAGE_PROVIDER: disabled
+  AUTH_OTP_DELIVERY: local
+  SMS_PROVIDERS: log
+  REDIS_URL: redis://redis:6379
+  REDIS_KEY_PREFIX: proof
+  TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:?}
+  DATABASE_URL: postgresql://jazla:${POSTGRES_PASSWORD:?}@postgres:5432/jazla
+
+services:
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 2s
+      retries: 30
+  postgres:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_USER: jazla
+      POSTGRES_DB: jazla
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'jazla']
+      interval: 2s
+      retries: 30
+  migrate:
+    image: proof-api
+    build: ../../../../services/api
+    environment: *api-env
+    command: ['./node_modules/.bin/prisma', 'migrate', 'deploy']
+    depends_on:
+      postgres: { condition: service_healthy }
+  api:
+    image: proof-api
+    environment: *api-env
+    depends_on:
+      redis: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+  landing:
+    build:
+      context: ../../../..
+      dockerfile: deploy/production/landing.Dockerfile
+    environment:
+      SESSION_ENCRYPTION_KEY: ${SESSION_ENCRYPTION_KEY:?}
+      SITE_ORIGIN: https://shop.test
+      API_ORIGIN: http://api:3000
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      redis: { condition: service_healthy }
+  caddy:
+    image: caddy:2-alpine
+    networks: [default, clients]
+    volumes:
+      - ${PROOF_CADDYFILE:?}:/etc/caddy/Caddyfile:ro
+    environment:
+      API_HOST: api.test
+      DASHBOARD_HOST: dashboard.test
+      MEDIA_HOST: media.test
+      SITE_HOST: shop.test
+    depends_on:
+      api: { condition: service_healthy }
+      landing: { condition: service_healthy }
+  first: &client
+    image: curlimages/curl:8.12.1
+    networks: [clients]
+    entrypoint: ['sleep', '1800']
+  second: *client
+networks:
+  clients: { internal: true }
