@@ -16,7 +16,7 @@ export class PrismaPaymentRepository implements PaymentRepository {
   async create(
     payment: Pick<
       PaymentAttempt,
-      'orderId' | 'provider' | 'method' | 'amount' | 'createdAt'
+      'orderId' | 'provider' | 'method' | 'amount' | 'createdAt' | 'webLocale'
     >,
     idempotencyKey: string,
   ): Promise<PaymentAttempt> {
@@ -25,6 +25,7 @@ export class PrismaPaymentRepository implements PaymentRepository {
         data: {
           orderId: payment.orderId,
           provider: payment.provider,
+          webLocale: payment.webLocale ?? null,
           method: payment.method,
           amountHalalas: BigInt(payment.amount.halalas),
           createdAt: payment.createdAt,

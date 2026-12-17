@@ -706,3 +706,16 @@ Built by the coordinating session on the project owner's word of 2026-11-29 (Ker
 - Written by `PrismaPaymentRepository.move`, so it shares the transaction of the status change, as delivery writes `shipment_cash_collections` on delivered. Unique `(payment_id, kind)` with `ON CONFLICT DO NOTHING`: a replayed webhook or a resumed refund cannot write twice and cannot abort the transaction. The move is already a conditional update, so a second capture or refund fails before the insert.
 - ASSUMPTION: the finance module (`modules.md`, Finance) is blocked on the open business questions, so payments owns this table until finance exists; finance will read it then. COD money stays in delivery's `shipment_cash_collections` (DLV-API-1). Refunds are full only (PR 1), so a refund entry carries the attempt amount; partial refunds (#92) need one entry per refund record.
 - With the ledger in place, environment validation accepts `PAYMENT_PROVIDER=geidea` in production. Fake stays refused there.
+
+## 2026-12-17 — Browser checkout (#472)
+
+Order placement and payment retry accept optional `channel` and `locale`. Omission or `app` preserves the WebView URL. For hosted `web` payments configure WEB_PUBLIC_BASE_URL as the canonical HTTPS storefront origin. Missing configuration rejects the request before order or retry writes. COD and wallet need no origin. Keep the same channel and locale on retries of an existing intent. A nullable payments.web_locale records the binding (null for app). Incompatible live attempts return PAYMENT_IN_PROGRESS. The provider binds its return destination when the intent opens.
+
+GET and POST to the payment return with the extra `/web/{locale}` suffix send 303 to the configured origin at `/{locale}/checkout/result?orderId=…` (Arabic by default). Ignore provider fields. The result page checks ownership through the authenticated order detail endpoint and polls with a bound while pending. Only signed callbacks and provider reconciliation establish payment state.
+
+### Customer BFF
+
+- POST under `/v1/public/auth`. Send phone and audience `customer` to `otp/request`. Repeat both with code and devicePlatform `web` at `otp/verify`. Never expose development codes in production.
+- Hold JSON tokens server-side behind an opaque Secure, HttpOnly, SameSite=Lax host cookie. Protect mutations with Origin and CSRF checks. Send `Authorization: Bearer <accessToken>` on customer API calls, preserving language and idempotency headers. Server-to-server REST needs no browser CORS change.
+- POST `{refreshToken}` to `refresh` once across tabs and BFF instances per session. Atomically replace both tokens. Reuse can revoke the session. POST the current refresh token to `logout`, then clear BFF state and cookie. Access tokens can live until expiry (default 15 minutes).
+- Restrict ingress to trusted proxies. Strip untrusted forwarding headers at the edge, build X-Forwarded-For from verified peers and set TRUST_PROXY_HOPS to the exact trusted hop count including the BFF. Express req.ip drives Redis limits. Defaults per minute are 600 before routing and 300 general per IP. OTP request and verify each allow 30 per IP per 10 minutes. Sends allow 3 per phone per 10 minutes and 10 per day with a 60-second resend delay. Codes last 300 seconds with five attempts. Honor 429 and server retry hints.

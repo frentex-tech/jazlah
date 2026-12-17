@@ -231,6 +231,8 @@ Class | Method | HTTP request | Description
 [*VendorProductsApi*](doc/VendorProductsApi.md) | [**vendorUpdateProductContent**](doc/VendorProductsApi.md#vendorupdateproductcontent) | **PUT** /v1/vendor/products/{id} | Replace a product’s content
 [*VendorProfileApi*](doc/VendorProfileApi.md) | [**vendorGetProfile**](doc/VendorProfileApi.md#vendorgetprofile) | **GET** /v1/vendor/profile | My store profile
 [*VendorProfileApi*](doc/VendorProfileApi.md) | [**vendorUpdateProfile**](doc/VendorProfileApi.md#vendorupdateprofile) | **PATCH** /v1/vendor/profile | Change my store profile
+[*WebhooksPaymentsApi*](doc/WebhooksPaymentsApi.md) | [**webhooksGetPaymentReturn**](doc/WebhooksPaymentsApi.md#webhooksgetpaymentreturn) | **GET** /v1/webhooks/payments/{provider}/return/{orderId}/web/{locale} | Return the browser to checkout
+[*WebhooksPaymentsApi*](doc/WebhooksPaymentsApi.md) | [**webhooksPostPaymentReturn**](doc/WebhooksPaymentsApi.md#webhookspostpaymentreturn) | **POST** /v1/webhooks/payments/{provider}/return/{orderId}/web/{locale} | Return the browser to checkout
 [*WebhooksPaymentsApi*](doc/WebhooksPaymentsApi.md) | [**webhooksReceivePaymentEvent**](doc/WebhooksPaymentsApi.md#webhooksreceivepaymentevent) | **POST** /v1/webhooks/payments/{provider} | A payment provider’s event
 
 

@@ -22,6 +22,7 @@ export class CheckoutPaymentResponseUseCase {
     attempt?: PaymentAttempt,
     knownStatus?: ProviderStatus | null,
     deferSession = false,
+    webLocale?: Language,
   ) {
     const payment =
       attempt ??
@@ -37,7 +38,7 @@ export class CheckoutPaymentResponseUseCase {
       createdAt: payment.createdAt,
       nextAction:
         order.status === 'pending_payment' && !deferSession
-          ? await this.sessions.execute(payment, lang, knownStatus)
+          ? await this.sessions.execute(payment, lang, knownStatus, webLocale)
           : null,
     };
   }

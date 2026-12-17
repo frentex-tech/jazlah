@@ -32,6 +32,12 @@ type Parameter = Readonly<{
 }>;
 
 type Response = Readonly<{
+  headers?: Readonly<
+    Record<
+      string,
+      { description?: string; schema?: { type?: string; format?: string } }
+    >
+  >;
   description?: string;
   content?: Readonly<Record<string, Readonly<{ schema?: Schema }>>>;
 }>;
@@ -71,6 +77,13 @@ const OPERATIONS: readonly Entry[] = Object.entries(DOCUMENT.paths).flatMap(
         operation,
       })),
 );
+
+const paymentReturnPath =
+  '/v1/webhooks/payments/{provider}/return/{orderId}/web/{locale}';
+const browserReturns = new Set([
+  'GET ' + paymentReturnPath,
+  'POST ' + paymentReturnPath,
+]);
 
 const ERROR_SCHEMA_REF = '#/components/schemas/ErrorResponseDto';
 const BEARER = [{ bearer: [] }];
@@ -155,16 +168,35 @@ describe('openapi.json', () => {
     ).toEqual([]);
   });
 
-  it('describes one success response per operation, with a schema unless it is 204', () => {
+  it('publishes both browser return methods', () => {
+    expect(OPERATIONS.map(({ where }) => where)).toEqual(
+      expect.arrayContaining([...browserReturns]),
+    );
+  });
+
+  it('describes one success per operation with a JSON schema, empty 204 or browser redirect', () => {
     expect(
-      OPERATIONS.filter(({ operation }) => {
+      OPERATIONS.filter(({ where, operation }) => {
         const successes = Object.entries(operation.responses).filter(
-          ([status]) => status.startsWith('2'),
+          ([status]) =>
+            status.startsWith('2') ||
+            (browserReturns.has(where) && status === '303'),
         );
         if (successes.length !== 1) {
           return true;
         }
         const [status, response] = successes[0];
+        if (browserReturns.has(where)) {
+          const location = response.headers?.Location;
+          return (
+            status !== '303' ||
+            !response.description?.trim() ||
+            response.content !== undefined ||
+            !location?.description?.trim() ||
+            location.schema?.type !== 'string' ||
+            location.schema.format !== 'uri'
+          );
+        }
         const schema = response.content?.['application/json']?.schema;
         return (
           !response.description?.trim() ||
@@ -178,7 +210,11 @@ describe('openapi.json', () => {
     expect(
       OPERATIONS.flatMap(({ where, operation }) =>
         Object.entries(operation.responses)
-          .filter(([status]) => !status.startsWith('2'))
+          .filter(
+            ([status]) =>
+              !status.startsWith('2') &&
+              !(browserReturns.has(where) && status === '303'),
+          )
           // Readiness answers 503 with its own report: a result, not an error.
           .filter(
             ([status]) =>

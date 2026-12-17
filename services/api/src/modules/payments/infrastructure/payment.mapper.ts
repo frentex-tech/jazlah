@@ -11,6 +11,9 @@ export function toPaymentAttempt(row: Payment): PaymentAttempt {
     amount: Money.of(Number(row.amountHalalas)),
     status: row.status,
     providerRef: row.providerRef,
+    ...(row.webLocale === 'ar' || row.webLocale === 'en'
+      ? { webLocale: row.webLocale }
+      : {}),
     redirectUrl: row.redirectUrl,
     createdAt: row.createdAt,
   };

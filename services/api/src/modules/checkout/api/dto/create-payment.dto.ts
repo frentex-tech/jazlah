@@ -4,6 +4,24 @@ import { PAYMENT_METHOD_NAMES } from '@modules/payments';
 
 /** Pays an unpaid order again, possibly with another method. */
 export class CreatePaymentDto {
+  @ApiPropertyOptional({
+    enum: ['app', 'web'],
+    example: 'web',
+    description: 'Hosted payment return channel. Omit for the app WebView.',
+  })
+  @IsOptional()
+  @IsIn(['app', 'web'])
+  channel?: 'app' | 'web';
+
+  @ApiPropertyOptional({
+    enum: ['ar', 'en'],
+    example: 'en',
+    description: 'Web result language. Defaults to Arabic.',
+  })
+  @IsOptional()
+  @IsIn(['ar', 'en'])
+  locale?: 'ar' | 'en';
+
   @ApiProperty({
     enum: PAYMENT_METHOD_NAMES,
     enumName: 'PaymentMethod',

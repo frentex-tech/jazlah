@@ -1181,3 +1181,22 @@ describe('AUTH_OTP_DELIVERY configuration', () => {
     );
   });
 });
+
+describe('web payment origin', () => {
+  it.each([
+    'http://shop.example',
+    'https://user@shop.example',
+    'https://shop.example/path',
+    'https://shop.example?next=x',
+    'https://shop.example#x',
+  ])('rejects %s', (WEB_PUBLIC_BASE_URL) => {
+    expect(() => validateEnv({ ...VALID, WEB_PUBLIC_BASE_URL })).toThrow();
+  });
+  it('allows an optional HTTPS origin', () => {
+    expect(validateEnv(VALID).WEB_PUBLIC_BASE_URL).toBeUndefined();
+    expect(
+      validateEnv({ ...VALID, WEB_PUBLIC_BASE_URL: 'https://shop.example' })
+        .WEB_PUBLIC_BASE_URL,
+    ).toBe('https://shop.example');
+  });
+});

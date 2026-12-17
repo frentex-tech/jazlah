@@ -10,6 +10,22 @@ PlaceOrderDto _$PlaceOrderDtoFromJson(Map<String, dynamic> json) =>
     $checkedCreate('PlaceOrderDto', json, ($checkedConvert) {
       $checkKeys(json, requiredKeys: const ['paymentMethod']);
       final val = PlaceOrderDto(
+        channel: $checkedConvert(
+          'channel',
+          (v) => $enumDecodeNullable(
+            _$PlaceOrderDtoChannelEnumEnumMap,
+            v,
+            unknownValue: PlaceOrderDtoChannelEnum.unknownDefaultOpenApi,
+          ),
+        ),
+        locale: $checkedConvert(
+          'locale',
+          (v) => $enumDecodeNullable(
+            _$PlaceOrderDtoLocaleEnumEnumMap,
+            v,
+            unknownValue: PlaceOrderDtoLocaleEnum.unknownDefaultOpenApi,
+          ),
+        ),
         paymentMethod: $checkedConvert(
           'paymentMethod',
           (v) => $enumDecode(
@@ -29,10 +45,24 @@ PlaceOrderDto _$PlaceOrderDtoFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$PlaceOrderDtoToJson(PlaceOrderDto instance) =>
     <String, dynamic>{
+      'channel': ?_$PlaceOrderDtoChannelEnumEnumMap[instance.channel],
+      'locale': ?_$PlaceOrderDtoLocaleEnumEnumMap[instance.locale],
       'paymentMethod': _$PaymentMethodEnumMap[instance.paymentMethod]!,
       'walletAmountHalalas': ?instance.walletAmountHalalas,
       'notes': ?instance.notes,
     };
+
+const _$PlaceOrderDtoChannelEnumEnumMap = {
+  PlaceOrderDtoChannelEnum.app: 'app',
+  PlaceOrderDtoChannelEnum.web: 'web',
+  PlaceOrderDtoChannelEnum.unknownDefaultOpenApi: 'unknown_default_open_api',
+};
+
+const _$PlaceOrderDtoLocaleEnumEnumMap = {
+  PlaceOrderDtoLocaleEnum.ar: 'ar',
+  PlaceOrderDtoLocaleEnum.en: 'en',
+  PlaceOrderDtoLocaleEnum.unknownDefaultOpenApi: 'unknown_default_open_api',
+};
 
 const _$PaymentMethodEnumMap = {
   PaymentMethod.mada: 'mada',

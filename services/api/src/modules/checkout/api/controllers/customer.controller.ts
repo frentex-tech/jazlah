@@ -1,4 +1,5 @@
 import {
+  Inject,
   Body,
   Controller,
   Get,
@@ -23,6 +24,9 @@ import { IdempotencyKey } from '@common/decorators/idempotency-key.decorator';
 import { CUSTOMER_AUTH_ERRORS } from '@common/decorators/customer-auth-errors.constants';
 import { IdParamDto } from '@common/dto/id-param.dto';
 import { ErrorCode } from '@common/errors/error-code.enum';
+import { AppError } from '@common/errors/app-error';
+import { paymentsConfig } from '@config/payments.config';
+import type { PaymentsConfig } from '@config/payments-config.type';
 import { resolveLanguage } from '@common/i18n/resolve-language';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import { RetryOrderPaymentUseCase, toOrderResponse } from '@modules/orders';
@@ -52,6 +56,7 @@ export class CustomerCheckoutController {
     private readonly listPaymentMethodsUseCase: ListPaymentMethodsUseCase,
     private readonly placeOrderUseCase: PlaceOrderUseCase,
     private readonly retryPayment: RetryOrderPaymentUseCase,
+    @Inject(paymentsConfig.KEY) private readonly config: PaymentsConfig,
     private readonly paymentResponse: CheckoutPaymentResponseUseCase,
   ) {}
 
@@ -155,6 +160,7 @@ export class CustomerCheckoutController {
     @Headers('accept-language') language: string | undefined,
     @Body() body: CreatePaymentDto,
   ): Promise<OrderWithPaymentResponseDto> {
+    const webLocale = this.webLocale(body);
     const { order, payment, knownStatus, deferSession } =
       await this.retryPayment.execute(
         user.userId,
@@ -170,6 +176,7 @@ export class CustomerCheckoutController {
         payment,
         knownStatus,
         deferSession,
+        webLocale,
       ),
     };
   }
@@ -229,6 +236,7 @@ export class CustomerCheckoutController {
     @Headers('accept-language') language: string | undefined,
     @Body() body: PlaceOrderDto,
   ): Promise<OrderWithPaymentResponseDto> {
+    const webLocale = this.webLocale(body);
     const order = await this.placeOrderUseCase.execute(
       user.userId,
       idempotencyKey,
@@ -237,7 +245,23 @@ export class CustomerCheckoutController {
     const payment = await this.paymentResponse.execute(
       order,
       resolveLanguage(language),
+      undefined,
+      undefined,
+      false,
+      webLocale,
     );
     return { order: toOrderResponse(order, 'customer', payment), payment };
+  }
+
+  private webLocale(body: CreatePaymentDto) {
+    if (
+      body.channel !== 'web' ||
+      body.paymentMethod === 'cod' ||
+      body.paymentMethod === 'wallet'
+    )
+      return undefined;
+    if (!this.config.webBaseUrl)
+      throw new AppError(ErrorCode.SERVICE_UNAVAILABLE);
+    return body.locale ?? 'ar';
   }
 }

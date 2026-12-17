@@ -6652,6 +6652,198 @@
         ]
       }
     },
+    "/v1/webhooks/payments/{provider}/return/{orderId}/web/{locale}": {
+      "get": {
+        "description": "Redirects to the configured localized result page. The customer must check the order through the authenticated API. Provider return fields are ignored.",
+        "operationId": "webhooksGetPaymentReturn",
+        "parameters": [
+          {
+            "name": "orderId",
+            "required": true,
+            "in": "path",
+            "description": "Order identifier for authenticated lookup.",
+            "schema": {
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": true,
+            "in": "path",
+            "description": "Storefront language. Falls back to Arabic.",
+            "schema": {
+              "example": "en",
+              "type": "string"
+            }
+          },
+          {
+            "name": "provider",
+            "required": true,
+            "in": "path",
+            "description": "Hosted payment provider.",
+            "schema": {
+              "example": "geidea",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "303": {
+            "headers": {
+              "Location": {
+                "description": "Localized checkout result URL.",
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            },
+            "description": "Continue to the storefront for authenticated order lookup."
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Return the browser to checkout",
+        "tags": [
+          "Webhooks payments"
+        ],
+        "security": []
+      },
+      "post": {
+        "description": "Redirects to the configured localized result page. The customer must check the order through the authenticated API. Provider return fields are ignored.",
+        "operationId": "webhooksPostPaymentReturn",
+        "parameters": [
+          {
+            "name": "orderId",
+            "required": true,
+            "in": "path",
+            "description": "Order identifier for authenticated lookup.",
+            "schema": {
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": true,
+            "in": "path",
+            "description": "Storefront language. Falls back to Arabic.",
+            "schema": {
+              "example": "en",
+              "type": "string"
+            }
+          },
+          {
+            "name": "provider",
+            "required": true,
+            "in": "path",
+            "description": "Hosted payment provider.",
+            "schema": {
+              "example": "geidea",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "303": {
+            "headers": {
+              "Location": {
+                "description": "Localized checkout result URL.",
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            },
+            "description": "Continue to the storefront for authenticated order lookup."
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Return the browser to checkout",
+        "tags": [
+          "Webhooks payments"
+        ],
+        "security": []
+      }
+    },
     "/v1/admin/vendors/{id}/capacity": {
       "get": {
         "description": "Admin dashboard, vendor screen, capacity tab: the vendor’s daily limits and every day of the booking horizon with its own limits and what is booked. NOT_FOUND for an unknown vendor.",
@@ -26299,6 +26491,24 @@
       "CreatePaymentDto": {
         "type": "object",
         "properties": {
+          "channel": {
+            "type": "string",
+            "enum": [
+              "app",
+              "web"
+            ],
+            "example": "web",
+            "description": "Hosted payment return channel. Omit for the app WebView."
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "ar",
+              "en"
+            ],
+            "example": "en",
+            "description": "Web result language. Defaults to Arabic."
+          },
           "paymentMethod": {
             "example": "mada",
             "description": "The method, from GET /v1/customer/checkout/payment-methods?orderId=.",
@@ -26435,6 +26645,24 @@
       "PlaceOrderDto": {
         "type": "object",
         "properties": {
+          "channel": {
+            "type": "string",
+            "enum": [
+              "app",
+              "web"
+            ],
+            "example": "web",
+            "description": "Hosted payment return channel. Omit for the app WebView."
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "ar",
+              "en"
+            ],
+            "example": "en",
+            "description": "Web result language. Defaults to Arabic."
+          },
           "paymentMethod": {
             "example": "mada",
             "description": "The method, from GET /v1/customer/checkout/payment-methods.",

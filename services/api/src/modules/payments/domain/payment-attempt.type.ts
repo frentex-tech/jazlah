@@ -8,6 +8,7 @@ export interface PaymentAttempt {
   amount: Money;
   status: 'initiated' | 'captured' | 'failed' | 'cancelled' | 'refunded';
   providerRef: string | null;
+  webLocale?: 'ar' | 'en';
   redirectUrl: string | null;
   createdAt: Date;
 }
