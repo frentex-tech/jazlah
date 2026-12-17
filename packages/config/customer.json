@@ -1,0 +1,84 @@
+{
+  "spacing": {
+    "touch": "44px",
+    "anchor": "96px",
+    "hair": "3px",
+    "art": "46rem",
+    "s30": "30px",
+    "s64": "64px",
+    "s56": "56px",
+    "s96": "96px",
+    "s80": "80px",
+    "s6": "6px",
+    "s36": "36px",
+    "s112": "112px",
+    "s28": "28px",
+    "masthead": "30rem",
+    "s160": "160px",
+    "s14": "14px",
+    "diamond": "0.7em",
+    "s88": "88px",
+    "header": "4.5rem",
+    "s52": "52px",
+    "s256": "256px",
+    "s10": "10px"
+  },
+  "fontSize": {
+    "reading": "1.0625rem",
+    "hero": "clamp(2.4rem,5.2vw,4rem)",
+    "quote": "1.75rem",
+    "caption-web": "0.95rem",
+    "city": "clamp(2.75rem,7vw,5.5rem)",
+    "web-sm": "14px",
+    "web-lg": "18px",
+    "web-4xl": "36px",
+    "web-5xl": "48px",
+    "web-xl": "20px",
+    "web-2xl": "24px",
+    "web-3xl": "30px",
+    "web-xs": "12px",
+    "web-base": "16px"
+  },
+  "borderRadius": {
+    "focus": "6px"
+  },
+  "opacity": {
+    "faint": "0.06",
+    "watermark": "0.07"
+  },
+  "gridTemplateColumns": {
+    "hero": "1.15fr 1fr",
+    "story": "1fr 1.25fr",
+    "livestock": "1.5fr 1fr",
+    "steps": "1fr 1.3fr",
+    "cutting": "1.6fr 1fr",
+    "detail": "1fr 1.15fr",
+    "footer": "1.4fr 2fr"
+  },
+  "lineHeight": {
+    "hero": "1.2",
+    "heading": "1.25", "reading": "1.75"
+  },
+  "aspectRatio": {
+    "portrait": "4/5",
+    "arch": "3/4",
+    "landscape": "4/3"
+  },
+  "maxWidth": {
+    "s62ch": "62ch",
+    "s60ch": "60ch",
+    "s70ch": "70ch",
+    "s52ch": "52ch"
+  },
+  "dropShadow": {
+    "slip": "0 24px 32px rgba(36,7,9,0.45)",
+    "sizes": "0 12px 20px rgba(42,18,21,0.12)"
+  },
+  "minHeight": {
+    "page": "60vh",
+    "store": "3.25rem"
+  },
+  "scale": {
+    "zoom": "1.04"
+  }
+}

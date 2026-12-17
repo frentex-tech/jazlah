@@ -1,3 +1,4 @@
+import { Mark } from '@/shared/icons';
 import type { ReactNode } from 'react';
 import type { Locale, PagePath } from '@/site';
 import { common } from '@/content/common';
@@ -22,7 +23,7 @@ export function LegalPage({
 }) {
   const t = common[lang];
   const date = updated
-    ? new Date(`${updated}T12:00:00Z`).toLocaleDateString(lang === 'ar' ? 'ar-SA-u-ca-gregory' : 'en-GB', {
+    ? new Date(`${updated}T12:00:00Z`).toLocaleDateString(lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-GB', {
         day: 'numeric',
         month: 'long',
         year: 'numeric',
@@ -33,18 +34,18 @@ export function LegalPage({
       <Header lang={lang} path={path} />
       <main id="main" className="on-light">
         <div className="relative overflow-hidden bg-brand-deep text-paper">
-          <img src="/images/mark-jazla.svg" alt="" aria-hidden="true" width={746} height={345} className="pointer-events-none absolute -end-20 -top-6 w-[30rem] max-w-none opacity-[0.07]" />
-          <div className="wrap relative py-14 md:py-20">
-            <h1 className="display text-4xl md:text-5xl">{title}</h1>
-            {intro && <p className="mt-4 max-w-2xl text-lg text-paper/80">{intro}</p>}
+          <Mark aria-hidden="true" width={746} height={345} className="pointer-events-none absolute -end-s80 -top-s24 h-auto w-masthead max-w-none opacity-watermark" />
+          <div className="wrap relative py-s56 md:py-s80">
+            <h1 className="display text-web-4xl md:text-web-5xl">{title}</h1>
+            {intro && <p className="mt-s16 max-w-2xl text-web-lg text-paper/80">{intro}</p>}
             {date && (
-              <p className="mt-5 text-sm text-gold-light">
+              <p className="mt-s20 text-web-sm text-gold-light">
                 {t.updated}: <time dateTime={updated}>{date}</time>
               </p>
             )}
           </div>
         </div>
-        <div className="wrap py-14 md:py-20">
+        <div className="wrap py-s56 md:py-s80">
           <article className="prose-legal">{children}</article>
         </div>
       </main>

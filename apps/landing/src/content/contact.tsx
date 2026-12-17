@@ -1,6 +1,7 @@
+import { Link } from '@/shared/ui';
 import { CONTACT_EMAIL, VENDOR_APPLY_URL, url } from '@/site';
 
-const mail = <a href={`mailto:${CONTACT_EMAIL}`} dir="ltr">{CONTACT_EMAIL}</a>;
+const mail = <Link href={`mailto:${CONTACT_EMAIL}`} dir="ltr">{CONTACT_EMAIL}</Link>;
 
 export const contact = {
   ar: {
@@ -22,13 +23,13 @@ export const contact = {
 
         <h2>التجار والملاحم</h2>
         <p>
-          تبي تعرض ذبايحك في جزلة؟ <a href={VENDOR_APPLY_URL}>قدّم طلب انضمام كتاجر</a> من لوحة التجار، وبنراجع طلبك ونرد عليك بالبريد.
+          تبي تعرض ذبايحك في جزلة؟ <Link href={VENDOR_APPLY_URL}>قدّم طلب انضمام كتاجر</Link> من لوحة التجار، وبنراجع طلبك ونرد عليك بالبريد.
         </p>
 
         <h2>حذف الحساب والخصوصية</h2>
         <p>
-          تقدر تحذف حسابك من التطبيق مباشرة، والخطوات في صفحة <a href={url('ar', 'delete-account/')}>حذف الحساب</a>. ولأي سؤال عن بياناتك اطلع على{' '}
-          <a href={url('ar', 'privacy/')}>سياسة الخصوصية</a>.
+          تقدر تحذف حسابك من التطبيق مباشرة، والخطوات في صفحة <Link href={url('ar', 'delete-account/')}>حذف الحساب</Link>. ولأي سؤال عن بياناتك اطلع على{' '}
+          <Link href={url('ar', 'privacy/')}>سياسة الخصوصية</Link>.
         </p>
 
         <h2>مناطق الخدمة</h2>
@@ -55,13 +56,13 @@ export const contact = {
 
         <h2>Vendors and butchers</h2>
         <p>
-          Want to sell your animals on Jazla? <a href={VENDOR_APPLY_URL}>Apply to join as a vendor</a> on the vendor dashboard, and we will review your application and reply by email.
+          Want to sell your animals on Jazla? <Link href={VENDOR_APPLY_URL}>Apply to join as a vendor</Link> on the vendor dashboard, and we will review your application and reply by email.
         </p>
 
         <h2>Account deletion and privacy</h2>
         <p>
-          You can delete your account directly in the app; the steps are on the <a href={url('en', 'delete-account/')}>Delete account</a> page. For questions about your data, see the{' '}
-          <a href={url('en', 'privacy/')}>Privacy policy</a>.
+          You can delete your account directly in the app; the steps are on the <Link href={url('en', 'delete-account/')}>Delete account</Link> page. For questions about your data, see the{' '}
+          <Link href={url('en', 'privacy/')}>Privacy policy</Link>.
         </p>
 
         <h2>Where we operate</h2>

@@ -14,6 +14,8 @@ const config: NextConfig = {
         ],
       }
     : { output: 'export' as const }),
+  devIndicators: false,
+  pageExtensions: dev || process.env.GALLERY_TEST === '1' ? ['tsx','ts','jsx'] : ['tsx','ts'],
   trailingSlash: true,
   reactStrictMode: true,
   poweredByHeader: false,

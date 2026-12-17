@@ -1,49 +1,41 @@
+@import './tokens.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   html {
-    scroll-behavior: smooth;
+    @apply motion-safe:scroll-smooth motion-reduce:scroll-auto;
     -webkit-text-size-adjust: 100%;
   }
   body {
     @apply bg-bg font-body text-ink antialiased;
-    font-size: 1.0625rem;
-    line-height: 1.75;
+    font-size: var(--jz-fontSize-reading);
+    line-height: var(--jz-lineHeight-reading);
   }
   :focus-visible {
-    outline: 3px solid theme('colors.gold-light');
-    outline-offset: 3px;
-    border-radius: 6px;
+    outline: var(--jz-spacing-hair) solid theme('colors.gold-light');
+    outline-offset: var(--jz-spacing-hair);
+    border-radius: var(--jz-borderRadius-focus);
   }
-  .on-light :focus-visible {
-    outline-color: theme('colors.ember');
+  .on-light :focus-visible,
+  input:focus-visible {
+    outline-color: var(--jz-colors-ember);
   }
   [id] {
-    scroll-margin-top: 6rem;
+    scroll-margin-top: var(--jz-spacing-anchor);
   }
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-    *,
-    *::before,
-    *::after {
-      animation: none !important;
-      transition: none !important;
-    }
-  }
+
 }
 
 @layer components {
   .wrap {
-    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+    @apply mx-auto w-full max-w-6xl px-s20 sm:px-s32;
   }
   .display {
     @apply font-display;
     font-weight: 700;
-    line-height: 1.25;
+    line-height: var(--jz-lineHeight-heading);
     text-wrap: balance;
   }
   /* The arch: the Hijazi doorway the photos sit in, the one shape the site repeats. */
@@ -69,24 +61,24 @@
     max-width: 70ch;
   }
   .prose-legal h2 {
-    @apply display mt-12 text-2xl text-brand;
+    @apply display mt-s48 text-web-2xl text-brand;
   }
   .prose-legal h3 {
-    @apply mt-8 text-lg font-bold text-ink;
+    @apply mt-s32 text-web-lg font-bold text-ink;
   }
   .prose-legal p,
   .prose-legal ul,
   .prose-legal ol {
-    @apply mt-4;
+    @apply mt-s16;
   }
   .prose-legal ul {
-    @apply list-disc ps-6;
+    @apply list-disc ps-s24;
   }
   .prose-legal ol {
-    @apply list-decimal ps-6;
+    @apply list-decimal ps-s24;
   }
   .prose-legal li {
-    @apply mt-2;
+    @apply mt-s8;
   }
   .prose-legal a {
     @apply font-medium text-ember underline underline-offset-4;

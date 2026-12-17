@@ -1,4 +1,5 @@
 'use client';
+import { LightMark } from '@/shared/icons';
 
 import { useState } from 'react';
 
@@ -10,7 +11,7 @@ export function ProductImage({ src, alt, className = '', eager = false }: { src:
     <img src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" onError={() => setBroken(src)} className={`h-full w-full object-cover ${className}`} />
   ) : (
     <span role="img" aria-label={alt} className="flex h-full w-full items-center justify-center bg-sand">
-      <img src="/images/mark-jazla-on-light.svg" alt="" aria-hidden="true" width={120} height={56} className="w-2/5 opacity-25" />
+      <LightMark aria-hidden="true" width={120} height={56} className="h-auto w-2/5 opacity-25" />
     </span>
   );
 }

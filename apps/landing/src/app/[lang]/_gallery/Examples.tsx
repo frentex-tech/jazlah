@@ -1,0 +1,256 @@
+"use client";
+import { useState } from "react";
+import * as UI from "@/shared/ui";
+import { weight } from "@/shared/format";
+import {
+  BasketIcon,
+  WarningCircleIcon,
+  MagnifyingGlassIcon,
+} from "@/shared/icons";
+import { gallery } from "@/content/gallery";
+import { products } from "@/content/products";
+import type { Locale } from "@/site";
+
+function Summary({ lang }: { lang: Locale }) {
+  const t = gallery[lang];
+  const [retry, setRetry] = useState(false);
+  const p = products[lang];
+  const measure = weight(12500, p);
+  return (
+    <>
+      <section data-example="feedback" className="my-s32">
+        <h2 className="mb-s16 text-web-2xl">{t.results}</h2>
+        <div className="grid gap-s20 md:grid-cols-2">
+          <UI.Card>
+            <UI.EmptyState
+              title={p.empty.title}
+              description={p.empty.body}
+              icon={<BasketIcon size={40} />}
+              action={
+                <UI.Link
+                  className="inline-flex items-center rounded-md bg-brand px-s16 text-paper"
+                  href={"/" + lang + "/products/"}
+                >
+                  {t.all}
+                </UI.Link>
+              }
+            />
+          </UI.Card>
+          <UI.Card>
+            {retry ? (
+              <UI.Toast>{t.loading}</UI.Toast>
+            ) : (
+              <UI.ErrorState
+                title={p.error.title}
+                description={p.error.body}
+                icon={<WarningCircleIcon size={40} />}
+                action={
+                  <UI.Button
+                    onClick={() => {
+                      setRetry(true);
+                      setTimeout(() => setRetry(false), 1500);
+                    }}
+                  >
+                    {p.error.retry}
+                  </UI.Button>
+                }
+              />
+            )}
+          </UI.Card>
+        </div>
+      </section>
+      <section data-example="summary" className="my-s32">
+        <h2 className="mb-s16 text-web-2xl">{t.review}</h2>
+        <UI.Card>
+          <div className="grid gap-s24 md:grid-cols-2">
+            <div className="space-y-s16">
+              <h3 className="text-web-xl font-bold">
+                {t.detail} <UI.Badge>{t.fresh}</UI.Badge>
+              </h3>
+              <UI.Tabs
+                label={t.tabs}
+                items={[
+                  {
+                    name: t.spec,
+                    content: (
+                      <p className="py-s12">
+                        {t.weight} · {measure}
+                      </p>
+                    ),
+                  },
+                  { name: t.prep, content: t.large },
+                ]}
+              />
+              <div className="flex flex-wrap justify-between gap-s8">
+                <span>{t.fee}</span>
+                <UI.PriceTag lang={lang} halalas={1250} />
+              </div>
+            </div>
+            <div className="space-y-s12">
+              <UI.Toast>{t.toast}</UI.Toast>
+              <h3 className="font-bold">{t.status}</h3>
+              <UI.StatusTimeline steps={t.steps} current={1} />
+            </div>
+          </div>
+          <div className="mt-s24 overflow-auto border-t border-line">
+            <UI.StickyActionBar>
+              <div className="flex items-center justify-between gap-s12">
+                <span>
+                  {t.total}{" "}
+                  <strong>
+                    <UI.PriceTag lang={lang} halalas={125000} />
+                  </strong>
+                </span>
+                <UI.Button>{t.next}</UI.Button>
+              </div>
+            </UI.StickyActionBar>
+          </div>
+        </UI.Card>
+      </section>
+    </>
+  );
+}
+
+export function Examples({ lang }: { lang: Locale }) {
+  const t = gallery[lang];
+  return (
+    <main className="wrap on-light py-s32">
+      <h1 className="display text-web-4xl">{t.title}</h1>
+      {t.states.map((title, i) => (
+        <section key={title} data-state={i} className="my-s32">
+          <h2 className="mb-s16 text-web-2xl">{title}</h2>
+          <Sample lang={lang} i={i} />
+        </section>
+      ))}
+      <Summary lang={lang} />
+    </main>
+  );
+}
+
+function Sample({ lang, i }: { lang: Locale; i: number }) {
+  const t = gallery[lang];
+  const invalid = i === 4,
+    empty = i === 5,
+    long = i === 6,
+    loading = i === 3,
+    disabled = i === 2;
+  const [value, set] = useState(invalid ? 3 : empty ? 0 : 2);
+  const busy = { disabled, loading };
+  const modal = { ...busy, close: t.close };
+  const filled = !empty && !invalid;
+  return (
+    <UI.Card>
+      <div className="space-y-s24">
+        <div className="flex flex-wrap items-center gap-s12" data-actions>
+          <UI.Button {...busy} data-focus={i === 1 ? "yes" : undefined}>
+            {t.next}
+          </UI.Button>
+          <UI.IconButton label={t.search} {...busy}>
+            <MagnifyingGlassIcon size={22} aria-hidden />
+          </UI.IconButton>
+          <UI.Dialog {...modal} label={t.dialog}>
+            <p>{t.detail}</p>
+            <p>
+              {t.weight} · {weight(12500, products[lang])}
+            </p>
+            <UI.PriceTag lang={lang} halalas={125000} />
+          </UI.Dialog>
+          <UI.Sheet {...modal} label={t.sheet}>
+            <UI.RadioGroup label={t.pack}>
+              <UI.RadioCard label={t.trays} name={"wrap" + i} defaultChecked />
+              <UI.RadioCard name={"wrap" + i} label={t.bags} />
+            </UI.RadioGroup>
+          </UI.Sheet>
+        </div>
+        {disabled && <p>{t.unavailable}</p>}
+        {loading && (
+          <div role="status" className="space-y-s8">
+            <p>{t.loading}</p>
+            <UI.Skeleton />
+          </div>
+        )}
+        <div className="grid grid-cols-1 items-start gap-s20 md:grid-cols-2 lg:grid-cols-3">
+          <UI.TextField
+            disabled={disabled}
+            label={t.name}
+            hint={t.nameHint}
+            placeholder={t.required}
+            defaultValue={filled ? t.person : ""}
+            error={invalid ? t.nameError : undefined}
+          />
+          <UI.PhoneField
+            disabled={disabled}
+            label={t.phone}
+            placeholder="05XXXXXXXX"
+            defaultValue={invalid ? "0512" : filled ? "0500000000" : ""}
+            error={invalid ? t.phoneError : undefined}
+          />
+          <UI.OtpField
+            disabled={disabled}
+            label={t.code}
+            placeholder="000000"
+            defaultValue={invalid ? "13" : filled ? "174298" : ""}
+            error={invalid ? t.codeError : undefined}
+          />
+          <UI.Select
+            {...busy}
+            label={t.district}
+            placeholder={loading ? t.fetch : t.pick}
+            defaultValue={filled && !loading ? "1" : ""}
+            error={invalid ? t.areaError : undefined}
+          >
+            {!loading && (
+              <>
+                <option value="1">{t.area}</option>
+                <option value="2">{t.other}</option>
+              </>
+            )}
+          </UI.Select>
+          <UI.Textarea
+            label={t.notes}
+            disabled={disabled}
+            rows={long ? 6 : 3}
+            placeholder={t.suggest}
+            defaultValue={long ? t.long : filled ? t.note : ""}
+          />
+          <UI.QuantityStepper
+            disabled={disabled}
+            label={t.quantity}
+            error={invalid && value > 2 ? t.limit : undefined}
+            value={value}
+            onChange={set}
+            minus={t.minus}
+            plus={t.plus}
+          />
+          <UI.RadioGroup
+            disabled={disabled}
+            label={t.cut}
+            error={invalid ? t.cutError : undefined}
+          >
+            <UI.RadioCard
+              label={t.small}
+              defaultChecked={filled}
+              name={"cut" + i}
+              value="small"
+            />
+            <UI.RadioCard label={t.large} name={"cut" + i} value="large" />
+          </UI.RadioGroup>
+          <div>
+            <p className="font-medium">{t.pack}</p>
+            <UI.CheckboxField
+              disabled={disabled}
+              label={long ? t.longOption : t.vacuum}
+              defaultChecked={filled}
+              error={invalid ? t.packError : undefined}
+            />
+          </div>
+          <UI.Switch
+            disabled={disabled}
+            label={t.notify}
+            defaultChecked={filled}
+          />
+        </div>
+      </div>
+    </UI.Card>
+  );
+}
