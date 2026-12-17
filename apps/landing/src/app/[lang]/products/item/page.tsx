@@ -15,7 +15,7 @@ export default async function ProductPage({ params }: LangParams) {
   return (
     <>
       <Header lang={lang} path="products/item/" />
-      <main id="main" className="on-light min-h-[60vh]">
+      <main id="main" className="on-light min-h-page">
         <ProductView lang={lang} />
       </main>
       <Footer lang={lang} />

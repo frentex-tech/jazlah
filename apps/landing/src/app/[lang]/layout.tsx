@@ -1,3 +1,4 @@
+import preset from '../../../../../packages/config/tailwind-preset';
 import type { ReactNode } from 'react';
 import type { Viewport } from 'next';
 import localFont from 'next/font/local';
@@ -23,7 +24,7 @@ const display = localFont({
 
 export const dynamicParams = false;
 export const generateStaticParams = () => LOCALES.map((lang) => ({ lang }));
-export const viewport: Viewport = { themeColor: '#240709', width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = { themeColor: (preset.theme.colors as Record<string,string>)['brand-deep'], width: 'device-width', initialScale: 1 };
 
 export default async function RootLayout({ children, params }: { children: ReactNode } & LangParams) {
   const lang = await langOf(params);

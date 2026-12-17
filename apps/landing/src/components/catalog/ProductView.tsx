@@ -1,4 +1,5 @@
 'use client';
+import { Button, Link } from '@/shared/ui';
 
 import { useCallback, useEffect, useState } from 'react';
 import { url, type Locale } from '@/site';
@@ -36,13 +37,13 @@ export function ProductView({ lang }: { lang: Locale }) {
   }, [name, lang]);
 
   const all = (
-    <a href={url(lang, 'products/')} className={BUTTON_QUIET}>
+    <Link href={url(lang, 'products/')} className={BUTTON_QUIET}>
       {t.gone.back}
-    </a>
+    </Link>
   );
   if (product === 'gone') {
     return (
-      <div className="wrap py-10">
+      <div className="wrap py-s40">
         <StatePanel page title={t.gone.title} body={t.gone.body}>
           {all}
         </StatePanel>
@@ -51,26 +52,26 @@ export function ProductView({ lang }: { lang: Locale }) {
   }
   if (product === 'error') {
     return (
-      <div className="wrap py-10">
+      <div className="wrap py-s40">
         <StatePanel page alert title={t.itemError.title} body={t.error.body}>
-          <button type="button" className={BUTTON} onClick={() => void load()}>
+          <Button type="button" className={BUTTON} onClick={() => void load()}>
             {t.error.retry}
-          </button>
+          </Button>
         </StatePanel>
       </div>
     );
   }
   if (product === 'loading') {
     return (
-      <div className="wrap grid animate-pulse gap-10 py-10 md:grid-cols-[1fr_1.15fr] md:gap-16 md:py-16" aria-busy="true">
+      <div className="wrap grid motion-safe:animate-pulse gap-s40 py-s40 md:grid-cols-detail md:gap-s64 md:py-s64" aria-busy="true">
         <p className="sr-only" role="status">
           {t.loading}
         </p>
-        <div className="arch mx-auto aspect-[4/5] w-full max-w-md bg-sand" />
+        <div className="arch mx-auto aspect-portrait w-full max-w-md bg-sand" />
         <div aria-hidden="true">
-          <div className="h-4 w-1/4 rounded-sm bg-sand" />
-          <div className="mt-5 h-10 w-3/4 rounded-sm bg-sand" />
-          <div className="mt-8 h-40 rounded-sm bg-sand" />
+          <div className="h-s16 w-1/4 rounded-sm bg-sand" />
+          <div className="mt-s20 h-s40 w-3/4 rounded-sm bg-sand" />
+          <div className="mt-s32 h-s160 rounded-sm bg-sand" />
         </div>
       </div>
     );
@@ -87,35 +88,35 @@ export function ProductView({ lang }: { lang: Locale }) {
   ].filter((o) => o.items.length > 0);
 
   return (
-    <div className="wrap py-10 md:py-16">
-      <nav aria-label={t.title} className="text-[0.95rem] text-muted">
-        <a href={url(lang, 'products/')} className="hover:text-ember hover:underline">
+    <div className="wrap py-s40 md:py-s64">
+      <nav aria-label={t.title} className="text-caption-web text-ink-2">
+        <Link href={url(lang, 'products/')} className="inline-flex items-center hover:text-ember hover:underline">
           {t.title}
-        </a>
-        <span aria-hidden="true" className="mx-2">/</span>
-        <a href={`${url(lang, 'products/')}?category=${product.category.id}`} className="hover:text-ember hover:underline">
+        </Link>
+        <span aria-hidden="true" className="mx-s8">/</span>
+        <Link href={`${url(lang, 'products/')}?category=${product.category.id}`} className="inline-flex items-center hover:text-ember hover:underline">
           {text(product.category.name, lang)}
-        </a>
+        </Link>
       </nav>
 
-      <div className="mt-8 grid items-start gap-10 md:grid-cols-[1fr_1.15fr] md:gap-16">
-        <div className="mx-auto w-full max-w-md md:sticky md:top-28">
-          <div className="arch aspect-[4/5] bg-sand">
+      <div className="mt-s32 grid items-start gap-s40 md:grid-cols-detail md:gap-s64">
+        <div className="mx-auto w-full max-w-md md:sticky md:top-s112">
+          <div className="arch aspect-portrait bg-sand">
             <ProductImage src={image} alt={name} eager className={product.isAvailable ? '' : 'opacity-60 grayscale'} />
           </div>
           {product.images.length > 1 && (
-            <ul aria-label={t.gallery} className="mt-4 flex flex-wrap gap-3">
+            <ul aria-label={t.gallery} className="mt-s16 flex flex-wrap gap-s12">
               {product.images.map((img, i) => (
                 <li key={img.url}>
-                  <button
+                  <Button
                     type="button"
                     aria-label={t.image(String(i + 1))}
                     aria-current={i === shown}
                     onClick={() => setShown(i)}
-                    className={`block h-20 w-16 overflow-hidden rounded-sm border-2 bg-sand ${i === shown ? 'border-brand' : 'border-transparent opacity-70 hover:opacity-100'}`}
+                    className={`block h-s80 w-s64 overflow-hidden rounded-sm border-2 bg-sand ${i === shown ? 'border-brand' : 'border-transparent opacity-70 hover:opacity-100'}`}
                   >
                     <ProductImage src={img.url} alt="" />
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>
@@ -123,38 +124,38 @@ export function ProductView({ lang }: { lang: Locale }) {
         </div>
 
         <div>
-          <h1 className="display text-4xl text-brand md:text-5xl">{name}</h1>
-          <p className="mt-4 flex flex-wrap items-center gap-3 text-ink-2">
+          <h1 className="display text-web-4xl text-brand md:text-web-5xl">{name}</h1>
+          <p className="mt-s16 flex flex-wrap items-center gap-s12 text-ink-2">
             {vendor && (
               <span>
                 {t.soldBy} <span className="font-medium text-ink">{vendor}</span>
               </span>
             )}
-            {!product.isAvailable && <span className="rounded-pill bg-sand px-3 py-1 text-sm font-medium text-ink">{t.unavailable}</span>}
+            {!product.isAvailable && <span className="rounded-pill bg-sand px-s12 py-s4 text-web-sm font-medium text-ink">{t.unavailable}</span>}
           </p>
-          {description && <p className="mt-6 max-w-[62ch] whitespace-pre-line text-lg text-ink-2">{description}</p>}
+          {description && <p className="mt-s24 max-w-s62ch whitespace-pre-line text-web-lg text-ink-2">{description}</p>}
 
           {/* The sizes on the order slip of the home page: what you would read on the butcher's ticket. */}
           {product.sizes.length > 0 && (
-            <section aria-labelledby="sizes-title" className="mt-10 max-w-xl drop-shadow-[0_12px_20px_rgba(42,18,21,0.12)]">
+            <section aria-labelledby="sizes-title" className="mt-s40 max-w-xl drop-shadow-sizes">
               <div className="perforated" />
-              <div className="bg-paper px-6 pb-3 pt-4 sm:px-8">
-                <h2 id="sizes-title" className="display border-b-2 border-dashed border-line pb-3 text-xl text-brand">
+              <div className="bg-paper px-s24 pb-s12 pt-s16 sm:px-s32">
+                <h2 id="sizes-title" className="display border-b-2 border-dashed border-line pb-s12 text-web-xl text-brand">
                   {t.sizes}
                 </h2>
                 <ul className="divide-y divide-dashed divide-line">
                   {product.sizes.map((s) => (
-                    <li key={s.id} className="flex items-baseline justify-between gap-4 py-4">
-                      <div className={s.isAvailable ? '' : 'text-muted'}>
+                    <li key={s.id} className="flex items-baseline justify-between gap-s16 py-s16">
+                      <div className={s.isAvailable ? '' : 'text-ink-2'}>
                         <p className="font-medium text-ink">{text(s.tag, lang) || (s.approxWeightGrams ? weight(s.approxWeightGrams, t) : name)}</p>
                         {s.approxWeightGrams !== null && text(s.tag, lang) && (
-                          <p className="text-sm text-muted">
+                          <p className="text-web-sm text-ink-2">
                             {weight(s.approxWeightGrams, t)} {t.approx}
                           </p>
                         )}
-                        {!s.isAvailable && <p className="text-sm text-muted">{t.unavailable}</p>}
+                        {!s.isAvailable && <p className="text-web-sm text-ink-2">{t.unavailable}</p>}
                       </div>
-                      <p className={`display shrink-0 text-2xl ${s.isAvailable ? 'text-brand' : 'text-muted line-through'}`}>{sar(s.priceHalalas, lang)}</p>
+                      <p className={`display shrink-0 text-web-2xl ${s.isAvailable ? 'text-brand' : 'text-ink-2 line-through'}`}>{sar(s.priceHalalas, lang)}</p>
                     </li>
                   ))}
                 </ul>
@@ -163,26 +164,26 @@ export function ProductView({ lang }: { lang: Locale }) {
             </section>
           )}
 
-          <div className="mt-10">
-            <a href={`${url(lang)}#download`} className={`${BUTTON} px-9 py-3.5 text-lg`}>
+          <div className="mt-s40">
+            <Link href={`${url(lang)}#download`} className={`${BUTTON} px-s36 py-s14 text-web-lg`}>
               {t.order}
-            </a>
-            <p className="mt-3 text-[0.95rem] text-muted">{t.orderNote}</p>
+            </Link>
+            <p className="mt-s12 text-caption-web text-ink-2">{t.orderNote}</p>
           </div>
 
           {options.length > 0 && (
-            <div className="mt-12 grid gap-10 border-t border-line pt-10 sm:grid-cols-2">
+            <div className="mt-s48 grid gap-s40 border-t border-line pt-s40 sm:grid-cols-2">
               {options.map((o) => (
                 <section key={o.title}>
-                  <h2 className="text-lg font-bold text-ink">{o.title}</h2>
-                  <ul className="mt-4 space-y-3">
+                  <h2 className="text-web-lg font-bold text-ink">{o.title}</h2>
+                  <ul className="mt-s16 space-y-s12">
                     {o.items.map((i) => (
-                      <li key={i.key} className="flex gap-3 text-ink-2">
+                      <li key={i.key} className="flex gap-s12 text-ink-2">
                         <Diamond />
                         <span>
                           {i.label}
                           {i.extra && (
-                            <span dir="ltr" className="ms-2 text-sm text-gold-text">
+                            <span dir="ltr" className="ms-s8 text-web-sm text-gold-text">
                               {i.extra}
                             </span>
                           )}

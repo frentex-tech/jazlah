@@ -1,7 +1,8 @@
+import { Link } from '@/shared/ui';
 import { CONTACT_EMAIL, url } from '@/site';
 
 // Draft for legal review. shortcut: no company legal name or CR number yet, add them to the intro once the client sends them.
-const mail = <a href={`mailto:${CONTACT_EMAIL}`} dir="ltr">{CONTACT_EMAIL}</a>;
+const mail = <Link href={`mailto:${CONTACT_EMAIL}`} dir="ltr">{CONTACT_EMAIL}</Link>;
 
 export const privacy = {
   ar: {
@@ -78,7 +79,7 @@ export const privacy = {
         <h2>٦. مدة الاحتفاظ بالبيانات</h2>
         <p>
           نحتفظ ببياناتك طوال فترة وجود حسابك. عند حذف حسابك نحذف ملفك الشخصي وعناوينك ونفصل رقم جوالك عن الحساب، ونحتفظ فقط بسجلات المعاملات التي يلزمنا النظام بالاحتفاظ بها (مثل الفواتير) للمدة النظامية، ثم نحذفها أو نجعلها مجهولة الهوية.
-          تفاصيل الحذف في صفحة <a href={url('ar', 'delete-account/')}>حذف الحساب</a>.
+          تفاصيل الحذف في صفحة <Link href={url('ar', 'delete-account/')}>حذف الحساب</Link>.
         </p>
 
         <h2>٧. حماية البيانات</h2>
@@ -183,7 +184,7 @@ export const privacy = {
         <h2>6. How long we keep data</h2>
         <p>
           We keep your data for as long as your account exists. When you delete your account we delete your profile and addresses and detach your mobile number from the account, keeping only the transaction records the law requires (such as invoices) for the required period, after which we delete or anonymise them.
-          See <a href={url('en', 'delete-account/')}>Delete account</a> for details.
+          See <Link href={url('en', 'delete-account/')}>Delete account</Link> for details.
         </p>
 
         <h2>7. Security</h2>

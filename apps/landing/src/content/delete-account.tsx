@@ -1,3 +1,4 @@
+import { Link } from '@/shared/ui';
 import { CONTACT_EMAIL, url } from '@/site';
 
 // The account-deletion page Google Play links to. Matches the app flow (Account → Settings → Delete account) and the API's
@@ -25,7 +26,7 @@ export const deleteAccount = {
 
         <h2>عبر البريد الإلكتروني</h2>
         <p>
-          إذا ما تقدر تدخل التطبيق، أرسل لنا على <a href={mailAr} dir="ltr">{CONTACT_EMAIL}</a> بعنوان «طلب حذف حساب»، واكتب رقم الجوال المسجل في حسابك. بنتحقق إنك صاحب الرقم، ثم نحذف الحساب ونبلغك بالرد.
+          إذا ما تقدر تدخل التطبيق، أرسل لنا على <Link href={mailAr} dir="ltr">{CONTACT_EMAIL}</Link> بعنوان «طلب حذف حساب»، واكتب رقم الجوال المسجل في حسابك. بنتحقق إنك صاحب الرقم، ثم نحذف الحساب ونبلغك بالرد.
         </p>
 
         <h2>قبل الحذف</h2>
@@ -44,7 +45,7 @@ export const deleteAccount = {
         <h2>وش اللي نحتفظ فيه</h2>
         <p>
           طلباتك السابقة ما تعود تظهر ولا ترتبط بك. نحتفظ فقط بسجلات المعاملات التي يلزمنا النظام بالاحتفاظ بها، مثل الفواتير وبيانات الدفع (بدون بيانات بطاقتك)، للمدة النظامية ثم نحذفها. التفاصيل في{' '}
-          <a href={url('ar', 'privacy/')}>سياسة الخصوصية</a>.
+          <Link href={url('ar', 'privacy/')}>سياسة الخصوصية</Link>.
         </p>
       </>
     ),
@@ -68,7 +69,7 @@ export const deleteAccount = {
 
         <h2>By email</h2>
         <p>
-          If you cannot open the app, email <a href={mailEn} dir="ltr">{CONTACT_EMAIL}</a> with the subject “Account deletion request” and the mobile number registered on your account. We will check that the number is yours, delete the account and confirm by reply.
+          If you cannot open the app, email <Link href={mailEn} dir="ltr">{CONTACT_EMAIL}</Link> with the subject “Account deletion request” and the mobile number registered on your account. We will check that the number is yours, delete the account and confirm by reply.
         </p>
 
         <h2>Before you delete</h2>
@@ -87,7 +88,7 @@ export const deleteAccount = {
         <h2>What we keep</h2>
         <p>
           Your past orders no longer appear and are no longer linked to you. We keep only the transaction records the law requires, such as invoices and payment records (without your card details), for the required period, then delete them. See the{' '}
-          <a href={url('en', 'privacy/')}>Privacy policy</a> for details.
+          <Link href={url('en', 'privacy/')}>Privacy policy</Link> for details.
         </p>
       </>
     ),

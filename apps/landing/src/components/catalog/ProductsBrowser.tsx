@@ -1,4 +1,6 @@
 'use client';
+import { Button, TextField } from '@/shared/ui';
+import { Mark, MagnifyingGlassIcon } from '@/shared/icons';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Locale } from '@/site';
@@ -89,14 +91,14 @@ export function ProductsBrowser({ lang }: { lang: Locale }) {
     const on = filter?.category === id;
     return (
       <li key={id} className="shrink-0">
-        <button
+        <Button
           type="button"
           aria-pressed={on}
           onClick={() => setFilter((f) => (f ? { ...f, category: id } : f))}
-          className={`rounded-pill border px-5 py-2 text-[0.95rem] transition-colors ${on ? 'border-brand bg-brand font-medium text-paper' : 'border-line bg-paper text-ink-2 hover:border-brand hover:text-brand'}`}
+          className={`rounded-pill border px-s20 py-s8 text-caption-web motion-safe:transition-colors ${on ? 'border-brand bg-brand font-medium text-paper' : 'border-line bg-paper text-ink-2 hover:border-brand hover:text-brand'}`}
         >
           {label}
-        </button>
+        </Button>
       </li>
     );
   };
@@ -105,34 +107,28 @@ export function ProductsBrowser({ lang }: { lang: Locale }) {
   return (
     <>
       <div className="relative overflow-hidden bg-brand-deep text-paper">
-        <img src="/images/mark-jazla.svg" alt="" aria-hidden="true" width={746} height={345} className="pointer-events-none absolute -end-20 -top-6 w-[30rem] max-w-none opacity-[0.07]" />
-        <div className="wrap relative py-14 md:py-20">
-          <h1 className="display text-4xl md:text-5xl">{t.title}</h1>
-          <p className="mt-4 max-w-2xl text-lg text-paper/80">{t.lead}</p>
-          <label className="mt-8 flex h-14 max-w-xl items-center gap-3 rounded-pill bg-paper px-5 text-ink focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-[3px] focus-within:outline-gold-light">
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="shrink-0 text-muted">
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.5-3.5" />
-            </svg>
-            <span className="sr-only">{t.search}</span>
-            <input
+        <Mark aria-hidden="true" width={746} height={345} className="pointer-events-none absolute -end-s80 -top-s24 h-auto w-masthead max-w-none opacity-watermark" />
+        <div className="wrap relative py-s56 md:py-s80">
+          <h1 className="display text-web-4xl md:text-web-5xl">{t.title}</h1>
+          <p className="mt-s16 max-w-2xl text-web-lg text-paper/80">{t.lead}</p>
+          <div className="mt-s32 flex h-s56 max-w-xl items-center gap-s12 rounded-pill bg-paper px-s20 text-ink"><MagnifyingGlassIcon aria-hidden/><TextField label={t.search} labelHidden hiddenReason="Search icon and placeholder"
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t.search}
               maxLength={100}
               enterKeyHint="search"
-              className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:appearance-none"
+              className="min-w-0 w-full min-h-touch bg-transparent text-web-base placeholder:text-ink-2"
             />
-          </label>
+          </div>
         </div>
       </div>
 
       <div className="on-light">
-        <div className="wrap pb-24 pt-8 md:pt-10">
+        <div className="wrap pb-s96 pt-s32 md:pt-s40">
           <nav aria-label={t.categories}>
             {/* One row that scrolls sideways on a phone, to the edge of the screen. */}
-            <ul className="-mx-5 flex gap-2 overflow-x-auto px-5 py-2 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:mx-0 lg:flex-wrap lg:px-0 [&::-webkit-scrollbar]:hidden">
+            <ul className="-mx-s20 flex gap-s8 overflow-x-auto px-s20 py-s8 sm:-mx-s32 sm:px-s32 lg:mx-0 lg:flex-wrap lg:px-0">
               {categories.map((c) => chip(c.id, text(c.name, lang)))}
               {chip(ALL, t.all)}
             </ul>
@@ -142,19 +138,19 @@ export function ProductsBrowser({ lang }: { lang: Locale }) {
             {list === 'loading' ? t.loading : ready ? t.shown(String(list.items.length)) : ''}
           </p>
 
-          <div className="mt-8 md:mt-12">
+          <div className="mt-s32 md:mt-s48">
             {list === 'error' ? (
               <StatePanel alert title={t.error.title} body={t.error.body}>
-                <button type="button" className={BUTTON} onClick={() => filter && void load(filter, null, [])}>
+                <Button type="button" className={BUTTON} onClick={() => filter && void load(filter, null, [])}>
                   {t.error.retry}
-                </button>
+                </Button>
               </StatePanel>
             ) : ready && list.items.length === 0 ? (
               <StatePanel title={filtered ? t.empty.title : t.none.title} body={filtered ? t.empty.body : t.none.body}>
                 {filtered && (
-                  <button type="button" className={BUTTON_QUIET} onClick={clear}>
+                  <Button type="button" className={BUTTON_QUIET} onClick={clear}>
                     {t.empty.clear}
-                  </button>
+                  </Button>
                 )}
               </StatePanel>
             ) : (
@@ -163,7 +159,7 @@ export function ProductsBrowser({ lang }: { lang: Locale }) {
                   {ready ? (
                     list.items.map((p) => (
                       <li key={p.id}>
-                        <ProductCard lang={lang} product={p} />
+                        <ProductCard heading="h2" lang={lang} product={p} />
                       </li>
                     ))
                   ) : (
@@ -172,15 +168,15 @@ export function ProductsBrowser({ lang }: { lang: Locale }) {
                   {more === 'loading' && <CardSkeletons count={4} />}
                 </ul>
                 {ready && list.next !== null && more !== 'loading' && (
-                  <div className="mt-14 flex flex-col items-center gap-3">
+                  <div className="mt-s56 flex flex-col items-center gap-s12">
                     {more === 'error' && (
                       <p role="alert" className="text-danger">
                         {t.error.title}. {t.error.body}
                       </p>
                     )}
-                    <button type="button" className={BUTTON_QUIET} onClick={() => filter && void load(filter, list.next, list.items)}>
+                    <Button type="button" className={BUTTON_QUIET} onClick={() => filter && void load(filter, list.next, list.items)}>
                       {more === 'error' ? t.error.retry : t.more}
-                    </button>
+                    </Button>
                   </div>
                 )}
               </>

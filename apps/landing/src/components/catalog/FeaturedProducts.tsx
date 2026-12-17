@@ -1,4 +1,5 @@
 'use client';
+import { Link } from '@/shared/ui';
 
 import { useEffect, useState } from 'react';
 import { url, type Locale } from '@/site';
@@ -27,18 +28,18 @@ export function FeaturedProducts({ lang }: { lang: Locale }) {
   }, []);
   if (items === 'none') return null;
   return (
-    <section aria-labelledby="featured-title" className="py-20 md:py-28">
+    <section aria-labelledby="featured-title" className="py-s80 md:py-s112">
       <div className="wrap">
-        <div className="flex flex-wrap items-end justify-between gap-6">
+        <div className="flex flex-wrap items-end justify-between gap-s24">
           <div>
-            <h2 id="featured-title" className="display text-4xl text-brand md:text-5xl">{t.title}</h2>
-            <p className="mt-5 max-w-[60ch] text-lg text-ink-2">{t.lead}</p>
+            <h2 id="featured-title" className="display text-web-4xl text-brand md:text-web-5xl">{t.title}</h2>
+            <p className="mt-s20 max-w-s60ch text-web-lg text-ink-2">{t.lead}</p>
           </div>
-          <a href={url(lang, 'products/')} className={BUTTON_QUIET}>
+          <Link href={url(lang, 'products/')} className={BUTTON_QUIET}>
             {t.all}
-          </a>
+          </Link>
         </div>
-        <ul className={`mt-14 ${GRID}`} aria-busy={items === 'loading'}>
+        <ul className={`mt-s56 ${GRID}`} aria-busy={items === 'loading'}>
           {items === 'loading' ? (
             <CardSkeletons count={8} />
           ) : (

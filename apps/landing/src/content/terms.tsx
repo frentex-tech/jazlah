@@ -1,7 +1,8 @@
+import { Link } from '@/shared/ui';
 import { CONTACT_EMAIL, url } from '@/site';
 
 // Draft for legal review. shortcut: no company legal name or CR number yet, add them to section 1 once the client sends them.
-const mail = <a href={`mailto:${CONTACT_EMAIL}`} dir="ltr">{CONTACT_EMAIL}</a>;
+const mail = <Link href={`mailto:${CONTACT_EMAIL}`} dir="ltr">{CONTACT_EMAIL}</Link>;
 
 export const terms = {
   ar: {
@@ -13,7 +14,7 @@ export const terms = {
         <h2>١. القبول بالشروط</h2>
         <p>
           باستخدامك تطبيق جزلة أو موقع jazla-sa.com (ويُشار إليهما بـ«الخدمة») فأنت توافق على هذه الشروط وعلى{' '}
-          <a href={url('ar', 'privacy/')}>سياسة الخصوصية</a>. إذا ما توافق عليها فلا تستخدم الخدمة.
+          <Link href={url('ar', 'privacy/')}>سياسة الخصوصية</Link>. إذا ما توافق عليها فلا تستخدم الخدمة.
         </p>
 
         <h2>٢. طبيعة الخدمة</h2>
@@ -27,7 +28,7 @@ export const terms = {
           <li>تحتاج رقم جوال سعودي فعّال لإنشاء حساب، ويتم الدخول برمز تحقق يصلك برسالة نصية.</li>
           <li>يجب أن يكون عمرك ١٨ سنة فأكثر، وأن تكون البيانات التي تقدمها صحيحة ومحدّثة.</li>
           <li>أنت مسؤول عن كل ما يتم من خلال حسابك، فلا تشارك رمز التحقق مع أحد.</li>
-          <li>تقدر تحذف حسابك في أي وقت كما هو موضح في صفحة <a href={url('ar', 'delete-account/')}>حذف الحساب</a>.</li>
+          <li>تقدر تحذف حسابك في أي وقت كما هو موضح في صفحة <Link href={url('ar', 'delete-account/')}>حذف الحساب</Link>.</li>
         </ul>
 
         <h2>٤. المنتجات والأسعار</h2>
@@ -103,7 +104,7 @@ export const terms = {
         <h2>1. Accepting these terms</h2>
         <p>
           By using the Jazla app or the jazla-sa.com website (the “Service”) you agree to these terms and to our{' '}
-          <a href={url('en', 'privacy/')}>Privacy policy</a>. If you do not agree, do not use the Service.
+          <Link href={url('en', 'privacy/')}>Privacy policy</Link>. If you do not agree, do not use the Service.
         </p>
 
         <h2>2. What the Service is</h2>
@@ -117,7 +118,7 @@ export const terms = {
           <li>You need an active Saudi mobile number to create an account, and you sign in with a verification code sent by SMS.</li>
           <li>You must be 18 or older, and the information you give must be accurate and up to date.</li>
           <li>You are responsible for everything done through your account, so never share your verification code.</li>
-          <li>You can delete your account at any time as described on the <a href={url('en', 'delete-account/')}>Delete account</a> page.</li>
+          <li>You can delete your account at any time as described on the <Link href={url('en', 'delete-account/')}>Delete account</Link> page.</li>
         </ul>
 
         <h2>4. Products and prices</h2>

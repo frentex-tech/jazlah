@@ -1,3 +1,5 @@
+import { Link } from '@/shared/ui';
+import { Logo } from '@/shared/icons';
 import { CONTACT_EMAIL, VENDOR_APPLY_URL, url, type Locale } from '@/site';
 import { common } from '@/content/common';
 import { StoreButtons } from './StoreButtons';
@@ -31,25 +33,25 @@ export function Footer({ lang }: { lang: Locale }) {
   ];
   return (
     <footer className="bg-brand-deep text-paper/80">
-      <div className="wrap grid gap-12 py-16 md:grid-cols-[1.4fr_2fr]">
+      <div className="wrap grid gap-s48 py-s64 md:grid-cols-footer">
         <div className="max-w-sm">
-          <img src="/images/logo-jazla.svg" alt={t.siteName} width={88} height={87} className="h-[88px] w-auto" />
-          <p className="mt-6 text-[0.95rem]">{f.about}</p>
-          <p className="mt-3 text-[0.95rem] text-gold-light">{f.coverage}</p>
-          <div className="mt-6">
+          <Logo aria-label={t.siteName} role="img" width={88} height={87} className="h-s88 w-auto" />
+          <p className="mt-s24 text-caption-web">{f.about}</p>
+          <p className="mt-s12 text-caption-web text-gold-light">{f.coverage}</p>
+          <div className="mt-s24">
             <StoreButtons lang={lang} />
           </div>
         </div>
-        <div className="grid gap-10 sm:grid-cols-3">
+        <div className="grid gap-s40 sm:grid-cols-3">
           {columns.map((c) => (
             <nav key={c.title} aria-label={c.title}>
               <h2 className="font-medium text-gold-light">{c.title}</h2>
-              <ul className="mt-4 space-y-3 text-[0.95rem]">
+              <ul className="mt-s16 space-y-s12 text-caption-web">
                 {c.links.map((l) => (
                   <li key={l.href}>
-                    <a href={l.href} dir={'ltr' in l ? 'ltr' : undefined} className="hover:text-paper hover:underline">
+                    <Link href={l.href} dir={'ltr' in l ? 'ltr' : undefined} className="inline-flex items-center hover:text-paper hover:underline">
                       {l.label}
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -58,7 +60,7 @@ export function Footer({ lang }: { lang: Locale }) {
         </div>
       </div>
       <div className="border-t border-gold/15">
-        <p className="wrap flex flex-wrap justify-between gap-2 py-6 text-sm text-paper/65">
+        <p className="wrap flex flex-wrap justify-between gap-s8 py-s24 text-web-sm text-paper/65">
           <span>
             © {year} {t.siteName}. {f.rights}.
           </span>
