@@ -13,9 +13,6 @@
     font-size: var(--jz-fontSize-reading);
     line-height: var(--jz-lineHeight-reading);
   }
-  h1, h2, h3, h4, h5, h6 {
-    @apply font-display font-bold;
-  }
   :focus-visible {
     outline: var(--jz-spacing-hair) solid theme('colors.gold-light');
     outline-offset: var(--jz-spacing-hair);

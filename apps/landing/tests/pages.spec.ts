@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { theme, themes } from "../../../packages/config/themes";
 import AxeBuilder from "@axe-core/playwright";
 const category = { id: "1", name: { ar: "الأغنام", en: "Sheep" } };
 const product = {
@@ -88,6 +89,28 @@ for (const lang of ["ar", "en"] as const)
           await page.locator("[data-focus=yes]").focus();
           await page.evaluate(() => window.scrollTo(0, 0));
         }
+        if (theme.displayFont === themes.owner.displayFont) {
+          const unexpected = await page
+            .locator("h1,h2,h3,h4,h5,h6,.display")
+            .evaluateAll((nodes) => {
+              const display = getComputedStyle(document.documentElement)
+                .getPropertyValue("--font-display")
+                .split(",")[0]
+                .replace(/['"]/g, "")
+                .trim();
+              return nodes
+                .filter((node) => {
+                  const style = getComputedStyle(node);
+                  return (
+                    !display ||
+                    !style.fontFamily.includes(display) ||
+                    style.fontWeight !== "700"
+                  );
+                })
+                .map((node) => node.textContent);
+            });
+          expect.soft(unexpected, "display face and weight").toEqual([]);
+        }
         const file = name + ".png";
         const shot = await page.screenshot({
           path: "screens/" + file,
@@ -97,16 +120,8 @@ for (const lang of ["ar", "en"] as const)
         expect
           .soft(await page.evaluate(() => document.documentElement.scrollWidth))
           .toBeLessThanOrEqual(width);
-        if (process.env.INITIAL_VISUAL_REVIEW === "true") {
-          // The first PR produces candidates for review. Never update a reference in CI.
-          const repeat = await page.screenshot({
-            fullPage: true,
-            animations: "disabled",
-          });
-          expect.soft(repeat.equals(shot), "stable rendering").toBe(true);
-        } else {
-          expect.soft(shot).toMatchSnapshot(file, { maxDiffPixels: 0 });
-        }
+        // An array preserves the literal _gallery filename in the reference.
+        expect.soft(shot).toMatchSnapshot([file], { maxDiffPixels: 0 });
         const { violations } = await new AxeBuilder({ page }).analyze();
         expect(
           violations.map((v) => [
