@@ -31,7 +31,7 @@ jobs:
       - run: |
           pnpm build
           pnpm check:out
-          test -z "$(find out -iname '*gallery*')"
+          test -z "$(find out -iname '*gallery*' -o -iname '*_theme*')"
       - run: GALLERY_TEST=1 pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       # The initial screenshots are reviewed with the foundation PR. Subsequent
@@ -46,6 +46,15 @@ jobs:
       - run: pnpm test:visual
         env:
           INITIAL_VISUAL_REVIEW: ${{ github.event.pull_request.number == 473 }}
+      - name: Build owner comparison
+        run: |
+          python3 -m pip install Pillow==11.3.0
+          python3 scripts/compare.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: theme-options
+          path: apps/landing/theme-options
       - uses: actions/upload-artifact@v4
         if: always()
         with:

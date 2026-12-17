@@ -1,3 +1,4 @@
+import { defaults } from '../../../../../packages/config/themes';
 import preset from '../../../../../packages/config/tailwind-preset';
 import type { ReactNode } from 'react';
 import type { Viewport } from 'next';
@@ -22,6 +23,22 @@ const display = localFont({
   display: 'swap',
 });
 
+const plex = localFont({
+  src: [
+    { path: '../../fonts/IBMPlexSansArabic-Regular.ttf', weight: '400' },
+    { path: '../../fonts/IBMPlexSansArabic-Medium.ttf', weight: '500' },
+    { path: '../../fonts/IBMPlexSansArabic-Bold.ttf', weight: '700' },
+  ],
+  variable: '--font-plex',
+  preload: false,
+});
+const alexandria = localFont({
+  src: '../../fonts/Alexandria.ttf',
+  weight: '400 700',
+  variable: '--font-alexandria',
+  preload: false,
+});
+
 export const dynamicParams = false;
 export const generateStaticParams = () => LOCALES.map((lang) => ({ lang }));
 export const viewport: Viewport = { themeColor: (preset.theme.colors as Record<string,string>)['brand-deep'], width: 'device-width', initialScale: 1 };
@@ -29,7 +46,7 @@ export const viewport: Viewport = { themeColor: (preset.theme.colors as Record<s
 export default async function RootLayout({ children, params }: { children: ReactNode } & LangParams) {
   const lang = await langOf(params);
   return (
-    <html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} className={`${body.variable} ${display.variable}`}>
+    <html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} data-font={defaults.fontFamily} data-surface={defaults.surface} className={`${body.variable} ${display.variable} ${plex.variable} ${alexandria.variable}`}>
       <body>{children}</body>
     </html>
   );
