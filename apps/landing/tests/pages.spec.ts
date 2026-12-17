@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 const category = { id: "1", name: { ar: "الأغنام", en: "Sheep" } };
 const product = {
@@ -99,7 +99,10 @@ for (const lang of ["ar", "en"] as const)
           .toBeLessThanOrEqual(width);
         if (process.env.INITIAL_VISUAL_REVIEW === "true") {
           // The first PR produces candidates for review. Never update a reference in CI.
-          const repeat = await page.screenshot({fullPage: true, animations: "disabled"});
+          const repeat = await page.screenshot({
+            fullPage: true,
+            animations: "disabled",
+          });
           expect.soft(repeat.equals(shot), "stable rendering").toBe(true);
         } else {
           expect.soft(shot).toMatchSnapshot(file, { maxDiffPixels: 0 });
@@ -111,5 +114,77 @@ for (const lang of ["ar", "en"] as const)
             v.nodes.map((n) => [n.target, n.failureSummary]),
           ]),
         ).toEqual([]);
+        if (path === "_gallery") await inspectExamples(page, name);
       });
     }
+
+async function inspectExamples(page: Page, name: string) {
+  const state = (i: number) => page.locator('[data-state="' + i + '"]');
+  const actions = (i: number) => state(i).locator("[data-actions] > button");
+  const widths = async (i: number) =>
+    actions(i).evaluateAll((nodes) =>
+      nodes.map((node) => node.getBoundingClientRect().width),
+    );
+  expect(await widths(3)).toEqual(await widths(0));
+  await expect(page.locator("[data-spinner]")).toHaveCount(4);
+  for (const action of await actions(3).all()) {
+    await expect(action).toHaveAccessibleName(/.+/);
+    await expect(action).toHaveAttribute("aria-busy", "true");
+    await expect(action).toBeDisabled();
+    await expect(action.locator(":scope > span").first()).toHaveCSS(
+      "opacity",
+      "0",
+    );
+    const offset = await action.evaluate((el) => {
+      const a = el.getBoundingClientRect();
+      const b = el
+        .querySelector("[data-spinner] > span")!
+        .getBoundingClientRect();
+      return Math.max(
+        Math.abs(a.x + a.width / 2 - b.x - b.width / 2),
+        Math.abs(a.y + a.height / 2 - b.y - b.height / 2),
+      );
+    });
+    expect(offset).toBeLessThan(1);
+  }
+  const targets = state(0).locator(
+    'input[type="checkbox"]:visible,input[type="radio"]:visible',
+  );
+  await expect(targets).toHaveCount(4);
+  for (const input of await targets.all()) {
+    const hit = await input.evaluate((el) =>
+      el.closest("label")!.getBoundingClientRect().toJSON(),
+    );
+    expect(Math.min(hit.height, hit.width)).toBeGreaterThanOrEqual(44);
+    const box = await input.boundingBox();
+    expect(Math.min(box!.width, box!.height)).toBeGreaterThanOrEqual(24);
+  }
+  for (const [key, area] of [
+    ["choices", state(0)],
+    ["loading", state(3)],
+    ["invalid", state(4)],
+    ["feedback", page.locator('[data-example="feedback"]')],
+    ["summary", page.locator('[data-example="summary"]')],
+  ] as const) {
+    await area.screenshot({
+      path: "screens/" + name + "-" + key + ".png",
+      animations: "disabled",
+    });
+  }
+  for (const [i, key] of ["dialog", "sheet"].entries()) {
+    await state(0).evaluate((el) => el.scrollIntoView());
+    const trigger = actions(0).nth(i + 2);
+    await trigger.click();
+    const overlay = page.getByRole("dialog");
+    await expect(overlay).toBeVisible();
+    await page.screenshot({
+      path: "screens/" + name + "-" + key + ".png",
+      animations: "disabled",
+    });
+    const result = await new AxeBuilder({ page }).analyze();
+    expect.soft(result.violations.map((v) => v.id)).toEqual([]);
+    await page.keyboard.press("Escape");
+    await expect(overlay).toBeHidden();
+    await expect(trigger).toBeFocused();
+  }
+}
