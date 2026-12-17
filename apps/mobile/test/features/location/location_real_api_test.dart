@@ -63,7 +63,7 @@ void main() {
     final http = _server();
     await t.pumpScreen(const MapPickerScreen(), overrides: _o(http, _RefusingDevice()));
     await t.pump(const Duration(seconds: 1));
-    await t.tap(find.text('السماح أثناء الاستخدام'));
+    await t.tap(find.text('متابعة'));
     await t.pump(const Duration(seconds: 1));
     expect(find.text('إذن الموقع متوقف'), findsOneWidget);
     await t.tap(find.text('إدخال العنوان يدويًا'));

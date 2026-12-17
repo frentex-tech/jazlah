@@ -658,16 +658,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get locOutOfCoverageBanner => 'عذرًا، لا نوصّل إلى هذا الموقع حاليًا.';
 
   @override
-  String get locPermTitle => 'السماح بالوصول إلى موقعك';
+  String get locPermTitle => 'تحديد موقع التوصيل';
 
   @override
-  String get locPermBody => 'نستخدم موقعك لنعرض لك المتاجر القريبة ونحدد عنوان التوصيل بدقة.';
+  String get locPermBody => 'نستخدم موقعك لتحديد عنوان التوصيل بدقة والتأكد أنه داخل منطقة الخدمة.';
 
   @override
   String get locPermManual => 'إدخال العنوان يدويًا';
 
   @override
-  String get locPermAllow => 'السماح أثناء الاستخدام';
+  String get locPermAllow => 'متابعة';
 
   @override
   String get locPermDeniedTitle => 'إذن الموقع متوقف';

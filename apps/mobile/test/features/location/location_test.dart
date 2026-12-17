@@ -78,9 +78,9 @@ void main() {
   testWidgets('the app explains before asking; refusing falls back to manual selection', (t) async {
     await t.pumpScreen(const MapPickerScreen(), overrides: _o(_RefusingDevice()));
     await t.pump(const Duration(seconds: 1));
-    expect(find.text('السماح بالوصول إلى موقعك'), findsOneWidget);
+    expect(find.text('تحديد موقع التوصيل'), findsOneWidget);
 
-    await t.tap(find.text('السماح أثناء الاستخدام'));
+    await t.tap(find.text('متابعة'));
     await t.pump(const Duration(seconds: 1));
     expect(find.text('إذن الموقع متوقف'), findsOneWidget);
     expect(find.text('فتح الإعدادات'), findsOneWidget);
@@ -94,7 +94,7 @@ void main() {
   testWidgets('granting the permission moves the map to the current location', (t) async {
     await t.pumpScreen(const MapPickerScreen(), overrides: _o(MockDeviceLocation()));
     await t.pump(const Duration(seconds: 1));
-    await t.tap(find.text('السماح أثناء الاستخدام'));
+    await t.tap(find.text('متابعة'));
     await t.pump(const Duration(seconds: 2));
     expect(find.text('حي العزيزية، شارع عبدالله عريف'), findsOneWidget);
   });
