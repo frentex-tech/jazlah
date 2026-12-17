@@ -43,6 +43,14 @@ jobs:
           path: apps/landing/tests/reference
           sparse-checkout: screens
           persist-credentials: false
+      # Playwright sanitizes the underscore in snapshot arguments to a hyphen.
+      - name: Resolve approved gallery filenames without modifying reference pixels
+        if: github.event.pull_request.number != 473
+        run: |
+          cd tests/reference/screens
+          for file in *-_gallery.png; do
+            ln -s "$file" "${file/-_gallery/--gallery}"
+          done
       - run: pnpm test:visual
         env:
           INITIAL_VISUAL_REVIEW: ${{ github.event.pull_request.number == 473 }}
