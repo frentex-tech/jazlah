@@ -54,7 +54,7 @@
 		<true/>
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>JAZLA uses your location to show nearby stores and set your delivery address.</string>
+	<string>JAZLA uses your location to set your delivery address and check that it is inside the delivery area.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
