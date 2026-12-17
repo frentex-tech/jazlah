@@ -81,12 +81,15 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
     return Scaffold(
       body: Column(
         children: [
-          // A guest who chose to sign in can go back to browsing.
+          // A guest who chose to sign in goes back; anyone else (first start, after signing out) can still
+          // browse as a guest instead of signing in (App Review 5.1.1(v): no forced login to browse).
           AuthHero(
             height: 256,
             emblemSize: const Size(153, 150),
             showLanguage: true,
-            onBackOverlay: context.canPop() ? () => context.pop() : null,
+            onBackOverlay: context.canPop()
+                ? () => context.pop()
+                : () => ref.read(sessionProvider.notifier).continueAsGuest(),
           ),
           Expanded(
             child: PinnedBottomBody(

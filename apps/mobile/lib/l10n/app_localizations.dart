@@ -785,7 +785,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingBody3.
   ///
   /// In ar, this message translates to:
-  /// **'ولائم وعقائق وأضاحٍ وزيارات مزارع، ونطبخها لك إن أردت.'**
+  /// **'ذبائح كاملة للولائم والعقائق، تُذبح وتُجهَّز بالتقطيع والتغليف الذي تختاره.'**
   String get onboardingBody3;
 
   /// No description provided for @onboardingNext.

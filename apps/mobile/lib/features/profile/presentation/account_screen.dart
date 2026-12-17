@@ -83,8 +83,8 @@ class _AccountBody extends ConsumerWidget {
       children: [
         _ProfileCard(profile: p, onEdit: () => context.push(Routes.editProfile)),
         const SizedBox(height: JSpace.s16),
-        // shortcut: animals and listings (FED-MOB-1, #152) show "—" until their counters exist (API gap,
-        // not-built-yet.md); orders count the order list (ORD-MOB-2 #85; "—" without the orders route).
+        // Orders count the order list (ORD-MOB-2 #85; "—" without the orders route). The animals and
+        // listings counters (FED-MOB-1, #152) stay hidden until the API serves them.
         Row(
           children: [
             _Stat(
@@ -93,10 +93,6 @@ class _AccountBody extends ConsumerWidget {
             ),
             const SizedBox(width: 10),
             _Stat(value: ref.watch(addressesProvider).value?.length, label: l10n.statAddresses),
-            const SizedBox(width: 10),
-            _Stat(value: null, label: l10n.statAnimals),
-            const SizedBox(width: 10),
-            _Stat(value: null, label: l10n.statListings),
           ],
         ),
         const SizedBox(height: JSpace.s16),
@@ -104,7 +100,6 @@ class _AccountBody extends ConsumerWidget {
           items: [
             _MenuItem(icon: JIcons.receipt, label: l10n.menuOrders, onTap: () => context.go(Routes.orders)),
             _MenuItem(icon: JIcons.mapPin, label: l10n.menuAddresses, onTap: () => context.go(Routes.addresses)),
-            _MenuItem(icon: JIcons.camera, label: l10n.menuStories, onTap: () => context.push(Routes.stories)),
           ],
         ),
         const SizedBox(height: JSpace.s16),
@@ -129,7 +124,8 @@ class _AccountBody extends ConsumerWidget {
           items: [
             _MenuItem(icon: JIcons.info, label: l10n.menuTerms, onTap: () => openPage('terms')),
             _MenuItem(icon: JIcons.lockSimple, label: l10n.menuPrivacy, onTap: () => openPage('privacy')),
-            _MenuItem(icon: JIcons.trash, label: l10n.menuDeleteAccountInfo, onTap: () => openPage('delete-account')),
+            // Deletion happens in Settings; the public delete-account page is for people without the app.
+            _MenuItem(icon: JIcons.trash, label: l10n.menuDeleteAccountInfo, onTap: () => context.go(Routes.settings)),
           ],
         ),
         const SizedBox(height: JSpace.s16),

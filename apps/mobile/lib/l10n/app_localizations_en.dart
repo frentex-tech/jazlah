@@ -355,7 +355,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingTitle3 => 'Something for every occasion';
 
   @override
-  String get onboardingBody3 => 'Feasts, aqiqah, udhiyah and farm visits, and we\'ll cook it for you if you like.';
+  String get onboardingBody3 =>
+      'Whole sacrifices for feasts and aqiqah, slaughtered and prepared with the cutting and packaging you choose.';
 
   @override
   String get onboardingNext => 'Next';

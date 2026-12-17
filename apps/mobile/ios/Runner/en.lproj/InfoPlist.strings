@@ -1,1 +1,1 @@
-"NSLocationWhenInUseUsageDescription" = "JAZLA uses your location to show nearby stores and set your delivery address.";
+"NSLocationWhenInUseUsageDescription" = "JAZLA uses your location to set your delivery address and check that it is inside the delivery area.";

@@ -354,7 +354,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboardingTitle3 => 'لكل مناسبة ما يناسبها';
 
   @override
-  String get onboardingBody3 => 'ولائم وعقائق وأضاحٍ وزيارات مزارع، ونطبخها لك إن أردت.';
+  String get onboardingBody3 => 'ذبائح كاملة للولائم والعقائق، تُذبح وتُجهَّز بالتقطيع والتغليف الذي تختاره.';
 
   @override
   String get onboardingNext => 'التالي';
