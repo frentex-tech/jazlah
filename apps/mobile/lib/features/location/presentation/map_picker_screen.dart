@@ -442,13 +442,16 @@ class _MapPickerScreenState extends ConsumerState<MapPickerScreen> with WidgetsB
             style: JText.bodyM.copyWith(color: JColors.ink2),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: JSpace.s12),
-          JButton(
-            label: l10n.locPermManual,
-            variant: JButtonVariant.ghost,
-            expand: true,
-            onPressed: () => setState(() => _sheet = _Sheet.none),
-          ),
+          // App Store 5.1.1(iv): the sheet before the system prompt has no way to skip it; manual entry comes after.
+          if (_sheet != _Sheet.ask) ...[
+            const SizedBox(height: JSpace.s12),
+            JButton(
+              label: l10n.locPermManual,
+              variant: JButtonVariant.ghost,
+              expand: true,
+              onPressed: () => setState(() => _sheet = _Sheet.none),
+            ),
+          ],
           const SizedBox(height: JSpace.s16),
           JButton(
             label: primary,
