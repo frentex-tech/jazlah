@@ -35,21 +35,6 @@ jobs:
       - run: GALLERY_TEST=1 pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:visual
-      - uses: actions/checkout@v4
-        if: ${{ !cancelled() && github.event.pull_request.number == 473 }}
-        with:
-          ref: ${{ github.event.pull_request.base.sha }}
-          path: base
-          sparse-checkout: |
-            apps/landing
-            packages/config
-            docs/design
-      - name: Capture original landing pages with identical fixtures
-        if: ${{ !cancelled() && github.event.pull_request.number == 473 }}
-        run: |
-          pnpm --dir ../../base/apps/landing install --frozen-lockfile
-          pnpm --dir ../../base/apps/landing build
-          CAPTURE_BASE=1 pnpm test:visual --output=base-results
       - uses: actions/upload-artifact@v4
         if: always()
         with:

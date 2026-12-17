@@ -30,10 +30,10 @@ function Sample({ lang, i }: { lang: Locale; i: number }) {
     error: i === 4 ? t.error : undefined,
   };
   const text = { ...field, placeholder: t.placeholder };
-  const modal = { ...busy, label, close: t.close };
+  const modal = { ...busy, close: t.close };
   return (
     <UI.Card>
-      <div className="grid gap-s20 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-s24 md:grid-cols-2 lg:grid-cols-3">
         <div className="flex flex-wrap items-center gap-s8">
           <UI.Button {...busy} data-focus={i === 1 ? "yes" : undefined}>
             {i === 6 ? label : t.next}
@@ -49,12 +49,12 @@ function Sample({ lang, i }: { lang: Locale; i: number }) {
             {label}
           </UI.Link>
         </div>
-        <UI.TextField {...text} defaultValue={i === 5 ? "" : label} />
+        <UI.TextField {...text} defaultValue={i === 5 ? "" : t.label} />
         <UI.PhoneField {...text} />
         <UI.OtpField {...text} />
         <UI.Textarea {...text} />
         <UI.Select {...text}>
-          <option value="1">{label}</option>
+          <option value="1">{t.label}</option>
         </UI.Select>
         <UI.RadioGroup {...field}>
           <UI.RadioCard {...field} name={"radio" + i} />
@@ -64,14 +64,19 @@ function Sample({ lang, i }: { lang: Locale; i: number }) {
         <UI.Switch {...field} />
         <UI.QuantityStepper
           {...field}
+          label={t.quantity}
           value={value}
           onChange={set}
           minus={t.minus}
           plus={t.plus}
         />
-        <div className="flex flex-wrap gap-s8">
-          <UI.Dialog {...modal}>{t.hint}</UI.Dialog>
-          <UI.Sheet {...modal}>{t.hint}</UI.Sheet>
+        <div className="flex flex-wrap items-start gap-s8">
+          <UI.Dialog label={t.dialog} {...modal}>
+            {t.hint}
+          </UI.Dialog>
+          <UI.Sheet label={t.sheet} {...modal}>
+            {t.hint}
+          </UI.Sheet>
         </div>
         <UI.Toast>{label}</UI.Toast>
         <UI.Skeleton />
@@ -94,9 +99,11 @@ function Sample({ lang, i }: { lang: Locale; i: number }) {
           />
         </div>
       </div>
-      <UI.StickyActionBar>
-        <UI.Button {...busy}>{t.next}</UI.Button>
-      </UI.StickyActionBar>
+      <div className="mt-s24 overflow-auto">
+        <UI.StickyActionBar>
+          <UI.Button {...busy}>{t.next}</UI.Button>
+        </UI.StickyActionBar>
+      </div>
     </UI.Card>
   );
 }

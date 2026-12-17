@@ -1,7 +1,6 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { existsSync } from "node:fs";
-const before = process.env.CAPTURE_BASE === "1";
 const category = { id: "1", name: { ar: "الأغنام", en: "Sheep" } };
 const product = {
   id: "demo",
@@ -38,7 +37,6 @@ for (const lang of ["ar", "en"] as const)
       "delete-account",
       "contact",
     ]) {
-      if (before && (path === "_gallery" || ![375,1440].includes(width))) continue;
       const name = [lang, width, path.replace("/", "-") || "home"].join("-");
       test(name, async ({ page }, info) => {
         await page.setViewportSize({ width, height: 900 });
@@ -93,13 +91,17 @@ for (const lang of ["ar", "en"] as const)
         }
         const file = name + ".png";
         const shot = await page.screenshot({
-          path: (before ? "screens/before/" : "screens/") + file,
+          path: "screens/" + file,
           fullPage: true,
           animations: "disabled",
         });
-        if (before) return;
-        expect.soft(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-        if (process.env.GITHUB_HEAD_REF !== "feature/471-web-foundation" || existsSync(info.snapshotPath(file)))
+        expect
+          .soft(await page.evaluate(() => document.documentElement.scrollWidth))
+          .toBeLessThanOrEqual(width);
+        if (
+          process.env.GITHUB_HEAD_REF !== "feature/471-web-foundation" ||
+          existsSync(info.snapshotPath(file))
+        )
           expect.soft(shot).toMatchSnapshot(file, { maxDiffPixels: 0 });
         const { violations } = await new AxeBuilder({ page }).analyze();
         expect(

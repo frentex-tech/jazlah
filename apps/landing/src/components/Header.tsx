@@ -15,7 +15,7 @@ export function Header({ lang, path }: { lang: Locale; path: PagePath }) {
     { href: url(lang, 'contact/'), label: t.nav.contact },
   ];
   const switcher = (
-    <Link href={url(other, path)} data-lang-switch hrefLang={other} lang={other} aria-label={t.switchLang} className="inline-flex items-center rounded-pill border border-gold/50 px-s16 py-s6 text-web-sm text-gold-light hover:border-gold-light hover:text-paper">
+    <Link href={url(other, path)} data-lang-switch hrefLang={other} lang={other} title={t.switchLang} className="inline-flex items-center rounded-pill border border-gold/50 px-s16 py-s6 text-web-sm text-gold-light hover:border-gold-light hover:text-paper">
       {t.switchLabel}
     </Link>
   );

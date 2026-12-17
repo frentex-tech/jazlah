@@ -20,7 +20,7 @@ export function Button({
   loading,
   disabled,
   children,
-  className = "rounded-pill bg-brand px-s20 text-paper hover:bg-brand-deep",
+  className = "rounded-md bg-brand px-s16 py-s8 text-paper hover:bg-brand-deep",
   ...props
 }: Action) {
   return (
@@ -219,33 +219,54 @@ export function QuantityStepper(
     plus: string;
   },
 ) {
+  const id = useId();
+  const name = p.id ?? id;
   const disabled = p.loading || p.disabled;
   return (
-    <div className="flex items-end gap-s8">
-      <IconButton
-        label={p.minus}
-        disabled={disabled || p.value === 0}
-        onClick={() => p.onChange(p.value - 1)}
+    <div>
+      <label
+        htmlFor={name}
+        className={p.labelHidden ? "sr-only" : "font-medium"}
       >
-        −
-      </IconButton>
-      {frame(p, useId(), (w) => (
+        {p.label}
+      </label>
+      <div className="flex items-center gap-s8">
+        <IconButton
+          label={p.minus}
+          disabled={disabled || p.value === 0}
+          onClick={() => p.onChange(p.value - 1)}
+        >
+          −
+        </IconButton>
         <input
-          {...w}
-          className={base}
+          id={name}
+          disabled={disabled}
+          aria-busy={p.loading}
+          aria-invalid={!!p.error}
+          aria-describedby={p.hint || p.error ? name + "-help" : undefined}
+          className={base + " min-w-0 text-center"}
           type="number"
           min={0}
           value={p.value}
           onChange={(e) => p.onChange(Math.max(0, Number(e.target.value)))}
         />
-      ))}
-      <IconButton
-        label={p.plus}
-        disabled={disabled}
-        onClick={() => p.onChange(p.value + 1)}
-      >
-        +
-      </IconButton>
+        <IconButton
+          label={p.plus}
+          disabled={disabled}
+          onClick={() => p.onChange(p.value + 1)}
+        >
+          +
+        </IconButton>
+      </div>
+      <div id={name + "-help"}>
+        {p.loading && <Spinner />}
+        {p.hint}
+        {p.error && (
+          <p className="text-danger" role="alert">
+            {p.error}
+          </p>
+        )}
+      </div>
     </div>
   );
 }
@@ -257,7 +278,9 @@ export function Card({ children }: Box) {
 }
 export function Badge({ children }: Box) {
   return (
-    <span className="rounded-pill bg-sand px-s12 text-ink">{children}</span>
+    <span className="inline-block rounded-md bg-sand px-s12 text-ink">
+      {children}
+    </span>
   );
 }
 export function Toast({ children }: Box) {
@@ -322,7 +345,7 @@ export function StatusTimeline({
       {steps.map((s, i) => (
         <li
           key={s}
-          className="aria-current:font-bold"
+          className={i === current ? "font-bold" : undefined}
           aria-current={i === current ? "step" : undefined}
         >
           {s}
@@ -365,7 +388,7 @@ export function Tabs({
   const id = useId();
   return (
     <>
-      <div role="tablist" aria-label={label}>
+      <div role="tablist" className="flex flex-wrap" aria-label={label}>
         {items.map(({ name }, i) => (
           <Button
             role="tab"
