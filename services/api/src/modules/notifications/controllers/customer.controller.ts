@@ -6,6 +6,7 @@ import {
   Delete,
   Get,
   HttpCode,
+  Logger,
   Param,
   Post,
   Query,
@@ -28,6 +29,7 @@ import { IdParamDto } from '@common/dto/id-param.dto';
 import { PageQueryDto } from '@common/dto/page-query.dto';
 import { toPageRequest } from '@common/pagination/to-page-request';
 import { DevicesService } from '../devices.service';
+import { WelcomePushService } from '../welcome-push.service';
 import { InboxService } from '../inbox.service';
 import { RegisterDeviceDto } from '../dto/register-device.dto';
 import { DeviceResponseDto } from '../dto/device-response.dto';
@@ -45,9 +47,11 @@ import { UnreadCountDto } from '../dto/unread-count.dto';
 )
 @Controller('customer')
 export class CustomerNotificationsController {
+  private readonly logger = new Logger(CustomerNotificationsController.name);
   constructor(
     private readonly devices: DevicesService,
     private readonly inbox: InboxService,
+    private readonly welcome: WelcomePushService,
   ) {}
   @Post('devices')
   @ApiOperation({
@@ -60,11 +64,17 @@ export class CustomerNotificationsController {
     type: DeviceResponseDto,
     description: 'Registered device without its token.',
   })
-  register(
+  async register(
     @CurrentUser() user: AuthenticatedUser,
     @Body() body: RegisterDeviceDto,
   ): Promise<DeviceResponseDto> {
-    return this.devices.register(user.userId, body);
+    const device = await this.devices.register(user.userId, body);
+    void this.welcome
+      .onDeviceRegistered(user.userId, body.fcmToken)
+      .catch((error: unknown) =>
+        this.logger.warn({ err: error }, 'welcome push failed'),
+      );
+    return device;
   }
   @Delete('devices/:deviceId')
   @HttpCode(204)

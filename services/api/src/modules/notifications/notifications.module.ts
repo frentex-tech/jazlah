@@ -12,6 +12,7 @@ import { MaterializeNotificationUseCase } from './application/materialize-notifi
 import { RelayNotificationsUseCase } from './application/relay-notifications.use-case';
 import { SendNotificationUseCase } from './application/send-notification.use-case';
 import { DevicesService } from './devices.service';
+import { WelcomePushService } from './welcome-push.service';
 import { InboxService } from './inbox.service';
 import { CustomerNotificationsController } from './controllers/customer.controller';
 import { NotificationProcessor } from './notification.processor';
@@ -33,6 +34,7 @@ import { NotificationScheduler } from './notification.scheduler';
   controllers: [CustomerNotificationsController],
   providers: [
     DevicesService,
+    WelcomePushService,
     InboxService,
     MaterializeNotificationUseCase,
     RelayNotificationsUseCase,
