@@ -10,6 +10,8 @@ import { RateLimitedOtpRequests } from './rate-limited-otp-requests';
 const PHONE = '+966512345678';
 const SECRET = 'example-otp-secret-that-is-at-least-32-characters';
 
+const REVIEW_PHONE = '+966500000001';
+
 function build() {
   const consumed: { counter: string; key: string }[] = [];
   const rateLimiter = {
@@ -20,6 +22,7 @@ function build() {
   } as unknown as RateLimiter;
   const limits = new RateLimitedOtpRequests(rateLimiter, {
     otpSecret: SECRET,
+    reviewAccounts: [{ phone: REVIEW_PHONE, code: '135790' }],
   });
   return { limits, consumed };
 }
@@ -72,5 +75,25 @@ describe('RateLimitedOtpRequests', () => {
       expect(key).toMatch(/^[0-9a-f]{64}$/);
       expect(key).not.toContain(PHONE.slice(1));
     }
+  });
+
+  it('never limits the App Review customer account: Apple must always get in', async () => {
+    const { limits, consumed } = build();
+
+    for (let i = 0; i < 20; i += 1) {
+      await limits.consume(REVIEW_PHONE, 'customer');
+    }
+
+    expect(consumed).toEqual([]);
+  });
+
+  it('still limits a review phone on a staff audience', async () => {
+    const { limits, consumed } = build();
+
+    await limits.consume(REVIEW_PHONE, 'admin');
+
+    expect(consumed.map((entry) => entry.counter)).toEqual([
+      OTP_REQUEST_PHONE_LIMIT.name,
+    ]);
   });
 });
