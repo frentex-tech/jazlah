@@ -1,0 +1,137 @@
+"use client";
+import { useState, type ReactNode } from "react";
+import {
+  QueryClient,
+  QueryClientProvider,
+  useQueryClient,
+} from "@tanstack/react-query";
+import type { paths, components } from "@jazlah/api-client";
+import { routes, localPath } from "./routes";
+
+export function DataProvider({ children }: { children: ReactNode }) {
+  const [client] = useState(
+    () => new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+  );
+  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+}
+type Path = keyof typeof routes;
+type Method<P extends Path> = (typeof routes)[P][number];
+type Body<T> = T extends {
+  requestBody: { content: { "application/json": infer B } };
+}
+  ? Omit<B, "audience" | "devicePlatform">
+  : never;
+type Output<T> = T extends { responses: infer R }
+  ? R[keyof R & (200 | 201)] extends {
+      content: { "application/json": infer D };
+    }
+    ? D
+    : void
+  : never;
+type Result<
+  P extends Path,
+  M extends Method<P>,
+> = P extends "/v1/public/auth/otp/verify"
+  ? Pick<
+      components["schemas"]["SignedInResponseDto"],
+      "principal" | "profileComplete"
+    > & { csrf: string }
+  : P extends "/v1/public/auth/logout"
+    ? void
+    : Output<paths[P][M]>;
+export class BffError extends Error {
+  constructor(
+    readonly code: string,
+    readonly status: number,
+    readonly retryAfter: string | null,
+  ) {
+    super(code);
+  }
+}
+const sessions = new WeakMap<QueryClient, Promise<string>>();
+export function useBff() {
+  const client = useQueryClient();
+  return async function request<P extends Path, M extends Method<P>>(
+    path: P,
+    method: M,
+    options: {
+      id?: string;
+      query?: URLSearchParams;
+      body?: P extends "/v1/public/auth/logout" ? never : Body<paths[P][M]>;
+      idempotencyKey?: string;
+      signal?: AbortSignal;
+    } = {},
+  ): Promise<Result<P, M>> {
+    const headers = new Headers({
+      "Content-Type": "application/json",
+      "Accept-Language": document.documentElement.lang,
+    });
+    if (options.idempotencyKey)
+      headers.set("Idempotency-Key", options.idempotencyKey);
+    const logout = path === "/v1/public/auth/logout";
+    try {
+      if (method !== "get") {
+        if (!sessions.has(client))
+          sessions.set(
+            client,
+            fetch("/bff/session/", { cache: "no-store" })
+              .then(async (r) => {
+                if (!r.ok)
+                  throw new BffError(
+                    "SESSION_UNAVAILABLE",
+                    r.status,
+                    r.headers.get("Retry-After"),
+                  );
+                const data = await r.json();
+                if (!data.authenticated) client.clear();
+                return data.csrf;
+              })
+              .catch((error) => {
+                sessions.delete(client);
+                throw error;
+              }),
+          );
+        headers.set("X-CSRF-Token", (await sessions.get(client))!);
+      }
+      if (path.includes("{id}") && !/^[\da-f-]{36}$/i.test(options.id ?? ""))
+        throw Error("Invalid id");
+      const url =
+        localPath(path).replace("{id}", options.id ?? "") +
+        "/" +
+        (options.query ? "?" + options.query : "");
+      const res = await fetch(url, {
+        method: method.toUpperCase(),
+        headers,
+        cache: "no-store",
+        body: JSON.stringify(options.body),
+        signal: options.signal,
+      });
+      const data = res.status === 204 ? undefined : await res.json();
+      if (!res.ok) {
+        if (
+          res.status === 401 ||
+          data.code === "SESSION_EXPIRED" ||
+          data.code === "CSRF_REJECTED"
+        ) {
+          client.clear();
+          sessions.delete(client);
+        }
+        throw new BffError(
+          data.code,
+          res.status,
+          res.headers.get("Retry-After"),
+        );
+      }
+      if (path === "/v1/public/auth/otp/verify") {
+        client.clear();
+        sessions.set(client, Promise.resolve(data.csrf));
+      }
+      return data;
+    } finally {
+      if (logout) {
+        client.clear();
+        sessions.delete(client);
+      }
+    }
+  };
+}

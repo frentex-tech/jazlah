@@ -4,7 +4,7 @@ import { Link } from '@/shared/ui';
 import { useEffect, useState } from 'react';
 import { url, type Locale } from '@/site';
 import { products } from '@/content/products';
-import { catalog, type Card, type Category, type Page } from '@/catalog';
+import { catalog, type Card, type CardPage, type Categories } from '@/catalog';
 import { CardSkeletons, GRID, ProductCard } from './ProductCard';
 import { BUTTON_QUIET } from './StatePanel';
 
@@ -16,8 +16,8 @@ export function FeaturedProducts({ lang }: { lang: Locale }) {
   const t = products[lang].featured;
   const [items, setItems] = useState<Card[] | 'loading' | 'none'>('loading');
   useEffect(() => {
-    catalog<{ items: Category[] }>('/categories')
-      .then((c) => catalog<Page<Card>>(`/products?limit=20${c.items[0] ? `&categoryId=${c.items[0].id}` : ''}`))
+    catalog<Categories>('/categories/')
+      .then((c) => catalog<CardPage>(`/products/?limit=20${c.items[0] ? `&categoryId=${c.items[0].id}` : ''}`))
       .then(
         (p) => {
           const dearest = [...p.items].sort((a, b) => (b.minPriceHalalas ?? 0) - (a.minPriceHalalas ?? 0)).slice(0, 8);
