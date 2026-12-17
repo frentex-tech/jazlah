@@ -1,6 +1,6 @@
 import { CONTACT_EMAIL, url } from '@/site';
 
-// The account-deletion page Google Play links to. Matches the app flow (Account → Delete account) and the API's
+// The account-deletion page Google Play links to. Matches the app flow (Account → Settings → Delete account) and the API's
 // DeleteCustomerAccountUseCase: blocked while an order is active, may ask to sign in again, profile and addresses go.
 const mailAr = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('طلب حذف حساب')}`;
 const mailEn = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Account deletion request')}`;
@@ -16,6 +16,7 @@ export const deleteAccount = {
         <ol>
           <li>افتح تطبيق جزلة وسجّل دخولك.</li>
           <li>اضغط على تبويب <strong>«حسابي»</strong> في الشريط السفلي.</li>
+          <li>افتح <strong>«الإعدادات»</strong>.</li>
           <li>اختر <strong>«حذف الحساب»</strong>.</li>
           <li>اختر سبب الحذف إن حبيت (اختياري، ويساعدنا نتحسن).</li>
           <li>اضغط <strong>«حذف الحساب نهائيًا»</strong> للتأكيد.</li>
@@ -58,6 +59,7 @@ export const deleteAccount = {
         <ol>
           <li>Open the Jazla app and sign in.</li>
           <li>Tap the <strong>Account</strong> tab in the bottom bar.</li>
+          <li>Open <strong>Settings</strong>.</li>
           <li>Choose <strong>Delete account</strong>.</li>
           <li>Pick a reason if you like (optional, it helps us improve).</li>
           <li>Tap <strong>Delete my account for good</strong> to confirm.</li>
