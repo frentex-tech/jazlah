@@ -1,0 +1,20 @@
+name: Landing production image
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'apps/landing/**'
+      - 'packages/**'
+      - 'deploy/production/landing*'
+permissions:
+  contents: read
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify deployment preflight and failure handling
+        run: bash apps/landing/tests/docker/switch.test.sh
+      - name: Build production images and test the real proxy chain
+        run: bash apps/landing/tests/docker/image.test.sh
