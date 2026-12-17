@@ -28,7 +28,7 @@ export const privacy = {
         <ul>
           <li><strong>سجل الطلبات:</strong> أرقام الطلبات ومبالغها وطريقة الدفع وحالة كل طلب وتاريخه.</li>
           <li><strong>الموقع:</strong> نطلب إذن الوصول إلى موقع جهازك <strong>فقط عندما تختار عنوانًا على الخريطة</strong>، لنقترح موقعك الحالي ونتحقق أن العنوان داخل نطاق التوصيل. لا نتتبع موقعك في الخلفية.</li>
-          <li><strong>رمز الإشعارات:</strong> معرّف يصدره نظام جهازك لنرسل لك إشعارات عن طلباتك، وعن العروض إن وافقت على ذلك.</li>
+          <li><strong>معرّفات الجهاز ورمز الإشعارات:</strong> معرّف لجهازك ورمز يصدره نظام جهازك لنرسل لك إشعارات عن طلباتك، وعن العروض إن وافقت على ذلك.</li>
           <li><strong>بيانات تقنية:</strong> مثل نوع الجهاز ونظام التشغيل وإصدار التطبيق واللغة وعنوان IP وسجلات الأخطاء، وهي ما نحتاجه لتشغيل الخدمة وحمايتها وإصلاح مشاكلها.</li>
         </ul>
         <h3>بيانات الدفع</h3>
@@ -62,6 +62,7 @@ export const privacy = {
               <li>جيديا (Geidea) لمعالجة المدفوعات.</li>
               <li>تويليو (Twilio) لإرسال رسائل رمز التحقق النصية.</li>
               <li>Firebase من Google لإيصال الإشعارات إلى جهازك.</li>
+              <li>خرائط Google لعرض الخريطة واختيار موقع عنوان التوصيل.</li>
               <li>مزودو الاستضافة والتخزين السحابي التي تعمل عليها الخدمة.</li>
             </ul>
           </li>
@@ -131,7 +132,7 @@ export const privacy = {
         <ul>
           <li><strong>Order history:</strong> order numbers, amounts, payment method, status and dates.</li>
           <li><strong>Location:</strong> we ask for access to your device location <strong>only when you choose an address on the map</strong>, to suggest where you are and check that the address is inside our delivery area. We do not track your location in the background.</li>
-          <li><strong>Push token:</strong> an identifier issued by your device’s operating system so we can send notifications about your orders, and about offers if you agree.</li>
+          <li><strong>Device identifiers and push token:</strong> an identifier for your device and a token issued by its operating system so we can send notifications about your orders, and about offers if you agree.</li>
           <li><strong>Technical data:</strong> such as device type, operating system, app version, language, IP address and error logs, which we need to run, protect and fix the Service.</li>
         </ul>
         <h3>Payment data</h3>
@@ -165,6 +166,7 @@ export const privacy = {
               <li>Geidea, for payment processing.</li>
               <li>Twilio, for sending verification codes by SMS.</li>
               <li>Google Firebase, for delivering notifications to your device.</li>
+              <li>Google Maps, for showing the map and picking your delivery location.</li>
               <li>The hosting and cloud storage providers the Service runs on.</li>
             </ul>
           </li>

@@ -21,6 +21,7 @@ export const common = {
     download: 'حمّل التطبيق',
     googlePlay: { small: 'احصل عليه من', big: 'Google Play' },
     appStore: { small: 'حمّله من', big: 'App Store' },
+    soon: 'قريبًا على',
     joinVendor: 'انضم كتاجر',
     footer: {
       about:
@@ -60,6 +61,7 @@ export const common = {
     download: 'Get the app',
     googlePlay: { small: 'Get it on', big: 'Google Play' },
     appStore: { small: 'Download on the', big: 'App Store' },
+    soon: 'Coming soon on',
     joinVendor: 'Join as a vendor',
     footer: {
       about:

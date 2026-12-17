@@ -36,7 +36,7 @@ export function pageMetadata(lang: Locale, path: PagePath, title: string, descri
 
 export function jsonLd(lang: Locale, description: string) {
   const name = lang === 'ar' ? 'جزلة' : 'Jazla';
-  const stores = Object.values(STORE_LINKS).filter((l) => l.startsWith('http'));
+  const stores = Object.values(STORE_LINKS).filter((l): l is string => !!l && l.startsWith('http'));
   return {
     '@context': 'https://schema.org',
     '@graph': [

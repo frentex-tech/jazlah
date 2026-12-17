@@ -17,7 +17,7 @@ function AppleIcon() {
   );
 }
 
-// Both store badges; the links come from STORE_LINKS (src/site.ts).
+// Both store badges; the links come from STORE_LINKS (src/site.ts). A null link shows as "coming soon", not a link.
 export function StoreButtons({ lang, tone = 'dark' }: { lang: Locale; tone?: 'dark' | 'light' }) {
   const t = common[lang];
   const cls =
@@ -30,22 +30,31 @@ export function StoreButtons({ lang, tone = 'dark' }: { lang: Locale; tone?: 'da
   ];
   return (
     <ul className="flex flex-wrap gap-3">
-      {buttons.map((b) => (
-        <li key={b.big}>
-          <a
-            href={b.href}
-            className={`flex min-h-[3.25rem] items-center gap-3 rounded-sm border px-4 py-2 transition-colors ${cls}`}
-          >
+      {buttons.map((b) => {
+        const inner = (
+          <>
             {b.icon}
             <span className="flex flex-col leading-tight">
-              <span className="text-xs opacity-80">{b.small}</span>
+              <span className="text-xs opacity-80">{b.href ? b.small : t.soon}</span>
               <span lang="en" dir="ltr" className="text-base font-medium">
                 {b.big}
               </span>
             </span>
-          </a>
-        </li>
-      ))}
+          </>
+        );
+        const base = 'flex min-h-[3.25rem] items-center gap-3 rounded-sm border px-4 py-2';
+        return (
+          <li key={b.big}>
+            {b.href ? (
+              <a href={b.href} className={`${base} transition-colors ${cls}`}>
+                {inner}
+              </a>
+            ) : (
+              <span className={`${base} cursor-default opacity-70 ${cls}`}>{inner}</span>
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 }
