@@ -1,4 +1,5 @@
 import { pushConfig } from './push.config';
+import { welcomePushConfig } from './welcome-push.config';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { appConfig } from './app.config';
@@ -39,6 +40,7 @@ import { deliveryConfig } from './delivery.config';
         mediaConfig,
         smsConfig,
         pushConfig,
+        welcomePushConfig,
         paymentsConfig,
         geideaConfig,
         authConfig,

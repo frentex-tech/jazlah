@@ -130,6 +130,10 @@ export const envSchema = z
         })
         .optional(),
     ),
+    WELCOME_PUSH: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.enum(['on', 'off']).default('off'),
+    ),
     PUSH_PROVIDER: z.preprocess(
       (value) => (value === '' ? undefined : value),
       z.enum(['log', 'fcm']).default('log'),
