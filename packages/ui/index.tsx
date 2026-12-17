@@ -1,0 +1,417 @@
+"use client";
+import {
+  useId,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
+type Busy = { loading?: boolean; disabled?: boolean };
+type Action = ComponentProps<"button"> & Busy;
+export function Spinner() {
+  return (
+    <span
+      aria-hidden
+      className="inline-block size-s20 rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin"
+    />
+  );
+}
+export function Button({
+  loading,
+  disabled,
+  children,
+  className = "rounded-pill bg-brand px-s20 text-paper hover:bg-brand-deep",
+  ...props
+}: Action) {
+  return (
+    <button
+      type="button"
+      {...props}
+      disabled={disabled || loading}
+      aria-busy={loading}
+      className={
+        "min-h-touch min-w-touch disabled:cursor-not-allowed disabled:opacity-60 " +
+        className
+      }
+    >
+      {loading && <Spinner />}
+      {children}
+    </button>
+  );
+}
+export function IconButton({ label, ...props }: Action & { label: string }) {
+  return <Button {...props} aria-label={label} />;
+}
+export function Link({
+  className = "",
+  children,
+  disabled,
+  loading,
+  ...props
+}: ComponentProps<"a"> & Busy) {
+  return (
+    <a
+      {...props}
+      href={disabled || loading ? undefined : props.href}
+      aria-disabled={disabled || loading}
+      aria-busy={loading}
+      className={"min-h-touch min-w-touch " + className}
+    >
+      {loading && <Spinner />}
+      {children}
+    </a>
+  );
+}
+type Field = Busy & {
+  label: string;
+  hint?: string;
+  error?: string;
+  id?: string;
+} & (
+    | { labelHidden?: false; hiddenReason?: never }
+    | { labelHidden: true; hiddenReason: string }
+  );
+type Wiring = {
+  id: string;
+  disabled: boolean;
+  "aria-invalid": boolean;
+  "aria-describedby"?: string;
+  "aria-busy"?: boolean;
+};
+function frame(
+  { label, labelHidden, hint, error, id, disabled, loading }: Field,
+  key: string,
+  render: (w: Wiring) => ReactNode,
+  choice = false,
+) {
+  const name = id ?? key;
+  const control = render({
+    id: name,
+    disabled: !!(disabled || loading),
+    "aria-invalid": !!error,
+    "aria-describedby":
+      [hint && name + "-hint", error && name + "-error"]
+        .filter(Boolean)
+        .join(" ") || undefined,
+    "aria-busy": loading,
+  });
+  return (
+    <div className="min-w-0 grow break-words">
+      <label
+        htmlFor={name}
+        className={choice ? "flex min-h-touch items-center gap-s12" : "block"}
+      >
+        {choice && control}
+        <span className={labelHidden ? "sr-only" : "font-medium"}>{label}</span>
+        {!choice && control}
+      </label>
+      {loading && <Spinner />}
+      {hint && <p id={name + "-hint"}>{hint}</p>}
+      {error && (
+        <p role="alert" className="text-danger" id={name + "-error"}>
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+function split<T extends Field>({
+  label,
+  labelHidden,
+  hiddenReason,
+  hint,
+  error,
+  loading,
+  ...rest
+}: T) {
+  void label;
+  void labelHidden;
+  void hiddenReason;
+  void hint;
+  void error;
+  void loading;
+  return rest;
+}
+const base =
+  "block min-h-touch w-full rounded-sm border border-muted bg-paper px-s12 text-ink disabled:opacity-60 aria-invalid:border-danger";
+type Input = Field & ComponentProps<"input">;
+export function TextField(p: Input) {
+  return frame(p, useId(), (w) => (
+    <input className={base} {...split(p)} {...w} />
+  ));
+}
+export function PhoneField(p: Input) {
+  return <TextField {...p} type="tel" autoComplete="tel" dir="ltr" />;
+}
+export function OtpField(p: Input) {
+  return (
+    <TextField
+      {...p}
+      inputMode="numeric"
+      autoComplete="one-time-code"
+      dir="ltr"
+    />
+  );
+}
+export function Textarea(p: Field & ComponentProps<"textarea">) {
+  return frame(p, useId(), (w) => (
+    <textarea className={base} {...split(p)} {...w} />
+  ));
+}
+export function Select(
+  p: Field & ComponentProps<"select"> & { placeholder?: string },
+) {
+  return frame(p, useId(), (w) => (
+    <select className={base} {...split(p)} {...w}>
+      {p.placeholder && <option value="">{p.placeholder}</option>}
+      {p.children}
+    </select>
+  ));
+}
+export function CheckboxField(p: Input) {
+  return frame(
+    p,
+    useId(),
+    (w) => <input {...split(p)} {...w} type="checkbox" />,
+    true,
+  );
+}
+export function Switch(p: Input) {
+  return <CheckboxField {...p} role="switch" />;
+}
+export function RadioCard(p: Input) {
+  return (
+    <div className="rounded-md border border-line px-s12 focus-within:border-brand">
+      {frame(
+        p,
+        useId(),
+        (w) => (
+          <input {...split(p)} {...w} type="radio" />
+        ),
+        true,
+      )}
+    </div>
+  );
+}
+export function RadioGroup(p: Field & { children: ReactNode }) {
+  const id = useId();
+  return (
+    <fieldset
+      disabled={p.disabled || p.loading}
+      aria-busy={p.loading}
+      aria-invalid={!!p.error}
+      aria-describedby={id}
+    >
+      <legend className={p.labelHidden ? "sr-only" : ""}>{p.label}</legend>
+      {p.children}
+      <div id={id}>
+        {p.hint}
+        {p.error && <p role="alert">{p.error}</p>}
+      </div>
+    </fieldset>
+  );
+}
+export function QuantityStepper(
+  p: Field & {
+    value: number;
+    onChange: (v: number) => void;
+    minus: string;
+    plus: string;
+  },
+) {
+  const disabled = p.loading || p.disabled;
+  return (
+    <div className="flex items-end gap-s8">
+      <IconButton
+        label={p.minus}
+        disabled={disabled || p.value === 0}
+        onClick={() => p.onChange(p.value - 1)}
+      >
+        −
+      </IconButton>
+      {frame(p, useId(), (w) => (
+        <input
+          {...w}
+          className={base}
+          type="number"
+          min={0}
+          value={p.value}
+          onChange={(e) => p.onChange(Math.max(0, Number(e.target.value)))}
+        />
+      ))}
+      <IconButton
+        label={p.plus}
+        disabled={disabled}
+        onClick={() => p.onChange(p.value + 1)}
+      >
+        +
+      </IconButton>
+    </div>
+  );
+}
+type Box = { children: ReactNode };
+export function Card({ children }: Box) {
+  return (
+    <div className="rounded-md bg-paper p-s16 shadow-card">{children}</div>
+  );
+}
+export function Badge({ children }: Box) {
+  return (
+    <span className="rounded-pill bg-sand px-s12 text-ink">{children}</span>
+  );
+}
+export function Toast({ children }: Box) {
+  return (
+    <div role="status" className="rounded-md bg-brand p-s12 text-paper">
+      {children}
+    </div>
+  );
+}
+export function EmptyState({ children }: Box) {
+  return (
+    <div role="status" className="py-s24 text-center">
+      {children}
+    </div>
+  );
+}
+export function ErrorState({ children }: Box) {
+  return (
+    <div role="alert" className="text-danger">
+      {children}
+    </div>
+  );
+}
+export function Skeleton() {
+  return (
+    <div
+      aria-hidden
+      className="h-touch rounded-md bg-sand motion-safe:animate-pulse"
+    />
+  );
+}
+export function PriceTag({
+  halalas,
+  lang,
+}: {
+  halalas: number;
+  lang: "ar" | "en";
+}) {
+  return (
+    <bdi>
+      {new Intl.NumberFormat(lang + "-SA", {
+        style: "currency",
+        currency: "SAR",
+      }).format(halalas / 100)}
+    </bdi>
+  );
+}
+export function StickyActionBar({ children }: Box) {
+  return (
+    <div className="sticky bottom-0 bg-paper p-s12 shadow-card">{children}</div>
+  );
+}
+export function StatusTimeline({
+  steps,
+  current,
+}: {
+  steps: string[];
+  current: number;
+}) {
+  return (
+    <ol className="border-s border-brand ps-s16">
+      {steps.map((s, i) => (
+        <li
+          key={s}
+          className="aria-current:font-bold"
+          aria-current={i === current ? "step" : undefined}
+        >
+          {s}
+        </li>
+      ))}
+    </ol>
+  );
+}
+type Modal = Box & Busy & { label: string; close: string; sheet?: boolean };
+export function Dialog({ children, label, close, sheet, ...props }: Modal) {
+  const ref = useRef<HTMLDialogElement>(null);
+  return (
+    <>
+      <Button {...props} onClick={() => ref.current?.showModal()}>
+        {label}
+      </Button>
+      <dialog
+        aria-label={label}
+        ref={ref}
+        className={
+          sheet ? "mb-0 w-full bg-paper p-s24" : "rounded-md bg-paper p-s24"
+        }
+      >
+        {children}
+        <Button onClick={() => ref.current?.close()}>{close}</Button>
+      </dialog>
+    </>
+  );
+}
+export function Sheet(p: Modal) {
+  return <Dialog {...p} sheet />;
+}
+export function Tabs({
+  items,
+  label,
+  disabled,
+  loading,
+}: Busy & { label: string; items: { name: string; content: ReactNode }[] }) {
+  const [index, set] = useState(0);
+  const id = useId();
+  return (
+    <>
+      <div role="tablist" aria-label={label}>
+        {items.map(({ name }, i) => (
+          <Button
+            role="tab"
+            key={name}
+            disabled={disabled}
+            loading={loading}
+            id={id + i}
+            aria-selected={i === index}
+            tabIndex={i === index ? 0 : -1}
+            aria-controls={id + "panel"}
+            className="px-s12 aria-selected:underline"
+            onClick={() => set(i)}
+            onKeyDown={(e) => {
+              if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) {
+                e.preventDefault();
+                const next =
+                  e.key === "Home"
+                    ? 0
+                    : e.key === "End"
+                      ? items.length - 1
+                      : (i +
+                          items.length +
+                          ((e.key === "ArrowRight") !==
+                          e.currentTarget.matches(":dir(rtl)")
+                            ? 1
+                            : -1)) %
+                        items.length;
+                set(next);
+                document.getElementById(id + next)?.focus();
+              }
+            }}
+          >
+            {name}
+          </Button>
+        ))}
+      </div>
+      {items.length > 0 && (
+        <div
+          role="tabpanel"
+          tabIndex={0}
+          id={id + "panel"}
+          aria-labelledby={id + index}
+        >
+          {items[index].content}
+        </div>
+      )}
+    </>
+  );
+}
