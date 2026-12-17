@@ -1,6 +1,29 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { product, mockCatalog } from "./catalog";
+const category = { id: "1", name: { ar: "الأغنام", en: "Sheep" } };
+const product = {
+  id: "demo",
+  name: { ar: "خروف نعيمي", en: "Naimi lamb" },
+  isAvailable: true,
+  category,
+  description: { ar: "لحم طازج", en: "Fresh meat" },
+  vendor: { name: null },
+  minPriceHalalas: 125000,
+  coverUrl: "/images/lamb-raw.jpg",
+  images: [{ url: "/images/lamb-raw.jpg" }],
+  sizes: [
+    {
+      id: "1",
+      priceHalalas: 125000,
+      approxWeightGrams: 12000,
+      tag: null,
+      isAvailable: true,
+    },
+  ],
+  cuttings: [],
+  packagings: [],
+  exclusions: [],
+};
 for (const lang of ["ar", "en"] as const)
   for (const width of [375, 768, 1024, 1440])
     for (const path of [
@@ -16,7 +39,17 @@ for (const lang of ["ar", "en"] as const)
       const name = [lang, width, path.replace("/", "-") || "home"].join("-");
       test(name, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
-        await mockCatalog(page);
+        await page.clock.setFixedTime(new Date("2026-12-17T08:00:00Z"));
+        await page.route("**/v1/public/**", (route) => {
+          const url = new URL(route.request().url());
+          return route.fulfill({
+            json: url.pathname.endsWith("/categories")
+              ? { items: [category] }
+              : url.pathname.endsWith("/demo")
+                ? product
+                : { items: [product], nextCursor: null },
+          });
+        });
         const response = await page.goto(
           "/" +
             lang +

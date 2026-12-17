@@ -1,22 +1,34 @@
-# Landing theme review
+# Landing theme and Flutter handoff
 
-In packages/config/themes.ts change either line in defaults independently, rebuild and redeploy.
+The owner preset combines IBM Plex Sans Arabic Bold, Readex Pro and surface 3. These families include Latin. Display prices share the heading face. Buttons and ordinary labels inherit Readex Pro. All font files and their OFL licenses live in apps/landing/src/fonts.
 
-- Set `fontFamily: "A",` for IBM Plex Sans Arabic, "B" for Readex Pro or "C" for Alexandria. Each supplies both Arabic and Latin in the same files.
-- Set `surface: "3",` for burgundy, "1" for warm white or "2" for neutral.
-- Roll back by returning either or both to "Current" and rebuilding. Current pairs Readex Pro body with El Messiri Bold display.
+## Switching and rollback
 
-Dev or GALLERY_TEST exports only, e.g. /ar/_theme/item/?font=A&surface=3&id=demo. Replace item with home, products or gallery and ar with en. Use a real catalog ID outside mocked CI. Open index.html in the extracted theme-options artifact to compare full pages. Sheets crop the top of each capture. Arabic prices use Latin digits per the shared formatter.
+In packages/config/themes.ts select a preset with one line.
 
-## Flutter handoff
+- Owner default — `export const theme = themes.owner;`
+- Previous — `export const theme = themes.previous;`
 
-Register assets from apps/landing/src/fonts with their accompanying OFL licenses. A uses IBMPlexSansArabic-Regular.ttf, IBMPlexSansArabic-Medium.ttf and IBMPlexSansArabic-Bold.ttf. B uses ReadexPro-Regular.ttf, ReadexPro-Medium.ttf and ReadexPro-Bold.ttf. Map these in order to 400, 500 and 700. C uses Alexandria.ttf with variable wght 400/500/700. Current display uses ElMessiri-Bold.ttf at 700.
+Run `pnpm generate` in apps/landing and rebuild. Commit regenerated src/app/fonts.ts and src/app/tokens.css with the selection. Next requires literal font paths, so the generator writes only the selected families. ElMessiri-Bold.ttf stays available for rollback without being bundled. The comparison route was retired after selection. The gallery remains available in development and visual CI.
 
-| Surface | Page | Card / paper | Band / sand | Line |
-|---|---|---|---|---|
-| Current | #F7F0E8 | #FFFBF7 | #EEDFD3 | #E9D9CD |
-| 1 | #FFFFFF | #FBFAFA | #F6F3F3 | #E5DEDE |
-| 2 | #F8F8F8 | #FFFFFF | #F1F1F1 | #DEDEDE |
-| 3 | #FFFFFF | #FDF8F8 | #FBF1F2 | #EDDBDC |
+For a later combination set displayFont, bodyFont and surface independently. Each family value is a filename stem. The body family needs Regular, Medium and Bold files. Display requires Bold. Visual reference changes require review.
 
-1 mixes ink #2A1215 into white at roughly 2%, 5% and 14% to outline content without yellow. 2 equalizes channels of ink tints for an achromatic canvas and white cards. 3 mixes ember #8E1F26 into white at 3%, 6% and 16%, echoing the brand in paper and sand sections. Lines are decorative. Controls retain their stronger outlines.
+## Flutter values
+
+Copy the following four files with their OFL licenses when applying the selection to the app. Register the exact weights in pubspec.yaml and use the same families for Arabic and English.
+
+| Role | Family | Asset | Weight |
+|---|---|---|---|
+| Display, headings and display prices | IBMPlexSansArabic | IBMPlexSansArabic-Bold.ttf | 700 |
+| Body | ReadexPro | ReadexPro-Regular.ttf | 400 |
+| Medium text | ReadexPro | ReadexPro-Medium.ttf | 500 |
+| Bold UI text | ReadexPro | ReadexPro-Bold.ttf | 700 |
+
+| Role | Owner | Flutter opaque color | Previous |
+|---|---|---|---|
+| Page / bg | #FFFFFF | Color(0xFFFFFFFF) | #F7F0E8 |
+| Card, paper and popover | #FDF8F8 | Color(0xFFFDF8F8) | #FFFBF7 |
+| Section band / sand | #FBF1F2 | Color(0xFFFBF1F2) | #EEDFD3 |
+| Subtle line / border | #EDDBDC | Color(0xFFEDDBDC) | #E9D9CD |
+
+Surface 3 mixes ember #8E1F26 into white at roughly 3%, 6% and 16% for paper, sand and line. Keep ink #2A1215 and brand #4A1014. The previous pairing used ElMessiri-Bold.ttf at 700 with the same Readex Pro body assets.

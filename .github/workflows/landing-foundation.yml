@@ -31,13 +31,13 @@ jobs:
       - run: |
           pnpm build
           pnpm check:out
-          test -z "$(find out -iname '*gallery*' -o -iname '*_theme*')"
+          test -z "$(find out -iname '*gallery*')"
       - run: GALLERY_TEST=1 pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       # The initial screenshots are reviewed with the foundation PR. Subsequent
       # changes compare against that collection until a new reference is approved.
       - uses: actions/checkout@v4
-        if: github.event.pull_request.number != 473
+        if: github.event.pull_request.number != 480
         with:
           ref: codex/471-visual-evidence
           path: apps/landing/tests/reference
@@ -45,7 +45,7 @@ jobs:
           persist-credentials: false
       # Playwright sanitizes the underscore in snapshot arguments to a hyphen.
       - name: Resolve approved gallery filenames without modifying reference pixels
-        if: github.event.pull_request.number != 473
+        if: github.event.pull_request.number != 480
         run: |
           cd tests/reference/screens
           for file in *-_gallery.png; do
@@ -53,16 +53,7 @@ jobs:
           done
       - run: pnpm test:visual
         env:
-          INITIAL_VISUAL_REVIEW: ${{ github.event.pull_request.number == 473 }}
-      - name: Build owner comparison
-        run: |
-          python3 -m pip install Pillow==11.3.0
-          python3 scripts/compare.py
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: theme-options
-          path: apps/landing/theme-options
+          INITIAL_VISUAL_REVIEW: ${{ github.event.pull_request.number == 480 }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
