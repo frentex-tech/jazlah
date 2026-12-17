@@ -39,7 +39,7 @@ request() {
   [[ $status == "$expected" ]] || { echo "$client $path expected $expected, got $status" >&2; exit 1; }
 }
 for path in /ar/ /en/ /ar/products/; do
-  request first "$path" 200 --retry 4 --retry-connrefused
+  request first "$path" 200 --retry 4 --retry-all-errors
   dc exec -T first cat /tmp/body > "$tmp/html"
   grep -q "<html lang=\"${path:1:2}\"" "$tmp/html"
   echo "200 $path"
@@ -81,7 +81,7 @@ counter() {
   [[ -n $ip ]]
   hash=$(printf %s "default:route:otp-request:$ip" | sha256sum | cut -d' ' -f1)
   hits=$(dc exec -T redis redis-cli --raw GET "proof:rate-limit:{$hash}:hits")
-  [[ $hits == "$2" ]]
+  [[ $hits == "$2" ]] || { echo "Expected $2 OTP hits for $1, found ${hits:-none}" >&2; exit 1; }
   echo "$1 Redis otp-request counter matches actual Docker client IP ($hits hits)"
 }
 bootstrap first
