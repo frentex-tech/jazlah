@@ -1281,6 +1281,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/webhooks/payments/{provider}/return/{orderId}/web/{locale}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Return the browser to checkout */
+        get: operations["webhooksGetPaymentReturn"];
+        put?: never;
+        /** Return the browser to checkout */
+        post: operations["webhooksPostPaymentReturn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/vendors/{id}/capacity": {
         parameters: {
             query?: never;
@@ -7108,6 +7126,16 @@ export interface components {
         };
         CreatePaymentDto: {
             /**
+             * @default app
+             * @enum {string}
+             */
+            channel: "app" | "web";
+            /**
+             * @description Web result language. Defaults to Arabic.
+             * @enum {string}
+             */
+            locale?: "ar" | "en";
+            /**
              * @description The method, from GET /v1/customer/checkout/payment-methods?orderId=.
              * @example mada
              */
@@ -7174,6 +7202,16 @@ export interface components {
             payment: components["schemas"]["PaymentResponseDto"] | null;
         };
         PlaceOrderDto: {
+            /**
+             * @default app
+             * @enum {string}
+             */
+            channel: "app" | "web";
+            /**
+             * @description Web result language. Defaults to Arabic.
+             * @enum {string}
+             */
+            locale?: "ar" | "en";
             /**
              * @description The method, from GET /v1/customer/checkout/payment-methods.
              * @example mada
@@ -12930,6 +12968,50 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
+            };
+        };
+    };
+    webhooksGetPaymentReturn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+                locale: string;
+                provider: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Continue to the storefront for authenticated order lookup. */
+            303: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    webhooksPostPaymentReturn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+                locale: string;
+                provider: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Continue to the storefront for authenticated order lookup. */
+            303: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -369,6 +369,16 @@ export const envSchema = z
       (value) => (value === '' ? undefined : value),
       z.enum(['fake', 'geidea']).optional(),
     ),
+    WEB_PUBLIC_BASE_URL: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z
+        .url({ protocol: /^https$/u })
+        .refine((value) => {
+          const url = new URL(value);
+          return value === url.origin || value === url.origin + '/';
+        })
+        .optional(),
+    ),
     PAYMENTS_PUBLIC_BASE_URL: z.preprocess(
       (value) => (value === '' ? undefined : value),
       z.url({ protocol: /^https?$/u }).optional(),

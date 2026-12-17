@@ -6652,6 +6652,86 @@
         ]
       }
     },
+    "/v1/webhooks/payments/{provider}/return/{orderId}/web/{locale}": {
+      "get": {
+        "operationId": "webhooksGetPaymentReturn",
+        "parameters": [
+          {
+            "name": "orderId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "provider",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "303": {
+            "description": "Continue to the storefront for authenticated order lookup."
+          }
+        },
+        "summary": "Return the browser to checkout",
+        "tags": [
+          "Webhooks payments"
+        ],
+        "security": []
+      },
+      "post": {
+        "operationId": "webhooksPostPaymentReturn",
+        "parameters": [
+          {
+            "name": "orderId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "provider",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "303": {
+            "description": "Continue to the storefront for authenticated order lookup."
+          }
+        },
+        "summary": "Return the browser to checkout",
+        "tags": [
+          "Webhooks payments"
+        ],
+        "security": []
+      }
+    },
     "/v1/admin/vendors/{id}/capacity": {
       "get": {
         "description": "Admin dashboard, vendor screen, capacity tab: the vendor’s daily limits and every day of the booking horizon with its own limits and what is booked. NOT_FOUND for an unknown vendor.",
@@ -26299,6 +26379,22 @@
       "CreatePaymentDto": {
         "type": "object",
         "properties": {
+          "channel": {
+            "type": "string",
+            "enum": [
+              "app",
+              "web"
+            ],
+            "default": "app"
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "ar",
+              "en"
+            ],
+            "description": "Web result language. Defaults to Arabic."
+          },
           "paymentMethod": {
             "example": "mada",
             "description": "The method, from GET /v1/customer/checkout/payment-methods?orderId=.",
@@ -26435,6 +26531,22 @@
       "PlaceOrderDto": {
         "type": "object",
         "properties": {
+          "channel": {
+            "type": "string",
+            "enum": [
+              "app",
+              "web"
+            ],
+            "default": "app"
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "ar",
+              "en"
+            ],
+            "description": "Web result language. Defaults to Arabic."
+          },
           "paymentMethod": {
             "example": "mada",
             "description": "The method, from GET /v1/customer/checkout/payment-methods.",

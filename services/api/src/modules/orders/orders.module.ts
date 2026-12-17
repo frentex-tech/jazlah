@@ -4,6 +4,7 @@ import { SystemClock } from '@common/time/system-clock';
 import { AuditModule } from '@infra/audit/audit.module';
 import { SchedulingModule } from '@modules/scheduling';
 import { PaymentsModule } from '@modules/payments';
+import { WebPaymentReturnController } from './api/controllers/web-payment-return.controller';
 import { AdminOrdersController } from './api/controllers/admin.controller';
 import { CustomerOrdersController } from './api/controllers/customer.controller';
 import { VendorOrdersController } from './api/controllers/vendor.controller';
@@ -51,6 +52,7 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
     PaymentWebhooksController,
     FakePaymentPagesController,
     AdminOrdersController,
+    WebPaymentReturnController,
   ],
   providers: [
     CreateOrderUseCase,

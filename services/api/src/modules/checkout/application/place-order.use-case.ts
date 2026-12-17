@@ -261,6 +261,9 @@ export class PlaceOrderUseCase {
         {
           orderId: order.id,
           provider,
+          ...(request.channel === 'web'
+            ? { webLocale: request.locale ?? 'ar' }
+            : {}),
           method: paymentMethod,
           amount: order.total,
           createdAt: order.createdAt,

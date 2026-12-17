@@ -41,11 +41,17 @@ export class EnsurePaymentSessionUseCase {
     payment: PaymentAttempt,
     lang: Language,
     knownStatus?: ProviderStatus | null,
+    webLocale?: Language,
   ) {
     const base = this.config.publicBaseUrl;
     if (payment.status !== 'initiated' || base === undefined) return null;
+    // A placement replay may find a newer attempt opened on another channel.
+    if (payment.webLocale !== webLocale)
+      throw new AppError(ErrorCode.PAYMENT_IN_PROGRESS, {
+        details: { paymentId: payment.id },
+      });
     const returnUrl = new URL(
-      `/v1/webhooks/payments/${payment.provider}/return/${payment.orderId}`,
+      `/v1/webhooks/payments/${payment.provider}/return/${payment.orderId}${webLocale ? '/web/' + webLocale : ''}`,
       base,
     ).href;
     const intent =

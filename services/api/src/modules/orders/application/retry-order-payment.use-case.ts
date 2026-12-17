@@ -37,7 +37,12 @@ export class RetryOrderPaymentUseCase {
     userId: string,
     orderId: string,
     key: string,
-    body: { paymentMethod: string; walletAmountHalalas?: number },
+    body: {
+      channel?: 'app' | 'web';
+      locale?: 'ar' | 'en';
+      paymentMethod: string;
+      walletAmountHalalas?: number;
+    },
   ) {
     const original = await this.orders.findOfCustomer(userId, orderId);
     if (original === null) throw new AppError(ErrorCode.NOT_FOUND);
@@ -45,6 +50,8 @@ export class RetryOrderPaymentUseCase {
       await this.reconcile.execute(original);
     const provider = this.providers.activeProvider;
     const { paymentMethod: method } = body;
+    const webLocale =
+      body.channel === 'web' ? (body.locale ?? 'ar') : undefined;
     const bodyHash = hashRequestBody(body);
     const outcome = await this.transactions
       .run(async () => {
@@ -82,7 +89,10 @@ export class RetryOrderPaymentUseCase {
                 if (locked?.status === 'initiated')
                   await this.payments.move(locked, 'cancelled');
               } else {
-                if (latest.method !== method) {
+                if (
+                  latest.method !== method ||
+                  latest.webLocale !== webLocale
+                ) {
                   throw new AppError(ErrorCode.PAYMENT_IN_PROGRESS, {
                     details: { paymentId: latest.id },
                   });
@@ -100,6 +110,7 @@ export class RetryOrderPaymentUseCase {
                 orderId,
                 provider,
                 method,
+                ...(webLocale ? { webLocale } : {}),
                 amount: current.total,
                 createdAt: new Date(
                   Math.max(

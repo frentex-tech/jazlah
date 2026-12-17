@@ -7,7 +7,7 @@ export interface PaymentRepository {
   create(
     payment: Pick<
       PaymentAttempt,
-      'orderId' | 'provider' | 'method' | 'amount' | 'createdAt'
+      'orderId' | 'provider' | 'method' | 'amount' | 'createdAt' | 'webLocale'
     >,
     idempotencyKey: string,
   ): Promise<PaymentAttempt>;

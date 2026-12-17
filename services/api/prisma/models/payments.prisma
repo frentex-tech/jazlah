@@ -47,6 +47,7 @@ model Payment {
   providerRef    String?             @map("provider_ref")
   idempotencyKey String              @map("idempotency_key")
   /// Null until the provider returns a hosted session URL.
+  webLocale      String?             @map("web_locale") @db.VarChar(2)
   redirectUrl    String?             @map("redirect_url")
   createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
