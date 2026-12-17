@@ -9,7 +9,7 @@ export default defineConfig({
     reducedMotion: "reduce",
   },
   webServer: {
-    command: "python3 -m http.server 3002 --bind 127.0.0.1 --directory out",
+    command: "python3 -m http.server 3002 --bind 127.0.0.1 --directory " + (process.env.CAPTURE_BASE ? "../../base/apps/landing/out" : "out"),
     port: 3002,
   },
 });

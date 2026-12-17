@@ -2,7 +2,7 @@
   "compilerOptions": {
     "target": "ES2022",
     "lib": ["dom", "dom.iterable", "esnext"],
-    "allowJs": false,
+    "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
     "noEmit": true,
@@ -17,6 +17,6 @@
     "paths": { "@/*": ["./src/*"] },
     "allowImportingTsExtensions": true
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", "../../packages/config/*.ts"],
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", "src/app/**/*.jsx", ".next/types/**/*.ts", "../../packages/config/*.ts"],
   "exclude": ["node_modules", "out"]
 }
