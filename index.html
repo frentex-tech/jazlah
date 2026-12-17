@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>JAZLA • Theme comparison</title>
+<style>
+body{margin:0;background:#240709;color:white;font:16px system-ui}
+header{position:sticky;top:0;background:inherit;padding:1rem;display:flex;gap:1rem;flex-wrap:wrap}
+select,a{font:inherit;color:inherit;background:#4A1014;padding:.4rem}
+main{display:grid;grid-template-columns:1fr 1fr;gap:1rem}img{display:block;width:100%;margin:auto}
+</style>
+<header><strong>JAZLA</strong>
+<select aria-label="Page"><option value="home">Home</option><option value="item">Product item</option></select>
+<select aria-label="Width"><option>375</option><option>1440</option></select>
+<select aria-label="First theme"></select><select aria-label="Second theme"></select>
+<a href="home-comparison.png">Home sheet</a><a href="item-comparison.png">Item sheet</a></header>
+<main><a><img alt="First capture"></a><a><img alt="Second capture"></a></main>
+<script>
+const [page,width,...choices]=document.querySelectorAll('select');
+const tiles=[['ar', 'Current'], ['ar', 'A1'], ['ar', 'A2'], ['ar', 'A3'], ['ar', 'B1'], ['ar', 'B2'], ['ar', 'B3'], ['ar', 'C1'], ['ar', 'C2'], ['ar', 'C3'], ['en', 'A3'], ['en', 'C2']];
+for(const choice of choices) for(const [lang,key] of tiles){
+ const name=key==='Current'?key:key+' '+{'A': 'IBM Plex Sans Arabic', 'B': 'Readex Pro', 'C': 'Alexandria'}[key[0]]+' / '+{'1': 'White', '2': 'Neutral', '3': 'Burgundy'}[key[1]];
+ choice.add(new Option(lang.toUpperCase()+' '+name,lang+'-'+key));
+}
+choices[1].value='ar-A3';
+function render(){choices.forEach(({value},i)=>{
+ const img=document.images[i], [lang,key]=value.split('-');
+ img.style.maxWidth=width.value+'px';
+ img.parentNode.href=img.src=[page.value,lang,width.value,key].join('-')+'.png';
+})}
+document.onchange=render;render();
+</script></html>
