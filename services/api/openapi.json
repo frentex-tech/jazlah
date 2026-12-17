@@ -6654,13 +6654,16 @@
     },
     "/v1/webhooks/payments/{provider}/return/{orderId}/web/{locale}": {
       "get": {
+        "description": "Redirects to the configured localized result page. The customer must check the order through the authenticated API. Provider return fields are ignored.",
         "operationId": "webhooksGetPaymentReturn",
         "parameters": [
           {
             "name": "orderId",
             "required": true,
             "in": "path",
+            "description": "Order identifier for authenticated lookup.",
             "schema": {
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
               "type": "string"
             }
           },
@@ -6668,7 +6671,9 @@
             "name": "locale",
             "required": true,
             "in": "path",
+            "description": "Storefront language. Falls back to Arabic.",
             "schema": {
+              "example": "en",
               "type": "string"
             }
           },
@@ -6676,14 +6681,65 @@
             "name": "provider",
             "required": true,
             "in": "path",
+            "description": "Hosted payment provider.",
             "schema": {
+              "example": "geidea",
               "type": "string"
             }
           }
         ],
         "responses": {
           "303": {
+            "headers": {
+              "Location": {
+                "description": "Localized checkout result URL.",
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            },
             "description": "Continue to the storefront for authenticated order lookup."
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
           }
         },
         "summary": "Return the browser to checkout",
@@ -6693,13 +6749,16 @@
         "security": []
       },
       "post": {
+        "description": "Redirects to the configured localized result page. The customer must check the order through the authenticated API. Provider return fields are ignored.",
         "operationId": "webhooksPostPaymentReturn",
         "parameters": [
           {
             "name": "orderId",
             "required": true,
             "in": "path",
+            "description": "Order identifier for authenticated lookup.",
             "schema": {
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
               "type": "string"
             }
           },
@@ -6707,7 +6766,9 @@
             "name": "locale",
             "required": true,
             "in": "path",
+            "description": "Storefront language. Falls back to Arabic.",
             "schema": {
+              "example": "en",
               "type": "string"
             }
           },
@@ -6715,14 +6776,65 @@
             "name": "provider",
             "required": true,
             "in": "path",
+            "description": "Hosted payment provider.",
             "schema": {
+              "example": "geidea",
               "type": "string"
             }
           }
         ],
         "responses": {
           "303": {
+            "headers": {
+              "Location": {
+                "description": "Localized checkout result URL.",
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            },
             "description": "Continue to the storefront for authenticated order lookup."
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
           }
         },
         "summary": "Return the browser to checkout",
@@ -26385,7 +26497,8 @@
               "app",
               "web"
             ],
-            "default": "app"
+            "example": "web",
+            "description": "Hosted payment return channel. Omit for the app WebView."
           },
           "locale": {
             "type": "string",
@@ -26393,6 +26506,7 @@
               "ar",
               "en"
             ],
+            "example": "en",
             "description": "Web result language. Defaults to Arabic."
           },
           "paymentMethod": {
@@ -26537,7 +26651,8 @@
               "app",
               "web"
             ],
-            "default": "app"
+            "example": "web",
+            "description": "Hosted payment return channel. Omit for the app WebView."
           },
           "locale": {
             "type": "string",
@@ -26545,6 +26660,7 @@
               "ar",
               "en"
             ],
+            "example": "en",
             "description": "Web result language. Defaults to Arabic."
           },
           "paymentMethod": {

@@ -1288,10 +1288,16 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Return the browser to checkout */
+        /**
+         * Return the browser to checkout
+         * @description Redirects to the configured localized result page. The customer must check the order through the authenticated API. Provider return fields are ignored.
+         */
         get: operations["webhooksGetPaymentReturn"];
         put?: never;
-        /** Return the browser to checkout */
+        /**
+         * Return the browser to checkout
+         * @description Redirects to the configured localized result page. The customer must check the order through the authenticated API. Provider return fields are ignored.
+         */
         post: operations["webhooksPostPaymentReturn"];
         delete?: never;
         options?: never;
@@ -7126,12 +7132,14 @@ export interface components {
         };
         CreatePaymentDto: {
             /**
-             * @default app
+             * @description Hosted payment return channel. Omit for the app WebView.
+             * @example web
              * @enum {string}
              */
-            channel: "app" | "web";
+            channel?: "app" | "web";
             /**
              * @description Web result language. Defaults to Arabic.
+             * @example en
              * @enum {string}
              */
             locale?: "ar" | "en";
@@ -7203,12 +7211,14 @@ export interface components {
         };
         PlaceOrderDto: {
             /**
-             * @default app
+             * @description Hosted payment return channel. Omit for the app WebView.
+             * @example web
              * @enum {string}
              */
-            channel: "app" | "web";
+            channel?: "app" | "web";
             /**
              * @description Web result language. Defaults to Arabic.
+             * @example en
              * @enum {string}
              */
             locale?: "ar" | "en";
@@ -12976,8 +12986,11 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
+                /** @description Order identifier for authenticated lookup. */
                 orderId: string;
+                /** @description Storefront language. Falls back to Arabic. */
                 locale: string;
+                /** @description Hosted payment provider. */
                 provider: string;
             };
             cookie?: never;
@@ -12987,9 +13000,47 @@ export interface operations {
             /** @description Continue to the storefront for authenticated order lookup. */
             303: {
                 headers: {
+                    /** @description Localized checkout result URL. */
+                    Location?: string;
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
             };
         };
     };
@@ -12998,8 +13049,11 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
+                /** @description Order identifier for authenticated lookup. */
                 orderId: string;
+                /** @description Storefront language. Falls back to Arabic. */
                 locale: string;
+                /** @description Hosted payment provider. */
                 provider: string;
             };
             cookie?: never;
@@ -13009,9 +13063,47 @@ export interface operations {
             /** @description Continue to the storefront for authenticated order lookup. */
             303: {
                 headers: {
+                    /** @description Localized checkout result URL. */
+                    Location?: string;
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
             };
         };
     };

@@ -13,13 +13,18 @@ import { PAYMENT_METHOD_NAMES } from '@modules/payments';
 
 /** Places the cart as an order: how to pay; the lines, coupon, address and day come from the cart. */
 export class PlaceOrderDto {
-  @ApiPropertyOptional({ enum: ['app', 'web'], default: 'app' })
+  @ApiPropertyOptional({
+    enum: ['app', 'web'],
+    example: 'web',
+    description: 'Hosted payment return channel. Omit for the app WebView.',
+  })
   @IsOptional()
   @IsIn(['app', 'web'])
   channel?: 'app' | 'web';
 
   @ApiPropertyOptional({
     enum: ['ar', 'en'],
+    example: 'en',
     description: 'Web result language. Defaults to Arabic.',
   })
   @IsOptional()
