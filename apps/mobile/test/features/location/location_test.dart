@@ -79,6 +79,7 @@ void main() {
     await t.pumpScreen(const MapPickerScreen(), overrides: _o(_RefusingDevice()));
     await t.pump(const Duration(seconds: 1));
     expect(find.text('تحديد موقع التوصيل'), findsOneWidget);
+    expect(find.text('إدخال العنوان يدويًا'), findsNothing); // no way to skip the system prompt
 
     await t.tap(find.text('متابعة'));
     await t.pump(const Duration(seconds: 1));
@@ -261,6 +262,8 @@ void main() {
 
   testWidgets('no saved location: the map opens on Makkah, inside a served zone', (t) async {
     await t.pumpScreen(const MapPickerScreen(), overrides: _o(_RefusingDevice()));
+    await t.pump(const Duration(seconds: 1));
+    await t.tap(find.text('متابعة'));
     await t.pump(const Duration(seconds: 1));
     await t.tap(find.text('إدخال العنوان يدويًا'));
     await t.pump(const Duration(seconds: 1));
