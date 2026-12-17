@@ -39,6 +39,9 @@
 # Public landing site; www redirects to the bare domain.
 {$SITE_HOST} {
 	encode gzip
+	request_body /bff/* {
+		max_size 1MB
+	}
 	# Old cached bundles still fetch these public GETs. Never pass credentials.
 	@catalog {
 		method GET

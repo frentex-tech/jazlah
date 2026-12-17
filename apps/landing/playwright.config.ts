@@ -10,7 +10,7 @@ export default defineConfig({
     reducedMotion: "reduce",
   },
   webServer: {
-    command: "python3 -m http.server 3002 --bind 127.0.0.1 --directory out",
+    command: "HOSTNAME=127.0.0.1 PORT=3002 node scripts/standalone.mjs",
     port: 3002,
   },
 });
