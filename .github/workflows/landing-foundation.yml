@@ -1,0 +1,44 @@
+name: Landing foundation
+on:
+  pull_request:
+    branches: [develop]
+    paths: ['apps/landing/**','packages/ui/**','packages/icons/**','packages/config/**','docs/design/**','.github/workflows/landing-foundation.yml']
+permissions:
+  contents: read
+jobs:
+  landing:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/landing
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.20.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: apps/landing/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: |
+          pnpm generate
+          git diff --exit-code
+          test -z "$(git status --porcelain -- src/shared ../../packages/icons/generated)"
+      - run: pnpm lint && pnpm lint:css && pnpm typecheck && pnpm test
+      - run: |
+          pnpm build
+          pnpm check:out
+          test -z "$(find out -iname '*gallery*')"
+      - run: GALLERY_TEST=1 pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:visual
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: landing-screens
+          path: |
+            apps/landing/screens
+            apps/landing/test-results
