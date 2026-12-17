@@ -6,3 +6,10 @@ apps/landing/out
 !docs/design/tokens.json
 !packages/config
 !docs/design/spec/ds/design-system.json
+!packages/api-client
+!packages/ui
+!packages/icons
+**/node_modules
+apps/landing/.env*
+apps/landing/tests/reference
+apps/landing/screens

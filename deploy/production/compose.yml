@@ -139,12 +139,17 @@ services:
       NEXT_TELEMETRY_DISABLED: '1'
     depends_on: [api]
 
-  # Public landing site (static export served by Caddy inside the image).
+  # Public landing site (internal only, behind Caddy).
   landing:
     build:
       context: ../..
       dockerfile: deploy/production/landing.Dockerfile
     image: jazla-landing:latest
+    environment:
+      API_ORIGIN: http://api:3000
+      REDIS_URL: redis://redis:6379
+      SITE_ORIGIN: https://${SITE_HOST}
+      SESSION_ENCRYPTION_KEY: ${SESSION_ENCRYPTION_KEY:-}
     restart: unless-stopped
 
   caddy:
