@@ -21,7 +21,7 @@ class AdminWalletsApi {
   const AdminWalletsApi(this._dio);
 
   /// Credit or debit a customer’s wallet
-  /// Admin dashboard, customer screen (and staging demos). A retry with the same &#x60;Idempotency-Key&#x60; answers the first result and moves nothing. Recorded in the wallet ledger and the audit log with the reason. WALLET_INSUFFICIENT (&#x60;details.balanceHalalas&#x60;) for a debit beyond the balance; NOT_FOUND for an unknown customer. Until WAL-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, customer screen (and staging demos). A retry with the same &#x60;Idempotency-Key&#x60; answers the first result and moves nothing. Recorded in the wallet ledger and the audit log with the reason. WALLET_INSUFFICIENT (&#x60;details.balanceHalalas&#x60;) for a debit beyond the balance; NOT_FOUND for an unknown customer. FEATURE_DISABLED while the wallet is switched off.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -121,7 +121,7 @@ _responseData = rawData == null ? null : deserialize<WalletResponseDto, WalletRe
   }
 
   /// A customer’s wallet balance
-  /// Admin dashboard, customer screen. NOT_FOUND for an unknown customer. Until WAL-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, customer screen. NOT_FOUND for an unknown customer. FEATURE_DISABLED while the wallet is switched off.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -198,7 +198,7 @@ _responseData = rawData == null ? null : deserialize<WalletResponseDto, WalletRe
   }
 
   /// A customer’s wallet history
-  /// Admin dashboard, customer screen: newest first. NOT_FOUND for an unknown customer. Until WAL-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, customer screen: newest first. NOT_FOUND for an unknown customer. FEATURE_DISABLED while the wallet is switched off.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.

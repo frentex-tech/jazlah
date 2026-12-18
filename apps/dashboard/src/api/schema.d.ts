@@ -2638,7 +2638,7 @@ export interface paths {
         };
         /**
          * My wallet balance
-         * @description Customer app, wallet and the payment step. Until WAL-API-1 lands: NOT_IMPLEMENTED.
+         * @description Customer app, wallet and the payment step. FEATURE_DISABLED while the wallet is switched off.
          */
         get: operations["customerGetWallet"];
         put?: never;
@@ -2658,7 +2658,7 @@ export interface paths {
         };
         /**
          * My wallet history
-         * @description Customer app, wallet history: newest first. Until WAL-API-1 lands: NOT_IMPLEMENTED.
+         * @description Customer app, wallet history: newest first. FEATURE_DISABLED while the wallet is switched off.
          */
         get: operations["customerListWalletTransactions"];
         put?: never;
@@ -2678,7 +2678,7 @@ export interface paths {
         };
         /**
          * A customer’s wallet balance
-         * @description Admin dashboard, customer screen. NOT_FOUND for an unknown customer. Until WAL-API-1 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, customer screen. NOT_FOUND for an unknown customer. FEATURE_DISABLED while the wallet is switched off.
          */
         get: operations["adminGetCustomerWallet"];
         put?: never;
@@ -2700,7 +2700,7 @@ export interface paths {
         put?: never;
         /**
          * Credit or debit a customer’s wallet
-         * @description Admin dashboard, customer screen (and staging demos). A retry with the same `Idempotency-Key` answers the first result and moves nothing. Recorded in the wallet ledger and the audit log with the reason. WALLET_INSUFFICIENT (`details.balanceHalalas`) for a debit beyond the balance; NOT_FOUND for an unknown customer. Until WAL-API-1 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, customer screen (and staging demos). A retry with the same `Idempotency-Key` answers the first result and moves nothing. Recorded in the wallet ledger and the audit log with the reason. WALLET_INSUFFICIENT (`details.balanceHalalas`) for a debit beyond the balance; NOT_FOUND for an unknown customer. FEATURE_DISABLED while the wallet is switched off.
          */
         post: operations["adminAdjustCustomerWallet"];
         delete?: never;
@@ -2718,7 +2718,7 @@ export interface paths {
         };
         /**
          * A customer’s wallet history
-         * @description Admin dashboard, customer screen: newest first. NOT_FOUND for an unknown customer. Until WAL-API-1 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, customer screen: newest first. NOT_FOUND for an unknown customer. FEATURE_DISABLED while the wallet is switched off.
          */
         get: operations["adminListCustomerWalletTransactions"];
         put?: never;
@@ -22057,6 +22057,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
             /** @description Error. code: RATE_LIMITED. */
             429: {
                 headers: {
@@ -22068,15 +22077,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -22145,6 +22145,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
             /** @description Error. code: RATE_LIMITED. */
             429: {
                 headers: {
@@ -22156,15 +22165,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -22231,7 +22231,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_FOUND. */
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -22251,15 +22251,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -22333,7 +22324,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_FOUND. */
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -22362,15 +22353,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -22442,7 +22424,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_FOUND. */
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -22462,15 +22444,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };

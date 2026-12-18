@@ -65,7 +65,6 @@ These routes are in `openapi.json` with their final shapes and answer `501 NOT_I
 | Staff, roles, audit log | `/v1/admin/staff`, `/v1/admin/roles`, `/v1/admin/audit-log`; `GET /v1/admin/me` already answers `isOwner: true` and every area until roles exist | ADM-API-1 (#111) | `staffRoles` hides the pages only |
 | Customers, KPIs | `/v1/admin/customers` (list, detail, block, unblock), `GET /v1/admin/dashboard/kpis` | ADM-API-2 (#112) | none |
 | Order operations | `GET /v1/admin/orders/board`, `GET /v1/admin/orders/export` | ADM-DSH-2 (#114) | none |
-| Wallet history for admins | `GET /v1/admin/customers/{id}/wallet/transactions` | WAL-API-1 (#90) | `wallet` |
 | Campaigns | `/v1/admin/campaigns` (list, create, detail, cancel, audience preview) | NOT-API-1 (#104) | `campaigns` |
 
 ## Requested by the apps (dashboard)

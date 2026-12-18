@@ -226,13 +226,6 @@ describe('Part 1 contract (e2e)', () => {
       undefined,
       'ADM-API-2',
     ],
-    [
-      'admin',
-      'get',
-      `/v1/admin/customers/${ID}/wallet/transactions`,
-      undefined,
-      'WAL-API-1',
-    ],
     ['admin', 'get', '/v1/admin/campaigns', undefined, 'NOT-API-1'],
     [
       'admin',
