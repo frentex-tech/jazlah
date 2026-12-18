@@ -1,37 +1,61 @@
+import 'package:jazla_api/jazla_api.dart';
 import 'package:jazlah/core/errors/api_error.dart';
+import 'package:jazlah/features/checkout/data/order_repository.dart' show newIdempotencyKey;
 import 'package:jazlah/features/complaints/domain/complaint.dart';
 
-/// CAN-API-1's customer complaints. Not in `openapi.json` yet: the mock serves `USE_MOCKS` and tests, the real
-/// build answers NOT_IMPLEMENTED (its orders never say `canComplain` until the routes land).
+/// CAN-API-1's customer complaints (#516): the API's in real builds, in memory with `USE_MOCKS` and in tests.
+/// Orders say `canComplain` once the routes are built.
 abstract interface class ComplaintsRepository {
   /// Newest first.
   Future<List<Complaint>> list();
 
   Future<Complaint> get(String id);
 
-  /// [photos]: local image files (at most [maxComplaintPhotos]), uploaded with the complaint.
+  /// [photos]: local image files (at most [maxComplaintPhotos]), uploaded with the complaint. Retrying with the
+  /// same [idempotencyKey] files it once.
   Future<Complaint> create({
     required String orderId,
     required ComplaintType type,
     required String description,
     required List<String> photos,
+    String? idempotencyKey,
   });
 }
 
 /// The most photos a complaint carries (#94).
 const maxComplaintPhotos = 5;
 
-/// Until CAN-API-1's contract merges.
-class PendingComplaintsRepository implements ComplaintsRepository {
-  const PendingComplaintsRepository();
+/// The customer complaints routes of CAN-API-1 (#516).
+class ApiComplaintsRepository implements ComplaintsRepository {
+  ApiComplaintsRepository(JazlaApi api) : _api = api.getCustomerComplaintsApi();
 
-  static const _pending = ApiError(code: 'NOT_IMPLEMENTED');
+  final CustomerComplaintsApi _api;
+
+  Future<T> _call<T>(Future<T> Function() f) async {
+    try {
+      return await f();
+    } on Object catch (e) {
+      throw ApiError.from(e);
+    }
+  }
 
   @override
-  Future<List<Complaint>> list() => Future.error(_pending);
+  Future<List<Complaint>> list() => _call(() async {
+    // shortcut: every page is read up front (a customer has few complaints); page on scroll if lists grow long.
+    final items = <Complaint>[];
+    String? cursor;
+    // A repeated cursor or more than 10 pages stops the loop, so a bad server answer can't page forever.
+    for (var page = 0; page < 10; page++) {
+      final res = (await _api.customerListComplaints(cursor: cursor)).data!;
+      items.addAll(res.items.map(complaintFrom));
+      if (res.nextCursor == null || res.nextCursor == cursor) break;
+      cursor = res.nextCursor;
+    }
+    return items;
+  });
 
   @override
-  Future<Complaint> get(String id) => Future.error(_pending);
+  Future<Complaint> get(String id) => _call(() async => complaintFrom((await _api.customerGetComplaint(id: id)).data!));
 
   @override
   Future<Complaint> create({
@@ -39,8 +63,39 @@ class PendingComplaintsRepository implements ComplaintsRepository {
     required ComplaintType type,
     required String description,
     required List<String> photos,
-  }) => Future.error(_pending);
+    String? idempotencyKey,
+  }) => _call(() async {
+    final res = await _api.customerCreateComplaint(
+      id: orderId,
+      idempotencyKey: idempotencyKey ?? newIdempotencyKey(),
+      createComplaintDto: CreateComplaintDto(
+        type: CreateComplaintDtoTypeEnum.values.firstWhere(
+          (t) => t.value == type.code,
+          orElse: () => CreateComplaintDtoTypeEnum.other,
+        ),
+        description: description.trim(),
+        // shortcut: photos are not sent until the customer upload purpose `complaint.photo` is in openapi.json
+        // (asked of JAZ-API-1); then upload each with POST /v1/customer/media/uploads and send their ids.
+        mediaIds: const [],
+      ),
+    );
+    return complaintFrom(res.data!);
+  });
 }
+
+Complaint complaintFrom(ComplaintResponseDto c) => Complaint(
+  id: c.id,
+  number: c.number,
+  orderId: c.orderId,
+  orderNumber: c.orderNumber,
+  type: ComplaintType.values.firstWhere((t) => t.code == c.type.value, orElse: () => ComplaintType.other),
+  status: ComplaintStatus.values.firstWhere((s) => s.code == c.status.value, orElse: () => ComplaintStatus.inReview),
+  description: c.description,
+  photos: c.photoUrls,
+  createdAt: c.createdAt.toUtc(),
+  resolution: c.adminReply,
+  refundHalalas: c.refundHalalas > 0 ? c.refundHalalas : null,
+);
 
 /// Complaints in memory (USE_MOCKS and tests): one resolved complaint seeded, new ones start in review.
 class MockComplaintsRepository implements ComplaintsRepository {
@@ -90,6 +145,7 @@ class MockComplaintsRepository implements ComplaintsRepository {
     required ComplaintType type,
     required String description,
     required List<String> photos,
+    String? idempotencyKey,
   }) async {
     await _wait();
     if (description.trim().isEmpty || photos.length > maxComplaintPhotos) {

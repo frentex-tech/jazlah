@@ -6,6 +6,7 @@ import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/cart/presentation/cart_screen.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
+import 'package:jazlah/features/checkout/data/order_repository.dart' show newIdempotencyKey;
 import 'package:jazlah/features/checkout/domain/order.dart';
 import 'package:jazlah/features/complaints/data/complaints_repository.dart';
 import 'package:jazlah/features/complaints/domain/complaint.dart';
@@ -30,6 +31,9 @@ class _NewComplaintScreenState extends ConsumerState<NewComplaintScreen> {
   ComplaintType? _type;
   final _description = TextEditingController();
   final List<String> _photos = [];
+
+  /// One key for this complaint: a retry after a lost answer files it once.
+  final String _key = newIdempotencyKey();
   bool _busy = false;
 
   @override
@@ -84,7 +88,13 @@ class _NewComplaintScreenState extends ConsumerState<NewComplaintScreen> {
     try {
       final c = await ref
           .read(complaintsRepositoryProvider)
-          .create(orderId: widget.orderId, type: _type!, description: _description.text, photos: [..._photos]);
+          .create(
+            orderId: widget.orderId,
+            type: _type!,
+            description: _description.text,
+            photos: [..._photos],
+            idempotencyKey: _key,
+          );
       ref.invalidate(complaintsProvider);
       if (mounted) context.pushReplacement(Routes.complaint(c.id));
     } on Object {
