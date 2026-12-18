@@ -15,7 +15,7 @@
 
 **Merge points:**
 - MP-1: CAN-API-1, NOT-API-1, DLV-API-1, ADM-API-1 (permissions) and FIN-API-1 (ledger) merge first.
-- DLV-API-2 and PAY-MOB-2 depend on client inputs (`needs-client`). If late, release with the manual adapter and the fake provider and carry them over. Nothing else in the sprint waits on them.
+- PAY-MOB-2 depends on client inputs (`needs-client`). If late, release with the fake provider and carry it over. Nothing else in the sprint waits on it. (DLV-API-2 was dropped on 2026-12-18: Jazlah delivers itself.)
 - MP-4: REL-INF-4.
 
 **Parallel tracks:** Backend: CAN/DLV/NOT/VOP/ADM/FIN-API · Dashboard: CAN-DSH-1, DLV-DSH-1, VOP-DSH-1, NOT-DSH-1, ADM-DSH-*, FIN-DSH-1 · Mobile: PAY-MOB-2, CAN-MOB-1, DLV-MOB-1, NOT-MOB-1
@@ -116,14 +116,14 @@ This task also covers:
 - [ ] Cancel and complaint flows work end-to-end on staging
 - [ ] The list paginates and links to the related order
 
-## EPIC DLV — Delivery company integration
+## EPIC DLV — Delivery operations (Jazlah delivers itself)
 - reqs: INT-DLV-01, INT-DLV-02, INT-DLV-03, INT-DLV-04, INT-DLV-05, FR-ORD-05
-No driver app. Shipments are created with the contracted delivery company through an adapter, with webhooks for status and a manual fallback.
+No driver app. **Owner's decision (2026-12-18): no delivery company.** Jazlah delivers itself: the admin moves the order statuses in the dashboard and records the courier by hand (the manual adapter from DLV-API-1). The company adapter (DLV-API-2) and its spike (DLV-DOC-1) are dropped and closed as not planned.
 
 ### DLV-DOC-1 — Spike: delivery company API review (ADR-0005)
 `type: Task · area: api · size: S · prio: P0 · reqs: INT-DLV-05 · labels: spike, needs-client`
 
-**What:** understand the contracted delivery company's API before coding.
+**What:** **Dropped (owner's decision, 2026-12-18).** Jazlah delivers itself, with no delivery company; the courier is recorded by hand (DLV-API-1, manual adapter). The issue is closed as not planned. Originally: understand the contracted delivery company's API before coding.
 
 **Output:** `docs/adr/0005-delivery-integration.md`: auth, create/cancel shipment payloads, pickup scheduling, COD support and settlement reports, webhook events and signatures, tracking link / live location, SLAs, sandbox; a status mapping table → our order statuses
 
@@ -162,7 +162,7 @@ This task also covers:
 ### DLV-API-2 — Delivery company adapter + webhooks & courier info
 `type: Feature · area: api · size: XL · prio: P0 · reqs: INT-DLV-01, INT-DLV-05, INT-DLV-02, INT-DLV-03, FR-ORD-05 · depends: DLV-API-1, DLV-DOC-1 · labels: needs-client`
 
-**What:** create and cancel shipments with the real provider.
+**What:** **Dropped (owner's decision, 2026-12-18).** Jazlah delivers itself, with no delivery company; the courier is recorded by hand (DLV-API-1, manual adapter). The issue is closed as not planned. Originally: create and cancel shipments with the real provider.
 
 This task also covers:
 - **Delivery webhooks & courier info:** status updates from the provider move our orders.
@@ -185,7 +185,7 @@ This task also covers:
 ### DLV-DSH-1 — Dashboard: delivery operations
 `type: Feature · area: dashboard · size: M · prio: P0 · reqs: INT-DLV-04, INT-DLV-05 · depends: DLV-API-1, OPX-DES-1`
 
-**What:** admins watch and fix deliveries.
+**What:** **Scope since 2026-12-18:** manual delivery operations only (Jazlah delivers itself, no delivery company). Shipments list, manual courier assignment, status changes, failed-delivery actions and COD settlements; no provider column or provider-failure states. Originally: admins watch and fix deliveries.
 
 **Output:** `/admin/delivery`: shipments table (status, provider, failures highlighted), manual assign and status override, failed-delivery actions (reschedule → new date, return, cancel with refund), COD outstanding and settlements screen
 
@@ -211,7 +211,7 @@ This task also covers:
 - freshness card on the order detail: slaughter date and time, photo/video viewer, vet name/stamp
 
 **How:**
-- Reads courier and tracking fields from the shipment. They're filled by the manual adapter now and by the provider webhooks (DLV-API-2) later, with no client change.
+- Reads courier and tracking fields from the shipment. They're filled by the admin through the manual adapter (no delivery company since 2026-12-18).
 
 **Where:** `apps/mobile/lib/features/tracking/`, `apps/mobile/lib/features/orders/`
 
