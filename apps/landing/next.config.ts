@@ -4,7 +4,7 @@ import path from 'node:path';
 const config: NextConfig = {
   output: 'standalone',
   outputFileTracingRoot: path.resolve(__dirname, '../..'),
-  transpilePackages: ['@jazlah/ui'],
+  transpilePackages: ['@jazlah/ui', '@jazlah/icons'],
   typescript: { tsconfigPath: './tsconfig.typecheck.json' },
   rewrites: async () => [{source:'/',destination:'/index.html'}],
   devIndicators: false,

@@ -1,7 +1,7 @@
 'use client';
 import { formatNumber } from '@jazlah/ui/format';
 import { Button, Select, TextField } from '@jazlah/ui';
-import { Mark, MagnifyingGlassIcon } from '@/shared/icons';
+import { Mark, MagnifyingGlassIcon } from '@jazlah/icons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Locale } from '@/site';
 import { products } from '@/content/products';

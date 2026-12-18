@@ -25,7 +25,7 @@ import { MAX_QUANTITY } from '@/features/catalog/pricing';
 import { requireLogin } from '@/features/customer/session';
 import { ProductImage } from '@/components/catalog/ProductImage';
 import { BUTTON, BUTTON_QUIET } from '@/components/catalog/StatePanel';
-import { BasketIcon, TagIcon, TrashIcon, WarningCircleIcon } from '@/shared/icons';
+import { BasketIcon, TagIcon, TrashIcon, WarningCircleIcon } from '@jazlah/icons';
 
 type UndoTarget =
   | { kind: 'guest'; entry: GuestCartEntry }

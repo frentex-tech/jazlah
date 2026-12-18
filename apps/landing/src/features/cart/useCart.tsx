@@ -28,7 +28,7 @@ import {
   type PricedGuestCart,
 } from './guestCart';
 import { Link } from '@jazlah/ui';
-import { BasketIcon } from '@/shared/icons';
+import { BasketIcon } from '@jazlah/icons';
 import { formatNumber } from '@jazlah/ui/format';
 import { url, type Locale } from '@/site';
 import { cartCopy } from '@/content/cart';
