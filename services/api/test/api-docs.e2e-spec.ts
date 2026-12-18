@@ -341,6 +341,7 @@ describe('API documentation (e2e)', () => {
         'StoryResponseDto',
         'StoryVendorResponseDto',
         'SubmitVendorApplicationDto',
+        'SupportContactsDto',
         'SupportContactsResponseDto',
         'TimeWindowDto',
         'TransitionOrderDto',
