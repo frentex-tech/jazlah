@@ -74,6 +74,17 @@ export class StaffMembersService implements AdminAccessReader {
       : { isOwner: true, permissions: ADMIN_PERMISSIONS };
   }
 
+  /** The staff name of each of these users that is staff (complaints' assignee). */
+  async namesOf(
+    userIds: readonly string[],
+  ): Promise<ReadonlyMap<string, string>> {
+    const rows = await this.db.client.staffMember.findMany({
+      where: { userId: { in: [...new Set(userIds)] } },
+      select: { userId: true, name: true },
+    });
+    return new Map(rows.map((row) => [row.userId, row.name]));
+  }
+
   /** Newest first. */
   async list(query: PageQueryDto): Promise<StaffPageResponseDto> {
     const page = toPageRequest(query);

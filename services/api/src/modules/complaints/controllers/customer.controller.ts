@@ -11,7 +11,10 @@ import { CUSTOMER_AUTH_ERRORS } from '@common/decorators/customer-auth-errors.co
 import { ApiErrorResponses } from '@common/decorators/api-error-responses.decorator';
 import { BEARER_AUTH_SCHEME } from '@common/decorators/bearer-auth.constants';
 import { ErrorCode } from '@common/errors/error-code.enum';
-import { notImplemented } from '@common/errors/not-implemented';
+import type { AuthenticatedUser } from '@common/auth/authenticated-user.type';
+import { CurrentUser } from '@common/decorators/current-user.decorator';
+import { RequireFeature } from '@modules/settings';
+import { CustomerComplaintsService } from '../customer-complaints.service';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import { ComplaintPageResponseDto } from '../dto/complaint-page-response.dto';
 import { ComplaintResponseDto } from '../dto/complaint-response.dto';
@@ -20,19 +23,20 @@ import { IdParamDto } from '@common/dto/id-param.dto';
 import { PageQueryDto } from '@common/dto/page-query.dto';
 import { IdempotencyKey } from '@common/decorators/idempotency-key.decorator';
 
-/**
- * The customer’s complaints about received orders (CAN-API-1). Every operation answers NOT_IMPLEMENTED (501) until its task lands; the shapes are the contract.
- */
+/** The customer’s complaints about received orders (CAN-API-1), behind the `complaints` flag. */
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @Controller('customer')
+@RequireFeature('complaints')
 export class CustomerComplaintsController {
+  constructor(private readonly complaints: CustomerComplaintsService) {}
+
   @Post('orders/:id/complaints')
   @ApiTags(API_TAGS.customerComplaints.name)
   @ApiOperation({
     operationId: 'customerCreateComplaint',
     summary: 'Complain about an order',
     description:
-      'Customer app, order screen «عندي مشكلة»: within the complaint window after the order was delivered or collected (COMPLAINT_WINDOW_CLOSED after it, or before delivery). NOT_FOUND for an order that is not the customer’s. FEATURE_DISABLED while `features.complaints` is off. Until CAN-API-1 lands: NOT_IMPLEMENTED.',
+      'Customer app, order screen «عندي مشكلة»: within the complaint window after the order was delivered or collected (COMPLAINT_WINDOW_CLOSED after it, or before delivery). NOT_FOUND for an order that is not the customer’s. FEATURE_DISABLED while `features.complaints` is off.',
   })
   @ApiHeader({
     name: 'Idempotency-Key',
@@ -57,7 +61,6 @@ export class CustomerComplaintsController {
     ErrorCode.MEDIA_NOT_FOUND,
     ErrorCode.MEDIA_NOT_READY,
     ErrorCode.FEATURE_DISABLED,
-    ErrorCode.NOT_IMPLEMENTED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...CUSTOMER_AUTH_ERRORS,
   )
@@ -65,8 +68,9 @@ export class CustomerComplaintsController {
     @Param() params: IdParamDto,
     @IdempotencyKey() idempotencyKey: string,
     @Body() body: CreateComplaintDto,
+    @CurrentUser() user: AuthenticatedUser,
   ): Promise<ComplaintResponseDto> {
-    return notImplemented('CAN-API-1', params, idempotencyKey, body);
+    return this.complaints.create(user.userId, params.id, body, idempotencyKey);
   }
 
   @Get('complaints')
@@ -75,20 +79,20 @@ export class CustomerComplaintsController {
     operationId: 'customerListComplaints',
     summary: 'My complaints',
     description:
-      'Customer app, complaints list, newest first. FEATURE_DISABLED while `features.complaints` is off. Until CAN-API-1 lands: NOT_IMPLEMENTED.',
+      'Customer app, complaints list, newest first. FEATURE_DISABLED while `features.complaints` is off.',
   })
   @ApiOkResponse({ type: ComplaintPageResponseDto, description: 'One page.' })
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.FEATURE_DISABLED,
-    ErrorCode.NOT_IMPLEMENTED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...CUSTOMER_AUTH_ERRORS,
   )
   listComplaints(
     @Query() query: PageQueryDto,
+    @CurrentUser() user: AuthenticatedUser,
   ): Promise<ComplaintPageResponseDto> {
-    return notImplemented('CAN-API-1', query);
+    return this.complaints.list(user.userId, query);
   }
 
   @Get('complaints/:id')
@@ -97,18 +101,20 @@ export class CustomerComplaintsController {
     operationId: 'customerGetComplaint',
     summary: 'One of my complaints',
     description:
-      'Customer app, complaint detail. NOT_FOUND for another customer’s. FEATURE_DISABLED while `features.complaints` is off. Until CAN-API-1 lands: NOT_IMPLEMENTED.',
+      'Customer app, complaint detail. NOT_FOUND for another customer’s. FEATURE_DISABLED while `features.complaints` is off.',
   })
   @ApiOkResponse({ type: ComplaintResponseDto, description: 'The complaint.' })
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.FEATURE_DISABLED,
-    ErrorCode.NOT_IMPLEMENTED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...CUSTOMER_AUTH_ERRORS,
   )
-  getComplaint(@Param() params: IdParamDto): Promise<ComplaintResponseDto> {
-    return notImplemented('CAN-API-1', params);
+  getComplaint(
+    @Param() params: IdParamDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<ComplaintResponseDto> {
+    return this.complaints.get(user.userId, params.id);
   }
 }

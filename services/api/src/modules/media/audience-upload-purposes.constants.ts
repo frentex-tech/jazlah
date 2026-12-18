@@ -8,7 +8,7 @@ import type { UploadPurpose } from './upload-purpose.type';
  * a purpose adds it here for the audiences that upload it.
  */
 export const AUDIENCE_UPLOAD_PURPOSES = {
-  customer: ['vendor.document', 'stories.media'],
+  customer: ['vendor.document', 'stories.media', 'complaint.photo'],
   vendor: [
     'vendor.logo',
     'vendor.cover',

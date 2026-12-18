@@ -1,4 +1,6 @@
 import {
+  Headers,
+  Ip,
   Body,
   Controller,
   Get,
@@ -20,7 +22,11 @@ import { ADMIN_AUTH_ERRORS } from '@common/decorators/admin-auth-errors.constant
 import { ApiErrorResponses } from '@common/decorators/api-error-responses.decorator';
 import { BEARER_AUTH_SCHEME } from '@common/decorators/bearer-auth.constants';
 import { ErrorCode } from '@common/errors/error-code.enum';
-import { notImplemented } from '@common/errors/not-implemented';
+import type { AuthenticatedUser } from '@common/auth/authenticated-user.type';
+import { CurrentUser } from '@common/decorators/current-user.decorator';
+import { resolveLanguage } from '@common/i18n/resolve-language';
+import { RequireFeature } from '@modules/settings';
+import { AdminComplaintsService } from '../admin-complaints.service';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import { AdminComplaintPageResponseDto } from '../dto/admin-complaint-page-response.dto';
 import { AdminComplaintResponseDto } from '../dto/admin-complaint-response.dto';
@@ -31,20 +37,20 @@ import { RejectComplaintDto } from '../dto/reject-complaint.dto';
 import { ResolveComplaintDto } from '../dto/resolve-complaint.dto';
 import { UpdateComplaintDto } from '../dto/update-complaint.dto';
 
-/**
- * The complaints queue (CAN-API-1). Every operation answers NOT_IMPLEMENTED (501) until its task lands; the shapes are the contract.
- */
+/** The complaints queue of the admin dashboard (CAN-API-1), behind the `complaints` flag; area `complaints`. */
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @Controller('admin')
 @RequirePermission('complaints')
+@RequireFeature('complaints')
 export class AdminComplaintsController {
+  constructor(private readonly complaints: AdminComplaintsService) {}
+
   @Get('complaints')
   @ApiTags(API_TAGS.adminComplaints.name)
   @ApiOperation({
     operationId: 'adminListComplaints',
     summary: 'The complaints queue',
-    description:
-      'Admin dashboard, complaints: newest first, filtered. Until CAN-API-1 lands: NOT_IMPLEMENTED.',
+    description: 'Admin dashboard, complaints: newest first, filtered.',
   })
   @ApiOkResponse({
     type: AdminComplaintPageResponseDto,
@@ -52,14 +58,15 @@ export class AdminComplaintsController {
   })
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
-    ErrorCode.NOT_IMPLEMENTED,
+    ErrorCode.FEATURE_DISABLED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
   listComplaints(
     @Query() query: ListAdminComplaintsQueryDto,
+    @Headers('accept-language') language: string | undefined,
   ): Promise<AdminComplaintPageResponseDto> {
-    return notImplemented('CAN-API-1', query);
+    return this.complaints.list(query, resolveLanguage(language));
   }
 
   @Get('complaints/:id')
@@ -67,8 +74,7 @@ export class AdminComplaintsController {
   @ApiOperation({
     operationId: 'adminGetComplaint',
     summary: 'A complaint',
-    description:
-      'Admin dashboard, complaint detail. Until CAN-API-1 lands: NOT_IMPLEMENTED.',
+    description: 'Admin dashboard, complaint detail.',
   })
   @ApiOkResponse({
     type: AdminComplaintResponseDto,
@@ -77,14 +83,15 @@ export class AdminComplaintsController {
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
-    ErrorCode.NOT_IMPLEMENTED,
+    ErrorCode.FEATURE_DISABLED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
   getComplaint(
     @Param() params: IdParamDto,
+    @Headers('accept-language') language: string | undefined,
   ): Promise<AdminComplaintResponseDto> {
-    return notImplemented('CAN-API-1', params);
+    return this.complaints.get(params.id, resolveLanguage(language));
   }
 
   @Post('complaints/:id/resolve')
@@ -94,7 +101,7 @@ export class AdminComplaintsController {
     operationId: 'adminResolveComplaint',
     summary: 'Resolve a complaint',
     description:
-      'Admin dashboard: resolves with the reply (the customer is notified) and an optional refund, to the card or the wallet. Audited. COMPLAINT_NOT_OPEN once resolved or rejected; REFUND_EXCEEDS_PAID above what can still be refunded. Until CAN-API-1 lands: NOT_IMPLEMENTED.',
+      'Admin dashboard: resolves with the reply (the customer is notified) and an optional refund, to the card or the wallet. Audited. COMPLAINT_NOT_OPEN once resolved or rejected; REFUND_EXCEEDS_PAID above what can still be refunded.',
   })
   @ApiOkResponse({
     type: AdminComplaintResponseDto,
@@ -106,15 +113,23 @@ export class AdminComplaintsController {
     ErrorCode.COMPLAINT_NOT_OPEN,
     ErrorCode.REFUND_EXCEEDS_PAID,
     ErrorCode.TRANSACTION_CONFLICT,
-    ErrorCode.NOT_IMPLEMENTED,
+    ErrorCode.FEATURE_DISABLED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
   resolveComplaint(
     @Param() params: IdParamDto,
     @Body() body: ResolveComplaintDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @Ip() ip: string | undefined,
+    @Headers('accept-language') language: string | undefined,
   ): Promise<AdminComplaintResponseDto> {
-    return notImplemented('CAN-API-1', params, body);
+    return this.complaints.resolve(
+      params.id,
+      body,
+      { userId: user.userId, ip: ip ?? null },
+      resolveLanguage(language),
+    );
   }
 
   @Post('complaints/:id/reject')
@@ -124,7 +139,7 @@ export class AdminComplaintsController {
     operationId: 'adminRejectComplaint',
     summary: 'Reject a complaint',
     description:
-      'Admin dashboard: rejects with the reply (the customer is notified). Audited. COMPLAINT_NOT_OPEN once resolved or rejected. Until CAN-API-1 lands: NOT_IMPLEMENTED.',
+      'Admin dashboard: rejects with the reply (the customer is notified). Audited. COMPLAINT_NOT_OPEN once resolved or rejected.',
   })
   @ApiOkResponse({
     type: AdminComplaintResponseDto,
@@ -135,15 +150,23 @@ export class AdminComplaintsController {
     ErrorCode.NOT_FOUND,
     ErrorCode.COMPLAINT_NOT_OPEN,
     ErrorCode.TRANSACTION_CONFLICT,
-    ErrorCode.NOT_IMPLEMENTED,
+    ErrorCode.FEATURE_DISABLED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
   rejectComplaint(
     @Param() params: IdParamDto,
     @Body() body: RejectComplaintDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @Ip() ip: string | undefined,
+    @Headers('accept-language') language: string | undefined,
   ): Promise<AdminComplaintResponseDto> {
-    return notImplemented('CAN-API-1', params, body);
+    return this.complaints.reject(
+      params.id,
+      body,
+      { userId: user.userId, ip: ip ?? null },
+      resolveLanguage(language),
+    );
   }
 
   @Post('complaints/:id/assign')
@@ -153,7 +176,7 @@ export class AdminComplaintsController {
     operationId: 'adminAssignComplaint',
     summary: 'Assign a complaint',
     description:
-      'Admin dashboard: who handles it; null unassigns. NOT_FOUND for an unknown complaint or staff user. Until CAN-API-1 lands: NOT_IMPLEMENTED.',
+      'Admin dashboard: who handles it; null unassigns. NOT_FOUND for an unknown complaint or staff user.',
   })
   @ApiOkResponse({
     type: AdminComplaintResponseDto,
@@ -163,15 +186,23 @@ export class AdminComplaintsController {
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.TRANSACTION_CONFLICT,
-    ErrorCode.NOT_IMPLEMENTED,
+    ErrorCode.FEATURE_DISABLED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
   assignComplaint(
     @Param() params: IdParamDto,
     @Body() body: AssignComplaintDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @Ip() ip: string | undefined,
+    @Headers('accept-language') language: string | undefined,
   ): Promise<AdminComplaintResponseDto> {
-    return notImplemented('CAN-API-1', params, body);
+    return this.complaints.assign(
+      params.id,
+      body.staffUserId,
+      { userId: user.userId, ip: ip ?? null },
+      resolveLanguage(language),
+    );
   }
 
   @Patch('complaints/:id')
@@ -179,8 +210,7 @@ export class AdminComplaintsController {
   @ApiOperation({
     operationId: 'adminUpdateComplaint',
     summary: 'Escalate a complaint',
-    description:
-      'Admin dashboard, «تصعيد»: sets the priority. Until CAN-API-1 lands: NOT_IMPLEMENTED.',
+    description: 'Admin dashboard, «تصعيد»: sets the priority.',
   })
   @ApiOkResponse({
     type: AdminComplaintResponseDto,
@@ -190,14 +220,22 @@ export class AdminComplaintsController {
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.TRANSACTION_CONFLICT,
-    ErrorCode.NOT_IMPLEMENTED,
+    ErrorCode.FEATURE_DISABLED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
   updateComplaint(
     @Param() params: IdParamDto,
     @Body() body: UpdateComplaintDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @Ip() ip: string | undefined,
+    @Headers('accept-language') language: string | undefined,
   ): Promise<AdminComplaintResponseDto> {
-    return notImplemented('CAN-API-1', params, body);
+    return this.complaints.prioritise(
+      params.id,
+      body.priority,
+      { userId: user.userId, ip: ip ?? null },
+      resolveLanguage(language),
+    );
   }
 }

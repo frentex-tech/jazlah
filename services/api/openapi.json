@@ -3061,7 +3061,7 @@
     },
     "/v1/customer/media/uploads": {
       "post": {
-        "description": "Called by the customer app when a customer applying to sell on the platform attaches the documents of the vendor application (`vendor.document`; the confirmed ids go in the application `documents[].mediaId`), or posts the photo or video of a pickup story (`stories.media`; the confirmed id goes in `POST /v1/customer/stories` `mediaId`).\n\nStep 1 of 3 of a file upload. The file never passes through this API: this returns a ticket for a direct upload to storage.\n\n1. Call this with the purpose, the file Content-Type and, optionally, its name. Nothing is uploaded yet.\n2. Before `expiresAt` (5 minutes after the request by default), send `POST` to `url` as `multipart/form-data`: first one text part for every entry of `fields`, name and value exactly as given (add none, change none), then the file itself as the **last** part, named `file`. Send no Authorization header to the storage. The storage answers 204 with no body when it stored the file. It refuses an empty file, a file larger than the purpose allows, a changed field or an expired ticket with an error status (4xx) and an XML body of its own, not this API error format. Until `expiresAt` the same ticket can be used again (after a network failure): the last upload replaces the earlier one.\n3. Only after the storage answered 204, and before `confirmBy` (1 hour after the request by default), confirm the file: `POST .../media/{mediaId}/confirm`. Only a confirmed file can be used, and only by the user who uploaded it.\n\nRead both times from the response: they are server settings and may change.\n\nLimits: 30 ticket requests a minute per client address and 100 an hour per user; over them, 429 RATE_LIMITED with Retry-After.\n\nErrors:\n- MEDIA_CONTENT_TYPE_NOT_ALLOWED (415): the purpose does not accept this `contentType`; `details.allowed` lists the types it accepts. Nothing was created.\n- VALIDATION_FAILED (400): a purpose this app may not upload, or a missing or too long `contentType` or `fileName`.\n- SERVICE_UNAVAILABLE (503): the storage or the database cannot be reached, or the upload limits cannot be counted right now (uploads are then refused). Nothing was created; try again shortly.\n\nPurposes accepted here (accepted types; size; who can read the file):\n- `vendor.document`: application/pdf, image/jpeg, image/png; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API).\n- `stories.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).",
+        "description": "Called by the customer app when a customer applying to sell on the platform attaches the documents of the vendor application (`vendor.document`; the confirmed ids go in the application `documents[].mediaId`), or posts the photo or video of a pickup story (`stories.media`; the confirmed id goes in `POST /v1/customer/stories` `mediaId`).\n\nStep 1 of 3 of a file upload. The file never passes through this API: this returns a ticket for a direct upload to storage.\n\n1. Call this with the purpose, the file Content-Type and, optionally, its name. Nothing is uploaded yet.\n2. Before `expiresAt` (5 minutes after the request by default), send `POST` to `url` as `multipart/form-data`: first one text part for every entry of `fields`, name and value exactly as given (add none, change none), then the file itself as the **last** part, named `file`. Send no Authorization header to the storage. The storage answers 204 with no body when it stored the file. It refuses an empty file, a file larger than the purpose allows, a changed field or an expired ticket with an error status (4xx) and an XML body of its own, not this API error format. Until `expiresAt` the same ticket can be used again (after a network failure): the last upload replaces the earlier one.\n3. Only after the storage answered 204, and before `confirmBy` (1 hour after the request by default), confirm the file: `POST .../media/{mediaId}/confirm`. Only a confirmed file can be used, and only by the user who uploaded it.\n\nRead both times from the response: they are server settings and may change.\n\nLimits: 30 ticket requests a minute per client address and 100 an hour per user; over them, 429 RATE_LIMITED with Retry-After.\n\nErrors:\n- MEDIA_CONTENT_TYPE_NOT_ALLOWED (415): the purpose does not accept this `contentType`; `details.allowed` lists the types it accepts. Nothing was created.\n- VALIDATION_FAILED (400): a purpose this app may not upload, or a missing or too long `contentType` or `fileName`.\n- SERVICE_UNAVAILABLE (503): the storage or the database cannot be reached, or the upload limits cannot be counted right now (uploads are then refused). Nothing was created; try again shortly.\n\nPurposes accepted here (accepted types; size; who can read the file):\n- `vendor.document`: application/pdf, image/jpeg, image/png; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API).\n- `stories.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).\n- `complaint.photo`: image/jpeg, image/png, image/webp, image/heic; 1 byte to 30 MiB (31457280 bytes); private (read only through a short-lived link from the API).",
         "operationId": "customerRequestMediaUpload",
         "parameters": [],
         "requestBody": {
@@ -18539,7 +18539,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18635,7 +18635,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -24556,7 +24556,7 @@
     },
     "/v1/customer/orders/{id}/complaints": {
       "post": {
-        "description": "Customer app, order screen «عندي مشكلة»: within the complaint window after the order was delivered or collected (COMPLAINT_WINDOW_CLOSED after it, or before delivery). NOT_FOUND for an order that is not the customer’s. FEATURE_DISABLED while `features.complaints` is off. Until CAN-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Customer app, order screen «عندي مشكلة»: within the complaint window after the order was delivered or collected (COMPLAINT_WINDOW_CLOSED after it, or before delivery). NOT_FOUND for an order that is not the customer’s. FEATURE_DISABLED while `features.complaints` is off.",
         "operationId": "customerCreateComplaint",
         "parameters": [
           {
@@ -24683,16 +24683,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -24717,7 +24707,7 @@
     },
     "/v1/customer/complaints": {
       "get": {
-        "description": "Customer app, complaints list, newest first. FEATURE_DISABLED while `features.complaints` is off. Until CAN-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Customer app, complaints list, newest first. FEATURE_DISABLED while `features.complaints` is off.",
         "operationId": "customerListComplaints",
         "parameters": [
           {
@@ -24815,16 +24805,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -24849,7 +24829,7 @@
     },
     "/v1/customer/complaints/{id}": {
       "get": {
-        "description": "Customer app, complaint detail. NOT_FOUND for another customer’s. FEATURE_DISABLED while `features.complaints` is off. Until CAN-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Customer app, complaint detail. NOT_FOUND for another customer’s. FEATURE_DISABLED while `features.complaints` is off.",
         "operationId": "customerGetComplaint",
         "parameters": [
           {
@@ -24935,16 +24915,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -24969,7 +24939,7 @@
     },
     "/v1/admin/complaints": {
       "get": {
-        "description": "Admin dashboard, complaints: newest first, filtered. Until CAN-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, complaints: newest first, filtered.",
         "operationId": "adminListComplaints",
         "parameters": [
           {
@@ -25111,6 +25081,16 @@
               }
             }
           },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Error. code: RATE_LIMITED.",
             "content": {
@@ -25123,16 +25103,6 @@
           },
           "500": {
             "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -25165,7 +25135,7 @@
     },
     "/v1/admin/complaints/{id}": {
       "get": {
-        "description": "Admin dashboard, complaint detail. Until CAN-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, complaint detail.",
         "operationId": "adminGetComplaint",
         "parameters": [
           {
@@ -25222,7 +25192,7 @@
             }
           },
           "404": {
-            "description": "Error. code: NOT_FOUND.",
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -25243,16 +25213,6 @@
           },
           "500": {
             "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -25283,7 +25243,7 @@
         ]
       },
       "patch": {
-        "description": "Admin dashboard, «تصعيد»: sets the priority. Until CAN-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, «تصعيد»: sets the priority.",
         "operationId": "adminUpdateComplaint",
         "parameters": [
           {
@@ -25350,7 +25310,7 @@
             }
           },
           "404": {
-            "description": "Error. code: NOT_FOUND.",
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -25389,16 +25349,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -25423,7 +25373,7 @@
     },
     "/v1/admin/complaints/{id}/resolve": {
       "post": {
-        "description": "Admin dashboard: resolves with the reply (the customer is notified) and an optional refund, to the card or the wallet. Audited. COMPLAINT_NOT_OPEN once resolved or rejected; REFUND_EXCEEDS_PAID above what can still be refunded. Until CAN-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard: resolves with the reply (the customer is notified) and an optional refund, to the card or the wallet. Audited. COMPLAINT_NOT_OPEN once resolved or rejected; REFUND_EXCEEDS_PAID above what can still be refunded.",
         "operationId": "adminResolveComplaint",
         "parameters": [
           {
@@ -25490,7 +25440,7 @@
             }
           },
           "404": {
-            "description": "Error. code: NOT_FOUND.",
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -25539,16 +25489,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -25573,7 +25513,7 @@
     },
     "/v1/admin/complaints/{id}/reject": {
       "post": {
-        "description": "Admin dashboard: rejects with the reply (the customer is notified). Audited. COMPLAINT_NOT_OPEN once resolved or rejected. Until CAN-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard: rejects with the reply (the customer is notified). Audited. COMPLAINT_NOT_OPEN once resolved or rejected.",
         "operationId": "adminRejectComplaint",
         "parameters": [
           {
@@ -25640,7 +25580,7 @@
             }
           },
           "404": {
-            "description": "Error. code: NOT_FOUND.",
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -25679,16 +25619,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -25713,7 +25643,7 @@
     },
     "/v1/admin/complaints/{id}/assign": {
       "post": {
-        "description": "Admin dashboard: who handles it; null unassigns. NOT_FOUND for an unknown complaint or staff user. Until CAN-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard: who handles it; null unassigns. NOT_FOUND for an unknown complaint or staff user.",
         "operationId": "adminAssignComplaint",
         "parameters": [
           {
@@ -25780,7 +25710,7 @@
             }
           },
           "404": {
-            "description": "Error. code: NOT_FOUND.",
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -25811,16 +25741,6 @@
           },
           "500": {
             "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -27845,10 +27765,11 @@
             "type": "string",
             "enum": [
               "vendor.document",
-              "stories.media"
+              "stories.media",
+              "complaint.photo"
             ],
             "example": "vendor.document",
-            "description": "Why the file is uploaded: decides the accepted types, the size limit and who can read the file. Accepted here:\n\n- `vendor.document`: application/pdf, image/jpeg, image/png; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API).\n- `stories.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL)."
+            "description": "Why the file is uploaded: decides the accepted types, the size limit and who can read the file. Accepted here:\n\n- `vendor.document`: application/pdf, image/jpeg, image/png; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API).\n- `stories.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).\n- `complaint.photo`: image/jpeg, image/png, image/webp, image/heic; 1 byte to 30 MiB (31457280 bytes); private (read only through a short-lived link from the API)."
           }
         },
         "required": [
@@ -37974,6 +37895,16 @@
             "nullable": true,
             "example": "2026-12-18T12:00:00.000Z",
             "description": "When it was resolved or rejected (UTC); null while pending."
+          },
+          "resolvedBy": {
+            "nullable": true,
+            "description": "Who resolved or rejected it; null while pending.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ComplaintAssigneeResponseDto"
+              }
+            ]
           }
         },
         "required": [
@@ -37992,7 +37923,8 @@
           "refundHalalas",
           "refundDestination",
           "createdAt",
-          "resolvedAt"
+          "resolvedAt",
+          "resolvedBy"
         ]
       },
       "AdminComplaintPageResponseDto": {
