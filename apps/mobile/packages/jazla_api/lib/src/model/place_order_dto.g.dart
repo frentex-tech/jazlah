@@ -38,6 +38,10 @@ PlaceOrderDto _$PlaceOrderDtoFromJson(Map<String, dynamic> json) =>
           'walletAmountHalalas',
           (v) => (v as num?)?.toInt(),
         ),
+        pointsToRedeem: $checkedConvert(
+          'pointsToRedeem',
+          (v) => (v as num?)?.toInt(),
+        ),
         notes: $checkedConvert('notes', (v) => v as String?),
       );
       return val;
@@ -49,6 +53,7 @@ Map<String, dynamic> _$PlaceOrderDtoToJson(PlaceOrderDto instance) =>
       'locale': ?_$PlaceOrderDtoLocaleEnumEnumMap[instance.locale],
       'paymentMethod': _$PaymentMethodEnumMap[instance.paymentMethod]!,
       'walletAmountHalalas': ?instance.walletAmountHalalas,
+      'pointsToRedeem': ?instance.pointsToRedeem,
       'notes': ?instance.notes,
     };
 

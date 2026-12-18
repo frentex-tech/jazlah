@@ -1,13 +1,17 @@
 import { UPLOAD_PURPOSES } from './upload-purposes.constants';
 
 describe('UPLOAD_PURPOSES', () => {
-  it('accepts a QuickTime movie only for stories and freshness', () => {
+  it('accepts a QuickTime movie only for stories, freshness and charity proof', () => {
     const accepting = Object.entries(UPLOAD_PURPOSES)
       .filter(([, policy]) =>
         (policy.contentTypes as readonly string[]).includes('video/quicktime'),
       )
       .map(([purpose]) => purpose);
-    expect(accepting).toEqual(['stories.media', 'freshness.media']);
+    expect(accepting).toEqual([
+      'stories.media',
+      'freshness.media',
+      'charity.proof',
+    ]);
   });
 
   it('keeps freshness private, bounds proof at 30MiB/30s, and restricts stamps to images', () => {

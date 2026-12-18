@@ -54,6 +54,7 @@ export class CreateOrderUseCase {
           request.lines,
           request.deliveryFee,
           request.discount,
+          request.pointsDiscount,
         ),
         status,
         expiresAt:

@@ -383,6 +383,22 @@ export const envSchema = z
         })
         .optional(),
     ),
+    // Mail (src/integrations/mail/). Unset or empty RESEND_API_KEY: mail is written to the
+    // log instead of sent. EMAIL_FROM is the sender, `Name <address>` or an address on a
+    // domain verified with the provider; required once the key is set.
+    RESEND_API_KEY: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.string().optional(),
+    ),
+    EMAIL_FROM: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z
+        .string()
+        .regex(/^[^<>@\s]+@[^<>@\s]+$|^[^<>]+ <[^<>@\s]+@[^<>@\s]+>$/u, {
+          error: 'expected an email address, or Name <address>',
+        })
+        .optional(),
+    ),
     // Sentry error reporting (src/infra/error-reporting/). Unset or empty: off.
     SENTRY_DSN: z.preprocess(
       (value) => (value === '' ? undefined : value),
@@ -738,6 +754,13 @@ export const envSchema = z
         code: 'custom',
         path: ['STORAGE_PROVIDER'],
         message: STORAGE_DISABLED_IN_PRODUCTION,
+      });
+    }
+    if (env.RESEND_API_KEY !== undefined && env.EMAIL_FROM === undefined) {
+      context.addIssue({
+        code: 'custom',
+        path: ['EMAIL_FROM'],
+        message: 'required when RESEND_API_KEY is set',
       });
     }
     for (const { provider, variable } of findMissingProviderVariables(

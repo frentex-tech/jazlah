@@ -205,6 +205,12 @@ src/
                                admin and vendor home overview, composed from orders' and vendors' exports.
     stories/                  four layers: pickup stories (posting for a received order, the admin review,
                               the public feed); infrastructure/ adapts orders, media and vendors to its ports
+    loyalty/                  four layers: loyalty points (insert-only ledger, earning and reversal from the
+                              orders outbox, hourly expiry, admin rules and audited adjustments)
+    charity/                  four layers: Sahm Al-Khair (sacrifices in shares, 15-minute holds paid online,
+                              batches, rules, report, executing a full batch with proof and notifying its
+                              contributors). Global: provides payments' CHARITY_PAYMENT_STATUS for the webhook
+                              in orders
 test/
   *.e2e-spec.ts               health, errors, request-id, database, queue, event-bus, api-docs, http-security,
                               rate-limit, startup, logging, redis-logging, shutdown, media (fake storage),

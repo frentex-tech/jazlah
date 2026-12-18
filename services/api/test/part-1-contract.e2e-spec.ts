@@ -64,7 +64,6 @@ describe('Part 1 contract (e2e)', () => {
   ];
   const codeOf = (body: unknown) => (body as ErrorResponseBody).code;
 
-  const D = '2026-12-01';
   const valid = { reason: 'changed_mind', refundTo: 'wallet' };
   const adminCancel = { reason: 'العميل طلب الإلغاء', refundTo: 'wallet' };
   const KEY = '3c1f8e2a-5b7d-4c9e-a1f0-6d2b8c4e7a90';
@@ -151,20 +150,6 @@ describe('Part 1 contract (e2e)', () => {
       adminCancel,
       'CAN-API-1',
     ],
-    [
-      'admin',
-      'get',
-      `/v1/admin/orders/board?date=${D}`,
-      undefined,
-      'ADM-DSH-2',
-    ],
-    [
-      'admin',
-      'get',
-      `/v1/admin/orders/export?from=${D}&to=${D}`,
-      undefined,
-      'ADM-DSH-2',
-    ],
     ['admin', 'get', '/v1/admin/staff', undefined, 'ADM-API-1'],
     [
       'admin',
@@ -197,35 +182,6 @@ describe('Part 1 contract (e2e)', () => {
     ],
     ['admin', 'get', '/v1/admin/audit-log', undefined, 'ADM-API-1'],
     ['admin', 'get', `/v1/admin/audit-log/${ID}`, undefined, 'ADM-API-1'],
-    [
-      'admin',
-      'get',
-      '/v1/admin/customers?status=blocked',
-      undefined,
-      'ADM-API-2',
-    ],
-    ['admin', 'get', `/v1/admin/customers/${ID}`, undefined, 'ADM-API-2'],
-    [
-      'admin',
-      'post',
-      `/v1/admin/customers/${ID}/block`,
-      { reason: 'إساءة استخدام' },
-      'ADM-API-2',
-    ],
-    [
-      'admin',
-      'post',
-      `/v1/admin/customers/${ID}/unblock`,
-      undefined,
-      'ADM-API-2',
-    ],
-    [
-      'admin',
-      'get',
-      `/v1/admin/dashboard/kpis?from=${D}&to=${D}`,
-      undefined,
-      'ADM-API-2',
-    ],
     ['admin', 'get', '/v1/admin/campaigns', undefined, 'NOT-API-1'],
     [
       'admin',

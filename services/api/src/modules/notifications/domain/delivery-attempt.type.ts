@@ -1,3 +1,4 @@
+import type { NotificationTarget } from './notification-target.type';
 export type DeliveryAttempt = Readonly<{
   id: string;
   userId: string;
@@ -8,6 +9,6 @@ export type DeliveryAttempt = Readonly<{
   destination: string;
   title: string;
   body: string;
-  orderId: string;
+  target: NotificationTarget;
   notificationId: string;
 }>;

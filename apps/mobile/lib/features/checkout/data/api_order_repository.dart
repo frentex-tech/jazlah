@@ -6,13 +6,15 @@ import 'package:jazlah/features/cart/data/api_cart_repository.dart';
 import 'package:jazlah/features/checkout/data/order_repository.dart';
 import 'package:jazlah/features/checkout/domain/fulfilment.dart';
 import 'package:jazlah/features/checkout/domain/order.dart';
+import 'package:jazlah/features/orders/data/cancellation_repository.dart';
 import 'package:jazlah/features/orders/data/orders_repository.dart';
 import 'package:jazlah/features/payment/domain/payment_method.dart';
 import 'package:jazlah/features/tracking/domain/order_tracking.dart';
 
 /// Orders on the API: placing (ORD-API-1, `POST /v1/customer/orders` with `Idempotency-Key`) and the customer's
-/// list and detail (ORD-API-3, `GET /v1/customer/orders`, `GET /v1/customer/orders/{id}`).
-class ApiOrderRepository implements OrderRepository, OrdersRepository {
+/// list and detail (ORD-API-3, `GET /v1/customer/orders`, `GET /v1/customer/orders/{id}`), and cancelling
+/// (CAN-API-1, `GET …/cancellation-quote`, `POST …/cancel`).
+class ApiOrderRepository implements OrderRepository, OrdersRepository, CancellationRepository {
   ApiOrderRepository(this._api);
 
   final JazlaApi _api;
@@ -26,18 +28,23 @@ class ApiOrderRepository implements OrderRepository, OrdersRepository {
   }
 
   @override
-  Future<PlacedOrder> place({required String idempotencyKey, required String paymentMethod, int walletAmount = 0}) =>
-      _call(() async {
-        final res = (await _api.getCustomerCheckoutApi().customerPlaceOrder(
-          idempotencyKey: idempotencyKey,
-          placeOrderDto: PlaceOrderDto(
-            paymentMethod: paymentMethodFrom(paymentMethod),
-            // With wallet only the whole total is taken: the part is left out.
-            walletAmountHalalas: walletAmount > 0 && paymentMethod != PaymentMethodCode.wallet ? walletAmount : null,
-          ),
-        )).data!;
-        return placedFrom(res);
-      });
+  Future<PlacedOrder> place({
+    required String idempotencyKey,
+    required String paymentMethod,
+    int walletAmount = 0,
+    int pointsToRedeem = 0,
+  }) => _call(() async {
+    final res = (await _api.getCustomerCheckoutApi().customerPlaceOrder(
+      idempotencyKey: idempotencyKey,
+      placeOrderDto: PlaceOrderDto(
+        paymentMethod: paymentMethodFrom(paymentMethod),
+        // With wallet only the whole total is taken: the part is left out.
+        walletAmountHalalas: walletAmount > 0 && paymentMethod != PaymentMethodCode.wallet ? walletAmount : null,
+        pointsToRedeem: pointsToRedeem > 0 ? pointsToRedeem : null,
+      ),
+    )).data!;
+    return placedFrom(res);
+  });
 
   @override
   Future<List<Order>> list({OrderScope? scope}) => _call(() async {
@@ -64,9 +71,48 @@ class ApiOrderRepository implements OrderRepository, OrdersRepository {
       paymentStatus: o.payment.status?.value,
       cancelReason: o.cancelReason,
       freshness: _freshnessFrom(o.freshness),
-      // Cancelling is Sprint 4 (CAN-API-1) and complaints Sprint 5: the contract answers neither yet.
+      canCancel: o.canCancel,
+      canComplain: o.canComplain,
+      tracking: o.courier == null ? null : OrderTracking(courierName: o.courier!.name, courierPhone: o.courier!.phone),
     );
   });
+
+  @override
+  Future<CancelQuote> quote(String orderId) => _call(() async {
+    final q = (await _api.getCustomerOrdersApi().customerGetCancellationQuote(id: orderId)).data!;
+    return CancelQuote(
+      items: q.itemsHalalas,
+      delivery: q.deliveryFeeHalalas,
+      fee: q.cancellationFeeHalalas,
+      refund: q.refundHalalas,
+      originalAllowed: q.originalAllowed,
+      cardLast4: q.cardLast4,
+    );
+  });
+
+  @override
+  Future<void> cancel(
+    String orderId, {
+    required CancelReason reason,
+    required RefundDestination to,
+    String? note,
+    String? idempotencyKey,
+  }) => _call(
+    () => _api.getCustomerOrdersApi().customerCancelOrder(
+      id: orderId,
+      idempotencyKey: idempotencyKey ?? newIdempotencyKey(),
+      cancelOrderDto: CancelOrderDto(
+        reason: CancelOrderDtoReasonEnum.values.firstWhere(
+          (r) => r.value == reason.code,
+          orElse: () => CancelOrderDtoReasonEnum.other,
+        ),
+        refundTo: to == RefundDestination.original
+            ? CancelOrderDtoRefundToEnum.card
+            : CancelOrderDtoRefundToEnum.wallet,
+        note: note == null || note.isEmpty ? null : note,
+      ),
+    ),
+  );
 }
 
 FreshnessRecord? _freshnessFrom(FreshnessResponseDto? proof) {
@@ -87,21 +133,20 @@ PaymentMethod paymentMethodFrom(String method) =>
     PaymentMethod.values.firstWhere((m) => m.value == method, orElse: () => PaymentMethod.unknownDefaultOpenApi);
 
 /// `{order, payment}`: the next action is the payment's `nextAction` (null for COD and wallet only).
-PlacedOrder placedFrom(OrderWithPaymentResponseDto d) {
-  final p = d.payment;
+PlacedOrder placedFrom(OrderWithPaymentResponseDto d) =>
+    PlacedOrder(order: orderFrom(d.order), nextAction: paymentActionFrom(d.payment));
+
+/// A payment's next action (the hosted page); null without a payment or a next action.
+PaymentAction? paymentActionFrom(PaymentResponseDto? p) {
   final next = p?.nextAction;
-  return PlacedOrder(
-    order: orderFrom(d.order),
-    nextAction: p == null || next == null
-        ? null
-        : PaymentAction(
-            paymentId: p.id,
-            method: p.method.value,
-            amount: p.amountHalalas,
-            type: next.type.value,
-            redirectUrl: next.redirectUrl,
-            returnUrl: next.returnUrl,
-          ),
+  if (p == null || next == null) return null;
+  return PaymentAction(
+    paymentId: p.id,
+    method: p.method.value,
+    amount: p.amountHalalas,
+    type: next.type.value,
+    redirectUrl: next.redirectUrl,
+    returnUrl: next.returnUrl,
   );
 }
 
@@ -137,6 +182,7 @@ Order orderFrom(OrderResponseDto o) {
     window: window == null ? null : TimeWindow(window.start, window.end),
     subtotal: o.subtotalHalalas,
     discount: o.discountHalalas,
+    pointsDiscount: o.pointsDiscountHalalas,
     deliveryFee: o.deliveryFeeHalalas,
     total: o.totalHalalas,
     vatAmount: o.vatHalalas,

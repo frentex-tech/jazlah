@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
 import 'package:jazlah/app/router/router.dart';
+import 'package:jazlah/app/theme/theme.dart';
+import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
+import 'package:jazlah/features/charity/presentation/charity_screens.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 
 enum MainTab { home, services, orders, account }
@@ -60,6 +63,35 @@ class PlaceholderTab extends StatelessWidget {
             child: Center(
               child: JEmptyState(
                 kind: tab == MainTab.orders ? JEmptyStateKind.orders : JEmptyStateKind.search,
+                title: l10n.comingSoonTitle,
+                body: l10n.comingSoonBody,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The Services tab: build 4's "coming soon", with the Sahm Al-Khair card on top once the `charity` flag is on.
+class ServicesTab extends ConsumerWidget {
+  const ServicesTab({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(featureOnProvider(Feature.charity))) return const PlaceholderTab(tab: MainTab.services);
+    final l10n = AppLocalizations.of(context);
+    return SafeArea(
+      bottom: false,
+      child: Column(
+        children: [
+          JAppHeader.page(title: l10n.tabServices, cartLabel: l10n.cart),
+          const Padding(padding: EdgeInsets.all(JSpace.s16), child: CharityServiceCard()),
+          Expanded(
+            child: Center(
+              child: JEmptyState(
+                kind: JEmptyStateKind.search,
                 title: l10n.comingSoonTitle,
                 body: l10n.comingSoonBody,
               ),

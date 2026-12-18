@@ -84,6 +84,8 @@ model Order {
   paymentMethod         OrderPaymentMethod   @map("payment_method")
   subtotalHalalas       BigInt               @map("subtotal_halalas")
   discountHalalas       BigInt               @default(0) @map("discount_halalas")
+  /// The loyalty points redeemed, as money, taken after the coupon (`points_transactions` holds the points).
+  pointsDiscountHalalas BigInt               @default(0) @map("points_discount_halalas")
   /// Null when no coupon was used: its code, upper case, as applied (`coupon_redemptions` holds the use).
   couponCode            String?              @map("coupon_code")
   deliveryFeeHalalas    Int                  @map("delivery_fee_halalas")

@@ -4,6 +4,8 @@ import type { Money } from '@common/money/money';
 export type PricedOrder = Readonly<{
   subtotal: Money;
   discount: Money;
+  /** The loyalty points redeemed, as money; zero for none. */
+  pointsDiscount: Money;
   deliveryFee: Money;
   /** subtotal - discount + delivery fee. */
   total: Money;

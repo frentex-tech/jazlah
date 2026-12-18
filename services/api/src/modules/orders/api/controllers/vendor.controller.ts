@@ -35,6 +35,7 @@ import { ListVendorOrdersQueryDto } from '../dto/list-vendor-orders-query.dto';
 import { OrderPageResponseDto } from '../dto/order-page-response.dto';
 import { OrderResponseDto } from '../dto/order-response.dto';
 import { TransitionOrderDto } from '../dto/transition-order.dto';
+import { FindOrderCourierUseCase } from '../../application/find-order-courier.use-case';
 import { toOrderResponse } from '../to-order-response';
 import { toOrderSummaryResponse } from '../to-order-summary-response';
 
@@ -48,6 +49,7 @@ export class VendorOrdersController {
     private readonly listOrders: ListVendorOrdersUseCase,
     private readonly findOrder: FindVendorOrderUseCase,
     private readonly readPayment: ReadOrderPaymentUseCase,
+    private readonly findCourier: FindOrderCourierUseCase,
     private readonly expirePage: ExpireOrderPageUseCase,
     private readonly expireOrder: ExpireOrderUseCase,
     private readonly moveOrder: TransitionOrderUseCase,
@@ -117,7 +119,12 @@ export class VendorOrdersController {
     const { order, payment } = await this.readPayment.execute(
       await this.findOrder.execute(organisationOf(user), params.id),
     );
-    return toOrderResponse(order, 'vendor', payment);
+    return toOrderResponse(
+      order,
+      'vendor',
+      payment,
+      await this.findCourier.execute(order.id),
+    );
   }
 
   @Post('orders/:id/transition')

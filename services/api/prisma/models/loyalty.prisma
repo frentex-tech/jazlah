@@ -1,0 +1,73 @@
+/// Why the points balance moved (POINTS_TRANSACTION_TYPES in the loyalty module).
+enum PointsTransactionType {
+  earn
+  bonus
+  redeem
+  expire
+  reversal
+  admin_credit
+  admin_debit
+
+  @@map("points_transaction_type")
+}
+
+/// A customer's points balance: the root locked before every ledger write. A cache of the entries' sum (a test compares them).
+model PointsAccount {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  balancePoints Int      @default(0) @map("balance_points")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user          User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([userId], map: "points_accounts_user_id_key")
+  @@index([balancePoints], map: "points_accounts_balance_points_idx")
+  @@map("points_accounts")
+}
+
+/// The points ledger: insert-only (database.md 14); a correction is a new entry.
+model PointsTransaction {
+  id                 String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId             String                @map("user_id") @db.Uuid
+  type               PointsTransactionType
+  /// Positive added, negative taken.
+  points             Int
+  balanceAfterPoints Int                   @map("balance_after_points")
+  /// Null unless the entry is about an order (earn, redeem, reversal). No foreign key: orders are another module's table.
+  orderId            String?               @map("order_id") @db.Uuid
+  /// Null unless an admin adjusted the balance (their reason).
+  note               String?
+  /// Null for points taken; when points added expire.
+  expiresAt          DateTime?             @map("expires_at") @db.Timestamptz(3)
+  /// What makes the entry happen once (`earn:<orderId>`, `admin:<key>`, `expire:<userId>:<day>`…).
+  idempotencyKey     String                @map("idempotency_key")
+  createdAt          DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  user               User                  @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([idempotencyKey], map: "points_transactions_idempotency_key_key")
+  @@index([userId, createdAt(sort: Desc), id(sort: Desc)], map: "points_transactions_user_id_created_at_id_idx")
+  @@index([orderId], map: "points_transactions_order_id_idx")
+  @@index([expiresAt], map: "points_transactions_expires_at_idx")
+  @@map("points_transactions")
+}
+
+/// The loyalty rules (one row; absent until an admin saves them, the defaults apply).
+model LoyaltySettings {
+  id                        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Always true (check constraint `loyalty_settings_singleton_check`).
+  singleton                 Boolean  @default(true)
+  pointsPerRiyal            Int      @map("points_per_riyal")
+  halalasPerPoint           Int      @map("halalas_per_point")
+  minimumRedeemPoints       Int      @map("minimum_redeem_points")
+  maxRedeemPercent          Int      @map("max_redeem_percent")
+  expiryDays                Int      @map("expiry_days")
+  storyPublishedPoints      Int      @map("story_published_points")
+  ratingPoints              Int      @map("rating_points")
+  referralPoints            Int      @map("referral_points")
+  /// Bonus for a paid Sahm Al-Khair contribution; the default fills rows saved before it.
+  charityContributionPoints Int      @default(20) @map("charity_contribution_points")
+  updatedAt                 DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([singleton], map: "loyalty_settings_singleton_key")
+  @@map("loyalty_settings")
+}

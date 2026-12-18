@@ -38,4 +38,8 @@ export const AR_TEMPLATES = {
     title: 'تم استرجاع المبلغ',
     body: 'تم استرجاع مبلغ طلبك، وقت ظهوره يعتمد على جهة الدفع.',
   },
+  charity_executed: {
+    title: 'تم تنفيذ سهم الخير',
+    body: 'تم ذبح الذبيحة اللي ساهمت فيها، افتحها وشوف التوثيق.',
+  },
 } as const satisfies Record<NotificationKind, NotificationCopy>;

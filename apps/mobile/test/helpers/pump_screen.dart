@@ -21,6 +21,8 @@ extension PumpScreen on WidgetTester {
     Widget screen, {
     List<dynamic> overrides = const [],
     Set<Feature> flags = const {},
+    Map<String, dynamic> clientSettings = const {},
+    String locale = 'ar',
   }) async {
     final c = await pumpScreen(
       Builder(
@@ -28,6 +30,8 @@ extension PumpScreen on WidgetTester {
       ),
       overrides: overrides,
       flags: flags,
+      clientSettings: clientSettings,
+      prefs: {'locale': locale, 'onboardingSeen': true},
       routes: [GoRoute(path: '/pushed', builder: (_, _) => screen)],
     );
     await tap(find.text('root'));
@@ -41,6 +45,7 @@ extension PumpScreen on WidgetTester {
     Map<String, Object> prefs = const {'locale': 'ar', 'onboardingSeen': true},
     List<RouteBase> routes = const [],
     Set<Feature> flags = const {},
+    Map<String, dynamic> clientSettings = const {},
   }) async {
     SharedPreferences.setMockInitialValues(prefs);
     // A guest with no stored tokens, so a screen that asks for the session never reaches the platform channel.
@@ -58,6 +63,8 @@ extension PumpScreen on WidgetTester {
         apiAdapterProvider.overrideWithValue(FakeHttp((_) => notImplemented('test'))),
         // The v1.1 flags: all off (build 4) unless the test turns some on.
         featureFlagsProvider.overrideWith((_) async => flags),
+        // The raw client settings (`support` …): none unless the test gives some.
+        clientSettingsJsonProvider.overrideWith((_) async => clientSettings),
         ...overrides.cast(),
       ],
     );

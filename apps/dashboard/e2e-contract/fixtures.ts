@@ -23,11 +23,12 @@ export const settings = (over: Partial<S['OperationsSettingsResponseDto']> = {})
   complaintWindowHours: 48,
   closedDays: [{ date: riyadh(0), scope: 'both', reasonAr: 'إجازة اليوم الوطني', reasonEn: 'National Day holiday' }],
   paused: { isPaused: false, messageAr: null, messageEn: null },
+  support: { whatsapp: null, phone: null },
   updatedAt: '2026-11-23T08:00:00.000Z',
   ...over,
 });
 
-export const clientSettings = (paused: S['OrderingPauseResponseDto'] = { isPaused: false, messageAr: null, messageEn: null }): S['ClientSettingsResponseDto'] => ({
+export const clientSettings = (paused: S['OrderingPauseResponseDto'] = { isPaused: false, messageAr: null, messageEn: null }, features: Partial<S['FeatureFlagsResponseDto']> = {}): S['ClientSettingsResponseDto'] => ({
   deliveryWindow: { start: '16:00', end: '18:00' },
   bookingHorizonDays: 14,
   minOrderHalalas: 10000,
@@ -35,7 +36,7 @@ export const clientSettings = (paused: S['OrderingPauseResponseDto'] = { isPause
   codEnabled: true,
   codMaxOrderHalalas: 150000,
   paused,
-  features: { wallet: false, complaints: false, charity: false, loyalty: false, campaigns: false, staffRoles: false, vendorStories: false, cancellation: false },
+  features: { wallet: false, complaints: false, charity: false, loyalty: false, campaigns: false, staffRoles: false, vendorStories: false, cancellation: false, ...features },
   support: { whatsapp: null, phone: null },
 });
 
@@ -122,6 +123,7 @@ export const order = (over: Partial<S['OrderResponseDto']> = {}): S['OrderRespon
   window: { start: '16:00', end: '18:00' },
   subtotalHalalas: 17800,
   discountHalalas: 0,
+  pointsDiscountHalalas: 0,
   deliveryFeeHalalas: 1500,
   vatHalalas: 2517,
   couponCode: null,
@@ -214,4 +216,9 @@ export const story = (over: Partial<S['StoryResponseDto']> = {}): S['StoryRespon
   rejectionReason: null,
   reviewedAt: null,
   ...over,
+});
+
+/** GET /v1/admin/me: the owner by default (every admin screen asks it for the menu and the route guard). */
+export const adminMe = (over: Partial<components['schemas']['AdminMeResponseDto']> = {}): components['schemas']['AdminMeResponseDto'] => ({
+  userId: '40404040-1111-4111-8111-000000000001', phone: '+966*******78', audience: 'admin', organisationId: null, sessionId: '40404040-2222-4222-8222-000000000001', isOwner: true, permissions: [], ...over,
 });

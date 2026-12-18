@@ -61,6 +61,8 @@ describe('Place order (e2e)', () => {
   const zoneIds: string[] = [];
   const vendorIds: string[] = [];
   let keyCounter = 0;
+  const pointsUserIds: string[] = [];
+  let savedFeatures: unknown = {};
 
   beforeAll(async () => {
     const sms = new FakeSmsProvider();
@@ -92,6 +94,13 @@ describe('Place order (e2e)', () => {
       })
       .expect(201);
     zoneIds.push((zone.body as { id: string }).id);
+    savedFeatures =
+      (
+        await prisma.operationsSettings.findFirst({
+          where: { singleton: true },
+          select: { features: true },
+        })
+      )?.features ?? {};
   });
 
   afterAll(async () => {
@@ -100,6 +109,19 @@ describe('Place order (e2e)', () => {
     }
     // An order restricts the deletion of its customer and its vendor; its lines and
     // history go with it (cascade).
+    await prisma.$executeRaw`
+      UPDATE "operations_settings" SET "features" = ${JSON.stringify(savedFeatures)}::jsonb
+      WHERE "singleton"`;
+    // The ledger is insert-only in the application; a test removes its own rows.
+    await prisma.pointsTransaction.deleteMany({
+      where: { userId: { in: pointsUserIds } },
+    });
+    await prisma.pointsAccount.deleteMany({
+      where: { userId: { in: pointsUserIds } },
+    });
+    await prisma.auditLog.deleteMany({
+      where: { actorId: admin.userId, action: 'loyalty.points.adjusted' },
+    });
     await prisma.order.deleteMany({ where: { vendorId: { in: vendorIds } } });
     await prisma.auditLog.deleteMany({
       where: { actorId: admin.userId, action: 'settings.ordering.paused' },
@@ -851,6 +873,104 @@ describe('Place order (e2e)', () => {
         details: { balanceHalalas: 0 },
       });
       await expectNothingPlaced(user);
+    });
+  });
+
+  describe('loyalty points (LOY-API-1)', () => {
+    const setLoyaltyFlag = (on: boolean) => prisma.$executeRaw`
+      UPDATE "operations_settings"
+      SET "features" = jsonb_set("features", '{loyalty}', ${on ? 'true' : 'false'}::jsonb)
+      WHERE "singleton"`;
+
+    /** A ready pickup customer holding `points` points, credited by the admin. */
+    async function withPoints(label: string, points: number) {
+      const { user } = await ready(label, 'pickup');
+      pointsUserIds.push(user.userId);
+      await catalog.http
+        .post(`/v1/admin/customers/${user.userId}/points/adjustments`)
+        .set(...bearer(admin))
+        .set('Idempotency-Key', newKey())
+        .send({ type: 'credit', points, reason: 'اختبار' })
+        .expect(201);
+      return user;
+    }
+
+    const balanceOf = async (user: TestUser) =>
+      (
+        await prisma.pointsAccount.findUnique({
+          where: { userId: user.userId },
+        })
+      )?.balancePoints;
+
+    beforeAll(() => setLoyaltyFlag(true));
+
+    it('takes the points off the items, records them against the order, and charges the rest', async () => {
+      const user = await withPoints('po-points', 2_000);
+
+      const res = await place(user, newKey(), {
+        paymentMethod: 'cod',
+        pointsToRedeem: 600,
+      }).expect(201);
+
+      const { order } = res.body as PlacedOrderBody & {
+        order: { pointsDiscountHalalas: number };
+      };
+      expect(order.pointsDiscountHalalas).toBe(600);
+      expect(order.totalHalalas).toBe(order.subtotalHalalas - 600);
+      expect(await balanceOf(user)).toBe(1_400);
+      expect(
+        await prisma.pointsTransaction.findMany({
+          where: { userId: user.userId, type: 'redeem' },
+        }),
+      ).toMatchObject([
+        {
+          points: -600,
+          balanceAfterPoints: 1_400,
+          orderId: order.id,
+          idempotencyKey: `redeem:${order.id}`,
+        },
+      ]);
+    });
+
+    it('refuses points below the minimum or beyond the balance, and places nothing', async () => {
+      const user = await withPoints('po-points-range', 700);
+
+      const low = await place(user, newKey(), {
+        paymentMethod: 'cod',
+        pointsToRedeem: 499,
+      }).expect(422);
+      expect(low.body).toMatchObject({
+        code: 'POINTS_REDEMPTION_OUT_OF_RANGE',
+        details: { minimumPoints: 500 },
+      });
+      const over = await place(user, newKey(), {
+        paymentMethod: 'cod',
+        pointsToRedeem: 701,
+      }).expect(409);
+      expect(over.body).toMatchObject({
+        code: 'POINTS_INSUFFICIENT',
+        details: { balancePoints: 700 },
+      });
+      await expectNothingPlaced(user);
+      expect(await balanceOf(user)).toBe(700);
+    });
+
+    it('refuses points while the loyalty flag is off: FEATURE_DISABLED', async () => {
+      const user = await withPoints('po-points-off', 1_000);
+      await setLoyaltyFlag(false);
+      try {
+        const res = await place(user, newKey(), {
+          paymentMethod: 'cod',
+          pointsToRedeem: 600,
+        }).expect(404);
+        expect(res.body).toMatchObject({
+          code: 'FEATURE_DISABLED',
+          details: { feature: 'loyalty' },
+        });
+        await expectNothingPlaced(user);
+      } finally {
+        await setLoyaltyFlag(true);
+      }
     });
   });
 

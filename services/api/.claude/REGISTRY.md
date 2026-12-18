@@ -36,6 +36,7 @@ What exists, by area. Before writing anything, read this index, then open the ar
 - **phone** — `.claude/registry/phone.md` — Saudi mobile and contact-number normalising, masking, LIKE escaping, the DTO decorator, Arabic digits, invisible format characters.
 - **storage** — `.claude/registry/storage.md` — the storage integration and its fake.
 - **sms** — `.claude/registry/sms.md` — the SMS integration and its fake, SMS text measuring.
+- **mail** — `.claude/registry/mail.md` — the mail integration (Resend, or the log without a key) and its fake.
 - **payments** — `.claude/registry/payments.md` — the payments integration and provider selection.
 - **pagination** — `.claude/registry/pagination.md` — keyset lists: page query, cursor, `Page`, `keysetAfter`.
 - **audit** — `.claude/registry/audit.md` — `AuditLogWriter`.
@@ -52,6 +53,8 @@ What exists, by area. Before writing anything, read this index, then open the ar
 - **wallet** — `.claude/registry/wallet.md` — `WalletModule`: balances, the wallet ledger, `RecordWalletMovementUseCase`.
 - **coupons** — `.claude/registry/coupons.md` — `CouponsModule`: admin coupons, `ValidateCouponUseCase`, `RedeemCouponUseCase`.
 - **stories** — `.claude/registry/stories.md` — `StoriesModule`: pickup stories, their review and the public feed.
+- **loyalty** — `.claude/registry/loyalty.md` — `LoyaltyModule`: the points ledger, earning, expiry and the admin rules.
+- **charity** — `.claude/registry/charity.md` — `CharityModule`: Sahm Al-Khair sacrifices, shares and their payments.
 - **orders** — `.claude/registry/orders.md` — `OrdersModule`: orders, `CreateOrderUseCase`; `CheckoutModule`: placing an order; `OrderStatsModule`: the dashboard's aggregates.
 - **dashboard** — `.claude/registry/dashboard.md` — `DashboardModule`: the admin and vendor dashboard home.
 

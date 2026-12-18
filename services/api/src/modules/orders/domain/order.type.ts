@@ -36,6 +36,8 @@ export type Order = Readonly<{
   paymentMethod: OrderPaymentMethod;
   subtotal: Money;
   discount: Money;
+  /** The loyalty points redeemed, as money (after the coupon); zero for none. */
+  pointsDiscount: Money;
   /** The coupon applied, upper case; null for none. */
   couponCode: string | null;
   deliveryFee: Money;

@@ -8,6 +8,7 @@ import {
   type NotificationDeliveryRepository,
 } from '../domain/ports/notification-delivery.repository.port';
 import { NOTIFICATION_KINDS } from '../domain/notification-kinds.constants';
+import type { NotificationTarget } from '../domain/notification-target.type';
 import { criticalNotification } from '../domain/critical-notification';
 import { AR_TEMPLATES } from '../templates/ar';
 import { EN_TEMPLATES } from '../templates/en';
@@ -31,11 +32,13 @@ export class MaterializeNotificationUseCase {
       )
         return;
       const parsed = z
-        .object({
-          userId: z.uuid(),
-          orderId: z.uuid(),
-          kind: z.enum(NOTIFICATION_KINDS),
-        })
+        .object({ userId: z.uuid(), kind: z.enum(NOTIFICATION_KINDS) })
+        .and(
+          z.union([
+            z.object({ orderId: z.uuid() }),
+            z.object({ charitySacrificeId: z.uuid() }),
+          ]),
+        )
         .safeParse(event.payload);
       if (!parsed.success) {
         this.logger.error(
@@ -45,14 +48,18 @@ export class MaterializeNotificationUseCase {
         await this.outbox.complete(eventId);
         return;
       }
-      const { userId, orderId, kind } = parsed.data;
+      const { userId, kind } = parsed.data;
+      const target: NotificationTarget =
+        'orderId' in parsed.data
+          ? { route: 'order', id: parsed.data.orderId }
+          : { route: 'charity', id: parsed.data.charitySacrificeId };
       const user = await this.users.lockForWrite(userId);
       if ((await this.outbox.find(eventId))?.processedAt != null) return;
       if (user !== null && user.disabledAt === null) {
         await this.deliveries.save({
           eventId,
           userId,
-          orderId,
+          target,
           kind,
           ar: AR_TEMPLATES[kind],
           en: EN_TEMPLATES[kind],

@@ -9,3 +9,10 @@ export { mockOnboarding as onboarding, mockStorage as storage } from './vendor-o
 export { mockOrders as orders, mockPlaceOrder as placeOrder } from './orders/backend.mock';
 export { mockHome as home } from './home/backend.mock';
 export { mockStories as stories } from './stories/backend.mock';
+export { mockFlags as flags } from './flags/backend.mock';
+export { mockWallet as wallet } from './wallet/backend.mock';
+export { mockComplaints as complaints } from './complaints/backend.mock';
+export { mockStaff as staff } from './staff/backend.mock';
+export { mockCharity as charity } from './charity/backend.mock';
+export { mockLoyalty as loyalty } from './loyalty/backend.mock';
+export { mockCustomers as customers } from './customers/backend.mock';

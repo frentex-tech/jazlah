@@ -48,6 +48,28 @@ The home screen of the admin dashboard (لوحة المعلومات) and of the 
 
 Amounts are integer halalas, as everywhere ([conventions.md](conventions.md)).
 
+## Reports: KPIs over a range
+
+`GET /v1/admin/dashboard/kpis?from=2026-12-01&to=2026-12-31` (`adminGetDashboardKpis`), admin only, every store. `from` and `to` are Riyadh days (`yyyy-MM-dd`), both included; `to` must be `from` or later (`VALIDATION_FAILED`, `minRange` on `to`) and at most 366 days after it (`maxRange` on `to`).
+
+- **Orders and sales** count as on the home screen: placed in the range, not unpaid, `cancelled` or `returned`. `grossSalesHalalas` is their totals.
+- **`refundsHalalas`**: completed refunds of the counted orders (a cancelled order's refund is left out, as its sales are). `netSalesHalalas` = gross − refunds, never negative.
+- **`averageOrderValueHalalas`**: net sales / `ordersCount`, rounded down; 0 with no orders.
+- **`newCustomers`**: accounts created in the range that are not staff (vendor, kitchen or admin access) and not deleted.
+- **Cash on delivery**: `codOrdersCount` and `codSalesHalalas` among the counted orders; the share is `codOrdersCount / ordersCount` (guard 0).
+- **`topProducts`**: the 10 products with the most line sales in the counted orders, biggest first, with units and the name last ordered. Refunds are per order and name no items, so product sales are not reduced by them.
+
+## Customers
+
+Admin only. A customer is an account never granted staff access (vendor, kitchen or admin) and not deleted.
+
+- **List:** `GET /v1/admin/customers` (`adminListCustomers`), newest first, keyset pages (`cursor`, `limit`). `q` (1 to 100 characters) matches part of the saved name, case-insensitively, or part of the mobile: digits typed in the local form (`0500…`) also match the stored `+966500…`, and Arabic digits work. `status=active|blocked` filters.
+- **Orders in each row:** `ordersCount` counts orders placed (paid or cash on delivery, cancelled ones included; never-paid ones not). `totalSpentHalalas` is what their sales came to (not cancelled or returned) less the completed refunds of those orders. `lastOrderAt` is their last placed order, or null.
+- **Detail:** `GET /v1/admin/customers/{id}` adds `email`, `marketingConsent`, `blockedReason`, `blockedAt`, and `walletBalanceHalalas` (always 0 until the wallet is built). `NOT_FOUND` for staff, deleted or unknown accounts.
+- **Block:** `POST /v1/admin/customers/{id}/block` with `{ reason }` (1 to 500 characters). Sign-in, token refresh and new orders then answer `ACCOUNT_DISABLED`; an access token already issued keeps working until it expires (at most an hour). Orders already placed carry on. Blocking a blocked customer changes nothing (the first reason stays).
+- **Unblock:** `POST /v1/admin/customers/{id}/unblock`. Unblocking an active customer changes nothing.
+- Both answer the customer after the change, and each real change is written to the audit log with the admin and reason.
+
 ## Demo data on staging
 
 The development and staging seed adds about 200 demo orders over the last 14 days (10 to 18 a day, mostly delivered, some cancelled, today's still on their way) on the seeded stores and customers, so the home screen has something to show. Each start adds only the days not seeded yet. They are ordinary orders: they appear in the order lists too.

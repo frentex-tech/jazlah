@@ -9,22 +9,28 @@ enum Feature { wallet, cancellation, complaints, charity, loyalty, campaigns, ve
 /// USE_MOCKS turns every flag on (demos); a seam for tests.
 final featureMocksProvider = Provider<bool>((ref) => Env.useMocks);
 
-/// The flags from `GET /v1/public/settings/client` → `features`. Read from the raw JSON so the app keeps working
-/// before and after the generated client knows the field; any failure or a missing flag means off, so a build
-/// with every flag off looks like build 4.
-final featureFlagsProvider = FutureProvider<Set<Feature>>((ref) async {
-  if (ref.watch(featureMocksProvider)) return Feature.values.toSet();
+/// `GET /v1/public/settings/client` on the typed client, as JSON for `features` and `support` (one request for
+/// both). Empty on any failure, an answer that doesn't parse included, which means build 4's behaviour.
+final FutureProvider<Map<String, dynamic>> clientSettingsJsonProvider = FutureProvider<Map<String, dynamic>>((
+  ref,
+) async {
   try {
-    final res = await ref.watch(apiProvider).dio.get<Map<String, dynamic>>('/v1/public/settings/client');
-    final flags = res.data?['features'];
-    if (flags is! Map) return const {};
-    return {
-      for (final f in Feature.values)
-        if (flags[f.name] == true) f,
-    };
+    return (await ref.watch(apiProvider).getPublicSettingsApi().publicGetClientSettings()).data!.toJson();
   } on Object {
     return const {};
   }
+});
+
+/// The flags in `features`; a missing flag or one that is not `true` is off, so with every flag off the app
+/// looks like build 4.
+final featureFlagsProvider = FutureProvider<Set<Feature>>((ref) async {
+  if (ref.watch(featureMocksProvider)) return Feature.values.toSet();
+  final flags = (await ref.watch(clientSettingsJsonProvider.future))['features'];
+  if (flags is! Map) return const {};
+  return {
+    for (final f in Feature.values)
+      if (flags[f.name] == true) f,
+  };
 });
 
 /// Whether [Feature] is on now; off while the settings load or fail.

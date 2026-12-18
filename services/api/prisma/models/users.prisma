@@ -18,15 +18,18 @@ enum Audience {
 /// that refer to it (consent history, audit entries, reviews) keep a valid id while the
 /// phone is free for a new user (check constraint `users_deleted_check`).
 model User {
-  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   /// E.164 (`+9665XXXXXXXX`). Nullable: null exactly when the account was deleted.
-  phone      String?
+  phone          String?
   /// Nullable: null while the user is enabled. A disabled user cannot sign in or refresh.
-  disabledAt DateTime? @map("disabled_at") @db.Timestamptz(3)
+  disabledAt     DateTime? @map("disabled_at") @db.Timestamptz(3)
+  /// Nullable: null while the user is enabled. Why an admin blocked the customer
+  /// (POST /v1/admin/customers/{id}/block).
+  disabledReason String?   @map("disabled_reason")
   /// Nullable: null unless the account was deleted (DELETE /v1/customer/me).
-  deletedAt  DateTime? @map("deleted_at") @db.Timestamptz(3)
-  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(3)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   access   UserAccess[]
   sessions AuthSession[]
@@ -44,15 +47,19 @@ model User {
   requestedProductChanges    ProductChangeRequest[]   @relation("ProductChangeRequester")
   reviewedProductChanges     ProductChangeRequest[]   @relation("ProductChangeReviewer")
 
-  carts             Cart[]
-  orders            Order[]
-  couponRedemptions CouponRedemption[]
-  wallet            Wallet?
-  walletAdjustments WalletTransaction[] @relation("WalletTransactionActor")
-  stories           Story[]             @relation("StoryAuthor")
-  reviewedStories   Story[]             @relation("StoryReviewer")
+  carts                Cart[]
+  orders               Order[]
+  couponRedemptions    CouponRedemption[]
+  wallet               Wallet?
+  walletAdjustments    WalletTransaction[]   @relation("WalletTransactionActor")
+  stories              Story[]               @relation("StoryAuthor")
+  reviewedStories      Story[]               @relation("StoryReviewer")
+  pointsAccount        PointsAccount?
+  pointsTransactions   PointsTransaction[]
+  charityContributions CharityContribution[]
 
   @@unique([phone], map: "users_phone_key")
+  @@index([createdAt, id])
   @@map("users")
 }
 

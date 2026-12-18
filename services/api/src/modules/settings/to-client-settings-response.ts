@@ -16,7 +16,6 @@ export function toClientSettingsResponse(
     codMaxOrderHalalas: settings.cod.maxOrderHalalas,
     paused: { ...settings.paused },
     features: { ...features },
-    // shortcut: no support contacts until they become admin-editable settings (Part 1 contract follow-up).
-    support: { whatsapp: null, phone: null },
+    support: { ...settings.support },
   };
 }

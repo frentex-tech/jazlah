@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsISO8601, IsString, Matches } from 'class-validator';
+import { MaxDayRange } from '@common/decorators/max-day-range.decorator';
 
 /** The Riyadh days of the KPIs (at most 366). */
 export class DashboardKpisQueryDto {
@@ -22,5 +23,6 @@ export class DashboardKpisQueryDto {
   @IsString()
   @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'isCalendarDate' })
   @IsISO8601({ strict: true })
+  @MaxDayRange('from', 366)
   to!: string;
 }

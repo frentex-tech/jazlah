@@ -1139,6 +1139,40 @@ describe('AUTH_OTP_DELIVERY configuration', () => {
     expect(validateEnv(VALID).AUTH_OTP_DELIVERY).toBe('local');
   });
 
+  it('leaves mail off when RESEND_API_KEY is empty', () => {
+    expect(
+      validateEnv({ ...VALID, RESEND_API_KEY: '', EMAIL_FROM: '' }),
+    ).toMatchObject({ RESEND_API_KEY: undefined, EMAIL_FROM: undefined });
+  });
+
+  it('requires EMAIL_FROM when RESEND_API_KEY is set', () => {
+    expect(problemsOf({ ...VALID, RESEND_API_KEY: 're_test_0000' })).toContain(
+      'EMAIL_FROM: required when RESEND_API_KEY is set',
+    );
+  });
+
+  it.each(['no-reply@example.com', 'Jazlah <no-reply@example.com>'])(
+    'accepts EMAIL_FROM %s',
+    (from) => {
+      expect(
+        validateEnv({
+          ...VALID,
+          RESEND_API_KEY: 're_test_0000',
+          EMAIL_FROM: from,
+        }),
+      ).toMatchObject({ EMAIL_FROM: from });
+    },
+  );
+
+  it.each(['no-reply', 'Jazlah no-reply@example.com', '<a@example.com>'])(
+    'rejects EMAIL_FROM %s',
+    (from) => {
+      expect(problemsOf({ ...VALID, EMAIL_FROM: from })).toContain(
+        'EMAIL_FROM: expected an email address, or Name <address>',
+      );
+    },
+  );
+
   it('accepts twilio_verify with valid Twilio credentials and 6-digit OTPs', () => {
     expect(validateEnv({ ...VALID, ...TWILIO_VERIFY })).toMatchObject({
       AUTH_OTP_DELIVERY: 'twilio_verify',

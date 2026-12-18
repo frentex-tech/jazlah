@@ -2430,4 +2430,458 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get complaintNotFoundBody => 'It may have been removed or belong to another account.';
+
+  @override
+  String get supportTitle => 'Help and support';
+
+  @override
+  String get supportHeading => 'How can we help?';
+
+  @override
+  String get supportWhatsapp => 'WhatsApp';
+
+  @override
+  String get supportWhatsappBody => 'We reply within minutes';
+
+  @override
+  String get supportPhone => 'Phone call';
+
+  @override
+  String get supportEmail => 'Email';
+
+  @override
+  String get supportCancelHelp => 'Cancel an order and get a refund';
+
+  @override
+  String get supportComplaintHelp => 'Report a problem with an order';
+
+  @override
+  String get supportMessage => 'Hello, I need help from the Jazlah team.';
+
+  @override
+  String supportMessageOrder(String number) {
+    return 'Hello, I need help with order $number.';
+  }
+
+  @override
+  String get supportOpenFailed => 'Couldn\'t open the app. Try another way.';
+
+  @override
+  String get orderNeedHelp => 'Need help with this order?';
+
+  @override
+  String get charityTitle => 'Sahm Al-Khair';
+
+  @override
+  String get charityTagline => 'Give for the sake of God; we slaughter, cut and distribute';
+
+  @override
+  String get charityOngoing => 'Ongoing charity';
+
+  @override
+  String charityServiceLine(int left, int number) {
+    return 'Ongoing charity · $left left in batch $number';
+  }
+
+  @override
+  String get charityCamel => 'Charity camel';
+
+  @override
+  String get charityCalf => 'Charity calf';
+
+  @override
+  String charityBatch(String animal, int number) {
+    return '$animal · batch $number';
+  }
+
+  @override
+  String charitySharesOf(int taken, int total) {
+    return '$taken of $total shares';
+  }
+
+  @override
+  String charitySharesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count shares left',
+      one: '1 share left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String charityContribute(String price) {
+    return 'Give a share · $price';
+  }
+
+  @override
+  String get charityHowTitle => 'How does it work?';
+
+  @override
+  String get charityHow1 => 'Choose your share';
+
+  @override
+  String get charityHow1Body => 'A seventh of a camel or a calf, or a whole sheep';
+
+  @override
+  String get charityHow2 => 'Set the intention';
+
+  @override
+  String get charityHow2Body => 'For yourself, your parents, or as a gift';
+
+  @override
+  String get charityHow3 => 'We slaughter and distribute';
+
+  @override
+  String get charityHow3Body => 'Under religious supervision, to registered families';
+
+  @override
+  String get charityHow4 => 'You get the proof';
+
+  @override
+  String get charityHow4Body => 'Photos and video of the slaughter in My charity';
+
+  @override
+  String get charityEmpty => 'No open batch right now';
+
+  @override
+  String get charityEmptyBody => 'A new batch opens soon.';
+
+  @override
+  String get charityError => 'Couldn\'t load Sahm Al-Khair';
+
+  @override
+  String get charityChooseTitle => 'Choose a share';
+
+  @override
+  String get charityChooseHeading => 'Choose what to give';
+
+  @override
+  String charityOnFull(int count) {
+    return 'Slaughtered once $count shares are taken';
+  }
+
+  @override
+  String get charityShareCount => 'Shares';
+
+  @override
+  String charityLeftInBatch(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count shares left in this batch',
+      one: '1 share left in this batch',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get charityFewer => 'One share fewer';
+
+  @override
+  String get charityMore => 'One share more';
+
+  @override
+  String get charityRule => 'A camel or a calf may be shared by seven; a sheep may not be shared.';
+
+  @override
+  String charityNext(String price) {
+    return 'Next · $price';
+  }
+
+  @override
+  String get charityIntentionTitle => 'Intention';
+
+  @override
+  String get charityForWhom => 'Who is this charity for?';
+
+  @override
+  String get charityForParents => 'My parents';
+
+  @override
+  String get charityForDeceased => 'Someone who passed';
+
+  @override
+  String get charityForGift => 'A gift';
+
+  @override
+  String get charityForSelf => 'Myself';
+
+  @override
+  String get charityNameLabel => 'The name the charity is for';
+
+  @override
+  String charityPay(String price) {
+    return 'Pay $price';
+  }
+
+  @override
+  String get charityPayFailed => 'Couldn\'t complete the payment. Try again.';
+
+  @override
+  String get charitySharesGone => 'This batch just filled up. Choose again.';
+
+  @override
+  String get charityDoneTitle => 'May God accept it from you';
+
+  @override
+  String charityDoneBody(String name, int number) {
+    return 'Your share is recorded in $name · batch $number';
+  }
+
+  @override
+  String get charityFor => 'For';
+
+  @override
+  String get charityAmount => 'Amount';
+
+  @override
+  String get charityMine => 'My charity and proof';
+
+  @override
+  String get charityBackHome => 'Back to home';
+
+  @override
+  String get charityMineTitle => 'My charity';
+
+  @override
+  String get charityMineCount => 'gifts';
+
+  @override
+  String get charityCurrency => 'SAR';
+
+  @override
+  String get charityMineEmpty => 'No charity yet';
+
+  @override
+  String get charityMineEmptyBody =>
+      'Give a share in a charity animal; its slaughter and distribution proof shows here.';
+
+  @override
+  String charityNameBatch(String name, int number) {
+    return '$name · batch $number';
+  }
+
+  @override
+  String get charityAwaiting => 'Awaiting slaughter';
+
+  @override
+  String get charitySlaughtered => 'Slaughtered';
+
+  @override
+  String charityShares(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count shares',
+      one: '1 share',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String charityOnBehalf(String name) {
+    return 'for $name';
+  }
+
+  @override
+  String charityWaitingShares(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Waiting for the batch to fill · $count shares left',
+      one: 'Waiting for the batch to fill · 1 share left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get charityWaitingSlaughter => 'The batch is full · waiting for the slaughter day';
+
+  @override
+  String get charityWatch => 'Watch the slaughter video';
+
+  @override
+  String get charitySheep => 'Charity sheep';
+
+  @override
+  String get charityWhole => 'A whole animal';
+
+  @override
+  String get charityNameShort => 'At least two letters';
+
+  @override
+  String get charityAwaitingPayment => 'Awaiting payment';
+
+  @override
+  String get charityPaymentFailed => 'Payment not completed';
+
+  @override
+  String charitySlaughteredOn(String date) {
+    return 'Slaughtered $date';
+  }
+
+  @override
+  String get charityProofPhoto => 'Slaughter proof photo';
+
+  @override
+  String get pointsTitle => 'My points';
+
+  @override
+  String get pointsBalance => 'Your balance';
+
+  @override
+  String get pointsUnit => 'points';
+
+  @override
+  String pointsWorth(String value) {
+    return 'Worth $value off';
+  }
+
+  @override
+  String pointsExpiring(int count, String date) {
+    return '$count points expire on $date';
+  }
+
+  @override
+  String pointsTierNext(int count, String tier) {
+    return '$count points to $tier';
+  }
+
+  @override
+  String get pointsTierBronze => 'Bronze';
+
+  @override
+  String get pointsTierSilver => 'Silver';
+
+  @override
+  String get pointsTierGold => 'Gold';
+
+  @override
+  String get pointsTierPlatinum => 'Platinum';
+
+  @override
+  String get pointsHistory => 'Points history';
+
+  @override
+  String get pointsHowTitle => 'How to earn points';
+
+  @override
+  String get pointsPerRiyal => 'Every riyal you spend';
+
+  @override
+  String get pointsPerRiyalBody => 'Added once the order is received';
+
+  @override
+  String get pointsStory => 'Post a pickup story';
+
+  @override
+  String get pointsStoryBody => 'Once per order';
+
+  @override
+  String get pointsRating => 'Rate your order';
+
+  @override
+  String get pointsRatingBody => 'After delivery';
+
+  @override
+  String get pointsReferral => 'Invite a friend';
+
+  @override
+  String get pointsReferralBody => 'When their first order is delivered';
+
+  @override
+  String pointsPlusUnit(int count) {
+    return '+$count pts';
+  }
+
+  @override
+  String get pointsError => 'Couldn\'t load your points';
+
+  @override
+  String get pointsFilterAll => 'All';
+
+  @override
+  String get pointsFilterEarned => 'Earned';
+
+  @override
+  String get pointsFilterRedeemed => 'Redeemed';
+
+  @override
+  String pointsTxOrder(String number) {
+    return 'Order #$number';
+  }
+
+  @override
+  String get pointsTxEarn => 'Order points';
+
+  @override
+  String get pointsTxBonus => 'Bonus points';
+
+  @override
+  String get pointsTxRedeem => 'Points redeemed';
+
+  @override
+  String get pointsTxExpire => 'Expired points';
+
+  @override
+  String get pointsTxReversal => 'Points reversed';
+
+  @override
+  String get pointsTxAdminCredit => 'Added by Jazlah';
+
+  @override
+  String get pointsTxAdminDebit => 'Deducted by Jazlah';
+
+  @override
+  String get pointsTxOther => 'Points movement';
+
+  @override
+  String get pointsHistoryEmpty => 'No points activity yet';
+
+  @override
+  String get pointsHistoryEmptyBody => 'Points you earn and redeem show here.';
+
+  @override
+  String get pointsFilterEmpty => 'Nothing here';
+
+  @override
+  String get pointsMore => 'Show more';
+
+  @override
+  String get charityCamelSeventh => 'A seventh of a camel';
+
+  @override
+  String get charityCalfSeventh => 'A seventh of a calf';
+
+  @override
+  String get charityWholeSheep => 'A whole sheep';
+
+  @override
+  String get charityPointsToEarn => 'Points you earn';
+
+  @override
+  String charityEarned(int count) {
+    return 'You earned $count points';
+  }
+
+  @override
+  String get pointsCharity => 'Give to Sahm Al-Khair';
+
+  @override
+  String get pointsCharityBody => 'Per share';
+
+  @override
+  String get cartPointsDiscount => 'Points discount';
+
+  @override
+  String reviewUsePoints(int count, String value) {
+    return 'Use $count points · $value off';
+  }
+
+  @override
+  String reviewPointsBalance(int count) {
+    return 'You have $count points';
+  }
 }

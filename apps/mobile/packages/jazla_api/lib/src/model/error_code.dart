@@ -233,6 +233,15 @@ enum ErrorCode {
       @JsonValue(r'FEATURE_DISABLED')
       FEATURE_DISABLED(r'FEATURE_DISABLED'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'CHARITY_SHARES_UNAVAILABLE')
+      CHARITY_SHARES_UNAVAILABLE(r'CHARITY_SHARES_UNAVAILABLE'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'CHARITY_SACRIFICE_NOT_FULL')
+      CHARITY_SACRIFICE_NOT_FULL(r'CHARITY_SACRIFICE_NOT_FULL'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'POINTS_INSUFFICIENT')
+      POINTS_INSUFFICIENT(r'POINTS_INSUFFICIENT'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'CANCEL_NOT_ALLOWED')
       CANCEL_NOT_ALLOWED(r'CANCEL_NOT_ALLOWED'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
@@ -256,6 +265,9 @@ enum ErrorCode {
           /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'CAMPAIGN_NOT_CANCELLABLE')
       CAMPAIGN_NOT_CANCELLABLE(r'CAMPAIGN_NOT_CANCELLABLE'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'POINTS_REDEMPTION_OUT_OF_RANGE')
+      POINTS_REDEMPTION_OUT_OF_RANGE(r'POINTS_REDEMPTION_OUT_OF_RANGE'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'unknown_default_open_api')
       unknownDefaultOpenApi(r'unknown_default_open_api');

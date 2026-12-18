@@ -16,6 +16,8 @@ import 'package:jazlah/features/auth/presentation/otp_screen.dart';
 import 'package:jazlah/features/auth/presentation/phone_screen.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
 import 'package:jazlah/features/cart/presentation/cart_screen.dart';
+import 'package:jazlah/features/charity/domain/charity.dart';
+import 'package:jazlah/features/charity/presentation/charity_screens.dart';
 import 'package:jazlah/features/checkout/domain/order.dart';
 import 'package:jazlah/features/checkout/presentation/checkout_screen.dart';
 import 'package:jazlah/features/checkout/presentation/order_placed_screen.dart';
@@ -27,6 +29,7 @@ import 'package:jazlah/features/home/presentation/home_screen.dart';
 import 'package:jazlah/features/home/presentation/stores_screen.dart';
 import 'package:jazlah/features/location/presentation/map_picker_screen.dart';
 import 'package:jazlah/features/location/presentation/out_of_coverage_screen.dart';
+import 'package:jazlah/features/loyalty/presentation/points_screens.dart';
 import 'package:jazlah/features/notifications/presentation/notifications_screen.dart';
 import 'package:jazlah/features/orders/presentation/cancel_order_screen.dart';
 import 'package:jazlah/features/orders/presentation/order_detail_screen.dart';
@@ -40,6 +43,7 @@ import 'package:jazlah/features/store/presentation/category_screen.dart';
 import 'package:jazlah/features/store/presentation/store_screen.dart';
 import 'package:jazlah/features/stories/presentation/stories_screen.dart';
 import 'package:jazlah/features/stories/presentation/story_viewer_screen.dart';
+import 'package:jazlah/features/support/presentation/support_screen.dart';
 import 'package:jazlah/features/wallet/presentation/wallet_screen.dart';
 
 abstract final class Routes {
@@ -58,6 +62,7 @@ abstract final class Routes {
   static String product(String id) => '/product/$id';
   static const search = '/search';
   static const notifications = '/notifications';
+  static const support = '/support';
   static const cart = '/cart';
   static const checkout = '/checkout';
   static const checkoutReview = '/checkout/review';
@@ -70,12 +75,21 @@ abstract final class Routes {
   static String complaint(String id) => '/account/complaints/$id';
   static const orders = '/orders';
   static const services = '/services';
+  static const charity = '/charity';
+  static const charityChoose = '/charity/choose';
+  static const charityIntention = '/charity/intention';
+  static const charityDone = '/charity/done';
+  static const myCharity = '/account/charity';
+  static String myCharitySacrifice(String sacrificeId) =>
+      '$myCharity?sacrifice=${Uri.encodeQueryComponent(sacrificeId)}';
   static const account = '/account';
   static const editProfile = '/account/edit';
   static const settings = '/account/settings';
   static const reauth = '/account/settings/verify';
   static const addresses = '/account/addresses';
   static const wallet = '/account/wallet';
+  static const points = '/account/points';
+  static const pointsHistory = '/account/points/history';
   static const addressNew = '/account/addresses/new';
   static const addressEdit = '/account/addresses/edit';
   static const addAddressMap = '/account/addresses/map';
@@ -148,6 +162,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/home/store/:id',
         builder: (_, state) => StoreScreen(id: state.pathParameters['id']!, name: state.extra as String?),
       ),
+      // Only when the admin set a support number (`support` in the client settings); the order number comes as extra.
+      GoRoute(
+        path: Routes.support,
+        builder: (_, state) => SupportScreen(orderNumber: state.extra as String?),
+      ),
       GoRoute(
         path: Routes.notifications,
         builder: (context, _) => const NotificationsScreen(),
@@ -169,6 +188,26 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Full screen like Figma (no tab bar).
       // Full screen (no tab bar); behind the `wallet` flag, reached only from the account menu.
       GoRoute(path: Routes.wallet, builder: (_, _) => const WalletScreen()),
+      // Behind the `loyalty` flag, reached only from the account menu.
+      GoRoute(path: Routes.points, builder: (_, _) => const PointsScreen()),
+      GoRoute(path: Routes.pointsHistory, builder: (_, _) => const PointsHistoryScreen()),
+      // Sahm Al-Khair (the `charity` flag): from the Services tab and the account menu. Full screen.
+      GoRoute(path: Routes.charity, builder: (_, _) => const CharityScreen()),
+      GoRoute(path: Routes.charityChoose, builder: (_, _) => const CharityChooseScreen()),
+      GoRoute(
+        path: Routes.charityIntention,
+        redirect: (_, state) => state.extra is CharityChoice ? null : Routes.charity,
+        builder: (_, state) => CharityIntentionScreen(choice: state.extra! as CharityChoice),
+      ),
+      GoRoute(
+        path: Routes.charityDone,
+        redirect: (_, state) => state.extra is Contribution ? null : Routes.myCharity,
+        builder: (_, state) => CharityDoneScreen(contribution: state.extra! as Contribution),
+      ),
+      GoRoute(
+        path: Routes.myCharity,
+        builder: (_, state) => MyCharityScreen(sacrificeId: state.uri.queryParameters['sacrifice']),
+      ),
       GoRoute(
         path: '/orders/:id',
         builder: (_, state) => OrderDetailScreen(id: state.pathParameters['id']!),
@@ -217,7 +256,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: Routes.services,
-            builder: (_, _) => const PlaceholderTab(tab: MainTab.services),
+            builder: (_, _) => const ServicesTab(),
           ),
           GoRoute(path: Routes.orders, builder: (_, _) => const OrdersScreen()),
           GoRoute(path: Routes.account, builder: (_, _) => const AccountScreen()),

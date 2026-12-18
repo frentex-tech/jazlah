@@ -2,7 +2,7 @@
   "moduleFileExtensions": ["js", "json", "ts"],
   "rootDir": ".",
   "testEnvironment": "node",
-  "testRegex": "(cart|operations-settings|place-order|scheduling|wallet)\\.e2e-spec\\.ts$",
+  "testRegex": "(cart|charity|loyalty|operations-settings|place-order|scheduling|wallet)\\.e2e-spec\\.ts$",
   "testTimeout": 30000,
   "transform": {
     "^.+\\.(t|j)s$": "ts-jest"

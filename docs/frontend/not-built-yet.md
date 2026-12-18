@@ -6,7 +6,7 @@ The designs cover the whole product, but the API is built in steps. **If a scree
 
 Everything in `openapi.json`, which is:
 - **Sign-in and sessions:** all four audiences.
-- **Customers:** the profile, marketing consent, addresses (`isCovered`, `isLocked`) and account deletion (refused while a non-final order exists).
+- **Customers:** the profile, marketing consent, addresses (`isCovered`, `isLocked`) and account deletion (refused while a non-final order exists); the admin's customers list, detail and blocking ([dashboard.md](dashboard.md)).
 - **Coverage zones:** the admin's zones (polygons) and the public coverage check ([coverage.md](coverage.md)).
 - **Vendors:**
   - applications (with city, optional VAT number and the optional document kinds) and their review;
@@ -26,11 +26,15 @@ The batch of API changes decided after the design comparison (issue #243) is bui
 
 ## Later (recorded, not scheduled)
 
-- Ratings and reviews, loyalty points, banners, Eid al-Adha campaigns. Customer pickup stories are built ([stories.md](stories.md)); vendor and Jazlah stories, story points and expiry are not.
+- Ratings and reviews, banners, Eid al-Adha campaigns. Customer pickup stories are built ([stories.md](stories.md)); vendor and Jazlah stories, story points and expiry are not.
 - Store opening hours and an open or closed status, a minimum order, delivery time estimates.
 - Per product: preparation time and availability by weekday.
 - Itemised rejection feedback (per field), and re-uploading a single document of an application.
 - Vendor invitations, exports, and product counts in admin lists.
+
+## Sahm Al-Khair and loyalty points (built, v1.1)
+
+The routes are in `openapi.json` (tags `Public charity`, `Customer charity`, `Admin charity`, `Customer loyalty`, `Admin loyalty`) The charity routes are built: executing a full batch (`POST /v1/admin/charity/sacrifices/{id}/execute`) stores its proof, `slaughteredAt`, `distributionArea` and `familiesServed` (each optional, null when left out) and sends every paid contributor a `charity_executed` notification (`data.route` `charity`, `data.id` the sacrifice) once the notification targets (#549) are in; a paid contribution earns the `charity_contribution` bonus while `features.loyalty` is on. The loyalty routes are built (points are earned and redeemed only while `features.loyalty` is on). Build the screens on a mock behind the repository interface. Customer routes answer FEATURE_DISABLED while the `features.charity` / `features.loyalty` flag is off; hide every entry point then. Redeeming at checkout is built: `pointsToRedeem` on `POST /v1/customer/orders`, shown on the order as `pointsDiscountHalalas` (after the coupon, at most `maxRedeemPercent` of the items, never the delivery fee; given back on cancel or return). `pointsToEarn` on the product page is not in the contract yet.
 
 ## Not built: the order side of the product
 
@@ -63,8 +67,6 @@ These routes are in `openapi.json` with their final shapes and answer `501 NOT_I
 | Cancelling with a refund | `POST /v1/customer/orders/{id}/cancel`, `POST /v1/admin/orders/{id}/cancel` | CAN-API-1 (#92) | `cancellation` |
 | Complaints | `/v1/customer/orders/{id}/complaints`, `/v1/customer/complaints`, `/v1/admin/complaints` (list, detail, resolve, reject, assign, escalate) | CAN-API-1 (#92) | `complaints` |
 | Staff, roles, audit log | `/v1/admin/staff`, `/v1/admin/roles`, `/v1/admin/audit-log`; `GET /v1/admin/me` already answers `isOwner: true` and every area until roles exist | ADM-API-1 (#111) | `staffRoles` hides the pages only |
-| Customers, KPIs | `/v1/admin/customers` (list, detail, block, unblock), `GET /v1/admin/dashboard/kpis` | ADM-API-2 (#112) | none |
-| Order operations | `GET /v1/admin/orders/board`, `GET /v1/admin/orders/export` | ADM-DSH-2 (#114) | none |
 | Campaigns | `/v1/admin/campaigns` (list, create, detail, cancel, audience preview) | NOT-API-1 (#104) | `campaigns` |
 
 ## Requested by the apps (dashboard)
@@ -114,7 +116,6 @@ What a built dashboard screen needs and the API does not give yet. Until it land
 | Admin permissions (operations manager): the Sprint 3 operations and capacity routes list only FORBIDDEN for 403, which ends the session; PERMISSION_DENIED keeps it | Not-allowed state of the operations settings and capacity (118:13416) | The pages show it on PERMISSION_DENIED; only the mock answers it (an access token ending in `-limited`) | #111 (ADM-API-1) |
 | Store names for the admin orders store filter | Orders board store filter | The first page of active stores from the admin vendors list | #83 (ORD-API-3) |
 | **Known issue, dashboard (not an API gap).** A list's first link click can leave the page on the list: the navigation's RSC request and the target page's chunks all answer 200 and no error is logged, but the App Router does not commit the new URL within 6 s. Reproduced locally only with 6× CPU throttling (3–9 of 25 first clicks on «FALAH15», the link rendered after the list's client fetch, with the row prefetches in flight); unthrottled, 0 of 25. CI's runners hit it on coupons:89 twice in one attempt, and on orders:127 and admin-catalog:77 | Orders board, coupons and products lists (any `Link` in a freshly loaded table) | The mock specs use `follow()` (`e2e/helpers.ts`), which clicks again until the URL changes. A user who clicks once may need a second click on a slow device. Next 15.5.29; not yet traced to a cause cheap enough to fix here (candidates: a transition starved by the list's own state updates, or a race with the in-flight prefetch of the same route) | #88 |
-| Orders export | Orders board «تصدير» | Shown disabled | #114 (ADM-DSH-2, Sprint 4) |
 | Admin cancel & refund of an order (`{reason, refundTo: wallet\|original, amount?}`) | Order detail «إلغاء واسترجاع» (135:49317) | Not in the Sprint 3 contract: shown disabled on the API (a COD reject is the contract's move to `cancelled` with its note); the mock has it for the smoke tests | #92 (CAN-API-1, Sprint 4) |
 | Admin reschedule: the days on offer for an order, and the reschedule itself (`{date}`) | Order detail «إعادة جدولة» (135:49465) | Not in the Sprint 3 contract: shown disabled on the API; the mock has it | #98 (DLV-API-1, Sprint 4); the days read has no task yet |
 | Admin permissions (orders): the order routes list only FORBIDDEN for 403 | Not-allowed states of the orders board and detail (135:48887, 135:50278) | The pages show it on PERMISSION_DENIED; only the mock answers it | #111 (ADM-API-1) |
