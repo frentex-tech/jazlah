@@ -1,6 +1,7 @@
 import { createServer, type Server } from 'node:http';
 import { test as base, expect, type BrowserContext } from '@playwright/test';
 import type { components, paths } from '../src/api/schema';
+import { adminMe } from './fixtures';
 
 // A stub of the API for the real (non-mock) build: the dashboard server calls it as API_URL. Every reply is typed by
 // the operation and status in the generated schema.d.ts (openapi.json), so a body the contract does not allow fails the
@@ -109,6 +110,7 @@ export const test = base.extend<{ api: Stub }, { stub: Stub }>({
   api: [
     async ({ stub, page }, use) => {
       stub.reset();
+      stub.on('get', '/v1/admin/me', 200, adminMe()); // a test's own reply wins
       await use(stub);
       // Leave the page and let the server's last calls land, so they are checked here and never reach the next test.
       await page.goto('about:blank');

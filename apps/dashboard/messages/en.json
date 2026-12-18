@@ -19,6 +19,7 @@
       "stores": "Stores",
       "products": "Products",
       "customers": "Customers",
+      "complaints": "Complaints",
       "delivery": "Delivery",
       "cooking": "Cooking tasks",
       "finance": "Finance",
@@ -26,6 +27,8 @@
       "loyalty": "Loyalty & points",
       "charity": "Sahm Al-Khair",
       "marketing": "Marketing",
+      "staff": "Staff & roles",
+      "audit": "Audit log",
       "settings": "Settings"
     },
     "vendor": {
@@ -1964,5 +1967,351 @@
         "body": "Stories that vendors and Jazlah publish to customers in the app."
       }
     }
+  },
+  "wallet": {
+    "breadcrumb": "Customers / Wallet",
+    "title": "Customer wallet",
+    "balance": "Current balance",
+    "history": "History",
+    "adjust": "Adjust balance",
+    "adjustTitle": "Adjust the wallet balance",
+    "adjustBody": "The balance is {balance}. The customer sees the change in the app at once; it is recorded with the reason.",
+    "type": "Adjustment",
+    "types": {
+      "credit": "Add credit",
+      "debit": "Take credit"
+    },
+    "credit": "Add",
+    "debit": "Take",
+    "amount": "Amount (SAR)",
+    "reason": "Reason",
+    "reasonHint": "Shown in the history and the audit log.",
+    "credited": "{amount} added to the wallet",
+    "debited": "{amount} taken from the wallet",
+    "insufficient": "The balance is not enough for this debit.",
+    "denied": "You are not allowed to adjust wallets.",
+    "failed": "Could not adjust the balance. Try again.",
+    "order": "View order",
+    "cols": {
+      "date": "Date",
+      "kind": "Movement",
+      "amount": "Amount",
+      "balance": "Balance after",
+      "note": "Reason / order"
+    },
+    "kinds": {
+      "admin_credit": "Admin credit",
+      "admin_debit": "Admin debit",
+      "order_payment": "Order payment",
+      "payment_restored": "Payment restored",
+      "order_refund": "Order refund"
+    },
+    "empty": {
+      "title": "No movements yet",
+      "body": "Every credit and debit on this wallet shows here."
+    },
+    "errors": {
+      "amount": {
+        "required": "Enter the amount.",
+        "range": "Enter an amount from SAR 0.01 to 100,000.",
+        "insufficient": "More than the balance ({balance})."
+      },
+      "reason": {
+        "required": "Write the reason.",
+        "length": "The reason is 3 to 500 characters."
+      }
+    }
+  },
+  "complaints": {
+    "breadcrumb": "Complaints / Queue",
+    "title": "Complaints",
+    "detailBreadcrumb": "Complaints / {number}",
+    "detailTitle": "Complaint {number}",
+    "loading": "Loading the complaint",
+    "search": "Search",
+    "clear": "Clear all",
+    "status": "Status",
+    "vendor": "Store",
+    "from": "Date",
+    "chip": {
+      "status": "Status: {value}",
+      "vendor": "Store: {value}",
+      "from": "From: {value}"
+    },
+    "statuses": {
+      "pending": "In review",
+      "resolved": "Resolved",
+      "rejected": "Rejected"
+    },
+    "priorities": {
+      "urgent": "Urgent",
+      "normal": "Normal"
+    },
+    "cols": {
+      "number": "Complaint",
+      "customer": "Customer",
+      "order": "Order",
+      "reason": "Reason",
+      "priority": "Priority",
+      "status": "Status",
+      "since": "Since"
+    },
+    "empty": {
+      "noneTitle": "No complaints",
+      "noneBody": "Customer complaints after delivery show here.",
+      "title": "No results",
+      "body": "Try other words or change the filters.",
+      "action": "Clear filters"
+    },
+    "error": {
+      "title": "Could not load complaints",
+      "body": "Something went wrong while loading. Try again."
+    },
+    "missing": {
+      "title": "Complaint not found",
+      "body": "The link may have been removed or changed.",
+      "action": "Back to complaints"
+    },
+    "escalate": "Escalate",
+    "refund": "Refund",
+    "refundAmount": "Refund {amount}",
+    "reject": "Reject",
+    "photos": "Complaint photos",
+    "photo": "Photo {n}",
+    "reply": {
+      "title": "Reply to the customer",
+      "label": "Reply",
+      "send": "Send reply"
+    },
+    "order": {
+      "title": "Order details",
+      "customer": "Customer",
+      "order": "Order",
+      "store": "Store",
+      "amount": "Amount",
+      "date": "Complaint date",
+      "assignee": "Assignee"
+    },
+    "unassigned": "Unassigned",
+    "wallet": "Customer wallet",
+    "resolution": {
+      "refund": "Resolved: refund {amount}",
+      "reply": "Resolved with a reply",
+      "rejected": "Complaint rejected",
+      "to": {
+        "card": "Refunded to the payment method and the customer was notified.",
+        "wallet": "Refunded to the customer wallet and the customer was notified."
+      },
+      "at": "Closed on {date}."
+    },
+    "destinations": {
+      "card": "To the original payment method",
+      "wallet": "To the customer wallet"
+    },
+    "dialog": {
+      "refund": {
+        "title": "Refund",
+        "body": "Closes the complaint and sends the reply with a notification. The order was {total}.",
+        "confirm": "Refund",
+        "amount": "Refund amount (SAR)",
+        "max": "Up to {total}",
+        "destination": "Refund to"
+      },
+      "reply": {
+        "title": "Send the reply and close?",
+        "body": "Closes the complaint without a refund; the customer gets the reply.",
+        "confirm": "Send and close"
+      },
+      "reject": {
+        "title": "Reject the complaint?",
+        "body": "Closes the complaint without a refund; the reply is sent as the reason.",
+        "confirm": "Reject"
+      },
+      "escalate": {
+        "title": "Escalate the complaint?",
+        "body": "It becomes urgent and moves to the top of the queue.",
+        "confirm": "Escalate"
+      }
+    },
+    "errors": {
+      "note": {
+        "required": "Write the reply to the customer first.",
+        "length": "The reply is 3 to 1000 characters."
+      },
+      "refund": {
+        "required": "Enter the amount.",
+        "range": "Enter an amount from 0 to {total}."
+      }
+    },
+    "refunded": "{amount} refunded and the complaint closed",
+    "replied": "Reply sent and the complaint closed",
+    "rejected": "Complaint rejected",
+    "escalated": "The complaint is now urgent",
+    "assigned": "Assignee set",
+    "notOpen": "This complaint was already decided. The page was updated.",
+    "denied": "You are not allowed to do this.",
+    "failed": "Could not do that. Try again.",
+    "reasons": {
+      "product_quality": "Product quality",
+      "missing_items": "Missing items",
+      "late_delivery": "Late delivery",
+      "other": "Other"
+    },
+    "unassignedToast": "Assignee removed",
+    "exceeds": "More than can still be refunded. The page was updated."
+  },
+  "staff": {
+    "breadcrumb": "Staff & roles / Staff",
+    "title": "Staff",
+    "tabs": {
+      "label": "Staff pages",
+      "staff": "Staff",
+      "roles": "Permissions"
+    },
+    "invite": "Invite staff",
+    "inviteTitle": "Invite staff",
+    "inviteBody": "They sign in with their phone and a code, with the permissions of the role you choose.",
+    "send": "Send invite",
+    "name": "Name",
+    "phone": "Phone number",
+    "role": "Role",
+    "save": "Save",
+    "activeSwitch": "Account active",
+    "deactivateNote": "The account stops at once and its open sessions end.",
+    "edit": "Edit {name}",
+    "today": "Today {time}",
+    "active": "Active",
+    "inactive": "Deactivated",
+    "cols": {
+      "name": "Staff member",
+      "phone": "Phone",
+      "role": "Role",
+      "lastSignIn": "Last sign-in",
+      "status": "Status"
+    },
+    "empty": {
+      "title": "No staff yet",
+      "body": "Invite the first staff member and choose their role."
+    },
+    "error": {
+      "title": "Could not load staff",
+      "body": "Something went wrong while loading. Try again."
+    },
+    "errors": {
+      "name": "Write the name.",
+      "phone": "Enter a valid Saudi mobile number.",
+      "role": "Choose the role."
+    },
+    "invited": "Invite sent to {name}",
+    "saved": "Changes saved",
+    "taken": "This number belongs to another staff member.",
+    "self": "You cannot deactivate yourself.",
+    "denied": "You are not allowed to do this.",
+    "failed": "Could not save. Try again.",
+    "lastOwner": "The last owner cannot be deactivated or moved to another role."
+  },
+  "roles": {
+    "breadcrumb": "Staff & roles / Permissions",
+    "title": "Permissions matrix",
+    "loading": "Loading permissions",
+    "area": "Permission",
+    "cell": "{role}: {area}",
+    "new": "New role",
+    "newTitle": "New role",
+    "newBody": "The role starts with no permissions; choose them in the matrix.",
+    "add": "Add",
+    "nameAr": "Role name in Arabic",
+    "nameEn": "Role name in English",
+    "nameError": "2 to 40 characters.",
+    "save": "Save changes",
+    "revert": "Revert",
+    "pending": "{count, plural, one {# role changed} other {# roles changed}}",
+    "saved": "Permissions saved",
+    "added": "Role added",
+    "denied": "You are not allowed to change roles.",
+    "failed": "Could not save the permissions. Try again.",
+    "error": {
+      "title": "Could not load permissions",
+      "body": "Something went wrong while loading. Try again."
+    },
+    "areas": {
+      "overview": "Overview",
+      "orders": "Orders",
+      "vendors": "Stores",
+      "catalog": "Products",
+      "customers": "Customers",
+      "complaints": "Complaints",
+      "delivery": "Delivery",
+      "kitchens": "Cooking tasks",
+      "finance": "Finance",
+      "stories": "Stories",
+      "loyalty": "Loyalty & points",
+      "charity": "Sahm Al-Khair",
+      "marketing": "Marketing campaigns",
+      "staff": "Staff & roles",
+      "audit": "Audit log",
+      "settings": "Settings"
+    }
+  },
+  "audit": {
+    "breadcrumb": "Audit log",
+    "title": "Audit log",
+    "diffBreadcrumb": "Audit log / {number}",
+    "diffTitle": "Changes",
+    "loading": "Loading the changes",
+    "search": "Search",
+    "clear": "Clear all",
+    "actor": "Staff member",
+    "action": "Action",
+    "from": "Date",
+    "chip": {
+      "actor": "Staff: {value}",
+      "action": "Action: {value}",
+      "from": "From: {value}"
+    },
+    "cols": {
+      "at": "Time",
+      "actor": "Staff member",
+      "action": "Action",
+      "entity": "Entity",
+      "ip": "IP address"
+    },
+    "at": "Time",
+    "details": "Action details",
+    "before": "Before",
+    "after": "After",
+    "noBefore": "Did not exist before the action.",
+    "noAfter": "No longer exists after the action.",
+    "noDetails": {
+      "title": "No details",
+      "body": "What changed in this action was not recorded."
+    },
+    "empty": {
+      "noneTitle": "No actions yet",
+      "noneBody": "Every sensitive action by the Jazlah team shows here.",
+      "title": "No results",
+      "body": "Try other words or change the filters.",
+      "action": "Clear filters"
+    },
+    "error": {
+      "title": "Could not load the log",
+      "body": "Something went wrong while loading. Try again."
+    },
+    "missing": {
+      "title": "Action not found",
+      "body": "The link may have changed.",
+      "action": "Back to the log"
+    },
+    "actions": {
+      "refund": "Refund",
+      "role_permissions": "Permissions changed",
+      "payout_approved": "Payout approved",
+      "settings_updated": "Settings changed",
+      "staff_invited": "Staff invited",
+      "staff_role": "Staff role changed",
+      "wallet_adjusted": "Wallet adjusted",
+      "complaint_resolved": "Complaint resolved"
+    },
+    "system": "System"
   }
 }

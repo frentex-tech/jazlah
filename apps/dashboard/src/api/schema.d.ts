@@ -1007,7 +1007,7 @@ export interface paths {
         };
         /**
          * Customers
-         * @description Admin dashboard, customers page: newest first, filtered. Until ADM-API-2 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, customers page: newest first, filtered. A customer is a user never granted staff access.
          */
         get: operations["adminListCustomers"];
         put?: never;
@@ -1027,7 +1027,7 @@ export interface paths {
         };
         /**
          * A customer
-         * @description Admin dashboard, customer detail. Until ADM-API-2 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, customer detail.
          */
         get: operations["adminGetCustomer"];
         put?: never;
@@ -1049,7 +1049,7 @@ export interface paths {
         put?: never;
         /**
          * Block a customer
-         * @description Admin dashboard: refuses their sign-in and new orders, and ends their sessions; orders already placed carry on. Audited with the reason. Until ADM-API-2 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard: refuses their sign-in, token refresh and new orders; an access token already issued works until it expires (at most an hour). Orders already placed carry on. Audited with the reason. Blocking a blocked customer changes nothing.
          */
         post: operations["adminBlockCustomer"];
         delete?: never;
@@ -1069,7 +1069,7 @@ export interface paths {
         put?: never;
         /**
          * Unblock a customer
-         * @description Admin dashboard. Audited. Until ADM-API-2 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard. Audited. Unblocking an active customer changes nothing.
          */
         post: operations["adminUnblockCustomer"];
         delete?: never;
@@ -2963,7 +2963,7 @@ export interface paths {
         };
         /**
          * KPIs over a range
-         * @description Admin dashboard, reports: orders, sales net of refunds, new customers, cash-on-delivery share and top products over a range of Riyadh days. Until ADM-API-2 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, reports: orders, sales net of refunds, new customers, cash-on-delivery share and top products over a range of Riyadh days. Refunds are those completed in the range; product sales are line totals (refunds are per order). Definitions: docs/frontend/dashboard.md.
          */
         get: operations["adminGetDashboardKpis"];
         put?: never;
@@ -14401,15 +14401,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
             /** @description Error. code: SERVICE_UNAVAILABLE. */
             503: {
                 headers: {
@@ -14489,15 +14480,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -14604,15 +14586,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
             /** @description Error. code: SERVICE_UNAVAILABLE. */
             503: {
                 headers: {
@@ -14701,15 +14674,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -24570,15 +24534,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };

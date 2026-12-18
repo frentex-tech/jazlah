@@ -16,9 +16,13 @@ void main() {
   test('reads the flags that are true', () async {
     expect(
       await read(
-        (_) => {
-          'features': {'wallet': true, 'charity': false, 'loyalty': true, 'unknown': true},
-        },
+        (_) => clientSettingsJson()
+          ..['features'] = {
+            ...clientSettingsJson()['features']! as Map<String, Object?>,
+            'wallet': true,
+            'loyalty': true,
+            'unknown': true,
+          },
       ),
       {Feature.wallet, Feature.loyalty},
     );

@@ -1,0 +1,19 @@
+# Staging: the production stack (../production/compose.yml) with this file on top, so staging
+# runs exactly what production runs, minus the public landing site, behind three hosts
+# (Caddyfile here). Paths below resolve from deploy/production, the first file.
+#   docker compose -f ../production/compose.yml -f compose.yml --env-file /opt/jazla-staging/.env up -d
+name: jazla-staging
+
+services:
+  # The landing site is not part of staging: only started with --profile landing.
+  landing:
+    profiles: [landing]
+
+  caddy:
+    environment:
+      SITE_HOST: !reset null
+    volumes: !override
+      - ../staging/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on: !override [api, dashboard, minio]

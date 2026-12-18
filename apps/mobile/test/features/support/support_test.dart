@@ -32,7 +32,10 @@ void main() {
   group('settings', () {
     Future<SupportContact?> read(Object? body) async {
       final c = ProviderContainer(
-        overrides: [featureMocksProvider.overrideWithValue(false), apiOn(FakeHttp((_) => body))],
+        overrides: [
+          featureMocksProvider.overrideWithValue(false),
+          apiOn(FakeHttp((_) => body is Map ? {...clientSettingsJson(), ...body} : body)),
+        ],
       );
       addTearDown(c.dispose);
       return c.read(supportContactProvider.future);

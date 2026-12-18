@@ -3,7 +3,8 @@
 import { apiCall as call, apiClient, apiHeaders as headers, type Schemas } from '@/api/client';
 import type { ApiResult } from '@/lib/auth/panel-session';
 import { mockBackends } from '@/lib/mock-backends';
-import { FEATURES, readFlags, type FeatureFlags } from './types';
+import { notFound } from 'next/navigation';
+import { FEATURES, readFlags, type FeatureFlags, type FeatureName } from './types';
 
 export interface FlagsBackend {
   /** The flags from the public client settings: every panel reads them to hide what is off. */
@@ -47,4 +48,9 @@ export async function serverFlags(lang: string): Promise<FeatureFlags> {
   } catch {
     return readFlags(null);
   }
+}
+
+/** For a flagged page: «not found» while its flag is off, so a typed or old link shows nothing of it. */
+export async function requireFeature(name: FeatureName, lang: string) {
+  if (!(await serverFlags(lang))[name]) notFound();
 }

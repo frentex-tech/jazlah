@@ -17,28 +17,30 @@ import {
 import { ADMIN_AUTH_ERRORS } from '@common/decorators/admin-auth-errors.constants';
 import { ApiErrorResponses } from '@common/decorators/api-error-responses.decorator';
 import { BEARER_AUTH_SCHEME } from '@common/decorators/bearer-auth.constants';
+import type { AuthenticatedUser } from '@common/auth/authenticated-user.type';
+import { CurrentUser } from '@common/decorators/current-user.decorator';
 import { ErrorCode } from '@common/errors/error-code.enum';
-import { notImplemented } from '@common/errors/not-implemented';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
+import { AdminCustomersService } from '../admin-customers.service';
 import { AdminCustomerPageResponseDto } from '../dto/admin-customer-page-response.dto';
 import { AdminCustomerResponseDto } from '../dto/admin-customer-response.dto';
 import { IdParamDto } from '@common/dto/id-param.dto';
 import { ListAdminCustomersQueryDto } from '../dto/list-admin-customers-query.dto';
 import { ReasonDto } from '@common/dto/reason.dto';
 
-/**
- * Customers as admins see them (ADM-API-2). Every operation answers NOT_IMPLEMENTED (501) until its task lands; the shapes are the contract.
- */
+/** Customers as admins see them (ADM-API-2, issue #112). */
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @Controller('admin')
 export class AdminCustomersController {
+  constructor(private readonly customers: AdminCustomersService) {}
+
   @Get('customers')
   @ApiTags(API_TAGS.adminCustomers.name)
   @ApiOperation({
     operationId: 'adminListCustomers',
     summary: 'Customers',
     description:
-      'Admin dashboard, customers page: newest first, filtered. Until ADM-API-2 lands: NOT_IMPLEMENTED.',
+      'Admin dashboard, customers page: newest first, filtered. A customer is a user never granted staff access.',
   })
   @ApiOkResponse({
     type: AdminCustomerPageResponseDto,
@@ -46,14 +48,13 @@ export class AdminCustomersController {
   })
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
-    ErrorCode.NOT_IMPLEMENTED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
   listCustomers(
     @Query() query: ListAdminCustomersQueryDto,
   ): Promise<AdminCustomerPageResponseDto> {
-    return notImplemented('ADM-API-2', query);
+    return this.customers.list(query);
   }
 
   @Get('customers/:id')
@@ -61,8 +62,7 @@ export class AdminCustomersController {
   @ApiOperation({
     operationId: 'adminGetCustomer',
     summary: 'A customer',
-    description:
-      'Admin dashboard, customer detail. Until ADM-API-2 lands: NOT_IMPLEMENTED.',
+    description: 'Admin dashboard, customer detail.',
   })
   @ApiOkResponse({
     type: AdminCustomerResponseDto,
@@ -71,12 +71,11 @@ export class AdminCustomersController {
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
-    ErrorCode.NOT_IMPLEMENTED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
   getCustomer(@Param() params: IdParamDto): Promise<AdminCustomerResponseDto> {
-    return notImplemented('ADM-API-2', params);
+    return this.customers.get(params.id);
   }
 
   @Post('customers/:id/block')
@@ -86,7 +85,7 @@ export class AdminCustomersController {
     operationId: 'adminBlockCustomer',
     summary: 'Block a customer',
     description:
-      'Admin dashboard: refuses their sign-in and new orders, and ends their sessions; orders already placed carry on. Audited with the reason. Until ADM-API-2 lands: NOT_IMPLEMENTED.',
+      'Admin dashboard: refuses their sign-in, token refresh and new orders; an access token already issued works until it expires (at most an hour). Orders already placed carry on. Audited with the reason. Blocking a blocked customer changes nothing.',
   })
   @ApiOkResponse({
     type: AdminCustomerResponseDto,
@@ -96,15 +95,15 @@ export class AdminCustomersController {
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.TRANSACTION_CONFLICT,
-    ErrorCode.NOT_IMPLEMENTED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
   blockCustomer(
     @Param() params: IdParamDto,
     @Body() body: ReasonDto,
+    @CurrentUser() user: AuthenticatedUser,
   ): Promise<AdminCustomerResponseDto> {
-    return notImplemented('ADM-API-2', params, body);
+    return this.customers.block(params.id, body.reason, user.userId);
   }
 
   @Post('customers/:id/unblock')
@@ -114,7 +113,7 @@ export class AdminCustomersController {
     operationId: 'adminUnblockCustomer',
     summary: 'Unblock a customer',
     description:
-      'Admin dashboard. Audited. Until ADM-API-2 lands: NOT_IMPLEMENTED.',
+      'Admin dashboard. Audited. Unblocking an active customer changes nothing.',
   })
   @ApiOkResponse({
     type: AdminCustomerResponseDto,
@@ -124,13 +123,13 @@ export class AdminCustomersController {
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.TRANSACTION_CONFLICT,
-    ErrorCode.NOT_IMPLEMENTED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
   unblockCustomer(
     @Param() params: IdParamDto,
+    @CurrentUser() user: AuthenticatedUser,
   ): Promise<AdminCustomerResponseDto> {
-    return notImplemented('ADM-API-2', params);
+    return this.customers.unblock(params.id, user.userId);
   }
 }
