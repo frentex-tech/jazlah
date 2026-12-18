@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { ADMIN_PERMISSIONS } from '../admin-permissions.constants';
+import { ADMIN_PERMISSIONS } from '@common/auth/admin-permissions.constants';
 import { LocalizedTextResponseDto } from '@common/dto/localized-text-response.dto';
 
 /** A staff role and the areas it allows. */

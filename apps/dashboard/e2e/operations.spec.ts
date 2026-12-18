@@ -39,6 +39,11 @@ test('every section edits, saves and reloads', async ({ page, context }) => {
   await page.getByRole('checkbox', { name: 'طبخ' }).click();
   await pick(page.getByLabel('تأكيد الطلب'), 'review');
   await page.getByLabel('مدة قبول الشكوى (ساعة)').fill('72');
+  await page.getByLabel('رقم واتساب').fill('+966 55 123 4567');
+  await page.getByLabel('رقم الاتصال').fill('0123');
+  await save(page);
+  await expect(page.getByText('أدخل رقم جوال سعودي صحيحًا')).toBeVisible(); // refused on the page, nothing sent
+  await page.getByLabel('رقم الاتصال').fill('9665 0000 0005');
   await save(page);
   await toast(page, 'تم حفظ الإعدادات التشغيلية');
 
@@ -54,6 +59,8 @@ test('every section edits, saves and reloads', async ({ page, context }) => {
   await expect(page.getByRole('checkbox', { name: 'طبخ' })).toBeChecked();
   await expect(page.getByLabel('تأكيد الطلب')).toHaveAttribute('data-value', 'review');
   await expect(page.getByLabel('مدة قبول الشكوى (ساعة)')).toHaveValue('72');
+  await expect(page.getByLabel('رقم واتساب')).toHaveValue('0551234567');
+  await expect(page.getByLabel('رقم الاتصال')).toHaveValue('0500000005');
 
   // The settings tabs (links) reach the coverage zones and back.
   await page.getByRole('link', { name: 'مناطق التغطية' }).click();

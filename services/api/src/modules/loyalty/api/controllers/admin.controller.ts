@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Param, Post, Put, Query } from '@nestjs/common';
+import { RequirePermission } from '@common/decorators/require-permission.decorator';
 import {
   ApiBearerAuth,
   ApiCreatedResponse,
@@ -43,6 +44,7 @@ import { toLoyaltySettingsResponse } from '../to-loyalty-settings-response';
 @ApiTags(API_TAGS.adminLoyalty.name)
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @Controller('admin')
+@RequirePermission('loyalty')
 export class AdminLoyaltyController {
   constructor(
     private readonly getSettingsUseCase: GetLoyaltySettingsUseCase,

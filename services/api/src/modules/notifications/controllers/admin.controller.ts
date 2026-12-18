@@ -10,6 +10,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { RequirePermission } from '@common/decorators/require-permission.decorator';
 import {
   ApiBearerAuth,
   ApiCreatedResponse,
@@ -66,6 +67,7 @@ const CAMPAIGN_ERRORS = [
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @RequireFeature('campaigns')
 @Controller('admin')
+@RequirePermission('marketing')
 export class AdminCampaignsController {
   constructor(
     private readonly listUseCase: ListCampaignsUseCase,
