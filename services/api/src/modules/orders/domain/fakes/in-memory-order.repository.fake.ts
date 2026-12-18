@@ -1,3 +1,4 @@
+import { Money } from '@common/money/money';
 import type { Page } from '@common/pagination/page.type';
 import type { PageRequest } from '@common/pagination/page-request.type';
 import { AppError } from '@common/errors/app-error';
@@ -112,6 +113,8 @@ export class InMemoryOrderRepository
       deliveryFee: pricing.deliveryFee,
       vat: pricing.vat,
       total: pricing.total,
+      wallet: Money.zero(),
+      walletRestored: Money.zero(),
       carcasses: request.carcasses,
       notes: request.notes,
       items: request.lines.map((line, index) => ({
@@ -159,6 +162,36 @@ export class InMemoryOrderRepository
           order.id === id &&
           (vendorId === undefined || order.vendorId === vendorId),
       ) ?? null,
+    );
+  }
+
+  setWalletParts(
+    id: string,
+    wallet: Money,
+    walletRestored: Money,
+  ): Promise<Order> {
+    const index = this.saved.findIndex((order) => order.id === id);
+    const order = this.saved[index];
+    if (order === undefined) {
+      return Promise.reject(new AppError(ErrorCode.NOT_FOUND));
+    }
+    const updated: Order = { ...order, wallet, walletRestored };
+    this.saved[index] = updated;
+    return Promise.resolve(updated);
+  }
+
+  overdueHoldingWallet(now: Date, limit: number): Promise<string[]> {
+    return Promise.resolve(
+      this.saved
+        .filter(
+          (order) =>
+            order.status === 'pending_payment' &&
+            order.expiresAt !== null &&
+            order.expiresAt < now &&
+            order.wallet.isGreaterThan(order.walletRestored),
+        )
+        .slice(0, limit)
+        .map((order) => order.id),
     );
   }
 

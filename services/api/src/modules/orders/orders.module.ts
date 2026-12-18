@@ -4,6 +4,14 @@ import { SystemClock } from '@common/time/system-clock';
 import { AuditModule } from '@infra/audit/audit.module';
 import { SchedulingModule } from '@modules/scheduling';
 import { PaymentsModule } from '@modules/payments';
+import { provideWorkers } from '@infra/queue/provide-workers';
+import { QueueRegistrationModule } from '@infra/queue/queue-registration.module';
+import { QUEUE_NAMES } from '@infra/queue/queue-names.constants';
+import { ReleaseWalletHoldsUseCase } from './application/release-wallet-holds.use-case';
+import { RestoreOrderWalletPartUseCase } from './application/restore-order-wallet-part.use-case';
+import { TakeOrderWalletPartUseCase } from './application/take-order-wallet-part.use-case';
+import { WalletHoldReleaseProcessor } from './wallet-hold-release.processor';
+import { WalletHoldReleaseScheduler } from './wallet-hold-release.scheduler';
 import { WebPaymentReturnController } from './api/controllers/web-payment-return.controller';
 import { AdminOrdersController } from './api/controllers/admin.controller';
 import { CustomerOrdersController } from './api/controllers/customer.controller';
@@ -38,14 +46,21 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
 
 /**
  * Orders: making an order (ORD-API-1), guarded state transitions and COD confirmation
- * (ORD-API-2), plus the lists and details of each audience (ORD-API-3). Payment expiry,
- * webhooks and realtime subscribers are later work.
+ * (ORD-API-2), plus the lists and details of each audience (ORD-API-3), payments and
+ * their expiry, and the wallet part of a payment (PAY-API-1): taken at placement or a new
+ * attempt, given back when the online part fails or the unpaid order expires (the wallet
+ * module binds `ORDER_WALLET`).
  */
 @Module({
   // Through forwardRef: the file imports are circular (scheduling imports settings,
   // which imports ORDER_TYPES from this module's index), and the lazy reference keeps
   // the decorator from capturing a half-evaluated SchedulingModule.
-  imports: [AuditModule, PaymentsModule, forwardRef(() => SchedulingModule)],
+  imports: [
+    AuditModule,
+    PaymentsModule,
+    forwardRef(() => SchedulingModule),
+    QueueRegistrationModule.register({ name: QUEUE_NAMES.walletHoldRelease }),
+  ],
   controllers: [
     CustomerOrdersController,
     VendorOrdersController,
@@ -75,6 +90,10 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
     ReadOrderPaymentUseCase,
     ExpireOrderPageUseCase,
     RetryOrderPaymentUseCase,
+    TakeOrderWalletPartUseCase,
+    RestoreOrderWalletPartUseCase,
+    ReleaseWalletHoldsUseCase,
+    ...provideWorkers(WalletHoldReleaseProcessor, WalletHoldReleaseScheduler),
     PrismaOrderRepository,
     OrderRealtimeNotifications,
     { provide: ORDER_REPOSITORY, useExisting: PrismaOrderRepository },
@@ -94,6 +113,7 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
     EnsurePaymentSessionUseCase,
     ReconcileOrderPaymentUseCase,
     RetryOrderPaymentUseCase,
+    TakeOrderWalletPartUseCase,
     ORDER_ADDRESS_USAGE,
     ACTIVE_ORDER_LOOKUP,
   ],

@@ -8,7 +8,8 @@
     "<rootDir>/operations-settings\\.e2e-spec\\.ts$",
     "<rootDir>/place-order\\.e2e-spec\\.ts$",
     "<rootDir>/scheduling\\.e2e-spec\\.ts$",
-    "<rootDir>/wallet\\.e2e-spec\\.ts$"
+    "<rootDir>/wallet\\.e2e-spec\\.ts$",
+    "<rootDir>/wallet-tender\\.e2e-spec\\.ts$"
   ],
   "testTimeout": 30000,
   "transform": {

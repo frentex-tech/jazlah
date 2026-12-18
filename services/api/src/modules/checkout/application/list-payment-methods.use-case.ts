@@ -11,6 +11,10 @@ import {
   type CheckoutCartSource,
 } from '../domain/ports/checkout-cart-source.port';
 import {
+  CHECKOUT_WALLET,
+  type CheckoutWallet,
+} from '../domain/ports/checkout-wallet.port';
+import {
   CHECKOUT_SETTINGS,
   type CheckoutSettings,
 } from '../domain/ports/checkout-settings.port';
@@ -18,8 +22,10 @@ import {
 /**
  * The payment methods for the customer's cart (GET
  * /v1/customer/checkout/payment-methods without `orderId`): cash on delivery when
- * allowed (`paymentMethodsFor`), the cart's total, and a wallet balance of 0 (the
- * wallet comes after November 30). CART_EMPTY for an empty cart. Reads only.
+ * allowed (`paymentMethodsFor`), the online methods, and while the wallet is on its
+ * balance and `wallet` (unavailable, INSUFFICIENT_BALANCE, below the total); off, a
+ * balance of 0 and no `wallet`. With `orderId` (paying again): the online methods and the
+ * balance, for a part. CART_EMPTY for an empty cart. Reads only.
  */
 @Injectable()
 export class ListPaymentMethodsUseCase {
@@ -32,6 +38,7 @@ export class ListPaymentMethodsUseCase {
     private readonly orders: Pick<FindCustomerOrderUseCase, 'execute'>,
     @Inject(ExpireOrderUseCase)
     private readonly expiry: Pick<ExpireOrderUseCase, 'execute'>,
+    @Inject(CHECKOUT_WALLET) private readonly wallet: CheckoutWallet,
   ) {}
 
   async execute(
@@ -51,6 +58,7 @@ export class ListPaymentMethodsUseCase {
             { method: 'mada', isAvailable: true, reason: null },
             { method: 'card', isAvailable: true, reason: null },
           ];
+    const balance = await this.wallet.balanceOf(userId);
     if (orderId !== undefined) {
       const saved = await this.orders.execute(userId, orderId);
       const order =
@@ -61,7 +69,7 @@ export class ListPaymentMethodsUseCase {
         throw new AppError(ErrorCode.ORDER_NOT_PAYABLE);
       return {
         items: online,
-        walletBalance: Money.zero(),
+        walletBalance: balance ?? Money.zero(),
         total: order.total,
       };
     }
@@ -69,9 +77,25 @@ export class ListPaymentMethodsUseCase {
     if (cart.vendorId === null) {
       throw new AppError(ErrorCode.CART_EMPTY);
     }
+    const wallet: PaymentMethodOption[] =
+      balance === null
+        ? []
+        : [
+            balance.isLessThan(cart.total)
+              ? {
+                  method: 'wallet',
+                  isAvailable: false,
+                  reason: 'INSUFFICIENT_BALANCE',
+                }
+              : { method: 'wallet', isAvailable: true, reason: null },
+          ];
     return {
-      items: [...paymentMethodsFor(cart, await this.settings.cod()), ...online],
-      walletBalance: Money.zero(),
+      items: [
+        ...paymentMethodsFor(cart, await this.settings.cod()),
+        ...online,
+        ...wallet,
+      ],
+      walletBalance: balance ?? Money.zero(),
       total: cart.total,
     };
   }

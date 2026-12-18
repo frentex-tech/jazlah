@@ -1,5 +1,6 @@
 import { OutboxWriter } from '@infra/database/outbox-writer';
 import { Injectable } from '@nestjs/common';
+import type { Money } from '@common/money/money';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import type { Page } from '@common/pagination/page.type';
@@ -143,6 +144,44 @@ export class PrismaOrderRepository
       return null;
     }
     return this.findById(id);
+  }
+
+  async setWalletParts(
+    id: string,
+    wallet: Money,
+    walletRestored: Money,
+  ): Promise<Order> {
+    await this.query(() =>
+      this.db.client.order.update({
+        where: { id },
+        data: {
+          walletHalalas: wallet.halalas,
+          walletRestoredHalalas: walletRestored.halalas,
+        },
+      }),
+    );
+    const order = await this.findById(id);
+    if (order === null) {
+      // Updated above, in this transaction: unreachable.
+      throw new AppError(ErrorCode.INTERNAL_ERROR, {
+        cause: new Error('The order vanished under its lock'),
+      });
+    }
+    return order;
+  }
+
+  async overdueHoldingWallet(now: Date, limit: number): Promise<string[]> {
+    const rows = await this.query(
+      () => this.db.client.$queryRaw<{ id: string }[]>`
+        SELECT "id"
+        FROM "orders"
+        WHERE "status" = 'pending_payment'
+          AND "expires_at" < ${now}
+          AND "wallet_halalas" > "wallet_restored_halalas"
+        ORDER BY "expires_at", "id"
+        LIMIT ${limit}`,
+    );
+    return rows.map((row) => row.id);
   }
 
   async lockExpiredForDay(

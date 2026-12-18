@@ -41,6 +41,10 @@ export type Order = Readonly<{
   deliveryFee: Money;
   vat: Money;
   total: Money;
+  /** Taken from the customer's wallet, over every payment attempt; zero for none. */
+  wallet: Money;
+  /** The part of `wallet` given back (the online part failed, or the unpaid order expired). */
+  walletRestored: Money;
   carcasses: number;
   notes: string | null;
   items: readonly OrderItem[];

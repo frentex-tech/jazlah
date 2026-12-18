@@ -84,6 +84,8 @@ type Setup = Readonly<{
   reserveError: AppError | null;
   accountError: AppError | null;
   redeemError: AppError | null;
+  /** Null: the wallet is switched off. */
+  walletBalance: Money | null;
 }>;
 
 function build(setup: Partial<Setup> = {}) {
@@ -98,6 +100,7 @@ function build(setup: Partial<Setup> = {}) {
     reserveError: null,
     accountError: null,
     redeemError: null,
+    walletBalance: null,
     ...setup,
   };
   const outcomes = new Map<string, unknown>();
@@ -106,6 +109,7 @@ function build(setup: Partial<Setup> = {}) {
   const reserved: unknown[] = [];
   let cleared = 0;
   const calls: string[] = [];
+  const taken: { amount: number; key: string }[] = [];
   const redeemed: unknown[] = [];
   const useCase = new PlaceOrderUseCase(
     { run: <T>(work: () => Promise<T>) => work() },
@@ -229,7 +233,12 @@ function build(setup: Partial<Setup> = {}) {
     {
       execute: (request) => {
         created.push(request);
-        return Promise.resolve({ id: `order-${created.length}` } as Order);
+        return Promise.resolve({
+          id: `order-${created.length}`,
+          total: ORDER_TOTAL,
+          wallet: Money.zero(),
+          walletRestored: Money.zero(),
+        } as Order);
       },
     },
     {
@@ -255,6 +264,21 @@ function build(setup: Partial<Setup> = {}) {
     {
       create: () => Promise.reject(new Error('Online payment not configured')),
     },
+    {
+      execute: (order, amount, key) => {
+        const balance = s.walletBalance ?? Money.zero();
+        if (amount.isGreaterThan(balance)) {
+          return Promise.reject(
+            new AppError(ErrorCode.WALLET_INSUFFICIENT, {
+              details: { balanceHalalas: balance.halalas },
+            }),
+          );
+        }
+        taken.push({ amount: amount.halalas, key });
+        return Promise.resolve({ ...order, wallet: amount });
+      },
+    },
+    { balanceOf: () => Promise.resolve(s.walletBalance) },
   );
   return {
     useCase,
@@ -263,11 +287,13 @@ function build(setup: Partial<Setup> = {}) {
     reserved,
     redeemed,
     calls,
+    taken,
     cleared: () => cleared,
   };
 }
 
 const BODY = { paymentMethod: 'cod' };
+const ORDER_TOTAL = Money.of(10_000);
 
 async function code(promise: Promise<unknown>): Promise<unknown> {
   try {
@@ -480,7 +506,7 @@ describe('PlaceOrderUseCase', () => {
     },
   );
 
-  it('refuses a wallet part: the balance is 0', async () => {
+  it('refuses a wallet part while the wallet is off: the balance is 0', async () => {
     const { useCase } = build();
 
     expect(
@@ -491,6 +517,84 @@ describe('PlaceOrderUseCase', () => {
       code: ErrorCode.WALLET_INSUFFICIENT,
       details: { balanceHalalas: 0 },
     });
+  });
+
+  it('pays the whole total from the wallet and confirms the order at once', async () => {
+    const { useCase, taken, transitioned } = build({
+      walletBalance: Money.of(10_000),
+    });
+
+    await useCase.execute(USER, KEY, { paymentMethod: 'wallet' });
+
+    expect(taken).toEqual([{ amount: 10_000, key: KEY }]);
+    expect(transitioned).toEqual([
+      {
+        orderId: 'order-1',
+        to: 'confirmed',
+        actor: { type: 'system', id: null },
+        note: undefined,
+      },
+    ]);
+  });
+
+  it('refuses the wallet method beyond the balance with WALLET_INSUFFICIENT', async () => {
+    const { useCase } = build({ walletBalance: Money.of(9_999) });
+
+    expect(
+      await code(useCase.execute(USER, KEY, { paymentMethod: 'wallet' })),
+    ).toEqual({
+      code: ErrorCode.WALLET_INSUFFICIENT,
+      details: { balanceHalalas: 9_999 },
+    });
+  });
+
+  it('refuses a wallet part beside the wallet method', async () => {
+    const { useCase, taken } = build({ walletBalance: Money.of(10_000) });
+
+    expect(
+      await code(
+        useCase.execute(USER, KEY, {
+          paymentMethod: 'wallet',
+          walletAmountHalalas: 100,
+        }),
+      ),
+    ).toEqual({
+      code: ErrorCode.VALIDATION_FAILED,
+      details: [
+        {
+          field: 'walletAmountHalalas',
+          constraints: ['walletMethodTakesWholeTotal'],
+        },
+      ],
+    });
+    expect(taken).toEqual([]);
+  });
+
+  it('takes a wallet part beside cash on delivery, leaving the order for review', async () => {
+    const { useCase, taken, transitioned } = build({
+      walletBalance: Money.of(5_000),
+    });
+
+    await useCase.execute(USER, KEY, { ...BODY, walletAmountHalalas: 3_000 });
+
+    expect(taken).toEqual([{ amount: 3_000, key: KEY }]);
+    expect(transitioned).toEqual([]);
+  });
+
+  it('refuses a wallet part as large as the total: that is the wallet method', async () => {
+    const { useCase, taken } = build({ walletBalance: Money.of(50_000) });
+
+    expect(
+      await code(
+        useCase.execute(USER, KEY, { ...BODY, walletAmountHalalas: 10_000 }),
+      ),
+    ).toEqual({
+      code: ErrorCode.VALIDATION_FAILED,
+      details: [
+        { field: 'walletAmountHalalas', constraints: ['lessThanTotal'] },
+      ],
+    });
+    expect(taken).toEqual([]);
   });
 
   it('locks the user row before the cart row, and a disabled customer is refused before the cart is read, for pickup as for delivery', async () => {

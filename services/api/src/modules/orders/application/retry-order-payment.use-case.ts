@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { hashRequestBody } from '@common/crypto/hash-request-body';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
+import { Money } from '@common/money/money';
 import { CLOCK, type Clock } from '@common/time/clock.port';
 import { IdempotencyRunner } from '@infra/database/idempotency-runner';
 import { TransactionRunner } from '@infra/database/transaction-runner';
@@ -12,7 +13,10 @@ import {
   type OrderRepository,
 } from '../domain/ports/order.repository.port';
 import { ExpireOrderUseCase } from './expire-order.use-case';
+import { assertWalletPartFits } from '../domain/assert-wallet-part-fits';
+import { walletHeldOf } from '../domain/wallet-held-of';
 import { ReconcileOrderPaymentUseCase } from './reconcile-order-payment.use-case';
+import { TakeOrderWalletPartUseCase } from './take-order-wallet-part.use-case';
 
 const ATTEMPT_WINDOW_MS = 10 * 60 * 1_000;
 
@@ -31,6 +35,7 @@ export class RetryOrderPaymentUseCase {
     private readonly idempotency: IdempotencyRunner,
     private readonly reconcile: ReconcileOrderPaymentUseCase,
     private readonly expiry: ExpireOrderUseCase,
+    private readonly takeWallet: TakeOrderWalletPartUseCase,
   ) {}
 
   async execute(
@@ -72,11 +77,6 @@ export class RetryOrderPaymentUseCase {
                 details: { method },
               });
             }
-            if ((body.walletAmountHalalas ?? 0) > 0) {
-              throw new AppError(ErrorCode.WALLET_INSUFFICIENT, {
-                details: { balanceHalalas: 0 },
-              });
-            }
             const latest = await this.payments.latest(order.id);
             if (latest?.status === 'initiated') {
               const canRotate =
@@ -105,13 +105,23 @@ export class RetryOrderPaymentUseCase {
                 details: { method },
               });
             }
+            // A new attempt may pay part from the wallet; the card takes the rest.
+            const walletPart = Money.of(body.walletAmountHalalas ?? 0);
+            let payable = current;
+            if (walletPart.halalas > 0) {
+              assertWalletPartFits(
+                walletPart,
+                current.total.subtract(walletHeldOf(current)),
+              );
+              payable = await this.takeWallet.execute(current, walletPart, key);
+            }
             const created = await this.payments.create(
               {
                 orderId,
                 provider,
                 method,
                 ...(webLocale ? { webLocale } : {}),
-                amount: current.total,
+                amount: payable.total.subtract(walletHeldOf(payable)),
                 createdAt: new Date(
                   Math.max(
                     this.clock.now().getTime(),

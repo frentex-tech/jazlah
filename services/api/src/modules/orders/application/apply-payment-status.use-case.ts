@@ -23,6 +23,7 @@ import {
   type OrderRepository,
 } from '../domain/ports/order.repository.port';
 import { ExpireOrderUseCase } from './expire-order.use-case';
+import { RestoreOrderWalletPartUseCase } from './restore-order-wallet-part.use-case';
 import { TransitionOrderUseCase } from './transition-order.use-case';
 
 @Injectable()
@@ -42,6 +43,7 @@ export class ApplyPaymentStatusUseCase {
     private readonly providers: PaymentProviderService,
     private readonly outbox: OutboxWriter,
     private readonly events: EventPublisher,
+    private readonly restoreWallet: RestoreOrderWalletPartUseCase,
   ) {}
 
   /** Applies verified status, then resumes any pending late refund after commit. */
@@ -138,11 +140,14 @@ export class ApplyPaymentStatusUseCase {
       }
     } else if (status.status === 'failed' && payment.status === 'initiated') {
       await this.payments.move(payment, 'failed');
+      // The wallet part comes back at once; the next attempt charges the whole total.
+      await this.restoreWallet.execute(order.id);
     } else if (
       status.status === 'cancelled' &&
       payment.status === 'initiated'
     ) {
       await this.payments.move(payment, 'cancelled');
+      await this.restoreWallet.execute(order.id);
     }
     return {
       lateCaptured: await this.payments.hasPendingRefund(payment.id),

@@ -7,6 +7,7 @@ import { PaymentsModule } from '@modules/payments';
 import { SchedulingModule } from '@modules/scheduling';
 import { SettingsModule } from '@modules/settings';
 import { VendorsModule } from '@modules/vendors';
+import { WalletModule } from '@modules/wallet';
 import { CustomerCheckoutController } from './api/controllers/customer.controller';
 import { ListCheckoutDaysUseCase } from './application/list-checkout-days.use-case';
 import { ListPaymentMethodsUseCase } from './application/list-payment-methods.use-case';
@@ -16,6 +17,8 @@ import { CHECKOUT_COUPONS } from './domain/ports/checkout-coupons.port';
 import { CHECKOUT_CART_SOURCE } from './domain/ports/checkout-cart-source.port';
 import { CHECKOUT_SCHEDULING } from './domain/ports/checkout-scheduling.port';
 import { CHECKOUT_SETTINGS } from './domain/ports/checkout-settings.port';
+import { CHECKOUT_WALLET } from './domain/ports/checkout-wallet.port';
+import { WalletModuleCheckoutWallet } from './infrastructure/wallet-module-checkout-wallet';
 import { RedeemCouponCheckoutCoupons } from './infrastructure/redeem-coupon-checkout-coupons';
 import { GetCartCheckoutCartSource } from './infrastructure/get-cart-checkout-cart-source';
 import { OperationsSettingsCheckoutSettings } from './infrastructure/operations-settings-checkout-settings';
@@ -37,6 +40,7 @@ import { SchedulingServiceCheckoutScheduling } from './infrastructure/scheduling
     SchedulingModule,
     SettingsModule,
     VendorsModule,
+    WalletModule,
   ],
   controllers: [CustomerCheckoutController],
   providers: [
@@ -54,6 +58,7 @@ import { SchedulingServiceCheckoutScheduling } from './infrastructure/scheduling
       provide: CHECKOUT_SETTINGS,
       useClass: OperationsSettingsCheckoutSettings,
     },
+    { provide: CHECKOUT_WALLET, useClass: WalletModuleCheckoutWallet },
   ],
 })
 export class CheckoutModule {}
