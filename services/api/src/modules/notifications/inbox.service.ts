@@ -10,6 +10,7 @@ import { keysetAfter } from '@infra/database/keyset-after';
 import { TransactionRunner } from '@infra/database/transaction-runner';
 import { UsersService } from '@modules/users';
 import { assertNotificationUser } from './assert-notification-user';
+import { notificationTargetOf } from './domain/notification-target-of';
 import type { NotificationPageDto } from './dto/notification-page.dto';
 @Injectable()
 export class InboxService {
@@ -39,7 +40,7 @@ export class InboxService {
         titleEn: row.titleEn,
         bodyAr: row.bodyAr,
         bodyEn: row.bodyEn,
-        data: { route: 'order', id: row.orderId },
+        data: notificationTargetOf(row.orderId, row.charitySacrificeId),
         readAt: row.readAt?.toISOString() ?? null,
         createdAt: row.createdAt.toISOString(),
       })),

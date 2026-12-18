@@ -3,7 +3,7 @@ export type PushMessage = Readonly<{
   destinations: readonly string[];
   title: string;
   body: string;
-  data?: Readonly<{ route: 'order'; id: string }>;
+  data?: Readonly<{ route: 'order' | 'charity'; id: string }>;
 }>;
 export type PushResult = Readonly<
   { destination: string } & (

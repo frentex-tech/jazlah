@@ -11,4 +11,5 @@ export const NOTIFICATION_KINDS = [
   'cancelled',
   'payment_expired',
   'refund_completed',
+  'charity_executed',
 ] as const;

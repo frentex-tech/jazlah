@@ -17,7 +17,8 @@ export type Paused = Schemas['OrderingPauseResponseDto'];
 export type SetPause = Schemas['SetOrderingPauseDto'];
 export type OperationsSettings = Schemas['OperationsSettingsResponseDto'];
 /** What the page saves: every key but the pause (its own route) and `updatedAt`. */
-export type OperationsPage = Required<Schemas['UpdateOperationsSettingsDto']>;
+// shortcut: the page doesn't edit `support` yet (#540); the dashboard task adds the field and drops this Omit.
+export type OperationsPage = Required<Omit<Schemas['UpdateOperationsSettingsDto'], 'support'>>;
 export type OperationsPatch = Schemas['UpdateOperationsSettingsDto'];
 
 export type DayCapacity = Schemas['VendorCapacityDayResponseDto'];

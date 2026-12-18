@@ -42,6 +42,7 @@ test('resolve sends ResolveComplaintDto up to the refundable amount; assign and 
   await page.getByRole('button', { name: 'تصعيد' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'تصعيد' }).click();
   await expect.poll(() => api.callsTo('patch', `/v1/admin/complaints/${ID}`).at(-1)?.body).toEqual({ priority: 'urgent' });
+  await expect(page.getByRole('dialog')).toHaveCount(0); // the escalation answer is in before the next dialog opens
 
   await page.getByLabel('نص الرد').fill('نعتذر عن ذلك');
   await page.getByRole('button', { name: 'استرجاع 400.00 ر.س' }).click();
