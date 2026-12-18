@@ -79,7 +79,7 @@ type Setup = Readonly<{
   isCovered: boolean;
   addressMissing: boolean;
   paused: boolean;
-  cod: { enabled: boolean; autoConfirm: boolean };
+  cod: { enabled: boolean; autoConfirm: boolean; maxOrder?: Money };
   dayError: AppError | null;
   reserveError: AppError | null;
   accountError: AppError | null;
@@ -134,7 +134,7 @@ function build(setup: Partial<Setup> = {}) {
       cod: () =>
         Promise.resolve({
           enabled: s.cod.enabled,
-          maxOrder: null,
+          maxOrder: s.cod.maxOrder ?? null,
           allowedOrderTypes: ['ready_meat'],
           autoConfirm: s.cod.autoConfirm,
         }),
@@ -681,6 +681,23 @@ describe('PlaceOrderUseCase', () => {
       expect(reserved).toEqual([]);
       expect(created).toEqual([]);
       expect(cleared()).toBe(0);
+    });
+
+    it('checks the COD cap against the total after the points', async () => {
+      const capped = {
+        enabled: true,
+        autoConfirm: false,
+        maxOrder: Money.of(196_000),
+      };
+
+      expect(
+        await code(build({ cod: capped }).useCase.execute(USER, KEY, BODY)),
+      ).toMatchObject({ code: ErrorCode.PAYMENT_METHOD_NOT_AVAILABLE });
+      const { useCase, created } = build({ cod: capped });
+      await useCase.execute(USER, KEY, { ...BODY, pointsToRedeem: 500 });
+      expect(created).toEqual([
+        expect.objectContaining({ pointsDiscount: Money.of(500) }),
+      ]);
     });
   });
 });
