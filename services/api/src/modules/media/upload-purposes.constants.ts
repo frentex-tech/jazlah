@@ -62,6 +62,18 @@ export const UPLOAD_PURPOSES = {
     maxSizeBytes: 30 * MEGABYTE,
     maxVideoDurationMs: 30_000,
   },
+  // Proof of an executed Sahm Al-Khair sacrifice, shown to every contributor.
+  'charity.proof': {
+    visibility: 'public',
+    contentTypes: [
+      'image/jpeg',
+      'image/png',
+      'image/webp',
+      'video/mp4',
+      'video/quicktime',
+    ],
+    maxSizeBytes: 30 * MEGABYTE,
+  },
   'freshness.vet-stamp': {
     visibility: 'private',
     contentTypes: ['image/jpeg', 'image/png', 'image/webp'],

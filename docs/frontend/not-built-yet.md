@@ -26,11 +26,15 @@ The batch of API changes decided after the design comparison (issue #243) is bui
 
 ## Later (recorded, not scheduled)
 
-- Ratings and reviews, loyalty points, banners, Eid al-Adha campaigns. Customer pickup stories are built ([stories.md](stories.md)); vendor and Jazlah stories, story points and expiry are not.
+- Ratings and reviews, banners, Eid al-Adha campaigns. Customer pickup stories are built ([stories.md](stories.md)); vendor and Jazlah stories, story points and expiry are not.
 - Store opening hours and an open or closed status, a minimum order, delivery time estimates.
 - Per product: preparation time and availability by weekday.
 - Itemised rejection feedback (per field), and re-uploading a single document of an application.
 - Vendor invitations, exports, and product counts in admin lists.
+
+## Contract only: Sahm Al-Khair and loyalty points (v1.1)
+
+The routes are in `openapi.json` (tags `Public charity`, `Customer charity`, `Admin charity`, `Customer loyalty`, `Admin loyalty`) and answer NOT_IMPLEMENTED with `details.task` `CHR-API-1` or `LOY-API-1` until each lands. Build the screens on a mock behind the repository interface. Customer routes will answer FEATURE_DISABLED while the `features.charity` / `features.loyalty` flag is off; hide every entry point then. Redeeming points at checkout and `pointsToEarn` on the product page are not in the contract yet.
 
 ## Not built: the order side of the product
 

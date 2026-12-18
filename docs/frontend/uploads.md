@@ -80,6 +80,7 @@ The storage must accept the browser's origin (CORS on the bucket). Locally, MinI
 | `vendor.cover` | vendor (`POST /v1/vendor/media/uploads`), admin (`POST /v1/admin/media/uploads`) | `image/jpeg`, `image/png`, `image/webp` | 2 MiB | public | the vendor profile's `coverMediaId` |
 | `catalog.category-image` | admin (`POST /v1/admin/media/uploads`) | `image/jpeg`, `image/png`, `image/webp` | 2 MiB | public | a category's `imageMediaId` |
 | `catalog.product-image` | vendor, admin | `image/jpeg`, `image/png`, `image/webp` | 5 MiB | public | a product's `imageMediaIds` |
+| `charity.proof` | admin (`POST /v1/admin/media/uploads`) | `image/jpeg`, `image/png`, `image/webp`, `video/mp4`, `video/quicktime` | 30 MiB | public | a Sahm Al-Khair sacrifice's `proofMediaIds` (execute) |
 
 - A purpose not listed for the audience is `VALIDATION_FAILED`.
 - **Public** files have a stable URL, returned by the endpoints that show them (`logoUrl`, `coverUrl`, a category's `imageUrl`, a product's `images[].url`).
