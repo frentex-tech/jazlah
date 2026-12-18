@@ -29,10 +29,14 @@ export function Otp({
     value: phone
       ? z
           .string()
+          .trim()
+          .min(1, t.required)
           .transform(digits)
           .pipe(z.string().regex(/^\d{6}$/, t.wrong))
       : z
           .string()
+          .trim()
+          .min(1, t.required)
           .transform(normalizePhone)
           .pipe(z.string().min(1, t.invalidPhone)),
   });
@@ -44,6 +48,7 @@ export function Otp({
     setValue,
     formState: { isSubmitting, errors },
   } = useForm({
+    mode: "onTouched",
     resolver: zodResolver(schema),
     defaultValues: { value: lockedPhone ?? "" },
   });
@@ -83,6 +88,7 @@ export function Otp({
   });
   const field = {
     ...register("value"),
+    requiredText: t.required,
     error: blocked
       ? t.wait.replace("X", String(blocked))
       : errors.value?.message,

@@ -30,7 +30,12 @@ export function Profile({
     request = useBff();
   const [saved, setSaved] = useState(false);
   const schema = z.object({
-    fullName: z.string().trim().min(2, t.nameHint).max(60, t.nameHint),
+    fullName: z
+      .string()
+      .trim()
+      .min(1, t.required)
+      .min(2, t.nameHint)
+      .max(60, t.nameHint),
     email: z.union([z.email(t.invalid), z.literal("")]),
     granted: z.boolean(),
   });
@@ -41,6 +46,7 @@ export function Profile({
     reset,
     formState: { errors, isSubmitting, dirtyFields },
   } = useForm({
+    mode: "onTouched",
     resolver: zodResolver(schema),
     defaultValues: {
       fullName: me?.fullName ?? "",
@@ -92,6 +98,7 @@ export function Profile({
           {...register("fullName")}
           autoComplete="name"
           label={t.fullName}
+          requiredText={t.required}
           hint={t.nameHint}
           placeholder={t.nameExample}
           error={errors.fullName?.message}
@@ -109,7 +116,6 @@ export function Profile({
         <Switch
           {...register("granted")}
           label={t.offers}
-          hint={t.optional}
           error={errors.granted?.message}
         />
         {errors.root && <p role="alert">{errors.root.message}</p>}
