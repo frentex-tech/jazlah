@@ -2848,4 +2848,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pointsMore => 'Show more';
+
+  @override
+  String get charityCamelSeventh => 'A seventh of a camel';
+
+  @override
+  String get charityCalfSeventh => 'A seventh of a calf';
+
+  @override
+  String get charityWholeSheep => 'A whole sheep';
+
+  @override
+  String get charityPointsToEarn => 'Points you earn';
+
+  @override
+  String charityEarned(int count) {
+    return 'You earned $count points';
+  }
+
+  @override
+  String get pointsCharity => 'Give to Sahm Al-Khair';
+
+  @override
+  String get pointsCharityBody => 'Per share';
 }

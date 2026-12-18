@@ -206,6 +206,7 @@ class _HowToEarn extends StatelessWidget {
                 'story_published' => (JIcons.camera, l10n.pointsStory, l10n.pointsStoryBody),
                 'rating' => (JIcons.starFill, l10n.pointsRating, l10n.pointsRatingBody),
                 'referral' => (JIcons.userPlus, l10n.pointsReferral, l10n.pointsReferralBody),
+                'charity_contribution' => (JIcons.pawPrint, l10n.pointsCharity, l10n.pointsCharityBody),
                 _ => null,
               }
               case (final icon, final title, final body))

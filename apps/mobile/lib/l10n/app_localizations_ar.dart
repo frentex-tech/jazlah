@@ -2863,4 +2863,27 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pointsMore => 'عرض المزيد';
+
+  @override
+  String get charityCamelSeventh => 'سبع حاشي';
+
+  @override
+  String get charityCalfSeventh => 'سبع عجل';
+
+  @override
+  String get charityWholeSheep => 'ذبيحة غنم كاملة';
+
+  @override
+  String get charityPointsToEarn => 'نقاط تكسبها';
+
+  @override
+  String charityEarned(int count) {
+    return 'كسبت $count نقطة';
+  }
+
+  @override
+  String get pointsCharity => 'ساهم في سهم الخير';
+
+  @override
+  String get pointsCharityBody => 'لكل سهم';
 }

@@ -91,6 +91,28 @@ void main() {
       expect(find.textContaining('تنتهي'), findsNothing);
     });
 
+    testWidgets('Sahm Al-Khair shares earn points per share', (t) async {
+      await t.pumpScreen(
+        const PointsScreen(),
+        overrides: [
+          pointsProvider.overrideWith(
+            (_) async => const PointsSummary(
+              balance: 0,
+              valueHalalas: 0,
+              expiringPoints: 0,
+              pointsPerRiyal: 0,
+              bonuses: {'charity_contribution': 10},
+            ),
+          ),
+        ],
+        flags: {Feature.loyalty},
+      );
+      await t.pumpAndSettle();
+      expect(find.text('ساهم في سهم الخير'), findsOneWidget);
+      expect(find.text('لكل سهم'), findsOneWidget);
+      expect(find.text('+10'), findsOneWidget);
+    });
+
     testWidgets('an error offers to retry', (t) async {
       await t.pumpScreen(
         const PointsScreen(),

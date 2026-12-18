@@ -7,6 +7,7 @@ import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/errors/api_error.dart';
+import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/cart/presentation/cart_screen.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
@@ -14,10 +15,16 @@ import 'package:jazlah/features/charity/data/charity_repository.dart';
 import 'package:jazlah/features/charity/domain/charity.dart';
 import 'package:jazlah/features/charity/presentation/charity_providers.dart';
 import 'package:jazlah/features/checkout/data/order_repository.dart' show newIdempotencyKey;
+import 'package:jazlah/features/loyalty/presentation/loyalty_providers.dart';
 import 'package:jazlah/features/payment/domain/payment_method.dart';
 import 'package:jazlah/features/payment/presentation/payment_providers.dart';
 import 'package:jazlah/features/payment/presentation/payment_widgets.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
+
+/// Points a contribution earns, from the `charity_contribution` bonus per share; 0 with `loyalty` off or unread.
+int _pointsFor(WidgetRef ref, int shares) => ref.watch(featureOnProvider(Feature.loyalty))
+    ? (ref.watch(pointsProvider).value?.bonuses['charity_contribution'] ?? 0) * shares
+    : 0;
 
 /// The choice carried from «اختيار السهم» to «النيّة».
 @immutable
@@ -92,6 +99,26 @@ Widget _photo(String? url, double w, double h, {double radius = JRadius.sm}) => 
   borderRadius: BorderRadius.circular(radius),
   child: SizedBox(width: w, height: h, child: CatalogImage(url)),
 );
+
+/// The section's photos. Placeholders until the client's own: drop them at
+/// `assets/images/charity/{hero,camel,calf,sheep}.jpg` (3x) and point these at them.
+abstract final class CharityImages {
+  static const hero = 'assets/images/butchers.jpg';
+  static const Map<CharityAnimal, String> animals = {};
+}
+
+/// «سبع حاشي», «سبع عجل», «ذبيحة غنم كاملة» (Figma 352-33831); the batch label for any other split.
+String charityOptionName(AppLocalizations l10n, CharitySacrifice s) => switch ((s.animal, s.totalShares)) {
+  (CharityAnimal.camel, 7) => l10n.charityCamelSeventh,
+  (CharityAnimal.cow, 7) => l10n.charityCalfSeventh,
+  (CharityAnimal.sheep, 1) => l10n.charityWholeSheep,
+  _ => _batchLabel(l10n, s),
+};
+
+Widget _animalThumb(CharityAnimal a) => switch (CharityImages.animals[a]) {
+  final url? => _photo(url, 60, 60),
+  null => _animalIcon(),
+};
 
 Widget _animalIcon() => Container(
   width: 44,
@@ -227,7 +254,7 @@ class _Hero extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            const CatalogImage('assets/images/butchers.jpg'),
+            const CatalogImage(CharityImages.hero),
             const DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -406,13 +433,13 @@ class _CharityChooseScreenState extends ConsumerState<CharityChooseScreen> {
                   ),
                   child: Row(
                     children: [
-                      _animalIcon(),
+                      _animalThumb(s.animal),
                       const SizedBox(width: JSpace.s12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(_batchLabel(l10n, s), style: JText.labelM),
+                            Text(charityOptionName(l10n, s), style: JText.labelM),
                             Text(
                               s.shared ? l10n.charityOnFull(s.totalShares) : l10n.charityWhole,
                               style: JText.caption.copyWith(color: JColors.ink2),
@@ -660,6 +687,17 @@ class _CharityIntentionScreenState extends ConsumerState<CharityIntentionScreen>
                   Text(_price(l10n, c.total), style: JText.labelM),
                 ],
               ),
+              if (_pointsFor(ref, c.shares) case final n when n > 0) ...[
+                const Divider(height: 1, color: JColors.line),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(l10n.charityPointsToEarn, style: JText.bodyM.copyWith(color: JColors.ink2)),
+                    ),
+                    Text(l10n.pointsPlusUnit(n), style: JText.labelM.copyWith(color: JColors.goldText)),
+                  ],
+                ),
+              ],
             ],
           ),
           const SizedBox(height: JSpace.s12),
@@ -683,13 +721,13 @@ class _CharityIntentionScreenState extends ConsumerState<CharityIntentionScreen>
 }
 
 /// «تمت المساهمة» (Figma 352-34022).
-class CharityDoneScreen extends StatelessWidget {
+class CharityDoneScreen extends ConsumerWidget {
   const CharityDoneScreen({required this.contribution, super.key});
 
   final Contribution contribution;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final c = contribution;
     Widget row(String label, String value) => Row(
@@ -740,6 +778,17 @@ class CharityDoneScreen extends StatelessWidget {
                 row(l10n.charityAmount, _price(l10n, c.amountHalalas)),
               ],
             ),
+            if (_pointsFor(ref, c.shares) case final n when n > 0) ...[
+              const SizedBox(height: JSpace.s12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(JIcons.pawPrint, size: 18, color: JColors.goldText),
+                  const SizedBox(width: JSpace.s8),
+                  Text(l10n.charityEarned(n), style: JText.labelM.copyWith(color: JColors.goldText)),
+                ],
+              ),
+            ],
           ],
         ),
         footer: Column(
@@ -883,40 +932,74 @@ class _ContributionCard extends StatelessWidget {
                 : l10n.charityWaitingSlaughter,
           ),
         if (paid && executed) ...[
+          // One tile like Figma 352-34115: the video with the first photo as its poster, or that photo; the rest of
+          // the proof as small thumbnails under it.
+          if (_proofTile(s.proof) case (final main, final poster)) ...[
+            Semantics(
+              button: true,
+              image: !main.isVideo,
+              label: main.isVideo ? l10n.charityWatch : l10n.charityProofPhoto,
+              child: GestureDetector(
+                onTap: () => open(Uri.parse(main.url)),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    _photo(poster, double.infinity, 150, radius: JRadius.md),
+                    if (main.isVideo)
+                      Container(
+                        width: 52,
+                        height: 52,
+                        decoration: const BoxDecoration(color: JColors.paper, shape: BoxShape.circle),
+                        child: const Icon(Icons.play_arrow_rounded, size: 30, color: JColors.ember),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            if (s.proof.where((p) => p != main && p.url != poster).toList() case final rest when rest.isNotEmpty)
+              Wrap(
+                spacing: JSpace.s8,
+                runSpacing: JSpace.s8,
+                children: [
+                  for (final p in rest)
+                    Semantics(
+                      button: true,
+                      label: p.isVideo ? l10n.charityWatch : l10n.charityProofPhoto,
+                      child: GestureDetector(
+                        onTap: () => open(Uri.parse(p.url)),
+                        child: p.isVideo
+                            ? Container(
+                                width: 56,
+                                height: 56,
+                                decoration: BoxDecoration(
+                                  color: JColors.sand,
+                                  borderRadius: BorderRadius.circular(JRadius.sm),
+                                ),
+                                child: const Icon(Icons.play_arrow_rounded, color: JColors.ember),
+                              )
+                            : _photo(p.url, 56, 56),
+                      ),
+                    ),
+                ],
+              ),
+          ],
           if (s.executedAt case final at?)
             note(
               JIcons.check,
               JColors.success,
               l10n.charitySlaughteredOn(DateFormat('d MMMM', lang).format(at.toUtc().add(const Duration(hours: 3)))),
             ),
-          for (final p in s.proof)
-            p.isVideo
-                ? Semantics(
-                    button: true,
-                    label: l10n.charityWatch,
-                    child: GestureDetector(
-                      onTap: () => open(Uri.parse(p.url)),
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          _photo(null, double.infinity, 150, radius: JRadius.md),
-                          Container(
-                            width: 52,
-                            height: 52,
-                            decoration: const BoxDecoration(color: JColors.paper, shape: BoxShape.circle),
-                            child: const Icon(Icons.play_arrow_rounded, size: 30, color: JColors.ember),
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
-                : Semantics(
-                    image: true,
-                    label: l10n.charityProofPhoto,
-                    child: _photo(p.url, double.infinity, 150, radius: JRadius.md),
-                  ),
         ],
       ],
     );
   }
+}
+
+/// The main proof tile: the first video with the first photo as its poster, or the first photo alone.
+(CharityProof, String?)? _proofTile(List<CharityProof> proof) {
+  final video = proof.where((p) => p.isVideo).firstOrNull;
+  final photo = proof.where((p) => !p.isVideo).firstOrNull;
+  if (video != null) return (video, photo?.url);
+  if (photo != null) return (photo, photo.url);
+  return null;
 }

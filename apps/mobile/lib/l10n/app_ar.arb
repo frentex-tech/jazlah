@@ -1481,5 +1481,13 @@
   "pointsHistoryEmpty": "لا حركات نقاط بعد",
   "pointsHistoryEmptyBody": "تظهر هنا النقاط التي تكسبها وتستبدلها.",
   "pointsFilterEmpty": "لا حركات هنا",
-  "pointsMore": "عرض المزيد"
+  "pointsMore": "عرض المزيد",
+  "charityCamelSeventh": "سبع حاشي",
+  "charityCalfSeventh": "سبع عجل",
+  "charityWholeSheep": "ذبيحة غنم كاملة",
+  "charityPointsToEarn": "نقاط تكسبها",
+  "charityEarned": "كسبت {count} نقطة",
+  "@charityEarned": {"placeholders": {"count": {"type": "int"}}},
+  "pointsCharity": "ساهم في سهم الخير",
+  "pointsCharityBody": "لكل سهم"
 }

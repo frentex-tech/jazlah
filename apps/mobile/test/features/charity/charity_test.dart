@@ -10,6 +10,8 @@ import 'package:jazlah/features/charity/data/charity_repository.dart';
 import 'package:jazlah/features/charity/domain/charity.dart';
 import 'package:jazlah/features/charity/presentation/charity_providers.dart';
 import 'package:jazlah/features/charity/presentation/charity_screens.dart';
+import 'package:jazlah/features/loyalty/domain/points.dart';
+import 'package:jazlah/features/loyalty/presentation/loyalty_providers.dart';
 import 'package:jazlah/features/payment/data/payment_gateway.dart';
 import 'package:jazlah/features/payment/domain/payment_method.dart';
 import 'package:jazlah/features/payment/presentation/payment_providers.dart';
@@ -148,6 +150,7 @@ void main() {
   testWidgets('choose: shares stop at what is left in the batch', (t) async {
     await t.pumpScreen(const CharityChooseScreen(), overrides: overrides(), flags: _on);
     await t.pumpAndSettle();
+    expect(find.text('سبع حاشي'), findsOneWidget);
     expect(find.text('التالي · 1,200.00 ر.س'), findsOneWidget);
     await t.tap(find.bySemanticsLabel('سهم أكثر'));
     await t.pump();
@@ -260,6 +263,60 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('تم الذبح'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('مشاهدة فيديو الذبح')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('صورة توثيق الذبح')), findsNothing, reason: 'the photo is the video poster');
+  });
+
+  group('points (loyalty on)', () {
+    Override points(int perShare) => pointsProvider.overrideWith(
+      (_) async => PointsSummary(
+        balance: 0,
+        valueHalalas: 0,
+        expiringPoints: 0,
+        pointsPerRiyal: 1,
+        bonuses: {'charity_contribution': perShare},
+      ),
+    );
+
+    testWidgets('intention: the points the shares earn', (t) async {
+      final o = overrides();
+      final open = (await repo.openSacrifices()).first;
+      await t.pumpScreen(
+        CharityIntentionScreen(choice: CharityChoice(open, 2)),
+        overrides: [...o, points(10)],
+        flags: {..._on, Feature.loyalty},
+      );
+      await t.pumpAndSettle();
+      expect(find.text('نقاط تكسبها'), findsOneWidget);
+      expect(find.text('+20 نقطة'), findsOneWidget);
+    });
+
+    testWidgets('done: what was earned; nothing with no charity bonus or loyalty off', (t) async {
+      final o = overrides();
+      final c = (await repo.contribute(sacrificeId: 's-124', shares: 1, intention: CharityIntention.self)).contribution;
+      await t.pumpScreen(
+        CharityDoneScreen(contribution: c),
+        overrides: [...o, points(10)],
+        flags: {..._on, Feature.loyalty},
+      );
+      await t.pumpAndSettle();
+      expect(find.text('كسبت 10 نقطة'), findsOneWidget);
+
+      await t.pumpScreen(
+        CharityDoneScreen(contribution: c),
+        overrides: [...o, points(0)],
+        flags: {..._on, Feature.loyalty},
+      );
+      await t.pumpAndSettle();
+      expect(find.textContaining('كسبت'), findsNothing);
+
+      await t.pumpScreen(
+        CharityDoneScreen(contribution: c),
+        overrides: [...o, points(10)],
+        flags: _on,
+      );
+      await t.pumpAndSettle();
+      expect(find.textContaining('كسبت'), findsNothing);
+    });
   });
 
   testWidgets('my charity: empty', (t) async {
