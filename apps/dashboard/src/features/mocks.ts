@@ -15,3 +15,4 @@ export { mockComplaints as complaints } from './complaints/backend.mock';
 export { mockStaff as staff } from './staff/backend.mock';
 export { mockCharity as charity } from './charity/backend.mock';
 export { mockLoyalty as loyalty } from './loyalty/backend.mock';
+export { mockCustomers as customers } from './customers/backend.mock';

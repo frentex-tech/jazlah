@@ -7,7 +7,7 @@ import { watchOrders } from './socket-relay';
 import { apiCall as call, apiClient, apiHeaders as headers } from '@/api/client';
 import type { ApiResult } from '@/lib/auth/panel-session';
 import { mockBackends } from '@/lib/mock-backends';
-import type { CancelBody, DayOption, Order, OrderQuery, OrderStatus, OrderSummary, Page } from './types';
+import type { CancelBody, DayOption, ExportQuery, Order, OrderQuery, OrderStatus, OrderSummary, Page } from './types';
 
 import type { Schemas } from '@/api/client';
 import type { OrderAction } from './types';
@@ -22,6 +22,13 @@ export interface OrdersBackend {
   transition(token: string, lang: string, panel: OrdersPanel, id: string, body: { to: OrderStatus; note?: string; slaughteredAt?: string }): Promise<ApiResult<Order>>;
   action(token: string, lang: string, panel: OrdersPanel, id: string, action: OrderAction, body: { slaughteredAt?: string }): Promise<ApiResult<Order>>;
   saveFreshness(token: string, lang: string, panel: OrdersPanel, id: string, body: Schemas['PutFreshnessDto']): Promise<ApiResult<Schemas['FreshnessResponseDto']>>;
+  /** Admin «تصدير»: the orders placed from `from` to `to` (at most 31 days), as CSV text to save. */
+  exportCsv(token: string, lang: string, query: ExportQuery): Promise<ApiResult<Schemas['OrderExportResponseDto']>>;
+  /**
+   * Admin «تعيين مندوب» (manual delivery): records the courier on the order's open shipment (`GET /v1/admin/shipments
+   * ?orderId=`, then `POST …/{id}/assign`). ORDER_SHIPMENT_REQUIRED when the order has no open shipment yet.
+   */
+  assignCourier(token: string, lang: string, orderId: string, courier: Schemas['AssignShipmentDto']): Promise<ApiResult<Schemas['ShipmentResponseDto']>>;
   /** Sprint 4 (CAN-API-1): absent on the API; the page shows the action disabled. */
   cancel?(token: string, lang: string, id: string, body: CancelBody): Promise<ApiResult<Order>>;
   /** Not in any sprint yet: the days a reschedule may pick. */
@@ -73,6 +80,14 @@ function apiBackend(): OrdersBackend {
     },
     saveFreshness: (token, lang, panel, id, body) =>
       call(api.PUT(`/v1/${panel}/orders/{id}/freshness`, { params: path(id), headers: headers(token, lang), body })),
+    exportCsv: (token, lang, query) => call(api.GET('/v1/admin/orders/export', { params: { query }, headers: headers(token, lang) })),
+    async assignCourier(token, lang, orderId, body) {
+      const list = await call(api.GET('/v1/admin/shipments', { params: { query: { orderId, limit: 50 } }, headers: headers(token, lang) }));
+      if (!list.ok) return list;
+      const open = list.data.items.find((s) => s.active);
+      if (!open) return { ok: false, code: 'ORDER_SHIPMENT_REQUIRED', status: 409 };
+      return call(api.POST('/v1/admin/shipments/{id}/assign', { params: path(open.id), body, headers: headers(token, lang) }));
+    },
     watch: (token, panel, sinks) => watchOrders(backend, panel, token, sinks),
   };
   return backend;
