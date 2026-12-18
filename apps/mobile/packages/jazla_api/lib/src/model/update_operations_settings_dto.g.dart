@@ -52,6 +52,12 @@ UpdateOperationsSettingsDto _$UpdateOperationsSettingsDtoFromJson(
           ?.map((e) => ClosedDayDto.fromJson(e as Map<String, dynamic>))
           .toList(),
     ),
+    support: $checkedConvert(
+      'support',
+      (v) => v == null
+          ? null
+          : SupportContactsDto.fromJson(v as Map<String, dynamic>),
+    ),
   );
   return val;
 });
@@ -68,4 +74,5 @@ Map<String, dynamic> _$UpdateOperationsSettingsDtoToJson(
   'deliveryFeeHalalas': ?instance.deliveryFeeHalalas,
   'complaintWindowHours': ?instance.complaintWindowHours,
   'closedDays': ?instance.closedDays?.map((e) => e.toJson()).toList(),
+  'support': ?instance.support?.toJson(),
 };

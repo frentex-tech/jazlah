@@ -23,6 +23,7 @@ export const settings = (over: Partial<S['OperationsSettingsResponseDto']> = {})
   complaintWindowHours: 48,
   closedDays: [{ date: riyadh(0), scope: 'both', reasonAr: 'إجازة اليوم الوطني', reasonEn: 'National Day holiday' }],
   paused: { isPaused: false, messageAr: null, messageEn: null },
+  support: { whatsapp: null, phone: null },
   updatedAt: '2026-11-23T08:00:00.000Z',
   ...over,
 });

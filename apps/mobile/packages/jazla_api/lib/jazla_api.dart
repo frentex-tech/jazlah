@@ -310,6 +310,7 @@ export 'package:jazla_api/src/model/story_page_response_dto.dart';
 export 'package:jazla_api/src/model/story_response_dto.dart';
 export 'package:jazla_api/src/model/story_vendor_response_dto.dart';
 export 'package:jazla_api/src/model/submit_vendor_application_dto.dart';
+export 'package:jazla_api/src/model/support_contacts_dto.dart';
 export 'package:jazla_api/src/model/support_contacts_response_dto.dart';
 export 'package:jazla_api/src/model/time_window_dto.dart';
 export 'package:jazla_api/src/model/transition_order_dto.dart';
