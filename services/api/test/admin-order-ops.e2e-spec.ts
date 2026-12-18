@@ -225,7 +225,7 @@ describe('Admin order operations (e2e)', () => {
     it('refuses more than 31 days or a backwards range', async () => {
       const long = await get('/v1/admin/orders/export', admin, {
         from: '2025-05-01',
-        to: '2025-06-01',
+        to: '2025-06-02', // 32 days after: 2025-06-01 (31 days) is allowed
       }).expect(400);
       expect(long.body).toMatchObject({
         code: 'VALIDATION_FAILED',
