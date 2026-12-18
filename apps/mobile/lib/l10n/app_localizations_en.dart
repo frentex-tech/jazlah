@@ -2724,4 +2724,128 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get charityProofPhoto => 'Slaughter proof photo';
+
+  @override
+  String get pointsTitle => 'My points';
+
+  @override
+  String get pointsBalance => 'Your balance';
+
+  @override
+  String get pointsUnit => 'points';
+
+  @override
+  String pointsWorth(String value) {
+    return 'Worth $value off';
+  }
+
+  @override
+  String pointsExpiring(int count, String date) {
+    return '$count points expire on $date';
+  }
+
+  @override
+  String pointsTierNext(int count, String tier) {
+    return '$count points to $tier';
+  }
+
+  @override
+  String get pointsTierBronze => 'Bronze';
+
+  @override
+  String get pointsTierSilver => 'Silver';
+
+  @override
+  String get pointsTierGold => 'Gold';
+
+  @override
+  String get pointsTierPlatinum => 'Platinum';
+
+  @override
+  String get pointsHistory => 'Points history';
+
+  @override
+  String get pointsHowTitle => 'How to earn points';
+
+  @override
+  String get pointsPerRiyal => 'Every riyal you spend';
+
+  @override
+  String get pointsPerRiyalBody => 'Added once the order is received';
+
+  @override
+  String get pointsStory => 'Post a pickup story';
+
+  @override
+  String get pointsStoryBody => 'Once per order';
+
+  @override
+  String get pointsRating => 'Rate your order';
+
+  @override
+  String get pointsRatingBody => 'After delivery';
+
+  @override
+  String get pointsReferral => 'Invite a friend';
+
+  @override
+  String get pointsReferralBody => 'When their first order is delivered';
+
+  @override
+  String pointsPlusUnit(int count) {
+    return '+$count pts';
+  }
+
+  @override
+  String get pointsError => 'Couldn\'t load your points';
+
+  @override
+  String get pointsFilterAll => 'All';
+
+  @override
+  String get pointsFilterEarned => 'Earned';
+
+  @override
+  String get pointsFilterRedeemed => 'Redeemed';
+
+  @override
+  String pointsTxOrder(String number) {
+    return 'Order #$number';
+  }
+
+  @override
+  String get pointsTxEarn => 'Order points';
+
+  @override
+  String get pointsTxBonus => 'Bonus points';
+
+  @override
+  String get pointsTxRedeem => 'Points redeemed';
+
+  @override
+  String get pointsTxExpire => 'Expired points';
+
+  @override
+  String get pointsTxReversal => 'Points reversed';
+
+  @override
+  String get pointsTxAdminCredit => 'Added by Jazlah';
+
+  @override
+  String get pointsTxAdminDebit => 'Deducted by Jazlah';
+
+  @override
+  String get pointsTxOther => 'Points movement';
+
+  @override
+  String get pointsHistoryEmpty => 'No points activity yet';
+
+  @override
+  String get pointsHistoryEmptyBody => 'Points you earn and redeem show here.';
+
+  @override
+  String get pointsFilterEmpty => 'Nothing here';
+
+  @override
+  String get pointsMore => 'Show more';
 }

@@ -29,6 +29,7 @@ import 'package:jazlah/features/home/presentation/home_screen.dart';
 import 'package:jazlah/features/home/presentation/stores_screen.dart';
 import 'package:jazlah/features/location/presentation/map_picker_screen.dart';
 import 'package:jazlah/features/location/presentation/out_of_coverage_screen.dart';
+import 'package:jazlah/features/loyalty/presentation/points_screens.dart';
 import 'package:jazlah/features/notifications/presentation/notifications_screen.dart';
 import 'package:jazlah/features/orders/presentation/cancel_order_screen.dart';
 import 'package:jazlah/features/orders/presentation/order_detail_screen.dart';
@@ -85,6 +86,8 @@ abstract final class Routes {
   static const reauth = '/account/settings/verify';
   static const addresses = '/account/addresses';
   static const wallet = '/account/wallet';
+  static const points = '/account/points';
+  static const pointsHistory = '/account/points/history';
   static const addressNew = '/account/addresses/new';
   static const addressEdit = '/account/addresses/edit';
   static const addAddressMap = '/account/addresses/map';
@@ -183,6 +186,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Full screen like Figma (no tab bar).
       // Full screen (no tab bar); behind the `wallet` flag, reached only from the account menu.
       GoRoute(path: Routes.wallet, builder: (_, _) => const WalletScreen()),
+      // Behind the `loyalty` flag, reached only from the account menu.
+      GoRoute(path: Routes.points, builder: (_, _) => const PointsScreen()),
+      GoRoute(path: Routes.pointsHistory, builder: (_, _) => const PointsHistoryScreen()),
       // Sahm Al-Khair (the `charity` flag): from the Services tab and the account menu. Full screen.
       GoRoute(path: Routes.charity, builder: (_, _) => const CharityScreen()),
       GoRoute(path: Routes.charityChoose, builder: (_, _) => const CharityChooseScreen()),

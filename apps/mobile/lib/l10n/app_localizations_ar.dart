@@ -2739,4 +2739,128 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get charityProofPhoto => 'صورة توثيق الذبح';
+
+  @override
+  String get pointsTitle => 'نقاطي';
+
+  @override
+  String get pointsBalance => 'رصيدك';
+
+  @override
+  String get pointsUnit => 'نقطة';
+
+  @override
+  String pointsWorth(String value) {
+    return 'تساوي $value خصم';
+  }
+
+  @override
+  String pointsExpiring(int count, String date) {
+    return 'تنتهي $count نقطة في $date';
+  }
+
+  @override
+  String pointsTierNext(int count, String tier) {
+    return 'باقي $count نقطة لـ$tier';
+  }
+
+  @override
+  String get pointsTierBronze => 'المستوى البرونزي';
+
+  @override
+  String get pointsTierSilver => 'المستوى الفضي';
+
+  @override
+  String get pointsTierGold => 'المستوى الذهبي';
+
+  @override
+  String get pointsTierPlatinum => 'المستوى البلاتيني';
+
+  @override
+  String get pointsHistory => 'سجل النقاط';
+
+  @override
+  String get pointsHowTitle => 'كيف تكسب النقاط';
+
+  @override
+  String get pointsPerRiyal => 'كل ريال تشتري به';
+
+  @override
+  String get pointsPerRiyalBody => 'تُضاف بعد استلام الطلب';
+
+  @override
+  String get pointsStory => 'انشر قصة استلام';
+
+  @override
+  String get pointsStoryBody => 'مرة واحدة لكل طلب';
+
+  @override
+  String get pointsRating => 'قيّم طلبك';
+
+  @override
+  String get pointsRatingBody => 'بعد التسليم';
+
+  @override
+  String get pointsReferral => 'ادعُ صديقًا';
+
+  @override
+  String get pointsReferralBody => 'عند تسليم أول طلب له';
+
+  @override
+  String pointsPlusUnit(int count) {
+    return '+$count نقطة';
+  }
+
+  @override
+  String get pointsError => 'تعذّر تحميل النقاط';
+
+  @override
+  String get pointsFilterAll => 'الكل';
+
+  @override
+  String get pointsFilterEarned => 'مكتسبة';
+
+  @override
+  String get pointsFilterRedeemed => 'مستبدلة';
+
+  @override
+  String pointsTxOrder(String number) {
+    return 'طلب #$number';
+  }
+
+  @override
+  String get pointsTxEarn => 'نقاط طلب';
+
+  @override
+  String get pointsTxBonus => 'نقاط مكافأة';
+
+  @override
+  String get pointsTxRedeem => 'استبدال نقاط';
+
+  @override
+  String get pointsTxExpire => 'نقاط منتهية';
+
+  @override
+  String get pointsTxReversal => 'استرجاع نقاط';
+
+  @override
+  String get pointsTxAdminCredit => 'إضافة من جزلة';
+
+  @override
+  String get pointsTxAdminDebit => 'خصم من جزلة';
+
+  @override
+  String get pointsTxOther => 'حركة نقاط';
+
+  @override
+  String get pointsHistoryEmpty => 'لا حركات نقاط بعد';
+
+  @override
+  String get pointsHistoryEmptyBody => 'تظهر هنا النقاط التي تكسبها وتستبدلها.';
+
+  @override
+  String get pointsFilterEmpty => 'لا حركات هنا';
+
+  @override
+  String get pointsMore => 'عرض المزيد';
 }

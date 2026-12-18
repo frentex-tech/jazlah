@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
 import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
@@ -12,6 +11,7 @@ import 'package:jazlah/features/addresses/presentation/address_providers.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jazlah/features/checkout/domain/order.dart';
+import 'package:jazlah/features/loyalty/presentation/loyalty_providers.dart';
 import 'package:jazlah/features/orders/presentation/orders_providers.dart';
 import 'package:jazlah/features/profile/domain/customer_profile.dart';
 import 'package:jazlah/features/profile/presentation/profile_providers.dart';
@@ -115,6 +115,16 @@ class _AccountBody extends ConsumerWidget {
                   null => null,
                 },
                 onTap: () => context.push(Routes.wallet),
+              ),
+            if (ref.watch(featureOnProvider(Feature.loyalty)))
+              _MenuItem(
+                icon: JIcons.starFill,
+                label: l10n.menuPoints,
+                trailing: switch (ref.watch(pointsProvider).value) {
+                  final p? => l10n.menuPointsValue(p.balance),
+                  null => null,
+                },
+                onTap: () => context.push(Routes.points),
               ),
           ],
         ),
