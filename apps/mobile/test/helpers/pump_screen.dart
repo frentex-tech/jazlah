@@ -22,6 +22,7 @@ extension PumpScreen on WidgetTester {
     List<dynamic> overrides = const [],
     Set<Feature> flags = const {},
     Map<String, dynamic> clientSettings = const {},
+    String locale = 'ar',
   }) async {
     final c = await pumpScreen(
       Builder(
@@ -30,6 +31,7 @@ extension PumpScreen on WidgetTester {
       overrides: overrides,
       flags: flags,
       clientSettings: clientSettings,
+      prefs: {'locale': locale, 'onboardingSeen': true},
       routes: [GoRoute(path: '/pushed', builder: (_, _) => screen)],
     );
     await tap(find.text('root'));
