@@ -296,11 +296,17 @@ export function QuantityStepper(
     onChange: (v: number) => void;
     minus: string;
     plus: string;
+    min?: number;
+    max?: number;
   },
 ) {
   const id = useId();
   const name = p.id ?? id;
   const disabled = p.loading || p.disabled;
+  const min = p.min ?? 0;
+  const max = p.max;
+  const clamp = (n: number) =>
+    Math.max(min, max !== undefined ? Math.min(max, n) : n);
   return (
     <div>
       <label
@@ -313,8 +319,8 @@ export function QuantityStepper(
       <div className="flex items-center gap-s8">
         <IconButton
           label={p.minus}
-          disabled={disabled || p.value === 0}
-          onClick={() => p.onChange(p.value - 1)}
+          disabled={disabled || p.value <= min}
+          onClick={() => p.onChange(clamp(p.value - 1))}
         >
           −
         </IconButton>
@@ -327,18 +333,17 @@ export function QuantityStepper(
           aria-describedby={p.hint || p.error ? name + "-help" : undefined}
           className={base + " min-w-0 text-center"}
           type="number"
-          min={0}
+          min={min}
+          max={max}
           lang="en"
           dir="ltr"
           value={formatNumber(p.value)}
-          onChange={(e) =>
-            p.onChange(Math.max(0, Math.trunc(Number(e.target.value))))
-          }
+          onChange={(e) => p.onChange(clamp(Math.trunc(Number(e.target.value))))}
         />
         <IconButton
           label={p.plus}
-          disabled={disabled}
-          onClick={() => p.onChange(p.value + 1)}
+          disabled={disabled || (max !== undefined && p.value >= max)}
+          onClick={() => p.onChange(clamp(p.value + 1))}
         >
           +
         </IconButton>
@@ -431,7 +436,9 @@ export function PriceTag({
 }
 export function StickyActionBar({ children }: Box) {
   return (
-    <div className="sticky bottom-0 bg-paper p-s12 shadow-card">{children}</div>
+    <div className="sticky bottom-0 z-20 border-t border-line bg-paper p-s12 shadow-card">
+      {children}
+    </div>
   );
 }
 export function StatusTimeline({
