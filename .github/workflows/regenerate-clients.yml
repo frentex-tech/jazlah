@@ -83,6 +83,12 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Cache the OpenAPI generator jar
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/openapi-generator
+          key: openapi-generator-${{ hashFiles('apps/mobile/openapitools.json') }}
+
       - name: Regenerate the mobile client
         working-directory: apps/mobile
         run: ./scripts/gen-api-client.sh
