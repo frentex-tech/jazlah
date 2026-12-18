@@ -7,7 +7,7 @@ import { watchOrders } from './socket-relay';
 import { apiCall as call, apiClient, apiHeaders as headers } from '@/api/client';
 import type { ApiResult } from '@/lib/auth/panel-session';
 import { mockBackends } from '@/lib/mock-backends';
-import type { CancelBody, DayOption, ExportQuery, Order, OrderQuery, OrderStatus, OrderSummary, Page } from './types';
+import type { BoardQuery, CancelBody, DayOption, ExportQuery, Order, OrderQuery, OrderStatus, OrderSummary, Page } from './types';
 
 import type { Schemas } from '@/api/client';
 import type { OrderAction } from './types';
@@ -22,6 +22,8 @@ export interface OrdersBackend {
   transition(token: string, lang: string, panel: OrdersPanel, id: string, body: { to: OrderStatus; note?: string; slaughteredAt?: string }): Promise<ApiResult<Order>>;
   action(token: string, lang: string, panel: OrdersPanel, id: string, action: OrderAction, body: { slaughteredAt?: string }): Promise<ApiResult<Order>>;
   saveFreshness(token: string, lang: string, panel: OrdersPanel, id: string, body: Schemas['PutFreshnessDto']): Promise<ApiResult<Schemas['FreshnessResponseDto']>>;
+  /** Admin /admin/orders/board: the day's orders (Riyadh), of every store or one, a column per status. */
+  board(token: string, lang: string, query: BoardQuery): Promise<ApiResult<Schemas['OrderBoardResponseDto']>>;
   /** Admin «تصدير»: the orders placed from `from` to `to` (at most 31 days), as CSV text to save. */
   exportCsv(token: string, lang: string, query: ExportQuery): Promise<ApiResult<Schemas['OrderExportResponseDto']>>;
   /**
@@ -80,6 +82,7 @@ function apiBackend(): OrdersBackend {
     },
     saveFreshness: (token, lang, panel, id, body) =>
       call(api.PUT(`/v1/${panel}/orders/{id}/freshness`, { params: path(id), headers: headers(token, lang), body })),
+    board: (token, lang, query) => call(api.GET('/v1/admin/orders/board', { params: { query }, headers: headers(token, lang) })),
     exportCsv: (token, lang, query) => call(api.GET('/v1/admin/orders/export', { params: { query }, headers: headers(token, lang) })),
     async assignCourier(token, lang, orderId, body) {
       const list = await call(api.GET('/v1/admin/shipments', { params: { query: { orderId, limit: 50 } }, headers: headers(token, lang) }));

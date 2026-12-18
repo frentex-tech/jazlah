@@ -1638,6 +1638,38 @@
         "order": "The end day is before the start day",
         "maxRange": "The range is longer than {max} days"
       }
+    },
+    "board": {
+      "breadcrumb": "Orders / Live board",
+      "title": "Live orders",
+      "list": "List view",
+      "open": "Live board",
+      "lanes": {
+        "new": "New",
+        "preparing": "Preparing",
+        "ready": "Ready to hand over",
+        "courier": "With the courier"
+      },
+      "accept": "Accept order",
+      "setSlaughter": "Set slaughter time",
+      "freshness": "Upload freshness photos",
+      "markReady": "Ready to hand over",
+      "markCollected": "Collected",
+      "track": "Track delivery",
+      "view": "View order",
+      "fulfilment": {
+        "delivery": "Delivery",
+        "pickup": "Store pickup"
+      },
+      "alert": "{count, plural, =1 {New order {number} arrived. Accept it soon.} other {New order {number} arrived; # orders are waiting.}}",
+      "notification": {
+        "title": "New Jazlah order",
+        "body": "Order {number} arrived"
+      },
+      "empty": {
+        "title": "No orders for this day",
+        "body": "New orders show here as they arrive, with a sound alert."
+      }
     }
   },
   "orderDetail": {
