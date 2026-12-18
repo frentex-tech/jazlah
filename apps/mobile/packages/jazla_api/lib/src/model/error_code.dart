@@ -230,6 +230,15 @@ enum ErrorCode {
       @JsonValue(r'STORY_ALREADY_REVIEWED')
       STORY_ALREADY_REVIEWED(r'STORY_ALREADY_REVIEWED'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'CHARITY_SHARES_UNAVAILABLE')
+      CHARITY_SHARES_UNAVAILABLE(r'CHARITY_SHARES_UNAVAILABLE'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'CHARITY_SACRIFICE_NOT_FULL')
+      CHARITY_SACRIFICE_NOT_FULL(r'CHARITY_SACRIFICE_NOT_FULL'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'POINTS_INSUFFICIENT')
+      POINTS_INSUFFICIENT(r'POINTS_INSUFFICIENT'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'unknown_default_open_api')
       unknownDefaultOpenApi(r'unknown_default_open_api');
 
