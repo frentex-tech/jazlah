@@ -78,6 +78,7 @@ async function handle(
     }
     if (!match) return reply({ code: "NOT_FOUND" }, 404);
     const coverage = match.startsWith("/v1/public/coverage/");
+    if (match==="/v1/customer/me" && method==="get" && !session?.tokens) return reply({code:"UNAUTHORIZED"},401)
     if (!coverage && !session) return expired();
     if (method !== "get" && req.headers.get("x-csrf-token") !== session?.csrf)
       return reply({ code: "CSRF_REJECTED" }, 403);

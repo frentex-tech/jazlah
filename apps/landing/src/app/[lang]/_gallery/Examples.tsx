@@ -13,7 +13,6 @@ import type { Locale } from "@/site";
 
 function Summary({ lang }: { lang: Locale }) {
   const t = gallery[lang];
-  const [preview, setPreview] = useState(false);
   const [retry, setRetry] = useState(false);
   const p = products[lang];
   const measure = weight(12500, p);
@@ -137,6 +136,7 @@ function Sample({ lang, i }: { lang: Locale; i: number }) {
     disabled = i === 2;
   const [value, set] = useState(invalid ? 3 : empty ? 0 : 2);
   const busy = { disabled, loading };
+  const [preview, setPreview] = useState(false);
   const modal = { ...busy, close: t.close };
   const filled = !empty && !invalid;
   return (

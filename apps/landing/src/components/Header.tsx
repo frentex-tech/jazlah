@@ -3,9 +3,10 @@ import { Logo, ListIcon, XIcon } from '@/shared/icons';
 import { url, type Locale, type PagePath } from '@/site';
 import { common } from '@/content/common';
 
+import {AccountMenu} from "@/features/customer/session";
 const SECTIONS = ['about', 'livestock', 'how', 'cutting', 'occasions'] as const;
 
-// Server-rendered, no client JS: the mobile menu is a <details> element.
+// The navigation remains usable before the account menu hydrates.
 export function Header({ lang, path }: { lang: Locale; path: PagePath }) {
   const t = common[lang];
   const other: Locale = lang === 'ar' ? 'en' : 'ar';
@@ -24,7 +25,7 @@ export function Header({ lang, path }: { lang: Locale; path: PagePath }) {
       <Link href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-s16 focus:top-s12 focus:z-40 focus:rounded-sm focus:bg-paper focus:px-s16 focus:py-s8 focus:text-ink">
         {t.skip}
       </Link>
-      <div className="wrap flex h-header items-center gap-s24">
+      <div className="wrap flex h-header items-center gap-s12">
         <Link href={url(lang)} className="shrink-0" aria-label={`${t.siteName}, ${t.home}`}>
           <Logo aria-hidden width={52} height={51} className="h-s52 w-auto" />
         </Link>
@@ -40,10 +41,7 @@ export function Header({ lang, path }: { lang: Locale; path: PagePath }) {
           </ul>
         </nav>
         <div className="ms-auto flex items-center gap-s12">
-          {switcher}
-          <Link href={`${url(lang)}#download`} className="hidden rounded-pill bg-gold px-s20 py-s8 text-web-sm font-medium text-brand-deep hover:bg-gold-light sm:inline-block">
-            {t.download}
-          </Link>
+          {switcher}<AccountMenu lang={lang}/>
           <details className="group relative lg:hidden">
             <summary className="flex h-touch w-touch cursor-pointer list-none items-center justify-center rounded-sm border border-gold/40">
               <span className="sr-only">{t.menu}</span>
