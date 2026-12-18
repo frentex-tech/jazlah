@@ -242,7 +242,7 @@ describe('Complaints (e2e)', () => {
       'png',
     );
 
-    const photo = await complain(orderId, [foreign]).expect(422);
+    const photo = await complain(orderId, [foreign]).expect(400);
     expect(photo.body).toMatchObject({
       details: [{ field: 'mediaIds', constraints: ['isComplaintPhoto'] }],
     });
@@ -275,7 +275,7 @@ describe('Complaints (e2e)', () => {
         destination: 'wallet',
         replyToCustomer: 'نعتذر منك',
       })
-      .expect(422);
+      .expect(400);
     expect(refund.body).toMatchObject({
       details: [
         { field: 'refundHalalas', constraints: ['refundsNotAvailableYet'] },
