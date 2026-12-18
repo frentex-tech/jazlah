@@ -40,6 +40,7 @@ import 'package:jazlah/features/store/presentation/category_screen.dart';
 import 'package:jazlah/features/store/presentation/store_screen.dart';
 import 'package:jazlah/features/stories/presentation/stories_screen.dart';
 import 'package:jazlah/features/stories/presentation/story_viewer_screen.dart';
+import 'package:jazlah/features/support/presentation/support_screen.dart';
 import 'package:jazlah/features/wallet/presentation/wallet_screen.dart';
 
 abstract final class Routes {
@@ -58,6 +59,7 @@ abstract final class Routes {
   static String product(String id) => '/product/$id';
   static const search = '/search';
   static const notifications = '/notifications';
+  static const support = '/support';
   static const cart = '/cart';
   static const checkout = '/checkout';
   static const checkoutReview = '/checkout/review';
@@ -147,6 +149,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/home/store/:id',
         builder: (_, state) => StoreScreen(id: state.pathParameters['id']!, name: state.extra as String?),
+      ),
+      // Only when the admin set a support number (`support` in the client settings); the order number comes as extra.
+      GoRoute(
+        path: Routes.support,
+        builder: (_, state) => SupportScreen(orderNumber: state.extra as String?),
       ),
       GoRoute(
         path: Routes.notifications,

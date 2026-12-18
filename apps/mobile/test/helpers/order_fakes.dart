@@ -37,6 +37,7 @@ Future<MockOrderRepository> pumpOrderScreen(
   String status = OrderStatus.confirmed,
   String method = PaymentMethodCode.mada,
   Set<Feature> flags = const {},
+  Map<String, dynamic> clientSettings = const {},
   List<dynamic> overrides = const [],
 }) async {
   final cart = MockCartRepository(delay: Duration.zero);
@@ -63,6 +64,7 @@ Future<MockOrderRepository> pumpOrderScreen(
       ...overrides,
     ],
     flags: flags,
+    clientSettings: clientSettings,
   );
   for (var i = 0; i < 4; i++) {
     await t.pump(const Duration(milliseconds: 250));

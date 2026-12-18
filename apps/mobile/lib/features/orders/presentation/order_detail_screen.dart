@@ -6,7 +6,6 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
-import 'package:jazlah/core/config/site_links.dart';
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/core/geo/geo_point.dart';
@@ -22,6 +21,8 @@ import 'package:jazlah/features/orders/presentation/orders_providers.dart';
 import 'package:jazlah/features/payment/domain/payment_method.dart';
 import 'package:jazlah/features/payment/presentation/payment_widgets.dart';
 import 'package:jazlah/features/product/domain/product.dart';
+import 'package:jazlah/features/support/presentation/support.dart';
+import 'package:jazlah/features/support/presentation/support_screen.dart';
 import 'package:jazlah/features/tracking/presentation/tracking_cards.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 
@@ -174,7 +175,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                           label: l10n.orderContactSupport,
                           variant: JButtonVariant.secondary,
                           expand: true,
-                          onPressed: () => ref.read(urlLauncherProvider)(supportEmail),
+                          onPressed: () => openSupport(context, ref, orderNumber: d.order.number),
                         ),
                     if (d.canComplain && ref.watch(featureOnProvider(Feature.complaints)))
                       JButton(
@@ -384,6 +385,16 @@ class _Body extends ConsumerWidget {
       padding: const EdgeInsets.all(JSpace.s16),
       children: [
         for (final (i, c) in children.indexed) ...[if (i > 0) const SizedBox(height: JSpace.s12), c],
+        // «تواصل معنا» with the order number (NOT-MOB-1), only once the admin set a support number.
+        if (ref.watch(supportContactProvider).value != null) ...[
+          const SizedBox(height: JSpace.s12),
+          JButton(
+            label: l10n.orderNeedHelp,
+            variant: JButtonVariant.ghost,
+            expand: true,
+            onPressed: () => openSupport(context, ref, orderNumber: o.number),
+          ),
+        ],
       ],
     );
   }
