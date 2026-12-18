@@ -4513,6 +4513,486 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تحتاج مساعدة في هذا الطلب؟'**
   String get orderNeedHelp;
+
+  /// No description provided for @charityTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سهم الخير'**
+  String get charityTitle;
+
+  /// No description provided for @charityTagline.
+  ///
+  /// In ar, this message translates to:
+  /// **'اذبح لوجه الله، ونحن نتكفّل بالذبح والتقطيع والتوزيع'**
+  String get charityTagline;
+
+  /// No description provided for @charityOngoing.
+  ///
+  /// In ar, this message translates to:
+  /// **'صدقة جارية'**
+  String get charityOngoing;
+
+  /// No description provided for @charityServiceLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'صدقة جارية · باقي {left} في الدفعة {number}'**
+  String charityServiceLine(int left, int number);
+
+  /// No description provided for @charityCamel.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاشي صدقة'**
+  String get charityCamel;
+
+  /// No description provided for @charityCalf.
+  ///
+  /// In ar, this message translates to:
+  /// **'عجل صدقة'**
+  String get charityCalf;
+
+  /// No description provided for @charityBatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'{animal} · الدفعة {number}'**
+  String charityBatch(String animal, int number);
+
+  /// No description provided for @charitySlaughterOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُذبح {day}'**
+  String charitySlaughterOn(String day);
+
+  /// No description provided for @charitySharesOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'{taken} من {total} أسهم'**
+  String charitySharesOf(int taken, int total);
+
+  /// No description provided for @charitySharesLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{باقي سهم واحد} =2{باقي سهمان} few{باقي {count} أسهم} other{باقي {count} سهمًا}}'**
+  String charitySharesLeft(int count);
+
+  /// No description provided for @charityContribute.
+  ///
+  /// In ar, this message translates to:
+  /// **'ساهم بسهم · {price}'**
+  String charityContribute(String price);
+
+  /// No description provided for @charityImpact.
+  ///
+  /// In ar, this message translates to:
+  /// **'أثركم هذا الشهر'**
+  String get charityImpact;
+
+  /// No description provided for @charityAnimals.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذبيحة'**
+  String get charityAnimals;
+
+  /// No description provided for @charityFamilies.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسرة'**
+  String get charityFamilies;
+
+  /// No description provided for @charityMeals.
+  ///
+  /// In ar, this message translates to:
+  /// **'وجبة'**
+  String get charityMeals;
+
+  /// No description provided for @charityHowTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف يعمل؟'**
+  String get charityHowTitle;
+
+  /// No description provided for @charityHow1.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر سهمك'**
+  String get charityHow1;
+
+  /// No description provided for @charityHow1Body.
+  ///
+  /// In ar, this message translates to:
+  /// **'سُبع حاشي أو عجل، أو ذبيحة غنم كاملة'**
+  String get charityHow1Body;
+
+  /// No description provided for @charityHow2.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّد النيّة'**
+  String get charityHow2;
+
+  /// No description provided for @charityHow2Body.
+  ///
+  /// In ar, this message translates to:
+  /// **'عن نفسك أو عن والديك أو إهداء'**
+  String get charityHow2Body;
+
+  /// No description provided for @charityHow3.
+  ///
+  /// In ar, this message translates to:
+  /// **'نذبح ونوزّع'**
+  String get charityHow3;
+
+  /// No description provided for @charityHow3Body.
+  ///
+  /// In ar, this message translates to:
+  /// **'بإشراف شرعي، والتوزيع على أسر مسجّلة'**
+  String get charityHow3Body;
+
+  /// No description provided for @charityHow4.
+  ///
+  /// In ar, this message translates to:
+  /// **'يصلك التوثيق'**
+  String get charityHow4;
+
+  /// No description provided for @charityHow4Body.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيديو الذبح وإشعار التوزيع'**
+  String get charityHow4Body;
+
+  /// No description provided for @charityEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد دفعة مفتوحة الآن'**
+  String get charityEmpty;
+
+  /// No description provided for @charityEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفتح دفعة جديدة قريبًا، ويمكنك المساهمة بذبيحة غنم كاملة.'**
+  String get charityEmptyBody;
+
+  /// No description provided for @charityError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل سهم الخير'**
+  String get charityError;
+
+  /// No description provided for @charityChooseTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار السهم'**
+  String get charityChooseTitle;
+
+  /// No description provided for @charityChooseHeading.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر نوع المساهمة'**
+  String get charityChooseHeading;
+
+  /// No description provided for @charityOnFull.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُذبح عند اكتمال {count} أسهم'**
+  String charityOnFull(int count);
+
+  /// No description provided for @charityWithin48.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُذبح خلال 48 ساعة'**
+  String get charityWithin48;
+
+  /// No description provided for @charityShareCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الأسهم'**
+  String get charityShareCount;
+
+  /// No description provided for @charityLeftInBatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{باقي سهم واحد في هذه الدفعة} =2{باقي سهمان في هذه الدفعة} few{باقي {count} أسهم في هذه الدفعة} other{باقي {count} سهمًا في هذه الدفعة}}'**
+  String charityLeftInBatch(int count);
+
+  /// No description provided for @charityFewer.
+  ///
+  /// In ar, this message translates to:
+  /// **'سهم أقل'**
+  String get charityFewer;
+
+  /// No description provided for @charityMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'سهم أكثر'**
+  String get charityMore;
+
+  /// No description provided for @charityRule.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحاشي والعجل يجوز فيهما الاشتراك بسبعة أسهم، أما الغنم فلا يقبل الاشتراك.'**
+  String get charityRule;
+
+  /// No description provided for @charityNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'التالي · {price}'**
+  String charityNext(String price);
+
+  /// No description provided for @charityIntentionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'النيّة'**
+  String get charityIntentionTitle;
+
+  /// No description provided for @charityForWhom.
+  ///
+  /// In ar, this message translates to:
+  /// **'عن من هذه الصدقة؟'**
+  String get charityForWhom;
+
+  /// No description provided for @charityForParents.
+  ///
+  /// In ar, this message translates to:
+  /// **'عن والديّ'**
+  String get charityForParents;
+
+  /// No description provided for @charityForDeceased.
+  ///
+  /// In ar, this message translates to:
+  /// **'عن متوفّى'**
+  String get charityForDeceased;
+
+  /// No description provided for @charityForGift.
+  ///
+  /// In ar, this message translates to:
+  /// **'إهداء لشخص'**
+  String get charityForGift;
+
+  /// No description provided for @charityForSelf.
+  ///
+  /// In ar, this message translates to:
+  /// **'عن نفسي'**
+  String get charityForSelf;
+
+  /// No description provided for @charityNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم الذي تُذكر عنه الصدقة'**
+  String get charityNameLabel;
+
+  /// No description provided for @charityNameHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'يظهر في إشعار التوثيق فقط.'**
+  String get charityNameHelp;
+
+  /// No description provided for @charityMessageLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسالة إهداء (اختياري)'**
+  String get charityMessageLabel;
+
+  /// No description provided for @charityMessageHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُرسل مع إشعار التوزيع.'**
+  String get charityMessageHelp;
+
+  /// No description provided for @charityProof.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسلوا لي فيديو الذبح والتوثيق'**
+  String get charityProof;
+
+  /// No description provided for @charityPointsToEarn.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقاط تكسبها'**
+  String get charityPointsToEarn;
+
+  /// No description provided for @charityPlusPoints.
+  ///
+  /// In ar, this message translates to:
+  /// **'+{count} نقطة'**
+  String charityPlusPoints(int count);
+
+  /// No description provided for @charityPay.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع {price}'**
+  String charityPay(String price);
+
+  /// No description provided for @charityPayFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر إتمام الدفع، حاول مرة أخرى.'**
+  String get charityPayFailed;
+
+  /// No description provided for @charitySharesGone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتملت أسهم هذه الدفعة. اختر من جديد.'**
+  String get charitySharesGone;
+
+  /// No description provided for @charityDoneTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقبّل الله منك'**
+  String get charityDoneTitle;
+
+  /// No description provided for @charityDoneBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سُجّل سهمك في {name} · الدفعة {number}'**
+  String charityDoneBody(String name, int number);
+
+  /// No description provided for @charityFor.
+  ///
+  /// In ar, this message translates to:
+  /// **'عن'**
+  String get charityFor;
+
+  /// No description provided for @charitySlaughterDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد الذبح'**
+  String get charitySlaughterDate;
+
+  /// No description provided for @charityDistribution.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوزيع'**
+  String get charityDistribution;
+
+  /// No description provided for @charityProofLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوثيق'**
+  String get charityProofLabel;
+
+  /// No description provided for @charityProofValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيديو + إشعار خلال 24 ساعة'**
+  String get charityProofValue;
+
+  /// No description provided for @charityAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get charityAmount;
+
+  /// No description provided for @charityEarned.
+  ///
+  /// In ar, this message translates to:
+  /// **'كسبت {count} نقطة'**
+  String charityEarned(int count);
+
+  /// No description provided for @charityMine.
+  ///
+  /// In ar, this message translates to:
+  /// **'صدقاتي والتوثيق'**
+  String get charityMine;
+
+  /// No description provided for @charityBackHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة للرئيسية'**
+  String get charityBackHome;
+
+  /// No description provided for @charityMineTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صدقاتي'**
+  String get charityMineTitle;
+
+  /// No description provided for @charityMineCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'صدقات'**
+  String get charityMineCount;
+
+  /// No description provided for @charityCurrency.
+  ///
+  /// In ar, this message translates to:
+  /// **'ر.س'**
+  String get charityCurrency;
+
+  /// No description provided for @charityMineFamilies.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسرة استفادت'**
+  String get charityMineFamilies;
+
+  /// No description provided for @charityMineEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد صدقات بعد'**
+  String get charityMineEmpty;
+
+  /// No description provided for @charityMineEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ساهم بسهم في ذبيحة صدقة، ويصلك توثيق الذبح والتوزيع هنا.'**
+  String get charityMineEmptyBody;
+
+  /// No description provided for @charityNameBatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} · الدفعة {number}'**
+  String charityNameBatch(String name, int number);
+
+  /// No description provided for @charityAwaiting.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار الذبح'**
+  String get charityAwaiting;
+
+  /// No description provided for @charitySlaughtered.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الذبح'**
+  String get charitySlaughtered;
+
+  /// No description provided for @charityDistributed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التوزيع'**
+  String get charityDistributed;
+
+  /// No description provided for @charityShares.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{سهم واحد} =2{سهمان} few{{count} أسهم} other{{count} سهمًا}}'**
+  String charityShares(int count);
+
+  /// No description provided for @charityOnBehalf.
+  ///
+  /// In ar, this message translates to:
+  /// **'عن {name}'**
+  String charityOnBehalf(String name);
+
+  /// No description provided for @charityWaitingShares.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{بانتظار اكتمال الأسهم · باقي سهم واحد} =2{بانتظار اكتمال الأسهم · باقي سهمان} few{بانتظار اكتمال الأسهم · باقي {count} أسهم} other{بانتظار اكتمال الأسهم · باقي {count} سهمًا}}'**
+  String charityWaitingShares(int count);
+
+  /// No description provided for @charityWaitingSlaughter.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتملت الأسهم · بانتظار موعد الذبح'**
+  String get charityWaitingSlaughter;
+
+  /// No description provided for @charityWatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاهدة فيديو الذبح'**
+  String get charityWatch;
+
+  /// No description provided for @charityDistributedTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'وُزّعت على {count} أسرة في {area} · {date}'**
+  String charityDistributedTo(int count, String area, String date);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
