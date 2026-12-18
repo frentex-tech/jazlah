@@ -1,9 +1,10 @@
-import type { DestinationStream } from 'pino';
+import type { DestinationStream, LogFn } from 'pino';
 import type { Params } from 'nestjs-pino';
 import type { AppConfig } from '@config/app-config.type';
 import type { LoggerConfig } from '@config/logger-config.type';
 import { REQUEST_ID_HEADER } from '@common/request-id/request-id.constants';
 import { resolveRequestId } from '@common/request-id/resolve-request-id';
+import { reportLoggedError } from '../error-reporting/report-logged-error';
 import { isModuleResolvable } from './is-module-resolvable';
 import { redactSensitiveFields } from './redact-sensitive-fields';
 import { serializeError } from './serialize-error';
@@ -26,6 +27,8 @@ import { serializeResponse } from './serialize-response';
  *   (production, or development without dev dependencies), silent in test unless a test
  *   passes a destination to capture the lines.
  * - A request that ends in 4xx is logged at warn, 5xx at error with the error's stack.
+ * - Every error-level line carrying an Error also goes to Sentry when it is on
+ *   (`reportLoggedError`, `src/infra/error-reporting/`).
  */
 export function createLoggerParams(
   app: AppConfig,
@@ -48,6 +51,17 @@ export function createLoggerParams(
       res: serializeResponse,
     },
     formatters: { log: redactSensitiveFields },
+    hooks: {
+      logMethod(
+        this: unknown,
+        args: Parameters<LogFn>,
+        method: LogFn,
+        level: number,
+      ) {
+        reportLoggedError(args, level);
+        method.apply(this, args);
+      },
+    },
     genReqId: (
       req: { headers: Record<string, string | string[] | undefined> },
       res: { setHeader: (name: string, value: string) => unknown },
