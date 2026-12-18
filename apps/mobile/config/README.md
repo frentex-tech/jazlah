@@ -12,6 +12,7 @@ flutter run --flavor staging -t lib/main_staging.dart --dart-define-from-file=co
 | `INITIAL_ROUTE` | dev/staging only: start on this route (e.g. `/gallery`) for design QA | `/` |
 | `USE_MOCKS` | `true` serves the feature repositories from memory, so the app runs without a backend (each feature adds its mock with its screens) | real API |
 | `GOOGLE_MAPS_API_KEY` | Google Maps key for the Dart side: shows the Google map and enables Google reverse geocoding and search. Set the same key natively: `GOOGLE_MAPS_API_KEY=` in `android/local.properties`, and in `ios/Flutter/Secrets.xcconfig` (copy `Secrets.example.xcconfig`); all three are git-ignored | a pannable mock map; sample places in dev or with `USE_MOCKS`, otherwise no address fill (typed by hand). Prod builds fail (Gradle and Xcode check the native key) and prod stops at start-up without the Dart key |
+| `SENTRY_DSN` | Sentry crash reporting (no personal data, screenshots or traces) | Sentry is off: the SDK is never started |
 
 Never commit the filled files. Staging and production keys come from the team's secret store, not from this folder.
 
