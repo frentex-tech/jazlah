@@ -14,7 +14,9 @@ import 'package:jazlah/features/charity/data/charity_repository.dart';
 import 'package:jazlah/features/charity/domain/charity.dart';
 import 'package:jazlah/features/charity/presentation/charity_providers.dart';
 import 'package:jazlah/features/checkout/data/order_repository.dart' show newIdempotencyKey;
+import 'package:jazlah/features/payment/domain/payment_method.dart';
 import 'package:jazlah/features/payment/presentation/payment_providers.dart';
+import 'package:jazlah/features/payment/presentation/payment_widgets.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 
 /// The choice carried from «اختيار السهم» to «النيّة».
@@ -507,6 +509,7 @@ class _CharityIntentionScreenState extends ConsumerState<CharityIntentionScreen>
   _For _for = _For.parents;
   final _name = TextEditingController();
   bool _busy = false;
+  String? _method;
 
   @override
   void initState() {
@@ -529,7 +532,7 @@ class _CharityIntentionScreenState extends ConsumerState<CharityIntentionScreen>
   /// not read), so the retry contributes once; a new one after any answer, so a changed name is a new request.
   String _key = newIdempotencyKey();
 
-  Future<void> _pay() async {
+  Future<void> _pay(String method) async {
     final l10n = AppLocalizations.of(context);
     final repo = ref.read(charityRepositoryProvider);
     setState(() => _busy = true);
@@ -539,6 +542,7 @@ class _CharityIntentionScreenState extends ConsumerState<CharityIntentionScreen>
         shares: widget.choice.shares,
         intention: _self ? CharityIntention.self : CharityIntention.onBehalf,
         onBehalfOf: _self ? null : _name.text.trim(),
+        paymentMethod: method,
         idempotencyKey: _key,
         locale: Localizations.localeOf(context).languageCode,
       );
@@ -594,6 +598,19 @@ class _CharityIntentionScreenState extends ConsumerState<CharityIntentionScreen>
     final l10n = AppLocalizations.of(context);
     final c = widget.choice;
     final short = !_self && _name.text.trim().length == 1;
+    // The order picker's data, kept to what a contribution takes now: the gateway's methods (no cash, and the
+    // wallet once CHR-API accepts it).
+    final methods = ref
+        .watch(paymentMethodsProvider(null))
+        .whenData(
+          (m) => PaymentMethods(
+            options: [
+              for (final o in m.options)
+                if (PaymentMethodCode.gateway.contains(o.method)) o,
+            ],
+          ),
+        );
+    final chosen = chosenMethod(methods.value?.options ?? const [], _method);
     return _scaffold(
       context,
       l10n.charityIntentionTitle,
@@ -645,13 +662,21 @@ class _CharityIntentionScreenState extends ConsumerState<CharityIntentionScreen>
               ),
             ],
           ),
+          const SizedBox(height: JSpace.s12),
+          PaymentMethodsCard(
+            methods: methods,
+            chosen: chosen,
+            frozen: _busy,
+            onChoose: (m) => setState(() => _method = m),
+            onRetry: () => ref.invalidate(paymentMethodsProvider(null)),
+          ),
         ],
       ),
       footer: JButton(
         label: l10n.charityPay(_price(l10n, c.total)),
         expand: true,
         loading: _busy,
-        onPressed: _busy || !_named ? null : _pay,
+        onPressed: _busy || !_named || chosen == null ? null : () => _pay(chosen.method),
       ),
     );
   }

@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jazla_api/jazla_api.dart' show JazlaApi;
 import 'package:jazlah/app/shell/main_shell.dart';
@@ -18,12 +19,33 @@ import '../../helpers/pump_screen.dart';
 
 const Set<Feature> _on = {Feature.charity};
 
+/// The order picker's list: the cash and the wallet stay out of a contribution.
+final Override _methods = paymentMethodsProvider.overrideWith(
+  (ref, _) async => const PaymentMethods(
+    options: [
+      PaymentMethodOption(method: PaymentMethodCode.mada),
+      PaymentMethodOption(method: PaymentMethodCode.card),
+      PaymentMethodOption(method: PaymentMethodCode.cod),
+      PaymentMethodOption(method: PaymentMethodCode.wallet),
+    ],
+  ),
+);
+
+Future<void> _choose(WidgetTester t, [String label = 'بطاقة مدى']) async {
+  final f = find.textContaining(label);
+  await t.ensureVisible(f);
+  await t.pumpAndSettle();
+  await t.tap(f);
+  await t.pump();
+}
+
 /// The mock with a hosted page: contributing waits for payment, then reads as [outcome].
 class _HostedRepo extends MockCharityRepository {
   _HostedRepo(this.outcome) : super(delay: Duration.zero);
 
   final ContributionStatus outcome;
   final keys = <String?>[];
+  final methods = <String>[];
 
   Contribution _as(Contribution c, ContributionStatus status) => Contribution(
     id: c.id,
@@ -42,10 +64,12 @@ class _HostedRepo extends MockCharityRepository {
     required int shares,
     required CharityIntention intention,
     String? onBehalfOf,
+    String paymentMethod = PaymentMethodCode.mada,
     String? idempotencyKey,
     String? locale,
   }) async {
     keys.add(idempotencyKey);
+    methods.add(paymentMethod);
     final r = await super.contribute(
       sacrificeId: sacrificeId,
       shares: shares,
@@ -82,7 +106,7 @@ void main() {
   late MockCharityRepository repo;
   List<dynamic> overrides() {
     repo = MockCharityRepository(now: () => DateTime.utc(2026, 12, 14, 9), delay: Duration.zero);
-    return [charityRepositoryProvider.overrideWithValue(repo)];
+    return [charityRepositoryProvider.overrideWithValue(repo), _methods];
   }
 
   group('Services tab', () {
@@ -145,6 +169,7 @@ void main() {
       flags: _on,
     );
     await t.pumpAndSettle();
+    await _choose(t);
     await t.tap(find.text('ادفع 1,200.00 ر.س'));
     await t.pump();
     expect(await repo.mine(), hasLength(1), reason: 'no name yet: nothing paid');
@@ -171,6 +196,7 @@ void main() {
       flags: _on,
     );
     await t.pumpAndSettle();
+    await _choose(t);
     await t.tap(find.text('عن نفسي'));
     await t.pump();
     await t.tap(find.text('ادفع 1,200.00 ر.س'));
@@ -190,6 +216,7 @@ void main() {
       flags: _on,
     );
     await t.pumpAndSettle();
+    await _choose(t);
     await t.tap(find.text('عن نفسي'));
     await t.pump();
     await t.tap(find.text('ادفع 1,200.00 ر.س'));
@@ -245,6 +272,32 @@ void main() {
     expect(find.text('لا توجد صدقات بعد'), findsOneWidget);
   });
 
+  testWidgets('intention: the order methods without cash or the wallet; pay waits for one', (t) async {
+    final repo = _HostedRepo(ContributionStatus.paid);
+    final open = (await repo.openSacrifices()).first;
+    await t.pumpScreen(
+      CharityIntentionScreen(choice: CharityChoice(open, 1)),
+      overrides: [
+        charityRepositoryProvider.overrideWithValue(repo),
+        paymentGatewayProvider.overrideWithValue(_Gateway()),
+        _methods,
+      ],
+      flags: _on,
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.text('عن نفسي'));
+    await t.pump();
+    expect(find.textContaining('الدفع عند الاستلام'), findsNothing);
+    expect(find.textContaining('محفظة جزلة'), findsNothing);
+    await t.tap(find.text('ادفع 1,200.00 ر.س'));
+    await t.pump();
+    expect(repo.methods, isEmpty, reason: 'no method yet');
+    await _choose(t, 'بطاقة ائتمانية');
+    await t.tap(find.text('ادفع 1,200.00 ر.س'));
+    await t.pumpAndSettle();
+    expect(repo.methods, ['card']);
+  });
+
   group('hosted payment', () {
     Future<(_HostedRepo, _Gateway)> pay(WidgetTester t, ContributionStatus outcome) async {
       final repo = _HostedRepo(outcome);
@@ -255,10 +308,12 @@ void main() {
         overrides: [
           charityRepositoryProvider.overrideWithValue(repo),
           paymentGatewayProvider.overrideWithValue(gateway),
+          _methods,
         ],
         flags: _on,
       );
       await t.pumpAndSettle();
+      await _choose(t);
       await t.tap(find.text('عن نفسي'));
       await t.pump();
       await t.tap(find.text('ادفع 1,200.00 ر.س'));
@@ -355,6 +410,7 @@ void main() {
         shares: 2,
         intention: CharityIntention.onBehalf,
         onBehalfOf: ' والدي رحمه الله ',
+        paymentMethod: 'card',
         idempotencyKey: 'key-1',
         locale: 'ar',
       );

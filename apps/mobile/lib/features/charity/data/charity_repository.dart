@@ -1,7 +1,7 @@
 import 'package:jazla_api/jazla_api.dart' as api;
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/features/charity/domain/charity.dart';
-import 'package:jazlah/features/checkout/data/api_order_repository.dart' show paymentActionFrom;
+import 'package:jazlah/features/checkout/data/api_order_repository.dart' show paymentActionFrom, paymentMethodFrom;
 import 'package:jazlah/features/checkout/data/order_repository.dart' show newIdempotencyKey;
 import 'package:jazlah/features/payment/domain/payment_method.dart';
 
@@ -14,13 +14,14 @@ abstract interface class CharityRepository {
   /// GET /v1/public/charity/sacrifices?status=open.
   Future<List<CharitySacrifice>> openSacrifices();
 
-  /// POST /v1/customer/charity/contributions, paid by card on the hosted page. Throws CHARITY_SHARES_UNAVAILABLE
+  /// POST /v1/customer/charity/contributions, paid with [paymentMethod] on the hosted page. Throws CHARITY_SHARES_UNAVAILABLE
   /// when the batch filled meanwhile. Retrying with the same [idempotencyKey] contributes once.
   Future<CharityCheckout> contribute({
     required String sacrificeId,
     required int shares,
     required CharityIntention intention,
     String? onBehalfOf,
+    String paymentMethod = PaymentMethodCode.mada,
     String? idempotencyKey,
     String? locale,
   });
@@ -82,6 +83,7 @@ class ApiCharityRepository implements CharityRepository {
     required int shares,
     required CharityIntention intention,
     String? onBehalfOf,
+    String paymentMethod = PaymentMethodCode.mada,
     String? idempotencyKey,
     String? locale,
   }) => _call(() async {
@@ -92,7 +94,7 @@ class ApiCharityRepository implements CharityRepository {
         shares: shares,
         intention: intention == CharityIntention.self ? api.CharityIntention.self : api.CharityIntention.onBehalf,
         onBehalfOf: intention == CharityIntention.self ? null : onBehalfOf?.trim(),
-        paymentMethod: api.PaymentMethod.card,
+        paymentMethod: paymentMethodFrom(paymentMethod),
         locale: switch (locale) {
           'en' => api.CreateCharityContributionDtoLocaleEnum.en,
           'ar' => api.CreateCharityContributionDtoLocaleEnum.ar,
@@ -213,6 +215,7 @@ class MockCharityRepository implements CharityRepository {
     required int shares,
     required CharityIntention intention,
     String? onBehalfOf,
+    String paymentMethod = PaymentMethodCode.mada,
     String? idempotencyKey,
     String? locale,
   }) async {
