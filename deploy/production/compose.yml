@@ -133,6 +133,7 @@ services:
       dockerfile: deploy/production/dashboard.Dockerfile
       args:
         MEDIA_ORIGINS: https://${MEDIA_HOST}
+        NEXT_PUBLIC_SENTRY_DSN: ${DASHBOARD_SENTRY_DSN:-}
     image: jazla-dashboard:latest
     restart: unless-stopped
     environment:
