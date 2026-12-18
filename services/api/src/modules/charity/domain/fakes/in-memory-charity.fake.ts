@@ -4,6 +4,7 @@ import type { Page } from '@common/pagination/page.type';
 import type { PageRequest } from '@common/pagination/page-request.type';
 import type { CHARITY_SACRIFICE_STATUSES } from '../charity-sacrifice-statuses.constants';
 import type { CharityContribution } from '../charity-contribution.type';
+import type { CharityExecution } from '../charity-execution.type';
 import type { CharitySacrifice } from '../charity-sacrifice.type';
 import type { NewCharityContribution } from '../new-charity-contribution.type';
 import type { NewCharitySacrifice } from '../new-charity-sacrifice.type';
@@ -36,6 +37,10 @@ export class InMemoryCharity
       totalShares: 7,
       pricePerShare: Money.of(120_000),
       executedAt: null,
+      slaughteredAt: null,
+      distributionArea: null,
+      familiesServed: null,
+      proof: [],
       createdAt: this.now(),
       ...sacrifice,
     };
@@ -89,6 +94,32 @@ export class InMemoryCharity
       row.id === id ? { ...row, status: 'full' } : row,
     );
     return Promise.resolve();
+  }
+
+  markExecuted(
+    id: string,
+    at: Date,
+    { proof, ...details }: CharityExecution,
+  ): Promise<void> {
+    this.sacrifices = this.sacrifices.map((row) =>
+      row.id === id && row.status === 'full'
+        ? {
+            ...row,
+            ...details,
+            status: 'executed',
+            executedAt: at,
+            proof: proof.map(({ kind, url }) => ({ kind, url })),
+          }
+        : row,
+    );
+    return Promise.resolve();
+  }
+
+  paidContributorIds(sacrificeId: string): Promise<string[]> {
+    const paid = this.contributions.filter(
+      (row) => row.sacrificeId === sacrificeId && row.status === 'paid',
+    );
+    return Promise.resolve([...new Set(paid.map((row) => row.userId))]);
   }
 
   anyOpen(): Promise<boolean> {

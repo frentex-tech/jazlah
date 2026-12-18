@@ -25,6 +25,14 @@ enum CharityContributionStatus {
   @@map("charity_contribution_status")
 }
 
+/// How to show a proof file.
+enum CharityProofKind {
+  photo
+  video
+
+  @@map("charity_proof_kind")
+}
+
 enum CharityIntention {
   self
   on_behalf
@@ -43,14 +51,41 @@ model CharitySacrifice {
   status               CharitySacrificeStatus @default(open)
   /// Null until an admin marks it executed.
   executedAt           DateTime?              @map("executed_at") @db.Timestamptz(3)
+  /// Null until executed, or when the admin left it out: the day of the slaughter.
+  slaughteredAt        DateTime?              @map("slaughtered_at") @db.Date
+  /// Null until executed, or when the admin left it out (both languages together).
+  distributionAreaAr   String?                @map("distribution_area_ar")
+  /// Null exactly when `distribution_area_ar` is (charity_sacrifices_distribution_area_check).
+  distributionAreaEn   String?                @map("distribution_area_en")
+  /// Null until executed, or when the admin left it out.
+  familiesServed       Int?                   @map("families_served")
   createdAt            DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt            DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
   contributions        CharityContribution[]
+  proofs               CharitySacrificeProof[]
 
   @@unique([number], map: "charity_sacrifices_number_key")
   @@index([status, createdAt(sort: Desc), id(sort: Desc)], map: "charity_sacrifices_status_created_at_id_idx")
   @@index([createdAt(sort: Desc), id(sort: Desc)], map: "charity_sacrifices_created_at_id_idx")
   @@map("charity_sacrifices")
+}
+
+/// A photo or video proving a sacrifice was executed, in the order the admin gave (FR-CHR-02).
+model CharitySacrificeProof {
+  id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sacrificeId String           @map("sacrifice_id") @db.Uuid
+  mediaId     String           @map("media_id") @db.Uuid
+  kind        CharityProofKind
+  /// The public URL when executed. shortcut: kept, not rebuilt from media_id, so a CDN origin change needs a backfill.
+  url         String
+  position    Int
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  sacrifice   CharitySacrifice @relation(fields: [sacrificeId], references: [id], onDelete: Restrict)
+  media       Media            @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+
+  @@unique([sacrificeId, position], map: "charity_sacrifice_proofs_sacrifice_id_position_key")
+  @@index([mediaId], map: "charity_sacrifice_proofs_media_id_idx")
+  @@map("charity_sacrifice_proofs")
 }
 
 /// A customer's purchase of shares in a sacrifice, with its intention (CHR-API-1).

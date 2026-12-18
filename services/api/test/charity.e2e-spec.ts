@@ -3,6 +3,7 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { CLOCK } from '@common/time/clock.port';
+import { RiyadhCalendar } from '@common/time/riyadh-calendar';
 import type { PaymentsConfig } from '@config/payments-config.type';
 import { paymentsConfig } from '@config/payments.config';
 import { PrismaService } from '@infra/database/prisma.service';
@@ -25,6 +26,11 @@ type SacrificeBody = {
   remainingShares: number;
   maxSharesPerContribution: number;
   priceHalalasPerShare: number;
+  executedAt?: string | null;
+  slaughteredAt?: string | null;
+  distributionArea?: { ar: string; en: string } | null;
+  familiesServed?: number | null;
+  proof?: { kind: string; url: string }[];
 };
 type ContributionBody = {
   id: string;
@@ -49,7 +55,8 @@ type PurchaseBody = {
  * never sold twice under concurrent purchases, holds end, and the report adds up. The
  * `charity` flag (on the shared settings row, so the suite runs in the serial phase) and
  * the charity rules row are put back as they were; the suite deletes the sacrifices it
- * created.
+ * created. Executing a full batch stores its proof and leaves one notification fact per
+ * paid contributor in the outbox (deleted afterwards).
  */
 describe('Sahm Al-Khair (e2e)', () => {
   const clock = new TestClock();
@@ -151,6 +158,17 @@ describe('Sahm Al-Khair (e2e)', () => {
     });
     await prisma.auditLog.deleteMany({
       where: { action: { startsWith: 'charity.' }, actorId: admin?.userId },
+    });
+    // Facts the notifications worker would turn into inbox items; none runs in this suite.
+    for (const userId of userIds)
+      await prisma.outboxEvent.deleteMany({
+        where: {
+          topic: 'notifications.transactional',
+          payload: { path: ['userId'], equals: userId },
+        },
+      });
+    await prisma.charitySacrificeProof.deleteMany({
+      where: { sacrificeId: { in: created.map(({ id }) => id) } },
     });
     await prisma.charitySacrifice.deleteMany({
       where: { id: { in: created.map(({ id }) => id) } },
@@ -448,6 +466,103 @@ describe('Sahm Al-Khair (e2e)', () => {
       .get('/v1/admin/charity/report?from=2026-12-02&to=2026-12-01')
       .set('Authorization', as(admin))
       .expect(400);
+  });
+
+  it('executes a full batch with its proof, shows it to everyone and leaves one notification per contributor', async () => {
+    const execute = (id: string, body: object, user: TestUser = admin) =>
+      http()
+        .post(`/v1/admin/charity/sacrifices/${id}/execute`)
+        .set('Authorization', as(user))
+        .send(body);
+    const sacrifice = await openSacrifice(3);
+    const purchases = [
+      await buy(sacrifice.id, 1).expect(201),
+      await buy(sacrifice.id, 1).expect(201),
+      await buy(sacrifice.id, 1, { user: other }).expect(201),
+    ].map((res) => res.body as PurchaseBody);
+    const photo = await journey.uploadedFile(
+      admin,
+      'admin',
+      'charity.proof',
+      'png',
+    );
+    const video = await journey.uploadedFile(
+      admin,
+      'admin',
+      'charity.proof',
+      'mp4',
+    );
+    const today = RiyadhCalendar.dateOf(clock.now());
+    const body = {
+      proofMediaIds: [photo, video],
+      slaughteredAt: today,
+      distributionArea: { ar: 'حي النسيم، الرياض', en: 'Al Naseem, Riyadh' },
+      familiesServed: 12,
+    };
+
+    const notFull = await execute(sacrifice.id, body).expect(409);
+    expect(notFull.body).toMatchObject({ code: 'CHARITY_SACRIFICE_NOT_FULL' });
+    for (const purchase of purchases)
+      await capture(purchase.payment!.id).expect(200);
+
+    await execute(sacrifice.id, body, customer).expect(403);
+    const badFile = await execute(sacrifice.id, {
+      ...body,
+      proofMediaIds: [photo, randomUUID()],
+    }).expect(400);
+    expect(badFile.body).toMatchObject({
+      code: 'VALIDATION_FAILED',
+      details: [{ field: 'proofMediaIds', constraints: ['charityProof'] }],
+    });
+
+    const executed = await execute(sacrifice.id, body).expect(200);
+    const expected = {
+      status: 'executed',
+      slaughteredAt: today,
+      distributionArea: body.distributionArea,
+      familiesServed: 12,
+      proof: [
+        { kind: 'photo', url: expect.any(String) as string },
+        { kind: 'video', url: expect.any(String) as string },
+      ],
+    };
+    expect(executed.body).toMatchObject(expected);
+    expect(await publicSacrifice(sacrifice.id)).toMatchObject(expected);
+    const mine = await http()
+      .get(`/v1/customer/charity/contributions/${purchases[0].contribution.id}`)
+      .set('Authorization', as(customer))
+      .expect(200);
+    expect(mine.body).toMatchObject({ sacrifice: expected });
+
+    const facts = await prisma.outboxEvent.findMany({
+      where: {
+        topic: 'notifications.transactional',
+        payload: { path: ['charitySacrificeId'], equals: sacrifice.id },
+      },
+    });
+    expect(facts.map(({ payload }) => payload)).toEqual(
+      expect.arrayContaining([
+        {
+          userId: customer.userId,
+          charitySacrificeId: sacrifice.id,
+          kind: 'charity_executed',
+        },
+        {
+          userId: other.userId,
+          charitySacrificeId: sacrifice.id,
+          kind: 'charity_executed',
+        },
+      ]),
+    );
+    expect(facts).toHaveLength(2);
+    expect(
+      await prisma.auditLog.count({
+        where: { action: 'charity.sacrifice.executed', entityId: sacrifice.id },
+      }),
+    ).toBe(1);
+
+    const again = await execute(sacrifice.id, body).expect(409);
+    expect(again.body).toMatchObject({ code: 'CHARITY_SACRIFICE_NOT_FULL' });
   });
 
   it('keeps the admin routes from customers and anonymous callers', async () => {

@@ -34,6 +34,9 @@ export interface CharityContributionRepository {
     page: PageRequest,
   ): Promise<Page<CharityContribution>>;
 
+  /** The customers with a paid contribution in the sacrifice, each once. */
+  paidContributorIds(sacrificeId: string): Promise<string[]>;
+
   /** A locked pending contribution becomes paid at `at`. */
   markPaid(id: string, at: Date): Promise<void>;
 

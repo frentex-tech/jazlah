@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { CHARITY_ANIMALS } from '../../domain/charity-animals.constants';
 import { CHARITY_SACRIFICE_STATUSES } from '../../domain/charity-sacrifice-statuses.constants';
+import { LocalizedTextResponseDto } from '@common/dto/localized-text-response.dto';
 import { CharityProofResponseDto } from './charity-proof-response.dto';
 
 /** A charity sacrifice (a batch) and its shares. */
@@ -73,6 +74,32 @@ export class CharitySacrificeResponseDto {
     description: 'When it was executed (UTC); null before.',
   })
   executedAt!: string | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: '2026-12-20',
+    description:
+      'The day of the slaughter, Riyadh calendar `yyyy-MM-dd`; null before execution or when the admin left it out.',
+  })
+  slaughteredAt!: string | null;
+
+  @ApiProperty({
+    type: LocalizedTextResponseDto,
+    nullable: true,
+    description:
+      'Where the meat was distributed; null before execution or when the admin left it out.',
+  })
+  distributionArea!: LocalizedTextResponseDto | null;
+
+  @ApiProperty({
+    type: 'integer',
+    nullable: true,
+    example: 12,
+    description:
+      'How many families received the meat; null before execution or when the admin left it out.',
+  })
+  familiesServed!: number | null;
 
   @ApiProperty({
     type: [CharityProofResponseDto],

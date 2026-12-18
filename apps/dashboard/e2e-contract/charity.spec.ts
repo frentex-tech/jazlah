@@ -10,7 +10,7 @@ import { pick } from '../e2e/pickers';
 const ID = '50505050-1111-4111-8111-000000000001';
 const batch = (over: Partial<Schemas['CharitySacrificeResponseDto']> = {}): Schemas['CharitySacrificeResponseDto'] => ({
   id: ID, number: 124, animal: 'camel', status: 'open', totalShares: 7, remainingShares: 2, maxSharesPerContribution: 7, priceHalalasPerShare: 85000,
-  executedAt: null, proof: [], createdAt: '2026-12-15T09:00:00.000Z', ...over,
+  executedAt: null, slaughteredAt: null, distributionArea: null, familiesServed: null, proof: [], createdAt: '2026-12-15T09:00:00.000Z', ...over,
 });
 const report: Schemas['CharityReportResponseDto'] = { contributionsCount: 40, sharesSold: 412, amountHalalas: 35_020_000, contributorsCount: 1240, sacrificesExecuted: 86, sacrificesFull: 2, sacrificesOpen: 3 };
 
