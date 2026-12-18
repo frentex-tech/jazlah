@@ -228,6 +228,34 @@ export const API_TAGS = {
     name: 'Vendor delivery',
     description: 'Own shipments and manual courier operations.',
   },
+  customerComplaints: {
+    name: 'Customer complaints',
+    description:
+      'Complaints about received orders and their answers. Customer app.',
+  },
+  adminComplaints: {
+    name: 'Admin complaints',
+    description:
+      'The complaints queue: assign, escalate, resolve with a refund, reject. Admin dashboard.',
+  },
+  adminStaff: {
+    name: 'Admin staff',
+    description: 'Staff accounts and roles with permissions. Admin dashboard.',
+  },
+  adminAuditLog: {
+    name: 'Admin audit log',
+    description: 'Every audited action, filtered. Admin dashboard.',
+  },
+  adminCustomers: {
+    name: 'Admin customers',
+    description:
+      'Customers, their detail, blocking and unblocking. Admin dashboard.',
+  },
+  adminCampaigns: {
+    name: 'Admin campaigns',
+    description:
+      'Marketing push campaigns to customer segments. Admin dashboard.',
+  },
 } as const satisfies Record<
   string,
   Readonly<{ name: string; description: string }>

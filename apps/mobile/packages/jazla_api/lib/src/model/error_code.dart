@@ -233,6 +233,30 @@ enum ErrorCode {
       @JsonValue(r'FEATURE_DISABLED')
       FEATURE_DISABLED(r'FEATURE_DISABLED'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'CANCEL_NOT_ALLOWED')
+      CANCEL_NOT_ALLOWED(r'CANCEL_NOT_ALLOWED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'COMPLAINT_WINDOW_CLOSED')
+      COMPLAINT_WINDOW_CLOSED(r'COMPLAINT_WINDOW_CLOSED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'COMPLAINT_ALREADY_CLOSED')
+      COMPLAINT_ALREADY_CLOSED(r'COMPLAINT_ALREADY_CLOSED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'REFUND_EXCEEDS_PAID')
+      REFUND_EXCEEDS_PAID(r'REFUND_EXCEEDS_PAID'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'STAFF_ALREADY_EXISTS')
+      STAFF_ALREADY_EXISTS(r'STAFF_ALREADY_EXISTS'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'ROLE_IN_USE')
+      ROLE_IN_USE(r'ROLE_IN_USE'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'ROLE_LOCKED')
+      ROLE_LOCKED(r'ROLE_LOCKED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'CAMPAIGN_NOT_CANCELLABLE')
+      CAMPAIGN_NOT_CANCELLABLE(r'CAMPAIGN_NOT_CANCELLABLE'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'unknown_default_open_api')
       unknownDefaultOpenApi(r'unknown_default_open_api');
 

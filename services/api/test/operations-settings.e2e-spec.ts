@@ -139,6 +139,7 @@ describe('Operations settings (e2e)', () => {
         campaigns: false,
         staffRoles: false,
         vendorStories: false,
+        cancellation: false,
       },
     });
   });

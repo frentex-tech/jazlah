@@ -145,11 +145,11 @@ class OrderRefundResponseDto {
 /// Where it goes.
 enum OrderRefundResponseDtoDestinationEnum {
     /// Where it goes.
+@JsonValue(r'card')
+card(r'card'),
+    /// Where it goes.
 @JsonValue(r'wallet')
 wallet(r'wallet'),
-    /// Where it goes.
-@JsonValue(r'original')
-original(r'original'),
     /// Where it goes.
 @JsonValue(r'unknown_default_open_api')
 unknownDefaultOpenApi(r'unknown_default_open_api');

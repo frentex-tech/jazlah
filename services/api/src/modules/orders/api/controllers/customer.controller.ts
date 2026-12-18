@@ -1,10 +1,14 @@
 import {
+  Body,
   Controller,
-  Get,
-  Param,
-  Query,
-  Inject,
   forwardRef,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Inject,
+  Param,
+  Post,
+  Query,
 } from '@nestjs/common';
 import { FreshnessService } from '@modules/freshness';
 import {
@@ -32,6 +36,8 @@ import { OrderPageResponseDto } from '../dto/order-page-response.dto';
 import { OrderResponseDto } from '../dto/order-response.dto';
 import { toOrderResponse } from '../to-order-response';
 import { toOrderSummaryResponse } from '../to-order-summary-response';
+import { notImplemented } from '@common/errors/not-implemented';
+import { CancelOrderDto } from '../dto/cancel-order.dto';
 
 /**
  * The customer’s orders (ORD-API-3): the list and the detail, read from what was saved when each was placed.
@@ -111,5 +117,32 @@ export class CustomerOrdersController {
       ...toOrderResponse(order, 'customer', payment),
       freshness: await this.freshness.getForOrder(order.id),
     };
+  }
+
+  @Post('orders/:id/cancel')
+  @HttpCode(HttpStatus.OK)
+  @ApiTags(API_TAGS.customerOrders.name)
+  @ApiOperation({
+    operationId: 'customerCancelOrder',
+    summary: 'Cancel my order',
+    description:
+      'Customer app, order screen «إلغاء الطلب»: free before the store starts preparing (status `pending_payment`, `new` or `confirmed`), refunded in full to the card or the wallet; frees the day’s capacity. CANCEL_NOT_ALLOWED after that: show the customer-service hint. FEATURE_DISABLED while `features.cancellation` is off. Until CAN-API-1 lands: NOT_IMPLEMENTED.',
+  })
+  @ApiOkResponse({ type: OrderResponseDto, description: 'The order after it.' })
+  @ApiErrorResponses(
+    ErrorCode.VALIDATION_FAILED,
+    ErrorCode.NOT_FOUND,
+    ErrorCode.CANCEL_NOT_ALLOWED,
+    ErrorCode.FEATURE_DISABLED,
+    ErrorCode.TRANSACTION_CONFLICT,
+    ErrorCode.NOT_IMPLEMENTED,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...CUSTOMER_AUTH_ERRORS,
+  )
+  cancelOrder(
+    @Param() params: IdParamDto,
+    @Body() body: CancelOrderDto,
+  ): Promise<OrderResponseDto> {
+    return notImplemented('CAN-API-1', params, body);
   }
 }

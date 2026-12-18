@@ -59,8 +59,8 @@ Map<String, dynamic> _$OrderRefundResponseDtoToJson(
 };
 
 const _$OrderRefundResponseDtoDestinationEnumEnumMap = {
+  OrderRefundResponseDtoDestinationEnum.card: 'card',
   OrderRefundResponseDtoDestinationEnum.wallet: 'wallet',
-  OrderRefundResponseDtoDestinationEnum.original: 'original',
   OrderRefundResponseDtoDestinationEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
 };

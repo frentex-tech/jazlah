@@ -36,6 +36,12 @@ import { OrderResponseDto } from '../dto/order-response.dto';
 import { TransitionOrderDto } from '../dto/transition-order.dto';
 import { toOrderResponse } from '../to-order-response';
 import { toOrderSummaryResponse } from '../to-order-summary-response';
+import { notImplemented } from '@common/errors/not-implemented';
+import { AdminCancelOrderDto } from '../dto/admin-cancel-order.dto';
+import { ExportOrdersQueryDto } from '../dto/export-orders-query.dto';
+import { OrderBoardQueryDto } from '../dto/order-board-query.dto';
+import { OrderBoardResponseDto } from '../dto/order-board-response.dto';
+import { OrderExportResponseDto } from '../dto/order-export-response.dto';
 
 /**
  * Orders as admins see them, including the Sprint 3 order state transitions.
@@ -88,6 +94,48 @@ export class AdminOrdersController {
       ),
       nextCursor: toNextCursor(page),
     };
+  }
+
+  @Get('orders/board')
+  @ApiTags(API_TAGS.adminOrders.name)
+  @ApiOperation({
+    operationId: 'adminGetOrderBoard',
+    summary: 'The orders board',
+    description:
+      'Admin dashboard, /admin/orders/board: one day’s orders in status columns. Until ADM-DSH-2 lands: NOT_IMPLEMENTED.',
+  })
+  @ApiOkResponse({ type: OrderBoardResponseDto, description: 'The board.' })
+  @ApiErrorResponses(
+    ErrorCode.VALIDATION_FAILED,
+    ErrorCode.NOT_IMPLEMENTED,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...ADMIN_AUTH_ERRORS,
+  )
+  getOrderBoard(
+    @Query() query: OrderBoardQueryDto,
+  ): Promise<OrderBoardResponseDto> {
+    return notImplemented('ADM-DSH-2', query);
+  }
+
+  @Get('orders/export')
+  @ApiTags(API_TAGS.adminOrders.name)
+  @ApiOperation({
+    operationId: 'adminExportOrders',
+    summary: 'Export orders as CSV',
+    description:
+      'Admin dashboard, orders «تصدير»: the orders placed in the days, as CSV text to save. Until ADM-DSH-2 lands: NOT_IMPLEMENTED.',
+  })
+  @ApiOkResponse({ type: OrderExportResponseDto, description: 'The file.' })
+  @ApiErrorResponses(
+    ErrorCode.VALIDATION_FAILED,
+    ErrorCode.NOT_IMPLEMENTED,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...ADMIN_AUTH_ERRORS,
+  )
+  exportOrders(
+    @Query() query: ExportOrdersQueryDto,
+  ): Promise<OrderExportResponseDto> {
+    return notImplemented('ADM-DSH-2', query);
   }
 
   @Get('orders/:id')
@@ -155,5 +203,32 @@ export class AdminOrdersController {
         : new Date(body.slaughteredAt),
     );
     return toOrderResponse(order, 'admin');
+  }
+
+  @Post('orders/:id/cancel')
+  @HttpCode(HttpStatus.OK)
+  @ApiTags(API_TAGS.adminOrders.name)
+  @ApiOperation({
+    operationId: 'adminCancelOrder',
+    summary: 'Cancel an order with a refund',
+    description:
+      'Admin dashboard, order «إلغاء واسترداد»: at any stage before delivery, with a full or partial refund to the card or the wallet; frees the day’s capacity before preparing. ORDER_TRANSITION_NOT_ALLOWED for an order already cancelled, delivered or collected; REFUND_EXCEEDS_PAID above what was paid. Audited. Until CAN-API-1 lands: NOT_IMPLEMENTED.',
+  })
+  @ApiOkResponse({ type: OrderResponseDto, description: 'The order after it.' })
+  @ApiErrorResponses(
+    ErrorCode.VALIDATION_FAILED,
+    ErrorCode.NOT_FOUND,
+    ErrorCode.ORDER_TRANSITION_NOT_ALLOWED,
+    ErrorCode.REFUND_EXCEEDS_PAID,
+    ErrorCode.TRANSACTION_CONFLICT,
+    ErrorCode.NOT_IMPLEMENTED,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...ADMIN_AUTH_ERRORS,
+  )
+  cancelOrder(
+    @Param() params: IdParamDto,
+    @Body() body: AdminCancelOrderDto,
+  ): Promise<OrderResponseDto> {
+    return notImplemented('CAN-API-1', params, body);
   }
 }

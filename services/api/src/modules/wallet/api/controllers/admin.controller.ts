@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Headers, Param, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Headers,
+  Param,
+  Post,
+  Query,
+} from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiCreatedResponse,
@@ -16,6 +24,8 @@ import { notImplemented } from '@common/errors/not-implemented';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import { AdjustWalletDto } from '../dto/adjust-wallet.dto';
 import { WalletResponseDto } from '../dto/wallet-response.dto';
+import { PageQueryDto } from '@common/dto/page-query.dto';
+import { WalletTransactionPageResponseDto } from '../dto/wallet-transaction-page-response.dto';
 
 /**
  * Customers’ wallets as admins see them (WAL-API-1). Every operation answers NOT_IMPLEMENTED (501) until its task lands; the shapes are the contract.
@@ -84,5 +94,31 @@ export class AdminWalletController {
     @Body() body: AdjustWalletDto,
   ): Promise<WalletResponseDto> {
     return notImplemented('WAL-API-1', params, idempotencyKey, body);
+  }
+
+  @Get('customers/:id/wallet/transactions')
+  @ApiTags(API_TAGS.adminWallets.name)
+  @ApiOperation({
+    operationId: 'adminListCustomerWalletTransactions',
+    summary: 'A customer’s wallet history',
+    description:
+      'Admin dashboard, customer screen: newest first. NOT_FOUND for an unknown customer. Until WAL-API-1 lands: NOT_IMPLEMENTED.',
+  })
+  @ApiOkResponse({
+    type: WalletTransactionPageResponseDto,
+    description: 'One page of movements.',
+  })
+  @ApiErrorResponses(
+    ErrorCode.VALIDATION_FAILED,
+    ErrorCode.NOT_FOUND,
+    ErrorCode.NOT_IMPLEMENTED,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...ADMIN_AUTH_ERRORS,
+  )
+  listCustomerWalletTransactions(
+    @Param() params: IdParamDto,
+    @Query() query: PageQueryDto,
+  ): Promise<WalletTransactionPageResponseDto> {
+    return notImplemented('WAL-API-1', params, query);
   }
 }

@@ -54,6 +54,20 @@ The Sprint 3 contract (cart, checkout, payments, orders, settings, coupons, wall
 | **Realtime** | Live updates (order status, new order alerts) | built (#362): the `/rt` socket, live boards, app list and detail |
 | **Customer website extras** | Anything beyond what the customer app uses | not built |
 
+## Part 1 contract (v1.1): declared, answering NOT_IMPLEMENTED
+
+These routes are in `openapi.json` with their final shapes and answer `501 NOT_IMPLEMENTED` (`details.task`) until each task lands (#502). Build the screens against them behind the repository interface, and hide each entry point while its flag in `features` (`GET /v1/public/settings/client`) is false.
+
+| Area | Routes | Task | Flag |
+|---|---|---|---|
+| Cancelling with a refund | `POST /v1/customer/orders/{id}/cancel`, `POST /v1/admin/orders/{id}/cancel` | CAN-API-1 (#92) | `cancellation` |
+| Complaints | `/v1/customer/orders/{id}/complaints`, `/v1/customer/complaints`, `/v1/admin/complaints` (list, detail, resolve, reject, assign, escalate) | CAN-API-1 (#92) | `complaints` |
+| Staff, roles, audit log | `/v1/admin/staff`, `/v1/admin/roles`, `/v1/admin/audit-logs` | ADM-API-1 (#111) | `staffRoles` hides the pages only |
+| Customers, KPIs | `/v1/admin/customers` (list, detail, block, unblock), `GET /v1/admin/dashboard/kpis` | ADM-API-2 (#112) | none |
+| Order operations | `GET /v1/admin/orders/board`, `GET /v1/admin/orders/export` | ADM-DSH-2 (#114) | none |
+| Wallet history for admins | `GET /v1/admin/customers/{id}/wallet/transactions` | WAL-API-1 (#90) | `wallet` |
+| Campaigns | `/v1/admin/campaigns` (list, create, detail, cancel, audience preview) | NOT-API-1 (#104) | `campaigns` |
+
 ## Requested by the apps (dashboard)
 
 What a built dashboard screen needs and the API does not give yet. Until it lands, the screen uses the workaround in the last column. When one is built, delete its row in the same pull request.

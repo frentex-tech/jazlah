@@ -19,6 +19,7 @@ FeatureFlagsResponseDto _$FeatureFlagsResponseDtoFromJson(
       'campaigns',
       'staffRoles',
       'vendorStories',
+      'cancellation',
     ],
   );
   final val = FeatureFlagsResponseDto(
@@ -29,6 +30,7 @@ FeatureFlagsResponseDto _$FeatureFlagsResponseDtoFromJson(
     campaigns: $checkedConvert('campaigns', (v) => v as bool),
     staffRoles: $checkedConvert('staffRoles', (v) => v as bool),
     vendorStories: $checkedConvert('vendorStories', (v) => v as bool),
+    cancellation: $checkedConvert('cancellation', (v) => v as bool),
   );
   return val;
 });
@@ -43,4 +45,5 @@ Map<String, dynamic> _$FeatureFlagsResponseDtoToJson(
   'campaigns': instance.campaigns,
   'staffRoles': instance.staffRoles,
   'vendorStories': instance.vendorStories,
+  'cancellation': instance.cancellation,
 };
