@@ -6,13 +6,15 @@ import 'package:jazlah/features/cart/data/api_cart_repository.dart';
 import 'package:jazlah/features/checkout/data/order_repository.dart';
 import 'package:jazlah/features/checkout/domain/fulfilment.dart';
 import 'package:jazlah/features/checkout/domain/order.dart';
+import 'package:jazlah/features/orders/data/cancellation_repository.dart';
 import 'package:jazlah/features/orders/data/orders_repository.dart';
 import 'package:jazlah/features/payment/domain/payment_method.dart';
 import 'package:jazlah/features/tracking/domain/order_tracking.dart';
 
 /// Orders on the API: placing (ORD-API-1, `POST /v1/customer/orders` with `Idempotency-Key`) and the customer's
-/// list and detail (ORD-API-3, `GET /v1/customer/orders`, `GET /v1/customer/orders/{id}`).
-class ApiOrderRepository implements OrderRepository, OrdersRepository {
+/// list and detail (ORD-API-3, `GET /v1/customer/orders`, `GET /v1/customer/orders/{id}`), and cancelling
+/// (CAN-API-1, `GET …/cancellation-quote`, `POST …/cancel`).
+class ApiOrderRepository implements OrderRepository, OrdersRepository, CancellationRepository {
   ApiOrderRepository(this._api);
 
   final JazlaApi _api;
@@ -64,9 +66,48 @@ class ApiOrderRepository implements OrderRepository, OrdersRepository {
       paymentStatus: o.payment.status?.value,
       cancelReason: o.cancelReason,
       freshness: _freshnessFrom(o.freshness),
-      // Cancelling is Sprint 4 (CAN-API-1) and complaints Sprint 5: the contract answers neither yet.
+      canCancel: o.canCancel,
+      canComplain: o.canComplain,
+      tracking: o.courier == null ? null : OrderTracking(courierName: o.courier!.name, courierPhone: o.courier!.phone),
     );
   });
+
+  @override
+  Future<CancelQuote> quote(String orderId) => _call(() async {
+    final q = (await _api.getCustomerOrdersApi().customerGetCancellationQuote(id: orderId)).data!;
+    return CancelQuote(
+      items: q.itemsHalalas,
+      delivery: q.deliveryFeeHalalas,
+      fee: q.cancellationFeeHalalas,
+      refund: q.refundHalalas,
+      originalAllowed: q.originalAllowed,
+      cardLast4: q.cardLast4,
+    );
+  });
+
+  @override
+  Future<void> cancel(
+    String orderId, {
+    required CancelReason reason,
+    required RefundDestination to,
+    String? note,
+    String? idempotencyKey,
+  }) => _call(
+    () => _api.getCustomerOrdersApi().customerCancelOrder(
+      id: orderId,
+      idempotencyKey: idempotencyKey ?? newIdempotencyKey(),
+      cancelOrderDto: CancelOrderDto(
+        reason: CancelOrderDtoReasonEnum.values.firstWhere(
+          (r) => r.value == reason.code,
+          orElse: () => CancelOrderDtoReasonEnum.other,
+        ),
+        refundTo: to == RefundDestination.original
+            ? CancelOrderDtoRefundToEnum.card
+            : CancelOrderDtoRefundToEnum.wallet,
+        note: note == null || note.isEmpty ? null : note,
+      ),
+    ),
+  );
 }
 
 FreshnessRecord? _freshnessFrom(FreshnessResponseDto? proof) {

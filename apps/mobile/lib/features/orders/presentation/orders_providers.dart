@@ -49,10 +49,10 @@ final FutureProviderFamily<OrderDetail, String> orderDetailProvider = FutureProv
       return ref.watch(ordersRepositoryProvider).detail(id);
     }, retry: (_, _) => null);
 
-/// Customer cancellation (CAN-API-1): the mock order server's in mock builds; pending on the API until its contract.
+/// Customer cancellation (CAN-API-1): the order repository's, the API's or the mock order server's.
 final cancellationRepositoryProvider = Provider<CancellationRepository>((ref) {
   final orders = ref.watch(orderRepositoryProvider);
-  return orders is MockOrderRepository ? orders : const PendingCancellationRepository();
+  return orders is CancellationRepository ? orders as CancellationRepository : const PendingCancellationRepository();
 });
 
 final FutureProviderFamily<CancelQuote, String> cancelQuoteProvider = FutureProvider.autoDispose

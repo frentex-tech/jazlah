@@ -7,6 +7,7 @@ import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/cart/presentation/cart_screen.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
+import 'package:jazlah/features/checkout/data/order_repository.dart';
 import 'package:jazlah/features/orders/data/cancellation_repository.dart';
 import 'package:jazlah/features/orders/presentation/orders_providers.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
@@ -30,6 +31,9 @@ class _CancelOrderScreenState extends ConsumerState<CancelOrderScreen> {
   RefundDestination _to = RefundDestination.wallet;
   final _note = TextEditingController();
   var _busy = false;
+
+  /// One key for this cancellation: a retry after a lost answer cancels once.
+  final String _key = newIdempotencyKey();
   var _notAllowed = false;
   int _refunded = 0;
 
@@ -51,6 +55,7 @@ class _CancelOrderScreenState extends ConsumerState<CancelOrderScreen> {
             reason: _reason!,
             to: q.originalAllowed ? _to : RefundDestination.wallet,
             note: _note.text.trim(),
+            idempotencyKey: _key,
           );
       ref
         ..invalidate(orderDetailProvider(widget.id))

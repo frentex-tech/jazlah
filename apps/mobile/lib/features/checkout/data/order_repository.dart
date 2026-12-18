@@ -282,6 +282,7 @@ class MockOrderRepository implements OrderRepository, OrdersRepository, OrderRea
     required CancelReason reason,
     required RefundDestination to,
     String? note,
+    String? idempotencyKey,
   }) async {
     if (delay > Duration.zero) await Future<void>.delayed(delay);
     final o = _order(orderId);
