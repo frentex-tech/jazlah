@@ -32,45 +32,23 @@ const Map<String, dynamic> _support = {
   'support': {'whatsapp': '+966 50 000 0004', 'phone': '+966112345678'},
 };
 
-/// [chips]: the screen has JChip filters, 40 px tall in Figma, under the 44/48 tap target (raised with the design).
-typedef _Case = ({String name, FutureOr<Widget> Function(MockCharityRepository) screen, String status, bool chips});
+typedef _Case = ({String name, FutureOr<Widget> Function(MockCharityRepository) screen, String status});
 
 final List<_Case> _cases = [
-  (name: 'wallet', screen: (_) => const WalletScreen(), status: OrderStatus.confirmed, chips: false),
-  (
-    name: 'order detail',
-    screen: (_) => const OrderDetailScreen(id: 'o-1'),
-    status: OrderStatus.confirmed,
-    chips: false,
-  ),
-  (
-    name: 'order detail delivered',
-    screen: (_) => const OrderDetailScreen(id: 'o-1'),
-    status: OrderStatus.delivered,
-    chips: false,
-  ),
-  (name: 'cancel', screen: (_) => const CancelOrderScreen(id: 'o-1'), status: OrderStatus.confirmed, chips: false),
-  (
-    name: 'new complaint',
-    screen: (_) => const NewComplaintScreen(orderId: 'o-1'),
-    status: OrderStatus.delivered,
-    chips: true,
-  ),
-  (name: 'complaints', screen: (_) => const ComplaintsScreen(), status: OrderStatus.delivered, chips: false),
-  (name: 'complaint', screen: (_) => const ComplaintScreen(id: 'c-1987'), status: OrderStatus.delivered, chips: false),
-  (
-    name: 'support',
-    screen: (_) => const SupportScreen(orderNumber: '10482'),
-    status: OrderStatus.confirmed,
-    chips: false,
-  ),
-  (name: 'charity', screen: (_) => const CharityScreen(), status: OrderStatus.confirmed, chips: false),
-  (name: 'charity choose', screen: (_) => const CharityChooseScreen(), status: OrderStatus.confirmed, chips: false),
+  (name: 'wallet', screen: (_) => const WalletScreen(), status: OrderStatus.confirmed),
+  (name: 'order detail', screen: (_) => const OrderDetailScreen(id: 'o-1'), status: OrderStatus.confirmed),
+  (name: 'order detail delivered', screen: (_) => const OrderDetailScreen(id: 'o-1'), status: OrderStatus.delivered),
+  (name: 'cancel', screen: (_) => const CancelOrderScreen(id: 'o-1'), status: OrderStatus.confirmed),
+  (name: 'new complaint', screen: (_) => const NewComplaintScreen(orderId: 'o-1'), status: OrderStatus.delivered),
+  (name: 'complaints', screen: (_) => const ComplaintsScreen(), status: OrderStatus.delivered),
+  (name: 'complaint', screen: (_) => const ComplaintScreen(id: 'c-1987'), status: OrderStatus.delivered),
+  (name: 'support', screen: (_) => const SupportScreen(orderNumber: '10482'), status: OrderStatus.confirmed),
+  (name: 'charity', screen: (_) => const CharityScreen(), status: OrderStatus.confirmed),
+  (name: 'charity choose', screen: (_) => const CharityChooseScreen(), status: OrderStatus.confirmed),
   (
     name: 'charity intention',
     screen: (r) async => CharityIntentionScreen(choice: CharityChoice((await r.openSacrifices()).first, 2)),
     status: OrderStatus.confirmed,
-    chips: true,
   ),
   (
     name: 'charity done',
@@ -83,11 +61,10 @@ final List<_Case> _cases = [
       )).contribution,
     ),
     status: OrderStatus.confirmed,
-    chips: false,
   ),
-  (name: 'my charity', screen: (_) => const MyCharityScreen(), status: OrderStatus.confirmed, chips: false),
-  (name: 'points', screen: (_) => const PointsScreen(), status: OrderStatus.confirmed, chips: false),
-  (name: 'points history', screen: (_) => const PointsHistoryScreen(), status: OrderStatus.confirmed, chips: true),
+  (name: 'my charity', screen: (_) => const MyCharityScreen(), status: OrderStatus.confirmed),
+  (name: 'points', screen: (_) => const PointsScreen(), status: OrderStatus.confirmed),
+  (name: 'points history', screen: (_) => const PointsHistoryScreen(), status: OrderStatus.confirmed),
 ];
 
 void main() {
@@ -112,10 +89,8 @@ void main() {
             );
             await t.pumpAndSettle();
             await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
-            if (!c.chips) {
-              await expectLater(t, meetsGuideline(iOSTapTargetGuideline));
-              await expectLater(t, meetsGuideline(androidTapTargetGuideline));
-            }
+            await expectLater(t, meetsGuideline(iOSTapTargetGuideline));
+            await expectLater(t, meetsGuideline(androidTapTargetGuideline));
             handle.dispose();
           });
         }
