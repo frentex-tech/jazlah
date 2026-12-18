@@ -1,9 +1,17 @@
 import { Injectable } from '@nestjs/common';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
+import type { Page } from '@common/pagination/page.type';
+import type { PageRequest } from '@common/pagination/page-request.type';
+import { toPage } from '@common/pagination/to-page';
+import { escapeLikePattern } from '@common/text/escape-like-pattern';
 import { DbContext } from '@infra/database/db-context';
+import { keysetAfter } from '@infra/database/keyset-after';
+import { KEYSET_ORDER } from '@infra/database/keyset-order.constants';
 import { mapPrismaError } from '@infra/database/map-prisma-error';
 import { TransactionRunner } from '@infra/database/transaction-runner';
+import type { CustomerAccount } from './customer-account.type';
+import type { CustomerAccountFilter } from './customer-account-filter.type';
 import type { StaffAccess } from './staff-access.type';
 import type { StaffAudience } from '@common/auth/staff-audience.type';
 import type { User } from './user.type';
@@ -175,6 +183,87 @@ export class UsersService {
   }
 
   /**
+   * One page of customers (users not deleted and never granted staff access, as
+   * countCustomersCreated), newest first (ADM-API-2). Served by `users_created_at_id_idx`;
+   * a search scans: the customer list is small next to orders.
+   */
+  async listCustomers(
+    filter: CustomerAccountFilter,
+    page: PageRequest,
+  ): Promise<Page<CustomerAccount>> {
+    const { search } = filter;
+    try {
+      const rows = await this.db.client.user.findMany({
+        where: {
+          deletedAt: null,
+          access: { none: {} },
+          ...(filter.blocked === undefined
+            ? {}
+            : { disabledAt: filter.blocked ? { not: null } : null }),
+          // Under AND, so it never meets the OR of keysetAfter.
+          ...(search === undefined
+            ? {}
+            : {
+                AND: {
+                  OR: [
+                    ...search.phoneParts.map((part) => ({
+                      phone: { contains: escapeLikePattern(part) },
+                    })),
+                    { id: { in: [...search.ids] } },
+                  ],
+                },
+              }),
+          ...keysetAfter(page.cursor),
+        },
+        orderBy: [...KEYSET_ORDER],
+        take: page.limit + 1,
+      });
+      return toPage(
+        rows.map((row) => this.toCustomerAccount(row)),
+        page.limit,
+      );
+    } catch (error) {
+      mapPrismaError(error);
+    }
+  }
+
+  /** The customer with this id; null when there is none, it was deleted or it is staff. */
+  async findCustomer(id: string): Promise<CustomerAccount | null> {
+    try {
+      const row = await this.db.client.user.findFirst({
+        where: { id, deletedAt: null, access: { none: {} } },
+      });
+      return row === null ? null : this.toCustomerAccount(row);
+    } catch (error) {
+      mapPrismaError(error);
+    }
+  }
+
+  /**
+   * Blocks the user (`disabled`: when and why) or unblocks them (null), and returns the
+   * customer after it; null when there is no such customer. Signing in, refreshing and
+   * ordering refuse a blocked user with ACCOUNT_DISABLED. Database only, inside the
+   * caller's transaction, after lockForWrite.
+   */
+  async setCustomerDisabled(
+    id: string,
+    disabled: Readonly<{ at: Date; reason: string }> | null,
+  ): Promise<CustomerAccount | null> {
+    try {
+      const { count } = await this.db.client.user.updateMany({
+        where: { id, deletedAt: null, access: { none: {} } },
+        data: {
+          disabledAt: disabled?.at ?? null,
+          disabledReason: disabled?.reason ?? null,
+        },
+      });
+      return count === 1 ? this.findCustomer(id) : null;
+    } catch (error) {
+      mapPrismaError(error);
+    }
+  }
+
+  /**
    * Makes the account a tombstone: removes the phone, which frees it for a new user, and
    * records when. False when the user does not exist or was already deleted. Database
    * only, inside the caller's transaction, after lockForWrite: the other personal data
@@ -252,6 +341,19 @@ export class UsersService {
       }
       mapPrismaError(error);
     }
+  }
+
+  private toCustomerAccount(
+    row: UserRow & Readonly<{ createdAt: Date; disabledReason: string | null }>,
+  ): CustomerAccount {
+    const { phone } = this.toUser(row);
+    return {
+      id: row.id,
+      phone,
+      createdAt: row.createdAt,
+      disabledAt: row.disabledAt,
+      disabledReason: row.disabledReason,
+    };
   }
 
   private toUser(row: UserRow): User {

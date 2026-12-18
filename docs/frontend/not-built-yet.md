@@ -6,7 +6,7 @@ The designs cover the whole product, but the API is built in steps. **If a scree
 
 Everything in `openapi.json`, which is:
 - **Sign-in and sessions:** all four audiences.
-- **Customers:** the profile, marketing consent, addresses (`isCovered`, `isLocked`) and account deletion (refused while a non-final order exists).
+- **Customers:** the profile, marketing consent, addresses (`isCovered`, `isLocked`) and account deletion (refused while a non-final order exists); the admin's customers list, detail and blocking ([dashboard.md](dashboard.md)).
 - **Coverage zones:** the admin's zones (polygons) and the public coverage check ([coverage.md](coverage.md)).
 - **Vendors:**
   - applications (with city, optional VAT number and the optional document kinds) and their review;
@@ -67,7 +67,6 @@ These routes are in `openapi.json` with their final shapes and answer `501 NOT_I
 | Cancelling with a refund | `POST /v1/customer/orders/{id}/cancel`, `POST /v1/admin/orders/{id}/cancel` | CAN-API-1 (#92) | `cancellation` |
 | Complaints | `/v1/customer/orders/{id}/complaints`, `/v1/customer/complaints`, `/v1/admin/complaints` (list, detail, resolve, reject, assign, escalate) | CAN-API-1 (#92) | `complaints` |
 | Staff, roles, audit log | `/v1/admin/staff`, `/v1/admin/roles`, `/v1/admin/audit-log`; `GET /v1/admin/me` already answers `isOwner: true` and every area until roles exist | ADM-API-1 (#111) | `staffRoles` hides the pages only |
-| Customers | `/v1/admin/customers` (list, detail, block, unblock) | ADM-API-2 (#112) | none |
 | Order operations | `GET /v1/admin/orders/board`, `GET /v1/admin/orders/export` | ADM-DSH-2 (#114) | none |
 | Wallet history for admins | `GET /v1/admin/customers/{id}/wallet/transactions` | WAL-API-1 (#90) | `wallet` |
 | Campaigns | `/v1/admin/campaigns` (list, create, detail, cancel, audience preview) | NOT-API-1 (#104) | `campaigns` |

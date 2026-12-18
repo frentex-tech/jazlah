@@ -37,6 +37,8 @@ export { OrderStatsModule } from './order-stats.module';
 export { GetOrderOverviewUseCase } from './application/get-order-overview.use-case';
 export { GetOrderKpisUseCase } from './application/get-order-kpis.use-case';
 export type { OrderKpis } from './domain/order-kpis.type';
+export { GetCustomerOrderSummariesUseCase } from './application/get-customer-order-summaries.use-case';
+export type { CustomerOrderSummary } from './domain/customer-order-summary.type';
 export type { OrderOverview } from './domain/order-overview.type';
 export { LockOrderUseCase } from './application/lock-order.use-case';
 export { RescheduleOrderUseCase } from './application/reschedule-order.use-case';
