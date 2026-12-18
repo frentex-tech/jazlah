@@ -3,6 +3,8 @@ import { Shell } from '@/components/shell/shell';
 import { serverFlags } from '@/features/flags/backend';
 import { operationsBackend } from '@/features/operations/backend';
 import { PauseBanner, PauseProvider, PauseSwitch } from '@/features/operations/pause';
+import { adminMe } from '@/features/staff/me';
+import { PermissionGate } from '@/features/staff/permission-gate';
 import { getStaffName } from '@/lib/staff';
 
 /**
@@ -20,11 +22,12 @@ async function pauseState() {
 
 export default async function Layout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
   setRequestLocale((await params).locale);
-  const [paused, features] = await Promise.all([pauseState(), serverFlags(await getLocale())]);
+  const lang = await getLocale();
+  const [paused, features, me] = await Promise.all([pauseState(), serverFlags(lang), adminMe(lang)]);
   return (
     <PauseProvider initial={paused}>
-      <Shell panel="admin" userName={await getStaffName('admin')} features={features} topBarExtra={<PauseSwitch />} banner={<PauseBanner />}>
-        {children}
+      <Shell panel="admin" userName={await getStaffName('admin')} features={features} me={me} topBarExtra={<PauseSwitch />} banner={<PauseBanner />}>
+        <PermissionGate me={me}>{children}</PermissionGate>
       </Shell>
     </PauseProvider>
   );

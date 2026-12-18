@@ -27,6 +27,8 @@
       "loyalty": "Loyalty & points",
       "charity": "Sahm Al-Khair",
       "marketing": "Marketing",
+      "staff": "Staff & roles",
+      "audit": "Audit log",
       "settings": "Settings"
     },
     "vendor": {
@@ -2157,5 +2159,159 @@
     },
     "unassignedToast": "Assignee removed",
     "exceeds": "More than can still be refunded. The page was updated."
+  },
+  "staff": {
+    "breadcrumb": "Staff & roles / Staff",
+    "title": "Staff",
+    "tabs": {
+      "label": "Staff pages",
+      "staff": "Staff",
+      "roles": "Permissions"
+    },
+    "invite": "Invite staff",
+    "inviteTitle": "Invite staff",
+    "inviteBody": "They sign in with their phone and a code, with the permissions of the role you choose.",
+    "send": "Send invite",
+    "name": "Name",
+    "phone": "Phone number",
+    "role": "Role",
+    "save": "Save",
+    "activeSwitch": "Account active",
+    "deactivateNote": "The account stops at once and its open sessions end.",
+    "edit": "Edit {name}",
+    "today": "Today {time}",
+    "active": "Active",
+    "inactive": "Deactivated",
+    "cols": {
+      "name": "Staff member",
+      "phone": "Phone",
+      "role": "Role",
+      "lastSignIn": "Last sign-in",
+      "status": "Status"
+    },
+    "empty": {
+      "title": "No staff yet",
+      "body": "Invite the first staff member and choose their role."
+    },
+    "error": {
+      "title": "Could not load staff",
+      "body": "Something went wrong while loading. Try again."
+    },
+    "errors": {
+      "name": "Write the name.",
+      "phone": "Enter a valid Saudi mobile number.",
+      "role": "Choose the role."
+    },
+    "invited": "Invite sent to {name}",
+    "saved": "Changes saved",
+    "taken": "This number belongs to another staff member.",
+    "self": "You cannot deactivate yourself.",
+    "denied": "You are not allowed to do this.",
+    "failed": "Could not save. Try again.",
+    "lastOwner": "The last owner cannot be deactivated or moved to another role."
+  },
+  "roles": {
+    "breadcrumb": "Staff & roles / Permissions",
+    "title": "Permissions matrix",
+    "loading": "Loading permissions",
+    "area": "Permission",
+    "cell": "{role}: {area}",
+    "new": "New role",
+    "newTitle": "New role",
+    "newBody": "The role starts with no permissions; choose them in the matrix.",
+    "add": "Add",
+    "nameAr": "Role name in Arabic",
+    "nameEn": "Role name in English",
+    "nameError": "2 to 40 characters.",
+    "save": "Save changes",
+    "revert": "Revert",
+    "pending": "{count, plural, one {# role changed} other {# roles changed}}",
+    "saved": "Permissions saved",
+    "added": "Role added",
+    "denied": "You are not allowed to change roles.",
+    "failed": "Could not save the permissions. Try again.",
+    "error": {
+      "title": "Could not load permissions",
+      "body": "Something went wrong while loading. Try again."
+    },
+    "areas": {
+      "overview": "Overview",
+      "orders": "Orders",
+      "vendors": "Stores",
+      "catalog": "Products",
+      "customers": "Customers",
+      "complaints": "Complaints",
+      "delivery": "Delivery",
+      "kitchens": "Cooking tasks",
+      "finance": "Finance",
+      "stories": "Stories",
+      "loyalty": "Loyalty & points",
+      "charity": "Sahm Al-Khair",
+      "marketing": "Marketing campaigns",
+      "staff": "Staff & roles",
+      "audit": "Audit log",
+      "settings": "Settings"
+    }
+  },
+  "audit": {
+    "breadcrumb": "Audit log",
+    "title": "Audit log",
+    "diffBreadcrumb": "Audit log / {number}",
+    "diffTitle": "Changes",
+    "loading": "Loading the changes",
+    "search": "Search",
+    "clear": "Clear all",
+    "actor": "Staff member",
+    "action": "Action",
+    "from": "Date",
+    "chip": {
+      "actor": "Staff: {value}",
+      "action": "Action: {value}",
+      "from": "From: {value}"
+    },
+    "cols": {
+      "at": "Time",
+      "actor": "Staff member",
+      "action": "Action",
+      "entity": "Entity",
+      "ip": "IP address"
+    },
+    "at": "Time",
+    "details": "Action details",
+    "before": "Before",
+    "after": "After",
+    "noBefore": "Did not exist before the action.",
+    "noAfter": "No longer exists after the action.",
+    "noDetails": {
+      "title": "No details",
+      "body": "What changed in this action was not recorded."
+    },
+    "empty": {
+      "noneTitle": "No actions yet",
+      "noneBody": "Every sensitive action by the Jazlah team shows here.",
+      "title": "No results",
+      "body": "Try other words or change the filters.",
+      "action": "Clear filters"
+    },
+    "error": {
+      "title": "Could not load the log",
+      "body": "Something went wrong while loading. Try again."
+    },
+    "missing": {
+      "title": "Action not found",
+      "body": "The link may have changed.",
+      "action": "Back to the log"
+    },
+    "actions": {
+      "refund": "Refund",
+      "role_permissions": "Permissions changed",
+      "payout_approved": "Payout approved",
+      "settings_updated": "Settings changed",
+      "staff_invited": "Staff invited",
+      "staff_role": "Staff role changed",
+      "wallet_adjusted": "Wallet adjusted",
+      "complaint_resolved": "Complaint resolved"
+    },
+    "system": "System"
   }
 }
