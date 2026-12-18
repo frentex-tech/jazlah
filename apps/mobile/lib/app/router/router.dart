@@ -16,6 +16,8 @@ import 'package:jazlah/features/auth/presentation/otp_screen.dart';
 import 'package:jazlah/features/auth/presentation/phone_screen.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
 import 'package:jazlah/features/cart/presentation/cart_screen.dart';
+import 'package:jazlah/features/charity/domain/charity.dart';
+import 'package:jazlah/features/charity/presentation/charity_screens.dart';
 import 'package:jazlah/features/checkout/domain/order.dart';
 import 'package:jazlah/features/checkout/presentation/checkout_screen.dart';
 import 'package:jazlah/features/checkout/presentation/order_placed_screen.dart';
@@ -72,6 +74,11 @@ abstract final class Routes {
   static String complaint(String id) => '/account/complaints/$id';
   static const orders = '/orders';
   static const services = '/services';
+  static const charity = '/charity';
+  static const charityChoose = '/charity/choose';
+  static const charityIntention = '/charity/intention';
+  static const charityDone = '/charity/done';
+  static const myCharity = '/account/charity';
   static const account = '/account';
   static const editProfile = '/account/edit';
   static const settings = '/account/settings';
@@ -176,6 +183,20 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Full screen like Figma (no tab bar).
       // Full screen (no tab bar); behind the `wallet` flag, reached only from the account menu.
       GoRoute(path: Routes.wallet, builder: (_, _) => const WalletScreen()),
+      // Sahm Al-Khair (the `charity` flag): from the Services tab and the account menu. Full screen.
+      GoRoute(path: Routes.charity, builder: (_, _) => const CharityScreen()),
+      GoRoute(path: Routes.charityChoose, builder: (_, _) => const CharityChooseScreen()),
+      GoRoute(
+        path: Routes.charityIntention,
+        redirect: (_, state) => state.extra is CharityChoice ? null : Routes.charity,
+        builder: (_, state) => CharityIntentionScreen(choice: state.extra! as CharityChoice),
+      ),
+      GoRoute(
+        path: Routes.charityDone,
+        redirect: (_, state) => state.extra is Contribution ? null : Routes.myCharity,
+        builder: (_, state) => CharityDoneScreen(contribution: state.extra! as Contribution),
+      ),
+      GoRoute(path: Routes.myCharity, builder: (_, _) => const MyCharityScreen()),
       GoRoute(
         path: '/orders/:id',
         builder: (_, state) => OrderDetailScreen(id: state.pathParameters['id']!),
@@ -224,7 +245,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: Routes.services,
-            builder: (_, _) => const PlaceholderTab(tab: MainTab.services),
+            builder: (_, _) => const ServicesTab(),
           ),
           GoRoute(path: Routes.orders, builder: (_, _) => const OrdersScreen()),
           GoRoute(path: Routes.account, builder: (_, _) => const AccountScreen()),

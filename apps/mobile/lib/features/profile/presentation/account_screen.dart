@@ -104,6 +104,8 @@ class _AccountBody extends ConsumerWidget {
           items: [
             _MenuItem(icon: JIcons.receipt, label: l10n.menuOrders, onTap: () => context.go(Routes.orders)),
             _MenuItem(icon: JIcons.mapPin, label: l10n.menuAddresses, onTap: () => context.go(Routes.addresses)),
+            if (ref.watch(featureOnProvider(Feature.charity)))
+              _MenuItem(icon: JIcons.pawPrint, label: l10n.menuCharity, onTap: () => context.push(Routes.myCharity)),
             if (ref.watch(featureOnProvider(Feature.wallet)))
               _MenuItem(
                 icon: JIcons.wallet,
