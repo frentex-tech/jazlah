@@ -44,11 +44,17 @@ describe('detectContentType', () => {
     ).toBeNull();
   });
 
-  it('tells a QuickTime movie from an MP4, and recognises neither a HEIF photo nor 3GP', () => {
+  it('tells a QuickTime movie and an iPhone HEIC photo from an MP4, and does not recognise 3GP', () => {
     expect(detectContentType(bytes(0, 0, 0, 0x14, 'ftypqt  '))).toBe(
       'video/quicktime',
     );
-    expect(detectContentType(bytes(0, 0, 0, 0x18, 'ftypheic'))).toBeNull();
+    expect(detectContentType(bytes(0, 0, 0, 0x18, 'ftypheic'))).toBe(
+      'image/heic',
+    );
+    expect(detectContentType(bytes(0, 0, 0, 0x18, 'ftypheix'))).toBe(
+      'image/heic',
+    );
+    expect(detectContentType(bytes(0, 0, 0, 0x18, 'ftypmif1'))).toBeNull();
     expect(detectContentType(bytes(0, 0, 0, 0x14, 'ftyp3gp4'))).toBeNull();
     expect(detectContentType(bytes(0, 0, 0, 0x14, 'ftyp3g2a'))).toBeNull();
     expect(detectContentType(bytes(0, 0, 0, 0x14, 'ftypqt'))).toBeNull();

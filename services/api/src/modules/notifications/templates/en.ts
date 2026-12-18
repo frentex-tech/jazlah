@@ -50,4 +50,12 @@ export const EN_TEMPLATES = {
     title: 'Your Sahm Al-Khair share is done',
     body: 'The sacrifice you shared in was carried out. Open it to see the proof.',
   },
+  complaint_resolved: {
+    title: 'Your complaint was answered',
+    body: 'We reviewed and resolved your complaint. See our reply in the app.',
+  },
+  complaint_rejected: {
+    title: 'Your complaint was answered',
+    body: 'We reviewed your complaint. See our reply in the app.',
+  },
 } as const satisfies Record<NotificationKind, NotificationCopy>;
