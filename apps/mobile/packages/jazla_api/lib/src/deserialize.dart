@@ -61,6 +61,7 @@ import 'package:jazla_api/src/model/default_capacity_dto.dart';
 import 'package:jazla_api/src/model/device_response_dto.dart';
 import 'package:jazla_api/src/model/error_response_dto.dart';
 import 'package:jazla_api/src/model/error_response_dto_details.dart';
+import 'package:jazla_api/src/model/feature_flags_response_dto.dart';
 import 'package:jazla_api/src/model/field_error_dto.dart';
 import 'package:jazla_api/src/model/freshness_media_response_dto.dart';
 import 'package:jazla_api/src/model/freshness_response_dto.dart';
@@ -172,6 +173,7 @@ import 'package:jazla_api/src/model/update_coupon_dto.dart';
 import 'package:jazla_api/src/model/update_coverage_zone_dto.dart';
 import 'package:jazla_api/src/model/update_customer_address_dto.dart';
 import 'package:jazla_api/src/model/update_customer_profile_dto.dart';
+import 'package:jazla_api/src/model/update_feature_flags_dto.dart';
 import 'package:jazla_api/src/model/update_operations_settings_dto.dart';
 import 'package:jazla_api/src/model/update_reference_item_dto.dart';
 import 'package:jazla_api/src/model/update_vendor_profile_as_admin_dto.dart';
@@ -343,6 +345,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return ErrorResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ErrorResponseDtoDetails':
           return ErrorResponseDtoDetails.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'FeatureFlagsResponseDto':
+          return FeatureFlagsResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'FieldErrorDto':
           return FieldErrorDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'FreshnessMediaResponseDto':
@@ -583,6 +587,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return UpdateCustomerAddressDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'UpdateCustomerProfileDto':
           return UpdateCustomerProfileDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'UpdateFeatureFlagsDto':
+          return UpdateFeatureFlagsDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'UpdateOperationsSettingsDto':
           return UpdateOperationsSettingsDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'UpdateReferenceItemDto':

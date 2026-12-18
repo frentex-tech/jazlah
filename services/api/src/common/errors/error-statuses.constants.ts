@@ -81,4 +81,5 @@ export const ERROR_STATUSES: Readonly<Record<ErrorCode, number>> = {
   [ErrorCode.STORY_ORDER_NOT_DELIVERED]: 409,
   [ErrorCode.STORY_ALREADY_EXISTS]: 409,
   [ErrorCode.STORY_ALREADY_REVIEWED]: 409,
+  [ErrorCode.FEATURE_DISABLED]: 404,
 };

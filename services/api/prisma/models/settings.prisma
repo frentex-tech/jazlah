@@ -32,6 +32,9 @@ model OperationsSettings {
   pauseMessageAr         String?  @map("pause_message_ar")
   /// Null when ordering is not paused.
   pauseMessageEn         String?  @map("pause_message_en")
+  /// The feature flags (`features.<name>`, feature-flags.constants.ts): `{ wallet: true }`.
+  /// A name missing from the object is off, so a new flag needs no migration.
+  features               Json     @default("{}")
   createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt              DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 

@@ -113,5 +113,6 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.STORY_ORDER_NOT_DELIVERED: 'STORY_ORDER_NOT_DELIVERED',
   ErrorCode.STORY_ALREADY_EXISTS: 'STORY_ALREADY_EXISTS',
   ErrorCode.STORY_ALREADY_REVIEWED: 'STORY_ALREADY_REVIEWED',
+  ErrorCode.FEATURE_DISABLED: 'FEATURE_DISABLED',
   ErrorCode.unknownDefaultOpenApi: 'unknown_default_open_api',
 };

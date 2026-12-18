@@ -7642,9 +7642,193 @@
         ]
       }
     },
+    "/v1/admin/settings/features": {
+      "get": {
+        "description": "Admin dashboard, settings: which new features are on. Every flag starts off.",
+        "operationId": "adminGetFeatureFlags",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The flags.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeatureFlagsResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The feature flags",
+        "tags": [
+          "Admin operations settings"
+        ]
+      },
+      "patch": {
+        "description": "Admin dashboard, settings: only the flags sent change; each change is audited. Counts from the next request: an off feature answers FEATURE_DISABLED and the apps hide it (they read `features` in GET /v1/public/settings/client).",
+        "operationId": "adminUpdateFeatureFlags",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateFeatureFlagsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The flags after the change.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeatureFlagsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Turn features on or off",
+        "tags": [
+          "Admin operations settings"
+        ]
+      }
+    },
     "/v1/public/settings/client": {
       "get": {
-        "description": "Customer app (cart, checkout) and the dashboard’s pause banner: delivery window, booking horizon, minimum order, delivery fee, cash on delivery and the pause. Public; cache for a minute at most.",
+        "description": "Customer app (cart, checkout) and the dashboard’s pause banner: delivery window, booking horizon, minimum order, delivery fee, cash on delivery, the pause and the feature flags (hide a feature whose flag is false). Public; cache for a minute at most.",
         "operationId": "publicGetClientSettings",
         "parameters": [],
         "responses": {
@@ -19243,7 +19427,8 @@
           "ORDER_SHIPMENT_REQUIRED",
           "STORY_ORDER_NOT_DELIVERED",
           "STORY_ALREADY_EXISTS",
-          "STORY_ALREADY_REVIEWED"
+          "STORY_ALREADY_REVIEWED",
+          "FEATURE_DISABLED"
         ],
         "description": "Stable error code. Clients branch on it; it is never renamed or reused."
       },
@@ -23196,6 +23381,95 @@
           "isPaused"
         ]
       },
+      "FeatureFlagsResponseDto": {
+        "type": "object",
+        "properties": {
+          "wallet": {
+            "type": "boolean",
+            "example": false,
+            "description": "The customer wallet: balance, history, paying with it (WAL-API-1)."
+          },
+          "complaints": {
+            "type": "boolean",
+            "example": false,
+            "description": "Cancelling, refunds and complaints (CAN-API-1)."
+          },
+          "charity": {
+            "type": "boolean",
+            "example": false,
+            "description": "Sahm Al-Khair, giving through Jazlah."
+          },
+          "loyalty": {
+            "type": "boolean",
+            "example": false,
+            "description": "Loyalty points."
+          },
+          "campaigns": {
+            "type": "boolean",
+            "example": false,
+            "description": "Marketing push campaigns (NOT-API-1)."
+          },
+          "staffRoles": {
+            "type": "boolean",
+            "example": false,
+            "description": "The dashboard’s staff, roles and audit log pages (ADM-API-1). Off hides the pages only: permission checks apply either way."
+          },
+          "vendorStories": {
+            "type": "boolean",
+            "example": false,
+            "description": "Vendor stories (a later part)."
+          }
+        },
+        "required": [
+          "wallet",
+          "complaints",
+          "charity",
+          "loyalty",
+          "campaigns",
+          "staffRoles",
+          "vendorStories"
+        ]
+      },
+      "UpdateFeatureFlagsDto": {
+        "type": "object",
+        "properties": {
+          "wallet": {
+            "type": "boolean",
+            "example": true,
+            "description": "The customer wallet: balance, history, paying with it (WAL-API-1)."
+          },
+          "complaints": {
+            "type": "boolean",
+            "example": true,
+            "description": "Cancelling, refunds and complaints (CAN-API-1)."
+          },
+          "charity": {
+            "type": "boolean",
+            "example": true,
+            "description": "Sahm Al-Khair, giving through Jazlah."
+          },
+          "loyalty": {
+            "type": "boolean",
+            "example": true,
+            "description": "Loyalty points."
+          },
+          "campaigns": {
+            "type": "boolean",
+            "example": true,
+            "description": "Marketing push campaigns (NOT-API-1)."
+          },
+          "staffRoles": {
+            "type": "boolean",
+            "example": true,
+            "description": "The dashboard’s staff, roles and audit log pages (ADM-API-1). Off hides the pages only: permission checks apply either way."
+          },
+          "vendorStories": {
+            "type": "boolean",
+            "example": true,
+            "description": "Vendor stories (a later part)."
+          }
+        }
+      },
       "ClientSettingsResponseDto": {
         "type": "object",
         "properties": {
@@ -23240,6 +23514,14 @@
                 "$ref": "#/components/schemas/OrderingPauseResponseDto"
               }
             ]
+          },
+          "features": {
+            "description": "Which new features are on. False: hide every entry point of the feature (its routes answer FEATURE_DISABLED).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeatureFlagsResponseDto"
+              }
+            ]
           }
         },
         "required": [
@@ -23249,7 +23531,8 @@
           "deliveryFeeHalalas",
           "codEnabled",
           "codMaxOrderHalalas",
-          "paused"
+          "paused",
+          "features"
         ]
       },
       "RegisterDeviceDto": {

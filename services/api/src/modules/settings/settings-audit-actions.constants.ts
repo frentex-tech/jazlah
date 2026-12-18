@@ -8,6 +8,10 @@ export const SETTINGS_AUDIT = {
     action: 'settings.ordering.paused',
     entity: 'operations_settings',
   },
+  featuresUpdated: {
+    action: 'settings.features.updated',
+    entity: 'operations_settings',
+  },
   orderingResumed: {
     action: 'settings.ordering.resumed',
     entity: 'operations_settings',

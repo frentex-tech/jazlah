@@ -228,6 +228,15 @@ Map<String, Object?> clientSettingsJson({bool paused = false}) => {
   'codEnabled': true,
   'codMaxOrderHalalas': null,
   'paused': {'isPaused': paused, 'messageAr': null, 'messageEn': null},
+  'features': {
+    'wallet': false,
+    'complaints': false,
+    'charity': false,
+    'loyalty': false,
+    'campaigns': false,
+    'staffRoles': false,
+    'vendorStories': false,
+  },
 };
 
 /// openapi: PaymentMethodListResponseDto.
