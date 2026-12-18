@@ -1371,7 +1371,7 @@ export interface paths {
         };
         /**
          * The orders board
-         * @description Admin dashboard, /admin/orders/board: one day’s orders in status columns. Until ADM-DSH-2 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, /admin/orders/board: every order due on a fulfilment day (Riyadh), of every store or one, in a column per status (empty ones too), oldest first.
          */
         get: operations["adminGetOrderBoard"];
         put?: never;
@@ -1391,7 +1391,7 @@ export interface paths {
         };
         /**
          * Export orders as CSV
-         * @description Admin dashboard, orders «تصدير»: the orders placed in the days, as CSV text to save. Until ADM-DSH-2 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, orders «تصدير»: the orders placed in the Riyadh days (at most 31), oldest first, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row, CRLF line ends; a cell starting with `=`, `+`, `-` or `@` is prefixed with `'`.
          */
         get: operations["adminExportOrders"];
         put?: never;
@@ -3587,7 +3587,7 @@ export interface paths {
         };
         /**
          * Charity sacrifices
-         * @description Customer app, «سهم الخير» and «اختيار السهم»: `status=open` is what can be bought now, with the shares left. Refused with FEATURE_DISABLED while the `charity` flag is off. Until CHR-API-1 lands: NOT_IMPLEMENTED.
+         * @description Customer app, «سهم الخير» and «اختيار السهم»: `status=open` is what can be bought now, with the shares left. Refused with FEATURE_DISABLED while the `charity` flag is off.
          */
         get: operations["publicListCharitySacrifices"];
         put?: never;
@@ -3607,7 +3607,7 @@ export interface paths {
         };
         /**
          * A charity sacrifice
-         * @description Customer app: one sacrifice with its shares left and, once executed, its proof. NOT_FOUND for an unknown id. Refused with FEATURE_DISABLED while the `charity` flag is off. Until CHR-API-1 lands: NOT_IMPLEMENTED.
+         * @description Customer app: one sacrifice with its shares left and, once executed, its proof. NOT_FOUND for an unknown id. Refused with FEATURE_DISABLED while the `charity` flag is off.
          */
         get: operations["publicGetCharitySacrifice"];
         put?: never;
@@ -3627,13 +3627,13 @@ export interface paths {
         };
         /**
          * My charity contributions
-         * @description Customer app, «صدقاتي والتوثيق»: newest first, each with its sacrifice and proof. Refused with FEATURE_DISABLED while the `charity` flag is off. Until CHR-API-1 lands: NOT_IMPLEMENTED.
+         * @description Customer app, «صدقاتي والتوثيق»: newest first, each with its sacrifice and proof. Refused with FEATURE_DISABLED while the `charity` flag is off.
          */
         get: operations["customerListCharityContributions"];
         put?: never;
         /**
          * Buy charity shares
-         * @description Customer app, «النيّة والإهداء» → pay. Holds the shares for 15 minutes while the payment runs; a declined or timed-out payment gives them back. The last shares are never sold twice: CHARITY_SHARES_UNAVAILABLE (`details.remainingShares`) when fewer remain than asked or the sacrifice is no longer open. A retry with the same `Idempotency-Key` answers the first result. Refused with FEATURE_DISABLED while the `charity` flag is off. Until CHR-API-1 lands: NOT_IMPLEMENTED.
+         * @description Customer app, «النيّة والإهداء» → pay. Holds the shares for 15 minutes while the payment runs; a declined or timed-out payment gives them back. The last shares are never sold twice: CHARITY_SHARES_UNAVAILABLE (`details.remainingShares`) when fewer remain than asked or the sacrifice is no longer open. A retry with the same `Idempotency-Key` answers the first result. Refused with FEATURE_DISABLED while the `charity` flag is off.
          */
         post: operations["customerCreateCharityContribution"];
         delete?: never;
@@ -3651,7 +3651,7 @@ export interface paths {
         };
         /**
          * A charity contribution
-         * @description Customer app, «تمت المساهمة» (poll after the payment page closes) and the contribution detail. NOT_FOUND for an unknown id or another customer’s. Refused with FEATURE_DISABLED while the `charity` flag is off. Until CHR-API-1 lands: NOT_IMPLEMENTED.
+         * @description Customer app, «تمت المساهمة» (poll after the payment page closes) and the contribution detail. NOT_FOUND for an unknown id or another customer’s. Refused with FEATURE_DISABLED while the `charity` flag is off.
          */
         get: operations["customerGetCharityContribution"];
         put?: never;
@@ -3671,13 +3671,13 @@ export interface paths {
         };
         /**
          * Sahm Al-Khair batches
-         * @description Admin dashboard, «دفعات سهم الخير»: newest first; `status=full` is the queue to execute. Until CHR-API-1 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, «دفعات سهم الخير»: newest first; `status=full` is the queue to execute.
          */
         get: operations["adminListCharitySacrifices"];
         put?: never;
         /**
          * Open a batch
-         * @description Admin dashboard, «دفعات سهم الخير»: opens a sacrifice by hand (another may be open at the same time). Audited. Until CHR-API-1 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, «دفعات سهم الخير»: opens a sacrifice by hand (another may be open at the same time). Audited.
          */
         post: operations["adminCreateCharitySacrifice"];
         delete?: never;
@@ -3697,7 +3697,7 @@ export interface paths {
         put?: never;
         /**
          * Mark a batch executed, with proof
-         * @description Admin dashboard, «رفع توثيق الدفعة»: records the slaughter with its photos and videos and notifies every contributor (push and inbox, FR-CHR-02). Only a `full` sacrifice: CHARITY_SACRIFICE_NOT_FULL otherwise. Audited. NOT_FOUND for an unknown id. Until CHR-API-1 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, «رفع توثيق الدفعة»: records the slaughter with its photos and videos and notifies every contributor (push and inbox, FR-CHR-02). Only a `full` sacrifice: CHARITY_SACRIFICE_NOT_FULL otherwise. Audited. NOT_FOUND for an unknown id. Until execution lands: NOT_IMPLEMENTED.
          */
         post: operations["adminExecuteCharitySacrifice"];
         delete?: never;
@@ -3715,7 +3715,7 @@ export interface paths {
         };
         /**
          * A batch’s contributions
-         * @description Admin dashboard, batch detail: who bought which shares, with their intentions, newest first. NOT_FOUND for an unknown id. Until CHR-API-1 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, batch detail: who bought which shares, with their intentions, newest first. NOT_FOUND for an unknown id.
          */
         get: operations["adminListCharitySacrificeContributions"];
         put?: never;
@@ -3735,7 +3735,7 @@ export interface paths {
         };
         /**
          * Sahm Al-Khair report
-         * @description Admin dashboard, «دفعات سهم الخير» totals (FR-CHR-03): contributions and executions in a period. Until CHR-API-1 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, «دفعات سهم الخير» totals (FR-CHR-03): contributions and executions in a period.
          */
         get: operations["adminGetCharityReport"];
         put?: never;
@@ -3755,12 +3755,12 @@ export interface paths {
         };
         /**
          * Sahm Al-Khair rules
-         * @description Admin dashboard, Sahm Al-Khair settings (FR-ADM-13). Until CHR-API-1 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, Sahm Al-Khair settings (FR-ADM-13).
          */
         get: operations["adminGetCharitySettings"];
         /**
          * Change the Sahm Al-Khair rules
-         * @description Admin dashboard, Sahm Al-Khair settings. Applies to the next batch; recorded in the audit log. Until CHR-API-1 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, Sahm Al-Khair settings. Applies to the next batch; recorded in the audit log.
          */
         put: operations["adminUpdateCharitySettings"];
         post?: never;
@@ -8761,7 +8761,7 @@ export interface components {
              * @example story_published
              * @enum {string}
              */
-            action: "story_published" | "rating" | "referral";
+            action: "story_published" | "rating" | "referral" | "charity_contribution";
             /**
              * @description The points it earns; 0 when the admin turned it off.
              * @example 50
@@ -8914,6 +8914,11 @@ export interface components {
              * @example 100
              */
             referralPoints: number;
+            /**
+             * @description Bonus points for each paid Sahm Al-Khair contribution; 0 turns it off.
+             * @example 20
+             */
+            charityContributionPoints: number;
         };
         UpdateLoyaltySettingsDto: {
             /**
@@ -8956,6 +8961,11 @@ export interface components {
              * @example 100
              */
             referralPoints: number;
+            /**
+             * @description Bonus for a paid Sahm Al-Khair contribution, 0 to 100000. Left out: unchanged.
+             * @example 20
+             */
+            charityContributionPoints?: number;
         };
         LoyaltySummaryResponseDto: {
             /**
@@ -9745,6 +9755,11 @@ export interface components {
              * @example 3
              */
             remainingShares: number;
+            /**
+             * @description The most shares one contribution may buy now (an admin setting); the app caps its picker at the smaller of this and `remainingShares`.
+             * @example 7
+             */
+            maxSharesPerContribution: number;
             /**
              * @description The price of one share, in halalas, VAT included.
              * @example 120000
@@ -16276,15 +16291,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
             /** @description Error. code: SERVICE_UNAVAILABLE. */
             503: {
                 headers: {
@@ -16301,7 +16307,7 @@ export interface operations {
             query: {
                 /** @description The first day, Riyadh, `yyyy-MM-dd`. */
                 from: string;
-                /** @description The last day, included, Riyadh, `yyyy-MM-dd`; at most 31 days after `from` (VALIDATION_FAILED `maxRange` on `to`). */
+                /** @description The last day, included, Riyadh, `yyyy-MM-dd`; `from` or later (`minRange`) and at most 31 days after it (`maxRange`), both VALIDATION_FAILED on `to`. */
                 to: string;
                 /** @description Only orders in this status. */
                 status?: "pending_payment" | "new" | "confirmed" | "preparing" | "ready" | "picked_up" | "out_for_delivery" | "delivered" | "collected" | "cancelled" | "delivery_failed" | "returned";
@@ -16361,15 +16367,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -27559,15 +27556,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
             /** @description Error. code: SERVICE_UNAVAILABLE. */
             503: {
                 headers: {
@@ -27629,15 +27617,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -27726,15 +27705,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -27850,15 +27820,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
             /** @description Error. code: SERVICE_UNAVAILABLE. */
             503: {
                 headers: {
@@ -27938,15 +27899,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -28035,15 +27987,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
             /** @description Error. code: SERVICE_UNAVAILABLE. */
             503: {
                 headers: {
@@ -28115,15 +28058,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -28330,15 +28264,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
             /** @description Error. code: SERVICE_UNAVAILABLE. */
             503: {
                 headers: {
@@ -28418,15 +28343,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
             /** @description Error. code: SERVICE_UNAVAILABLE. */
             503: {
                 headers: {
@@ -28485,15 +28401,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -28572,15 +28479,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };

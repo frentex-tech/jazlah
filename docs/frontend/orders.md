@@ -38,7 +38,13 @@ Not in Sprint 3: customer cancellation and admin cancellation/refund (CAN-API-1,
 - **The store:** `vendor { id, name, phone, location, city }`: the customer's "call the store" and directions.
 - **Payment:** `payment { method, status, paymentId, walletHalalas, walletRestoredHalalas, cardLast4 }`; `expiresAt` is reserved for the deferred payment-expiry task and is null in the COD-only API.
 - **The customer:** `customer { id, name, phone }`; the phone is in full for admins and masked for the vendor.
+- **The courier:** `courier { name, phone }`, the manual courier assigned to the delivery's shipment (`POST /v1/admin/shipments/{id}/assign` or `POST /v1/vendor/shipments/{id}/assign`); null until one is assigned, and for pickup. Filled on the order detail (`GET …/orders/{id}` of every app); the answers of order actions (transition, reschedule…) carry null, so read the detail again after one.
 - **History:** `history [{ from, to, actorType, note, at }]`, oldest first. `refunds` is empty until Sprint 4.
+
+## Admin board and export (ADM-DSH-2, #114)
+
+- **Board:** `GET /v1/admin/orders/board?date=2026-12-20[&vendorId=…]` (`adminGetOrderBoard`): every order due on that fulfilment day (Riyadh), every store or one, in a column per status in the order of the status list above, empty columns included; each column oldest first, rows as `OrderSummaryResponseDto`. Not paged: one day's orders.
+- **Export:** `GET /v1/admin/orders/export?from=…&to=…[&status=…][&vendorId=…]` (`adminExportOrders`): the orders placed on those Riyadh days (both included, at most 31: `VALIDATION_FAILED`, `maxRange` or `minRange` on `to`), oldest first, as `{ fileName, content }`. Save `content` as-is under `fileName` (`text/csv`): it starts with a UTF-8 BOM so Excel shows Arabic, has a header row (`number,placedAt,status,vendor,customerName,customerPhone,orderType,fulfilment,fulfilmentDate,paymentMethod,items,totalHalalas`) and CRLF line ends. Times are Riyadh `yyyy-MM-dd HH:mm`, amounts halalas, the store its Arabic name; a cell starting with `=`, `+`, `-` or `@` (phones included) is prefixed with `'` so a spreadsheet shows it as text.
 
 ## Realtime order notifications (#362)
 

@@ -7213,7 +7213,7 @@
     },
     "/v1/admin/orders/board": {
       "get": {
-        "description": "Admin dashboard, /admin/orders/board: one day’s orders in status columns. Until ADM-DSH-2 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, /admin/orders/board: every order due on a fulfilment day (Riyadh), of every store or one, in a column per status (empty ones too), oldest first.",
         "operationId": "adminGetOrderBoard",
         "parameters": [
           {
@@ -7300,16 +7300,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -7334,7 +7324,7 @@
     },
     "/v1/admin/orders/export": {
       "get": {
-        "description": "Admin dashboard, orders «تصدير»: the orders placed in the days, as CSV text to save. Until ADM-DSH-2 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, orders «تصدير»: the orders placed in the Riyadh days (at most 31), oldest first, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row, CRLF line ends; a cell starting with `=`, `+`, `-` or `@` is prefixed with `'`.",
         "operationId": "adminExportOrders",
         "parameters": [
           {
@@ -7352,7 +7342,7 @@
             "name": "to",
             "required": true,
             "in": "query",
-            "description": "The last day, included, Riyadh, `yyyy-MM-dd`; at most 31 days after `from` (VALIDATION_FAILED `maxRange` on `to`).",
+            "description": "The last day, included, Riyadh, `yyyy-MM-dd`; `from` or later (`minRange`) and at most 31 days after it (`maxRange`), both VALIDATION_FAILED on `to`.",
             "schema": {
               "format": "date",
               "example": "2026-12-31",
@@ -7448,16 +7438,6 @@
           },
           "500": {
             "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -22027,7 +22007,7 @@
     },
     "/v1/public/charity/sacrifices": {
       "get": {
-        "description": "Customer app, «سهم الخير» and «اختيار السهم»: `status=open` is what can be bought now, with the shares left. Refused with FEATURE_DISABLED while the `charity` flag is off. Until CHR-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Customer app, «سهم الخير» and «اختيار السهم»: `status=open` is what can be bought now, with the shares left. Refused with FEATURE_DISABLED while the `charity` flag is off.",
         "operationId": "publicListCharitySacrifices",
         "parameters": [
           {
@@ -22120,16 +22100,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -22150,7 +22120,7 @@
     },
     "/v1/public/charity/sacrifices/{id}": {
       "get": {
-        "description": "Customer app: one sacrifice with its shares left and, once executed, its proof. NOT_FOUND for an unknown id. Refused with FEATURE_DISABLED while the `charity` flag is off. Until CHR-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Customer app: one sacrifice with its shares left and, once executed, its proof. NOT_FOUND for an unknown id. Refused with FEATURE_DISABLED while the `charity` flag is off.",
         "operationId": "publicGetCharitySacrifice",
         "parameters": [
           {
@@ -22216,16 +22186,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -22246,7 +22206,7 @@
     },
     "/v1/customer/charity/contributions": {
       "post": {
-        "description": "Customer app, «النيّة والإهداء» → pay. Holds the shares for 15 minutes while the payment runs; a declined or timed-out payment gives them back. The last shares are never sold twice: CHARITY_SHARES_UNAVAILABLE (`details.remainingShares`) when fewer remain than asked or the sacrifice is no longer open. A retry with the same `Idempotency-Key` answers the first result. Refused with FEATURE_DISABLED while the `charity` flag is off. Until CHR-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Customer app, «النيّة والإهداء» → pay. Holds the shares for 15 minutes while the payment runs; a declined or timed-out payment gives them back. The last shares are never sold twice: CHARITY_SHARES_UNAVAILABLE (`details.remainingShares`) when fewer remain than asked or the sacrifice is no longer open. A retry with the same `Idempotency-Key` answers the first result. Refused with FEATURE_DISABLED while the `charity` flag is off.",
         "operationId": "customerCreateCharityContribution",
         "parameters": [
           {
@@ -22362,16 +22322,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -22394,7 +22344,7 @@
         ]
       },
       "get": {
-        "description": "Customer app, «صدقاتي والتوثيق»: newest first, each with its sacrifice and proof. Refused with FEATURE_DISABLED while the `charity` flag is off. Until CHR-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Customer app, «صدقاتي والتوثيق»: newest first, each with its sacrifice and proof. Refused with FEATURE_DISABLED while the `charity` flag is off.",
         "operationId": "customerListCharityContributions",
         "parameters": [
           {
@@ -22492,16 +22442,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -22526,7 +22466,7 @@
     },
     "/v1/customer/charity/contributions/{id}": {
       "get": {
-        "description": "Customer app, «تمت المساهمة» (poll after the payment page closes) and the contribution detail. NOT_FOUND for an unknown id or another customer’s. Refused with FEATURE_DISABLED while the `charity` flag is off. Until CHR-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Customer app, «تمت المساهمة» (poll after the payment page closes) and the contribution detail. NOT_FOUND for an unknown id or another customer’s. Refused with FEATURE_DISABLED while the `charity` flag is off.",
         "operationId": "customerGetCharityContribution",
         "parameters": [
           {
@@ -22612,16 +22552,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -22646,7 +22576,7 @@
     },
     "/v1/admin/charity/sacrifices": {
       "get": {
-        "description": "Admin dashboard, «دفعات سهم الخير»: newest first; `status=full` is the queue to execute. Until CHR-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, «دفعات سهم الخير»: newest first; `status=full` is the queue to execute.",
         "operationId": "adminListCharitySacrifices",
         "parameters": [
           {
@@ -22749,16 +22679,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -22781,7 +22701,7 @@
         ]
       },
       "post": {
-        "description": "Admin dashboard, «دفعات سهم الخير»: opens a sacrifice by hand (another may be open at the same time). Audited. Until CHR-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, «دفعات سهم الخير»: opens a sacrifice by hand (another may be open at the same time). Audited.",
         "operationId": "adminCreateCharitySacrifice",
         "parameters": [],
         "requestBody": {
@@ -22855,16 +22775,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -22889,7 +22799,7 @@
     },
     "/v1/admin/charity/sacrifices/{id}/execute": {
       "post": {
-        "description": "Admin dashboard, «رفع توثيق الدفعة»: records the slaughter with its photos and videos and notifies every contributor (push and inbox, FR-CHR-02). Only a `full` sacrifice: CHARITY_SACRIFICE_NOT_FULL otherwise. Audited. NOT_FOUND for an unknown id. Until CHR-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, «رفع توثيق الدفعة»: records the slaughter with its photos and videos and notifies every contributor (push and inbox, FR-CHR-02). Only a `full` sacrifice: CHARITY_SACRIFICE_NOT_FULL otherwise. Audited. NOT_FOUND for an unknown id. Until execution lands: NOT_IMPLEMENTED.",
         "operationId": "adminExecuteCharitySacrifice",
         "parameters": [
           {
@@ -23029,7 +22939,7 @@
     },
     "/v1/admin/charity/sacrifices/{id}/contributions": {
       "get": {
-        "description": "Admin dashboard, batch detail: who bought which shares, with their intentions, newest first. NOT_FOUND for an unknown id. Until CHR-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, batch detail: who bought which shares, with their intentions, newest first. NOT_FOUND for an unknown id.",
         "operationId": "adminListCharitySacrificeContributions",
         "parameters": [
           {
@@ -23138,16 +23048,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -23172,7 +23072,7 @@
     },
     "/v1/admin/charity/report": {
       "get": {
-        "description": "Admin dashboard, «دفعات سهم الخير» totals (FR-CHR-03): contributions and executions in a period. Until CHR-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, «دفعات سهم الخير» totals (FR-CHR-03): contributions and executions in a period.",
         "operationId": "adminGetCharityReport",
         "parameters": [
           {
@@ -23259,16 +23159,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -23293,7 +23183,7 @@
     },
     "/v1/admin/charity/settings": {
       "get": {
-        "description": "Admin dashboard, Sahm Al-Khair settings (FR-ADM-13). Until CHR-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, Sahm Al-Khair settings (FR-ADM-13).",
         "operationId": "adminGetCharitySettings",
         "parameters": [],
         "responses": {
@@ -23347,16 +23237,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -23379,7 +23259,7 @@
         ]
       },
       "put": {
-        "description": "Admin dashboard, Sahm Al-Khair settings. Applies to the next batch; recorded in the audit log. Until CHR-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, Sahm Al-Khair settings. Applies to the next batch; recorded in the audit log.",
         "operationId": "adminUpdateCharitySettings",
         "parameters": [],
         "requestBody": {
@@ -23445,16 +23325,6 @@
           },
           "500": {
             "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -34628,7 +34498,8 @@
             "enum": [
               "story_published",
               "rating",
-              "referral"
+              "referral",
+              "charity_contribution"
             ],
             "example": "story_published",
             "description": "The action."
@@ -34852,6 +34723,11 @@
             "type": "integer",
             "example": 100,
             "description": "Bonus points to the inviter when a referred friend’s first order is delivered; 0 turns it off."
+          },
+          "charityContributionPoints": {
+            "type": "integer",
+            "example": 20,
+            "description": "Bonus points for each paid Sahm Al-Khair contribution; 0 turns it off."
           }
         },
         "required": [
@@ -34862,7 +34738,8 @@
           "expiryDays",
           "storyPublishedPoints",
           "ratingPoints",
-          "referralPoints"
+          "referralPoints",
+          "charityContributionPoints"
         ]
       },
       "UpdateLoyaltySettingsDto": {
@@ -34923,6 +34800,13 @@
             "maximum": 100000,
             "example": 100,
             "description": "Bonus for a referral, 0 to 100000."
+          },
+          "charityContributionPoints": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000,
+            "example": 20,
+            "description": "Bonus for a paid Sahm Al-Khair contribution, 0 to 100000. Left out: unchanged."
           }
         },
         "required": [
@@ -36297,6 +36181,11 @@
             "example": 3,
             "description": "Shares still available to buy (FR-CHR-01). Shares held by a payment in progress are not available."
           },
+          "maxSharesPerContribution": {
+            "type": "integer",
+            "example": 7,
+            "description": "The most shares one contribution may buy now (an admin setting); the app caps its picker at the smaller of this and `remainingShares`."
+          },
           "priceHalalasPerShare": {
             "type": "integer",
             "example": 120000,
@@ -36330,6 +36219,7 @@
           "status",
           "totalShares",
           "remainingShares",
+          "maxSharesPerContribution",
           "priceHalalasPerShare",
           "executedAt",
           "proof",

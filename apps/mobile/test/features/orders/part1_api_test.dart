@@ -6,6 +6,7 @@ import 'package:jazlah/features/checkout/data/api_order_repository.dart';
 import 'package:jazlah/features/complaints/data/complaints_repository.dart';
 import 'package:jazlah/features/complaints/domain/complaint.dart';
 import 'package:jazlah/features/orders/data/cancellation_repository.dart';
+import 'package:jazlah/features/payment/domain/payment_method.dart';
 
 import '../../helpers/fake_api.dart';
 
@@ -114,5 +115,25 @@ void main() {
     // Photos wait for the `complaint.photo` upload purpose.
     expect(jsonBody(post), {'type': 'product_quality', 'description': 'اللحم غير طازج', 'mediaIds': <Object?>[]});
     expect(post.headers['Idempotency-Key'], 'k2');
+  });
+
+  test('placing with points sends pointsToRedeem and maps the points discount (#524)', () async {
+    final http = FakeHttp(
+      (_) => HttpAnswer(201, {
+        'order': orderJson('o1')..['pointsDiscountHalalas'] = 2000,
+        'payment': paymentJson('p1'),
+      }),
+    );
+    final repo = ApiOrderRepository(api(http));
+    final placed = await repo.place(idempotencyKey: 'k3', paymentMethod: PaymentMethodCode.mada, pointsToRedeem: 2000);
+    expect(jsonBody(http.to('/v1/customer/orders').single)['pointsToRedeem'], 2000);
+    expect(placed.order.pointsDiscount, 2000);
+
+    await repo.place(idempotencyKey: 'k4', paymentMethod: PaymentMethodCode.mada);
+    expect(
+      jsonBody(http.to('/v1/customer/orders').last).containsKey('pointsToRedeem'),
+      isFalse,
+      reason: 'none: left out',
+    );
   });
 }

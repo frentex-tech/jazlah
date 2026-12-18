@@ -28,18 +28,23 @@ class ApiOrderRepository implements OrderRepository, OrdersRepository, Cancellat
   }
 
   @override
-  Future<PlacedOrder> place({required String idempotencyKey, required String paymentMethod, int walletAmount = 0}) =>
-      _call(() async {
-        final res = (await _api.getCustomerCheckoutApi().customerPlaceOrder(
-          idempotencyKey: idempotencyKey,
-          placeOrderDto: PlaceOrderDto(
-            paymentMethod: paymentMethodFrom(paymentMethod),
-            // With wallet only the whole total is taken: the part is left out.
-            walletAmountHalalas: walletAmount > 0 && paymentMethod != PaymentMethodCode.wallet ? walletAmount : null,
-          ),
-        )).data!;
-        return placedFrom(res);
-      });
+  Future<PlacedOrder> place({
+    required String idempotencyKey,
+    required String paymentMethod,
+    int walletAmount = 0,
+    int pointsToRedeem = 0,
+  }) => _call(() async {
+    final res = (await _api.getCustomerCheckoutApi().customerPlaceOrder(
+      idempotencyKey: idempotencyKey,
+      placeOrderDto: PlaceOrderDto(
+        paymentMethod: paymentMethodFrom(paymentMethod),
+        // With wallet only the whole total is taken: the part is left out.
+        walletAmountHalalas: walletAmount > 0 && paymentMethod != PaymentMethodCode.wallet ? walletAmount : null,
+        pointsToRedeem: pointsToRedeem > 0 ? pointsToRedeem : null,
+      ),
+    )).data!;
+    return placedFrom(res);
+  });
 
   @override
   Future<List<Order>> list({OrderScope? scope}) => _call(() async {
@@ -177,6 +182,7 @@ Order orderFrom(OrderResponseDto o) {
     window: window == null ? null : TimeWindow(window.start, window.end),
     subtotal: o.subtotalHalalas,
     discount: o.discountHalalas,
+    pointsDiscount: o.pointsDiscountHalalas,
     deliveryFee: o.deliveryFeeHalalas,
     total: o.totalHalalas,
     vatAmount: o.vatHalalas,

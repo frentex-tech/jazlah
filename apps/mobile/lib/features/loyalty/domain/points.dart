@@ -23,6 +23,9 @@ class PointsSummary {
     required this.expiringPoints,
     required this.pointsPerRiyal,
     required this.bonuses,
+    this.halalasPerPoint = 1,
+    this.minimumRedeemPoints = 0,
+    this.maxRedeemPercent = 0,
     this.expiringAt,
     this.tier,
   });
@@ -40,6 +43,21 @@ class PointsSummary {
   /// Action code (`story_published`, `rating`, `referral`…) → points; 0 when the admin turned it off.
   final Map<String, int> bonuses;
   final PointsTier? tier;
+
+  /// What one point is worth at checkout, the fewest points an order may take, and the most of its items (after
+  /// the coupon, never the delivery fee) points may pay, in percent.
+  final int halalasPerPoint;
+  final int minimumRedeemPoints;
+  final int maxRedeemPercent;
+
+  /// The points an order with [items] halalas of items after the coupon may take now (the most the rules allow);
+  /// null when that is under the minimum.
+  int? redeemable(int items) {
+    if (halalasPerPoint <= 0) return null;
+    final cap = items * maxRedeemPercent ~/ 100 ~/ halalasPerPoint;
+    final n = balance < cap ? balance : cap;
+    return n > 0 && n >= minimumRedeemPoints ? n : null;
+  }
 }
 
 /// One movement of the balance.

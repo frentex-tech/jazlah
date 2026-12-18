@@ -13,6 +13,10 @@ export type NewSacrifice = Schemas['CreateCharitySacrificeDto'];
 export type Contribution = Schemas['AdminCharityContributionResponseDto'];
 export type ContributionPage = Schemas['AdminCharityContributionPageResponseDto'];
 export type Report = Schemas['CharityReportResponseDto'];
+export type CharitySettings = Schemas['CharitySettingsResponseDto'];
+
+/** UpdateCharitySettingsDto's number bounds. */
+export const SETTINGS = { nextTotalShares: [1, 100], nextPriceHalalasPerShare: [100, 10_000_000], maxSharesPerContribution: [1, 50] } as const;
 
 /** The contract's bounds (CreateCharitySacrificeDto, ExecuteCharitySacrificeDto). */
 export const SHARES = { min: 1, max: 100 } as const;

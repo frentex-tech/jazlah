@@ -57,4 +57,10 @@ export interface OrderRepository {
 
   /** One page of the orders matching `filter`, newest first (keyset: createdAt, then id). */
   list(filter: OrderListFilter, page: PageRequest): Promise<Page<OrderSummary>>;
+
+  /**
+   * Every order matching `filter`, oldest first (createdAt, then id), unpaged: for the
+   * admin board (one fulfilment day) and the CSV export (at most 31 days).
+   */
+  listOldestFirst(filter: OrderListFilter): Promise<OrderSummary[]>;
 }

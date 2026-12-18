@@ -1489,5 +1489,10 @@
   "charityEarned": "كسبت {count} نقطة",
   "@charityEarned": {"placeholders": {"count": {"type": "int"}}},
   "pointsCharity": "ساهم في سهم الخير",
-  "pointsCharityBody": "لكل سهم"
+  "pointsCharityBody": "لكل سهم",
+  "cartPointsDiscount": "خصم النقاط",
+  "reviewUsePoints": "استخدم {count} نقطة · خصم {value}",
+  "@reviewUsePoints": {"placeholders": {"count": {"type": "int"}, "value": {"type": "String"}}},
+  "reviewPointsBalance": "رصيدك {count} نقطة",
+  "@reviewPointsBalance": {"placeholders": {"count": {"type": "int"}}}
 }

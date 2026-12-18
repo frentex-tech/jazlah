@@ -36,6 +36,8 @@ const _$PointsBonusActionResponseDtoActionEnumEnumMap = {
   PointsBonusActionResponseDtoActionEnum.storyPublished: 'story_published',
   PointsBonusActionResponseDtoActionEnum.rating: 'rating',
   PointsBonusActionResponseDtoActionEnum.referral: 'referral',
+  PointsBonusActionResponseDtoActionEnum.charityContribution:
+      'charity_contribution',
   PointsBonusActionResponseDtoActionEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
 };

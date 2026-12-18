@@ -64,7 +64,6 @@ describe('Part 1 contract (e2e)', () => {
   ];
   const codeOf = (body: unknown) => (body as ErrorResponseBody).code;
 
-  const D = '2026-12-01';
   const valid = { reason: 'changed_mind', refundTo: 'wallet' };
   const adminCancel = { reason: 'العميل طلب الإلغاء', refundTo: 'wallet' };
   const KEY = '3c1f8e2a-5b7d-4c9e-a1f0-6d2b8c4e7a90';
@@ -150,20 +149,6 @@ describe('Part 1 contract (e2e)', () => {
       `/v1/admin/orders/${ID}/cancel`,
       adminCancel,
       'CAN-API-1',
-    ],
-    [
-      'admin',
-      'get',
-      `/v1/admin/orders/board?date=${D}`,
-      undefined,
-      'ADM-DSH-2',
-    ],
-    [
-      'admin',
-      'get',
-      `/v1/admin/orders/export?from=${D}&to=${D}`,
-      undefined,
-      'ADM-DSH-2',
     ],
     ['admin', 'get', '/v1/admin/staff', undefined, 'ADM-API-1'],
     [

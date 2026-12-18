@@ -17,13 +17,15 @@ export class PrismaPaymentRepository implements PaymentRepository {
     payment: Pick<
       PaymentAttempt,
       'orderId' | 'provider' | 'method' | 'amount' | 'createdAt' | 'webLocale'
-    >,
+    > &
+      Partial<Pick<PaymentAttempt, 'charityContributionId'>>,
     idempotencyKey: string,
   ): Promise<PaymentAttempt> {
     const row = await this.query(() =>
       this.db.client.payment.create({
         data: {
           orderId: payment.orderId,
+          charityContributionId: payment.charityContributionId ?? null,
           provider: payment.provider,
           webLocale: payment.webLocale ?? null,
           method: payment.method,
@@ -48,6 +50,18 @@ export class PrismaPaymentRepository implements PaymentRepository {
     const row = await this.query(() =>
       this.db.client.payment.findFirst({
         where: { orderId },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      }),
+    );
+    return row === null ? null : toPaymentAttempt(row);
+  }
+
+  async latestOfCharityContribution(
+    contributionId: string,
+  ): Promise<PaymentAttempt | null> {
+    const row = await this.query(() =>
+      this.db.client.payment.findFirst({
+        where: { charityContributionId: contributionId },
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       }),
     );

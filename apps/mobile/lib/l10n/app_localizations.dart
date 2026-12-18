@@ -5185,6 +5185,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لكل سهم'**
   String get pointsCharityBody;
+
+  /// No description provided for @cartPointsDiscount.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم النقاط'**
+  String get cartPointsDiscount;
+
+  /// No description provided for @reviewUsePoints.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدم {count} نقطة · خصم {value}'**
+  String reviewUsePoints(int count, String value);
+
+  /// No description provided for @reviewPointsBalance.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيدك {count} نقطة'**
+  String reviewPointsBalance(int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

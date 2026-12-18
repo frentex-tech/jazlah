@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ANIMALS, PRICE, PROOF_MAX, PROOF_TYPES, SACRIFICE_STATUSES, SHARES } from './types';
+import { ANIMALS, PRICE, PROOF_MAX, PROOF_TYPES, SACRIFICE_STATUSES, SETTINGS, SHARES } from './types';
 
 // The bodies and queries the charity routes accept (route files may export only their handlers).
 export const SacrificeQuerySchema = z.object({ status: z.enum(SACRIFICE_STATUSES).optional(), cursor: z.string().max(200).optional() });
@@ -15,4 +15,11 @@ export const ProofUploadSchema = z.object({
   purpose: z.literal('charity.proof'),
   contentType: z.enum(PROOF_TYPES),
   fileName: z.string().max(255).optional(),
+});
+export const CharitySettingsSchema = z.object({
+  autoOpenNext: z.boolean(),
+  nextAnimal: z.enum(ANIMALS),
+  nextTotalShares: z.int().min(SETTINGS.nextTotalShares[0]).max(SETTINGS.nextTotalShares[1]),
+  nextPriceHalalasPerShare: z.int().min(SETTINGS.nextPriceHalalasPerShare[0]).max(SETTINGS.nextPriceHalalasPerShare[1]),
+  maxSharesPerContribution: z.int().min(SETTINGS.maxSharesPerContribution[0]).max(SETTINGS.maxSharesPerContribution[1]),
 });

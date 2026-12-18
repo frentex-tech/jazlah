@@ -885,5 +885,10 @@
   "charityEarned": "You earned {count} points",
   "@charityEarned": {"placeholders": {"count": {"type": "int"}}},
   "pointsCharity": "Give to Sahm Al-Khair",
-  "pointsCharityBody": "Per share"
+  "pointsCharityBody": "Per share",
+  "cartPointsDiscount": "Points discount",
+  "reviewUsePoints": "Use {count} points · {value} off",
+  "@reviewUsePoints": {"placeholders": {"count": {"type": "int"}, "value": {"type": "String"}}},
+  "reviewPointsBalance": "You have {count} points",
+  "@reviewPointsBalance": {"placeholders": {"count": {"type": "int"}}}
 }
