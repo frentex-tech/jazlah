@@ -6,6 +6,7 @@ import 'package:jazlah/features/auth/presentation/session_controller.dart';
 import 'package:jazlah/features/checkout/data/order_repository.dart';
 import 'package:jazlah/features/checkout/domain/order.dart';
 import 'package:jazlah/features/checkout/presentation/checkout_providers.dart';
+import 'package:jazlah/features/orders/data/cancellation_repository.dart';
 import 'package:jazlah/features/orders/data/order_socket.dart';
 import 'package:jazlah/features/orders/data/orders_repository.dart';
 
@@ -47,3 +48,15 @@ final FutureProviderFamily<OrderDetail, String> orderDetailProvider = FutureProv
     .family<OrderDetail, String>((ref, id) {
       return ref.watch(ordersRepositoryProvider).detail(id);
     }, retry: (_, _) => null);
+
+/// Customer cancellation (CAN-API-1): the mock order server's in mock builds; pending on the API until its contract.
+final cancellationRepositoryProvider = Provider<CancellationRepository>((ref) {
+  final orders = ref.watch(orderRepositoryProvider);
+  return orders is MockOrderRepository ? orders : const PendingCancellationRepository();
+});
+
+final FutureProviderFamily<CancelQuote, String> cancelQuoteProvider = FutureProvider.autoDispose
+    .family<CancelQuote, String>(
+      (ref, id) => ref.watch(cancellationRepositoryProvider).quote(id),
+      retry: (_, _) => null,
+    );

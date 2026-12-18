@@ -383,6 +383,11 @@ export const envSchema = z
         })
         .optional(),
     ),
+    // Sentry error reporting (src/infra/error-reporting/). Unset or empty: off.
+    SENTRY_DSN: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.url({ protocol: /^https$/u }).optional(),
+    ),
     PAYMENTS_PUBLIC_BASE_URL: z.preprocess(
       (value) => (value === '' ? undefined : value),
       z.url({ protocol: /^https?$/u }).optional(),

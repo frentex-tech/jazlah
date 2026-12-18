@@ -21,6 +21,7 @@ async function setUp(status: OrderStatus, now: Date) {
   let payment: PaymentAttempt = {
     id: '7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b',
     orderId: order.id,
+    charityContributionId: null,
     provider: 'fake',
     method: 'card',
     amount: Money.of(1999),

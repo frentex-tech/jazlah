@@ -1,0 +1,34 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'update_feature_flags_dto.dart';
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+UpdateFeatureFlagsDto _$UpdateFeatureFlagsDtoFromJson(
+  Map<String, dynamic> json,
+) => $checkedCreate('UpdateFeatureFlagsDto', json, ($checkedConvert) {
+  final val = UpdateFeatureFlagsDto(
+    wallet: $checkedConvert('wallet', (v) => v as bool?),
+    complaints: $checkedConvert('complaints', (v) => v as bool?),
+    charity: $checkedConvert('charity', (v) => v as bool?),
+    loyalty: $checkedConvert('loyalty', (v) => v as bool?),
+    campaigns: $checkedConvert('campaigns', (v) => v as bool?),
+    staffRoles: $checkedConvert('staffRoles', (v) => v as bool?),
+    vendorStories: $checkedConvert('vendorStories', (v) => v as bool?),
+  );
+  return val;
+});
+
+Map<String, dynamic> _$UpdateFeatureFlagsDtoToJson(
+  UpdateFeatureFlagsDto instance,
+) => <String, dynamic>{
+  'wallet': ?instance.wallet,
+  'complaints': ?instance.complaints,
+  'charity': ?instance.charity,
+  'loyalty': ?instance.loyalty,
+  'campaigns': ?instance.campaigns,
+  'staffRoles': ?instance.staffRoles,
+  'vendorStories': ?instance.vendorStories,
+};

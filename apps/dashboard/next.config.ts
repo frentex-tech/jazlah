@@ -1,6 +1,7 @@
 import type { NextConfig } from 'next';
 import { PHASE_PRODUCTION_BUILD } from 'next/constants';
 import createNextIntlPlugin from 'next-intl/plugin';
+import { sentryOrigin } from './src/lib/sentry';
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
@@ -15,6 +16,8 @@ const origin = (o: string) => {
     throw new Error(`MEDIA_ORIGINS: "${o}" is not an origin such as https://cdn.example.com (space-separated list).`);
   }
 };
+// Sentry's ingest host, only when NEXT_PUBLIC_SENTRY_DSN is built in (src/lib/sentry.ts).
+const sentry = sentryOrigin(process.env.NEXT_PUBLIC_SENTRY_DSN);
 const media = (process.env.MEDIA_ORIGINS ?? '').split(/\s+/).filter(Boolean).map(origin).join(' ');
 // A test build (the Playwright mock suite only): mocks allowed, uploads on the mock storage of our own origin. Inlined
 // into the bundles (`env` below), so it is fixed when the image is built and no runtime variable can change it.
@@ -29,7 +32,7 @@ const csp = [
   `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${tiles} ${media}`.trim(),
-  `connect-src 'self' ${tiles} ${media}${dev ? ' ws:' : ''}`.replace(/\s+/g, ' '),
+  `connect-src 'self' ${tiles} ${media} ${sentry}${dev ? ' ws:' : ''}`.replace(/\s+/g, ' '),
   "font-src 'self'",
   "worker-src 'self' blob:",
   "object-src 'none'",

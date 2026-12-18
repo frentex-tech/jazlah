@@ -7,6 +7,7 @@ import { appConfig } from '@config/app.config';
 import type { AppConfig } from '@config/app-config.type';
 import { EnvValidationError } from '@config/env-validation.error';
 import { loadEnv } from '@config/load-env';
+import { initErrorReporting } from '@infra/error-reporting/init-error-reporting';
 import { shutdownOnSignals } from '@infra/shutdown/shutdown-on-signals';
 import { configureHttpApp } from '@infra/http/configure-http-app';
 import { AppModule } from './app.module';
@@ -16,7 +17,8 @@ async function bootstrap(): Promise<void> {
   // cleanly, by the handler below. ConfigModule has begun loading `.env` files when
   // AppModule was imported; wait for it to finish first.
   await ConfigModule.envVariablesLoaded;
-  loadEnv();
+  // Sentry only when SENTRY_DSN is set; errors reach it from the logger.
+  initErrorReporting(loadEnv());
 
   // abortOnError: false makes any other startup failure reject here instead of
   // aborting the process, so the handler below can print it and exit with code 1.

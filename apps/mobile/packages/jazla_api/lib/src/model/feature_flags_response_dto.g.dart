@@ -1,0 +1,46 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'feature_flags_response_dto.dart';
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+FeatureFlagsResponseDto _$FeatureFlagsResponseDtoFromJson(
+  Map<String, dynamic> json,
+) => $checkedCreate('FeatureFlagsResponseDto', json, ($checkedConvert) {
+  $checkKeys(
+    json,
+    requiredKeys: const [
+      'wallet',
+      'complaints',
+      'charity',
+      'loyalty',
+      'campaigns',
+      'staffRoles',
+      'vendorStories',
+    ],
+  );
+  final val = FeatureFlagsResponseDto(
+    wallet: $checkedConvert('wallet', (v) => v as bool),
+    complaints: $checkedConvert('complaints', (v) => v as bool),
+    charity: $checkedConvert('charity', (v) => v as bool),
+    loyalty: $checkedConvert('loyalty', (v) => v as bool),
+    campaigns: $checkedConvert('campaigns', (v) => v as bool),
+    staffRoles: $checkedConvert('staffRoles', (v) => v as bool),
+    vendorStories: $checkedConvert('vendorStories', (v) => v as bool),
+  );
+  return val;
+});
+
+Map<String, dynamic> _$FeatureFlagsResponseDtoToJson(
+  FeatureFlagsResponseDto instance,
+) => <String, dynamic>{
+  'wallet': instance.wallet,
+  'complaints': instance.complaints,
+  'charity': instance.charity,
+  'loyalty': instance.loyalty,
+  'campaigns': instance.campaigns,
+  'staffRoles': instance.staffRoles,
+  'vendorStories': instance.vendorStories,
+};

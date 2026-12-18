@@ -141,6 +141,7 @@ lib/src/model/error_code.dart
 lib/src/model/error_response_dto.dart
 lib/src/model/error_response_dto_details.dart
 lib/src/model/execute_charity_sacrifice_dto.dart
+lib/src/model/feature_flags_response_dto.dart
 lib/src/model/field_error_dto.dart
 lib/src/model/freshness_media_response_dto.dart
 lib/src/model/freshness_response_dto.dart
@@ -266,6 +267,7 @@ lib/src/model/update_coupon_dto.dart
 lib/src/model/update_coverage_zone_dto.dart
 lib/src/model/update_customer_address_dto.dart
 lib/src/model/update_customer_profile_dto.dart
+lib/src/model/update_feature_flags_dto.dart
 lib/src/model/update_loyalty_settings_dto.dart
 lib/src/model/update_operations_settings_dto.dart
 lib/src/model/update_reference_item_dto.dart

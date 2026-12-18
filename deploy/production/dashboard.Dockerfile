@@ -13,6 +13,9 @@ COPY apps/dashboard/ ./
 # Fixed at build time (CSP): the storage origin uploads POST to and media loads from.
 ARG MEDIA_ORIGINS
 ENV MEDIA_ORIGINS=${MEDIA_ORIGINS} NODE_ENV=production
+# Sentry, also fixed at build time (CSP and bundles). Empty: off.
+ARG NEXT_PUBLIC_SENTRY_DSN=
+ENV NEXT_PUBLIC_SENTRY_DSN=${NEXT_PUBLIC_SENTRY_DSN}
 # No prune: next start loads next.config.ts, which needs typescript (a dev dependency).
 RUN sh scripts/deploy-guard.sh && pnpm build
 

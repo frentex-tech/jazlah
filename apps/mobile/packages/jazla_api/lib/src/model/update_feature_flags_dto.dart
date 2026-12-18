@@ -1,0 +1,159 @@
+//
+// AUTO-GENERATED FILE, DO NOT MODIFY!
+//
+
+// ignore_for_file: unused_element
+import 'package:json_annotation/json_annotation.dart';
+
+part 'update_feature_flags_dto.g.dart';
+
+
+@JsonSerializable(
+  checked: true,
+  createToJson: true,
+  disallowUnrecognizedKeys: false,
+  explicitToJson: true,
+)
+class UpdateFeatureFlagsDto {
+  /// Returns a new [UpdateFeatureFlagsDto] instance.
+  UpdateFeatureFlagsDto({
+
+     this.wallet,
+
+     this.complaints,
+
+     this.charity,
+
+     this.loyalty,
+
+     this.campaigns,
+
+     this.staffRoles,
+
+     this.vendorStories,
+  });
+
+      /// The customer wallet: balance, history, paying with it (WAL-API-1).
+  @JsonKey(
+    
+    name: r'wallet',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final bool? wallet;
+
+
+
+      /// Cancelling, refunds and complaints (CAN-API-1).
+  @JsonKey(
+    
+    name: r'complaints',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final bool? complaints;
+
+
+
+      /// Sahm Al-Khair, giving through Jazlah.
+  @JsonKey(
+    
+    name: r'charity',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final bool? charity;
+
+
+
+      /// Loyalty points.
+  @JsonKey(
+    
+    name: r'loyalty',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final bool? loyalty;
+
+
+
+      /// Marketing push campaigns (NOT-API-1).
+  @JsonKey(
+    
+    name: r'campaigns',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final bool? campaigns;
+
+
+
+      /// The dashboard’s staff, roles and audit log pages (ADM-API-1). Off hides the pages only: permission checks apply either way.
+  @JsonKey(
+    
+    name: r'staffRoles',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final bool? staffRoles;
+
+
+
+      /// Vendor stories (a later part).
+  @JsonKey(
+    
+    name: r'vendorStories',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final bool? vendorStories;
+
+
+
+
+
+    @override
+    bool operator ==(Object other) => identical(this, other) || other is UpdateFeatureFlagsDto &&
+      other.wallet == wallet &&
+      other.complaints == complaints &&
+      other.charity == charity &&
+      other.loyalty == loyalty &&
+      other.campaigns == campaigns &&
+      other.staffRoles == staffRoles &&
+      other.vendorStories == vendorStories;
+
+    @override
+    int get hashCode =>
+        wallet.hashCode +
+        complaints.hashCode +
+        charity.hashCode +
+        loyalty.hashCode +
+        campaigns.hashCode +
+        staffRoles.hashCode +
+        vendorStories.hashCode;
+
+  factory UpdateFeatureFlagsDto.fromJson(Map<String, dynamic> json) => _$UpdateFeatureFlagsDtoFromJson(json);
+
+  Map<String, dynamic> toJson() => _$UpdateFeatureFlagsDtoToJson(this);
+
+  @override
+  String toString() {
+    return toJson().toString();
+  }
+
+}
+

@@ -111,8 +111,10 @@ Class | Method | HTTP request | Description
 [*AdminLoyaltyApi*](doc/AdminLoyaltyApi.md) | [**adminUpdateLoyaltySettings**](doc/AdminLoyaltyApi.md#adminupdateloyaltysettings) | **PUT** /v1/admin/loyalty/settings | Change the loyalty rules
 [*AdminMediaApi*](doc/AdminMediaApi.md) | [**adminConfirmMediaUpload**](doc/AdminMediaApi.md#adminconfirmmediaupload) | **POST** /v1/admin/media/{id}/confirm | Confirm an uploaded file
 [*AdminMediaApi*](doc/AdminMediaApi.md) | [**adminRequestMediaUpload**](doc/AdminMediaApi.md#adminrequestmediaupload) | **POST** /v1/admin/media/uploads | Get a ticket to upload one file
+[*AdminOperationsSettingsApi*](doc/AdminOperationsSettingsApi.md) | [**adminGetFeatureFlags**](doc/AdminOperationsSettingsApi.md#admingetfeatureflags) | **GET** /v1/admin/settings/features | The feature flags
 [*AdminOperationsSettingsApi*](doc/AdminOperationsSettingsApi.md) | [**adminGetOperationsSettings**](doc/AdminOperationsSettingsApi.md#admingetoperationssettings) | **GET** /v1/admin/settings/operations | The operations settings
 [*AdminOperationsSettingsApi*](doc/AdminOperationsSettingsApi.md) | [**adminSetOrderingPause**](doc/AdminOperationsSettingsApi.md#adminsetorderingpause) | **PUT** /v1/admin/settings/operations/pause | Pause or resume new orders
+[*AdminOperationsSettingsApi*](doc/AdminOperationsSettingsApi.md) | [**adminUpdateFeatureFlags**](doc/AdminOperationsSettingsApi.md#adminupdatefeatureflags) | **PATCH** /v1/admin/settings/features | Turn features on or off
 [*AdminOperationsSettingsApi*](doc/AdminOperationsSettingsApi.md) | [**adminUpdateOperationsSettings**](doc/AdminOperationsSettingsApi.md#adminupdateoperationssettings) | **PATCH** /v1/admin/settings/operations | Change the operations settings
 [*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminAcceptOrder**](doc/AdminOrdersApi.md#adminacceptorder) | **POST** /v1/admin/orders/{id}/accept | Accept a COD order
 [*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminGetOrder**](doc/AdminOrdersApi.md#admingetorder) | **GET** /v1/admin/orders/{id} | One order
@@ -340,6 +342,7 @@ Class | Method | HTTP request | Description
  - [ErrorResponseDto](doc/ErrorResponseDto.md)
  - [ErrorResponseDtoDetails](doc/ErrorResponseDtoDetails.md)
  - [ExecuteCharitySacrificeDto](doc/ExecuteCharitySacrificeDto.md)
+ - [FeatureFlagsResponseDto](doc/FeatureFlagsResponseDto.md)
  - [FieldErrorDto](doc/FieldErrorDto.md)
  - [FreshnessMediaResponseDto](doc/FreshnessMediaResponseDto.md)
  - [FreshnessResponseDto](doc/FreshnessResponseDto.md)
@@ -465,6 +468,7 @@ Class | Method | HTTP request | Description
  - [UpdateCoverageZoneDto](doc/UpdateCoverageZoneDto.md)
  - [UpdateCustomerAddressDto](doc/UpdateCustomerAddressDto.md)
  - [UpdateCustomerProfileDto](doc/UpdateCustomerProfileDto.md)
+ - [UpdateFeatureFlagsDto](doc/UpdateFeatureFlagsDto.md)
  - [UpdateLoyaltySettingsDto](doc/UpdateLoyaltySettingsDto.md)
  - [UpdateOperationsSettingsDto](doc/UpdateOperationsSettingsDto.md)
  - [UpdateReferenceItemDto](doc/UpdateReferenceItemDto.md)

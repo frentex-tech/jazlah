@@ -35,6 +35,7 @@ export const clientSettings = (paused: S['OrderingPauseResponseDto'] = { isPause
   codEnabled: true,
   codMaxOrderHalalas: 150000,
   paused,
+  features: { wallet: false, complaints: false, charity: false, loyalty: false, campaigns: false, staffRoles: false, vendorStories: false },
 });
 
 export const VENDOR_ID = '6f1c1b1e-1111-4111-8111-000000000001';

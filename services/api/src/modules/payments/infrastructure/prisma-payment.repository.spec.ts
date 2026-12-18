@@ -6,6 +6,7 @@ import { PrismaPaymentRepository } from './prisma-payment.repository';
 const attempt = (status: PaymentAttempt['status']): PaymentAttempt => ({
   id: '7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b',
   orderId: '1c2d3e4f-5a6b-4e5f-8a6b-7f3a2c1e0b9d',
+  charityContributionId: null,
   provider: 'geidea',
   method: 'card',
   amount: Money.of(12_345),

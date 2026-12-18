@@ -154,6 +154,7 @@ Business refusals have their own code, never VALIDATION_FAILED. Until a route's 
 | `STORY_ORDER_NOT_DELIVERED` | 409 | You can post a story once your order has arrived. | Customer app: **show**; offer «انشر قصتك» only on a delivered or collected order. `details.status` is the order's status now. |
 | `STORY_ALREADY_EXISTS` | 409 | You have already posted a story for this order. | Customer app: **show**; hide the post button for that order. |
 | `STORY_ALREADY_REVIEWED` | 409 | This story has already been reviewed. | Admin dashboard: **reload** the review queue. |
+| `FEATURE_DISABLED` | 404 | This feature is not available right now. | **Hide** the feature: its flag (`details.feature`) is off. Refetch `GET /v1/public/settings/client` and hide every entry point whose `features.<name>` is false. Do not retry. |
 
 ## Which codes an endpoint returns
 
