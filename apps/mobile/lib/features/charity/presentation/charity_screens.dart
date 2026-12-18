@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -811,7 +813,10 @@ class CharityDoneScreen extends ConsumerWidget {
 
 /// «صدقاتي والتوثيق» (Figma 352-34115; loading 352-40044, empty 352-40142, error 352-40218).
 class MyCharityScreen extends ConsumerWidget {
-  const MyCharityScreen({super.key});
+  const MyCharityScreen({this.sacrificeId, super.key});
+
+  /// From a `charity_executed` notification: scroll to this batch's contribution.
+  final String? sacrificeId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -855,8 +860,14 @@ class MyCharityScreen extends ConsumerWidget {
                     ],
                   ),
                   const SizedBox(height: JSpace.s12),
-                  for (final c in items) ...[
-                    _ContributionCard(contribution: c, lang: lang, open: open),
+                  for (final (i, c) in items.indexed) ...[
+                    _ContributionCard(
+                      contribution: c,
+                      lang: lang,
+                      open: open,
+                      focused:
+                          c.sacrifice.id == sacrificeId && items.indexWhere((x) => x.sacrifice.id == sacrificeId) == i,
+                    ),
                     const SizedBox(height: JSpace.s12),
                   ],
                 ],
@@ -869,16 +880,33 @@ class MyCharityScreen extends ConsumerWidget {
   }
 }
 
-class _ContributionCard extends StatelessWidget {
-  const _ContributionCard({required this.contribution, required this.lang, required this.open});
+class _ContributionCard extends StatefulWidget {
+  const _ContributionCard({required this.contribution, required this.lang, required this.open, this.focused = false});
 
   final Contribution contribution;
   final String lang;
   final Future<bool> Function(Uri) open;
+  final bool focused;
+
+  @override
+  State<_ContributionCard> createState() => _ContributionCardState();
+}
+
+class _ContributionCardState extends State<_ContributionCard> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.focused) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(Scrollable.ensureVisible(context, duration: const Duration(milliseconds: 300)));
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final _ContributionCard(:contribution, :lang, :open) = widget;
     final c = contribution;
     final s = c.sacrifice;
     final paid = c.status == ContributionStatus.paid;

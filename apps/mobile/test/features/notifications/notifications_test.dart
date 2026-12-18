@@ -11,8 +11,10 @@ import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/auth/data/auth_repository.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
 import 'package:jazlah/features/notifications/data/notifications_repository.dart';
+import 'package:jazlah/features/notifications/domain/app_notification.dart';
 import 'package:jazlah/features/notifications/presentation/notifications_providers.dart';
 import 'package:jazlah/features/notifications/presentation/notifications_screen.dart';
+import 'package:jazlah/features/notifications/presentation/push_routing.dart';
 
 import '../../helpers/fake_api.dart';
 import '../../helpers/fakes.dart';
@@ -79,7 +81,7 @@ Future<void> pumpUntil(WidgetTester tester, bool Function() complete, String rea
 
 void main() {
   testWidgets('loading inbox uses skeleton rows', (tester) async {
-    final pending = Completer<NotificationPageDto>();
+    final pending = Completer<NotificationsPage>();
     await tester.pumpScreen(
       const NotificationsScreen(),
       overrides: [
@@ -90,7 +92,7 @@ void main() {
     );
     await tester.pump();
     expect(find.byType(JSkeletonRow), findsOneWidget);
-    pending.complete(NotificationPageDto(items: [], nextCursor: null));
+    pending.complete((items: const <AppNotification>[], nextCursor: null));
     await tester.pumpAndSettle();
   });
 
@@ -313,9 +315,81 @@ void main() {
     expect(find.byType(SnackBar), findsOneWidget);
     expect(find.text('غير مقروء'), findsOneWidget);
   });
+
+  group('charity_executed (route charity)', () {
+    test('inbox and push taps open only allowlisted routes with a usable id', () {
+      expect(notificationLocation('order', 'o-1'), '/orders/o-1');
+      expect(notificationLocation('charity', 's-118'), '/account/charity?sacrifice=s-118');
+      expect(notificationLocation('charity', null), isNull);
+      expect(notificationLocation('order', null), isNull);
+      expect(notificationLocation('order', '  '), isNull);
+      expect(notificationLocation('charity', '..'), isNull);
+      expect(notificationLocation('external', 'x'), isNull);
+      expect(notificationLocation(null, 'x'), isNull);
+    });
+
+    AppNotification item(String id, {String? route, String? target}) => AppNotification(
+      id: id,
+      titleAr: 'تم ذبح $id',
+      titleEn: 'Slaughtered $id',
+      bodyAr: 'شاهد التوثيق',
+      bodyEn: 'Watch the proof',
+      route: route,
+      targetId: target,
+      createdAt: DateTime.utc(2026, 12, 18),
+    );
+
+    Future<_Repo> pumpWith(WidgetTester tester, List<AppNotification> items) async {
+      final repo = _Repo(items);
+      await tester.pumpScreen(
+        const NotificationsScreen(),
+        overrides: [
+          sessionProvider.overrideWith(SignedInSession.new),
+          notificationsRepositoryProvider.overrideWithValue(repo),
+        ],
+      );
+      await tester.pumpAndSettle();
+      return repo;
+    }
+
+    testWidgets('tapping it opens my charity', (tester) async {
+      final repo = await pumpWith(tester, [item('n1', route: 'charity', target: 's-118')]);
+      await tapVisible(tester, find.text('تم ذبح n1'));
+      expect(repo.marked, ['n1']);
+      expect(find.text('route:/account/charity'), findsOneWidget);
+    });
+
+    testWidgets('an item without a target is marked read and opens nothing', (tester) async {
+      final repo = await pumpWith(tester, [item('n2', route: 'order'), item('n3')]);
+      await tapVisible(tester, find.text('تم ذبح n2'));
+      await tapVisible(tester, find.text('تم ذبح n3'));
+      expect(repo.marked, ['n2', 'n3']);
+      expect(find.byType(NotificationsScreen), findsOneWidget);
+    });
+  });
 }
 
 class SignedInSession extends SessionController {
   @override
   SessionStatus build() => SessionStatus.signedIn;
+}
+
+class _Repo implements NotificationsRepository {
+  _Repo(this.items);
+
+  final List<AppNotification> items;
+  final marked = <String>[];
+
+  @override
+  Future<NotificationsPage> list({String? cursor}) async => (items: items, nextCursor: null);
+  @override
+  Future<int> unreadCount() async => items.length - marked.length;
+  @override
+  Future<void> read(String id) async => marked.add(id);
+  @override
+  Future<void> readAll() async {}
+  @override
+  Future<String> register(RegisterDeviceDto device) async => 'd';
+  @override
+  Future<void> unregister(String deviceId) async {}
 }

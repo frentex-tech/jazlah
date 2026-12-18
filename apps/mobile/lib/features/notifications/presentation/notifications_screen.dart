@@ -3,12 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:jazla_api/jazla_api.dart';
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
+import 'package:jazlah/features/notifications/domain/app_notification.dart';
 import 'package:jazlah/features/notifications/presentation/notifications_providers.dart';
+import 'package:jazlah/features/notifications/presentation/push_routing.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 
 class NotificationsScreen extends ConsumerStatefulWidget {
@@ -45,7 +46,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     setState(() => _cursors.removeRange(1, _cursors.length));
   }
 
-  Future<void> _read({NotificationResponseDto? item}) async {
+  Future<void> _read({AppNotification? item}) async {
     if (_busy) return;
     setState(() => _busy = true);
     try {
@@ -60,8 +61,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         ref.invalidate(notificationPageProvider(cursor));
       }
       ref.invalidate(unreadNotificationsProvider);
-      if (item != null && item.data.route == NotificationDataDtoRouteEnum.order && item.data.id.isNotEmpty) {
-        unawaited(context.push(Routes.order(Uri.encodeComponent(item.data.id))));
+      if (item != null) {
+        if (notificationLocation(item.route, item.targetId) case final location?) unawaited(context.push(location));
       }
     } on Object {
       if (mounted) {
