@@ -10024,10 +10024,10 @@ export interface components {
              */
             referralPoints: number;
             /**
-             * @description Bonus for a paid Sahm Al-Khair contribution, 0 to 100000.
+             * @description Bonus for a paid Sahm Al-Khair contribution, 0 to 100000. Left out: unchanged.
              * @example 20
              */
-            charityContributionPoints: number;
+            charityContributionPoints?: number;
         };
         LoyaltySummaryResponseDto: {
             /**

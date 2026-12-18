@@ -34,7 +34,7 @@ class UpdateLoyaltySettingsDto {
 
     required  this.referralPoints,
 
-    required  this.charityContributionPoints,
+     this.charityContributionPoints,
   });
 
       /// Points per whole riyal, 0 to 100; 0 stops earning on orders.
@@ -157,18 +157,18 @@ class UpdateLoyaltySettingsDto {
 
 
 
-      /// Bonus for a paid Sahm Al-Khair contribution, 0 to 100000.
+      /// Bonus for a paid Sahm Al-Khair contribution, 0 to 100000. Left out: unchanged.
           // minimum: 0
           // maximum: 100000
   @JsonKey(
     
     name: r'charityContributionPoints',
-    required: true,
+    required: false,
     includeIfNull: false,
   )
 
 
-  final int charityContributionPoints;
+  final int? charityContributionPoints;
 
 
 

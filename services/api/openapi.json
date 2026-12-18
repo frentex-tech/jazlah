@@ -36667,7 +36667,7 @@
             "minimum": 0,
             "maximum": 100000,
             "example": 20,
-            "description": "Bonus for a paid Sahm Al-Khair contribution, 0 to 100000."
+            "description": "Bonus for a paid Sahm Al-Khair contribution, 0 to 100000. Left out: unchanged."
           }
         },
         "required": [
@@ -36678,8 +36678,7 @@
           "expiryDays",
           "storyPublishedPoints",
           "ratingPoints",
-          "referralPoints",
-          "charityContributionPoints"
+          "referralPoints"
         ]
       },
       "LoyaltySummaryResponseDto": {

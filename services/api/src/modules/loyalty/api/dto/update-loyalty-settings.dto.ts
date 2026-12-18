@@ -1,5 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsInt, Max, Min } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsInt, IsOptional, Max, Min } from 'class-validator';
 
 /** The whole set of loyalty rules; every field is required (a replace, not a patch). Applies to points earned and redeemed from now on. */
 export class UpdateLoyaltySettingsDto {
@@ -101,15 +101,17 @@ export class UpdateLoyaltySettingsDto {
   @Max(100_000)
   referralPoints!: number;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: 'integer',
     minimum: 0,
     maximum: 100_000,
     example: 20,
-    description: 'Bonus for a paid Sahm Al-Khair contribution, 0 to 100000.',
+    description:
+      'Bonus for a paid Sahm Al-Khair contribution, 0 to 100000. Left out: unchanged.',
   })
+  @IsOptional()
   @IsInt()
   @Min(0)
   @Max(100_000)
-  charityContributionPoints!: number;
+  charityContributionPoints?: number;
 }
