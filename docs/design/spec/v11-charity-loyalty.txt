@@ -1,0 +1,10 @@
+# Sahm Al-Khair and loyalty admin screens (#180, #174): <node-id> <platform> <task> (from docs/design/screens.md)
+352-34760 dashboard CHR-MOB-1
+352-41399 dashboard CHR-MOB-1
+352-41666 dashboard CHR-MOB-1
+352-41916 dashboard CHR-MOB-1
+352-35085 dashboard CHR-MOB-1
+352-34455 dashboard LOY-DSH
+352-40788 dashboard LOY-DSH
+352-41003 dashboard LOY-DSH
+352-41201 dashboard LOY-DSH
