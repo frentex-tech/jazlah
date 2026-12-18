@@ -5,6 +5,7 @@ import { IdParamDto } from '@common/dto/id-param.dto';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { notImplemented } from '@common/errors/not-implemented';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
+import { RequireFeature } from '@modules/settings';
 import { CharitySacrificePageResponseDto } from '../dto/charity-sacrifice-page-response.dto';
 import { CharitySacrificeResponseDto } from '../dto/charity-sacrifice-response.dto';
 import { ListCharitySacrificesQueryDto } from '../dto/list-charity-sacrifices-query.dto';
@@ -13,6 +14,7 @@ import { ListCharitySacrificesQueryDto } from '../dto/list-charity-sacrifices-qu
  * Sahm Al-Khair sacrifices as everyone sees them (CHR-API-1, FR-CHR-01). Public. Every operation answers NOT_IMPLEMENTED (501) until its task lands; the shapes are the contract.
  */
 @ApiTags(API_TAGS.publicCharity.name)
+@RequireFeature('charity')
 @Controller('public/charity/sacrifices')
 export class PublicCharityController {
   @Get()
@@ -27,6 +29,7 @@ export class PublicCharityController {
     description: 'One page of sacrifices.',
   })
   @ApiErrorResponses(
+    ErrorCode.FEATURE_DISABLED,
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.RATE_LIMITED,
     ErrorCode.NOT_IMPLEMENTED,
@@ -50,6 +53,7 @@ export class PublicCharityController {
     description: 'The sacrifice.',
   })
   @ApiErrorResponses(
+    ErrorCode.FEATURE_DISABLED,
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.RATE_LIMITED,

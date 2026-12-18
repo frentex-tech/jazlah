@@ -20,7 +20,7 @@ class CustomerLoyaltyApi {
   const CustomerLoyaltyApi(this._dio);
 
   /// My points
-  /// Customer app, «نقاطي» and «المكافآت», and the payment step (how many points may be redeemed). Refused with FEATURE_DISABLED while the &#x60;loyalty&#x60; flag is off. Until LOY-API-1 lands: NOT_IMPLEMENTED.
+  /// Customer app, «نقاطي» and «المكافآت», and the payment step (how many points may be redeemed). Refused with FEATURE_DISABLED while the &#x60;loyalty&#x60; flag is off.
   ///
   /// Parameters:
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -95,7 +95,7 @@ _responseData = rawData == null ? null : deserialize<PointsResponseDto, PointsRe
   }
 
   /// My points history
-  /// Customer app, «سجل النقاط»: earned, redeemed, expired and adjusted points, newest first (FR-LOY-03). Refused with FEATURE_DISABLED while the &#x60;loyalty&#x60; flag is off. Until LOY-API-1 lands: NOT_IMPLEMENTED.
+  /// Customer app, «سجل النقاط»: earned, redeemed, expired and adjusted points, newest first (FR-LOY-03). Refused with FEATURE_DISABLED while the &#x60;loyalty&#x60; flag is off.
   ///
   /// Parameters:
   /// * [cursor] - The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.

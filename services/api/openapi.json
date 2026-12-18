@@ -21234,6 +21234,16 @@
               }
             }
           },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Error. code: RATE_LIMITED.",
             "content": {
@@ -21321,7 +21331,7 @@
             }
           },
           "404": {
-            "description": "Error. code: NOT_FOUND.",
+            "description": "Error. code: FEATURE_DISABLED, NOT_FOUND.",
             "content": {
               "application/json": {
                 "schema": {
@@ -21447,7 +21457,7 @@
             }
           },
           "404": {
-            "description": "Error. code: NOT_FOUND.",
+            "description": "Error. code: FEATURE_DISABLED, NOT_FOUND.",
             "content": {
               "application/json": {
                 "schema": {
@@ -21596,6 +21606,16 @@
               }
             }
           },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Error. code: RATE_LIMITED.",
             "content": {
@@ -21707,7 +21727,7 @@
             }
           },
           "404": {
-            "description": "Error. code: NOT_FOUND.",
+            "description": "Error. code: FEATURE_DISABLED, NOT_FOUND.",
             "content": {
               "application/json": {
                 "schema": {
@@ -22611,7 +22631,7 @@
     },
     "/v1/customer/points": {
       "get": {
-        "description": "Customer app, «نقاطي» and «المكافآت», and the payment step (how many points may be redeemed). Refused with FEATURE_DISABLED while the `loyalty` flag is off. Until LOY-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Customer app, «نقاطي» and «المكافآت», and the payment step (how many points may be redeemed). Refused with FEATURE_DISABLED while the `loyalty` flag is off.",
         "operationId": "customerGetPoints",
         "parameters": [],
         "responses": {
@@ -22645,6 +22665,16 @@
               }
             }
           },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Error. code: RATE_LIMITED.",
             "content": {
@@ -22657,16 +22687,6 @@
           },
           "500": {
             "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -22699,7 +22719,7 @@
     },
     "/v1/customer/points/transactions": {
       "get": {
-        "description": "Customer app, «سجل النقاط»: earned, redeemed, expired and adjusted points, newest first (FR-LOY-03). Refused with FEATURE_DISABLED while the `loyalty` flag is off. Until LOY-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Customer app, «سجل النقاط»: earned, redeemed, expired and adjusted points, newest first (FR-LOY-03). Refused with FEATURE_DISABLED while the `loyalty` flag is off.",
         "operationId": "customerListPointsTransactions",
         "parameters": [
           {
@@ -22767,6 +22787,16 @@
               }
             }
           },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Error. code: RATE_LIMITED.",
             "content": {
@@ -22779,16 +22809,6 @@
           },
           "500": {
             "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -22821,7 +22841,7 @@
     },
     "/v1/admin/loyalty/settings": {
       "get": {
-        "description": "Admin dashboard, «النقاط والمكافآت» settings. Readable while the `loyalty` flag is off, so the rules can be set before launch. Until LOY-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, «النقاط والمكافآت» settings. Readable while the `loyalty` flag is off, so the rules can be set before launch.",
         "operationId": "adminGetLoyaltySettings",
         "parameters": [],
         "responses": {
@@ -22875,16 +22895,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -22907,7 +22917,7 @@
         ]
       },
       "put": {
-        "description": "Admin dashboard, «النقاط والمكافآت» settings. Applies from now on; recorded in the audit log. Allowed while the `loyalty` flag is off. Until LOY-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, «النقاط والمكافآت» settings. Applies from now on; recorded in the audit log. Allowed while the `loyalty` flag is off.",
         "operationId": "adminUpdateLoyaltySettings",
         "parameters": [],
         "requestBody": {
@@ -22981,16 +22991,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -23015,7 +23015,7 @@
     },
     "/v1/admin/loyalty/summary": {
       "get": {
-        "description": "Admin dashboard, «النقاط والمكافآت»: points issued, redeemed, expired and outstanding. Until LOY-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, «النقاط والمكافآت»: points issued, redeemed, expired and outstanding.",
         "operationId": "adminGetLoyaltySummary",
         "parameters": [],
         "responses": {
@@ -23069,16 +23069,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -23103,7 +23093,7 @@
     },
     "/v1/admin/customers/{id}/points": {
       "get": {
-        "description": "Admin dashboard, customer screen. NOT_FOUND for an unknown customer. Until LOY-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, customer screen. NOT_FOUND for an unknown customer.",
         "operationId": "adminGetCustomerPoints",
         "parameters": [
           {
@@ -23189,16 +23179,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -23223,7 +23203,7 @@
     },
     "/v1/admin/customers/{id}/points/transactions": {
       "get": {
-        "description": "Admin dashboard, customer screen: newest first. NOT_FOUND for an unknown customer. Until LOY-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, customer screen: newest first. NOT_FOUND for an unknown customer.",
         "operationId": "adminListCustomerPointsTransactions",
         "parameters": [
           {
@@ -23332,16 +23312,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -23366,7 +23336,7 @@
     },
     "/v1/admin/customers/{id}/points/adjustments": {
       "post": {
-        "description": "Admin dashboard, customer screen. A retry with the same `Idempotency-Key` answers the first result and moves nothing. Recorded in the points ledger and the audit log with the reason. POINTS_INSUFFICIENT (`details.balancePoints`) for a debit beyond the balance; NOT_FOUND for an unknown customer. Until LOY-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, customer screen. A retry with the same `Idempotency-Key` answers the first result and moves nothing. Recorded in the points ledger and the audit log with the reason. POINTS_INSUFFICIENT (`details.balancePoints`) for a debit beyond the balance; NOT_FOUND for an unknown customer.",
         "operationId": "adminAdjustCustomerPoints",
         "parameters": [
           {
@@ -23475,16 +23445,6 @@
           },
           "500": {
             "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
             "content": {
               "application/json": {
                 "schema": {

@@ -24,7 +24,7 @@ class AdminLoyaltyApi {
   const AdminLoyaltyApi(this._dio);
 
   /// Credit or debit a customer’s points
-  /// Admin dashboard, customer screen. A retry with the same &#x60;Idempotency-Key&#x60; answers the first result and moves nothing. Recorded in the points ledger and the audit log with the reason. POINTS_INSUFFICIENT (&#x60;details.balancePoints&#x60;) for a debit beyond the balance; NOT_FOUND for an unknown customer. Until LOY-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, customer screen. A retry with the same &#x60;Idempotency-Key&#x60; answers the first result and moves nothing. Recorded in the points ledger and the audit log with the reason. POINTS_INSUFFICIENT (&#x60;details.balancePoints&#x60;) for a debit beyond the balance; NOT_FOUND for an unknown customer.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -124,7 +124,7 @@ _responseData = rawData == null ? null : deserialize<PointsResponseDto, PointsRe
   }
 
   /// A customer’s points
-  /// Admin dashboard, customer screen. NOT_FOUND for an unknown customer. Until LOY-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, customer screen. NOT_FOUND for an unknown customer.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -201,7 +201,7 @@ _responseData = rawData == null ? null : deserialize<PointsResponseDto, PointsRe
   }
 
   /// Loyalty rules
-  /// Admin dashboard, «النقاط والمكافآت» settings. Readable while the &#x60;loyalty&#x60; flag is off, so the rules can be set before launch. Until LOY-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, «النقاط والمكافآت» settings. Readable while the &#x60;loyalty&#x60; flag is off, so the rules can be set before launch.
   ///
   /// Parameters:
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -276,7 +276,7 @@ _responseData = rawData == null ? null : deserialize<LoyaltySettingsResponseDto,
   }
 
   /// Loyalty programme at a glance
-  /// Admin dashboard, «النقاط والمكافآت»: points issued, redeemed, expired and outstanding. Until LOY-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, «النقاط والمكافآت»: points issued, redeemed, expired and outstanding.
   ///
   /// Parameters:
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -351,7 +351,7 @@ _responseData = rawData == null ? null : deserialize<LoyaltySummaryResponseDto, 
   }
 
   /// A customer’s points history
-  /// Admin dashboard, customer screen: newest first. NOT_FOUND for an unknown customer. Until LOY-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, customer screen: newest first. NOT_FOUND for an unknown customer.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -438,7 +438,7 @@ _responseData = rawData == null ? null : deserialize<PointsTransactionPageRespon
   }
 
   /// Change the loyalty rules
-  /// Admin dashboard, «النقاط والمكافآت» settings. Applies from now on; recorded in the audit log. Allowed while the &#x60;loyalty&#x60; flag is off. Until LOY-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, «النقاط والمكافآت» settings. Applies from now on; recorded in the audit log. Allowed while the &#x60;loyalty&#x60; flag is off.
   ///
   /// Parameters:
   /// * [updateLoyaltySettingsDto] 

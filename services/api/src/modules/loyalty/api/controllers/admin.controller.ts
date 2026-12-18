@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Headers,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Put, Query } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiCreatedResponse,
@@ -22,7 +13,18 @@ import { BEARER_AUTH_SCHEME } from '@common/decorators/bearer-auth.constants';
 import { IdParamDto } from '@common/dto/id-param.dto';
 import { PageQueryDto } from '@common/dto/page-query.dto';
 import { ErrorCode } from '@common/errors/error-code.enum';
-import { notImplemented } from '@common/errors/not-implemented';
+import type { AuthenticatedUser } from '@common/auth/authenticated-user.type';
+import { CurrentUser } from '@common/decorators/current-user.decorator';
+import { IdempotencyKey } from '@common/decorators/idempotency-key.decorator';
+import { toPageRequest } from '@common/pagination/to-page-request';
+import { AdjustPointsUseCase } from '../../application/adjust-points.use-case';
+import { GetCustomerPointsUseCase } from '../../application/get-customer-points.use-case';
+import { GetLoyaltySettingsUseCase } from '../../application/get-loyalty-settings.use-case';
+import { GetLoyaltySummaryUseCase } from '../../application/get-loyalty-summary.use-case';
+import { ListCustomerPointsTransactionsUseCase } from '../../application/list-customer-points-transactions.use-case';
+import { UpdateLoyaltySettingsUseCase } from '../../application/update-loyalty-settings.use-case';
+import { toPointsResponse } from '../to-points-response';
+import { toPointsTransactionPageResponse } from '../to-points-transaction-page-response';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import { AdjustPointsDto } from '../dto/adjust-points.dto';
 import { LoyaltySettingsResponseDto } from '../dto/loyalty-settings-response.dto';
@@ -32,30 +34,35 @@ import { PointsTransactionPageResponseDto } from '../dto/points-transaction-page
 import { UpdateLoyaltySettingsDto } from '../dto/update-loyalty-settings.dto';
 
 /**
- * Loyalty points as admins run them (LOY-API-1, FR-ADM-13): the rules, the programme summary, a customer’s points and audited adjustments. Every operation answers NOT_IMPLEMENTED (501) until its task lands; the shapes are the contract.
+ * Loyalty points as admins run them (LOY-API-1, FR-ADM-13): the rules, the programme summary, a customer’s points and audited adjustments.
  */
 @ApiTags(API_TAGS.adminLoyalty.name)
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @Controller('admin')
 export class AdminLoyaltyController {
+  constructor(
+    private readonly getSettingsUseCase: GetLoyaltySettingsUseCase,
+    private readonly updateSettingsUseCase: UpdateLoyaltySettingsUseCase,
+    private readonly getSummaryUseCase: GetLoyaltySummaryUseCase,
+    private readonly getCustomerPointsUseCase: GetCustomerPointsUseCase,
+    private readonly listCustomerPointsTransactionsUseCase: ListCustomerPointsTransactionsUseCase,
+    private readonly adjustPointsUseCase: AdjustPointsUseCase,
+  ) {}
+
   @Get('loyalty/settings')
   @ApiOperation({
     operationId: 'adminGetLoyaltySettings',
     summary: 'Loyalty rules',
     description:
-      'Admin dashboard, «النقاط والمكافآت» settings. Readable while the `loyalty` flag is off, so the rules can be set before launch. Until LOY-API-1 lands: NOT_IMPLEMENTED.',
+      'Admin dashboard, «النقاط والمكافآت» settings. Readable while the `loyalty` flag is off, so the rules can be set before launch.',
   })
   @ApiOkResponse({
     type: LoyaltySettingsResponseDto,
     description: 'The rules.',
   })
-  @ApiErrorResponses(
-    ErrorCode.NOT_IMPLEMENTED,
-    ErrorCode.SERVICE_UNAVAILABLE,
-    ...ADMIN_AUTH_ERRORS,
-  )
+  @ApiErrorResponses(ErrorCode.SERVICE_UNAVAILABLE, ...ADMIN_AUTH_ERRORS)
   getSettings(): Promise<LoyaltySettingsResponseDto> {
-    return notImplemented('LOY-API-1');
+    return this.getSettingsUseCase.execute();
   }
 
   @Put('loyalty/settings')
@@ -63,7 +70,7 @@ export class AdminLoyaltyController {
     operationId: 'adminUpdateLoyaltySettings',
     summary: 'Change the loyalty rules',
     description:
-      'Admin dashboard, «النقاط والمكافآت» settings. Applies from now on; recorded in the audit log. Allowed while the `loyalty` flag is off. Until LOY-API-1 lands: NOT_IMPLEMENTED.',
+      'Admin dashboard, «النقاط والمكافآت» settings. Applies from now on; recorded in the audit log. Allowed while the `loyalty` flag is off.',
   })
   @ApiOkResponse({
     type: LoyaltySettingsResponseDto,
@@ -71,14 +78,14 @@ export class AdminLoyaltyController {
   })
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
-    ErrorCode.NOT_IMPLEMENTED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
   updateSettings(
+    @CurrentUser() user: AuthenticatedUser,
     @Body() body: UpdateLoyaltySettingsDto,
   ): Promise<LoyaltySettingsResponseDto> {
-    return notImplemented('LOY-API-1', body);
+    return this.updateSettingsUseCase.execute(user.userId, { ...body });
   }
 
   @Get('loyalty/summary')
@@ -86,19 +93,15 @@ export class AdminLoyaltyController {
     operationId: 'adminGetLoyaltySummary',
     summary: 'Loyalty programme at a glance',
     description:
-      'Admin dashboard, «النقاط والمكافآت»: points issued, redeemed, expired and outstanding. Until LOY-API-1 lands: NOT_IMPLEMENTED.',
+      'Admin dashboard, «النقاط والمكافآت»: points issued, redeemed, expired and outstanding.',
   })
   @ApiOkResponse({
     type: LoyaltySummaryResponseDto,
     description: 'The totals.',
   })
-  @ApiErrorResponses(
-    ErrorCode.NOT_IMPLEMENTED,
-    ErrorCode.SERVICE_UNAVAILABLE,
-    ...ADMIN_AUTH_ERRORS,
-  )
+  @ApiErrorResponses(ErrorCode.SERVICE_UNAVAILABLE, ...ADMIN_AUTH_ERRORS)
   getSummary(): Promise<LoyaltySummaryResponseDto> {
-    return notImplemented('LOY-API-1');
+    return this.getSummaryUseCase.execute();
   }
 
   @Get('customers/:id/points')
@@ -106,7 +109,7 @@ export class AdminLoyaltyController {
     operationId: 'adminGetCustomerPoints',
     summary: 'A customer’s points',
     description:
-      'Admin dashboard, customer screen. NOT_FOUND for an unknown customer. Until LOY-API-1 lands: NOT_IMPLEMENTED.',
+      'Admin dashboard, customer screen. NOT_FOUND for an unknown customer.',
   })
   @ApiOkResponse({
     type: PointsResponseDto,
@@ -115,12 +118,15 @@ export class AdminLoyaltyController {
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
-    ErrorCode.NOT_IMPLEMENTED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
-  getCustomerPoints(@Param() params: IdParamDto): Promise<PointsResponseDto> {
-    return notImplemented('LOY-API-1', params);
+  async getCustomerPoints(
+    @Param() params: IdParamDto,
+  ): Promise<PointsResponseDto> {
+    return toPointsResponse(
+      await this.getCustomerPointsUseCase.execute(params.id),
+    );
   }
 
   @Get('customers/:id/points/transactions')
@@ -128,7 +134,7 @@ export class AdminLoyaltyController {
     operationId: 'adminListCustomerPointsTransactions',
     summary: 'A customer’s points history',
     description:
-      'Admin dashboard, customer screen: newest first. NOT_FOUND for an unknown customer. Until LOY-API-1 lands: NOT_IMPLEMENTED.',
+      'Admin dashboard, customer screen: newest first. NOT_FOUND for an unknown customer.',
   })
   @ApiOkResponse({
     type: PointsTransactionPageResponseDto,
@@ -137,15 +143,19 @@ export class AdminLoyaltyController {
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
-    ErrorCode.NOT_IMPLEMENTED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
-  listCustomerPointsTransactions(
+  async listCustomerPointsTransactions(
     @Param() params: IdParamDto,
     @Query() query: PageQueryDto,
   ): Promise<PointsTransactionPageResponseDto> {
-    return notImplemented('LOY-API-1', params, query);
+    return toPointsTransactionPageResponse(
+      await this.listCustomerPointsTransactionsUseCase.execute(
+        params.id,
+        toPageRequest(query),
+      ),
+    );
   }
 
   @Post('customers/:id/points/adjustments')
@@ -153,7 +163,7 @@ export class AdminLoyaltyController {
     operationId: 'adminAdjustCustomerPoints',
     summary: 'Credit or debit a customer’s points',
     description:
-      'Admin dashboard, customer screen. A retry with the same `Idempotency-Key` answers the first result and moves nothing. Recorded in the points ledger and the audit log with the reason. POINTS_INSUFFICIENT (`details.balancePoints`) for a debit beyond the balance; NOT_FOUND for an unknown customer. Until LOY-API-1 lands: NOT_IMPLEMENTED.',
+      'Admin dashboard, customer screen. A retry with the same `Idempotency-Key` answers the first result and moves nothing. Recorded in the points ledger and the audit log with the reason. POINTS_INSUFFICIENT (`details.balancePoints`) for a debit beyond the balance; NOT_FOUND for an unknown customer.',
   })
   @ApiHeader({
     name: 'Idempotency-Key',
@@ -175,15 +185,24 @@ export class AdminLoyaltyController {
     ErrorCode.NOT_FOUND,
     ErrorCode.POINTS_INSUFFICIENT,
     ErrorCode.TRANSACTION_CONFLICT,
-    ErrorCode.NOT_IMPLEMENTED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
-  adjustCustomerPoints(
+  async adjustCustomerPoints(
+    @CurrentUser() user: AuthenticatedUser,
     @Param() params: IdParamDto,
-    @Headers('idempotency-key') idempotencyKey: string | undefined,
+    @IdempotencyKey() idempotencyKey: string,
     @Body() body: AdjustPointsDto,
   ): Promise<PointsResponseDto> {
-    return notImplemented('LOY-API-1', params, idempotencyKey, body);
+    return toPointsResponse(
+      await this.adjustPointsUseCase.execute({
+        actorId: user.userId,
+        userId: params.id,
+        idempotencyKey,
+        type: body.type,
+        points: body.points,
+        reason: body.reason,
+      }),
+    );
   }
 }

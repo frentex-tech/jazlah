@@ -23,6 +23,7 @@ import { PageQueryDto } from '@common/dto/page-query.dto';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { notImplemented } from '@common/errors/not-implemented';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
+import { RequireFeature } from '@modules/settings';
 import { CharityContributionPageResponseDto } from '../dto/charity-contribution-page-response.dto';
 import { CharityContributionResponseDto } from '../dto/charity-contribution-response.dto';
 import { CharityContributionWithPaymentResponseDto } from '../dto/charity-contribution-with-payment-response.dto';
@@ -33,6 +34,7 @@ import { CreateCharityContributionDto } from '../dto/create-charity-contribution
  */
 @ApiTags(API_TAGS.customerCharity.name)
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
+@RequireFeature('charity')
 @Controller('customer/charity/contributions')
 export class CustomerCharityController {
   @Post()
@@ -58,6 +60,7 @@ export class CustomerCharityController {
     description: 'The contribution and its payment attempt.',
   })
   @ApiErrorResponses(
+    ErrorCode.FEATURE_DISABLED,
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.CHARITY_SHARES_UNAVAILABLE,
@@ -88,6 +91,7 @@ export class CustomerCharityController {
     description: 'One page of contributions.',
   })
   @ApiErrorResponses(
+    ErrorCode.FEATURE_DISABLED,
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_IMPLEMENTED,
     ErrorCode.SERVICE_UNAVAILABLE,
@@ -111,6 +115,7 @@ export class CustomerCharityController {
     description: 'The contribution.',
   })
   @ApiErrorResponses(
+    ErrorCode.FEATURE_DISABLED,
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.NOT_IMPLEMENTED,

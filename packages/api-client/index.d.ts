@@ -3635,7 +3635,7 @@ export interface paths {
         };
         /**
          * My points
-         * @description Customer app, «نقاطي» and «المكافآت», and the payment step (how many points may be redeemed). Refused with FEATURE_DISABLED while the `loyalty` flag is off. Until LOY-API-1 lands: NOT_IMPLEMENTED.
+         * @description Customer app, «نقاطي» and «المكافآت», and the payment step (how many points may be redeemed). Refused with FEATURE_DISABLED while the `loyalty` flag is off.
          */
         get: operations["customerGetPoints"];
         put?: never;
@@ -3655,7 +3655,7 @@ export interface paths {
         };
         /**
          * My points history
-         * @description Customer app, «سجل النقاط»: earned, redeemed, expired and adjusted points, newest first (FR-LOY-03). Refused with FEATURE_DISABLED while the `loyalty` flag is off. Until LOY-API-1 lands: NOT_IMPLEMENTED.
+         * @description Customer app, «سجل النقاط»: earned, redeemed, expired and adjusted points, newest first (FR-LOY-03). Refused with FEATURE_DISABLED while the `loyalty` flag is off.
          */
         get: operations["customerListPointsTransactions"];
         put?: never;
@@ -3675,12 +3675,12 @@ export interface paths {
         };
         /**
          * Loyalty rules
-         * @description Admin dashboard, «النقاط والمكافآت» settings. Readable while the `loyalty` flag is off, so the rules can be set before launch. Until LOY-API-1 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, «النقاط والمكافآت» settings. Readable while the `loyalty` flag is off, so the rules can be set before launch.
          */
         get: operations["adminGetLoyaltySettings"];
         /**
          * Change the loyalty rules
-         * @description Admin dashboard, «النقاط والمكافآت» settings. Applies from now on; recorded in the audit log. Allowed while the `loyalty` flag is off. Until LOY-API-1 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, «النقاط والمكافآت» settings. Applies from now on; recorded in the audit log. Allowed while the `loyalty` flag is off.
          */
         put: operations["adminUpdateLoyaltySettings"];
         post?: never;
@@ -3699,7 +3699,7 @@ export interface paths {
         };
         /**
          * Loyalty programme at a glance
-         * @description Admin dashboard, «النقاط والمكافآت»: points issued, redeemed, expired and outstanding. Until LOY-API-1 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, «النقاط والمكافآت»: points issued, redeemed, expired and outstanding.
          */
         get: operations["adminGetLoyaltySummary"];
         put?: never;
@@ -3719,7 +3719,7 @@ export interface paths {
         };
         /**
          * A customer’s points
-         * @description Admin dashboard, customer screen. NOT_FOUND for an unknown customer. Until LOY-API-1 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, customer screen. NOT_FOUND for an unknown customer.
          */
         get: operations["adminGetCustomerPoints"];
         put?: never;
@@ -3739,7 +3739,7 @@ export interface paths {
         };
         /**
          * A customer’s points history
-         * @description Admin dashboard, customer screen: newest first. NOT_FOUND for an unknown customer. Until LOY-API-1 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, customer screen: newest first. NOT_FOUND for an unknown customer.
          */
         get: operations["adminListCustomerPointsTransactions"];
         put?: never;
@@ -3761,7 +3761,7 @@ export interface paths {
         put?: never;
         /**
          * Credit or debit a customer’s points
-         * @description Admin dashboard, customer screen. A retry with the same `Idempotency-Key` answers the first result and moves nothing. Recorded in the points ledger and the audit log with the reason. POINTS_INSUFFICIENT (`details.balancePoints`) for a debit beyond the balance; NOT_FOUND for an unknown customer. Until LOY-API-1 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, customer screen. A retry with the same `Idempotency-Key` answers the first result and moves nothing. Recorded in the points ledger and the audit log with the reason. POINTS_INSUFFICIENT (`details.balancePoints`) for a debit beyond the balance; NOT_FOUND for an unknown customer.
          */
         post: operations["adminAdjustCustomerPoints"];
         delete?: never;
@@ -26864,6 +26864,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
             /** @description Error. code: RATE_LIMITED. */
             429: {
                 headers: {
@@ -26932,7 +26941,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_FOUND. */
+            /** @description Error. code: FEATURE_DISABLED, NOT_FOUND. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -27022,6 +27031,15 @@ export interface operations {
             };
             /** @description Error. code: FORBIDDEN. */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -27119,7 +27137,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_FOUND. */
+            /** @description Error. code: FEATURE_DISABLED, NOT_FOUND. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -27232,7 +27250,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_FOUND. */
+            /** @description Error. code: FEATURE_DISABLED, NOT_FOUND. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -27949,6 +27967,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
             /** @description Error. code: RATE_LIMITED. */
             429: {
                 headers: {
@@ -27960,15 +27987,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -28037,6 +28055,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
             /** @description Error. code: RATE_LIMITED. */
             429: {
                 headers: {
@@ -28048,15 +28075,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -28122,15 +28140,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -28216,15 +28225,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
             /** @description Error. code: SERVICE_UNAVAILABLE. */
             503: {
                 headers: {
@@ -28283,15 +28283,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -28385,15 +28376,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
             /** @description Error. code: SERVICE_UNAVAILABLE. */
             503: {
                 headers: {
@@ -28478,15 +28460,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -28589,15 +28562,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };

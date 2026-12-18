@@ -1,11 +1,71 @@
 import { Module } from '@nestjs/common';
+import { CLOCK } from '@common/time/clock.port';
+import { SystemClock } from '@common/time/system-clock';
+import { AuditModule } from '@infra/audit/audit.module';
+import { provideWorkers } from '@infra/queue/provide-workers';
+import { QueueRegistrationModule } from '@infra/queue/queue-registration.module';
+import { QUEUE_NAMES } from '@infra/queue/queue-names.constants';
+import { SettingsModule } from '@modules/settings';
+import { UsersModule } from '@modules/users';
 import { AdminLoyaltyController } from './api/controllers/admin.controller';
 import { CustomerLoyaltyController } from './api/controllers/customer.controller';
+import { AdjustPointsUseCase } from './application/adjust-points.use-case';
+import { ApplyOrderPointsUseCase } from './application/apply-order-points.use-case';
+import { ExpirePointsUseCase } from './application/expire-points.use-case';
+import { GetCustomerPointsUseCase } from './application/get-customer-points.use-case';
+import { GetLoyaltySettingsUseCase } from './application/get-loyalty-settings.use-case';
+import { GetLoyaltySummaryUseCase } from './application/get-loyalty-summary.use-case';
+import { GetPointsUseCase } from './application/get-points.use-case';
+import { ListCustomerPointsTransactionsUseCase } from './application/list-customer-points-transactions.use-case';
+import { ListPointsTransactionsUseCase } from './application/list-points-transactions.use-case';
+import { ProcessOrderPointsFeedUseCase } from './application/process-order-points-feed.use-case';
+import { UpdateLoyaltySettingsUseCase } from './application/update-loyalty-settings.use-case';
+import { CUSTOMER_LOOKUP } from './domain/ports/customer-lookup.port';
+import { LOYALTY_FEATURE } from './domain/ports/loyalty-feature.port';
+import { LOYALTY_SETTINGS } from './domain/ports/loyalty-settings.repository.port';
+import { ORDER_POINTS_FEED } from './domain/ports/order-points-feed.port';
+import { POINTS_LEDGER } from './domain/ports/points-ledger.repository.port';
+import { OutboxOrderPointsFeed } from './infrastructure/outbox-order-points-feed';
+import { PrismaLoyaltySettingsRepository } from './infrastructure/prisma-loyalty-settings.repository';
+import { PrismaPointsLedgerRepository } from './infrastructure/prisma-points-ledger.repository';
+import { SettingsLoyaltyFeature } from './infrastructure/settings-loyalty-feature';
+import { UsersCustomerLookup } from './infrastructure/users-customer-lookup';
+import { LoyaltyMaintenanceProcessor } from './loyalty-maintenance.processor';
+import { LoyaltyScheduler } from './loyalty.scheduler';
 
 /**
- * Loyalty points (LOY-API-1): an append-only points ledger, earning on delivered orders and bonus actions, redemption at checkout, expiry, admin settings and adjustments. Behind the `loyalty` feature flag. Until its tasks land, the controllers carry the contract and answer NOT_IMPLEMENTED.
+ * Loyalty points (LOY-API-1), four layers (DECISIONS.md, "Loyalty and charity are
+ * four-layer"): an insert-only points ledger with a locked per-customer balance, earning
+ * and reversal from the orders outbox, hourly expiry, the admin rules and audited
+ * adjustments. Earning waits for the `loyalty` feature flag.
  */
 @Module({
+  imports: [
+    AuditModule,
+    SettingsModule,
+    UsersModule,
+    QueueRegistrationModule.register({ name: QUEUE_NAMES.loyaltyMaintenance }),
+  ],
   controllers: [CustomerLoyaltyController, AdminLoyaltyController],
+  providers: [
+    GetPointsUseCase,
+    ListPointsTransactionsUseCase,
+    GetCustomerPointsUseCase,
+    ListCustomerPointsTransactionsUseCase,
+    AdjustPointsUseCase,
+    GetLoyaltySettingsUseCase,
+    UpdateLoyaltySettingsUseCase,
+    GetLoyaltySummaryUseCase,
+    ApplyOrderPointsUseCase,
+    ProcessOrderPointsFeedUseCase,
+    ExpirePointsUseCase,
+    { provide: POINTS_LEDGER, useClass: PrismaPointsLedgerRepository },
+    { provide: LOYALTY_SETTINGS, useClass: PrismaLoyaltySettingsRepository },
+    { provide: ORDER_POINTS_FEED, useClass: OutboxOrderPointsFeed },
+    { provide: CUSTOMER_LOOKUP, useClass: UsersCustomerLookup },
+    { provide: LOYALTY_FEATURE, useClass: SettingsLoyaltyFeature },
+    { provide: CLOCK, useClass: SystemClock },
+    ...provideWorkers(LoyaltyMaintenanceProcessor, LoyaltyScheduler),
+  ],
 })
 export class LoyaltyModule {}
