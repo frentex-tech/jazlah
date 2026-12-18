@@ -194,6 +194,9 @@ lib/src/model/localized_name_dto.dart
 lib/src/model/localized_text_response_dto.dart
 lib/src/model/loyalty_settings_response_dto.dart
 lib/src/model/loyalty_summary_response_dto.dart
+lib/src/model/loyalty_tier.dart
+lib/src/model/loyalty_tier_response_dto.dart
+lib/src/model/loyalty_tiers_response_dto.dart
 lib/src/model/marketing_consent_response_dto.dart
 lib/src/model/media_file_response_dto.dart
 lib/src/model/merge_cart_dto.dart
@@ -323,6 +326,7 @@ lib/src/model/update_customer_address_dto.dart
 lib/src/model/update_customer_profile_dto.dart
 lib/src/model/update_feature_flags_dto.dart
 lib/src/model/update_loyalty_settings_dto.dart
+lib/src/model/update_loyalty_tiers_dto.dart
 lib/src/model/update_operations_settings_dto.dart
 lib/src/model/update_reference_item_dto.dart
 lib/src/model/update_role_dto.dart

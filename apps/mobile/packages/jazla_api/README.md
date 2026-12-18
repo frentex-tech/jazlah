@@ -125,8 +125,10 @@ Class | Method | HTTP request | Description
 [*AdminLoyaltyApi*](doc/AdminLoyaltyApi.md) | [**adminGetCustomerPoints**](doc/AdminLoyaltyApi.md#admingetcustomerpoints) | **GET** /v1/admin/customers/{id}/points | A customer’s points
 [*AdminLoyaltyApi*](doc/AdminLoyaltyApi.md) | [**adminGetLoyaltySettings**](doc/AdminLoyaltyApi.md#admingetloyaltysettings) | **GET** /v1/admin/loyalty/settings | Loyalty rules
 [*AdminLoyaltyApi*](doc/AdminLoyaltyApi.md) | [**adminGetLoyaltySummary**](doc/AdminLoyaltyApi.md#admingetloyaltysummary) | **GET** /v1/admin/loyalty/summary | Loyalty programme at a glance
+[*AdminLoyaltyApi*](doc/AdminLoyaltyApi.md) | [**adminGetLoyaltyTiers**](doc/AdminLoyaltyApi.md#admingetloyaltytiers) | **GET** /v1/admin/loyalty/tiers | Loyalty tier thresholds
 [*AdminLoyaltyApi*](doc/AdminLoyaltyApi.md) | [**adminListCustomerPointsTransactions**](doc/AdminLoyaltyApi.md#adminlistcustomerpointstransactions) | **GET** /v1/admin/customers/{id}/points/transactions | A customer’s points history
 [*AdminLoyaltyApi*](doc/AdminLoyaltyApi.md) | [**adminUpdateLoyaltySettings**](doc/AdminLoyaltyApi.md#adminupdateloyaltysettings) | **PUT** /v1/admin/loyalty/settings | Change the loyalty rules
+[*AdminLoyaltyApi*](doc/AdminLoyaltyApi.md) | [**adminUpdateLoyaltyTiers**](doc/AdminLoyaltyApi.md#adminupdateloyaltytiers) | **PUT** /v1/admin/loyalty/tiers | Change the loyalty tier thresholds
 [*AdminMediaApi*](doc/AdminMediaApi.md) | [**adminConfirmMediaUpload**](doc/AdminMediaApi.md#adminconfirmmediaupload) | **POST** /v1/admin/media/{id}/confirm | Confirm an uploaded file
 [*AdminMediaApi*](doc/AdminMediaApi.md) | [**adminRequestMediaUpload**](doc/AdminMediaApi.md#adminrequestmediaupload) | **POST** /v1/admin/media/uploads | Get a ticket to upload one file
 [*AdminOperationsSettingsApi*](doc/AdminOperationsSettingsApi.md) | [**adminGetFeatureFlags**](doc/AdminOperationsSettingsApi.md#admingetfeatureflags) | **GET** /v1/admin/settings/features | The feature flags
@@ -422,6 +424,9 @@ Class | Method | HTTP request | Description
  - [LocalizedTextResponseDto](doc/LocalizedTextResponseDto.md)
  - [LoyaltySettingsResponseDto](doc/LoyaltySettingsResponseDto.md)
  - [LoyaltySummaryResponseDto](doc/LoyaltySummaryResponseDto.md)
+ - [LoyaltyTier](doc/LoyaltyTier.md)
+ - [LoyaltyTierResponseDto](doc/LoyaltyTierResponseDto.md)
+ - [LoyaltyTiersResponseDto](doc/LoyaltyTiersResponseDto.md)
  - [MarketingConsentResponseDto](doc/MarketingConsentResponseDto.md)
  - [MediaFileResponseDto](doc/MediaFileResponseDto.md)
  - [MergeCartDto](doc/MergeCartDto.md)
@@ -551,6 +556,7 @@ Class | Method | HTTP request | Description
  - [UpdateCustomerProfileDto](doc/UpdateCustomerProfileDto.md)
  - [UpdateFeatureFlagsDto](doc/UpdateFeatureFlagsDto.md)
  - [UpdateLoyaltySettingsDto](doc/UpdateLoyaltySettingsDto.md)
+ - [UpdateLoyaltyTiersDto](doc/UpdateLoyaltyTiersDto.md)
  - [UpdateOperationsSettingsDto](doc/UpdateOperationsSettingsDto.md)
  - [UpdateReferenceItemDto](doc/UpdateReferenceItemDto.md)
  - [UpdateRoleDto](doc/UpdateRoleDto.md)

@@ -120,6 +120,8 @@ import 'package:jazla_api/src/model/localized_name_dto.dart';
 import 'package:jazla_api/src/model/localized_text_response_dto.dart';
 import 'package:jazla_api/src/model/loyalty_settings_response_dto.dart';
 import 'package:jazla_api/src/model/loyalty_summary_response_dto.dart';
+import 'package:jazla_api/src/model/loyalty_tier_response_dto.dart';
+import 'package:jazla_api/src/model/loyalty_tiers_response_dto.dart';
 import 'package:jazla_api/src/model/marketing_consent_response_dto.dart';
 import 'package:jazla_api/src/model/media_file_response_dto.dart';
 import 'package:jazla_api/src/model/merge_cart_dto.dart';
@@ -243,6 +245,7 @@ import 'package:jazla_api/src/model/update_customer_address_dto.dart';
 import 'package:jazla_api/src/model/update_customer_profile_dto.dart';
 import 'package:jazla_api/src/model/update_feature_flags_dto.dart';
 import 'package:jazla_api/src/model/update_loyalty_settings_dto.dart';
+import 'package:jazla_api/src/model/update_loyalty_tiers_dto.dart';
 import 'package:jazla_api/src/model/update_operations_settings_dto.dart';
 import 'package:jazla_api/src/model/update_reference_item_dto.dart';
 import 'package:jazla_api/src/model/update_role_dto.dart';
@@ -552,6 +555,13 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return LoyaltySettingsResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'LoyaltySummaryResponseDto':
           return LoyaltySummaryResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'LoyaltyTier':
+          
+          
+        case 'LoyaltyTierResponseDto':
+          return LoyaltyTierResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'LoyaltyTiersResponseDto':
+          return LoyaltyTiersResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'MarketingConsentResponseDto':
           return MarketingConsentResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'MediaFileResponseDto':
@@ -816,6 +826,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return UpdateFeatureFlagsDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'UpdateLoyaltySettingsDto':
           return UpdateLoyaltySettingsDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'UpdateLoyaltyTiersDto':
+          return UpdateLoyaltyTiersDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'UpdateOperationsSettingsDto':
           return UpdateOperationsSettingsDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'UpdateReferenceItemDto':

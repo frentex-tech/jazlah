@@ -9,4 +9,8 @@ export type LoyaltySettings = Readonly<{
   ratingPoints: number;
   referralPoints: number;
   charityContributionPoints: number;
+  /** Points earned in the last 12 months that reach gold (silver needs none). */
+  goldTierPoints: number;
+  /** Points earned in the last 12 months that reach platinum; above `goldTierPoints`. */
+  platinumTierPoints: number;
 }>;

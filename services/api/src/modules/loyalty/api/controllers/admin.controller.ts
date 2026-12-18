@@ -24,18 +24,22 @@ import { GetLoyaltySettingsUseCase } from '../../application/get-loyalty-setting
 import { GetLoyaltySummaryUseCase } from '../../application/get-loyalty-summary.use-case';
 import { ListCustomerPointsTransactionsUseCase } from '../../application/list-customer-points-transactions.use-case';
 import { UpdateLoyaltySettingsUseCase } from '../../application/update-loyalty-settings.use-case';
+import { UpdateLoyaltyTiersUseCase } from '../../application/update-loyalty-tiers.use-case';
 import { toPointsResponse } from '../to-points-response';
 import { toPointsTransactionPageResponse } from '../to-points-transaction-page-response';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import { AdjustPointsDto } from '../dto/adjust-points.dto';
 import { LoyaltySettingsResponseDto } from '../dto/loyalty-settings-response.dto';
+import { LoyaltyTiersResponseDto } from '../dto/loyalty-tiers-response.dto';
 import { LoyaltySummaryResponseDto } from '../dto/loyalty-summary-response.dto';
 import { PointsResponseDto } from '../dto/points-response.dto';
 import { PointsTransactionPageResponseDto } from '../dto/points-transaction-page-response.dto';
 import { UpdateLoyaltySettingsDto } from '../dto/update-loyalty-settings.dto';
+import { UpdateLoyaltyTiersDto } from '../dto/update-loyalty-tiers.dto';
+import { toLoyaltySettingsResponse } from '../to-loyalty-settings-response';
 
 /**
- * Loyalty points as admins run them (LOY-API-1, FR-ADM-13): the rules, the programme summary, a customer’s points and audited adjustments.
+ * Loyalty points as admins run them (LOY-API-1, FR-ADM-13): the rules, the tier thresholds, the programme summary, a customer’s points and audited adjustments.
  */
 @ApiTags(API_TAGS.adminLoyalty.name)
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
@@ -45,6 +49,7 @@ export class AdminLoyaltyController {
   constructor(
     private readonly getSettingsUseCase: GetLoyaltySettingsUseCase,
     private readonly updateSettingsUseCase: UpdateLoyaltySettingsUseCase,
+    private readonly updateTiersUseCase: UpdateLoyaltyTiersUseCase,
     private readonly getSummaryUseCase: GetLoyaltySummaryUseCase,
     private readonly getCustomerPointsUseCase: GetCustomerPointsUseCase,
     private readonly listCustomerPointsTransactionsUseCase: ListCustomerPointsTransactionsUseCase,
@@ -63,8 +68,8 @@ export class AdminLoyaltyController {
     description: 'The rules.',
   })
   @ApiErrorResponses(ErrorCode.SERVICE_UNAVAILABLE, ...ADMIN_AUTH_ERRORS)
-  getSettings(): Promise<LoyaltySettingsResponseDto> {
-    return this.getSettingsUseCase.execute();
+  async getSettings(): Promise<LoyaltySettingsResponseDto> {
+    return toLoyaltySettingsResponse(await this.getSettingsUseCase.execute());
   }
 
   @Put('loyalty/settings')
@@ -83,11 +88,60 @@ export class AdminLoyaltyController {
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
-  updateSettings(
+  async updateSettings(
     @CurrentUser() user: AuthenticatedUser,
     @Body() body: UpdateLoyaltySettingsDto,
   ): Promise<LoyaltySettingsResponseDto> {
-    return this.updateSettingsUseCase.execute(user.userId, { ...body });
+    return toLoyaltySettingsResponse(
+      await this.updateSettingsUseCase.execute(user.userId, { ...body }),
+    );
+  }
+
+  @Get('loyalty/tiers')
+  @ApiOperation({
+    operationId: 'adminGetLoyaltyTiers',
+    summary: 'Loyalty tier thresholds',
+    description:
+      'Admin dashboard: the points earned in the last 12 months that reach gold and platinum (silver needs none). Readable while the `loyalty` flag is off.',
+  })
+  @ApiOkResponse({
+    type: LoyaltyTiersResponseDto,
+    description: 'The thresholds.',
+  })
+  @ApiErrorResponses(ErrorCode.SERVICE_UNAVAILABLE, ...ADMIN_AUTH_ERRORS)
+  async getTiers(): Promise<LoyaltyTiersResponseDto> {
+    const settings = await this.getSettingsUseCase.execute();
+    return {
+      goldTierPoints: settings.goldTierPoints,
+      platinumTierPoints: settings.platinumTierPoints,
+    };
+  }
+
+  @Put('loyalty/tiers')
+  @ApiOperation({
+    operationId: 'adminUpdateLoyaltyTiers',
+    summary: 'Change the loyalty tier thresholds',
+    description:
+      'Admin dashboard: platinum above gold (VALIDATION_FAILED `aboveGold` otherwise). Every customer’s tier follows from the next read; recorded in the audit log. Allowed while the `loyalty` flag is off.',
+  })
+  @ApiOkResponse({
+    type: LoyaltyTiersResponseDto,
+    description: 'The thresholds as saved.',
+  })
+  @ApiErrorResponses(
+    ErrorCode.VALIDATION_FAILED,
+    ErrorCode.TRANSACTION_CONFLICT,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...ADMIN_AUTH_ERRORS,
+  )
+  updateTiers(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() body: UpdateLoyaltyTiersDto,
+  ): Promise<LoyaltyTiersResponseDto> {
+    return this.updateTiersUseCase.execute(user.userId, {
+      goldTierPoints: body.goldTierPoints,
+      platinumTierPoints: body.platinumTierPoints,
+    });
   }
 
   @Get('loyalty/summary')
