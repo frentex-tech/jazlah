@@ -10,4 +10,5 @@ export const QUEUE_NAMES = {
   notifications: 'notifications',
   notificationRetention: 'notification-retention',
   notificationMaintenance: 'notification-maintenance',
+  loyaltyMaintenance: 'loyalty-maintenance',
 } as const satisfies Readonly<Record<string, string>>;

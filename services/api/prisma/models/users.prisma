@@ -49,6 +49,8 @@ model User {
   couponRedemptions CouponRedemption[]
   stories           Story[]            @relation("StoryAuthor")
   reviewedStories   Story[]            @relation("StoryReviewer")
+  pointsAccount      PointsAccount?
+  pointsTransactions PointsTransaction[]
 
   @@unique([phone], map: "users_phone_key")
   @@map("users")

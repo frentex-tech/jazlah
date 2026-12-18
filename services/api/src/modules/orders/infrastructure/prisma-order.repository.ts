@@ -231,6 +231,25 @@ export class PrismaOrderRepository
         },
       );
     }
+    if (
+      order !== null &&
+      (change.to === 'delivered' ||
+        change.to === 'collected' ||
+        change.to === 'cancelled' ||
+        change.to === 'returned')
+    ) {
+      // Loyalty earns on the first two and takes back on the others (LOY-API-1).
+      await this.outbox.write(
+        `order-points:${history.id}`,
+        'loyalty.order-points',
+        {
+          userId: order.userId,
+          orderId: order.id,
+          status: change.to,
+          baseHalalas: String(order.subtotal.subtract(order.discount).halalas),
+        },
+      );
+    }
     if (order === null) {
       throw new AppError(ErrorCode.NOT_FOUND);
     }

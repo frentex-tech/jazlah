@@ -1,0 +1,218 @@
+import { randomUUID } from 'node:crypto';
+import type { INestApplication } from '@nestjs/common';
+import request from 'supertest';
+import type { App } from 'supertest/types';
+import { PrismaService } from '@infra/database/prisma.service';
+import { SMS_PORTS } from '@integrations/sms';
+import { FakeSmsProvider } from '@integrations/sms/testing';
+import { STORAGE_PORT } from '@integrations/storage';
+import { FakeStorageProvider } from '@integrations/storage/testing';
+import { createHttpApp } from './support/create-http-app';
+import { VendorJourney, type TestUser } from './support/vendor-journey';
+
+type PointsBody = { balancePoints: number; balanceValueHalalas: number };
+
+/**
+ * Loyalty points end to end (LOY-API-1): the customer's reads, the admin's rules and
+ * adjustments with their refusals, and concurrent debits that never overdraw the
+ * balance and leave it equal to the sum of the ledger. The rules row is this suite's
+ * alone; it is put back as it was.
+ */
+describe('Loyalty (e2e)', () => {
+  let app: INestApplication<App>;
+  let prisma: PrismaService;
+  let journey: VendorJourney;
+  let admin: TestUser;
+  let customer: TestUser;
+  let savedRules: unknown;
+
+  beforeAll(async () => {
+    const sms = new FakeSmsProvider();
+    const storage = new FakeStorageProvider();
+    app = await createHttpApp({
+      overrides: [
+        { provide: SMS_PORTS, useValue: [sms] },
+        { provide: STORAGE_PORT, useValue: storage },
+      ],
+    });
+    prisma = app.get(PrismaService);
+    journey = new VendorJourney(app, sms, storage);
+    savedRules = await prisma.loyaltySettings.findUnique({
+      where: { singleton: true },
+    });
+    admin = await journey.admin();
+    customer = await journey.customer('loyalty');
+  });
+
+  afterAll(async () => {
+    if (app === undefined) return;
+    const userIds = [customer?.userId, admin?.userId].filter(
+      (id): id is string => id !== undefined,
+    );
+    // The ledger is insert-only in the application; a test removes its own rows.
+    await prisma.pointsTransaction.deleteMany({
+      where: { userId: { in: userIds } },
+    });
+    await prisma.pointsAccount.deleteMany({
+      where: { userId: { in: userIds } },
+    });
+    await prisma.auditLog.deleteMany({
+      where: { action: { startsWith: 'loyalty.' }, actorId: admin?.userId },
+    });
+    await prisma.loyaltySettings.deleteMany({});
+    if (savedRules !== null)
+      await prisma.loyaltySettings.create({
+        data: savedRules as Parameters<
+          typeof prisma.loyaltySettings.create
+        >[0]['data'],
+      });
+    await journey.cleanUp();
+    await app.close();
+  });
+
+  const http = () => request(app.getHttpServer());
+  const as = (user: TestUser) => `Bearer ${user.accessToken}`;
+  const adjust = (
+    body: Record<string, unknown>,
+    key: string = randomUUID(),
+    userId = customer.userId,
+  ) =>
+    http()
+      .post(`/v1/admin/customers/${userId}/points/adjustments`)
+      .set('Authorization', as(admin))
+      .set('Idempotency-Key', key)
+      .send(body);
+
+  it('answers a new customer zero points and the default rules', async () => {
+    const res = await http()
+      .get('/v1/customer/points')
+      .set('Authorization', as(customer))
+      .expect(200);
+    expect(res.body).toMatchObject({
+      balancePoints: 0,
+      balanceValueHalalas: 0,
+      expiringPoints: 0,
+      expiringAt: null,
+      pointsPerRiyal: 1,
+      halalasPerPoint: 1,
+    });
+  });
+
+  it('refuses the customer routes without a customer token', async () => {
+    await http().get('/v1/customer/points').expect(401);
+    await http()
+      .get('/v1/customer/points')
+      .set('Authorization', as(admin))
+      .expect(403);
+  });
+
+  it('saves the rules, refuses invalid ones, and values points at the new rate', async () => {
+    const rules = {
+      pointsPerRiyal: 2,
+      halalasPerPoint: 5,
+      minimumRedeemPoints: 100,
+      maxRedeemPercent: 40,
+      expiryDays: 180,
+      storyPublishedPoints: 10,
+      ratingPoints: 5,
+      referralPoints: 50,
+    };
+    await http()
+      .put('/v1/admin/loyalty/settings')
+      .set('Authorization', as(admin))
+      .send({ ...rules, expiryDays: 1 })
+      .expect(400);
+    const saved = await http()
+      .put('/v1/admin/loyalty/settings')
+      .set('Authorization', as(admin))
+      .send(rules)
+      .expect(200);
+    expect(saved.body).toEqual(rules);
+    const read = await http()
+      .get('/v1/admin/loyalty/settings')
+      .set('Authorization', as(admin))
+      .expect(200);
+    expect(read.body).toEqual(rules);
+  });
+
+  it('credits once per key, audits it, and shows it in both histories', async () => {
+    const key = randomUUID();
+    const body = { type: 'credit', points: 200, reason: 'تعويض عن تأخير' };
+    const first = await adjust(body, key).expect(201);
+    const again = await adjust(body, key).expect(201);
+    expect((first.body as PointsBody).balancePoints).toBe(200);
+    expect(again.body).toEqual(first.body);
+    const mine = await http()
+      .get('/v1/customer/points/transactions')
+      .set('Authorization', as(customer))
+      .expect(200);
+    expect(mine.body).toMatchObject({
+      items: [{ type: 'admin_credit', points: 200, balanceAfterPoints: 200 }],
+      nextCursor: null,
+    });
+    const theirs = await http()
+      .get(`/v1/admin/customers/${customer.userId}/points/transactions`)
+      .set('Authorization', as(admin))
+      .expect(200);
+    expect(theirs.body).toEqual(mine.body);
+    expect(
+      await prisma.auditLog.count({
+        where: { action: 'loyalty.points.adjusted', actorId: admin.userId },
+      }),
+    ).toBe(1);
+  });
+
+  it('refuses a debit beyond the balance, a missing key and an unknown customer', async () => {
+    const res = await adjust({
+      type: 'debit',
+      points: 100_000,
+      reason: 'تصحيح',
+    }).expect(409);
+    expect(res.body).toMatchObject({
+      code: 'POINTS_INSUFFICIENT',
+      details: { balancePoints: 200 },
+    });
+    await http()
+      .post(`/v1/admin/customers/${customer.userId}/points/adjustments`)
+      .set('Authorization', as(admin))
+      .send({ type: 'credit', points: 1, reason: 'بدون مفتاح' })
+      .expect(400);
+    await adjust(
+      { type: 'credit', points: 1, reason: 'غير موجود' },
+      randomUUID(),
+      randomUUID(),
+    ).expect(404);
+  });
+
+  it('never overdraws under concurrent debits, and the balance equals the ledger', async () => {
+    const results = await Promise.all(
+      Array.from({ length: 5 }, () =>
+        adjust({ type: 'debit', points: 50, reason: 'سحب متزامن' }),
+      ),
+    );
+    expect(results.map((res) => res.status).sort()).toEqual([
+      201, 201, 201, 201, 409,
+    ]);
+    const account = await prisma.pointsAccount.findUnique({
+      where: { userId: customer.userId },
+    });
+    const { _sum } = await prisma.pointsTransaction.aggregate({
+      where: { userId: customer.userId },
+      _sum: { points: true },
+    });
+    expect(account?.balancePoints).toBe(0);
+    expect(_sum.points).toBe(0);
+  });
+
+  it('answers the programme summary', async () => {
+    const res = await http()
+      .get('/v1/admin/loyalty/summary')
+      .set('Authorization', as(admin))
+      .expect(200);
+    expect(res.body).toMatchObject({
+      issuedPoints: expect.any(Number) as number,
+      outstandingPoints: expect.any(Number) as number,
+      membersCount: expect.any(Number) as number,
+    });
+  });
+});

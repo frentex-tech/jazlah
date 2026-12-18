@@ -51,6 +51,7 @@ What exists, by area. Before writing anything, read this index, then open the ar
 - **coverage** — `.claude/registry/coverage.md` — `CoverageModule`: delivery zones, `CoverageService` (is a point covered).
 - **coupons** — `.claude/registry/coupons.md` — `CouponsModule`: admin coupons, `ValidateCouponUseCase`, `RedeemCouponUseCase`.
 - **stories** — `.claude/registry/stories.md` — `StoriesModule`: pickup stories, their review and the public feed.
+- **loyalty** — `.claude/registry/loyalty.md` — `LoyaltyModule`: the points ledger, earning, expiry and the admin rules.
 - **orders** — `.claude/registry/orders.md` — `OrdersModule`: orders, `CreateOrderUseCase`; `CheckoutModule`: placing an order; `OrderStatsModule`: the dashboard's aggregates.
 - **dashboard** — `.claude/registry/dashboard.md` — `DashboardModule`: the admin and vendor dashboard home.
 
