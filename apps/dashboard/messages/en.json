@@ -1503,7 +1503,15 @@
       "reason": "Write the reason (100 characters at most)",
       "notPast": "A past day cannot be chosen",
       "closedDay": "Choose a valid date",
-      "invalid": "Invalid value"
+      "invalid": "Invalid value",
+      "mobile": "Enter a valid Saudi mobile number"
+    },
+    "support": {
+      "title": "Support numbers",
+      "body": "The numbers customers reach us on from the app. Leave a field empty to hide it.",
+      "whatsapp": "WhatsApp number",
+      "phone": "Phone number",
+      "hint": "A Saudi mobile, e.g. 0551234567"
     }
   },
   "vendorCapacity": {
