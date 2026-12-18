@@ -610,7 +610,7 @@ Coverage polygons managed by the admin, location detection in the apps, and serv
 
 ## EPIC INV — ZATCA e-invoicing
 - reqs: FR-PAY-05
-The tax and invoicing decisions that shape the order, VAT and finance data model. Implementation is in Sprint 6.
+The tax and invoicing decisions that shape the order, VAT and finance data model. The implementation (Sprint 6) was removed by the client on 2026-12-18; ADR-0006's seller-of-record and VAT decisions still stand.
 
 ### INV-DOC-1 — Spike: ZATCA Phase 2 approach & seller of record (ADR-0006)
 `type: Task · area: docs · size: S · prio: P0 · reqs: FR-PAY-05 · labels: spike`

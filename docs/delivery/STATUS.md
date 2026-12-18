@@ -6,9 +6,10 @@
 
 | Item | Value |
 |---|---|
-| Phase | **Sprints 1–2 released; Sprint 3 at 23/28: cart, coupons, scheduling, COD orders done end to end; payments + wallet with Kerolles** |
-| Current sprint | Sprint 3 — remaining: #76 PAY-API-1, #77 PAY-API-2, #90 WAL-API-1 (+ #89), then #36 v0.3.0 (Kerolles); next for us: Sprint 4 on mocks |
-| Last release | v0.2.0 (includes v0.1.0), 2026-11-23 |
+| Phase | **v1.0.0 (build 4) in App Store review; production live on our server. Building update v1.1 in 6 parts (see "Update v1.1 — Parts 1–6")** |
+| Current work | v1.1 Part 1: feature flags, wallet, cancellation & complaints, staff & roles, KPIs & customers, vendor live board, manual courier, campaigns, Sahm Al-Khair, loyalty |
+| Last release | v1.0.0 build 4 submitted to App Store review (2026-12-17). Production: `api.jazla-sa.com`, `dashboard.jazla-sa.com` |
+| Feature flags | Every v1.1 feature ships behind a `features.<name>` setting, **off by default**, so build 4 sees no change until the admin turns it on |
 | Scope baseline | SRS v1.0 (approved 2026-11-09), 44 client decisions (`docs/decisions/`) |
 | Team | Abdulrhman Magdy (`@abdulrhmanmagdy1`), Kerolles Sobhy (`@kerolles2003`) |
 | Board | GitHub Project "Jazlah — Delivery Board" (org `frentex-tech`). Repo + board are **public** for now (decided 2026-11-09), to be made private later on request |
@@ -19,12 +20,12 @@
 |---|---|---|
 | Payment gateway choice + sandbox keys | PAY-API-2 (Sprint 3) | Owner's decision 2026-11-22: build against a fake/sandbox provider behind a payments port (created with PAY-API-2) until the keys arrive |
 | SMS provider + sender ID | ACC-API-1 production SMS | Owner's decision 2026-11-22: the `log` provider behind the SMS port on staging until the keys arrive |
-| Delivery company API docs + sandbox | DLV-API-2 (Sprint 4) | open |
-| Operating numbers (cutoffs, capacity, fees, minimum order, COD cap, deposit %) | none (editable settings) | open |
+| Delivery company API docs + sandbox | — | **Dropped 2026-12-18:** Jazlah delivers itself, no delivery company (#97, #99 closed) |
+| Operating numbers (cutoffs, capacity, fees, minimum order, COD cap, deposit %, commission %, points rules) | none (editable settings) | Owner (2026-12-18): we pick sensible defaults, every one is an editable setting and is listed under "Defaults" in its PR |
 | Hosting approval (ADR-0003) and third-party accounts | FND-INF-4, FND-INF-5 | Owner's decision 2026-11-22 (client agrees): ADR-0003 accepted. The accounts are tracked in `docs/accounts.md` |
 | Jazlah brand assets (logo, palette) | DSN-DES-1 | open |
-| ZATCA onboarding + seller-of-record confirmation | INV-API-2 (Sprint 6) | Owner's decision 2026-11-22: ADR-0006 accepted (Jazlah is the seller of record; direct integration). VAT number, Fatoora access and the accountant's check are still needed before production |
-| Installment provider (Tamara/Tabby) | post-launch | open |
+| ZATCA onboarding + seller-of-record confirmation | — | **Removed by the client 2026-12-18** (#28, #30, #31, #32 closed). Earlier: Owner's decision 2026-11-22: ADR-0006 accepted (Jazlah is the seller of record; direct integration). VAT number, Fatoora access and the accountant's check are still needed before production |
+| Installment provider (Tamara/Tabby) | — | Built by Kerolles in `apps/landing` and the web (owner, 2026-12-18); not in our v1.1 |
 
 ## Decisions taken during planning (not in the SRS text)
 
@@ -36,7 +37,36 @@
 - **Chat** allows phone numbers at launch (feed deals close off-platform), behind a setting.
 - **Feed buyers** are registered platform users. Feed sellers need admin approval.
 
+## Update v1.1 — Parts 1–6
+
+All remaining app and dashboard features ship in one update, v1.1, built in six parts. Each feature sits behind a feature flag that is off by default. The customer website and Tabby/Tamara are Kerolles' (`apps/landing`) and are not listed here.
+
+| Part | Scope | Issues |
+|---|---|---|
+| 1 | Feature flags (`features.<name>` settings, new) · wallet · cancellation & complaints · staff & roles + audit log · KPIs & customers · vendor live board · manual courier and order tracking · campaigns & notifications · Sahm Al-Khair · loyalty points | #89 #90 (WAL) · #91 #92 #93 #94 (CAN) · #110 #111 #113 (ADM staff) · #112 #114 (ADM KPIs, customers) · #109 (VOP-DSH-1) · #96 #100 #101 (DLV, manual) · #103 #104 #105 #106 (NOT) · #178 #179 #180 (CHR) · #172 #173 #174 (LOY) |
+| 2 | Finance (commissions, payouts, reports) · ratings · content & banners · vendor stories | #115 #116 #117 #118 (FIN) · #157 #158 #159 #160 (RAT) · #161 #162 #163 #164 (CMS) · #175 #176 #177 (STY) |
+| 3 | Occasions · kitchens · Eid al-Adha season | #119 #121 #122 #123 #124 (OCC) · #125 #126 #127 #128 #129 (KIT) · #130 #131 #132 #133 (ADH) · #134 #136 (SVC QA) |
+| 4 | Feed marketplace + in-app chat | #147 #149 #150 #151 #152 (FED) · #154 #155 #156 (CHT) |
+| 5 | Farm visits · emails through Resend | #165 #166 #167 #168 #169 #170 (VIS) · #252 (NOT-API-2) |
+| 6 | Monitoring · security · load test · UAT · Apple Pay on the Frentex account · v1.1 to both stores | #139 (HRD-INF-2) · #140 (HRD-API-1) · #141 #437 #439 #440 (load) · #142 (HRD-QA-2) · #74 #76 #77 #79 (PAY, Apple Pay) · #137 #138 #143 #144 #145 #146 #348 (HRD) |
+
+Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-launch epics (#184–#198, #202), unless the owner moves them in. The old sprint release issues (#36–#40) are replaced by the v1.1 release.
+
 ## Log
+
+### 2026-12-18 — v1.0.0 in App Store review; board audit; update v1.1 planned (owner)
+- **v1.0.0 build 4 was submitted to App Store review** on 2026-12-17. Production runs on our own server (`api.jazla-sa.com`, `dashboard.jazla-sa.com`), deployed by the manager. Nothing in v1.1 may change what build 4 sees, so every new feature is behind a feature flag that is off by default.
+- **Board audit (2026-12-18):** #336, #406, #424, #436 and #438 were closed as done. 23 partly built issues got a comment "Status 2026-12-18 (board audit…)" listing what exists and what is missing; v1.1 builds only the missing part.
+- **Update v1.1:** all remaining app and dashboard features in one update, built in six parts (table above).
+- **Owner decisions:**
+  - **No ZATCA e-invoicing.** Removed by the client. Epic #28 and #30, #31, #32 are closed as not planned; the tasks stay in `sprints/sprint-6.md`, marked removed. ADR-0006's seller-of-record and VAT decisions still stand.
+  - **No delivery company.** Jazlah delivers itself: the admin moves the order statuses in the dashboard and records the courier by hand (the manual adapter from DLV-API-1). #97 DLV-DOC-1 and #99 DLV-API-2 are closed as not planned; #100 DLV-DSH-1 shrinks to manual delivery operations.
+  - **The customer website and Tabby/Tamara** (#181–#183) are Kerolles' work in `apps/landing`.
+  - **Sahm Al-Khair** is run by Jazlah itself, a licensed entity, with no external charity partner.
+  - **Operating numbers** (commission %, deposit %, points rules, limits): we pick sensible defaults and make each one an editable setting. Every PR lists its defaults.
+  - **Apple Pay** waits for Part 6 and the Frentex Apple account.
+- `tools/backlog/sync.py` was run after these plan changes, and the removed and dropped issues were closed with the reason.
+
 
 ### 2026-11-29 — Sprint 3 stopping point: the COD demo runs end to end (owner)
 - **Built by the owner's sessions** (the owner's call; Kerolles keeps payments, the gateway and the wallet): the real guest cart merge (#350, #61), admin per-vendor capacity (#346, #69), the coupon engine (#351, #62 closed), the scheduling test plan and e2e suite (#345, #73 closed), seed photos from the Figma design (#352), and the dashboard and app wiring (#342, #344, #354). Epics #60, #66 and #80 closed. Handover for Kerolles: `services/api/.claude/DECISIONS.md`, "Handover to Kerolles — 2026-11-29".

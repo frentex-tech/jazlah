@@ -1,6 +1,6 @@
 # Sprint 6 — Farm visits, feed marketplace & chat, ratings, content & ZATCA
 
-> **Goal:** complete the launch scope. Farm visits and animal reservation, the feed marketplace with in-app chat and moderation, ratings, marketing content and legal pages, and ZATCA-compliant e-invoicing (including advance payments).
+> **Goal:** complete the launch scope. Farm visits and animal reservation, the feed marketplace with in-app chat and moderation, ratings, marketing content and legal pages. (ZATCA e-invoicing was removed by the client on 2026-12-18.)
 
 **Release:** v0.6.0 (**feature-complete for launch**)
 
@@ -10,14 +10,12 @@
 - Visit: a customer books a slot at a partner farm → the vendor registers the chosen animal (tag + photo) → the customer pays a deposit and schedules slaughter as an order. The fee and deposit show up correctly in vendor earnings.
 - Feed: seller application → approval → listing with photos → a buyer finds it by type and city and chats with images → report → admin bans from moderation. A buy request gets a seller reply that opens a chat.
 - Ratings: rate a delivered order → the store average updates. CMS: a banner and the privacy/terms pages show in the app and on the web.
-- Every delivered order and every deposit or fee has an invoice (PDF AR/EN with QR) reported to the ZATCA sandbox. A refund produces a credit note.
 
 **Merge points:**
-- MP-1: CHT-API-1 and FED-API-1 first. VIS-API-1 → VIS-API-2 → VIS-API-3. INV-API-1 (generation) before INV-API-2 (reporting).
-- INV-API-2 depends on the client's ZATCA onboarding (`needs-client`). Use the ZATCA developer sandbox until then.
+- MP-1: CHT-API-1 and FED-API-1 first. VIS-API-1 → VIS-API-2 → VIS-API-3.
 - MP-4: REL-INF-6. After this release, the scope is frozen for launch: only fixes and Sprint 7 hardening.
 
-**Parallel tracks:** Backend: VIS-API-*, FED-API-*, CHT-API-1, RAT-API-1, CMS-API-1, INV-API-* · Mobile: VIS-MOB-1, FED-MOB-1, CHT-MOB-1, RAT-MOB-1, CMS-MOB-1, INV-MOB-1 · Dashboard: VIS-DSH-1, FED-DSH-1, RAT-DSH-1, CMS-DSH-1, CMS-DSH-2 · Added 2026-11-18 (moved from post-launch): LOY-API-1, LOY-MOB-1, STY-API-1, STY-MOB-1, CHR-API-1, CHR-MOB-1
+**Parallel tracks:** Backend: VIS-API-*, FED-API-*, CHT-API-1, RAT-API-1, CMS-API-1 · Mobile: VIS-MOB-1, FED-MOB-1, CHT-MOB-1, RAT-MOB-1, CMS-MOB-1 · Dashboard: VIS-DSH-1, FED-DSH-1, RAT-DSH-1, CMS-DSH-1, CMS-DSH-2 · Added 2026-11-18 (moved from post-launch): LOY-API-1, LOY-MOB-1, STY-API-1, STY-MOB-1, CHR-API-1, CHR-MOB-1
 
 ## EPIC FED — Feed marketplace
 - reqs: FR-FED-01, FR-FED-02, FR-FED-03, FR-FED-05, FR-FED-06, FR-ADM-11
@@ -110,12 +108,12 @@ Realtime 1:1 chat used by the feed marketplace (buyer ↔ seller), built generic
 
 ## EPIC INV — ZATCA e-invoicing
 - reqs: FR-PAY-05, NFR-LNG
-A simplified tax invoice for every order, compliant with ZATCA Phase 2 (Fatoora), plus credit notes for refunds.
+**Removed by the client (2026-12-18):** no ZATCA e-invoicing. The epic and its tasks (#28, #30, #31, #32) are closed as not planned and kept here for the record. Originally: a simplified tax invoice for every order, compliant with ZATCA Phase 2 (Fatoora), plus credit notes for refunds.
 
 ### INV-API-1 — Invoice generation (UBL XML, QR, PDF)
 `type: Feature · area: api · size: L · prio: P0 · reqs: FR-PAY-05, NFR-LNG · depends: INV-DOC-1, ORD-API-2, CAN-API-1, VIS-API-2, OCC-API-2`
 
-**What:** produce compliant invoice documents.
+**What:** **Removed by the client (2026-12-18).** No ZATCA e-invoicing in Jazlah's scope; the issue is closed as not planned and nothing here is to be built. Originally: produce compliant invoice documents.
 
 **Output:** `Invoice` (orderId, type simplified_invoice|credit_note, number (sequential, gap-free per series), uuid, issueAt, totals incl. VAT 15%, previousInvoiceHash, invoiceHash, qrBase64, xmlKey, pdfKey, zatcaStatus pending|reported|rejected|error, zatcaResponse); generation on `delivered|collected` (or on payment, per ADR); credit notes on refunds referencing the original; UBL 2.1 XML per the ZATCA data dictionary, hash chain (PIH), TLV QR (seller name, VAT number, timestamp, total, VAT, hash, signature, public key); bilingual PDF (Arabic first) with the QR; `GET /v1/customer/orders/:id/invoice` (signed URL)
 - **Advance payments:** an invoice is issued when a deposit or fee is received (occasion deposit/balance, animal deposit, visit fee), and the final invoice deducts the advance, following the ZATCA rules for advance payments and the ADR-0006 decision
@@ -129,7 +127,7 @@ A simplified tax invoice for every order, compliant with ZATCA Phase 2 (Fatoora)
 ### INV-API-2 — ZATCA onboarding, signing & reporting
 `type: Feature · area: api · size: L · prio: P0 · reqs: FR-PAY-05 · depends: INV-API-1 · labels: needs-client, security`
 
-**What:** report every invoice to ZATCA.
+**What:** **Removed by the client (2026-12-18).** No ZATCA e-invoicing in Jazlah's scope; the issue is closed as not planned and nothing here is to be built. Originally: report every invoice to ZATCA.
 
 **Output:** a CLI to generate the CSR and run the onboarding (compliance CSID → compliance invoices → production CSID), with credentials stored in the secret manager; XAdES signing (ECDSA secp256k1) of each invoice; a reporting queue (BullMQ) calling the reporting API within minutes and well inside 24 h, with retries, error classification, admin alerts on rejection, and a re-submit tool; an admin invoices list with status and a download
 
@@ -142,7 +140,7 @@ A simplified tax invoice for every order, compliant with ZATCA Phase 2 (Fatoora)
 ### INV-MOB-1 — Mobile: invoice download
 `type: Feature · area: mobile · size: XS · prio: P0 · reqs: FR-PAY-05 · depends: INV-API-1, ORD-MOB-2`
 
-**What:** customers get their invoice.
+**What:** **Removed by the client (2026-12-18).** No ZATCA e-invoicing in Jazlah's scope; the issue is closed as not planned and nothing here is to be built. Originally: customers get their invoice.
 
 **Output:** a "Download invoice" action on the order detail in the app (opens/shares the PDF)
 **Where:** `apps/mobile/lib/features/orders/`
@@ -404,7 +402,7 @@ Customers buy a share in a charity sacrifice managed by Jazlah. They get notifie
 ## EPIC REL — Releases & merge points
 
 ### REL-INF-6 — Release v0.6.0 (Sprint 6 merge point, feature freeze)
-`type: Task · area: infra · size: XS · prio: P0 · depends: FED-MOB-1, CHT-MOB-1, FED-DSH-1, INV-API-2, INV-MOB-1, VIS-MOB-1, RAT-MOB-1, CMS-MOB-1, LOY-MOB-1, STY-MOB-1, CHR-MOB-1, CMS-DSH-2`
+`type: Task · area: infra · size: XS · prio: P0 · depends: FED-MOB-1, CHT-MOB-1, FED-DSH-1, VIS-MOB-1, RAT-MOB-1, CMS-MOB-1, LOY-MOB-1, STY-MOB-1, CHR-MOB-1, CMS-DSH-2`
 
 **What:** close Sprint 6 and freeze the launch scope.
 
