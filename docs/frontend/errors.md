@@ -155,6 +155,14 @@ Business refusals have their own code, never VALIDATION_FAILED. Until a route's 
 | `STORY_ALREADY_EXISTS` | 409 | You have already posted a story for this order. | Customer app: **show**; hide the post button for that order. |
 | `STORY_ALREADY_REVIEWED` | 409 | This story has already been reviewed. | Admin dashboard: **reload** the review queue. |
 | `FEATURE_DISABLED` | 404 | This feature is not available right now. | **Hide** the feature: its flag (`details.feature`) is off. Refetch `GET /v1/public/settings/client` and hide every entry point whose `features.<name>` is false. Do not retry. |
+| `CANCEL_NOT_ALLOWED` | 409 | This order can no longer be cancelled from the app. Please contact customer service. | **Show**, with the customer-service contact; hide the cancel button. |
+| `COMPLAINT_WINDOW_CLOSED` | 409 | The time to send a complaint about this order has passed. | Customer app: **show**; hide «عندي مشكلة» for that order. |
+| `COMPLAINT_NOT_OPEN` | 409 | This complaint has already been closed. | Admin dashboard: **reload** the complaint. |
+| `REFUND_EXCEEDS_PAID` | 422 | The refund is more than what can still be refunded. | Admin dashboard: **show** at the amount; `details.refundableHalalas` is the most allowed. |
+| `STAFF_ALREADY_EXISTS` | 409 | This mobile number is already a staff member. | Admin dashboard: **show** at the mobile field. |
+| `STAFF_SELF_CHANGE` | 409 | You cannot deactivate your own account. | Admin dashboard: **show**; another owner must do it. |
+| `ROLE_LOCKED` | 409 | The owner role cannot be changed this way. | Admin dashboard: **show**. |
+| `CAMPAIGN_NOT_CANCELLABLE` | 409 | This campaign can no longer be cancelled. | Admin dashboard: **reload** the campaign. |
 
 ## Which codes an endpoint returns
 

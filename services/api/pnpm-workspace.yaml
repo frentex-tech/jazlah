@@ -1,0 +1,6 @@
+# shortcut: minimatch 11.0.16–11.0.18 and @isaacs/nonrecursive-glob-match 1.1.7–1.1.9 (pulled in by glob,
+# through @sentry/node) were under a day old on 2026-12-18, so pnpm 11+'s default minimumReleaseAge refused a
+# frozen install. Pinned to the releases before them; remove these overrides in v1.1 Part 6 (DECISIONS.md).
+overrides:
+  minimatch@>11.0.15 <12: 11.0.15
+  '@isaacs/nonrecursive-glob-match@>1.1.4 <2': 1.1.4

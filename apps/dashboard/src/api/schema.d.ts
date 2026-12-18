@@ -265,7 +265,7 @@ export interface paths {
         };
         /**
          * Who is signed in
-         * @description Admin dashboard, at start-up and in the account menu: the signed-in user of this session, with the phone number masked. `organisationId` is null for admins.
+         * @description Admin dashboard, at start-up and in the account menu: the signed-in user of this session, with the phone number masked, whether they are an owner, and the areas they may open (`permissions`: hide the rest). `organisationId` is null for admins.
          *
          *     Errors:
          *     - UNAUTHORIZED (401): also when the user no longer exists; go to the sign-in screen.
@@ -998,6 +998,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/customers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Customers
+         * @description Admin dashboard, customers page: newest first, filtered. Until ADM-API-2 lands: NOT_IMPLEMENTED.
+         */
+        get: operations["adminListCustomers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/customers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A customer
+         * @description Admin dashboard, customer detail. Until ADM-API-2 lands: NOT_IMPLEMENTED.
+         */
+        get: operations["adminGetCustomer"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/customers/{id}/block": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Block a customer
+         * @description Admin dashboard: refuses their sign-in and new orders, and ends their sessions; orders already placed carry on. Audited with the reason. Until ADM-API-2 lands: NOT_IMPLEMENTED.
+         */
+        post: operations["adminBlockCustomer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/customers/{id}/unblock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unblock a customer
+         * @description Admin dashboard. Audited. Until ADM-API-2 lands: NOT_IMPLEMENTED.
+         */
+        post: operations["adminUnblockCustomer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/coverage-zones": {
         parameters: {
             query?: never;
@@ -1142,6 +1222,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/customer/orders/{id}/cancellation-quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What cancelling my order gives back
+         * @description Customer app, cancel sheet: the amounts and whether the refund can go back to the card, before the customer confirms. CANCEL_NOT_ALLOWED once the store has started preparing. FEATURE_DISABLED while `features.cancellation` is off. Until CAN-API-1 lands: NOT_IMPLEMENTED.
+         */
+        get: operations["customerGetCancellationQuote"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/orders/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel my order
+         * @description Customer app, order screen «إلغاء الطلب»: free before the store starts preparing (status `pending_payment`, `new` or `confirmed`), refunded (what was paid minus the cancellation fee, 0 by default; see GET …/cancellation-quote) to the card or the wallet; frees the day’s capacity. CANCEL_NOT_ALLOWED after that: show the customer-service hint. FEATURE_DISABLED while `features.cancellation` is off. Until CAN-API-1 lands: NOT_IMPLEMENTED.
+         */
+        post: operations["customerCancelOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/vendor/orders": {
         parameters: {
             query?: never;
@@ -1242,6 +1362,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/orders/board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The orders board
+         * @description Admin dashboard, /admin/orders/board: one day’s orders in status columns. Until ADM-DSH-2 lands: NOT_IMPLEMENTED.
+         */
+        get: operations["adminGetOrderBoard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/orders/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export orders as CSV
+         * @description Admin dashboard, orders «تصدير»: the orders placed in the days, as CSV text to save. Until ADM-DSH-2 lands: NOT_IMPLEMENTED.
+         */
+        get: operations["adminExportOrders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/orders/{id}": {
         parameters: {
             query?: never;
@@ -1276,6 +1436,26 @@ export interface paths {
          * @description Admin dashboard, order actions. Moves the order along its state machine: `to` must be one of the order’s `allowedTransitions`, else ORDER_TRANSITION_NOT_ALLOWED (`details.from`, `details.to`). The move and one history row are saved together and published as `order.status.changed` after commit. Rejecting a COD order under review is `{ to: "cancelled", note: <reason> }`. Admins alone can retry a failed delivery or return it. NOT_FOUND for an unknown order.
          */
         post: operations["adminTransitionOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/orders/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel an order with a refund
+         * @description Admin dashboard, order «إلغاء واسترداد»: at any stage before delivery, with a full or partial refund to the card or the wallet; frees the day’s capacity before preparing. ORDER_TRANSITION_NOT_ALLOWED for an order already cancelled, delivered or collected; REFUND_EXCEEDS_PAID above what was paid. Audited. Until CAN-API-1 lands: NOT_IMPLEMENTED.
+         */
+        post: operations["adminCancelOrder"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1556,6 +1736,90 @@ export interface paths {
          * @description Idempotent. Unknown or another customer’s notification returns NOT_FOUND.
          */
         post: operations["customerReadNotification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Campaigns
+         * @description Admin dashboard, campaigns page: newest first. FEATURE_DISABLED while `features.campaigns` is off. Until NOT-API-1 lands: NOT_IMPLEMENTED.
+         */
+        get: operations["adminListCampaigns"];
+        put?: never;
+        /**
+         * Send or schedule a campaign
+         * @description Admin dashboard: sends now or at `scheduledAt` through push, only to customers who accept marketing, never to App Review accounts. Audited. FEATURE_DISABLED while `features.campaigns` is off. Until NOT-API-1 lands: NOT_IMPLEMENTED.
+         */
+        post: operations["adminCreateCampaign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/campaigns/audience-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Count a segment
+         * @description Admin dashboard, campaign form: how many customers the segment reaches now. FEATURE_DISABLED while `features.campaigns` is off. Until NOT-API-1 lands: NOT_IMPLEMENTED.
+         */
+        post: operations["adminPreviewCampaignAudience"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/campaigns/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A campaign
+         * @description Admin dashboard, campaign detail. FEATURE_DISABLED while `features.campaigns` is off. Until NOT-API-1 lands: NOT_IMPLEMENTED.
+         */
+        get: operations["adminGetCampaign"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/campaigns/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel a scheduled campaign
+         * @description Admin dashboard. CAMPAIGN_NOT_CANCELLABLE once sending has started. Audited. FEATURE_DISABLED while `features.campaigns` is off. Until NOT-API-1 lands: NOT_IMPLEMENTED.
+         */
+        post: operations["adminCancelCampaign"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2446,6 +2710,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/customers/{id}/wallet/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A customer’s wallet history
+         * @description Admin dashboard, customer screen: newest first. NOT_FOUND for an unknown customer. Until WAL-API-1 lands: NOT_IMPLEMENTED.
+         */
+        get: operations["adminListCustomerWalletTransactions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/customer/checkout/days": {
         parameters: {
             query?: never;
@@ -2518,6 +2802,26 @@ export interface paths {
          * @description Admin dashboard, home (لوحة المعلومات): today’s orders, sales, average order value and on-time delivery against yesterday, orders per day over the window, today’s orders by status group, the five best-selling stores of the window and the attention counts, over every store. Riyadh days; amounts in halalas. Definitions: docs/frontend/dashboard.md.
          */
         get: operations["adminGetDashboardOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/dashboard/kpis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * KPIs over a range
+         * @description Admin dashboard, reports: orders, sales net of refunds, new customers, cash-on-delivery share and top products over a range of Riyadh days. Until ADM-API-2 lands: NOT_IMPLEMENTED.
+         */
+        get: operations["adminGetDashboardKpis"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3466,6 +3770,298 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/customer/orders/{id}/complaints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Complain about an order
+         * @description Customer app, order screen «عندي مشكلة»: within the complaint window after the order was delivered or collected (COMPLAINT_WINDOW_CLOSED after it, or before delivery). NOT_FOUND for an order that is not the customer’s. FEATURE_DISABLED while `features.complaints` is off. Until CAN-API-1 lands: NOT_IMPLEMENTED.
+         */
+        post: operations["customerCreateComplaint"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/complaints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My complaints
+         * @description Customer app, complaints list, newest first. FEATURE_DISABLED while `features.complaints` is off. Until CAN-API-1 lands: NOT_IMPLEMENTED.
+         */
+        get: operations["customerListComplaints"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/complaints/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One of my complaints
+         * @description Customer app, complaint detail. NOT_FOUND for another customer’s. FEATURE_DISABLED while `features.complaints` is off. Until CAN-API-1 lands: NOT_IMPLEMENTED.
+         */
+        get: operations["customerGetComplaint"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/complaints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The complaints queue
+         * @description Admin dashboard, complaints: newest first, filtered. Until CAN-API-1 lands: NOT_IMPLEMENTED.
+         */
+        get: operations["adminListComplaints"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/complaints/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A complaint
+         * @description Admin dashboard, complaint detail. Until CAN-API-1 lands: NOT_IMPLEMENTED.
+         */
+        get: operations["adminGetComplaint"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Escalate a complaint
+         * @description Admin dashboard, «تصعيد»: sets the priority. Until CAN-API-1 lands: NOT_IMPLEMENTED.
+         */
+        patch: operations["adminUpdateComplaint"];
+        trace?: never;
+    };
+    "/v1/admin/complaints/{id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resolve a complaint
+         * @description Admin dashboard: resolves with the reply (the customer is notified) and an optional refund, to the card or the wallet. Audited. COMPLAINT_NOT_OPEN once resolved or rejected; REFUND_EXCEEDS_PAID above what can still be refunded. Until CAN-API-1 lands: NOT_IMPLEMENTED.
+         */
+        post: operations["adminResolveComplaint"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/complaints/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reject a complaint
+         * @description Admin dashboard: rejects with the reply (the customer is notified). Audited. COMPLAINT_NOT_OPEN once resolved or rejected. Until CAN-API-1 lands: NOT_IMPLEMENTED.
+         */
+        post: operations["adminRejectComplaint"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/complaints/{id}/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Assign a complaint
+         * @description Admin dashboard: who handles it; null unassigns. NOT_FOUND for an unknown complaint or staff user. Until CAN-API-1 lands: NOT_IMPLEMENTED.
+         */
+        post: operations["adminAssignComplaint"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Staff
+         * @description Admin dashboard, staff page: newest first. Area `staff`. Until ADM-API-1 lands: NOT_IMPLEMENTED.
+         */
+        get: operations["adminListStaff"];
+        put?: never;
+        /**
+         * Add a staff member
+         * @description Admin dashboard, staff page: they sign in to the dashboard with their mobile and a code, as today. STAFF_ALREADY_EXISTS for a mobile that is already staff; NOT_FOUND for an unknown role. Audited. Area `staff`. Until ADM-API-1 lands: NOT_IMPLEMENTED.
+         */
+        post: operations["adminCreateStaff"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/staff/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change a staff member
+         * @description Admin dashboard: role, or deactivate (signs them out everywhere). STAFF_SELF_CHANGE for deactivating yourself; ROLE_LOCKED for demoting or deactivating the last active owner. Audited. Area `staff`. Until ADM-API-1 lands: NOT_IMPLEMENTED.
+         */
+        patch: operations["adminUpdateStaff"];
+        trace?: never;
+    };
+    "/v1/admin/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Roles
+         * @description Admin dashboard, roles page: the owner role first, then newest first. Area `staff`. Until ADM-API-1 lands: NOT_IMPLEMENTED.
+         */
+        get: operations["adminListRoles"];
+        put?: never;
+        /**
+         * Add a role
+         * @description Admin dashboard, roles page. Audited. Area `staff`. Until ADM-API-1 lands: NOT_IMPLEMENTED.
+         */
+        post: operations["adminCreateRole"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/roles/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change a role
+         * @description Admin dashboard, roles page: applies to its staff from their next request. ROLE_LOCKED for the owner role. Audited. Area `staff`. Until ADM-API-1 lands: NOT_IMPLEMENTED.
+         */
+        patch: operations["adminUpdateRole"];
+        trace?: never;
+    };
+    "/v1/admin/audit-log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The audit log
+         * @description Admin dashboard, audit log page: every audited action, newest first, filtered. Area `audit`. Until ADM-API-1 lands: NOT_IMPLEMENTED.
+         */
+        get: operations["adminListAuditLog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/audit-log/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * An audit log entry
+         * @description Admin dashboard, audit entry: with the fields before and after, or null for entries recorded without a snapshot. Area `audit`. Until ADM-API-1 lands: NOT_IMPLEMENTED.
+         */
+        get: operations["adminGetAuditLogEntry"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3519,7 +4115,7 @@ export interface components {
          * @description Stable error code. Clients branch on it; it is never renamed or reused.
          * @enum {string}
          */
-        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "FEATURE_DISABLED" | "CHARITY_SHARES_UNAVAILABLE" | "CHARITY_SACRIFICE_NOT_FULL" | "POINTS_INSUFFICIENT";
+        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "FEATURE_DISABLED" | "CHARITY_SHARES_UNAVAILABLE" | "CHARITY_SACRIFICE_NOT_FULL" | "POINTS_INSUFFICIENT" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_NOT_OPEN" | "REFUND_EXCEEDS_PAID" | "STAFF_ALREADY_EXISTS" | "STAFF_SELF_CHANGE" | "ROLE_LOCKED" | "CAMPAIGN_NOT_CANCELLABLE";
         ErrorResponseDto: {
             /**
              * @description Stable error code. Clients branch on it; it is never renamed or reused.
@@ -3735,6 +4331,55 @@ export interface components {
             profileComplete: boolean;
             /** @description Whether the customer agreed to receive marketing messages. */
             marketingConsent: components["schemas"]["MarketingConsentResponseDto"];
+        };
+        /**
+         * @description The areas they may open; every area for an owner. Hide the others; their routes answer PERMISSION_DENIED.
+         * @enum {string}
+         */
+        AdminArea: "overview" | "orders" | "vendors" | "catalog" | "customers" | "complaints" | "delivery" | "kitchens" | "finance" | "stories" | "loyalty" | "charity" | "marketing" | "staff" | "audit" | "settings";
+        AdminMeResponseDto: {
+            /**
+             * Format: uuid
+             * @description The user (UUID). The same person has one user id in every app.
+             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            userId: string;
+            /**
+             * @description The phone number, masked: the country code and the last two digits only.
+             * @example +966*******78
+             */
+            phone: string;
+            /**
+             * @description The one audience this sign-in is for: its tokens work only on the routes of that audience (`/v1/<audience>/...`).
+             * @example customer
+             * @enum {string}
+             */
+            audience: "customer" | "vendor" | "kitchen" | "admin";
+            /**
+             * Format: uuid
+             * @description The vendor or kitchen the user acts for (UUID); null for customers and admins.
+             * @example null
+             */
+            organisationId: string | null;
+            /**
+             * Format: uuid
+             * @description The session (UUID): one sign-in on one device, ended by signing out.
+             * @example 0b9f6a0e-58e5-4f6b-8e0a-5a1d3d0c2b10
+             */
+            sessionId: string;
+            /**
+             * @description An owner: every area, and staff management.
+             * @example true
+             */
+            isOwner: boolean;
+            /**
+             * @description The areas they may open; every area for an owner. Hide the others; their routes answer PERMISSION_DENIED.
+             * @example [
+             *       "orders",
+             *       "customers"
+             *     ]
+             */
+            permissions: components["schemas"]["AdminArea"][];
         };
         LocalizedNameDto: {
             /**
@@ -4738,6 +5383,133 @@ export interface components {
             /** @description A new point on the map, in degrees (JSON numbers). Left out keeps the current one; null is VALIDATION_FAILED (an address always has a location). */
             location?: components["schemas"]["GeoPointDto"];
         };
+        AdminCustomerSummaryResponseDto: {
+            /**
+             * Format: uuid
+             * @description The customer (UUID).
+             * @example 1b2c3d4e-0000-4000-8000-000000000002
+             */
+            id: string;
+            /**
+             * @description Their name; null if not set.
+             * @example محمد العتيبي
+             */
+            name: string | null;
+            /**
+             * @description Their mobile, E.164.
+             * @example +966500000002
+             */
+            phone: string;
+            /**
+             * @description `blocked`: signing in and ordering are refused.
+             * @example active
+             * @enum {string}
+             */
+            status: "active" | "blocked";
+            /**
+             * @description Orders placed (paid or cash on delivery).
+             * @example 4
+             */
+            ordersCount: number;
+            /**
+             * @description What they paid, net of refunds, in halalas.
+             * @example 120000
+             */
+            totalSpentHalalas: number;
+            /**
+             * Format: date-time
+             * @description Their last order (UTC); null if none.
+             * @example 2026-12-18T09:00:00.000Z
+             */
+            lastOrderAt: string | null;
+            /**
+             * Format: date-time
+             * @description When they signed up (UTC).
+             * @example 2026-11-01T09:00:00.000Z
+             */
+            createdAt: string;
+        };
+        AdminCustomerPageResponseDto: {
+            /** @description The items on this page. */
+            items: components["schemas"]["AdminCustomerSummaryResponseDto"][];
+            /**
+             * @description Send as `cursor` for the next page; null on the last.
+             * @example eyJjIjoiMjAyNi0xMi0xOFQwOTowMDowMC4wMDBaIn0
+             */
+            nextCursor: string | null;
+        };
+        AdminCustomerResponseDto: {
+            /**
+             * Format: uuid
+             * @description The customer (UUID).
+             * @example 1b2c3d4e-0000-4000-8000-000000000002
+             */
+            id: string;
+            /**
+             * @description Their name; null if not set.
+             * @example محمد العتيبي
+             */
+            name: string | null;
+            /**
+             * @description Their mobile, E.164.
+             * @example +966500000002
+             */
+            phone: string;
+            /**
+             * @description `blocked`: signing in and ordering are refused.
+             * @example active
+             * @enum {string}
+             */
+            status: "active" | "blocked";
+            /**
+             * @description Orders placed (paid or cash on delivery).
+             * @example 4
+             */
+            ordersCount: number;
+            /**
+             * @description What they paid, net of refunds, in halalas.
+             * @example 120000
+             */
+            totalSpentHalalas: number;
+            /**
+             * Format: date-time
+             * @description Their last order (UTC); null if none.
+             * @example 2026-12-18T09:00:00.000Z
+             */
+            lastOrderAt: string | null;
+            /**
+             * Format: date-time
+             * @description When they signed up (UTC).
+             * @example 2026-11-01T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Their email; null if not set.
+             * @example customer@example.com
+             */
+            email: string | null;
+            /**
+             * @description Their wallet balance, in halalas.
+             * @example 5000
+             */
+            walletBalanceHalalas: number;
+            /**
+             * @description Whether they accept marketing messages.
+             * @example true
+             */
+            marketingConsent: boolean;
+            /**
+             * @description Why they were blocked; null when active.
+             * @example إساءة استخدام
+             */
+            blockedReason: string | null;
+            /**
+             * Format: date-time
+             * @description When (UTC); null when active.
+             * @example 2026-12-18T09:00:00.000Z
+             */
+            blockedAt: string | null;
+        };
         GeoJsonPolygonDto: {
             /**
              * @description Always `Polygon`.
@@ -5338,6 +6110,18 @@ export interface components {
              */
             at: string;
         };
+        OrderCourierResponseDto: {
+            /**
+             * @description The courier’s name.
+             * @example أبو فهد
+             */
+            name: string;
+            /**
+             * @description The courier’s mobile, E.164.
+             * @example +966500000003
+             */
+            phone: string;
+        };
         OrderResponseDto: {
             /** @description Optional freshness proof with private media links; included on authorized customer detail. Null without a record. */
             freshness?: components["schemas"]["FreshnessResponseDto"] | null;
@@ -5461,6 +6245,69 @@ export interface components {
              *     ]
              */
             allowedTransitions: components["schemas"]["OrderStatus"][];
+            /**
+             * @description Customer app: show «إلغاء الطلب». True only before the store starts preparing and while `features.cancellation` is on; always false until CAN-API-1 lands.
+             * @example false
+             */
+            canCancel: boolean;
+            /**
+             * @description Customer app: show «عندي مشكلة». True only for a delivered or collected order within the complaint window while `features.complaints` is on; always false until CAN-API-1 lands.
+             * @example false
+             */
+            canComplain: boolean;
+            /** @description The courier the admin recorded for a delivery order; null until one is recorded, and for pickup. */
+            courier: components["schemas"]["OrderCourierResponseDto"] | null;
+        };
+        CancellationQuoteResponseDto: {
+            /**
+             * @description The items, after discounts, in halalas.
+             * @example 22500
+             */
+            itemsHalalas: number;
+            /**
+             * @description The delivery fee, in halalas; 0 for pickup.
+             * @example 1500
+             */
+            deliveryFeeHalalas: number;
+            /**
+             * @description The cancellation fee kept, in halalas (a setting; 0 before preparing by default).
+             * @example 0
+             */
+            cancellationFeeHalalas: number;
+            /**
+             * @description What comes back, in halalas: what was paid minus the fee. 0 for an unpaid order.
+             * @example 24000
+             */
+            refundHalalas: number;
+            /**
+             * @description Whether the refund can go back to the card that paid (`refundTo: card`); false for cash on delivery and wallet payments.
+             * @example true
+             */
+            originalAllowed: boolean;
+            /**
+             * @description The last 4 digits of that card; null when it cannot go back to a card.
+             * @example 4242
+             */
+            cardLast4: string | null;
+        };
+        CancelOrderDto: {
+            /**
+             * @description Why.
+             * @example changed_mind
+             * @enum {string}
+             */
+            reason: "changed_mind" | "change_address_or_time" | "better_price" | "preparation_delay" | "other";
+            /**
+             * @description More words, 1 to 500 characters; trimmed. Kept on the order.
+             * @example بغيت أغيّر الموعد
+             */
+            note?: string;
+            /**
+             * @description Where the money goes: `card` (back to the card that paid; only when the quote’s `originalAllowed` is true) or `wallet`.
+             * @example wallet
+             * @enum {string}
+             */
+            refundTo: "card" | "wallet";
         };
         TransitionOrderDto: {
             /**
@@ -5486,6 +6333,57 @@ export interface components {
              * @example true
              */
             received: boolean;
+        };
+        OrderBoardColumnResponseDto: {
+            /**
+             * @description The status of every order in the column.
+             * @example preparing
+             * @enum {string}
+             */
+            status: "pending_payment" | "new" | "confirmed" | "preparing" | "ready" | "picked_up" | "out_for_delivery" | "delivered" | "collected" | "cancelled" | "delivery_failed" | "returned";
+            /** @description The orders, oldest first. */
+            orders: components["schemas"]["OrderSummaryResponseDto"][];
+        };
+        OrderBoardResponseDto: {
+            /**
+             * Format: date
+             * @description The day, Riyadh, `yyyy-MM-dd`.
+             * @example 2026-12-20
+             */
+            date: string;
+            /** @description One column per status, in the order an order moves through them; empty columns included. */
+            columns: components["schemas"]["OrderBoardColumnResponseDto"][];
+        };
+        OrderExportResponseDto: {
+            /**
+             * @description A file name to save it under.
+             * @example jazlah-orders-2026-12-01-2026-12-31.csv
+             */
+            fileName: string;
+            /**
+             * @description The CSV text, UTF-8 with a header row; amounts in halalas, times in Riyadh.
+             * @example number,placedAt,status,totalHalalas
+             *     JZ-261122,2026-12-01 10:12,delivered,25000
+             */
+            content: string;
+        };
+        AdminCancelOrderDto: {
+            /**
+             * @description Why, 3 to 500 characters; trimmed. Kept on the order and in the audit log.
+             * @example العميل طلب الإلغاء بالهاتف
+             */
+            reason: string;
+            /**
+             * @description Where the money goes: `card` (back to the card that paid; otherwise the wallet) or `wallet`.
+             * @example wallet
+             * @enum {string}
+             */
+            refundTo: "card" | "wallet";
+            /**
+             * @description How much to refund, in halalas, 0 to what can still be refunded; left out: all of it. More: REFUND_EXCEEDS_PAID.
+             * @example 5000
+             */
+            refundHalalas?: number;
         };
         VendorCapacityDayResponseDto: {
             /**
@@ -5756,7 +6654,7 @@ export interface components {
              */
             wallet: boolean;
             /**
-             * @description Cancelling, refunds and complaints (CAN-API-1).
+             * @description Complaints about received orders (CAN-API-1); cancelling is `cancellation`.
              * @example false
              */
             complaints: boolean;
@@ -5785,6 +6683,11 @@ export interface components {
              * @example false
              */
             vendorStories: boolean;
+            /**
+             * @description Cancelling an order from the app with a refund (CAN-API-1).
+             * @example false
+             */
+            cancellation: boolean;
         };
         UpdateFeatureFlagsDto: {
             /**
@@ -5793,7 +6696,7 @@ export interface components {
              */
             wallet?: boolean;
             /**
-             * @description Cancelling, refunds and complaints (CAN-API-1).
+             * @description Complaints about received orders (CAN-API-1); cancelling is `cancellation`.
              * @example true
              */
             complaints?: boolean;
@@ -5822,6 +6725,23 @@ export interface components {
              * @example true
              */
             vendorStories?: boolean;
+            /**
+             * @description Cancelling an order from the app with a refund (CAN-API-1).
+             * @example true
+             */
+            cancellation?: boolean;
+        };
+        SupportContactsResponseDto: {
+            /**
+             * @description The WhatsApp number, E.164; null when not offered.
+             * @example +966500000004
+             */
+            whatsapp: string | null;
+            /**
+             * @description The phone number to call; null when not offered.
+             * @example +966112345678
+             */
+            phone: string | null;
         };
         ClientSettingsResponseDto: {
             /** @description The delivery window, Riyadh time. */
@@ -5855,6 +6775,8 @@ export interface components {
             paused: components["schemas"]["OrderingPauseResponseDto"];
             /** @description Which new features are on. False: hide every entry point of the feature (its routes answer FEATURE_DISABLED). */
             features: components["schemas"]["FeatureFlagsResponseDto"];
+            /** @description How to reach support; each null when not offered. */
+            support: components["schemas"]["SupportContactsResponseDto"];
         };
         RegisterDeviceDto: {
             /**
@@ -5967,6 +6889,153 @@ export interface components {
             /**
              * @description Unread entries owned by the signed-in customer.
              * @example 3
+             */
+            count: number;
+        };
+        CampaignSegmentResponseDto: {
+            /**
+             * @description The kind of segment.
+             * @example city
+             * @enum {string}
+             */
+            kind: "all" | "city" | "has_ordered" | "never_ordered" | "last_order_before";
+            /**
+             * @description The city, with `city`; null otherwise.
+             * @example الرياض
+             */
+            city: string | null;
+            /**
+             * Format: date
+             * @description The day, with `last_order_before`; null otherwise.
+             * @example 2026-11-01
+             */
+            lastOrderBefore: string | null;
+        };
+        CampaignResponseDto: {
+            /**
+             * Format: uuid
+             * @description The campaign (UUID).
+             * @example 8c9d0e1f-0000-4000-8000-000000000001
+             */
+            id: string;
+            /**
+             * @description The title in Arabic.
+             * @example عرض نهاية الأسبوع
+             */
+            titleAr: string;
+            /**
+             * @description The title in English.
+             * @example Weekend offer
+             */
+            titleEn: string;
+            /**
+             * @description The text in Arabic.
+             * @example خصم ١٥٪ على الذبائح لين الأحد
+             */
+            bodyAr: string;
+            /**
+             * @description The text in English.
+             * @example 15% off whole animals until Sunday
+             */
+            bodyEn: string;
+            /** @description Who it goes to. */
+            segment: components["schemas"]["CampaignSegmentResponseDto"];
+            /**
+             * @description Where it stands.
+             * @example scheduled
+             * @enum {string}
+             */
+            status: "scheduled" | "sending" | "sent" | "cancelled" | "failed";
+            /**
+             * Format: date-time
+             * @description When it is (or was) sent (UTC).
+             * @example 2026-12-19T15:00:00.000Z
+             */
+            scheduledAt: string;
+            /**
+             * Format: date-time
+             * @description When sending finished (UTC); null until then.
+             * @example 2026-12-19T15:02:00.000Z
+             */
+            sentAt: string | null;
+            /**
+             * @description Customers it was sent to; null until sent.
+             * @example 1240
+             */
+            recipients: number | null;
+            /**
+             * Format: date-time
+             * @description When it was made (UTC).
+             * @example 2026-12-18T09:00:00.000Z
+             */
+            createdAt: string;
+        };
+        CampaignPageResponseDto: {
+            /** @description The items on this page. */
+            items: components["schemas"]["CampaignResponseDto"][];
+            /**
+             * @description Send as `cursor` for the next page; null on the last.
+             * @example eyJjIjoiMjAyNi0xMi0xOFQwOTowMDowMC4wMDBaIn0
+             */
+            nextCursor: string | null;
+        };
+        CampaignSegmentDto: {
+            /**
+             * @description `all`, `city` (with `city`), `has_ordered`, `never_ordered`, or `last_order_before` (with `lastOrderBefore`).
+             * @example city
+             * @enum {string}
+             */
+            kind: "all" | "city" | "has_ordered" | "never_ordered" | "last_order_before";
+            /**
+             * @description With `city`: the city of a saved address, 2 to 60 characters; trimmed.
+             * @example الرياض
+             */
+            city?: string;
+            /**
+             * Format: date
+             * @description With `last_order_before`: customers whose last order was before this Riyadh day.
+             * @example 2026-11-01
+             */
+            lastOrderBefore?: string;
+        };
+        CreateCampaignDto: {
+            /**
+             * @description The title in Arabic, 1 to 60 characters.
+             * @example عرض نهاية الأسبوع
+             */
+            titleAr: string;
+            /**
+             * @description The title in English, 1 to 60 characters.
+             * @example Weekend offer
+             */
+            titleEn: string;
+            /**
+             * @description The text in Arabic, 1 to 200 characters.
+             * @example خصم ١٥٪ على الذبائح لين الأحد
+             */
+            bodyAr: string;
+            /**
+             * @description The text in English, 1 to 200 characters.
+             * @example 15% off whole animals until Sunday
+             */
+            bodyEn: string;
+            /** @description Who gets it. */
+            segment: components["schemas"]["CampaignSegmentDto"];
+            /**
+             * Format: date-time
+             * @description When to send it (UTC), in the future; left out: now.
+             * @example 2026-12-19T15:00:00.000Z
+             */
+            scheduledAt?: string;
+        };
+        PreviewCampaignAudienceDto: {
+            /** @description Who would get it. */
+            segment: components["schemas"]["CampaignSegmentDto"];
+        };
+        CampaignAudienceResponseDto: {
+            /**
+             * @description Customers in the segment who accept marketing and have a device.
+             * @example 1240
              */
             count: number;
         };
@@ -7823,6 +8892,82 @@ export interface components {
             /** @description Needs your attention (تحتاج انتباهك). */
             attention: components["schemas"]["DashboardAttentionResponseDto"];
         };
+        DashboardTopProductResponseDto: {
+            /**
+             * Format: uuid
+             * @description The product (UUID).
+             * @example 6b7c8d9e-0000-4000-8000-000000000001
+             */
+            productId: string;
+            /** @description Its name. */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+            /**
+             * @description Units sold.
+             * @example 42
+             */
+            quantity: number;
+            /**
+             * @description Its sales net of refunds, in halalas.
+             * @example 840000
+             */
+            netSalesHalalas: number;
+        };
+        AdminDashboardKpisResponseDto: {
+            /**
+             * Format: date
+             * @description The first day.
+             * @example 2026-12-01
+             */
+            from: string;
+            /**
+             * Format: date
+             * @description The last day, included.
+             * @example 2026-12-31
+             */
+            to: string;
+            /**
+             * @description Orders placed (paid or cash on delivery), cancelled ones excluded.
+             * @example 320
+             */
+            ordersCount: number;
+            /**
+             * @description Their totals, in halalas.
+             * @example 8000000
+             */
+            grossSalesHalalas: number;
+            /**
+             * @description Refunded in the range, in halalas.
+             * @example 150000
+             */
+            refundsHalalas: number;
+            /**
+             * @description Gross minus refunds, in halalas.
+             * @example 7850000
+             */
+            netSalesHalalas: number;
+            /**
+             * @description Net sales per order, in halalas, rounded down; 0 with no orders.
+             * @example 24531
+             */
+            averageOrderValueHalalas: number;
+            /**
+             * @description Customers who signed up in the range.
+             * @example 58
+             */
+            newCustomers: number;
+            /**
+             * @description Orders paid cash on delivery (share = this / ordersCount).
+             * @example 96
+             */
+            codOrdersCount: number;
+            /**
+             * @description Their totals, in halalas.
+             * @example 2100000
+             */
+            codSalesHalalas: number;
+            /** @description The 10 best-selling products by net sales. */
+            topProducts: components["schemas"]["DashboardTopProductResponseDto"][];
+        };
         VendorDashboardOverviewResponseDto: {
             /**
              * @description The window used for `ordersPerDay` (and the admin’s `topVendors`).
@@ -8919,6 +10064,593 @@ export interface components {
              */
             reason: string;
         };
+        CreateComplaintDto: {
+            /**
+             * @description What it is about.
+             * @example product_quality
+             * @enum {string}
+             */
+            type: "product_quality" | "missing_items" | "late_delivery" | "other";
+            /**
+             * @description What happened, 10 to 1000 characters; trimmed.
+             * @example اللحم وصل وفيه ريحة غير طبيعية
+             */
+            description: string;
+            /**
+             * @description Up to 5 confirmed photos (upload purpose `complaint.photo`); may be empty.
+             * @example [
+             *       "3c1f8e2a-5b7d-4c9e-a1f0-6d2b8c4e7a90"
+             *     ]
+             */
+            mediaIds: string[];
+        };
+        ComplaintResponseDto: {
+            /**
+             * Format: uuid
+             * @description The complaint (UUID).
+             * @example 9d2f1a7b-3c4e-4f5a-8b6c-7d8e9f0a1b2c
+             */
+            id: string;
+            /**
+             * @description Its number, for talking to support.
+             * @example C-3021
+             */
+            number: string;
+            /**
+             * Format: uuid
+             * @description The order (UUID).
+             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            orderId: string;
+            /**
+             * @description The order number.
+             * @example JZ-261122
+             */
+            orderNumber: string;
+            /**
+             * @description What it is about.
+             * @example product_quality
+             * @enum {string}
+             */
+            type: "product_quality" | "missing_items" | "late_delivery" | "other";
+            /**
+             * @description What the customer wrote.
+             * @example اللحم وصل وفيه ريحة غير طبيعية
+             */
+            description: string;
+            /**
+             * @description The photos, short-lived links.
+             * @example [
+             *       "https://files.jazla-sa.com/complaints/1.jpg"
+             *     ]
+             */
+            photoUrls: string[];
+            /**
+             * @description `open` (nobody on it yet), `in_review`, `resolved` or `rejected`.
+             * @example open
+             * @enum {string}
+             */
+            status: "open" | "in_review" | "resolved" | "rejected";
+            /**
+             * @description Jazlah’s answer; null until resolved or rejected.
+             * @example نعتذر منك، رجعنا لك المبلغ في المحفظة
+             */
+            adminReply: string | null;
+            /**
+             * @description The refund given, in halalas; 0 for none.
+             * @example 5000
+             */
+            refundHalalas: number;
+            /**
+             * @description Where the refund went; null with no refund.
+             * @example wallet
+             * @enum {string|null}
+             */
+            refundDestination: "card" | "wallet" | null;
+            /**
+             * Format: date-time
+             * @description When it was sent (UTC).
+             * @example 2026-12-18T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @description When it was resolved or rejected (UTC); null until then.
+             * @example 2026-12-18T12:00:00.000Z
+             */
+            resolvedAt: string | null;
+        };
+        ComplaintPageResponseDto: {
+            /** @description The items on this page. */
+            items: components["schemas"]["ComplaintResponseDto"][];
+            /**
+             * @description Send as `cursor` for the next page; null on the last.
+             * @example eyJjIjoiMjAyNi0xMi0xOFQwOTowMDowMC4wMDBaIn0
+             */
+            nextCursor: string | null;
+        };
+        ComplaintCustomerResponseDto: {
+            /**
+             * Format: uuid
+             * @description The customer (UUID).
+             * @example 1b2c3d4e-0000-4000-8000-000000000002
+             */
+            id: string;
+            /**
+             * @description Their name; null if not set.
+             * @example محمد العتيبي
+             */
+            name: string | null;
+            /**
+             * @description Their mobile, E.164.
+             * @example +966500000002
+             */
+            phone: string;
+        };
+        ComplaintOrderResponseDto: {
+            /**
+             * Format: uuid
+             * @description The order (UUID).
+             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            id: string;
+            /**
+             * @description The order number.
+             * @example JZ-261122
+             */
+            number: string;
+            /**
+             * Format: uuid
+             * @description The store that fulfilled it (UUID).
+             * @example 6b7c8d9e-0000-4000-8000-00000000000a
+             */
+            vendorId: string;
+            /**
+             * @description Its name.
+             * @example ملحمة النخبة
+             */
+            vendorName: string;
+            /**
+             * @description The order total, in halalas.
+             * @example 25000
+             */
+            totalHalalas: number;
+            /**
+             * @description What can still be refunded, in halalas: paid minus earlier refunds.
+             * @example 25000
+             */
+            refundableHalalas: number;
+        };
+        ComplaintAssigneeResponseDto: {
+            /**
+             * Format: uuid
+             * @description The staff user (UUID).
+             * @example 1b2c3d4e-0000-4000-8000-000000000001
+             */
+            id: string;
+            /**
+             * @description Their name.
+             * @example سارة
+             */
+            name: string;
+        };
+        AdminComplaintResponseDto: {
+            /**
+             * Format: uuid
+             * @description The complaint (UUID).
+             * @example 9d2f1a7b-3c4e-4f5a-8b6c-7d8e9f0a1b2c
+             */
+            id: string;
+            /**
+             * @description Its number.
+             * @example C-3021
+             */
+            number: string;
+            /**
+             * @description What it is about.
+             * @example quality
+             * @enum {string}
+             */
+            reason: "product_quality" | "missing_items" | "late_delivery" | "other";
+            /**
+             * @description `urgent` once escalated.
+             * @example normal
+             * @enum {string}
+             */
+            priority: "normal" | "urgent";
+            /**
+             * @description Where it stands.
+             * @example pending
+             * @enum {string}
+             */
+            status: "pending" | "resolved" | "rejected";
+            /**
+             * @description What the customer wrote.
+             * @example اللحم وصل وفيه ريحة غير طبيعية
+             */
+            text: string;
+            /**
+             * @description The photos, short-lived links.
+             * @example [
+             *       "https://files.jazla-sa.com/complaints/1.jpg"
+             *     ]
+             */
+            photoUrls: string[];
+            /** @description Who complained. */
+            customer: components["schemas"]["ComplaintCustomerResponseDto"];
+            /** @description The order. */
+            order: components["schemas"]["ComplaintOrderResponseDto"];
+            /** @description Who handles it; null when nobody is assigned. */
+            assignee: components["schemas"]["ComplaintAssigneeResponseDto"] | null;
+            /**
+             * @description The answer the customer sees; null while pending.
+             * @example نعتذر منك، رجعنا لك المبلغ في المحفظة
+             */
+            replyToCustomer: string | null;
+            /**
+             * @description The internal note; null if none.
+             * @example تم التواصل مع المتجر
+             */
+            note: string | null;
+            /**
+             * @description The refund given, in halalas; 0 for none.
+             * @example 5000
+             */
+            refundHalalas: number;
+            /**
+             * @description Where the refund went; null with no refund.
+             * @example wallet
+             * @enum {string|null}
+             */
+            refundDestination: "card" | "wallet" | null;
+            /**
+             * Format: date-time
+             * @description When it was sent (UTC).
+             * @example 2026-12-18T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @description When it was resolved or rejected (UTC); null while pending.
+             * @example 2026-12-18T12:00:00.000Z
+             */
+            resolvedAt: string | null;
+        };
+        AdminComplaintPageResponseDto: {
+            /** @description The items on this page. */
+            items: components["schemas"]["AdminComplaintResponseDto"][];
+            /**
+             * @description Send as `cursor` for the next page; null on the last.
+             * @example eyJjIjoiMjAyNi0xMi0xOFQwOTowMDowMC4wMDBaIn0
+             */
+            nextCursor: string | null;
+        };
+        ResolveComplaintDto: {
+            /**
+             * @description The refund, in halalas, 0 (none) to the order’s `refundableHalalas`; more: REFUND_EXCEEDS_PAID.
+             * @example 5000
+             */
+            refundHalalas: number;
+            /**
+             * @description Where the refund goes: `card` (the card that paid; otherwise the wallet) or `wallet`. Required when `refundHalalas` is above 0.
+             * @example card
+             * @enum {string}
+             */
+            destination?: "card" | "wallet";
+            /**
+             * @description The answer the customer sees (and is notified of), 3 to 1000 characters; trimmed.
+             * @example نعتذر منك، رجعنا لك المبلغ في المحفظة
+             */
+            replyToCustomer: string;
+            /**
+             * @description An internal note, 1 to 1000 characters; trimmed.
+             * @example تم التواصل مع المتجر
+             */
+            note?: string;
+        };
+        RejectComplaintDto: {
+            /**
+             * @description The answer the customer sees (and is notified of), 3 to 1000 characters; trimmed.
+             * @example الصور ما توضح مشكلة في الطلب، تواصل معنا لو تحتاج مساعدة
+             */
+            replyToCustomer: string;
+            /**
+             * @description An internal note, 1 to 1000 characters; trimmed.
+             * @example الطلب سليم حسب المتجر
+             */
+            note?: string;
+        };
+        AssignComplaintDto: {
+            /**
+             * Format: uuid
+             * @description An active staff user (UUID), or null to unassign. Unknown: NOT_FOUND.
+             * @example 1b2c3d4e-0000-4000-8000-000000000001
+             */
+            staffUserId: Record<string, never> | null;
+        };
+        UpdateComplaintDto: {
+            /**
+             * @description `urgent` escalates.
+             * @example urgent
+             * @enum {string}
+             */
+            priority: "normal" | "urgent";
+        };
+        StaffRoleResponseDto: {
+            /**
+             * Format: uuid
+             * @description The role (UUID).
+             * @example 5a6b7c8d-0000-4000-8000-000000000001
+             */
+            id: string;
+            /** @description Its name in both languages. */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+        };
+        StaffResponseDto: {
+            /**
+             * Format: uuid
+             * @description The user (UUID).
+             * @example 1b2c3d4e-0000-4000-8000-000000000001
+             */
+            id: string;
+            /**
+             * @description Their name.
+             * @example سارة
+             */
+            name: string;
+            /**
+             * @description Their mobile, masked.
+             * @example +9665******01
+             */
+            phone: string;
+            /** @description The role they hold. */
+            role: components["schemas"]["StaffRoleResponseDto"];
+            /**
+             * Format: date-time
+             * @description Their last sign-in to the admin dashboard (UTC); null if never.
+             * @example 2026-12-18T09:00:00.000Z
+             */
+            lastSignInAt: string | null;
+            /**
+             * @description False: signing in is refused and their sessions have ended.
+             * @example true
+             */
+            isActive: boolean;
+        };
+        StaffPageResponseDto: {
+            /** @description The items on this page. */
+            items: components["schemas"]["StaffResponseDto"][];
+            /**
+             * @description Send as `cursor` for the next page; null on the last.
+             * @example eyJjIjoiMjAyNi0xMi0xOFQwOTowMDowMC4wMDBaIn0
+             */
+            nextCursor: string | null;
+        };
+        CreateStaffDto: {
+            /**
+             * @description Their name, 2 to 80 characters; trimmed.
+             * @example سارة
+             */
+            name: string;
+            /**
+             * @description Their Saudi mobile, any common form; stored E.164. Already staff: STAFF_ALREADY_EXISTS.
+             * @example 0500000001
+             */
+            phone: string;
+            /**
+             * Format: uuid
+             * @description The role to give them (UUID); unknown: NOT_FOUND.
+             * @example 5a6b7c8d-0000-4000-8000-000000000001
+             */
+            roleId: string;
+        };
+        UpdateStaffDto: {
+            /**
+             * Format: uuid
+             * @description A new role (UUID); unknown: NOT_FOUND.
+             * @example 5a6b7c8d-0000-4000-8000-000000000001
+             */
+            roleId?: string;
+            /**
+             * @description False: refuse sign-in and end their sessions now.
+             * @example false
+             */
+            isActive?: boolean;
+        };
+        RoleResponseDto: {
+            /**
+             * Format: uuid
+             * @description The role (UUID).
+             * @example 5a6b7c8d-0000-4000-8000-000000000001
+             */
+            id: string;
+            /** @description Its name in both languages. */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+            /**
+             * @description The owner role: every area; cannot be changed (ROLE_LOCKED).
+             * @example false
+             */
+            isOwner: boolean;
+            /**
+             * @description The areas it allows.
+             * @example [
+             *       "orders",
+             *       "customers"
+             *     ]
+             */
+            permissions: components["schemas"]["AdminArea"][];
+            /**
+             * @description How many staff hold it.
+             * @example 3
+             */
+            staffCount: number;
+        };
+        RolePageResponseDto: {
+            /** @description The items on this page. */
+            items: components["schemas"]["RoleResponseDto"][];
+            /**
+             * @description Send as `cursor` for the next page; null on the last.
+             * @example eyJjIjoiMjAyNi0xMi0xOFQwOTowMDowMC4wMDBaIn0
+             */
+            nextCursor: string | null;
+        };
+        CreateRoleDto: {
+            /** @description Its name in both languages. */
+            name: components["schemas"]["LocalizedNameDto"];
+            /**
+             * @description The areas it allows; at least one, no repeats.
+             * @example [
+             *       "orders",
+             *       "customers"
+             *     ]
+             */
+            permissions: components["schemas"]["AdminArea"][];
+        };
+        UpdateRoleDto: {
+            /** @description Its name in both languages. */
+            name?: components["schemas"]["LocalizedNameDto"];
+            /**
+             * @description The areas it allows; at least one, no repeats.
+             * @example [
+             *       "orders",
+             *       "customers"
+             *     ]
+             */
+            permissions?: components["schemas"]["AdminArea"][];
+        };
+        AuditActorResponseDto: {
+            /**
+             * Format: uuid
+             * @description The user (UUID).
+             * @example 1b2c3d4e-0000-4000-8000-000000000001
+             */
+            id: string;
+            /**
+             * @description Their name; null if not set.
+             * @example سارة
+             */
+            name: string | null;
+        };
+        AuditEntityResponseDto: {
+            /**
+             * @description The kind of thing.
+             * @example order
+             */
+            type: string;
+            /**
+             * Format: uuid
+             * @description Which one (UUID).
+             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            id: string;
+            /**
+             * @description A readable name for it (an order number, a store name); null when it no longer exists.
+             * @example JZ-261122
+             */
+            label: string | null;
+        };
+        AuditLogEntryResponseDto: {
+            /**
+             * Format: uuid
+             * @description The entry (UUID).
+             * @example 2c3d4e5f-0000-4000-8000-000000000001
+             */
+            id: string;
+            /**
+             * @description Its number, for reference.
+             * @example A-10342
+             */
+            number: string;
+            /** @description Who did it; null for the system (a job, a webhook). */
+            actor: components["schemas"]["AuditActorResponseDto"] | null;
+            /**
+             * @description What happened, `domain.entity.action`.
+             * @example orders.order.cancelled
+             */
+            action: string;
+            /** @description What it was done to. */
+            entity: components["schemas"]["AuditEntityResponseDto"];
+            /**
+             * @description The address the request came from; null for the system and for entries made before it was recorded.
+             * @example 203.0.113.7
+             */
+            ip: string | null;
+            /**
+             * Format: date-time
+             * @description When (UTC).
+             * @example 2026-12-18T09:00:00.000Z
+             */
+            at: string;
+        };
+        AuditLogPageResponseDto: {
+            /** @description The items on this page. */
+            items: components["schemas"]["AuditLogEntryResponseDto"][];
+            /**
+             * @description Send as `cursor` for the next page; null on the last.
+             * @example eyJjIjoiMjAyNi0xMi0xOFQwOTowMDowMC4wMDBaIn0
+             */
+            nextCursor: string | null;
+        };
+        AuditChangeResponseDto: {
+            /**
+             * @description The field.
+             * @example status
+             */
+            key: string;
+            /**
+             * @description Its name to show, in the request’s language.
+             * @example الحالة
+             */
+            label: string;
+            /**
+             * @description Its value as text; null when empty.
+             * @example preparing
+             */
+            value: string | null;
+        };
+        AuditLogEntryDetailResponseDto: {
+            /**
+             * Format: uuid
+             * @description The entry (UUID).
+             * @example 2c3d4e5f-0000-4000-8000-000000000001
+             */
+            id: string;
+            /**
+             * @description Its number, for reference.
+             * @example A-10342
+             */
+            number: string;
+            /** @description Who did it; null for the system (a job, a webhook). */
+            actor: components["schemas"]["AuditActorResponseDto"] | null;
+            /**
+             * @description What happened, `domain.entity.action`.
+             * @example orders.order.cancelled
+             */
+            action: string;
+            /** @description What it was done to. */
+            entity: components["schemas"]["AuditEntityResponseDto"];
+            /**
+             * @description The address the request came from; null for the system and for entries made before it was recorded.
+             * @example 203.0.113.7
+             */
+            ip: string | null;
+            /**
+             * Format: date-time
+             * @description When (UTC).
+             * @example 2026-12-18T09:00:00.000Z
+             */
+            at: string;
+            /**
+             * @description The fields before; null when the entry has no snapshot (older entries).
+             * @example null
+             */
+            before: components["schemas"]["AuditChangeResponseDto"][] | null;
+            /**
+             * @description The fields after; null when the entry has no snapshot.
+             * @example null
+             */
+            after: components["schemas"]["AuditChangeResponseDto"][] | null;
+        };
     };
     responses: never;
     parameters: never;
@@ -9706,13 +11438,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The signed-in user of this session. */
+            /** @description The signed-in user of this session, with the areas they may open. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PrincipalResponseDto"];
+                    "application/json": components["schemas"]["AdminMeResponseDto"];
                 };
             };
             /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
@@ -12587,6 +14319,405 @@ export interface operations {
             };
         };
     };
+    adminListCustomers: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+                /** @description Part of the name or mobile, 1 to 100 characters; trimmed. */
+                q?: string;
+                /** @description Only customers in this status. */
+                status?: "active" | "blocked";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCustomerPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_IMPLEMENTED. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminGetCustomer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The customer. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCustomerResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_IMPLEMENTED. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminBlockCustomer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonDto"];
+            };
+        };
+        responses: {
+            /** @description The customer after it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCustomerResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_IMPLEMENTED. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminUnblockCustomer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The customer after it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCustomerResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_IMPLEMENTED. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     adminListCoverageZones: {
         parameters: {
             query?: {
@@ -13423,6 +15554,230 @@ export interface operations {
             };
         };
     };
+    customerGetCancellationQuote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The quote. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CancellationQuoteResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: CANCEL_NOT_ALLOWED. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_IMPLEMENTED. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerCancelOrder: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID made once per attempt and sent again on a retry of it: the same key with the same body answers the first result and refunds once. A different body gives IDEMPOTENCY_KEY_REUSED. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelOrderDto"];
+            };
+        };
+        responses: {
+            /** @description The order after it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: CANCEL_NOT_ALLOWED, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: IDEMPOTENCY_KEY_REUSED. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_IMPLEMENTED. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     vendorListOrders: {
         parameters: {
             query?: {
@@ -13870,6 +16225,186 @@ export interface operations {
             };
         };
     };
+    adminGetOrderBoard: {
+        parameters: {
+            query: {
+                /** @description The fulfilment day, Riyadh, `yyyy-MM-dd`. */
+                date: string;
+                /** @description Only this vendor’s orders (UUID). */
+                vendorId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The board. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderBoardResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_IMPLEMENTED. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminExportOrders: {
+        parameters: {
+            query: {
+                /** @description The first day, Riyadh, `yyyy-MM-dd`. */
+                from: string;
+                /** @description The last day, included, Riyadh, `yyyy-MM-dd`; at most 31 days after `from` (VALIDATION_FAILED `maxRange` on `to`). */
+                to: string;
+                /** @description Only orders in this status. */
+                status?: "pending_payment" | "new" | "confirmed" | "preparing" | "ready" | "picked_up" | "out_for_delivery" | "delivered" | "collected" | "cancelled" | "delivery_failed" | "returned";
+                /** @description Only this vendor’s orders (UUID). */
+                vendorId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderExportResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_IMPLEMENTED. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     adminGetOrder: {
         parameters: {
             query?: never;
@@ -14037,6 +16572,123 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminCancelOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminCancelOrderDto"];
+            };
+        };
+        responses: {
+            /** @description The order after it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: REFUND_EXCEEDS_PAID. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_IMPLEMENTED. */
+            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -15545,6 +18197,503 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminListCampaigns: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_IMPLEMENTED. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminCreateCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCampaignDto"];
+            };
+        };
+        responses: {
+            /** @description The campaign. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_IMPLEMENTED. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminPreviewCampaignAudience: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreviewCampaignAudienceDto"];
+            };
+        };
+        responses: {
+            /** @description The count. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignAudienceResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_IMPLEMENTED. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminGetCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The campaign. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_IMPLEMENTED. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminCancelCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The campaign after it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: CAMPAIGN_NOT_CANCELLABLE, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_IMPLEMENTED. */
+            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -20214,6 +23363,106 @@ export interface operations {
             };
         };
     };
+    adminListCustomerWalletTransactions: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of movements. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WalletTransactionPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_IMPLEMENTED. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     customerListCheckoutDays: {
         parameters: {
             query: {
@@ -20574,6 +23823,94 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminGetDashboardKpis: {
+        parameters: {
+            query: {
+                /** @description The first day, Riyadh, `yyyy-MM-dd`. */
+                from: string;
+                /** @description The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days after `from` (VALIDATION_FAILED `maxRange` on `to`). */
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The KPIs. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminDashboardKpisResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_IMPLEMENTED. */
+            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -25279,6 +28616,1740 @@ export interface operations {
             };
             /** @description Error. code: POINTS_INSUFFICIENT, TRANSACTION_CONFLICT. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_IMPLEMENTED. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerCreateComplaint: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID made once per attempt and sent again on a retry of it: the same key with the same body answers the first complaint. A different body gives IDEMPOTENCY_KEY_REUSED. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateComplaintDto"];
+            };
+        };
+        responses: {
+            /** @description The complaint. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplaintResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, MEDIA_NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: COMPLAINT_WINDOW_CLOSED, MEDIA_NOT_READY. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: IDEMPOTENCY_KEY_REUSED. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_IMPLEMENTED. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerListComplaints: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplaintPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_IMPLEMENTED. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerGetComplaint: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The complaint. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplaintResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_IMPLEMENTED. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminListComplaints: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+                /** @description Only complaints in this status. */
+                status?: "pending" | "resolved" | "rejected";
+                /** @description Only complaints with this priority. */
+                priority?: "normal" | "urgent";
+                /** @description Only complaints about this store’s orders (UUID). */
+                vendorId?: string;
+                /** @description Sent on or after this Riyadh day, `yyyy-MM-dd`. */
+                from?: string;
+                /** @description Sent on or before this Riyadh day, `yyyy-MM-dd`. */
+                to?: string;
+                /** @description The complaint or order number, or part of the customer’s name or mobile; 1 to 100 characters; trimmed. */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminComplaintPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_IMPLEMENTED. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminGetComplaint: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The complaint. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminComplaintResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_IMPLEMENTED. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminUpdateComplaint: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateComplaintDto"];
+            };
+        };
+        responses: {
+            /** @description The complaint after it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminComplaintResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_IMPLEMENTED. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminResolveComplaint: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolveComplaintDto"];
+            };
+        };
+        responses: {
+            /** @description The complaint after it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminComplaintResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: COMPLAINT_NOT_OPEN, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: REFUND_EXCEEDS_PAID. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_IMPLEMENTED. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminRejectComplaint: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectComplaintDto"];
+            };
+        };
+        responses: {
+            /** @description The complaint after it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminComplaintResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: COMPLAINT_NOT_OPEN, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_IMPLEMENTED. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminAssignComplaint: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignComplaintDto"];
+            };
+        };
+        responses: {
+            /** @description The complaint after it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminComplaintResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_IMPLEMENTED. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminListStaff: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: PERMISSION_DENIED, FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_IMPLEMENTED. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminCreateStaff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateStaffDto"];
+            };
+        };
+        responses: {
+            /** @description The staff member. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: PERMISSION_DENIED, FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: STAFF_ALREADY_EXISTS, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_IMPLEMENTED. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminUpdateStaff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateStaffDto"];
+            };
+        };
+        responses: {
+            /** @description The staff member after it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: PERMISSION_DENIED, FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: STAFF_SELF_CHANGE, ROLE_LOCKED, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_IMPLEMENTED. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminListRoles: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RolePageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: PERMISSION_DENIED, FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_IMPLEMENTED. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminCreateRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateRoleDto"];
+            };
+        };
+        responses: {
+            /** @description The role. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoleResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: PERMISSION_DENIED, FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_IMPLEMENTED. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminUpdateRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRoleDto"];
+            };
+        };
+        responses: {
+            /** @description The role after it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoleResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: PERMISSION_DENIED, FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: ROLE_LOCKED, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_IMPLEMENTED. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminListAuditLog: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+                /** @description Only this user’s actions (UUID). */
+                actorId?: string;
+                /** @description Only this action, 1 to 100 characters. */
+                action?: string;
+                /** @description From this Riyadh day, `yyyy-MM-dd`. */
+                from?: string;
+                /** @description To this Riyadh day, included, `yyyy-MM-dd`. */
+                to?: string;
+                /** @description Part of the entry number, the actor’s name or the entity’s label; 1 to 100 characters; trimmed. */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditLogPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: PERMISSION_DENIED, FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_IMPLEMENTED. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminGetAuditLogEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The entry. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditLogEntryDetailResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: PERMISSION_DENIED, FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

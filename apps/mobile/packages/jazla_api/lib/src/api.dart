@@ -8,10 +8,14 @@ import 'package:jazla_api/src/auth/basic_auth.dart';
 import 'package:jazla_api/src/auth/bearer_auth.dart';
 import 'package:jazla_api/src/auth/oauth.dart';
 import 'package:jazla_api/src/api/admin_account_api.dart';
+import 'package:jazla_api/src/api/admin_audit_log_api.dart';
+import 'package:jazla_api/src/api/admin_campaigns_api.dart';
 import 'package:jazla_api/src/api/admin_catalog_lists_api.dart';
 import 'package:jazla_api/src/api/admin_charity_api.dart';
+import 'package:jazla_api/src/api/admin_complaints_api.dart';
 import 'package:jazla_api/src/api/admin_coupons_api.dart';
 import 'package:jazla_api/src/api/admin_coverage_zones_api.dart';
+import 'package:jazla_api/src/api/admin_customers_api.dart';
 import 'package:jazla_api/src/api/admin_dashboard_api.dart';
 import 'package:jazla_api/src/api/admin_delivery_api.dart';
 import 'package:jazla_api/src/api/admin_loyalty_api.dart';
@@ -20,6 +24,7 @@ import 'package:jazla_api/src/api/admin_operations_settings_api.dart';
 import 'package:jazla_api/src/api/admin_orders_api.dart';
 import 'package:jazla_api/src/api/admin_product_change_requests_api.dart';
 import 'package:jazla_api/src/api/admin_products_api.dart';
+import 'package:jazla_api/src/api/admin_staff_api.dart';
 import 'package:jazla_api/src/api/admin_stories_api.dart';
 import 'package:jazla_api/src/api/admin_vendor_applications_api.dart';
 import 'package:jazla_api/src/api/admin_vendor_capacity_api.dart';
@@ -30,6 +35,7 @@ import 'package:jazla_api/src/api/customer_addresses_api.dart';
 import 'package:jazla_api/src/api/customer_cart_api.dart';
 import 'package:jazla_api/src/api/customer_charity_api.dart';
 import 'package:jazla_api/src/api/customer_checkout_api.dart';
+import 'package:jazla_api/src/api/customer_complaints_api.dart';
 import 'package:jazla_api/src/api/customer_loyalty_api.dart';
 import 'package:jazla_api/src/api/customer_media_api.dart';
 import 'package:jazla_api/src/api/customer_notifications_api.dart';
@@ -115,6 +121,18 @@ class JazlaApi {
     return AdminAccountApi(dio);
   }
 
+  /// Get AdminAuditLogApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  AdminAuditLogApi getAdminAuditLogApi() {
+    return AdminAuditLogApi(dio);
+  }
+
+  /// Get AdminCampaignsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  AdminCampaignsApi getAdminCampaignsApi() {
+    return AdminCampaignsApi(dio);
+  }
+
   /// Get AdminCatalogListsApi instance, base route and serializer can be overridden by a given but be careful,
   /// by doing that all interceptors will not be executed
   AdminCatalogListsApi getAdminCatalogListsApi() {
@@ -127,6 +145,12 @@ class JazlaApi {
     return AdminCharityApi(dio);
   }
 
+  /// Get AdminComplaintsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  AdminComplaintsApi getAdminComplaintsApi() {
+    return AdminComplaintsApi(dio);
+  }
+
   /// Get AdminCouponsApi instance, base route and serializer can be overridden by a given but be careful,
   /// by doing that all interceptors will not be executed
   AdminCouponsApi getAdminCouponsApi() {
@@ -137,6 +161,12 @@ class JazlaApi {
   /// by doing that all interceptors will not be executed
   AdminCoverageZonesApi getAdminCoverageZonesApi() {
     return AdminCoverageZonesApi(dio);
+  }
+
+  /// Get AdminCustomersApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  AdminCustomersApi getAdminCustomersApi() {
+    return AdminCustomersApi(dio);
   }
 
   /// Get AdminDashboardApi instance, base route and serializer can be overridden by a given but be careful,
@@ -185,6 +215,12 @@ class JazlaApi {
   /// by doing that all interceptors will not be executed
   AdminProductsApi getAdminProductsApi() {
     return AdminProductsApi(dio);
+  }
+
+  /// Get AdminStaffApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  AdminStaffApi getAdminStaffApi() {
+    return AdminStaffApi(dio);
   }
 
   /// Get AdminStoriesApi instance, base route and serializer can be overridden by a given but be careful,
@@ -245,6 +281,12 @@ class JazlaApi {
   /// by doing that all interceptors will not be executed
   CustomerCheckoutApi getCustomerCheckoutApi() {
     return CustomerCheckoutApi(dio);
+  }
+
+  /// Get CustomerComplaintsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  CustomerComplaintsApi getCustomerComplaintsApi() {
+    return CustomerComplaintsApi(dio);
   }
 
   /// Get CustomerLoyaltyApi instance, base route and serializer can be overridden by a given but be careful,

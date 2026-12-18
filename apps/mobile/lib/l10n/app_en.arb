@@ -739,5 +739,18 @@
   "@complaintRefunded": {"placeholders": {"amount": {"type": "String"}}},
   "complaintAttached": "Attached photos",
   "complaintNotFound": "Complaint not found",
-  "complaintNotFoundBody": "It may have been removed or belong to another account."
+  "complaintNotFoundBody": "It may have been removed or belong to another account.",
+  "supportTitle": "Help and support",
+  "supportHeading": "How can we help?",
+  "supportWhatsapp": "WhatsApp",
+  "supportWhatsappBody": "We reply within minutes",
+  "supportPhone": "Phone call",
+  "supportEmail": "Email",
+  "supportCancelHelp": "Cancel an order and get a refund",
+  "supportComplaintHelp": "Report a problem with an order",
+  "supportMessage": "Hello, I need help from the Jazlah team.",
+  "supportMessageOrder": "Hello, I need help with order {number}.",
+  "@supportMessageOrder": {"placeholders": {"number": {"type": "String"}}},
+  "supportOpenFailed": "Couldn't open the app. Try another way.",
+  "orderNeedHelp": "Need help with this order?"
 }

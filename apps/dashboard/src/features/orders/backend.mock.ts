@@ -12,7 +12,7 @@ import { canReschedule, canTransition, nextStatuses } from './state-machine';
 import type { DayOption, Name, Order, OrderItem, OrderStatus, OrderSummary, PaymentMethod } from './types';
 
 /** An order as stored: `allowedTransitions` is worked out for each caller when answered. */
-type Stored = Omit<Order, 'allowedTransitions'>;
+type Stored = Omit<Order, 'allowedTransitions' | 'canCancel' | 'canComplain' | 'courier'>;
 
 const vendorByEn = (en: string) => [...mockVendors.values()].find((v) => v.name.en === en)!;
 const myVendor = () => vendorByEn('Al Falah Butchery');
@@ -112,7 +112,8 @@ const summary = (o: Stored): OrderSummary => ({
   customer: o.customer, paymentMethod: o.paymentMethod, totalHalalas: o.totalHalalas, createdAt: o.createdAt,
 });
 /** The order as the caller gets it, with the moves it may make. */
-const out = (o: Stored, panel: OrdersPanel): ApiResult<Order> => ok({ ...o, allowedTransitions: nextStatuses(o, panel) });
+const out = (o: Stored, panel: OrdersPanel): ApiResult<Order> =>
+  ok({ ...o, allowedTransitions: nextStatuses(o, panel), canCancel: false, canComplain: false, courier: null });
 /** The order when this panel may see it: a vendor only its own (ORD-API-3: vendor A can't see vendor B's orders). */
 function visible(token: string, panel: OrdersPanel, id: string): ApiResult<Stored> {
   if (limited(token)) return denied;

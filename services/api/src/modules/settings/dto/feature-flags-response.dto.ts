@@ -11,7 +11,8 @@ export class FeatureFlagsResponseDto {
 
   @ApiProperty({
     example: false,
-    description: 'Cancelling, refunds and complaints (CAN-API-1).',
+    description:
+      'Complaints about received orders (CAN-API-1); cancelling is `cancellation`.',
   })
   complaints!: boolean;
 
@@ -42,4 +43,10 @@ export class FeatureFlagsResponseDto {
     description: 'Vendor stories (a later part).',
   })
   vendorStories!: boolean;
+
+  @ApiProperty({
+    example: false,
+    description: 'Cancelling an order from the app with a refund (CAN-API-1).',
+  })
+  cancellation!: boolean;
 }

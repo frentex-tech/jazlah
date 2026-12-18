@@ -13,6 +13,9 @@ import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import { DashboardService } from '../dashboard.service';
 import { AdminDashboardOverviewResponseDto } from '../dto/admin-dashboard-overview-response.dto';
 import { DashboardOverviewQueryDto } from '../dto/dashboard-overview-query.dto';
+import { notImplemented } from '@common/errors/not-implemented';
+import { AdminDashboardKpisResponseDto } from '../dto/admin-dashboard-kpis-response.dto';
+import { DashboardKpisQueryDto } from '../dto/dashboard-kpis-query.dto';
 
 /** The admin dashboard home. */
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
@@ -41,5 +44,28 @@ export class AdminDashboardController {
     @Query() query: DashboardOverviewQueryDto,
   ): Promise<AdminDashboardOverviewResponseDto> {
     return this.dashboard.adminOverview(query.range ?? '7d');
+  }
+
+  @Get('kpis')
+  @ApiOperation({
+    operationId: 'adminGetDashboardKpis',
+    summary: 'KPIs over a range',
+    description:
+      'Admin dashboard, reports: orders, sales net of refunds, new customers, cash-on-delivery share and top products over a range of Riyadh days. Until ADM-API-2 lands: NOT_IMPLEMENTED.',
+  })
+  @ApiOkResponse({
+    type: AdminDashboardKpisResponseDto,
+    description: 'The KPIs.',
+  })
+  @ApiErrorResponses(
+    ErrorCode.VALIDATION_FAILED,
+    ErrorCode.NOT_IMPLEMENTED,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...ADMIN_AUTH_ERRORS,
+  )
+  getDashboardKpis(
+    @Query() query: DashboardKpisQueryDto,
+  ): Promise<AdminDashboardKpisResponseDto> {
+    return notImplemented('ADM-API-2', query);
   }
 }

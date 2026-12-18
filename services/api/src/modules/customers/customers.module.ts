@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { CoverageModule } from '@modules/coverage';
 import { OrdersModule } from '@modules/orders';
 import { UsersModule } from '@modules/users';
+import { AdminCustomersController } from './controllers/admin.controller';
 import { CustomerCustomersController } from './controllers/customer.controller';
 import { CustomerAddressesService } from './customer-addresses.service';
 import { CustomerProfilesService } from './customer-profiles.service';
@@ -21,7 +22,7 @@ import { MarketingConsentsService } from './marketing-consents.service';
  */
 @Module({
   imports: [UsersModule, CoverageModule, OrdersModule],
-  controllers: [CustomerCustomersController],
+  controllers: [CustomerCustomersController, AdminCustomersController],
   providers: [
     CustomerProfilesService,
     MarketingConsentsService,

@@ -31,6 +31,8 @@ class UpdateFeatureFlagsDto {
      this.staffRoles,
 
      this.vendorStories,
+
+     this.cancellation,
   });
 
       /// The customer wallet: balance, history, paying with it (WAL-API-1).
@@ -46,7 +48,7 @@ class UpdateFeatureFlagsDto {
 
 
 
-      /// Cancelling, refunds and complaints (CAN-API-1).
+      /// Complaints about received orders (CAN-API-1); cancelling is `cancellation`.
   @JsonKey(
     
     name: r'complaints',
@@ -124,6 +126,19 @@ class UpdateFeatureFlagsDto {
 
 
 
+      /// Cancelling an order from the app with a refund (CAN-API-1).
+  @JsonKey(
+    
+    name: r'cancellation',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final bool? cancellation;
+
+
+
 
 
     @override
@@ -134,7 +149,8 @@ class UpdateFeatureFlagsDto {
       other.loyalty == loyalty &&
       other.campaigns == campaigns &&
       other.staffRoles == staffRoles &&
-      other.vendorStories == vendorStories;
+      other.vendorStories == vendorStories &&
+      other.cancellation == cancellation;
 
     @override
     int get hashCode =>
@@ -144,7 +160,8 @@ class UpdateFeatureFlagsDto {
         loyalty.hashCode +
         campaigns.hashCode +
         staffRoles.hashCode +
-        vendorStories.hashCode;
+        vendorStories.hashCode +
+        cancellation.hashCode;
 
   factory UpdateFeatureFlagsDto.fromJson(Map<String, dynamic> json) => _$UpdateFeatureFlagsDtoFromJson(json);
 

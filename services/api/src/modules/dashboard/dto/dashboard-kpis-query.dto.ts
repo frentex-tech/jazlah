@@ -1,0 +1,26 @@
+import { ApiProperty } from '@nestjs/swagger';
+import { IsISO8601, IsString, Matches } from 'class-validator';
+
+/** The Riyadh days of the KPIs (at most 366). */
+export class DashboardKpisQueryDto {
+  @ApiProperty({
+    format: 'date',
+    example: '2026-12-01',
+    description: 'The first day, Riyadh, `yyyy-MM-dd`.',
+  })
+  @IsString()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'isCalendarDate' })
+  @IsISO8601({ strict: true })
+  from!: string;
+
+  @ApiProperty({
+    format: 'date',
+    example: '2026-12-31',
+    description:
+      'The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days after `from` (VALIDATION_FAILED `maxRange` on `to`).',
+  })
+  @IsString()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'isCalendarDate' })
+  @IsISO8601({ strict: true })
+  to!: string;
+}

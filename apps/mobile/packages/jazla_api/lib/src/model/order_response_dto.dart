@@ -13,6 +13,7 @@ import 'package:jazla_api/src/model/payment_method.dart';
 import 'package:jazla_api/src/model/time_window_dto.dart';
 import 'package:jazla_api/src/model/order_vendor_response_dto.dart';
 import 'package:jazla_api/src/model/order_customer_response_dto.dart';
+import 'package:jazla_api/src/model/order_courier_response_dto.dart';
 import 'package:jazla_api/src/model/order_history_entry_response_dto.dart';
 import 'package:jazla_api/src/model/order_item_response_dto.dart';
 import 'package:jazla_api/src/model/order_address_response_dto.dart';
@@ -89,6 +90,12 @@ class OrderResponseDto {
     required  this.history,
 
     required  this.allowedTransitions,
+
+    required  this.canCancel,
+
+    required  this.canComplain,
+
+    required  this.courier,
   });
 
       /// Optional freshness proof with private media links; included on authorized customer detail. Null without a record.
@@ -472,6 +479,45 @@ class OrderResponseDto {
 
 
 
+      /// Customer app: show «إلغاء الطلب». True only before the store starts preparing and while `features.cancellation` is on; always false until CAN-API-1 lands.
+  @JsonKey(
+    
+    name: r'canCancel',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final bool canCancel;
+
+
+
+      /// Customer app: show «عندي مشكلة». True only for a delivered or collected order within the complaint window while `features.complaints` is on; always false until CAN-API-1 lands.
+  @JsonKey(
+    
+    name: r'canComplain',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final bool canComplain;
+
+
+
+      /// The courier the admin recorded for a delivery order; null until one is recorded, and for pickup.
+  @JsonKey(
+    
+    name: r'courier',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final OrderCourierResponseDto? courier;
+
+
+
 
 
     @override
@@ -504,7 +550,10 @@ class OrderResponseDto {
       other.payment == payment &&
       other.refunds == refunds &&
       other.history == history &&
-      other.allowedTransitions == allowedTransitions;
+      other.allowedTransitions == allowedTransitions &&
+      other.canCancel == canCancel &&
+      other.canComplain == canComplain &&
+      other.courier == courier;
 
     @override
     int get hashCode =>
@@ -536,7 +585,10 @@ class OrderResponseDto {
         payment.hashCode +
         refunds.hashCode +
         history.hashCode +
-        allowedTransitions.hashCode;
+        allowedTransitions.hashCode +
+        canCancel.hashCode +
+        canComplain.hashCode +
+        (courier == null ? 0 : courier.hashCode);
 
   factory OrderResponseDto.fromJson(Map<String, dynamic> json) => _$OrderResponseDtoFromJson(json);
 

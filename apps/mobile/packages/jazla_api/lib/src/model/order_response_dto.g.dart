@@ -39,6 +39,9 @@ OrderResponseDto _$OrderResponseDtoFromJson(
       'refunds',
       'history',
       'allowedTransitions',
+      'canCancel',
+      'canComplain',
+      'courier',
     ],
   );
   final val = OrderResponseDto(
@@ -168,6 +171,14 @@ OrderResponseDto _$OrderResponseDtoFromJson(
           .map((e) => $enumDecode(_$OrderStatusEnumMap, e))
           .toList(),
     ),
+    canCancel: $checkedConvert('canCancel', (v) => v as bool),
+    canComplain: $checkedConvert('canComplain', (v) => v as bool),
+    courier: $checkedConvert(
+      'courier',
+      (v) => v == null
+          ? null
+          : OrderCourierResponseDto.fromJson(v as Map<String, dynamic>),
+    ),
   );
   return val;
 });
@@ -205,6 +216,9 @@ Map<String, dynamic> _$OrderResponseDtoToJson(OrderResponseDto instance) =>
       'allowedTransitions': instance.allowedTransitions
           .map((e) => _$OrderStatusEnumMap[e]!)
           .toList(),
+      'canCancel': instance.canCancel,
+      'canComplain': instance.canComplain,
+      'courier': instance.courier?.toJson(),
     };
 
 const _$OrderStatusEnumMap = {

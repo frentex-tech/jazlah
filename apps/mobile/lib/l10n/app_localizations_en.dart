@@ -2430,4 +2430,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get complaintNotFoundBody => 'It may have been removed or belong to another account.';
+
+  @override
+  String get supportTitle => 'Help and support';
+
+  @override
+  String get supportHeading => 'How can we help?';
+
+  @override
+  String get supportWhatsapp => 'WhatsApp';
+
+  @override
+  String get supportWhatsappBody => 'We reply within minutes';
+
+  @override
+  String get supportPhone => 'Phone call';
+
+  @override
+  String get supportEmail => 'Email';
+
+  @override
+  String get supportCancelHelp => 'Cancel an order and get a refund';
+
+  @override
+  String get supportComplaintHelp => 'Report a problem with an order';
+
+  @override
+  String get supportMessage => 'Hello, I need help from the Jazlah team.';
+
+  @override
+  String supportMessageOrder(String number) {
+    return 'Hello, I need help with order $number.';
+  }
+
+  @override
+  String get supportOpenFailed => 'Couldn\'t open the app. Try another way.';
+
+  @override
+  String get orderNeedHelp => 'Need help with this order?';
 }

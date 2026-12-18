@@ -60,4 +60,6 @@ What exists, by area. Before writing anything, read this index, then open the ar
 - **freshness** — `.claude/registry/freshness.md` — private order freshness records and authorized media links.
 
 - **push** — `.claude/registry/push.md` — push integration and test fake.
+- **complaints** — `.claude/registry/complaints.md` — `ComplaintsModule`: complaints about received orders.
+- **staff** — `.claude/registry/staff.md` — `StaffModule`: staff, roles, permissions, audit log query.
 - **notifications** — `.claude/registry/notifications.md` — durable customer notifications, devices and inbox.
