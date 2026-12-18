@@ -19,6 +19,7 @@ ClientSettingsResponseDto _$ClientSettingsResponseDtoFromJson(
       'codEnabled',
       'codMaxOrderHalalas',
       'paused',
+      'features',
     ],
   );
   final val = ClientSettingsResponseDto(
@@ -47,6 +48,10 @@ ClientSettingsResponseDto _$ClientSettingsResponseDtoFromJson(
       'paused',
       (v) => OrderingPauseResponseDto.fromJson(v as Map<String, dynamic>),
     ),
+    features: $checkedConvert(
+      'features',
+      (v) => FeatureFlagsResponseDto.fromJson(v as Map<String, dynamic>),
+    ),
   );
   return val;
 });
@@ -61,4 +66,5 @@ Map<String, dynamic> _$ClientSettingsResponseDtoToJson(
   'codEnabled': instance.codEnabled,
   'codMaxOrderHalalas': instance.codMaxOrderHalalas,
   'paused': instance.paused.toJson(),
+  'features': instance.features.toJson(),
 };
