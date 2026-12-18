@@ -36,7 +36,7 @@ import {
 } from '@/features/catalog/pricing';
 import { CartError } from '@/features/cart/guestCart';
 import { useCart } from '@/features/cart/useCart';
-import { ProhibitIcon, StorefrontIcon, TruckIcon, WarningCircleIcon } from '@/shared/icons';
+import { ProhibitIcon, StorefrontIcon, TruckIcon, WarningCircleIcon } from '@jazlah/icons';
 import { ProductImage } from './ProductImage';
 import { BUTTON, BUTTON_QUIET, StatePanel } from './StatePanel';
 
@@ -266,13 +266,13 @@ export function ProductView({ lang }: { lang: Locale }) {
                 >
                   <div className="grid gap-s12 sm:grid-cols-2">
                     {product.sizes.map((s) => {
-                      const sizeLabel = [
-                        text(s.tag, lang),
+                      const title = text(s.tag, lang) || name;
+                      const weightHint = [
                         s.approxWeightGrams ? `${weight(s.approxWeightGrams, t)} ${t.approx}` : '',
+                        !s.isAvailable ? t.unavailable : '',
                       ]
                         .filter(Boolean)
-                        .join(' · ') || name;
-                      const fullLabel = `${sizeLabel} — ${sar(s.priceHalalas, lang)}${!s.isAvailable ? ` (${t.unavailable})` : ''}`;
+                        .join(' · ');
                       return (
                         <RadioCard
                           key={s.id}
@@ -280,7 +280,9 @@ export function ProductView({ lang }: { lang: Locale }) {
                           value={s.id}
                           checked={selection.sizeId === s.id}
                           disabled={!available || !s.isAvailable}
-                          label={fullLabel}
+                          label={title}
+                          detail={weightHint || undefined}
+                          trailing={<PriceTag halalas={s.priceHalalas} lang={lang} />}
                           onChange={() => setSelection(withSize(selection, s.id))}
                         />
                       );
@@ -315,7 +317,8 @@ export function ProductView({ lang }: { lang: Locale }) {
                           value={c.cuttingStyleId}
                           checked={selection.cutId === c.cuttingStyleId}
                           disabled={!available}
-                          label={`${cName} — ${extraLabel(c.extraPriceHalalas)}`}
+                          label={cName}
+                          trailing={extraLabel(c.extraPriceHalalas)}
                           onChange={() => setSelection(withCut(product, selection, c.cuttingStyleId))}
                         />
                       );
@@ -355,7 +358,8 @@ export function ProductView({ lang }: { lang: Locale }) {
                             value={p.packaging}
                             checked={selection.packaging === p.packaging}
                             disabled={!available || !compat}
-                            label={`${pName} — ${extraLabel(p.extraPriceHalalas)}`}
+                            label={pName}
+                            trailing={extraLabel(p.extraPriceHalalas)}
                             onChange={() => setSelection(withPackaging(product, selection, p.packaging))}
                           />
                           {!compat && selectedCut && (

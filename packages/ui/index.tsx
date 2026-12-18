@@ -253,21 +253,56 @@ export function CheckboxField(p: Input) {
 export function Switch(p: Input) {
   return <CheckboxField {...p} role="switch" />;
 }
-export function RadioCard(p: Input) {
+export function RadioCard(
+  p: Input & { detail?: string; trailing?: ReactNode },
+) {
+  const { detail, trailing, ...rest } = p;
+  const key = useId();
+  const name = rest.id ?? key;
+  const disabled = !!(rest.disabled || rest.loading);
+  const describedBy =
+    [rest.hint && name + "-hint", rest.error && name + "-error"]
+      .filter(Boolean)
+      .join(" ") || undefined;
   return (
-    <div className="rounded-md border border-line px-s12 focus-within:border-brand">
-      {frame(
-        p,
-        useId(),
-        (w) => (
+    <div className="rounded-md border border-line px-s12 py-s8 focus-within:border-brand">
+      <label
+        htmlFor={name}
+        className="flex min-h-touch min-w-touch cursor-pointer items-center gap-s8"
+      >
+        <span className="grid size-touch shrink-0 place-items-center">
           <input
-            {...split(p)}
-            {...w}
+            {...split(rest)}
+            id={name}
+            disabled={disabled}
+            aria-invalid={!!rest.error}
+            aria-describedby={describedBy}
+            aria-busy={rest.loading}
             type="radio"
             className="size-s24 cursor-pointer accent-brand disabled:cursor-not-allowed"
           />
-        ),
-        true,
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-medium text-ink">{rest.label}</span>
+          {detail && (
+            <span className="mt-s2 block text-web-sm text-ink-2">{detail}</span>
+          )}
+        </span>
+        {trailing && (
+          <span className="ms-auto shrink-0 whitespace-nowrap font-medium text-brand">
+            {trailing}
+          </span>
+        )}
+      </label>
+      {rest.hint && (
+        <p className="mt-s8" id={name + "-hint"}>
+          {rest.hint}
+        </p>
+      )}
+      {rest.error && (
+        <p role="alert" className="mt-s8 text-danger" id={name + "-error"}>
+          {rest.error}
+        </p>
       )}
     </div>
   );
@@ -331,7 +366,7 @@ export function QuantityStepper(
           aria-busy={p.loading}
           aria-invalid={!!p.error}
           aria-describedby={p.hint || p.error ? name + "-help" : undefined}
-          className={base + " min-w-0 text-center"}
+          className="block min-h-touch w-s64 shrink-0 rounded-sm border border-muted bg-paper px-s4 text-center text-ink disabled:opacity-60 aria-invalid:border-danger"
           type="number"
           min={min}
           max={max}
