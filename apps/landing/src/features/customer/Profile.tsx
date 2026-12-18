@@ -2,7 +2,15 @@ import { useState } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, Dialog, Link, Switch, TextField, Toast } from "@/shared/ui";
+import {
+  Button,
+  Dialog,
+  Link,
+  Select,
+  Switch,
+  TextField,
+  Toast,
+} from "@/shared/ui";
 import { BffError, useBff } from "@/client";
 import { customer } from "@/content/customer";
 import type { Locale } from "@/site";
@@ -118,6 +126,24 @@ export function Profile({
 function AccountActions({ me, lang }: { me: Me; lang: Locale }) {
   const t = customer[lang],
     request = useBff();
+  const reasons = z.enum([
+    "not_using",
+    "privacy",
+    "bad_experience",
+    "other_account",
+    "other",
+    "",
+  ]);
+  const {
+    register,
+    handleSubmit,
+    getValues,
+    reset,
+    formState: { errors },
+  } = useForm<{ reason: z.infer<typeof reasons> }>({
+    resolver: zodResolver(z.object({ reason: reasons })),
+    defaultValues: { reason: "" },
+  });
   const [action, setAction] = useState<"logout" | "deleteAccount" | "verify">();
   const [error, setError] = useState(""),
     [pending, setPending] = useState(false);
@@ -125,8 +151,12 @@ function AccountActions({ me, lang }: { me: Me; lang: Locale }) {
     setPending(true);
     setError("");
     try {
-      if (remove) await request("/v1/customer/me", "delete");
-      else await request("/v1/public/auth/logout", "post");
+      if (remove) {
+        const reason = getValues("reason");
+        await request("/v1/customer/me", "delete", {
+          query: reason ? new URLSearchParams({ reason }) : undefined,
+        });
+      } else await request("/v1/public/auth/logout", "post");
       location.replace("/" + lang + "/login/");
     } catch (e) {
       setPending(false);
@@ -160,6 +190,7 @@ function AccountActions({ me, lang }: { me: Me; lang: Locale }) {
           label={action === "logout" ? t.logout : t.deleteAccount}
           close={t.cancel}
           onDismiss={() => {
+            reset();
             setAction(undefined);
             setError("");
           }}
@@ -168,15 +199,30 @@ function AccountActions({ me, lang }: { me: Me; lang: Locale }) {
             <p>{action === "logout" ? t.logoutText : t.warning}</p>
             {action === "verify" ? (
               <Otp t={t} lockedPhone={me.phone} done={() => finish(true)} />
-            ) : (
-              <Button
-                loading={pending}
-                onClick={() =>
-                  action === "logout" ? finish(false) : setAction("verify")
-                }
-              >
-                {action === "logout" ? t.logout : t.forever}
+            ) : action === "logout" ? (
+              <Button loading={pending} onClick={() => finish(false)}>
+                {t.logout}
               </Button>
+            ) : (
+              <form
+                className="grid gap-s16"
+                onSubmit={handleSubmit(() => setAction("verify"))}
+              >
+                <Select
+                  {...register("reason")}
+                  label={t.reason}
+                  placeholder={t.skip}
+                  hint={t.optional}
+                  error={errors.reason ? t.invalid : undefined}
+                >
+                  {Object.entries(t.reasons).map(([key, label]) => (
+                    <option key={key} value={key}>
+                      {label}
+                    </option>
+                  ))}
+                </Select>
+                <Button type="submit">{t.forever}</Button>
+              </form>
             )}
             {error && <p role="alert">{error}</p>}
           </div>

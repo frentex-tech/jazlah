@@ -33,6 +33,15 @@ export const customer = {
     logout: "Sign out",
     logoutText: "Sign out on this device?",
     deleteAccount: "Delete account",
+    reason: "Why are you leaving?",
+    skip: "Prefer not to say",
+    reasons: {
+      not_using: "I no longer use Jazla",
+      privacy: "Privacy concerns",
+      bad_experience: "A poor experience",
+      other_account: "I have another account",
+      other: "Another reason",
+    },
     warning:
       "This permanently removes your profile, saved addresses and pending vendor applications. You’ll be signed out on every device. Verify your number to continue.",
     forever: "Permanently delete my account",
@@ -108,6 +117,15 @@ export const customer = {
     logout: "تسجيل الخروج",
     logoutText: "هل تريد تسجيل الخروج من هذا الجهاز؟",
     deleteAccount: "حذف الحساب",
+    reason: "ما سبب حذف الحساب؟",
+    skip: "أفضل عدم الإجابة",
+    reasons: {
+      not_using: "لم أعد أستخدم جزلة",
+      privacy: "مخاوف تتعلق بالخصوصية",
+      bad_experience: "تجربة غير مرضية",
+      other_account: "لدي حساب آخر",
+      other: "سبب آخر",
+    },
     warning:
       "سيُحذف ملفك وعناوينك وطلبات الانضمام كمورد قيد المراجعة نهائيًا. سيتم تسجيل خروجك من كل الأجهزة. أكّد رقمك للمتابعة.",
     forever: "حذف حسابي نهائيًا",

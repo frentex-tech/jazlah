@@ -193,6 +193,10 @@ async function handle(
       api,
     );
     if (method === "get") url.search = req.nextUrl.search;
+    if (method === "delete" && match === "/v1/customer/me") {
+      const reason = req.nextUrl.searchParams.get("reason");
+      if (reason) url.searchParams.set("reason", reason);
+    }
     const call = (token?: string) => {
       if (token) headers.set("Authorization", "Bearer " + token);
       return send(new Request(url, { method: req.method, headers, body }));

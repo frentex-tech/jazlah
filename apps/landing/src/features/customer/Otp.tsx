@@ -71,6 +71,7 @@ export function Otp({
   }
   const submit = handleSubmit(async ({ value }) => {
     try {
+      if (blocked || resending) return;
       if (!phone) return await send(value);
       const result = await request("/v1/public/auth/otp/verify", "post", {
         body: { phone, code: value },

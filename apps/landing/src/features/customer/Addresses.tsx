@@ -197,6 +197,7 @@ function AddressForm({
     setError,
     formState: { errors, isSubmitting },
   } = useForm({
+    mode: "onChange",
     resolver: zodResolver(schema),
     defaultValues: {
       label: a?.label ?? "",
@@ -248,7 +249,13 @@ function AddressForm({
       }),
   });
   const submit = handleSubmit(async ({ latitude, longitude, ...fields }) => {
-    if (!coverage.data || point !== stable || coverage.isFetching) return;
+    if (
+      !coverage.data ||
+      coverage.error ||
+      point !== stable ||
+      coverage.isFetching
+    )
+      return;
     const body = {
       ...fields,
       location: { latitude: number(latitude), longitude: number(longitude) },
