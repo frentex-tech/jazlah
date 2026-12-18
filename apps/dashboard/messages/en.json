@@ -1939,6 +1939,10 @@
         "name": "Complaints & cancellation",
         "body": "Customer complaints with photos, and cancellation with a refund."
       },
+      "cancellation": {
+        "name": "Customer cancellation",
+        "body": "Customers cancel an order before preparation and get a refund. Admins can always cancel."
+      },
       "charity": {
         "name": "Sahm Al-Khair",
         "body": "Charity sacrifice shares, their batches and reports."

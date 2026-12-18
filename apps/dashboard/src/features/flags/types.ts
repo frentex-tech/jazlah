@@ -2,7 +2,7 @@
 // point of a flagged feature is hidden while its flag is off. Plain TS: the unit tests run under plain node.
 
 /** The flags of Part 1, in the order the settings page lists them. */
-export const FEATURES = ['wallet', 'complaints', 'charity', 'loyalty', 'campaigns', 'staffRoles', 'vendorStories'] as const;
+export const FEATURES = ['wallet', 'complaints', 'cancellation', 'charity', 'loyalty', 'campaigns', 'staffRoles', 'vendorStories'] as const;
 export type FeatureName = (typeof FEATURES)[number];
 export type FeatureFlags = Record<FeatureName, boolean>;
 
