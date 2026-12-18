@@ -82,6 +82,8 @@ export class ApplyPaymentStatusUseCase {
     status: ProviderStatus,
     event?: PaymentEventRecord,
   ) {
+    // Not an order's payment (a Sahm Al-Khair contribution's): nothing here to apply it to.
+    if (attempt.orderId === null) throw new AppError(ErrorCode.NOT_FOUND);
     let order = await this.orders.lockForWrite(attempt.orderId);
     if (order === null) throw new AppError(ErrorCode.NOT_FOUND);
     let payment = await this.payments.lockForWrite(attempt.id);
@@ -159,7 +161,10 @@ export class ApplyPaymentStatusUseCase {
     if (result.status !== 'refunded')
       throw new AppError(ErrorCode.SERVICE_UNAVAILABLE);
     await this.transactions.run(async () => {
-      const order = await this.orders.lockForWrite(attempt.orderId);
+      const order =
+        attempt.orderId === null
+          ? null
+          : await this.orders.lockForWrite(attempt.orderId);
       const payment = await this.payments.lockForWrite(attempt.id);
       if (payment?.status !== 'captured') return;
       await this.payments.completeRefund(payment.id, result.providerRef);
