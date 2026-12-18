@@ -1,6 +1,8 @@
 import type { OrderDayStatusCount } from '../order-day-status-count.type';
 import type { OrderDeliveryDayCount } from '../order-delivery-day-count.type';
 import type { OrderOverviewScope } from '../order-overview-scope.type';
+import type { OrderSalesTotals } from '../order-sales-totals.type';
+import type { ProductSales } from '../product-sales.type';
 import type { VendorSales } from '../vendor-sales.type';
 
 /** Injection token of the OrderStatsRepository. */
@@ -33,4 +35,10 @@ export interface OrderStatsRepository {
 
   /** Open orders (not final, not uncounted) whose fulfilment day is before `today` (`yyyy-MM-dd`). */
   countLate(scope: OrderOverviewScope, today: string): Promise<number>;
+
+  /** Every store's orders placed in [from, to) that count as sales, the cash-on-delivery part and their completed refunds. */
+  sumSales(from: Date, to: Date): Promise<OrderSalesTotals>;
+
+  /** The `limit` products with the most line sales in those orders, biggest first, ties by id. */
+  topProducts(from: Date, to: Date, limit: number): Promise<ProductSales[]>;
 }

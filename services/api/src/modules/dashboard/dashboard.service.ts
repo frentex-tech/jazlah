@@ -1,8 +1,17 @@
 import { Injectable } from '@nestjs/common';
-import { GetOrderOverviewUseCase, type OrderOverview } from '@modules/orders';
+import type { CalendarDate } from '@common/time/calendar-date.type';
+import { Money } from '@common/money/money';
+import { RiyadhCalendar } from '@common/time/riyadh-calendar';
+import {
+  GetOrderKpisUseCase,
+  GetOrderOverviewUseCase,
+  type OrderOverview,
+} from '@modules/orders';
+import { UsersService } from '@modules/users';
 import { VendorDirectory } from '@modules/vendors';
 import type { DashboardRange } from './dashboard-range.type';
 import { DASHBOARD_RANGES } from './dashboard-ranges.constants';
+import type { AdminDashboardKpisResponseDto } from './dto/admin-dashboard-kpis-response.dto';
 import type { AdminDashboardOverviewResponseDto } from './dto/admin-dashboard-overview-response.dto';
 import type { VendorDashboardOverviewResponseDto } from './dto/vendor-dashboard-overview-response.dto';
 
@@ -16,7 +25,53 @@ export class DashboardService {
   constructor(
     private readonly orderOverview: GetOrderOverviewUseCase,
     private readonly vendors: VendorDirectory,
+    private readonly orderKpis: GetOrderKpisUseCase,
+    private readonly users: UsersService,
   ) {}
+
+  /**
+   * Every store's KPIs over Riyadh days `from` to `to`, both included (ADM-API-2): the
+   * orders placed in the range that count as sales, net of what was refunded of them,
+   * new customers, cash-on-delivery orders and the top products. Product sales are their
+   * line totals; refunds are per order and name no items, so they are not spread over
+   * products.
+   */
+  async adminKpis(
+    from: CalendarDate,
+    to: CalendarDate,
+  ): Promise<AdminDashboardKpisResponseDto> {
+    const start = RiyadhCalendar.startOf(from);
+    const end = RiyadhCalendar.startOf(RiyadhCalendar.addDays(to, 1));
+    const [{ sales, topProducts }, newCustomers] = await Promise.all([
+      this.orderKpis.execute(from, to),
+      this.users.countCustomersCreated(start, end),
+    ]);
+    const refundsHalalas = sales.refundedHalalas;
+    const net = Money.of(sales.totalHalalas).subtract(Money.of(refundsHalalas));
+    // A refund larger than its order would make the net negative: no negative average.
+    const average =
+      sales.orders === 0 || net.halalas < 0
+        ? Money.zero()
+        : net.multiplyByFractionDown(1, sales.orders);
+    return {
+      from,
+      to,
+      ordersCount: sales.orders,
+      grossSalesHalalas: sales.totalHalalas,
+      refundsHalalas,
+      netSalesHalalas: net.halalas,
+      averageOrderValueHalalas: average.halalas,
+      newCustomers,
+      codOrdersCount: sales.codOrders,
+      codSalesHalalas: sales.codTotalHalalas,
+      topProducts: topProducts.map((product) => ({
+        productId: product.productId,
+        name: product.name,
+        quantity: product.quantity,
+        netSalesHalalas: product.salesHalalas,
+      })),
+    };
+  }
 
   /** Every store's orders, the five best sellers and the attention counts. */
   async adminOverview(

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { z } from 'zod';
 import { DbContext } from '@infra/database/db-context';
 import { Prisma } from '@infra/database/generated/prisma/client';
 import { mapPrismaError } from '@infra/database/map-prisma-error';
@@ -7,10 +8,14 @@ import type { OrderDayStatusCount } from '../domain/order-day-status-count.type'
 import type { OrderDeliveryDayCount } from '../domain/order-delivery-day-count.type';
 import { ORDER_OVERVIEW_STATUSES } from '../domain/order-overview-statuses.constants';
 import type { OrderOverviewScope } from '../domain/order-overview-scope.type';
+import type { OrderSalesTotals } from '../domain/order-sales-totals.type';
 import type { OrderStatus } from '../domain/order-status.type';
 import { ORDER_STATUSES } from '../domain/order-statuses.constants';
 import type { OrderStatsRepository } from '../domain/ports/order-stats.repository.port';
+import type { ProductSales } from '../domain/product-sales.type';
 import type { VendorSales } from '../domain/vendor-sales.type';
+
+const LOCALIZED_NAME = z.object({ ar: z.string(), en: z.string() });
 
 const HANDED_OVER: OrderStatus[] = ['delivered', 'collected'];
 const NOT_SALES: OrderStatus[] = [
@@ -108,6 +113,84 @@ export class PrismaOrderStatsRepository implements OrderStatsRepository {
           ${vendorCondition(scope, Prisma.sql`"vendor_id"`)}`,
     );
     return rows[0]?.late ?? 0;
+  }
+
+  /**
+   * The refunds are read from payments' `refunds` (completed ones, of the counted orders).
+   * shortcut: reads another module's tables for this report; switch to the refunds module's
+   * `order_refunds` when CAN-API-1 (#92) lands, which also records wallet refunds.
+   */
+  async sumSales(from: Date, to: Date): Promise<OrderSalesTotals> {
+    const rows = await this.query(
+      () => this.db.client.$queryRaw<
+        {
+          orders: number;
+          totalHalalas: bigint;
+          codOrders: number;
+          codTotalHalalas: bigint;
+          refundedHalalas: bigint;
+        }[]
+      >`
+        WITH counted AS (
+          SELECT "id", "total_halalas", "payment_method"
+          FROM "orders"
+          WHERE "created_at" >= ${from} AND "created_at" < ${to}
+            AND NOT ("status" = ANY(${NOT_SALES}::"order_status"[]))
+        )
+        SELECT count(*)::int AS "orders",
+               coalesce(sum("total_halalas"), 0)::bigint AS "totalHalalas",
+               (count(*) FILTER (WHERE "payment_method" = 'cod'))::int AS "codOrders",
+               coalesce(sum("total_halalas") FILTER (WHERE "payment_method" = 'cod'), 0)::bigint
+                 AS "codTotalHalalas",
+               (SELECT coalesce(sum(r."amount_halalas"), 0)
+                  FROM "refunds" r
+                  JOIN "payments" p ON p."id" = r."payment_id"
+                  JOIN counted c ON c."id" = p."order_id"
+                 WHERE r."status" = 'refunded')::bigint AS "refundedHalalas"
+        FROM counted`,
+    );
+    const row = rows[0];
+    return {
+      orders: row?.orders ?? 0,
+      totalHalalas: Number(row?.totalHalalas ?? 0n),
+      codOrders: row?.codOrders ?? 0,
+      codTotalHalalas: Number(row?.codTotalHalalas ?? 0n),
+      refundedHalalas: Number(row?.refundedHalalas ?? 0n),
+    };
+  }
+
+  async topProducts(
+    from: Date,
+    to: Date,
+    limit: number,
+  ): Promise<ProductSales[]> {
+    const rows = await this.query(
+      () => this.db.client.$queryRaw<
+        {
+          productId: string;
+          name: unknown;
+          quantity: number;
+          salesHalalas: bigint;
+        }[]
+      >`
+        SELECT i."product_id"::text AS "productId",
+               (array_agg(i."snapshot" -> 'name' ORDER BY o."created_at" DESC, i."id"))[1] AS "name",
+               sum(i."quantity")::int AS "quantity",
+               sum(i."total_halalas")::bigint AS "salesHalalas"
+        FROM "order_items" i
+        JOIN "orders" o ON o."id" = i."order_id"
+        WHERE o."created_at" >= ${from} AND o."created_at" < ${to}
+          AND NOT (o."status" = ANY(${NOT_SALES}::"order_status"[]))
+        GROUP BY i."product_id"
+        ORDER BY 4 DESC, 1
+        LIMIT ${limit}`,
+    );
+    return rows.map((row) => ({
+      productId: row.productId,
+      name: LOCALIZED_NAME.parse(row.name),
+      quantity: row.quantity,
+      salesHalalas: Number(row.salesHalalas),
+    }));
   }
 
   private async query<T>(run: () => Promise<T>): Promise<T> {

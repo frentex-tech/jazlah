@@ -222,13 +222,6 @@ describe('Part 1 contract (e2e)', () => {
     [
       'admin',
       'get',
-      `/v1/admin/dashboard/kpis?from=${D}&to=${D}`,
-      undefined,
-      'ADM-API-2',
-    ],
-    [
-      'admin',
-      'get',
       `/v1/admin/customers/${ID}/wallet/transactions`,
       undefined,
       'WAL-API-1',
