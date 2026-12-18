@@ -266,6 +266,9 @@ enum ErrorCode {
       @JsonValue(r'CAMPAIGN_NOT_CANCELLABLE')
       CAMPAIGN_NOT_CANCELLABLE(r'CAMPAIGN_NOT_CANCELLABLE'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'POINTS_REDEMPTION_OUT_OF_RANGE')
+      POINTS_REDEMPTION_OUT_OF_RANGE(r'POINTS_REDEMPTION_OUT_OF_RANGE'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'unknown_default_open_api')
       unknownDefaultOpenApi(r'unknown_default_open_api');
 

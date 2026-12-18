@@ -156,6 +156,14 @@ export class OrderResponseDto {
 
   @ApiProperty({
     type: 'integer',
+    example: 0,
+    description:
+      'The loyalty points redeemed, in halalas, taken after the coupon; 0 for none. Never applied to the delivery fee. total = subtotal - discount - pointsDiscount + deliveryFee.',
+  })
+  pointsDiscountHalalas!: number;
+
+  @ApiProperty({
+    type: 'integer',
     example: 2500,
     description: 'The delivery fee, in halalas; 0 for pickup.',
   })

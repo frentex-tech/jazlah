@@ -214,4 +214,6 @@ export enum ErrorCode {
   ROLE_LOCKED = 'ROLE_LOCKED',
   /** The campaign has started sending or has finished; it cannot be cancelled. */
   CAMPAIGN_NOT_CANCELLABLE = 'CAMPAIGN_NOT_CANCELLABLE',
+  /** The points asked are below the minimum or worth more than the cap allows on this order. Details: `{ minimumPoints, maximumPoints }`. */
+  POINTS_REDEMPTION_OUT_OF_RANGE = 'POINTS_REDEMPTION_OUT_OF_RANGE',
 }

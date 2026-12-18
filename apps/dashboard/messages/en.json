@@ -2313,5 +2313,133 @@
       "complaint_resolved": "Complaint resolved"
     },
     "system": "System"
+  },
+  "charity": {
+    "breadcrumb": "Sahm Al-Khair / Batches",
+    "title": "Sahm Al-Khair batches",
+    "tabsLabel": "Batch status",
+    "new": "Open a new batch",
+    "tabs": {
+      "open": "Open",
+      "full": "Awaiting slaughter",
+      "executed": "Completed"
+    },
+    "statuses": {
+      "open": "Open",
+      "full": "Awaiting slaughter",
+      "executed": "Completed"
+    },
+    "animals": {
+      "camel": "Camel",
+      "cow": "Calf",
+      "sheep": "Sheep"
+    },
+    "kpi": {
+      "label": "This month's figures",
+      "shares": "Shares sold this month",
+      "executed": "Sacrifices completed",
+      "contributors": "Contributors",
+      "amount": "Contributions value"
+    },
+    "cols": {
+      "batch": "Batch",
+      "animal": "Animal",
+      "shares": "Shares",
+      "executedAt": "Slaughtered",
+      "price": "Share price",
+      "status": "Status",
+      "actions": "Action"
+    },
+    "batch": "Batch {number}",
+    "sharesOf": "{sold} of {total}",
+    "view": "View",
+    "upload": "Upload proof",
+    "empty": {
+      "open": {
+        "title": "No open batches",
+        "body": "Open a new batch so customers can start contributing."
+      },
+      "full": {
+        "title": "No batches awaiting slaughter",
+        "body": "Batches whose shares are all sold appear here for their proof."
+      },
+      "executed": {
+        "title": "No completed batches",
+        "body": "Executed batches and their proof appear here."
+      }
+    },
+    "error": {
+      "title": "Couldn't load the batches",
+      "body": "Something went wrong loading the Sahm Al-Khair batches. Try again."
+    },
+    "more": "Show more",
+    "form": {
+      "title": "Open a new batch",
+      "animal": "Animal",
+      "shares": "Number of shares",
+      "sharesHint": "{min} to {max} shares",
+      "price": "Share price (SAR)",
+      "priceHint": "VAT included",
+      "submit": "Open batch",
+      "cancel": "Cancel",
+      "opened": "Batch {number} opened",
+      "failed": "Couldn't open the batch. Try again.",
+      "errors": {
+        "required": "This field is required",
+        "sharesRange": "Shares must be {min} to {max}",
+        "priceRange": "Share price must be SAR {min} to {max}"
+      }
+    },
+    "detail": {
+      "breadcrumb": "Sahm Al-Khair / Batches / Batch {number}",
+      "summary": "{animal} · {shares} shares · {contributors} contributors",
+      "opened": "Opened {date}",
+      "executedAt": "Slaughtered {date}",
+      "price": "Share price: {price}",
+      "remaining": "Shares left: {count}",
+      "contributions": "Contributions",
+      "proof": "Proof",
+      "cols": {
+        "customer": "Contributor",
+        "shares": "Shares",
+        "amount": "Amount",
+        "intention": "Intention",
+        "status": "Payment",
+        "paidAt": "Date"
+      },
+      "self": "For themselves",
+      "onBehalf": "On behalf of {name}",
+      "payment": {
+        "pending_payment": "Awaiting payment",
+        "paid": "Paid",
+        "failed": "Failed"
+      },
+      "noContributions": "No contributions yet",
+      "unnamed": "Unnamed customer",
+      "video": "Proof video {n}",
+      "photo": "Proof photo {n}"
+    },
+    "proof": {
+      "breadcrumb": "Sahm Al-Khair / Batch {number} / Proof",
+      "title": "Upload batch proof",
+      "files": "Proof files",
+      "video": "Slaughter video",
+      "photos": "Distribution photos",
+      "drop": "Drag a file or choose one",
+      "limits": "JPG, PNG or WebP photos and MP4 or MOV video, up to 30 MB each, {max} files at most.",
+      "tooBig": "The file is larger than 30 MB",
+      "badType": "This file type isn't supported",
+      "uploading": "Uploading…",
+      "failedFile": "Couldn't upload the file",
+      "remove": "Remove {name}",
+      "send": "Send to contributors",
+      "confirmTitle": "Send the proof to contributors?",
+      "confirmBody": "Batch {number} will be recorded as executed and every contributor will be notified with the proof. This can't be undone.",
+      "sent": "Batch {number} contributors have the proof",
+      "needOne": "Add at least one photo or video",
+      "notFull": "This batch isn't awaiting slaughter, so its proof can't be uploaded.",
+      "notReady": "One of the files didn't finish uploading. Remove it and upload it again.",
+      "failed": "Couldn't send the proof. Try again."
+    }
   }
 }

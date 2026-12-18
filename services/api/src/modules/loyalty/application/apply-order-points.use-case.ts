@@ -29,8 +29,9 @@ import {
  * - delivered or collected: earns `pointsPerRiyal` per riyal of the items after
  *   discounts, once per order (`earn:<orderId>`), only while the `loyalty` flag is on;
  *   the points expire `expiryDays` after today (Riyadh).
- * - cancelled or returned: takes back what the order earned, once
- *   (`reversal:earn:<orderId>`).
+ * - cancelled or returned: gives back the points redeemed on it, once
+ *   (`reversal:redeem:<orderId>`, expiring as newly earned points do), then takes back
+ *   what it earned, once (`reversal:earn:<orderId>`); whatever the flag.
  *
  * shortcut: a reversal takes at most the current balance (points already spent stay
  * spent); if fraud shows up, record the shortfall and net it against later earnings.
@@ -62,12 +63,11 @@ export class ApplyOrderPointsUseCase {
 
   private async earn(event: OrderPointsEvent): Promise<void> {
     const key = `earn:${event.orderId}`;
-    const { pointsPerRiyal, expiryDays } = await this.settings.get();
+    const { pointsPerRiyal } = await this.settings.get();
     const points = pointsForAmount(Money.of(event.baseHalalas), pointsPerRiyal);
     if (points <= 0) return;
     const balance = await this.ledger.lockAccount(event.userId);
     if ((await this.ledger.findByKey(key)) !== null) return;
-    const today = RiyadhCalendar.dateOf(this.clock.now());
     await this.ledger.append(
       {
         userId: event.userId,
@@ -75,9 +75,7 @@ export class ApplyOrderPointsUseCase {
         points,
         orderId: event.orderId,
         note: null,
-        expiresAt: RiyadhCalendar.startOf(
-          RiyadhCalendar.addDays(today, expiryDays),
-        ),
+        expiresAt: await this.creditExpiry(),
         idempotencyKey: key,
       },
       balanceAfter(balance, points),
@@ -85,8 +83,11 @@ export class ApplyOrderPointsUseCase {
   }
 
   private async reverse(event: OrderPointsEvent): Promise<void> {
+    const balance = await this.giveBackRedeemed(
+      event,
+      await this.ledger.lockAccount(event.userId),
+    );
     const key = `reversal:earn:${event.orderId}`;
-    const balance = await this.ledger.lockAccount(event.userId);
     const earned = await this.ledger.findByKey(`earn:${event.orderId}`);
     if (earned === null || (await this.ledger.findByKey(key)) !== null) return;
     const taken = Math.min(earned.points, balance);
@@ -102,6 +103,43 @@ export class ApplyOrderPointsUseCase {
         idempotencyKey: key,
       },
       balanceAfter(balance, -taken),
+    );
+  }
+
+  /** Credits back the points redeemed on the order; the balance after. */
+  private async giveBackRedeemed(
+    event: OrderPointsEvent,
+    balance: number,
+  ): Promise<number> {
+    const key = `reversal:redeem:${event.orderId}`;
+    const redeemed = await this.ledger.findByKey(`redeem:${event.orderId}`);
+    if (redeemed === null || (await this.ledger.findByKey(key)) !== null) {
+      return balance;
+    }
+    const after = balanceAfter(balance, -redeemed.points);
+    await this.ledger.append(
+      {
+        userId: event.userId,
+        type: 'reversal',
+        points: -redeemed.points,
+        orderId: event.orderId,
+        note: null,
+        expiresAt: await this.creditExpiry(),
+        idempotencyKey: key,
+      },
+      after,
+    );
+    return after;
+  }
+
+  /** When points added now expire: `expiryDays` after today (Riyadh). */
+  private async creditExpiry(): Promise<Date> {
+    const { expiryDays } = await this.settings.get();
+    return RiyadhCalendar.startOf(
+      RiyadhCalendar.addDays(
+        RiyadhCalendar.dateOf(this.clock.now()),
+        expiryDays,
+      ),
     );
   }
 }

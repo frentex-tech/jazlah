@@ -84,7 +84,7 @@ function build(s: Seed): Stored {
       : { label: 'المنزل', location: { latitude: 24.8125, longitude: 46.6114 }, city: 'الرياض', district: 'حي الملقا', street: 'شارع أنس بن مالك', building: null, shortNationalAddress: null, driverInstructions: 'البوابة الثانية' },
     pickupPoint: pickup ? { name: v.name, address: n(`${v.city ?? ''}، طريق الملك فهد`, `King Fahd Road, ${v.city ?? ''}`), location: v.location, phone: v.contactPhone, hours: { start: '08:00', end: '22:00' } } : null,
     window: pickup ? null : { start: '16:00', end: '18:00' },
-    subtotalHalalas: subtotal, discountHalalas: 0, deliveryFeeHalalas: deliveryFee, vatHalalas: Math.round((s.total * 15) / 115), couponCode: null,
+    subtotalHalalas: subtotal, discountHalalas: 0, pointsDiscountHalalas: 0, deliveryFeeHalalas: deliveryFee, vatHalalas: Math.round((s.total * 15) / 115), couponCode: null,
     notes: s.no === 482 ? 'الرجاء الاتصال قبل الوصول بربع ساعة' : null,
     cancelReason: s.status === 'cancelled' ? 'طلب العميل الإلغاء' : null,
     expiresAt: null,

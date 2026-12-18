@@ -71,6 +71,8 @@ class OrderResponseDto {
 
     required  this.discountHalalas,
 
+    required  this.pointsDiscountHalalas,
+
     required  this.deliveryFeeHalalas,
 
     required  this.vatHalalas,
@@ -349,6 +351,19 @@ class OrderResponseDto {
 
 
 
+      /// The loyalty points redeemed, in halalas, taken after the coupon; 0 for none. Never applied to the delivery fee. total = subtotal - discount - pointsDiscount + deliveryFee.
+  @JsonKey(
+    
+    name: r'pointsDiscountHalalas',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int pointsDiscountHalalas;
+
+
+
       /// The delivery fee, in halalas; 0 for pickup.
   @JsonKey(
     
@@ -541,6 +556,7 @@ class OrderResponseDto {
       other.window == window &&
       other.subtotalHalalas == subtotalHalalas &&
       other.discountHalalas == discountHalalas &&
+      other.pointsDiscountHalalas == pointsDiscountHalalas &&
       other.deliveryFeeHalalas == deliveryFeeHalalas &&
       other.vatHalalas == vatHalalas &&
       other.couponCode == couponCode &&
@@ -576,6 +592,7 @@ class OrderResponseDto {
         (window == null ? 0 : window.hashCode) +
         subtotalHalalas.hashCode +
         discountHalalas.hashCode +
+        pointsDiscountHalalas.hashCode +
         deliveryFeeHalalas.hashCode +
         vatHalalas.hashCode +
         (couponCode == null ? 0 : couponCode.hashCode) +

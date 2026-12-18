@@ -146,6 +146,8 @@ Business refusals have their own code, never VALIDATION_FAILED. Until a route's 
 | `ORDERING_PAUSED` | 409 | Ordering is paused for now. | **Show** `details.messageAr` / `messageEn` (the admin’s message); keep the cart. |
 | `PROFILE_INCOMPLETE` | 409 | Add your name to your profile first. | Customer app: **open** the name step, then place again. |
 | `WALLET_INSUFFICIENT` | 409 | Your wallet balance is not enough. | **Stay** on the payment step and refetch the methods. |
+| `POINTS_INSUFFICIENT` | 409 | Your points balance is not enough. | **Stay** on the payment step; refetch `GET /v1/customer/points` and lower the points. |
+| `POINTS_REDEMPTION_OUT_OF_RANGE` | 422 | You cannot redeem this many points on this order. | **Stay** on the payment step; keep the points between `details.minimumPoints` and `details.maximumPoints` (0 when none can be redeemed on this order). |
 | `PAYMENT_METHOD_NOT_AVAILABLE` | 422 | This payment method is not available for your order. | **Stay** on the payment step and refetch the methods. |
 | `ORDER_NOT_PAYABLE` | 409 | This order cannot be paid now. | **Reload** the order: it is paid, cancelled or expired. |
 | `PAYMENT_IN_PROGRESS` | 409 | A payment for this order is still in progress. | **Reopen** the open payment, or wait and reload the order. |

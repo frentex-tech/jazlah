@@ -198,6 +198,7 @@ describe('Customer notifications (CI only)', () => {
       pickupPoint: null,
       deliveryFee: Money.zero(),
       discount: Money.zero(),
+      pointsDiscount: Money.zero(),
       couponCode: null,
       paymentMethod,
       notes: null,

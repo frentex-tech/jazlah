@@ -13,3 +13,4 @@ export { mockFlags as flags } from './flags/backend.mock';
 export { mockWallet as wallet } from './wallet/backend.mock';
 export { mockComplaints as complaints } from './complaints/backend.mock';
 export { mockStaff as staff } from './staff/backend.mock';
+export { mockCharity as charity } from './charity/backend.mock';

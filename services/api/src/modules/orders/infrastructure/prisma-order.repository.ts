@@ -246,7 +246,11 @@ export class PrismaOrderRepository
           userId: order.userId,
           orderId: order.id,
           status: change.to,
-          baseHalalas: String(order.subtotal.subtract(order.discount).halalas),
+          baseHalalas: String(
+            order.subtotal
+              .subtract(order.discount)
+              .subtract(order.pointsDiscount).halalas,
+          ),
         },
       );
     }
