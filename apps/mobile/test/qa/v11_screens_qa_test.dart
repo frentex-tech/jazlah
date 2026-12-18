@@ -1,0 +1,125 @@
+// QA for every v1.1 screen behind a flag: Arabic (RTL) and English, text scale 1.0 and 1.3, no overflow
+// (an overflow fails the test), labeled tap targets and tap target size. The app has no dark theme.
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jazlah/core/features/feature_flags.dart';
+import 'package:jazlah/features/charity/data/charity_repository.dart';
+import 'package:jazlah/features/charity/domain/charity.dart';
+import 'package:jazlah/features/charity/presentation/charity_providers.dart';
+import 'package:jazlah/features/charity/presentation/charity_screens.dart';
+import 'package:jazlah/features/checkout/domain/order.dart';
+import 'package:jazlah/features/complaints/presentation/complaints_screen.dart';
+import 'package:jazlah/features/complaints/presentation/new_complaint_screen.dart';
+import 'package:jazlah/features/loyalty/presentation/points_screens.dart';
+import 'package:jazlah/features/orders/presentation/cancel_order_screen.dart';
+import 'package:jazlah/features/orders/presentation/order_detail_screen.dart';
+import 'package:jazlah/features/support/presentation/support_screen.dart';
+import 'package:jazlah/features/wallet/presentation/wallet_screen.dart';
+
+import '../helpers/order_fakes.dart';
+
+const Set<Feature> _all = {
+  Feature.wallet,
+  Feature.cancellation,
+  Feature.complaints,
+  Feature.charity,
+  Feature.loyalty,
+};
+
+const Map<String, dynamic> _support = {
+  'support': {'whatsapp': '+966 50 000 0004', 'phone': '+966112345678'},
+};
+
+/// [chips]: the screen has JChip filters, 40 px tall in Figma, under the 44/48 tap target (raised with the design).
+typedef _Case = ({String name, FutureOr<Widget> Function(MockCharityRepository) screen, String status, bool chips});
+
+final List<_Case> _cases = [
+  (name: 'wallet', screen: (_) => const WalletScreen(), status: OrderStatus.confirmed, chips: false),
+  (
+    name: 'order detail',
+    screen: (_) => const OrderDetailScreen(id: 'o-1'),
+    status: OrderStatus.confirmed,
+    chips: false,
+  ),
+  (
+    name: 'order detail delivered',
+    screen: (_) => const OrderDetailScreen(id: 'o-1'),
+    status: OrderStatus.delivered,
+    chips: false,
+  ),
+  (name: 'cancel', screen: (_) => const CancelOrderScreen(id: 'o-1'), status: OrderStatus.confirmed, chips: false),
+  (
+    name: 'new complaint',
+    screen: (_) => const NewComplaintScreen(orderId: 'o-1'),
+    status: OrderStatus.delivered,
+    chips: true,
+  ),
+  (name: 'complaints', screen: (_) => const ComplaintsScreen(), status: OrderStatus.delivered, chips: false),
+  (name: 'complaint', screen: (_) => const ComplaintScreen(id: 'c-1987'), status: OrderStatus.delivered, chips: false),
+  (
+    name: 'support',
+    screen: (_) => const SupportScreen(orderNumber: '10482'),
+    status: OrderStatus.confirmed,
+    chips: false,
+  ),
+  (name: 'charity', screen: (_) => const CharityScreen(), status: OrderStatus.confirmed, chips: false),
+  (name: 'charity choose', screen: (_) => const CharityChooseScreen(), status: OrderStatus.confirmed, chips: false),
+  (
+    name: 'charity intention',
+    screen: (r) async => CharityIntentionScreen(choice: CharityChoice((await r.openSacrifices()).first, 2)),
+    status: OrderStatus.confirmed,
+    chips: true,
+  ),
+  (
+    name: 'charity done',
+    screen: (r) async => CharityDoneScreen(
+      contribution: (await r.contribute(
+        sacrificeId: 's-124',
+        shares: 2,
+        intention: CharityIntention.onBehalf,
+        onBehalfOf: 'عبدالله بن محمد بن عبدالعزيز المطيري',
+      )).contribution,
+    ),
+    status: OrderStatus.confirmed,
+    chips: false,
+  ),
+  (name: 'my charity', screen: (_) => const MyCharityScreen(), status: OrderStatus.confirmed, chips: false),
+  (name: 'points', screen: (_) => const PointsScreen(), status: OrderStatus.confirmed, chips: false),
+  (name: 'points history', screen: (_) => const PointsHistoryScreen(), status: OrderStatus.confirmed, chips: true),
+];
+
+void main() {
+  for (final locale in ['ar', 'en']) {
+    for (final scale in [1.0, 1.3]) {
+      group('$locale ×$scale', () {
+        for (final c in _cases) {
+          testWidgets(c.name, (t) async {
+            t.platformDispatcher.textScaleFactorTestValue = scale;
+            addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+            final charity = MockCharityRepository(now: () => DateTime.utc(2026, 12, 14, 9), delay: Duration.zero);
+            final screen = (await t.runAsync(() async => c.screen(charity)))!;
+            final handle = t.ensureSemantics();
+            await pumpOrderScreen(
+              t,
+              screen,
+              status: c.status,
+              flags: _all,
+              clientSettings: _support,
+              locale: locale,
+              overrides: [charityRepositoryProvider.overrideWithValue(charity)],
+            );
+            await t.pumpAndSettle();
+            await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
+            if (!c.chips) {
+              await expectLater(t, meetsGuideline(iOSTapTargetGuideline));
+              await expectLater(t, meetsGuideline(androidTapTargetGuideline));
+            }
+            handle.dispose();
+          });
+        }
+      });
+    }
+  }
+}
