@@ -45,13 +45,16 @@ export class EnsurePaymentSessionUseCase {
   ) {
     const base = this.config.publicBaseUrl;
     if (payment.status !== 'initiated' || base === undefined) return null;
+    // Only an order's payment opens a session here.
+    const orderId = payment.orderId;
+    if (orderId === null) throw new AppError(ErrorCode.NOT_FOUND);
     // A placement replay may find a newer attempt opened on another channel.
     if (payment.webLocale !== webLocale)
       throw new AppError(ErrorCode.PAYMENT_IN_PROGRESS, {
         details: { paymentId: payment.id },
       });
     const returnUrl = new URL(
-      `/v1/webhooks/payments/${payment.provider}/return/${payment.orderId}${webLocale ? '/web/' + webLocale : ''}`,
+      `/v1/webhooks/payments/${payment.provider}/return/${orderId}${webLocale ? '/web/' + webLocale : ''}`,
       base,
     ).href;
     const intent =
@@ -59,7 +62,7 @@ export class EnsurePaymentSessionUseCase {
         ? await this.open(payment, lang, returnUrl, base, knownStatus)
         : null;
     return this.transactions.run(async () => {
-      const order = await this.orders.lockForWrite(payment.orderId);
+      const order = await this.orders.lockForWrite(orderId);
       if (
         order?.status !== 'pending_payment' ||
         order.expiresAt === null ||
