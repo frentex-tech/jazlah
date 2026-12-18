@@ -55,17 +55,22 @@ class SupportScreen extends ConsumerWidget {
             showJToast(context, message: l10n.supportOpenFailed, kind: JToastKind.error);
           }
         },
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title, style: JText.labelM),
-            const SizedBox(height: JSpace.s4),
-            Text(
-              body,
-              style: JText.bodyM.copyWith(color: JColors.ink2),
-              textDirection: direction,
-            ),
-          ],
+        // 48 is the smallest tap target on Android.
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48, minWidth: double.infinity),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: JText.labelM),
+              const SizedBox(height: JSpace.s4),
+              Text(
+                body,
+                style: JText.bodyM.copyWith(color: JColors.ink2),
+                textDirection: direction,
+              ),
+            ],
+          ),
         ),
       ),
     );

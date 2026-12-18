@@ -37,7 +37,7 @@ function setup() {
     destination: 'test-registration-one',
     title: 'Order ready',
     body: 'Your order is ready.',
-    orderId: 'order',
+    target: { route: 'order', id: 'order' },
     notificationId: 'notification',
   };
   repo.attempts.set('one', attempt);
@@ -70,6 +70,20 @@ describe('SendNotificationUseCase', () => {
       ['test-registration-one'],
       ['test-registration-two'],
       ['test-registration-two'],
+    ]);
+  });
+  it('sends the target as the push data, for an order and for a charity batch', async () => {
+    const { repo, fake, service, attempt } = setup();
+    repo.attempts.set('two', {
+      ...attempt,
+      id: 'two',
+      target: { route: 'charity', id: 'sacrifice' },
+    });
+    await service.execute('one', signal);
+    await service.execute('two', signal);
+    expect(fake.calls.map((call) => call.data)).toEqual([
+      { route: 'order', id: 'order' },
+      { route: 'charity', id: 'sacrifice' },
     ]);
   });
   it('removes an invalid destination and records a permanent failure', async () => {

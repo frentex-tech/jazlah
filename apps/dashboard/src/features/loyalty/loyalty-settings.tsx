@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { StateCard } from '@/components/ui/state-card';
 import { toast } from '@/components/ui/toast';
 import { fieldErrors } from '@/features/catalog/client';
+import { useFeatures } from '@/features/flags/context';
 import { halalasOf, sar, sarInput } from '@/lib/money';
 import { ApiError, failedState, NOT_IMPLEMENTED, panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
 import { cn } from '@/lib/utils';
@@ -32,13 +33,15 @@ function Kpi({ label, value, tone }: { label: string; value: string | null; tone
 
 /**
  * «النقاط والمكافآت» (352:34455 and its states 352:40788 loading, 352:41003 empty, 352:41201 error), on LOY-API-1: the
- * summary and the earning rules. Agreed differences (no contract): no rewards table, «إضافة مكافأة» or export; no
- * Sahm Al-Khair points (the contract has referral points instead); the minimum redemption is in points, not riyals.
+ * summary and the earning rules. Agreed differences (no contract): no rewards table, «إضافة مكافأة» or export;
+ * referral points added (in the contract); the minimum redemption is in points, not riyals.
  */
 export function LoyaltySettingsPage() {
   const t = useTranslations('loyalty');
   const ts = useTranslations('state');
   const locale = useLocale();
+  // The Sahm Al-Khair bonus shows while `charity` is on; hidden, its saved value is sent back unchanged.
+  const charity = useFeatures().charity;
   const [saved, setSaved] = useState<LoyaltySettings | 'loading' | 'error' | 'denied' | 'soon'>('loading');
   const [summary, setSummary] = useState<LoyaltySummary | 'loading' | 'failed'>('loading');
   const [draft, setDraft] = useState<Draft>();
@@ -118,7 +121,7 @@ export function LoyaltySettingsPage() {
           <Skeleton className="h-[220px] w-full" />
         ) : (
           <div className="grid grid-cols-1 gap-x-s16 gap-y-s20 sm:grid-cols-2 xl:grid-cols-4">
-            {KEYS.map((k) => (
+            {KEYS.filter((k) => charity || k !== 'charityContributionPoints').map((k) => (
               <InputField
                 key={k}
                 label={t(`fields.${k}`)}

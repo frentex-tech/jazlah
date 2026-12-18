@@ -38,7 +38,7 @@ test('English mirrors the layout', async ({ page, context }) => {
 
 test('a nav item without a page shows the localised not-found inside the shell', async ({ page, context }) => {
   await signInAs(context, ['admin']);
-  await page.goto('/admin/customers');
+  await page.goto('/admin/finance');
   await expect(page.getByRole('status').filter({ hasText: 'الصفحة غير موجودة' })).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'القائمة الرئيسية' })).toBeVisible();
   await page.getByRole('link', { name: 'العودة للرئيسية' }).click();

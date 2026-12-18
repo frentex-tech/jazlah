@@ -67,7 +67,9 @@ describe('Operations settings (e2e)', () => {
         "is_paused" = ${saved.isPaused},
         "pause_message_ar" = ${saved.pauseMessageAr},
         "pause_message_en" = ${saved.pauseMessageEn},
-        "features" = ${JSON.stringify(saved.features)}::jsonb
+        "features" = ${JSON.stringify(saved.features)}::jsonb,
+        "support_whatsapp" = ${saved.supportWhatsapp},
+        "support_phone" = ${saved.supportPhone}
       WHERE "singleton"`;
   });
 
@@ -207,6 +209,53 @@ describe('Operations settings (e2e)', () => {
       codMaxOrderHalalas: 99_900,
     });
     expect(audit?.metadata).toEqual({ keys: 'cod,minOrderHalalas' });
+  });
+
+  it('saves the support numbers in E.164, audits it, and the apps see them; null hides one', async () => {
+    const res = await patch({
+      support: { whatsapp: '0500000004', phone: '+966500000005' },
+    }).expect(200);
+    const client = await http().get('/v1/public/settings/client').expect(200);
+    const audit = await prisma.auditLog.findFirst({
+      where: {
+        actorId: admin.principal.userId,
+        action: 'settings.operations.updated',
+        metadata: { equals: { keys: 'support' } },
+      },
+    });
+    const cleared = await patch({
+      support: { whatsapp: null, phone: '+966500000005' },
+    }).expect(200);
+
+    expect(res.body).toMatchObject({
+      support: { whatsapp: '+966500000004', phone: '+966500000005' },
+    });
+    expect(client.body).toMatchObject({
+      support: { whatsapp: '+966500000004', phone: '+966500000005' },
+    });
+    expect(audit).not.toBeNull();
+    expect(cleared.body).toMatchObject({
+      support: { whatsapp: null, phone: '+966500000005' },
+    });
+  });
+
+  it('refuses a support number that is not a Saudi mobile, and null for both', async () => {
+    const landline = await patch({
+      support: { whatsapp: '+966500000004', phone: '0112345678' },
+    }).expect(400);
+    const missing = await patch({ support: null }).expect(400);
+    const row = await prisma.operationsSettings.findUniqueOrThrow({
+      where: { singleton: true },
+    });
+
+    expect(landline.body).toMatchObject({
+      code: 'VALIDATION_FAILED',
+      details: [
+        { field: 'support.phone', constraints: ['isSaudiMobileNumber'] },
+      ],
+    });
+    expect(codeOf(missing.body)).toBe('VALIDATION_FAILED');
+    expect(row.supportWhatsapp).toBe(saved.supportWhatsapp);
   });
 
   it('refuses a window that ends before it starts, and changes nothing', async () => {

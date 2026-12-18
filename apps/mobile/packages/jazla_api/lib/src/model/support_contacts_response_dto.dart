@@ -36,7 +36,7 @@ class SupportContactsResponseDto {
 
 
 
-      /// The phone number to call; null when not offered.
+      /// The number to call, E.164; null when not offered.
   @JsonKey(
     
     name: r'phone',

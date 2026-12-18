@@ -35,6 +35,10 @@ model OperationsSettings {
   /// The feature flags (`features.<name>`, feature-flags.constants.ts): `{ wallet: true }`.
   /// A name missing from the object is off, so a new flag needs no migration.
   features               Json     @default("{}")
+  /// The support WhatsApp number, Saudi mobile in E.164; null when not offered.
+  supportWhatsapp        String?  @map("support_whatsapp")
+  /// The support phone number, Saudi mobile in E.164; null when not offered.
+  supportPhone           String?  @map("support_phone")
   createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt              DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
