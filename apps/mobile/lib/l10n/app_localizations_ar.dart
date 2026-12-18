@@ -2313,4 +2313,129 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get orderContactSupport => 'تواصل مع الدعم';
+
+  @override
+  String get complaintNewTitle => 'الإبلاغ عن مشكلة';
+
+  @override
+  String get orderReportProblem => 'الإبلاغ عن مشكلة';
+
+  @override
+  String get complaintTypeQuality => 'جودة المنتج';
+
+  @override
+  String get complaintTypeMissing => 'نقص في الطلب';
+
+  @override
+  String get complaintTypeLate => 'تأخر التوصيل';
+
+  @override
+  String get complaintTypeOther => 'مشكلة أخرى';
+
+  @override
+  String get complaintDescription => 'وصف المشكلة';
+
+  @override
+  String get complaintDescriptionHint => 'اكتب هنا';
+
+  @override
+  String complaintPhotos(int count) {
+    return 'أرفق صور المنتج (حتى $count صور)';
+  }
+
+  @override
+  String get complaintAddPhoto => 'إضافة صورة';
+
+  @override
+  String get complaintRemovePhoto => 'حذف الصورة';
+
+  @override
+  String get complaintFromCamera => 'التقاط صورة';
+
+  @override
+  String get complaintFromGallery => 'اختيار من الصور';
+
+  @override
+  String get complaintPhotoFailed => 'تعذّر إضافة الصورة. تأكد من السماح بالوصول إلى الكاميرا أو الصور.';
+
+  @override
+  String get complaintSend => 'إرسال الشكوى';
+
+  @override
+  String get complaintSendFailed => 'تعذّر إرسال الشكوى، حاول مرة أخرى.';
+
+  @override
+  String get complaintNotAllowedTitle => 'لا يمكن تقديم شكوى على هذا الطلب';
+
+  @override
+  String get complaintNotAllowedBody => 'تُقبل الشكاوى بعد استلام الطلب وخلال المدة التي تحددها جزلة.';
+
+  @override
+  String get complaintsTitle => 'شكاواي';
+
+  @override
+  String get menuComplaints => 'شكاواي';
+
+  @override
+  String get complaintsEmpty => 'لا توجد شكاوى';
+
+  @override
+  String get complaintsEmptyBody => 'إن واجهتك مشكلة في طلب مستلم، أبلغنا من صفحة الطلب.';
+
+  @override
+  String get complaintsError => 'تعذّر تحميل الشكاوى';
+
+  @override
+  String get complaintTitle => 'حالة الشكوى';
+
+  @override
+  String complaintNumber(String number) {
+    return 'شكوى #$number';
+  }
+
+  @override
+  String get complaintInReview => 'قيد المراجعة';
+
+  @override
+  String get complaintResolved => 'تم الحل';
+
+  @override
+  String get complaintClosed => 'مغلقة';
+
+  @override
+  String complaintSubmitted(String when) {
+    return 'قُدّمت $when';
+  }
+
+  @override
+  String get complaintReceived => 'تم استلام الشكوى';
+
+  @override
+  String get complaintReview => 'مراجعة فريق الدعم';
+
+  @override
+  String get complaintReviewEta => 'نرد خلال 24 ساعة';
+
+  @override
+  String get complaintReviewDone => 'انتهت المراجعة';
+
+  @override
+  String get complaintDecision => 'قرار الاسترداد';
+
+  @override
+  String get complaintDecisionPending => 'بعد انتهاء المراجعة';
+
+  @override
+  String complaintRefunded(String amount) {
+    return 'أُعيد $amount إلى محفظتك.';
+  }
+
+  @override
+  String get complaintAttached => 'الصور المرفقة';
+
+  @override
+  String get complaintNotFound => 'الشكوى غير موجودة';
+
+  @override
+  String get complaintNotFoundBody => 'ربما حُذفت أو تخص حسابًا آخر.';
 }

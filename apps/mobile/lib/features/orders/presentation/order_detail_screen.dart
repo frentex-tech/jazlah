@@ -149,7 +149,8 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
             JAppHeader.page(title: l10n.orderDetailTitle, cartLabel: l10n.cart, onBack: () => popOrHome(context)),
             Expanded(child: body),
             // «إلغاء الطلب» while `canCancel` (Figma 135-64189), «تواصل مع الدعم» in its place once preparing has
-            // started (FR-CAN-02); both behind the `cancellation` flag, so build 4's order page is unchanged.
+            // started (FR-CAN-02), behind the `cancellation` flag; «الإبلاغ عن مشكلة» while `canComplain`, behind
+            // `complaints`. With both flags off the order page is build 4's.
             if (pay)
               _Footer(
                 child: JButton(
@@ -158,23 +159,40 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                   onPressed: () => context.push(Routes.payment(widget.id)),
                 ),
               )
-            else if (d != null && ref.watch(featureOnProvider(Feature.cancellation)))
-              if (d.canCancel)
+            else if (d != null)
+              if ([
+                    if (ref.watch(featureOnProvider(Feature.cancellation)))
+                      if (d.canCancel)
+                        JButton(
+                          label: l10n.orderCancel,
+                          variant: JButtonVariant.secondary,
+                          expand: true,
+                          onPressed: () => context.push(Routes.cancelOrder(widget.id)),
+                        )
+                      else if (_supportStatuses.contains(d.order.status))
+                        JButton(
+                          label: l10n.orderContactSupport,
+                          variant: JButtonVariant.secondary,
+                          expand: true,
+                          onPressed: () => ref.read(urlLauncherProvider)(supportEmail),
+                        ),
+                    if (d.canComplain && ref.watch(featureOnProvider(Feature.complaints)))
+                      JButton(
+                        label: l10n.orderReportProblem,
+                        variant: JButtonVariant.ghost,
+                        expand: true,
+                        onPressed: () => context.push(Routes.newComplaint(widget.id)),
+                      ),
+                  ]
+                  case final actions when actions.isNotEmpty)
                 _Footer(
-                  child: JButton(
-                    label: l10n.orderCancel,
-                    variant: JButtonVariant.secondary,
-                    expand: true,
-                    onPressed: () => context.push(Routes.cancelOrder(widget.id)),
-                  ),
-                )
-              else if (_supportStatuses.contains(d.order.status))
-                _Footer(
-                  child: JButton(
-                    label: l10n.orderContactSupport,
-                    variant: JButtonVariant.secondary,
-                    expand: true,
-                    onPressed: () => ref.read(urlLauncherProvider)(supportEmail),
+                  child: Row(
+                    children: [
+                      for (final (i, a) in actions.indexed) ...[
+                        if (i > 0) const SizedBox(width: JSpace.s12),
+                        Expanded(child: a),
+                      ],
+                    ],
                   ),
                 ),
           ],

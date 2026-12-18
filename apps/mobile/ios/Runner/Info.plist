@@ -53,6 +53,10 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>JAZLA uses the camera so you can photograph a problem with your order when you file a complaint.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>JAZLA opens your photos so you can choose pictures that show a problem with your order when you file a complaint.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>JAZLA uses your location to set your delivery address and check that it is inside the delivery area.</string>
 	<key>UIApplicationSceneManifest</key>

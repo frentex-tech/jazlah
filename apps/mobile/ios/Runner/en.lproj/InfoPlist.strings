@@ -1,1 +1,3 @@
 "NSLocationWhenInUseUsageDescription" = "JAZLA uses your location to set your delivery address and check that it is inside the delivery area.";
+"NSCameraUsageDescription" = "JAZLA uses the camera so you can photograph a problem with your order when you file a complaint.";
+"NSPhotoLibraryUsageDescription" = "JAZLA opens your photos so you can choose pictures that show a problem with your order when you file a complaint.";

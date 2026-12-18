@@ -4207,6 +4207,240 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تواصل مع الدعم'**
   String get orderContactSupport;
+
+  /// No description provided for @complaintNewTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإبلاغ عن مشكلة'**
+  String get complaintNewTitle;
+
+  /// No description provided for @orderReportProblem.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإبلاغ عن مشكلة'**
+  String get orderReportProblem;
+
+  /// No description provided for @complaintTypeQuality.
+  ///
+  /// In ar, this message translates to:
+  /// **'جودة المنتج'**
+  String get complaintTypeQuality;
+
+  /// No description provided for @complaintTypeMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقص في الطلب'**
+  String get complaintTypeMissing;
+
+  /// No description provided for @complaintTypeLate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأخر التوصيل'**
+  String get complaintTypeLate;
+
+  /// No description provided for @complaintTypeOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشكلة أخرى'**
+  String get complaintTypeOther;
+
+  /// No description provided for @complaintDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصف المشكلة'**
+  String get complaintDescription;
+
+  /// No description provided for @complaintDescriptionHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب هنا'**
+  String get complaintDescriptionHint;
+
+  /// No description provided for @complaintPhotos.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرفق صور المنتج (حتى {count} صور)'**
+  String complaintPhotos(int count);
+
+  /// No description provided for @complaintAddPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة صورة'**
+  String get complaintAddPhoto;
+
+  /// No description provided for @complaintRemovePhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الصورة'**
+  String get complaintRemovePhoto;
+
+  /// No description provided for @complaintFromCamera.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقاط صورة'**
+  String get complaintFromCamera;
+
+  /// No description provided for @complaintFromGallery.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار من الصور'**
+  String get complaintFromGallery;
+
+  /// No description provided for @complaintPhotoFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر إضافة الصورة. تأكد من السماح بالوصول إلى الكاميرا أو الصور.'**
+  String get complaintPhotoFailed;
+
+  /// No description provided for @complaintSend.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الشكوى'**
+  String get complaintSend;
+
+  /// No description provided for @complaintSendFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر إرسال الشكوى، حاول مرة أخرى.'**
+  String get complaintSendFailed;
+
+  /// No description provided for @complaintNotAllowedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن تقديم شكوى على هذا الطلب'**
+  String get complaintNotAllowedTitle;
+
+  /// No description provided for @complaintNotAllowedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُقبل الشكاوى بعد استلام الطلب وخلال المدة التي تحددها جزلة.'**
+  String get complaintNotAllowedBody;
+
+  /// No description provided for @complaintsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكاواي'**
+  String get complaintsTitle;
+
+  /// No description provided for @menuComplaints.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكاواي'**
+  String get menuComplaints;
+
+  /// No description provided for @complaintsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد شكاوى'**
+  String get complaintsEmpty;
+
+  /// No description provided for @complaintsEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'إن واجهتك مشكلة في طلب مستلم، أبلغنا من صفحة الطلب.'**
+  String get complaintsEmptyBody;
+
+  /// No description provided for @complaintsError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل الشكاوى'**
+  String get complaintsError;
+
+  /// No description provided for @complaintTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حالة الشكوى'**
+  String get complaintTitle;
+
+  /// No description provided for @complaintNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكوى #{number}'**
+  String complaintNumber(String number);
+
+  /// No description provided for @complaintInReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد المراجعة'**
+  String get complaintInReview;
+
+  /// No description provided for @complaintResolved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الحل'**
+  String get complaintResolved;
+
+  /// No description provided for @complaintClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مغلقة'**
+  String get complaintClosed;
+
+  /// No description provided for @complaintSubmitted.
+  ///
+  /// In ar, this message translates to:
+  /// **'قُدّمت {when}'**
+  String complaintSubmitted(String when);
+
+  /// No description provided for @complaintReceived.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم استلام الشكوى'**
+  String get complaintReceived;
+
+  /// No description provided for @complaintReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة فريق الدعم'**
+  String get complaintReview;
+
+  /// No description provided for @complaintReviewEta.
+  ///
+  /// In ar, this message translates to:
+  /// **'نرد خلال 24 ساعة'**
+  String get complaintReviewEta;
+
+  /// No description provided for @complaintReviewDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت المراجعة'**
+  String get complaintReviewDone;
+
+  /// No description provided for @complaintDecision.
+  ///
+  /// In ar, this message translates to:
+  /// **'قرار الاسترداد'**
+  String get complaintDecision;
+
+  /// No description provided for @complaintDecisionPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد انتهاء المراجعة'**
+  String get complaintDecisionPending;
+
+  /// No description provided for @complaintRefunded.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُعيد {amount} إلى محفظتك.'**
+  String complaintRefunded(String amount);
+
+  /// No description provided for @complaintAttached.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصور المرفقة'**
+  String get complaintAttached;
+
+  /// No description provided for @complaintNotFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشكوى غير موجودة'**
+  String get complaintNotFound;
+
+  /// No description provided for @complaintNotFoundBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ربما حُذفت أو تخص حسابًا آخر.'**
+  String get complaintNotFoundBody;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
