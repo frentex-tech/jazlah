@@ -1,5 +1,5 @@
 import {
-  Bank, ChatCircleText, Camera, ChartLineUp, CookingPot, Gear, ListChecks, Package, PawPrint, Receipt, Star, Storefront, Ticket, Truck, Users, Wallet,
+  Bank, ChatCircleText, ClipboardText, IdentificationBadge, Camera, ChartLineUp, CookingPot, Gear, ListChecks, Package, PawPrint, Receipt, Star, Storefront, Ticket, Truck, Users, Wallet,
 } from '@phosphor-icons/react/dist/ssr';
 import type { Icon, IconWeight } from '@phosphor-icons/react';
 import type { FeatureName } from '@/features/flags/types';
@@ -34,6 +34,9 @@ export const NAV: Record<Panel, NavItem[]> = {
     { key: 'charity', href: '/admin/charity', icon: PawPrint, flag: 'charity' },
     // No marketing item in the shell frame (135:46622): added for the coupons (CRT-DSH-1), signoff.md.
     { key: 'marketing', href: '/admin/marketing', icon: Ticket },
+    // No staff or audit items in the shell frame (135:46622; their pages 135:59822, 135:61502): added with ADM-DSH-1.
+    { key: 'staff', href: '/admin/staff', icon: IdentificationBadge, flag: 'staffRoles' },
+    { key: 'audit', href: '/admin/audit-log', icon: ClipboardText, flag: 'staffRoles' },
     { key: 'settings', href: '/admin/settings', icon: Gear },
   ],
   vendor: [

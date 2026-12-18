@@ -9,6 +9,7 @@ export function Checkbox({
   disabled,
   invalid,
   describedBy,
+  hideLabel,
 }: {
   label: string;
   checked: boolean;
@@ -16,9 +17,11 @@ export function Checkbox({
   disabled?: boolean;
   invalid?: boolean;
   describedBy?: string;
+  /** Read out only (a matrix cell). */
+  hideLabel?: boolean;
 }) {
   return (
-    <label className={cn('flex min-h-11 items-center gap-s12 text-body-l', disabled ? 'text-muted-soft' : 'text-ink')}>
+    <label className={cn('flex min-h-11 items-center text-body-l', hideLabel ? 'justify-center' : 'gap-s12', disabled ? 'text-muted-soft' : 'text-ink')}>
       <span className="relative flex size-6 shrink-0">
         <input
           type="checkbox"
@@ -35,7 +38,7 @@ export function Checkbox({
         />
         <Check size={16} weight="bold" aria-hidden className={cn('pointer-events-none absolute inset-1 hidden peer-checked:block', disabled ? 'text-muted-soft' : 'text-paper')} />
       </span>
-      {label}
+      {hideLabel ? <span className="sr-only">{label}</span> : label}
     </label>
   );
 }
