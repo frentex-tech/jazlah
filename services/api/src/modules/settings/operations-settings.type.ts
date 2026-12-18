@@ -3,6 +3,7 @@ import type { CodSettings } from './cod-settings.type';
 import type { Cutoffs } from './cutoffs.type';
 import type { DailyCapacity } from './daily-capacity.type';
 import type { OrderingPause } from './ordering-pause.type';
+import type { SupportContacts } from './support-contacts.type';
 import type { TimeWindow } from './time-window.type';
 
 /** The platform's operating rules as saved (`OperationsSettingsService.current`). Money in halalas, VAT included. */
@@ -18,5 +19,6 @@ export type OperationsSettings = Readonly<{
   /** In date order, past days included. */
   closedDays: readonly ClosedDay[];
   paused: OrderingPause;
+  support: SupportContacts;
   updatedAt: Date;
 }>;

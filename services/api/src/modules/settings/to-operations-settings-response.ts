@@ -25,6 +25,7 @@ export function toOperationsSettingsResponse(
     complaintWindowHours: settings.complaintWindowHours,
     closedDays: settings.closedDays.map((day) => ({ ...day })),
     paused: { ...settings.paused },
+    support: { ...settings.support },
     updatedAt: settings.updatedAt,
   };
 }

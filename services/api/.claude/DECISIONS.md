@@ -531,7 +531,8 @@ Built by the coordinating session on the project owner's word of 2026-11-29 (Ker
 - **Payments are the existing attempts and ledger**: `payments.charity_contribution_id` (one of order or contribution, #507). The one payments webhook in orders routes a contribution's payment to `CHARITY_PAYMENT_STATUS`, a port declared in payments and provided by `CharityModule`, which is global. *Why: charity's files reach orders through settings and customers, so orders importing charity is a file cycle.*
 - **Filling a batch** opens the next from `charity_settings` (`autoOpenNext`, animal, shares, price) when no other is open; admins may open more by hand.
 - **Loyalty bonus**: a paid contribution earns `charityContributionPoints` (default 20) once (`bonus:charity_contribution:<contributionId>`) through loyalty's exported `AwardBonusPointsUseCase`, in the payment's transaction, only while `loyalty` is on.
-- **Not built in PR A**: executing with proof and notifying contributors (PR B, after the notifications generalization); the public stats (PR C).
+- **Executing (PR B).** Only a `full` batch, under its row lock; a second call is CHARITY_SACRIFICE_NOT_FULL. Proof is 1 to 10 ready `charity.proof` uploads in the admin's order, kept in `charity_sacrifice_proofs` with the public URL of the moment (shortcut: a CDN origin change needs a backfill, rebuilding from `media_id`). `slaughteredAt`, `distributionArea` (both languages or neither, a check constraint) and `familiesServed` are optional: the dashboard built before them sends only the proof. Each paid contributor gets one outbox fact `charity_executed` keyed `charity-executed:<sacrifice>:<user>` in the same transaction, so a rollback notifies no one.
+- **Not built yet**: the public stats (PR C).
 
 ### HTTP, API documentation and security
 
@@ -723,6 +724,11 @@ Built by the coordinating session on the project owner's word of 2026-11-29 (Ker
 - Account deletion explicitly erases devices/inbox in its existing transaction (User is a tombstone). Materialization/register/claim use the user lock; an already in-flight external send cannot be recalled. Purge inbox older than 180 days, cascading its delivery rows. Minimal outbox source keys remain for deduplication; their retention needs a later policy.
 - Staging workers remain disabled. Enable a funded Redis/worker environment and QUEUE_WORKERS_ENABLED=true in a worker process before expecting queue dispatch or retention; API-only processes start with workers off. No infrastructure change in this PR.
 - Four-layer dispatch/delivery plus lightweight inbox/device CRUD approved. No preferences, campaigns, FCM, complaint producer, future vendor/delivery producers or refund-failure operator alerts in PR1.
+
+## Notification targets beyond orders (2026-12-19)
+
+- A notification opens one target, `{ route, id }`: `order` (order id) or `charity` (charity sacrifice id). The inbox `data` and the push data carry the same two keys. `notifications.order_id` became nullable beside a nullable `charity_sacrifice_id`. The check `notifications_one_target_check` keeps exactly one set, so `data.id` is never null, legacy rows included. Why: the charity batch is the first thing to notify about that is not an order, and the mobile app routes by these two keys (agreed with the app session).
+- An outbox fact names `orderId` or `charitySacrificeId`. A fact naming neither is dropped as invalid, like any other malformed fact. Kind `charity_executed` (push and inbox, no SMS) has no producer until a batch can be executed with proof. Unknown routes are not filtered for old app builds.
 
 ## Payment ledger, #399 (2026-12-08)
 

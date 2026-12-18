@@ -156,8 +156,14 @@ export class OperationsSettingsService {
   private toData(
     changes: OperationsSettingsChanges,
   ): Prisma.OperationsSettingsUpdateInput {
-    const { deliveryWindow, defaultCapacity, cod, cutoffs, closedDays } =
-      changes;
+    const {
+      deliveryWindow,
+      defaultCapacity,
+      cod,
+      cutoffs,
+      closedDays,
+      support,
+    } = changes;
     return {
       ...(deliveryWindow && {
         deliveryWindowStart: deliveryWindow.start,
@@ -179,6 +185,10 @@ export class OperationsSettingsService {
       deliveryFeeHalalas: changes.deliveryFeeHalalas,
       complaintWindowHours: changes.complaintWindowHours,
       ...(closedDays && { closedDays: closedDays.map((day) => ({ ...day })) }),
+      ...(support && {
+        supportWhatsapp: support.whatsapp,
+        supportPhone: support.phone,
+      }),
     };
   }
 
@@ -215,6 +225,7 @@ export class OperationsSettingsService {
         messageAr: row.pauseMessageAr,
         messageEn: row.pauseMessageEn,
       },
+      support: { whatsapp: row.supportWhatsapp, phone: row.supportPhone },
       updatedAt: row.updatedAt,
     };
   }

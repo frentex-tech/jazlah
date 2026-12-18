@@ -29,3 +29,17 @@ export type OrderQuery = { status?: OrderStatus; paymentMethod?: PaymentMethod; 
  */
 export type DayOption = Pick<Schemas['CheckoutDayResponseDto'], 'date' | 'isAvailable' | 'reason' | 'window'>;
 export type CancelBody = { reason: string; refundTo: 'wallet' | 'original' };
+
+/** The export query (ADM-DSH-2 «تصدير»): Riyadh days, `to` included and at most 31 days after `from`. */
+export type ExportQuery = { from: string; to: string; status?: OrderStatus; vendorId?: string };
+export const EXPORT_MAX_DAYS = 31;
+
+/** Why an export range cannot be sent; null when it can. Days are `yyyy-MM-dd`. */
+export function exportRangeError(from: string, to: string): 'required' | 'order' | 'maxRange' | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to)) return 'required';
+  const days = (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000;
+  return days < 0 ? 'order' : days > EXPORT_MAX_DAYS ? 'maxRange' : null;
+}
+
+/** The CSV as Excel opens Arabic correctly: with one UTF-8 BOM (the API sends one; never two). */
+export const withBom = (csv: string) => (csv.startsWith('\uFEFF') ? csv : `\uFEFF${csv}`);

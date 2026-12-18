@@ -542,6 +542,7 @@ Class | Method | HTTP request | Description
  - [StoryResponseDto](doc/StoryResponseDto.md)
  - [StoryVendorResponseDto](doc/StoryVendorResponseDto.md)
  - [SubmitVendorApplicationDto](doc/SubmitVendorApplicationDto.md)
+ - [SupportContactsDto](doc/SupportContactsDto.md)
  - [SupportContactsResponseDto](doc/SupportContactsResponseDto.md)
  - [TimeWindowDto](doc/TimeWindowDto.md)
  - [TransitionOrderDto](doc/TransitionOrderDto.md)

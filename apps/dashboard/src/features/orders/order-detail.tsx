@@ -24,6 +24,7 @@ import { ApiError, failedState, NOT_IMPLEMENTED, ORDER_TRANSITION_NOT_ALLOWED, p
 import type { OrdersPanel } from './backend';
 import { code39 } from './barcode';
 import { dateOf, hm, mapsDirections, nameOf } from './format';
+import { CourierCard } from './courier-card';
 import { FreshnessForm } from './freshness-form';
 import { validateSlaughterTime } from './slaughter-time';
 import { awaitsCodReview, canReschedule } from './state-machine';
@@ -378,6 +379,8 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
                 </div>
               )}
             </section>
+
+            {admin && o.fulfilment === 'delivery' && <CourierCard order={o} className={card} onAssigned={() => void fetchOrder(true)} />}
 
             {(!admin || o.vendor.id === platformVendorId) && (o.status === 'preparing' || o.status === 'ready') && (
               <section className={card}>

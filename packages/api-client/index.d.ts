@@ -3721,7 +3721,7 @@ export interface paths {
         put?: never;
         /**
          * Mark a batch executed, with proof
-         * @description Admin dashboard, «رفع توثيق الدفعة»: records the slaughter with its photos and videos and notifies every contributor (push and inbox, FR-CHR-02). Only a `full` sacrifice: CHARITY_SACRIFICE_NOT_FULL otherwise. Audited. NOT_FOUND for an unknown id. Until execution lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, «رفع توثيق الدفعة»: records the slaughter with its photos and videos and notifies every contributor (push and inbox, FR-CHR-02). Only a `full` sacrifice: CHARITY_SACRIFICE_NOT_FULL otherwise. Audited. NOT_FOUND for an unknown id.
          */
         post: operations["adminExecuteCharitySacrifice"];
         delete?: never;
@@ -6587,6 +6587,18 @@ export interface components {
              */
             messageEn: string | null;
         };
+        SupportContactsResponseDto: {
+            /**
+             * @description The WhatsApp number, E.164; null when not offered.
+             * @example +966500000004
+             */
+            whatsapp: string | null;
+            /**
+             * @description The number to call, E.164; null when not offered.
+             * @example +966500000005
+             */
+            phone: string | null;
+        };
         OperationsSettingsResponseDto: {
             /** @description The delivery window every delivery day uses, Riyadh time. */
             deliveryWindow: components["schemas"]["TimeWindowDto"];
@@ -6620,12 +6632,26 @@ export interface components {
             closedDays: components["schemas"]["ClosedDayDto"][];
             /** @description The pause; changed only with PUT /v1/admin/settings/operations/pause. */
             paused: components["schemas"]["OrderingPauseResponseDto"];
+            /** @description How customers reach support, as the apps read it (GET /v1/public/settings/client). */
+            support: components["schemas"]["SupportContactsResponseDto"];
             /**
              * Format: date-time
              * @description When the settings last changed (UTC).
              * @example 2026-11-22T09:30:00.000Z
              */
             updatedAt: string;
+        };
+        SupportContactsDto: {
+            /**
+             * @description The WhatsApp number: a Saudi mobile in any usual form, saved as E.164 (`+9665XXXXXXXX`); null: not offered.
+             * @example +966500000004
+             */
+            whatsapp: string | null;
+            /**
+             * @description The number to call: a Saudi mobile in any usual form, saved as E.164 (`+9665XXXXXXXX`); null: not offered.
+             * @example +966500000005
+             */
+            phone: string | null;
         };
         UpdateOperationsSettingsDto: {
             /** @description The delivery window every delivery day uses, Riyadh time. Left out: unchanged; null: VALIDATION_FAILED. */
@@ -6658,6 +6684,8 @@ export interface components {
             complaintWindowHours?: number;
             /** @description The whole list of closed days, at most 366; replaces the saved list. A date twice: VALIDATION_FAILED `isNotRepeated` on `closedDays.<i>.date`. Left out: unchanged; null: VALIDATION_FAILED. */
             closedDays?: components["schemas"]["ClosedDayDto"][];
+            /** @description The support WhatsApp and phone numbers the apps show; both replace the saved ones. A number that is not a Saudi mobile: VALIDATION_FAILED `isSaudiMobileNumber` on `support.whatsapp` or `support.phone`. Left out: unchanged; null: VALIDATION_FAILED. */
+            support?: components["schemas"]["SupportContactsDto"];
         };
         SetOrderingPauseDto: {
             /**
@@ -6760,18 +6788,6 @@ export interface components {
              */
             cancellation?: boolean;
         };
-        SupportContactsResponseDto: {
-            /**
-             * @description The WhatsApp number, E.164; null when not offered.
-             * @example +966500000004
-             */
-            whatsapp: string | null;
-            /**
-             * @description The phone number to call; null when not offered.
-             * @example +966112345678
-             */
-            phone: string | null;
-        };
         ClientSettingsResponseDto: {
             /** @description The delivery window, Riyadh time. */
             deliveryWindow: components["schemas"]["TimeWindowDto"];
@@ -6846,14 +6862,14 @@ export interface components {
         };
         NotificationDataDto: {
             /**
-             * @description Allowlisted route key; open the authenticated order detail.
+             * @description Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch. Show an unknown route as a plain message.
              * @example order
              * @enum {string}
              */
-            route: "order";
+            route: "order" | "charity";
             /**
              * Format: uuid
-             * @description Order id; the order endpoint still enforces ownership.
+             * @description Order id for `order`, charity sacrifice id for `charity`; never empty. The target endpoint still enforces ownership.
              * @example bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb
              */
             id: string;
@@ -9853,6 +9869,18 @@ export interface components {
              * @example null
              */
             executedAt: string | null;
+            /**
+             * @description The day of the slaughter, Riyadh calendar `yyyy-MM-dd`; null before execution or when the admin left it out.
+             * @example 2026-12-20
+             */
+            slaughteredAt: string | null;
+            /** @description Where the meat was distributed; null before execution or when the admin left it out. */
+            distributionArea: components["schemas"]["LocalizedTextResponseDto"] | null;
+            /**
+             * @description How many families received the meat; null before execution or when the admin left it out.
+             * @example 12
+             */
+            familiesServed: number | null;
             /** @description The photos and videos of the execution (FR-CHR-02); empty before. */
             proof: components["schemas"]["CharityProofResponseDto"][];
             /**
@@ -10008,12 +10036,24 @@ export interface components {
         };
         ExecuteCharitySacrificeDto: {
             /**
-             * @description The proof photos and videos, 1 to 10: confirmed uploads with purpose `charity.proof` (POST /v1/admin/media/uploads). Another file: VALIDATION_FAILED on `proofMediaIds`.
+             * @description The proof photos and videos, 1 to 10, shown in this order: confirmed uploads with purpose `charity.proof` (POST /v1/admin/media/uploads). Another file: VALIDATION_FAILED on `proofMediaIds` (`charityProof`).
              * @example [
              *       "9d8c7b6a-5f4e-4d3c-b2a1-0f9e8d7c6b5a"
              *     ]
              */
             proofMediaIds: string[];
+            /**
+             * @description The day of the slaughter, Riyadh calendar `yyyy-MM-dd`; after today: VALIDATION_FAILED `notInFuture`. Left out or null: not shown.
+             * @example 2026-12-20
+             */
+            slaughteredAt?: string | null;
+            /** @description Where the meat was distributed, in Arabic and English (both, 2 to 100 characters each). Left out or null: not shown. */
+            distributionArea?: components["schemas"]["LocalizedNameDto"] | null;
+            /**
+             * @description How many families received the meat. Left out or null: not shown.
+             * @example 12
+             */
+            familiesServed?: number | null;
         };
         AdminCharityContributionResponseDto: {
             /**
@@ -28391,15 +28431,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
