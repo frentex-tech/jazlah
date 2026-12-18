@@ -22005,6 +22005,70 @@
         ]
       }
     },
+    "/v1/public/charity/stats": {
+      "get": {
+        "description": "Customer app, «سهم الخير» banner: the current Riyadh month so far: shares paid, batches executed and the families they served. Refused with FEATURE_DISABLED while the `charity` flag is off.",
+        "operationId": "publicGetCharityStats",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "This month’s figures.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CharityStatsResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sahm Al-Khair this month",
+        "tags": [
+          "Public charity"
+        ],
+        "security": []
+      }
+    },
     "/v1/public/charity/sacrifices": {
       "get": {
         "description": "Customer app, «سهم الخير» and «اختيار السهم»: `status=open` is what can be bought now, with the shares left. Refused with FEATURE_DISABLED while the `charity` flag is off.",
@@ -36085,6 +36149,37 @@
         "required": [
           "slaughteredAt",
           "mediaIds"
+        ]
+      },
+      "CharityStatsResponseDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "example": "2026-12",
+            "description": "The month, Riyadh calendar `yyyy-MM`: the current one, so far."
+          },
+          "sharesCount": {
+            "type": "integer",
+            "example": 91,
+            "description": "Shares paid this month."
+          },
+          "sacrificesExecuted": {
+            "type": "integer",
+            "example": 12,
+            "description": "Batches executed this month."
+          },
+          "familiesServed": {
+            "type": "integer",
+            "example": 140,
+            "description": "Families the batches executed this month served, as recorded at execution (a batch without the figure adds 0)."
+          }
+        },
+        "required": [
+          "month",
+          "sharesCount",
+          "sacrificesExecuted",
+          "familiesServed"
         ]
       },
       "CharityAnimal": {

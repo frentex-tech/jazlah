@@ -48,6 +48,7 @@ import 'package:jazla_api/src/model/charity_report_response_dto.dart';
 import 'package:jazla_api/src/model/charity_sacrifice_page_response_dto.dart';
 import 'package:jazla_api/src/model/charity_sacrifice_response_dto.dart';
 import 'package:jazla_api/src/model/charity_settings_response_dto.dart';
+import 'package:jazla_api/src/model/charity_stats_response_dto.dart';
 import 'package:jazla_api/src/model/checkout_day_list_response_dto.dart';
 import 'package:jazla_api/src/model/checkout_day_response_dto.dart';
 import 'package:jazla_api/src/model/client_settings_response_dto.dart';
@@ -401,6 +402,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           
         case 'CharitySettingsResponseDto':
           return CharitySettingsResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CharityStatsResponseDto':
+          return CharityStatsResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CheckoutDayListResponseDto':
           return CheckoutDayListResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CheckoutDayResponseDto':

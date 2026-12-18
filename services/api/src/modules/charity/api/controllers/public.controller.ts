@@ -8,25 +8,54 @@ import { toPageRequest } from '@common/pagination/to-page-request';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import { RequireFeature } from '@modules/settings';
 import { GetCharitySacrificeUseCase } from '../../application/get-charity-sacrifice.use-case';
+import { GetCharityStatsUseCase } from '../../application/get-charity-stats.use-case';
 import { ListCharitySacrificesUseCase } from '../../application/list-charity-sacrifices.use-case';
 import { CharitySacrificePageResponseDto } from '../dto/charity-sacrifice-page-response.dto';
 import { CharitySacrificeResponseDto } from '../dto/charity-sacrifice-response.dto';
+import { CharityStatsResponseDto } from '../dto/charity-stats-response.dto';
 import { ListCharitySacrificesQueryDto } from '../dto/list-charity-sacrifices-query.dto';
 import { toCharitySacrificeResponse } from '../to-charity-sacrifice-response';
 
 /**
- * Sahm Al-Khair sacrifices as everyone sees them (CHR-API-1, FR-CHR-01). Public, behind the `charity` flag.
+ * Sahm Al-Khair sacrifices and this month's figures as everyone sees them (CHR-API-1, FR-CHR-01). Public, behind the `charity` flag.
  */
 @ApiTags(API_TAGS.publicCharity.name)
 @RequireFeature('charity')
-@Controller('public/charity/sacrifices')
+@Controller('public/charity')
 export class PublicCharityController {
   constructor(
     private readonly listSacrificesUseCase: ListCharitySacrificesUseCase,
     private readonly getSacrificeUseCase: GetCharitySacrificeUseCase,
+    private readonly getStatsUseCase: GetCharityStatsUseCase,
   ) {}
 
-  @Get()
+  @Get('stats')
+  @ApiOperation({
+    operationId: 'publicGetCharityStats',
+    summary: 'Sahm Al-Khair this month',
+    description:
+      'Customer app, «سهم الخير» banner: the current Riyadh month so far: shares paid, batches executed and the families they served. Refused with FEATURE_DISABLED while the `charity` flag is off.',
+  })
+  @ApiOkResponse({
+    type: CharityStatsResponseDto,
+    description: 'This month’s figures.',
+  })
+  @ApiErrorResponses(
+    ErrorCode.FEATURE_DISABLED,
+    ErrorCode.RATE_LIMITED,
+    ErrorCode.SERVICE_UNAVAILABLE,
+  )
+  async getStats(): Promise<CharityStatsResponseDto> {
+    const { month, report } = await this.getStatsUseCase.execute();
+    return {
+      month,
+      sharesCount: report.sharesSold,
+      sacrificesExecuted: report.sacrificesExecuted,
+      familiesServed: report.familiesServed,
+    };
+  }
+
+  @Get('sacrifices')
   @ApiOperation({
     operationId: 'publicListCharitySacrifices',
     summary: 'Charity sacrifices',
@@ -58,7 +87,7 @@ export class PublicCharityController {
     };
   }
 
-  @Get(':id')
+  @Get('sacrifices/:id')
   @ApiOperation({
     operationId: 'publicGetCharitySacrifice',
     summary: 'A charity sacrifice',
