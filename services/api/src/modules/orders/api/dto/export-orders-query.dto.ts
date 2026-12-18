@@ -7,6 +7,7 @@ import {
   IsUUID,
   Matches,
 } from 'class-validator';
+import { MaxDayRange } from '@common/decorators/max-day-range.decorator';
 import { ORDER_STATUSES } from '../../domain/order-statuses.constants';
 
 /** Which orders to export: placed in a range of Riyadh days (at most 31), filtered. */
@@ -25,11 +26,12 @@ export class ExportOrdersQueryDto {
     format: 'date',
     example: '2026-12-31',
     description:
-      'The last day, included, Riyadh, `yyyy-MM-dd`; at most 31 days after `from` (VALIDATION_FAILED `maxRange` on `to`).',
+      'The last day, included, Riyadh, `yyyy-MM-dd`; `from` or later (`minRange`) and at most 31 days after it (`maxRange`), both VALIDATION_FAILED on `to`.',
   })
   @IsString()
   @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'isCalendarDate' })
   @IsISO8601({ strict: true })
+  @MaxDayRange('from', 31)
   to!: string;
 
   @ApiPropertyOptional({

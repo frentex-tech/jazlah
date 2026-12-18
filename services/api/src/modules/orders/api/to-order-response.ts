@@ -2,6 +2,7 @@ import { PAYMENT_METHOD_NAMES, type PaymentAttempt } from '@modules/payments';
 import { PRODUCT_PACKAGINGS } from '@modules/catalog';
 import { allowedOrderTransitions } from '../domain/order-state-machine';
 import type { OrderActorType } from '../domain/order-actor-type.type';
+import type { OrderCourier } from '../domain/order-courier.type';
 import type { Order } from '../domain/order.type';
 import type { OrderItem } from '../domain/order-item.type';
 import type { OrderResponseDto } from './dto/order-response.dto';
@@ -17,6 +18,7 @@ export function toOrderResponse(
   order: Order,
   actorType: OrderActorType = 'customer',
   payment: Pick<PaymentAttempt, 'id' | 'method' | 'status'> | null = null,
+  courier: OrderCourier | null = null,
 ): OrderResponseDto {
   return {
     id: order.id,
@@ -85,8 +87,9 @@ export function toOrderResponse(
     canCancel: false,
     // shortcut: false until CAN-API-1 builds complaints (the `complaints` flag is off until then anyway).
     canComplain: false,
-    // shortcut: null until the order-ops task returns the recorded courier (#101).
-    courier: null,
+    // shortcut: only the detail reads pass the courier (FindOrderCourierUseCase); action
+    // responses answer null. Pass it there too if an app shows it after an action.
+    courier,
   };
 }
 
