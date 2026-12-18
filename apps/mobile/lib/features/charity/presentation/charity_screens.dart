@@ -10,8 +10,13 @@ import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/cart/presentation/cart_screen.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
+import 'package:jazlah/features/charity/data/charity_repository.dart';
 import 'package:jazlah/features/charity/domain/charity.dart';
 import 'package:jazlah/features/charity/presentation/charity_providers.dart';
+import 'package:jazlah/features/checkout/data/order_repository.dart' show newIdempotencyKey;
+import 'package:jazlah/features/payment/domain/payment_method.dart';
+import 'package:jazlah/features/payment/presentation/payment_providers.dart';
+import 'package:jazlah/features/payment/presentation/payment_widgets.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 
 /// The choice carried from «اختيار السهم» to «النيّة».
@@ -493,6 +498,9 @@ class CharityIntentionScreen extends ConsumerStatefulWidget {
 
   final CharityChoice choice;
 
+  /// How often the contribution is read after the hosted page.
+  static const pollEvery = Duration(seconds: 2);
+
   @override
   ConsumerState<CharityIntentionScreen> createState() => _CharityIntentionScreenState();
 }
@@ -501,6 +509,7 @@ class _CharityIntentionScreenState extends ConsumerState<CharityIntentionScreen>
   _For _for = _For.parents;
   final _name = TextEditingController();
   bool _busy = false;
+  String? _method;
 
   @override
   void initState() {
@@ -519,25 +528,49 @@ class _CharityIntentionScreenState extends ConsumerState<CharityIntentionScreen>
   /// The API takes 2 to 100 characters with `on_behalf`.
   bool get _named => _self || _name.text.trim().length >= 2;
 
-  Future<void> _pay() async {
+  /// The contribution's idempotency key: kept while the answer may have been lost (no answer, or one we could
+  /// not read), so the retry contributes once; a new one after any answer, so a changed name is a new request.
+  String _key = newIdempotencyKey();
+
+  Future<void> _pay(String method) async {
     final l10n = AppLocalizations.of(context);
+    final repo = ref.read(charityRepositoryProvider);
     setState(() => _busy = true);
     try {
-      final c = await ref
-          .read(charityRepositoryProvider)
-          .contribute(
-            sacrificeId: widget.choice.sacrifice.id,
-            shares: widget.choice.shares,
-            intention: _self ? CharityIntention.self : CharityIntention.onBehalf,
-            onBehalfOf: _self ? null : _name.text.trim(),
-          );
+      final r = await repo.contribute(
+        sacrificeId: widget.choice.sacrifice.id,
+        shares: widget.choice.shares,
+        intention: _self ? CharityIntention.self : CharityIntention.onBehalf,
+        onBehalfOf: _self ? null : _name.text.trim(),
+        paymentMethod: method,
+        idempotencyKey: _key,
+        locale: Localizations.localeOf(context).languageCode,
+      );
+      _key = newIdempotencyKey();
+      var c = r.contribution;
+      if (r.action case final action? when mounted) {
+        // The hosted page says nothing of the outcome: the contribution's status does (never trust the redirect).
+        await ref.read(paymentGatewayProvider).startPayment(context, action);
+        c = await _settled(repo, c);
+      }
       ref
         ..invalidate(openSacrificesProvider)
         ..invalidate(myContributionsProvider);
-      if (mounted) context.go(Routes.charityDone, extra: c);
+      if (!mounted) return;
+      switch (c.status) {
+        case ContributionStatus.paid:
+          context.go(Routes.charityDone, extra: c);
+        case ContributionStatus.failed:
+          showJToast(context, message: l10n.charityPayFailed, kind: JToastKind.error);
+        case ContributionStatus.pendingPayment:
+          // Still confirming after the wait: «صدقاتي» shows it as awaiting payment until the server settles it.
+          context.go(Routes.myCharity);
+      }
     } on Object catch (e) {
       if (!mounted) return;
-      final full = ApiError.from(e).code == 'CHARITY_SHARES_UNAVAILABLE';
+      final code = ApiError.from(e).code;
+      if (code != ApiError.network && code != ApiError.unknown) _key = newIdempotencyKey();
+      final full = code == 'CHARITY_SHARES_UNAVAILABLE';
       showJToast(context, message: full ? l10n.charitySharesGone : l10n.charityPayFailed, kind: JToastKind.error);
       if (full) ref.invalidate(openSacrificesProvider);
     } finally {
@@ -545,11 +578,39 @@ class _CharityIntentionScreenState extends ConsumerState<CharityIntentionScreen>
     }
   }
 
+  /// Reads the contribution until its payment is paid or failed, for about a minute; still pending otherwise.
+  Future<Contribution> _settled(CharityRepository repo, Contribution started) async {
+    var c = started;
+    for (var i = 0; i < 30 && c.status == ContributionStatus.pendingPayment && mounted; i++) {
+      if (i > 0) await Future<void>.delayed(CharityIntentionScreen.pollEvery);
+      try {
+        c = await repo.contribution(c.id);
+      } on Object {
+        // It exists and may be paid: never offer to pay again from here; «صدقاتي» shows how it ends.
+        return started;
+      }
+    }
+    return c;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final c = widget.choice;
     final short = !_self && _name.text.trim().length == 1;
+    // The order picker's data, kept to what a contribution takes now: the gateway's methods (no cash, and the
+    // wallet once CHR-API accepts it).
+    final methods = ref
+        .watch(paymentMethodsProvider(null))
+        .whenData(
+          (m) => PaymentMethods(
+            options: [
+              for (final o in m.options)
+                if (PaymentMethodCode.gateway.contains(o.method)) o,
+            ],
+          ),
+        );
+    final chosen = chosenMethod(methods.value?.options ?? const [], _method);
     return _scaffold(
       context,
       l10n.charityIntentionTitle,
@@ -601,13 +662,21 @@ class _CharityIntentionScreenState extends ConsumerState<CharityIntentionScreen>
               ),
             ],
           ),
+          const SizedBox(height: JSpace.s12),
+          PaymentMethodsCard(
+            methods: methods,
+            chosen: chosen,
+            frozen: _busy,
+            onChoose: (m) => setState(() => _method = m),
+            onRetry: () => ref.invalidate(paymentMethodsProvider(null)),
+          ),
         ],
       ),
       footer: JButton(
         label: l10n.charityPay(_price(l10n, c.total)),
         expand: true,
         loading: _busy,
-        onPressed: _busy || !_named ? null : _pay,
+        onPressed: _busy || !_named || chosen == null ? null : () => _pay(chosen.method),
       ),
     );
   }

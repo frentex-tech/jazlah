@@ -7,10 +7,10 @@ import 'package:jazlah/features/charity/domain/charity.dart';
 /// USE_MOCKS for Sahm Al-Khair (a seam for tests).
 final charityMocksProvider = Provider<bool>((ref) => Env.useMocks);
 
-/// The mock in mock builds; pending on the API until the typed client has CHR-API (#497).
+/// The mock in mock builds, the API's (CHR-API #497) otherwise.
 final charityRepositoryProvider = Provider<CharityRepository>((ref) {
   ref.watch(accountDataClearedProvider);
-  return ref.watch(charityMocksProvider) ? MockCharityRepository() : const PendingCharityRepository();
+  return ref.watch(charityMocksProvider) ? MockCharityRepository() : ApiCharityRepository(ref.watch(apiProvider));
 });
 
 /// The open batches; the first one is the card on top.

@@ -128,21 +128,20 @@ PaymentMethod paymentMethodFrom(String method) =>
     PaymentMethod.values.firstWhere((m) => m.value == method, orElse: () => PaymentMethod.unknownDefaultOpenApi);
 
 /// `{order, payment}`: the next action is the payment's `nextAction` (null for COD and wallet only).
-PlacedOrder placedFrom(OrderWithPaymentResponseDto d) {
-  final p = d.payment;
+PlacedOrder placedFrom(OrderWithPaymentResponseDto d) =>
+    PlacedOrder(order: orderFrom(d.order), nextAction: paymentActionFrom(d.payment));
+
+/// A payment's next action (the hosted page); null without a payment or a next action.
+PaymentAction? paymentActionFrom(PaymentResponseDto? p) {
   final next = p?.nextAction;
-  return PlacedOrder(
-    order: orderFrom(d.order),
-    nextAction: p == null || next == null
-        ? null
-        : PaymentAction(
-            paymentId: p.id,
-            method: p.method.value,
-            amount: p.amountHalalas,
-            type: next.type.value,
-            redirectUrl: next.redirectUrl,
-            returnUrl: next.returnUrl,
-          ),
+  if (p == null || next == null) return null;
+  return PaymentAction(
+    paymentId: p.id,
+    method: p.method.value,
+    amount: p.amountHalalas,
+    type: next.type.value,
+    redirectUrl: next.redirectUrl,
+    returnUrl: next.returnUrl,
   );
 }
 
