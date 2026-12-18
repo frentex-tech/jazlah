@@ -275,6 +275,11 @@ describe('Campaigns (e2e)', () => {
   });
 
   it('sends a campaign to the inbox and a push delivery, never to the App Review account, once a day', async () => {
+    const preview = await http()
+      .post('/v1/admin/campaigns/audience-preview')
+      .set('Authorization', as(admin))
+      .send({ segment: { kind: 'city', city } })
+      .expect(200);
     const first = (
       await draft({ link: { kind: 'product', id: productId } }).expect(201)
     ).body as CampaignBody;
@@ -295,6 +300,11 @@ describe('Campaigns (e2e)', () => {
       status: 'sent',
       stats: { targeted: 1, sent: 0, failed: 0, readCount: 0 },
     });
+    // The preview counts exactly who the campaign then reached.
+    expect(sent.stats.targeted).toBe((preview.body as { count: number }).count);
+    expect(
+      await prisma.notification.count({ where: { campaignId: first.id } }),
+    ).toBe(sent.stats.targeted);
     const review = await prisma.user.findUnique({
       where: { phone: reviewPhone },
     });
