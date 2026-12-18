@@ -153,6 +153,7 @@ describe('API documentation (e2e)', () => {
         'CharitySacrificeResponseDto',
         'CharitySacrificeStatus',
         'CharitySettingsResponseDto',
+        'CharityStatsResponseDto',
         'CheckoutDayListResponseDto',
         'CheckoutDayResponseDto',
         'ClientSettingsResponseDto',
