@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types';
@@ -8,6 +10,9 @@ import { STORAGE_PORT } from '@integrations/storage';
 import { FakeStorageProvider } from '@integrations/storage/testing';
 import { createHttpApp } from './support/create-http-app';
 import { VendorJourney, type TestUser } from './support/vendor-journey';
+
+/** Fills every path parameter: the guard refuses before anything reads it. */
+const ANY_ID = '7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b';
 
 type RoleBody = {
   id: string;
@@ -284,5 +289,63 @@ describe('Staff and roles (e2e)', () => {
     expect(
       (byNumber.body as { items: AuditBody[] }).items.map((item) => item.id),
     ).toEqual([entry?.id]);
+  });
+
+  it('refuses the last active owner being deactivated or demoted', async () => {
+    const roles = await http()
+      .get('/v1/admin/roles')
+      .set('Authorization', as(owner))
+      .expect(200);
+    const ownerRole = (roles.body as { items: RoleBody[] }).items[0];
+    // The journey's admin has no staff row, so this is the only owner the rule counts.
+    const { staff } = await addStaff(ownerRole?.id ?? '');
+    const other = await addRole(['orders']);
+
+    for (const change of [{ isActive: false }, { roleId: other.id }]) {
+      const response = await http()
+        .patch(`/v1/admin/staff/${staff.id}`)
+        .set('Authorization', as(owner))
+        .send(change)
+        .expect(409);
+      expect(response.body).toMatchObject({ code: 'ROLE_LOCKED' });
+    }
+  });
+
+  it('refuses every admin endpoint with an area to a role without it', async () => {
+    // `kitchens` guards no route yet, so a role with only it may open none of them.
+    const role = await addRole(['kitchens']);
+    const { user } = await addStaff(role.id);
+    const document = JSON.parse(
+      readFileSync(join(__dirname, '..', 'openapi.json'), 'utf8'),
+    ) as { paths: Record<string, Record<string, unknown>> };
+    const open = new Set([
+      'get /v1/admin/me',
+      'post /v1/admin/auth/logout-all',
+      'post /v1/admin/media/uploads',
+      'post /v1/admin/media/{id}/confirm',
+    ]);
+    const routes = Object.entries(document.paths).flatMap(([path, methods]) =>
+      path.startsWith('/v1/admin/')
+        ? Object.keys(methods).map((method) => `${method} ${path}`)
+        : [],
+    );
+    expect(routes.length).toBeGreaterThan(50);
+
+    const allowed: string[] = [];
+    for (const route of routes.filter((item) => !open.has(item))) {
+      const [method = '', path = ''] = route.split(' ');
+      const url = path.replace(/\{[^}]+\}/g, ANY_ID);
+      const response = await http()
+        [method as 'get' | 'post' | 'put' | 'patch' | 'delete'](url)
+        .set('Authorization', as(user))
+        .send({});
+      if (
+        response.status !== 403 ||
+        (response.body as { code?: string }).code !== 'PERMISSION_DENIED'
+      ) {
+        allowed.push(`${route}: ${response.status}`);
+      }
+    }
+    expect(allowed).toEqual([]);
   });
 });
