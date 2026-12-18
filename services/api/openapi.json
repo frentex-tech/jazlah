@@ -18539,7 +18539,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18635,7 +18635,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {

@@ -24952,7 +24952,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -25030,7 +25030,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
             403: {
                 headers: {
                     [name: string]: unknown;
