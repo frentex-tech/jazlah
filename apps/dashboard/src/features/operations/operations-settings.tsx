@@ -273,6 +273,13 @@ export function OperationsSettingsPage() {
           <div className={grid}>{numInput('complaintWindowHours', t('complaints.hours'), t('complaints.hint'))}</div>
         </FormSection>
 
+        <FormSection hug title={t('support.title')} body={t('support.body')} invalid={invalid('support')}>
+          <div className={grid}>
+            {text('support.whatsapp', t('support.whatsapp'), t('support.hint'), { dir: 'ltr', inputMode: 'tel', className: 'rtl:text-end', placeholder: '05XXXXXXXX' })}
+            {text('support.phone', t('support.phone'), t('support.hint'), { dir: 'ltr', inputMode: 'tel', className: 'rtl:text-end', placeholder: '05XXXXXXXX' })}
+          </div>
+        </FormSection>
+
         <div className="flex justify-end gap-s12 rounded-md border border-line bg-paper px-s24 py-s16">
           <Button type="submit" loading={saving}>{t('save')}</Button>
           <Button variant="secondary" disabled={saving} onClick={() => { setDraft(toDraft(state)); setErrors({}); }}>{t('cancel')}</Button>
