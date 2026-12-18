@@ -314,6 +314,7 @@ Map<String, Object?> orderJson(
   'window': {'start': '16:00', 'end': '22:00'},
   'subtotalHalalas': 10800,
   'discountHalalas': 0,
+  'pointsDiscountHalalas': 0,
   'deliveryFeeHalalas': 1500,
   'vatHalalas': 1604,
   'couponCode': null,

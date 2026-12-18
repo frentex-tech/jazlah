@@ -122,6 +122,7 @@ export const order = (over: Partial<S['OrderResponseDto']> = {}): S['OrderRespon
   window: { start: '16:00', end: '18:00' },
   subtotalHalalas: 17800,
   discountHalalas: 0,
+  pointsDiscountHalalas: 0,
   deliveryFeeHalalas: 1500,
   vatHalalas: 2517,
   couponCode: null,
