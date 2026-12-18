@@ -1,6 +1,6 @@
 import type { Schemas } from '../src/api/client';
 import { clientSettings } from './fixtures';
-import { error, expect, signInAs, test } from './stub';
+import { expect, signInAs, test } from './stub';
 import { pick } from '../e2e/pickers';
 
 // Sahm Al-Khair admin (#180) on the real build: GET/POST /v1/admin/charity/sacrifices, GET /v1/admin/charity/report,
@@ -9,7 +9,7 @@ import { pick } from '../e2e/pickers';
 
 const ID = '50505050-1111-4111-8111-000000000001';
 const batch = (over: Partial<Schemas['CharitySacrificeResponseDto']> = {}): Schemas['CharitySacrificeResponseDto'] => ({
-  id: ID, number: 124, animal: 'camel', status: 'open', totalShares: 7, remainingShares: 2, priceHalalasPerShare: 85000,
+  id: ID, number: 124, animal: 'camel', status: 'open', totalShares: 7, remainingShares: 2, maxSharesPerContribution: 7, priceHalalasPerShare: 85000,
   executedAt: null, proof: [], createdAt: '2026-12-15T09:00:00.000Z', ...over,
 });
 const report: Schemas['CharityReportResponseDto'] = { contributionsCount: 40, sharesSold: 412, amountHalalas: 35_020_000, contributorsCount: 1240, sacrificesExecuted: 86, sacrificesFull: 2, sacrificesOpen: 3 };
@@ -49,7 +49,7 @@ test('a new batch sends CreateCharitySacrificeDto in halalas', async ({ page, ap
   expect(api.callsTo('post', '/v1/admin/charity/sacrifices').at(-1)?.body).toEqual({ animal: 'cow', totalShares: 7, priceHalalasPerShare: 45000 });
 });
 
-test('a batch reads the public batch and its contributions; NOT_IMPLEMENTED shows coming soon', async ({ page, api }) => {
+test('a batch reads the public batch and its contributions', async ({ page, api }) => {
   api.on('get', '/v1/public/charity/sacrifices/{id}', 200, batch({ status: 'executed', remainingShares: 0, executedAt: '2026-12-17T07:00:00.000Z', proof: [{ kind: 'photo', url: 'http://localhost:9002/proof.jpg' }] }));
   api.on('get', '/v1/admin/charity/sacrifices/{id}/contributions', 200, {
     items: [{ id: '50505050-2222-4222-8222-000000000001', customerId: '50505050-3333-4333-8333-000000000001', customerName: 'هند القرني', shares: 2, amountHalalas: 170000, intention: 'on_behalf', onBehalfOf: 'والدتي', status: 'paid', paidAt: '2026-12-15T09:00:00.000Z', createdAt: '2026-12-15T09:00:00.000Z' }],
@@ -62,7 +62,4 @@ test('a batch reads the public batch and its contributions; NOT_IMPLEMENTED show
   await expect(page.getByRole('img', { name: 'صورة التوثيق 1' })).toBeVisible();
   expect(api.callsTo('get', `/v1/admin/charity/sacrifices/${ID}/contributions`)[0]?.query.toString()).toBe('limit=50');
 
-  api.on('get', '/v1/admin/charity/sacrifices', 501, error('NOT_IMPLEMENTED'));
-  await page.goto('/admin/charity');
-  await expect(page.getByRole('main').getByText('قريبًا', { exact: true })).toBeVisible();
 });

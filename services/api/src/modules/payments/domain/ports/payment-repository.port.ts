@@ -4,15 +4,21 @@ import type { PaymentEventRecord } from '../payment-event-record.type';
 export const PAYMENT_REPOSITORY = Symbol('PAYMENT_REPOSITORY');
 
 export interface PaymentRepository {
+  /** An order's payment (`orderId`), or a Sahm Al-Khair contribution's (`orderId` null, `charityContributionId` set). */
   create(
     payment: Pick<
       PaymentAttempt,
       'orderId' | 'provider' | 'method' | 'amount' | 'createdAt' | 'webLocale'
-    >,
+    > &
+      Partial<Pick<PaymentAttempt, 'charityContributionId'>>,
     idempotencyKey: string,
   ): Promise<PaymentAttempt>;
   find(id: string): Promise<PaymentAttempt | null>;
   latest(orderId: string): Promise<PaymentAttempt | null>;
+  /** The newest payment of a Sahm Al-Khair contribution; null for none. */
+  latestOfCharityContribution(
+    contributionId: string,
+  ): Promise<PaymentAttempt | null>;
   lockForWrite(id: string): Promise<PaymentAttempt | null>;
   storeIntent(
     id: string,

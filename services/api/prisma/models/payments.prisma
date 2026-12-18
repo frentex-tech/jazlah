@@ -40,7 +40,7 @@ model Payment {
   id                    String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   /// Null for a payment that is not an order's (a Sahm Al-Khair contribution, `charityContributionId`); exactly one of the two is set (check `payments_one_target_check`).
   orderId               String?              @map("order_id") @db.Uuid
-  /// Null for an order's payment; set for a Sahm Al-Khair contribution's (the charity module's table; its foreign key comes with that table).
+  /// Null for an order's payment; set for a Sahm Al-Khair contribution's.
   charityContributionId String?              @map("charity_contribution_id") @db.Uuid
   provider              PaymentProviderName
   method                OnlinePaymentMethod
@@ -55,6 +55,7 @@ model Payment {
   createdAt             DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt             DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
   order                 Order?               @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  charityContribution   CharityContribution? @relation(fields: [charityContributionId], references: [id], onDelete: Restrict)
   events                PaymentEvent[]
   refund                Refund?
   ledgerEntries         PaymentLedgerEntry[]

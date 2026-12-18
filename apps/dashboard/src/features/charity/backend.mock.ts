@@ -15,7 +15,7 @@ function seed(): State {
   const at = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
   const batch = (number: number, animal: Sacrifice['animal'], soldShares: number, days: number, executed = false): Sacrifice => ({
     id: `c4a71700-0000-4000-8000-${String(number).padStart(12, '0')}`, number, animal, status: executed ? 'executed' : soldShares === 7 ? 'full' : 'open',
-    totalShares: 7, remainingShares: 7 - soldShares, priceHalalasPerShare: animal === 'cow' ? 45_000 : 85_000,
+    totalShares: 7, remainingShares: 7 - soldShares, maxSharesPerContribution: 7, priceHalalasPerShare: animal === 'cow' ? 45_000 : 85_000,
     executedAt: executed ? at(days - 3) : null, proof: executed ? [{ kind: 'photo', url: '/logo-jazla-on-light.svg' }] : [], createdAt: at(days),
   });
   const sacrifices = [batch(125, 'cow', 2, 1), batch(124, 'camel', 5, 3), batch(123, 'camel', 7, 6), batch(122, 'camel', 7, 9), batch(121, 'camel', 7, 14, true)];
@@ -58,7 +58,7 @@ export const mockCharity: CharityBackend = {
     if (limited(token)) return denied;
     const s: Sacrifice = {
       id: crypto.randomUUID(), number: Math.max(0, ...state().sacrifices.map((x) => x.number)) + 1, animal: body.animal, status: 'open',
-      totalShares: body.totalShares, remainingShares: body.totalShares, priceHalalasPerShare: body.priceHalalasPerShare,
+      totalShares: body.totalShares, remainingShares: body.totalShares, maxSharesPerContribution: 7, priceHalalasPerShare: body.priceHalalasPerShare,
       executedAt: null, proof: [], createdAt: new Date().toISOString(),
     };
     state().sacrifices.unshift(s);

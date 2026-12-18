@@ -8,7 +8,11 @@ import {
   type LoyaltySettingsRepository,
 } from '../domain/ports/loyalty-settings.repository.port';
 
-/** An admin replaces the loyalty rules; audited with the old and new values. Applies from now on. */
+/**
+ * An admin replaces the loyalty rules; audited with the old and new values. Applies from
+ * now on. A rule left out (`charityContributionPoints`, which older dashboards do not
+ * send) keeps its stored value.
+ */
 @Injectable()
 export class UpdateLoyaltySettingsUseCase {
   constructor(
@@ -20,9 +24,18 @@ export class UpdateLoyaltySettingsUseCase {
     private readonly audit: Pick<AuditLogWriter, 'write'>,
   ) {}
 
-  execute(actorId: string, next: LoyaltySettings): Promise<LoyaltySettings> {
+  execute(
+    actorId: string,
+    changes: Omit<LoyaltySettings, 'charityContributionPoints'> &
+      Partial<Pick<LoyaltySettings, 'charityContributionPoints'>>,
+  ): Promise<LoyaltySettings> {
     return this.transactions.run(async () => {
       const before = await this.settings.get();
+      const next: LoyaltySettings = {
+        ...changes,
+        charityContributionPoints:
+          changes.charityContributionPoints ?? before.charityContributionPoints,
+      };
       const id = await this.settings.save(next);
       await this.audit.write({
         actorId,

@@ -53,18 +53,20 @@ model PointsTransaction {
 
 /// The loyalty rules (one row; absent until an admin saves them, the defaults apply).
 model LoyaltySettings {
-  id                   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   /// Always true (check constraint `loyalty_settings_singleton_check`).
-  singleton            Boolean  @default(true)
-  pointsPerRiyal       Int      @map("points_per_riyal")
-  halalasPerPoint      Int      @map("halalas_per_point")
-  minimumRedeemPoints  Int      @map("minimum_redeem_points")
-  maxRedeemPercent     Int      @map("max_redeem_percent")
-  expiryDays           Int      @map("expiry_days")
-  storyPublishedPoints Int      @map("story_published_points")
-  ratingPoints         Int      @map("rating_points")
-  referralPoints       Int      @map("referral_points")
-  updatedAt            DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  singleton                 Boolean  @default(true)
+  pointsPerRiyal            Int      @map("points_per_riyal")
+  halalasPerPoint           Int      @map("halalas_per_point")
+  minimumRedeemPoints       Int      @map("minimum_redeem_points")
+  maxRedeemPercent          Int      @map("max_redeem_percent")
+  expiryDays                Int      @map("expiry_days")
+  storyPublishedPoints      Int      @map("story_published_points")
+  ratingPoints              Int      @map("rating_points")
+  referralPoints            Int      @map("referral_points")
+  /// Bonus for a paid Sahm Al-Khair contribution; the default fills rows saved before it.
+  charityContributionPoints Int      @default(20) @map("charity_contribution_points")
+  updatedAt                 DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@unique([singleton], map: "loyalty_settings_singleton_key")
   @@map("loyalty_settings")

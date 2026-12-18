@@ -144,7 +144,7 @@ describe('Loyalty (e2e)', () => {
   });
 
   it('saves the rules, refuses invalid ones, and values points at the new rate', async () => {
-    const rules = {
+    const older = {
       pointsPerRiyal: 2,
       halalasPerPoint: 5,
       minimumRedeemPoints: 100,
@@ -154,6 +154,7 @@ describe('Loyalty (e2e)', () => {
       ratingPoints: 5,
       referralPoints: 50,
     };
+    const rules = { ...older, charityContributionPoints: 5 };
     await http()
       .put('/v1/admin/loyalty/settings')
       .set('Authorization', as(admin))
@@ -175,6 +176,12 @@ describe('Loyalty (e2e)', () => {
       .set('Authorization', as(admin))
       .expect(200);
     expect(read.body).toEqual(rules);
+    const again = await http()
+      .put('/v1/admin/loyalty/settings')
+      .set('Authorization', as(admin))
+      .send({ ...older, ratingPoints: 6 })
+      .expect(200);
+    expect(again.body).toEqual({ ...rules, ratingPoints: 6 });
   });
 
   it('credits once per key, audits it, and shows it in both histories', async () => {

@@ -1,0 +1,98 @@
+import type {
+  PaymentAttempt,
+  PaymentEventRecord,
+  PaymentRepository,
+} from '@modules/payments';
+
+/** The payment repository in memory for the charity use case tests (unit tests only). */
+export class InMemoryCharityPayments implements PaymentRepository {
+  attempts: PaymentAttempt[] = [];
+  moves: { id: string; to: PaymentAttempt['status'] }[] = [];
+  events: PaymentEventRecord[] = [];
+  refunds = new Map<string, string | null>();
+  private nextId = 1;
+
+  create(
+    payment: Parameters<PaymentRepository['create']>[0],
+  ): Promise<PaymentAttempt> {
+    const row: PaymentAttempt = {
+      id: `payment-${this.nextId++}`,
+      charityContributionId: null,
+      status: 'initiated',
+      providerRef: null,
+      redirectUrl: null,
+      ...payment,
+    };
+    this.attempts = [...this.attempts, row];
+    return Promise.resolve(row);
+  }
+
+  find(id: string): Promise<PaymentAttempt | null> {
+    return Promise.resolve(this.attempts.find((row) => row.id === id) ?? null);
+  }
+
+  latest(orderId: string): Promise<PaymentAttempt | null> {
+    return Promise.resolve(
+      this.attempts.filter((row) => row.orderId === orderId).at(-1) ?? null,
+    );
+  }
+
+  latestOfCharityContribution(
+    contributionId: string,
+  ): Promise<PaymentAttempt | null> {
+    return Promise.resolve(
+      this.attempts
+        .filter((row) => row.charityContributionId === contributionId)
+        .at(-1) ?? null,
+    );
+  }
+
+  lockForWrite(id: string): Promise<PaymentAttempt | null> {
+    return this.find(id);
+  }
+
+  storeIntent(
+    id: string,
+    providerRef: string,
+    redirectUrl: string,
+  ): Promise<void> {
+    this.update(id, { providerRef, redirectUrl });
+    return Promise.resolve();
+  }
+
+  move(
+    payment: PaymentAttempt,
+    status: PaymentAttempt['status'],
+  ): Promise<void> {
+    this.moves.push({ id: payment.id, to: status });
+    this.update(payment.id, { status });
+    return Promise.resolve();
+  }
+
+  recordEvent(event: PaymentEventRecord): Promise<void> {
+    this.events.push(event);
+    return Promise.resolve();
+  }
+
+  startRefund(payment: PaymentAttempt): Promise<void> {
+    this.refunds.set(payment.id, null);
+    return Promise.resolve();
+  }
+
+  hasPendingRefund(paymentId: string): Promise<boolean> {
+    return Promise.resolve(
+      this.refunds.has(paymentId) && this.refunds.get(paymentId) === null,
+    );
+  }
+
+  completeRefund(paymentId: string, providerRef: string): Promise<void> {
+    this.refunds.set(paymentId, providerRef);
+    return Promise.resolve();
+  }
+
+  private update(id: string, changes: Partial<PaymentAttempt>): void {
+    this.attempts = this.attempts.map((row) =>
+      row.id === id ? { ...row, ...changes } : row,
+    );
+  }
+}

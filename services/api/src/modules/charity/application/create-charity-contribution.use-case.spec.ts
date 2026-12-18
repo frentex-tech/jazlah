@@ -1,0 +1,152 @@
+import { FakePaymentProvider } from '@integrations/payments/testing';
+import { charityTestKit } from './charity-test-kit.fake';
+import { CreateCharityContributionUseCase } from './create-charity-contribution.use-case';
+
+/** Replays the first result of a key, as `IdempotencyRunner` does. */
+function replaying() {
+  const outcomes = new Map<string, unknown>();
+  return {
+    runOnce: async <T>(op: string, key: string, work: () => Promise<T>) => {
+      const id = `${op}:${key}`;
+      if (outcomes.has(id)) return outcomes.get(id) as T;
+      const result = await work();
+      outcomes.set(id, result);
+      return result;
+    },
+  };
+}
+
+function setUp() {
+  const kit = charityTestKit(new FakePaymentProvider(), replaying());
+  const useCase = new CreateCharityContributionUseCase(
+    kit.charity,
+    kit.charity,
+    kit.settings,
+    kit.payments,
+    kit.providers,
+    kit.sessions,
+    kit.transactions,
+    kit.idempotency,
+    kit.clock,
+  );
+  const sacrifice = kit.charity.seedSacrifice();
+  const command = {
+    userId: 'user-1',
+    idempotencyKey: 'key-1',
+    sacrificeId: sacrifice.id,
+    shares: 3,
+    intention: 'self' as const,
+    onBehalfOf: null,
+    paymentMethod: 'mada',
+  };
+  return { ...kit, useCase, sacrifice, command };
+}
+
+describe('CreateCharityContributionUseCase', () => {
+  it('holds the shares for 15 minutes under the sacrifice lock and opens the payment page', async () => {
+    const { useCase, command, charity, payments, sacrifice } = setUp();
+    const view = await useCase.execute(command, 'ar');
+    expect(charity.locks).toEqual([sacrifice.id, view.contribution.id]);
+    expect(view.contribution).toMatchObject({
+      status: 'pending_payment',
+      shares: 3,
+      expiresAt: new Date('2026-12-20T09:15:00Z'),
+    });
+    expect(view.contribution.amount.halalas).toBe(360_000);
+    expect(view.sacrifice).toMatchObject({ takenShares: 3, paidShares: 0 });
+    expect(view.maxSharesPerContribution).toBe(7);
+    expect(payments.attempts).toEqual([
+      expect.objectContaining({
+        orderId: null,
+        charityContributionId: view.contribution.id,
+        method: 'mada',
+      }),
+    ]);
+    expect(view.payment?.nextAction).toMatchObject({
+      type: 'redirect',
+      returnUrl: `http://localhost/v1/webhooks/payments/fake/return/charity/${view.contribution.id}`,
+    });
+  });
+
+  it('answers a repeat of the same key with the first contribution', async () => {
+    const { useCase, command, charity, payments } = setUp();
+    const first = await useCase.execute(command, 'ar');
+    const again = await useCase.execute(command, 'ar');
+    expect(again.contribution.id).toBe(first.contribution.id);
+    expect(charity.contributions).toHaveLength(1);
+    expect(payments.attempts).toHaveLength(1);
+  });
+
+  it('keeps the name a contribution is on behalf of only for that intention', async () => {
+    const { useCase, command } = setUp();
+    const view = await useCase.execute(
+      { ...command, intention: 'on_behalf', onBehalfOf: 'Late father' },
+      'ar',
+    );
+    expect(view.contribution.onBehalfOf).toBe('Late father');
+  });
+
+  it.each(['cod', 'wallet'])(
+    'refuses the %s payment method',
+    async (method) => {
+      const { useCase, command } = setUp();
+      await expect(
+        useCase.execute({ ...command, paymentMethod: method }, 'ar'),
+      ).rejects.toMatchObject({ code: 'PAYMENT_METHOD_NOT_AVAILABLE' });
+    },
+  );
+
+  it('refuses a name to give on behalf of with the self intention', async () => {
+    const { useCase, command } = setUp();
+    await expect(
+      useCase.execute({ ...command, onBehalfOf: 'Late father' }, 'ar'),
+    ).rejects.toMatchObject({
+      code: 'VALIDATION_FAILED',
+      details: [{ field: 'onBehalfOf', constraints: ['emptyWithSelf'] }],
+    });
+  });
+
+  it('refuses more shares than one contribution may buy', async () => {
+    const { useCase, command, charity } = setUp();
+    await expect(
+      useCase.execute({ ...command, shares: 8 }, 'ar'),
+    ).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
+    expect(charity.contributions).toEqual([]);
+  });
+
+  it('answers NOT_FOUND for an unknown sacrifice', async () => {
+    const { useCase, command } = setUp();
+    await expect(
+      useCase.execute({ ...command, sacrificeId: 'missing' }, 'ar'),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  });
+
+  it('never sells shares already paid or held', async () => {
+    const { useCase, command, payments } = setUp();
+    await useCase.execute({ ...command, shares: 5 }, 'ar');
+    await expect(
+      useCase.execute({ ...command, idempotencyKey: 'key-2' }, 'ar'),
+    ).rejects.toMatchObject({
+      code: 'CHARITY_SHARES_UNAVAILABLE',
+      details: { remainingShares: 2 },
+    });
+    expect(payments.attempts).toHaveLength(1);
+  });
+
+  it('sells the shares again once a hold has ended', async () => {
+    const { useCase, command, clock } = setUp();
+    await useCase.execute({ ...command, shares: 7 }, 'ar');
+    clock.set(new Date('2026-12-20T09:15:00Z'));
+    await expect(
+      useCase.execute({ ...command, idempotencyKey: 'key-2' }, 'ar'),
+    ).resolves.toMatchObject({ sacrifice: { takenShares: 3 } });
+  });
+
+  it('refuses a sacrifice that is no longer open', async () => {
+    const { useCase, command, charity } = setUp();
+    const full = charity.seedSacrifice({ status: 'full' });
+    await expect(
+      useCase.execute({ ...command, sacrificeId: full.id }, 'ar'),
+    ).rejects.toMatchObject({ code: 'CHARITY_SHARES_UNAVAILABLE' });
+  });
+});

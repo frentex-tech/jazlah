@@ -11,6 +11,7 @@ export function toPointsResponse({
     story_published: settings.storyPublishedPoints,
     rating: settings.ratingPoints,
     referral: settings.referralPoints,
+    charity_contribution: settings.charityContributionPoints,
   } as const;
   return {
     balancePoints: balance.balancePoints,
