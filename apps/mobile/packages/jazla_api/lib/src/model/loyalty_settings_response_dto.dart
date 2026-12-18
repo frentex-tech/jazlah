@@ -33,6 +33,8 @@ class LoyaltySettingsResponseDto {
     required  this.ratingPoints,
 
     required  this.referralPoints,
+
+    required  this.charityContributionPoints,
   });
 
       /// Points earned per whole riyal of a delivered order’s total.
@@ -139,6 +141,19 @@ class LoyaltySettingsResponseDto {
 
 
 
+      /// Bonus points for each paid Sahm Al-Khair contribution; 0 turns it off.
+  @JsonKey(
+    
+    name: r'charityContributionPoints',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int charityContributionPoints;
+
+
+
 
 
     @override
@@ -150,7 +165,8 @@ class LoyaltySettingsResponseDto {
       other.expiryDays == expiryDays &&
       other.storyPublishedPoints == storyPublishedPoints &&
       other.ratingPoints == ratingPoints &&
-      other.referralPoints == referralPoints;
+      other.referralPoints == referralPoints &&
+      other.charityContributionPoints == charityContributionPoints;
 
     @override
     int get hashCode =>
@@ -161,7 +177,8 @@ class LoyaltySettingsResponseDto {
         expiryDays.hashCode +
         storyPublishedPoints.hashCode +
         ratingPoints.hashCode +
-        referralPoints.hashCode;
+        referralPoints.hashCode +
+        charityContributionPoints.hashCode;
 
   factory LoyaltySettingsResponseDto.fromJson(Map<String, dynamic> json) => _$LoyaltySettingsResponseDtoFromJson(json);
 

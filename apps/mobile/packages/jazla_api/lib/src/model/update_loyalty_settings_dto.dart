@@ -33,6 +33,8 @@ class UpdateLoyaltySettingsDto {
     required  this.ratingPoints,
 
     required  this.referralPoints,
+
+    required  this.charityContributionPoints,
   });
 
       /// Points per whole riyal, 0 to 100; 0 stops earning on orders.
@@ -155,6 +157,21 @@ class UpdateLoyaltySettingsDto {
 
 
 
+      /// Bonus for a paid Sahm Al-Khair contribution, 0 to 100000.
+          // minimum: 0
+          // maximum: 100000
+  @JsonKey(
+    
+    name: r'charityContributionPoints',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int charityContributionPoints;
+
+
+
 
 
     @override
@@ -166,7 +183,8 @@ class UpdateLoyaltySettingsDto {
       other.expiryDays == expiryDays &&
       other.storyPublishedPoints == storyPublishedPoints &&
       other.ratingPoints == ratingPoints &&
-      other.referralPoints == referralPoints;
+      other.referralPoints == referralPoints &&
+      other.charityContributionPoints == charityContributionPoints;
 
     @override
     int get hashCode =>
@@ -177,7 +195,8 @@ class UpdateLoyaltySettingsDto {
         expiryDays.hashCode +
         storyPublishedPoints.hashCode +
         ratingPoints.hashCode +
-        referralPoints.hashCode;
+        referralPoints.hashCode +
+        charityContributionPoints.hashCode;
 
   factory UpdateLoyaltySettingsDto.fromJson(Map<String, dynamic> json) => _$UpdateLoyaltySettingsDtoFromJson(json);
 

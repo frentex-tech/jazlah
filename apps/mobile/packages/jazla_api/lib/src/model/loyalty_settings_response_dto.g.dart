@@ -20,6 +20,7 @@ LoyaltySettingsResponseDto _$LoyaltySettingsResponseDtoFromJson(
       'storyPublishedPoints',
       'ratingPoints',
       'referralPoints',
+      'charityContributionPoints',
     ],
   );
   final val = LoyaltySettingsResponseDto(
@@ -49,6 +50,10 @@ LoyaltySettingsResponseDto _$LoyaltySettingsResponseDtoFromJson(
       'referralPoints',
       (v) => (v as num).toInt(),
     ),
+    charityContributionPoints: $checkedConvert(
+      'charityContributionPoints',
+      (v) => (v as num).toInt(),
+    ),
   );
   return val;
 });
@@ -64,4 +69,5 @@ Map<String, dynamic> _$LoyaltySettingsResponseDtoToJson(
   'storyPublishedPoints': instance.storyPublishedPoints,
   'ratingPoints': instance.ratingPoints,
   'referralPoints': instance.referralPoints,
+  'charityContributionPoints': instance.charityContributionPoints,
 };

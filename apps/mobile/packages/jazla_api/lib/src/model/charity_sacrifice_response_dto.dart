@@ -33,6 +33,8 @@ class CharitySacrificeResponseDto {
 
     required  this.remainingShares,
 
+    required  this.maxSharesPerContribution,
+
     required  this.priceHalalasPerShare,
 
     required  this.executedAt,
@@ -122,6 +124,19 @@ class CharitySacrificeResponseDto {
 
 
 
+      /// The most shares one contribution may buy now (an admin setting); the app caps its picker at the smaller of this and `remainingShares`.
+  @JsonKey(
+    
+    name: r'maxSharesPerContribution',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int maxSharesPerContribution;
+
+
+
       /// The price of one share, in halalas, VAT included.
   @JsonKey(
     
@@ -184,6 +199,7 @@ class CharitySacrificeResponseDto {
       other.status == status &&
       other.totalShares == totalShares &&
       other.remainingShares == remainingShares &&
+      other.maxSharesPerContribution == maxSharesPerContribution &&
       other.priceHalalasPerShare == priceHalalasPerShare &&
       other.executedAt == executedAt &&
       other.proof == proof &&
@@ -197,6 +213,7 @@ class CharitySacrificeResponseDto {
         status.hashCode +
         totalShares.hashCode +
         remainingShares.hashCode +
+        maxSharesPerContribution.hashCode +
         priceHalalasPerShare.hashCode +
         (executedAt == null ? 0 : executedAt.hashCode) +
         proof.hashCode +
