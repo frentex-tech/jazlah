@@ -1,0 +1,48 @@
+# Deploys develop to the staging server (deploy/staging/README.md): copies the commit with
+# rsync as the `deploy` user and runs deploy/staging/deploy.sh. Until the three STAGING_*
+# secrets exist (no server yet) it skips with a notice and passes.
+name: Deploy staging
+
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+      KNOWN_HOSTS: ${{ secrets.STAGING_KNOWN_HOSTS }}
+      HOST: ${{ secrets.STAGING_HOST }}
+    steps:
+      - name: Check the staging secrets
+        id: secrets
+        run: |
+          if [ -z "$SSH_KEY" ] || [ -z "$KNOWN_HOSTS" ] || [ -z "$HOST" ]; then
+            echo "::notice::No staging server configured (STAGING_HOST, STAGING_SSH_KEY, STAGING_KNOWN_HOSTS): skipped."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.secrets.outputs.ready == 'true'
+
+      - name: Copy the commit to the server and deploy
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          echo "$GITHUB_SHA" > REVISION
+          rsync -az --delete --exclude .git --exclude node_modules ./ "deploy@$HOST:/opt/jazla-staging/src/"
+          ssh -o BatchMode=yes "deploy@$HOST" bash /opt/jazla-staging/src/deploy/staging/deploy.sh
