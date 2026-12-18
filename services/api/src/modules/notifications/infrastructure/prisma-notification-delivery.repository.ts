@@ -1,4 +1,5 @@
 import { selectNotificationCopy } from '../domain/select-notification-copy';
+import { notificationTargetOf } from '../domain/notification-target-of';
 import type { NotificationDraft } from '../domain/notification-draft.type';
 import { Inject, Injectable } from '@nestjs/common';
 import { smsConfig } from '@config/sms.config';
@@ -22,7 +23,7 @@ export class PrismaNotificationDeliveryRepository implements NotificationDeliver
     @Inject(smsConfig.KEY) private readonly sms: SmsConfig,
   ) {}
   async save(draft: NotificationDraft): Promise<void> {
-    const { eventId, userId, orderId, kind, ar, en } = draft;
+    const { eventId, userId, target, kind, ar, en } = draft;
     const notification = await this.db.client.notification.upsert({
       where: { eventId_userId: { eventId, userId } },
       create: {
@@ -34,7 +35,8 @@ export class PrismaNotificationDeliveryRepository implements NotificationDeliver
         bodyAr: ar.body,
         titleEn: en.title,
         bodyEn: en.body,
-        orderId,
+        orderId: target.route === 'order' ? target.id : null,
+        charitySacrificeId: target.route === 'charity' ? target.id : null,
       },
       update: {},
     });
@@ -148,7 +150,10 @@ export class PrismaNotificationDeliveryRepository implements NotificationDeliver
         destination: device?.token ?? user.phone,
         title: copy.title,
         body: copy.body,
-        orderId: row.notification.orderId,
+        target: notificationTargetOf(
+          row.notification.orderId,
+          row.notification.charitySacrificeId,
+        ),
         notificationId: row.notification.id,
       };
     });

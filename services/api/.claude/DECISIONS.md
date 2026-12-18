@@ -712,6 +712,11 @@ Built by the coordinating session on the project owner's word of 2026-11-29 (Ker
 - Staging workers remain disabled. Enable a funded Redis/worker environment and QUEUE_WORKERS_ENABLED=true in a worker process before expecting queue dispatch or retention; API-only processes start with workers off. No infrastructure change in this PR.
 - Four-layer dispatch/delivery plus lightweight inbox/device CRUD approved. No preferences, campaigns, FCM, complaint producer, future vendor/delivery producers or refund-failure operator alerts in PR1.
 
+## Notification targets beyond orders (2026-12-19)
+
+- A notification opens one target, `{ route, id }`: `order` (order id) or `charity` (charity sacrifice id). The inbox `data` and the push data carry the same two keys. `notifications.order_id` became nullable beside a nullable `charity_sacrifice_id`. The check `notifications_one_target_check` keeps exactly one set, so `data.id` is never null, legacy rows included. Why: the charity batch is the first thing to notify about that is not an order, and the mobile app routes by these two keys (agreed with the app session).
+- An outbox fact names `orderId` or `charitySacrificeId`. A fact naming neither is dropped as invalid, like any other malformed fact. Kind `charity_executed` (push and inbox, no SMS) has no producer until a batch can be executed with proof. Unknown routes are not filtered for old app builds.
+
 ## Payment ledger, #399 (2026-12-08)
 
 - `payment_ledger_entries` (payments module, `prisma/models/payments.prisma`) records each online payment movement: `capture` when an attempt moves to captured, `refund` when it moves to refunded. Amounts are positive halalas; the kind gives the direction. Insert-only (`database.md` 14).
