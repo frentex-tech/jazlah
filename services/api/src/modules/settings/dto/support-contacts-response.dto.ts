@@ -1,0 +1,20 @@
+import { ApiProperty } from '@nestjs/swagger';
+
+/** How customers reach Jazlah support. */
+export class SupportContactsResponseDto {
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: '+966500000004',
+    description: 'The WhatsApp number, E.164; null when not offered.',
+  })
+  whatsapp!: string | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: '+966112345678',
+    description: 'The phone number to call; null when not offered.',
+  })
+  phone!: string | null;
+}

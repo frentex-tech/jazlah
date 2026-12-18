@@ -65,7 +65,9 @@ describe('Part 1 contract (e2e)', () => {
   const codeOf = (body: unknown) => (body as ErrorResponseBody).code;
 
   const D = '2026-12-01';
-  const valid = { reason: 'غيرت رأيي', refundTo: 'wallet' };
+  const valid = { reason: 'changed_mind', refundTo: 'wallet' };
+  const adminCancel = { reason: 'العميل طلب الإلغاء', refundTo: 'wallet' };
+  const KEY = '3c1f8e2a-5b7d-4c9e-a1f0-6d2b8c4e7a90';
   const routes: [
     string,
     'get' | 'post' | 'patch' | 'delete',
@@ -82,9 +84,20 @@ describe('Part 1 contract (e2e)', () => {
     ],
     [
       'customer',
+      'get',
+      `/v1/customer/orders/${ID}/cancellation-quote`,
+      undefined,
+      'CAN-API-1',
+    ],
+    [
+      'customer',
       'post',
       `/v1/customer/orders/${ID}/complaints`,
-      { reason: 'quality', text: 'اللحم وصل وفيه ريحة', mediaIds: [] },
+      {
+        type: 'product_quality',
+        description: 'اللحم وصل وفيه ريحة',
+        mediaIds: [],
+      },
       'CAN-API-1',
     ],
     ['customer', 'get', '/v1/customer/complaints', undefined, 'CAN-API-1'],
@@ -131,7 +144,13 @@ describe('Part 1 contract (e2e)', () => {
       { priority: 'urgent' },
       'CAN-API-1',
     ],
-    ['admin', 'post', `/v1/admin/orders/${ID}/cancel`, valid, 'CAN-API-1'],
+    [
+      'admin',
+      'post',
+      `/v1/admin/orders/${ID}/cancel`,
+      adminCancel,
+      'CAN-API-1',
+    ],
     [
       'admin',
       'get',
@@ -151,10 +170,9 @@ describe('Part 1 contract (e2e)', () => {
       'admin',
       'post',
       '/v1/admin/staff',
-      { phone: '0500000001', name: 'سارة', roleId: ID },
+      { name: 'سارة', phone: '0500000001', roleId: ID },
       'ADM-API-1',
     ],
-    ['admin', 'get', `/v1/admin/staff/${ID}`, undefined, 'ADM-API-1'],
     [
       'admin',
       'patch',
@@ -167,18 +185,18 @@ describe('Part 1 contract (e2e)', () => {
       'admin',
       'post',
       '/v1/admin/roles',
-      { name: 'خدمة العملاء', permissions: ['orders.view'] },
+      { name: { ar: 'خدمة العملاء', en: 'Support' }, permissions: ['orders'] },
       'ADM-API-1',
     ],
     [
       'admin',
       'patch',
       `/v1/admin/roles/${ID}`,
-      { name: 'خدمة العملاء' },
+      { permissions: ['orders', 'customers'] },
       'ADM-API-1',
     ],
-    ['admin', 'delete', `/v1/admin/roles/${ID}`, undefined, 'ADM-API-1'],
-    ['admin', 'get', '/v1/admin/audit-logs', undefined, 'ADM-API-1'],
+    ['admin', 'get', '/v1/admin/audit-log', undefined, 'ADM-API-1'],
+    ['admin', 'get', `/v1/admin/audit-log/${ID}`, undefined, 'ADM-API-1'],
     [
       'admin',
       'get',
@@ -251,7 +269,8 @@ describe('Part 1 contract (e2e)', () => {
     async (who, method, path, body, task) => {
       const call = http()
         [method](path)
-        .set(...token(who === 'admin' ? admin : customer));
+        .set(...token(who === 'admin' ? admin : customer))
+        .set('Idempotency-Key', KEY);
       const res = await (body === undefined ? call : call.send(body)).expect(
         501,
       );
@@ -284,7 +303,8 @@ describe('Part 1 contract (e2e)', () => {
     const res = await http()
       .post(`/v1/customer/orders/${ID}/cancel`)
       .set(...token(customer))
-      .send({ reason: 'غيرت رأيي', refundTo: 'cash' })
+      .set('Idempotency-Key', KEY)
+      .send({ reason: 'changed_mind', refundTo: 'cash' })
       .expect(400);
     const board = await http()
       .get('/v1/admin/orders/board?date=18-12-2026')
@@ -293,5 +313,17 @@ describe('Part 1 contract (e2e)', () => {
 
     expect(res.body).toMatchObject({ details: [{ field: 'refundTo' }] });
     expect(board.body).toMatchObject({ details: [{ field: 'date' }] });
+  });
+
+  it('answers every admin as an owner with every area until roles exist', async () => {
+    const res = await http()
+      .get('/v1/admin/me')
+      .set(...token(admin))
+      .expect(200);
+
+    expect(res.body).toMatchObject({ isOwner: true });
+    expect((res.body as { permissions: string[] }).permissions).toContain(
+      'staff',
+    );
   });
 });

@@ -27,11 +27,9 @@ class StaffResponseDto {
 
     required  this.role,
 
-    required  this.isActive,
-
     required  this.lastSignInAt,
 
-    required  this.createdAt,
+    required  this.isActive,
   });
 
       /// The user (UUID).
@@ -60,7 +58,7 @@ class StaffResponseDto {
 
 
 
-      /// Their mobile, E.164; they sign in with it (OTP).
+      /// Their mobile, masked.
   @JsonKey(
     
     name: r'phone',
@@ -86,20 +84,7 @@ class StaffResponseDto {
 
 
 
-      /// False: signing in is refused and their sessions end.
-  @JsonKey(
-    
-    name: r'isActive',
-    required: true,
-    includeIfNull: false,
-  )
-
-
-  final bool isActive;
-
-
-
-      /// Their last sign-in (UTC); null if never.
+      /// Their last sign-in to the admin dashboard (UTC); null if never.
   @JsonKey(
     
     name: r'lastSignInAt',
@@ -112,16 +97,16 @@ class StaffResponseDto {
 
 
 
-      /// When they were added (UTC).
+      /// False: signing in is refused and their sessions have ended.
   @JsonKey(
     
-    name: r'createdAt',
+    name: r'isActive',
     required: true,
     includeIfNull: false,
   )
 
 
-  final DateTime createdAt;
+  final bool isActive;
 
 
 
@@ -133,9 +118,8 @@ class StaffResponseDto {
       other.name == name &&
       other.phone == phone &&
       other.role == role &&
-      other.isActive == isActive &&
       other.lastSignInAt == lastSignInAt &&
-      other.createdAt == createdAt;
+      other.isActive == isActive;
 
     @override
     int get hashCode =>
@@ -143,9 +127,8 @@ class StaffResponseDto {
         name.hashCode +
         phone.hashCode +
         role.hashCode +
-        isActive.hashCode +
         (lastSignInAt == null ? 0 : lastSignInAt.hashCode) +
-        createdAt.hashCode;
+        isActive.hashCode;
 
   factory StaffResponseDto.fromJson(Map<String, dynamic> json) => _$StaffResponseDtoFromJson(json);
 

@@ -1,7 +1,7 @@
 // Export the lookup tables first: settings imports ORDER_TYPES through this public
 // entrypoint, and OrdersModule imports scheduling (which imports settings).
 export { ORDER_TYPES } from './domain/order-types.constants';
-export { REFUND_DESTINATIONS } from './domain/refund-destinations.constants';
+export { REFUND_CHOICES } from './domain/refund-choices.constants';
 export { FULFILMENT_METHODS } from './domain/fulfilment-methods.constants';
 export { orderTypeOf } from './domain/order-type-of';
 export { formatOrderNumber } from './domain/format-order-number';

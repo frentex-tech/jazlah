@@ -62,6 +62,7 @@ lib/src/auth/oauth.dart
 lib/src/deserialize.dart
 lib/src/model/add_cart_item_dto.dart
 lib/src/model/adjust_wallet_dto.dart
+lib/src/model/admin_area.dart
 lib/src/model/admin_cancel_order_dto.dart
 lib/src/model/admin_complaint_page_response_dto.dart
 lib/src/model/admin_complaint_response_dto.dart
@@ -70,12 +71,16 @@ lib/src/model/admin_customer_response_dto.dart
 lib/src/model/admin_customer_summary_response_dto.dart
 lib/src/model/admin_dashboard_kpis_response_dto.dart
 lib/src/model/admin_dashboard_overview_response_dto.dart
-lib/src/model/admin_permission.dart
+lib/src/model/admin_me_response_dto.dart
 lib/src/model/admin_vendor_page_response_dto.dart
 lib/src/model/admin_vendor_response_dto.dart
 lib/src/model/apply_coupon_dto.dart
 lib/src/model/assign_complaint_dto.dart
 lib/src/model/assign_shipment_dto.dart
+lib/src/model/audit_actor_response_dto.dart
+lib/src/model/audit_change_response_dto.dart
+lib/src/model/audit_entity_response_dto.dart
+lib/src/model/audit_log_entry_detail_response_dto.dart
 lib/src/model/audit_log_entry_response_dto.dart
 lib/src/model/audit_log_page_response_dto.dart
 lib/src/model/auth_tokens_response_dto.dart
@@ -85,6 +90,7 @@ lib/src/model/campaign_response_dto.dart
 lib/src/model/campaign_segment_dto.dart
 lib/src/model/campaign_segment_response_dto.dart
 lib/src/model/cancel_order_dto.dart
+lib/src/model/cancellation_quote_response_dto.dart
 lib/src/model/cart_coupon_response_dto.dart
 lib/src/model/cart_fulfilment_response_dto.dart
 lib/src/model/cart_issue_response_dto.dart
@@ -177,6 +183,7 @@ lib/src/model/optional_localized_text_response_dto.dart
 lib/src/model/order_address_response_dto.dart
 lib/src/model/order_board_column_response_dto.dart
 lib/src/model/order_board_response_dto.dart
+lib/src/model/order_courier_response_dto.dart
 lib/src/model/order_customer_response_dto.dart
 lib/src/model/order_export_response_dto.dart
 lib/src/model/order_history_entry_response_dto.dart
@@ -272,6 +279,7 @@ lib/src/model/story_page_response_dto.dart
 lib/src/model/story_response_dto.dart
 lib/src/model/story_vendor_response_dto.dart
 lib/src/model/submit_vendor_application_dto.dart
+lib/src/model/support_contacts_response_dto.dart
 lib/src/model/time_window_dto.dart
 lib/src/model/transition_order_dto.dart
 lib/src/model/unread_count_dto.dart

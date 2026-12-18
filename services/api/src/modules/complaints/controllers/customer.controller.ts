@@ -1,6 +1,7 @@
 import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import {
   ApiBearerAuth,
+  ApiHeader,
   ApiCreatedResponse,
   ApiOkResponse,
   ApiOperation,
@@ -17,6 +18,7 @@ import { ComplaintResponseDto } from '../dto/complaint-response.dto';
 import { CreateComplaintDto } from '../dto/create-complaint.dto';
 import { IdParamDto } from '@common/dto/id-param.dto';
 import { PageQueryDto } from '@common/dto/page-query.dto';
+import { IdempotencyKey } from '@common/decorators/idempotency-key.decorator';
 
 /**
  * The customer’s complaints about received orders (CAN-API-1). Every operation answers NOT_IMPLEMENTED (501) until its task lands; the shapes are the contract.
@@ -32,6 +34,17 @@ export class CustomerComplaintsController {
     description:
       'Customer app, order screen «عندي مشكلة»: within the complaint window after the order was delivered or collected (COMPLAINT_WINDOW_CLOSED after it, or before delivery). NOT_FOUND for an order that is not the customer’s. FEATURE_DISABLED while `features.complaints` is off. Until CAN-API-1 lands: NOT_IMPLEMENTED.',
   })
+  @ApiHeader({
+    name: 'Idempotency-Key',
+    required: true,
+    description:
+      'A UUID made once per attempt and sent again on a retry of it: the same key with the same body answers the first complaint. A different body gives IDEMPOTENCY_KEY_REUSED. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.',
+    schema: {
+      type: 'string',
+      format: 'uuid',
+      example: '3c1f8e2a-5b7d-4c9e-a1f0-6d2b8c4e7a90',
+    },
+  })
   @ApiCreatedResponse({
     type: ComplaintResponseDto,
     description: 'The complaint.',
@@ -40,6 +53,7 @@ export class CustomerComplaintsController {
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.COMPLAINT_WINDOW_CLOSED,
+    ErrorCode.IDEMPOTENCY_KEY_REUSED,
     ErrorCode.MEDIA_NOT_FOUND,
     ErrorCode.MEDIA_NOT_READY,
     ErrorCode.FEATURE_DISABLED,
@@ -49,9 +63,10 @@ export class CustomerComplaintsController {
   )
   createComplaint(
     @Param() params: IdParamDto,
+    @IdempotencyKey() idempotencyKey: string,
     @Body() body: CreateComplaintDto,
   ): Promise<ComplaintResponseDto> {
-    return notImplemented('CAN-API-1', params, body);
+    return notImplemented('CAN-API-1', params, idempotencyKey, body);
   }
 
   @Get('complaints')

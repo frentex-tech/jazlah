@@ -7,25 +7,25 @@ import { trimText } from '@common/dto/trim-text';
 export class RejectComplaintDto {
   @ApiProperty({
     minLength: 3,
-    maxLength: 500,
+    maxLength: 1000,
     example: 'الصور ما توضح مشكلة في الطلب، تواصل معنا لو تحتاج مساعدة',
     description:
-      'The answer the customer sees (and is notified of), 3 to 500 characters; trimmed.',
+      'The answer the customer sees (and is notified of), 3 to 1000 characters; trimmed.',
   })
   @Transform(trimText)
   @IsString()
-  @Length(3, 500)
+  @Length(3, 1000)
   replyToCustomer!: string;
 
   @ApiPropertyOptional({
     minLength: 1,
-    maxLength: 500,
+    maxLength: 1000,
     example: 'الطلب سليم حسب المتجر',
-    description: 'An internal note, 1 to 500 characters; trimmed.',
+    description: 'An internal note, 1 to 1000 characters; trimmed.',
   })
   @Transform(trimText)
   @IsOptional()
   @IsString()
-  @Length(1, 500)
+  @Length(1, 1000)
   note?: string;
 }

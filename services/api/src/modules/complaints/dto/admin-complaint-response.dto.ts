@@ -5,7 +5,7 @@ import { COMPLAINT_STATUSES } from '../complaint-statuses.constants';
 import { ComplaintAssigneeResponseDto } from './complaint-assignee-response.dto';
 import { ComplaintCustomerResponseDto } from './complaint-customer-response.dto';
 import { ComplaintOrderResponseDto } from './complaint-order-response.dto';
-import { REFUND_DESTINATIONS } from '@modules/orders';
+import { REFUND_CHOICES } from '@modules/orders';
 
 /** A complaint as admins see it. */
 export class AdminComplaintResponseDto {
@@ -93,12 +93,12 @@ export class AdminComplaintResponseDto {
   refundHalalas!: number;
 
   @ApiProperty({
-    enum: REFUND_DESTINATIONS,
+    enum: REFUND_CHOICES,
     nullable: true,
     example: 'wallet',
     description: 'Where the refund went; null with no refund.',
   })
-  refundDestination!: (typeof REFUND_DESTINATIONS)[number] | null;
+  refundDestination!: (typeof REFUND_CHOICES)[number] | null;
 
   @ApiProperty({
     type: String,

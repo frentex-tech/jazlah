@@ -12,7 +12,7 @@ import { PageQueryDto } from '@common/dto/page-query.dto';
 import { trimText } from '@common/dto/trim-text';
 
 /** The audit log, filtered. */
-export class ListAuditLogsQueryDto extends PageQueryDto {
+export class ListAuditLogQueryDto extends PageQueryDto {
   @ApiPropertyOptional({
     format: 'uuid',
     example: '1b2c3d4e-0000-4000-8000-000000000001',
@@ -24,24 +24,15 @@ export class ListAuditLogsQueryDto extends PageQueryDto {
 
   @ApiPropertyOptional({
     minLength: 1,
-    maxLength: 60,
-    example: 'order',
-    description: 'Only this kind of thing, 1 to 60 characters.',
+    maxLength: 100,
+    example: 'orders.order.cancelled',
+    description: 'Only this action, 1 to 100 characters.',
   })
   @Transform(trimText)
   @IsOptional()
   @IsString()
-  @Length(1, 60)
-  entity?: string;
-
-  @ApiPropertyOptional({
-    format: 'uuid',
-    example: '7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b',
-    description: 'Only this thing (UUID).',
-  })
-  @IsOptional()
-  @IsUUID()
-  entityId?: string;
+  @Length(1, 100)
+  action?: string;
 
   @ApiPropertyOptional({
     format: 'date',
@@ -64,4 +55,17 @@ export class ListAuditLogsQueryDto extends PageQueryDto {
   @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'isCalendarDate' })
   @IsISO8601({ strict: true })
   to?: string;
+
+  @ApiPropertyOptional({
+    minLength: 1,
+    maxLength: 100,
+    example: 'JZ-2611',
+    description:
+      'Part of the entry number, the actor’s name or the entity’s label; 1 to 100 characters; trimmed.',
+  })
+  @Transform(trimText)
+  @IsOptional()
+  @IsString()
+  @Length(1, 100)
+  q?: string;
 }

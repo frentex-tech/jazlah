@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { RoleResponseDto } from './role-response.dto';
 
-/** One page of roles, newest first. */
+/** One page of roles, the owner role first, then newest first. */
 export class RolePageResponseDto {
   @ApiProperty({
     type: [RoleResponseDto],

@@ -25,6 +25,7 @@ class CustomerComplaintsApi {
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
+  /// * [idempotencyKey] - A UUID made once per attempt and sent again on a retry of it: the same key with the same body answers the first complaint. A different body gives IDEMPOTENCY_KEY_REUSED. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.
   /// * [createComplaintDto] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
@@ -37,6 +38,7 @@ class CustomerComplaintsApi {
   /// Throws [DioException] if API call or serialization fails
   Future<Response<ComplaintResponseDto>> customerCreateComplaint({ 
     required String id,
+    required String idempotencyKey,
     required CreateComplaintDto createComplaintDto,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
@@ -49,6 +51,7 @@ class CustomerComplaintsApi {
     final _options = Options(
       method: r'POST',
       headers: <String, dynamic>{
+        r'Idempotency-Key': idempotencyKey,
         ...?headers,
       },
       extra: <String, dynamic>{

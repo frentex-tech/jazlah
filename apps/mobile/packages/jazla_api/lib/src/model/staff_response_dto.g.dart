@@ -15,9 +15,8 @@ StaffResponseDto _$StaffResponseDtoFromJson(Map<String, dynamic> json) =>
           'name',
           'phone',
           'role',
-          'isActive',
           'lastSignInAt',
-          'createdAt',
+          'isActive',
         ],
       );
       final val = StaffResponseDto(
@@ -28,15 +27,11 @@ StaffResponseDto _$StaffResponseDtoFromJson(Map<String, dynamic> json) =>
           'role',
           (v) => StaffRoleResponseDto.fromJson(v as Map<String, dynamic>),
         ),
-        isActive: $checkedConvert('isActive', (v) => v as bool),
         lastSignInAt: $checkedConvert(
           'lastSignInAt',
           (v) => v == null ? null : DateTime.parse(v as String),
         ),
-        createdAt: $checkedConvert(
-          'createdAt',
-          (v) => DateTime.parse(v as String),
-        ),
+        isActive: $checkedConvert('isActive', (v) => v as bool),
       );
       return val;
     });
@@ -47,7 +42,6 @@ Map<String, dynamic> _$StaffResponseDtoToJson(StaffResponseDto instance) =>
       'name': instance.name,
       'phone': instance.phone,
       'role': instance.role.toJson(),
-      'isActive': instance.isActive,
       'lastSignInAt': instance.lastSignInAt?.toIso8601String(),
-      'createdAt': instance.createdAt.toIso8601String(),
+      'isActive': instance.isActive,
     };

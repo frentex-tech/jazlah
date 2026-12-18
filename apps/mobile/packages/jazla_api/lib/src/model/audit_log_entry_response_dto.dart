@@ -3,6 +3,8 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:jazla_api/src/model/audit_entity_response_dto.dart';
+import 'package:jazla_api/src/model/audit_actor_response_dto.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'audit_log_entry_response_dto.g.dart';
@@ -20,19 +22,17 @@ class AuditLogEntryResponseDto {
 
     required  this.id,
 
-    required  this.actorId,
+    required  this.number,
 
-    required  this.actorName,
+    required  this.actor,
 
     required  this.action,
 
     required  this.entity,
 
-    required  this.entityId,
+    required  this.ip,
 
-    required  this.metadata,
-
-    required  this.createdAt,
+    required  this.at,
   });
 
       /// The entry (UUID).
@@ -48,29 +48,29 @@ class AuditLogEntryResponseDto {
 
 
 
-      /// Who acted (UUID); null for the system.
+      /// Its number, for reference.
   @JsonKey(
     
-    name: r'actorId',
+    name: r'number',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final String number;
+
+
+
+      /// Who did it; null for the system (a job, a webhook).
+  @JsonKey(
+    
+    name: r'actor',
     required: true,
     includeIfNull: true,
   )
 
 
-  final Object? actorId;
-
-
-
-      /// Their name; null for the system or a user without one.
-  @JsonKey(
-    
-    name: r'actorName',
-    required: true,
-    includeIfNull: true,
-  )
-
-
-  final String? actorName;
+  final AuditActorResponseDto? actor;
 
 
 
@@ -87,7 +87,7 @@ class AuditLogEntryResponseDto {
 
 
 
-      /// The kind of thing acted on.
+      /// What it was done to.
   @JsonKey(
     
     name: r'entity',
@@ -96,46 +96,33 @@ class AuditLogEntryResponseDto {
   )
 
 
-  final String entity;
+  final AuditEntityResponseDto entity;
 
 
 
-      /// Which one (UUID).
+      /// The address the request came from; null for the system and for entries made before it was recorded.
   @JsonKey(
     
-    name: r'entityId',
+    name: r'ip',
     required: true,
-    includeIfNull: false,
+    includeIfNull: true,
   )
 
 
-  final String entityId;
-
-
-
-      /// Extra facts about the action, each value as text (`\"true\"`, `\"5000\"`).
-  @JsonKey(
-    
-    name: r'metadata',
-    required: true,
-    includeIfNull: false,
-  )
-
-
-  final Map<String, String> metadata;
+  final String? ip;
 
 
 
       /// When (UTC).
   @JsonKey(
     
-    name: r'createdAt',
+    name: r'at',
     required: true,
     includeIfNull: false,
   )
 
 
-  final DateTime createdAt;
+  final DateTime at;
 
 
 
@@ -144,24 +131,22 @@ class AuditLogEntryResponseDto {
     @override
     bool operator ==(Object other) => identical(this, other) || other is AuditLogEntryResponseDto &&
       other.id == id &&
-      other.actorId == actorId &&
-      other.actorName == actorName &&
+      other.number == number &&
+      other.actor == actor &&
       other.action == action &&
       other.entity == entity &&
-      other.entityId == entityId &&
-      other.metadata == metadata &&
-      other.createdAt == createdAt;
+      other.ip == ip &&
+      other.at == at;
 
     @override
     int get hashCode =>
         id.hashCode +
-        (actorId == null ? 0 : actorId.hashCode) +
-        (actorName == null ? 0 : actorName.hashCode) +
+        number.hashCode +
+        (actor == null ? 0 : actor.hashCode) +
         action.hashCode +
         entity.hashCode +
-        entityId.hashCode +
-        metadata.hashCode +
-        createdAt.hashCode;
+        (ip == null ? 0 : ip.hashCode) +
+        at.hashCode;
 
   factory AuditLogEntryResponseDto.fromJson(Map<String, dynamic> json) => _$AuditLogEntryResponseDtoFromJson(json);
 

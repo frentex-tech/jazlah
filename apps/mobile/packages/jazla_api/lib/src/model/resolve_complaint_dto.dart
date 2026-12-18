@@ -56,7 +56,7 @@ class ResolveComplaintDto {
 
 
 
-      /// The answer the customer sees (and is notified of), 3 to 500 characters; trimmed.
+      /// The answer the customer sees (and is notified of), 3 to 1000 characters; trimmed.
   @JsonKey(
     
     name: r'replyToCustomer',
@@ -69,7 +69,7 @@ class ResolveComplaintDto {
 
 
 
-      /// An internal note, 1 to 500 characters; trimmed.
+      /// An internal note, 1 to 1000 characters; trimmed.
   @JsonKey(
     
     name: r'note',

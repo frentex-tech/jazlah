@@ -15,8 +15,9 @@ import { ErrorCode } from '@common/errors/error-code.enum';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import { GetCurrentUserUseCase } from '../../application/get-current-user.use-case';
 import { LogoutAllUseCase } from '../../application/logout-all.use-case';
-import { PrincipalResponseDto } from '../dto/principal-response.dto';
 import { toPrincipalResponse } from '../to-principal-response';
+import { ADMIN_PERMISSIONS } from '@modules/staff';
+import { AdminMeResponseDto } from '../dto/admin-me-response.dto';
 
 /** The session endpoints of an admin: who is signed in, and signing out everywhere. */
 @ApiTags(API_TAGS.adminAccount.name)
@@ -33,14 +34,15 @@ export class AdminAuthController {
     operationId: 'adminGetMe',
     summary: 'Who is signed in',
     description:
-      'Admin dashboard, at start-up and in the account menu: the signed-in user of this session, with the phone number masked. `organisationId` is null for admins.\n\n' +
+      'Admin dashboard, at start-up and in the account menu: the signed-in user of this session, with the phone number masked, whether they are an owner, and the areas they may open (`permissions`: hide the rest). `organisationId` is null for admins.\n\n' +
       'Errors:\n' +
       '- UNAUTHORIZED (401): also when the user no longer exists; go to the sign-in screen.\n' +
       '- ACCOUNT_DISABLED (403): the account is disabled; show the support message.',
   })
   @ApiOkResponse({
-    type: PrincipalResponseDto,
-    description: 'The signed-in user of this session.',
+    type: AdminMeResponseDto,
+    description:
+      'The signed-in user of this session, with the areas they may open.',
   })
   @ApiErrorResponses(
     ErrorCode.ACCOUNT_DISABLED,
@@ -49,8 +51,13 @@ export class AdminAuthController {
   )
   async me(
     @CurrentUser() user: AuthenticatedUser,
-  ): Promise<PrincipalResponseDto> {
-    return toPrincipalResponse(await this.getCurrentUser.execute(user));
+  ): Promise<AdminMeResponseDto> {
+    return {
+      ...toPrincipalResponse(await this.getCurrentUser.execute(user)),
+      // shortcut: every admin is an owner until ADM-API-1 adds staff roles.
+      isOwner: true,
+      permissions: [...ADMIN_PERMISSIONS],
+    };
   }
 
   @Post('auth/logout-all')

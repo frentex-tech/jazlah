@@ -8,10 +8,10 @@ part of 'create_staff_dto.dart';
 
 CreateStaffDto _$CreateStaffDtoFromJson(Map<String, dynamic> json) =>
     $checkedCreate('CreateStaffDto', json, ($checkedConvert) {
-      $checkKeys(json, requiredKeys: const ['phone', 'name', 'roleId']);
+      $checkKeys(json, requiredKeys: const ['name', 'phone', 'roleId']);
       final val = CreateStaffDto(
-        phone: $checkedConvert('phone', (v) => v as String),
         name: $checkedConvert('name', (v) => v as String),
+        phone: $checkedConvert('phone', (v) => v as String),
         roleId: $checkedConvert('roleId', (v) => v as String),
       );
       return val;
@@ -19,7 +19,7 @@ CreateStaffDto _$CreateStaffDtoFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$CreateStaffDtoToJson(CreateStaffDto instance) =>
     <String, dynamic>{
-      'phone': instance.phone,
       'name': instance.name,
+      'phone': instance.phone,
       'roleId': instance.roleId,
     };

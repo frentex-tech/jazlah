@@ -320,7 +320,7 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     ar: 'انتهت مدة تقديم الشكوى لهالطلب، تواصل مع خدمة العملاء',
     en: 'The time to send a complaint about this order has passed.',
   },
-  [ErrorCode.COMPLAINT_ALREADY_CLOSED]: {
+  [ErrorCode.COMPLAINT_NOT_OPEN]: {
     ar: 'الشكوى تم إغلاقها من قبل، حدّث الصفحة',
     en: 'This complaint has already been closed.',
   },
@@ -332,9 +332,9 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     ar: 'هالرقم مسجّل كموظف من قبل',
     en: 'This mobile number is already a staff member.',
   },
-  [ErrorCode.ROLE_IN_USE]: {
-    ar: 'فيه موظفين على هالدور، غيّر أدوارهم أول',
-    en: 'Staff still hold this role.',
+  [ErrorCode.STAFF_SELF_CHANGE]: {
+    ar: 'ما تقدر توقف حسابك بنفسك',
+    en: 'You cannot deactivate your own account.',
   },
   [ErrorCode.ROLE_LOCKED]: {
     ar: 'ما تقدر تعدّل دور المالك أو تشيل آخر مالك',

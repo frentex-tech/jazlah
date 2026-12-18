@@ -236,7 +236,9 @@ Map<String, Object?> clientSettingsJson({bool paused = false}) => {
     'campaigns': false,
     'staffRoles': false,
     'vendorStories': false,
+    'cancellation': false,
   },
+  'support': {'whatsapp': null, 'phone': null},
 };
 
 /// openapi: PaymentMethodListResponseDto.
@@ -329,6 +331,9 @@ Map<String, Object?> orderJson(
   'refunds': <Object>[],
   'history': history,
   'allowedTransitions': <Object>[],
+  'canCancel': false,
+  'canComplain': false,
+  'courier': null,
 };
 
 /// openapi: PaymentResponseDto with a redirect next action.

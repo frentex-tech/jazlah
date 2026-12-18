@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { LocalizedTextResponseDto } from '@common/dto/localized-text-response.dto';
 
 /** The role a staff member holds. */
 export class StaffRoleResponseDto {
@@ -9,9 +10,9 @@ export class StaffRoleResponseDto {
   })
   id!: string;
 
-  @ApiProperty({ example: 'خدمة العملاء', description: 'Its name.' })
-  name!: string;
-
-  @ApiProperty({ example: false, description: 'The owner role.' })
-  isOwner!: boolean;
+  @ApiProperty({
+    type: LocalizedTextResponseDto,
+    description: 'Its name in both languages.',
+  })
+  name!: LocalizedTextResponseDto;
 }

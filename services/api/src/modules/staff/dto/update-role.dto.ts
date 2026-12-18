@@ -1,37 +1,33 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { Transform } from 'class-transformer';
+import { Type } from 'class-transformer';
 import {
   ArrayMinSize,
   ArrayUnique,
   IsArray,
   IsIn,
   IsOptional,
-  IsString,
-  Length,
+  ValidateNested,
 } from 'class-validator';
 import { ADMIN_PERMISSIONS } from '../admin-permissions.constants';
-import { trimText } from '@common/dto/trim-text';
+import { LocalizedNameDto } from '@common/dto/localized-name.dto';
 
-/** Changes to a role; the keys not sent stay. Applies to its staff from their next request. */
+/** Changes to a role; the keys not sent stay. Applies to its staff from their next request. The owner role: ROLE_LOCKED. */
 export class UpdateRoleDto {
   @ApiPropertyOptional({
-    minLength: 2,
-    maxLength: 60,
-    example: 'خدمة العملاء',
-    description: 'Its name, 2 to 60 characters; trimmed.',
+    type: LocalizedNameDto,
+    description: 'Its name in both languages.',
   })
-  @Transform(trimText)
+  @Type(() => LocalizedNameDto)
   @IsOptional()
-  @IsString()
-  @Length(2, 60)
-  name?: string;
+  @ValidateNested()
+  name?: LocalizedNameDto;
 
   @ApiPropertyOptional({
     enum: ADMIN_PERMISSIONS,
-    enumName: 'AdminPermission',
+    enumName: 'AdminArea',
     isArray: true,
-    example: ['orders.view'],
-    description: 'What it allows; at least one, no repeats.',
+    example: ['orders', 'customers'],
+    description: 'The areas it allows; at least one, no repeats.',
   })
   @IsOptional()
   @IsArray()

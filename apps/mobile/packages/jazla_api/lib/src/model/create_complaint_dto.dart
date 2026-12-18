@@ -18,9 +18,9 @@ class CreateComplaintDto {
   /// Returns a new [CreateComplaintDto] instance.
   CreateComplaintDto({
 
-    required  this.reason,
+    required  this.type,
 
-    required  this.text,
+    required  this.description,
 
     required  this.mediaIds,
   });
@@ -28,31 +28,31 @@ class CreateComplaintDto {
       /// What it is about.
   @JsonKey(
     
-    name: r'reason',
+    name: r'type',
     required: true,
     includeIfNull: false,
-  unknownEnumValue: CreateComplaintDtoReasonEnum.unknownDefaultOpenApi,
+  unknownEnumValue: CreateComplaintDtoTypeEnum.unknownDefaultOpenApi,
   )
 
 
-  final CreateComplaintDtoReasonEnum reason;
+  final CreateComplaintDtoTypeEnum type;
 
 
 
       /// What happened, 10 to 1000 characters; trimmed.
   @JsonKey(
     
-    name: r'text',
+    name: r'description',
     required: true,
     includeIfNull: false,
   )
 
 
-  final String text;
+  final String description;
 
 
 
-      /// Up to 5 confirmed photos (upload purpose `complaints.photo`); may be empty.
+      /// Up to 5 confirmed photos (upload purpose `complaint.photo`); may be empty.
   @JsonKey(
     
     name: r'mediaIds',
@@ -69,14 +69,14 @@ class CreateComplaintDto {
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is CreateComplaintDto &&
-      other.reason == reason &&
-      other.text == text &&
+      other.type == type &&
+      other.description == description &&
       other.mediaIds == mediaIds;
 
     @override
     int get hashCode =>
-        reason.hashCode +
-        text.hashCode +
+        type.hashCode +
+        description.hashCode +
         mediaIds.hashCode;
 
   factory CreateComplaintDto.fromJson(Map<String, dynamic> json) => _$CreateComplaintDtoFromJson(json);
@@ -91,19 +91,16 @@ class CreateComplaintDto {
 }
 
 /// What it is about.
-enum CreateComplaintDtoReasonEnum {
+enum CreateComplaintDtoTypeEnum {
     /// What it is about.
-@JsonValue(r'quality')
-quality(r'quality'),
+@JsonValue(r'product_quality')
+productQuality(r'product_quality'),
     /// What it is about.
-@JsonValue(r'missing')
-missing(r'missing'),
+@JsonValue(r'missing_items')
+missingItems(r'missing_items'),
     /// What it is about.
-@JsonValue(r'wrong')
-wrong(r'wrong'),
-    /// What it is about.
-@JsonValue(r'late')
-late_(r'late'),
+@JsonValue(r'late_delivery')
+lateDelivery(r'late_delivery'),
     /// What it is about.
 @JsonValue(r'other')
 other(r'other'),
@@ -111,7 +108,7 @@ other(r'other'),
 @JsonValue(r'unknown_default_open_api')
 unknownDefaultOpenApi(r'unknown_default_open_api');
 
-const CreateComplaintDtoReasonEnum(this.value);
+const CreateComplaintDtoTypeEnum(this.value);
 
 final String value;
 

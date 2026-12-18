@@ -9,19 +9,17 @@ part of 'staff_role_response_dto.dart';
 StaffRoleResponseDto _$StaffRoleResponseDtoFromJson(
   Map<String, dynamic> json,
 ) => $checkedCreate('StaffRoleResponseDto', json, ($checkedConvert) {
-  $checkKeys(json, requiredKeys: const ['id', 'name', 'isOwner']);
+  $checkKeys(json, requiredKeys: const ['id', 'name']);
   final val = StaffRoleResponseDto(
     id: $checkedConvert('id', (v) => v as String),
-    name: $checkedConvert('name', (v) => v as String),
-    isOwner: $checkedConvert('isOwner', (v) => v as bool),
+    name: $checkedConvert(
+      'name',
+      (v) => LocalizedTextResponseDto.fromJson(v as Map<String, dynamic>),
+    ),
   );
   return val;
 });
 
 Map<String, dynamic> _$StaffRoleResponseDtoToJson(
   StaffRoleResponseDto instance,
-) => <String, dynamic>{
-  'id': instance.id,
-  'name': instance.name,
-  'isOwner': instance.isOwner,
-};
+) => <String, dynamic>{'id': instance.id, 'name': instance.name.toJson()};

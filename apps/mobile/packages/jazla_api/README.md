@@ -71,7 +71,8 @@ Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
 [*AdminAccountApi*](doc/AdminAccountApi.md) | [**adminGetMe**](doc/AdminAccountApi.md#admingetme) | **GET** /v1/admin/me | Who is signed in
 [*AdminAccountApi*](doc/AdminAccountApi.md) | [**adminLogoutAll**](doc/AdminAccountApi.md#adminlogoutall) | **POST** /v1/admin/auth/logout-all | Sign out of every admin session of this user
-[*AdminAuditLogApi*](doc/AdminAuditLogApi.md) | [**adminListAuditLogs**](doc/AdminAuditLogApi.md#adminlistauditlogs) | **GET** /v1/admin/audit-logs | The audit log
+[*AdminAuditLogApi*](doc/AdminAuditLogApi.md) | [**adminGetAuditLogEntry**](doc/AdminAuditLogApi.md#admingetauditlogentry) | **GET** /v1/admin/audit-log/{id} | An audit log entry
+[*AdminAuditLogApi*](doc/AdminAuditLogApi.md) | [**adminListAuditLog**](doc/AdminAuditLogApi.md#adminlistauditlog) | **GET** /v1/admin/audit-log | The audit log
 [*AdminCampaignsApi*](doc/AdminCampaignsApi.md) | [**adminCancelCampaign**](doc/AdminCampaignsApi.md#admincancelcampaign) | **POST** /v1/admin/campaigns/{id}/cancel | Cancel a scheduled campaign
 [*AdminCampaignsApi*](doc/AdminCampaignsApi.md) | [**adminCreateCampaign**](doc/AdminCampaignsApi.md#admincreatecampaign) | **POST** /v1/admin/campaigns | Send or schedule a campaign
 [*AdminCampaignsApi*](doc/AdminCampaignsApi.md) | [**adminGetCampaign**](doc/AdminCampaignsApi.md#admingetcampaign) | **GET** /v1/admin/campaigns/{id} | A campaign
@@ -148,8 +149,6 @@ Class | Method | HTTP request | Description
 [*AdminProductsApi*](doc/AdminProductsApi.md) | [**adminUpdatePlatformProductContent**](doc/AdminProductsApi.md#adminupdateplatformproductcontent) | **PUT** /v1/admin/products/{id} | Replace a JAZLA product’s content
 [*AdminStaffApi*](doc/AdminStaffApi.md) | [**adminCreateRole**](doc/AdminStaffApi.md#admincreaterole) | **POST** /v1/admin/roles | Add a role
 [*AdminStaffApi*](doc/AdminStaffApi.md) | [**adminCreateStaff**](doc/AdminStaffApi.md#admincreatestaff) | **POST** /v1/admin/staff | Add a staff member
-[*AdminStaffApi*](doc/AdminStaffApi.md) | [**adminDeleteRole**](doc/AdminStaffApi.md#admindeleterole) | **DELETE** /v1/admin/roles/{id} | Delete a role
-[*AdminStaffApi*](doc/AdminStaffApi.md) | [**adminGetStaff**](doc/AdminStaffApi.md#admingetstaff) | **GET** /v1/admin/staff/{id} | A staff member
 [*AdminStaffApi*](doc/AdminStaffApi.md) | [**adminListRoles**](doc/AdminStaffApi.md#adminlistroles) | **GET** /v1/admin/roles | Roles
 [*AdminStaffApi*](doc/AdminStaffApi.md) | [**adminListStaff**](doc/AdminStaffApi.md#adminliststaff) | **GET** /v1/admin/staff | Staff
 [*AdminStaffApi*](doc/AdminStaffApi.md) | [**adminUpdateRole**](doc/AdminStaffApi.md#adminupdaterole) | **PATCH** /v1/admin/roles/{id} | Change a role
@@ -208,6 +207,7 @@ Class | Method | HTTP request | Description
 [*CustomerNotificationsApi*](doc/CustomerNotificationsApi.md) | [**customerUnreadNotificationCount**](doc/CustomerNotificationsApi.md#customerunreadnotificationcount) | **GET** /v1/customer/notifications/unread-count | Count my unread notifications
 [*CustomerNotificationsApi*](doc/CustomerNotificationsApi.md) | [**customerUnregisterDevice**](doc/CustomerNotificationsApi.md#customerunregisterdevice) | **DELETE** /v1/customer/devices/{deviceId} | Remove my push device
 [*CustomerOrdersApi*](doc/CustomerOrdersApi.md) | [**customerCancelOrder**](doc/CustomerOrdersApi.md#customercancelorder) | **POST** /v1/customer/orders/{id}/cancel | Cancel my order
+[*CustomerOrdersApi*](doc/CustomerOrdersApi.md) | [**customerGetCancellationQuote**](doc/CustomerOrdersApi.md#customergetcancellationquote) | **GET** /v1/customer/orders/{id}/cancellation-quote | What cancelling my order gives back
 [*CustomerOrdersApi*](doc/CustomerOrdersApi.md) | [**customerGetOrder**](doc/CustomerOrdersApi.md#customergetorder) | **GET** /v1/customer/orders/{id} | One of my orders
 [*CustomerOrdersApi*](doc/CustomerOrdersApi.md) | [**customerListOrders**](doc/CustomerOrdersApi.md#customerlistorders) | **GET** /v1/customer/orders | My orders
 [*CustomerProfileApi*](doc/CustomerProfileApi.md) | [**customerSetMarketingConsent**](doc/CustomerProfileApi.md#customersetmarketingconsent) | **PUT** /v1/customer/profile/marketing-consent | Grant or withdraw my marketing consent
@@ -275,6 +275,7 @@ Class | Method | HTTP request | Description
 
  - [AddCartItemDto](doc/AddCartItemDto.md)
  - [AdjustWalletDto](doc/AdjustWalletDto.md)
+ - [AdminArea](doc/AdminArea.md)
  - [AdminCancelOrderDto](doc/AdminCancelOrderDto.md)
  - [AdminComplaintPageResponseDto](doc/AdminComplaintPageResponseDto.md)
  - [AdminComplaintResponseDto](doc/AdminComplaintResponseDto.md)
@@ -283,12 +284,16 @@ Class | Method | HTTP request | Description
  - [AdminCustomerSummaryResponseDto](doc/AdminCustomerSummaryResponseDto.md)
  - [AdminDashboardKpisResponseDto](doc/AdminDashboardKpisResponseDto.md)
  - [AdminDashboardOverviewResponseDto](doc/AdminDashboardOverviewResponseDto.md)
- - [AdminPermission](doc/AdminPermission.md)
+ - [AdminMeResponseDto](doc/AdminMeResponseDto.md)
  - [AdminVendorPageResponseDto](doc/AdminVendorPageResponseDto.md)
  - [AdminVendorResponseDto](doc/AdminVendorResponseDto.md)
  - [ApplyCouponDto](doc/ApplyCouponDto.md)
  - [AssignComplaintDto](doc/AssignComplaintDto.md)
  - [AssignShipmentDto](doc/AssignShipmentDto.md)
+ - [AuditActorResponseDto](doc/AuditActorResponseDto.md)
+ - [AuditChangeResponseDto](doc/AuditChangeResponseDto.md)
+ - [AuditEntityResponseDto](doc/AuditEntityResponseDto.md)
+ - [AuditLogEntryDetailResponseDto](doc/AuditLogEntryDetailResponseDto.md)
  - [AuditLogEntryResponseDto](doc/AuditLogEntryResponseDto.md)
  - [AuditLogPageResponseDto](doc/AuditLogPageResponseDto.md)
  - [AuthTokensResponseDto](doc/AuthTokensResponseDto.md)
@@ -298,6 +303,7 @@ Class | Method | HTTP request | Description
  - [CampaignSegmentDto](doc/CampaignSegmentDto.md)
  - [CampaignSegmentResponseDto](doc/CampaignSegmentResponseDto.md)
  - [CancelOrderDto](doc/CancelOrderDto.md)
+ - [CancellationQuoteResponseDto](doc/CancellationQuoteResponseDto.md)
  - [CartCouponResponseDto](doc/CartCouponResponseDto.md)
  - [CartFulfilmentResponseDto](doc/CartFulfilmentResponseDto.md)
  - [CartIssueResponseDto](doc/CartIssueResponseDto.md)
@@ -390,6 +396,7 @@ Class | Method | HTTP request | Description
  - [OrderAddressResponseDto](doc/OrderAddressResponseDto.md)
  - [OrderBoardColumnResponseDto](doc/OrderBoardColumnResponseDto.md)
  - [OrderBoardResponseDto](doc/OrderBoardResponseDto.md)
+ - [OrderCourierResponseDto](doc/OrderCourierResponseDto.md)
  - [OrderCustomerResponseDto](doc/OrderCustomerResponseDto.md)
  - [OrderExportResponseDto](doc/OrderExportResponseDto.md)
  - [OrderHistoryEntryResponseDto](doc/OrderHistoryEntryResponseDto.md)
@@ -485,6 +492,7 @@ Class | Method | HTTP request | Description
  - [StoryResponseDto](doc/StoryResponseDto.md)
  - [StoryVendorResponseDto](doc/StoryVendorResponseDto.md)
  - [SubmitVendorApplicationDto](doc/SubmitVendorApplicationDto.md)
+ - [SupportContactsResponseDto](doc/SupportContactsResponseDto.md)
  - [TimeWindowDto](doc/TimeWindowDto.md)
  - [TransitionOrderDto](doc/TransitionOrderDto.md)
  - [UnreadCountDto](doc/UnreadCountDto.md)

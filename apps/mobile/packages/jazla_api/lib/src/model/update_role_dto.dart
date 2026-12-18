@@ -3,7 +3,8 @@
 //
 
 // ignore_for_file: unused_element
-import 'package:jazla_api/src/model/admin_permission.dart';
+import 'package:jazla_api/src/model/localized_name_dto.dart';
+import 'package:jazla_api/src/model/admin_area.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'update_role_dto.g.dart';
@@ -24,7 +25,7 @@ class UpdateRoleDto {
      this.permissions,
   });
 
-      /// Its name, 2 to 60 characters; trimmed.
+      /// Its name in both languages.
   @JsonKey(
     
     name: r'name',
@@ -33,11 +34,11 @@ class UpdateRoleDto {
   )
 
 
-  final String? name;
+  final LocalizedNameDto? name;
 
 
 
-      /// What it allows; at least one, no repeats.
+      /// The areas it allows; at least one, no repeats.
   @JsonKey(
     
     name: r'permissions',
@@ -46,7 +47,7 @@ class UpdateRoleDto {
   )
 
 
-  final List<AdminPermission>? permissions;
+  final List<AdminArea>? permissions;
 
 
 

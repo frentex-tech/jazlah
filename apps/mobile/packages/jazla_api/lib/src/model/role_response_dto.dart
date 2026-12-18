@@ -3,7 +3,8 @@
 //
 
 // ignore_for_file: unused_element
-import 'package:jazla_api/src/model/admin_permission.dart';
+import 'package:jazla_api/src/model/admin_area.dart';
+import 'package:jazla_api/src/model/localized_text_response_dto.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'role_response_dto.g.dart';
@@ -23,13 +24,11 @@ class RoleResponseDto {
 
     required  this.name,
 
-    required  this.permissions,
-
     required  this.isOwner,
 
-    required  this.staffCount,
+    required  this.permissions,
 
-    required  this.createdAt,
+    required  this.staffCount,
   });
 
       /// The role (UUID).
@@ -45,7 +44,7 @@ class RoleResponseDto {
 
 
 
-      /// Its name.
+      /// Its name in both languages.
   @JsonKey(
     
     name: r'name',
@@ -54,24 +53,11 @@ class RoleResponseDto {
   )
 
 
-  final String name;
+  final LocalizedTextResponseDto name;
 
 
 
-      /// What it allows.
-  @JsonKey(
-    
-    name: r'permissions',
-    required: true,
-    includeIfNull: false,
-  )
-
-
-  final List<AdminPermission> permissions;
-
-
-
-      /// The owner role: every permission, cannot be changed or deleted (ROLE_LOCKED).
+      /// The owner role: every area; cannot be changed (ROLE_LOCKED).
   @JsonKey(
     
     name: r'isOwner',
@@ -81,6 +67,19 @@ class RoleResponseDto {
 
 
   final bool isOwner;
+
+
+
+      /// The areas it allows.
+  @JsonKey(
+    
+    name: r'permissions',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final List<AdminArea> permissions;
 
 
 
@@ -97,38 +96,23 @@ class RoleResponseDto {
 
 
 
-      /// When it was made (UTC).
-  @JsonKey(
-    
-    name: r'createdAt',
-    required: true,
-    includeIfNull: false,
-  )
-
-
-  final DateTime createdAt;
-
-
-
 
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is RoleResponseDto &&
       other.id == id &&
       other.name == name &&
-      other.permissions == permissions &&
       other.isOwner == isOwner &&
-      other.staffCount == staffCount &&
-      other.createdAt == createdAt;
+      other.permissions == permissions &&
+      other.staffCount == staffCount;
 
     @override
     int get hashCode =>
         id.hashCode +
         name.hashCode +
-        permissions.hashCode +
         isOwner.hashCode +
-        staffCount.hashCode +
-        createdAt.hashCode;
+        permissions.hashCode +
+        staffCount.hashCode;
 
   factory RoleResponseDto.fromJson(Map<String, dynamic> json) => _$RoleResponseDtoFromJson(json);
 

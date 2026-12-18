@@ -16,11 +16,11 @@ ComplaintResponseDto _$ComplaintResponseDtoFromJson(
       'number',
       'orderId',
       'orderNumber',
-      'reason',
-      'text',
+      'type',
+      'description',
       'photoUrls',
       'status',
-      'replyToCustomer',
+      'adminReply',
       'refundHalalas',
       'refundDestination',
       'createdAt',
@@ -32,15 +32,15 @@ ComplaintResponseDto _$ComplaintResponseDtoFromJson(
     number: $checkedConvert('number', (v) => v as String),
     orderId: $checkedConvert('orderId', (v) => v as String),
     orderNumber: $checkedConvert('orderNumber', (v) => v as String),
-    reason: $checkedConvert(
-      'reason',
+    type: $checkedConvert(
+      'type',
       (v) => $enumDecode(
-        _$ComplaintResponseDtoReasonEnumEnumMap,
+        _$ComplaintResponseDtoTypeEnumEnumMap,
         v,
-        unknownValue: ComplaintResponseDtoReasonEnum.unknownDefaultOpenApi,
+        unknownValue: ComplaintResponseDtoTypeEnum.unknownDefaultOpenApi,
       ),
     ),
-    text: $checkedConvert('text', (v) => v as String),
+    description: $checkedConvert('description', (v) => v as String),
     photoUrls: $checkedConvert(
       'photoUrls',
       (v) => (v as List<dynamic>).map((e) => e as String).toList(),
@@ -53,7 +53,7 @@ ComplaintResponseDto _$ComplaintResponseDtoFromJson(
         unknownValue: ComplaintResponseDtoStatusEnum.unknownDefaultOpenApi,
       ),
     ),
-    replyToCustomer: $checkedConvert('replyToCustomer', (v) => v as String?),
+    adminReply: $checkedConvert('adminReply', (v) => v as String?),
     refundHalalas: $checkedConvert('refundHalalas', (v) => (v as num).toInt()),
     refundDestination: $checkedConvert(
       'refundDestination',
@@ -80,11 +80,11 @@ Map<String, dynamic> _$ComplaintResponseDtoToJson(
   'number': instance.number,
   'orderId': instance.orderId,
   'orderNumber': instance.orderNumber,
-  'reason': _$ComplaintResponseDtoReasonEnumEnumMap[instance.reason]!,
-  'text': instance.text,
+  'type': _$ComplaintResponseDtoTypeEnumEnumMap[instance.type]!,
+  'description': instance.description,
   'photoUrls': instance.photoUrls,
   'status': _$ComplaintResponseDtoStatusEnumEnumMap[instance.status]!,
-  'replyToCustomer': instance.replyToCustomer,
+  'adminReply': instance.adminReply,
   'refundHalalas': instance.refundHalalas,
   'refundDestination':
       _$ComplaintResponseDtoRefundDestinationEnumEnumMap[instance
@@ -93,18 +93,18 @@ Map<String, dynamic> _$ComplaintResponseDtoToJson(
   'resolvedAt': instance.resolvedAt?.toIso8601String(),
 };
 
-const _$ComplaintResponseDtoReasonEnumEnumMap = {
-  ComplaintResponseDtoReasonEnum.quality: 'quality',
-  ComplaintResponseDtoReasonEnum.missing: 'missing',
-  ComplaintResponseDtoReasonEnum.wrong: 'wrong',
-  ComplaintResponseDtoReasonEnum.late_: 'late',
-  ComplaintResponseDtoReasonEnum.other: 'other',
-  ComplaintResponseDtoReasonEnum.unknownDefaultOpenApi:
+const _$ComplaintResponseDtoTypeEnumEnumMap = {
+  ComplaintResponseDtoTypeEnum.productQuality: 'product_quality',
+  ComplaintResponseDtoTypeEnum.missingItems: 'missing_items',
+  ComplaintResponseDtoTypeEnum.lateDelivery: 'late_delivery',
+  ComplaintResponseDtoTypeEnum.other: 'other',
+  ComplaintResponseDtoTypeEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
 };
 
 const _$ComplaintResponseDtoStatusEnumEnumMap = {
-  ComplaintResponseDtoStatusEnum.pending: 'pending',
+  ComplaintResponseDtoStatusEnum.open: 'open',
+  ComplaintResponseDtoStatusEnum.inReview: 'in_review',
   ComplaintResponseDtoStatusEnum.resolved: 'resolved',
   ComplaintResponseDtoStatusEnum.rejected: 'rejected',
   ComplaintResponseDtoStatusEnum.unknownDefaultOpenApi:

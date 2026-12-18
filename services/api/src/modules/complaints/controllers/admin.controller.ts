@@ -92,7 +92,7 @@ export class AdminComplaintsController {
     operationId: 'adminResolveComplaint',
     summary: 'Resolve a complaint',
     description:
-      'Admin dashboard: resolves with the reply (the customer is notified) and an optional refund, to the card or the wallet. Audited. COMPLAINT_ALREADY_CLOSED once resolved or rejected; REFUND_EXCEEDS_PAID above what can still be refunded. Until CAN-API-1 lands: NOT_IMPLEMENTED.',
+      'Admin dashboard: resolves with the reply (the customer is notified) and an optional refund, to the card or the wallet. Audited. COMPLAINT_NOT_OPEN once resolved or rejected; REFUND_EXCEEDS_PAID above what can still be refunded. Until CAN-API-1 lands: NOT_IMPLEMENTED.',
   })
   @ApiOkResponse({
     type: AdminComplaintResponseDto,
@@ -101,7 +101,7 @@ export class AdminComplaintsController {
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
-    ErrorCode.COMPLAINT_ALREADY_CLOSED,
+    ErrorCode.COMPLAINT_NOT_OPEN,
     ErrorCode.REFUND_EXCEEDS_PAID,
     ErrorCode.TRANSACTION_CONFLICT,
     ErrorCode.NOT_IMPLEMENTED,
@@ -122,7 +122,7 @@ export class AdminComplaintsController {
     operationId: 'adminRejectComplaint',
     summary: 'Reject a complaint',
     description:
-      'Admin dashboard: rejects with the reply (the customer is notified). Audited. COMPLAINT_ALREADY_CLOSED once resolved or rejected. Until CAN-API-1 lands: NOT_IMPLEMENTED.',
+      'Admin dashboard: rejects with the reply (the customer is notified). Audited. COMPLAINT_NOT_OPEN once resolved or rejected. Until CAN-API-1 lands: NOT_IMPLEMENTED.',
   })
   @ApiOkResponse({
     type: AdminComplaintResponseDto,
@@ -131,7 +131,7 @@ export class AdminComplaintsController {
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
-    ErrorCode.COMPLAINT_ALREADY_CLOSED,
+    ErrorCode.COMPLAINT_NOT_OPEN,
     ErrorCode.TRANSACTION_CONFLICT,
     ErrorCode.NOT_IMPLEMENTED,
     ErrorCode.SERVICE_UNAVAILABLE,

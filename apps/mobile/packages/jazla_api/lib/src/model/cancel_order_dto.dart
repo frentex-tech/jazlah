@@ -20,23 +20,39 @@ class CancelOrderDto {
 
     required  this.reason,
 
+     this.note,
+
     required  this.refundTo,
   });
 
-      /// Why, 3 to 500 characters; trimmed. Kept on the order and shown to the store.
+      /// Why.
   @JsonKey(
     
     name: r'reason',
     required: true,
     includeIfNull: false,
+  unknownEnumValue: CancelOrderDtoReasonEnum.unknownDefaultOpenApi,
   )
 
 
-  final String reason;
+  final CancelOrderDtoReasonEnum reason;
 
 
 
-      /// Where the money goes: `card` (back to the card that paid; cash on delivery and wallet payments go to the wallet) or `wallet`.
+      /// More words, 1 to 500 characters; trimmed. Kept on the order.
+  @JsonKey(
+    
+    name: r'note',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? note;
+
+
+
+      /// Where the money goes: `card` (back to the card that paid; only when the quote’s `originalAllowed` is true) or `wallet`.
   @JsonKey(
     
     name: r'refundTo',
@@ -55,11 +71,13 @@ class CancelOrderDto {
     @override
     bool operator ==(Object other) => identical(this, other) || other is CancelOrderDto &&
       other.reason == reason &&
+      other.note == note &&
       other.refundTo == refundTo;
 
     @override
     int get hashCode =>
         reason.hashCode +
+        note.hashCode +
         refundTo.hashCode;
 
   factory CancelOrderDto.fromJson(Map<String, dynamic> json) => _$CancelOrderDtoFromJson(json);
@@ -73,15 +91,45 @@ class CancelOrderDto {
 
 }
 
-/// Where the money goes: `card` (back to the card that paid; cash on delivery and wallet payments go to the wallet) or `wallet`.
+/// Why.
+enum CancelOrderDtoReasonEnum {
+    /// Why.
+@JsonValue(r'changed_mind')
+changedMind(r'changed_mind'),
+    /// Why.
+@JsonValue(r'change_address_or_time')
+changeAddressOrTime(r'change_address_or_time'),
+    /// Why.
+@JsonValue(r'better_price')
+betterPrice(r'better_price'),
+    /// Why.
+@JsonValue(r'preparation_delay')
+preparationDelay(r'preparation_delay'),
+    /// Why.
+@JsonValue(r'other')
+other(r'other'),
+    /// Why.
+@JsonValue(r'unknown_default_open_api')
+unknownDefaultOpenApi(r'unknown_default_open_api');
+
+const CancelOrderDtoReasonEnum(this.value);
+
+final String value;
+
+@override
+String toString() => value;
+}
+
+
+/// Where the money goes: `card` (back to the card that paid; only when the quote’s `originalAllowed` is true) or `wallet`.
 enum CancelOrderDtoRefundToEnum {
-    /// Where the money goes: `card` (back to the card that paid; cash on delivery and wallet payments go to the wallet) or `wallet`.
+    /// Where the money goes: `card` (back to the card that paid; only when the quote’s `originalAllowed` is true) or `wallet`.
 @JsonValue(r'card')
 card(r'card'),
-    /// Where the money goes: `card` (back to the card that paid; cash on delivery and wallet payments go to the wallet) or `wallet`.
+    /// Where the money goes: `card` (back to the card that paid; only when the quote’s `originalAllowed` is true) or `wallet`.
 @JsonValue(r'wallet')
 wallet(r'wallet'),
-    /// Where the money goes: `card` (back to the card that paid; cash on delivery and wallet payments go to the wallet) or `wallet`.
+    /// Where the money goes: `card` (back to the card that paid; only when the quote’s `originalAllowed` is true) or `wallet`.
 @JsonValue(r'unknown_default_open_api')
 unknownDefaultOpenApi(r'unknown_default_open_api');
 

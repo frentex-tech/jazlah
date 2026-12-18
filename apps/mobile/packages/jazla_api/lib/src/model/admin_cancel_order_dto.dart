@@ -25,7 +25,7 @@ class AdminCancelOrderDto {
      this.refundHalalas,
   });
 
-      /// Why, 3 to 500 characters; trimmed. Kept on the order and shown to the store.
+      /// Why, 3 to 500 characters; trimmed. Kept on the order and in the audit log.
   @JsonKey(
     
     name: r'reason',
@@ -38,7 +38,7 @@ class AdminCancelOrderDto {
 
 
 
-      /// Where the money goes: `card` (back to the card that paid; cash on delivery and wallet payments go to the wallet) or `wallet`.
+      /// Where the money goes: `card` (back to the card that paid; otherwise the wallet) or `wallet`.
   @JsonKey(
     
     name: r'refundTo',
@@ -52,7 +52,7 @@ class AdminCancelOrderDto {
 
 
 
-      /// How much to refund, in halalas, 0 to what was paid; left out: everything paid. More than paid: REFUND_EXCEEDS_PAID.
+      /// How much to refund, in halalas, 0 to what can still be refunded; left out: all of it. More: REFUND_EXCEEDS_PAID.
           // minimum: 0
           // maximum: 100000000
   @JsonKey(
@@ -92,15 +92,15 @@ class AdminCancelOrderDto {
 
 }
 
-/// Where the money goes: `card` (back to the card that paid; cash on delivery and wallet payments go to the wallet) or `wallet`.
+/// Where the money goes: `card` (back to the card that paid; otherwise the wallet) or `wallet`.
 enum AdminCancelOrderDtoRefundToEnum {
-    /// Where the money goes: `card` (back to the card that paid; cash on delivery and wallet payments go to the wallet) or `wallet`.
+    /// Where the money goes: `card` (back to the card that paid; otherwise the wallet) or `wallet`.
 @JsonValue(r'card')
 card(r'card'),
-    /// Where the money goes: `card` (back to the card that paid; cash on delivery and wallet payments go to the wallet) or `wallet`.
+    /// Where the money goes: `card` (back to the card that paid; otherwise the wallet) or `wallet`.
 @JsonValue(r'wallet')
 wallet(r'wallet'),
-    /// Where the money goes: `card` (back to the card that paid; cash on delivery and wallet payments go to the wallet) or `wallet`.
+    /// Where the money goes: `card` (back to the card that paid; otherwise the wallet) or `wallet`.
 @JsonValue(r'unknown_default_open_api')
 unknownDefaultOpenApi(r'unknown_default_open_api');
 

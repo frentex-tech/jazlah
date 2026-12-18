@@ -8,11 +8,16 @@ import 'package:jazla_api/src/model/admin_customer_response_dto.dart';
 import 'package:jazla_api/src/model/admin_customer_summary_response_dto.dart';
 import 'package:jazla_api/src/model/admin_dashboard_kpis_response_dto.dart';
 import 'package:jazla_api/src/model/admin_dashboard_overview_response_dto.dart';
+import 'package:jazla_api/src/model/admin_me_response_dto.dart';
 import 'package:jazla_api/src/model/admin_vendor_page_response_dto.dart';
 import 'package:jazla_api/src/model/admin_vendor_response_dto.dart';
 import 'package:jazla_api/src/model/apply_coupon_dto.dart';
 import 'package:jazla_api/src/model/assign_complaint_dto.dart';
 import 'package:jazla_api/src/model/assign_shipment_dto.dart';
+import 'package:jazla_api/src/model/audit_actor_response_dto.dart';
+import 'package:jazla_api/src/model/audit_change_response_dto.dart';
+import 'package:jazla_api/src/model/audit_entity_response_dto.dart';
+import 'package:jazla_api/src/model/audit_log_entry_detail_response_dto.dart';
 import 'package:jazla_api/src/model/audit_log_entry_response_dto.dart';
 import 'package:jazla_api/src/model/audit_log_page_response_dto.dart';
 import 'package:jazla_api/src/model/auth_tokens_response_dto.dart';
@@ -22,6 +27,7 @@ import 'package:jazla_api/src/model/campaign_response_dto.dart';
 import 'package:jazla_api/src/model/campaign_segment_dto.dart';
 import 'package:jazla_api/src/model/campaign_segment_response_dto.dart';
 import 'package:jazla_api/src/model/cancel_order_dto.dart';
+import 'package:jazla_api/src/model/cancellation_quote_response_dto.dart';
 import 'package:jazla_api/src/model/cart_coupon_response_dto.dart';
 import 'package:jazla_api/src/model/cart_fulfilment_response_dto.dart';
 import 'package:jazla_api/src/model/cart_issue_response_dto.dart';
@@ -112,6 +118,7 @@ import 'package:jazla_api/src/model/optional_localized_text_response_dto.dart';
 import 'package:jazla_api/src/model/order_address_response_dto.dart';
 import 'package:jazla_api/src/model/order_board_column_response_dto.dart';
 import 'package:jazla_api/src/model/order_board_response_dto.dart';
+import 'package:jazla_api/src/model/order_courier_response_dto.dart';
 import 'package:jazla_api/src/model/order_customer_response_dto.dart';
 import 'package:jazla_api/src/model/order_export_response_dto.dart';
 import 'package:jazla_api/src/model/order_history_entry_response_dto.dart';
@@ -202,6 +209,7 @@ import 'package:jazla_api/src/model/story_page_response_dto.dart';
 import 'package:jazla_api/src/model/story_response_dto.dart';
 import 'package:jazla_api/src/model/story_vendor_response_dto.dart';
 import 'package:jazla_api/src/model/submit_vendor_application_dto.dart';
+import 'package:jazla_api/src/model/support_contacts_response_dto.dart';
 import 'package:jazla_api/src/model/time_window_dto.dart';
 import 'package:jazla_api/src/model/transition_order_dto.dart';
 import 'package:jazla_api/src/model/unread_count_dto.dart';
@@ -260,6 +268,9 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return AddCartItemDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdjustWalletDto':
           return AdjustWalletDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdminArea':
+          
+          
         case 'AdminCancelOrderDto':
           return AdminCancelOrderDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminComplaintPageResponseDto':
@@ -276,9 +287,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return AdminDashboardKpisResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminDashboardOverviewResponseDto':
           return AdminDashboardOverviewResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'AdminPermission':
-          
-          
+        case 'AdminMeResponseDto':
+          return AdminMeResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminVendorPageResponseDto':
           return AdminVendorPageResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminVendorResponseDto':
@@ -289,6 +299,14 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return AssignComplaintDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AssignShipmentDto':
           return AssignShipmentDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AuditActorResponseDto':
+          return AuditActorResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AuditChangeResponseDto':
+          return AuditChangeResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AuditEntityResponseDto':
+          return AuditEntityResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AuditLogEntryDetailResponseDto':
+          return AuditLogEntryDetailResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AuditLogEntryResponseDto':
           return AuditLogEntryResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AuditLogPageResponseDto':
@@ -307,6 +325,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return CampaignSegmentResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CancelOrderDto':
           return CancelOrderDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CancellationQuoteResponseDto':
+          return CancellationQuoteResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CartCouponResponseDto':
           return CartCouponResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CartFulfilmentResponseDto':
@@ -493,6 +513,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return OrderBoardColumnResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'OrderBoardResponseDto':
           return OrderBoardResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'OrderCourierResponseDto':
+          return OrderCourierResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'OrderCustomerResponseDto':
           return OrderCustomerResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'OrderExportResponseDto':
@@ -688,6 +710,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return StoryVendorResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SubmitVendorApplicationDto':
           return SubmitVendorApplicationDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'SupportContactsResponseDto':
+          return SupportContactsResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'TimeWindowDto':
           return TimeWindowDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'TransitionOrderDto':

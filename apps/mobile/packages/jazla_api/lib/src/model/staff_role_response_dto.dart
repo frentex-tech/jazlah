@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:jazla_api/src/model/localized_text_response_dto.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'staff_role_response_dto.g.dart';
@@ -21,8 +22,6 @@ class StaffRoleResponseDto {
     required  this.id,
 
     required  this.name,
-
-    required  this.isOwner,
   });
 
       /// The role (UUID).
@@ -38,7 +37,7 @@ class StaffRoleResponseDto {
 
 
 
-      /// Its name.
+      /// Its name in both languages.
   @JsonKey(
     
     name: r'name',
@@ -47,20 +46,7 @@ class StaffRoleResponseDto {
   )
 
 
-  final String name;
-
-
-
-      /// The owner role.
-  @JsonKey(
-    
-    name: r'isOwner',
-    required: true,
-    includeIfNull: false,
-  )
-
-
-  final bool isOwner;
+  final LocalizedTextResponseDto name;
 
 
 
@@ -69,14 +55,12 @@ class StaffRoleResponseDto {
     @override
     bool operator ==(Object other) => identical(this, other) || other is StaffRoleResponseDto &&
       other.id == id &&
-      other.name == name &&
-      other.isOwner == isOwner;
+      other.name == name;
 
     @override
     int get hashCode =>
         id.hashCode +
-        name.hashCode +
-        isOwner.hashCode;
+        name.hashCode;
 
   factory StaffRoleResponseDto.fromJson(Map<String, dynamic> json) => _$StaffRoleResponseDtoFromJson(json);
 

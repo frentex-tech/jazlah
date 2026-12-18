@@ -26,15 +26,15 @@ class ComplaintResponseDto {
 
     required  this.orderNumber,
 
-    required  this.reason,
+    required  this.type,
 
-    required  this.text,
+    required  this.description,
 
     required  this.photoUrls,
 
     required  this.status,
 
-    required  this.replyToCustomer,
+    required  this.adminReply,
 
     required  this.refundHalalas,
 
@@ -100,27 +100,27 @@ class ComplaintResponseDto {
       /// What it is about.
   @JsonKey(
     
-    name: r'reason',
+    name: r'type',
     required: true,
     includeIfNull: false,
-  unknownEnumValue: ComplaintResponseDtoReasonEnum.unknownDefaultOpenApi,
+  unknownEnumValue: ComplaintResponseDtoTypeEnum.unknownDefaultOpenApi,
   )
 
 
-  final ComplaintResponseDtoReasonEnum reason;
+  final ComplaintResponseDtoTypeEnum type;
 
 
 
       /// What the customer wrote.
   @JsonKey(
     
-    name: r'text',
+    name: r'description',
     required: true,
     includeIfNull: false,
   )
 
 
-  final String text;
+  final String description;
 
 
 
@@ -137,7 +137,7 @@ class ComplaintResponseDto {
 
 
 
-      /// Where it stands.
+      /// `open` (nobody on it yet), `in_review`, `resolved` or `rejected`.
   @JsonKey(
     
     name: r'status',
@@ -151,16 +151,16 @@ class ComplaintResponseDto {
 
 
 
-      /// Jazlah’s answer; null while pending.
+      /// Jazlah’s answer; null until resolved or rejected.
   @JsonKey(
     
-    name: r'replyToCustomer',
+    name: r'adminReply',
     required: true,
     includeIfNull: true,
   )
 
 
-  final String? replyToCustomer;
+  final String? adminReply;
 
 
 
@@ -204,7 +204,7 @@ class ComplaintResponseDto {
 
 
 
-      /// When it was resolved or rejected (UTC); null while pending.
+      /// When it was resolved or rejected (UTC); null until then.
   @JsonKey(
     
     name: r'resolvedAt',
@@ -225,11 +225,11 @@ class ComplaintResponseDto {
       other.number == number &&
       other.orderId == orderId &&
       other.orderNumber == orderNumber &&
-      other.reason == reason &&
-      other.text == text &&
+      other.type == type &&
+      other.description == description &&
       other.photoUrls == photoUrls &&
       other.status == status &&
-      other.replyToCustomer == replyToCustomer &&
+      other.adminReply == adminReply &&
       other.refundHalalas == refundHalalas &&
       other.refundDestination == refundDestination &&
       other.createdAt == createdAt &&
@@ -241,11 +241,11 @@ class ComplaintResponseDto {
         number.hashCode +
         orderId.hashCode +
         orderNumber.hashCode +
-        reason.hashCode +
-        text.hashCode +
+        type.hashCode +
+        description.hashCode +
         photoUrls.hashCode +
         status.hashCode +
-        (replyToCustomer == null ? 0 : replyToCustomer.hashCode) +
+        (adminReply == null ? 0 : adminReply.hashCode) +
         refundHalalas.hashCode +
         (refundDestination == null ? 0 : refundDestination.hashCode) +
         createdAt.hashCode +
@@ -263,19 +263,16 @@ class ComplaintResponseDto {
 }
 
 /// What it is about.
-enum ComplaintResponseDtoReasonEnum {
+enum ComplaintResponseDtoTypeEnum {
     /// What it is about.
-@JsonValue(r'quality')
-quality(r'quality'),
+@JsonValue(r'product_quality')
+productQuality(r'product_quality'),
     /// What it is about.
-@JsonValue(r'missing')
-missing(r'missing'),
+@JsonValue(r'missing_items')
+missingItems(r'missing_items'),
     /// What it is about.
-@JsonValue(r'wrong')
-wrong(r'wrong'),
-    /// What it is about.
-@JsonValue(r'late')
-late_(r'late'),
+@JsonValue(r'late_delivery')
+lateDelivery(r'late_delivery'),
     /// What it is about.
 @JsonValue(r'other')
 other(r'other'),
@@ -283,7 +280,7 @@ other(r'other'),
 @JsonValue(r'unknown_default_open_api')
 unknownDefaultOpenApi(r'unknown_default_open_api');
 
-const ComplaintResponseDtoReasonEnum(this.value);
+const ComplaintResponseDtoTypeEnum(this.value);
 
 final String value;
 
@@ -292,18 +289,21 @@ String toString() => value;
 }
 
 
-/// Where it stands.
+/// `open` (nobody on it yet), `in_review`, `resolved` or `rejected`.
 enum ComplaintResponseDtoStatusEnum {
-    /// Where it stands.
-@JsonValue(r'pending')
-pending(r'pending'),
-    /// Where it stands.
+    /// `open` (nobody on it yet), `in_review`, `resolved` or `rejected`.
+@JsonValue(r'open')
+open(r'open'),
+    /// `open` (nobody on it yet), `in_review`, `resolved` or `rejected`.
+@JsonValue(r'in_review')
+inReview(r'in_review'),
+    /// `open` (nobody on it yet), `in_review`, `resolved` or `rejected`.
 @JsonValue(r'resolved')
 resolved(r'resolved'),
-    /// Where it stands.
+    /// `open` (nobody on it yet), `in_review`, `resolved` or `rejected`.
 @JsonValue(r'rejected')
 rejected(r'rejected'),
-    /// Where it stands.
+    /// `open` (nobody on it yet), `in_review`, `resolved` or `rejected`.
 @JsonValue(r'unknown_default_open_api')
 unknownDefaultOpenApi(r'unknown_default_open_api');
 

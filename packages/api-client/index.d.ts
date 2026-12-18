@@ -265,7 +265,7 @@ export interface paths {
         };
         /**
          * Who is signed in
-         * @description Admin dashboard, at start-up and in the account menu: the signed-in user of this session, with the phone number masked. `organisationId` is null for admins.
+         * @description Admin dashboard, at start-up and in the account menu: the signed-in user of this session, with the phone number masked, whether they are an owner, and the areas they may open (`permissions`: hide the rest). `organisationId` is null for admins.
          *
          *     Errors:
          *     - UNAUTHORIZED (401): also when the user no longer exists; go to the sign-in screen.
@@ -1221,6 +1221,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/customer/orders/{id}/cancellation-quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What cancelling my order gives back
+         * @description Customer app, cancel sheet: the amounts and whether the refund can go back to the card, before the customer confirms. CANCEL_NOT_ALLOWED once the store has started preparing. FEATURE_DISABLED while `features.cancellation` is off. Until CAN-API-1 lands: NOT_IMPLEMENTED.
+         */
+        get: operations["customerGetCancellationQuote"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/customer/orders/{id}/cancel": {
         parameters: {
             query?: never;
@@ -1232,7 +1252,7 @@ export interface paths {
         put?: never;
         /**
          * Cancel my order
-         * @description Customer app, order screen «إلغاء الطلب»: free before the store starts preparing (status `pending_payment`, `new` or `confirmed`), refunded in full to the card or the wallet; frees the day’s capacity. CANCEL_NOT_ALLOWED after that: show the customer-service hint. FEATURE_DISABLED while `features.cancellation` is off. Until CAN-API-1 lands: NOT_IMPLEMENTED.
+         * @description Customer app, order screen «إلغاء الطلب»: free before the store starts preparing (status `pending_payment`, `new` or `confirmed`), refunded (what was paid minus the cancellation fee, 0 by default; see GET …/cancellation-quote) to the card or the wallet; frees the day’s capacity. CANCEL_NOT_ALLOWED after that: show the customer-service hint. FEATURE_DISABLED while `features.cancellation` is off. Until CAN-API-1 lands: NOT_IMPLEMENTED.
          */
         post: operations["customerCancelOrder"];
         delete?: never;
@@ -3528,7 +3548,7 @@ export interface paths {
         put?: never;
         /**
          * Resolve a complaint
-         * @description Admin dashboard: resolves with the reply (the customer is notified) and an optional refund, to the card or the wallet. Audited. COMPLAINT_ALREADY_CLOSED once resolved or rejected; REFUND_EXCEEDS_PAID above what can still be refunded. Until CAN-API-1 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard: resolves with the reply (the customer is notified) and an optional refund, to the card or the wallet. Audited. COMPLAINT_NOT_OPEN once resolved or rejected; REFUND_EXCEEDS_PAID above what can still be refunded. Until CAN-API-1 lands: NOT_IMPLEMENTED.
          */
         post: operations["adminResolveComplaint"];
         delete?: never;
@@ -3548,7 +3568,7 @@ export interface paths {
         put?: never;
         /**
          * Reject a complaint
-         * @description Admin dashboard: rejects with the reply (the customer is notified). Audited. COMPLAINT_ALREADY_CLOSED once resolved or rejected. Until CAN-API-1 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard: rejects with the reply (the customer is notified). Audited. COMPLAINT_NOT_OPEN once resolved or rejected. Until CAN-API-1 lands: NOT_IMPLEMENTED.
          */
         post: operations["adminRejectComplaint"];
         delete?: never;
@@ -3586,13 +3606,13 @@ export interface paths {
         };
         /**
          * Staff
-         * @description Admin dashboard, staff page: newest first. Permission `staff.manage`. Until ADM-API-1 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, staff page: newest first. Area `staff`. Until ADM-API-1 lands: NOT_IMPLEMENTED.
          */
         get: operations["adminListStaff"];
         put?: never;
         /**
          * Add a staff member
-         * @description Admin dashboard, staff page: they sign in to the dashboard with their mobile and a code. STAFF_ALREADY_EXISTS for a mobile that is already staff; NOT_FOUND for an unknown role. Audited. Permission `staff.manage`. Until ADM-API-1 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, staff page: they sign in to the dashboard with their mobile and a code, as today. STAFF_ALREADY_EXISTS for a mobile that is already staff; NOT_FOUND for an unknown role. Audited. Area `staff`. Until ADM-API-1 lands: NOT_IMPLEMENTED.
          */
         post: operations["adminCreateStaff"];
         delete?: never;
@@ -3608,11 +3628,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * A staff member
-         * @description Admin dashboard, staff detail. Permission `staff.manage`. Until ADM-API-1 lands: NOT_IMPLEMENTED.
-         */
-        get: operations["adminGetStaff"];
+        get?: never;
         put?: never;
         post?: never;
         delete?: never;
@@ -3620,7 +3636,7 @@ export interface paths {
         head?: never;
         /**
          * Change a staff member
-         * @description Admin dashboard: name, role, or deactivate (signs them out everywhere). ROLE_LOCKED for demoting or deactivating the last active owner. Audited. Permission `staff.manage`. Until ADM-API-1 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard: role, or deactivate (signs them out everywhere). STAFF_SELF_CHANGE for deactivating yourself; ROLE_LOCKED for demoting or deactivating the last active owner. Audited. Area `staff`. Until ADM-API-1 lands: NOT_IMPLEMENTED.
          */
         patch: operations["adminUpdateStaff"];
         trace?: never;
@@ -3634,13 +3650,13 @@ export interface paths {
         };
         /**
          * Roles
-         * @description Admin dashboard, roles page: newest first; the owner role is one of them. Permission `staff.manage`. Until ADM-API-1 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, roles page: the owner role first, then newest first. Area `staff`. Until ADM-API-1 lands: NOT_IMPLEMENTED.
          */
         get: operations["adminListRoles"];
         put?: never;
         /**
          * Add a role
-         * @description Admin dashboard, roles page. Audited. Permission `staff.manage`. Until ADM-API-1 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, roles page. Audited. Area `staff`. Until ADM-API-1 lands: NOT_IMPLEMENTED.
          */
         post: operations["adminCreateRole"];
         delete?: never;
@@ -3659,21 +3675,17 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /**
-         * Delete a role
-         * @description Admin dashboard, roles page. ROLE_IN_USE while staff hold it; ROLE_LOCKED for the owner role. Audited. Permission `staff.manage`. Until ADM-API-1 lands: NOT_IMPLEMENTED.
-         */
-        delete: operations["adminDeleteRole"];
+        delete?: never;
         options?: never;
         head?: never;
         /**
          * Change a role
-         * @description Admin dashboard, roles page: applies to its staff from their next request. ROLE_LOCKED for the owner role. Audited. Permission `staff.manage`. Until ADM-API-1 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, roles page: applies to its staff from their next request. ROLE_LOCKED for the owner role. Audited. Area `staff`. Until ADM-API-1 lands: NOT_IMPLEMENTED.
          */
         patch: operations["adminUpdateRole"];
         trace?: never;
     };
-    "/v1/admin/audit-logs": {
+    "/v1/admin/audit-log": {
         parameters: {
             query?: never;
             header?: never;
@@ -3682,9 +3694,29 @@ export interface paths {
         };
         /**
          * The audit log
-         * @description Admin dashboard, audit log page: every audited action, newest first, filtered. Permission `audit.view`. Until ADM-API-1 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, audit log page: every audited action, newest first, filtered. Area `audit`. Until ADM-API-1 lands: NOT_IMPLEMENTED.
          */
-        get: operations["adminListAuditLogs"];
+        get: operations["adminListAuditLog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/audit-log/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * An audit log entry
+         * @description Admin dashboard, audit entry: with the fields before and after, or null for entries recorded without a snapshot. Area `audit`. Until ADM-API-1 lands: NOT_IMPLEMENTED.
+         */
+        get: operations["adminGetAuditLogEntry"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3746,7 +3778,7 @@ export interface components {
          * @description Stable error code. Clients branch on it; it is never renamed or reused.
          * @enum {string}
          */
-        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "FEATURE_DISABLED" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_ALREADY_CLOSED" | "REFUND_EXCEEDS_PAID" | "STAFF_ALREADY_EXISTS" | "ROLE_IN_USE" | "ROLE_LOCKED" | "CAMPAIGN_NOT_CANCELLABLE";
+        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "FEATURE_DISABLED" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_NOT_OPEN" | "REFUND_EXCEEDS_PAID" | "STAFF_ALREADY_EXISTS" | "STAFF_SELF_CHANGE" | "ROLE_LOCKED" | "CAMPAIGN_NOT_CANCELLABLE";
         ErrorResponseDto: {
             /**
              * @description Stable error code. Clients branch on it; it is never renamed or reused.
@@ -3962,6 +3994,55 @@ export interface components {
             profileComplete: boolean;
             /** @description Whether the customer agreed to receive marketing messages. */
             marketingConsent: components["schemas"]["MarketingConsentResponseDto"];
+        };
+        /**
+         * @description The areas they may open; every area for an owner. Hide the others; their routes answer PERMISSION_DENIED.
+         * @enum {string}
+         */
+        AdminArea: "overview" | "orders" | "vendors" | "catalog" | "customers" | "complaints" | "delivery" | "kitchens" | "finance" | "stories" | "loyalty" | "charity" | "marketing" | "staff" | "audit" | "settings";
+        AdminMeResponseDto: {
+            /**
+             * Format: uuid
+             * @description The user (UUID). The same person has one user id in every app.
+             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            userId: string;
+            /**
+             * @description The phone number, masked: the country code and the last two digits only.
+             * @example +966*******78
+             */
+            phone: string;
+            /**
+             * @description The one audience this sign-in is for: its tokens work only on the routes of that audience (`/v1/<audience>/...`).
+             * @example customer
+             * @enum {string}
+             */
+            audience: "customer" | "vendor" | "kitchen" | "admin";
+            /**
+             * Format: uuid
+             * @description The vendor or kitchen the user acts for (UUID); null for customers and admins.
+             * @example null
+             */
+            organisationId: string | null;
+            /**
+             * Format: uuid
+             * @description The session (UUID): one sign-in on one device, ended by signing out.
+             * @example 0b9f6a0e-58e5-4f6b-8e0a-5a1d3d0c2b10
+             */
+            sessionId: string;
+            /**
+             * @description An owner: every area, and staff management.
+             * @example true
+             */
+            isOwner: boolean;
+            /**
+             * @description The areas they may open; every area for an owner. Hide the others; their routes answer PERMISSION_DENIED.
+             * @example [
+             *       "orders",
+             *       "customers"
+             *     ]
+             */
+            permissions: components["schemas"]["AdminArea"][];
         };
         LocalizedNameDto: {
             /**
@@ -5643,7 +5724,7 @@ export interface components {
              * @example wallet
              * @enum {string}
              */
-            destination: "card" | "wallet";
+            destination: "wallet" | "original";
             /**
              * @description Where it is.
              * @example succeeded
@@ -5690,6 +5771,18 @@ export interface components {
              * @example 2026-11-22T10:03:00.000Z
              */
             at: string;
+        };
+        OrderCourierResponseDto: {
+            /**
+             * @description The courier’s name.
+             * @example أبو فهد
+             */
+            name: string;
+            /**
+             * @description The courier’s mobile, E.164.
+             * @example +966500000003
+             */
+            phone: string;
         };
         OrderResponseDto: {
             /** @description Optional freshness proof with private media links; included on authorized customer detail. Null without a record. */
@@ -5814,15 +5907,65 @@ export interface components {
              *     ]
              */
             allowedTransitions: components["schemas"]["OrderStatus"][];
+            /**
+             * @description Customer app: show «إلغاء الطلب». True only before the store starts preparing and while `features.cancellation` is on; always false until CAN-API-1 lands.
+             * @example false
+             */
+            canCancel: boolean;
+            /**
+             * @description Customer app: show «عندي مشكلة». True only for a delivered or collected order within the complaint window while `features.complaints` is on; always false until CAN-API-1 lands.
+             * @example false
+             */
+            canComplain: boolean;
+            /** @description The courier the admin recorded for a delivery order; null until one is recorded, and for pickup. */
+            courier: components["schemas"]["OrderCourierResponseDto"] | null;
+        };
+        CancellationQuoteResponseDto: {
+            /**
+             * @description The items, after discounts, in halalas.
+             * @example 22500
+             */
+            itemsHalalas: number;
+            /**
+             * @description The delivery fee, in halalas; 0 for pickup.
+             * @example 1500
+             */
+            deliveryFeeHalalas: number;
+            /**
+             * @description The cancellation fee kept, in halalas (a setting; 0 before preparing by default).
+             * @example 0
+             */
+            cancellationFeeHalalas: number;
+            /**
+             * @description What comes back, in halalas: what was paid minus the fee. 0 for an unpaid order.
+             * @example 24000
+             */
+            refundHalalas: number;
+            /**
+             * @description Whether the refund can go back to the card that paid (`refundTo: card`); false for cash on delivery and wallet payments.
+             * @example true
+             */
+            originalAllowed: boolean;
+            /**
+             * @description The last 4 digits of that card; null when it cannot go back to a card.
+             * @example 4242
+             */
+            cardLast4: string | null;
         };
         CancelOrderDto: {
             /**
-             * @description Why, 3 to 500 characters; trimmed. Kept on the order and shown to the store.
-             * @example غيرت رأيي
+             * @description Why.
+             * @example changed_mind
+             * @enum {string}
              */
-            reason: string;
+            reason: "changed_mind" | "change_address_or_time" | "better_price" | "preparation_delay" | "other";
             /**
-             * @description Where the money goes: `card` (back to the card that paid; cash on delivery and wallet payments go to the wallet) or `wallet`.
+             * @description More words, 1 to 500 characters; trimmed. Kept on the order.
+             * @example بغيت أغيّر الموعد
+             */
+            note?: string;
+            /**
+             * @description Where the money goes: `card` (back to the card that paid; only when the quote’s `originalAllowed` is true) or `wallet`.
              * @example wallet
              * @enum {string}
              */
@@ -5888,18 +6031,18 @@ export interface components {
         };
         AdminCancelOrderDto: {
             /**
-             * @description Why, 3 to 500 characters; trimmed. Kept on the order and shown to the store.
-             * @example غيرت رأيي
+             * @description Why, 3 to 500 characters; trimmed. Kept on the order and in the audit log.
+             * @example العميل طلب الإلغاء بالهاتف
              */
             reason: string;
             /**
-             * @description Where the money goes: `card` (back to the card that paid; cash on delivery and wallet payments go to the wallet) or `wallet`.
+             * @description Where the money goes: `card` (back to the card that paid; otherwise the wallet) or `wallet`.
              * @example wallet
              * @enum {string}
              */
             refundTo: "card" | "wallet";
             /**
-             * @description How much to refund, in halalas, 0 to what was paid; left out: everything paid. More than paid: REFUND_EXCEEDS_PAID.
+             * @description How much to refund, in halalas, 0 to what can still be refunded; left out: all of it. More: REFUND_EXCEEDS_PAID.
              * @example 5000
              */
             refundHalalas?: number;
@@ -6250,6 +6393,18 @@ export interface components {
              */
             cancellation?: boolean;
         };
+        SupportContactsResponseDto: {
+            /**
+             * @description The WhatsApp number, E.164; null when not offered.
+             * @example +966500000004
+             */
+            whatsapp: string | null;
+            /**
+             * @description The phone number to call; null when not offered.
+             * @example +966112345678
+             */
+            phone: string | null;
+        };
         ClientSettingsResponseDto: {
             /** @description The delivery window, Riyadh time. */
             deliveryWindow: components["schemas"]["TimeWindowDto"];
@@ -6282,6 +6437,8 @@ export interface components {
             paused: components["schemas"]["OrderingPauseResponseDto"];
             /** @description Which new features are on. False: hide every entry point of the feature (its routes answer FEATURE_DISABLED). */
             features: components["schemas"]["FeatureFlagsResponseDto"];
+            /** @description How to reach support; each null when not offered. */
+            support: components["schemas"]["SupportContactsResponseDto"];
         };
         RegisterDeviceDto: {
             /**
@@ -8936,17 +9093,17 @@ export interface components {
         CreateComplaintDto: {
             /**
              * @description What it is about.
-             * @example quality
+             * @example product_quality
              * @enum {string}
              */
-            reason: "quality" | "missing" | "wrong" | "late" | "other";
+            type: "product_quality" | "missing_items" | "late_delivery" | "other";
             /**
              * @description What happened, 10 to 1000 characters; trimmed.
              * @example اللحم وصل وفيه ريحة غير طبيعية
              */
-            text: string;
+            description: string;
             /**
-             * @description Up to 5 confirmed photos (upload purpose `complaints.photo`); may be empty.
+             * @description Up to 5 confirmed photos (upload purpose `complaint.photo`); may be empty.
              * @example [
              *       "3c1f8e2a-5b7d-4c9e-a1f0-6d2b8c4e7a90"
              *     ]
@@ -8978,15 +9135,15 @@ export interface components {
             orderNumber: string;
             /**
              * @description What it is about.
-             * @example quality
+             * @example product_quality
              * @enum {string}
              */
-            reason: "quality" | "missing" | "wrong" | "late" | "other";
+            type: "product_quality" | "missing_items" | "late_delivery" | "other";
             /**
              * @description What the customer wrote.
              * @example اللحم وصل وفيه ريحة غير طبيعية
              */
-            text: string;
+            description: string;
             /**
              * @description The photos, short-lived links.
              * @example [
@@ -8995,16 +9152,16 @@ export interface components {
              */
             photoUrls: string[];
             /**
-             * @description Where it stands.
-             * @example pending
+             * @description `open` (nobody on it yet), `in_review`, `resolved` or `rejected`.
+             * @example open
              * @enum {string}
              */
-            status: "pending" | "resolved" | "rejected";
+            status: "open" | "in_review" | "resolved" | "rejected";
             /**
-             * @description Jazlah’s answer; null while pending.
+             * @description Jazlah’s answer; null until resolved or rejected.
              * @example نعتذر منك، رجعنا لك المبلغ في المحفظة
              */
-            replyToCustomer: string | null;
+            adminReply: string | null;
             /**
              * @description The refund given, in halalas; 0 for none.
              * @example 5000
@@ -9024,7 +9181,7 @@ export interface components {
             createdAt: string;
             /**
              * Format: date-time
-             * @description When it was resolved or rejected (UTC); null while pending.
+             * @description When it was resolved or rejected (UTC); null until then.
              * @example 2026-12-18T12:00:00.000Z
              */
             resolvedAt: string | null;
@@ -9120,7 +9277,7 @@ export interface components {
              * @example quality
              * @enum {string}
              */
-            reason: "quality" | "missing" | "wrong" | "late" | "other";
+            reason: "product_quality" | "missing_items" | "late_delivery" | "other";
             /**
              * @description `urgent` once escalated.
              * @example normal
@@ -9202,29 +9359,29 @@ export interface components {
             refundHalalas: number;
             /**
              * @description Where the refund goes: `card` (the card that paid; otherwise the wallet) or `wallet`. Required when `refundHalalas` is above 0.
-             * @example wallet
+             * @example card
              * @enum {string}
              */
             destination?: "card" | "wallet";
             /**
-             * @description The answer the customer sees (and is notified of), 3 to 500 characters; trimmed.
+             * @description The answer the customer sees (and is notified of), 3 to 1000 characters; trimmed.
              * @example نعتذر منك، رجعنا لك المبلغ في المحفظة
              */
             replyToCustomer: string;
             /**
-             * @description An internal note, 1 to 500 characters; trimmed.
+             * @description An internal note, 1 to 1000 characters; trimmed.
              * @example تم التواصل مع المتجر
              */
             note?: string;
         };
         RejectComplaintDto: {
             /**
-             * @description The answer the customer sees (and is notified of), 3 to 500 characters; trimmed.
+             * @description The answer the customer sees (and is notified of), 3 to 1000 characters; trimmed.
              * @example الصور ما توضح مشكلة في الطلب، تواصل معنا لو تحتاج مساعدة
              */
             replyToCustomer: string;
             /**
-             * @description An internal note, 1 to 500 characters; trimmed.
+             * @description An internal note, 1 to 1000 characters; trimmed.
              * @example الطلب سليم حسب المتجر
              */
             note?: string;
@@ -9252,16 +9409,8 @@ export interface components {
              * @example 5a6b7c8d-0000-4000-8000-000000000001
              */
             id: string;
-            /**
-             * @description Its name.
-             * @example خدمة العملاء
-             */
-            name: string;
-            /**
-             * @description The owner role.
-             * @example false
-             */
-            isOwner: boolean;
+            /** @description Its name in both languages. */
+            name: components["schemas"]["LocalizedTextResponseDto"];
         };
         StaffResponseDto: {
             /**
@@ -9276,29 +9425,23 @@ export interface components {
              */
             name: string;
             /**
-             * @description Their mobile, E.164; they sign in with it (OTP).
-             * @example +966500000001
+             * @description Their mobile, masked.
+             * @example +9665******01
              */
             phone: string;
             /** @description The role they hold. */
             role: components["schemas"]["StaffRoleResponseDto"];
             /**
-             * @description False: signing in is refused and their sessions end.
-             * @example true
-             */
-            isActive: boolean;
-            /**
              * Format: date-time
-             * @description Their last sign-in (UTC); null if never.
+             * @description Their last sign-in to the admin dashboard (UTC); null if never.
              * @example 2026-12-18T09:00:00.000Z
              */
             lastSignInAt: string | null;
             /**
-             * Format: date-time
-             * @description When they were added (UTC).
-             * @example 2026-12-18T09:00:00.000Z
+             * @description False: signing in is refused and their sessions have ended.
+             * @example true
              */
-            createdAt: string;
+            isActive: boolean;
         };
         StaffPageResponseDto: {
             /** @description The items on this page. */
@@ -9311,15 +9454,15 @@ export interface components {
         };
         CreateStaffDto: {
             /**
-             * @description Their Saudi mobile, any common form; stored E.164. Already staff: STAFF_ALREADY_EXISTS.
-             * @example 0500000001
-             */
-            phone: string;
-            /**
              * @description Their name, 2 to 80 characters; trimmed.
              * @example سارة
              */
             name: string;
+            /**
+             * @description Their Saudi mobile, any common form; stored E.164. Already staff: STAFF_ALREADY_EXISTS.
+             * @example 0500000001
+             */
+            phone: string;
             /**
              * Format: uuid
              * @description The role to give them (UUID); unknown: NOT_FOUND.
@@ -9329,13 +9472,8 @@ export interface components {
         };
         UpdateStaffDto: {
             /**
-             * @description Their name, 2 to 80 characters; trimmed.
-             * @example سارة
-             */
-            name?: string;
-            /**
              * Format: uuid
-             * @description A new role (UUID).
+             * @description A new role (UUID); unknown: NOT_FOUND.
              * @example 5a6b7c8d-0000-4000-8000-000000000001
              */
             roleId?: string;
@@ -9345,11 +9483,6 @@ export interface components {
              */
             isActive?: boolean;
         };
-        /**
-         * @description What it allows.
-         * @enum {string}
-         */
-        AdminPermission: "orders.view" | "orders.manage" | "orders.refund" | "catalog.manage" | "vendors.manage" | "customers.view" | "customers.manage" | "wallet.adjust" | "complaints.manage" | "campaigns.manage" | "coupons.manage" | "settings.manage" | "staff.manage" | "reports.view" | "audit.view";
         RoleResponseDto: {
             /**
              * Format: uuid
@@ -9357,35 +9490,26 @@ export interface components {
              * @example 5a6b7c8d-0000-4000-8000-000000000001
              */
             id: string;
+            /** @description Its name in both languages. */
+            name: components["schemas"]["LocalizedTextResponseDto"];
             /**
-             * @description Its name.
-             * @example خدمة العملاء
-             */
-            name: string;
-            /**
-             * @description What it allows.
-             * @example [
-             *       "orders.view",
-             *       "customers.view"
-             *     ]
-             */
-            permissions: components["schemas"]["AdminPermission"][];
-            /**
-             * @description The owner role: every permission, cannot be changed or deleted (ROLE_LOCKED).
+             * @description The owner role: every area; cannot be changed (ROLE_LOCKED).
              * @example false
              */
             isOwner: boolean;
+            /**
+             * @description The areas it allows.
+             * @example [
+             *       "orders",
+             *       "customers"
+             *     ]
+             */
+            permissions: components["schemas"]["AdminArea"][];
             /**
              * @description How many staff hold it.
              * @example 3
              */
             staffCount: number;
-            /**
-             * Format: date-time
-             * @description When it was made (UTC).
-             * @example 2026-12-18T09:00:00.000Z
-             */
-            createdAt: string;
         };
         RolePageResponseDto: {
             /** @description The items on this page. */
@@ -9397,33 +9521,59 @@ export interface components {
             nextCursor: string | null;
         };
         CreateRoleDto: {
+            /** @description Its name in both languages. */
+            name: components["schemas"]["LocalizedNameDto"];
             /**
-             * @description Its name, 2 to 60 characters; trimmed.
-             * @example خدمة العملاء
-             */
-            name: string;
-            /**
-             * @description What it allows; at least one, no repeats.
+             * @description The areas it allows; at least one, no repeats.
              * @example [
-             *       "orders.view",
-             *       "customers.view"
+             *       "orders",
+             *       "customers"
              *     ]
              */
-            permissions: components["schemas"]["AdminPermission"][];
+            permissions: components["schemas"]["AdminArea"][];
         };
         UpdateRoleDto: {
+            /** @description Its name in both languages. */
+            name?: components["schemas"]["LocalizedNameDto"];
             /**
-             * @description Its name, 2 to 60 characters; trimmed.
-             * @example خدمة العملاء
-             */
-            name?: string;
-            /**
-             * @description What it allows; at least one, no repeats.
+             * @description The areas it allows; at least one, no repeats.
              * @example [
-             *       "orders.view"
+             *       "orders",
+             *       "customers"
              *     ]
              */
-            permissions?: components["schemas"]["AdminPermission"][];
+            permissions?: components["schemas"]["AdminArea"][];
+        };
+        AuditActorResponseDto: {
+            /**
+             * Format: uuid
+             * @description The user (UUID).
+             * @example 1b2c3d4e-0000-4000-8000-000000000001
+             */
+            id: string;
+            /**
+             * @description Their name; null if not set.
+             * @example سارة
+             */
+            name: string | null;
+        };
+        AuditEntityResponseDto: {
+            /**
+             * @description The kind of thing.
+             * @example order
+             */
+            type: string;
+            /**
+             * Format: uuid
+             * @description Which one (UUID).
+             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            id: string;
+            /**
+             * @description A readable name for it (an order number, a store name); null when it no longer exists.
+             * @example JZ-261122
+             */
+            label: string | null;
         };
         AuditLogEntryResponseDto: {
             /**
@@ -9433,47 +9583,30 @@ export interface components {
              */
             id: string;
             /**
-             * Format: uuid
-             * @description Who acted (UUID); null for the system.
-             * @example 1b2c3d4e-0000-4000-8000-000000000001
+             * @description Its number, for reference.
+             * @example A-10342
              */
-            actorId: Record<string, never> | null;
-            /**
-             * @description Their name; null for the system or a user without one.
-             * @example سارة
-             */
-            actorName: string | null;
+            number: string;
+            /** @description Who did it; null for the system (a job, a webhook). */
+            actor: components["schemas"]["AuditActorResponseDto"] | null;
             /**
              * @description What happened, `domain.entity.action`.
-             * @example settings.features.updated
+             * @example orders.order.cancelled
              */
             action: string;
+            /** @description What it was done to. */
+            entity: components["schemas"]["AuditEntityResponseDto"];
             /**
-             * @description The kind of thing acted on.
-             * @example operations_settings
+             * @description The address the request came from; null for the system and for entries made before it was recorded.
+             * @example 203.0.113.7
              */
-            entity: string;
-            /**
-             * Format: uuid
-             * @description Which one (UUID).
-             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
-             */
-            entityId: string;
-            /**
-             * @description Extra facts about the action, each value as text (`"true"`, `"5000"`).
-             * @example {
-             *       "wallet": "true"
-             *     }
-             */
-            metadata: {
-                [key: string]: string;
-            };
+            ip: string | null;
             /**
              * Format: date-time
              * @description When (UTC).
              * @example 2026-12-18T09:00:00.000Z
              */
-            createdAt: string;
+            at: string;
         };
         AuditLogPageResponseDto: {
             /** @description The items on this page. */
@@ -9483,6 +9616,66 @@ export interface components {
              * @example eyJjIjoiMjAyNi0xMi0xOFQwOTowMDowMC4wMDBaIn0
              */
             nextCursor: string | null;
+        };
+        AuditChangeResponseDto: {
+            /**
+             * @description The field.
+             * @example status
+             */
+            key: string;
+            /**
+             * @description Its name to show, in the request’s language.
+             * @example الحالة
+             */
+            label: string;
+            /**
+             * @description Its value as text; null when empty.
+             * @example preparing
+             */
+            value: string | null;
+        };
+        AuditLogEntryDetailResponseDto: {
+            /**
+             * Format: uuid
+             * @description The entry (UUID).
+             * @example 2c3d4e5f-0000-4000-8000-000000000001
+             */
+            id: string;
+            /**
+             * @description Its number, for reference.
+             * @example A-10342
+             */
+            number: string;
+            /** @description Who did it; null for the system (a job, a webhook). */
+            actor: components["schemas"]["AuditActorResponseDto"] | null;
+            /**
+             * @description What happened, `domain.entity.action`.
+             * @example orders.order.cancelled
+             */
+            action: string;
+            /** @description What it was done to. */
+            entity: components["schemas"]["AuditEntityResponseDto"];
+            /**
+             * @description The address the request came from; null for the system and for entries made before it was recorded.
+             * @example 203.0.113.7
+             */
+            ip: string | null;
+            /**
+             * Format: date-time
+             * @description When (UTC).
+             * @example 2026-12-18T09:00:00.000Z
+             */
+            at: string;
+            /**
+             * @description The fields before; null when the entry has no snapshot (older entries).
+             * @example null
+             */
+            before: components["schemas"]["AuditChangeResponseDto"][] | null;
+            /**
+             * @description The fields after; null when the entry has no snapshot.
+             * @example null
+             */
+            after: components["schemas"]["AuditChangeResponseDto"][] | null;
         };
     };
     responses: never;
@@ -10271,13 +10464,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The signed-in user of this session. */
+            /** @description The signed-in user of this session, with the areas they may open. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PrincipalResponseDto"];
+                    "application/json": components["schemas"]["AdminMeResponseDto"];
                 };
             };
             /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
@@ -14387,10 +14580,117 @@ export interface operations {
             };
         };
     };
-    customerCancelOrder: {
+    customerGetCancellationQuote: {
         parameters: {
             query?: never;
             header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The quote. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CancellationQuoteResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: CANCEL_NOT_ALLOWED. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_IMPLEMENTED. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerCancelOrder: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID made once per attempt and sent again on a retry of it: the same key with the same body answers the first result and refunds once. A different body gives IDEMPOTENCY_KEY_REUSED. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`. */
+                "Idempotency-Key": string;
+            };
             path: {
                 /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
                 id: string;
@@ -14450,6 +14750,15 @@ export interface operations {
             };
             /** @description Error. code: CANCEL_NOT_ALLOWED, TRANSACTION_CONFLICT. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: IDEMPOTENCY_KEY_REUSED. */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -25595,7 +25904,10 @@ export interface operations {
     customerCreateComplaint: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                /** @description A UUID made once per attempt and sent again on a retry of it: the same key with the same body answers the first complaint. A different body gives IDEMPOTENCY_KEY_REUSED. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`. */
+                "Idempotency-Key": string;
+            };
             path: {
                 /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
                 id: string;
@@ -25655,6 +25967,15 @@ export interface operations {
             };
             /** @description Error. code: COMPLAINT_WINDOW_CLOSED, MEDIA_NOT_READY. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: IDEMPOTENCY_KEY_REUSED. */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -26256,7 +26577,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: COMPLAINT_ALREADY_CLOSED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: COMPLAINT_NOT_OPEN, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -26373,7 +26694,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: COMPLAINT_ALREADY_CLOSED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: COMPLAINT_NOT_OPEN, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -26721,101 +27042,6 @@ export interface operations {
             };
         };
     };
-    adminGetStaff: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The staff member. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StaffResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: PERMISSION_DENIED, FORBIDDEN. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_FOUND. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
     adminUpdateStaff: {
         parameters: {
             query?: never;
@@ -26877,7 +27103,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: ROLE_LOCKED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: STAFF_SELF_CHANGE, ROLE_LOCKED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -27108,108 +27334,6 @@ export interface operations {
             };
         };
     };
-    adminDeleteRole: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Done; no body. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: PERMISSION_DENIED, FORBIDDEN. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_FOUND. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: ROLE_IN_USE, ROLE_LOCKED, TRANSACTION_CONFLICT. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
     adminUpdateRole: {
         parameters: {
             query?: never;
@@ -27318,7 +27442,7 @@ export interface operations {
             };
         };
     };
-    adminListAuditLogs: {
+    adminListAuditLog: {
         parameters: {
             query?: {
                 /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
@@ -27327,14 +27451,14 @@ export interface operations {
                 limit?: number;
                 /** @description Only this user’s actions (UUID). */
                 actorId?: string;
-                /** @description Only this kind of thing, 1 to 60 characters. */
-                entity?: string;
-                /** @description Only this thing (UUID). */
-                entityId?: string;
+                /** @description Only this action, 1 to 100 characters. */
+                action?: string;
                 /** @description From this Riyadh day, `yyyy-MM-dd`. */
                 from?: string;
                 /** @description To this Riyadh day, included, `yyyy-MM-dd`. */
                 to?: string;
+                /** @description Part of the entry number, the actor’s name or the entity’s label; 1 to 100 characters; trimmed. */
+                q?: string;
             };
             header?: never;
             path?: never;
@@ -27371,6 +27495,101 @@ export interface operations {
             };
             /** @description Error. code: PERMISSION_DENIED, FORBIDDEN. */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_IMPLEMENTED. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminGetAuditLogEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The entry. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditLogEntryDetailResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: PERMISSION_DENIED, FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

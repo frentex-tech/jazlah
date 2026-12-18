@@ -35,7 +35,8 @@ export const clientSettings = (paused: S['OrderingPauseResponseDto'] = { isPause
   codEnabled: true,
   codMaxOrderHalalas: 150000,
   paused,
-  features: { wallet: false, complaints: false, charity: false, loyalty: false, campaigns: false, staffRoles: false, vendorStories: false },
+  features: { wallet: false, complaints: false, charity: false, loyalty: false, campaigns: false, staffRoles: false, vendorStories: false, cancellation: false },
+  support: { whatsapp: null, phone: null },
 });
 
 export const VENDOR_ID = '6f1c1b1e-1111-4111-8111-000000000001';
@@ -131,6 +132,9 @@ export const order = (over: Partial<S['OrderResponseDto']> = {}): S['OrderRespon
   refunds: [],
   history: [{ from: null, to: 'new', actorType: 'customer', note: null, at: '2026-11-23T07:00:00.000Z' }],
   allowedTransitions: ['confirmed', 'cancelled'],
+  canCancel: false,
+  canComplain: false,
+  courier: null,
   ...over,
 });
 

@@ -13,27 +13,25 @@ RoleResponseDto _$RoleResponseDtoFromJson(Map<String, dynamic> json) =>
         requiredKeys: const [
           'id',
           'name',
-          'permissions',
           'isOwner',
+          'permissions',
           'staffCount',
-          'createdAt',
         ],
       );
       final val = RoleResponseDto(
         id: $checkedConvert('id', (v) => v as String),
-        name: $checkedConvert('name', (v) => v as String),
+        name: $checkedConvert(
+          'name',
+          (v) => LocalizedTextResponseDto.fromJson(v as Map<String, dynamic>),
+        ),
+        isOwner: $checkedConvert('isOwner', (v) => v as bool),
         permissions: $checkedConvert(
           'permissions',
           (v) => (v as List<dynamic>)
-              .map((e) => $enumDecode(_$AdminPermissionEnumMap, e))
+              .map((e) => $enumDecode(_$AdminAreaEnumMap, e))
               .toList(),
         ),
-        isOwner: $checkedConvert('isOwner', (v) => v as bool),
         staffCount: $checkedConvert('staffCount', (v) => (v as num).toInt()),
-        createdAt: $checkedConvert(
-          'createdAt',
-          (v) => DateTime.parse(v as String),
-        ),
       );
       return val;
     });
@@ -41,30 +39,30 @@ RoleResponseDto _$RoleResponseDtoFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$RoleResponseDtoToJson(RoleResponseDto instance) =>
     <String, dynamic>{
       'id': instance.id,
-      'name': instance.name,
-      'permissions': instance.permissions
-          .map((e) => _$AdminPermissionEnumMap[e]!)
-          .toList(),
+      'name': instance.name.toJson(),
       'isOwner': instance.isOwner,
+      'permissions': instance.permissions
+          .map((e) => _$AdminAreaEnumMap[e]!)
+          .toList(),
       'staffCount': instance.staffCount,
-      'createdAt': instance.createdAt.toIso8601String(),
     };
 
-const _$AdminPermissionEnumMap = {
-  AdminPermission.ordersPeriodView: 'orders.view',
-  AdminPermission.ordersPeriodManage: 'orders.manage',
-  AdminPermission.ordersPeriodRefund: 'orders.refund',
-  AdminPermission.catalogPeriodManage: 'catalog.manage',
-  AdminPermission.vendorsPeriodManage: 'vendors.manage',
-  AdminPermission.customersPeriodView: 'customers.view',
-  AdminPermission.customersPeriodManage: 'customers.manage',
-  AdminPermission.walletPeriodAdjust: 'wallet.adjust',
-  AdminPermission.complaintsPeriodManage: 'complaints.manage',
-  AdminPermission.campaignsPeriodManage: 'campaigns.manage',
-  AdminPermission.couponsPeriodManage: 'coupons.manage',
-  AdminPermission.settingsPeriodManage: 'settings.manage',
-  AdminPermission.staffPeriodManage: 'staff.manage',
-  AdminPermission.reportsPeriodView: 'reports.view',
-  AdminPermission.auditPeriodView: 'audit.view',
-  AdminPermission.unknownDefaultOpenApi: 'unknown_default_open_api',
+const _$AdminAreaEnumMap = {
+  AdminArea.overview: 'overview',
+  AdminArea.orders: 'orders',
+  AdminArea.vendors: 'vendors',
+  AdminArea.catalog: 'catalog',
+  AdminArea.customers: 'customers',
+  AdminArea.complaints: 'complaints',
+  AdminArea.delivery: 'delivery',
+  AdminArea.kitchens: 'kitchens',
+  AdminArea.finance: 'finance',
+  AdminArea.stories: 'stories',
+  AdminArea.loyalty: 'loyalty',
+  AdminArea.charity: 'charity',
+  AdminArea.marketing: 'marketing',
+  AdminArea.staff: 'staff',
+  AdminArea.audit: 'audit',
+  AdminArea.settings: 'settings',
+  AdminArea.unknownDefaultOpenApi: 'unknown_default_open_api',
 };

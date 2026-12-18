@@ -301,7 +301,7 @@ _responseData = rawData == null ? null : deserialize<AdminComplaintPageResponseD
   }
 
   /// Reject a complaint
-  /// Admin dashboard: rejects with the reply (the customer is notified). Audited. COMPLAINT_ALREADY_CLOSED once resolved or rejected. Until CAN-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard: rejects with the reply (the customer is notified). Audited. COMPLAINT_NOT_OPEN once resolved or rejected. Until CAN-API-1 lands: NOT_IMPLEMENTED.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -398,7 +398,7 @@ _responseData = rawData == null ? null : deserialize<AdminComplaintResponseDto, 
   }
 
   /// Resolve a complaint
-  /// Admin dashboard: resolves with the reply (the customer is notified) and an optional refund, to the card or the wallet. Audited. COMPLAINT_ALREADY_CLOSED once resolved or rejected; REFUND_EXCEEDS_PAID above what can still be refunded. Until CAN-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard: resolves with the reply (the customer is notified) and an optional refund, to the card or the wallet. Audited. COMPLAINT_NOT_OPEN once resolved or rejected; REFUND_EXCEEDS_PAID above what can still be refunded. Until CAN-API-1 lands: NOT_IMPLEMENTED.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.

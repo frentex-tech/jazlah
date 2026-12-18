@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { COMPLAINT_REASONS } from '../complaint-reasons.constants';
-import { COMPLAINT_STATUSES } from '../complaint-statuses.constants';
-import { REFUND_DESTINATIONS } from '@modules/orders';
+import { CUSTOMER_COMPLAINT_STATUSES } from '../customer-complaint-statuses.constants';
+import { REFUND_CHOICES } from '@modules/orders';
 
 /** A complaint as its customer sees it. */
 export class ComplaintResponseDto {
@@ -30,16 +30,16 @@ export class ComplaintResponseDto {
 
   @ApiProperty({
     enum: COMPLAINT_REASONS,
-    example: 'quality',
+    example: 'product_quality',
     description: 'What it is about.',
   })
-  reason!: (typeof COMPLAINT_REASONS)[number];
+  type!: (typeof COMPLAINT_REASONS)[number];
 
   @ApiProperty({
     example: 'اللحم وصل وفيه ريحة غير طبيعية',
     description: 'What the customer wrote.',
   })
-  text!: string;
+  description!: string;
 
   @ApiProperty({
     type: [String],
@@ -49,19 +49,20 @@ export class ComplaintResponseDto {
   photoUrls!: string[];
 
   @ApiProperty({
-    enum: COMPLAINT_STATUSES,
-    example: 'pending',
-    description: 'Where it stands.',
+    enum: CUSTOMER_COMPLAINT_STATUSES,
+    example: 'open',
+    description:
+      '`open` (nobody on it yet), `in_review`, `resolved` or `rejected`.',
   })
-  status!: (typeof COMPLAINT_STATUSES)[number];
+  status!: (typeof CUSTOMER_COMPLAINT_STATUSES)[number];
 
   @ApiProperty({
     type: String,
     nullable: true,
     example: 'نعتذر منك، رجعنا لك المبلغ في المحفظة',
-    description: 'Jazlah’s answer; null while pending.',
+    description: 'Jazlah’s answer; null until resolved or rejected.',
   })
-  replyToCustomer!: string | null;
+  adminReply!: string | null;
 
   @ApiProperty({
     type: 'integer',
@@ -71,12 +72,12 @@ export class ComplaintResponseDto {
   refundHalalas!: number;
 
   @ApiProperty({
-    enum: REFUND_DESTINATIONS,
+    enum: REFUND_CHOICES,
     nullable: true,
     example: 'wallet',
     description: 'Where the refund went; null with no refund.',
   })
-  refundDestination!: (typeof REFUND_DESTINATIONS)[number] | null;
+  refundDestination!: (typeof REFUND_CHOICES)[number] | null;
 
   @ApiProperty({
     type: String,
@@ -91,7 +92,7 @@ export class ComplaintResponseDto {
     format: 'date-time',
     nullable: true,
     example: '2026-12-18T12:00:00.000Z',
-    description: 'When it was resolved or rejected (UTC); null while pending.',
+    description: 'When it was resolved or rejected (UTC); null until then.',
   })
   resolvedAt!: Date | null;
 }

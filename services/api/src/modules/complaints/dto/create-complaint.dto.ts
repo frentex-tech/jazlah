@@ -16,11 +16,11 @@ import { trimText } from '@common/dto/trim-text';
 export class CreateComplaintDto {
   @ApiProperty({
     enum: COMPLAINT_REASONS,
-    example: 'quality',
+    example: 'product_quality',
     description: 'What it is about.',
   })
   @IsIn(COMPLAINT_REASONS)
-  reason!: (typeof COMPLAINT_REASONS)[number];
+  type!: (typeof COMPLAINT_REASONS)[number];
 
   @ApiProperty({
     minLength: 10,
@@ -31,14 +31,14 @@ export class CreateComplaintDto {
   @Transform(trimText)
   @IsString()
   @Length(10, 1000)
-  text!: string;
+  description!: string;
 
   @ApiProperty({
     type: [String],
     format: 'uuid',
     example: ['3c1f8e2a-5b7d-4c9e-a1f0-6d2b8c4e7a90'],
     description:
-      'Up to 5 confirmed photos (upload purpose `complaints.photo`); may be empty.',
+      'Up to 5 confirmed photos (upload purpose `complaint.photo`); may be empty.',
   })
   @IsArray()
   @ArrayMaxSize(5)

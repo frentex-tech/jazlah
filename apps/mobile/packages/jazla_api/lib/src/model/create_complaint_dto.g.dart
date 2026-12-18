@@ -8,17 +8,17 @@ part of 'create_complaint_dto.dart';
 
 CreateComplaintDto _$CreateComplaintDtoFromJson(Map<String, dynamic> json) =>
     $checkedCreate('CreateComplaintDto', json, ($checkedConvert) {
-      $checkKeys(json, requiredKeys: const ['reason', 'text', 'mediaIds']);
+      $checkKeys(json, requiredKeys: const ['type', 'description', 'mediaIds']);
       final val = CreateComplaintDto(
-        reason: $checkedConvert(
-          'reason',
+        type: $checkedConvert(
+          'type',
           (v) => $enumDecode(
-            _$CreateComplaintDtoReasonEnumEnumMap,
+            _$CreateComplaintDtoTypeEnumEnumMap,
             v,
-            unknownValue: CreateComplaintDtoReasonEnum.unknownDefaultOpenApi,
+            unknownValue: CreateComplaintDtoTypeEnum.unknownDefaultOpenApi,
           ),
         ),
-        text: $checkedConvert('text', (v) => v as String),
+        description: $checkedConvert('description', (v) => v as String),
         mediaIds: $checkedConvert(
           'mediaIds',
           (v) => (v as List<dynamic>).map((e) => e as String).toList(),
@@ -29,17 +29,15 @@ CreateComplaintDto _$CreateComplaintDtoFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$CreateComplaintDtoToJson(CreateComplaintDto instance) =>
     <String, dynamic>{
-      'reason': _$CreateComplaintDtoReasonEnumEnumMap[instance.reason]!,
-      'text': instance.text,
+      'type': _$CreateComplaintDtoTypeEnumEnumMap[instance.type]!,
+      'description': instance.description,
       'mediaIds': instance.mediaIds,
     };
 
-const _$CreateComplaintDtoReasonEnumEnumMap = {
-  CreateComplaintDtoReasonEnum.quality: 'quality',
-  CreateComplaintDtoReasonEnum.missing: 'missing',
-  CreateComplaintDtoReasonEnum.wrong: 'wrong',
-  CreateComplaintDtoReasonEnum.late_: 'late',
-  CreateComplaintDtoReasonEnum.other: 'other',
-  CreateComplaintDtoReasonEnum.unknownDefaultOpenApi:
-      'unknown_default_open_api',
+const _$CreateComplaintDtoTypeEnumEnumMap = {
+  CreateComplaintDtoTypeEnum.productQuality: 'product_quality',
+  CreateComplaintDtoTypeEnum.missingItems: 'missing_items',
+  CreateComplaintDtoTypeEnum.lateDelivery: 'late_delivery',
+  CreateComplaintDtoTypeEnum.other: 'other',
+  CreateComplaintDtoTypeEnum.unknownDefaultOpenApi: 'unknown_default_open_api',
 };

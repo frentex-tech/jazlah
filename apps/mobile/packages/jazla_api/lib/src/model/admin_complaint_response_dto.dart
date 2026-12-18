@@ -320,17 +320,14 @@ class AdminComplaintResponseDto {
 /// What it is about.
 enum AdminComplaintResponseDtoReasonEnum {
     /// What it is about.
-@JsonValue(r'quality')
-quality(r'quality'),
+@JsonValue(r'product_quality')
+productQuality(r'product_quality'),
     /// What it is about.
-@JsonValue(r'missing')
-missing(r'missing'),
+@JsonValue(r'missing_items')
+missingItems(r'missing_items'),
     /// What it is about.
-@JsonValue(r'wrong')
-wrong(r'wrong'),
-    /// What it is about.
-@JsonValue(r'late')
-late_(r'late'),
+@JsonValue(r'late_delivery')
+lateDelivery(r'late_delivery'),
     /// What it is about.
 @JsonValue(r'other')
 other(r'other'),

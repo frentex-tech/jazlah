@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:jazla_api/src/model/ordering_pause_response_dto.dart';
+import 'package:jazla_api/src/model/support_contacts_response_dto.dart';
 import 'package:jazla_api/src/model/feature_flags_response_dto.dart';
 import 'package:jazla_api/src/model/time_window_dto.dart';
 import 'package:json_annotation/json_annotation.dart';
@@ -36,6 +37,8 @@ class ClientSettingsResponseDto {
     required  this.paused,
 
     required  this.features,
+
+    required  this.support,
   });
 
       /// The delivery window, Riyadh time.
@@ -142,6 +145,19 @@ class ClientSettingsResponseDto {
 
 
 
+      /// How to reach support; each null when not offered.
+  @JsonKey(
+    
+    name: r'support',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final SupportContactsResponseDto support;
+
+
+
 
 
     @override
@@ -153,7 +169,8 @@ class ClientSettingsResponseDto {
       other.codEnabled == codEnabled &&
       other.codMaxOrderHalalas == codMaxOrderHalalas &&
       other.paused == paused &&
-      other.features == features;
+      other.features == features &&
+      other.support == support;
 
     @override
     int get hashCode =>
@@ -164,7 +181,8 @@ class ClientSettingsResponseDto {
         codEnabled.hashCode +
         (codMaxOrderHalalas == null ? 0 : codMaxOrderHalalas.hashCode) +
         paused.hashCode +
-        features.hashCode;
+        features.hashCode +
+        support.hashCode;
 
   factory ClientSettingsResponseDto.fromJson(Map<String, dynamic> json) => _$ClientSettingsResponseDtoFromJson(json);
 

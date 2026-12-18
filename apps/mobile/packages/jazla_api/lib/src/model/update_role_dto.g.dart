@@ -9,11 +9,16 @@ part of 'update_role_dto.dart';
 UpdateRoleDto _$UpdateRoleDtoFromJson(Map<String, dynamic> json) =>
     $checkedCreate('UpdateRoleDto', json, ($checkedConvert) {
       final val = UpdateRoleDto(
-        name: $checkedConvert('name', (v) => v as String?),
+        name: $checkedConvert(
+          'name',
+          (v) => v == null
+              ? null
+              : LocalizedNameDto.fromJson(v as Map<String, dynamic>),
+        ),
         permissions: $checkedConvert(
           'permissions',
           (v) => (v as List<dynamic>?)
-              ?.map((e) => $enumDecode(_$AdminPermissionEnumMap, e))
+              ?.map((e) => $enumDecode(_$AdminAreaEnumMap, e))
               .toList(),
         ),
       );
@@ -22,27 +27,28 @@ UpdateRoleDto _$UpdateRoleDtoFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$UpdateRoleDtoToJson(UpdateRoleDto instance) =>
     <String, dynamic>{
-      'name': ?instance.name,
+      'name': ?instance.name?.toJson(),
       'permissions': ?instance.permissions
-          ?.map((e) => _$AdminPermissionEnumMap[e]!)
+          ?.map((e) => _$AdminAreaEnumMap[e]!)
           .toList(),
     };
 
-const _$AdminPermissionEnumMap = {
-  AdminPermission.ordersPeriodView: 'orders.view',
-  AdminPermission.ordersPeriodManage: 'orders.manage',
-  AdminPermission.ordersPeriodRefund: 'orders.refund',
-  AdminPermission.catalogPeriodManage: 'catalog.manage',
-  AdminPermission.vendorsPeriodManage: 'vendors.manage',
-  AdminPermission.customersPeriodView: 'customers.view',
-  AdminPermission.customersPeriodManage: 'customers.manage',
-  AdminPermission.walletPeriodAdjust: 'wallet.adjust',
-  AdminPermission.complaintsPeriodManage: 'complaints.manage',
-  AdminPermission.campaignsPeriodManage: 'campaigns.manage',
-  AdminPermission.couponsPeriodManage: 'coupons.manage',
-  AdminPermission.settingsPeriodManage: 'settings.manage',
-  AdminPermission.staffPeriodManage: 'staff.manage',
-  AdminPermission.reportsPeriodView: 'reports.view',
-  AdminPermission.auditPeriodView: 'audit.view',
-  AdminPermission.unknownDefaultOpenApi: 'unknown_default_open_api',
+const _$AdminAreaEnumMap = {
+  AdminArea.overview: 'overview',
+  AdminArea.orders: 'orders',
+  AdminArea.vendors: 'vendors',
+  AdminArea.catalog: 'catalog',
+  AdminArea.customers: 'customers',
+  AdminArea.complaints: 'complaints',
+  AdminArea.delivery: 'delivery',
+  AdminArea.kitchens: 'kitchens',
+  AdminArea.finance: 'finance',
+  AdminArea.stories: 'stories',
+  AdminArea.loyalty: 'loyalty',
+  AdminArea.charity: 'charity',
+  AdminArea.marketing: 'marketing',
+  AdminArea.staff: 'staff',
+  AdminArea.audit: 'audit',
+  AdminArea.settings: 'settings',
+  AdminArea.unknownDefaultOpenApi: 'unknown_default_open_api',
 };

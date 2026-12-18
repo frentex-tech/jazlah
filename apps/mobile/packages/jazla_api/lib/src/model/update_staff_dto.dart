@@ -18,27 +18,12 @@ class UpdateStaffDto {
   /// Returns a new [UpdateStaffDto] instance.
   UpdateStaffDto({
 
-     this.name,
-
      this.roleId,
 
      this.isActive,
   });
 
-      /// Their name, 2 to 80 characters; trimmed.
-  @JsonKey(
-    
-    name: r'name',
-    required: false,
-    includeIfNull: false,
-  )
-
-
-  final String? name;
-
-
-
-      /// A new role (UUID).
+      /// A new role (UUID); unknown: NOT_FOUND.
   @JsonKey(
     
     name: r'roleId',
@@ -68,13 +53,11 @@ class UpdateStaffDto {
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is UpdateStaffDto &&
-      other.name == name &&
       other.roleId == roleId &&
       other.isActive == isActive;
 
     @override
     int get hashCode =>
-        name.hashCode +
         roleId.hashCode +
         isActive.hashCode;
 

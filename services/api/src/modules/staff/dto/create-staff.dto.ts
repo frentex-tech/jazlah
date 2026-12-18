@@ -4,16 +4,8 @@ import { IsString, IsUUID, Length } from 'class-validator';
 import { SaudiMobileNumber } from '@common/phone/saudi-mobile-number.decorator';
 import { trimText } from '@common/dto/trim-text';
 
-/** Adding a staff member: they sign in with this mobile and a code by SMS. */
+/** Adding a staff member: they sign in to the admin dashboard with this mobile and a code by SMS. */
 export class CreateStaffDto {
-  @ApiProperty({
-    example: '0500000001',
-    description:
-      'Their Saudi mobile, any common form; stored E.164. Already staff: STAFF_ALREADY_EXISTS.',
-  })
-  @SaudiMobileNumber()
-  phone!: string;
-
   @ApiProperty({
     minLength: 2,
     maxLength: 80,
@@ -24,6 +16,14 @@ export class CreateStaffDto {
   @IsString()
   @Length(2, 80)
   name!: string;
+
+  @ApiProperty({
+    example: '0500000001',
+    description:
+      'Their Saudi mobile, any common form; stored E.164. Already staff: STAFF_ALREADY_EXISTS.',
+  })
+  @SaudiMobileNumber()
+  phone!: string;
 
   @ApiProperty({
     format: 'uuid',

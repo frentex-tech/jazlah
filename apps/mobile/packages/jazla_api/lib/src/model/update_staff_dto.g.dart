@@ -9,7 +9,6 @@ part of 'update_staff_dto.dart';
 UpdateStaffDto _$UpdateStaffDtoFromJson(Map<String, dynamic> json) =>
     $checkedCreate('UpdateStaffDto', json, ($checkedConvert) {
       final val = UpdateStaffDto(
-        name: $checkedConvert('name', (v) => v as String?),
         roleId: $checkedConvert('roleId', (v) => v as String?),
         isActive: $checkedConvert('isActive', (v) => v as bool?),
       );
@@ -18,7 +17,6 @@ UpdateStaffDto _$UpdateStaffDtoFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$UpdateStaffDtoToJson(UpdateStaffDto instance) =>
     <String, dynamic>{
-      'name': ?instance.name,
       'roleId': ?instance.roleId,
       'isActive': ?instance.isActive,
     };

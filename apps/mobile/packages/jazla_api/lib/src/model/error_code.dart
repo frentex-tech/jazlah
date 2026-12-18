@@ -239,8 +239,8 @@ enum ErrorCode {
       @JsonValue(r'COMPLAINT_WINDOW_CLOSED')
       COMPLAINT_WINDOW_CLOSED(r'COMPLAINT_WINDOW_CLOSED'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
-      @JsonValue(r'COMPLAINT_ALREADY_CLOSED')
-      COMPLAINT_ALREADY_CLOSED(r'COMPLAINT_ALREADY_CLOSED'),
+      @JsonValue(r'COMPLAINT_NOT_OPEN')
+      COMPLAINT_NOT_OPEN(r'COMPLAINT_NOT_OPEN'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'REFUND_EXCEEDS_PAID')
       REFUND_EXCEEDS_PAID(r'REFUND_EXCEEDS_PAID'),
@@ -248,8 +248,8 @@ enum ErrorCode {
       @JsonValue(r'STAFF_ALREADY_EXISTS')
       STAFF_ALREADY_EXISTS(r'STAFF_ALREADY_EXISTS'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
-      @JsonValue(r'ROLE_IN_USE')
-      ROLE_IN_USE(r'ROLE_IN_USE'),
+      @JsonValue(r'STAFF_SELF_CHANGE')
+      STAFF_SELF_CHANGE(r'STAFF_SELF_CHANGE'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'ROLE_LOCKED')
       ROLE_LOCKED(r'ROLE_LOCKED'),

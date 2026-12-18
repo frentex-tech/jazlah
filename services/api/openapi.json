@@ -916,16 +916,16 @@
     },
     "/v1/admin/me": {
       "get": {
-        "description": "Admin dashboard, at start-up and in the account menu: the signed-in user of this session, with the phone number masked. `organisationId` is null for admins.\n\nErrors:\n- UNAUTHORIZED (401): also when the user no longer exists; go to the sign-in screen.\n- ACCOUNT_DISABLED (403): the account is disabled; show the support message.",
+        "description": "Admin dashboard, at start-up and in the account menu: the signed-in user of this session, with the phone number masked, whether they are an owner, and the areas they may open (`permissions`: hide the rest). `organisationId` is null for admins.\n\nErrors:\n- UNAUTHORIZED (401): also when the user no longer exists; go to the sign-in screen.\n- ACCOUNT_DISABLED (403): the account is disabled; show the support message.",
         "operationId": "adminGetMe",
         "parameters": [],
         "responses": {
           "200": {
-            "description": "The signed-in user of this session.",
+            "description": "The signed-in user of this session, with the areas they may open.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PrincipalResponseDto"
+                  "$ref": "#/components/schemas/AdminMeResponseDto"
                 }
               }
             }
@@ -6274,9 +6274,139 @@
         ]
       }
     },
+    "/v1/customer/orders/{id}/cancellation-quote": {
+      "get": {
+        "description": "Customer app, cancel sheet: the amounts and whether the refund can go back to the card, before the customer confirms. CANCEL_NOT_ALLOWED once the store has started preparing. FEATURE_DISABLED while `features.cancellation` is off. Until CAN-API-1 lands: NOT_IMPLEMENTED.",
+        "operationId": "customerGetCancellationQuote",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The quote.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancellationQuoteResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: CANCEL_NOT_ALLOWED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Error. code: NOT_IMPLEMENTED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "What cancelling my order gives back",
+        "tags": [
+          "Customer orders"
+        ]
+      }
+    },
     "/v1/customer/orders/{id}/cancel": {
       "post": {
-        "description": "Customer app, order screen «إلغاء الطلب»: free before the store starts preparing (status `pending_payment`, `new` or `confirmed`), refunded in full to the card or the wallet; frees the day’s capacity. CANCEL_NOT_ALLOWED after that: show the customer-service hint. FEATURE_DISABLED while `features.cancellation` is off. Until CAN-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Customer app, order screen «إلغاء الطلب»: free before the store starts preparing (status `pending_payment`, `new` or `confirmed`), refunded (what was paid minus the cancellation fee, 0 by default; see GET …/cancellation-quote) to the card or the wallet; frees the day’s capacity. CANCEL_NOT_ALLOWED after that: show the customer-service hint. FEATURE_DISABLED while `features.cancellation` is off. Until CAN-API-1 lands: NOT_IMPLEMENTED.",
         "operationId": "customerCancelOrder",
         "parameters": [
           {
@@ -6288,6 +6418,17 @@
               "format": "uuid",
               "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
               "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A UUID made once per attempt and sent again on a retry of it: the same key with the same body answers the first result and refunds once. A different body gives IDEMPOTENCY_KEY_REUSED. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "3c1f8e2a-5b7d-4c9e-a1f0-6d2b8c4e7a90"
             }
           }
         ],
@@ -6354,6 +6495,16 @@
           },
           "409": {
             "description": "Error. code: CANCEL_NOT_ALLOWED, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error. code: IDEMPOTENCY_KEY_REUSED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -21083,6 +21234,17 @@
               "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
               "type": "string"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A UUID made once per attempt and sent again on a retry of it: the same key with the same body answers the first complaint. A different body gives IDEMPOTENCY_KEY_REUSED. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "3c1f8e2a-5b7d-4c9e-a1f0-6d2b8c4e7a90"
+            }
           }
         ],
         "requestBody": {
@@ -21148,6 +21310,16 @@
           },
           "409": {
             "description": "Error. code: COMPLAINT_WINDOW_CLOSED, MEDIA_NOT_READY.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error. code: IDEMPOTENCY_KEY_REUSED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -21916,7 +22088,7 @@
     },
     "/v1/admin/complaints/{id}/resolve": {
       "post": {
-        "description": "Admin dashboard: resolves with the reply (the customer is notified) and an optional refund, to the card or the wallet. Audited. COMPLAINT_ALREADY_CLOSED once resolved or rejected; REFUND_EXCEEDS_PAID above what can still be refunded. Until CAN-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard: resolves with the reply (the customer is notified) and an optional refund, to the card or the wallet. Audited. COMPLAINT_NOT_OPEN once resolved or rejected; REFUND_EXCEEDS_PAID above what can still be refunded. Until CAN-API-1 lands: NOT_IMPLEMENTED.",
         "operationId": "adminResolveComplaint",
         "parameters": [
           {
@@ -21993,7 +22165,7 @@
             }
           },
           "409": {
-            "description": "Error. code: COMPLAINT_ALREADY_CLOSED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: COMPLAINT_NOT_OPEN, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -22066,7 +22238,7 @@
     },
     "/v1/admin/complaints/{id}/reject": {
       "post": {
-        "description": "Admin dashboard: rejects with the reply (the customer is notified). Audited. COMPLAINT_ALREADY_CLOSED once resolved or rejected. Until CAN-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard: rejects with the reply (the customer is notified). Audited. COMPLAINT_NOT_OPEN once resolved or rejected. Until CAN-API-1 lands: NOT_IMPLEMENTED.",
         "operationId": "adminRejectComplaint",
         "parameters": [
           {
@@ -22143,7 +22315,7 @@
             }
           },
           "409": {
-            "description": "Error. code: COMPLAINT_ALREADY_CLOSED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: COMPLAINT_NOT_OPEN, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -22346,7 +22518,7 @@
     },
     "/v1/admin/staff": {
       "get": {
-        "description": "Admin dashboard, staff page: newest first. Permission `staff.manage`. Until ADM-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, staff page: newest first. Area `staff`. Until ADM-API-1 lands: NOT_IMPLEMENTED.",
         "operationId": "adminListStaff",
         "parameters": [
           {
@@ -22466,7 +22638,7 @@
         ]
       },
       "post": {
-        "description": "Admin dashboard, staff page: they sign in to the dashboard with their mobile and a code. STAFF_ALREADY_EXISTS for a mobile that is already staff; NOT_FOUND for an unknown role. Audited. Permission `staff.manage`. Until ADM-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, staff page: they sign in to the dashboard with their mobile and a code, as today. STAFF_ALREADY_EXISTS for a mobile that is already staff; NOT_FOUND for an unknown role. Audited. Area `staff`. Until ADM-API-1 lands: NOT_IMPLEMENTED.",
         "operationId": "adminCreateStaff",
         "parameters": [],
         "requestBody": {
@@ -22593,126 +22765,8 @@
       }
     },
     "/v1/admin/staff/{id}": {
-      "get": {
-        "description": "Admin dashboard, staff detail. Permission `staff.manage`. Until ADM-API-1 lands: NOT_IMPLEMENTED.",
-        "operationId": "adminGetStaff",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
-            "schema": {
-              "format": "uuid",
-              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The staff member.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/StaffResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Error. code: VALIDATION_FAILED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Error. code: PERMISSION_DENIED, FORBIDDEN.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Error. code: NOT_FOUND.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Error. code: RATE_LIMITED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Error. code: SERVICE_UNAVAILABLE.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "A staff member",
-        "tags": [
-          "Admin staff"
-        ]
-      },
       "patch": {
-        "description": "Admin dashboard: name, role, or deactivate (signs them out everywhere). ROLE_LOCKED for demoting or deactivating the last active owner. Audited. Permission `staff.manage`. Until ADM-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard: role, or deactivate (signs them out everywhere). STAFF_SELF_CHANGE for deactivating yourself; ROLE_LOCKED for demoting or deactivating the last active owner. Audited. Area `staff`. Until ADM-API-1 lands: NOT_IMPLEMENTED.",
         "operationId": "adminUpdateStaff",
         "parameters": [
           {
@@ -22789,7 +22843,7 @@
             }
           },
           "409": {
-            "description": "Error. code: ROLE_LOCKED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: STAFF_SELF_CHANGE, ROLE_LOCKED, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -22852,7 +22906,7 @@
     },
     "/v1/admin/roles": {
       "get": {
-        "description": "Admin dashboard, roles page: newest first; the owner role is one of them. Permission `staff.manage`. Until ADM-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, roles page: the owner role first, then newest first. Area `staff`. Until ADM-API-1 lands: NOT_IMPLEMENTED.",
         "operationId": "adminListRoles",
         "parameters": [
           {
@@ -22972,7 +23026,7 @@
         ]
       },
       "post": {
-        "description": "Admin dashboard, roles page. Audited. Permission `staff.manage`. Until ADM-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, roles page. Audited. Area `staff`. Until ADM-API-1 lands: NOT_IMPLEMENTED.",
         "operationId": "adminCreateRole",
         "parameters": [],
         "requestBody": {
@@ -23090,7 +23144,7 @@
     },
     "/v1/admin/roles/{id}": {
       "patch": {
-        "description": "Admin dashboard, roles page: applies to its staff from their next request. ROLE_LOCKED for the owner role. Audited. Permission `staff.manage`. Until ADM-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, roles page: applies to its staff from their next request. ROLE_LOCKED for the owner role. Audited. Area `staff`. Until ADM-API-1 lands: NOT_IMPLEMENTED.",
         "operationId": "adminUpdateRole",
         "parameters": [
           {
@@ -23226,133 +23280,12 @@
         "tags": [
           "Admin staff"
         ]
-      },
-      "delete": {
-        "description": "Admin dashboard, roles page. ROLE_IN_USE while staff hold it; ROLE_LOCKED for the owner role. Audited. Permission `staff.manage`. Until ADM-API-1 lands: NOT_IMPLEMENTED.",
-        "operationId": "adminDeleteRole",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
-            "schema": {
-              "format": "uuid",
-              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Done; no body."
-          },
-          "400": {
-            "description": "Error. code: VALIDATION_FAILED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Error. code: PERMISSION_DENIED, FORBIDDEN.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Error. code: NOT_FOUND.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Error. code: ROLE_IN_USE, ROLE_LOCKED, TRANSACTION_CONFLICT.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Error. code: RATE_LIMITED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Error. code: SERVICE_UNAVAILABLE.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Delete a role",
-        "tags": [
-          "Admin staff"
-        ]
       }
     },
-    "/v1/admin/audit-logs": {
+    "/v1/admin/audit-log": {
       "get": {
-        "description": "Admin dashboard, audit log page: every audited action, newest first, filtered. Permission `audit.view`. Until ADM-API-1 lands: NOT_IMPLEMENTED.",
-        "operationId": "adminListAuditLogs",
+        "description": "Admin dashboard, audit log page: every audited action, newest first, filtered. Area `audit`. Until ADM-API-1 lands: NOT_IMPLEMENTED.",
+        "operationId": "adminListAuditLog",
         "parameters": [
           {
             "name": "cursor",
@@ -23389,25 +23322,14 @@
             }
           },
           {
-            "name": "entity",
+            "name": "action",
             "required": false,
             "in": "query",
-            "description": "Only this kind of thing, 1 to 60 characters.",
+            "description": "Only this action, 1 to 100 characters.",
             "schema": {
               "minLength": 1,
-              "maxLength": 60,
-              "example": "order",
-              "type": "string"
-            }
-          },
-          {
-            "name": "entityId",
-            "required": false,
-            "in": "query",
-            "description": "Only this thing (UUID).",
-            "schema": {
-              "format": "uuid",
-              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "maxLength": 100,
+              "example": "orders.order.cancelled",
               "type": "string"
             }
           },
@@ -23430,6 +23352,18 @@
             "schema": {
               "format": "date",
               "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Part of the entry number, the actor’s name or the entity’s label; 1 to 100 characters; trimmed.",
+            "schema": {
+              "minLength": 1,
+              "maxLength": 100,
+              "example": "JZ-2611",
               "type": "string"
             }
           }
@@ -23522,6 +23456,126 @@
           }
         ],
         "summary": "The audit log",
+        "tags": [
+          "Admin audit log"
+        ]
+      }
+    },
+    "/v1/admin/audit-log/{id}": {
+      "get": {
+        "description": "Admin dashboard, audit entry: with the fields before and after, or null for entries recorded without a snapshot. Area `audit`. Until ADM-API-1 lands: NOT_IMPLEMENTED.",
+        "operationId": "adminGetAuditLogEntry",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The entry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditLogEntryDetailResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: PERMISSION_DENIED, FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Error. code: NOT_IMPLEMENTED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "An audit log entry",
         "tags": [
           "Admin audit log"
         ]
@@ -23909,10 +23963,10 @@
           "FEATURE_DISABLED",
           "CANCEL_NOT_ALLOWED",
           "COMPLAINT_WINDOW_CLOSED",
-          "COMPLAINT_ALREADY_CLOSED",
+          "COMPLAINT_NOT_OPEN",
           "REFUND_EXCEEDS_PAID",
           "STAFF_ALREADY_EXISTS",
-          "ROLE_IN_USE",
+          "STAFF_SELF_CHANGE",
           "ROLE_LOCKED",
           "CAMPAIGN_NOT_CANCELLABLE"
         ],
@@ -24269,6 +24323,93 @@
           "preferredLanguage",
           "profileComplete",
           "marketingConsent"
+        ]
+      },
+      "AdminArea": {
+        "type": "string",
+        "enum": [
+          "overview",
+          "orders",
+          "vendors",
+          "catalog",
+          "customers",
+          "complaints",
+          "delivery",
+          "kitchens",
+          "finance",
+          "stories",
+          "loyalty",
+          "charity",
+          "marketing",
+          "staff",
+          "audit",
+          "settings"
+        ],
+        "description": "The areas they may open; every area for an owner. Hide the others; their routes answer PERMISSION_DENIED."
+      },
+      "AdminMeResponseDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The user (UUID). The same person has one user id in every app.",
+            "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b"
+          },
+          "phone": {
+            "type": "string",
+            "description": "The phone number, masked: the country code and the last two digits only.",
+            "example": "+966*******78"
+          },
+          "audience": {
+            "type": "string",
+            "enum": [
+              "customer",
+              "vendor",
+              "kitchen",
+              "admin"
+            ],
+            "description": "The one audience this sign-in is for: its tokens work only on the routes of that audience (`/v1/<audience>/...`).",
+            "example": "customer"
+          },
+          "organisationId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The vendor or kitchen the user acts for (UUID); null for customers and admins.",
+            "example": null
+          },
+          "sessionId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The session (UUID): one sign-in on one device, ended by signing out.",
+            "example": "0b9f6a0e-58e5-4f6b-8e0a-5a1d3d0c2b10"
+          },
+          "isOwner": {
+            "type": "boolean",
+            "example": true,
+            "description": "An owner: every area, and staff management."
+          },
+          "permissions": {
+            "type": "array",
+            "example": [
+              "orders",
+              "customers"
+            ],
+            "description": "The areas they may open; every area for an owner. Hide the others; their routes answer PERMISSION_DENIED.",
+            "items": {
+              "$ref": "#/components/schemas/AdminArea"
+            }
+          }
+        },
+        "required": [
+          "userId",
+          "phone",
+          "audience",
+          "organisationId",
+          "sessionId",
+          "isOwner",
+          "permissions"
         ]
       },
       "LocalizedNameDto": {
@@ -27156,8 +27297,8 @@
           "destination": {
             "type": "string",
             "enum": [
-              "card",
-              "wallet"
+              "wallet",
+              "original"
             ],
             "example": "wallet",
             "description": "Where it goes."
@@ -27247,6 +27388,25 @@
           "actorType",
           "note",
           "at"
+        ]
+      },
+      "OrderCourierResponseDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "أبو فهد",
+            "description": "The courier’s name."
+          },
+          "phone": {
+            "type": "string",
+            "example": "+966500000003",
+            "description": "The courier’s mobile, E.164."
+          }
+        },
+        "required": [
+          "name",
+          "phone"
         ]
       },
       "OrderResponseDto": {
@@ -27462,6 +27622,26 @@
             "items": {
               "$ref": "#/components/schemas/OrderStatus"
             }
+          },
+          "canCancel": {
+            "type": "boolean",
+            "example": false,
+            "description": "Customer app: show «إلغاء الطلب». True only before the store starts preparing and while `features.cancellation` is on; always false until CAN-API-1 lands."
+          },
+          "canComplain": {
+            "type": "boolean",
+            "example": false,
+            "description": "Customer app: show «عندي مشكلة». True only for a delivered or collected order within the complaint window while `features.complaints` is on; always false until CAN-API-1 lands."
+          },
+          "courier": {
+            "nullable": true,
+            "description": "The courier the admin recorded for a delivery order; null until one is recorded, and for pickup.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderCourierResponseDto"
+              }
+            ]
           }
         },
         "required": [
@@ -27491,7 +27671,54 @@
           "payment",
           "refunds",
           "history",
-          "allowedTransitions"
+          "allowedTransitions",
+          "canCancel",
+          "canComplain",
+          "courier"
+        ]
+      },
+      "CancellationQuoteResponseDto": {
+        "type": "object",
+        "properties": {
+          "itemsHalalas": {
+            "type": "integer",
+            "example": 22500,
+            "description": "The items, after discounts, in halalas."
+          },
+          "deliveryFeeHalalas": {
+            "type": "integer",
+            "example": 1500,
+            "description": "The delivery fee, in halalas; 0 for pickup."
+          },
+          "cancellationFeeHalalas": {
+            "type": "integer",
+            "example": 0,
+            "description": "The cancellation fee kept, in halalas (a setting; 0 before preparing by default)."
+          },
+          "refundHalalas": {
+            "type": "integer",
+            "example": 24000,
+            "description": "What comes back, in halalas: what was paid minus the fee. 0 for an unpaid order."
+          },
+          "originalAllowed": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether the refund can go back to the card that paid (`refundTo: card`); false for cash on delivery and wallet payments."
+          },
+          "cardLast4": {
+            "type": "string",
+            "nullable": true,
+            "example": "4242",
+            "description": "The last 4 digits of that card; null when it cannot go back to a card."
+          }
+        },
+        "required": [
+          "itemsHalalas",
+          "deliveryFeeHalalas",
+          "cancellationFeeHalalas",
+          "refundHalalas",
+          "originalAllowed",
+          "cardLast4"
         ]
       },
       "CancelOrderDto": {
@@ -27499,10 +27726,22 @@
         "properties": {
           "reason": {
             "type": "string",
-            "minLength": 3,
+            "enum": [
+              "changed_mind",
+              "change_address_or_time",
+              "better_price",
+              "preparation_delay",
+              "other"
+            ],
+            "example": "changed_mind",
+            "description": "Why."
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
             "maxLength": 500,
-            "example": "غيرت رأيي",
-            "description": "Why, 3 to 500 characters; trimmed. Kept on the order and shown to the store."
+            "example": "بغيت أغيّر الموعد",
+            "description": "More words, 1 to 500 characters; trimmed. Kept on the order."
           },
           "refundTo": {
             "type": "string",
@@ -27511,7 +27750,7 @@
               "wallet"
             ],
             "example": "wallet",
-            "description": "Where the money goes: `card` (back to the card that paid; cash on delivery and wallet payments go to the wallet) or `wallet`."
+            "description": "Where the money goes: `card` (back to the card that paid; only when the quote’s `originalAllowed` is true) or `wallet`."
           }
         },
         "required": [
@@ -27643,8 +27882,8 @@
             "type": "string",
             "minLength": 3,
             "maxLength": 500,
-            "example": "غيرت رأيي",
-            "description": "Why, 3 to 500 characters; trimmed. Kept on the order and shown to the store."
+            "example": "العميل طلب الإلغاء بالهاتف",
+            "description": "Why, 3 to 500 characters; trimmed. Kept on the order and in the audit log."
           },
           "refundTo": {
             "type": "string",
@@ -27653,14 +27892,14 @@
               "wallet"
             ],
             "example": "wallet",
-            "description": "Where the money goes: `card` (back to the card that paid; cash on delivery and wallet payments go to the wallet) or `wallet`."
+            "description": "Where the money goes: `card` (back to the card that paid; otherwise the wallet) or `wallet`."
           },
           "refundHalalas": {
             "type": "integer",
             "minimum": 0,
             "maximum": 100000000,
             "example": 5000,
-            "description": "How much to refund, in halalas, 0 to what was paid; left out: everything paid. More than paid: REFUND_EXCEEDS_PAID."
+            "description": "How much to refund, in halalas, 0 to what can still be refunded; left out: all of it. More: REFUND_EXCEEDS_PAID."
           }
         },
         "required": [
@@ -28284,6 +28523,27 @@
           }
         }
       },
+      "SupportContactsResponseDto": {
+        "type": "object",
+        "properties": {
+          "whatsapp": {
+            "type": "string",
+            "nullable": true,
+            "example": "+966500000004",
+            "description": "The WhatsApp number, E.164; null when not offered."
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "example": "+966112345678",
+            "description": "The phone number to call; null when not offered."
+          }
+        },
+        "required": [
+          "whatsapp",
+          "phone"
+        ]
+      },
       "ClientSettingsResponseDto": {
         "type": "object",
         "properties": {
@@ -28336,6 +28596,14 @@
                 "$ref": "#/components/schemas/FeatureFlagsResponseDto"
               }
             ]
+          },
+          "support": {
+            "description": "How to reach support; each null when not offered.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SupportContactsResponseDto"
+              }
+            ]
           }
         },
         "required": [
@@ -28346,7 +28614,8 @@
           "codEnabled",
           "codMaxOrderHalalas",
           "paused",
-          "features"
+          "features",
+          "support"
         ]
       },
       "RegisterDeviceDto": {
@@ -33254,19 +33523,18 @@
       "CreateComplaintDto": {
         "type": "object",
         "properties": {
-          "reason": {
+          "type": {
             "type": "string",
             "enum": [
-              "quality",
-              "missing",
-              "wrong",
-              "late",
+              "product_quality",
+              "missing_items",
+              "late_delivery",
               "other"
             ],
-            "example": "quality",
+            "example": "product_quality",
             "description": "What it is about."
           },
-          "text": {
+          "description": {
             "type": "string",
             "minLength": 10,
             "maxLength": 1000,
@@ -33277,7 +33545,7 @@
             "example": [
               "3c1f8e2a-5b7d-4c9e-a1f0-6d2b8c4e7a90"
             ],
-            "description": "Up to 5 confirmed photos (upload purpose `complaints.photo`); may be empty.",
+            "description": "Up to 5 confirmed photos (upload purpose `complaint.photo`); may be empty.",
             "type": "array",
             "items": {
               "type": "string",
@@ -33286,8 +33554,8 @@
           }
         },
         "required": [
-          "reason",
-          "text",
+          "type",
+          "description",
           "mediaIds"
         ]
       },
@@ -33316,19 +33584,18 @@
             "example": "JZ-261122",
             "description": "The order number."
           },
-          "reason": {
+          "type": {
             "type": "string",
             "enum": [
-              "quality",
-              "missing",
-              "wrong",
-              "late",
+              "product_quality",
+              "missing_items",
+              "late_delivery",
               "other"
             ],
-            "example": "quality",
+            "example": "product_quality",
             "description": "What it is about."
           },
-          "text": {
+          "description": {
             "type": "string",
             "example": "اللحم وصل وفيه ريحة غير طبيعية",
             "description": "What the customer wrote."
@@ -33346,18 +33613,19 @@
           "status": {
             "type": "string",
             "enum": [
-              "pending",
+              "open",
+              "in_review",
               "resolved",
               "rejected"
             ],
-            "example": "pending",
-            "description": "Where it stands."
+            "example": "open",
+            "description": "`open` (nobody on it yet), `in_review`, `resolved` or `rejected`."
           },
-          "replyToCustomer": {
+          "adminReply": {
             "type": "string",
             "nullable": true,
             "example": "نعتذر منك، رجعنا لك المبلغ في المحفظة",
-            "description": "Jazlah’s answer; null while pending."
+            "description": "Jazlah’s answer; null until resolved or rejected."
           },
           "refundHalalas": {
             "type": "integer",
@@ -33385,7 +33653,7 @@
             "format": "date-time",
             "nullable": true,
             "example": "2026-12-18T12:00:00.000Z",
-            "description": "When it was resolved or rejected (UTC); null while pending."
+            "description": "When it was resolved or rejected (UTC); null until then."
           }
         },
         "required": [
@@ -33393,11 +33661,11 @@
           "number",
           "orderId",
           "orderNumber",
-          "reason",
-          "text",
+          "type",
+          "description",
           "photoUrls",
           "status",
-          "replyToCustomer",
+          "adminReply",
           "refundHalalas",
           "refundDestination",
           "createdAt",
@@ -33535,10 +33803,9 @@
           "reason": {
             "type": "string",
             "enum": [
-              "quality",
-              "missing",
-              "wrong",
-              "late",
+              "product_quality",
+              "missing_items",
+              "late_delivery",
               "other"
             ],
             "example": "quality",
@@ -33702,22 +33969,22 @@
               "card",
               "wallet"
             ],
-            "example": "wallet",
+            "example": "card",
             "description": "Where the refund goes: `card` (the card that paid; otherwise the wallet) or `wallet`. Required when `refundHalalas` is above 0."
           },
           "replyToCustomer": {
             "type": "string",
             "minLength": 3,
-            "maxLength": 500,
+            "maxLength": 1000,
             "example": "نعتذر منك، رجعنا لك المبلغ في المحفظة",
-            "description": "The answer the customer sees (and is notified of), 3 to 500 characters; trimmed."
+            "description": "The answer the customer sees (and is notified of), 3 to 1000 characters; trimmed."
           },
           "note": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 500,
+            "maxLength": 1000,
             "example": "تم التواصل مع المتجر",
-            "description": "An internal note, 1 to 500 characters; trimmed."
+            "description": "An internal note, 1 to 1000 characters; trimmed."
           }
         },
         "required": [
@@ -33731,16 +33998,16 @@
           "replyToCustomer": {
             "type": "string",
             "minLength": 3,
-            "maxLength": 500,
+            "maxLength": 1000,
             "example": "الصور ما توضح مشكلة في الطلب، تواصل معنا لو تحتاج مساعدة",
-            "description": "The answer the customer sees (and is notified of), 3 to 500 characters; trimmed."
+            "description": "The answer the customer sees (and is notified of), 3 to 1000 characters; trimmed."
           },
           "note": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 500,
+            "maxLength": 1000,
             "example": "الطلب سليم حسب المتجر",
-            "description": "An internal note, 1 to 500 characters; trimmed."
+            "description": "An internal note, 1 to 1000 characters; trimmed."
           }
         },
         "required": [
@@ -33789,20 +34056,17 @@
             "description": "The role (UUID)."
           },
           "name": {
-            "type": "string",
-            "example": "خدمة العملاء",
-            "description": "Its name."
-          },
-          "isOwner": {
-            "type": "boolean",
-            "example": false,
-            "description": "The owner role."
+            "description": "Its name in both languages.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
           }
         },
         "required": [
           "id",
-          "name",
-          "isOwner"
+          "name"
         ]
       },
       "StaffResponseDto": {
@@ -33821,8 +34085,8 @@
           },
           "phone": {
             "type": "string",
-            "example": "+966500000001",
-            "description": "Their mobile, E.164; they sign in with it (OTP)."
+            "example": "+9665******01",
+            "description": "Their mobile, masked."
           },
           "role": {
             "description": "The role they hold.",
@@ -33832,23 +34096,17 @@
               }
             ]
           },
-          "isActive": {
-            "type": "boolean",
-            "example": true,
-            "description": "False: signing in is refused and their sessions end."
-          },
           "lastSignInAt": {
             "type": "string",
             "format": "date-time",
             "nullable": true,
             "example": "2026-12-18T09:00:00.000Z",
-            "description": "Their last sign-in (UTC); null if never."
+            "description": "Their last sign-in to the admin dashboard (UTC); null if never."
           },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time",
-            "example": "2026-12-18T09:00:00.000Z",
-            "description": "When they were added (UTC)."
+          "isActive": {
+            "type": "boolean",
+            "example": true,
+            "description": "False: signing in is refused and their sessions have ended."
           }
         },
         "required": [
@@ -33856,9 +34114,8 @@
           "name",
           "phone",
           "role",
-          "isActive",
           "lastSignInAt",
-          "createdAt"
+          "isActive"
         ]
       },
       "StaffPageResponseDto": {
@@ -33886,17 +34143,17 @@
       "CreateStaffDto": {
         "type": "object",
         "properties": {
-          "phone": {
-            "type": "string",
-            "example": "0500000001",
-            "description": "Their Saudi mobile, any common form; stored E.164. Already staff: STAFF_ALREADY_EXISTS."
-          },
           "name": {
             "type": "string",
             "minLength": 2,
             "maxLength": 80,
             "example": "سارة",
             "description": "Their name, 2 to 80 characters; trimmed."
+          },
+          "phone": {
+            "type": "string",
+            "example": "0500000001",
+            "description": "Their Saudi mobile, any common form; stored E.164. Already staff: STAFF_ALREADY_EXISTS."
           },
           "roleId": {
             "type": "string",
@@ -33906,26 +34163,19 @@
           }
         },
         "required": [
-          "phone",
           "name",
+          "phone",
           "roleId"
         ]
       },
       "UpdateStaffDto": {
         "type": "object",
         "properties": {
-          "name": {
-            "type": "string",
-            "minLength": 2,
-            "maxLength": 80,
-            "example": "سارة",
-            "description": "Their name, 2 to 80 characters; trimmed."
-          },
           "roleId": {
             "type": "string",
             "format": "uuid",
             "example": "5a6b7c8d-0000-4000-8000-000000000001",
-            "description": "A new role (UUID)."
+            "description": "A new role (UUID); unknown: NOT_FOUND."
           },
           "isActive": {
             "type": "boolean",
@@ -33933,27 +34183,6 @@
             "description": "False: refuse sign-in and end their sessions now."
           }
         }
-      },
-      "AdminPermission": {
-        "type": "string",
-        "enum": [
-          "orders.view",
-          "orders.manage",
-          "orders.refund",
-          "catalog.manage",
-          "vendors.manage",
-          "customers.view",
-          "customers.manage",
-          "wallet.adjust",
-          "complaints.manage",
-          "campaigns.manage",
-          "coupons.manage",
-          "settings.manage",
-          "staff.manage",
-          "reports.view",
-          "audit.view"
-        ],
-        "description": "What it allows."
       },
       "RoleResponseDto": {
         "type": "object",
@@ -33965,45 +34194,41 @@
             "description": "The role (UUID)."
           },
           "name": {
-            "type": "string",
-            "example": "خدمة العملاء",
-            "description": "Its name."
-          },
-          "permissions": {
-            "type": "array",
-            "example": [
-              "orders.view",
-              "customers.view"
-            ],
-            "description": "What it allows.",
-            "items": {
-              "$ref": "#/components/schemas/AdminPermission"
-            }
+            "description": "Its name in both languages.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
           },
           "isOwner": {
             "type": "boolean",
             "example": false,
-            "description": "The owner role: every permission, cannot be changed or deleted (ROLE_LOCKED)."
+            "description": "The owner role: every area; cannot be changed (ROLE_LOCKED)."
+          },
+          "permissions": {
+            "type": "array",
+            "example": [
+              "orders",
+              "customers"
+            ],
+            "description": "The areas it allows.",
+            "items": {
+              "$ref": "#/components/schemas/AdminArea"
+            }
           },
           "staffCount": {
             "type": "integer",
             "example": 3,
             "description": "How many staff hold it."
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time",
-            "example": "2026-12-18T09:00:00.000Z",
-            "description": "When it was made (UTC)."
           }
         },
         "required": [
           "id",
           "name",
-          "permissions",
           "isOwner",
-          "staffCount",
-          "createdAt"
+          "permissions",
+          "staffCount"
         ]
       },
       "RolePageResponseDto": {
@@ -34032,21 +34257,22 @@
         "type": "object",
         "properties": {
           "name": {
-            "type": "string",
-            "minLength": 2,
-            "maxLength": 60,
-            "example": "خدمة العملاء",
-            "description": "Its name, 2 to 60 characters; trimmed."
+            "description": "Its name in both languages.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedNameDto"
+              }
+            ]
           },
           "permissions": {
             "type": "array",
             "example": [
-              "orders.view",
-              "customers.view"
+              "orders",
+              "customers"
             ],
-            "description": "What it allows; at least one, no repeats.",
+            "description": "The areas it allows; at least one, no repeats.",
             "items": {
-              "$ref": "#/components/schemas/AdminPermission"
+              "$ref": "#/components/schemas/AdminArea"
             }
           }
         },
@@ -34059,23 +34285,73 @@
         "type": "object",
         "properties": {
           "name": {
-            "type": "string",
-            "minLength": 2,
-            "maxLength": 60,
-            "example": "خدمة العملاء",
-            "description": "Its name, 2 to 60 characters; trimmed."
+            "description": "Its name in both languages.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedNameDto"
+              }
+            ]
           },
           "permissions": {
             "type": "array",
             "example": [
-              "orders.view"
+              "orders",
+              "customers"
             ],
-            "description": "What it allows; at least one, no repeats.",
+            "description": "The areas it allows; at least one, no repeats.",
             "items": {
-              "$ref": "#/components/schemas/AdminPermission"
+              "$ref": "#/components/schemas/AdminArea"
             }
           }
         }
+      },
+      "AuditActorResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "1b2c3d4e-0000-4000-8000-000000000001",
+            "description": "The user (UUID)."
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "example": "سارة",
+            "description": "Their name; null if not set."
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "AuditEntityResponseDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "example": "order",
+            "description": "The kind of thing."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+            "description": "Which one (UUID)."
+          },
+          "label": {
+            "type": "string",
+            "nullable": true,
+            "example": "JZ-261122",
+            "description": "A readable name for it (an order number, a store name); null when it no longer exists."
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "label"
+        ]
       },
       "AuditLogEntryResponseDto": {
         "type": "object",
@@ -34086,46 +34362,41 @@
             "example": "2c3d4e5f-0000-4000-8000-000000000001",
             "description": "The entry (UUID)."
           },
-          "actorId": {
-            "type": "object",
-            "format": "uuid",
-            "nullable": true,
-            "example": "1b2c3d4e-0000-4000-8000-000000000001",
-            "description": "Who acted (UUID); null for the system."
-          },
-          "actorName": {
+          "number": {
             "type": "string",
+            "example": "A-10342",
+            "description": "Its number, for reference."
+          },
+          "actor": {
             "nullable": true,
-            "example": "سارة",
-            "description": "Their name; null for the system or a user without one."
+            "description": "Who did it; null for the system (a job, a webhook).",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AuditActorResponseDto"
+              }
+            ]
           },
           "action": {
             "type": "string",
-            "example": "settings.features.updated",
+            "example": "orders.order.cancelled",
             "description": "What happened, `domain.entity.action`."
           },
           "entity": {
+            "description": "What it was done to.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AuditEntityResponseDto"
+              }
+            ]
+          },
+          "ip": {
             "type": "string",
-            "example": "operations_settings",
-            "description": "The kind of thing acted on."
+            "nullable": true,
+            "example": "203.0.113.7",
+            "description": "The address the request came from; null for the system and for entries made before it was recorded."
           },
-          "entityId": {
-            "type": "string",
-            "format": "uuid",
-            "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
-            "description": "Which one (UUID)."
-          },
-          "metadata": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
-            },
-            "example": {
-              "wallet": "true"
-            },
-            "description": "Extra facts about the action, each value as text (`\"true\"`, `\"5000\"`)."
-          },
-          "createdAt": {
+          "at": {
             "type": "string",
             "format": "date-time",
             "example": "2026-12-18T09:00:00.000Z",
@@ -34134,13 +34405,12 @@
         },
         "required": [
           "id",
-          "actorId",
-          "actorName",
+          "number",
+          "actor",
           "action",
           "entity",
-          "entityId",
-          "metadata",
-          "createdAt"
+          "ip",
+          "at"
         ]
       },
       "AuditLogPageResponseDto": {
@@ -34163,6 +34433,112 @@
         "required": [
           "items",
           "nextCursor"
+        ]
+      },
+      "AuditChangeResponseDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "status",
+            "description": "The field."
+          },
+          "label": {
+            "type": "string",
+            "example": "الحالة",
+            "description": "Its name to show, in the request’s language."
+          },
+          "value": {
+            "type": "string",
+            "nullable": true,
+            "example": "preparing",
+            "description": "Its value as text; null when empty."
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "value"
+        ]
+      },
+      "AuditLogEntryDetailResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "2c3d4e5f-0000-4000-8000-000000000001",
+            "description": "The entry (UUID)."
+          },
+          "number": {
+            "type": "string",
+            "example": "A-10342",
+            "description": "Its number, for reference."
+          },
+          "actor": {
+            "nullable": true,
+            "description": "Who did it; null for the system (a job, a webhook).",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AuditActorResponseDto"
+              }
+            ]
+          },
+          "action": {
+            "type": "string",
+            "example": "orders.order.cancelled",
+            "description": "What happened, `domain.entity.action`."
+          },
+          "entity": {
+            "description": "What it was done to.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AuditEntityResponseDto"
+              }
+            ]
+          },
+          "ip": {
+            "type": "string",
+            "nullable": true,
+            "example": "203.0.113.7",
+            "description": "The address the request came from; null for the system and for entries made before it was recorded."
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-18T09:00:00.000Z",
+            "description": "When (UTC)."
+          },
+          "before": {
+            "nullable": true,
+            "example": null,
+            "description": "The fields before; null when the entry has no snapshot (older entries).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditChangeResponseDto"
+            }
+          },
+          "after": {
+            "nullable": true,
+            "example": null,
+            "description": "The fields after; null when the entry has no snapshot.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditChangeResponseDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "actor",
+          "action",
+          "entity",
+          "ip",
+          "at",
+          "before",
+          "after"
         ]
       }
     }

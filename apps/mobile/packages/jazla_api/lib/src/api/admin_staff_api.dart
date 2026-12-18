@@ -26,7 +26,7 @@ class AdminStaffApi {
   const AdminStaffApi(this._dio);
 
   /// Add a role
-  /// Admin dashboard, roles page. Audited. Permission &#x60;staff.manage&#x60;. Until ADM-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, roles page. Audited. Area &#x60;staff&#x60;. Until ADM-API-1 lands: NOT_IMPLEMENTED.
   ///
   /// Parameters:
   /// * [createRoleDto] 
@@ -121,7 +121,7 @@ _responseData = rawData == null ? null : deserialize<RoleResponseDto, RoleRespon
   }
 
   /// Add a staff member
-  /// Admin dashboard, staff page: they sign in to the dashboard with their mobile and a code. STAFF_ALREADY_EXISTS for a mobile that is already staff; NOT_FOUND for an unknown role. Audited. Permission &#x60;staff.manage&#x60;. Until ADM-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, staff page: they sign in to the dashboard with their mobile and a code, as today. STAFF_ALREADY_EXISTS for a mobile that is already staff; NOT_FOUND for an unknown role. Audited. Area &#x60;staff&#x60;. Until ADM-API-1 lands: NOT_IMPLEMENTED.
   ///
   /// Parameters:
   /// * [createStaffDto] 
@@ -215,138 +215,8 @@ _responseData = rawData == null ? null : deserialize<StaffResponseDto, StaffResp
     );
   }
 
-  /// Delete a role
-  /// Admin dashboard, roles page. ROLE_IN_USE while staff hold it; ROLE_LOCKED for the owner role. Audited. Permission &#x60;staff.manage&#x60;. Until ADM-API-1 lands: NOT_IMPLEMENTED.
-  ///
-  /// Parameters:
-  /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
-  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
-  /// * [headers] - Can be used to add additional headers to the request
-  /// * [extras] - Can be used to add flags to the request
-  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
-  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
-  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
-  ///
-  /// Returns a [Future]
-  /// Throws [DioException] if API call or serialization fails
-  Future<Response<void>> adminDeleteRole({ 
-    required String id,
-    CancelToken? cancelToken,
-    Map<String, dynamic>? headers,
-    Map<String, dynamic>? extra,
-    ValidateStatus? validateStatus,
-    ProgressCallback? onSendProgress,
-    ProgressCallback? onReceiveProgress,
-  }) async {
-    final _path = r'/v1/admin/roles/{id}'.replaceAll('{' r'id' '}', id.toString());
-    final _options = Options(
-      method: r'DELETE',
-      headers: <String, dynamic>{
-        ...?headers,
-      },
-      extra: <String, dynamic>{
-        'secure': <Map<String, String>>[
-          {
-            'type': 'http',
-            'scheme': 'bearer',
-            'name': 'bearer',
-          },
-        ],
-        ...?extra,
-      },
-      validateStatus: validateStatus,
-    );
-
-    final _response = await _dio.request<Object>(
-      _path,
-      options: _options,
-      cancelToken: cancelToken,
-      onSendProgress: onSendProgress,
-      onReceiveProgress: onReceiveProgress,
-    );
-
-    return _response;
-  }
-
-  /// A staff member
-  /// Admin dashboard, staff detail. Permission &#x60;staff.manage&#x60;. Until ADM-API-1 lands: NOT_IMPLEMENTED.
-  ///
-  /// Parameters:
-  /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
-  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
-  /// * [headers] - Can be used to add additional headers to the request
-  /// * [extras] - Can be used to add flags to the request
-  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
-  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
-  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
-  ///
-  /// Returns a [Future] containing a [Response] with a [StaffResponseDto] as data
-  /// Throws [DioException] if API call or serialization fails
-  Future<Response<StaffResponseDto>> adminGetStaff({ 
-    required String id,
-    CancelToken? cancelToken,
-    Map<String, dynamic>? headers,
-    Map<String, dynamic>? extra,
-    ValidateStatus? validateStatus,
-    ProgressCallback? onSendProgress,
-    ProgressCallback? onReceiveProgress,
-  }) async {
-    final _path = r'/v1/admin/staff/{id}'.replaceAll('{' r'id' '}', id.toString());
-    final _options = Options(
-      method: r'GET',
-      headers: <String, dynamic>{
-        ...?headers,
-      },
-      extra: <String, dynamic>{
-        'secure': <Map<String, String>>[
-          {
-            'type': 'http',
-            'scheme': 'bearer',
-            'name': 'bearer',
-          },
-        ],
-        ...?extra,
-      },
-      validateStatus: validateStatus,
-    );
-
-    final _response = await _dio.request<Object>(
-      _path,
-      options: _options,
-      cancelToken: cancelToken,
-      onSendProgress: onSendProgress,
-      onReceiveProgress: onReceiveProgress,
-    );
-
-    StaffResponseDto? _responseData;
-
-    try {
-final rawData = _response.data;
-_responseData = rawData == null ? null : deserialize<StaffResponseDto, StaffResponseDto>(rawData, 'StaffResponseDto', growable: true);
-    } catch (error, stackTrace) {
-      throw DioException(
-        requestOptions: _response.requestOptions,
-        response: _response,
-        type: DioExceptionType.unknown,
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
-
-    return Response<StaffResponseDto>(
-      data: _responseData,
-      headers: _response.headers,
-      isRedirect: _response.isRedirect,
-      requestOptions: _response.requestOptions,
-      redirects: _response.redirects,
-      statusCode: _response.statusCode,
-      statusMessage: _response.statusMessage,
-      extra: _response.extra,
-    );
-  }
-
   /// Roles
-  /// Admin dashboard, roles page: newest first; the owner role is one of them. Permission &#x60;staff.manage&#x60;. Until ADM-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, roles page: the owner role first, then newest first. Area &#x60;staff&#x60;. Until ADM-API-1 lands: NOT_IMPLEMENTED.
   ///
   /// Parameters:
   /// * [cursor] - The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.
@@ -431,7 +301,7 @@ _responseData = rawData == null ? null : deserialize<RolePageResponseDto, RolePa
   }
 
   /// Staff
-  /// Admin dashboard, staff page: newest first. Permission &#x60;staff.manage&#x60;. Until ADM-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, staff page: newest first. Area &#x60;staff&#x60;. Until ADM-API-1 lands: NOT_IMPLEMENTED.
   ///
   /// Parameters:
   /// * [cursor] - The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.
@@ -516,7 +386,7 @@ _responseData = rawData == null ? null : deserialize<StaffPageResponseDto, Staff
   }
 
   /// Change a role
-  /// Admin dashboard, roles page: applies to its staff from their next request. ROLE_LOCKED for the owner role. Audited. Permission &#x60;staff.manage&#x60;. Until ADM-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, roles page: applies to its staff from their next request. ROLE_LOCKED for the owner role. Audited. Area &#x60;staff&#x60;. Until ADM-API-1 lands: NOT_IMPLEMENTED.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -613,7 +483,7 @@ _responseData = rawData == null ? null : deserialize<RoleResponseDto, RoleRespon
   }
 
   /// Change a staff member
-  /// Admin dashboard: name, role, or deactivate (signs them out everywhere). ROLE_LOCKED for demoting or deactivating the last active owner. Audited. Permission &#x60;staff.manage&#x60;. Until ADM-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard: role, or deactivate (signs them out everywhere). STAFF_SELF_CHANGE for deactivating yourself; ROLE_LOCKED for demoting or deactivating the last active owner. Audited. Area &#x60;staff&#x60;. Until ADM-API-1 lands: NOT_IMPLEMENTED.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.

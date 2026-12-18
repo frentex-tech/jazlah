@@ -123,10 +123,9 @@ Map<String, dynamic> _$AdminComplaintResponseDtoToJson(
 };
 
 const _$AdminComplaintResponseDtoReasonEnumEnumMap = {
-  AdminComplaintResponseDtoReasonEnum.quality: 'quality',
-  AdminComplaintResponseDtoReasonEnum.missing: 'missing',
-  AdminComplaintResponseDtoReasonEnum.wrong: 'wrong',
-  AdminComplaintResponseDtoReasonEnum.late_: 'late',
+  AdminComplaintResponseDtoReasonEnum.productQuality: 'product_quality',
+  AdminComplaintResponseDtoReasonEnum.missingItems: 'missing_items',
+  AdminComplaintResponseDtoReasonEnum.lateDelivery: 'late_delivery',
   AdminComplaintResponseDtoReasonEnum.other: 'other',
   AdminComplaintResponseDtoReasonEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',

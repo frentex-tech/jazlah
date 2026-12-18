@@ -197,13 +197,13 @@ export enum ErrorCode {
   /** A complaint can be sent only within the complaint window after the order was delivered or collected. */
   COMPLAINT_WINDOW_CLOSED = 'COMPLAINT_WINDOW_CLOSED',
   /** The complaint was already resolved or rejected. Reload it. */
-  COMPLAINT_ALREADY_CLOSED = 'COMPLAINT_ALREADY_CLOSED',
+  COMPLAINT_NOT_OPEN = 'COMPLAINT_NOT_OPEN',
   /** The refund is more than what can still be refunded for the order. Details: `{ refundableHalalas }`. */
   REFUND_EXCEEDS_PAID = 'REFUND_EXCEEDS_PAID',
   /** This mobile number already belongs to a staff member. */
   STAFF_ALREADY_EXISTS = 'STAFF_ALREADY_EXISTS',
-  /** Staff still hold this role; give them another role first. */
-  ROLE_IN_USE = 'ROLE_IN_USE',
+  /** A staff member cannot deactivate themselves. */
+  STAFF_SELF_CHANGE = 'STAFF_SELF_CHANGE',
   /** The owner role cannot be changed or deleted, and the last active owner cannot be demoted or deactivated. */
   ROLE_LOCKED = 'ROLE_LOCKED',
   /** The campaign has started sending or has finished; it cannot be cancelled. */

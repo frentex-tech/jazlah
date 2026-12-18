@@ -14,8 +14,8 @@ export class StaffResponseDto {
   name!: string;
 
   @ApiProperty({
-    example: '+966500000001',
-    description: 'Their mobile, E.164; they sign in with it (OTP).',
+    example: '+9665******01',
+    description: 'Their mobile, masked.',
   })
   phone!: string;
 
@@ -26,25 +26,18 @@ export class StaffResponseDto {
   role!: StaffRoleResponseDto;
 
   @ApiProperty({
-    example: true,
-    description: 'False: signing in is refused and their sessions end.',
-  })
-  isActive!: boolean;
-
-  @ApiProperty({
     type: String,
     format: 'date-time',
     nullable: true,
     example: '2026-12-18T09:00:00.000Z',
-    description: 'Their last sign-in (UTC); null if never.',
+    description:
+      'Their last sign-in to the admin dashboard (UTC); null if never.',
   })
   lastSignInAt!: Date | null;
 
   @ApiProperty({
-    type: String,
-    format: 'date-time',
-    example: '2026-12-18T09:00:00.000Z',
-    description: 'When they were added (UTC).',
+    example: true,
+    description: 'False: signing in is refused and their sessions have ended.',
   })
-  createdAt!: Date;
+  isActive!: boolean;
 }

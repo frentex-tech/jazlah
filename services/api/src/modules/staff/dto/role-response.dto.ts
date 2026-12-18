@@ -1,7 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { ADMIN_PERMISSIONS } from '../admin-permissions.constants';
+import { LocalizedTextResponseDto } from '@common/dto/localized-text-response.dto';
 
-/** A staff role and what it allows. */
+/** A staff role and the areas it allows. */
 export class RoleResponseDto {
   @ApiProperty({
     format: 'uuid',
@@ -10,24 +11,26 @@ export class RoleResponseDto {
   })
   id!: string;
 
-  @ApiProperty({ example: 'خدمة العملاء', description: 'Its name.' })
-  name!: string;
-
   @ApiProperty({
-    enum: ADMIN_PERMISSIONS,
-    enumName: 'AdminPermission',
-    isArray: true,
-    example: ['orders.view', 'customers.view'],
-    description: 'What it allows.',
+    type: LocalizedTextResponseDto,
+    description: 'Its name in both languages.',
   })
-  permissions!: (typeof ADMIN_PERMISSIONS)[number][];
+  name!: LocalizedTextResponseDto;
 
   @ApiProperty({
     example: false,
-    description:
-      'The owner role: every permission, cannot be changed or deleted (ROLE_LOCKED).',
+    description: 'The owner role: every area; cannot be changed (ROLE_LOCKED).',
   })
   isOwner!: boolean;
+
+  @ApiProperty({
+    enum: ADMIN_PERMISSIONS,
+    enumName: 'AdminArea',
+    isArray: true,
+    example: ['orders', 'customers'],
+    description: 'The areas it allows.',
+  })
+  permissions!: (typeof ADMIN_PERMISSIONS)[number][];
 
   @ApiProperty({
     type: 'integer',
@@ -35,12 +38,4 @@ export class RoleResponseDto {
     description: 'How many staff hold it.',
   })
   staffCount!: number;
-
-  @ApiProperty({
-    type: String,
-    format: 'date-time',
-    example: '2026-12-18T09:00:00.000Z',
-    description: 'When it was made (UTC).',
-  })
-  createdAt!: Date;
 }

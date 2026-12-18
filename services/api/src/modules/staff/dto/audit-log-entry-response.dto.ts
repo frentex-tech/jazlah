@@ -1,4 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { AuditActorResponseDto } from './audit-actor-response.dto';
+import { AuditEntityResponseDto } from './audit-entity-response.dto';
 
 /** One audited action. */
 export class AuditLogEntryResponseDto {
@@ -10,48 +12,38 @@ export class AuditLogEntryResponseDto {
   id!: string;
 
   @ApiProperty({
-    format: 'uuid',
-    nullable: true,
-    example: '1b2c3d4e-0000-4000-8000-000000000001',
-    description: 'Who acted (UUID); null for the system.',
+    example: 'A-10342',
+    description: 'Its number, for reference.',
   })
-  actorId!: string | null;
+  number!: string;
 
   @ApiProperty({
-    type: String,
+    type: AuditActorResponseDto,
     nullable: true,
-    example: 'سارة',
-    description: 'Their name; null for the system or a user without one.',
+    description: 'Who did it; null for the system (a job, a webhook).',
   })
-  actorName!: string | null;
+  actor!: AuditActorResponseDto | null;
 
   @ApiProperty({
-    example: 'settings.features.updated',
+    example: 'orders.order.cancelled',
     description: 'What happened, `domain.entity.action`.',
   })
   action!: string;
 
   @ApiProperty({
-    example: 'operations_settings',
-    description: 'The kind of thing acted on.',
+    type: AuditEntityResponseDto,
+    description: 'What it was done to.',
   })
-  entity!: string;
+  entity!: AuditEntityResponseDto;
 
   @ApiProperty({
-    format: 'uuid',
-    example: '7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b',
-    description: 'Which one (UUID).',
-  })
-  entityId!: string;
-
-  @ApiProperty({
-    type: 'object',
-    additionalProperties: { type: 'string' },
-    example: { wallet: 'true' },
+    type: String,
+    nullable: true,
+    example: '203.0.113.7',
     description:
-      'Extra facts about the action, each value as text (`"true"`, `"5000"`).',
+      'The address the request came from; null for the system and for entries made before it was recorded.',
   })
-  metadata!: Record<string, string>;
+  ip!: string | null;
 
   @ApiProperty({
     type: String,
@@ -59,5 +51,5 @@ export class AuditLogEntryResponseDto {
     example: '2026-12-18T09:00:00.000Z',
     description: 'When (UTC).',
   })
-  createdAt!: Date;
+  at!: Date;
 }
