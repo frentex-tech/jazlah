@@ -6102,8 +6102,18 @@
               }
             }
           },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
           "409": {
-            "description": "Error. code: CART_EMPTY, PRICE_CHANGED, ITEM_UNAVAILABLE, MIN_ORDER_NOT_MET, FULFILMENT_REQUIRED, DAY_FULL, DAY_NOT_AVAILABLE, WALLET_INSUFFICIENT, PROFILE_INCOMPLETE, ORDERING_PAUSED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: CART_EMPTY, PRICE_CHANGED, ITEM_UNAVAILABLE, MIN_ORDER_NOT_MET, FULFILMENT_REQUIRED, DAY_FULL, DAY_NOT_AVAILABLE, WALLET_INSUFFICIENT, POINTS_INSUFFICIENT, PROFILE_INCOMPLETE, ORDERING_PAUSED, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6113,7 +6123,7 @@
             }
           },
           "422": {
-            "description": "Error. code: COUPON_NOT_FOUND, COUPON_EXPIRED, COUPON_NOT_APPLICABLE, COUPON_MIN_ORDER, COUPON_LIMIT_REACHED, FULFILMENT_NOT_SUPPORTED, ADDRESS_NOT_COVERED, PAYMENT_METHOD_NOT_AVAILABLE, IDEMPOTENCY_KEY_REUSED.",
+            "description": "Error. code: COUPON_NOT_FOUND, COUPON_EXPIRED, COUPON_NOT_APPLICABLE, COUPON_MIN_ORDER, COUPON_LIMIT_REACHED, FULFILMENT_NOT_SUPPORTED, ADDRESS_NOT_COVERED, PAYMENT_METHOD_NOT_AVAILABLE, POINTS_REDEMPTION_OUT_OF_RANGE, IDEMPOTENCY_KEY_REUSED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17153,6 +17163,852 @@
         ]
       }
     },
+    "/v1/customer/points": {
+      "get": {
+        "description": "Customer app, «نقاطي» and «المكافآت», and the payment step (how many points may be redeemed). Refused with FEATURE_DISABLED while the `loyalty` flag is off.",
+        "operationId": "customerGetPoints",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The balance and the rules.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PointsResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "My points",
+        "tags": [
+          "Customer loyalty"
+        ]
+      }
+    },
+    "/v1/customer/points/transactions": {
+      "get": {
+        "description": "Customer app, «سجل النقاط»: earned, redeemed, expired and adjusted points, newest first (FR-LOY-03). Refused with FEATURE_DISABLED while the `loyalty` flag is off.",
+        "operationId": "customerListPointsTransactions",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.",
+            "schema": {
+              "example": "WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "How many items to return, 1 to 50.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of movements.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PointsTransactionPageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "My points history",
+        "tags": [
+          "Customer loyalty"
+        ]
+      }
+    },
+    "/v1/admin/loyalty/settings": {
+      "get": {
+        "description": "Admin dashboard, «النقاط والمكافآت» settings. Readable while the `loyalty` flag is off, so the rules can be set before launch.",
+        "operationId": "adminGetLoyaltySettings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The rules.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoyaltySettingsResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Loyalty rules",
+        "tags": [
+          "Admin loyalty"
+        ]
+      },
+      "put": {
+        "description": "Admin dashboard, «النقاط والمكافآت» settings. Applies from now on; recorded in the audit log. Allowed while the `loyalty` flag is off.",
+        "operationId": "adminUpdateLoyaltySettings",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLoyaltySettingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The rules as saved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoyaltySettingsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change the loyalty rules",
+        "tags": [
+          "Admin loyalty"
+        ]
+      }
+    },
+    "/v1/admin/loyalty/summary": {
+      "get": {
+        "description": "Admin dashboard, «النقاط والمكافآت»: points issued, redeemed, expired and outstanding.",
+        "operationId": "adminGetLoyaltySummary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The totals.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoyaltySummaryResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Loyalty programme at a glance",
+        "tags": [
+          "Admin loyalty"
+        ]
+      }
+    },
+    "/v1/admin/customers/{id}/points": {
+      "get": {
+        "description": "Admin dashboard, customer screen. NOT_FOUND for an unknown customer.",
+        "operationId": "adminGetCustomerPoints",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The balance and the rules.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PointsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A customer’s points",
+        "tags": [
+          "Admin loyalty"
+        ]
+      }
+    },
+    "/v1/admin/customers/{id}/points/transactions": {
+      "get": {
+        "description": "Admin dashboard, customer screen: newest first. NOT_FOUND for an unknown customer.",
+        "operationId": "adminListCustomerPointsTransactions",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.",
+            "schema": {
+              "example": "WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "How many items to return, 1 to 50.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of movements.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PointsTransactionPageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A customer’s points history",
+        "tags": [
+          "Admin loyalty"
+        ]
+      }
+    },
+    "/v1/admin/customers/{id}/points/adjustments": {
+      "post": {
+        "description": "Admin dashboard, customer screen. A retry with the same `Idempotency-Key` answers the first result and moves nothing. Recorded in the points ledger and the audit log with the reason. POINTS_INSUFFICIENT (`details.balancePoints`) for a debit beyond the balance; NOT_FOUND for an unknown customer.",
+        "operationId": "adminAdjustCustomerPoints",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A UUID the dashboard makes once per attempt and sends again on a retry of the same attempt: the same key answers the first success again (the body is not compared); a refusal is not kept. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "3c1f8e2a-5b7d-4c9e-a1f0-6d2b8c4e7a90"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdjustPointsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The balance after it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PointsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: POINTS_INSUFFICIENT, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Credit or debit a customer’s points",
+        "tags": [
+          "Admin loyalty"
+        ]
+      }
+    },
     "/v1/admin/dashboard/overview": {
       "get": {
         "description": "Admin dashboard, home (لوحة المعلومات): today’s orders, sales, average order value and on-time delivery against yesterday, orders per day over the window, today’s orders by status group, the five best-selling stores of the window and the attention counts, over every store. Riyadh days; amounts in halalas. Definitions: docs/frontend/dashboard.md.",
@@ -22679,852 +23535,6 @@
         ]
       }
     },
-    "/v1/customer/points": {
-      "get": {
-        "description": "Customer app, «نقاطي» and «المكافآت», and the payment step (how many points may be redeemed). Refused with FEATURE_DISABLED while the `loyalty` flag is off.",
-        "operationId": "customerGetPoints",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "The balance and the rules.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PointsResponseDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Error. code: FORBIDDEN.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Error. code: FEATURE_DISABLED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Error. code: RATE_LIMITED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Error. code: SERVICE_UNAVAILABLE.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "My points",
-        "tags": [
-          "Customer loyalty"
-        ]
-      }
-    },
-    "/v1/customer/points/transactions": {
-      "get": {
-        "description": "Customer app, «سجل النقاط»: earned, redeemed, expired and adjusted points, newest first (FR-LOY-03). Refused with FEATURE_DISABLED while the `loyalty` flag is off.",
-        "operationId": "customerListPointsTransactions",
-        "parameters": [
-          {
-            "name": "cursor",
-            "required": false,
-            "in": "query",
-            "description": "The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.",
-            "schema": {
-              "example": "WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0",
-              "type": "string"
-            }
-          },
-          {
-            "name": "limit",
-            "required": false,
-            "in": "query",
-            "description": "How many items to return, 1 to 50.",
-            "schema": {
-              "minimum": 1,
-              "maximum": 50,
-              "default": 20,
-              "example": 20,
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "One page of movements.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PointsTransactionPageResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Error. code: VALIDATION_FAILED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Error. code: FORBIDDEN.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Error. code: FEATURE_DISABLED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Error. code: RATE_LIMITED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Error. code: SERVICE_UNAVAILABLE.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "My points history",
-        "tags": [
-          "Customer loyalty"
-        ]
-      }
-    },
-    "/v1/admin/loyalty/settings": {
-      "get": {
-        "description": "Admin dashboard, «النقاط والمكافآت» settings. Readable while the `loyalty` flag is off, so the rules can be set before launch.",
-        "operationId": "adminGetLoyaltySettings",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "The rules.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LoyaltySettingsResponseDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Error. code: FORBIDDEN.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Error. code: RATE_LIMITED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Error. code: SERVICE_UNAVAILABLE.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Loyalty rules",
-        "tags": [
-          "Admin loyalty"
-        ]
-      },
-      "put": {
-        "description": "Admin dashboard, «النقاط والمكافآت» settings. Applies from now on; recorded in the audit log. Allowed while the `loyalty` flag is off.",
-        "operationId": "adminUpdateLoyaltySettings",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateLoyaltySettingsDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The rules as saved.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LoyaltySettingsResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Error. code: VALIDATION_FAILED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Error. code: FORBIDDEN.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Error. code: RATE_LIMITED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Error. code: SERVICE_UNAVAILABLE.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Change the loyalty rules",
-        "tags": [
-          "Admin loyalty"
-        ]
-      }
-    },
-    "/v1/admin/loyalty/summary": {
-      "get": {
-        "description": "Admin dashboard, «النقاط والمكافآت»: points issued, redeemed, expired and outstanding.",
-        "operationId": "adminGetLoyaltySummary",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "The totals.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LoyaltySummaryResponseDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Error. code: FORBIDDEN.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Error. code: RATE_LIMITED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Error. code: SERVICE_UNAVAILABLE.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Loyalty programme at a glance",
-        "tags": [
-          "Admin loyalty"
-        ]
-      }
-    },
-    "/v1/admin/customers/{id}/points": {
-      "get": {
-        "description": "Admin dashboard, customer screen. NOT_FOUND for an unknown customer.",
-        "operationId": "adminGetCustomerPoints",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
-            "schema": {
-              "format": "uuid",
-              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The balance and the rules.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PointsResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Error. code: VALIDATION_FAILED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Error. code: FORBIDDEN.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Error. code: NOT_FOUND.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Error. code: RATE_LIMITED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Error. code: SERVICE_UNAVAILABLE.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "A customer’s points",
-        "tags": [
-          "Admin loyalty"
-        ]
-      }
-    },
-    "/v1/admin/customers/{id}/points/transactions": {
-      "get": {
-        "description": "Admin dashboard, customer screen: newest first. NOT_FOUND for an unknown customer.",
-        "operationId": "adminListCustomerPointsTransactions",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
-            "schema": {
-              "format": "uuid",
-              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
-              "type": "string"
-            }
-          },
-          {
-            "name": "cursor",
-            "required": false,
-            "in": "query",
-            "description": "The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.",
-            "schema": {
-              "example": "WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0",
-              "type": "string"
-            }
-          },
-          {
-            "name": "limit",
-            "required": false,
-            "in": "query",
-            "description": "How many items to return, 1 to 50.",
-            "schema": {
-              "minimum": 1,
-              "maximum": 50,
-              "default": 20,
-              "example": 20,
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "One page of movements.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PointsTransactionPageResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Error. code: VALIDATION_FAILED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Error. code: FORBIDDEN.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Error. code: NOT_FOUND.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Error. code: RATE_LIMITED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Error. code: SERVICE_UNAVAILABLE.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "A customer’s points history",
-        "tags": [
-          "Admin loyalty"
-        ]
-      }
-    },
-    "/v1/admin/customers/{id}/points/adjustments": {
-      "post": {
-        "description": "Admin dashboard, customer screen. A retry with the same `Idempotency-Key` answers the first result and moves nothing. Recorded in the points ledger and the audit log with the reason. POINTS_INSUFFICIENT (`details.balancePoints`) for a debit beyond the balance; NOT_FOUND for an unknown customer.",
-        "operationId": "adminAdjustCustomerPoints",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
-            "schema": {
-              "format": "uuid",
-              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
-              "type": "string"
-            }
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "description": "A UUID the dashboard makes once per attempt and sends again on a retry of the same attempt: the same key answers the first success again (the body is not compared); a refusal is not kept. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "example": "3c1f8e2a-5b7d-4c9e-a1f0-6d2b8c4e7a90"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AdjustPointsDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "The balance after it.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PointsResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Error. code: VALIDATION_FAILED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Error. code: FORBIDDEN.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Error. code: NOT_FOUND.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Error. code: POINTS_INSUFFICIENT, TRANSACTION_CONFLICT.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Error. code: RATE_LIMITED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Error. code: SERVICE_UNAVAILABLE.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Credit or debit a customer’s points",
-        "tags": [
-          "Admin loyalty"
-        ]
-      }
-    },
     "/v1/customer/orders/{id}/complaints": {
       "post": {
         "description": "Customer app, order screen «عندي مشكلة»: within the complaint window after the order was delivered or collected (COMPLAINT_WINDOW_CLOSED after it, or before delivery). NOT_FOUND for an order that is not the customer’s. FEATURE_DISABLED while `features.complaints` is off. Until CAN-API-1 lands: NOT_IMPLEMENTED.",
@@ -26297,7 +26307,8 @@
           "STAFF_ALREADY_EXISTS",
           "STAFF_SELF_CHANGE",
           "ROLE_LOCKED",
-          "CAMPAIGN_NOT_CANCELLABLE"
+          "CAMPAIGN_NOT_CANCELLABLE",
+          "POINTS_REDEMPTION_OUT_OF_RANGE"
         ],
         "description": "Stable error code. Clients branch on it; it is never renamed or reused."
       },
@@ -29885,6 +29896,11 @@
             "example": 0,
             "description": "The coupon discount, in halalas; 0 for none. Never applied to the delivery fee."
           },
+          "pointsDiscountHalalas": {
+            "type": "integer",
+            "example": 0,
+            "description": "The loyalty points redeemed, in halalas, taken after the coupon; 0 for none. Never applied to the delivery fee. total = subtotal - discount - pointsDiscount + deliveryFee."
+          },
           "deliveryFeeHalalas": {
             "type": "integer",
             "example": 2500,
@@ -29992,6 +30008,7 @@
           "window",
           "subtotalHalalas",
           "discountHalalas",
+          "pointsDiscountHalalas",
           "deliveryFeeHalalas",
           "vatHalalas",
           "couponCode",
@@ -34636,6 +34653,12 @@
             "example": 5000,
             "description": "Part of the total to take from the wallet with another method, in halalas, 0 to less than the total; left out: 0. With `wallet` leave it out: the whole total is taken. More than the balance: WALLET_INSUFFICIENT."
           },
+          "pointsToRedeem": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 500,
+            "description": "Loyalty points to redeem on this order; left out or 0: none. Taken after the coupon, worth at most `maxRedeemPercent` of the items after the coupon (never the delivery fee), at least `minimumRedeemPoints` (both from GET /v1/customer/points); the order shows them as `pointsDiscountHalalas`. Outside that range: POINTS_REDEMPTION_OUT_OF_RANGE (`details.minimumPoints`, `details.maximumPoints`); beyond the balance: POINTS_INSUFFICIENT; while the `loyalty` flag is off: FEATURE_DISABLED. Given back when the order is cancelled or returned."
+          },
           "notes": {
             "type": "string",
             "example": "اتصل قبل الوصول",
@@ -34644,6 +34667,396 @@
         },
         "required": [
           "paymentMethod"
+        ]
+      },
+      "PointsBonusActionResponseDto": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "story_published",
+              "rating",
+              "referral"
+            ],
+            "example": "story_published",
+            "description": "The action."
+          },
+          "points": {
+            "type": "integer",
+            "example": 50,
+            "description": "The points it earns; 0 when the admin turned it off."
+          }
+        },
+        "required": [
+          "action",
+          "points"
+        ]
+      },
+      "PointsResponseDto": {
+        "type": "object",
+        "properties": {
+          "balancePoints": {
+            "type": "integer",
+            "example": 1250,
+            "description": "The points balance; never below 0. Expired points are already out of it."
+          },
+          "balanceValueHalalas": {
+            "type": "integer",
+            "example": 1250,
+            "description": "What the balance is worth at checkout now, in halalas (`balancePoints × halalasPerPoint`)."
+          },
+          "expiringPoints": {
+            "type": "integer",
+            "example": 300,
+            "description": "Points that expire within the next 30 days; 0 for none."
+          },
+          "expiringAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2027-01-15T21:00:00.000Z",
+            "description": "When the earliest of `expiringPoints` expire (UTC); null when `expiringPoints` is 0."
+          },
+          "pointsPerRiyal": {
+            "type": "integer",
+            "example": 1,
+            "description": "Points earned per whole riyal of a delivered order’s total."
+          },
+          "halalasPerPoint": {
+            "type": "integer",
+            "example": 1,
+            "description": "What one point is worth at checkout, in halalas."
+          },
+          "minimumRedeemPoints": {
+            "type": "integer",
+            "example": 500,
+            "description": "The fewest points one order may redeem."
+          },
+          "maxRedeemPercent": {
+            "type": "integer",
+            "example": 50,
+            "description": "The most of an order’s total that points may pay, in percent (1 to 100)."
+          },
+          "bonusActions": {
+            "description": "The actions that earn bonus points (the rewards screen).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PointsBonusActionResponseDto"
+            }
+          }
+        },
+        "required": [
+          "balancePoints",
+          "balanceValueHalalas",
+          "expiringPoints",
+          "expiringAt",
+          "pointsPerRiyal",
+          "halalasPerPoint",
+          "minimumRedeemPoints",
+          "maxRedeemPercent",
+          "bonusActions"
+        ]
+      },
+      "PointsTransactionType": {
+        "type": "string",
+        "enum": [
+          "earn",
+          "bonus",
+          "redeem",
+          "expire",
+          "reversal",
+          "admin_credit",
+          "admin_debit"
+        ],
+        "description": "Why it moved."
+      },
+      "PointsTransactionResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+            "description": "The movement (UUID)."
+          },
+          "type": {
+            "example": "earn",
+            "description": "Why it moved.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PointsTransactionType"
+              }
+            ]
+          },
+          "points": {
+            "type": "integer",
+            "example": 191,
+            "description": "How many points: positive added, negative taken."
+          },
+          "balanceAfterPoints": {
+            "type": "integer",
+            "example": 1250,
+            "description": "The balance after it."
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "example": "2b1c0d9e-8f7a-4b6c-9d5e-4f3a2b1c0d9e",
+            "description": "The order it is about (earn, redeem, reversal); null otherwise."
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "example": "تعويض عن تأخير",
+            "description": "The admin’s reason for an adjustment; null otherwise."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2027-12-18T21:00:00.000Z",
+            "description": "When these points expire (UTC), for points added; null for points taken."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-18T09:00:00.000Z",
+            "description": "When (UTC)."
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "points",
+          "balanceAfterPoints",
+          "orderId",
+          "note",
+          "expiresAt",
+          "createdAt"
+        ]
+      },
+      "PointsTransactionPageResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "The movements on this page.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PointsTransactionResponseDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "example": "eyJjIjoiMjAyNi0xMS0yMlQwOTowMDowMC4wMDBaIn0",
+            "description": "Send as `cursor` for the next page; null on the last."
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "LoyaltySettingsResponseDto": {
+        "type": "object",
+        "properties": {
+          "pointsPerRiyal": {
+            "type": "integer",
+            "example": 1,
+            "description": "Points earned per whole riyal of a delivered order’s total."
+          },
+          "halalasPerPoint": {
+            "type": "integer",
+            "example": 1,
+            "description": "What one point is worth at checkout, in halalas."
+          },
+          "minimumRedeemPoints": {
+            "type": "integer",
+            "example": 500,
+            "description": "The fewest points one order may redeem."
+          },
+          "maxRedeemPercent": {
+            "type": "integer",
+            "example": 50,
+            "description": "The most of an order’s total that points may pay, in percent."
+          },
+          "expiryDays": {
+            "type": "integer",
+            "example": 365,
+            "description": "How many days points live after they are added."
+          },
+          "storyPublishedPoints": {
+            "type": "integer",
+            "example": 50,
+            "description": "Bonus points for a published pickup story; 0 turns it off."
+          },
+          "ratingPoints": {
+            "type": "integer",
+            "example": 20,
+            "description": "Bonus points for rating a delivered order; 0 turns it off."
+          },
+          "referralPoints": {
+            "type": "integer",
+            "example": 100,
+            "description": "Bonus points to the inviter when a referred friend’s first order is delivered; 0 turns it off."
+          }
+        },
+        "required": [
+          "pointsPerRiyal",
+          "halalasPerPoint",
+          "minimumRedeemPoints",
+          "maxRedeemPercent",
+          "expiryDays",
+          "storyPublishedPoints",
+          "ratingPoints",
+          "referralPoints"
+        ]
+      },
+      "UpdateLoyaltySettingsDto": {
+        "type": "object",
+        "properties": {
+          "pointsPerRiyal": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "example": 1,
+            "description": "Points per whole riyal, 0 to 100; 0 stops earning on orders."
+          },
+          "halalasPerPoint": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "example": 1,
+            "description": "Halalas one point is worth, 1 to 100."
+          },
+          "minimumRedeemPoints": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000,
+            "example": 500,
+            "description": "The fewest points per redemption, 1 to 1000000."
+          },
+          "maxRedeemPercent": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "example": 50,
+            "description": "The most of an order’s total points may pay, 1 to 100 percent."
+          },
+          "expiryDays": {
+            "type": "integer",
+            "minimum": 30,
+            "maximum": 3650,
+            "example": 365,
+            "description": "Days points live, 30 to 3650. Points already added keep their date."
+          },
+          "storyPublishedPoints": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000,
+            "example": 50,
+            "description": "Bonus for a published story, 0 to 100000."
+          },
+          "ratingPoints": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000,
+            "example": 20,
+            "description": "Bonus for a rating, 0 to 100000."
+          },
+          "referralPoints": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000,
+            "example": 100,
+            "description": "Bonus for a referral, 0 to 100000."
+          }
+        },
+        "required": [
+          "pointsPerRiyal",
+          "halalasPerPoint",
+          "minimumRedeemPoints",
+          "maxRedeemPercent",
+          "expiryDays",
+          "storyPublishedPoints",
+          "ratingPoints",
+          "referralPoints"
+        ]
+      },
+      "LoyaltySummaryResponseDto": {
+        "type": "object",
+        "properties": {
+          "issuedPoints": {
+            "type": "integer",
+            "example": 1250000,
+            "description": "Points added ever (earn, bonus, admin credit)."
+          },
+          "redeemedPoints": {
+            "type": "integer",
+            "example": 400000,
+            "description": "Points redeemed ever, net of reversals."
+          },
+          "expiredPoints": {
+            "type": "integer",
+            "example": 50000,
+            "description": "Points expired ever."
+          },
+          "outstandingPoints": {
+            "type": "integer",
+            "example": 800000,
+            "description": "Points customers hold now."
+          },
+          "outstandingValueHalalas": {
+            "type": "integer",
+            "example": 800000,
+            "description": "What the outstanding points are worth at today’s rate, in halalas (the platform’s liability)."
+          },
+          "membersCount": {
+            "type": "integer",
+            "example": 3200,
+            "description": "Customers holding at least one point."
+          }
+        },
+        "required": [
+          "issuedPoints",
+          "redeemedPoints",
+          "expiredPoints",
+          "outstandingPoints",
+          "outstandingValueHalalas",
+          "membersCount"
+        ]
+      },
+      "AdjustPointsDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "credit",
+              "debit"
+            ],
+            "example": "credit",
+            "description": "`credit` adds, `debit` takes (POINTS_INSUFFICIENT beyond the balance)."
+          },
+          "points": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000,
+            "example": 200,
+            "description": "How many points, 1 to 1000000."
+          },
+          "reason": {
+            "type": "string",
+            "example": "تعويض عن تأخير",
+            "description": "Why, kept in the audit log and shown in the history; 3 to 500 characters."
+          }
+        },
+        "required": [
+          "type",
+          "points",
+          "reason"
         ]
       },
       "DashboardCountKpiResponseDto": {
@@ -36503,396 +36916,6 @@
           "nextTotalShares",
           "nextPriceHalalasPerShare",
           "maxSharesPerContribution"
-        ]
-      },
-      "PointsBonusActionResponseDto": {
-        "type": "object",
-        "properties": {
-          "action": {
-            "type": "string",
-            "enum": [
-              "story_published",
-              "rating",
-              "referral"
-            ],
-            "example": "story_published",
-            "description": "The action."
-          },
-          "points": {
-            "type": "integer",
-            "example": 50,
-            "description": "The points it earns; 0 when the admin turned it off."
-          }
-        },
-        "required": [
-          "action",
-          "points"
-        ]
-      },
-      "PointsResponseDto": {
-        "type": "object",
-        "properties": {
-          "balancePoints": {
-            "type": "integer",
-            "example": 1250,
-            "description": "The points balance; never below 0. Expired points are already out of it."
-          },
-          "balanceValueHalalas": {
-            "type": "integer",
-            "example": 1250,
-            "description": "What the balance is worth at checkout now, in halalas (`balancePoints × halalasPerPoint`)."
-          },
-          "expiringPoints": {
-            "type": "integer",
-            "example": 300,
-            "description": "Points that expire within the next 30 days; 0 for none."
-          },
-          "expiringAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true,
-            "example": "2027-01-15T21:00:00.000Z",
-            "description": "When the earliest of `expiringPoints` expire (UTC); null when `expiringPoints` is 0."
-          },
-          "pointsPerRiyal": {
-            "type": "integer",
-            "example": 1,
-            "description": "Points earned per whole riyal of a delivered order’s total."
-          },
-          "halalasPerPoint": {
-            "type": "integer",
-            "example": 1,
-            "description": "What one point is worth at checkout, in halalas."
-          },
-          "minimumRedeemPoints": {
-            "type": "integer",
-            "example": 500,
-            "description": "The fewest points one order may redeem."
-          },
-          "maxRedeemPercent": {
-            "type": "integer",
-            "example": 50,
-            "description": "The most of an order’s total that points may pay, in percent (1 to 100)."
-          },
-          "bonusActions": {
-            "description": "The actions that earn bonus points (the rewards screen).",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PointsBonusActionResponseDto"
-            }
-          }
-        },
-        "required": [
-          "balancePoints",
-          "balanceValueHalalas",
-          "expiringPoints",
-          "expiringAt",
-          "pointsPerRiyal",
-          "halalasPerPoint",
-          "minimumRedeemPoints",
-          "maxRedeemPercent",
-          "bonusActions"
-        ]
-      },
-      "PointsTransactionType": {
-        "type": "string",
-        "enum": [
-          "earn",
-          "bonus",
-          "redeem",
-          "expire",
-          "reversal",
-          "admin_credit",
-          "admin_debit"
-        ],
-        "description": "Why it moved."
-      },
-      "PointsTransactionResponseDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
-            "description": "The movement (UUID)."
-          },
-          "type": {
-            "example": "earn",
-            "description": "Why it moved.",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/PointsTransactionType"
-              }
-            ]
-          },
-          "points": {
-            "type": "integer",
-            "example": 191,
-            "description": "How many points: positive added, negative taken."
-          },
-          "balanceAfterPoints": {
-            "type": "integer",
-            "example": 1250,
-            "description": "The balance after it."
-          },
-          "orderId": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true,
-            "example": "2b1c0d9e-8f7a-4b6c-9d5e-4f3a2b1c0d9e",
-            "description": "The order it is about (earn, redeem, reversal); null otherwise."
-          },
-          "note": {
-            "type": "string",
-            "nullable": true,
-            "example": "تعويض عن تأخير",
-            "description": "The admin’s reason for an adjustment; null otherwise."
-          },
-          "expiresAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true,
-            "example": "2027-12-18T21:00:00.000Z",
-            "description": "When these points expire (UTC), for points added; null for points taken."
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time",
-            "example": "2026-12-18T09:00:00.000Z",
-            "description": "When (UTC)."
-          }
-        },
-        "required": [
-          "id",
-          "type",
-          "points",
-          "balanceAfterPoints",
-          "orderId",
-          "note",
-          "expiresAt",
-          "createdAt"
-        ]
-      },
-      "PointsTransactionPageResponseDto": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "description": "The movements on this page.",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PointsTransactionResponseDto"
-            }
-          },
-          "nextCursor": {
-            "type": "string",
-            "nullable": true,
-            "example": "eyJjIjoiMjAyNi0xMS0yMlQwOTowMDowMC4wMDBaIn0",
-            "description": "Send as `cursor` for the next page; null on the last."
-          }
-        },
-        "required": [
-          "items",
-          "nextCursor"
-        ]
-      },
-      "LoyaltySettingsResponseDto": {
-        "type": "object",
-        "properties": {
-          "pointsPerRiyal": {
-            "type": "integer",
-            "example": 1,
-            "description": "Points earned per whole riyal of a delivered order’s total."
-          },
-          "halalasPerPoint": {
-            "type": "integer",
-            "example": 1,
-            "description": "What one point is worth at checkout, in halalas."
-          },
-          "minimumRedeemPoints": {
-            "type": "integer",
-            "example": 500,
-            "description": "The fewest points one order may redeem."
-          },
-          "maxRedeemPercent": {
-            "type": "integer",
-            "example": 50,
-            "description": "The most of an order’s total that points may pay, in percent."
-          },
-          "expiryDays": {
-            "type": "integer",
-            "example": 365,
-            "description": "How many days points live after they are added."
-          },
-          "storyPublishedPoints": {
-            "type": "integer",
-            "example": 50,
-            "description": "Bonus points for a published pickup story; 0 turns it off."
-          },
-          "ratingPoints": {
-            "type": "integer",
-            "example": 20,
-            "description": "Bonus points for rating a delivered order; 0 turns it off."
-          },
-          "referralPoints": {
-            "type": "integer",
-            "example": 100,
-            "description": "Bonus points to the inviter when a referred friend’s first order is delivered; 0 turns it off."
-          }
-        },
-        "required": [
-          "pointsPerRiyal",
-          "halalasPerPoint",
-          "minimumRedeemPoints",
-          "maxRedeemPercent",
-          "expiryDays",
-          "storyPublishedPoints",
-          "ratingPoints",
-          "referralPoints"
-        ]
-      },
-      "UpdateLoyaltySettingsDto": {
-        "type": "object",
-        "properties": {
-          "pointsPerRiyal": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 100,
-            "example": 1,
-            "description": "Points per whole riyal, 0 to 100; 0 stops earning on orders."
-          },
-          "halalasPerPoint": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 100,
-            "example": 1,
-            "description": "Halalas one point is worth, 1 to 100."
-          },
-          "minimumRedeemPoints": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 1000000,
-            "example": 500,
-            "description": "The fewest points per redemption, 1 to 1000000."
-          },
-          "maxRedeemPercent": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 100,
-            "example": 50,
-            "description": "The most of an order’s total points may pay, 1 to 100 percent."
-          },
-          "expiryDays": {
-            "type": "integer",
-            "minimum": 30,
-            "maximum": 3650,
-            "example": 365,
-            "description": "Days points live, 30 to 3650. Points already added keep their date."
-          },
-          "storyPublishedPoints": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 100000,
-            "example": 50,
-            "description": "Bonus for a published story, 0 to 100000."
-          },
-          "ratingPoints": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 100000,
-            "example": 20,
-            "description": "Bonus for a rating, 0 to 100000."
-          },
-          "referralPoints": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 100000,
-            "example": 100,
-            "description": "Bonus for a referral, 0 to 100000."
-          }
-        },
-        "required": [
-          "pointsPerRiyal",
-          "halalasPerPoint",
-          "minimumRedeemPoints",
-          "maxRedeemPercent",
-          "expiryDays",
-          "storyPublishedPoints",
-          "ratingPoints",
-          "referralPoints"
-        ]
-      },
-      "LoyaltySummaryResponseDto": {
-        "type": "object",
-        "properties": {
-          "issuedPoints": {
-            "type": "integer",
-            "example": 1250000,
-            "description": "Points added ever (earn, bonus, admin credit)."
-          },
-          "redeemedPoints": {
-            "type": "integer",
-            "example": 400000,
-            "description": "Points redeemed ever, net of reversals."
-          },
-          "expiredPoints": {
-            "type": "integer",
-            "example": 50000,
-            "description": "Points expired ever."
-          },
-          "outstandingPoints": {
-            "type": "integer",
-            "example": 800000,
-            "description": "Points customers hold now."
-          },
-          "outstandingValueHalalas": {
-            "type": "integer",
-            "example": 800000,
-            "description": "What the outstanding points are worth at today’s rate, in halalas (the platform’s liability)."
-          },
-          "membersCount": {
-            "type": "integer",
-            "example": 3200,
-            "description": "Customers holding at least one point."
-          }
-        },
-        "required": [
-          "issuedPoints",
-          "redeemedPoints",
-          "expiredPoints",
-          "outstandingPoints",
-          "outstandingValueHalalas",
-          "membersCount"
-        ]
-      },
-      "AdjustPointsDto": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "credit",
-              "debit"
-            ],
-            "example": "credit",
-            "description": "`credit` adds, `debit` takes (POINTS_INSUFFICIENT beyond the balance)."
-          },
-          "points": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 1000000,
-            "example": 200,
-            "description": "How many points, 1 to 1000000."
-          },
-          "reason": {
-            "type": "string",
-            "example": "تعويض عن تأخير",
-            "description": "Why, kept in the audit log and shown in the history; 3 to 500 characters."
-          }
-        },
-        "required": [
-          "type",
-          "points",
-          "reason"
         ]
       },
       "CreateComplaintDto": {

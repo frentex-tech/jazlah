@@ -29,6 +29,7 @@ OrderResponseDto _$OrderResponseDtoFromJson(
       'window',
       'subtotalHalalas',
       'discountHalalas',
+      'pointsDiscountHalalas',
       'deliveryFeeHalalas',
       'vatHalalas',
       'couponCode',
@@ -131,6 +132,10 @@ OrderResponseDto _$OrderResponseDtoFromJson(
       'discountHalalas',
       (v) => (v as num).toInt(),
     ),
+    pointsDiscountHalalas: $checkedConvert(
+      'pointsDiscountHalalas',
+      (v) => (v as num).toInt(),
+    ),
     deliveryFeeHalalas: $checkedConvert(
       'deliveryFeeHalalas',
       (v) => (v as num).toInt(),
@@ -204,6 +209,7 @@ Map<String, dynamic> _$OrderResponseDtoToJson(OrderResponseDto instance) =>
       'window': instance.window?.toJson(),
       'subtotalHalalas': instance.subtotalHalalas,
       'discountHalalas': instance.discountHalalas,
+      'pointsDiscountHalalas': instance.pointsDiscountHalalas,
       'deliveryFeeHalalas': instance.deliveryFeeHalalas,
       'vatHalalas': instance.vatHalalas,
       'couponCode': instance.couponCode,

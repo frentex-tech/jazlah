@@ -125,5 +125,6 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.STAFF_SELF_CHANGE: 'STAFF_SELF_CHANGE',
   ErrorCode.ROLE_LOCKED: 'ROLE_LOCKED',
   ErrorCode.CAMPAIGN_NOT_CANCELLABLE: 'CAMPAIGN_NOT_CANCELLABLE',
+  ErrorCode.POINTS_REDEMPTION_OUT_OF_RANGE: 'POINTS_REDEMPTION_OUT_OF_RANGE',
   ErrorCode.unknownDefaultOpenApi: 'unknown_default_open_api',
 };

@@ -27,6 +27,8 @@ class PlaceOrderDto {
 
      this.walletAmountHalalas,
 
+     this.pointsToRedeem,
+
      this.notes,
   });
 
@@ -86,6 +88,20 @@ class PlaceOrderDto {
 
 
 
+      /// Loyalty points to redeem on this order; left out or 0: none. Taken after the coupon, worth at most `maxRedeemPercent` of the items after the coupon (never the delivery fee), at least `minimumRedeemPoints` (both from GET /v1/customer/points); the order shows them as `pointsDiscountHalalas`. Outside that range: POINTS_REDEMPTION_OUT_OF_RANGE (`details.minimumPoints`, `details.maximumPoints`); beyond the balance: POINTS_INSUFFICIENT; while the `loyalty` flag is off: FEATURE_DISABLED. Given back when the order is cancelled or returned.
+          // minimum: 0
+  @JsonKey(
+    
+    name: r'pointsToRedeem',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final int? pointsToRedeem;
+
+
+
       /// A note on the order for the store, up to 500 characters.
   @JsonKey(
     
@@ -107,6 +123,7 @@ class PlaceOrderDto {
       other.locale == locale &&
       other.paymentMethod == paymentMethod &&
       other.walletAmountHalalas == walletAmountHalalas &&
+      other.pointsToRedeem == pointsToRedeem &&
       other.notes == notes;
 
     @override
@@ -115,6 +132,7 @@ class PlaceOrderDto {
         locale.hashCode +
         paymentMethod.hashCode +
         walletAmountHalalas.hashCode +
+        pointsToRedeem.hashCode +
         notes.hashCode;
 
   factory PlaceOrderDto.fromJson(Map<String, dynamic> json) => _$PlaceOrderDtoFromJson(json);
