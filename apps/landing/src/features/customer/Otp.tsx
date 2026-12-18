@@ -22,6 +22,7 @@ export function Otp({
   const [phone, setPhone] = useState(""),
     [dev, setDev] = useState(""),
     [copied, setCopied] = useState(false);
+  const [resending, setResending] = useState(false);
   const [seconds, setSeconds] = useState(0),
     [blocked, setBlocked] = useState(0);
   const schema = z.object({
@@ -107,7 +108,11 @@ export function Otp({
             hint={t.phoneHint}
           />
         )}
-        <Button type="submit" loading={isSubmitting} disabled={!!blocked}>
+        <Button
+          type="submit"
+          loading={isSubmitting}
+          disabled={!!blocked || resending}
+        >
           {phone ? t.verify : t.send}
         </Button>
         {phone && (
@@ -123,7 +128,7 @@ export function Otp({
             {!lockedPhone && (
               <Button
                 className="text-brand underline"
-                disabled={isSubmitting}
+                disabled={isSubmitting || resending}
                 onClick={() => {
                   reset({ value: phone });
                   setPhone("");
@@ -171,12 +176,15 @@ export function Otp({
     </>
   );
   async function handleSubmitResend() {
+    setResending(true);
     setSeconds(60);
     try {
       await send(phone);
     } catch (e) {
       setSeconds(0);
       fail(e);
+    } finally {
+      setResending(false);
     }
   }
 }

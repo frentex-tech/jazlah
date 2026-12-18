@@ -78,7 +78,8 @@ async function handle(
     }
     if (!match) return reply({ code: "NOT_FOUND" }, 404);
     const coverage = match.startsWith("/v1/public/coverage/");
-    if (match==="/v1/customer/me" && method==="get" && !session?.tokens) return reply({code:"UNAUTHORIZED"},401)
+    if (match === "/v1/customer/me" && method === "get" && !session?.tokens)
+      return reply({ code: "UNAUTHORIZED" }, 401);
     if (!coverage && !session) return expired();
     if (method !== "get" && req.headers.get("x-csrf-token") !== session?.csrf)
       return reply({ code: "CSRF_REJECTED" }, 403);
@@ -96,6 +97,14 @@ async function handle(
         signal: AbortSignal.timeout(6000),
       });
     const client = createClient<paths>({ baseUrl: api, headers, fetch: send });
+    const refresh = (snapshot: NonNullable<typeof session>) =>
+      rotate(snapshot, async (refreshToken) => {
+        const result = await client.POST("/v1/public/auth/refresh", {
+          body: { refreshToken },
+        });
+        if (!result.data) throw failure(result.response, result.error);
+        return result.data;
+      });
     if (match === "/v1/public/auth/logout" && session) {
       const last = await consume(session);
       if (!last?.tokens) return setCookie(reply(null, 204));
@@ -132,9 +141,16 @@ async function handle(
         return reply({ code: "VALIDATION_FAILED" }, 400);
       const phone = input.phone;
       if (session.tokens) {
-        const current = await client.GET("/v1/customer/me", {
-          headers: { Authorization: "Bearer " + session.tokens.accessToken },
-        });
+        const identity = (token: string) =>
+          client.GET("/v1/customer/me", {
+            headers: { Authorization: "Bearer " + token },
+          });
+        let current = await identity(session.tokens.accessToken);
+        if (current.error?.code === "ACCESS_TOKEN_EXPIRED") {
+          const rotated = await refresh(session).catch(() => null);
+          if (!rotated?.tokens) return expired();
+          current = await identity(rotated.tokens.accessToken);
+        }
         if (!current.data) return failure(current.response, current.error);
         if (current.data.phone !== phone)
           return reply({ code: "FORBIDDEN" }, 403);
@@ -190,13 +206,7 @@ async function handle(
         return failure(response, error);
       let rotated;
       try {
-        rotated = await rotate(session, async (refreshToken) => {
-          const result = await client.POST("/v1/public/auth/refresh", {
-            body: { refreshToken },
-          });
-          if (!result.data) throw failure(result.response, result.error);
-          return result.data;
-        });
+        rotated = await refresh(session);
       } catch (e) {
         if (e instanceof NextResponse && e.status === 429)
           return setCookie(

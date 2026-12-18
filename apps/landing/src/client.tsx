@@ -51,7 +51,9 @@ export class BffError extends Error {
 }
 const sessions = new WeakMap<QueryClient, Promise<string>>();
 export function useBff() {
-  const client = useQueryClient();
+  return bffClient(useQueryClient());
+}
+export function bffClient(client: QueryClient) {
   return async function request<P extends Path, M extends Method<P>>(
     path: P,
     method: M,

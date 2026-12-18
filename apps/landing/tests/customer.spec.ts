@@ -102,6 +102,10 @@ for (const lang of ["ar", "en"] as const)
           });
         if (path === "session")
           return send({ authenticated: signed, csrf: "fixture" });
+        if (path === "me" && req.method() === "DELETE") {
+          signed = false;
+          return route.fulfill({ status: 204 });
+        }
         if (path === "me")
           return signed
             ? send({
@@ -278,7 +282,14 @@ for (const lang of ["ar", "en"] as const)
       await button(t.deleteAccount).click();
       await expect(button(t.forever)).toBeVisible();
       await shot("delete");
-      await button(t.cancel).click();
+      await button(t.forever).click();
+      await button(t.send).click();
+      await button(t.use).click();
+      await button(t.verify).click();
+      await expect(page).toHaveURL(new RegExp(base + "login/$"));
+      expect(signed).toBe(false);
+      signed = true;
+      await page.goto(base + "account/");
       await button(t.logout).click();
       await page
         .getByRole("dialog")
