@@ -198,6 +198,7 @@ describe('Customer notifications (CI only)', () => {
       pickupPoint: null,
       deliveryFee: Money.zero(),
       discount: Money.zero(),
+      pointsDiscount: Money.zero(),
       couponCode: null,
       paymentMethod,
       notes: null,
@@ -560,6 +561,74 @@ describe('Customer notifications (CI only)', () => {
         where: { userId: foreign.userId, readAt: null },
       }),
     ).toBe(1);
+  });
+  it('gives every inbox item a non-empty data.id, for legacy order rows and charity_executed', async () => {
+    const user = await customer('targets');
+    const legacyOrderId = randomUUID();
+    const sacrificeId = randomUUID();
+    await prisma.notification.create({
+      data: {
+        eventId: randomUUID(),
+        userId: user.userId,
+        type: 'ready',
+        templateVersion: 1,
+        titleAr: 'جاهز',
+        titleEn: 'Ready',
+        bodyAr: 'جاهز',
+        bodyEn: 'Ready',
+        orderId: legacyOrderId,
+      },
+    });
+    await prisma.outboxEvent.create({
+      data: {
+        sourceKey: `test-charity-executed:${sacrificeId}:${user.userId}`,
+        topic: 'notifications.transactional',
+        payload: {
+          userId: user.userId,
+          kind: 'charity_executed',
+          charitySacrificeId: sacrificeId,
+        },
+      },
+    });
+    await materialize(user);
+    const list = await journey.http
+      .get('/v1/customer/notifications')
+      .set(...bearer(user))
+      .expect(200);
+    const items = (
+      list.body as {
+        items: { type: string; data: { route: string; id: unknown } }[];
+      }
+    ).items;
+    expect(items).toHaveLength(2);
+    for (const item of items) {
+      expect(typeof item.data.id).toBe('string');
+      expect(item.data.id).not.toBe('');
+    }
+    expect(items.map(({ type, data }) => ({ type, data }))).toEqual(
+      expect.arrayContaining([
+        { type: 'ready', data: { route: 'order', id: legacyOrderId } },
+        {
+          type: 'charity_executed',
+          data: { route: 'charity', id: sacrificeId },
+        },
+      ]),
+    );
+    // The database itself refuses an inbox row without a target.
+    await expect(
+      prisma.notification.create({
+        data: {
+          eventId: randomUUID(),
+          userId: user.userId,
+          type: 'ready',
+          templateVersion: 1,
+          titleAr: 'جاهز',
+          titleEn: 'Ready',
+          bodyAr: 'جاهز',
+          bodyEn: 'Ready',
+        },
+      }),
+    ).rejects.toThrow();
   });
   it('never sends an old queued notification to a transferred registration', async () => {
     const first = await customer('queued-owner');

@@ -192,6 +192,12 @@ export enum ErrorCode {
   STORY_ALREADY_REVIEWED = 'STORY_ALREADY_REVIEWED',
   /** The feature is turned off by the platform (feature flags). Details: `{ feature }`. Hide its entry points. */
   FEATURE_DISABLED = 'FEATURE_DISABLED',
+  /** Fewer shares remain than asked, or the sacrifice is no longer open. Details: `{ remainingShares }`. Reload the sacrifices. */
+  CHARITY_SHARES_UNAVAILABLE = 'CHARITY_SHARES_UNAVAILABLE',
+  /** Only a full sacrifice can be executed. */
+  CHARITY_SACRIFICE_NOT_FULL = 'CHARITY_SACRIFICE_NOT_FULL',
+  /** The points balance does not cover the points asked. Details: `{ balancePoints }`. */
+  POINTS_INSUFFICIENT = 'POINTS_INSUFFICIENT',
   /** The order can no longer be cancelled from the app: the store has started preparing it. Contact customer service. */
   CANCEL_NOT_ALLOWED = 'CANCEL_NOT_ALLOWED',
   /** A complaint can be sent only within the complaint window after the order was delivered or collected. */
@@ -208,4 +214,6 @@ export enum ErrorCode {
   ROLE_LOCKED = 'ROLE_LOCKED',
   /** The campaign has started sending or has finished; it cannot be cancelled. */
   CAMPAIGN_NOT_CANCELLABLE = 'CAMPAIGN_NOT_CANCELLABLE',
+  /** The points asked are below the minimum or worth more than the cap allows on this order. Details: `{ minimumPoints, maximumPoints }`. */
+  POINTS_REDEMPTION_OUT_OF_RANGE = 'POINTS_REDEMPTION_OUT_OF_RANGE',
 }

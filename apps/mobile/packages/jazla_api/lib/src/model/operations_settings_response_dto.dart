@@ -6,6 +6,7 @@
 import 'package:jazla_api/src/model/default_capacity_dto.dart';
 import 'package:jazla_api/src/model/ordering_pause_response_dto.dart';
 import 'package:jazla_api/src/model/cutoffs_dto.dart';
+import 'package:jazla_api/src/model/support_contacts_response_dto.dart';
 import 'package:jazla_api/src/model/cod_settings_dto.dart';
 import 'package:jazla_api/src/model/closed_day_dto.dart';
 import 'package:jazla_api/src/model/time_window_dto.dart';
@@ -43,6 +44,8 @@ class OperationsSettingsResponseDto {
     required  this.closedDays,
 
     required  this.paused,
+
+    required  this.support,
 
     required  this.updatedAt,
   });
@@ -177,6 +180,19 @@ class OperationsSettingsResponseDto {
 
 
 
+      /// How customers reach support, as the apps read it (GET /v1/public/settings/client).
+  @JsonKey(
+    
+    name: r'support',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final SupportContactsResponseDto support;
+
+
+
       /// When the settings last changed (UTC).
   @JsonKey(
     
@@ -204,6 +220,7 @@ class OperationsSettingsResponseDto {
       other.complaintWindowHours == complaintWindowHours &&
       other.closedDays == closedDays &&
       other.paused == paused &&
+      other.support == support &&
       other.updatedAt == updatedAt;
 
     @override
@@ -218,6 +235,7 @@ class OperationsSettingsResponseDto {
         complaintWindowHours.hashCode +
         closedDays.hashCode +
         paused.hashCode +
+        support.hashCode +
         updatedAt.hashCode;
 
   factory OperationsSettingsResponseDto.fromJson(Map<String, dynamic> json) => _$OperationsSettingsResponseDtoFromJson(json);

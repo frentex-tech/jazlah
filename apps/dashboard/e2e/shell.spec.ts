@@ -13,7 +13,7 @@ test('a vendor session cannot open the admin panel', async ({ page, context }) =
 });
 
 for (const [panel, title, items] of [
-  ['admin', 'لوحة المعلومات', 13],
+  ['admin', 'لوحة المعلومات', 11], // loyalty and charity are hidden while their flags are off (feature-flags.spec.ts)
   ['vendor', 'لوحة متجرك', 7],
   ['kitchen', 'لوحة المطبخ · اليوم', 1],
 ] as const) {
@@ -38,7 +38,7 @@ test('English mirrors the layout', async ({ page, context }) => {
 
 test('a nav item without a page shows the localised not-found inside the shell', async ({ page, context }) => {
   await signInAs(context, ['admin']);
-  await page.goto('/admin/customers');
+  await page.goto('/admin/finance');
   await expect(page.getByRole('status').filter({ hasText: 'الصفحة غير موجودة' })).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'القائمة الرئيسية' })).toBeVisible();
   await page.getByRole('link', { name: 'العودة للرئيسية' }).click();

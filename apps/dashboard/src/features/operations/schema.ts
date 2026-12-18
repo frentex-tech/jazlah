@@ -3,6 +3,7 @@
 // Relative imports with extensions: the unit test runs under plain node.
 import { z } from 'zod';
 import { halalasOf, sarInput } from '../../lib/money.ts';
+import { nationalDigits, toE164 } from '../../lib/phone.ts';
 import { SCOPES, type DayLimit, type OperationsPage, type OperationsSettings, type SetPause, type VendorDefault } from './types.ts';
 
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -46,6 +47,8 @@ export const PageSchema = z.object({
     confirmation: z.enum(['auto', 'review']),
   }),
   complaintWindowHours: int(1, 720),
+  // Saved as E.164; null hides the number in the apps.
+  support: z.object({ whatsapp: z.string().regex(/^\+9665\d{8}$/).nullable(), phone: z.string().regex(/^\+9665\d{8}$/).nullable() }),
 }) satisfies z.ZodType<OperationsPage, unknown>;
 
 /** The page's PATCH body: only the keys sent change. The pause has its own route (PausedSchema). */
@@ -55,7 +58,7 @@ export const VendorDefaultSchema = z.object({ ordersPerDay: int(1, 100000).nulla
 export const DayLimitSchema = z.object({ ordersLimit: int(1, 100000).nullable(), carcassesLimit: int(1, 100000).nullable() }) satisfies z.ZodType<DayLimit>;
 
 /** What the page edits: every typed number as text, amounts in SAR; same keys as the settings. */
-export type Draft = Omit<OperationsPage, 'bookingHorizonDays' | 'defaultCapacity' | 'minOrderHalalas' | 'deliveryFeeHalalas' | 'cod' | 'complaintWindowHours' | 'cutoffs'> & {
+export type Draft = Omit<OperationsPage, 'bookingHorizonDays' | 'defaultCapacity' | 'minOrderHalalas' | 'deliveryFeeHalalas' | 'cod' | 'complaintWindowHours' | 'cutoffs' | 'support'> & {
   /** The edited cutoffs as typed (empty time: none); `adha` (Sprint 6) kept as received. */
   cutoffs: { [K in keyof OperationsPage['cutoffs']]: { time: string; leadDays: string } };
   bookingHorizonDays: string;
@@ -64,7 +67,11 @@ export type Draft = Omit<OperationsPage, 'bookingHorizonDays' | 'defaultCapacity
   deliveryFeeHalalas: string;
   cod: Omit<OperationsPage['cod'], 'maxOrderHalalas'> & { maxOrderHalalas: string };
   complaintWindowHours: string;
+  /** As typed: 05…, 9665…, +9665…, Arabic digits; empty: not offered. */
+  support: { whatsapp: string; phone: string };
 };
+/** A typed mobile as sent: E.164 when complete, null when empty, else as typed (refused on its field). */
+const mobileOf = (s: string) => (s.trim() === '' ? null : (toE164(s) ?? s.trim()));
 
 /** Trimmed, Arabic-Indic digits in Latin («١٤:٠٠» → «14:00»). */
 const latin = (s: string) => s.trim().replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
@@ -87,6 +94,7 @@ export function toDraft({ paused: _paused, updatedAt: _updatedAt, ...s }: Operat
     deliveryFeeHalalas: sarInput(s.deliveryFeeHalalas),
     cod: { ...s.cod, maxOrderHalalas: s.cod.maxOrderHalalas == null ? '' : sarInput(s.cod.maxOrderHalalas) },
     complaintWindowHours: String(s.complaintWindowHours),
+    support: { whatsapp: s.support.whatsapp ? `0${nationalDigits(s.support.whatsapp)}` : '', phone: s.support.phone ? `0${nationalDigits(s.support.phone)}` : '' },
   };
 }
 
@@ -102,6 +110,7 @@ export function fromDraft(d: Draft): OperationsPage {
     deliveryFeeHalalas: money(d.deliveryFeeHalalas),
     cod: { ...d.cod, maxOrderHalalas: d.cod.maxOrderHalalas.trim() === '' ? null : money(d.cod.maxOrderHalalas) },
     complaintWindowHours: intOf(d.complaintWindowHours),
+    support: { whatsapp: mobileOf(d.support.whatsapp), phone: mobileOf(d.support.phone) },
   };
 }
 
@@ -117,6 +126,7 @@ export function errorKey(path: string, constraint: string): string {
   if (path.endsWith('leadDays')) return 'leadDays';
   if (path.endsWith('Halalas')) return 'amount';
   if (path.startsWith('paused.')) return 'message';
+  if (path.startsWith('support.')) return 'mobile';
   if (/^closedDays\.\d+\.reason/.test(path)) return 'reason';
   if (path.startsWith('closedDays')) return 'closedDay';
   return { bookingHorizonDays: 'horizon', complaintWindowHours: 'hours' }[path] ?? 'invalid';

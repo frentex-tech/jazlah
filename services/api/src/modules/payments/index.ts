@@ -6,6 +6,10 @@ export {
   PAYMENT_REPOSITORY,
   type PaymentRepository,
 } from './domain/ports/payment-repository.port';
+export {
+  CHARITY_PAYMENT_STATUS,
+  type CharityPaymentStatus,
+} from './domain/ports/charity-payment-status.port';
 export type { PaymentAttempt } from './domain/payment-attempt.type';
 export type { PaymentEventRecord } from './domain/payment-event-record.type';
 export { PaymentProviderParamDto } from './api/dto/payment-provider-param.dto';

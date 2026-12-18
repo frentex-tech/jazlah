@@ -20,6 +20,7 @@ const settings: OperationsSettings = {
   cod: { enabled: true, maxOrderHalalas: null, allowedOrderTypes: ['carcass', 'adha'], confirmation: 'review' },
   paused: { isPaused: false, messageAr: null, messageEn: null },
   complaintWindowHours: 48,
+  support: { whatsapp: null, phone: null },
   updatedAt: '2026-11-23T10:00:00.000Z',
 };
 
@@ -37,6 +38,13 @@ assert.ok(PageSchema.safeParse(page).success);
 // adha and the other order types the page does not show are kept through a save.
 assert.deepEqual(PageSchema.parse(fromDraft(draft)).cutoffs.adha, { time: null, leadDays: 3 });
 assert.deepEqual(PageSchema.parse(fromDraft(draft)).cod.allowedOrderTypes, ['carcass', 'adha']);
+// Support numbers: any usual Saudi mobile form is sent as E.164, empty as null, anything else refused on its field.
+for (const typed of ['0551234567', '966551234567', '+966 55 123 4567', '٠٥٥١٢٣٤٥٦٧']) {
+  assert.deepEqual(fromDraft({ ...draft, support: { whatsapp: typed, phone: '' } }).support, { whatsapp: '+966551234567', phone: null });
+}
+assert.deepEqual(toDraft({ ...settings, support: { whatsapp: '+966551234567', phone: null } }).support, { whatsapp: '0551234567', phone: '' });
+const badPhone = PageSchema.safeParse(fromDraft({ ...draft, support: { whatsapp: '', phone: '0123' } }));
+assert.ok(!badPhone.success && errorKey('support.phone', zodErrors(badPhone.error)['support.phone']!) === 'mobile');
 // Arabic digits in a time are read as Latin.
 assert.equal(fromDraft({ ...draft, deliveryWindow: { start: '١٦:٠٠', end: '18:00' } }).deliveryWindow.start, '16:00');
 assert.ok(isDate('2028-02-29') && !isDate('2026-02-30') && !isDate('2026-13-01') && !isDate('26-1-1'));

@@ -9,14 +9,13 @@ enum Feature { wallet, cancellation, complaints, charity, loyalty, campaigns, ve
 /// USE_MOCKS turns every flag on (demos); a seam for tests.
 final featureMocksProvider = Provider<bool>((ref) => Env.useMocks);
 
-/// `GET /v1/public/settings/client` as raw JSON, for the v1.1 fields (`features`, `support`): read raw so the app
-/// works before and after the generated client knows them. Empty on any failure, which means build 4's behaviour.
+/// `GET /v1/public/settings/client` on the typed client, as JSON for `features` and `support` (one request for
+/// both). Empty on any failure, an answer that doesn't parse included, which means build 4's behaviour.
 final FutureProvider<Map<String, dynamic>> clientSettingsJsonProvider = FutureProvider<Map<String, dynamic>>((
   ref,
 ) async {
   try {
-    final res = await ref.watch(apiProvider).dio.get<Map<String, dynamic>>('/v1/public/settings/client');
-    return res.data ?? const {};
+    return (await ref.watch(apiProvider).getPublicSettingsApi().publicGetClientSettings()).data!.toJson();
   } on Object {
     return const {};
   }

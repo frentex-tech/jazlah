@@ -1,8 +1,9 @@
 import 'package:jazla_api/jazla_api.dart';
 import 'package:jazlah/core/errors/api_error.dart';
+import 'package:jazlah/features/notifications/domain/app_notification.dart';
 
 abstract interface class NotificationsRepository {
-  Future<NotificationPageDto> list({String? cursor});
+  Future<NotificationsPage> list({String? cursor});
   Future<int> unreadCount();
   Future<void> read(String id);
   Future<void> readAll();
@@ -23,8 +24,10 @@ class ApiNotificationsRepository implements NotificationsRepository {
   }
 
   @override
-  Future<NotificationPageDto> list({String? cursor}) =>
-      _call(() async => (await _api.customerListNotifications(cursor: cursor)).data!);
+  Future<NotificationsPage> list({String? cursor}) => _call(() async {
+    final page = (await _api.customerListNotifications(cursor: cursor)).data!;
+    return (items: [for (final n in page.items) notificationFrom(n)], nextCursor: page.nextCursor);
+  });
   @override
   Future<int> unreadCount() => _call(() async => (await _api.customerUnreadNotificationCount()).data!.count.toInt());
   @override
@@ -43,3 +46,19 @@ class ApiNotificationsRepository implements NotificationsRepository {
     await _api.customerUnregisterDevice(deviceId: deviceId);
   });
 }
+
+// shortcut: the generated route enum only knows `order`; map `charity` once JAZ-API-2's contract is regenerated.
+AppNotification notificationFrom(NotificationResponseDto n) => AppNotification(
+  id: n.id,
+  titleAr: n.titleAr,
+  titleEn: n.titleEn,
+  bodyAr: n.bodyAr,
+  bodyEn: n.bodyEn,
+  route: switch (n.data.route) {
+    NotificationDataDtoRouteEnum.order => 'order',
+    _ => null,
+  },
+  targetId: n.data.id,
+  readAt: n.readAt,
+  createdAt: n.createdAt,
+);

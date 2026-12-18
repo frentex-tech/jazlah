@@ -35,6 +35,7 @@ import { ListCustomerOrdersUseCase } from '../../application/list-customer-order
 import { ListCustomerOrdersQueryDto } from '../dto/list-customer-orders-query.dto';
 import { OrderPageResponseDto } from '../dto/order-page-response.dto';
 import { OrderResponseDto } from '../dto/order-response.dto';
+import { FindOrderCourierUseCase } from '../../application/find-order-courier.use-case';
 import { toOrderResponse } from '../to-order-response';
 import { toOrderSummaryResponse } from '../to-order-summary-response';
 import { notImplemented } from '@common/errors/not-implemented';
@@ -52,6 +53,7 @@ export class CustomerOrdersController {
     private readonly listOrders: ListCustomerOrdersUseCase,
     private readonly findOrder: FindCustomerOrderUseCase,
     private readonly readPayment: ReadOrderPaymentUseCase,
+    private readonly findCourier: FindOrderCourierUseCase,
     private readonly expirePage: ExpireOrderPageUseCase,
     @Inject(forwardRef(() => FreshnessService))
     private readonly freshness: FreshnessService,
@@ -117,7 +119,12 @@ export class CustomerOrdersController {
       await this.findOrder.execute(user.userId, params.id),
     );
     return {
-      ...toOrderResponse(order, 'customer', payment),
+      ...toOrderResponse(
+        order,
+        'customer',
+        payment,
+        await this.findCourier.execute(order.id),
+      ),
       freshness: await this.freshness.getForOrder(order.id),
     };
   }

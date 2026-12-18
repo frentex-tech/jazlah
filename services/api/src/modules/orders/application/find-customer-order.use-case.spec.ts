@@ -48,6 +48,7 @@ const REQUEST: NewOrder = {
   },
   deliveryFee: Money.zero(),
   discount: Money.zero(),
+  pointsDiscount: Money.zero(),
   couponCode: null,
   paymentMethod: 'cod',
   notes: null,
@@ -69,6 +70,7 @@ async function setUp() {
     pricing: {
       subtotal: Money.of(97_000),
       discount: Money.zero(),
+      pointsDiscount: Money.zero(),
       deliveryFee: Money.zero(),
       total: Money.of(97_000),
       vat: Money.of(12_652),

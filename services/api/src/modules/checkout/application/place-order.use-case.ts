@@ -44,6 +44,10 @@ import {
   type CheckoutWallet,
 } from '../domain/ports/checkout-wallet.port';
 import {
+  CHECKOUT_POINTS,
+  type CheckoutPoints,
+} from '../domain/ports/checkout-points.port';
+import {
   CHECKOUT_SETTINGS,
   type CheckoutSettings,
 } from '../domain/ports/checkout-settings.port';
@@ -89,6 +93,12 @@ import { toOrderLine } from './to-order-line';
  *   discount enters the order, and the order's use is recorded under the coupon's row
  *   lock (`CheckoutCoupons.redeem`), so of two orders taking a coupon's last use one is
  *   COUPON_LIMIT_REACHED and is rolled back.
+ * - **Loyalty points** (`pointsToRedeem`, LOY-API-1), after the coupon: priced under the
+ *   customer's points lock, taken after the cart lock (`CheckoutPoints.price`:
+ *   FEATURE_DISABLED, POINTS_REDEMPTION_OUT_OF_RANGE, POINTS_INSUFFICIENT), they enter
+ *   the order as `pointsDiscount` (never on the delivery fee) and are recorded in the
+ *   points ledger against it in this transaction. Jazlah bears them, as a platform
+ *   coupon. The order's total, and so its payment and the COD cap, is what is left.
  * - **The order** is made by `CreateOrderUseCase` with snapshots of everything. When
  *   COD is configured for auto-confirmation, `TransitionOrderUseCase` moves it from
  *   `new` to `confirmed` as the system in this same transaction. The cart is emptied,
@@ -132,6 +142,7 @@ export class PlaceOrderUseCase {
     @Inject(FindCustomerOrderUseCase)
     private readonly findOrder: Pick<FindCustomerOrderUseCase, 'execute'>,
     @Inject(CHECKOUT_COUPONS) private readonly coupons: CheckoutCoupons,
+    @Inject(CHECKOUT_POINTS) private readonly points: CheckoutPoints,
     @Inject(ExpireOrdersForDayUseCase)
     private readonly expireOrders: Pick<ExpireOrdersForDayUseCase, 'execute'>,
     @Inject(PaymentProviderService)
@@ -228,7 +239,20 @@ export class PlaceOrderUseCase {
         details: { method: paymentMethod },
       });
     }
-    const autoConfirm = await this.assertPaymentAllowed(checkoutCart, request);
+    const pointsToRedeem = request.pointsToRedeem ?? 0;
+    const pointsDiscount =
+      pointsToRedeem > 0
+        ? await this.points.price(
+            userId,
+            pointsToRedeem,
+            cart.subtotal.subtract(cart.discount),
+          )
+        : Money.zero();
+    // The COD cap is on the cash collected at the door: the total after the points.
+    const autoConfirm = await this.assertPaymentAllowed(
+      { ...checkoutCart, total: checkoutCart.total.subtract(pointsDiscount) },
+      request,
+    );
     const [store, commission] = await Promise.all([
       this.vendors.storeOf(vendorId),
       this.vendors.commissionBasisPointsOf(vendorId),
@@ -274,6 +298,7 @@ export class PlaceOrderUseCase {
       pickupPoint,
       deliveryFee: cart.deliveryFee,
       discount: cart.discount,
+      pointsDiscount,
       couponCode: cart.coupon?.code ?? null,
       paymentMethod,
       notes: request.notes ?? null,
@@ -287,6 +312,9 @@ export class PlaceOrderUseCase {
         discount: cart.coupon.discount,
         termsAt: cart.coupon.termsAt,
       });
+    }
+    if (pointsToRedeem > 0) {
+      await this.points.redeem(userId, order.id, pointsToRedeem);
     }
     let placed = order;
     if (paymentMethod === 'wallet') {

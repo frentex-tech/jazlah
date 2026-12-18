@@ -84,6 +84,13 @@ Class | Method | HTTP request | Description
 [*AdminCatalogListsApi*](doc/AdminCatalogListsApi.md) | [**adminListCatalogListEntries**](doc/AdminCatalogListsApi.md#adminlistcataloglistentries) | **GET** /v1/admin/lists/{list} | The entries of a list, newest first
 [*AdminCatalogListsApi*](doc/AdminCatalogListsApi.md) | [**adminListCuttingPackagingIncompatibilities**](doc/AdminCatalogListsApi.md#adminlistcuttingpackagingincompatibilities) | **GET** /v1/admin/cutting-packaging-incompatibilities | The cutting and packaging rules, newest first
 [*AdminCatalogListsApi*](doc/AdminCatalogListsApi.md) | [**adminUpdateCatalogListEntry**](doc/AdminCatalogListsApi.md#adminupdatecataloglistentry) | **PATCH** /v1/admin/lists/{list}/{id} | Rename an entry, switch it on or off, or reorder a category
+[*AdminCharityApi*](doc/AdminCharityApi.md) | [**adminCreateCharitySacrifice**](doc/AdminCharityApi.md#admincreatecharitysacrifice) | **POST** /v1/admin/charity/sacrifices | Open a batch
+[*AdminCharityApi*](doc/AdminCharityApi.md) | [**adminExecuteCharitySacrifice**](doc/AdminCharityApi.md#adminexecutecharitysacrifice) | **POST** /v1/admin/charity/sacrifices/{id}/execute | Mark a batch executed, with proof
+[*AdminCharityApi*](doc/AdminCharityApi.md) | [**adminGetCharityReport**](doc/AdminCharityApi.md#admingetcharityreport) | **GET** /v1/admin/charity/report | Sahm Al-Khair report
+[*AdminCharityApi*](doc/AdminCharityApi.md) | [**adminGetCharitySettings**](doc/AdminCharityApi.md#admingetcharitysettings) | **GET** /v1/admin/charity/settings | Sahm Al-Khair rules
+[*AdminCharityApi*](doc/AdminCharityApi.md) | [**adminListCharitySacrificeContributions**](doc/AdminCharityApi.md#adminlistcharitysacrificecontributions) | **GET** /v1/admin/charity/sacrifices/{id}/contributions | A batch’s contributions
+[*AdminCharityApi*](doc/AdminCharityApi.md) | [**adminListCharitySacrifices**](doc/AdminCharityApi.md#adminlistcharitysacrifices) | **GET** /v1/admin/charity/sacrifices | Sahm Al-Khair batches
+[*AdminCharityApi*](doc/AdminCharityApi.md) | [**adminUpdateCharitySettings**](doc/AdminCharityApi.md#adminupdatecharitysettings) | **PUT** /v1/admin/charity/settings | Change the Sahm Al-Khair rules
 [*AdminComplaintsApi*](doc/AdminComplaintsApi.md) | [**adminAssignComplaint**](doc/AdminComplaintsApi.md#adminassigncomplaint) | **POST** /v1/admin/complaints/{id}/assign | Assign a complaint
 [*AdminComplaintsApi*](doc/AdminComplaintsApi.md) | [**adminGetComplaint**](doc/AdminComplaintsApi.md#admingetcomplaint) | **GET** /v1/admin/complaints/{id} | A complaint
 [*AdminComplaintsApi*](doc/AdminComplaintsApi.md) | [**adminListComplaints**](doc/AdminComplaintsApi.md#adminlistcomplaints) | **GET** /v1/admin/complaints | The complaints queue
@@ -114,6 +121,12 @@ Class | Method | HTTP request | Description
 [*AdminDeliveryApi*](doc/AdminDeliveryApi.md) | [**adminListShipments**](doc/AdminDeliveryApi.md#adminlistshipments) | **GET** /v1/admin/shipments | List shipments
 [*AdminDeliveryApi*](doc/AdminDeliveryApi.md) | [**adminRescheduleDelivery**](doc/AdminDeliveryApi.md#adminrescheduledelivery) | **POST** /v1/admin/orders/{id}/reschedule | Reschedule an open delivery
 [*AdminDeliveryApi*](doc/AdminDeliveryApi.md) | [**adminSettleCodSettlement**](doc/AdminDeliveryApi.md#adminsettlecodsettlement) | **POST** /v1/admin/cod/settlements/{id}/settle | Confirm received courier cash
+[*AdminLoyaltyApi*](doc/AdminLoyaltyApi.md) | [**adminAdjustCustomerPoints**](doc/AdminLoyaltyApi.md#adminadjustcustomerpoints) | **POST** /v1/admin/customers/{id}/points/adjustments | Credit or debit a customer’s points
+[*AdminLoyaltyApi*](doc/AdminLoyaltyApi.md) | [**adminGetCustomerPoints**](doc/AdminLoyaltyApi.md#admingetcustomerpoints) | **GET** /v1/admin/customers/{id}/points | A customer’s points
+[*AdminLoyaltyApi*](doc/AdminLoyaltyApi.md) | [**adminGetLoyaltySettings**](doc/AdminLoyaltyApi.md#admingetloyaltysettings) | **GET** /v1/admin/loyalty/settings | Loyalty rules
+[*AdminLoyaltyApi*](doc/AdminLoyaltyApi.md) | [**adminGetLoyaltySummary**](doc/AdminLoyaltyApi.md#admingetloyaltysummary) | **GET** /v1/admin/loyalty/summary | Loyalty programme at a glance
+[*AdminLoyaltyApi*](doc/AdminLoyaltyApi.md) | [**adminListCustomerPointsTransactions**](doc/AdminLoyaltyApi.md#adminlistcustomerpointstransactions) | **GET** /v1/admin/customers/{id}/points/transactions | A customer’s points history
+[*AdminLoyaltyApi*](doc/AdminLoyaltyApi.md) | [**adminUpdateLoyaltySettings**](doc/AdminLoyaltyApi.md#adminupdateloyaltysettings) | **PUT** /v1/admin/loyalty/settings | Change the loyalty rules
 [*AdminMediaApi*](doc/AdminMediaApi.md) | [**adminConfirmMediaUpload**](doc/AdminMediaApi.md#adminconfirmmediaupload) | **POST** /v1/admin/media/{id}/confirm | Confirm an uploaded file
 [*AdminMediaApi*](doc/AdminMediaApi.md) | [**adminRequestMediaUpload**](doc/AdminMediaApi.md#adminrequestmediaupload) | **POST** /v1/admin/media/uploads | Get a ticket to upload one file
 [*AdminOperationsSettingsApi*](doc/AdminOperationsSettingsApi.md) | [**adminGetFeatureFlags**](doc/AdminOperationsSettingsApi.md#admingetfeatureflags) | **GET** /v1/admin/settings/features | The feature flags
@@ -192,12 +205,17 @@ Class | Method | HTTP request | Description
 [*CustomerCartApi*](doc/CustomerCartApi.md) | [**customerRemoveCoupon**](doc/CustomerCartApi.md#customerremovecoupon) | **DELETE** /v1/customer/cart/coupon | Remove the coupon
 [*CustomerCartApi*](doc/CustomerCartApi.md) | [**customerSetCartFulfilment**](doc/CustomerCartApi.md#customersetcartfulfilment) | **PATCH** /v1/customer/cart/fulfilment | Choose delivery or pickup, and the day
 [*CustomerCartApi*](doc/CustomerCartApi.md) | [**customerUpdateCartItem**](doc/CustomerCartApi.md#customerupdatecartitem) | **PATCH** /v1/customer/cart/items/{id} | Change a line’s quantity
+[*CustomerCharityApi*](doc/CustomerCharityApi.md) | [**customerCreateCharityContribution**](doc/CustomerCharityApi.md#customercreatecharitycontribution) | **POST** /v1/customer/charity/contributions | Buy charity shares
+[*CustomerCharityApi*](doc/CustomerCharityApi.md) | [**customerGetCharityContribution**](doc/CustomerCharityApi.md#customergetcharitycontribution) | **GET** /v1/customer/charity/contributions/{id} | A charity contribution
+[*CustomerCharityApi*](doc/CustomerCharityApi.md) | [**customerListCharityContributions**](doc/CustomerCharityApi.md#customerlistcharitycontributions) | **GET** /v1/customer/charity/contributions | My charity contributions
 [*CustomerCheckoutApi*](doc/CustomerCheckoutApi.md) | [**customerCreateOrderPayment**](doc/CustomerCheckoutApi.md#customercreateorderpayment) | **POST** /v1/customer/orders/{id}/payments | Pay an unpaid order again
 [*CustomerCheckoutApi*](doc/CustomerCheckoutApi.md) | [**customerListPaymentMethods**](doc/CustomerCheckoutApi.md#customerlistpaymentmethods) | **GET** /v1/customer/checkout/payment-methods | How I can pay
 [*CustomerCheckoutApi*](doc/CustomerCheckoutApi.md) | [**customerPlaceOrder**](doc/CustomerCheckoutApi.md#customerplaceorder) | **POST** /v1/customer/orders | Place my order
 [*CustomerComplaintsApi*](doc/CustomerComplaintsApi.md) | [**customerCreateComplaint**](doc/CustomerComplaintsApi.md#customercreatecomplaint) | **POST** /v1/customer/orders/{id}/complaints | Complain about an order
 [*CustomerComplaintsApi*](doc/CustomerComplaintsApi.md) | [**customerGetComplaint**](doc/CustomerComplaintsApi.md#customergetcomplaint) | **GET** /v1/customer/complaints/{id} | One of my complaints
 [*CustomerComplaintsApi*](doc/CustomerComplaintsApi.md) | [**customerListComplaints**](doc/CustomerComplaintsApi.md#customerlistcomplaints) | **GET** /v1/customer/complaints | My complaints
+[*CustomerLoyaltyApi*](doc/CustomerLoyaltyApi.md) | [**customerGetPoints**](doc/CustomerLoyaltyApi.md#customergetpoints) | **GET** /v1/customer/points | My points
+[*CustomerLoyaltyApi*](doc/CustomerLoyaltyApi.md) | [**customerListPointsTransactions**](doc/CustomerLoyaltyApi.md#customerlistpointstransactions) | **GET** /v1/customer/points/transactions | My points history
 [*CustomerMediaApi*](doc/CustomerMediaApi.md) | [**customerConfirmMediaUpload**](doc/CustomerMediaApi.md#customerconfirmmediaupload) | **POST** /v1/customer/media/{id}/confirm | Confirm an uploaded file
 [*CustomerMediaApi*](doc/CustomerMediaApi.md) | [**customerRequestMediaUpload**](doc/CustomerMediaApi.md#customerrequestmediaupload) | **POST** /v1/customer/media/uploads | Get a ticket to upload one file
 [*CustomerNotificationsApi*](doc/CustomerNotificationsApi.md) | [**customerListNotifications**](doc/CustomerNotificationsApi.md#customerlistnotifications) | **GET** /v1/customer/notifications | Read my notification inbox
@@ -230,6 +248,8 @@ Class | Method | HTTP request | Description
 [*PublicCatalogApi*](doc/PublicCatalogApi.md) | [**publicGetProduct**](doc/PublicCatalogApi.md#publicgetproduct) | **GET** /v1/public/products/{id} | One product with every option
 [*PublicCatalogApi*](doc/PublicCatalogApi.md) | [**publicListCategories**](doc/PublicCatalogApi.md#publiclistcategories) | **GET** /v1/public/categories | The active categories, in the order admins set
 [*PublicCatalogApi*](doc/PublicCatalogApi.md) | [**publicListProducts**](doc/PublicCatalogApi.md#publiclistproducts) | **GET** /v1/public/products | Products, newest first, with filters
+[*PublicCharityApi*](doc/PublicCharityApi.md) | [**publicGetCharitySacrifice**](doc/PublicCharityApi.md#publicgetcharitysacrifice) | **GET** /v1/public/charity/sacrifices/{id} | A charity sacrifice
+[*PublicCharityApi*](doc/PublicCharityApi.md) | [**publicListCharitySacrifices**](doc/PublicCharityApi.md#publiclistcharitysacrifices) | **GET** /v1/public/charity/sacrifices | Charity sacrifices
 [*PublicCoverageApi*](doc/PublicCoverageApi.md) | [**publicCheckCoverage**](doc/PublicCoverageApi.md#publiccheckcoverage) | **GET** /v1/public/coverage/check | Do we deliver to this point?
 [*PublicCoverageApi*](doc/PublicCoverageApi.md) | [**publicCoverageCities**](doc/PublicCoverageApi.md#publiccoveragecities) | **GET** /v1/public/coverage/cities | Which cities do we deliver to today?
 [*PublicSettingsApi*](doc/PublicSettingsApi.md) | [**publicGetClientSettings**](doc/PublicSettingsApi.md#publicgetclientsettings) | **GET** /v1/public/settings/client | Settings for the apps
@@ -274,9 +294,12 @@ Class | Method | HTTP request | Description
 ## Documentation For Models
 
  - [AddCartItemDto](doc/AddCartItemDto.md)
+ - [AdjustPointsDto](doc/AdjustPointsDto.md)
  - [AdjustWalletDto](doc/AdjustWalletDto.md)
  - [AdminArea](doc/AdminArea.md)
  - [AdminCancelOrderDto](doc/AdminCancelOrderDto.md)
+ - [AdminCharityContributionPageResponseDto](doc/AdminCharityContributionPageResponseDto.md)
+ - [AdminCharityContributionResponseDto](doc/AdminCharityContributionResponseDto.md)
  - [AdminComplaintPageResponseDto](doc/AdminComplaintPageResponseDto.md)
  - [AdminComplaintResponseDto](doc/AdminComplaintResponseDto.md)
  - [AdminCustomerPageResponseDto](doc/AdminCustomerPageResponseDto.md)
@@ -313,6 +336,18 @@ Class | Method | HTTP request | Description
  - [CartVendorResponseDto](doc/CartVendorResponseDto.md)
  - [ChangeProductPricesDto](doc/ChangeProductPricesDto.md)
  - [ChangeShipmentStatusDto](doc/ChangeShipmentStatusDto.md)
+ - [CharityAnimal](doc/CharityAnimal.md)
+ - [CharityContributionPageResponseDto](doc/CharityContributionPageResponseDto.md)
+ - [CharityContributionResponseDto](doc/CharityContributionResponseDto.md)
+ - [CharityContributionStatus](doc/CharityContributionStatus.md)
+ - [CharityContributionWithPaymentResponseDto](doc/CharityContributionWithPaymentResponseDto.md)
+ - [CharityIntention](doc/CharityIntention.md)
+ - [CharityProofResponseDto](doc/CharityProofResponseDto.md)
+ - [CharityReportResponseDto](doc/CharityReportResponseDto.md)
+ - [CharitySacrificePageResponseDto](doc/CharitySacrificePageResponseDto.md)
+ - [CharitySacrificeResponseDto](doc/CharitySacrificeResponseDto.md)
+ - [CharitySacrificeStatus](doc/CharitySacrificeStatus.md)
+ - [CharitySettingsResponseDto](doc/CharitySettingsResponseDto.md)
  - [CheckoutDayListResponseDto](doc/CheckoutDayListResponseDto.md)
  - [CheckoutDayResponseDto](doc/CheckoutDayResponseDto.md)
  - [ClientSettingsResponseDto](doc/ClientSettingsResponseDto.md)
@@ -336,6 +371,8 @@ Class | Method | HTTP request | Description
  - [CoverageZoneResponseDto](doc/CoverageZoneResponseDto.md)
  - [CoveringZoneResponseDto](doc/CoveringZoneResponseDto.md)
  - [CreateCampaignDto](doc/CreateCampaignDto.md)
+ - [CreateCharityContributionDto](doc/CreateCharityContributionDto.md)
+ - [CreateCharitySacrificeDto](doc/CreateCharitySacrificeDto.md)
  - [CreateCodSettlementDto](doc/CreateCodSettlementDto.md)
  - [CreateComplaintDto](doc/CreateComplaintDto.md)
  - [CreateCouponDto](doc/CreateCouponDto.md)
@@ -370,6 +407,7 @@ Class | Method | HTTP request | Description
  - [ErrorCode](doc/ErrorCode.md)
  - [ErrorResponseDto](doc/ErrorResponseDto.md)
  - [ErrorResponseDtoDetails](doc/ErrorResponseDtoDetails.md)
+ - [ExecuteCharitySacrificeDto](doc/ExecuteCharitySacrificeDto.md)
  - [FeatureFlagsResponseDto](doc/FeatureFlagsResponseDto.md)
  - [FieldErrorDto](doc/FieldErrorDto.md)
  - [FreshnessMediaResponseDto](doc/FreshnessMediaResponseDto.md)
@@ -382,6 +420,8 @@ Class | Method | HTTP request | Description
  - [LocalizedDescriptionDto](doc/LocalizedDescriptionDto.md)
  - [LocalizedNameDto](doc/LocalizedNameDto.md)
  - [LocalizedTextResponseDto](doc/LocalizedTextResponseDto.md)
+ - [LoyaltySettingsResponseDto](doc/LoyaltySettingsResponseDto.md)
+ - [LoyaltySummaryResponseDto](doc/LoyaltySummaryResponseDto.md)
  - [MarketingConsentResponseDto](doc/MarketingConsentResponseDto.md)
  - [MediaFileResponseDto](doc/MediaFileResponseDto.md)
  - [MergeCartDto](doc/MergeCartDto.md)
@@ -424,6 +464,11 @@ Class | Method | HTTP request | Description
  - [PaymentWebhookAckResponseDto](doc/PaymentWebhookAckResponseDto.md)
  - [PickupPointResponseDto](doc/PickupPointResponseDto.md)
  - [PlaceOrderDto](doc/PlaceOrderDto.md)
+ - [PointsBonusActionResponseDto](doc/PointsBonusActionResponseDto.md)
+ - [PointsResponseDto](doc/PointsResponseDto.md)
+ - [PointsTransactionPageResponseDto](doc/PointsTransactionPageResponseDto.md)
+ - [PointsTransactionResponseDto](doc/PointsTransactionResponseDto.md)
+ - [PointsTransactionType](doc/PointsTransactionType.md)
  - [PreviewCampaignAudienceDto](doc/PreviewCampaignAudienceDto.md)
  - [PrincipalResponseDto](doc/PrincipalResponseDto.md)
  - [ProductCardPageResponseDto](doc/ProductCardPageResponseDto.md)
@@ -492,17 +537,20 @@ Class | Method | HTTP request | Description
  - [StoryResponseDto](doc/StoryResponseDto.md)
  - [StoryVendorResponseDto](doc/StoryVendorResponseDto.md)
  - [SubmitVendorApplicationDto](doc/SubmitVendorApplicationDto.md)
+ - [SupportContactsDto](doc/SupportContactsDto.md)
  - [SupportContactsResponseDto](doc/SupportContactsResponseDto.md)
  - [TimeWindowDto](doc/TimeWindowDto.md)
  - [TransitionOrderDto](doc/TransitionOrderDto.md)
  - [UnreadCountDto](doc/UnreadCountDto.md)
  - [UpdateCartItemDto](doc/UpdateCartItemDto.md)
+ - [UpdateCharitySettingsDto](doc/UpdateCharitySettingsDto.md)
  - [UpdateComplaintDto](doc/UpdateComplaintDto.md)
  - [UpdateCouponDto](doc/UpdateCouponDto.md)
  - [UpdateCoverageZoneDto](doc/UpdateCoverageZoneDto.md)
  - [UpdateCustomerAddressDto](doc/UpdateCustomerAddressDto.md)
  - [UpdateCustomerProfileDto](doc/UpdateCustomerProfileDto.md)
  - [UpdateFeatureFlagsDto](doc/UpdateFeatureFlagsDto.md)
+ - [UpdateLoyaltySettingsDto](doc/UpdateLoyaltySettingsDto.md)
  - [UpdateOperationsSettingsDto](doc/UpdateOperationsSettingsDto.md)
  - [UpdateReferenceItemDto](doc/UpdateReferenceItemDto.md)
  - [UpdateRoleDto](doc/UpdateRoleDto.md)

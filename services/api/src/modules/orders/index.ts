@@ -35,10 +35,19 @@ export { OrderResponseDto } from './api/dto/order-response.dto';
 export { PickupPointResponseDto } from './api/dto/pickup-point-response.dto';
 export { OrderStatsModule } from './order-stats.module';
 export { GetOrderOverviewUseCase } from './application/get-order-overview.use-case';
+export { GetOrderKpisUseCase } from './application/get-order-kpis.use-case';
+export type { OrderKpis } from './domain/order-kpis.type';
+export { GetCustomerOrderSummariesUseCase } from './application/get-customer-order-summaries.use-case';
+export type { CustomerOrderSummary } from './domain/customer-order-summary.type';
 export type { OrderOverview } from './domain/order-overview.type';
 export { LockOrderUseCase } from './application/lock-order.use-case';
 export { RescheduleOrderUseCase } from './application/reschedule-order.use-case';
 export { ORDER_TRANSITION_EFFECT } from './domain/ports/order-transition-effect.port';
+export {
+  ORDER_COURIER_READER,
+  type OrderCourierReader,
+} from './domain/ports/order-courier-reader.port';
+export type { OrderCourier } from './domain/order-courier.type';
 export type { OrderTransitionEffect } from './domain/ports/order-transition-effect.port';
 export { OrderOperationsModule } from './order-operations.module';
 export { TakeOrderWalletPartUseCase } from './application/take-order-wallet-part.use-case';

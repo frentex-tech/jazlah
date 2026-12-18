@@ -11,6 +11,7 @@ import { mediaConfig } from './media.config';
 import { queueConfig } from './queue.config';
 import { rateLimitConfig } from './rate-limit.config';
 import { redisConfig } from './redis.config';
+import { mailConfig } from './mail.config';
 import { smsConfig } from './sms.config';
 import { paymentsConfig } from './payments.config';
 import { geideaConfig } from './geidea.config';
@@ -39,6 +40,7 @@ import { deliveryConfig } from './delivery.config';
         storageConfig,
         mediaConfig,
         smsConfig,
+        mailConfig,
         pushConfig,
         welcomePushConfig,
         paymentsConfig,

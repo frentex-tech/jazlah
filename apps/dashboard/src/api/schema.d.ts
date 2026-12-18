@@ -844,6 +844,7 @@ export interface paths {
          *     - `catalog.category-image`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).
          *     - `freshness.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); private (read only through a short-lived link from the API).
          *     - `freshness.vet-stamp`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); private (read only through a short-lived link from the API).
+         *     - `charity.proof`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).
          */
         post: operations["adminRequestMediaUpload"];
         delete?: never;
@@ -1006,7 +1007,7 @@ export interface paths {
         };
         /**
          * Customers
-         * @description Admin dashboard, customers page: newest first, filtered. Until ADM-API-2 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, customers page: newest first, filtered. A customer is a user never granted staff access.
          */
         get: operations["adminListCustomers"];
         put?: never;
@@ -1026,7 +1027,7 @@ export interface paths {
         };
         /**
          * A customer
-         * @description Admin dashboard, customer detail. Until ADM-API-2 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, customer detail.
          */
         get: operations["adminGetCustomer"];
         put?: never;
@@ -1048,7 +1049,7 @@ export interface paths {
         put?: never;
         /**
          * Block a customer
-         * @description Admin dashboard: refuses their sign-in and new orders, and ends their sessions; orders already placed carry on. Audited with the reason. Until ADM-API-2 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard: refuses their sign-in, token refresh and new orders; an access token already issued works until it expires (at most an hour). Orders already placed carry on. Audited with the reason. Blocking a blocked customer changes nothing.
          */
         post: operations["adminBlockCustomer"];
         delete?: never;
@@ -1068,7 +1069,7 @@ export interface paths {
         put?: never;
         /**
          * Unblock a customer
-         * @description Admin dashboard. Audited. Until ADM-API-2 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard. Audited. Unblocking an active customer changes nothing.
          */
         post: operations["adminUnblockCustomer"];
         delete?: never;
@@ -1370,7 +1371,7 @@ export interface paths {
         };
         /**
          * The orders board
-         * @description Admin dashboard, /admin/orders/board: one day’s orders in status columns. Until ADM-DSH-2 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, /admin/orders/board: every order due on a fulfilment day (Riyadh), of every store or one, in a column per status (empty ones too), oldest first.
          */
         get: operations["adminGetOrderBoard"];
         put?: never;
@@ -1390,7 +1391,7 @@ export interface paths {
         };
         /**
          * Export orders as CSV
-         * @description Admin dashboard, orders «تصدير»: the orders placed in the days, as CSV text to save. Until ADM-DSH-2 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, orders «تصدير»: the orders placed in the Riyadh days (at most 31), oldest first, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row, CRLF line ends; a cell starting with `=`, `+`, `-` or `@` is prefixed with `'`.
          */
         get: operations["adminExportOrders"];
         put?: never;
@@ -2789,6 +2790,150 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/customer/points": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My points
+         * @description Customer app, «نقاطي» and «المكافآت», and the payment step (how many points may be redeemed). Refused with FEATURE_DISABLED while the `loyalty` flag is off.
+         */
+        get: operations["customerGetPoints"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/points/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My points history
+         * @description Customer app, «سجل النقاط»: earned, redeemed, expired and adjusted points, newest first (FR-LOY-03). Refused with FEATURE_DISABLED while the `loyalty` flag is off.
+         */
+        get: operations["customerListPointsTransactions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/loyalty/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Loyalty rules
+         * @description Admin dashboard, «النقاط والمكافآت» settings. Readable while the `loyalty` flag is off, so the rules can be set before launch.
+         */
+        get: operations["adminGetLoyaltySettings"];
+        /**
+         * Change the loyalty rules
+         * @description Admin dashboard, «النقاط والمكافآت» settings. Applies from now on; recorded in the audit log. Allowed while the `loyalty` flag is off.
+         */
+        put: operations["adminUpdateLoyaltySettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/loyalty/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Loyalty programme at a glance
+         * @description Admin dashboard, «النقاط والمكافآت»: points issued, redeemed, expired and outstanding.
+         */
+        get: operations["adminGetLoyaltySummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/customers/{id}/points": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A customer’s points
+         * @description Admin dashboard, customer screen. NOT_FOUND for an unknown customer.
+         */
+        get: operations["adminGetCustomerPoints"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/customers/{id}/points/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A customer’s points history
+         * @description Admin dashboard, customer screen: newest first. NOT_FOUND for an unknown customer.
+         */
+        get: operations["adminListCustomerPointsTransactions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/customers/{id}/points/adjustments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Credit or debit a customer’s points
+         * @description Admin dashboard, customer screen. A retry with the same `Idempotency-Key` answers the first result and moves nothing. Recorded in the points ledger and the audit log with the reason. POINTS_INSUFFICIENT (`details.balancePoints`) for a debit beyond the balance; NOT_FOUND for an unknown customer.
+         */
+        post: operations["adminAdjustCustomerPoints"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/dashboard/overview": {
         parameters: {
             query?: never;
@@ -2818,7 +2963,7 @@ export interface paths {
         };
         /**
          * KPIs over a range
-         * @description Admin dashboard, reports: orders, sales net of refunds, new customers, cash-on-delivery share and top products over a range of Riyadh days. Until ADM-API-2 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, reports: orders, sales net of refunds, new customers, cash-on-delivery share and top products over a range of Riyadh days. Refunds are those completed in the range; product sales are line totals (refunds are per order). Definitions: docs/frontend/dashboard.md.
          */
         get: operations["adminGetDashboardKpis"];
         put?: never;
@@ -3433,6 +3578,198 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/public/charity/sacrifices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Charity sacrifices
+         * @description Customer app, «سهم الخير» and «اختيار السهم»: `status=open` is what can be bought now, with the shares left. Refused with FEATURE_DISABLED while the `charity` flag is off.
+         */
+        get: operations["publicListCharitySacrifices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/charity/sacrifices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A charity sacrifice
+         * @description Customer app: one sacrifice with its shares left and, once executed, its proof. NOT_FOUND for an unknown id. Refused with FEATURE_DISABLED while the `charity` flag is off.
+         */
+        get: operations["publicGetCharitySacrifice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/charity/contributions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My charity contributions
+         * @description Customer app, «صدقاتي والتوثيق»: newest first, each with its sacrifice and proof. Refused with FEATURE_DISABLED while the `charity` flag is off.
+         */
+        get: operations["customerListCharityContributions"];
+        put?: never;
+        /**
+         * Buy charity shares
+         * @description Customer app, «النيّة والإهداء» → pay. Holds the shares for 15 minutes while the payment runs; a declined or timed-out payment gives them back. The last shares are never sold twice: CHARITY_SHARES_UNAVAILABLE (`details.remainingShares`) when fewer remain than asked or the sacrifice is no longer open. A retry with the same `Idempotency-Key` answers the first result. Refused with FEATURE_DISABLED while the `charity` flag is off.
+         */
+        post: operations["customerCreateCharityContribution"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/charity/contributions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A charity contribution
+         * @description Customer app, «تمت المساهمة» (poll after the payment page closes) and the contribution detail. NOT_FOUND for an unknown id or another customer’s. Refused with FEATURE_DISABLED while the `charity` flag is off.
+         */
+        get: operations["customerGetCharityContribution"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/charity/sacrifices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sahm Al-Khair batches
+         * @description Admin dashboard, «دفعات سهم الخير»: newest first; `status=full` is the queue to execute.
+         */
+        get: operations["adminListCharitySacrifices"];
+        put?: never;
+        /**
+         * Open a batch
+         * @description Admin dashboard, «دفعات سهم الخير»: opens a sacrifice by hand (another may be open at the same time). Audited.
+         */
+        post: operations["adminCreateCharitySacrifice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/charity/sacrifices/{id}/execute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark a batch executed, with proof
+         * @description Admin dashboard, «رفع توثيق الدفعة»: records the slaughter with its photos and videos and notifies every contributor (push and inbox, FR-CHR-02). Only a `full` sacrifice: CHARITY_SACRIFICE_NOT_FULL otherwise. Audited. NOT_FOUND for an unknown id.
+         */
+        post: operations["adminExecuteCharitySacrifice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/charity/sacrifices/{id}/contributions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A batch’s contributions
+         * @description Admin dashboard, batch detail: who bought which shares, with their intentions, newest first. NOT_FOUND for an unknown id.
+         */
+        get: operations["adminListCharitySacrificeContributions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/charity/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sahm Al-Khair report
+         * @description Admin dashboard, «دفعات سهم الخير» totals (FR-CHR-03): contributions and executions in a period.
+         */
+        get: operations["adminGetCharityReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/charity/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sahm Al-Khair rules
+         * @description Admin dashboard, Sahm Al-Khair settings (FR-ADM-13).
+         */
+        get: operations["adminGetCharitySettings"];
+        /**
+         * Change the Sahm Al-Khair rules
+         * @description Admin dashboard, Sahm Al-Khair settings. Applies to the next batch; recorded in the audit log.
+         */
+        put: operations["adminUpdateCharitySettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/customer/orders/{id}/complaints": {
         parameters: {
             query?: never;
@@ -3778,7 +4115,7 @@ export interface components {
          * @description Stable error code. Clients branch on it; it is never renamed or reused.
          * @enum {string}
          */
-        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "FEATURE_DISABLED" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_NOT_OPEN" | "REFUND_EXCEEDS_PAID" | "STAFF_ALREADY_EXISTS" | "STAFF_SELF_CHANGE" | "ROLE_LOCKED" | "CAMPAIGN_NOT_CANCELLABLE";
+        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "FEATURE_DISABLED" | "CHARITY_SHARES_UNAVAILABLE" | "CHARITY_SACRIFICE_NOT_FULL" | "POINTS_INSUFFICIENT" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_NOT_OPEN" | "REFUND_EXCEEDS_PAID" | "STAFF_ALREADY_EXISTS" | "STAFF_SELF_CHANGE" | "ROLE_LOCKED" | "CAMPAIGN_NOT_CANCELLABLE" | "POINTS_REDEMPTION_OUT_OF_RANGE";
         ErrorResponseDto: {
             /**
              * @description Stable error code. Clients branch on it; it is never renamed or reused.
@@ -4832,10 +5169,11 @@ export interface components {
              *     - `catalog.category-image`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).
              *     - `freshness.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); private (read only through a short-lived link from the API).
              *     - `freshness.vet-stamp`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); private (read only through a short-lived link from the API).
+             *     - `charity.proof`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).
              * @example vendor.logo
              * @enum {string}
              */
-            purpose: "vendor.logo" | "vendor.cover" | "catalog.product-image" | "catalog.category-image" | "freshness.media" | "freshness.vet-stamp";
+            purpose: "vendor.logo" | "vendor.cover" | "catalog.product-image" | "catalog.category-image" | "freshness.media" | "freshness.vet-stamp" | "charity.proof";
         };
         UpdateCustomerProfileDto: {
             /**
@@ -5863,6 +6201,11 @@ export interface components {
              */
             discountHalalas: number;
             /**
+             * @description The loyalty points redeemed, in halalas, taken after the coupon; 0 for none. Never applied to the delivery fee. total = subtotal - discount - pointsDiscount + deliveryFee.
+             * @example 0
+             */
+            pointsDiscountHalalas: number;
+            /**
              * @description The delivery fee, in halalas; 0 for pickup.
              * @example 2500
              */
@@ -6220,6 +6563,18 @@ export interface components {
              */
             messageEn: string | null;
         };
+        SupportContactsResponseDto: {
+            /**
+             * @description The WhatsApp number, E.164; null when not offered.
+             * @example +966500000004
+             */
+            whatsapp: string | null;
+            /**
+             * @description The number to call, E.164; null when not offered.
+             * @example +966500000005
+             */
+            phone: string | null;
+        };
         OperationsSettingsResponseDto: {
             /** @description The delivery window every delivery day uses, Riyadh time. */
             deliveryWindow: components["schemas"]["TimeWindowDto"];
@@ -6253,12 +6608,26 @@ export interface components {
             closedDays: components["schemas"]["ClosedDayDto"][];
             /** @description The pause; changed only with PUT /v1/admin/settings/operations/pause. */
             paused: components["schemas"]["OrderingPauseResponseDto"];
+            /** @description How customers reach support, as the apps read it (GET /v1/public/settings/client). */
+            support: components["schemas"]["SupportContactsResponseDto"];
             /**
              * Format: date-time
              * @description When the settings last changed (UTC).
              * @example 2026-11-22T09:30:00.000Z
              */
             updatedAt: string;
+        };
+        SupportContactsDto: {
+            /**
+             * @description The WhatsApp number: a Saudi mobile in any usual form, saved as E.164 (`+9665XXXXXXXX`); null: not offered.
+             * @example +966500000004
+             */
+            whatsapp: string | null;
+            /**
+             * @description The number to call: a Saudi mobile in any usual form, saved as E.164 (`+9665XXXXXXXX`); null: not offered.
+             * @example +966500000005
+             */
+            phone: string | null;
         };
         UpdateOperationsSettingsDto: {
             /** @description The delivery window every delivery day uses, Riyadh time. Left out: unchanged; null: VALIDATION_FAILED. */
@@ -6291,6 +6660,8 @@ export interface components {
             complaintWindowHours?: number;
             /** @description The whole list of closed days, at most 366; replaces the saved list. A date twice: VALIDATION_FAILED `isNotRepeated` on `closedDays.<i>.date`. Left out: unchanged; null: VALIDATION_FAILED. */
             closedDays?: components["schemas"]["ClosedDayDto"][];
+            /** @description The support WhatsApp and phone numbers the apps show; both replace the saved ones. A number that is not a Saudi mobile: VALIDATION_FAILED `isSaudiMobileNumber` on `support.whatsapp` or `support.phone`. Left out: unchanged; null: VALIDATION_FAILED. */
+            support?: components["schemas"]["SupportContactsDto"];
         };
         SetOrderingPauseDto: {
             /**
@@ -6393,18 +6764,6 @@ export interface components {
              */
             cancellation?: boolean;
         };
-        SupportContactsResponseDto: {
-            /**
-             * @description The WhatsApp number, E.164; null when not offered.
-             * @example +966500000004
-             */
-            whatsapp: string | null;
-            /**
-             * @description The phone number to call; null when not offered.
-             * @example +966112345678
-             */
-            phone: string | null;
-        };
         ClientSettingsResponseDto: {
             /** @description The delivery window, Riyadh time. */
             deliveryWindow: components["schemas"]["TimeWindowDto"];
@@ -6479,14 +6838,14 @@ export interface components {
         };
         NotificationDataDto: {
             /**
-             * @description Allowlisted route key; open the authenticated order detail.
+             * @description Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch. Show an unknown route as a plain message.
              * @example order
              * @enum {string}
              */
-            route: "order";
+            route: "order" | "charity";
             /**
              * Format: uuid
-             * @description Order id; the order endpoint still enforces ownership.
+             * @description Order id for `order`, charity sacrifice id for `charity`; never empty. The target endpoint still enforces ownership.
              * @example bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb
              */
             id: string;
@@ -8402,10 +8761,277 @@ export interface components {
              */
             walletAmountHalalas?: number;
             /**
+             * @description Loyalty points to redeem on this order; left out or 0: none. Taken after the coupon, worth at most `maxRedeemPercent` of the items after the coupon (never the delivery fee), at least `minimumRedeemPoints` (both from GET /v1/customer/points); the order shows them as `pointsDiscountHalalas`. Outside that range: POINTS_REDEMPTION_OUT_OF_RANGE (`details.minimumPoints`, `details.maximumPoints`); beyond the balance: POINTS_INSUFFICIENT; while the `loyalty` flag is off: FEATURE_DISABLED. Given back when the order is cancelled or returned.
+             * @example 500
+             */
+            pointsToRedeem?: number;
+            /**
              * @description A note on the order for the store, up to 500 characters.
              * @example اتصل قبل الوصول
              */
             notes?: string;
+        };
+        PointsBonusActionResponseDto: {
+            /**
+             * @description The action.
+             * @example story_published
+             * @enum {string}
+             */
+            action: "story_published" | "rating" | "referral" | "charity_contribution";
+            /**
+             * @description The points it earns; 0 when the admin turned it off.
+             * @example 50
+             */
+            points: number;
+        };
+        PointsResponseDto: {
+            /**
+             * @description The points balance; never below 0. Expired points are already out of it.
+             * @example 1250
+             */
+            balancePoints: number;
+            /**
+             * @description What the balance is worth at checkout now, in halalas (`balancePoints × halalasPerPoint`).
+             * @example 1250
+             */
+            balanceValueHalalas: number;
+            /**
+             * @description Points that expire within the next 30 days; 0 for none.
+             * @example 300
+             */
+            expiringPoints: number;
+            /**
+             * Format: date-time
+             * @description When the earliest of `expiringPoints` expire (UTC); null when `expiringPoints` is 0.
+             * @example 2027-01-15T21:00:00.000Z
+             */
+            expiringAt: string | null;
+            /**
+             * @description Points earned per whole riyal of a delivered order’s total.
+             * @example 1
+             */
+            pointsPerRiyal: number;
+            /**
+             * @description What one point is worth at checkout, in halalas.
+             * @example 1
+             */
+            halalasPerPoint: number;
+            /**
+             * @description The fewest points one order may redeem.
+             * @example 500
+             */
+            minimumRedeemPoints: number;
+            /**
+             * @description The most of an order’s total that points may pay, in percent (1 to 100).
+             * @example 50
+             */
+            maxRedeemPercent: number;
+            /** @description The actions that earn bonus points (the rewards screen). */
+            bonusActions: components["schemas"]["PointsBonusActionResponseDto"][];
+        };
+        /**
+         * @description Why it moved.
+         * @enum {string}
+         */
+        PointsTransactionType: "earn" | "bonus" | "redeem" | "expire" | "reversal" | "admin_credit" | "admin_debit";
+        PointsTransactionResponseDto: {
+            /**
+             * Format: uuid
+             * @description The movement (UUID).
+             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            id: string;
+            /**
+             * @description Why it moved.
+             * @example earn
+             */
+            type: components["schemas"]["PointsTransactionType"];
+            /**
+             * @description How many points: positive added, negative taken.
+             * @example 191
+             */
+            points: number;
+            /**
+             * @description The balance after it.
+             * @example 1250
+             */
+            balanceAfterPoints: number;
+            /**
+             * Format: uuid
+             * @description The order it is about (earn, redeem, reversal); null otherwise.
+             * @example 2b1c0d9e-8f7a-4b6c-9d5e-4f3a2b1c0d9e
+             */
+            orderId: string | null;
+            /**
+             * @description The admin’s reason for an adjustment; null otherwise.
+             * @example تعويض عن تأخير
+             */
+            note: string | null;
+            /**
+             * Format: date-time
+             * @description When these points expire (UTC), for points added; null for points taken.
+             * @example 2027-12-18T21:00:00.000Z
+             */
+            expiresAt: string | null;
+            /**
+             * Format: date-time
+             * @description When (UTC).
+             * @example 2026-12-18T09:00:00.000Z
+             */
+            createdAt: string;
+        };
+        PointsTransactionPageResponseDto: {
+            /** @description The movements on this page. */
+            items: components["schemas"]["PointsTransactionResponseDto"][];
+            /**
+             * @description Send as `cursor` for the next page; null on the last.
+             * @example eyJjIjoiMjAyNi0xMS0yMlQwOTowMDowMC4wMDBaIn0
+             */
+            nextCursor: string | null;
+        };
+        LoyaltySettingsResponseDto: {
+            /**
+             * @description Points earned per whole riyal of a delivered order’s total.
+             * @example 1
+             */
+            pointsPerRiyal: number;
+            /**
+             * @description What one point is worth at checkout, in halalas.
+             * @example 1
+             */
+            halalasPerPoint: number;
+            /**
+             * @description The fewest points one order may redeem.
+             * @example 500
+             */
+            minimumRedeemPoints: number;
+            /**
+             * @description The most of an order’s total that points may pay, in percent.
+             * @example 50
+             */
+            maxRedeemPercent: number;
+            /**
+             * @description How many days points live after they are added.
+             * @example 365
+             */
+            expiryDays: number;
+            /**
+             * @description Bonus points for a published pickup story; 0 turns it off.
+             * @example 50
+             */
+            storyPublishedPoints: number;
+            /**
+             * @description Bonus points for rating a delivered order; 0 turns it off.
+             * @example 20
+             */
+            ratingPoints: number;
+            /**
+             * @description Bonus points to the inviter when a referred friend’s first order is delivered; 0 turns it off.
+             * @example 100
+             */
+            referralPoints: number;
+            /**
+             * @description Bonus points for each paid Sahm Al-Khair contribution; 0 turns it off.
+             * @example 20
+             */
+            charityContributionPoints: number;
+        };
+        UpdateLoyaltySettingsDto: {
+            /**
+             * @description Points per whole riyal, 0 to 100; 0 stops earning on orders.
+             * @example 1
+             */
+            pointsPerRiyal: number;
+            /**
+             * @description Halalas one point is worth, 1 to 100.
+             * @example 1
+             */
+            halalasPerPoint: number;
+            /**
+             * @description The fewest points per redemption, 1 to 1000000.
+             * @example 500
+             */
+            minimumRedeemPoints: number;
+            /**
+             * @description The most of an order’s total points may pay, 1 to 100 percent.
+             * @example 50
+             */
+            maxRedeemPercent: number;
+            /**
+             * @description Days points live, 30 to 3650. Points already added keep their date.
+             * @example 365
+             */
+            expiryDays: number;
+            /**
+             * @description Bonus for a published story, 0 to 100000.
+             * @example 50
+             */
+            storyPublishedPoints: number;
+            /**
+             * @description Bonus for a rating, 0 to 100000.
+             * @example 20
+             */
+            ratingPoints: number;
+            /**
+             * @description Bonus for a referral, 0 to 100000.
+             * @example 100
+             */
+            referralPoints: number;
+            /**
+             * @description Bonus for a paid Sahm Al-Khair contribution, 0 to 100000. Left out: unchanged.
+             * @example 20
+             */
+            charityContributionPoints?: number;
+        };
+        LoyaltySummaryResponseDto: {
+            /**
+             * @description Points added ever (earn, bonus, admin credit).
+             * @example 1250000
+             */
+            issuedPoints: number;
+            /**
+             * @description Points redeemed ever, net of reversals.
+             * @example 400000
+             */
+            redeemedPoints: number;
+            /**
+             * @description Points expired ever.
+             * @example 50000
+             */
+            expiredPoints: number;
+            /**
+             * @description Points customers hold now.
+             * @example 800000
+             */
+            outstandingPoints: number;
+            /**
+             * @description What the outstanding points are worth at today’s rate, in halalas (the platform’s liability).
+             * @example 800000
+             */
+            outstandingValueHalalas: number;
+            /**
+             * @description Customers holding at least one point.
+             * @example 3200
+             */
+            membersCount: number;
+        };
+        AdjustPointsDto: {
+            /**
+             * @description `credit` adds, `debit` takes (POINTS_INSUFFICIENT beyond the balance).
+             * @example credit
+             * @enum {string}
+             */
+            type: "credit" | "debit";
+            /**
+             * @description How many points, 1 to 1000000.
+             * @example 200
+             */
+            points: number;
+            /**
+             * @description Why, kept in the audit log and shown in the history; 3 to 500 characters.
+             * @example تعويض عن تأخير
+             */
+            reason: string;
         };
         DashboardCountKpiResponseDto: {
             /**
@@ -9089,6 +9715,419 @@ export interface components {
              * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
              */
             vetStampMediaId?: string;
+        };
+        /**
+         * @description The animal.
+         * @enum {string}
+         */
+        CharityAnimal: "camel" | "cow" | "sheep";
+        /**
+         * @description Where it is.
+         * @enum {string}
+         */
+        CharitySacrificeStatus: "open" | "full" | "executed";
+        CharityProofResponseDto: {
+            /**
+             * @description `photo` or `video` (MP4): how to show `url`.
+             * @example photo
+             * @enum {string}
+             */
+            kind: "photo" | "video";
+            /**
+             * @description The file, at a stable URL.
+             * @example https://cdn.example.com/charity/proof/2026/12/9d8c.jpg
+             */
+            url: string;
+        };
+        CharitySacrificeResponseDto: {
+            /**
+             * Format: uuid
+             * @description The sacrifice (UUID).
+             * @example 4e5f6a7b-8c9d-4e0f-a1b2-c3d4e5f6a7b8
+             */
+            id: string;
+            /**
+             * @description Its batch number, counting up from 1; shown as «الدفعة ١٢».
+             * @example 12
+             */
+            number: number;
+            /**
+             * @description The animal.
+             * @example camel
+             */
+            animal: components["schemas"]["CharityAnimal"];
+            /**
+             * @description Where it is.
+             * @example open
+             */
+            status: components["schemas"]["CharitySacrificeStatus"];
+            /**
+             * @description How many shares it is split into.
+             * @example 7
+             */
+            totalShares: number;
+            /**
+             * @description Shares still available to buy (FR-CHR-01). Shares held by a payment in progress are not available.
+             * @example 3
+             */
+            remainingShares: number;
+            /**
+             * @description The most shares one contribution may buy now (an admin setting); the app caps its picker at the smaller of this and `remainingShares`.
+             * @example 7
+             */
+            maxSharesPerContribution: number;
+            /**
+             * @description The price of one share, in halalas, VAT included.
+             * @example 120000
+             */
+            priceHalalasPerShare: number;
+            /**
+             * Format: date-time
+             * @description When it was executed (UTC); null before.
+             * @example null
+             */
+            executedAt: string | null;
+            /**
+             * @description The day of the slaughter, Riyadh calendar `yyyy-MM-dd`; null before execution or when the admin left it out.
+             * @example 2026-12-20
+             */
+            slaughteredAt: string | null;
+            /** @description Where the meat was distributed; null before execution or when the admin left it out. */
+            distributionArea: components["schemas"]["LocalizedTextResponseDto"] | null;
+            /**
+             * @description How many families received the meat; null before execution or when the admin left it out.
+             * @example 12
+             */
+            familiesServed: number | null;
+            /** @description The photos and videos of the execution (FR-CHR-02); empty before. */
+            proof: components["schemas"]["CharityProofResponseDto"][];
+            /**
+             * Format: date-time
+             * @description When it was opened (UTC).
+             * @example 2026-12-18T09:00:00.000Z
+             */
+            createdAt: string;
+        };
+        CharitySacrificePageResponseDto: {
+            /** @description The sacrifices on this page. */
+            items: components["schemas"]["CharitySacrificeResponseDto"][];
+            /**
+             * @description Send as `cursor` for the next page; null on the last.
+             * @example eyJjIjoiMjAyNi0xMS0yMlQwOTowMDowMC4wMDBaIn0
+             */
+            nextCursor: string | null;
+        };
+        /**
+         * @description `self`, or `on_behalf` of the person in `onBehalfOf`.
+         * @enum {string}
+         */
+        CharityIntention: "self" | "on_behalf";
+        CreateCharityContributionDto: {
+            /**
+             * Format: uuid
+             * @description The sacrifice, from GET /v1/public/charity/sacrifices?status=open.
+             * @example 4e5f6a7b-8c9d-4e0f-a1b2-c3d4e5f6a7b8
+             */
+            sacrificeId: string;
+            /**
+             * @description How many shares, 1 to the admin’s per-contribution maximum (at most 50). More than `remainingShares`: CHARITY_SHARES_UNAVAILABLE.
+             * @example 1
+             */
+            shares: number;
+            /**
+             * @description `self`, or `on_behalf` of the person in `onBehalfOf`.
+             * @example on_behalf
+             */
+            intention: components["schemas"]["CharityIntention"];
+            /**
+             * @description Whom it is for, 2 to 100 characters: required with `on_behalf`, refused with `self`.
+             * @example والدي رحمه الله
+             */
+            onBehalfOf?: string;
+            /**
+             * @description How to pay: a card method now; `cod` is refused (PAYMENT_METHOD_NOT_AVAILABLE); `wallet` once the wallet lands.
+             * @example mada
+             */
+            paymentMethod: components["schemas"]["PaymentMethod"];
+            /**
+             * @description Hosted payment return channel. Omit for the app WebView.
+             * @example app
+             * @enum {string}
+             */
+            channel?: "app" | "web";
+            /**
+             * @description Payment page language. Defaults to Arabic.
+             * @example ar
+             * @enum {string}
+             */
+            locale?: "ar" | "en";
+        };
+        /**
+         * @description Where its payment is. Whether the sacrifice is executed is `sacrifice.status`.
+         * @enum {string}
+         */
+        CharityContributionStatus: "pending_payment" | "paid" | "failed";
+        CharityContributionResponseDto: {
+            /**
+             * Format: uuid
+             * @description The contribution (UUID).
+             * @example 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+             */
+            id: string;
+            /** @description The sacrifice, with its proof once executed («صدقاتي والتوثيق»). */
+            sacrifice: components["schemas"]["CharitySacrificeResponseDto"];
+            /**
+             * @description How many shares.
+             * @example 1
+             */
+            shares: number;
+            /**
+             * @description What it costs, in halalas, VAT included.
+             * @example 120000
+             */
+            amountHalalas: number;
+            /**
+             * @description The intention.
+             * @example on_behalf
+             */
+            intention: components["schemas"]["CharityIntention"];
+            /**
+             * @description Whom it is for; null with `self`.
+             * @example والدي رحمه الله
+             */
+            onBehalfOf: string | null;
+            /**
+             * @description Where its payment is. Whether the sacrifice is executed is `sacrifice.status`.
+             * @example paid
+             */
+            status: components["schemas"]["CharityContributionStatus"];
+            /**
+             * Format: date-time
+             * @description When it was paid (UTC); null before.
+             * @example 2026-12-18T09:05:00.000Z
+             */
+            paidAt: string | null;
+            /**
+             * Format: date-time
+             * @description Until when an unpaid contribution holds its shares (UTC); null once paid or failed.
+             * @example 2026-12-18T09:20:00.000Z
+             */
+            expiresAt: string | null;
+            /**
+             * Format: date-time
+             * @description When it was made (UTC).
+             * @example 2026-12-18T09:00:00.000Z
+             */
+            createdAt: string;
+        };
+        CharityContributionWithPaymentResponseDto: {
+            /** @description The contribution as it is now (`pending_payment`). */
+            contribution: components["schemas"]["CharityContributionResponseDto"];
+            /** @description The payment attempt: open `nextAction.redirectUrl`, then poll GET /v1/customer/charity/contributions/{id}. Null when nothing is paid online (wallet only). */
+            payment: components["schemas"]["PaymentResponseDto"] | null;
+        };
+        CharityContributionPageResponseDto: {
+            /** @description The contributions on this page. */
+            items: components["schemas"]["CharityContributionResponseDto"][];
+            /**
+             * @description Send as `cursor` for the next page; null on the last.
+             * @example eyJjIjoiMjAyNi0xMS0yMlQwOTowMDowMC4wMDBaIn0
+             */
+            nextCursor: string | null;
+        };
+        CreateCharitySacrificeDto: {
+            /**
+             * @description The animal.
+             * @example camel
+             */
+            animal: components["schemas"]["CharityAnimal"];
+            /**
+             * @description How many shares, 1 to 100.
+             * @example 7
+             */
+            totalShares: number;
+            /**
+             * @description The price of one share in halalas, VAT included, 100 to 10000000.
+             * @example 120000
+             */
+            priceHalalasPerShare: number;
+        };
+        ExecuteCharitySacrificeDto: {
+            /**
+             * @description The proof photos and videos, 1 to 10, shown in this order: confirmed uploads with purpose `charity.proof` (POST /v1/admin/media/uploads). Another file: VALIDATION_FAILED on `proofMediaIds` (`charityProof`).
+             * @example [
+             *       "9d8c7b6a-5f4e-4d3c-b2a1-0f9e8d7c6b5a"
+             *     ]
+             */
+            proofMediaIds: string[];
+            /**
+             * @description The day of the slaughter, Riyadh calendar `yyyy-MM-dd`; after today: VALIDATION_FAILED `notInFuture`. Left out or null: not shown.
+             * @example 2026-12-20
+             */
+            slaughteredAt?: string | null;
+            /** @description Where the meat was distributed, in Arabic and English (both, 2 to 100 characters each). Left out or null: not shown. */
+            distributionArea?: components["schemas"]["LocalizedNameDto"] | null;
+            /**
+             * @description How many families received the meat. Left out or null: not shown.
+             * @example 12
+             */
+            familiesServed?: number | null;
+        };
+        AdminCharityContributionResponseDto: {
+            /**
+             * Format: uuid
+             * @description The contribution (UUID).
+             * @example 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @description The customer (UUID).
+             * @example 6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c2d
+             */
+            customerId: string;
+            /**
+             * @description The customer’s name; null if they have none or deleted the account.
+             * @example خالد العتيبي
+             */
+            customerName: string | null;
+            /**
+             * @description How many shares.
+             * @example 1
+             */
+            shares: number;
+            /**
+             * @description What it cost, in halalas.
+             * @example 120000
+             */
+            amountHalalas: number;
+            /**
+             * @description The intention.
+             * @example on_behalf
+             */
+            intention: components["schemas"]["CharityIntention"];
+            /**
+             * @description Whom it is for; null with `self`.
+             * @example والدي رحمه الله
+             */
+            onBehalfOf: string | null;
+            /**
+             * @description Where its payment is.
+             * @example paid
+             */
+            status: components["schemas"]["CharityContributionStatus"];
+            /**
+             * Format: date-time
+             * @description When it was paid (UTC); null before.
+             * @example 2026-12-18T09:05:00.000Z
+             */
+            paidAt: string | null;
+            /**
+             * Format: date-time
+             * @description When it was made (UTC).
+             * @example 2026-12-18T09:00:00.000Z
+             */
+            createdAt: string;
+        };
+        AdminCharityContributionPageResponseDto: {
+            /** @description The contributions on this page. */
+            items: components["schemas"]["AdminCharityContributionResponseDto"][];
+            /**
+             * @description Send as `cursor` for the next page; null on the last.
+             * @example eyJjIjoiMjAyNi0xMS0yMlQwOTowMDowMC4wMDBaIn0
+             */
+            nextCursor: string | null;
+        };
+        CharityReportResponseDto: {
+            /**
+             * @description Paid contributions in the period.
+             * @example 84
+             */
+            contributionsCount: number;
+            /**
+             * @description Shares they bought.
+             * @example 91
+             */
+            sharesSold: number;
+            /**
+             * @description What they paid, in halalas.
+             * @example 10920000
+             */
+            amountHalalas: number;
+            /**
+             * @description Distinct customers who contributed.
+             * @example 61
+             */
+            contributorsCount: number;
+            /**
+             * @description Sacrifices executed in the period.
+             * @example 12
+             */
+            sacrificesExecuted: number;
+            /**
+             * @description Sacrifices full and waiting to be executed now.
+             * @example 1
+             */
+            sacrificesFull: number;
+            /**
+             * @description Sacrifices open now.
+             * @example 1
+             */
+            sacrificesOpen: number;
+        };
+        CharitySettingsResponseDto: {
+            /**
+             * @description Whether a new sacrifice opens by itself when the open one fills.
+             * @example true
+             */
+            autoOpenNext: boolean;
+            /**
+             * @description The animal of the next batch.
+             * @example camel
+             */
+            nextAnimal: components["schemas"]["CharityAnimal"];
+            /**
+             * @description Shares of the next batch.
+             * @example 7
+             */
+            nextTotalShares: number;
+            /**
+             * @description Price per share of the next batch, in halalas.
+             * @example 120000
+             */
+            nextPriceHalalasPerShare: number;
+            /**
+             * @description The most shares one contribution may buy.
+             * @example 7
+             */
+            maxSharesPerContribution: number;
+        };
+        UpdateCharitySettingsDto: {
+            /**
+             * @description Open the next batch by itself when the open one fills.
+             * @example true
+             */
+            autoOpenNext: boolean;
+            /**
+             * @description The animal of the next batch.
+             * @example camel
+             */
+            nextAnimal: components["schemas"]["CharityAnimal"];
+            /**
+             * @description Shares of the next batch, 1 to 100.
+             * @example 7
+             */
+            nextTotalShares: number;
+            /**
+             * @description Price per share of the next batch in halalas, 100 to 10000000.
+             * @example 120000
+             */
+            nextPriceHalalasPerShare: number;
+            /**
+             * @description The most shares per contribution, 1 to 50.
+             * @example 7
+             */
+            maxSharesPerContribution: number;
         };
         CreateComplaintDto: {
             /**
@@ -13417,15 +14456,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
             /** @description Error. code: SERVICE_UNAVAILABLE. */
             503: {
                 headers: {
@@ -13505,15 +14535,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -13620,15 +14641,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
             /** @description Error. code: SERVICE_UNAVAILABLE. */
             503: {
                 headers: {
@@ -13717,15 +14729,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -14447,7 +15450,16 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: CART_EMPTY, PRICE_CHANGED, ITEM_UNAVAILABLE, MIN_ORDER_NOT_MET, FULFILMENT_REQUIRED, DAY_FULL, DAY_NOT_AVAILABLE, WALLET_INSUFFICIENT, PROFILE_INCOMPLETE, ORDERING_PAUSED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: CART_EMPTY, PRICE_CHANGED, ITEM_UNAVAILABLE, MIN_ORDER_NOT_MET, FULFILMENT_REQUIRED, DAY_FULL, DAY_NOT_AVAILABLE, WALLET_INSUFFICIENT, POINTS_INSUFFICIENT, PROFILE_INCOMPLETE, ORDERING_PAUSED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -14456,7 +15468,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: COUPON_NOT_FOUND, COUPON_EXPIRED, COUPON_NOT_APPLICABLE, COUPON_MIN_ORDER, COUPON_LIMIT_REACHED, FULFILMENT_NOT_SUPPORTED, ADDRESS_NOT_COVERED, PAYMENT_METHOD_NOT_AVAILABLE, IDEMPOTENCY_KEY_REUSED. */
+            /** @description Error. code: COUPON_NOT_FOUND, COUPON_EXPIRED, COUPON_NOT_APPLICABLE, COUPON_MIN_ORDER, COUPON_LIMIT_REACHED, FULFILMENT_NOT_SUPPORTED, ADDRESS_NOT_COVERED, PAYMENT_METHOD_NOT_AVAILABLE, POINTS_REDEMPTION_OUT_OF_RANGE, IDEMPOTENCY_KEY_REUSED. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -15319,15 +16331,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
             /** @description Error. code: SERVICE_UNAVAILABLE. */
             503: {
                 headers: {
@@ -15344,7 +16347,7 @@ export interface operations {
             query: {
                 /** @description The first day, Riyadh, `yyyy-MM-dd`. */
                 from: string;
-                /** @description The last day, included, Riyadh, `yyyy-MM-dd`; at most 31 days after `from` (VALIDATION_FAILED `maxRange` on `to`). */
+                /** @description The last day, included, Riyadh, `yyyy-MM-dd`; `from` or later (`minRange`) and at most 31 days after it (`maxRange`), both VALIDATION_FAILED on `to`. */
                 to: string;
                 /** @description Only orders in this status. */
                 status?: "pending_payment" | "new" | "confirmed" | "preparing" | "ready" | "picked_up" | "out_for_delivery" | "delivered" | "collected" | "cancelled" | "delivery_failed" | "returned";
@@ -15404,15 +16407,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -22763,6 +23757,655 @@ export interface operations {
             };
         };
     };
+    customerGetPoints: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The balance and the rules. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PointsResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerListPointsTransactions: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of movements. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PointsTransactionPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminGetLoyaltySettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The rules. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltySettingsResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminUpdateLoyaltySettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateLoyaltySettingsDto"];
+            };
+        };
+        responses: {
+            /** @description The rules as saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltySettingsResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminGetLoyaltySummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The totals. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltySummaryResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminGetCustomerPoints: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The balance and the rules. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PointsResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminListCustomerPointsTransactions: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of movements. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PointsTransactionPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminAdjustCustomerPoints: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID the dashboard makes once per attempt and sends again on a retry of the same attempt: the same key answers the first success again (the body is not compared); a refusal is not kept. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdjustPointsDto"];
+            };
+        };
+        responses: {
+            /** @description The balance after it. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PointsResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: POINTS_INSUFFICIENT, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     adminGetDashboardOverview: {
         parameters: {
             query?: {
@@ -22901,15 +24544,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -25838,6 +27472,999 @@ export interface operations {
             };
             /** @description Error. code: MEDIA_UPLOAD_REJECTED. */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    publicListCharitySacrifices: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+                /** @description Only sacrifices in this status; omit for all. */
+                status?: "open" | "full" | "executed";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of sacrifices. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CharitySacrificePageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    publicGetCharitySacrifice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The sacrifice. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CharitySacrificeResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED, NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerListCharityContributions: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of contributions. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CharityContributionPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerCreateCharityContribution: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID the app makes once per attempt and sends again on a retry of the same attempt: the same key answers the first success again (the body is not compared); a refusal is not kept. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCharityContributionDto"];
+            };
+        };
+        responses: {
+            /** @description The contribution and its payment attempt. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CharityContributionWithPaymentResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED, NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: CHARITY_SHARES_UNAVAILABLE, WALLET_INSUFFICIENT, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: PAYMENT_METHOD_NOT_AVAILABLE, IDEMPOTENCY_KEY_REUSED. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerGetCharityContribution: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The contribution. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CharityContributionResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED, NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminListCharitySacrifices: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+                /** @description Only sacrifices in this status; omit for all. */
+                status?: "open" | "full" | "executed";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of sacrifices. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CharitySacrificePageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminCreateCharitySacrifice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCharitySacrificeDto"];
+            };
+        };
+        responses: {
+            /** @description The new sacrifice, `open`. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CharitySacrificeResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminExecuteCharitySacrifice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExecuteCharitySacrificeDto"];
+            };
+        };
+        responses: {
+            /** @description The sacrifice, `executed`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CharitySacrificeResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: CHARITY_SACRIFICE_NOT_FULL, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminListCharitySacrificeContributions: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of contributions. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCharityContributionPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminGetCharityReport: {
+        parameters: {
+            query: {
+                /** @description The first day (Asia/Riyadh), YYYY-MM-DD. */
+                from: string;
+                /** @description The last day (Asia/Riyadh), YYYY-MM-DD, not before `from`, at most 366 days after it. */
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The totals. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CharityReportResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminGetCharitySettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The rules. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CharitySettingsResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminUpdateCharitySettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCharitySettingsDto"];
+            };
+        };
+        responses: {
+            /** @description The rules as saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CharitySettingsResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

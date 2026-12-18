@@ -1,7 +1,11 @@
 import { Module } from '@nestjs/common';
+import { CLOCK } from '@common/time/clock.port';
+import { SystemClock } from '@common/time/system-clock';
+import { AuditModule } from '@infra/audit/audit.module';
 import { CoverageModule } from '@modules/coverage';
-import { OrdersModule } from '@modules/orders';
+import { OrderStatsModule, OrdersModule } from '@modules/orders';
 import { UsersModule } from '@modules/users';
+import { AdminCustomersService } from './admin-customers.service';
 import { AdminCustomersController } from './controllers/admin.controller';
 import { CustomerCustomersController } from './controllers/customer.controller';
 import { CustomerAddressesService } from './customer-addresses.service';
@@ -18,15 +22,24 @@ import { MarketingConsentsService } from './marketing-consents.service';
  * All three are exported: the auth module reads the profile and the consent for
  * sign-in and `me`, and erases them when an account is deleted; orders will read
  * addresses and whether a profile is complete. Each address returned says whether it
- * is covered (CoverageModule).
+ * is covered (CoverageModule). Admins list, read and block customers through
+ * AdminCustomersService (their orders from OrderStatsModule), not exported.
  */
 @Module({
-  imports: [UsersModule, CoverageModule, OrdersModule],
+  imports: [
+    UsersModule,
+    CoverageModule,
+    OrdersModule,
+    OrderStatsModule,
+    AuditModule,
+  ],
   controllers: [CustomerCustomersController, AdminCustomersController],
   providers: [
     CustomerProfilesService,
     MarketingConsentsService,
     CustomerAddressesService,
+    AdminCustomersService,
+    { provide: CLOCK, useClass: SystemClock },
   ],
   exports: [
     CustomerProfilesService,

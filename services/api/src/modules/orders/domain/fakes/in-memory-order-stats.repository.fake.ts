@@ -1,7 +1,10 @@
+import type { CustomerOrderTotals } from '../customer-order-totals.type';
 import type { OrderDayStatusCount } from '../order-day-status-count.type';
 import type { OrderDeliveryDayCount } from '../order-delivery-day-count.type';
 import type { OrderOverviewScope } from '../order-overview-scope.type';
+import type { OrderSalesTotals } from '../order-sales-totals.type';
 import type { OrderStatsRepository } from '../ports/order-stats.repository.port';
+import type { ProductSales } from '../product-sales.type';
 import type { VendorSales } from '../vendor-sales.type';
 
 /**
@@ -13,6 +16,17 @@ export class InMemoryOrderStatsRepository implements OrderStatsRepository {
   deliveries: OrderDeliveryDayCount[] = [];
   vendors: VendorSales[] = [];
   late = 0;
+  sales: OrderSalesTotals = {
+    orders: 0,
+    totalHalalas: 0,
+    codOrders: 0,
+    codTotalHalalas: 0,
+    refundedHalalas: 0,
+  };
+  products: ProductSales[] = [];
+  customers: CustomerOrderTotals[] = [];
+  readonly askedCustomers: (readonly string[])[] = [];
+  readonly askedRanges: { from: Date; to: Date; limit?: number }[] = [];
   readonly asked: { scope: OrderOverviewScope; from?: Date; today?: string }[] =
     [];
 
@@ -44,5 +58,22 @@ export class InMemoryOrderStatsRepository implements OrderStatsRepository {
   countLate(scope: OrderOverviewScope, today: string): Promise<number> {
     this.asked.push({ scope, today });
     return Promise.resolve(this.late);
+  }
+
+  sumSales(from: Date, to: Date): Promise<OrderSalesTotals> {
+    this.askedRanges.push({ from, to });
+    return Promise.resolve(this.sales);
+  }
+
+  topProducts(from: Date, to: Date, limit: number): Promise<ProductSales[]> {
+    this.askedRanges.push({ from, to, limit });
+    return Promise.resolve(this.products.slice(0, limit));
+  }
+
+  totalsByCustomer(userIds: readonly string[]): Promise<CustomerOrderTotals[]> {
+    this.askedCustomers.push(userIds);
+    return Promise.resolve(
+      this.customers.filter((row) => userIds.includes(row.userId)),
+    );
   }
 }

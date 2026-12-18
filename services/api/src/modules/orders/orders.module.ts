@@ -17,6 +17,9 @@ import { AdminOrdersController } from './api/controllers/admin.controller';
 import { CustomerOrdersController } from './api/controllers/customer.controller';
 import { VendorOrdersController } from './api/controllers/vendor.controller';
 import { CreateOrderUseCase } from './application/create-order.use-case';
+import { ExportOrdersUseCase } from './application/export-orders.use-case';
+import { GetOrderBoardUseCase } from './application/get-order-board.use-case';
+import { FindOrderCourierUseCase } from './application/find-order-courier.use-case';
 import { FindAdminOrderUseCase } from './application/find-admin-order.use-case';
 import { FindCustomerOrderUseCase } from './application/find-customer-order.use-case';
 import { FindVendorOrderUseCase } from './application/find-vendor-order.use-case';
@@ -74,6 +77,9 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
     FindCustomerOrderUseCase,
     FindVendorOrderUseCase,
     FindAdminOrderUseCase,
+    FindOrderCourierUseCase,
+    GetOrderBoardUseCase,
+    ExportOrdersUseCase,
     ListCustomerOrdersUseCase,
     ListVendorOrdersUseCase,
     ListAdminOrdersUseCase,

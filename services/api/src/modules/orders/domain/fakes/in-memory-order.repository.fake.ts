@@ -109,6 +109,7 @@ export class InMemoryOrderRepository
       paymentMethod: request.paymentMethod,
       subtotal: pricing.subtotal,
       discount: pricing.discount,
+      pointsDiscount: pricing.pointsDiscount,
       couponCode: request.couponCode,
       deliveryFee: pricing.deliveryFee,
       vat: pricing.vat,
@@ -248,8 +249,29 @@ export class InMemoryOrderRepository
     filter: OrderListFilter,
     page: PageRequest,
   ): Promise<Page<OrderSummary>> {
+    const found = keysetPage(this.matching(filter), page);
+    return Promise.resolve({
+      items: found.items.map((order) => this.toSummary(order)),
+      nextCursor: found.nextCursor,
+    });
+  }
+
+  listOldestFirst(filter: OrderListFilter): Promise<OrderSummary[]> {
+    return Promise.resolve(
+      this.matching(filter)
+        .sort(
+          (a, b) =>
+            a.createdAt.getTime() - b.createdAt.getTime() ||
+            a.id.localeCompare(b.id),
+        )
+        .map((order) => this.toSummary(order)),
+    );
+  }
+
+  private matching(filter: OrderListFilter): Order[] {
     const search = filter.search?.toLowerCase();
-    const matching = this.saved.filter(
+    const { placed } = filter;
+    return this.saved.filter(
       (order) =>
         (filter.userId === undefined || order.userId === filter.userId) &&
         (filter.vendorId === undefined || order.vendorId === filter.vendorId) &&
@@ -258,6 +280,8 @@ export class InMemoryOrderRepository
           order.paymentMethod === filter.paymentMethod) &&
         (filter.fulfilmentDate === undefined ||
           order.fulfilmentDate === filter.fulfilmentDate) &&
+        (placed === undefined ||
+          (order.createdAt >= placed.from && order.createdAt < placed.to)) &&
         (filter.scope === undefined ||
           PAST_ORDER_STATUSES.some((status) => status === order.status) ===
             (filter.scope === 'past')) &&
@@ -266,29 +290,28 @@ export class InMemoryOrderRepository
           order.customer.name.toLowerCase().includes(search) ||
           order.customer.phone.includes(search)),
     );
-    const found = keysetPage(matching, page);
-    return Promise.resolve({
-      items: found.items.map((order): OrderSummary => ({
-        id: order.id,
-        number: order.number,
-        userId: order.userId,
-        customer: order.customer,
-        vendorId: order.vendorId,
-        vendor: order.vendor,
-        status: order.status,
-        orderType: order.orderType,
-        fulfilment: order.fulfilment,
-        fulfilmentDate: order.fulfilmentDate,
-        paymentMethod: order.paymentMethod,
-        total: order.total,
-        itemCount: order.items.length,
-        itemNames: order.items
-          .slice(0, ORDER_SUMMARY_ITEM_NAMES)
-          .map((item) => item.names.name),
-        firstItemImageUrl: order.items[0]?.imageUrl ?? null,
-        createdAt: order.createdAt,
-      })),
-      nextCursor: found.nextCursor,
-    });
+  }
+
+  private toSummary(order: Order): OrderSummary {
+    return {
+      id: order.id,
+      number: order.number,
+      userId: order.userId,
+      customer: order.customer,
+      vendorId: order.vendorId,
+      vendor: order.vendor,
+      status: order.status,
+      orderType: order.orderType,
+      fulfilment: order.fulfilment,
+      fulfilmentDate: order.fulfilmentDate,
+      paymentMethod: order.paymentMethod,
+      total: order.total,
+      itemCount: order.items.length,
+      itemNames: order.items
+        .slice(0, ORDER_SUMMARY_ITEM_NAMES)
+        .map((item) => item.names.name),
+      firstItemImageUrl: order.items[0]?.imageUrl ?? null,
+      createdAt: order.createdAt,
+    };
   }
 }

@@ -15,12 +15,22 @@ import { Select } from '@/components/ui/select';
 import { StateCard } from '@/components/ui/state-card';
 import type { Vendor } from '@/features/admin-vendors/types';
 import { Link, useRouter } from '@/i18n/navigation';
+import { riyadhToday } from '@/lib/date';
 import { sar } from '@/lib/money';
+import { cn } from '@/lib/utils';
 import { failedState, panelFetch } from '@/lib/panel-fetch';
 import type { OrdersPanel } from './backend';
 import { pollFeed, streamFeed } from './feed';
 import { BADGE, dateOf, nameOf } from './format';
+import { ExportDialog } from './orders-export';
 import { METHODS, STATUSES, type OrderStatus, type OrderSummary, type Page, type PaymentMethod } from './types';
+
+/** The admin's saved views: Today's deliveries, cash on delivery to review, failed deliveries. */
+const VIEWS: { key: 'today' | 'codReview' | 'failed'; filters: (today: string) => { status?: OrderStatus; method?: PaymentMethod; date?: string } }[] = [
+  { key: 'today', filters: (today) => ({ date: today }) },
+  { key: 'codReview', filters: () => ({ status: 'new', method: 'cod' }) },
+  { key: 'failed', filters: () => ({ status: 'delivery_failed' }) },
+];
 
 type Data = { rows: OrderSummary[]; next: string | null } | 'loading' | 'error' | 'denied' | 'soon';
 
@@ -47,6 +57,7 @@ export function OrdersList({ panel, live }: { panel: OrdersPanel; live: boolean 
   const [feeding, setFeeding] = useState(false);
   const [fresh, setFresh] = useState<Set<string>>(new Set());
   const [announce, setAnnounce] = useState('');
+  const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
     const id = setTimeout(() => setQ(search.trim().slice(0, 100)), 300);
@@ -167,11 +178,9 @@ export function OrdersList({ panel, live }: { panel: OrdersPanel; live: boolean 
       <PageHeader
         breadcrumb={t('breadcrumb')}
         title={t('title')}
-        actions={
-          // shortcut: no orders export in the API, API gap: shown disabled (#114).
-          <Button variant="secondary" disabled>{t('export')}</Button>
-        }
+        actions={panel === 'admin' && <Button variant="secondary" onClick={() => setExporting(true)}>{t('export')}</Button>}
       />
+      {panel === 'admin' && <ExportDialog open={exporting} onOpenChange={setExporting} status={status} vendorId={vendorId} />}
       <p aria-live="polite" className="sr-only">{announce}</p>
       {data === 'loading' && !filtered ? (
         // 135:48111: the panel loading body, before the first answer.
@@ -186,6 +195,22 @@ export function OrdersList({ panel, live }: { panel: OrdersPanel; live: boolean 
         <StateCard kind="orders" title={t('empty.noneTitle')} body={t('empty.noneBody')} />
       ) : (
         <>
+          {panel === 'admin' && (
+            // ADM-DSH-2 saved views (no frame): each sets the filters below; the active one is the filters it sets.
+            <div role="group" aria-label={t('views.label')} className="flex flex-wrap gap-s8">
+              {VIEWS.map((v) => {
+                const f = v.filters(riyadhToday());
+                const active = (f.status ?? '') === status && (f.method ?? '') === method && (f.date ?? '') === date && !vendorId && !q;
+                return (
+                  <button key={v.key} type="button" aria-pressed={active}
+                    onClick={() => { setSearch(''); setVendorId(''); setStatus(f.status ?? ''); setMethod(f.method ?? ''); setDate(f.date ?? ''); }}
+                    className={cn('flex h-10 items-center rounded-pill border px-s16 text-label-m', active ? 'border-brand bg-brand font-bold text-paper' : 'border-line bg-paper text-ink')}>
+                    {t(`views.${v.key}`)}
+                  </button>
+                );
+              })}
+            </div>
+          )}
           <FiltersBar search={search} onSearch={setSearch} searchLabel={t('search')} clearLabel={t('clear')} applied={applied}>
             <Select aria-label={t('status')} value={status} onChange={(e) => setStatus(e.target.value as OrderStatus | '')} className="flex-1">
               <option value="">{t('status')}</option>

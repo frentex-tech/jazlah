@@ -27,7 +27,7 @@ dart pub get
 dart run build_runner build --delete-conflicting-outputs
 ```
 
-Or, with Java 11+ installed: `npx @openapitools/openapi-generator-cli@2.42.2 generate` with the same arguments. Pin the generator version with `openapitools.json` (`"generator-cli": { "version": "7.10.0" }`).
+Or, with Java 11+ installed: `apps/mobile/scripts/gen-api-client.sh`. It runs the generator jar directly, with the version from `openapitools.json` (`"generator-cli": { "version": "7.10.0" }`). The script downloads the jar once into `~/.cache/openapi-generator` (CI caches that folder), retries Maven Central's 429s with backoff, and checks a pinned sha256.
 
 Then, in the app:
 

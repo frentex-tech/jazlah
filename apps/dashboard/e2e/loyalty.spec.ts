@@ -1,0 +1,77 @@
+import { expect, test, type Page } from '@playwright/test';
+import { signInAs } from './helpers';
+import { pick } from './pickers';
+
+// Mocks (src/features/loyalty/backend.mock.ts, src/features/charity/backend.mock.ts). One mock store for the run: the
+// flags are turned on here and off again at the end.
+
+async function flags(page: Page, on: boolean) {
+  if (!page.url().includes('/admin')) await page.goto('/admin');
+  return page.evaluate(async (v) => (await fetch('/api/admin/settings/features', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ loyalty: v, charity: v }) })).ok, on);
+}
+const toast = (page: Page, text: string) => expect(page.getByRole('status').getByText(text).last()).toBeVisible();
+const nav = (page: Page) => page.getByRole('navigation', { name: 'القائمة الرئيسية' }).first();
+
+test.afterEach(async ({ page }) => {
+  await flags(page, false);
+});
+
+test('loyalty and the Sahm Al-Khair settings tab are hidden while their flags are off', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  await page.goto('/admin/settings/operations');
+  await expect(nav(page).getByRole('link', { name: 'الولاء والنقاط' })).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'صفحات الإعدادات' }).getByRole('link', { name: 'سهم الخير' })).toHaveCount(0);
+  await page.goto('/admin/loyalty');
+  await expect(page.getByRole('status').filter({ hasText: 'الصفحة غير موجودة' })).toBeVisible();
+  await page.goto('/admin/settings/charity');
+  await expect(page.getByRole('status').filter({ hasText: 'الصفحة غير موجودة' })).toBeVisible();
+});
+
+test('the points summary, and the earning rules are checked and saved', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  expect(await flags(page, true)).toBe(true);
+  await page.goto('/admin');
+  await nav(page).getByRole('link', { name: 'الولاء والنقاط' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'النقاط والمكافآت' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'نقاط قائمة' })).toContainText('184,300');
+  await expect(page.getByRole('region', { name: 'قيمة الالتزام' })).toContainText('18,430.00 ر.س');
+  await expect(page.getByLabel('قيمة النقطة عند الاستبدال')).toHaveValue('0.10');
+  await expect(page.getByText('100 نقطة = 10.00 ر.س')).toBeVisible();
+  await expect(page.getByLabel('نقاط سهم الخير')).toHaveValue('20'); // charity is on in this test
+
+  await page.getByLabel('مدة صلاحية النقاط (يوم)').fill('10');
+  await page.getByLabel('حد الاستبدال في الطلب (%)').fill('');
+  await page.getByRole('button', { name: 'حفظ' }).click();
+  await expect(page.getByText('من 30 إلى 3,650')).toBeVisible();
+  await expect(page.getByText('أدخل رقمًا صحيحًا')).toBeVisible();
+
+  await page.getByLabel('مدة صلاحية النقاط (يوم)').fill('180');
+  await page.getByLabel('حد الاستبدال في الطلب (%)').fill('25');
+  await page.getByLabel('قيمة النقطة عند الاستبدال').fill('0.20');
+  await page.getByRole('button', { name: 'حفظ' }).click();
+  await toast(page, 'حُفظت قواعد الكسب');
+  await expect(page.getByRole('region', { name: 'قيمة الالتزام' })).toContainText('36,860.00 ر.س');
+  await page.reload();
+  await expect(page.getByLabel('مدة صلاحية النقاط (يوم)')).toHaveValue('180');
+  await expect(page.getByLabel('قيمة النقطة عند الاستبدال')).toHaveValue('0.20');
+});
+
+test('the Sahm Al-Khair rules are a settings tab while charity is on', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  expect(await flags(page, true)).toBe(true);
+  await page.goto('/admin/settings/operations');
+  await page.getByRole('navigation', { name: 'صفحات الإعدادات' }).getByRole('link', { name: 'سهم الخير' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'قواعد سهم الخير' })).toBeVisible();
+  await expect(page.getByLabel('سعر السهم في الدفعة التالية (ر.س)')).toHaveValue('850.00');
+  await page.getByRole('switch', { name: 'فتح الدفعة التالية تلقائيًا عند اكتمال الحالية' }).click();
+  await pick(page.getByRole('combobox', { name: 'نوع ذبيحة الدفعة التالية' }), 'cow');
+  await page.getByLabel('أقصى أسهم للمساهمة الواحدة').fill('51');
+  await page.getByRole('button', { name: 'حفظ' }).click();
+  await expect(page.getByText('من 1 إلى 50')).toBeVisible();
+  await page.getByLabel('أقصى أسهم للمساهمة الواحدة').fill('3');
+  await page.getByRole('button', { name: 'حفظ' }).click();
+  await toast(page, 'حُفظت قواعد سهم الخير');
+  await page.reload();
+  await expect(page.getByLabel('أقصى أسهم للمساهمة الواحدة')).toHaveValue('3');
+  await expect(page.getByRole('switch', { name: 'فتح الدفعة التالية تلقائيًا عند اكتمال الحالية' })).toHaveAttribute('aria-checked', 'false');
+});

@@ -30,6 +30,7 @@ function seed(): OperationsSettings {
     cod: { enabled: true, maxOrderHalalas: 100000, allowedOrderTypes: ['ready_meat', 'carcass'], confirmation: 'auto' },
     paused: { isPaused: false, messageAr: null, messageEn: null },
     complaintWindowHours: 48,
+    support: { whatsapp: null, phone: null },
     updatedAt: new Date().toISOString(),
   };
 }

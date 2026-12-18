@@ -23,6 +23,7 @@ export const AUDIENCE_UPLOAD_PURPOSES = {
     'catalog.category-image',
     'freshness.media',
     'freshness.vet-stamp',
+    'charity.proof',
   ],
 } as const satisfies Readonly<
   Record<'customer' | 'vendor' | 'admin', readonly UploadPurpose[]>

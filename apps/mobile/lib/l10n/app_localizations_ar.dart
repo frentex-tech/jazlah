@@ -2476,4 +2476,427 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get orderNeedHelp => 'تحتاج مساعدة في هذا الطلب؟';
+
+  @override
+  String get charityTitle => 'سهم الخير';
+
+  @override
+  String get charityTagline => 'اذبح لوجه الله، ونحن نتكفّل بالذبح والتقطيع والتوزيع';
+
+  @override
+  String get charityOngoing => 'صدقة جارية';
+
+  @override
+  String charityServiceLine(int left, int number) {
+    return 'صدقة جارية · باقي $left في الدفعة $number';
+  }
+
+  @override
+  String get charityCamel => 'حاشي صدقة';
+
+  @override
+  String get charityCalf => 'عجل صدقة';
+
+  @override
+  String charityBatch(String animal, int number) {
+    return '$animal · الدفعة $number';
+  }
+
+  @override
+  String charitySharesOf(int taken, int total) {
+    return '$taken من $total أسهم';
+  }
+
+  @override
+  String charitySharesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'باقي $count سهمًا',
+      few: 'باقي $count أسهم',
+      two: 'باقي سهمان',
+      one: 'باقي سهم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String charityContribute(String price) {
+    return 'ساهم بسهم · $price';
+  }
+
+  @override
+  String get charityHowTitle => 'كيف يعمل؟';
+
+  @override
+  String get charityHow1 => 'اختر سهمك';
+
+  @override
+  String get charityHow1Body => 'سُبع حاشي أو عجل، أو ذبيحة غنم كاملة';
+
+  @override
+  String get charityHow2 => 'حدّد النيّة';
+
+  @override
+  String get charityHow2Body => 'عن نفسك أو عن والديك أو إهداء';
+
+  @override
+  String get charityHow3 => 'نذبح ونوزّع';
+
+  @override
+  String get charityHow3Body => 'بإشراف شرعي، والتوزيع على أسر مسجّلة';
+
+  @override
+  String get charityHow4 => 'يصلك التوثيق';
+
+  @override
+  String get charityHow4Body => 'صور وفيديو الذبح في «صدقاتي»';
+
+  @override
+  String get charityEmpty => 'لا توجد دفعة مفتوحة الآن';
+
+  @override
+  String get charityEmptyBody => 'نفتح دفعة جديدة قريبًا.';
+
+  @override
+  String get charityError => 'تعذّر تحميل سهم الخير';
+
+  @override
+  String get charityChooseTitle => 'اختيار السهم';
+
+  @override
+  String get charityChooseHeading => 'اختر نوع المساهمة';
+
+  @override
+  String charityOnFull(int count) {
+    return 'يُذبح عند اكتمال $count أسهم';
+  }
+
+  @override
+  String get charityShareCount => 'عدد الأسهم';
+
+  @override
+  String charityLeftInBatch(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'باقي $count سهمًا في هذه الدفعة',
+      few: 'باقي $count أسهم في هذه الدفعة',
+      two: 'باقي سهمان في هذه الدفعة',
+      one: 'باقي سهم واحد في هذه الدفعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get charityFewer => 'سهم أقل';
+
+  @override
+  String get charityMore => 'سهم أكثر';
+
+  @override
+  String get charityRule => 'الحاشي والعجل يجوز فيهما الاشتراك بسبعة أسهم، أما الغنم فلا يقبل الاشتراك.';
+
+  @override
+  String charityNext(String price) {
+    return 'التالي · $price';
+  }
+
+  @override
+  String get charityIntentionTitle => 'النيّة';
+
+  @override
+  String get charityForWhom => 'عن من هذه الصدقة؟';
+
+  @override
+  String get charityForParents => 'عن والديّ';
+
+  @override
+  String get charityForDeceased => 'عن متوفّى';
+
+  @override
+  String get charityForGift => 'إهداء لشخص';
+
+  @override
+  String get charityForSelf => 'عن نفسي';
+
+  @override
+  String get charityNameLabel => 'الاسم الذي تُذكر عنه الصدقة';
+
+  @override
+  String charityPay(String price) {
+    return 'ادفع $price';
+  }
+
+  @override
+  String get charityPayFailed => 'تعذّر إتمام الدفع، حاول مرة أخرى.';
+
+  @override
+  String get charitySharesGone => 'اكتملت أسهم هذه الدفعة. اختر من جديد.';
+
+  @override
+  String get charityDoneTitle => 'تقبّل الله منك';
+
+  @override
+  String charityDoneBody(String name, int number) {
+    return 'سُجّل سهمك في $name · الدفعة $number';
+  }
+
+  @override
+  String get charityFor => 'عن';
+
+  @override
+  String get charityAmount => 'المبلغ';
+
+  @override
+  String get charityMine => 'صدقاتي والتوثيق';
+
+  @override
+  String get charityBackHome => 'العودة للرئيسية';
+
+  @override
+  String get charityMineTitle => 'صدقاتي';
+
+  @override
+  String get charityMineCount => 'صدقات';
+
+  @override
+  String get charityCurrency => 'ر.س';
+
+  @override
+  String get charityMineEmpty => 'لا توجد صدقات بعد';
+
+  @override
+  String get charityMineEmptyBody => 'ساهم بسهم في ذبيحة صدقة، ويصلك توثيق الذبح والتوزيع هنا.';
+
+  @override
+  String charityNameBatch(String name, int number) {
+    return '$name · الدفعة $number';
+  }
+
+  @override
+  String get charityAwaiting => 'بانتظار الذبح';
+
+  @override
+  String get charitySlaughtered => 'تم الذبح';
+
+  @override
+  String charityShares(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سهمًا',
+      few: '$count أسهم',
+      two: 'سهمان',
+      one: 'سهم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String charityOnBehalf(String name) {
+    return 'عن $name';
+  }
+
+  @override
+  String charityWaitingShares(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بانتظار اكتمال الأسهم · باقي $count سهمًا',
+      few: 'بانتظار اكتمال الأسهم · باقي $count أسهم',
+      two: 'بانتظار اكتمال الأسهم · باقي سهمان',
+      one: 'بانتظار اكتمال الأسهم · باقي سهم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get charityWaitingSlaughter => 'اكتملت الأسهم · بانتظار موعد الذبح';
+
+  @override
+  String get charityWatch => 'مشاهدة فيديو الذبح';
+
+  @override
+  String get charitySheep => 'ذبيحة غنم';
+
+  @override
+  String get charityWhole => 'ذبيحة كاملة';
+
+  @override
+  String get charityNameShort => 'الاسم من حرفين على الأقل';
+
+  @override
+  String get charityAwaitingPayment => 'بانتظار الدفع';
+
+  @override
+  String get charityPaymentFailed => 'لم يكتمل الدفع';
+
+  @override
+  String charitySlaughteredOn(String date) {
+    return 'ذُبحت $date';
+  }
+
+  @override
+  String get charityProofPhoto => 'صورة توثيق الذبح';
+
+  @override
+  String get pointsTitle => 'نقاطي';
+
+  @override
+  String get pointsBalance => 'رصيدك';
+
+  @override
+  String get pointsUnit => 'نقطة';
+
+  @override
+  String pointsWorth(String value) {
+    return 'تساوي $value خصم';
+  }
+
+  @override
+  String pointsExpiring(int count, String date) {
+    return 'تنتهي $count نقطة في $date';
+  }
+
+  @override
+  String pointsTierNext(int count, String tier) {
+    return 'باقي $count نقطة لـ$tier';
+  }
+
+  @override
+  String get pointsTierBronze => 'المستوى البرونزي';
+
+  @override
+  String get pointsTierSilver => 'المستوى الفضي';
+
+  @override
+  String get pointsTierGold => 'المستوى الذهبي';
+
+  @override
+  String get pointsTierPlatinum => 'المستوى البلاتيني';
+
+  @override
+  String get pointsHistory => 'سجل النقاط';
+
+  @override
+  String get pointsHowTitle => 'كيف تكسب النقاط';
+
+  @override
+  String get pointsPerRiyal => 'كل ريال تشتري به';
+
+  @override
+  String get pointsPerRiyalBody => 'تُضاف بعد استلام الطلب';
+
+  @override
+  String get pointsStory => 'انشر قصة استلام';
+
+  @override
+  String get pointsStoryBody => 'مرة واحدة لكل طلب';
+
+  @override
+  String get pointsRating => 'قيّم طلبك';
+
+  @override
+  String get pointsRatingBody => 'بعد التسليم';
+
+  @override
+  String get pointsReferral => 'ادعُ صديقًا';
+
+  @override
+  String get pointsReferralBody => 'عند تسليم أول طلب له';
+
+  @override
+  String pointsPlusUnit(int count) {
+    return '+$count نقطة';
+  }
+
+  @override
+  String get pointsError => 'تعذّر تحميل النقاط';
+
+  @override
+  String get pointsFilterAll => 'الكل';
+
+  @override
+  String get pointsFilterEarned => 'مكتسبة';
+
+  @override
+  String get pointsFilterRedeemed => 'مستبدلة';
+
+  @override
+  String pointsTxOrder(String number) {
+    return 'طلب #$number';
+  }
+
+  @override
+  String get pointsTxEarn => 'نقاط طلب';
+
+  @override
+  String get pointsTxBonus => 'نقاط مكافأة';
+
+  @override
+  String get pointsTxRedeem => 'استبدال نقاط';
+
+  @override
+  String get pointsTxExpire => 'نقاط منتهية';
+
+  @override
+  String get pointsTxReversal => 'استرجاع نقاط';
+
+  @override
+  String get pointsTxAdminCredit => 'إضافة من جزلة';
+
+  @override
+  String get pointsTxAdminDebit => 'خصم من جزلة';
+
+  @override
+  String get pointsTxOther => 'حركة نقاط';
+
+  @override
+  String get pointsHistoryEmpty => 'لا حركات نقاط بعد';
+
+  @override
+  String get pointsHistoryEmptyBody => 'تظهر هنا النقاط التي تكسبها وتستبدلها.';
+
+  @override
+  String get pointsFilterEmpty => 'لا حركات هنا';
+
+  @override
+  String get pointsMore => 'عرض المزيد';
+
+  @override
+  String get charityCamelSeventh => 'سبع حاشي';
+
+  @override
+  String get charityCalfSeventh => 'سبع عجل';
+
+  @override
+  String get charityWholeSheep => 'ذبيحة غنم كاملة';
+
+  @override
+  String get charityPointsToEarn => 'نقاط تكسبها';
+
+  @override
+  String charityEarned(int count) {
+    return 'كسبت $count نقطة';
+  }
+
+  @override
+  String get pointsCharity => 'ساهم في سهم الخير';
+
+  @override
+  String get pointsCharityBody => 'لكل سهم';
+
+  @override
+  String get cartPointsDiscount => 'خصم النقاط';
+
+  @override
+  String reviewUsePoints(int count, String value) {
+    return 'استخدم $count نقطة · خصم $value';
+  }
+
+  @override
+  String reviewPointsBalance(int count) {
+    return 'رصيدك $count نقطة';
+  }
 }

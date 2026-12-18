@@ -1,0 +1,576 @@
+import { randomUUID } from 'node:crypto';
+import type { INestApplication } from '@nestjs/common';
+import request from 'supertest';
+import type { App } from 'supertest/types';
+import { CLOCK } from '@common/time/clock.port';
+import { RiyadhCalendar } from '@common/time/riyadh-calendar';
+import type { PaymentsConfig } from '@config/payments-config.type';
+import { paymentsConfig } from '@config/payments.config';
+import { PrismaService } from '@infra/database/prisma.service';
+import {
+  FAKE_PAYMENT_SESSIONS,
+  FakePaymentProvider,
+} from '@integrations/payments/testing';
+import { SMS_PORTS } from '@integrations/sms';
+import { FakeSmsProvider } from '@integrations/sms/testing';
+import { STORAGE_PORT } from '@integrations/storage';
+import { FakeStorageProvider } from '@integrations/storage/testing';
+import { createHttpApp } from './support/create-http-app';
+import { TestClock } from './support/test-clock';
+import { VendorJourney, type TestUser } from './support/vendor-journey';
+
+type SacrificeBody = {
+  id: string;
+  status: string;
+  totalShares: number;
+  remainingShares: number;
+  maxSharesPerContribution: number;
+  priceHalalasPerShare: number;
+  executedAt?: string | null;
+  slaughteredAt?: string | null;
+  distributionArea?: { ar: string; en: string } | null;
+  familiesServed?: number | null;
+  proof?: { kind: string; url: string }[];
+};
+type ContributionBody = {
+  id: string;
+  status: string;
+  shares: number;
+  amountHalalas: number;
+  sacrifice: SacrificeBody;
+};
+type PurchaseBody = {
+  contribution: ContributionBody;
+  payment: {
+    id: string;
+    amountHalalas: number;
+    nextAction: { redirectUrl: string; returnUrl: string } | null;
+  } | null;
+};
+
+/**
+ * Sahm Al-Khair end to end (CHR-API-1 PR A): admins open batches and set the rules,
+ * customers buy shares and pay through the fake provider's webhook (earning the loyalty
+ * bonus once while `loyalty` is on), the last shares are
+ * never sold twice under concurrent purchases, holds end, and the report adds up. The
+ * `charity` flag (on the shared settings row, so the suite runs in the serial phase) and
+ * the charity rules row are put back as they were; the suite deletes the sacrifices it
+ * created. Executing a full batch stores its proof and leaves one notification fact per
+ * paid contributor in the outbox (deleted afterwards).
+ */
+describe('Sahm Al-Khair (e2e)', () => {
+  const clock = new TestClock();
+  const fake = new FakePaymentProvider();
+  let app: INestApplication<App>;
+  let prisma: PrismaService;
+  let journey: VendorJourney;
+  let admin: TestUser;
+  let customer: TestUser;
+  let other: TestUser;
+  let savedRules: unknown;
+  let savedFeatures: unknown = {};
+  let existingSacrificeIds: string[] = [];
+
+  beforeAll(async () => {
+    const sms = new FakeSmsProvider();
+    const storage = new FakeStorageProvider();
+    const config: PaymentsConfig = {
+      activeProvider: 'fake',
+      deploymentEnv: 'development',
+      publicBaseUrl: 'http://localhost',
+    };
+    app = await createHttpApp({
+      overrides: [
+        { provide: CLOCK, useValue: clock },
+        { provide: SMS_PORTS, useValue: [sms] },
+        { provide: STORAGE_PORT, useValue: storage },
+        { provide: FAKE_PAYMENT_SESSIONS, useValue: fake },
+        { provide: paymentsConfig.KEY, useValue: config },
+      ],
+    });
+    prisma = app.get(PrismaService);
+    journey = new VendorJourney(app, sms, storage);
+    existingSacrificeIds = (
+      await prisma.charitySacrifice.findMany({ select: { id: true } })
+    ).map(({ id }) => id);
+    savedRules = await prisma.charitySettings.findUnique({
+      where: { singleton: true },
+    });
+    const settings = await prisma.operationsSettings.findFirst({
+      where: { singleton: true },
+      select: { features: true },
+    });
+    savedFeatures = settings?.features ?? {};
+    await setCharityFlag(true);
+    admin = await journey.admin();
+    customer = await journey.customer('charity');
+    other = await journey.customer('charity-other');
+    await http()
+      .patch('/v1/customer/profile')
+      .set('Authorization', as(customer))
+      .send({ fullName: 'سارة العلي' })
+      .expect(200);
+  });
+
+  afterAll(async () => {
+    if (app === undefined) return;
+    const userIds = [customer?.userId, other?.userId].filter(
+      (id): id is string => id !== undefined,
+    );
+    const contributions = await prisma.charityContribution.findMany({
+      where: { userId: { in: userIds } },
+      select: { id: true },
+    });
+    const payment = {
+      charityContributionId: { in: contributions.map(({ id }) => id) },
+    };
+    const attempts = await prisma.payment.findMany({
+      where: payment,
+      select: { id: true },
+    });
+    // The payment ledger is insert-only in the application; a test removes its own rows.
+    await prisma.refund.deleteMany({ where: { payment } });
+    await prisma.paymentLedgerEntry.deleteMany({ where: { payment } });
+    await prisma.paymentEvent.deleteMany({ where: { payment } });
+    await prisma.auditLog.deleteMany({
+      where: { entityId: { in: attempts.map(({ id }) => id) } },
+    });
+    await prisma.payment.deleteMany({ where: payment });
+    await prisma.charityContribution.deleteMany({
+      where: { userId: { in: userIds } },
+    });
+    // The points ledger is insert-only in the application; a test removes its own rows.
+    await prisma.pointsTransaction.deleteMany({
+      where: { userId: { in: userIds } },
+    });
+    await prisma.pointsAccount.deleteMany({
+      where: { userId: { in: userIds } },
+    });
+    await prisma.idempotencyKey.deleteMany({
+      where: {
+        operation: 'charity-contribution',
+        OR: userIds.map((id) => ({ key: { startsWith: `${id}:` } })),
+      },
+    });
+    const created = await prisma.charitySacrifice.findMany({
+      where: { id: { notIn: existingSacrificeIds } },
+      select: { id: true },
+    });
+    await prisma.auditLog.deleteMany({
+      where: { action: { startsWith: 'charity.' }, actorId: admin?.userId },
+    });
+    // Facts the notifications worker would turn into inbox items; none runs in this suite.
+    for (const userId of userIds)
+      await prisma.outboxEvent.deleteMany({
+        where: {
+          topic: 'notifications.transactional',
+          payload: { path: ['userId'], equals: userId },
+        },
+      });
+    await prisma.charitySacrificeProof.deleteMany({
+      where: { sacrificeId: { in: created.map(({ id }) => id) } },
+    });
+    await prisma.charitySacrifice.deleteMany({
+      where: { id: { in: created.map(({ id }) => id) } },
+    });
+    await prisma.charitySettings.deleteMany({});
+    if (savedRules !== null)
+      await prisma.charitySettings.create({
+        data: savedRules as Parameters<
+          typeof prisma.charitySettings.create
+        >[0]['data'],
+      });
+    await prisma.$executeRaw`
+      UPDATE "operations_settings"
+      SET "features" = ${JSON.stringify(savedFeatures)}::jsonb
+      WHERE "singleton"`;
+    await journey.cleanUp();
+    await app.close();
+  });
+
+  const http = () => request(app.getHttpServer());
+  const setFlag = (
+    flag: 'charity' | 'loyalty',
+    on: boolean,
+  ) => prisma.$executeRaw`
+    UPDATE "operations_settings"
+    SET "features" = jsonb_set("features", ARRAY[${flag}]::text[], ${on ? 'true' : 'false'}::jsonb)
+    WHERE "singleton"`;
+  const setCharityFlag = (on: boolean) => setFlag('charity', on);
+  const as = (user: TestUser) => `Bearer ${user.accessToken}`;
+
+  async function openSacrifice(totalShares = 7): Promise<SacrificeBody> {
+    const res = await http()
+      .post('/v1/admin/charity/sacrifices')
+      .set('Authorization', as(admin))
+      .send({ animal: 'camel', totalShares, priceHalalasPerShare: 120_000 })
+      .expect(201);
+    return res.body as SacrificeBody;
+  }
+
+  function buy(
+    sacrificeId: string,
+    shares: number,
+    options: { key?: string; user?: TestUser; method?: string } = {},
+  ) {
+    return http()
+      .post('/v1/customer/charity/contributions')
+      .set('Authorization', as(options.user ?? customer))
+      .set('Idempotency-Key', options.key ?? randomUUID())
+      .send({
+        sacrificeId,
+        shares,
+        intention: 'on_behalf',
+        onBehalfOf: 'والدي رحمه الله',
+        paymentMethod: options.method ?? 'mada',
+      });
+  }
+
+  function capture(paymentId: string) {
+    const callback = fake.resolve(paymentId, 'captured');
+    if (callback === null) throw new Error('Missing fake session');
+    return http()
+      .post('/v1/webhooks/payments/fake')
+      .set('Content-Type', 'application/json')
+      .set(
+        'x-fake-payment-signature',
+        callback.headers['x-fake-payment-signature'],
+      )
+      .send(callback.rawBody.toString('utf8'));
+  }
+
+  const publicSacrifice = async (id: string) =>
+    (await http().get(`/v1/public/charity/sacrifices/${id}`).expect(200))
+      .body as SacrificeBody;
+
+  it('refuses the public and customer routes while the charity flag is off', async () => {
+    await setCharityFlag(false);
+    try {
+      const res = await http().get('/v1/public/charity/sacrifices').expect(404);
+      expect(res.body).toMatchObject({
+        code: 'FEATURE_DISABLED',
+        details: { feature: 'charity' },
+      });
+      await http()
+        .get('/v1/customer/charity/contributions')
+        .set('Authorization', as(customer))
+        .expect(404);
+      // Admins prepare batches before launch.
+      await http()
+        .get('/v1/admin/charity/settings')
+        .set('Authorization', as(admin))
+        .expect(200);
+    } finally {
+      await setCharityFlag(true);
+    }
+  });
+
+  it('opens a batch by hand, audited, and shows it on sale', async () => {
+    const sacrifice = await openSacrifice();
+    expect(sacrifice).toMatchObject({
+      status: 'open',
+      totalShares: 7,
+      remainingShares: 7,
+      maxSharesPerContribution: 7,
+      priceHalalasPerShare: 120_000,
+    });
+    const audit = await prisma.auditLog.count({
+      where: { action: 'charity.sacrifice.created', entityId: sacrifice.id },
+    });
+    expect(audit).toBe(1);
+    const open = await http()
+      .get('/v1/public/charity/sacrifices?status=open')
+      .expect(200);
+    expect((open.body as { items: SacrificeBody[] }).items).toEqual(
+      expect.arrayContaining([expect.objectContaining({ id: sacrifice.id })]),
+    );
+  });
+
+  it('holds the shares while the customer pays, answers a retry the same, and marks them paid on the webhook', async () => {
+    const sacrifice = await openSacrifice();
+    const key = randomUUID();
+    const first = (await buy(sacrifice.id, 2, { key }).expect(201))
+      .body as PurchaseBody;
+    expect(first.contribution).toMatchObject({
+      status: 'pending_payment',
+      shares: 2,
+      amountHalalas: 240_000,
+      sacrifice: { remainingShares: 5 },
+    });
+    expect(first.payment).toMatchObject({ amountHalalas: 240_000 });
+    expect(first.payment?.nextAction?.returnUrl).toContain(
+      `/return/charity/${first.contribution.id}`,
+    );
+    const again = (await buy(sacrifice.id, 2, { key }).expect(201))
+      .body as PurchaseBody;
+    expect(again.contribution.id).toBe(first.contribution.id);
+
+    await setFlag('loyalty', true);
+    await capture(first.payment!.id).expect(200);
+    await capture(first.payment!.id).expect(200);
+    const bonus = await prisma.pointsTransaction.findMany({
+      where: { userId: customer.userId, type: 'bonus' },
+    });
+    expect(bonus).toEqual([
+      expect.objectContaining({
+        points: 20,
+        idempotencyKey: `bonus:charity_contribution:${first.contribution.id}`,
+      }),
+    ]);
+    await setFlag('loyalty', false);
+    const mine = await http()
+      .get(`/v1/customer/charity/contributions/${first.contribution.id}`)
+      .set('Authorization', as(customer))
+      .expect(200);
+    expect(mine.body).toMatchObject({ status: 'paid' });
+    expect(await publicSacrifice(sacrifice.id)).toMatchObject({
+      remainingShares: 5,
+    });
+
+    const list = await http()
+      .get(`/v1/admin/charity/sacrifices/${sacrifice.id}/contributions`)
+      .set('Authorization', as(admin))
+      .expect(200);
+    expect((list.body as { items: unknown[] }).items).toEqual([
+      expect.objectContaining({
+        id: first.contribution.id,
+        customerName: 'سارة العلي',
+        status: 'paid',
+        onBehalfOf: 'والدي رحمه الله',
+      }),
+    ]);
+  });
+
+  it('never sells the last shares twice to concurrent buyers, and fills the batch', async () => {
+    const sacrifice = await openSacrifice(3);
+    const results = await Promise.all(
+      Array.from({ length: 5 }, (_, i) =>
+        buy(sacrifice.id, 1, { user: i % 2 === 0 ? customer : other }),
+      ),
+    );
+    const sold = results.filter((res) => res.status === 201);
+    const refused = results.filter((res) => res.status === 409);
+    expect(sold).toHaveLength(3);
+    expect(refused).toHaveLength(2);
+    for (const res of refused)
+      expect(res.body).toMatchObject({
+        code: 'CHARITY_SHARES_UNAVAILABLE',
+        details: { remainingShares: 0 },
+      });
+    expect(await publicSacrifice(sacrifice.id)).toMatchObject({
+      remainingShares: 0,
+    });
+
+    for (const res of sold)
+      await capture((res.body as PurchaseBody).payment!.id).expect(200);
+    expect(await publicSacrifice(sacrifice.id)).toMatchObject({
+      status: 'full',
+      remainingShares: 0,
+    });
+  });
+
+  it('gives the shares of an unpaid hold back once it ends', async () => {
+    const sacrifice = await openSacrifice(2);
+    await buy(sacrifice.id, 2).expect(201);
+    await buy(sacrifice.id, 1).expect(409);
+    clock.advanceSeconds(16 * 60);
+    expect(await publicSacrifice(sacrifice.id)).toMatchObject({
+      remainingShares: 2,
+    });
+    await buy(sacrifice.id, 2).expect(201);
+  });
+
+  it('refuses what cannot be bought', async () => {
+    const sacrifice = await openSacrifice();
+    const cod = await buy(sacrifice.id, 1, { method: 'cod' }).expect(422);
+    expect(cod.body).toMatchObject({ code: 'PAYMENT_METHOD_NOT_AVAILABLE' });
+    const many = await buy(sacrifice.id, 8).expect(400);
+    expect(many.body).toMatchObject({ code: 'VALIDATION_FAILED' });
+    await buy(randomUUID(), 1).expect(404);
+    const self = await http()
+      .post('/v1/customer/charity/contributions')
+      .set('Authorization', as(customer))
+      .set('Idempotency-Key', randomUUID())
+      .send({
+        sacrificeId: sacrifice.id,
+        shares: 1,
+        intention: 'self',
+        onBehalfOf: 'someone',
+        paymentMethod: 'mada',
+      })
+      .expect(400);
+    expect(self.body).toMatchObject({ code: 'VALIDATION_FAILED' });
+    await http()
+      .post('/v1/customer/charity/contributions')
+      .send({})
+      .expect(401);
+  });
+
+  it('keeps a contribution from other customers', async () => {
+    const sacrifice = await openSacrifice();
+    const mine = (await buy(sacrifice.id, 1).expect(201)).body as PurchaseBody;
+    const res = await http()
+      .get(`/v1/customer/charity/contributions/${mine.contribution.id}`)
+      .set('Authorization', as(other))
+      .expect(404);
+    expect(res.body).toMatchObject({ code: 'NOT_FOUND' });
+    const page = await http()
+      .get('/v1/customer/charity/contributions')
+      .set('Authorization', as(customer))
+      .expect(200);
+    expect(
+      (page.body as { items: ContributionBody[] }).items.map(({ id }) => id),
+    ).toContain(mine.contribution.id);
+  });
+
+  it('saves the rules, audited, and the next purchases follow the new cap', async () => {
+    const rules = {
+      autoOpenNext: false,
+      nextAnimal: 'cow',
+      nextTotalShares: 7,
+      nextPriceHalalasPerShare: 90_000,
+      maxSharesPerContribution: 2,
+    };
+    const saved = await http()
+      .put('/v1/admin/charity/settings')
+      .set('Authorization', as(admin))
+      .send(rules)
+      .expect(200);
+    expect(saved.body).toEqual(rules);
+    expect(
+      await prisma.auditLog.count({
+        where: { action: 'charity.settings.updated', actorId: admin.userId },
+      }),
+    ).toBe(1);
+    const sacrifice = await openSacrifice();
+    expect(sacrifice.maxSharesPerContribution).toBe(2);
+    await buy(sacrifice.id, 3).expect(400);
+  });
+
+  it('reports the paid contributions of a period', async () => {
+    const today = new Date(clock.now().getTime() + 3 * 3_600_000)
+      .toISOString()
+      .slice(0, 10);
+    const res = await http()
+      .get(`/v1/admin/charity/report?from=${today}&to=${today}`)
+      .set('Authorization', as(admin))
+      .expect(200);
+    expect(res.body).toMatchObject({
+      contributionsCount: expect.any(Number) as unknown,
+      amountHalalas: expect.any(Number) as unknown,
+    });
+    const body = res.body as { sharesSold: number; amountHalalas: number };
+    expect(body.sharesSold).toBeGreaterThanOrEqual(5);
+    expect(body.amountHalalas).toBe(body.sharesSold * 120_000);
+    await http()
+      .get('/v1/admin/charity/report?from=2026-12-02&to=2026-12-01')
+      .set('Authorization', as(admin))
+      .expect(400);
+  });
+
+  it('executes a full batch with its proof, shows it to everyone and leaves one notification per contributor', async () => {
+    const execute = (id: string, body: object, user: TestUser = admin) =>
+      http()
+        .post(`/v1/admin/charity/sacrifices/${id}/execute`)
+        .set('Authorization', as(user))
+        .send(body);
+    const sacrifice = await openSacrifice(3);
+    const purchases = [
+      await buy(sacrifice.id, 1).expect(201),
+      await buy(sacrifice.id, 1).expect(201),
+      await buy(sacrifice.id, 1, { user: other }).expect(201),
+    ].map((res) => res.body as PurchaseBody);
+    const photo = await journey.uploadedFile(
+      admin,
+      'admin',
+      'charity.proof',
+      'png',
+    );
+    const video = await journey.uploadedFile(
+      admin,
+      'admin',
+      'charity.proof',
+      'mp4',
+    );
+    const today = RiyadhCalendar.dateOf(clock.now());
+    const body = {
+      proofMediaIds: [photo, video],
+      slaughteredAt: today,
+      distributionArea: { ar: 'حي النسيم، الرياض', en: 'Al Naseem, Riyadh' },
+      familiesServed: 12,
+    };
+
+    const notFull = await execute(sacrifice.id, body).expect(409);
+    expect(notFull.body).toMatchObject({ code: 'CHARITY_SACRIFICE_NOT_FULL' });
+    for (const purchase of purchases)
+      await capture(purchase.payment!.id).expect(200);
+
+    await execute(sacrifice.id, body, customer).expect(403);
+    const badFile = await execute(sacrifice.id, {
+      ...body,
+      proofMediaIds: [photo, randomUUID()],
+    }).expect(400);
+    expect(badFile.body).toMatchObject({
+      code: 'VALIDATION_FAILED',
+      details: [{ field: 'proofMediaIds', constraints: ['charityProof'] }],
+    });
+
+    const executed = await execute(sacrifice.id, body).expect(200);
+    const expected = {
+      status: 'executed',
+      slaughteredAt: today,
+      distributionArea: body.distributionArea,
+      familiesServed: 12,
+      proof: [
+        { kind: 'photo', url: expect.any(String) as string },
+        { kind: 'video', url: expect.any(String) as string },
+      ],
+    };
+    expect(executed.body).toMatchObject(expected);
+    expect(await publicSacrifice(sacrifice.id)).toMatchObject(expected);
+    const mine = await http()
+      .get(`/v1/customer/charity/contributions/${purchases[0].contribution.id}`)
+      .set('Authorization', as(customer))
+      .expect(200);
+    expect(mine.body).toMatchObject({ sacrifice: expected });
+
+    const facts = await prisma.outboxEvent.findMany({
+      where: {
+        topic: 'notifications.transactional',
+        payload: { path: ['charitySacrificeId'], equals: sacrifice.id },
+      },
+    });
+    expect(facts.map(({ payload }) => payload)).toEqual(
+      expect.arrayContaining([
+        {
+          userId: customer.userId,
+          charitySacrificeId: sacrifice.id,
+          kind: 'charity_executed',
+        },
+        {
+          userId: other.userId,
+          charitySacrificeId: sacrifice.id,
+          kind: 'charity_executed',
+        },
+      ]),
+    );
+    expect(facts).toHaveLength(2);
+    expect(
+      await prisma.auditLog.count({
+        where: { action: 'charity.sacrifice.executed', entityId: sacrifice.id },
+      }),
+    ).toBe(1);
+
+    const again = await execute(sacrifice.id, body).expect(409);
+    expect(again.body).toMatchObject({ code: 'CHARITY_SACRIFICE_NOT_FULL' });
+  });
+
+  it('keeps the admin routes from customers and anonymous callers', async () => {
+    const forbidden = await http()
+      .get('/v1/admin/charity/sacrifices')
+      .set('Authorization', as(customer))
+      .expect(403);
+    expect(forbidden.body).toMatchObject({ code: 'FORBIDDEN' });
+    await http().get('/v1/admin/charity/settings').expect(401);
+  });
+});

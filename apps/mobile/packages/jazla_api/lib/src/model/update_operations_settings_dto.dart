@@ -6,6 +6,7 @@
 import 'package:jazla_api/src/model/default_capacity_dto.dart';
 import 'package:jazla_api/src/model/cutoffs_dto.dart';
 import 'package:jazla_api/src/model/cod_settings_dto.dart';
+import 'package:jazla_api/src/model/support_contacts_dto.dart';
 import 'package:jazla_api/src/model/closed_day_dto.dart';
 import 'package:jazla_api/src/model/time_window_dto.dart';
 import 'package:json_annotation/json_annotation.dart';
@@ -40,6 +41,8 @@ class UpdateOperationsSettingsDto {
      this.complaintWindowHours,
 
      this.closedDays,
+
+     this.support,
   });
 
       /// The delivery window every delivery day uses, Riyadh time. Left out: unchanged; null: VALIDATION_FAILED.
@@ -167,6 +170,19 @@ class UpdateOperationsSettingsDto {
 
 
 
+      /// The support WhatsApp and phone numbers the apps show; both replace the saved ones. A number that is not a Saudi mobile: VALIDATION_FAILED `isSaudiMobileNumber` on `support.whatsapp` or `support.phone`. Left out: unchanged; null: VALIDATION_FAILED.
+  @JsonKey(
+    
+    name: r'support',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final SupportContactsDto? support;
+
+
+
 
 
     @override
@@ -179,7 +195,8 @@ class UpdateOperationsSettingsDto {
       other.minOrderHalalas == minOrderHalalas &&
       other.deliveryFeeHalalas == deliveryFeeHalalas &&
       other.complaintWindowHours == complaintWindowHours &&
-      other.closedDays == closedDays;
+      other.closedDays == closedDays &&
+      other.support == support;
 
     @override
     int get hashCode =>
@@ -191,7 +208,8 @@ class UpdateOperationsSettingsDto {
         minOrderHalalas.hashCode +
         deliveryFeeHalalas.hashCode +
         complaintWindowHours.hashCode +
-        closedDays.hashCode;
+        closedDays.hashCode +
+        support.hashCode;
 
   factory UpdateOperationsSettingsDto.fromJson(Map<String, dynamic> json) => _$UpdateOperationsSettingsDtoFromJson(json);
 

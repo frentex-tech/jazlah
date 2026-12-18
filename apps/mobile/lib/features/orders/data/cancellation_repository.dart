@@ -47,16 +47,23 @@ class CancelQuote {
   final String? cardLast4;
 }
 
-/// CAN-API-1's customer cancellation. Not in `openapi.json` yet: the mock serves `USE_MOCKS` and tests, the
-/// real build answers NOT_IMPLEMENTED (its orders never say `canCancel` until the route lands).
+/// CAN-API-1's customer cancellation (#516): the API's in real builds (`ApiOrderRepository`), the mock order
+/// server's with `USE_MOCKS`. Orders say `canCancel` once the route is built.
 abstract interface class CancellationRepository {
   Future<CancelQuote> quote(String orderId);
 
-  /// Cancels; throws `CANCEL_NOT_ALLOWED` once preparing has started.
-  Future<void> cancel(String orderId, {required CancelReason reason, required RefundDestination to, String? note});
+  /// Cancels; throws `CANCEL_NOT_ALLOWED` once preparing has started. Retrying with the same [idempotencyKey]
+  /// cancels once.
+  Future<void> cancel(
+    String orderId, {
+    required CancelReason reason,
+    required RefundDestination to,
+    String? note,
+    String? idempotencyKey,
+  });
 }
 
-/// Until CAN-API-1's contract merges.
+/// For an order repository without cancellation (a test fake).
 class PendingCancellationRepository implements CancellationRepository {
   const PendingCancellationRepository();
 
@@ -66,6 +73,11 @@ class PendingCancellationRepository implements CancellationRepository {
   Future<CancelQuote> quote(String orderId) => Future.error(_pending);
 
   @override
-  Future<void> cancel(String orderId, {required CancelReason reason, required RefundDestination to, String? note}) =>
-      Future.error(_pending);
+  Future<void> cancel(
+    String orderId, {
+    required CancelReason reason,
+    required RefundDestination to,
+    String? note,
+    String? idempotencyKey,
+  }) => Future.error(_pending);
 }

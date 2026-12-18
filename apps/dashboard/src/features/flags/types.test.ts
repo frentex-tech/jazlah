@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import { ALL_OFF, readFlags, visible } from './types.ts';
+
+assert.deepEqual(readFlags(undefined), ALL_OFF);
+assert.deepEqual(readFlags({ wallet: true, loyalty: 'yes', unknown: true }), { ...ALL_OFF, wallet: true });
+
+const items = [{ key: 'a' }, { key: 'b', flag: 'charity' as const }, { key: 'c', flag: 'wallet' as const }];
+assert.deepEqual(visible(items, ALL_OFF).map((i) => i.key), ['a']);
+assert.deepEqual(visible(items, { ...ALL_OFF, charity: true }).map((i) => i.key), ['a', 'b']);
+console.log('flags: ok');

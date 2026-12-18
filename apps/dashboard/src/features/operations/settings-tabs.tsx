@@ -1,8 +1,13 @@
+'use client';
+
 import { useTranslations } from 'next-intl';
+import { useFeatures } from '@/features/flags/context';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 
-const PAGES = { operations: '/admin/settings/operations', coverage: '/admin/settings/coverage' } as const;
+const PAGES = { operations: '/admin/settings/operations', coverage: '/admin/settings/coverage', charity: '/admin/settings/charity', features: '/admin/settings/features' } as const;
+/** Tabs shown only while their flag is on. */
+const FLAGGED = { charity: 'charity' } as const;
 
 /**
  * The admin settings pages (operations, coverage zones): the frames have no settings menu, so links drawn as the DS
@@ -10,9 +15,10 @@ const PAGES = { operations: '/admin/settings/operations', coverage: '/admin/sett
  */
 export function SettingsTabs({ current }: { current: keyof typeof PAGES }) {
   const t = useTranslations('operations.tabs');
+  const flags = useFeatures();
   return (
     <nav aria-label={t('label')} className="flex h-12 w-full gap-s4">
-      {(Object.keys(PAGES) as (keyof typeof PAGES)[]).map((k) => {
+      {(Object.keys(PAGES) as (keyof typeof PAGES)[]).filter((k) => !(k in FLAGGED) || flags[FLAGGED[k as keyof typeof FLAGGED]]).map((k) => {
         const active = k === current;
         return (
           <Link key={k} href={PAGES[k]} aria-current={active ? 'page' : undefined} className={cn('flex flex-col justify-between px-s16 text-label-m', active ? 'text-ember' : 'text-ink-2')}>

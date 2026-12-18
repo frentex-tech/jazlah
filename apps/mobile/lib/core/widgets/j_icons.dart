@@ -64,6 +64,9 @@ abstract final class JIcons {
   static const userFill = IconData(0xe4c2, fontFamily: _fill, fontPackage: _package);
   static const wallet = IconData(0xe68a, fontFamily: _regular, fontPackage: _package);
   static const xCircle = IconData(0xe4f8, fontFamily: _regular, fontPackage: _package);
+  static const arrowUp = IconData(0xe08e, fontFamily: _regular, fontPackage: _package);
+  static const arrowDown = IconData(0xe03e, fontFamily: _regular, fontPackage: _package);
+  static const userPlus = IconData(0xe4d0, fontFamily: _regular, fontPackage: _package);
   static const pauseCircleFill = IconData(0xe3a0, fontFamily: _fill, fontPackage: _package);
 
   static const _package = 'phosphor_flutter';

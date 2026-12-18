@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/core/errors/api_error.dart';
+import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/core/geo/geo_point.dart';
 import 'package:jazlah/core/storage/token_storage.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
@@ -24,6 +25,8 @@ import 'package:jazlah/features/checkout/presentation/checkout_providers.dart';
 import 'package:jazlah/features/checkout/presentation/checkout_screen.dart';
 import 'package:jazlah/features/checkout/presentation/order_placed_screen.dart';
 import 'package:jazlah/features/checkout/presentation/review_screen.dart';
+import 'package:jazlah/features/loyalty/domain/points.dart';
+import 'package:jazlah/features/loyalty/presentation/loyalty_providers.dart';
 import 'package:jazlah/features/payment/data/payment_repository.dart';
 import 'package:jazlah/features/payment/presentation/payment_providers.dart';
 import 'package:jazlah/features/product/data/mock_product_repository.dart';
@@ -55,17 +58,25 @@ class _Orders implements OrderRepository {
   final bool then;
   final keys = <String>[];
   final wallets = <int>[];
+  final points = <int>[];
 
   @override
   Future<PlacedOrder> place({
     required String idempotencyKey,
     required String paymentMethod,
     int walletAmount = 0,
+    int pointsToRedeem = 0,
   }) async {
     keys.add(idempotencyKey);
     wallets.add(walletAmount);
+    points.add(pointsToRedeem);
     if (code != null && (!then || keys.length == 1)) throw ApiError(code: code!);
-    return inner.place(idempotencyKey: idempotencyKey, paymentMethod: paymentMethod, walletAmount: walletAmount);
+    return inner.place(
+      idempotencyKey: idempotencyKey,
+      paymentMethod: paymentMethod,
+      walletAmount: walletAmount,
+      pointsToRedeem: pointsToRedeem,
+    );
   }
 }
 
@@ -89,6 +100,7 @@ Future<ProviderContainer> _pump(
   String? code,
   bool then = false,
   String lang = 'ar',
+  PointsSummary? points,
 }) async {
   _cart = MockCartRepository(delay: Duration.zero);
   await _cart.add(kebab.withQuantity(3));
@@ -112,7 +124,9 @@ Future<ProviderContainer> _pump(
       checkoutRepositoryProvider.overrideWithValue(_checkout),
       paymentRepositoryProvider.overrideWithValue(MockPaymentRepository(_cart, _orders, delay: Duration.zero)),
       orderRepositoryProvider.overrideWithValue(_fake),
+      if (points != null) pointsProvider.overrideWith((_) async => points),
     ],
+    flags: {if (points != null) Feature.loyalty},
   );
   await _settle(t);
   return c;
@@ -462,6 +476,80 @@ void main() {
       await _settle(t);
       expect(find.text('تم استلام طلبك'), findsOneWidget);
       expect(t.takeException(), isNull);
+    });
+  });
+
+  group('loyalty points (LOY-MOB-1)', () {
+    // 108.00 of items, half may be paid with points: 5,400 points; the balance holds 4,000.
+    const points = PointsSummary(
+      balance: 4000,
+      valueHalalas: 4000,
+      expiringPoints: 0,
+      pointsPerRiyal: 1,
+      bonuses: {},
+      minimumRedeemPoints: 500,
+      maxRedeemPercent: 50,
+    );
+    const use = 'استخدم 4000 نقطة · خصم 40.00 ر.س';
+    Future<void> see(WidgetTester t, Finder f) async {
+      await t.ensureVisible(f);
+      await t.pump();
+    }
+
+    testWidgets('no points switch while the flag is off (build 4)', (t) async {
+      await _pump(t);
+      expect(find.textContaining('نقطة'), findsNothing);
+    });
+
+    testWidgets('the switch takes the points off the total and sends them at placement', (t) async {
+      await _pump(t, points: points);
+      expect(find.text(use), findsOneWidget);
+      expect(find.text('رصيدك 4000 نقطة'), findsOneWidget);
+      expect(find.text('خصم النقاط'), findsNothing, reason: 'off until the customer turns it on');
+      await t.tap(find.text(use));
+      await t.pump();
+      expect(find.text('خصم النقاط'), findsOneWidget);
+      expect(find.text('83.00 ر.س'), findsOneWidget);
+      await see(t, find.text('الدفع عند الاستلام'));
+      await t.tap(find.text('الدفع عند الاستلام'));
+      await t.pump();
+      await t.tap(find.text('تأكيد الطلب'));
+      await _settle(t);
+      expect(_fake.points.single, 4000);
+      expect(find.text('83.00 ر.س شامل الضريبة'), findsOneWidget);
+    });
+
+    testWidgets('under the minimum: no switch', (t) async {
+      await _pump(
+        t,
+        points: const PointsSummary(
+          balance: 300,
+          valueHalalas: 300,
+          expiringPoints: 0,
+          pointsPerRiyal: 1,
+          bonuses: {},
+          minimumRedeemPoints: 500,
+          maxRedeemPercent: 50,
+        ),
+      );
+      expect(find.textContaining('استخدم'), findsNothing);
+    });
+
+    testWidgets('a refused redemption turns the switch off; the next try sends none', (t) async {
+      await _pump(t, points: points, code: OrderError.pointsInsufficient, then: true);
+      await t.tap(find.text(use));
+      await t.pump();
+      await see(t, find.text('الدفع عند الاستلام'));
+      await t.tap(find.text('الدفع عند الاستلام'));
+      await t.pump();
+      await t.tap(find.text('تأكيد الطلب'));
+      await _settle(t);
+      expect(t.widget<JSwitch>(find.widgetWithText(JSwitch, use)).checked, isFalse);
+      await t.pump(const Duration(seconds: 4)); // the toast over the button goes
+      await t.pumpAndSettle();
+      await t.tap(find.text('تأكيد الطلب'));
+      await _settle(t);
+      expect(_fake.points, [4000, 0]);
     });
   });
 }

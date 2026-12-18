@@ -75,4 +75,24 @@ describe('priceOrder', () => {
       priceOrder([line(100, 1)], Money.zero(), Money.of(-1)),
     ).toThrow(RangeError);
   });
+
+  it('takes the points discount after the coupon, never from the delivery fee', () => {
+    const priced = priceOrder(
+      [line(10_000, 1)],
+      Money.of(2_500),
+      Money.of(1_000),
+      Money.of(4_500),
+    );
+
+    expect(priced.pointsDiscount.halalas).toBe(4_500);
+    expect(priced.total.halalas).toBe(7_000);
+    expect(() =>
+      priceOrder(
+        [line(10_000, 1)],
+        Money.of(2_500),
+        Money.of(1_000),
+        Money.of(9_001),
+      ),
+    ).toThrow(RangeError);
+  });
 });

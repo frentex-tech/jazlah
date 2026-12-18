@@ -5,6 +5,7 @@ import { CodSettingsDto } from './cod-settings.dto';
 import { CutoffsDto } from './cutoffs.dto';
 import { DefaultCapacityDto } from './default-capacity.dto';
 import { OrderingPauseResponseDto } from './ordering-pause-response.dto';
+import { SupportContactsResponseDto } from './support-contacts-response.dto';
 
 /** The operations settings: delivery window, cut-offs, booking horizon, closed days, capacity, minimum order, delivery fee, cash on delivery and the pause. */
 export class OperationsSettingsResponseDto {
@@ -77,6 +78,13 @@ export class OperationsSettingsResponseDto {
       'The pause; changed only with PUT /v1/admin/settings/operations/pause.',
   })
   paused!: OrderingPauseResponseDto;
+
+  @ApiProperty({
+    type: SupportContactsResponseDto,
+    description:
+      'How customers reach support, as the apps read it (GET /v1/public/settings/client).',
+  })
+  support!: SupportContactsResponseDto;
 
   @ApiProperty({
     example: '2026-11-22T09:30:00.000Z',

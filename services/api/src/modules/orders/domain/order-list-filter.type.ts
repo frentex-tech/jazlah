@@ -16,4 +16,6 @@ export type OrderListFilter = Readonly<{
   paymentMethod?: OrderPaymentMethod | undefined;
   fulfilmentDate?: string | undefined;
   search?: string | undefined;
+  /** Placed in [from, to). */
+  placed?: Readonly<{ from: Date; to: Date }> | undefined;
 }>;

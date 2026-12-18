@@ -312,6 +312,18 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     ar: 'هالخدمة غير متاحة حاليًا',
     en: 'This feature is not available right now.',
   },
+  [ErrorCode.CHARITY_SHARES_UNAVAILABLE]: {
+    ar: 'الأسهم المتبقية ما تكفي، حدّث الصفحة واختر من جديد',
+    en: 'Not enough shares are left in this sacrifice.',
+  },
+  [ErrorCode.CHARITY_SACRIFICE_NOT_FULL]: {
+    ar: 'ما تقدر توثّق الدفعة قبل ما تكتمل أسهمها',
+    en: 'Only a full sacrifice can be marked executed.',
+  },
+  [ErrorCode.POINTS_INSUFFICIENT]: {
+    ar: 'رصيد النقاط ما يكفي',
+    en: 'Your points balance is not enough.',
+  },
   [ErrorCode.CANCEL_NOT_ALLOWED]: {
     ar: 'ما تقدر تلغي الطلب الحين لأن المتجر بدأ بتجهيزه، تواصل مع خدمة العملاء',
     en: 'This order can no longer be cancelled from the app. Please contact customer service.',
@@ -343,5 +355,9 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
   [ErrorCode.CAMPAIGN_NOT_CANCELLABLE]: {
     ar: 'الحملة بدأ إرسالها، ما تقدر تلغيها',
     en: 'This campaign can no longer be cancelled.',
+  },
+  [ErrorCode.POINTS_REDEMPTION_OUT_OF_RANGE]: {
+    ar: 'عدد النقاط ما يناسب هالطلب، اختر عدد ضمن المسموح',
+    en: 'You cannot redeem this many points on this order.',
   },
 };

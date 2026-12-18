@@ -27,27 +27,31 @@ test('every section saves with the contract keys, and the API field errors land 
   await page.getByLabel('آخر وقت للطلب: لحوم جاهزة').fill('13:30');
   await page.getByLabel('رسوم التوصيل (ر.س)').fill('20.5');
   await page.getByRole('checkbox', { name: 'طبخ' }).click();
+  await page.getByLabel('رقم واتساب').fill('٠٥٥١٢٣٤٥٦٧');
   await page.getByRole('button', { name: 'حفظ التغييرات' }).click();
   await toast(page, 'تم حفظ الإعدادات التشغيلية');
   const sent = api.callsTo('patch', '/v1/admin/settings/operations')[0]!.body as Record<string, unknown>;
   // UpdateOperationsSettingsDto: no pause, no updatedAt; adha and the unshown order types kept as read.
-  expect(Object.keys(sent).sort()).toEqual(['bookingHorizonDays', 'closedDays', 'cod', 'complaintWindowHours', 'cutoffs', 'defaultCapacity', 'deliveryFeeHalalas', 'deliveryWindow', 'minOrderHalalas']);
+  expect(Object.keys(sent).sort()).toEqual(['bookingHorizonDays', 'closedDays', 'cod', 'complaintWindowHours', 'cutoffs', 'defaultCapacity', 'deliveryFeeHalalas', 'deliveryWindow', 'minOrderHalalas', 'support']);
   expect(sent).toMatchObject({
     defaultCapacity: { ordersPerDay: 55, carcassesPerDay: 10 },
     cutoffs: { readyMeat: { time: '13:30', leadDays: 0 }, occasion: { time: null, leadDays: 3 }, adha: { time: null, leadDays: 3 } },
     deliveryFeeHalalas: 2050,
     cod: { allowedOrderTypes: ['ready_meat', 'adha', 'cooked'] },
+    support: { whatsapp: '+966551234567', phone: null }, // both sent; empty hides the number
   });
 
   // VALIDATION_FAILED from the API, on the contract's paths.
   api.on('patch', '/v1/admin/settings/operations', 400, error('VALIDATION_FAILED', [
     { field: 'defaultCapacity.carcassesPerDay', constraints: ['min'] },
     { field: 'closedDays.0.date', constraints: ['notPast'] },
+    { field: 'support.phone', constraints: ['isSaudiMobileNumber'] },
   ]));
   await page.getByRole('button', { name: 'حفظ التغييرات' }).click();
   await toast(page, 'راجع الحقول المظللة بالأحمر.');
   await expect(page.getByLabel('الحد الأقصى للذبائح يوميًا')).toHaveAttribute('aria-invalid', 'true');
   await expect(page.getByText('لا يمكن اختيار يوم مضى')).toBeVisible();
+  await expect(page.getByLabel('رقم الاتصال')).toHaveAttribute('aria-invalid', 'true');
 });
 
 test('the pause: read from the client settings on every admin page, set on its own route', async ({ page, api }) => {

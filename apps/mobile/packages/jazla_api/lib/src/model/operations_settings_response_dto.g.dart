@@ -22,6 +22,7 @@ OperationsSettingsResponseDto _$OperationsSettingsResponseDtoFromJson(
       'complaintWindowHours',
       'closedDays',
       'paused',
+      'support',
       'updatedAt',
     ],
   );
@@ -68,6 +69,10 @@ OperationsSettingsResponseDto _$OperationsSettingsResponseDtoFromJson(
       'paused',
       (v) => OrderingPauseResponseDto.fromJson(v as Map<String, dynamic>),
     ),
+    support: $checkedConvert(
+      'support',
+      (v) => SupportContactsResponseDto.fromJson(v as Map<String, dynamic>),
+    ),
     updatedAt: $checkedConvert('updatedAt', (v) => DateTime.parse(v as String)),
   );
   return val;
@@ -86,5 +91,6 @@ Map<String, dynamic> _$OperationsSettingsResponseDtoToJson(
   'complaintWindowHours': instance.complaintWindowHours,
   'closedDays': instance.closedDays.map((e) => e.toJson()).toList(),
   'paused': instance.paused.toJson(),
+  'support': instance.support.toJson(),
   'updatedAt': instance.updatedAt.toIso8601String(),
 };
