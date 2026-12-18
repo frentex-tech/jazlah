@@ -6,6 +6,7 @@ import {
   IsOptional,
   IsString,
   Length,
+  Max,
   Min,
 } from 'class-validator';
 import { trimText } from '@common/dto/trim-text';
@@ -51,6 +52,19 @@ export class PlaceOrderDto {
   @IsInt()
   @Min(0)
   walletAmountHalalas?: number;
+
+  @ApiPropertyOptional({
+    type: 'integer',
+    minimum: 0,
+    example: 500,
+    description:
+      'Loyalty points to redeem on this order; left out or 0: none. Taken after the coupon, worth at most `maxRedeemPercent` of the items after the coupon (never the delivery fee), at least `minimumRedeemPoints` (both from GET /v1/customer/points); the order shows them as `pointsDiscountHalalas`. Outside that range: POINTS_REDEMPTION_OUT_OF_RANGE (`details.minimumPoints`, `details.maximumPoints`); beyond the balance: POINTS_INSUFFICIENT; while the `loyalty` flag is off: FEATURE_DISABLED. Given back when the order is cancelled or returned.',
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(1_000_000_000)
+  pointsToRedeem?: number;
 
   @ApiPropertyOptional({
     example: 'اتصل قبل الوصول',

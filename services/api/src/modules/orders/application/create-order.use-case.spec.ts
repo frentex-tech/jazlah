@@ -49,6 +49,7 @@ const REQUEST: NewOrder = {
   },
   deliveryFee: Money.zero(),
   discount: Money.zero(),
+  pointsDiscount: Money.zero(),
   couponCode: null,
   paymentMethod: 'cod',
   notes: null,

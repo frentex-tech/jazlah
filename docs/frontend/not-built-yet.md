@@ -34,7 +34,7 @@ The batch of API changes decided after the design comparison (issue #243) is bui
 
 ## Sahm Al-Khair (contract only) and loyalty points (built, v1.1)
 
-The routes are in `openapi.json` (tags `Public charity`, `Customer charity`, `Admin charity`, `Customer loyalty`, `Admin loyalty`) The charity routes answer NOT_IMPLEMENTED with `details.task` `CHR-API-1` until it lands; the loyalty routes are built (points are earned only while `features.loyalty` is on). Build the screens on a mock behind the repository interface. Customer routes will answer FEATURE_DISABLED while the `features.charity` / `features.loyalty` flag is off; hide every entry point then. Redeeming points at checkout and `pointsToEarn` on the product page are not in the contract yet.
+The routes are in `openapi.json` (tags `Public charity`, `Customer charity`, `Admin charity`, `Customer loyalty`, `Admin loyalty`) The charity routes answer NOT_IMPLEMENTED with `details.task` `CHR-API-1` until it lands; the loyalty routes are built (points are earned and redeemed only while `features.loyalty` is on). Build the charity screens on a mock behind the repository interface. Customer routes answer FEATURE_DISABLED while the `features.charity` / `features.loyalty` flag is off; hide every entry point then. Redeeming at checkout is built: `pointsToRedeem` on `POST /v1/customer/orders`, shown on the order as `pointsDiscountHalalas` (after the coupon, at most `maxRedeemPercent` of the items, never the delivery fee; given back on cancel or return). `pointsToEarn` on the product page is not in the contract yet.
 
 ## Not built: the order side of the product
 

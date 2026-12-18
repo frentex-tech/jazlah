@@ -356,4 +356,8 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     ar: 'الحملة بدأ إرسالها، ما تقدر تلغيها',
     en: 'This campaign can no longer be cancelled.',
   },
+  [ErrorCode.POINTS_REDEMPTION_OUT_OF_RANGE]: {
+    ar: 'عدد النقاط ما يناسب هالطلب، اختر عدد ضمن المسموح',
+    en: 'You cannot redeem this many points on this order.',
+  },
 };

@@ -18,7 +18,9 @@ import { GetLoyaltySummaryUseCase } from './application/get-loyalty-summary.use-
 import { GetPointsUseCase } from './application/get-points.use-case';
 import { ListCustomerPointsTransactionsUseCase } from './application/list-customer-points-transactions.use-case';
 import { ListPointsTransactionsUseCase } from './application/list-points-transactions.use-case';
+import { PricePointsRedemptionUseCase } from './application/price-points-redemption.use-case';
 import { ProcessOrderPointsFeedUseCase } from './application/process-order-points-feed.use-case';
+import { RedeemOrderPointsUseCase } from './application/redeem-order-points.use-case';
 import { UpdateLoyaltySettingsUseCase } from './application/update-loyalty-settings.use-case';
 import { CUSTOMER_LOOKUP } from './domain/ports/customer-lookup.port';
 import { LOYALTY_FEATURE } from './domain/ports/loyalty-feature.port';
@@ -37,7 +39,8 @@ import { LoyaltyScheduler } from './loyalty.scheduler';
  * Loyalty points (LOY-API-1), four layers (DECISIONS.md, "Loyalty and charity are
  * four-layer"): an insert-only points ledger with a locked per-customer balance, earning
  * and reversal from the orders outbox, hourly expiry, the admin rules and audited
- * adjustments. Earning waits for the `loyalty` feature flag.
+ * adjustments, and redeeming points at checkout. Earning and redeeming wait for the
+ * `loyalty` feature flag.
  */
 @Module({
   imports: [
@@ -59,6 +62,8 @@ import { LoyaltyScheduler } from './loyalty.scheduler';
     ApplyOrderPointsUseCase,
     ProcessOrderPointsFeedUseCase,
     ExpirePointsUseCase,
+    PricePointsRedemptionUseCase,
+    RedeemOrderPointsUseCase,
     { provide: POINTS_LEDGER, useClass: PrismaPointsLedgerRepository },
     { provide: LOYALTY_SETTINGS, useClass: PrismaLoyaltySettingsRepository },
     { provide: ORDER_POINTS_FEED, useClass: OutboxOrderPointsFeed },
@@ -67,5 +72,6 @@ import { LoyaltyScheduler } from './loyalty.scheduler';
     { provide: CLOCK, useClass: SystemClock },
     ...provideWorkers(LoyaltyMaintenanceProcessor, LoyaltyScheduler),
   ],
+  exports: [PricePointsRedemptionUseCase, RedeemOrderPointsUseCase],
 })
 export class LoyaltyModule {}

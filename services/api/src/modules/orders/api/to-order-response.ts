@@ -48,6 +48,7 @@ export function toOrderResponse(
     window: order.window,
     subtotalHalalas: order.subtotal.halalas,
     discountHalalas: order.discount.halalas,
+    pointsDiscountHalalas: order.pointsDiscount.halalas,
     deliveryFeeHalalas: order.deliveryFee.halalas,
     vatHalalas: order.vat.halalas,
     couponCode: order.couponCode,
