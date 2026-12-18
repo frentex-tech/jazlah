@@ -66,6 +66,18 @@ export class InMemoryUserAccounts implements UserAccounts {
     return Promise.resolve(this.access.get(`${userId}:${audience}`));
   }
 
+  /** Staff sign-ins recorded, `<userId>:<audience>` to when. */
+  readonly signIns = new Map<string, Date>();
+
+  recordStaffSignIn(
+    userId: string,
+    audience: StaffAudience,
+    at: Date,
+  ): Promise<void> {
+    this.signIns.set(`${userId}:${audience}`, at);
+    return Promise.resolve();
+  }
+
   /** Adds an enabled user. */
   add(phone: string): UserAccount {
     const user: UserAccount = {

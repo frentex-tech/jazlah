@@ -9,6 +9,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { RequirePermission } from '@common/decorators/require-permission.decorator';
 import {
   ApiBearerAuth,
   ApiOkResponse,
@@ -35,6 +36,7 @@ import { UpdateComplaintDto } from '../dto/update-complaint.dto';
  */
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @Controller('admin')
+@RequirePermission('complaints')
 export class AdminComplaintsController {
   @Get('complaints')
   @ApiTags(API_TAGS.adminComplaints.name)

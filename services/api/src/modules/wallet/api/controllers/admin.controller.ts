@@ -7,6 +7,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { RequirePermission } from '@common/decorators/require-permission.decorator';
 import {
   ApiBearerAuth,
   ApiCreatedResponse,
@@ -32,6 +33,7 @@ import { WalletTransactionPageResponseDto } from '../dto/wallet-transaction-page
  */
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @Controller('admin')
+@RequirePermission('customers')
 export class AdminWalletController {
   @Get('customers/:id/wallet')
   @ApiTags(API_TAGS.adminWallets.name)

@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Patch, Put } from '@nestjs/common';
+import { RequirePermission } from '@common/decorators/require-permission.decorator';
 import {
   ApiBearerAuth,
   ApiOkResponse,
@@ -26,6 +27,7 @@ import { toOperationsSettingsResponse } from '../to-operations-settings-response
  */
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @Controller('admin')
+@RequirePermission('settings')
 export class AdminSettingsController {
   constructor(
     private readonly settings: OperationsSettingsService,

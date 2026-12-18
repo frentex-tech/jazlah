@@ -8,7 +8,7 @@ import {
   IsOptional,
   ValidateNested,
 } from 'class-validator';
-import { ADMIN_PERMISSIONS } from '../admin-permissions.constants';
+import { ADMIN_PERMISSIONS } from '@common/auth/admin-permissions.constants';
 import { LocalizedNameDto } from '@common/dto/localized-name.dto';
 
 /** Changes to a role; the keys not sent stay. Applies to its staff from their next request. The owner role: ROLE_LOCKED. */

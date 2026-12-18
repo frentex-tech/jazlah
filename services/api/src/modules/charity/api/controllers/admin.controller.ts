@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Param, Post, Put, Query } from '@nestjs/common';
+import { RequirePermission } from '@common/decorators/require-permission.decorator';
 import {
   ApiBearerAuth,
   ApiCreatedResponse,
@@ -44,6 +45,7 @@ import { toCharitySacrificeResponse } from '../to-charity-sacrifice-response';
 @ApiTags(API_TAGS.adminCharity.name)
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @Controller('admin/charity')
+@RequirePermission('charity')
 export class AdminCharityController {
   constructor(
     private readonly listSacrificesUseCase: ListCharitySacrificesUseCase,

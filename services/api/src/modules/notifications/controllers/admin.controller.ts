@@ -8,6 +8,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { RequirePermission } from '@common/decorators/require-permission.decorator';
 import {
   ApiBearerAuth,
   ApiCreatedResponse,
@@ -34,6 +35,7 @@ import { PreviewCampaignAudienceDto } from '../dto/preview-campaign-audience.dto
  */
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @Controller('admin')
+@RequirePermission('marketing')
 export class AdminCampaignsController {
   @Get('campaigns')
   @ApiTags(API_TAGS.adminCampaigns.name)

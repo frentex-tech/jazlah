@@ -941,7 +941,7 @@
             }
           },
           "403": {
-            "description": "Error. code: ACCOUNT_DISABLED, FORBIDDEN.",
+            "description": "Error. code: ACCOUNT_DISABLED, FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1012,7 +1012,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1551,7 +1551,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1651,7 +1651,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1781,7 +1781,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1911,7 +1911,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2081,7 +2081,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2181,7 +2181,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2301,7 +2301,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2421,7 +2421,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2551,7 +2551,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2681,7 +2681,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2824,7 +2824,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3582,7 +3582,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3692,7 +3692,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4729,7 +4729,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4829,7 +4829,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4949,7 +4949,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5069,7 +5069,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5201,7 +5201,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5297,7 +5297,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5417,7 +5417,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5535,7 +5535,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5656,7 +5656,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7160,7 +7160,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7271,7 +7271,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7417,7 +7417,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7517,7 +7517,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7637,7 +7637,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7767,7 +7767,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8099,7 +8099,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8217,7 +8217,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8357,7 +8357,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8485,7 +8485,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8583,7 +8583,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8679,7 +8679,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8787,7 +8787,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8875,7 +8875,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8971,7 +8971,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9084,6 +9084,1031 @@
           "Public settings"
         ],
         "security": []
+      }
+    },
+    "/v1/admin/staff": {
+      "get": {
+        "description": "Admin dashboard, staff page: newest first. Area `staff`.",
+        "operationId": "adminListStaff",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.",
+            "schema": {
+              "example": "WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "How many items to return, 1 to 50.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffPageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: PERMISSION_DENIED, FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Staff",
+        "tags": [
+          "Admin staff"
+        ]
+      },
+      "post": {
+        "description": "Admin dashboard, staff page: they sign in to the dashboard with their mobile and a code, as today. STAFF_ALREADY_EXISTS for a mobile that is already staff; NOT_FOUND for an unknown role. Audited. Area `staff`.",
+        "operationId": "adminCreateStaff",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStaffDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The staff member.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: PERMISSION_DENIED, FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: STAFF_ALREADY_EXISTS, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a staff member",
+        "tags": [
+          "Admin staff"
+        ]
+      }
+    },
+    "/v1/admin/staff/{id}": {
+      "patch": {
+        "description": "Admin dashboard: role, or deactivate (signs them out everywhere). STAFF_SELF_CHANGE for deactivating yourself; ROLE_LOCKED for demoting or deactivating the last active owner. Audited. Area `staff`.",
+        "operationId": "adminUpdateStaff",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStaffDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The staff member after it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: PERMISSION_DENIED, FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: STAFF_SELF_CHANGE, ROLE_LOCKED, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change a staff member",
+        "tags": [
+          "Admin staff"
+        ]
+      }
+    },
+    "/v1/admin/roles": {
+      "get": {
+        "description": "Admin dashboard, roles page: the owner role first, then newest first. Area `staff`.",
+        "operationId": "adminListRoles",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.",
+            "schema": {
+              "example": "WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "How many items to return, 1 to 50.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RolePageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: PERMISSION_DENIED, FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Roles",
+        "tags": [
+          "Admin staff"
+        ]
+      },
+      "post": {
+        "description": "Admin dashboard, roles page. Audited. Area `staff`.",
+        "operationId": "adminCreateRole",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRoleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The role.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoleResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: PERMISSION_DENIED, FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a role",
+        "tags": [
+          "Admin staff"
+        ]
+      }
+    },
+    "/v1/admin/roles/{id}": {
+      "patch": {
+        "description": "Admin dashboard, roles page: applies to its staff from their next request. ROLE_LOCKED for the owner role. Audited. Area `staff`.",
+        "operationId": "adminUpdateRole",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRoleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The role after it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoleResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: PERMISSION_DENIED, FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: ROLE_LOCKED, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change a role",
+        "tags": [
+          "Admin staff"
+        ]
+      }
+    },
+    "/v1/admin/audit-log": {
+      "get": {
+        "description": "Admin dashboard, audit log page: every audited action, newest first, filtered. Area `audit`.",
+        "operationId": "adminListAuditLog",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.",
+            "schema": {
+              "example": "WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "How many items to return, 1 to 50.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "actorId",
+            "required": false,
+            "in": "query",
+            "description": "Only this user’s actions (UUID).",
+            "schema": {
+              "format": "uuid",
+              "example": "1b2c3d4e-0000-4000-8000-000000000001",
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "required": false,
+            "in": "query",
+            "description": "Only this action, 1 to 100 characters.",
+            "schema": {
+              "minLength": 1,
+              "maxLength": 100,
+              "example": "orders.order.cancelled",
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "From this Riyadh day, `yyyy-MM-dd`.",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "To this Riyadh day, included, `yyyy-MM-dd`.",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Part of the entry number, the actor’s name or the entity’s label; 1 to 100 characters; trimmed.",
+            "schema": {
+              "minLength": 1,
+              "maxLength": 100,
+              "example": "JZ-2611",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditLogPageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: PERMISSION_DENIED, FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The audit log",
+        "tags": [
+          "Admin audit log"
+        ]
+      }
+    },
+    "/v1/admin/audit-log/{id}": {
+      "get": {
+        "description": "Admin dashboard, audit entry: with the fields before and after, or null for entries recorded without a snapshot. Area `audit`.",
+        "operationId": "adminGetAuditLogEntry",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The entry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditLogEntryDetailResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: PERMISSION_DENIED, FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "An audit log entry",
+        "tags": [
+          "Admin audit log"
+        ]
       }
     },
     "/v1/customer/devices": {
@@ -9832,7 +10857,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9948,7 +10973,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10076,7 +11101,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10196,7 +11221,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10316,7 +11341,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11740,7 +12765,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11900,7 +12925,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12026,7 +13051,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12144,7 +13169,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12264,7 +13289,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12357,7 +13382,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12529,7 +13554,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12625,7 +13650,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12745,7 +13770,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12863,7 +13888,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13003,7 +14028,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13133,7 +14158,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13290,7 +14315,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13402,7 +14427,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13502,7 +14527,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13625,7 +14650,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13745,7 +14770,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13885,7 +14910,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14015,7 +15040,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14145,7 +15170,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15580,7 +16605,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15676,7 +16701,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15786,7 +16811,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15904,7 +16929,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16024,7 +17049,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16344,7 +17369,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16485,7 +17510,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16638,7 +17663,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17340,7 +18365,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17436,7 +18461,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17514,7 +18539,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17614,7 +18639,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17747,7 +18772,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17878,7 +18903,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18003,7 +19028,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18114,7 +19139,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18574,7 +19599,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18674,7 +19699,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18804,7 +19829,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -20046,7 +21071,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -20164,7 +21189,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -20284,7 +21309,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -20414,7 +21439,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -22650,7 +23675,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -22746,7 +23771,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -22856,7 +23881,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -23009,7 +24034,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -23130,7 +24155,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -23208,7 +24233,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -23304,7 +24329,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -23903,7 +24928,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -24013,7 +25038,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -24141,7 +25166,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -24281,7 +25306,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -24431,7 +25456,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -24571,7 +25596,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -24649,1071 +25674,6 @@
         "summary": "Assign a complaint",
         "tags": [
           "Admin complaints"
-        ]
-      }
-    },
-    "/v1/admin/staff": {
-      "get": {
-        "description": "Admin dashboard, staff page: newest first. Area `staff`. Until ADM-API-1 lands: NOT_IMPLEMENTED.",
-        "operationId": "adminListStaff",
-        "parameters": [
-          {
-            "name": "cursor",
-            "required": false,
-            "in": "query",
-            "description": "The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.",
-            "schema": {
-              "example": "WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0",
-              "type": "string"
-            }
-          },
-          {
-            "name": "limit",
-            "required": false,
-            "in": "query",
-            "description": "How many items to return, 1 to 50.",
-            "schema": {
-              "minimum": 1,
-              "maximum": 50,
-              "default": 20,
-              "example": 20,
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "One page.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/StaffPageResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Error. code: VALIDATION_FAILED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Error. code: PERMISSION_DENIED, FORBIDDEN.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Error. code: RATE_LIMITED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Error. code: SERVICE_UNAVAILABLE.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Staff",
-        "tags": [
-          "Admin staff"
-        ]
-      },
-      "post": {
-        "description": "Admin dashboard, staff page: they sign in to the dashboard with their mobile and a code, as today. STAFF_ALREADY_EXISTS for a mobile that is already staff; NOT_FOUND for an unknown role. Audited. Area `staff`. Until ADM-API-1 lands: NOT_IMPLEMENTED.",
-        "operationId": "adminCreateStaff",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateStaffDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "The staff member.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/StaffResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Error. code: VALIDATION_FAILED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Error. code: PERMISSION_DENIED, FORBIDDEN.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Error. code: NOT_FOUND.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Error. code: STAFF_ALREADY_EXISTS, TRANSACTION_CONFLICT.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Error. code: RATE_LIMITED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Error. code: SERVICE_UNAVAILABLE.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Add a staff member",
-        "tags": [
-          "Admin staff"
-        ]
-      }
-    },
-    "/v1/admin/staff/{id}": {
-      "patch": {
-        "description": "Admin dashboard: role, or deactivate (signs them out everywhere). STAFF_SELF_CHANGE for deactivating yourself; ROLE_LOCKED for demoting or deactivating the last active owner. Audited. Area `staff`. Until ADM-API-1 lands: NOT_IMPLEMENTED.",
-        "operationId": "adminUpdateStaff",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
-            "schema": {
-              "format": "uuid",
-              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateStaffDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The staff member after it.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/StaffResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Error. code: VALIDATION_FAILED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Error. code: PERMISSION_DENIED, FORBIDDEN.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Error. code: NOT_FOUND.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Error. code: STAFF_SELF_CHANGE, ROLE_LOCKED, TRANSACTION_CONFLICT.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Error. code: RATE_LIMITED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Error. code: SERVICE_UNAVAILABLE.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Change a staff member",
-        "tags": [
-          "Admin staff"
-        ]
-      }
-    },
-    "/v1/admin/roles": {
-      "get": {
-        "description": "Admin dashboard, roles page: the owner role first, then newest first. Area `staff`. Until ADM-API-1 lands: NOT_IMPLEMENTED.",
-        "operationId": "adminListRoles",
-        "parameters": [
-          {
-            "name": "cursor",
-            "required": false,
-            "in": "query",
-            "description": "The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.",
-            "schema": {
-              "example": "WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0",
-              "type": "string"
-            }
-          },
-          {
-            "name": "limit",
-            "required": false,
-            "in": "query",
-            "description": "How many items to return, 1 to 50.",
-            "schema": {
-              "minimum": 1,
-              "maximum": 50,
-              "default": 20,
-              "example": 20,
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "One page.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RolePageResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Error. code: VALIDATION_FAILED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Error. code: PERMISSION_DENIED, FORBIDDEN.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Error. code: RATE_LIMITED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Error. code: SERVICE_UNAVAILABLE.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Roles",
-        "tags": [
-          "Admin staff"
-        ]
-      },
-      "post": {
-        "description": "Admin dashboard, roles page. Audited. Area `staff`. Until ADM-API-1 lands: NOT_IMPLEMENTED.",
-        "operationId": "adminCreateRole",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateRoleDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "The role.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RoleResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Error. code: VALIDATION_FAILED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Error. code: PERMISSION_DENIED, FORBIDDEN.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Error. code: TRANSACTION_CONFLICT.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Error. code: RATE_LIMITED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Error. code: SERVICE_UNAVAILABLE.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Add a role",
-        "tags": [
-          "Admin staff"
-        ]
-      }
-    },
-    "/v1/admin/roles/{id}": {
-      "patch": {
-        "description": "Admin dashboard, roles page: applies to its staff from their next request. ROLE_LOCKED for the owner role. Audited. Area `staff`. Until ADM-API-1 lands: NOT_IMPLEMENTED.",
-        "operationId": "adminUpdateRole",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
-            "schema": {
-              "format": "uuid",
-              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateRoleDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The role after it.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RoleResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Error. code: VALIDATION_FAILED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Error. code: PERMISSION_DENIED, FORBIDDEN.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Error. code: NOT_FOUND.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Error. code: ROLE_LOCKED, TRANSACTION_CONFLICT.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Error. code: RATE_LIMITED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Error. code: SERVICE_UNAVAILABLE.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Change a role",
-        "tags": [
-          "Admin staff"
-        ]
-      }
-    },
-    "/v1/admin/audit-log": {
-      "get": {
-        "description": "Admin dashboard, audit log page: every audited action, newest first, filtered. Area `audit`. Until ADM-API-1 lands: NOT_IMPLEMENTED.",
-        "operationId": "adminListAuditLog",
-        "parameters": [
-          {
-            "name": "cursor",
-            "required": false,
-            "in": "query",
-            "description": "The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.",
-            "schema": {
-              "example": "WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0",
-              "type": "string"
-            }
-          },
-          {
-            "name": "limit",
-            "required": false,
-            "in": "query",
-            "description": "How many items to return, 1 to 50.",
-            "schema": {
-              "minimum": 1,
-              "maximum": 50,
-              "default": 20,
-              "example": 20,
-              "type": "number"
-            }
-          },
-          {
-            "name": "actorId",
-            "required": false,
-            "in": "query",
-            "description": "Only this user’s actions (UUID).",
-            "schema": {
-              "format": "uuid",
-              "example": "1b2c3d4e-0000-4000-8000-000000000001",
-              "type": "string"
-            }
-          },
-          {
-            "name": "action",
-            "required": false,
-            "in": "query",
-            "description": "Only this action, 1 to 100 characters.",
-            "schema": {
-              "minLength": 1,
-              "maxLength": 100,
-              "example": "orders.order.cancelled",
-              "type": "string"
-            }
-          },
-          {
-            "name": "from",
-            "required": false,
-            "in": "query",
-            "description": "From this Riyadh day, `yyyy-MM-dd`.",
-            "schema": {
-              "format": "date",
-              "example": "2026-12-01",
-              "type": "string"
-            }
-          },
-          {
-            "name": "to",
-            "required": false,
-            "in": "query",
-            "description": "To this Riyadh day, included, `yyyy-MM-dd`.",
-            "schema": {
-              "format": "date",
-              "example": "2026-12-31",
-              "type": "string"
-            }
-          },
-          {
-            "name": "q",
-            "required": false,
-            "in": "query",
-            "description": "Part of the entry number, the actor’s name or the entity’s label; 1 to 100 characters; trimmed.",
-            "schema": {
-              "minLength": 1,
-              "maxLength": 100,
-              "example": "JZ-2611",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "One page.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuditLogPageResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Error. code: VALIDATION_FAILED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Error. code: PERMISSION_DENIED, FORBIDDEN.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Error. code: RATE_LIMITED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Error. code: SERVICE_UNAVAILABLE.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "The audit log",
-        "tags": [
-          "Admin audit log"
-        ]
-      }
-    },
-    "/v1/admin/audit-log/{id}": {
-      "get": {
-        "description": "Admin dashboard, audit entry: with the fields before and after, or null for entries recorded without a snapshot. Area `audit`. Until ADM-API-1 lands: NOT_IMPLEMENTED.",
-        "operationId": "adminGetAuditLogEntry",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
-            "schema": {
-              "format": "uuid",
-              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The entry.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuditLogEntryDetailResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Error. code: VALIDATION_FAILED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Error. code: PERMISSION_DENIED, FORBIDDEN.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Error. code: NOT_FOUND.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Error. code: RATE_LIMITED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Error. code: SERVICE_UNAVAILABLE.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "An audit log entry",
-        "tags": [
-          "Admin audit log"
         ]
       }
     }
@@ -30783,6 +30743,501 @@
           "paused",
           "features",
           "support"
+        ]
+      },
+      "StaffRoleResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "5a6b7c8d-0000-4000-8000-000000000001",
+            "description": "The role (UUID)."
+          },
+          "name": {
+            "description": "Its name in both languages.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "StaffResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "1b2c3d4e-0000-4000-8000-000000000001",
+            "description": "The user (UUID)."
+          },
+          "name": {
+            "type": "string",
+            "example": "سارة",
+            "description": "Their name."
+          },
+          "phone": {
+            "type": "string",
+            "example": "+9665******01",
+            "description": "Their mobile, masked."
+          },
+          "role": {
+            "description": "The role they hold.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StaffRoleResponseDto"
+              }
+            ]
+          },
+          "lastSignInAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2026-12-18T09:00:00.000Z",
+            "description": "Their last sign-in to the admin dashboard (UTC); null if never."
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true,
+            "description": "False: signing in is refused and their sessions have ended."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "phone",
+          "role",
+          "lastSignInAt",
+          "isActive"
+        ]
+      },
+      "StaffPageResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "The items on this page.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffResponseDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "example": "eyJjIjoiMjAyNi0xMi0xOFQwOTowMDowMC4wMDBaIn0",
+            "description": "Send as `cursor` for the next page; null on the last."
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "CreateStaffDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80,
+            "example": "سارة",
+            "description": "Their name, 2 to 80 characters; trimmed."
+          },
+          "phone": {
+            "type": "string",
+            "example": "0500000001",
+            "description": "Their Saudi mobile, any common form; stored E.164. Already staff: STAFF_ALREADY_EXISTS."
+          },
+          "roleId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "5a6b7c8d-0000-4000-8000-000000000001",
+            "description": "The role to give them (UUID); unknown: NOT_FOUND."
+          }
+        },
+        "required": [
+          "name",
+          "phone",
+          "roleId"
+        ]
+      },
+      "UpdateStaffDto": {
+        "type": "object",
+        "properties": {
+          "roleId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "5a6b7c8d-0000-4000-8000-000000000001",
+            "description": "A new role (UUID); unknown: NOT_FOUND."
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": false,
+            "description": "False: refuse sign-in and end their sessions now."
+          }
+        }
+      },
+      "RoleResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "5a6b7c8d-0000-4000-8000-000000000001",
+            "description": "The role (UUID)."
+          },
+          "name": {
+            "description": "Its name in both languages.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          },
+          "isOwner": {
+            "type": "boolean",
+            "example": false,
+            "description": "The owner role: every area; cannot be changed (ROLE_LOCKED)."
+          },
+          "permissions": {
+            "type": "array",
+            "example": [
+              "orders",
+              "customers"
+            ],
+            "description": "The areas it allows.",
+            "items": {
+              "$ref": "#/components/schemas/AdminArea"
+            }
+          },
+          "staffCount": {
+            "type": "integer",
+            "example": 3,
+            "description": "How many staff hold it."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "isOwner",
+          "permissions",
+          "staffCount"
+        ]
+      },
+      "RolePageResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "The items on this page.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoleResponseDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "example": "eyJjIjoiMjAyNi0xMi0xOFQwOTowMDowMC4wMDBaIn0",
+            "description": "Send as `cursor` for the next page; null on the last."
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "CreateRoleDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "Its name in both languages.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedNameDto"
+              }
+            ]
+          },
+          "permissions": {
+            "type": "array",
+            "example": [
+              "orders",
+              "customers"
+            ],
+            "description": "The areas it allows; at least one, no repeats.",
+            "items": {
+              "$ref": "#/components/schemas/AdminArea"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "permissions"
+        ]
+      },
+      "UpdateRoleDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "Its name in both languages.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedNameDto"
+              }
+            ]
+          },
+          "permissions": {
+            "type": "array",
+            "example": [
+              "orders",
+              "customers"
+            ],
+            "description": "The areas it allows; at least one, no repeats.",
+            "items": {
+              "$ref": "#/components/schemas/AdminArea"
+            }
+          }
+        }
+      },
+      "AuditActorResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "1b2c3d4e-0000-4000-8000-000000000001",
+            "description": "The user (UUID)."
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "example": "سارة",
+            "description": "Their name; null if not set."
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "AuditEntityResponseDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "example": "order",
+            "description": "The kind of thing."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+            "description": "Which one (UUID)."
+          },
+          "label": {
+            "type": "string",
+            "nullable": true,
+            "example": "JZ-261122",
+            "description": "A readable name for it (an order number, a store name); null when it no longer exists."
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "label"
+        ]
+      },
+      "AuditLogEntryResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "2c3d4e5f-0000-4000-8000-000000000001",
+            "description": "The entry (UUID)."
+          },
+          "number": {
+            "type": "string",
+            "example": "A-10342",
+            "description": "Its number, for reference."
+          },
+          "actor": {
+            "nullable": true,
+            "description": "Who did it; null for the system (a job, a webhook).",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AuditActorResponseDto"
+              }
+            ]
+          },
+          "action": {
+            "type": "string",
+            "example": "orders.order.cancelled",
+            "description": "What happened, `domain.entity.action`."
+          },
+          "entity": {
+            "description": "What it was done to.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AuditEntityResponseDto"
+              }
+            ]
+          },
+          "ip": {
+            "type": "string",
+            "nullable": true,
+            "example": "203.0.113.7",
+            "description": "The address the request came from; null for the system and for entries made before it was recorded."
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-18T09:00:00.000Z",
+            "description": "When (UTC)."
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "actor",
+          "action",
+          "entity",
+          "ip",
+          "at"
+        ]
+      },
+      "AuditLogPageResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "The items on this page.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditLogEntryResponseDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "example": "eyJjIjoiMjAyNi0xMi0xOFQwOTowMDowMC4wMDBaIn0",
+            "description": "Send as `cursor` for the next page; null on the last."
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "AuditChangeResponseDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "status",
+            "description": "The field."
+          },
+          "label": {
+            "type": "string",
+            "example": "الحالة",
+            "description": "Its name to show, in the request’s language."
+          },
+          "value": {
+            "type": "string",
+            "nullable": true,
+            "example": "preparing",
+            "description": "Its value as text; null when empty."
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "value"
+        ]
+      },
+      "AuditLogEntryDetailResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "2c3d4e5f-0000-4000-8000-000000000001",
+            "description": "The entry (UUID)."
+          },
+          "number": {
+            "type": "string",
+            "example": "A-10342",
+            "description": "Its number, for reference."
+          },
+          "actor": {
+            "nullable": true,
+            "description": "Who did it; null for the system (a job, a webhook).",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AuditActorResponseDto"
+              }
+            ]
+          },
+          "action": {
+            "type": "string",
+            "example": "orders.order.cancelled",
+            "description": "What happened, `domain.entity.action`."
+          },
+          "entity": {
+            "description": "What it was done to.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AuditEntityResponseDto"
+              }
+            ]
+          },
+          "ip": {
+            "type": "string",
+            "nullable": true,
+            "example": "203.0.113.7",
+            "description": "The address the request came from; null for the system and for entries made before it was recorded."
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-18T09:00:00.000Z",
+            "description": "When (UTC)."
+          },
+          "before": {
+            "nullable": true,
+            "example": null,
+            "description": "The fields before; null when the entry has no snapshot (older entries).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditChangeResponseDto"
+            }
+          },
+          "after": {
+            "nullable": true,
+            "example": null,
+            "description": "The fields after; null when the entry has no snapshot.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditChangeResponseDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "actor",
+          "action",
+          "entity",
+          "ip",
+          "at",
+          "before",
+          "after"
         ]
       },
       "RegisterDeviceDto": {
@@ -37282,501 +37737,6 @@
         },
         "required": [
           "priority"
-        ]
-      },
-      "StaffRoleResponseDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "example": "5a6b7c8d-0000-4000-8000-000000000001",
-            "description": "The role (UUID)."
-          },
-          "name": {
-            "description": "Its name in both languages.",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LocalizedTextResponseDto"
-              }
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "name"
-        ]
-      },
-      "StaffResponseDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "example": "1b2c3d4e-0000-4000-8000-000000000001",
-            "description": "The user (UUID)."
-          },
-          "name": {
-            "type": "string",
-            "example": "سارة",
-            "description": "Their name."
-          },
-          "phone": {
-            "type": "string",
-            "example": "+9665******01",
-            "description": "Their mobile, masked."
-          },
-          "role": {
-            "description": "The role they hold.",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/StaffRoleResponseDto"
-              }
-            ]
-          },
-          "lastSignInAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true,
-            "example": "2026-12-18T09:00:00.000Z",
-            "description": "Their last sign-in to the admin dashboard (UTC); null if never."
-          },
-          "isActive": {
-            "type": "boolean",
-            "example": true,
-            "description": "False: signing in is refused and their sessions have ended."
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "phone",
-          "role",
-          "lastSignInAt",
-          "isActive"
-        ]
-      },
-      "StaffPageResponseDto": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "description": "The items on this page.",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/StaffResponseDto"
-            }
-          },
-          "nextCursor": {
-            "type": "string",
-            "nullable": true,
-            "example": "eyJjIjoiMjAyNi0xMi0xOFQwOTowMDowMC4wMDBaIn0",
-            "description": "Send as `cursor` for the next page; null on the last."
-          }
-        },
-        "required": [
-          "items",
-          "nextCursor"
-        ]
-      },
-      "CreateStaffDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "minLength": 2,
-            "maxLength": 80,
-            "example": "سارة",
-            "description": "Their name, 2 to 80 characters; trimmed."
-          },
-          "phone": {
-            "type": "string",
-            "example": "0500000001",
-            "description": "Their Saudi mobile, any common form; stored E.164. Already staff: STAFF_ALREADY_EXISTS."
-          },
-          "roleId": {
-            "type": "string",
-            "format": "uuid",
-            "example": "5a6b7c8d-0000-4000-8000-000000000001",
-            "description": "The role to give them (UUID); unknown: NOT_FOUND."
-          }
-        },
-        "required": [
-          "name",
-          "phone",
-          "roleId"
-        ]
-      },
-      "UpdateStaffDto": {
-        "type": "object",
-        "properties": {
-          "roleId": {
-            "type": "string",
-            "format": "uuid",
-            "example": "5a6b7c8d-0000-4000-8000-000000000001",
-            "description": "A new role (UUID); unknown: NOT_FOUND."
-          },
-          "isActive": {
-            "type": "boolean",
-            "example": false,
-            "description": "False: refuse sign-in and end their sessions now."
-          }
-        }
-      },
-      "RoleResponseDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "example": "5a6b7c8d-0000-4000-8000-000000000001",
-            "description": "The role (UUID)."
-          },
-          "name": {
-            "description": "Its name in both languages.",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LocalizedTextResponseDto"
-              }
-            ]
-          },
-          "isOwner": {
-            "type": "boolean",
-            "example": false,
-            "description": "The owner role: every area; cannot be changed (ROLE_LOCKED)."
-          },
-          "permissions": {
-            "type": "array",
-            "example": [
-              "orders",
-              "customers"
-            ],
-            "description": "The areas it allows.",
-            "items": {
-              "$ref": "#/components/schemas/AdminArea"
-            }
-          },
-          "staffCount": {
-            "type": "integer",
-            "example": 3,
-            "description": "How many staff hold it."
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "isOwner",
-          "permissions",
-          "staffCount"
-        ]
-      },
-      "RolePageResponseDto": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "description": "The items on this page.",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/RoleResponseDto"
-            }
-          },
-          "nextCursor": {
-            "type": "string",
-            "nullable": true,
-            "example": "eyJjIjoiMjAyNi0xMi0xOFQwOTowMDowMC4wMDBaIn0",
-            "description": "Send as `cursor` for the next page; null on the last."
-          }
-        },
-        "required": [
-          "items",
-          "nextCursor"
-        ]
-      },
-      "CreateRoleDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "description": "Its name in both languages.",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LocalizedNameDto"
-              }
-            ]
-          },
-          "permissions": {
-            "type": "array",
-            "example": [
-              "orders",
-              "customers"
-            ],
-            "description": "The areas it allows; at least one, no repeats.",
-            "items": {
-              "$ref": "#/components/schemas/AdminArea"
-            }
-          }
-        },
-        "required": [
-          "name",
-          "permissions"
-        ]
-      },
-      "UpdateRoleDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "description": "Its name in both languages.",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LocalizedNameDto"
-              }
-            ]
-          },
-          "permissions": {
-            "type": "array",
-            "example": [
-              "orders",
-              "customers"
-            ],
-            "description": "The areas it allows; at least one, no repeats.",
-            "items": {
-              "$ref": "#/components/schemas/AdminArea"
-            }
-          }
-        }
-      },
-      "AuditActorResponseDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "example": "1b2c3d4e-0000-4000-8000-000000000001",
-            "description": "The user (UUID)."
-          },
-          "name": {
-            "type": "string",
-            "nullable": true,
-            "example": "سارة",
-            "description": "Their name; null if not set."
-          }
-        },
-        "required": [
-          "id",
-          "name"
-        ]
-      },
-      "AuditEntityResponseDto": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "example": "order",
-            "description": "The kind of thing."
-          },
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
-            "description": "Which one (UUID)."
-          },
-          "label": {
-            "type": "string",
-            "nullable": true,
-            "example": "JZ-261122",
-            "description": "A readable name for it (an order number, a store name); null when it no longer exists."
-          }
-        },
-        "required": [
-          "type",
-          "id",
-          "label"
-        ]
-      },
-      "AuditLogEntryResponseDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "example": "2c3d4e5f-0000-4000-8000-000000000001",
-            "description": "The entry (UUID)."
-          },
-          "number": {
-            "type": "string",
-            "example": "A-10342",
-            "description": "Its number, for reference."
-          },
-          "actor": {
-            "nullable": true,
-            "description": "Who did it; null for the system (a job, a webhook).",
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/AuditActorResponseDto"
-              }
-            ]
-          },
-          "action": {
-            "type": "string",
-            "example": "orders.order.cancelled",
-            "description": "What happened, `domain.entity.action`."
-          },
-          "entity": {
-            "description": "What it was done to.",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/AuditEntityResponseDto"
-              }
-            ]
-          },
-          "ip": {
-            "type": "string",
-            "nullable": true,
-            "example": "203.0.113.7",
-            "description": "The address the request came from; null for the system and for entries made before it was recorded."
-          },
-          "at": {
-            "type": "string",
-            "format": "date-time",
-            "example": "2026-12-18T09:00:00.000Z",
-            "description": "When (UTC)."
-          }
-        },
-        "required": [
-          "id",
-          "number",
-          "actor",
-          "action",
-          "entity",
-          "ip",
-          "at"
-        ]
-      },
-      "AuditLogPageResponseDto": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "description": "The items on this page.",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AuditLogEntryResponseDto"
-            }
-          },
-          "nextCursor": {
-            "type": "string",
-            "nullable": true,
-            "example": "eyJjIjoiMjAyNi0xMi0xOFQwOTowMDowMC4wMDBaIn0",
-            "description": "Send as `cursor` for the next page; null on the last."
-          }
-        },
-        "required": [
-          "items",
-          "nextCursor"
-        ]
-      },
-      "AuditChangeResponseDto": {
-        "type": "object",
-        "properties": {
-          "key": {
-            "type": "string",
-            "example": "status",
-            "description": "The field."
-          },
-          "label": {
-            "type": "string",
-            "example": "الحالة",
-            "description": "Its name to show, in the request’s language."
-          },
-          "value": {
-            "type": "string",
-            "nullable": true,
-            "example": "preparing",
-            "description": "Its value as text; null when empty."
-          }
-        },
-        "required": [
-          "key",
-          "label",
-          "value"
-        ]
-      },
-      "AuditLogEntryDetailResponseDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "example": "2c3d4e5f-0000-4000-8000-000000000001",
-            "description": "The entry (UUID)."
-          },
-          "number": {
-            "type": "string",
-            "example": "A-10342",
-            "description": "Its number, for reference."
-          },
-          "actor": {
-            "nullable": true,
-            "description": "Who did it; null for the system (a job, a webhook).",
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/AuditActorResponseDto"
-              }
-            ]
-          },
-          "action": {
-            "type": "string",
-            "example": "orders.order.cancelled",
-            "description": "What happened, `domain.entity.action`."
-          },
-          "entity": {
-            "description": "What it was done to.",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/AuditEntityResponseDto"
-              }
-            ]
-          },
-          "ip": {
-            "type": "string",
-            "nullable": true,
-            "example": "203.0.113.7",
-            "description": "The address the request came from; null for the system and for entries made before it was recorded."
-          },
-          "at": {
-            "type": "string",
-            "format": "date-time",
-            "example": "2026-12-18T09:00:00.000Z",
-            "description": "When (UTC)."
-          },
-          "before": {
-            "nullable": true,
-            "example": null,
-            "description": "The fields before; null when the entry has no snapshot (older entries).",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AuditChangeResponseDto"
-            }
-          },
-          "after": {
-            "nullable": true,
-            "example": null,
-            "description": "The fields after; null when the entry has no snapshot.",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AuditChangeResponseDto"
-            }
-          }
-        },
-        "required": [
-          "id",
-          "number",
-          "actor",
-          "action",
-          "entity",
-          "ip",
-          "at",
-          "before",
-          "after"
         ]
       }
     }
