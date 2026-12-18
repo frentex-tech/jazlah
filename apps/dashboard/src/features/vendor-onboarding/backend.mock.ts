@@ -107,7 +107,7 @@ export const mockMedia = {
   /** A confirmed public file's purpose and URL (mock storage), or null. */
   ready: (id: string) => {
     const m = state.media.get(id);
-    return m?.bytes ? { purpose: m.purpose, url: `/api/mock-storage?key=${id}` } : m ? { purpose: m.purpose, url: null } : null;
+    return m?.bytes ? { purpose: m.purpose, contentType: m.contentType, url: `/api/mock-storage?key=${id}` } : m ? { purpose: m.purpose, contentType: m.contentType, url: null } : null;
   },
 };
 
