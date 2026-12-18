@@ -1,78 +1,141 @@
+"use client";
 import { useEffect, useRef, useState } from "react";
-import { importLibrary, setOptions } from "@googlemaps/js-api-loader";
+import type { components } from "@jazlah/api-client";
 import type { Copy } from "@/content/customer";
+import { Link, RequiredMark } from "@/shared/ui";
 
+export type Point = components["schemas"]["GeoPointDto"];
+export type PickerView = { show: (point: Point) => void; destroy: () => void };
+export type Move = (point: Point) => void;
 const key = process.env.NEXT_PUBLIC_GOOGLE_MAPS_WEB_KEY;
+const center = { lat: 24.7136, lng: 46.6753 };
 let configured = false;
-export function MapPin({
+async function googleView(
+  node: HTMLElement,
+  move: Move,
+  apiKey: string,
+  signal: AbortSignal,
+): Promise<PickerView | undefined> {
+  const { importLibrary, setOptions } =
+    await import("@googlemaps/js-api-loader");
+  if (!configured) {
+    setOptions({ key: apiKey });
+    configured = true;
+  }
+  const [{ Map }, { Marker }] = await Promise.all([
+    importLibrary("maps"),
+    importLibrary("marker"),
+  ]);
+  if (signal.aborted) return;
+  const map = new Map(node, {
+    center,
+    zoom: 12,
+    streetViewControl: false,
+    mapTypeControl: false,
+  });
+  const marker = new Marker({ map, draggable: true });
+  const select = (e: google.maps.MapMouseEvent) => {
+    if (e.latLng) move({ latitude: e.latLng.lat(), longitude: e.latLng.lng() });
+  };
+  const events = [
+    map.addListener("click", select),
+    marker.addListener("dragend", select),
+  ];
+  return {
+    show: ({ latitude: lat, longitude: lng }) => {
+      map.panTo({ lat, lng });
+      marker.setPosition({ lat, lng });
+    },
+    destroy: () => {
+      events.forEach((e) => e.remove());
+      marker.setMap(null);
+    },
+  };
+}
+
+export function MapPicker({
   t,
-  lat,
-  lng,
+  point,
   move,
+  preview = false,
 }: {
   t: Copy;
-  lat: number;
-  lng: number;
-  move: (lat: number, lng: number) => void;
+  point?: Point;
+  move: Move;
+  preview?: boolean;
 }) {
   const host = useRef<HTMLDivElement>(null);
-  const [failed, setFailed] = useState(!key);
-  const [view, setView] = useState<{
-    map: google.maps.Map;
-    marker: google.maps.Marker;
-  }>();
+  const [view, setView] = useState<PickerView>();
+  const [provider, setProvider] = useState<
+    "google" | "osm" | "preview" | "failed"
+  >();
   useEffect(() => {
-    if (!key || !host.current) return;
     const node = host.current;
-    let live = true;
-    const listeners: google.maps.MapsEventListener[] = [];
-    if (!configured) {
-      setOptions({ key });
-      configured = true;
+    if (!node) return;
+    const controller = new AbortController();
+    let active: PickerView | undefined;
+    async function init(node: HTMLDivElement) {
+      if (key && !preview) {
+        try {
+          active = await googleView(node, move, key, controller.signal);
+          if (active) {
+            setProvider("google");
+            setView(active);
+            return;
+          }
+        } catch {
+          if (!controller.signal.aborted) node.replaceChildren();
+        }
+      }
+      if (controller.signal.aborted) return;
+      const { leafletView } = await import("./leafletView");
+      if (controller.signal.aborted) return;
+      active = leafletView(node, center, move, t, preview);
+      setProvider(preview ? "preview" : "osm");
+      setView(active);
     }
-    async function init() {
-      const [{ Map }, { Marker }] = await Promise.all([
-        importLibrary("maps"),
-        importLibrary("marker"),
-      ]);
-      if (!live) return;
-      const map = new Map(node, {
-        center: { lat: 24.7136, lng: 46.6753 },
-        zoom: 12,
-        streetViewControl: false,
-        mapTypeControl: false,
-      });
-      const marker = new Marker({ map, draggable: true });
-      const select = (event: google.maps.MapMouseEvent) => {
-        if (event.latLng) move(event.latLng.lat(), event.latLng.lng());
-      };
-      listeners.push(
-        map.addListener("click", select),
-        marker.addListener("dragend", select),
-      );
-      setView({ map, marker });
-    }
-    init().catch(() => {
-      if (live) setFailed(true);
+    init(node).catch(() => {
+      if (!controller.signal.aborted) setProvider("failed");
     });
     return () => {
-      live = false;
-      listeners.forEach((l) => l.remove());
+      controller.abort();
+      active?.destroy();
       node.replaceChildren();
     };
-  }, [move]);
+  }, [move, preview, t]);
   useEffect(() => {
-    if (view && Number.isFinite(lat) && Number.isFinite(lng)) {
-      view.map.panTo({ lat, lng });
-      view.marker.setPosition({ lat, lng });
-    }
-  }, [lat, lng, view]);
-  return failed ? (
-    <p className="rounded-md bg-sand p-s12">{t.fallback}</p>
-  ) : (
-    <>
-      <p>{t.pin}</p>
-      <div ref={host} className="h-s256 rounded-md bg-sand" />
-    </>
+    if (point) view?.show(point);
+  }, [point, view]);
+  return (
+    <div className="grid gap-s8">
+      <p className="font-medium">
+        {t.location}
+        <RequiredMark text={t.required} />
+      </p>
+      <p className="text-web-sm">
+        {provider === "failed" ? t.unavailable : t.pin}
+      </p>
+      <div
+        ref={host}
+        data-provider={provider}
+        role="group"
+        aria-label={t.location}
+        className={
+          provider === "failed"
+            ? "hidden"
+            : "relative isolate h-s256 overflow-hidden rounded-md bg-sand"
+        }
+      />
+      {provider === "osm" && (
+        <Link
+          className="text-web-sm text-brand underline"
+          href="https://www.openstreetmap.org/copyright"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {t.attribution}
+        </Link>
+      )}
+    </div>
   );
 }

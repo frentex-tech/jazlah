@@ -1,6 +1,6 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import type { components } from "@jazlah/api-client";
@@ -18,9 +18,9 @@ import {
   TextField,
   Textarea,
 } from "@/shared/ui";
-import { MapPin } from "./MapPin";
+import { MapPicker, type Point } from "./MapPicker";
 import { message } from "./session";
-import { digits } from "./navigation";
+
 type Address = components["schemas"]["CustomerAddressResponseDto"];
 const path = "/v1/customer/addresses";
 
@@ -157,10 +157,6 @@ export function Addresses({ lang }: { lang: Locale }) {
     </div>
   );
 }
-function number(value: string) {
-  const raw = digits(value.trim()).replace("٫", ".");
-  return /^-?\d+(\.\d+)?$/.test(raw) ? Number(raw) : NaN;
-}
 function AddressForm({
   address: a,
   t,
@@ -177,8 +173,6 @@ function AddressForm({
       request("/v1/public/coverage/cities", "get", { signal }),
   });
   const text = z.string().trim().max(100, t.invalid);
-  const coordinate = (max: number) =>
-    z.string().refine((v) => Math.abs(number(v)) <= max, t.invalid);
   const schema = z.object({
     label: z.string().trim().min(1, t.required).max(30, t.invalid),
     district: text.min(1, t.required),
@@ -186,18 +180,15 @@ function AddressForm({
     city: text,
     building: text,
     driverInstructions: z.string().trim().max(300, t.invalid),
-    latitude: coordinate(90),
-    longitude: coordinate(180),
   });
   const {
     register,
-    control,
-    setValue,
+
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
   } = useForm({
-    mode: "onChange",
+    mode: "onTouched",
     resolver: zodResolver(schema),
     defaultValues: {
       label: a?.label ?? "",
@@ -206,34 +197,31 @@ function AddressForm({
       street: a?.street ?? "",
       building: a?.building ?? "",
       driverInstructions: a?.driverInstructions ?? "",
-      latitude: String(a?.location.latitude ?? ""),
-      longitude: String(a?.location.longitude ?? ""),
     },
   });
-  const [lat, lng] = useWatch({ control, name: ["latitude", "longitude"] }).map(
-    number,
-  );
-  const move = useCallback(
-    (lat: number, lng: number) => {
-      setValue("latitude", String(lat), { shouldValidate: true });
-      setValue("longitude", String(lng), { shouldValidate: true });
-    },
-    [setValue],
-  );
+  const [selected, setSelected] = useState<Point | undefined>(a?.location);
   const [denied, setDenied] = useState(false);
+  const revision = useRef(0);
+  const move = useCallback((value: Point) => {
+    revision.current++;
+    setDenied(false);
+    setSelected(value);
+  }, []);
   function locate() {
+    const id = ++revision.current;
     if (!navigator.geolocation) return setDenied(true);
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
-        setDenied(false);
-        move(coords.latitude, coords.longitude);
+        if (id === revision.current)
+          move({ latitude: coords.latitude, longitude: coords.longitude });
       },
-      () => setDenied(true),
+      () => {
+        if (id === revision.current) setDenied(true);
+      },
       { timeout: 10000 },
     );
   }
-  const point =
-    Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? lat + "," + lng : "";
+  const point = selected ? selected.latitude + "," + selected.longitude : "";
   const [stable, setStable] = useState("");
   useEffect(() => {
     const timer = setTimeout(() => setStable(point), 350);
@@ -245,11 +233,15 @@ function AddressForm({
     queryFn: ({ signal }) =>
       request("/v1/public/coverage/check", "get", {
         signal,
-        query: new URLSearchParams({ lat: String(lat), lng: String(lng) }),
+        query: new URLSearchParams({
+          lat: String(selected?.latitude),
+          lng: String(selected?.longitude),
+        }),
       }),
   });
-  const submit = handleSubmit(async ({ latitude, longitude, ...fields }) => {
+  const submit = handleSubmit(async (fields) => {
     if (
+      !selected ||
       !coverage.data ||
       coverage.error ||
       point !== stable ||
@@ -258,7 +250,7 @@ function AddressForm({
       return;
     const body = {
       ...fields,
-      location: { latitude: number(latitude), longitude: number(longitude) },
+      location: selected,
     };
     try {
       if (a)
@@ -278,18 +270,18 @@ function AddressForm({
   const field = (
     name: keyof typeof schema.shape,
     placeholder: string,
-    hint = t.optional,
+    requiredText?: string,
   ) => ({
     ...register(name),
     label: t[name],
     placeholder,
-    hint,
+    requiredText,
     error: errors[name]?.message,
   });
   return (
     <form className="grid gap-s16" onSubmit={submit} noValidate>
       <h2 className="display text-web-2xl text-brand">{a ? t.edit : t.add}</h2>
-      <MapPin t={t} lat={lat} lng={lng} move={move} />
+      <MapPicker t={t} point={selected} move={move} />
       <Button
         className="rounded-md border border-brand text-brand"
         onClick={locate}
@@ -297,18 +289,6 @@ function AddressForm({
         {t.gps}
       </Button>
       {denied && <p role="alert">{t.denied}</p>}
-      <div className="grid grid-cols-2 gap-s12">
-        <TextField
-          {...field("latitude", "24.7136", t.required)}
-          inputMode="decimal"
-          dir="ltr"
-        />
-        <TextField
-          {...field("longitude", "46.6753", t.required)}
-          inputMode="decimal"
-          dir="ltr"
-        />
-      </div>
       {point && (
         <div role="status">
           {coverage.error ? (
@@ -336,7 +316,7 @@ function AddressForm({
       <TextField {...field("district", t.districtExample, t.required)} />
       <TextField {...field("street", t.streetExample)} />
       <TextField {...field("building", t.buildingExample)} />
-      <Textarea {...field("driverInstructions", t.notes)} />
+      <Textarea hint={t.optional} {...field("driverInstructions", t.notes)} />
       {errors.root && <p role="alert">{errors.root.message}</p>}
       <Button
         loading={isSubmitting}

@@ -29,6 +29,28 @@ test("Saudi numbers and localized destinations", () => {
 
 async function mockMap(page: Page) {
   await page.route("**/*.googleapis.com/**", (route) => route.abort());
+  // Intercept the tile loader before navigation. Exercise real Leaflet events offline.
+  await page.route("https://tile.openstreetmap.org/**", async (route) => {
+    const tile = await page.evaluate(() => {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 256;
+      const ctx = canvas.getContext("2d")!;
+      ctx.fillStyle = "linen";
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.fillStyle = "honeydew";
+      ctx.fillRect(4, 4, 56, 56);
+      for (const step of [0, 64, 128, 192, 256]) {
+        ctx.fillStyle = "white";
+        ctx.fillRect(0, step - 4, 256, 8);
+        ctx.fillRect(step - 4, 0, 8, 256);
+      }
+      return canvas.toDataURL().split(",")[1];
+    });
+    await route.fulfill({
+      contentType: "image/png",
+      body: Buffer.from(tile, "base64"),
+    });
+  });
   await page.addInitScript(() => {
     let host: HTMLElement;
     class MapView {
@@ -51,6 +73,7 @@ async function mockMap(page: Page) {
       }
     }
     class Pin {
+      setMap() {}
       setPosition() {
         host.textContent = "📍";
       }
@@ -222,14 +245,20 @@ for (const lang of ["ar", "en"] as const)
           await page.goto(base + "account/addresses/");
           await expect(page).toHaveURL(/login\/\?next=/);
           await expect(button(t.send)).toBeVisible();
+          await expect(page.locator("main [role=alert]")).toHaveCount(0);
           await shot("phone");
           await page.locator("main input").first().focus();
           await page.keyboard.press("Tab");
           await expect(button(t.send)).toBeFocused();
+          await expect(page.locator("main [role=alert]")).toHaveText(
+            t.required,
+          );
+          await shot("required");
           const input = page.locator("main input").first();
           await input.fill("05");
           await button(t.send).click();
           await expect(page.getByText(t.invalidPhone)).toBeVisible();
+          await input.focus();
           await shot("invalid");
           await input.fill("٠٥١٢٣٤٥٦٧٨");
           await button(t.send).click();
@@ -284,6 +313,10 @@ for (const lang of ["ar", "en"] as const)
           await shot("empty");
           await button(t.add).click();
           const map = page.locator("[data-map]");
+          await expect(page.locator("[data-provider=google]")).toBeVisible();
+          await expect(
+            page.locator("[name=latitude],[name=longitude]"),
+          ).toHaveCount(0);
           for (const [x, label, state] of [
             [40, t.inside, "inside"],
             [160, t.outside, "outside"],
@@ -324,10 +357,24 @@ for (const lang of ["ar", "en"] as const)
         if (flow === "fallback") {
           await page.goto(base + "account/addresses/?fallback");
           await button(t.add).click();
-          await expect(page.getByText(t.fallback)).toBeVisible();
+          const osm = page.locator("[data-provider=osm]");
+          await expect(osm).toBeVisible();
+          await expect(page.getByText(t.attribution)).toBeVisible();
+          await expect(
+            page.locator("[name=latitude],[name=longitude]"),
+          ).toHaveCount(0);
+          await expect(
+            osm.locator(".leaflet-tile-loaded").first(),
+          ).toBeVisible();
+          await osm.click({ position: { x: 125, y: 130 } });
+          await expect(
+            page.getByText(t.outside, { exact: true }),
+          ).toBeVisible();
+          await expect(osm.locator(".leaflet-marker-icon")).toBeVisible();
           await shot("fallback");
           await page.evaluate(() =>
             Object.defineProperty(navigator, "geolocation", {
+              configurable: true,
               value: {
                 getCurrentPosition: (_: unknown, deny: () => void) => deny(),
               },
@@ -336,8 +383,20 @@ for (const lang of ["ar", "en"] as const)
           await button(t.gps).click();
           await expect(page.getByText(t.denied)).toBeVisible();
           await shot("denied");
-          await page.locator('[name="latitude"]').fill("٢٤");
-          await page.locator('[name="longitude"]').fill("٤٦");
+          await page.evaluate(() =>
+            Object.defineProperty(navigator, "geolocation", {
+              configurable: true,
+              value: {
+                getCurrentPosition: (success: (p: unknown) => void) =>
+                  success({ coords: { latitude: 24, longitude: 46 } }),
+              },
+            }),
+          );
+          await button(t.gps).click();
+          await expect(page.getByText(t.inside, { exact: true })).toBeVisible();
+          await button(t.save).click();
+          await expect(page.locator("main [role=alert]")).toHaveCount(2);
+          await shot("address-required");
           await page.locator('[name="label"]').fill(t.home);
           await page.locator('[name="district"]').fill(t.districtExample);
           await button(t.save).click();
