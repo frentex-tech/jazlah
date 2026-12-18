@@ -155,6 +155,26 @@ export class UsersService {
   }
 
   /**
+   * Customers who signed up in [from, to): users created then, not deleted, never
+   * granted staff access (ADM-API-2 KPIs).
+   * ASSUMPTION: a customer is a user with no `user_access` row, so a vendor or admin who
+   * also orders is not counted; the auth module owns which audiences a user signed in to.
+   */
+  async countCustomersCreated(from: Date, to: Date): Promise<number> {
+    try {
+      return await this.db.client.user.count({
+        where: {
+          createdAt: { gte: from, lt: to },
+          deletedAt: null,
+          access: { none: {} },
+        },
+      });
+    } catch (error) {
+      mapPrismaError(error);
+    }
+  }
+
+  /**
    * Makes the account a tombstone: removes the phone, which frees it for a new user, and
    * records when. False when the user does not exist or was already deleted. Database
    * only, inside the caller's transaction, after lockForWrite: the other personal data

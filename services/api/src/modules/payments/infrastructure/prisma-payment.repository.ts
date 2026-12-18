@@ -147,6 +147,16 @@ export class PrismaPaymentRepository implements PaymentRepository {
     );
   }
 
+  async sumCompletedRefunds(from: Date, to: Date): Promise<number> {
+    const result = await this.query(() =>
+      this.db.client.refund.aggregate({
+        where: { status: 'refunded', updatedAt: { gte: from, lt: to } },
+        _sum: { amountHalalas: true },
+      }),
+    );
+    return Number(result._sum.amountHalalas ?? 0n);
+  }
+
   private async query<T>(run: () => Promise<T>): Promise<T> {
     try {
       return await run();

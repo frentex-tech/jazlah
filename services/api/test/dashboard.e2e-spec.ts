@@ -160,12 +160,12 @@ describe('Dashboard overview (e2e)', () => {
     totalHalalas: number,
     fulfilmentDate: string,
     moves: string[] = [],
-  ): Promise<void> {
+  ): Promise<string> {
     counter += 1;
     const at = typeof placed === 'number' ? new Date(placed) : riyadh(placed);
     const productId = randomUUID();
     const sizeId = randomUUID();
-    await prisma.order.create({
+    const order = await prisma.order.create({
       data: {
         number: `JZ-E2E-${tag}-D${counter}`,
         userId: customer.userId,
@@ -231,6 +231,7 @@ describe('Dashboard overview (e2e)', () => {
         },
       },
     });
+    return order.id;
   }
 
   const get = (path: string, user: TestUser | null, query = {}) => {
@@ -359,5 +360,138 @@ describe('Dashboard overview (e2e)', () => {
       null,
     ).expect(401);
     expect(codeOf(anonymousVendor.body)).toBe('UNAUTHORIZED');
+  });
+  describe('KPIs over a range (ADM-API-2)', () => {
+    let paidOrderId: string;
+    let paymentId: string;
+
+    beforeAll(async () => {
+      // One order paid online on the 5th (before the 7-day overview window), refunded
+      // 150.00 on the 6th.
+      paidOrderId = await save(
+        vendorB,
+        'delivered',
+        '2025-03-05T09:00',
+        60_000,
+        '2025-03-06',
+      );
+      await prisma.order.update({
+        where: { id: paidOrderId },
+        data: { paymentMethod: 'mada' },
+      });
+      const payment = await prisma.payment.create({
+        data: {
+          orderId: paidOrderId,
+          provider: 'fake',
+          method: 'mada',
+          amountHalalas: 60_000n,
+          status: 'refunded',
+          idempotencyKey: `kpis-${tag}`,
+        },
+      });
+      paymentId = payment.id;
+      await prisma.refund.create({
+        data: {
+          paymentId,
+          amountHalalas: 15_000n,
+          status: 'refunded',
+          reason: 'e2e',
+          updatedAt: riyadh('2025-03-06T10:00'),
+        },
+      });
+      // The customer signed up in March; the store owner too, but staff are not customers.
+      await prisma.user.update({
+        where: { id: customer.userId },
+        data: { createdAt: riyadh('2025-03-03T10:00') },
+      });
+      await prisma.user.update({
+        where: { id: ownerA.userId },
+        data: { createdAt: riyadh('2025-03-04T10:00') },
+      });
+    });
+
+    afterAll(async () => {
+      await prisma.refund.deleteMany({ where: { paymentId } });
+      await prisma.payment.deleteMany({ where: { id: paymentId } });
+    });
+
+    it('matches the figures worked out by hand for 1 to 12 March', async () => {
+      const res = await get('/v1/admin/dashboard/kpis', admin, {
+        from: '2025-03-01',
+        to: '2025-03-12',
+      }).expect(200);
+      const body = res.body as {
+        topProducts: { netSalesHalalas: number; quantity: number }[];
+      } & Record<string, unknown>;
+      // Counted: A 10,000 + 20,000 + 5,000 + 10,000 + 30,000 + 40,000 + 99,000 and
+      // B 100,000 + 60,000; the cancelled and the unpaid ones are not.
+      expect({ ...body, topProducts: undefined }).toEqual({
+        from: '2025-03-01',
+        to: '2025-03-12',
+        ordersCount: 9,
+        grossSalesHalalas: 374_000,
+        refundsHalalas: 15_000,
+        netSalesHalalas: 359_000,
+        // 359,000 / 9 = 39,888.9, rounded down.
+        averageOrderValueHalalas: 39_888,
+        newCustomers: 1,
+        codOrdersCount: 8,
+        codSalesHalalas: 314_000,
+        topProducts: undefined,
+      });
+      expect(
+        body.topProducts.map((product) => product.netSalesHalalas),
+      ).toEqual([
+        100_000, 99_000, 60_000, 40_000, 30_000, 20_000, 10_000, 10_000, 5_000,
+      ]);
+      expect(body.topProducts[0]).toMatchObject({
+        quantity: 1,
+        name: { ar: 'نعيمي', en: 'Naimi' },
+      });
+    });
+
+    it('counts a one-day range from Riyadh midnight to midnight', async () => {
+      const res = await get('/v1/admin/dashboard/kpis', admin, {
+        from: '2025-03-11',
+        to: '2025-03-11',
+      }).expect(200);
+      // Only the order placed at the last instant of the 11th.
+      expect(res.body).toMatchObject({
+        ordersCount: 1,
+        grossSalesHalalas: 10_000,
+        refundsHalalas: 0,
+        averageOrderValueHalalas: 10_000,
+        newCustomers: 0,
+      });
+    });
+
+    it('refuses a range longer than 366 days or ending before it starts', async () => {
+      const long = await get('/v1/admin/dashboard/kpis', admin, {
+        from: '2025-01-01',
+        to: '2026-01-03',
+      }).expect(400);
+      expect(long.body).toMatchObject({
+        code: 'VALIDATION_FAILED',
+        details: [{ field: 'to', constraints: ['maxRange'] }],
+      });
+      const backwards = await get('/v1/admin/dashboard/kpis', admin, {
+        from: '2025-03-12',
+        to: '2025-03-11',
+      }).expect(400);
+      expect(backwards.body).toMatchObject({
+        details: [{ field: 'to', constraints: ['minRange'] }],
+      });
+    });
+
+    it('is the admin’s only', async () => {
+      const query = { from: '2025-03-01', to: '2025-03-12' };
+      await get('/v1/admin/dashboard/kpis', null, query).expect(401);
+      const vendor = await get(
+        '/v1/admin/dashboard/kpis',
+        ownerA,
+        query,
+      ).expect(403);
+      expect(codeOf(vendor.body)).toBe('FORBIDDEN');
+    });
   });
 });
