@@ -6,13 +6,16 @@ import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/config/site_links.dart';
+import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/addresses/presentation/address_providers.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
+import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jazlah/features/checkout/domain/order.dart';
 import 'package:jazlah/features/orders/presentation/orders_providers.dart';
 import 'package:jazlah/features/profile/domain/customer_profile.dart';
 import 'package:jazlah/features/profile/presentation/profile_providers.dart';
+import 'package:jazlah/features/wallet/presentation/wallet_providers.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 
 /// حسابي / Account (Figma 227-44073, English 352-38532). A guest sees a sign-in panel instead.
@@ -100,6 +103,16 @@ class _AccountBody extends ConsumerWidget {
           items: [
             _MenuItem(icon: JIcons.receipt, label: l10n.menuOrders, onTap: () => context.go(Routes.orders)),
             _MenuItem(icon: JIcons.mapPin, label: l10n.menuAddresses, onTap: () => context.go(Routes.addresses)),
+            if (ref.watch(featureOnProvider(Feature.wallet)))
+              _MenuItem(
+                icon: JIcons.wallet,
+                label: l10n.menuWallet,
+                trailing: switch (ref.watch(walletBalanceProvider).value) {
+                  final b? => l10n.productPrice(formatHalalas(b)),
+                  null => null,
+                },
+                onTap: () => context.push(Routes.wallet),
+              ),
           ],
         ),
         const SizedBox(height: JSpace.s16),

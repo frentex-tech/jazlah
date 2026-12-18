@@ -3907,6 +3907,102 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تحديثات طلباتك وعروضك ستظهر هنا بعد تسجيل الدخول.'**
   String get notificationsSignInBody;
+
+  /// No description provided for @walletTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'محفظتي'**
+  String get walletTitle;
+
+  /// No description provided for @menuWallet.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحفظة'**
+  String get menuWallet;
+
+  /// No description provided for @walletBalance.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد المتاح'**
+  String get walletBalance;
+
+  /// No description provided for @walletBalanceHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُستخدم رصيدك عند الدفع في طلبك القادم.'**
+  String get walletBalanceHint;
+
+  /// No description provided for @walletHistory.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل الحركات'**
+  String get walletHistory;
+
+  /// No description provided for @walletKindAdminCredit.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة من جزلة'**
+  String get walletKindAdminCredit;
+
+  /// No description provided for @walletKindAdminDebit.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم من جزلة'**
+  String get walletKindAdminDebit;
+
+  /// No description provided for @walletKindOrderPayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفع طلب'**
+  String get walletKindOrderPayment;
+
+  /// No description provided for @walletKindPaymentRestored.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرجاع دفعة لم تكتمل'**
+  String get walletKindPaymentRestored;
+
+  /// No description provided for @walletKindOrderRefund.
+  ///
+  /// In ar, this message translates to:
+  /// **'استرداد طلب'**
+  String get walletKindOrderRefund;
+
+  /// No description provided for @walletKindOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'حركة'**
+  String get walletKindOther;
+
+  /// No description provided for @walletViewOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الطلب'**
+  String get walletViewOrder;
+
+  /// No description provided for @walletEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد حركات بعد'**
+  String get walletEmpty;
+
+  /// No description provided for @walletEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستظهر هنا المبالغ المستردة والتعويضات وما تدفعه من المحفظة.'**
+  String get walletEmptyBody;
+
+  /// No description provided for @walletError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل المحفظة'**
+  String get walletError;
+
+  /// No description provided for @walletMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض المزيد'**
+  String get walletMore;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

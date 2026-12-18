@@ -642,5 +642,21 @@
   "cartClearBody": "All items will be removed from your cart.",
   "cartClearConfirm": "Empty",
   "notificationsSignInTitle": "Sign in to view your notifications",
-  "notificationsSignInBody": "Your order updates and alerts will appear here once you sign in."
+  "notificationsSignInBody": "Your order updates and alerts will appear here once you sign in.",
+  "walletTitle": "My wallet",
+  "menuWallet": "Wallet",
+  "walletBalance": "Available balance",
+  "walletBalanceHint": "Your balance is used at checkout on your next order.",
+  "walletHistory": "History",
+  "walletKindAdminCredit": "Credit from Jazlah",
+  "walletKindAdminDebit": "Debit by Jazlah",
+  "walletKindOrderPayment": "Order payment",
+  "walletKindPaymentRestored": "Unfinished payment returned",
+  "walletKindOrderRefund": "Order refund",
+  "walletKindOther": "Movement",
+  "walletViewOrder": "View order",
+  "walletEmpty": "No movements yet",
+  "walletEmptyBody": "Refunds, credits and wallet payments will show here.",
+  "walletError": "Couldn't load your wallet",
+  "walletMore": "Show more"
 }
