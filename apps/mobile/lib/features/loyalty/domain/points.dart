@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 // Loyalty points (LOY-API-1 #497): `PointsResponseDto` and `PointsTransactionResponseDto`. Rates and bonuses
 // all come from the API; the app fixes none of them.
 
-/// The customer's level and what is left to the next (coming on GET /v1/customer/points; hidden while absent).
+/// The customer's level and what is left to the next; [next] is null at the top level.
 @immutable
 class PointsTier {
   const PointsTier({required this.current, required this.pointsToNext, this.next});

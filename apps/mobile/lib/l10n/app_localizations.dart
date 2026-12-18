@@ -5203,6 +5203,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'رصيدك {count} نقطة'**
   String reviewPointsBalance(int count);
+
+  /// No description provided for @charityDistributedIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'وُزّعت في {area}'**
+  String charityDistributedIn(String area);
+
+  /// No description provided for @charityFamiliesServed.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{استفادت أسرة واحدة} =2{استفادت أسرتان} few{استفادت {count} أسر} other{استفادت {count} أسرة}}'**
+  String charityFamiliesServed(int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

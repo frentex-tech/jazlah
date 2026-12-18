@@ -2899,4 +2899,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String reviewPointsBalance(int count) {
     return 'رصيدك $count نقطة';
   }
+
+  @override
+  String charityDistributedIn(String area) {
+    return 'وُزّعت في $area';
+  }
+
+  @override
+  String charityFamiliesServed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'استفادت $count أسرة',
+      few: 'استفادت $count أسر',
+      two: 'استفادت أسرتان',
+      one: 'استفادت أسرة واحدة',
+    );
+    return '$_temp0';
+  }
 }

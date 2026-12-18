@@ -47,7 +47,6 @@ class ApiNotificationsRepository implements NotificationsRepository {
   });
 }
 
-// shortcut: the generated route enum only knows `order`; map `charity` once JAZ-API-2's contract is regenerated.
 AppNotification notificationFrom(NotificationResponseDto n) => AppNotification(
   id: n.id,
   titleAr: n.titleAr,
@@ -56,6 +55,7 @@ AppNotification notificationFrom(NotificationResponseDto n) => AppNotification(
   bodyEn: n.bodyEn,
   route: switch (n.data.route) {
     NotificationDataDtoRouteEnum.order => 'order',
+    NotificationDataDtoRouteEnum.charity => 'charity',
     _ => null,
   },
   targetId: n.data.id,
