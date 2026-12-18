@@ -48,5 +48,6 @@ function toSettings(row: LoyaltySettings): LoyaltySettings {
     storyPublishedPoints: row.storyPublishedPoints,
     ratingPoints: row.ratingPoints,
     referralPoints: row.referralPoints,
+    charityContributionPoints: row.charityContributionPoints,
   };
 }

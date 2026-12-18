@@ -4,7 +4,7 @@
 import { apiCall as call, apiClient, apiHeaders as headers } from '@/api/client';
 import type { ApiResult } from '@/lib/auth/panel-session';
 import { mockBackends } from '@/lib/mock-backends';
-import type { ContributionPage, NewSacrifice, Report, Sacrifice, SacrificePage, SacrificeStatus } from './types';
+import type { CharitySettings, ContributionPage, NewSacrifice, Report, Sacrifice, SacrificePage, SacrificeStatus } from './types';
 
 export interface CharityBackend {
   /** Newest first; `full` is the queue to execute. */
@@ -16,6 +16,9 @@ export interface CharityBackend {
   execute(token: string, lang: string, id: string, proofMediaIds: string[]): Promise<ApiResult<Sacrifice>>;
   contributions(token: string, lang: string, id: string, cursor?: string): Promise<ApiResult<ContributionPage>>;
   report(token: string, lang: string, period: { from: string; to: string }): Promise<ApiResult<Report>>;
+  /** The next batch's rules; applies to the next batch, audited. */
+  settings(token: string, lang: string): Promise<ApiResult<CharitySettings>>;
+  updateSettings(token: string, lang: string, body: CharitySettings): Promise<ApiResult<CharitySettings>>;
 }
 
 function apiBackend(): CharityBackend {
@@ -29,6 +32,8 @@ function apiBackend(): CharityBackend {
     contributions: (token, lang, id, cursor) =>
       call(api.GET('/v1/admin/charity/sacrifices/{id}/contributions', { params: { path: { id }, query: { limit: 50, ...(cursor && { cursor }) } }, headers: headers(token, lang) })),
     report: (token, lang, query) => call(api.GET('/v1/admin/charity/report', { params: { query }, headers: headers(token, lang) })),
+    settings: (token, lang) => call(api.GET('/v1/admin/charity/settings', { headers: headers(token, lang) })),
+    updateSettings: (token, lang, body) => call(api.PUT('/v1/admin/charity/settings', { body, headers: headers(token, lang) })),
   };
 }
 

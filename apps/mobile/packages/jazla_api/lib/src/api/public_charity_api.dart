@@ -20,7 +20,7 @@ class PublicCharityApi {
   const PublicCharityApi(this._dio);
 
   /// A charity sacrifice
-  /// Customer app: one sacrifice with its shares left and, once executed, its proof. NOT_FOUND for an unknown id. Refused with FEATURE_DISABLED while the &#x60;charity&#x60; flag is off. Until CHR-API-1 lands: NOT_IMPLEMENTED.
+  /// Customer app: one sacrifice with its shares left and, once executed, its proof. NOT_FOUND for an unknown id. Refused with FEATURE_DISABLED while the &#x60;charity&#x60; flag is off.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -91,7 +91,7 @@ _responseData = rawData == null ? null : deserialize<CharitySacrificeResponseDto
   }
 
   /// Charity sacrifices
-  /// Customer app, «سهم الخير» and «اختيار السهم»: &#x60;status&#x3D;open&#x60; is what can be bought now, with the shares left. Refused with FEATURE_DISABLED while the &#x60;charity&#x60; flag is off. Until CHR-API-1 lands: NOT_IMPLEMENTED.
+  /// Customer app, «سهم الخير» and «اختيار السهم»: &#x60;status&#x3D;open&#x60; is what can be bought now, with the shares left. Refused with FEATURE_DISABLED while the &#x60;charity&#x60; flag is off.
   ///
   /// Parameters:
   /// * [cursor] - The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.

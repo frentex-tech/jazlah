@@ -202,6 +202,24 @@ void main() {
     });
   });
 
+  test('redeemable: the balance, capped at the share of the items, and nothing under the minimum', () {
+    PointsSummary p(int balance, {int perPoint = 1}) => PointsSummary(
+      balance: balance,
+      valueHalalas: 0,
+      expiringPoints: 0,
+      pointsPerRiyal: 1,
+      bonuses: const {},
+      halalasPerPoint: perPoint,
+      minimumRedeemPoints: 500,
+      maxRedeemPercent: 50,
+    );
+    expect(p(4000).redeemable(10800), 4000);
+    expect(p(9000).redeemable(10800), 5400);
+    expect(p(9000, perPoint: 10).redeemable(10800), 540);
+    expect(p(400).redeemable(10800), isNull);
+    expect(p(9000).redeemable(800), isNull, reason: 'the share of a small order is under the minimum');
+  });
+
   group('account menu', () {
     const profile = CustomerProfile(
       phone: '+966512345678',

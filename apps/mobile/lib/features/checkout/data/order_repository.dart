@@ -23,9 +23,15 @@ abstract interface class OrderRepository {
   /// `POST /v1/customer/orders` with the header `Idempotency-Key: [idempotencyKey]`: the caller's cart (with its
   /// fulfilment) becomes an order and the server clears the cart. The same key answers the same order.
   /// [walletAmount] halalas are paid from the wallet (the tender plan); [paymentMethod] pays the rest.
+  /// [pointsToRedeem] loyalty points come off the items after the coupon (LOY-API-1).
   /// Throws ORDERING_PAUSED, DAY_FULL, ADDRESS_NOT_COVERED, FULFILMENT_NOT_SUPPORTED, PRICE_CHANGED, a COUPON_*
-  /// code or one of [OrderError].
-  Future<PlacedOrder> place({required String idempotencyKey, required String paymentMethod, int walletAmount = 0});
+  /// code, POINTS_REDEMPTION_OUT_OF_RANGE, POINTS_INSUFFICIENT or one of [OrderError].
+  Future<PlacedOrder> place({
+    required String idempotencyKey,
+    required String paymentMethod,
+    int walletAmount = 0,
+    int pointsToRedeem = 0,
+  });
 }
 
 /// A random UUID v4: one per checkout attempt.
@@ -87,8 +93,9 @@ class MockOrderRepository implements OrderRepository, OrdersRepository, OrderRea
     required String idempotencyKey,
     required String paymentMethod,
     int walletAmount = 0,
+    int pointsToRedeem = 0,
   }) async {
-    final placing = _byKey[idempotencyKey] ??= _place(paymentMethod, walletAmount);
+    final placing = _byKey[idempotencyKey] ??= _place(paymentMethod, walletAmount, pointsToRedeem);
     try {
       return await placing;
     } on Object {
@@ -98,7 +105,7 @@ class MockOrderRepository implements OrderRepository, OrdersRepository, OrderRea
     }
   }
 
-  Future<PlacedOrder> _place(String paymentMethod, int walletAmount) async {
+  Future<PlacedOrder> _place(String paymentMethod, int walletAmount, int pointsToRedeem) async {
     if (delay > Duration.zero) await Future<void>.delayed(delay);
     if (checkout.paused) throw const ApiError(code: FulfilmentError.orderingPaused);
     if (changePriceNext) {
@@ -128,9 +135,14 @@ class MockOrderRepository implements OrderRepository, OrdersRepository, OrderRea
       throw dayRefusal(day);
     }
 
+    // The mock's points are worth a halala each, at most half the items after the coupon (the API's defaults).
+    if (pointsToRedeem < 0 || pointsToRedeem > (c.subtotal - c.discount) ~/ 2) {
+      throw const ApiError(code: OrderError.pointsOutOfRange);
+    }
+    final total = c.total - pointsToRedeem;
     final walletOnly = paymentMethod == PaymentMethodCode.wallet;
-    final fromWallet = walletOnly ? c.total : walletAmount;
-    if (fromWallet < 0 || (!walletOnly && fromWallet >= c.total)) throw const ApiError(code: 'VALIDATION_FAILED');
+    final fromWallet = walletOnly ? total : walletAmount;
+    if (fromWallet < 0 || (!walletOnly && fromWallet >= total)) throw const ApiError(code: 'VALIDATION_FAILED');
     if (fromWallet > wallet.balance) {
       throw const ApiError(code: OrderError.walletInsufficient);
     }
@@ -154,8 +166,9 @@ class MockOrderRepository implements OrderRepository, OrdersRepository, OrderRea
       window: day.window,
       subtotal: c.subtotal,
       discount: c.discount,
+      pointsDiscount: pointsToRedeem,
       deliveryFee: c.deliveryFee,
-      total: c.total,
+      total: total,
       vatAmount: c.vatIncluded,
       paymentMethod: paymentMethod,
       couponCode: c.couponCode,

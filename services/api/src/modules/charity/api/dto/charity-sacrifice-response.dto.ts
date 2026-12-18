@@ -52,6 +52,14 @@ export class CharitySacrificeResponseDto {
 
   @ApiProperty({
     type: 'integer',
+    example: 7,
+    description:
+      'The most shares one contribution may buy now (an admin setting); the app caps its picker at the smaller of this and `remainingShares`.',
+  })
+  maxSharesPerContribution!: number;
+
+  @ApiProperty({
+    type: 'integer',
     example: 120_000,
     description: 'The price of one share, in halalas, VAT included.',
   })

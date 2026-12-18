@@ -8,6 +8,7 @@ import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/core/errors/error_text.dart';
+import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/addresses/domain/address.dart';
 import 'package:jazlah/features/addresses/presentation/address_providers.dart';
@@ -20,6 +21,7 @@ import 'package:jazlah/features/checkout/domain/fulfilment.dart';
 import 'package:jazlah/features/checkout/domain/order.dart';
 import 'package:jazlah/features/checkout/presentation/checkout_providers.dart';
 import 'package:jazlah/features/checkout/presentation/checkout_screen.dart';
+import 'package:jazlah/features/loyalty/presentation/loyalty_providers.dart';
 import 'package:jazlah/features/payment/domain/payment_method.dart';
 import 'package:jazlah/features/payment/presentation/payment_providers.dart';
 import 'package:jazlah/features/payment/presentation/payment_widgets.dart';
@@ -72,7 +74,17 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
   bool _methodLocked = false;
   int? _lockedWallet;
 
-  Future<void> _place(PaymentMethodOption method, List<PaymentMethodOption> options, int walletAmount) async {
+  /// Redeem loyalty points (the `loyalty` flag): the most this order may take. Pinned like the wallet part when a
+  /// failure may have created the order.
+  bool _usePoints = false;
+  int? _lockedPoints;
+
+  Future<void> _place(
+    PaymentMethodOption method,
+    List<PaymentMethodOption> options,
+    int walletAmount,
+    int pointsToRedeem,
+  ) async {
     if (_placing) return;
     setState(() => _placing = true);
     // Kept across the await: the cart must be re-read even if the screen is gone by then.
@@ -80,7 +92,12 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
     try {
       final placed = await ref
           .read(orderRepositoryProvider)
-          .place(idempotencyKey: _key, paymentMethod: method.method, walletAmount: walletAmount);
+          .place(
+            idempotencyKey: _key,
+            paymentMethod: method.method,
+            walletAmount: walletAmount,
+            pointsToRedeem: pointsToRedeem,
+          );
       container.invalidate(cartProvider); // the server cleared the cart (and the badge)
       if (!mounted) return;
       // Unpaid (a page to open, or a session that failed to open): the payment step, never the placed screen.
@@ -96,17 +113,23 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
       final exit = reviewExit(code);
       // Definite refusals that the methods answer: the balance changed, or the method cannot pay this order.
       final wallet = code == OrderError.walletInsufficient || code == PaymentError.methodNotAvailable;
+      // The balance or the rules changed meanwhile: the points are re-read and the customer chooses again.
+      final points = code == OrderError.pointsOutOfRange || code == OrderError.pointsInsufficient;
       setState(() {
         _placing = false;
         if (wallet) {
           _useWallet = false;
+        } else if (points) {
+          _usePoints = false;
         } else if (exit == null) {
           _methodLocked = true;
           _method = method.method; // pinned, so a later refetch can't change what the retry sends
           _lockedWallet = walletAmount;
+          _lockedPoints = pointsToRedeem;
         }
       });
       if (wallet) ref.invalidate(paymentMethodsProvider(null));
+      if (points) ref.invalidate(pointsProvider);
       // The name is missing: the name step, then the customer places again (a refusal keeps nothing).
       if (code == OrderError.profileIncomplete) {
         unawaited(context.push(Routes.editProfile));
@@ -132,7 +155,14 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
     final c = cart.value;
     final options = methods.value?.options ?? const <PaymentMethodOption>[];
     final tender = methods.value?.tender;
-    final useWallet = _useWallet && tender != null;
+    // Read only with the flag: build 4 asks nothing more.
+    final points = ref.watch(featureOnProvider(Feature.loyalty)) ? ref.watch(pointsProvider).value : null;
+    final redeemable = c == null ? null : points?.redeemable(c.subtotal - c.discount);
+    final usedPoints = _lockedPoints ?? (_usePoints ? redeemable ?? 0 : 0);
+    final pointsDiscount = usedPoints * (points?.halalasPerPoint ?? 0);
+    final total = c == null ? null : c.total - pointsDiscount;
+    // The tender plan is the cart's: once points bring the total to the wallet part, the wallet pays it all instead.
+    final useWallet = _useWallet && tender != null && total != null && tender.walletAmount < total;
     final chosen = chosenMethod(
       useWallet ? options.where((m) => m.method != PaymentMethodCode.wallet).toList() : options,
       _method,
@@ -160,7 +190,29 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
           else ...[
             _Summary(cart: c),
             const SizedBox(height: JSpace.s8),
-            CartTotals(cart: c),
+            CartTotals(cart: c, pointsDiscount: pointsDiscount),
+          ],
+          if (points != null && (redeemable != null || usedPoints > 0)) ...[
+            const SizedBox(height: JSpace.s8),
+            CartCard(
+              gap: JSpace.s4,
+              children: [
+                AbsorbPointer(
+                  absorbing: _placing || _methodLocked,
+                  child: JSwitch(
+                    checked: usedPoints > 0,
+                    label: l10n.reviewUsePoints(
+                      usedPoints > 0 ? usedPoints : redeemable!,
+                      l10n.productPrice(
+                        formatHalalas((usedPoints > 0 ? usedPoints : redeemable!) * points.halalasPerPoint),
+                      ),
+                    ),
+                    onChanged: (on) => setState(() => _usePoints = on),
+                  ),
+                ),
+                Text(l10n.reviewPointsBalance(points.balance), style: JText.caption.copyWith(color: JColors.ink2)),
+              ],
+            ),
           ],
           const SizedBox(height: JSpace.s8),
           PaymentMethodsCard(
@@ -171,7 +223,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
             onRetry: () => ref.invalidate(paymentMethodsProvider(null)),
             useWallet: useWallet,
             onUseWallet: (on) => setState(() => _useWallet = on),
-            remaining: c == null || tender == null ? null : c.total - tender.walletAmount,
+            remaining: total == null || tender == null ? null : total - tender.walletAmount,
           ),
           const SizedBox(height: JSpace.s8),
           Text(l10n.reviewTerms, style: JText.bodyM.copyWith(color: JColors.ink2)),
@@ -188,7 +240,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
           expand: true,
           loading: _placing,
           onPressed: ready
-              ? () => _place(chosen, options, _lockedWallet ?? (useWallet ? tender.walletAmount : 0))
+              ? () => _place(chosen, options, _lockedWallet ?? (useWallet ? tender.walletAmount : 0), usedPoints)
               : null,
         ),
         onBack: _placing ? null : () => popOrHome(context),

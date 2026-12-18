@@ -26,7 +26,7 @@ class AdminCharityApi {
   const AdminCharityApi(this._dio);
 
   /// Open a batch
-  /// Admin dashboard, «دفعات سهم الخير»: opens a sacrifice by hand (another may be open at the same time). Audited. Until CHR-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, «دفعات سهم الخير»: opens a sacrifice by hand (another may be open at the same time). Audited.
   ///
   /// Parameters:
   /// * [createCharitySacrificeDto] 
@@ -121,7 +121,7 @@ _responseData = rawData == null ? null : deserialize<CharitySacrificeResponseDto
   }
 
   /// Mark a batch executed, with proof
-  /// Admin dashboard, «رفع توثيق الدفعة»: records the slaughter with its photos and videos and notifies every contributor (push and inbox, FR-CHR-02). Only a &#x60;full&#x60; sacrifice: CHARITY_SACRIFICE_NOT_FULL otherwise. Audited. NOT_FOUND for an unknown id. Until CHR-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, «رفع توثيق الدفعة»: records the slaughter with its photos and videos and notifies every contributor (push and inbox, FR-CHR-02). Only a &#x60;full&#x60; sacrifice: CHARITY_SACRIFICE_NOT_FULL otherwise. Audited. NOT_FOUND for an unknown id. Until execution lands: NOT_IMPLEMENTED.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -218,7 +218,7 @@ _responseData = rawData == null ? null : deserialize<CharitySacrificeResponseDto
   }
 
   /// Sahm Al-Khair report
-  /// Admin dashboard, «دفعات سهم الخير» totals (FR-CHR-03): contributions and executions in a period. Until CHR-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, «دفعات سهم الخير» totals (FR-CHR-03): contributions and executions in a period.
   ///
   /// Parameters:
   /// * [from] - The first day (Asia/Riyadh), YYYY-MM-DD.
@@ -303,7 +303,7 @@ _responseData = rawData == null ? null : deserialize<CharityReportResponseDto, C
   }
 
   /// Sahm Al-Khair rules
-  /// Admin dashboard, Sahm Al-Khair settings (FR-ADM-13). Until CHR-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, Sahm Al-Khair settings (FR-ADM-13).
   ///
   /// Parameters:
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -378,7 +378,7 @@ _responseData = rawData == null ? null : deserialize<CharitySettingsResponseDto,
   }
 
   /// A batch’s contributions
-  /// Admin dashboard, batch detail: who bought which shares, with their intentions, newest first. NOT_FOUND for an unknown id. Until CHR-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, batch detail: who bought which shares, with their intentions, newest first. NOT_FOUND for an unknown id.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -465,7 +465,7 @@ _responseData = rawData == null ? null : deserialize<AdminCharityContributionPag
   }
 
   /// Sahm Al-Khair batches
-  /// Admin dashboard, «دفعات سهم الخير»: newest first; &#x60;status&#x3D;full&#x60; is the queue to execute. Until CHR-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, «دفعات سهم الخير»: newest first; &#x60;status&#x3D;full&#x60; is the queue to execute.
   ///
   /// Parameters:
   /// * [cursor] - The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.
@@ -553,7 +553,7 @@ _responseData = rawData == null ? null : deserialize<CharitySacrificePageRespons
   }
 
   /// Change the Sahm Al-Khair rules
-  /// Admin dashboard, Sahm Al-Khair settings. Applies to the next batch; recorded in the audit log. Until CHR-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, Sahm Al-Khair settings. Applies to the next batch; recorded in the audit log.
   ///
   /// Parameters:
   /// * [updateCharitySettingsDto] 

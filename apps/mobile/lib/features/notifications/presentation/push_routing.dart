@@ -10,14 +10,18 @@ final pushRoutingProvider = Provider<void>((ref) {
   final subscription = ref.watch(pushTapsProvider).listen((data) {
     final session = ref.read(sessionProvider);
     if (session != SessionStatus.unknown && session != SessionStatus.signedIn) return;
-    final location = _pushOrderLocation(data);
+    final location = notificationLocation(data['route'], data['id']);
     if (location != null) router.go(location);
   });
   ref.onDispose(() => unawaited(subscription.cancel()));
 });
 
-String? _pushOrderLocation(Map<String, dynamic> data) {
-  final id = data['id'];
-  if (data['route'] != 'order' || id is! String || id.trim().isEmpty || id == '.' || id == '..') return null;
-  return Routes.order(Uri.encodeComponent(id));
+/// Where a notification opens, for the inbox and push taps alike: only allowlisted routes with a usable id.
+String? notificationLocation(Object? route, Object? id) {
+  if (id is! String || id.trim().isEmpty || id == '.' || id == '..') return null;
+  return switch (route) {
+    'order' => Routes.order(Uri.encodeComponent(id)),
+    'charity' => Routes.myCharitySacrifice(id),
+    _ => null,
+  };
 }

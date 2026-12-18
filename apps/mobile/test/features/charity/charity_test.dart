@@ -319,6 +319,22 @@ void main() {
     });
   });
 
+  testWidgets('my charity from a charity_executed notification scrolls to that batch', (t) async {
+    final o = overrides();
+    for (final name in ['محمد', 'نورة']) {
+      await repo.contribute(sacrificeId: 's-124', shares: 1, intention: CharityIntention.onBehalf, onBehalfOf: name);
+    }
+    await t.pumpScreen(
+      const MyCharityScreen(sacrificeId: 's-118'),
+      overrides: o,
+      flags: _on,
+    );
+    await t.pumpAndSettle();
+    final proof = find.bySemanticsLabel(RegExp('مشاهدة فيديو الذبح'));
+    final view = t.getRect(find.byType(Scrollable).first);
+    expect(view.contains(t.getRect(proof).center), isTrue, reason: 'the executed batch is scrolled into view');
+  });
+
   testWidgets('my charity: empty', (t) async {
     await t.pumpScreen(
       const MyCharityScreen(),
@@ -414,6 +430,7 @@ void main() {
       'status': status,
       'totalShares': 7,
       'remainingShares': 3,
+      'maxSharesPerContribution': 7,
       'priceHalalasPerShare': 120000,
       'executedAt': status == 'executed' ? '2026-12-12T08:00:00Z' : null,
       'proof': [

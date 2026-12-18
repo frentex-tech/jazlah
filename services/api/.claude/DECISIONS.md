@@ -521,6 +521,16 @@ Built by the coordinating session on the project owner's word of 2026-11-29 (Ker
 - **A reversal takes at most the balance** (points already spent stay spent); recorded as a `shortcut:` in `ApplyOrderPointsUseCase`.
 - **Settings are the module's own one-row table** (`loyalty_settings`, defaults in code until an admin saves), not the operations settings row, so the feature-flag work does not collide.
 
+### Sahm Al-Khair: shares, holds and their payments (CHR-API-1 #179; v1.1, 2026-12-18)
+
+- **Shares on sale are computed, not stored**: total less paid less pending contributions whose hold (`expires_at`, 15 minutes) has not ended. An ended hold frees its shares at once without a write; a job every minute marks it failed and cancels its unfinished payment. *Why: nothing to keep in step, and a crashed job cannot strand shares.*
+- **The sacrifice row is the lock**: buying, applying a payment and ending a hold lock the sacrifice, then the contribution, then the payment, so concurrent buyers of the last shares queue and the second sees them taken.
+- **A late capture** (hold ended and the shares sold meanwhile, or already paid by another attempt) is refunded after the commit and audited `payments.payment.late_captured`, as orders do; while the shares are still free it is taken again.
+- **Payments are the existing attempts and ledger**: `payments.charity_contribution_id` (one of order or contribution, #507). The one payments webhook in orders routes a contribution's payment to `CHARITY_PAYMENT_STATUS`, a port declared in payments and provided by `CharityModule`, which is global. *Why: charity's files reach orders through settings and customers, so orders importing charity is a file cycle.*
+- **Filling a batch** opens the next from `charity_settings` (`autoOpenNext`, animal, shares, price) when no other is open; admins may open more by hand.
+- **Loyalty bonus**: a paid contribution earns `charityContributionPoints` (default 20) once (`bonus:charity_contribution:<contributionId>`) through loyalty's exported `AwardBonusPointsUseCase`, in the payment's transaction, only while `loyalty` is on.
+- **Not built in PR A**: executing with proof and notifying contributors (PR B, after the notifications generalization); the public stats (PR C).
+
 ### HTTP, API documentation and security
 
 - **One HTTP setup.** `configureHttpApp` (`src/infra/http/`) sets up helmet, CORS, trusted proxies, the body limit, the `/v1` prefix and `/docs`, and both `main.ts` and the e2e tests call it, so tests run against the setup production uses. This ends the global prefix being repeated in the e2e tests. Decided 2026-11-13 by the session.
