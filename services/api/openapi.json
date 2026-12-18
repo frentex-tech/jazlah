@@ -21284,6 +21284,16 @@
               }
             }
           },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Error. code: RATE_LIMITED.",
             "content": {
@@ -21371,7 +21381,7 @@
             }
           },
           "404": {
-            "description": "Error. code: NOT_FOUND.",
+            "description": "Error. code: FEATURE_DISABLED, NOT_FOUND.",
             "content": {
               "application/json": {
                 "schema": {
@@ -21497,7 +21507,7 @@
             }
           },
           "404": {
-            "description": "Error. code: NOT_FOUND.",
+            "description": "Error. code: FEATURE_DISABLED, NOT_FOUND.",
             "content": {
               "application/json": {
                 "schema": {
@@ -21646,6 +21656,16 @@
               }
             }
           },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Error. code: RATE_LIMITED.",
             "content": {
@@ -21757,7 +21777,7 @@
             }
           },
           "404": {
-            "description": "Error. code: NOT_FOUND.",
+            "description": "Error. code: FEATURE_DISABLED, NOT_FOUND.",
             "content": {
               "application/json": {
                 "schema": {
@@ -22695,6 +22715,16 @@
               }
             }
           },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Error. code: RATE_LIMITED.",
             "content": {
@@ -22799,6 +22829,16 @@
           },
           "403": {
             "description": "Error. code: FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
