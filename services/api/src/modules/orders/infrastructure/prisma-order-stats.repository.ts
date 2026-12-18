@@ -115,6 +115,11 @@ export class PrismaOrderStatsRepository implements OrderStatsRepository {
     return rows[0]?.late ?? 0;
   }
 
+  /**
+   * The refunds are read from payments' `refunds` (completed ones, of the counted orders).
+   * shortcut: reads another module's tables for this report; switch to the refunds module's
+   * `order_refunds` when CAN-API-1 (#92) lands, which also records wallet refunds.
+   */
   async sumSales(from: Date, to: Date): Promise<OrderSalesTotals> {
     const rows = await this.query(
       () => this.db.client.$queryRaw<
@@ -123,16 +128,26 @@ export class PrismaOrderStatsRepository implements OrderStatsRepository {
           totalHalalas: bigint;
           codOrders: number;
           codTotalHalalas: bigint;
+          refundedHalalas: bigint;
         }[]
       >`
+        WITH counted AS (
+          SELECT "id", "total_halalas", "payment_method"
+          FROM "orders"
+          WHERE "created_at" >= ${from} AND "created_at" < ${to}
+            AND NOT ("status" = ANY(${NOT_SALES}::"order_status"[]))
+        )
         SELECT count(*)::int AS "orders",
                coalesce(sum("total_halalas"), 0)::bigint AS "totalHalalas",
                (count(*) FILTER (WHERE "payment_method" = 'cod'))::int AS "codOrders",
                coalesce(sum("total_halalas") FILTER (WHERE "payment_method" = 'cod'), 0)::bigint
-                 AS "codTotalHalalas"
-        FROM "orders"
-        WHERE "created_at" >= ${from} AND "created_at" < ${to}
-          AND NOT ("status" = ANY(${NOT_SALES}::"order_status"[]))`,
+                 AS "codTotalHalalas",
+               (SELECT coalesce(sum(r."amount_halalas"), 0)
+                  FROM "refunds" r
+                  JOIN "payments" p ON p."id" = r."payment_id"
+                  JOIN counted c ON c."id" = p."order_id"
+                 WHERE r."status" = 'refunded')::bigint AS "refundedHalalas"
+        FROM counted`,
     );
     const row = rows[0];
     return {
@@ -140,6 +155,7 @@ export class PrismaOrderStatsRepository implements OrderStatsRepository {
       totalHalalas: Number(row?.totalHalalas ?? 0n),
       codOrders: row?.codOrders ?? 0,
       codTotalHalalas: Number(row?.codTotalHalalas ?? 0n),
+      refundedHalalas: Number(row?.refundedHalalas ?? 0n),
     };
   }
 

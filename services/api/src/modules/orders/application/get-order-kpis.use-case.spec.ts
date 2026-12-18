@@ -29,6 +29,7 @@ describe('GetOrderKpisUseCase', () => {
       totalHalalas: 90_000,
       codOrders: 1,
       codTotalHalalas: 20_000,
+      refundedHalalas: 5_000,
     };
     stats.products = Array.from({ length: 12 }, (_, index) => ({
       productId: `p${index}`,

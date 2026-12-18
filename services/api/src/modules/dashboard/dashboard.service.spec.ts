@@ -3,12 +3,11 @@ import type {
   GetOrderOverviewUseCase,
   OrderKpis,
 } from '@modules/orders';
-import type { PaymentRepository } from '@modules/payments';
 import type { UsersService } from '@modules/users';
 import type { VendorDirectory } from '@modules/vendors';
 import { DashboardService } from './dashboard.service';
 
-function setUp(sales: OrderKpis['sales'], refundsHalalas: number) {
+function setUp(sales: OrderKpis['sales']) {
   const asked: { from: Date; to: Date }[] = [];
   const orderKpis = {
     execute: () => Promise.resolve({ sales, topProducts: [] }),
@@ -19,29 +18,26 @@ function setUp(sales: OrderKpis['sales'], refundsHalalas: number) {
       return Promise.resolve(2);
     },
   } as unknown as UsersService;
-  const payments = {
-    sumCompletedRefunds: () => Promise.resolve(refundsHalalas),
-  } as unknown as PaymentRepository;
   const service = new DashboardService(
     {} as GetOrderOverviewUseCase,
     {} as VendorDirectory,
     orderKpis,
     users,
-    payments,
   );
   return { service, asked };
 }
 
-const sales = (orders: number, totalHalalas: number) => ({
+const sales = (orders: number, totalHalalas: number, refundedHalalas = 0) => ({
   orders,
   totalHalalas,
   codOrders: 0,
   codTotalHalalas: 0,
+  refundedHalalas,
 });
 
 describe('DashboardService.adminKpis', () => {
   it('nets the refunds and rounds the average down to the halala', async () => {
-    const { service, asked } = setUp(sales(3, 100_000), 1_000);
+    const { service, asked } = setUp(sales(3, 100_000, 1_000));
     const kpis = await service.adminKpis('2026-12-01', '2026-12-31');
     expect(kpis).toMatchObject({
       grossSalesHalalas: 100_000,
@@ -59,20 +55,20 @@ describe('DashboardService.adminKpis', () => {
   });
 
   it('rounds 10,000 over 3 orders down to 3,333', async () => {
-    const { service } = setUp(sales(3, 10_000), 0);
+    const { service } = setUp(sales(3, 10_000));
     expect(
       (await service.adminKpis('2026-12-01', '2026-12-01'))
         .averageOrderValueHalalas,
     ).toBe(3_333);
   });
 
-  it('answers 0 for the average with no orders, or when refunds outweigh the sales', async () => {
-    const none = setUp(sales(0, 0), 0);
+  it('answers 0 for the average with no orders, or when a refund outweighs its order', async () => {
+    const none = setUp(sales(0, 0));
     expect(
       (await none.service.adminKpis('2026-12-01', '2026-12-01'))
         .averageOrderValueHalalas,
     ).toBe(0);
-    const refunded = setUp(sales(1, 5_000), 8_000);
+    const refunded = setUp(sales(1, 5_000, 8_000));
     const kpis = await refunded.service.adminKpis('2026-12-01', '2026-12-01');
     expect(kpis.netSalesHalalas).toBe(-3_000);
     expect(kpis.averageOrderValueHalalas).toBe(0);

@@ -53,7 +53,7 @@ Amounts are integer halalas, as everywhere ([conventions.md](conventions.md)).
 `GET /v1/admin/dashboard/kpis?from=2026-12-01&to=2026-12-31` (`adminGetDashboardKpis`), admin only, every store. `from` and `to` are Riyadh days (`yyyy-MM-dd`), both included; `to` must be `from` or later (`VALIDATION_FAILED`, `minRange` on `to`) and at most 366 days after it (`maxRange` on `to`).
 
 - **Orders and sales** count as on the home screen: placed in the range, not unpaid, `cancelled` or `returned`. `grossSalesHalalas` is their totals.
-- **`refundsHalalas`**: refunds completed in the range, whichever day their order was placed. `netSalesHalalas` = gross − refunds, and can be negative in a range with more refunds than sales.
+- **`refundsHalalas`**: completed refunds of the counted orders (a cancelled order's refund is left out, as its sales are). `netSalesHalalas` = gross − refunds, never negative.
 - **`averageOrderValueHalalas`**: net sales / `ordersCount`, rounded down; 0 with no orders or negative net sales.
 - **`newCustomers`**: accounts created in the range that are not staff (vendor, kitchen or admin access) and not deleted.
 - **Cash on delivery**: `codOrdersCount` and `codSalesHalalas` among the counted orders; the share is `codOrdersCount / ordersCount` (guard 0).

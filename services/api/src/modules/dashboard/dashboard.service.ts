@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import type { CalendarDate } from '@common/time/calendar-date.type';
 import { Money } from '@common/money/money';
 import { RiyadhCalendar } from '@common/time/riyadh-calendar';
@@ -7,7 +7,6 @@ import {
   GetOrderOverviewUseCase,
   type OrderOverview,
 } from '@modules/orders';
-import { PAYMENT_REPOSITORY, type PaymentRepository } from '@modules/payments';
 import { UsersService } from '@modules/users';
 import { VendorDirectory } from '@modules/vendors';
 import type { DashboardRange } from './dashboard-range.type';
@@ -28,14 +27,14 @@ export class DashboardService {
     private readonly vendors: VendorDirectory,
     private readonly orderKpis: GetOrderKpisUseCase,
     private readonly users: UsersService,
-    @Inject(PAYMENT_REPOSITORY) private readonly payments: PaymentRepository,
   ) {}
 
   /**
-   * Every store's KPIs over Riyadh days `from` to `to`, both included (ADM-API-2): sales
-   * net of the refunds completed in the range, new customers, cash-on-delivery orders and
-   * the top products. Product sales are their line totals; refunds are per order and
-   * name no items, so they are not spread over products.
+   * Every store's KPIs over Riyadh days `from` to `to`, both included (ADM-API-2): the
+   * orders placed in the range that count as sales, net of what was refunded of them,
+   * new customers, cash-on-delivery orders and the top products. Product sales are their
+   * line totals; refunds are per order and name no items, so they are not spread over
+   * products.
    */
   async adminKpis(
     from: CalendarDate,
@@ -43,14 +42,13 @@ export class DashboardService {
   ): Promise<AdminDashboardKpisResponseDto> {
     const start = RiyadhCalendar.startOf(from);
     const end = RiyadhCalendar.startOf(RiyadhCalendar.addDays(to, 1));
-    const [{ sales, topProducts }, newCustomers, refundsHalalas] =
-      await Promise.all([
-        this.orderKpis.execute(from, to),
-        this.users.countCustomersCreated(start, end),
-        this.payments.sumCompletedRefunds(start, end),
-      ]);
+    const [{ sales, topProducts }, newCustomers] = await Promise.all([
+      this.orderKpis.execute(from, to),
+      this.users.countCustomersCreated(start, end),
+    ]);
+    const refundsHalalas = sales.refundedHalalas;
     const net = Money.of(sales.totalHalalas).subtract(Money.of(refundsHalalas));
-    // Refunds of orders placed before the range can outweigh its sales; no negative average.
+    // A refund larger than its order would make the net negative: no negative average.
     const average =
       sales.orders === 0 || net.halalas < 0
         ? Money.zero()

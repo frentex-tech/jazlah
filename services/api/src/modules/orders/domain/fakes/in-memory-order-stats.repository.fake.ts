@@ -20,6 +20,7 @@ export class InMemoryOrderStatsRepository implements OrderStatsRepository {
     totalHalalas: 0,
     codOrders: 0,
     codTotalHalalas: 0,
+    refundedHalalas: 0,
   };
   products: ProductSales[] = [];
   readonly askedRanges: { from: Date; to: Date; limit?: number }[] = [];

@@ -363,11 +363,11 @@ describe('Dashboard overview (e2e)', () => {
   });
   describe('KPIs over a range (ADM-API-2)', () => {
     let paidOrderId: string;
-    let paymentId: string;
+    const paymentIds: string[] = [];
 
     beforeAll(async () => {
-      // One order paid online on the 5th (before the 7-day overview window), refunded
-      // 150.00 on the 6th.
+      // One order paid online on the 5th (before the 7-day overview window), 150.00 of it
+      // refunded.
       paidOrderId = await save(
         vendorB,
         'delivered',
@@ -389,14 +389,36 @@ describe('Dashboard overview (e2e)', () => {
           idempotencyKey: `kpis-${tag}`,
         },
       });
-      paymentId = payment.id;
+      paymentIds.push(payment.id);
       await prisma.refund.create({
         data: {
-          paymentId,
+          paymentId: payment.id,
           amountHalalas: 15_000n,
           status: 'refunded',
           reason: 'e2e',
-          updatedAt: riyadh('2025-03-06T10:00'),
+        },
+      });
+      // The cancelled order of the 12th was refunded in full: it is not counted, nor is its refund.
+      const cancelled = await prisma.order.findFirstOrThrow({
+        where: { vendorId: vendorA, status: 'cancelled' },
+      });
+      const cancelledPayment = await prisma.payment.create({
+        data: {
+          orderId: cancelled.id,
+          provider: 'fake',
+          method: 'mada',
+          amountHalalas: 50_000n,
+          status: 'refunded',
+          idempotencyKey: `kpis-cancelled-${tag}`,
+        },
+      });
+      paymentIds.push(cancelledPayment.id);
+      await prisma.refund.create({
+        data: {
+          paymentId: cancelledPayment.id,
+          amountHalalas: 50_000n,
+          status: 'refunded',
+          reason: 'e2e',
         },
       });
       // The customer signed up in March; the store owner too, but staff are not customers.
@@ -411,8 +433,10 @@ describe('Dashboard overview (e2e)', () => {
     });
 
     afterAll(async () => {
-      await prisma.refund.deleteMany({ where: { paymentId } });
-      await prisma.payment.deleteMany({ where: { id: paymentId } });
+      await prisma.refund.deleteMany({
+        where: { paymentId: { in: paymentIds } },
+      });
+      await prisma.payment.deleteMany({ where: { id: { in: paymentIds } } });
     });
 
     it('matches the figures worked out by hand for 1 to 12 March', async () => {
