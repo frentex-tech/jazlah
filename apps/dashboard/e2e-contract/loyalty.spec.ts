@@ -5,7 +5,7 @@ import { expect, signInAs, test } from './stub';
 // Loyalty (#174) and the Sahm Al-Khair rules on the real build: GET /v1/admin/loyalty/summary, GET/PUT
 // /v1/admin/loyalty/settings and GET/PUT /v1/admin/charity/settings.
 
-const rules: Schemas['LoyaltySettingsResponseDto'] = { pointsPerRiyal: 1, storyPublishedPoints: 50, ratingPoints: 10, referralPoints: 20, halalasPerPoint: 10, expiryDays: 365, minimumRedeemPoints: 100, maxRedeemPercent: 30 };
+const rules: Schemas['LoyaltySettingsResponseDto'] = { pointsPerRiyal: 1, storyPublishedPoints: 50, ratingPoints: 10, referralPoints: 20, charityContributionPoints: 20, halalasPerPoint: 10, expiryDays: 365, minimumRedeemPoints: 100, maxRedeemPercent: 30 };
 const charity: Schemas['CharitySettingsResponseDto'] = { autoOpenNext: true, nextAnimal: 'camel', nextTotalShares: 7, nextPriceHalalasPerShare: 85000, maxSharesPerContribution: 7 };
 
 test.beforeEach(async ({ context, api }) => {
@@ -22,9 +22,10 @@ test('the summary fills the figures, and a save sends UpdateLoyaltySettingsDto w
   await expect(page.getByRole('region', { name: 'عملاء نشطون بالنقاط' })).toContainText('1,284');
   await page.getByLabel('قيمة النقطة عند الاستبدال').fill('0.25');
   await page.getByLabel('نقاط الإحالة').fill('0');
+  await page.getByLabel('نقاط سهم الخير').fill('30');
   await page.getByRole('button', { name: 'حفظ' }).click();
   await expect(page.getByRole('status').getByText('حُفظت قواعد الكسب').last()).toBeVisible();
-  expect(api.callsTo('put', '/v1/admin/loyalty/settings').at(-1)?.body).toEqual({ ...rules, halalasPerPoint: 25, referralPoints: 0 });
+  expect(api.callsTo('put', '/v1/admin/loyalty/settings').at(-1)?.body).toEqual({ ...rules, halalasPerPoint: 25, referralPoints: 0, charityContributionPoints: 30 });
 });
 
 test('VALIDATION_FAILED lands on its field', async ({ page, api }) => {
