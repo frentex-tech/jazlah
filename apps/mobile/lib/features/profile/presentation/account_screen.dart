@@ -15,6 +15,7 @@ import 'package:jazlah/features/checkout/domain/order.dart';
 import 'package:jazlah/features/orders/presentation/orders_providers.dart';
 import 'package:jazlah/features/profile/domain/customer_profile.dart';
 import 'package:jazlah/features/profile/presentation/profile_providers.dart';
+import 'package:jazlah/features/support/presentation/support_screen.dart';
 import 'package:jazlah/features/wallet/presentation/wallet_providers.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 
@@ -135,7 +136,7 @@ class _AccountBody extends ConsumerWidget {
               trailing: language,
               onTap: () => context.go(Routes.settings),
             ),
-            _MenuItem(icon: JIcons.chatCircleText, label: l10n.menuHelp, onTap: () => open(supportEmail)),
+            _MenuItem(icon: JIcons.chatCircleText, label: l10n.menuHelp, onTap: () => openSupport(context, ref)),
           ],
         ),
         const SizedBox(height: JSpace.s16),
