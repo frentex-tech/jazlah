@@ -9,7 +9,9 @@ on:
       - 'services/api/**'
       - 'docs/frontend/**'
       - '.github/workflows/api-ci.yml'
+  # Feature branches are checked by their PR run; push runs keep develop and main green.
   push:
+    branches: [develop, main]
     paths:
       - 'services/api/**'
       - 'docs/frontend/**'
