@@ -21,7 +21,10 @@ model Notification {
   titleEn String @map("title_en")
   bodyAr String @map("body_ar")
   bodyEn String @map("body_en")
-  orderId String @map("order_id") @db.Uuid
+  /// Null when the notification is about a charity sacrifice; exactly one target id is set (notifications_one_target_check).
+  orderId String? @map("order_id") @db.Uuid
+  /// Null when the notification is about an order.
+  charitySacrificeId String? @map("charity_sacrifice_id") @db.Uuid
   /// Null until marked read by its owner.
   readAt DateTime? @map("read_at") @db.Timestamptz(3)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)

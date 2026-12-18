@@ -6838,14 +6838,14 @@ export interface components {
         };
         NotificationDataDto: {
             /**
-             * @description Allowlisted route key; open the authenticated order detail.
+             * @description Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch. Show an unknown route as a plain message.
              * @example order
              * @enum {string}
              */
-            route: "order";
+            route: "order" | "charity";
             /**
              * Format: uuid
-             * @description Order id; the order endpoint still enforces ownership.
+             * @description Order id for `order`, charity sacrifice id for `charity`; never empty. The target endpoint still enforces ownership.
              * @example bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb
              */
             id: string;

@@ -32,6 +32,7 @@ Map<String, dynamic> _$NotificationDataDtoToJson(
 
 const _$NotificationDataDtoRouteEnumEnumMap = {
   NotificationDataDtoRouteEnum.order: 'order',
+  NotificationDataDtoRouteEnum.charity: 'charity',
   NotificationDataDtoRouteEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
 };
