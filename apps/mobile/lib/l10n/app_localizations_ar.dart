@@ -2155,4 +2155,287 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notificationsSignInBody => 'تحديثات طلباتك وعروضك ستظهر هنا بعد تسجيل الدخول.';
+
+  @override
+  String get walletTitle => 'محفظتي';
+
+  @override
+  String get menuWallet => 'المحفظة';
+
+  @override
+  String get walletBalance => 'الرصيد المتاح';
+
+  @override
+  String get walletBalanceHint => 'يُستخدم رصيدك عند الدفع في طلبك القادم.';
+
+  @override
+  String get walletHistory => 'سجل الحركات';
+
+  @override
+  String get walletKindAdminCredit => 'إضافة من جزلة';
+
+  @override
+  String get walletKindAdminDebit => 'خصم من جزلة';
+
+  @override
+  String get walletKindOrderPayment => 'دفع طلب';
+
+  @override
+  String get walletKindPaymentRestored => 'إرجاع دفعة لم تكتمل';
+
+  @override
+  String get walletKindOrderRefund => 'استرداد طلب';
+
+  @override
+  String get walletKindOther => 'حركة';
+
+  @override
+  String get walletViewOrder => 'عرض الطلب';
+
+  @override
+  String get walletEmpty => 'لا توجد حركات بعد';
+
+  @override
+  String get walletEmptyBody => 'ستظهر هنا المبالغ المستردة والتعويضات وما تدفعه من المحفظة.';
+
+  @override
+  String get walletError => 'تعذّر تحميل المحفظة';
+
+  @override
+  String get walletMore => 'عرض المزيد';
+
+  @override
+  String get cancelTitle => 'إلغاء الطلب';
+
+  @override
+  String get cancelReasonTitle => 'لماذا تريد إلغاء الطلب؟';
+
+  @override
+  String get cancelReasonChangedMind => 'غيّرت رأيي';
+
+  @override
+  String get cancelReasonChangeAddress => 'أريد تعديل العنوان أو موعد التوصيل';
+
+  @override
+  String get cancelReasonBetterPrice => 'وجدت سعرًا أفضل';
+
+  @override
+  String get cancelReasonDelay => 'تأخر تجهيز الطلب';
+
+  @override
+  String get cancelReasonOther => 'سبب آخر';
+
+  @override
+  String get cancelOtherHint => 'اكتب السبب (اختياري)';
+
+  @override
+  String get cancelContinue => 'متابعة';
+
+  @override
+  String get cancelRefundTitle => 'كيف تريد استرداد المبلغ؟';
+
+  @override
+  String cancelRefundBody(String amount) {
+    return 'اختر وجهة المبلغ المسترد، $amount.';
+  }
+
+  @override
+  String get cancelNothingToRefund => 'لم تدفع شيئًا بعد، فلا يوجد مبلغ للاسترداد.';
+
+  @override
+  String get cancelToWallet => 'إلى محفظة جزلة';
+
+  @override
+  String get cancelToWalletBody => 'فوري، وتستخدمه في طلبك القادم';
+
+  @override
+  String cancelToCard(String last4) {
+    return 'إلى بطاقة مدى المنتهية بـ $last4';
+  }
+
+  @override
+  String get cancelToOriginal => 'إلى وسيلة الدفع الأصلية';
+
+  @override
+  String get cancelToCardBody => 'من 3 إلى 5 أيام عمل';
+
+  @override
+  String get cancelItems => 'المنتجات';
+
+  @override
+  String get cancelDelivery => 'التوصيل';
+
+  @override
+  String get cancelFee => 'رسوم الإلغاء';
+
+  @override
+  String get cancelRefundTotal => 'المبلغ المسترد';
+
+  @override
+  String get cancelConfirm => 'تأكيد الإلغاء';
+
+  @override
+  String get cancelFailed => 'تعذّر إلغاء الطلب، حاول مرة أخرى.';
+
+  @override
+  String get cancelQuoteError => 'تعذّر حساب المبلغ المسترد';
+
+  @override
+  String get cancelNotAllowedTitle => 'لا يمكن إلغاء الطلب الآن';
+
+  @override
+  String get cancelNotAllowedBody => 'بدأ تجهيز طلبك. تواصل مع خدمة العملاء إن احتجت المساعدة.';
+
+  @override
+  String get cancelBackToOrder => 'العودة إلى الطلب';
+
+  @override
+  String get cancelDoneTitle => 'تم إلغاء الطلب';
+
+  @override
+  String cancelDoneWallet(String amount) {
+    return 'سيصل $amount إلى محفظة جزلة خلال دقائق، وسنرسل لك تأكيدًا بالإشعار.';
+  }
+
+  @override
+  String cancelDoneCard(String amount) {
+    return 'سيصل $amount إلى بطاقتك خلال 3 إلى 5 أيام عمل، وسنرسل لك تأكيدًا بالإشعار.';
+  }
+
+  @override
+  String get cancelDoneNoRefund => 'ألغينا طلبك، وسنرسل لك تأكيدًا بالإشعار.';
+
+  @override
+  String get cancelBackToOrders => 'العودة إلى الطلبات';
+
+  @override
+  String get orderCancel => 'إلغاء الطلب';
+
+  @override
+  String get orderContactSupport => 'تواصل مع الدعم';
+
+  @override
+  String get complaintNewTitle => 'الإبلاغ عن مشكلة';
+
+  @override
+  String get orderReportProblem => 'الإبلاغ عن مشكلة';
+
+  @override
+  String get complaintTypeQuality => 'جودة المنتج';
+
+  @override
+  String get complaintTypeMissing => 'نقص في الطلب';
+
+  @override
+  String get complaintTypeLate => 'تأخر التوصيل';
+
+  @override
+  String get complaintTypeOther => 'مشكلة أخرى';
+
+  @override
+  String get complaintDescription => 'وصف المشكلة';
+
+  @override
+  String get complaintDescriptionHint => 'اكتب هنا';
+
+  @override
+  String complaintPhotos(int count) {
+    return 'أرفق صور المنتج (حتى $count صور)';
+  }
+
+  @override
+  String get complaintAddPhoto => 'إضافة صورة';
+
+  @override
+  String get complaintRemovePhoto => 'حذف الصورة';
+
+  @override
+  String get complaintFromCamera => 'التقاط صورة';
+
+  @override
+  String get complaintFromGallery => 'اختيار من الصور';
+
+  @override
+  String get complaintPhotoFailed => 'تعذّر إضافة الصورة. تأكد من السماح بالوصول إلى الكاميرا أو الصور.';
+
+  @override
+  String get complaintSend => 'إرسال الشكوى';
+
+  @override
+  String get complaintSendFailed => 'تعذّر إرسال الشكوى، حاول مرة أخرى.';
+
+  @override
+  String get complaintNotAllowedTitle => 'لا يمكن تقديم شكوى على هذا الطلب';
+
+  @override
+  String get complaintNotAllowedBody => 'تُقبل الشكاوى بعد استلام الطلب وخلال المدة التي تحددها جزلة.';
+
+  @override
+  String get complaintsTitle => 'شكاواي';
+
+  @override
+  String get menuComplaints => 'شكاواي';
+
+  @override
+  String get complaintsEmpty => 'لا توجد شكاوى';
+
+  @override
+  String get complaintsEmptyBody => 'إن واجهتك مشكلة في طلب مستلم، أبلغنا من صفحة الطلب.';
+
+  @override
+  String get complaintsError => 'تعذّر تحميل الشكاوى';
+
+  @override
+  String get complaintTitle => 'حالة الشكوى';
+
+  @override
+  String complaintNumber(String number) {
+    return 'شكوى #$number';
+  }
+
+  @override
+  String get complaintInReview => 'قيد المراجعة';
+
+  @override
+  String get complaintResolved => 'تم الحل';
+
+  @override
+  String get complaintClosed => 'مغلقة';
+
+  @override
+  String complaintSubmitted(String when) {
+    return 'قُدّمت $when';
+  }
+
+  @override
+  String get complaintReceived => 'تم استلام الشكوى';
+
+  @override
+  String get complaintReview => 'مراجعة فريق الدعم';
+
+  @override
+  String get complaintReviewEta => 'نرد خلال 24 ساعة';
+
+  @override
+  String get complaintReviewDone => 'انتهت المراجعة';
+
+  @override
+  String get complaintDecision => 'قرار الاسترداد';
+
+  @override
+  String get complaintDecisionPending => 'بعد انتهاء المراجعة';
+
+  @override
+  String complaintRefunded(String amount) {
+    return 'أُعيد $amount إلى محفظتك.';
+  }
+
+  @override
+  String get complaintAttached => 'الصور المرفقة';
+
+  @override
+  String get complaintNotFound => 'الشكوى غير موجودة';
+
+  @override
+  String get complaintNotFoundBody => 'ربما حُذفت أو تخص حسابًا آخر.';
 }

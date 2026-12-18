@@ -39,7 +39,12 @@ export class ReceivePaymentWebhookUseCase {
     }
     const callback = provider.parseWebhook(rawBody);
     const payment = await this.payments.find(callback.merchantReferenceId);
-    if (payment === null || payment.provider !== name)
+    // shortcut: a Sahm Al-Khair contribution's payment (no order) is refused until CHR-API-1 routes it; none exist before then.
+    if (
+      payment === null ||
+      payment.provider !== name ||
+      payment.orderId === null
+    )
       throw new AppError(ErrorCode.NOT_FOUND);
     const event = {
       provider: payment.provider,

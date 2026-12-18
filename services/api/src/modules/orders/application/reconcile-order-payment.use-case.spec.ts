@@ -49,6 +49,7 @@ async function setUp() {
   const payment: PaymentAttempt = {
     id: PAYMENT_ID,
     orderId: order.id,
+    charityContributionId: null,
     provider: 'fake',
     method: 'card',
     amount: Money.of(1999),

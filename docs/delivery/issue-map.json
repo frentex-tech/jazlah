@@ -343,7 +343,7 @@
    "number": 11
   },
   "BNPL": {
-   "digest": "b4619de85764",
+   "digest": "64d6146991e1",
    "fields": {
     "Status": "Backlog"
    },
@@ -826,7 +826,7 @@
    "number": 65
   },
   "DLV": {
-   "digest": "ac8880935fde",
+   "digest": "660015eba831",
    "fields": {
     "Status": "Backlog"
    },
@@ -839,7 +839,7 @@
    "deps": [
     "ORD-API-2"
    ],
-   "digest": "c88159520db6",
+   "digest": "6d2b4cd52e95",
    "fields": {
     "Area": "api",
     "Priority": "P0",
@@ -856,7 +856,7 @@
     "DLV-API-1",
     "DLV-DOC-1"
    ],
-   "digest": "69421a0e7bbf",
+   "digest": "304402b75d72",
    "fields": {
     "Area": "api",
     "Priority": "P0",
@@ -869,7 +869,7 @@
    "number": 99
   },
   "DLV-DOC-1": {
-   "digest": "9e6a2debe3ba",
+   "digest": "f6fa519dd8a1",
    "fields": {
     "Area": "api",
     "Priority": "P0",
@@ -886,7 +886,7 @@
     "DLV-API-1",
     "OPX-DES-1"
    ],
-   "digest": "ad602a836234",
+   "digest": "a9fc2c706084",
    "fields": {
     "Area": "dashboard",
     "Priority": "P0",
@@ -905,7 +905,7 @@
     "DLV-API-1",
     "OPX-DES-1"
    ],
-   "digest": "2dfb8075660e",
+   "digest": "000ecf81975e",
    "fields": {
     "Area": "mobile",
     "Priority": "P0",
@@ -1490,7 +1490,7 @@
    "number": 145
   },
   "INV": {
-   "digest": "f3231b25062a",
+   "digest": "0d0b605bd061",
    "fields": {
     "Status": "Backlog"
    },
@@ -1507,7 +1507,7 @@
     "VIS-API-2",
     "OCC-API-2"
    ],
-   "digest": "b0b630c0dbe3",
+   "digest": "cb857a895e64",
    "fields": {
     "Area": "api",
     "Priority": "P0",
@@ -1523,7 +1523,7 @@
    "deps": [
     "INV-API-1"
    ],
-   "digest": "aaff24ad9552",
+   "digest": "d3781ef173d3",
    "fields": {
     "Area": "api",
     "Priority": "P0",
@@ -1553,7 +1553,7 @@
     "INV-API-1",
     "ORD-MOB-2"
    ],
-   "digest": "0f81cc4bb977",
+   "digest": "67d69154a045",
    "fields": {
     "Area": "mobile",
     "Priority": "P0",
@@ -2337,7 +2337,7 @@
    "number": 159
   },
   "REL": {
-   "digest": "e9ab67800b2d",
+   "digest": "5ab7db6b42f5",
    "fields": {
     "Status": "Backlog"
    },
@@ -2464,8 +2464,6 @@
     "FED-MOB-1",
     "CHT-MOB-1",
     "FED-DSH-1",
-    "INV-API-2",
-    "INV-MOB-1",
     "VIS-MOB-1",
     "RAT-MOB-1",
     "CMS-MOB-1",
@@ -2474,7 +2472,7 @@
     "CHR-MOB-1",
     "CMS-DSH-2"
    ],
-   "digest": "197b2b6ab256",
+   "digest": "a5d23f68ede2",
    "fields": {
     "Area": "infra",
     "Priority": "P0",
@@ -3094,7 +3092,7 @@
    "number": 46
   },
   "VOP": {
-   "digest": "9d3af76526a2",
+   "digest": "f3c8538ac12a",
    "fields": {
     "Status": "Backlog"
    },
@@ -3106,9 +3104,10 @@
   "VOP-API-1": {
    "deps": [
     "ORD-API-3",
-    "FND-API-4"
+    "FND-API-4",
+    "DLV-API-1"
    ],
-   "digest": "a0f59dc5c1be",
+   "digest": "1d2e956ff028",
    "fields": {
     "Area": "api",
     "Priority": "P0",

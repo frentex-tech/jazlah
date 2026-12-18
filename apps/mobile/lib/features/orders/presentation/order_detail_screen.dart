@@ -6,7 +6,9 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
+import 'package:jazlah/core/config/site_links.dart';
 import 'package:jazlah/core/errors/api_error.dart';
+import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/core/geo/geo_point.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/cart/presentation/cart_screen.dart';
@@ -146,27 +148,78 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
           children: [
             JAppHeader.page(title: l10n.orderDetailTitle, cartLabel: l10n.cart, onBack: () => popOrHome(context)),
             Expanded(child: body),
-            // «إلغاء الطلب» and «الإبلاغ عن مشكلة» are left out: no customer cancel route in the Sprint 3
-            // contract (ORD-API-3 #83), complaints are CMP (Sprint 5); see signoff.md.
+            // «إلغاء الطلب» while `canCancel` (Figma 135-64189), «تواصل مع الدعم» in its place once preparing has
+            // started (FR-CAN-02), behind the `cancellation` flag; «الإبلاغ عن مشكلة» while `canComplain`, behind
+            // `complaints`. With both flags off the order page is build 4's.
             if (pay)
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  JSpace.s16,
-                  0,
-                  JSpace.s16,
-                  JSpace.s16 + MediaQuery.viewPaddingOf(context).bottom,
-                ),
+              _Footer(
                 child: JButton(
                   label: l10n.orderPayNow,
                   expand: true,
                   onPressed: () => context.push(Routes.payment(widget.id)),
                 ),
-              ),
+              )
+            else if (d != null)
+              if ([
+                    if (ref.watch(featureOnProvider(Feature.cancellation)))
+                      if (d.canCancel)
+                        JButton(
+                          label: l10n.orderCancel,
+                          variant: JButtonVariant.secondary,
+                          expand: true,
+                          onPressed: () => context.push(Routes.cancelOrder(widget.id)),
+                        )
+                      else if (_supportStatuses.contains(d.order.status))
+                        JButton(
+                          label: l10n.orderContactSupport,
+                          variant: JButtonVariant.secondary,
+                          expand: true,
+                          onPressed: () => ref.read(urlLauncherProvider)(supportEmail),
+                        ),
+                    if (d.canComplain && ref.watch(featureOnProvider(Feature.complaints)))
+                      JButton(
+                        label: l10n.orderReportProblem,
+                        variant: JButtonVariant.ghost,
+                        expand: true,
+                        onPressed: () => context.push(Routes.newComplaint(widget.id)),
+                      ),
+                  ]
+                  case final actions when actions.isNotEmpty)
+                _Footer(
+                  child: Row(
+                    children: [
+                      for (final (i, a) in actions.indexed) ...[
+                        if (i > 0) const SizedBox(width: JSpace.s12),
+                        Expanded(child: a),
+                      ],
+                    ],
+                  ),
+                ),
           ],
         ),
       ),
     );
   }
+}
+
+/// After preparing started and before the order is done: cancelling goes through customer service.
+const Set<String> _supportStatuses = {
+  OrderStatus.preparing,
+  OrderStatus.ready,
+  OrderStatus.pickedUp,
+  OrderStatus.outForDelivery,
+};
+
+class _Footer extends StatelessWidget {
+  const _Footer({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.fromLTRB(JSpace.s16, 0, JSpace.s16, JSpace.s16 + MediaQuery.viewPaddingOf(context).bottom),
+    child: child,
+  );
 }
 
 class _Body extends ConsumerWidget {

@@ -20,12 +20,15 @@ import 'package:jazlah/features/checkout/domain/order.dart';
 import 'package:jazlah/features/checkout/presentation/checkout_screen.dart';
 import 'package:jazlah/features/checkout/presentation/order_placed_screen.dart';
 import 'package:jazlah/features/checkout/presentation/review_screen.dart';
+import 'package:jazlah/features/complaints/presentation/complaints_screen.dart';
+import 'package:jazlah/features/complaints/presentation/new_complaint_screen.dart';
 import 'package:jazlah/features/home/presentation/categories_screen.dart';
 import 'package:jazlah/features/home/presentation/home_screen.dart';
 import 'package:jazlah/features/home/presentation/stores_screen.dart';
 import 'package:jazlah/features/location/presentation/map_picker_screen.dart';
 import 'package:jazlah/features/location/presentation/out_of_coverage_screen.dart';
 import 'package:jazlah/features/notifications/presentation/notifications_screen.dart';
+import 'package:jazlah/features/orders/presentation/cancel_order_screen.dart';
 import 'package:jazlah/features/orders/presentation/order_detail_screen.dart';
 import 'package:jazlah/features/orders/presentation/orders_screen.dart';
 import 'package:jazlah/features/payment/presentation/payment_screen.dart';
@@ -37,6 +40,7 @@ import 'package:jazlah/features/store/presentation/category_screen.dart';
 import 'package:jazlah/features/store/presentation/store_screen.dart';
 import 'package:jazlah/features/stories/presentation/stories_screen.dart';
 import 'package:jazlah/features/stories/presentation/story_viewer_screen.dart';
+import 'package:jazlah/features/wallet/presentation/wallet_screen.dart';
 
 abstract final class Routes {
   static const splash = '/splash';
@@ -60,6 +64,10 @@ abstract final class Routes {
   static const orderPlaced = '/checkout/placed';
   static String payment(String orderId) => '/checkout/pay/$orderId';
   static String order(String id) => '/orders/$id';
+  static String cancelOrder(String id) => '/orders/$id/cancel';
+  static String newComplaint(String orderId) => '/orders/$orderId/complaint';
+  static const complaints = '/account/complaints';
+  static String complaint(String id) => '/account/complaints/$id';
   static const orders = '/orders';
   static const services = '/services';
   static const account = '/account';
@@ -67,6 +75,7 @@ abstract final class Routes {
   static const settings = '/account/settings';
   static const reauth = '/account/settings/verify';
   static const addresses = '/account/addresses';
+  static const wallet = '/account/wallet';
   static const addressNew = '/account/addresses/new';
   static const addressEdit = '/account/addresses/edit';
   static const addAddressMap = '/account/addresses/map';
@@ -158,9 +167,26 @@ final routerProvider = Provider<GoRouter>((ref) {
             PaymentScreen(orderId: state.pathParameters['orderId']!, placed: state.extra as PlacedOrder?),
       ),
       // Full screen like Figma (no tab bar).
+      // Full screen (no tab bar); behind the `wallet` flag, reached only from the account menu.
+      GoRoute(path: Routes.wallet, builder: (_, _) => const WalletScreen()),
       GoRoute(
         path: '/orders/:id',
         builder: (_, state) => OrderDetailScreen(id: state.pathParameters['id']!),
+      ),
+      // Reached only from the order's «إلغاء الطلب» (the `cancellation` flag and `canCancel`).
+      GoRoute(
+        path: '/orders/:id/cancel',
+        builder: (_, state) => CancelOrderScreen(id: state.pathParameters['id']!),
+      ),
+      // Complaints (the `complaints` flag): from a received order's «الإبلاغ عن مشكلة» and the account menu.
+      GoRoute(
+        path: '/orders/:id/complaint',
+        builder: (_, state) => NewComplaintScreen(orderId: state.pathParameters['id']!),
+      ),
+      GoRoute(path: Routes.complaints, builder: (_, _) => const ComplaintsScreen()),
+      GoRoute(
+        path: '/account/complaints/:id',
+        builder: (_, state) => ComplaintScreen(id: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/product/:id',

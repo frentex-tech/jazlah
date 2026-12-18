@@ -553,6 +553,7 @@ Built by the coordinating session on the project owner's word of 2026-11-29 (Ker
 
 ### Integrations
 
+- **Error reporting (Sentry), 2026-12-18, HRD-INF-2 #139 prep:** `src/infra/error-reporting/`, not an integration: it starts before Nest (`main.ts`) and is fed by the logger, which as infra may not import an integration (R3). Off unless `SENTRY_DSN` is set; no PII, no traces. Every error-level log line carrying an Error is captured, so a 5xx and a failed job reach Sentry without code in modules.
 - **Shape.** `src/integrations/<capability>/` holds a port (interface + injection token), types, errors, service, module, an `index.ts` public entry, and `providers/` with one file per vendor plus a fake. The folder and the word are "provider" (`resend.provider.ts`). Why *(inferred)*: one shape and one word, so any integration can be read by someone who has seen one.
 - **List.** mail, sms, push, payments, storage, delivery, zatca, bnpl.
 - **mail, sms, push.** An ordered provider list with fallback on retryable failures. An undocumented vendor error counts as retryable for these three. Why *(inferred)*: a message that is not sent costs more than a second attempt through another vendor.

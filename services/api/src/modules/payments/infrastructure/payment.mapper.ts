@@ -6,6 +6,7 @@ export function toPaymentAttempt(row: Payment): PaymentAttempt {
   return {
     id: row.id,
     orderId: row.orderId,
+    charityContributionId: row.charityContributionId,
     provider: row.provider,
     method: row.method,
     amount: Money.of(Number(row.amountHalalas)),

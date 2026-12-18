@@ -30,6 +30,8 @@ Design for the post-launch features. The approved prototype already has first ve
 - reqs: FR-PAY-04
 Buy now, pay later through the provider the client chooses.
 
+**Owner (2026-12-18):** Tabby and Tamara are built by Kerolles (`apps/landing` and the web). Not part of the v1.1 app/dashboard update.
+
 ### BNPL-API-1 — BNPL provider integration
 `type: Feature · area: api · size: L · prio: P2 · reqs: FR-PAY-04 · depends: PAY-API-2 · labels: needs-client`
 
