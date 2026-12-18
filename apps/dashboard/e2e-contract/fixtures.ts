@@ -215,3 +215,8 @@ export const story = (over: Partial<S['StoryResponseDto']> = {}): S['StoryRespon
   reviewedAt: null,
   ...over,
 });
+
+/** GET /v1/admin/me: the owner by default (every admin screen asks it for the menu and the route guard). */
+export const adminMe = (over: Partial<components['schemas']['AdminMeResponseDto']> = {}): components['schemas']['AdminMeResponseDto'] => ({
+  userId: '40404040-1111-4111-8111-000000000001', phone: '+966*******78', audience: 'admin', organisationId: null, sessionId: '40404040-2222-4222-8222-000000000001', isOwner: true, permissions: [], ...over,
+});

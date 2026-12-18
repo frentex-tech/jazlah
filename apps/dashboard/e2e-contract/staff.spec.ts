@@ -1,0 +1,65 @@
+import type { Page } from '@playwright/test';
+import type { Schemas } from '../src/api/client';
+import { adminMe, clientSettings } from './fixtures';
+import { expect, signInAs, test } from './stub';
+import { pick } from '../e2e/pickers';
+
+// ADM-DSH-1 (#113) on the real build: GET /v1/admin/me (isOwner, permissions) for the menu and the route guard,
+// GET/POST /v1/admin/staff, GET/PATCH /v1/admin/roles, GET /v1/admin/audit-log and …/{id}.
+
+const me = adminMe;
+const role = (id: string, ar: string, permissions: Schemas['AdminArea'][], isOwner = false): Schemas['RoleResponseDto'] => ({ id, name: { ar, en: ar }, isOwner, permissions, staffCount: 1 });
+const OWNER = '40404040-3333-4333-8333-000000000001';
+const SUPPORT = '40404040-3333-4333-8333-000000000002';
+const ENTRY = '40404040-4444-4444-8444-000000000001';
+const nav = (page: Page) => page.getByRole('navigation', { name: 'القائمة الرئيسية' }).first();
+
+test.beforeEach(async ({ context, api }) => {
+  await signInAs(context, ['admin']);
+  api.on('get', '/v1/public/settings/client', 200, clientSettings(undefined, { staffRoles: true }));
+  api.on('get', '/v1/admin/review-queue', 200, { items: [], nextCursor: null, count: 0 });
+  api.on('get', '/v1/admin/roles', 200, { items: [role(OWNER, 'المالك', [], true), role(SUPPORT, 'دعم العملاء', ['orders'])], nextCursor: null });
+});
+
+test('a finance-only admin sees the finance item only, and other pages are denied', async ({ page, api }) => {
+  api.on('get', '/v1/admin/me', 200, me({ isOwner: false, permissions: ['finance'] }));
+  await page.goto('/admin/orders');
+  await expect(nav(page).getByRole('link')).toHaveText(['المالية']);
+  await expect(page.getByText('ليست لديك صلاحية')).toBeVisible();
+});
+
+test('invite sends CreateStaffDto; the matrix sends UpdateRoleDto for the changed role only', async ({ page, api }) => {
+  api.on('get', '/v1/admin/me', 200, me());
+  api.on('get', '/v1/admin/staff', 200, { items: [], nextCursor: null });
+  api.on('post', '/v1/admin/staff', 201, { id: '40404040-5555-4555-8555-000000000001', name: 'سارة', phone: '+966*******67', role: { id: SUPPORT, name: { ar: 'دعم العملاء', en: 'Support' } }, lastSignInAt: null, isActive: true });
+  api.on('patch', '/v1/admin/roles/{id}', 200, role(SUPPORT, 'دعم العملاء', ['orders', 'complaints']));
+  await page.goto('/admin/staff');
+  await page.getByRole('button', { name: 'دعوة موظف' }).first().click();
+  const d = page.getByRole('dialog', { name: 'دعوة موظف' });
+  await d.getByLabel('الاسم').fill('سارة');
+  await d.getByLabel('رقم الجوال').fill('551234567');
+  await pick(d.getByRole('combobox', { name: 'الدور' }), { label: 'دعم العملاء' });
+  await d.getByRole('button', { name: 'إرسال الدعوة' }).click();
+  await expect.poll(() => api.callsTo('post', '/v1/admin/staff').at(-1)?.body).toEqual({ name: 'سارة', phone: '+966551234567', roleId: SUPPORT });
+
+  await page.goto('/admin/staff/roles');
+  await page.getByRole('checkbox', { name: 'دعم العملاء: الشكاوى' }).check();
+  await page.getByRole('button', { name: 'حفظ التغييرات' }).click();
+  await expect.poll(() => api.callsTo('patch', `/v1/admin/roles/${SUPPORT}`).at(-1)?.body).toEqual({ permissions: ['orders', 'complaints'] });
+  expect(api.callsTo('patch', `/v1/admin/roles/${OWNER}`)).toHaveLength(0);
+});
+
+test('the audit log filters with the contract query, and an entry without a snapshot says so', async ({ page, api }) => {
+  api.on('get', '/v1/admin/me', 200, me());
+  api.on('get', '/v1/admin/staff', 200, { items: [], nextCursor: null });
+  const entry = { id: ENTRY, number: 'A-9119', actor: null, action: 'payout_approved', entity: { type: 'payout', id: ENTRY, label: null }, ip: null, at: '2026-12-18T09:00:00.000Z' };
+  api.on('get', '/v1/admin/audit-log', 200, { items: [entry], nextCursor: null });
+  api.on('get', '/v1/admin/audit-log/{id}', 200, { ...entry, before: null, after: null });
+  await page.goto('/admin/audit-log');
+  const row = page.getByRole('row').filter({ hasText: 'اعتماد دفعة' });
+  await expect(row).toContainText('النظام');
+  await pick(page.getByRole('combobox', { name: 'الإجراء' }), 'payout_approved');
+  await expect.poll(() => api.callsTo('get', '/v1/admin/audit-log').at(-1)?.query.toString()).toBe('action=payout_approved');
+  await row.getByRole('link', { name: 'اعتماد دفعة' }).click();
+  await expect(page.getByText('لا توجد تفاصيل')).toBeVisible();
+});
