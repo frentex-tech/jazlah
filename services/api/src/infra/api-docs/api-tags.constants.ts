@@ -38,6 +38,11 @@ export const API_TAGS = {
     description:
       'The approved pickup stories, newest first, for the home row and the stories screen. Public.',
   },
+  publicCharity: {
+    name: 'Public charity',
+    description:
+      'Sahm Al-Khair charity sacrifices and the shares left in each. Public.',
+  },
   customerAccount: {
     name: 'Customer account',
     description:
@@ -164,6 +169,16 @@ export const API_TAGS = {
     description:
       'Posting a pickup story for a received order, and the customer’s own stories. Customer app.',
   },
+  customerCharity: {
+    name: 'Customer charity',
+    description:
+      'Buying Sahm Al-Khair shares with an intention, and the customer’s contributions with their proof. Customer app.',
+  },
+  customerLoyalty: {
+    name: 'Customer loyalty',
+    description:
+      'The loyalty points balance, its rules and its history. Customer app.',
+  },
   vendorOrders: {
     name: 'Vendor orders',
     description:
@@ -203,6 +218,16 @@ export const API_TAGS = {
     name: 'Admin stories',
     description:
       'Pickup stories: the review queue, approve and reject. Admin dashboard.',
+  },
+  adminCharity: {
+    name: 'Admin charity',
+    description:
+      'Sahm Al-Khair batches, executing them with proof, contributions, the report and the settings. Admin dashboard.',
+  },
+  adminLoyalty: {
+    name: 'Admin loyalty',
+    description:
+      'Loyalty rules, the programme summary, customers’ points and audited adjustments. Admin dashboard.',
   },
   adminWallets: {
     name: 'Admin wallets',

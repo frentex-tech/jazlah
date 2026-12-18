@@ -308,4 +308,16 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     ar: 'القصة تمت مراجعتها من قبل، حدّث الصفحة',
     en: 'This story has already been reviewed.',
   },
+  [ErrorCode.CHARITY_SHARES_UNAVAILABLE]: {
+    ar: 'الأسهم المتبقية ما تكفي، حدّث الصفحة واختر من جديد',
+    en: 'Not enough shares are left in this sacrifice.',
+  },
+  [ErrorCode.CHARITY_SACRIFICE_NOT_FULL]: {
+    ar: 'ما تقدر توثّق الدفعة قبل ما تكتمل أسهمها',
+    en: 'Only a full sacrifice can be marked executed.',
+  },
+  [ErrorCode.POINTS_INSUFFICIENT]: {
+    ar: 'رصيد النقاط ما يكفي',
+    en: 'Your points balance is not enough.',
+  },
 };

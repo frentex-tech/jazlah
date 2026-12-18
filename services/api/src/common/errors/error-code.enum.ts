@@ -190,4 +190,10 @@ export enum ErrorCode {
   STORY_ALREADY_EXISTS = 'STORY_ALREADY_EXISTS',
   /** The story was already approved or rejected. Reload the queue. */
   STORY_ALREADY_REVIEWED = 'STORY_ALREADY_REVIEWED',
+  /** Fewer shares remain than asked, or the sacrifice is no longer open. Details: `{ remainingShares }`. Reload the sacrifices. */
+  CHARITY_SHARES_UNAVAILABLE = 'CHARITY_SHARES_UNAVAILABLE',
+  /** Only a full sacrifice can be executed. */
+  CHARITY_SACRIFICE_NOT_FULL = 'CHARITY_SACRIFICE_NOT_FULL',
+  /** The points balance does not cover the points asked. Details: `{ balancePoints }`. */
+  POINTS_INSUFFICIENT = 'POINTS_INSUFFICIENT',
 }
