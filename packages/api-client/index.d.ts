@@ -1371,7 +1371,7 @@ export interface paths {
         };
         /**
          * The orders board
-         * @description Admin dashboard, /admin/orders/board: one day’s orders in status columns. Until ADM-DSH-2 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, /admin/orders/board: every order due on a fulfilment day (Riyadh), of every store or one, in a column per status (empty ones too), oldest first.
          */
         get: operations["adminGetOrderBoard"];
         put?: never;
@@ -1391,7 +1391,7 @@ export interface paths {
         };
         /**
          * Export orders as CSV
-         * @description Admin dashboard, orders «تصدير»: the orders placed in the days, as CSV text to save. Until ADM-DSH-2 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, orders «تصدير»: the orders placed in the Riyadh days (at most 31), oldest first, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row, CRLF line ends; a cell starting with `=`, `+`, `-` or `@` is prefixed with `'`.
          */
         get: operations["adminExportOrders"];
         put?: never;
@@ -16257,15 +16257,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
             /** @description Error. code: SERVICE_UNAVAILABLE. */
             503: {
                 headers: {
@@ -16282,7 +16273,7 @@ export interface operations {
             query: {
                 /** @description The first day, Riyadh, `yyyy-MM-dd`. */
                 from: string;
-                /** @description The last day, included, Riyadh, `yyyy-MM-dd`; at most 31 days after `from` (VALIDATION_FAILED `maxRange` on `to`). */
+                /** @description The last day, included, Riyadh, `yyyy-MM-dd`; `from` or later (`minRange`) and at most 31 days after it (`maxRange`), both VALIDATION_FAILED on `to`. */
                 to: string;
                 /** @description Only orders in this status. */
                 status?: "pending_payment" | "new" | "confirmed" | "preparing" | "ready" | "picked_up" | "out_for_delivery" | "delivered" | "collected" | "cancelled" | "delivery_failed" | "returned";
@@ -16342,15 +16333,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };

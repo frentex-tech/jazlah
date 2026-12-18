@@ -1,13 +1,18 @@
 import { Global, Module } from '@nestjs/common';
 import { AuditModule } from '@infra/audit/audit.module';
 import { DeliveryIntegrationModule } from '@integrations/delivery';
-import { OrdersModule, ORDER_TRANSITION_EFFECT } from '@modules/orders';
+import {
+  OrdersModule,
+  ORDER_COURIER_READER,
+  ORDER_TRANSITION_EFFECT,
+} from '@modules/orders';
 import { SHIPMENT_REPOSITORY } from './domain/ports/shipment.repository.port';
 import { PrismaShipmentRepository } from './infrastructure/prisma-shipment.repository';
 import { EnsureOrderShipmentUseCase } from './application/ensure-order-shipment.use-case';
 import { DispatchShipmentUseCase } from './application/dispatch-shipment.use-case';
 import { AssignShipmentUseCase } from './application/assign-shipment.use-case';
 import { ChangeShipmentStatusUseCase } from './application/change-shipment-status.use-case';
+import { ReadOrderCourierUseCase } from './application/read-order-courier.use-case';
 import { FindShipmentUseCase } from './application/find-shipment.use-case';
 import { ListShipmentsUseCase } from './application/list-shipments.use-case';
 import { ReadCodOutstandingUseCase } from './application/read-cod-outstanding.use-case';
@@ -19,7 +24,7 @@ import { VendorShipmentsController } from './api/controllers/vendor-shipments.co
 import { AdminCodController } from './api/controllers/admin-cod.controller';
 import { AdminRescheduleController } from './api/controllers/admin-reschedule.controller';
 
-/** Global only to bind the orders transaction-effect port without a circular module import. */
+/** Global only to bind the orders' ports (transition effect, courier reader) without a circular module import. */
 @Global()
 @Module({
   imports: [AuditModule, DeliveryIntegrationModule, OrdersModule],
@@ -46,7 +51,13 @@ import { AdminRescheduleController } from './api/controllers/admin-reschedule.co
     CreateCodSettlementUseCase,
     SettleCodSettlementUseCase,
     RescheduleDeliveryUseCase,
+    ReadOrderCourierUseCase,
+    { provide: ORDER_COURIER_READER, useExisting: ReadOrderCourierUseCase },
   ],
-  exports: [ORDER_TRANSITION_EFFECT, EnsureOrderShipmentUseCase],
+  exports: [
+    ORDER_TRANSITION_EFFECT,
+    ORDER_COURIER_READER,
+    EnsureOrderShipmentUseCase,
+  ],
 })
 export class DeliveryModule {}

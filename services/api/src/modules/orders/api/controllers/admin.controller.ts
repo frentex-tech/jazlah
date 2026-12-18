@@ -34,7 +34,11 @@ import { ListAdminOrdersQueryDto } from '../dto/list-admin-orders-query.dto';
 import { OrderPageResponseDto } from '../dto/order-page-response.dto';
 import { OrderResponseDto } from '../dto/order-response.dto';
 import { TransitionOrderDto } from '../dto/transition-order.dto';
+import { ExportOrdersUseCase } from '../../application/export-orders.use-case';
+import { GetOrderBoardUseCase } from '../../application/get-order-board.use-case';
+import { FindOrderCourierUseCase } from '../../application/find-order-courier.use-case';
 import { toOrderResponse } from '../to-order-response';
+import { toOrdersCsv } from '../to-orders-csv';
 import { toOrderSummaryResponse } from '../to-order-summary-response';
 import { notImplemented } from '@common/errors/not-implemented';
 import { AdminCancelOrderDto } from '../dto/admin-cancel-order.dto';
@@ -53,6 +57,9 @@ export class AdminOrdersController {
     private readonly listOrders: ListAdminOrdersUseCase,
     private readonly findOrder: FindAdminOrderUseCase,
     private readonly readPayment: ReadOrderPaymentUseCase,
+    private readonly findCourier: FindOrderCourierUseCase,
+    private readonly board: GetOrderBoardUseCase,
+    private readonly exporter: ExportOrdersUseCase,
     private readonly expirePage: ExpireOrderPageUseCase,
     private readonly expireOrder: ExpireOrderUseCase,
     private readonly moveOrder: TransitionOrderUseCase,
@@ -102,19 +109,25 @@ export class AdminOrdersController {
     operationId: 'adminGetOrderBoard',
     summary: 'The orders board',
     description:
-      'Admin dashboard, /admin/orders/board: one day’s orders in status columns. Until ADM-DSH-2 lands: NOT_IMPLEMENTED.',
+      'Admin dashboard, /admin/orders/board: every order due on a fulfilment day (Riyadh), of every store or one, in a column per status (empty ones too), oldest first.',
   })
   @ApiOkResponse({ type: OrderBoardResponseDto, description: 'The board.' })
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
-    ErrorCode.NOT_IMPLEMENTED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
-  getOrderBoard(
+  async getOrderBoard(
     @Query() query: OrderBoardQueryDto,
   ): Promise<OrderBoardResponseDto> {
-    return notImplemented('ADM-DSH-2', query);
+    const board = await this.board.execute(query.date, query.vendorId);
+    return {
+      date: board.date,
+      columns: board.columns.map((column) => ({
+        status: column.status,
+        orders: column.orders.map(toOrderSummaryResponse),
+      })),
+    };
   }
 
   @Get('orders/export')
@@ -123,19 +136,21 @@ export class AdminOrdersController {
     operationId: 'adminExportOrders',
     summary: 'Export orders as CSV',
     description:
-      'Admin dashboard, orders «تصدير»: the orders placed in the days, as CSV text to save. Until ADM-DSH-2 lands: NOT_IMPLEMENTED.',
+      "Admin dashboard, orders «تصدير»: the orders placed in the Riyadh days (at most 31), oldest first, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row, CRLF line ends; a cell starting with `=`, `+`, `-` or `@` is prefixed with `'`.",
   })
   @ApiOkResponse({ type: OrderExportResponseDto, description: 'The file.' })
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
-    ErrorCode.NOT_IMPLEMENTED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
-  exportOrders(
+  async exportOrders(
     @Query() query: ExportOrdersQueryDto,
   ): Promise<OrderExportResponseDto> {
-    return notImplemented('ADM-DSH-2', query);
+    return {
+      fileName: `jazlah-orders-${query.from}-${query.to}.csv`,
+      content: toOrdersCsv(await this.exporter.execute(query)),
+    };
   }
 
   @Get('orders/:id')
@@ -160,7 +175,12 @@ export class AdminOrdersController {
     const { order, payment } = await this.readPayment.execute(
       await this.findOrder.execute(params.id),
     );
-    return toOrderResponse(order, 'admin', payment);
+    return toOrderResponse(
+      order,
+      'admin',
+      payment,
+      await this.findCourier.execute(order.id),
+    );
   }
 
   @Post('orders/:id/transition')

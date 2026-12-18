@@ -282,6 +282,21 @@ export class PrismaOrderRepository
     );
   }
 
+  /**
+   * shortcut: unpaged; a day's board or a 31-day export is a few thousand rows at an Eid
+   * peak. Page or stream it if that grows past what one response should carry.
+   */
+  async listOldestFirst(filter: OrderListFilter): Promise<OrderSummary[]> {
+    const rows = await this.query(() =>
+      this.db.client.order.findMany({
+        where: toCondition(filter),
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+        include: WITH_SUMMARY,
+      }),
+    );
+    return rows.map((row) => OrderMapper.toSummary(row));
+  }
+
   private async query<T>(run: () => Promise<T>): Promise<T> {
     try {
       return await run();
@@ -299,8 +314,11 @@ export class PrismaOrderRepository
  * vendor or status filter already bounds.
  */
 function toCondition(filter: OrderListFilter): Prisma.OrderWhereInput {
-  const { scope, search } = filter;
+  const { scope, search, placed } = filter;
   const all: Prisma.OrderWhereInput[] = [];
+  if (placed !== undefined) {
+    all.push({ createdAt: { gte: placed.from, lt: placed.to } });
+  }
   if (scope !== undefined) {
     const past = [...PAST_ORDER_STATUSES];
     all.push({ status: scope === 'past' ? { in: past } : { notIn: past } });
