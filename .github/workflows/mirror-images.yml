@@ -1,0 +1,74 @@
+# Copies the third-party images of deploy/production/compose.yml into
+# ghcr.io/frentex-tech/mirror/*, byte for byte, so production pulls them from us by digest
+# (issue #530): Chainguard's free tier drops old digests, and Docker Hub rate-limits
+# anonymous pulls. compose.yml is the list: every mirrored line reads
+#   image: ghcr.io/frentex-tech/mirror/<name>:<tag>@sha256:<digest> # mirror of <upstream>:<tag>
+# and the copy keeps <digest>. A pull request only checks that each upstream digest
+# exists and that no other third-party image is used; a push to develop or main copies.
+# A new package is private: an org owner sets it public once (Package settings, Change
+# visibility), since the server pulls without signing in.
+name: Mirror images
+
+on:
+  pull_request:
+    paths: [deploy/production/compose.yml, .github/workflows/mirror-images.yml]
+  push:
+    branches: [develop, main]
+    paths: [deploy/production/compose.yml, .github/workflows/mirror-images.yml]
+  workflow_dispatch:
+
+concurrency:
+  group: mirror-images-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: imjasonh/setup-crane@feee3b6bb0d4c68370f256a4502498c9227e5c6b # v0.7
+
+      - name: Read the mirrored images from compose.yml
+        run: |
+          compose=deploy/production/compose.yml
+          pattern='^ *image: (ghcr\.io/frentex-tech/mirror/[a-z0-9-]+:[A-Za-z0-9._-]+)@(sha256:[0-9a-f]{64}) # mirror of ([^ ]+):[A-Za-z0-9._-]+$'
+          sed -nE "s|$pattern|\1 \2 \3|p" "$compose" > "$RUNNER_TEMP/mirrors"
+          [ -s "$RUNNER_TEMP/mirrors" ] || { echo "::error::no mirrored image found in $compose"; exit 1; }
+          # Every image is ours (built here) or a mirror line in the exact form above.
+          others=$(grep -E '^ *image:' "$compose" | grep -vE '^ *image: jazla-[a-z-]+:latest$' | grep -vE "$pattern" || true)
+          if [ -n "$others" ]; then
+            echo "::error::images must be mirrored, in the form described at the top of this workflow:"
+            echo "$others"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/mirrors"
+
+      - name: Check that each upstream digest exists
+        run: |
+          while read -r target digest upstream; do
+            found=$(crane digest "$upstream@$digest")
+            [ "$found" = "$digest" ] || { echo "::error::$upstream@$digest answered $found"; exit 1; }
+            echo "ok $upstream@$digest"
+          done < "$RUNNER_TEMP/mirrors"
+
+      - name: Copy into GHCR
+        if: github.event_name != 'pull_request'
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GHCR_TOKEN" | crane auth login ghcr.io -u "${{ github.actor }}" --password-stdin
+          while read -r target digest upstream; do
+            # crane copies the whole index unchanged, every platform, so the digest stays.
+            crane copy "$upstream@$digest" "$target"
+            copied=$(crane digest "$target")
+            [ "$copied" = "$digest" ] || { echo "::error::$target is $copied, not $digest"; exit 1; }
+            echo "mirrored $upstream@$digest -> $target"
+          done < "$RUNNER_TEMP/mirrors"
