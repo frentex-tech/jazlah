@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { DbContext } from '@infra/database/db-context';
 import { Prisma } from '@infra/database/generated/prisma/client';
 import { mapPrismaError } from '@infra/database/map-prisma-error';
+import type { CustomerOrderTotals } from '../domain/customer-order-totals.type';
 import { FINAL_ORDER_STATUSES } from '../domain/final-order-statuses.constants';
 import type { OrderDayStatusCount } from '../domain/order-day-status-count.type';
 import type { OrderDeliveryDayCount } from '../domain/order-delivery-day-count.type';
@@ -22,6 +23,8 @@ const NOT_SALES: OrderStatus[] = [
   ...ORDER_OVERVIEW_STATUSES.uncounted,
   ...ORDER_OVERVIEW_STATUSES.noRevenue,
 ];
+const UNCOUNTED: OrderStatus[] = [...ORDER_OVERVIEW_STATUSES.uncounted];
+const NO_REVENUE: OrderStatus[] = [...ORDER_OVERVIEW_STATUSES.noRevenue];
 const OPEN: OrderStatus[] = ORDER_STATUSES.filter(
   (status) =>
     !FINAL_ORDER_STATUSES.includes(status) &&
@@ -157,6 +160,55 @@ export class PrismaOrderStatsRepository implements OrderStatsRepository {
       codTotalHalalas: Number(row?.codTotalHalalas ?? 0n),
       refundedHalalas: Number(row?.refundedHalalas ?? 0n),
     };
+  }
+
+  /**
+   * Refunds as sumSales: completed ones of the orders that count as sales.
+   * shortcut: reads payments' `refunds`; switch to `order_refunds` with CAN-API-1 (#92).
+   * Served by the orders' user index; a page of customers is at most 50 ids.
+   */
+  async totalsByCustomer(
+    userIds: readonly string[],
+  ): Promise<CustomerOrderTotals[]> {
+    const rows = await this.query(
+      () => this.db.client.$queryRaw<
+        {
+          userId: string;
+          orders: number;
+          totalHalalas: bigint;
+          refundedHalalas: bigint;
+          lastOrderAt: Date;
+        }[]
+      >`
+        WITH placed AS (
+          SELECT "id", "user_id", "total_halalas", "created_at",
+                 NOT ("status" = ANY(${NO_REVENUE}::"order_status"[])) AS "isSale"
+          FROM "orders"
+          WHERE "user_id" = ANY(${[...userIds]}::uuid[])
+            AND NOT ("status" = ANY(${UNCOUNTED}::"order_status"[]))
+        ),
+        refunded AS (
+          SELECT o."user_id", sum(r."amount_halalas") AS "halalas"
+          FROM "refunds" r
+          JOIN "payments" p ON p."id" = r."payment_id"
+          JOIN placed o ON o."id" = p."order_id" AND o."isSale"
+          WHERE r."status" = 'refunded'
+          GROUP BY o."user_id"
+        )
+        SELECT o."user_id"::text AS "userId", count(*)::int AS "orders",
+               coalesce(sum(o."total_halalas") FILTER (WHERE o."isSale"), 0)::bigint
+                 AS "totalHalalas",
+               coalesce(max(f."halalas"), 0)::bigint AS "refundedHalalas",
+               max(o."created_at") AS "lastOrderAt"
+        FROM placed o
+        LEFT JOIN refunded f ON f."user_id" = o."user_id"
+        GROUP BY o."user_id"`,
+    );
+    return rows.map((row) => ({
+      ...row,
+      totalHalalas: Number(row.totalHalalas),
+      refundedHalalas: Number(row.refundedHalalas),
+    }));
   }
 
   async topProducts(

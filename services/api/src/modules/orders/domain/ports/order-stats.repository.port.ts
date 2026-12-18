@@ -1,3 +1,4 @@
+import type { CustomerOrderTotals } from '../customer-order-totals.type';
 import type { OrderDayStatusCount } from '../order-day-status-count.type';
 import type { OrderDeliveryDayCount } from '../order-delivery-day-count.type';
 import type { OrderOverviewScope } from '../order-overview-scope.type';
@@ -41,4 +42,7 @@ export interface OrderStatsRepository {
 
   /** The `limit` products with the most line sales in those orders, biggest first, ties by id. */
   topProducts(from: Date, to: Date, limit: number): Promise<ProductSales[]>;
+
+  /** The totals of each of these customers who placed an order; the others are left out. */
+  totalsByCustomer(userIds: readonly string[]): Promise<CustomerOrderTotals[]>;
 }

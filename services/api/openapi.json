@@ -4644,7 +4644,7 @@
     },
     "/v1/admin/customers": {
       "get": {
-        "description": "Admin dashboard, customers page: newest first, filtered. Until ADM-API-2 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, customers page: newest first, filtered. A customer is a user never granted staff access.",
         "operationId": "adminListCustomers",
         "parameters": [
           {
@@ -4758,16 +4758,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -4792,7 +4782,7 @@
     },
     "/v1/admin/customers/{id}": {
       "get": {
-        "description": "Admin dashboard, customer detail. Until ADM-API-2 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, customer detail.",
         "operationId": "adminGetCustomer",
         "parameters": [
           {
@@ -4878,16 +4868,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -4912,7 +4892,7 @@
     },
     "/v1/admin/customers/{id}/block": {
       "post": {
-        "description": "Admin dashboard: refuses their sign-in and new orders, and ends their sessions; orders already placed carry on. Audited with the reason. Until ADM-API-2 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard: refuses their sign-in, token refresh and new orders; an access token already issued works until it expires (at most an hour). Orders already placed carry on. Audited with the reason. Blocking a blocked customer changes nothing.",
         "operationId": "adminBlockCustomer",
         "parameters": [
           {
@@ -5018,16 +4998,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -5052,7 +5022,7 @@
     },
     "/v1/admin/customers/{id}/unblock": {
       "post": {
-        "description": "Admin dashboard. Audited. Until ADM-API-2 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard. Audited. Unblocking an active customer changes nothing.",
         "operationId": "adminUnblockCustomer",
         "parameters": [
           {
@@ -5140,16 +5110,6 @@
           },
           "500": {
             "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
             "content": {
               "application/json": {
                 "schema": {

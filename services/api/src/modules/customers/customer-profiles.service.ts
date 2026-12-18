@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DbContext } from '@infra/database/db-context';
 import type { CustomerProfile as CustomerProfileRow } from '@infra/database/generated/prisma/client';
+import { escapeLikePattern } from '@common/text/escape-like-pattern';
 import { mapPrismaError } from '@infra/database/map-prisma-error';
 import { TransactionRunner } from '@infra/database/transaction-runner';
 import { UsersService } from '@modules/users';
@@ -46,6 +47,40 @@ export class CustomerProfilesService {
         where: { userId },
       });
       return row === null ? NO_PROFILE : this.toProfile(row);
+    } catch (error) {
+      mapPrismaError(error);
+    }
+  }
+
+  /** The saved profiles of these customers, by user id; a customer without one is left out. */
+  async profilesOf(
+    userIds: readonly string[],
+  ): Promise<ReadonlyMap<string, CustomerProfile>> {
+    try {
+      const rows = await this.db.client.customerProfile.findMany({
+        where: { userId: { in: [...userIds] } },
+      });
+      return new Map(rows.map((row) => [row.userId, this.toProfile(row)]));
+    } catch (error) {
+      mapPrismaError(error);
+    }
+  }
+
+  /**
+   * The customers whose full name contains `text`, case-insensitively and literally (the
+   * admin customers search, ADM-API-2).
+   * shortcut: answers every match, which the caller passes on as an id list; bound it or
+   * join the users list if names ever match tens of thousands of customers.
+   */
+  async userIdsNamed(text: string): Promise<string[]> {
+    try {
+      const rows = await this.db.client.customerProfile.findMany({
+        where: {
+          fullName: { contains: escapeLikePattern(text), mode: 'insensitive' },
+        },
+        select: { userId: true },
+      });
+      return rows.map((row) => row.userId);
     } catch (error) {
       mapPrismaError(error);
     }

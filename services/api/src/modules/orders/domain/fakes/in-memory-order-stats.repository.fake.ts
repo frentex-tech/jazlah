@@ -1,3 +1,4 @@
+import type { CustomerOrderTotals } from '../customer-order-totals.type';
 import type { OrderDayStatusCount } from '../order-day-status-count.type';
 import type { OrderDeliveryDayCount } from '../order-delivery-day-count.type';
 import type { OrderOverviewScope } from '../order-overview-scope.type';
@@ -23,6 +24,8 @@ export class InMemoryOrderStatsRepository implements OrderStatsRepository {
     refundedHalalas: 0,
   };
   products: ProductSales[] = [];
+  customers: CustomerOrderTotals[] = [];
+  readonly askedCustomers: (readonly string[])[] = [];
   readonly askedRanges: { from: Date; to: Date; limit?: number }[] = [];
   readonly asked: { scope: OrderOverviewScope; from?: Date; today?: string }[] =
     [];
@@ -65,5 +68,12 @@ export class InMemoryOrderStatsRepository implements OrderStatsRepository {
   topProducts(from: Date, to: Date, limit: number): Promise<ProductSales[]> {
     this.askedRanges.push({ from, to, limit });
     return Promise.resolve(this.products.slice(0, limit));
+  }
+
+  totalsByCustomer(userIds: readonly string[]): Promise<CustomerOrderTotals[]> {
+    this.askedCustomers.push(userIds);
+    return Promise.resolve(
+      this.customers.filter((row) => userIds.includes(row.userId)),
+    );
   }
 }

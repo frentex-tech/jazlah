@@ -21,7 +21,7 @@ class AdminCustomersApi {
   const AdminCustomersApi(this._dio);
 
   /// Block a customer
-  /// Admin dashboard: refuses their sign-in and new orders, and ends their sessions; orders already placed carry on. Audited with the reason. Until ADM-API-2 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard: refuses their sign-in, token refresh and new orders; an access token already issued works until it expires (at most an hour). Orders already placed carry on. Audited with the reason. Blocking a blocked customer changes nothing.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -118,7 +118,7 @@ _responseData = rawData == null ? null : deserialize<AdminCustomerResponseDto, A
   }
 
   /// A customer
-  /// Admin dashboard, customer detail. Until ADM-API-2 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, customer detail.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -195,7 +195,7 @@ _responseData = rawData == null ? null : deserialize<AdminCustomerResponseDto, A
   }
 
   /// Customers
-  /// Admin dashboard, customers page: newest first, filtered. Until ADM-API-2 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, customers page: newest first, filtered. A customer is a user never granted staff access.
   ///
   /// Parameters:
   /// * [cursor] - The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.
@@ -286,7 +286,7 @@ _responseData = rawData == null ? null : deserialize<AdminCustomerPageResponseDt
   }
 
   /// Unblock a customer
-  /// Admin dashboard. Audited. Until ADM-API-2 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard. Audited. Unblocking an active customer changes nothing.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
