@@ -20,6 +20,8 @@ import 'package:jazlah/features/checkout/domain/order.dart';
 import 'package:jazlah/features/checkout/presentation/checkout_screen.dart';
 import 'package:jazlah/features/checkout/presentation/order_placed_screen.dart';
 import 'package:jazlah/features/checkout/presentation/review_screen.dart';
+import 'package:jazlah/features/complaints/presentation/complaints_screen.dart';
+import 'package:jazlah/features/complaints/presentation/new_complaint_screen.dart';
 import 'package:jazlah/features/home/presentation/categories_screen.dart';
 import 'package:jazlah/features/home/presentation/home_screen.dart';
 import 'package:jazlah/features/home/presentation/stores_screen.dart';
@@ -63,6 +65,9 @@ abstract final class Routes {
   static String payment(String orderId) => '/checkout/pay/$orderId';
   static String order(String id) => '/orders/$id';
   static String cancelOrder(String id) => '/orders/$id/cancel';
+  static String newComplaint(String orderId) => '/orders/$orderId/complaint';
+  static const complaints = '/account/complaints';
+  static String complaint(String id) => '/account/complaints/$id';
   static const orders = '/orders';
   static const services = '/services';
   static const account = '/account';
@@ -172,6 +177,16 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/orders/:id/cancel',
         builder: (_, state) => CancelOrderScreen(id: state.pathParameters['id']!),
+      ),
+      // Complaints (the `complaints` flag): from a received order's «الإبلاغ عن مشكلة» and the account menu.
+      GoRoute(
+        path: '/orders/:id/complaint',
+        builder: (_, state) => NewComplaintScreen(orderId: state.pathParameters['id']!),
+      ),
+      GoRoute(path: Routes.complaints, builder: (_, _) => const ComplaintsScreen()),
+      GoRoute(
+        path: '/account/complaints/:id',
+        builder: (_, state) => ComplaintScreen(id: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/product/:id',

@@ -123,6 +123,12 @@ class _AccountBody extends ConsumerWidget {
               label: l10n.menuNotifications,
               onTap: () => context.push(Routes.notifications),
             ),
+            if (ref.watch(featureOnProvider(Feature.complaints)))
+              _MenuItem(
+                icon: JIcons.chatCircleText,
+                label: l10n.menuComplaints,
+                onTap: () => context.push(Routes.complaints),
+              ),
             _MenuItem(
               icon: JIcons.gear,
               label: l10n.menuSettings,

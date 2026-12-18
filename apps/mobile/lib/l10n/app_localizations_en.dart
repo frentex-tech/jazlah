@@ -2304,4 +2304,130 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get orderContactSupport => 'Contact support';
+
+  @override
+  String get complaintNewTitle => 'Report a problem';
+
+  @override
+  String get orderReportProblem => 'Report a problem';
+
+  @override
+  String get complaintTypeQuality => 'Product quality';
+
+  @override
+  String get complaintTypeMissing => 'Missing items';
+
+  @override
+  String get complaintTypeLate => 'Late delivery';
+
+  @override
+  String get complaintTypeOther => 'Something else';
+
+  @override
+  String get complaintDescription => 'Describe the problem';
+
+  @override
+  String get complaintDescriptionHint => 'Write here';
+
+  @override
+  String complaintPhotos(int count) {
+    return 'Add photos of the product (up to $count)';
+  }
+
+  @override
+  String get complaintAddPhoto => 'Add a photo';
+
+  @override
+  String get complaintRemovePhoto => 'Remove the photo';
+
+  @override
+  String get complaintFromCamera => 'Take a photo';
+
+  @override
+  String get complaintFromGallery => 'Choose from photos';
+
+  @override
+  String get complaintPhotoFailed => 'Couldn\'t add the photo. Check that the app may use the camera or your photos.';
+
+  @override
+  String get complaintSend => 'Send complaint';
+
+  @override
+  String get complaintSendFailed => 'Couldn\'t send the complaint. Try again.';
+
+  @override
+  String get complaintNotAllowedTitle => 'You can\'t file a complaint on this order';
+
+  @override
+  String get complaintNotAllowedBody =>
+      'Complaints are accepted after you receive the order, within the period Jazlah sets.';
+
+  @override
+  String get complaintsTitle => 'My complaints';
+
+  @override
+  String get menuComplaints => 'My complaints';
+
+  @override
+  String get complaintsEmpty => 'No complaints';
+
+  @override
+  String get complaintsEmptyBody => 'If something is wrong with an order you received, tell us from the order page.';
+
+  @override
+  String get complaintsError => 'Couldn\'t load your complaints';
+
+  @override
+  String get complaintTitle => 'Complaint status';
+
+  @override
+  String complaintNumber(String number) {
+    return 'Complaint #$number';
+  }
+
+  @override
+  String get complaintInReview => 'In review';
+
+  @override
+  String get complaintResolved => 'Resolved';
+
+  @override
+  String get complaintClosed => 'Closed';
+
+  @override
+  String complaintSubmitted(String when) {
+    return 'Sent $when';
+  }
+
+  @override
+  String get complaintReceived => 'Complaint received';
+
+  @override
+  String get complaintReview => 'Support team review';
+
+  @override
+  String get complaintReviewEta => 'We reply within 24 hours';
+
+  @override
+  String get complaintReviewDone => 'Review finished';
+
+  @override
+  String get complaintDecision => 'Refund decision';
+
+  @override
+  String get complaintDecisionPending => 'After the review';
+
+  @override
+  String complaintRefunded(String amount) {
+    return '$amount went back to your wallet.';
+  }
+
+  @override
+  String get complaintAttached => 'Attached photos';
+
+  @override
+  String get complaintNotFound => 'Complaint not found';
+
+  @override
+  String get complaintNotFoundBody => 'It may have been removed or belong to another account.';
 }
