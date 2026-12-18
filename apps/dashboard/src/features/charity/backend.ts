@@ -4,7 +4,7 @@
 import { apiCall as call, apiClient, apiHeaders as headers } from '@/api/client';
 import type { ApiResult } from '@/lib/auth/panel-session';
 import { mockBackends } from '@/lib/mock-backends';
-import type { CharitySettings, ContributionPage, NewSacrifice, Report, Sacrifice, SacrificePage, SacrificeStatus } from './types';
+import type { CharitySettings, ContributionPage, ExecuteBody, NewSacrifice, Report, Sacrifice, SacrificePage, SacrificeStatus } from './types';
 
 export interface CharityBackend {
   /** Newest first; `full` is the queue to execute. */
@@ -13,7 +13,7 @@ export interface CharityBackend {
   get(token: string, lang: string, id: string): Promise<ApiResult<Sacrifice>>;
   create(token: string, lang: string, body: NewSacrifice): Promise<ApiResult<Sacrifice>>;
   /** Records the proof and notifies every contributor; CHARITY_SACRIFICE_NOT_FULL unless `full`. */
-  execute(token: string, lang: string, id: string, proofMediaIds: string[]): Promise<ApiResult<Sacrifice>>;
+  execute(token: string, lang: string, id: string, body: ExecuteBody): Promise<ApiResult<Sacrifice>>;
   contributions(token: string, lang: string, id: string, cursor?: string): Promise<ApiResult<ContributionPage>>;
   report(token: string, lang: string, period: { from: string; to: string }): Promise<ApiResult<Report>>;
   /** The next batch's rules; applies to the next batch, audited. */
@@ -27,8 +27,8 @@ function apiBackend(): CharityBackend {
     list: (token, lang, query) => call(api.GET('/v1/admin/charity/sacrifices', { params: { query }, headers: headers(token, lang) })),
     get: (token, lang, id) => call(api.GET('/v1/public/charity/sacrifices/{id}', { params: { path: { id } }, headers: headers(token, lang) })),
     create: (token, lang, body) => call(api.POST('/v1/admin/charity/sacrifices', { body, headers: headers(token, lang) })),
-    execute: (token, lang, id, proofMediaIds) =>
-      call(api.POST('/v1/admin/charity/sacrifices/{id}/execute', { params: { path: { id } }, body: { proofMediaIds }, headers: headers(token, lang) })),
+    execute: (token, lang, id, body) =>
+      call(api.POST('/v1/admin/charity/sacrifices/{id}/execute', { params: { path: { id } }, body, headers: headers(token, lang) })),
     contributions: (token, lang, id, cursor) =>
       call(api.GET('/v1/admin/charity/sacrifices/{id}/contributions', { params: { path: { id }, query: { limit: 50, ...(cursor && { cursor }) } }, headers: headers(token, lang) })),
     report: (token, lang, query) => call(api.GET('/v1/admin/charity/report', { params: { query }, headers: headers(token, lang) })),

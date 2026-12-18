@@ -41,14 +41,14 @@ test('the points summary, and the earning rules are checked and saved', async ({
 
   await page.getByLabel('مدة صلاحية النقاط (يوم)').fill('10');
   await page.getByLabel('حد الاستبدال في الطلب (%)').fill('');
-  await page.getByRole('button', { name: 'حفظ' }).click();
+  await page.getByRole('button', { name: 'حفظ', exact: true }).click();
   await expect(page.getByText('من 30 إلى 3,650')).toBeVisible();
   await expect(page.getByText('أدخل رقمًا صحيحًا')).toBeVisible();
 
   await page.getByLabel('مدة صلاحية النقاط (يوم)').fill('180');
   await page.getByLabel('حد الاستبدال في الطلب (%)').fill('25');
   await page.getByLabel('قيمة النقطة عند الاستبدال').fill('0.20');
-  await page.getByRole('button', { name: 'حفظ' }).click();
+  await page.getByRole('button', { name: 'حفظ', exact: true }).click();
   await toast(page, 'حُفظت قواعد الكسب');
   await expect(page.getByRole('region', { name: 'قيمة الالتزام' })).toContainText('36,860.00 ر.س');
   await page.reload();
@@ -66,12 +66,32 @@ test('the Sahm Al-Khair rules are a settings tab while charity is on', async ({ 
   await page.getByRole('switch', { name: 'فتح الدفعة التالية تلقائيًا عند اكتمال الحالية' }).click();
   await pick(page.getByRole('combobox', { name: 'نوع ذبيحة الدفعة التالية' }), 'cow');
   await page.getByLabel('أقصى أسهم للمساهمة الواحدة').fill('51');
-  await page.getByRole('button', { name: 'حفظ' }).click();
+  await page.getByRole('button', { name: 'حفظ', exact: true }).click();
   await expect(page.getByText('من 1 إلى 50')).toBeVisible();
   await page.getByLabel('أقصى أسهم للمساهمة الواحدة').fill('3');
-  await page.getByRole('button', { name: 'حفظ' }).click();
+  await page.getByRole('button', { name: 'حفظ', exact: true }).click();
   await toast(page, 'حُفظت قواعد سهم الخير');
   await page.reload();
   await expect(page.getByLabel('أقصى أسهم للمساهمة الواحدة')).toHaveValue('3');
   await expect(page.getByRole('switch', { name: 'فتح الدفعة التالية تلقائيًا عند اكتمال الحالية' })).toHaveAttribute('aria-checked', 'false');
+});
+
+test('membership tiers: platinum must be above gold, then saved and kept', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  expect(await flags(page, true)).toBe(true);
+  await page.goto('/admin/loyalty');
+  const tiers = page.getByRole('form', { name: 'مستويات العضوية' });
+  await expect(tiers.getByLabel('نقاط المستوى الذهبي')).toHaveValue('5000');
+  await expect(tiers.getByLabel('نقاط المستوى البلاتيني')).toHaveValue('15000');
+  await tiers.getByLabel('نقاط المستوى البلاتيني').fill('4000');
+  await tiers.getByRole('button', { name: 'حفظ المستويات' }).click();
+  await expect(tiers.getByText('يجب أن تكون أعلى من نقاط المستوى الذهبي')).toBeVisible();
+  await tiers.getByLabel('نقاط المستوى الذهبي').fill('3000');
+  await tiers.getByLabel('نقاط المستوى البلاتيني').fill('12000');
+  await tiers.getByRole('button', { name: 'حفظ المستويات' }).click();
+  await toast(page, 'حُفظت مستويات العضوية');
+  await page.reload();
+  await expect(page.getByRole('form', { name: 'مستويات العضوية' }).getByLabel('نقاط المستوى الذهبي')).toHaveValue('3000');
+  // Back to the defaults, for the other loyalty tests of this run.
+  await page.evaluate(() => fetch('/api/admin/loyalty/tiers', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: '{"goldTierPoints":5000,"platinumTierPoints":15000}' }));
 });
