@@ -1351,7 +1351,8 @@
     "tabs": {
       "label": "Settings pages",
       "operations": "Operations",
-      "coverage": "Coverage zones"
+      "coverage": "Coverage zones",
+      "features": "Features"
     },
     "pause": {
       "section": "Taking orders",
@@ -1620,14 +1621,14 @@
       "denied": "You do not have permission to update freshness proof.",
       "failed": "Could not save the proof. Check the file type, size and video duration, then try again."
     },
-      "requestCourier": "Request courier",
-      "slaughter": {
-        "date": "Slaughter date",
-        "time": "Slaughter time",
-        "hint": "Enter the actual slaughter date and time in Riyadh time.",
-        "required": "Enter the slaughter date and time.",
-        "invalid": "Enter a valid slaughter date and time that is not in the future."
-      },
+    "requestCourier": "Request courier",
+    "slaughter": {
+      "date": "Slaughter date",
+      "time": "Slaughter time",
+      "hint": "Enter the actual slaughter date and time in Riyadh time.",
+      "required": "Enter the slaughter date and time.",
+      "invalid": "Enter a valid slaughter date and time that is not in the future."
+    },
     "breadcrumb": "Orders / {number}",
     "breadcrumbLoading": "Orders",
     "title": "Order {number}",
@@ -1755,10 +1756,10 @@
       "back": "Back to details"
     },
     "toast": {
-        "courierRequested": "Courier requested.",
-        "shipmentRequired": "A shipment is required before this order can move to the next status.",
-        "unavailable": "The service is temporarily unavailable. Try again shortly.",
-        "missing": "This order or action is no longer available.",
+      "courierRequested": "Courier requested.",
+      "shipmentRequired": "A shipment is required before this order can move to the next status.",
+      "unavailable": "The service is temporarily unavailable. Try again shortly.",
+      "missing": "This order or action is no longer available.",
       "transitioned": "Order status updated to “{status}”",
       "codConfirmed": "Order {number} confirmed",
       "cancelled": "Order {number} cancelled",
@@ -1910,6 +1911,58 @@
       "date": "Choose the date and time",
       "endBeforeStart": "The end must be after the start",
       "invalid": "Invalid value"
+    }
+  },
+  "features": {
+    "breadcrumb": "Settings / Features",
+    "title": "Features",
+    "section": "New update features",
+    "hint": "Each feature stays hidden from customers and the dashboard until you turn it on here.",
+    "loading": "Loading features",
+    "failed": "Could not save the change. Try again.",
+    "enabled": "{name} turned on",
+    "disabled": "{name} turned off",
+    "confirm": {
+      "onTitle": "Turn on {name}?",
+      "offTitle": "Turn off {name}?",
+      "onBody": "Customers see it in the app and the dashboard at once.",
+      "offBody": "It disappears from the app and the dashboard at once, and its requests are refused until you turn it back on.",
+      "on": "Turn on",
+      "off": "Turn off"
+    },
+    "list": {
+      "wallet": {
+        "name": "Wallet",
+        "body": "Customer balance, refunds to the wallet and manual adjustments."
+      },
+      "complaints": {
+        "name": "Complaints & cancellation",
+        "body": "Customer complaints with photos, and cancellation with a refund."
+      },
+      "cancellation": {
+        "name": "Customer cancellation",
+        "body": "Customers cancel an order before preparation and get a refund. Admins can always cancel."
+      },
+      "charity": {
+        "name": "Sahm Al-Khair",
+        "body": "Charity sacrifice shares, their batches and reports."
+      },
+      "loyalty": {
+        "name": "Loyalty points",
+        "body": "Earning points on orders and redeeming them at checkout."
+      },
+      "campaigns": {
+        "name": "Campaigns",
+        "body": "Marketing notifications to customer segments, now or scheduled."
+      },
+      "staffRoles": {
+        "name": "Staff & roles",
+        "body": "Staff accounts, roles and the audit log. The owner always keeps full access."
+      },
+      "vendorStories": {
+        "name": "Store stories",
+        "body": "Stories that vendors and Jazlah publish to customers in the app."
+      }
     }
   }
 }

@@ -9,3 +9,4 @@ export { mockOnboarding as onboarding, mockStorage as storage } from './vendor-o
 export { mockOrders as orders, mockPlaceOrder as placeOrder } from './orders/backend.mock';
 export { mockHome as home } from './home/backend.mock';
 export { mockStories as stories } from './stories/backend.mock';
+export { mockFlags as flags } from './flags/backend.mock';

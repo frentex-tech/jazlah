@@ -2,6 +2,7 @@ import {
   Bank, Camera, ChartLineUp, CookingPot, Gear, ListChecks, Package, PawPrint, Receipt, Star, Storefront, Ticket, Truck, Users, Wallet,
 } from '@phosphor-icons/react/dist/ssr';
 import type { Icon, IconWeight } from '@phosphor-icons/react';
+import type { FeatureName } from '@/features/flags/types';
 import type { Panel } from '@/lib/session';
 
 export type NavItem = {
@@ -11,6 +12,8 @@ export type NavItem = {
   /** Weight when not active; active items use `activeWeight` (default fill), as in Figma «Nav item» (16:1140). */
   weight?: IconWeight;
   activeWeight?: IconWeight;
+  /** Shown only while this feature flag is on. */
+  flag?: FeatureName;
 };
 
 // Items, order and icons from the shells: admin 135:46622, vendor 135:39184, kitchen 131:79506.
@@ -25,8 +28,8 @@ export const NAV: Record<Panel, NavItem[]> = {
     { key: 'cooking', href: '/admin/kitchens', icon: Package },
     { key: 'finance', href: '/admin/finance', icon: Bank },
     { key: 'stories', href: '/admin/stories', icon: Camera },
-    { key: 'loyalty', href: '/admin/loyalty', icon: Star, weight: 'fill' },
-    { key: 'charity', href: '/admin/charity', icon: PawPrint },
+    { key: 'loyalty', href: '/admin/loyalty', icon: Star, weight: 'fill', flag: 'loyalty' },
+    { key: 'charity', href: '/admin/charity', icon: PawPrint, flag: 'charity' },
     // No marketing item in the shell frame (135:46622): added for the coupons (CRT-DSH-1), signoff.md.
     { key: 'marketing', href: '/admin/marketing', icon: Ticket },
     { key: 'settings', href: '/admin/settings', icon: Gear },

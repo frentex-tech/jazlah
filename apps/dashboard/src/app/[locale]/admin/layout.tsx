@@ -1,5 +1,6 @@
 import { getLocale, setRequestLocale } from 'next-intl/server';
 import { Shell } from '@/components/shell/shell';
+import { serverFlags } from '@/features/flags/backend';
 import { operationsBackend } from '@/features/operations/backend';
 import { PauseBanner, PauseProvider, PauseSwitch } from '@/features/operations/pause';
 import { getStaffName } from '@/lib/staff';
@@ -19,9 +20,10 @@ async function pauseState() {
 
 export default async function Layout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
   setRequestLocale((await params).locale);
+  const [paused, features] = await Promise.all([pauseState(), serverFlags(await getLocale())]);
   return (
-    <PauseProvider initial={await pauseState()}>
-      <Shell panel="admin" userName={await getStaffName('admin')} topBarExtra={<PauseSwitch />} banner={<PauseBanner />}>
+    <PauseProvider initial={paused}>
+      <Shell panel="admin" userName={await getStaffName('admin')} features={features} topBarExtra={<PauseSwitch />} banner={<PauseBanner />}>
         {children}
       </Shell>
     </PauseProvider>
