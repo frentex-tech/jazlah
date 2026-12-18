@@ -2495,11 +2495,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String charitySlaughterOn(String day) {
-    return 'Slaughtered $day';
-  }
-
-  @override
   String charitySharesOf(int taken, int total) {
     return '$taken of $total shares';
   }
@@ -2519,18 +2514,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String charityContribute(String price) {
     return 'Give a share · $price';
   }
-
-  @override
-  String get charityImpact => 'Your impact this month';
-
-  @override
-  String get charityAnimals => 'animals';
-
-  @override
-  String get charityFamilies => 'families';
-
-  @override
-  String get charityMeals => 'meals';
 
   @override
   String get charityHowTitle => 'How does it work?';
@@ -2557,13 +2540,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get charityHow4 => 'You get the proof';
 
   @override
-  String get charityHow4Body => 'The slaughter video and a distribution notice';
+  String get charityHow4Body => 'Photos and video of the slaughter in My charity';
 
   @override
   String get charityEmpty => 'No open batch right now';
 
   @override
-  String get charityEmptyBody => 'A new batch opens soon; you can give a whole sheep meanwhile.';
+  String get charityEmptyBody => 'A new batch opens soon.';
 
   @override
   String get charityError => 'Couldn\'t load Sahm Al-Khair';
@@ -2578,9 +2561,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String charityOnFull(int count) {
     return 'Slaughtered once $count shares are taken';
   }
-
-  @override
-  String get charityWithin48 => 'Slaughtered within 48 hours';
 
   @override
   String get charityShareCount => 'Shares';
@@ -2632,26 +2612,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get charityNameLabel => 'The name the charity is for';
 
   @override
-  String get charityNameHelp => 'Only shown in the proof notice.';
-
-  @override
-  String get charityMessageLabel => 'Gift message (optional)';
-
-  @override
-  String get charityMessageHelp => 'Sent with the distribution notice.';
-
-  @override
-  String get charityProof => 'Send me the slaughter video and proof';
-
-  @override
-  String get charityPointsToEarn => 'Points you earn';
-
-  @override
-  String charityPlusPoints(int count) {
-    return '+$count points';
-  }
-
-  @override
   String charityPay(String price) {
     return 'Pay $price';
   }
@@ -2674,24 +2634,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get charityFor => 'For';
 
   @override
-  String get charitySlaughterDate => 'Slaughter date';
-
-  @override
-  String get charityDistribution => 'Distribution';
-
-  @override
-  String get charityProofLabel => 'Proof';
-
-  @override
-  String get charityProofValue => 'Video + notice within 24 hours';
-
-  @override
   String get charityAmount => 'Amount';
-
-  @override
-  String charityEarned(int count) {
-    return 'You earned $count points';
-  }
 
   @override
   String get charityMine => 'My charity and proof';
@@ -2707,9 +2650,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get charityCurrency => 'SAR';
-
-  @override
-  String get charityMineFamilies => 'families helped';
 
   @override
   String get charityMineEmpty => 'No charity yet';
@@ -2728,9 +2668,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get charitySlaughtered => 'Slaughtered';
-
-  @override
-  String get charityDistributed => 'Distributed';
 
   @override
   String charityShares(int count) {
@@ -2766,7 +2703,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get charityWatch => 'Watch the slaughter video';
 
   @override
-  String charityDistributedTo(int count, String area, String date) {
-    return 'Given to $count families in $area · $date';
+  String get charitySheep => 'Charity sheep';
+
+  @override
+  String get charityWhole => 'A whole animal';
+
+  @override
+  String get charityNameShort => 'At least two letters';
+
+  @override
+  String get charityAwaitingPayment => 'Awaiting payment';
+
+  @override
+  String get charityPaymentFailed => 'Payment not completed';
+
+  @override
+  String charitySlaughteredOn(String date) {
+    return 'Slaughtered $date';
   }
+
+  @override
+  String get charityProofPhoto => 'Slaughter proof photo';
 }

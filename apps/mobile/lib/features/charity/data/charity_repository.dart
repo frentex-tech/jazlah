@@ -1,23 +1,22 @@
 import 'package:jazlah/core/errors/api_error.dart';
-import 'package:jazlah/features/catalog/domain/catalog.dart';
 import 'package:jazlah/features/charity/domain/charity.dart';
 
-/// CHR-API-1's customer side of Sahm Al-Khair (run by Jazlah itself). Not in `openapi.json` yet: the mock serves
-/// `USE_MOCKS` and tests; the real build answers NOT_IMPLEMENTED (and its entry points stay behind `charity`).
+/// The customer side of Sahm Al-Khair (CHR-API, #497). Until the typed client has it, the mock serves `USE_MOCKS`
+/// and tests and the real build answers NOT_IMPLEMENTED (its entry points stay behind `charity`).
 abstract interface class CharityRepository {
-  Future<CharityHome> home();
+  /// GET /v1/public/charity/sacrifices?status=open.
+  Future<List<CharitySacrifice>> openSacrifices();
 
-  /// Contributes [shares] of [kind] and pays for them. Throws `SHARES_UNAVAILABLE` when the batch filled meanwhile.
+  /// POST /v1/customer/charity/contributions. Throws CHARITY_SHARES_UNAVAILABLE when the batch filled meanwhile.
   Future<Contribution> contribute({
-    required CharityKind kind,
+    required String sacrificeId,
     required int shares,
     required CharityIntention intention,
-    required bool wantsProof,
     String? onBehalfOf,
-    String? message,
   });
 
-  Future<MyContributions> mine();
+  /// GET /v1/customer/charity/contributions, newest first.
+  Future<List<Contribution>> mine();
 }
 
 class PendingCharityRepository implements CharityRepository {
@@ -26,24 +25,22 @@ class PendingCharityRepository implements CharityRepository {
   static const _pending = ApiError(code: 'NOT_IMPLEMENTED');
 
   @override
-  Future<CharityHome> home() => Future.error(_pending);
+  Future<List<CharitySacrifice>> openSacrifices() => Future.error(_pending);
 
   @override
   Future<Contribution> contribute({
-    required CharityKind kind,
+    required String sacrificeId,
     required int shares,
     required CharityIntention intention,
-    required bool wantsProof,
     String? onBehalfOf,
-    String? message,
   }) => Future.error(_pending);
 
   @override
-  Future<MyContributions> mine() => Future.error(_pending);
+  Future<List<Contribution>> mine() => Future.error(_pending);
 }
 
-/// Sahm Al-Khair in memory (USE_MOCKS and tests): batch 124 of a camel with 5 of 7 shares taken, a calf batch,
-/// a whole sheep, and one distributed contribution. Payment always succeeds; a full batch refuses more shares.
+/// Sahm Al-Khair in memory (USE_MOCKS and tests), with the API's defaults: a camel of 7 shares at 1,200 SAR
+/// (batch 124, 5 taken) and an executed batch 118 the customer had a share in. Payment always succeeds.
 class MockCharityRepository implements CharityRepository {
   MockCharityRepository({DateTime Function()? now, this.delay = const Duration(milliseconds: 400)})
     : now = now ?? DateTime.now;
@@ -51,130 +48,111 @@ class MockCharityRepository implements CharityRepository {
   final DateTime Function() now;
   final Duration delay;
 
-  final Map<CharityKind, int> _taken = {CharityKind.camelShare: 5, CharityKind.calfShare: 2};
-  final Map<CharityKind, int> _numbers = {CharityKind.camelShare: 124, CharityKind.calfShare: 37};
+  late CharitySacrifice _open = CharitySacrifice(
+    id: 's-124',
+    number: 124,
+    animal: CharityAnimal.camel,
+    status: SacrificeStatus.open,
+    totalShares: 7,
+    remainingShares: 2,
+    priceHalalasPerShare: 120000,
+    createdAt: now().toUtc().subtract(const Duration(days: 2)),
+  );
+
+  late final CharitySacrifice _executed = CharitySacrifice(
+    id: 's-118',
+    number: 118,
+    animal: CharityAnimal.camel,
+    status: SacrificeStatus.executed,
+    totalShares: 7,
+    remainingShares: 0,
+    priceHalalasPerShare: 120000,
+    createdAt: now().toUtc().subtract(const Duration(days: 12)),
+    executedAt: now().toUtc().subtract(const Duration(days: 6)),
+    proof: const [
+      CharityProof(isVideo: true, url: 'https://jazla-sa.com/media/charity/118.mp4'),
+      CharityProof(isVideo: false, url: 'assets/images/butchers.jpg'),
+    ],
+  );
+
   late final List<Contribution> _mine = [
     Contribution(
       id: 'ct-118',
-      kind: CharityKind.camelShare,
-      name: _names[CharityKind.camelShare]!,
+      sacrifice: _executed,
       shares: 1,
-      amountHalalas: 52000,
-      intention: CharityIntention.parents,
+      amountHalalas: 120000,
+      intention: CharityIntention.onBehalf,
       onBehalfOf: 'عبدالله ونورة المطيري',
-      status: ContributionStatus.distributed,
+      status: ContributionStatus.paid,
       createdAt: now().toUtc().subtract(const Duration(days: 10)),
-      batchNumber: 118,
-      wantsProof: true,
-      videoUrl: 'https://jazla-sa.com/media/charity/118.mp4',
-      thumbnailUrl: 'assets/images/lamb-raw.jpg',
-      familiesServed: 14,
-      distributionArea: const LocalizedText('حي النسيم', 'Al Naseem'),
-      distributedAt: now().toUtc().subtract(const Duration(days: 6)),
+      paidAt: now().toUtc().subtract(const Duration(days: 10)),
     ),
   ];
 
-  static const Map<CharityKind, LocalizedText> _names = {
-    CharityKind.camelShare: LocalizedText('حاشي صدقة', 'Charity camel'),
-    CharityKind.calfShare: LocalizedText('عجل صدقة', 'Charity calf'),
-    CharityKind.wholeSheep: LocalizedText('ذبيحة غنم كاملة', 'Whole sheep'),
-  };
-
-  static const Map<CharityKind, int> _prices = {
-    CharityKind.camelShare: 52000,
-    CharityKind.calfShare: 38000,
-    CharityKind.wholeSheep: 115000,
-  };
-
   Future<void> _wait() => delay > Duration.zero ? Future<void>.delayed(delay) : Future.value();
 
-  /// Riyadh date [days] from now.
-  String _day(int days) {
-    final r = now().toUtc().add(Duration(hours: 3, days: days));
-    return '${r.year}-${r.month.toString().padLeft(2, '0')}-${r.day.toString().padLeft(2, '0')}';
-  }
-
-  CharityBatch? _batch(CharityKind kind) => kind == CharityKind.wholeSheep
-      ? null
-      : CharityBatch(
-          id: 'b-${_numbers[kind]}',
-          number: _numbers[kind]!,
-          sharesTotal: 7,
-          sharesTaken: _taken[kind]!,
-          slaughterDate: _day(3),
-        );
-
   @override
-  Future<CharityHome> home() async {
+  Future<List<CharitySacrifice>> openSacrifices() async {
     await _wait();
-    return CharityHome(
-      heroImageUrl: 'assets/images/butchers.jpg',
-      animalsThisMonth: 86,
-      familiesThisMonth: 1240,
-      mealsThisMonth: 9300,
-      options: [
-        for (final k in CharityKind.values)
-          CharityOption(
-            kind: k,
-            name: switch (k) {
-              CharityKind.camelShare => const LocalizedText('سبع حاشي', 'A seventh of a camel'),
-              CharityKind.calfShare => const LocalizedText('سبع عجل', 'A seventh of a calf'),
-              CharityKind.wholeSheep => const LocalizedText('ذبيحة غنم كاملة', 'A whole sheep'),
-            },
-            priceHalalas: _prices[k]!,
-            sharesPerAnimal: k == CharityKind.wholeSheep ? 1 : 7,
-            imageUrl: 'assets/images/lamb-raw.jpg',
-            batch: _batch(k),
-          ),
-      ],
-    );
+    return [if (_open.status == SacrificeStatus.open) _open];
   }
 
   @override
   Future<Contribution> contribute({
-    required CharityKind kind,
+    required String sacrificeId,
     required int shares,
     required CharityIntention intention,
-    required bool wantsProof,
     String? onBehalfOf,
-    String? message,
   }) async {
     await _wait();
-    final batch = _batch(kind);
-    if (shares < 1 || (batch != null && shares > batch.sharesLeft)) {
-      throw const ApiError(code: 'SHARES_UNAVAILABLE');
+    if (sacrificeId != _open.id || shares < 1 || shares > _open.remainingShares) {
+      throw const ApiError(code: 'CHARITY_SHARES_UNAVAILABLE');
     }
-    if (batch != null) _taken[kind] = _taken[kind]! + shares;
-    final amount = _prices[kind]! * shares;
+    final left = _open.remainingShares - shares;
+    _open = CharitySacrifice(
+      id: _open.id,
+      number: _open.number,
+      animal: _open.animal,
+      status: left == 0 ? SacrificeStatus.full : SacrificeStatus.open,
+      totalShares: _open.totalShares,
+      remainingShares: left,
+      priceHalalasPerShare: _open.priceHalalasPerShare,
+      createdAt: _open.createdAt,
+    );
     final c = Contribution(
       id: 'ct-${_mine.length + 200}',
-      kind: kind,
-      name: _names[kind]!,
+      sacrifice: _open,
       shares: shares,
-      amountHalalas: amount,
+      amountHalalas: _open.priceHalalasPerShare * shares,
       intention: intention,
       onBehalfOf: intention == CharityIntention.self ? null : onBehalfOf?.trim(),
-      status: ContributionStatus.awaitingSlaughter,
+      status: ContributionStatus.paid,
       createdAt: now().toUtc(),
-      batchNumber: batch?.number,
-      sharesLeft: batch == null ? null : batch.sharesLeft - shares,
-      slaughterDate: _day(batch == null ? 2 : 3),
-      wantsProof: wantsProof,
-      distributionArea: const LocalizedText('أسر مسجّلة في الرياض', 'Registered families in Riyadh'),
-      pointsEarned: amount * charityPointsPerHundredRiyals ~/ 10000,
+      paidAt: now().toUtc(),
     );
     _mine.add(c);
     return c;
   }
 
   @override
-  Future<MyContributions> mine() async {
+  Future<List<Contribution>> mine() async {
     await _wait();
-    final items = [..._mine]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    return MyContributions(
-      items: items,
-      totalHalalas: items.fold(0, (s, c) => s + c.amountHalalas),
-      familiesServed: items.fold(0, (s, c) => s + (c.familiesServed ?? 0)),
-    );
+    // A contribution shows its sacrifice as it is now.
+    return [
+      for (final c in _mine.reversed)
+        c.sacrifice.id == _open.id
+            ? Contribution(
+                id: c.id,
+                sacrifice: _open,
+                shares: c.shares,
+                amountHalalas: c.amountHalalas,
+                intention: c.intention,
+                onBehalfOf: c.onBehalfOf,
+                status: c.status,
+                createdAt: c.createdAt,
+                paidAt: c.paidAt,
+              )
+            : c,
+    ];
   }
 }

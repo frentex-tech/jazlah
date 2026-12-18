@@ -1,170 +1,115 @@
 import 'package:flutter/foundation.dart';
-import 'package:jazlah/features/catalog/domain/catalog.dart';
 
-/// Points a contribution earns before the server says (4 per 100 SAR: Figma's 520 SAR earns 20); shown only with
-/// the `loyalty` flag, and the server's `pointsEarned` wins after paying.
-const charityPointsPerHundredRiyals = 4;
+// Sahm Al-Khair, shaped like CHR-API (#497): `CharitySacrificeResponseDto` and `CharityContributionResponseDto`.
+// Prices, shares and limits all come from the API; the app fixes none of them.
 
-/// What a customer contributes to (Figma 352-33831): a seventh of a camel or a calf, or a whole sheep.
-enum CharityKind {
-  camelShare('camel_share'),
-  calfShare('calf_share'),
-  wholeSheep('whole_sheep');
+enum CharityAnimal {
+  camel('camel'),
+  cow('cow'),
+  sheep('sheep');
 
-  const CharityKind(this.code);
+  const CharityAnimal(this.code);
 
   final String code;
 }
 
-/// Who the charity is for (Figma 352-33928).
+/// `open` takes shares, `full` waits to be slaughtered, `executed` has its proof.
+enum SacrificeStatus {
+  open('open'),
+  full('full'),
+  executed('executed');
+
+  const SacrificeStatus(this.code);
+
+  final String code;
+}
+
+/// `self`, or `on_behalf` of the person in `onBehalfOf`.
 enum CharityIntention {
-  parents('parents'),
-  deceased('deceased'),
-  gift('gift'),
-  self('self');
+  self('self'),
+  onBehalf('on_behalf');
 
   const CharityIntention(this.code);
 
   final String code;
 }
 
-/// Where a contribution is: waiting for the batch to fill and be slaughtered, slaughtered, or distributed.
+/// Where the contribution's payment is; whether the animal is slaughtered is the sacrifice's status.
 enum ContributionStatus {
-  awaitingSlaughter('awaiting_slaughter'),
-  slaughtered('slaughtered'),
-  distributed('distributed');
+  pendingPayment('pending_payment'),
+  paid('paid'),
+  failed('failed');
 
   const ContributionStatus(this.code);
 
   final String code;
 }
 
-/// One kind on offer: its price per share, and the open batch it fills (null for a whole sheep).
 @immutable
-class CharityOption {
-  const CharityOption({
-    required this.kind,
-    required this.name,
-    required this.priceHalalas,
-    required this.sharesPerAnimal,
-    this.imageUrl,
-    this.batch,
-  });
+class CharityProof {
+  const CharityProof({required this.isVideo, required this.url});
 
-  final CharityKind kind;
-  final LocalizedText name;
-  final int priceHalalas;
-
-  /// 7 for a camel or a calf, 1 for a sheep.
-  final int sharesPerAnimal;
-  final String? imageUrl;
-  final CharityBatch? batch;
-
-  bool get shared => sharesPerAnimal > 1;
+  final bool isVideo;
+  final String url;
 }
 
-/// An animal being filled with shares (e.g. «حاشي صدقة · الدفعة 124»).
+/// One animal split into shares: «حاشي صدقة · الدفعة 124».
 @immutable
-class CharityBatch {
-  const CharityBatch({
+class CharitySacrifice {
+  const CharitySacrifice({
     required this.id,
     required this.number,
-    required this.sharesTotal,
-    required this.sharesTaken,
-    required this.slaughterDate,
+    required this.animal,
+    required this.status,
+    required this.totalShares,
+    required this.remainingShares,
+    required this.priceHalalasPerShare,
+    required this.createdAt,
+    this.executedAt,
+    this.proof = const [],
   });
 
   final String id;
   final int number;
-  final int sharesTotal;
-  final int sharesTaken;
+  final CharityAnimal animal;
+  final SacrificeStatus status;
+  final int totalShares;
+  final int remainingShares;
+  final int priceHalalasPerShare;
+  final DateTime createdAt;
 
-  /// Riyadh `yyyy-MM-dd`; null until the batch is full.
-  final String? slaughterDate;
+  /// UTC; null before.
+  final DateTime? executedAt;
+  final List<CharityProof> proof;
 
-  int get sharesLeft => sharesTotal - sharesTaken;
-}
-
-/// «سهم الخير» (Figma 352-33711): the featured batch, this month's impact and the options.
-@immutable
-class CharityHome {
-  const CharityHome({
-    required this.options,
-    required this.animalsThisMonth,
-    required this.familiesThisMonth,
-    required this.mealsThisMonth,
-    this.heroImageUrl,
-  });
-
-  final List<CharityOption> options;
-  final int animalsThisMonth;
-  final int familiesThisMonth;
-  final int mealsThisMonth;
-  final String? heroImageUrl;
-
-  /// The first shared option with an open batch: the card on top.
-  CharityOption? get featured => options.where((o) => o.batch != null).firstOrNull;
+  int get takenShares => totalShares - remainingShares;
+  bool get shared => totalShares > 1;
+  bool get available => status == SacrificeStatus.open && remainingShares > 0;
 }
 
 @immutable
 class Contribution {
   const Contribution({
     required this.id,
-    required this.kind,
-    required this.name,
+    required this.sacrifice,
     required this.shares,
     required this.amountHalalas,
     required this.intention,
     required this.onBehalfOf,
     required this.status,
     required this.createdAt,
-    this.batchNumber,
-    this.sharesLeft,
-    this.slaughterDate,
-    this.wantsProof = false,
-    this.videoUrl,
-    this.thumbnailUrl,
-    this.familiesServed,
-    this.distributionArea,
-    this.distributedAt,
-    this.pointsEarned = 0,
+    this.paidAt,
   });
 
   final String id;
-  final CharityKind kind;
-  final LocalizedText name;
+  final CharitySacrifice sacrifice;
   final int shares;
   final int amountHalalas;
   final CharityIntention intention;
 
-  /// The name the charity is for; null for oneself.
+  /// Whom it is for; null with `self`.
   final String? onBehalfOf;
   final ContributionStatus status;
   final DateTime createdAt;
-  final int? batchNumber;
-
-  /// Shares still missing in the batch while it waits.
-  final int? sharesLeft;
-
-  /// Riyadh `yyyy-MM-dd`, once known.
-  final String? slaughterDate;
-  final bool wantsProof;
-  final String? videoUrl;
-  final String? thumbnailUrl;
-  final int? familiesServed;
-  final LocalizedText? distributionArea;
-
-  /// UTC.
-  final DateTime? distributedAt;
-  final int pointsEarned;
-}
-
-/// «صدقاتي» (Figma 352-34115): the totals and the contributions, newest first.
-@immutable
-class MyContributions {
-  const MyContributions({required this.items, required this.totalHalalas, required this.familiesServed});
-
-  final List<Contribution> items;
-  final int totalHalalas;
-  final int familiesServed;
+  final DateTime? paidAt;
 }

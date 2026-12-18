@@ -2503,11 +2503,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String charitySlaughterOn(String day) {
-    return 'يُذبح $day';
-  }
-
-  @override
   String charitySharesOf(int taken, int total) {
     return '$taken من $total أسهم';
   }
@@ -2529,18 +2524,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String charityContribute(String price) {
     return 'ساهم بسهم · $price';
   }
-
-  @override
-  String get charityImpact => 'أثركم هذا الشهر';
-
-  @override
-  String get charityAnimals => 'ذبيحة';
-
-  @override
-  String get charityFamilies => 'أسرة';
-
-  @override
-  String get charityMeals => 'وجبة';
 
   @override
   String get charityHowTitle => 'كيف يعمل؟';
@@ -2567,13 +2550,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get charityHow4 => 'يصلك التوثيق';
 
   @override
-  String get charityHow4Body => 'فيديو الذبح وإشعار التوزيع';
+  String get charityHow4Body => 'صور وفيديو الذبح في «صدقاتي»';
 
   @override
   String get charityEmpty => 'لا توجد دفعة مفتوحة الآن';
 
   @override
-  String get charityEmptyBody => 'نفتح دفعة جديدة قريبًا، ويمكنك المساهمة بذبيحة غنم كاملة.';
+  String get charityEmptyBody => 'نفتح دفعة جديدة قريبًا.';
 
   @override
   String get charityError => 'تعذّر تحميل سهم الخير';
@@ -2588,9 +2571,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String charityOnFull(int count) {
     return 'يُذبح عند اكتمال $count أسهم';
   }
-
-  @override
-  String get charityWithin48 => 'تُذبح خلال 48 ساعة';
 
   @override
   String get charityShareCount => 'عدد الأسهم';
@@ -2644,26 +2624,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get charityNameLabel => 'الاسم الذي تُذكر عنه الصدقة';
 
   @override
-  String get charityNameHelp => 'يظهر في إشعار التوثيق فقط.';
-
-  @override
-  String get charityMessageLabel => 'رسالة إهداء (اختياري)';
-
-  @override
-  String get charityMessageHelp => 'تُرسل مع إشعار التوزيع.';
-
-  @override
-  String get charityProof => 'أرسلوا لي فيديو الذبح والتوثيق';
-
-  @override
-  String get charityPointsToEarn => 'نقاط تكسبها';
-
-  @override
-  String charityPlusPoints(int count) {
-    return '+$count نقطة';
-  }
-
-  @override
   String charityPay(String price) {
     return 'ادفع $price';
   }
@@ -2686,24 +2646,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get charityFor => 'عن';
 
   @override
-  String get charitySlaughterDate => 'موعد الذبح';
-
-  @override
-  String get charityDistribution => 'التوزيع';
-
-  @override
-  String get charityProofLabel => 'التوثيق';
-
-  @override
-  String get charityProofValue => 'فيديو + إشعار خلال 24 ساعة';
-
-  @override
   String get charityAmount => 'المبلغ';
-
-  @override
-  String charityEarned(int count) {
-    return 'كسبت $count نقطة';
-  }
 
   @override
   String get charityMine => 'صدقاتي والتوثيق';
@@ -2721,9 +2664,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get charityCurrency => 'ر.س';
 
   @override
-  String get charityMineFamilies => 'أسرة استفادت';
-
-  @override
   String get charityMineEmpty => 'لا توجد صدقات بعد';
 
   @override
@@ -2739,9 +2679,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get charitySlaughtered => 'تم الذبح';
-
-  @override
-  String get charityDistributed => 'تم التوزيع';
 
   @override
   String charityShares(int count) {
@@ -2781,7 +2718,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get charityWatch => 'مشاهدة فيديو الذبح';
 
   @override
-  String charityDistributedTo(int count, String area, String date) {
-    return 'وُزّعت على $count أسرة في $area · $date';
+  String get charitySheep => 'ذبيحة غنم';
+
+  @override
+  String get charityWhole => 'ذبيحة كاملة';
+
+  @override
+  String get charityNameShort => 'الاسم من حرفين على الأقل';
+
+  @override
+  String get charityAwaitingPayment => 'بانتظار الدفع';
+
+  @override
+  String get charityPaymentFailed => 'لم يكتمل الدفع';
+
+  @override
+  String charitySlaughteredOn(String date) {
+    return 'ذُبحت $date';
   }
+
+  @override
+  String get charityProofPhoto => 'صورة توثيق الذبح';
 }
