@@ -27,14 +27,14 @@ export function FeatureFlagsPage() {
   const t = useTranslations('features');
   const ts = useTranslations('state');
   const router = useRouter();
-  const [state, setState] = useState<FeatureFlags | 'loading' | 'error' | 'denied' | 'soon'>('loading');
+  const [state, setState] = useState<Partial<FeatureFlags> | 'loading' | 'error' | 'denied' | 'soon'>('loading');
   const [pending, setPending] = useState<{ name: FeatureName; on: boolean } | null>(null);
   const [saving, setSaving] = useState(false);
 
   const load = useCallback(async () => {
     setState('loading');
     try {
-      setState(await panelFetch<FeatureFlags>('admin', URL));
+      setState(await panelFetch<Partial<FeatureFlags>>('admin', URL));
     } catch (e) {
       setState(failedState(e));
     }
@@ -45,7 +45,7 @@ export function FeatureFlagsPage() {
     if (!pending) return;
     setSaving(true);
     try {
-      setState(await panelFetch<FeatureFlags>('admin', URL, { method: 'PATCH', body: JSON.stringify({ [pending.name]: pending.on }) }));
+      setState(await panelFetch<Partial<FeatureFlags>>('admin', URL, { method: 'PATCH', body: JSON.stringify({ [pending.name]: pending.on }) }));
       toast('success', t(pending.on ? 'enabled' : 'disabled', { name: t(`list.${pending.name}.name`) }));
       setPending(null);
       router.refresh(); // the side nav reads the flags in the layout
@@ -76,13 +76,13 @@ export function FeatureFlagsPage() {
           <h2 id="features-title" className="text-h2 text-ink">{t('section')}</h2>
           <p className="mb-s8 text-body-m text-ink-2">{t('hint')}</p>
           <ul className="flex flex-col divide-y divide-line">
-            {FEATURES.map((f) => (
+            {FEATURES.filter((f) => f in state).map((f) => (
               <li key={f} className="flex items-center justify-between gap-s16 py-s12">
                 <div className="flex min-w-0 flex-col gap-s4">
                   <span id={`feature-${f}`} className="text-label-m text-ink">{t(`list.${f}.name`)}</span>
                   <span className="text-body-m text-ink-2">{t(`list.${f}.body`)}</span>
                 </div>
-                <Switch label={t(`list.${f}.name`)} hideLabel checked={state[f]} onChange={(on) => setPending({ name: f, on })} />
+                <Switch label={t(`list.${f}.name`)} hideLabel checked={!!state[f]} onChange={(on) => setPending({ name: f, on })} />
               </li>
             ))}
           </ul>

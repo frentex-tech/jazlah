@@ -27,7 +27,7 @@ export const settings = (over: Partial<S['OperationsSettingsResponseDto']> = {})
   ...over,
 });
 
-export const clientSettings = (paused: S['OrderingPauseResponseDto'] = { isPaused: false, messageAr: null, messageEn: null }): S['ClientSettingsResponseDto'] => ({
+export const clientSettings = (paused: S['OrderingPauseResponseDto'] = { isPaused: false, messageAr: null, messageEn: null }, features: Partial<S['FeatureFlagsResponseDto']> = {}): S['ClientSettingsResponseDto'] => ({
   deliveryWindow: { start: '16:00', end: '18:00' },
   bookingHorizonDays: 14,
   minOrderHalalas: 10000,
@@ -35,7 +35,7 @@ export const clientSettings = (paused: S['OrderingPauseResponseDto'] = { isPause
   codEnabled: true,
   codMaxOrderHalalas: 150000,
   paused,
-  features: { wallet: false, complaints: false, charity: false, loyalty: false, campaigns: false, staffRoles: false, vendorStories: false, cancellation: false },
+  features: { wallet: false, complaints: false, charity: false, loyalty: false, campaigns: false, staffRoles: false, vendorStories: false, cancellation: false, ...features },
   support: { whatsapp: null, phone: null },
 });
 
