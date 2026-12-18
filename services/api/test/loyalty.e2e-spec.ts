@@ -153,6 +153,7 @@ describe('Loyalty (e2e)', () => {
       storyPublishedPoints: 10,
       ratingPoints: 5,
       referralPoints: 50,
+      charityContributionPoints: 5,
     };
     await http()
       .put('/v1/admin/loyalty/settings')

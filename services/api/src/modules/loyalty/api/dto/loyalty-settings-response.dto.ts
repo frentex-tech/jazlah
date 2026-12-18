@@ -59,4 +59,12 @@ export class LoyaltySettingsResponseDto {
       'Bonus points to the inviter when a referred friend’s first order is delivered; 0 turns it off.',
   })
   referralPoints!: number;
+
+  @ApiProperty({
+    type: 'integer',
+    example: 20,
+    description:
+      'Bonus points for each paid Sahm Al-Khair contribution; 0 turns it off.',
+  })
+  charityContributionPoints!: number;
 }

@@ -8,4 +8,5 @@ export type LoyaltySettings = Readonly<{
   storyPublishedPoints: number;
   ratingPoints: number;
   referralPoints: number;
+  charityContributionPoints: number;
 }>;

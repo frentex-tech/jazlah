@@ -11,6 +11,7 @@ import { AdminLoyaltyController } from './api/controllers/admin.controller';
 import { CustomerLoyaltyController } from './api/controllers/customer.controller';
 import { AdjustPointsUseCase } from './application/adjust-points.use-case';
 import { ApplyOrderPointsUseCase } from './application/apply-order-points.use-case';
+import { AwardBonusPointsUseCase } from './application/award-bonus-points.use-case';
 import { ExpirePointsUseCase } from './application/expire-points.use-case';
 import { GetCustomerPointsUseCase } from './application/get-customer-points.use-case';
 import { GetLoyaltySettingsUseCase } from './application/get-loyalty-settings.use-case';
@@ -57,6 +58,7 @@ import { LoyaltyScheduler } from './loyalty.scheduler';
     UpdateLoyaltySettingsUseCase,
     GetLoyaltySummaryUseCase,
     ApplyOrderPointsUseCase,
+    AwardBonusPointsUseCase,
     ProcessOrderPointsFeedUseCase,
     ExpirePointsUseCase,
     { provide: POINTS_LEDGER, useClass: PrismaPointsLedgerRepository },
@@ -67,5 +69,6 @@ import { LoyaltyScheduler } from './loyalty.scheduler';
     { provide: CLOCK, useClass: SystemClock },
     ...provideWorkers(LoyaltyMaintenanceProcessor, LoyaltyScheduler),
   ],
+  exports: [AwardBonusPointsUseCase],
 })
 export class LoyaltyModule {}

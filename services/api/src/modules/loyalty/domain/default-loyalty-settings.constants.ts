@@ -10,4 +10,5 @@ export const DEFAULT_LOYALTY_SETTINGS: LoyaltySettings = {
   storyPublishedPoints: 50,
   ratingPoints: 20,
   referralPoints: 100,
+  charityContributionPoints: 20,
 };

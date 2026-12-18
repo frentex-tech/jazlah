@@ -100,4 +100,16 @@ export class UpdateLoyaltySettingsDto {
   @Min(0)
   @Max(100_000)
   referralPoints!: number;
+
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    maximum: 100_000,
+    example: 20,
+    description: 'Bonus for a paid Sahm Al-Khair contribution, 0 to 100000.',
+  })
+  @IsInt()
+  @Min(0)
+  @Max(100_000)
+  charityContributionPoints!: number;
 }

@@ -1,0 +1,99 @@
+/// The animal of a Sahm Al-Khair sacrifice.
+enum CharityAnimal {
+  camel
+  cow
+  sheep
+
+  @@map("charity_animal")
+}
+
+/// open: shares on sale; full: every share paid; executed: slaughtered, proof published.
+enum CharitySacrificeStatus {
+  open
+  full
+  executed
+
+  @@map("charity_sacrifice_status")
+}
+
+/// pending_payment holds its shares until `expires_at`; paid keeps them; failed gives them back.
+enum CharityContributionStatus {
+  pending_payment
+  paid
+  failed
+
+  @@map("charity_contribution_status")
+}
+
+enum CharityIntention {
+  self
+  on_behalf
+
+  @@map("charity_intention")
+}
+
+/// A Sahm Al-Khair sacrifice run by Jazlah, split into shares (CHR-API-1).
+model CharitySacrifice {
+  id                   String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Shown to people («دفعة رقم 12»); in creation order.
+  number               Int                    @default(autoincrement())
+  animal               CharityAnimal
+  totalShares          Int                    @map("total_shares")
+  priceHalalasPerShare Int                    @map("price_halalas_per_share")
+  status               CharitySacrificeStatus @default(open)
+  /// Null until an admin marks it executed.
+  executedAt           DateTime?              @map("executed_at") @db.Timestamptz(3)
+  createdAt            DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  contributions        CharityContribution[]
+
+  @@unique([number], map: "charity_sacrifices_number_key")
+  @@index([status, createdAt(sort: Desc), id(sort: Desc)], map: "charity_sacrifices_status_created_at_id_idx")
+  @@index([createdAt(sort: Desc), id(sort: Desc)], map: "charity_sacrifices_created_at_id_idx")
+  @@map("charity_sacrifices")
+}
+
+/// A customer's purchase of shares in a sacrifice, with its intention (CHR-API-1).
+model CharityContribution {
+  id             String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String                    @map("user_id") @db.Uuid
+  sacrificeId    String                    @map("sacrifice_id") @db.Uuid
+  shares         Int
+  amountHalalas  BigInt                    @map("amount_halalas")
+  intention      CharityIntention
+  /// Null for `self`: the name the shares are given on behalf of.
+  onBehalfOf     String?                   @map("on_behalf_of")
+  status         CharityContributionStatus @default(pending_payment)
+  /// Null once paid or failed: until when the pending shares are held.
+  expiresAt      DateTime?                 @map("expires_at") @db.Timestamptz(3)
+  /// Null until paid.
+  paidAt         DateTime?                 @map("paid_at") @db.Timestamptz(3)
+  idempotencyKey String                    @map("idempotency_key")
+  createdAt      DateTime                  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime                  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user           User                      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  sacrifice      CharitySacrifice          @relation(fields: [sacrificeId], references: [id], onDelete: Restrict)
+  payments       Payment[]
+
+  @@unique([userId, idempotencyKey], map: "charity_contributions_user_id_idempotency_key_key")
+  @@index([userId, createdAt(sort: Desc), id(sort: Desc)], map: "charity_contributions_user_id_created_at_id_idx")
+  @@index([sacrificeId, createdAt(sort: Desc), id(sort: Desc)], map: "charity_contributions_sacrifice_id_created_at_id_idx")
+  @@index([status, expiresAt], map: "charity_contributions_status_expires_at_idx")
+  @@index([paidAt], map: "charity_contributions_paid_at_idx")
+  @@map("charity_contributions")
+}
+
+/// The Sahm Al-Khair rules (one row, `singleton`).
+model CharitySettings {
+  id                       String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  singleton                Boolean       @default(true)
+  autoOpenNext             Boolean       @map("auto_open_next")
+  nextAnimal               CharityAnimal @map("next_animal")
+  nextTotalShares          Int           @map("next_total_shares")
+  nextPriceHalalasPerShare Int           @map("next_price_halalas_per_share")
+  maxSharesPerContribution Int           @map("max_shares_per_contribution")
+  updatedAt                DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([singleton], map: "charity_settings_singleton_key")
+  @@map("charity_settings")
+}

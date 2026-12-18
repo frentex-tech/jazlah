@@ -7,7 +7,12 @@ import {
   PaymentProviderService,
   type PaymentWebhookHeaders,
 } from '@integrations/payments';
-import { PAYMENT_REPOSITORY, type PaymentRepository } from '@modules/payments';
+import {
+  CHARITY_PAYMENT_STATUS,
+  PAYMENT_REPOSITORY,
+  type CharityPaymentStatus,
+  type PaymentRepository,
+} from '@modules/payments';
 import { ApplyPaymentStatusUseCase } from './apply-payment-status.use-case';
 
 @Injectable()
@@ -23,6 +28,8 @@ export class ReceivePaymentWebhookUseCase {
     @Inject(CLOCK) private readonly clock: Clock,
     private readonly providers: PaymentProviderService,
     private readonly apply: ApplyPaymentStatusUseCase,
+    @Inject(CHARITY_PAYMENT_STATUS)
+    private readonly applyCharity: CharityPaymentStatus,
   ) {}
 
   async execute(
@@ -39,12 +46,7 @@ export class ReceivePaymentWebhookUseCase {
     }
     const callback = provider.parseWebhook(rawBody);
     const payment = await this.payments.find(callback.merchantReferenceId);
-    // shortcut: a Sahm Al-Khair contribution's payment (no order) is refused until CHR-API-1 routes it; none exist before then.
-    if (
-      payment === null ||
-      payment.provider !== name ||
-      payment.orderId === null
-    )
+    if (payment === null || payment.provider !== name)
       throw new AppError(ErrorCode.NOT_FOUND);
     const event = {
       provider: payment.provider,
@@ -98,6 +100,8 @@ export class ReceivePaymentWebhookUseCase {
       );
       throw new AppError(ErrorCode.SERVICE_UNAVAILABLE);
     }
-    await this.apply.execute(payment, verified, event);
+    if (payment.charityContributionId !== null)
+      await this.applyCharity.execute(payment, verified, event);
+    else await this.apply.execute(payment, verified, event);
   }
 }

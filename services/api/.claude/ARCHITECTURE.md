@@ -207,7 +207,9 @@ src/
                               the public feed); infrastructure/ adapts orders, media and vendors to its ports
     loyalty/                  four layers: loyalty points (insert-only ledger, earning and reversal from the
                               orders outbox, hourly expiry, admin rules and audited adjustments)
-    charity/                  four layers: Sahm Al-Khair (contract only until CHR-API-1 lands)
+    charity/                  four layers: Sahm Al-Khair (sacrifices in shares, 15-minute holds paid online,
+                              batches, rules, report; executing with proof is not built yet). Global: provides
+                              payments' CHARITY_PAYMENT_STATUS for the webhook in orders
 test/
   *.e2e-spec.ts               health, errors, request-id, database, queue, event-bus, api-docs, http-security,
                               rate-limit, startup, logging, redis-logging, shutdown, media (fake storage),
