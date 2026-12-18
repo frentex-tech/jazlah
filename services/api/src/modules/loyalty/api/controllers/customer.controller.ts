@@ -14,6 +14,7 @@ import type { AuthenticatedUser } from '@common/auth/authenticated-user.type';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
 import { toPageRequest } from '@common/pagination/to-page-request';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
+import { RequireFeature } from '@modules/settings';
 import { PointsResponseDto } from '../dto/points-response.dto';
 import { PointsTransactionPageResponseDto } from '../dto/points-transaction-page-response.dto';
 import { GetPointsUseCase } from '../../application/get-points.use-case';
@@ -26,6 +27,7 @@ import { toPointsTransactionPageResponse } from '../to-points-transaction-page-r
  */
 @ApiTags(API_TAGS.customerLoyalty.name)
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
+@RequireFeature('loyalty')
 @Controller('customer/points')
 export class CustomerLoyaltyController {
   constructor(
@@ -44,7 +46,11 @@ export class CustomerLoyaltyController {
     type: PointsResponseDto,
     description: 'The balance and the rules.',
   })
-  @ApiErrorResponses(ErrorCode.SERVICE_UNAVAILABLE, ...CUSTOMER_AUTH_ERRORS)
+  @ApiErrorResponses(
+    ErrorCode.FEATURE_DISABLED,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...CUSTOMER_AUTH_ERRORS,
+  )
   async getPoints(
     @CurrentUser() user: AuthenticatedUser,
   ): Promise<PointsResponseDto> {
@@ -63,6 +69,7 @@ export class CustomerLoyaltyController {
     description: 'One page of movements.',
   })
   @ApiErrorResponses(
+    ErrorCode.FEATURE_DISABLED,
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...CUSTOMER_AUTH_ERRORS,

@@ -16,7 +16,8 @@ type PointsBody = { balancePoints: number; balanceValueHalalas: number };
  * Loyalty points end to end (LOY-API-1): the customer's reads, the admin's rules and
  * adjustments with their refusals, and concurrent debits that never overdraw the
  * balance and leave it equal to the sum of the ledger. The rules row is this suite's
- * alone; it is put back as it was.
+ * alone; it and the `loyalty` flag (on the shared settings row, so the suite runs in the
+ * serial phase) are put back as they were.
  */
 describe('Loyalty (e2e)', () => {
   let app: INestApplication<App>;
@@ -25,6 +26,7 @@ describe('Loyalty (e2e)', () => {
   let admin: TestUser;
   let customer: TestUser;
   let savedRules: unknown;
+  let savedFeatures: unknown = {};
 
   beforeAll(async () => {
     const sms = new FakeSmsProvider();
@@ -40,6 +42,12 @@ describe('Loyalty (e2e)', () => {
     savedRules = await prisma.loyaltySettings.findUnique({
       where: { singleton: true },
     });
+    const settings = await prisma.operationsSettings.findFirst({
+      where: { singleton: true },
+      select: { features: true },
+    });
+    savedFeatures = settings?.features ?? {};
+    await setLoyaltyFlag(true);
     admin = await journey.admin();
     customer = await journey.customer('loyalty');
   });
@@ -66,11 +74,19 @@ describe('Loyalty (e2e)', () => {
           typeof prisma.loyaltySettings.create
         >[0]['data'],
       });
+    await prisma.$executeRaw`
+      UPDATE "operations_settings"
+      SET "features" = ${JSON.stringify(savedFeatures)}::jsonb
+      WHERE "singleton"`;
     await journey.cleanUp();
     await app.close();
   });
 
   const http = () => request(app.getHttpServer());
+  const setLoyaltyFlag = (on: boolean) => prisma.$executeRaw`
+    UPDATE "operations_settings"
+    SET "features" = jsonb_set("features", '{loyalty}', ${on ? 'true' : 'false'}::jsonb)
+    WHERE "singleton"`;
   const as = (user: TestUser) => `Bearer ${user.accessToken}`;
   const adjust = (
     body: Record<string, unknown>,
@@ -96,6 +112,27 @@ describe('Loyalty (e2e)', () => {
       pointsPerRiyal: 1,
       halalasPerPoint: 1,
     });
+  });
+
+  it('refuses the customer routes while the loyalty flag is off', async () => {
+    await setLoyaltyFlag(false);
+    try {
+      for (const path of [
+        '/v1/customer/points',
+        '/v1/customer/points/transactions',
+      ]) {
+        const res = await http()
+          .get(path)
+          .set('Authorization', as(customer))
+          .expect(404);
+        expect(res.body).toMatchObject({
+          code: 'FEATURE_DISABLED',
+          details: { feature: 'loyalty' },
+        });
+      }
+    } finally {
+      await setLoyaltyFlag(true);
+    }
   });
 
   it('refuses the customer routes without a customer token', async () => {

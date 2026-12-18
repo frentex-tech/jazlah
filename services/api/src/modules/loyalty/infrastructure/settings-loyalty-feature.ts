@@ -1,15 +1,13 @@
 import { Injectable } from '@nestjs/common';
+import { FeatureFlagsService } from '@modules/settings';
 import type { LoyaltyFeature } from '../domain/ports/loyalty-feature.port';
 
-/**
- * `LoyaltyFeature`: whether `features.loyalty` is on.
- *
- * shortcut: always off until the feature-flag settings (JAZ-API-1) merge; then read
- * `features.loyalty` from the settings module here.
- */
+/** `LoyaltyFeature`: whether `features.loyalty` is on (the settings module's feature flags). */
 @Injectable()
 export class SettingsLoyaltyFeature implements LoyaltyFeature {
+  constructor(private readonly flags: FeatureFlagsService) {}
+
   isEnabled(): Promise<boolean> {
-    return Promise.resolve(false);
+    return this.flags.isEnabled('loyalty');
   }
 }

@@ -5,6 +5,7 @@ import { AuditModule } from '@infra/audit/audit.module';
 import { provideWorkers } from '@infra/queue/provide-workers';
 import { QueueRegistrationModule } from '@infra/queue/queue-registration.module';
 import { QUEUE_NAMES } from '@infra/queue/queue-names.constants';
+import { SettingsModule } from '@modules/settings';
 import { UsersModule } from '@modules/users';
 import { AdminLoyaltyController } from './api/controllers/admin.controller';
 import { CustomerLoyaltyController } from './api/controllers/customer.controller';
@@ -41,6 +42,7 @@ import { LoyaltyScheduler } from './loyalty.scheduler';
 @Module({
   imports: [
     AuditModule,
+    SettingsModule,
     UsersModule,
     QueueRegistrationModule.register({ name: QUEUE_NAMES.loyaltyMaintenance }),
   ],
