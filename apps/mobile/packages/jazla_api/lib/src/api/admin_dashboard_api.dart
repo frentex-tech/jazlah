@@ -20,7 +20,7 @@ class AdminDashboardApi {
   const AdminDashboardApi(this._dio);
 
   /// KPIs over a range
-  /// Admin dashboard, reports: orders, sales net of refunds, new customers, cash-on-delivery share and top products over a range of Riyadh days. Until ADM-API-2 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, reports: orders, sales net of refunds, new customers, cash-on-delivery share and top products over a range of Riyadh days. Refunds are those completed in the range; product sales are line totals (refunds are per order). Definitions: docs/frontend/dashboard.md.
   ///
   /// Parameters:
   /// * [from] - The first day, Riyadh, `yyyy-MM-dd`.
