@@ -40,6 +40,7 @@ class ApiOrderRepository implements OrderRepository, OrdersRepository, Cancellat
         paymentMethod: paymentMethodFrom(paymentMethod),
         // With wallet only the whole total is taken: the part is left out.
         walletAmountHalalas: walletAmount > 0 && paymentMethod != PaymentMethodCode.wallet ? walletAmount : null,
+        pointsToRedeem: pointsToRedeem > 0 ? pointsToRedeem : null,
       ),
     )).data!;
     return placedFrom(res);
@@ -181,6 +182,7 @@ Order orderFrom(OrderResponseDto o) {
     window: window == null ? null : TimeWindow(window.start, window.end),
     subtotal: o.subtotalHalalas,
     discount: o.discountHalalas,
+    pointsDiscount: o.pointsDiscountHalalas,
     deliveryFee: o.deliveryFeeHalalas,
     total: o.totalHalalas,
     vatAmount: o.vatHalalas,
