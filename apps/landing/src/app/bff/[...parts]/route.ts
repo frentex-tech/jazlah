@@ -30,7 +30,12 @@ function failure(
   error?: components["schemas"]["ErrorResponseDto"],
 ) {
   return reply(
-    { code: error?.code ?? "UPSTREAM_ERROR" },
+    {
+      code: error?.code ?? "UPSTREAM_ERROR",
+      fields: Array.isArray(error?.details)
+        ? error.details.map((d) => d.field)
+        : undefined,
+    },
     response.status,
     response.headers.get("Retry-After"),
   );
@@ -73,6 +78,8 @@ async function handle(
     }
     if (!match) return reply({ code: "NOT_FOUND" }, 404);
     const coverage = match.startsWith("/v1/public/coverage/");
+    if (match === "/v1/customer/me" && method === "get" && !session?.tokens)
+      return reply({ code: "UNAUTHORIZED" }, 401);
     if (!coverage && !session) return expired();
     if (method !== "get" && req.headers.get("x-csrf-token") !== session?.csrf)
       return reply({ code: "CSRF_REJECTED" }, 403);
@@ -90,6 +97,14 @@ async function handle(
         signal: AbortSignal.timeout(6000),
       });
     const client = createClient<paths>({ baseUrl: api, headers, fetch: send });
+    const refresh = (snapshot: NonNullable<typeof session>) =>
+      rotate(snapshot, async (refreshToken) => {
+        const result = await client.POST("/v1/public/auth/refresh", {
+          body: { refreshToken },
+        });
+        if (!result.data) throw failure(result.response, result.error);
+        return result.data;
+      });
     if (match === "/v1/public/auth/logout" && session) {
       const last = await consume(session);
       if (!last?.tokens) return setCookie(reply(null, 204));
@@ -120,12 +135,26 @@ async function handle(
       match === "/v1/public/auth/otp/request" ||
       match === "/v1/public/auth/otp/verify"
     ) {
-      if (!session || session.tokens)
-        return reply({ code: "ALREADY_AUTHENTICATED" }, 409);
+      if (!session) return reply({ code: "ALREADY_AUTHENTICATED" }, 409);
       const input = JSON.parse(body ?? "{}");
       if (typeof input?.phone !== "string")
         return reply({ code: "VALIDATION_FAILED" }, 400);
       const phone = input.phone;
+      if (session.tokens) {
+        const identity = (token: string) =>
+          client.GET("/v1/customer/me", {
+            headers: { Authorization: "Bearer " + token },
+          });
+        let current = await identity(session.tokens.accessToken);
+        if (current.error?.code === "ACCESS_TOKEN_EXPIRED") {
+          const rotated = await refresh(session).catch(() => null);
+          if (!rotated?.tokens) return expired();
+          current = await identity(rotated.tokens.accessToken);
+        }
+        if (!current.data) return failure(current.response, current.error);
+        if (current.data.phone !== phone)
+          return reply({ code: "FORBIDDEN" }, 403);
+      }
       if (match === "/v1/public/auth/otp/request") {
         const { response, data, error } = await client.POST(match, {
           body: { phone, audience: "customer" },
@@ -164,6 +193,10 @@ async function handle(
       api,
     );
     if (method === "get") url.search = req.nextUrl.search;
+    if (method === "delete" && match === "/v1/customer/me") {
+      const reason = req.nextUrl.searchParams.get("reason");
+      if (reason) url.searchParams.set("reason", reason);
+    }
     const call = (token?: string) => {
       if (token) headers.set("Authorization", "Bearer " + token);
       return send(new Request(url, { method: req.method, headers, body }));
@@ -177,13 +210,7 @@ async function handle(
         return failure(response, error);
       let rotated;
       try {
-        rotated = await rotate(session, async (refreshToken) => {
-          const result = await client.POST("/v1/public/auth/refresh", {
-            body: { refreshToken },
-          });
-          if (!result.data) throw failure(result.response, result.error);
-          return result.data;
-        });
+        rotated = await refresh(session);
       } catch (e) {
         if (e instanceof NextResponse && e.status === 429)
           return setCookie(
@@ -197,11 +224,24 @@ async function handle(
       }
       if (!rotated?.tokens) return expired();
       response = await call(rotated.tokens.accessToken);
+      if (response.ok && method === "delete" && match === "/v1/customer/me") {
+        await consume(rotated);
+        return setCookie(reply(null, 204));
+      }
       return setCookie(
         await resultResponse(response),
         session.id,
         rotated.tokens.refreshTokenExpiresInSeconds,
       );
+    }
+    if (
+      response.ok &&
+      method === "delete" &&
+      match === "/v1/customer/me" &&
+      session
+    ) {
+      await consume(session);
+      return setCookie(reply(null, 204));
     }
     return await resultResponse(response);
   } catch {

@@ -15,7 +15,7 @@ export const routes = {
   "/v1/public/auth/logout": ["post"],
   "/v1/public/coverage/check": ["get"],
   "/v1/public/coverage/cities": ["get"],
-  "/v1/customer/me": ["get"],
+  "/v1/customer/me": ["get", "delete"],
   "/v1/customer/profile": ["patch"],
   "/v1/customer/profile/marketing-consent": ["put"],
   "/v1/customer/addresses": ["get", "post"],

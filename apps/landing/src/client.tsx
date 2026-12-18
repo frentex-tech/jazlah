@@ -44,13 +44,16 @@ export class BffError extends Error {
     readonly code: string,
     readonly status: number,
     readonly retryAfter: string | null,
+    readonly fields: string[] = [],
   ) {
     super(code);
   }
 }
 const sessions = new WeakMap<QueryClient, Promise<string>>();
 export function useBff() {
-  const client = useQueryClient();
+  return bffClient(useQueryClient());
+}
+export function bffClient(client: QueryClient) {
   return async function request<P extends Path, M extends Method<P>>(
     path: P,
     method: M,
@@ -83,7 +86,12 @@ export function useBff() {
                     r.headers.get("Retry-After"),
                   );
                 const data = await r.json();
-                if (!data.authenticated) client.clear();
+                if (!data.authenticated) {
+                  client.removeQueries({
+                    predicate: (q) => q.queryKey[0] !== "me",
+                  });
+                  client.setQueryData(["me"], null);
+                }
                 return data.csrf;
               })
               .catch((error) => {
@@ -109,22 +117,33 @@ export function useBff() {
       const data = res.status === 204 ? undefined : await res.json();
       if (!res.ok) {
         if (
-          res.status === 401 ||
+          (res.status === 401 && !path.includes("/otp/")) ||
           data.code === "SESSION_EXPIRED" ||
           data.code === "CSRF_REJECTED"
         ) {
-          client.clear();
+          if (path === "/v1/customer/me" && method === "get")
+            client.removeQueries({ predicate: (q) => q.queryKey[0] !== "me" });
+          else client.clear();
           sessions.delete(client);
         }
         throw new BffError(
           data.code,
           res.status,
           res.headers.get("Retry-After"),
+          data.fields,
         );
       }
       if (path === "/v1/public/auth/otp/verify") {
-        client.clear();
         sessions.set(client, Promise.resolve(data.csrf));
+        client.removeQueries({ predicate: (q) => q.queryKey[0] !== "me" });
+        // The header stays mounted while the customer completes the profile.
+        if (!data.profileComplete)
+          void client.resetQueries({ queryKey: ["me"] });
+        else client.removeQueries({ queryKey: ["me"] });
+      }
+      if (path === "/v1/customer/me" && method === "delete") {
+        client.clear();
+        sessions.delete(client);
       }
       return data;
     } finally {

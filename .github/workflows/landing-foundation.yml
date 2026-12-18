@@ -42,12 +42,12 @@ jobs:
           pnpm build
           pnpm check:out
       - run: pnpm exec tsx --test scripts/session.test.ts
-      - run: GALLERY_TEST=1 pnpm build
+      - run: GALLERY_TEST=1 NEXT_PUBLIC_GOOGLE_MAPS_WEB_KEY=fixture pnpm build
       - run: pnpm exec playwright install --with-deps chromium
-      # Owner-selected theme, reviewed in #480. Pin the reference independently of the PR branch.
+      # Approved header + updated gallery (#488: MapPicker & field spacing).
       - uses: actions/checkout@v4
         with:
-          ref: 262a623934c00b2bdc00d7868fe0fb6232ca65f7
+          ref: 4e821ed8422187a16d807d456eb77b976b8b5f70
           path: apps/landing/tests/reference
           sparse-checkout: /screens/
           sparse-checkout-cone-mode: false

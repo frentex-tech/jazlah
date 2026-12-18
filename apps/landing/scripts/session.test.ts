@@ -1,3 +1,5 @@
+import { QueryClient } from "@tanstack/react-query";
+import { bffClient } from "../src/client";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
@@ -53,9 +55,13 @@ test("mock customer API and shared Redis", async (t) => {
           profileComplete: false,
         });
       case "/v1/customer/me":
+        if (req.method === "DELETE") {
+          res.writeHead(204);
+          return res.end();
+        }
         return req.headers.authorization === "Bearer mock-access-0"
           ? json({ code: "ACCESS_TOKEN_EXPIRED" }, 401)
-          : json({ id: "customer" });
+          : json({ id: "customer", phone: "fixture" });
       case "/v1/public/auth/refresh":
         refresh++;
         assert.equal(input.refreshToken, tokens(0).refreshToken);
@@ -178,4 +184,33 @@ test("mock customer API and shared Redis", async (t) => {
   assert.equal((await call("me")).status, 401);
   assert.equal((await call("me")).status, 401);
   assert.equal(refresh, 2);
+  fail = false;
+  await login();
+  assert.equal((await call("auth/otp/request", "POST")).status, 200);
+  const verified = await call("auth/otp/verify", "POST");
+  cookie = verified.headers.get("set-cookie")!.split(";")[0];
+  csrf = verified.data.csrf;
+  assert.equal(
+    (await call("me", "DELETE", { "x-csrf-token": "" })).status,
+    403,
+  );
+  assert.equal((await call("me", "DELETE")).status, 204);
+  assert.equal((await call("me")).status, 401);
+});
+
+test("logout clears private queries before navigation", async (t) => {
+  const cache = new QueryClient();
+  cache.setQueryData(["me"], { phone: "fixture" });
+  Object.defineProperty(globalThis, "document", {
+    configurable: true,
+    value: { documentElement: { lang: "en" } },
+  });
+  t.after(() => Reflect.deleteProperty(globalThis, "document"));
+  t.mock.method(globalThis, "fetch", async (url: string) =>
+    url === "/bff/session/"
+      ? Response.json({ authenticated: true, csrf: "fixture" })
+      : new Response(null, { status: 204 }),
+  );
+  await bffClient(cache)("/v1/public/auth/logout", "post");
+  assert.equal(cache.getQueryCache().getAll().length, 0);
 });

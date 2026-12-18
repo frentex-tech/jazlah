@@ -78,6 +78,9 @@ for (const lang of ["ar", "en"] as const)
           );
         });
         if (path === "_gallery") {
+          await expect(
+            page.locator("[data-provider=preview] .leaflet-marker-icon"),
+          ).toBeVisible();
           await page.keyboard.press("Tab");
           await expect(page.locator("button").first()).toBeFocused();
           expect(
@@ -162,6 +165,30 @@ async function inspectExamples(page: Page, name: string) {
     });
     expect(offset).toBeLessThan(1);
   }
+  // The global outline and offset extend six pixels beyond each control.
+  for (const field of await state(4)
+    .locator("input:visible,textarea:visible,select:visible")
+    .all()) {
+    await field.focus();
+    await expect(field).toBeFocused();
+    const gap = await field.evaluate((el) => {
+      const label = (el as HTMLInputElement).labels?.[0];
+      if (!label) return -1;
+      if (el.matches("[type=checkbox],[type=radio]"))
+        return (
+          el.getBoundingClientRect().top - label.getBoundingClientRect().top
+        );
+      const caption = label.querySelector(":scope > span") ?? label;
+      return (
+        el.getBoundingClientRect().top - caption.getBoundingClientRect().bottom
+      );
+    });
+    expect.soft(gap).toBeGreaterThanOrEqual(6);
+  }
+  await state(4).locator("input[type=tel]").focus();
+  await page
+    .locator('[data-example="picker"]')
+    .screenshot({ path: "screens/" + name + "-picker.png" });
   const targets = state(0).locator(
     'input[type="checkbox"]:visible,input[type="radio"]:visible',
   );

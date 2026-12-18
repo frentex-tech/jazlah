@@ -7,6 +7,8 @@ import {
   WarningCircleIcon,
   MagnifyingGlassIcon,
 } from "@/shared/icons";
+import { customer } from "@/content/customer";
+import { MapPicker, type Point } from "@/features/customer/MapPicker";
 import { gallery } from "@/content/gallery";
 import { products } from "@/content/products";
 import type { Locale } from "@/site";
@@ -113,6 +115,10 @@ function Summary({ lang }: { lang: Locale }) {
 
 export function Examples({ lang }: { lang: Locale }) {
   const t = gallery[lang];
+  const [point, move] = useState<Point>({
+    latitude: 24.7136,
+    longitude: 46.6753,
+  });
   return (
     <main className="wrap on-light py-s32">
       <h1 className="display text-web-4xl">{t.title}</h1>
@@ -123,6 +129,9 @@ export function Examples({ lang }: { lang: Locale }) {
         </section>
       ))}
       <Summary lang={lang} />
+      <section data-example="picker" className="max-w-lg">
+        <MapPicker t={customer[lang]} point={point} move={move} preview />
+      </section>
     </main>
   );
 }
@@ -136,6 +145,7 @@ function Sample({ lang, i }: { lang: Locale; i: number }) {
     disabled = i === 2;
   const [value, set] = useState(invalid ? 3 : empty ? 0 : 2);
   const busy = { disabled, loading };
+  const [preview, setPreview] = useState(false);
   const modal = { ...busy, close: t.close };
   const filled = !empty && !invalid;
   return (
@@ -156,6 +166,16 @@ function Sample({ lang, i }: { lang: Locale; i: number }) {
             <UI.PriceTag lang={lang} halalas={125000} />
           </UI.Dialog>
           <UI.Sheet {...modal} label={t.sheet}>
+            <UI.Button onClick={() => setPreview(true)}>{t.dialog}</UI.Button>
+            {preview && (
+              <UI.Dialog
+                label={t.dialog}
+                close={modal.close}
+                onDismiss={() => setPreview(false)}
+              >
+                {t.sheet}
+              </UI.Dialog>
+            )}
             <UI.RadioGroup label={t.pack}>
               <UI.RadioCard label={t.trays} name={"wrap" + i} defaultChecked />
               <UI.RadioCard name={"wrap" + i} label={t.bags} />
@@ -171,6 +191,7 @@ function Sample({ lang, i }: { lang: Locale; i: number }) {
         )}
         <div className="grid grid-cols-1 items-start gap-s20 md:grid-cols-2 lg:grid-cols-3">
           <UI.TextField
+            requiredText={customer[lang].required}
             disabled={disabled}
             label={t.name}
             hint={t.nameHint}
@@ -179,6 +200,7 @@ function Sample({ lang, i }: { lang: Locale; i: number }) {
             error={invalid ? t.nameError : undefined}
           />
           <UI.PhoneField
+            requiredText={customer[lang].required}
             disabled={disabled}
             label={t.phone}
             placeholder="05XXXXXXXX"
@@ -186,6 +208,7 @@ function Sample({ lang, i }: { lang: Locale; i: number }) {
             error={invalid ? t.phoneError : undefined}
           />
           <UI.OtpField
+            requiredText={customer[lang].required}
             disabled={disabled}
             label={t.code}
             placeholder="000000"
@@ -193,6 +216,7 @@ function Sample({ lang, i }: { lang: Locale; i: number }) {
             error={invalid ? t.codeError : undefined}
           />
           <UI.Select
+            requiredText={customer[lang].required}
             {...busy}
             label={t.district}
             placeholder={loading ? t.fetch : t.pick}

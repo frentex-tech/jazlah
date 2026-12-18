@@ -1,5 +1,6 @@
 "use client";
 import {
+  useEffect,
   useId,
   useRef,
   useState,
@@ -81,7 +82,18 @@ export function Link({
     </a>
   );
 }
+export function RequiredMark({ text }: { text: string }) {
+  return (
+    <>
+      <span className="ms-s4 text-danger" aria-hidden="true">
+        *
+      </span>
+      <span className="sr-only"> {text}</span>
+    </>
+  );
+}
 type Field = Busy & {
+  requiredText?: string;
   label: string;
   hint?: string;
   error?: string;
@@ -98,7 +110,16 @@ type Wiring = {
   "aria-busy"?: boolean;
 };
 function frame(
-  { label, labelHidden, hint, error, id, disabled, loading }: Field,
+  {
+    label,
+    labelHidden,
+    hint,
+    error,
+    id,
+    disabled,
+    loading,
+    requiredText,
+  }: Field,
   key: string,
   render: (w: Wiring) => ReactNode,
   choice = false,
@@ -129,12 +150,27 @@ function frame(
             {control}
           </span>
         )}
-        <span className={labelHidden ? "sr-only" : "font-medium"}>{label}</span>
+        <span
+          className={
+            labelHidden
+              ? "sr-only"
+              : choice
+                ? "font-medium"
+                : "mb-s8 block font-medium"
+          }
+        >
+          {label}
+          {requiredText && <RequiredMark text={requiredText} />}
+        </span>
         {!choice && control}
       </label>
-      {hint && <p id={name + "-hint"}>{hint}</p>}
+      {hint && (
+        <p className="mt-s8" id={name + "-hint"}>
+          {hint}
+        </p>
+      )}
       {error && (
-        <p role="alert" className="text-danger" id={name + "-error"}>
+        <p role="alert" className="mt-s8 text-danger" id={name + "-error"}>
           {error}
         </p>
       )}
@@ -145,6 +181,7 @@ function split<T extends Field>({
   label,
   labelHidden,
   hiddenReason,
+  requiredText,
   hint,
   error,
   loading,
@@ -156,7 +193,7 @@ function split<T extends Field>({
   void hint;
   void error;
   void loading;
-  return rest;
+  return requiredText ? { ...rest, required: true } : rest;
 }
 const base =
   "block min-h-touch w-full rounded-sm border border-muted bg-paper px-s12 text-ink disabled:opacity-60 aria-invalid:border-danger";
@@ -244,7 +281,7 @@ export function RadioGroup(p: Field & { children: ReactNode }) {
       aria-invalid={!!p.error}
       aria-describedby={id}
     >
-      <legend className={p.labelHidden ? "sr-only" : ""}>{p.label}</legend>
+      <legend className={p.labelHidden ? "sr-only" : "mb-s8"}>{p.label}</legend>
       {p.children}
       <div id={id}>
         {p.hint}
@@ -269,7 +306,7 @@ export function QuantityStepper(
       <label
         id={name + "-label"}
         htmlFor={name}
-        className={p.labelHidden ? "sr-only" : "font-medium"}
+        className={p.labelHidden ? "sr-only" : "mb-s8 block font-medium"}
       >
         {p.label}
       </label>
@@ -306,7 +343,7 @@ export function QuantityStepper(
           +
         </IconButton>
       </div>
-      <div id={name + "-help"}>
+      <div className="mt-s8" id={name + "-help"}>
         {p.hint}
         {p.error && (
           <p className="text-danger" role="alert">
@@ -418,15 +455,35 @@ export function StatusTimeline({
     </ol>
   );
 }
-type Modal = Box & Busy & { label: string; close: string; sheet?: boolean };
-export function Dialog({ children, label, close, sheet, ...props }: Modal) {
+type Modal = Box &
+  Busy & {
+    label: string;
+    close: string;
+    sheet?: boolean;
+    onDismiss?: () => void;
+  };
+export function Dialog({
+  children,
+  label,
+  close,
+  sheet,
+  onDismiss,
+  ...props
+}: Modal) {
   const ref = useRef<HTMLDialogElement>(null);
+  const controlled = !!onDismiss;
+  useEffect(() => {
+    if (controlled) ref.current?.showModal();
+  }, [controlled]);
   return (
     <>
-      <Button {...props} onClick={() => ref.current?.showModal()}>
-        {label}
-      </Button>
+      {!controlled && (
+        <Button {...props} onClick={() => ref.current?.showModal()}>
+          {label}
+        </Button>
+      )}
       <dialog
+        onClose={onDismiss}
         aria-label={label}
         ref={ref}
         className={
