@@ -37,6 +37,7 @@ import 'package:jazlah/features/store/presentation/category_screen.dart';
 import 'package:jazlah/features/store/presentation/store_screen.dart';
 import 'package:jazlah/features/stories/presentation/stories_screen.dart';
 import 'package:jazlah/features/stories/presentation/story_viewer_screen.dart';
+import 'package:jazlah/features/wallet/presentation/wallet_screen.dart';
 
 abstract final class Routes {
   static const splash = '/splash';
@@ -67,6 +68,7 @@ abstract final class Routes {
   static const settings = '/account/settings';
   static const reauth = '/account/settings/verify';
   static const addresses = '/account/addresses';
+  static const wallet = '/account/wallet';
   static const addressNew = '/account/addresses/new';
   static const addressEdit = '/account/addresses/edit';
   static const addAddressMap = '/account/addresses/map';
@@ -158,6 +160,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             PaymentScreen(orderId: state.pathParameters['orderId']!, placed: state.extra as PlacedOrder?),
       ),
       // Full screen like Figma (no tab bar).
+      // Full screen (no tab bar); behind the `wallet` flag, reached only from the account menu.
+      GoRoute(path: Routes.wallet, builder: (_, _) => const WalletScreen()),
       GoRoute(
         path: '/orders/:id',
         builder: (_, state) => OrderDetailScreen(id: state.pathParameters['id']!),

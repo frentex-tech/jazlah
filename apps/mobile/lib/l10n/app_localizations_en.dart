@@ -2146,4 +2146,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsSignInBody => 'Your order updates and alerts will appear here once you sign in.';
+
+  @override
+  String get walletTitle => 'My wallet';
+
+  @override
+  String get menuWallet => 'Wallet';
+
+  @override
+  String get walletBalance => 'Available balance';
+
+  @override
+  String get walletBalanceHint => 'Your balance is used at checkout on your next order.';
+
+  @override
+  String get walletHistory => 'History';
+
+  @override
+  String get walletKindAdminCredit => 'Credit from Jazlah';
+
+  @override
+  String get walletKindAdminDebit => 'Debit by Jazlah';
+
+  @override
+  String get walletKindOrderPayment => 'Order payment';
+
+  @override
+  String get walletKindPaymentRestored => 'Unfinished payment returned';
+
+  @override
+  String get walletKindOrderRefund => 'Order refund';
+
+  @override
+  String get walletKindOther => 'Movement';
+
+  @override
+  String get walletViewOrder => 'View order';
+
+  @override
+  String get walletEmpty => 'No movements yet';
+
+  @override
+  String get walletEmptyBody => 'Refunds, credits and wallet payments will show here.';
+
+  @override
+  String get walletError => 'Couldn\'t load your wallet';
+
+  @override
+  String get walletMore => 'Show more';
 }

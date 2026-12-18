@@ -2155,4 +2155,52 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notificationsSignInBody => 'تحديثات طلباتك وعروضك ستظهر هنا بعد تسجيل الدخول.';
+
+  @override
+  String get walletTitle => 'محفظتي';
+
+  @override
+  String get menuWallet => 'المحفظة';
+
+  @override
+  String get walletBalance => 'الرصيد المتاح';
+
+  @override
+  String get walletBalanceHint => 'يُستخدم رصيدك عند الدفع في طلبك القادم.';
+
+  @override
+  String get walletHistory => 'سجل الحركات';
+
+  @override
+  String get walletKindAdminCredit => 'إضافة من جزلة';
+
+  @override
+  String get walletKindAdminDebit => 'خصم من جزلة';
+
+  @override
+  String get walletKindOrderPayment => 'دفع طلب';
+
+  @override
+  String get walletKindPaymentRestored => 'إرجاع دفعة لم تكتمل';
+
+  @override
+  String get walletKindOrderRefund => 'استرداد طلب';
+
+  @override
+  String get walletKindOther => 'حركة';
+
+  @override
+  String get walletViewOrder => 'عرض الطلب';
+
+  @override
+  String get walletEmpty => 'لا توجد حركات بعد';
+
+  @override
+  String get walletEmptyBody => 'ستظهر هنا المبالغ المستردة والتعويضات وما تدفعه من المحفظة.';
+
+  @override
+  String get walletError => 'تعذّر تحميل المحفظة';
+
+  @override
+  String get walletMore => 'عرض المزيد';
 }
