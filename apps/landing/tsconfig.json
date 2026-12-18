@@ -14,7 +14,11 @@
     "jsx": "preserve",
     "incremental": true,
     "plugins": [{ "name": "next" }],
-    "paths": { "@/*": ["./src/*"] },
+    "paths": {
+      "@/*": ["./src/*"],
+      "@jazlah/ui": ["../../packages/ui/index.tsx"],
+      "@jazlah/ui/format": ["../../packages/ui/format.ts"]
+    },
     "allowImportingTsExtensions": true
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", "src/app/**/*.jsx", ".next/types/**/*.ts", "../../packages/config/*.ts"],

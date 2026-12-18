@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { components } from "@jazlah/api-client";
 import type { Copy } from "@/content/customer";
-import { Link, RequiredMark } from "@/shared/ui";
+import { Link, RequiredMark } from "@jazlah/ui";
 
 export type Point = components["schemas"]["GeoPointDto"];
 export type PickerView = { show: (point: Point) => void; destroy: () => void };

@@ -1,4 +1,4 @@
-import { Link } from '@/shared/ui';
+import { Link } from '@jazlah/ui';
 import { CONTACT_EMAIL, url } from '@/site';
 
 // The account-deletion page Google Play links to. Matches the app flow (Account → Settings → Delete account) and the API's

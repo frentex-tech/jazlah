@@ -1,5 +1,5 @@
 import { BasketIcon, WarningCircleIcon } from '@/shared/icons';
-import { EmptyState, ErrorState } from '@/shared/ui';
+import { EmptyState, ErrorState } from '@jazlah/ui';
 import type { ReactNode } from 'react';
 
 export function StatePanel({ title, body, alert = false, page = false, children }: { title: string; body: string; alert?: boolean; page?: boolean; children?: ReactNode }) {

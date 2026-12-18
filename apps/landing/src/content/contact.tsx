@@ -1,4 +1,4 @@
-import { Link } from '@/shared/ui';
+import { Link } from '@jazlah/ui';
 import { CONTACT_EMAIL, VENDOR_APPLY_URL, url } from '@/site';
 
 const mail = <Link href={`mailto:${CONTACT_EMAIL}`} dir="ltr">{CONTACT_EMAIL}</Link>;

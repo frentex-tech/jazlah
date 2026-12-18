@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { tsImport } from "tsx/esm/api";
 const { formatNumber, sar, weight } = await tsImport(
-  "../src/shared/format.ts",
+  "../../../packages/ui/format.ts",
   import.meta.url,
 );
 test("mobile catalog prices use Latin digits and exactly two decimals", () => {

@@ -1,0 +1,9 @@
+{
+  "name": "@jazlah/ui",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.tsx",
+    "./format": "./format.ts"
+  }
+}

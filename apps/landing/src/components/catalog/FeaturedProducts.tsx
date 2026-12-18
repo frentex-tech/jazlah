@@ -1,5 +1,5 @@
 'use client';
-import { Link } from '@/shared/ui';
+import { Link } from '@jazlah/ui';
 
 import { useEffect, useState } from 'react';
 import { url, type Locale } from '@/site';

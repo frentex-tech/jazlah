@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "next dev -p 3002",
     "build": "next build",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc -p tsconfig.typecheck.json --noEmit",
     "check:out": "node scripts/check-out.mjs",
     "generate": "svgr --config-file svgr.config.cjs --out-dir ../../packages/icons/generated ../../packages/icons/assets && tsx scripts/generate.ts",
     "lint": "eslint src",
@@ -21,6 +21,7 @@
     "@googlemaps/js-api-loader": "^2.1.3",
     "@hookform/resolvers": "^7.0.22",
     "@jazlah/api-client": "link:../../packages/api-client",
+    "@jazlah/ui": "link:../../packages/ui",
     "@phosphor-icons/react": "^2.1.10",
     "@tanstack/react-query": "5.108.8",
     "ioredis": "6.2.0",

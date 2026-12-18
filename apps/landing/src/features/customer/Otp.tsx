@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, OtpField, PhoneField, Sheet } from "@/shared/ui";
+import { Button, OtpField, PhoneField, Sheet } from "@jazlah/ui";
 import { useBff, BffError } from "@/client";
 import { message } from "./session";
 import { digits, normalizePhone } from "./navigation";

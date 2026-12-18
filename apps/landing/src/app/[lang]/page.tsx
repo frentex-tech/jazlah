@@ -1,5 +1,5 @@
-import { formatNumber } from '@/shared/format';
-import { Link } from '@/shared/ui';
+import { formatNumber } from '@jazlah/ui/format';
+import { Link } from '@jazlah/ui';
 import { Mark, LightMark } from '@/shared/icons';
 import { CONTACT_EMAIL, VENDOR_APPLY_URL } from '@/site';
 import { home } from '@/content/home';

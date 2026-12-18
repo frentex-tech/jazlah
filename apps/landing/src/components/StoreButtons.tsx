@@ -1,4 +1,4 @@
-import { Link } from '@/shared/ui';
+import { Link } from '@jazlah/ui';
 import { PlayIcon, AppleIcon } from '@/shared/icons';
 import { STORE_LINKS, type Locale } from '@/site';
 import { common } from '@/content/common';

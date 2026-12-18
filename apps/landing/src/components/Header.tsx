@@ -1,4 +1,4 @@
-import { Link } from '@/shared/ui';
+import { Link } from '@jazlah/ui';
 import { Logo, ListIcon, XIcon } from '@/shared/icons';
 import { url, type Locale, type PagePath } from '@/site';
 import { common } from '@/content/common';

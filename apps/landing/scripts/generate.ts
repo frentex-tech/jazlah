@@ -6,8 +6,6 @@ import customer from "../../../packages/config/customer.json";
 // Ship the same sources in the standalone landing build context.
 mkdirSync("src/shared/icons", { recursive: true });
 copyFileSync("../../packages/icons/index.ts", "src/shared/icons/index.ts");
-copyFileSync("../../packages/ui/index.tsx", "src/shared/ui.tsx");
-copyFileSync("../../packages/ui/format.ts", "src/shared/format.ts");
 cpSync("../../packages/icons/generated", "src/shared/icons/generated", {
   recursive: true,
 });

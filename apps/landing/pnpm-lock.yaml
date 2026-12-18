@@ -17,6 +17,9 @@ importers:
       '@jazlah/api-client':
         specifier: link:../../packages/api-client
         version: link:../../packages/api-client
+      '@jazlah/ui':
+        specifier: link:../../packages/ui
+        version: link:../../packages/ui
       '@phosphor-icons/react':
         specifier: ^2.1.10
         version: 2.1.10(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
