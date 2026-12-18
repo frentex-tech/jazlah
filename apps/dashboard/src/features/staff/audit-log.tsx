@@ -69,14 +69,14 @@ export function AuditLog() {
   const columns = useMemo<ColumnDef<AuditEntry, unknown>[]>(
     () => [
       { id: 'at', header: t('cols.at'), meta: { width: 230, skeleton: 140 }, cell: ({ row }) => `${dayOf(row.original.at, locale)} · ${timeOf(row.original.at, locale)}` },
-      { id: 'actor', header: t('cols.actor'), meta: { width: 200, skeleton: 100 }, cell: ({ row }) => row.original.actor.name },
+      { id: 'actor', header: t('cols.actor'), meta: { width: 200, skeleton: 100 }, cell: ({ row }) => row.original.actor?.name ?? t('system') },
       {
         id: 'action',
         header: t('cols.action'),
         meta: { width: 220, skeleton: 110 },
         cell: ({ row: { original: e } }) => <Link href={`/admin/audit-log/${e.id}`} className="text-body-m text-ember">{actionLabel(t, e.action)}</Link>,
       },
-      { id: 'entity', header: t('cols.entity'), meta: { width: 240, skeleton: 110 }, cell: ({ row }) => row.original.entity.label },
+      { id: 'entity', header: t('cols.entity'), meta: { width: 240, skeleton: 110 }, cell: ({ row }) => row.original.entity.label ?? row.original.entity.type },
       { id: 'ip', header: t('cols.ip'), meta: { width: 240, skeleton: 90 }, cell: ({ row }) => <bdi dir="ltr">{row.original.ip ?? '—'}</bdi> },
     ],
     [t, locale],

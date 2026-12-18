@@ -2205,9 +2205,10 @@
     "invited": "Invite sent to {name}",
     "saved": "Changes saved",
     "taken": "This number belongs to another staff member.",
-    "self": "You cannot change your own role or deactivate yourself.",
+    "self": "You cannot deactivate yourself.",
     "denied": "You are not allowed to do this.",
-    "failed": "Could not save. Try again."
+    "failed": "Could not save. Try again.",
+    "lastOwner": "The last owner cannot be deactivated or moved to another role."
   },
   "roles": {
     "breadcrumb": "Staff & roles / Permissions",
@@ -2310,6 +2311,7 @@
       "staff_role": "Staff role changed",
       "wallet_adjusted": "Wallet adjusted",
       "complaint_resolved": "Complaint resolved"
-    }
+    },
+    "system": "System"
   }
 }

@@ -68,7 +68,7 @@ export const mockStaff: StaffBackend = {
     const role = state.roles.find((r) => r.id === body.roleId);
     if (!role) return invalid('roleId', 'exists');
     const digits = body.phone.replace(/\D/g, '');
-    if (state.staff.some((s) => s.phone.endsWith(digits.slice(-3)) && s.name === body.name)) return { ok: false, code: 'CONFLICT', status: 409 };
+    if (state.staff.some((s) => s.phone.endsWith(digits.slice(-3)) && s.name === body.name)) return { ok: false, code: 'STAFF_ALREADY_EXISTS', status: 409 };
     const s: StaffMember = { id: crypto.randomUUID(), name: body.name, phone: `+966 5•• ••• ${digits.slice(-3)}`, role: { id: role.id, name: role.name }, lastSignInAt: null, isActive: true };
     state.staff.push(s);
     recount();
@@ -79,7 +79,8 @@ export const mockStaff: StaffBackend = {
     if (limited(token)) return denied;
     const s = state.staff.find((x) => x.id === id);
     if (!s) return missing;
-    if (s.id === state.staff[0]!.id && (patch.isActive === false || patch.roleId)) return { ok: false, code: 'STAFF_SELF_CHANGE', status: 409 };
+    if (s.id === state.staff[0]!.id && patch.isActive === false) return { ok: false, code: 'STAFF_SELF_CHANGE', status: 409 };
+    if (s.role.id === state.roles[0]!.id && (patch.isActive === false || (patch.roleId && patch.roleId !== s.role.id)) && state.staff.filter((x) => x.isActive && x.role.id === s.role.id).length === 1) return { ok: false, code: 'ROLE_LOCKED', status: 409 };
     if (patch.roleId) {
       const role = state.roles.find((r) => r.id === patch.roleId);
       if (!role) return invalid('roleId', 'exists');
@@ -91,7 +92,7 @@ export const mockStaff: StaffBackend = {
     return ok(s);
   },
   async roles(token) {
-    return limited(token) ? denied : ok(state.roles);
+    return limited(token) ? denied : ok({ items: state.roles, nextCursor: null });
   },
   async createRole(token, _lang, body) {
     if (limited(token)) return denied;
@@ -103,7 +104,7 @@ export const mockStaff: StaffBackend = {
     if (limited(token)) return denied;
     const r = state.roles.find((x) => x.id === id);
     if (!r) return missing;
-    if (r.isOwner) return { ok: false, code: 'ROLE_NOT_EDITABLE', status: 409 };
+    if (r.isOwner) return { ok: false, code: 'ROLE_LOCKED', status: 409 };
     if (patch.permissions) {
       const show = (p: Area[]) => AREAS.map((a) => ({ key: a, label: AREA_AR[a], value: p.includes(a) ? 'مسموح' : 'غير مسموح' }));
       log('role_permissions', { type: 'role', id, label: r.name.ar }, show(r.permissions), show(patch.permissions));
@@ -115,7 +116,7 @@ export const mockStaff: StaffBackend = {
     if (limited(token)) return denied;
     const text = q.q?.trim();
     const rows = state.audit.filter(
-      (e) => (!q.actorId || e.actor.id === q.actorId) && (!q.action || e.action === q.action) && (!q.from || e.at.slice(0, 10) >= q.from) && (!text || e.entity.label.includes(text) || e.number.includes(text)),
+      (e) => (!q.actorId || e.actor?.id === q.actorId) && (!q.action || e.action === q.action) && (!q.from || e.at.slice(0, 10) >= q.from) && (!text || (e.entity.label ?? '').includes(text) || e.number.includes(text)),
     );
     return ok(page(rows.map(({ before: _b, after: _a, ...e }) => e), q.cursor));
   },

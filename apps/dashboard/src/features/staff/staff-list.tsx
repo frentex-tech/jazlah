@@ -22,7 +22,7 @@ import { dayOf, timeOf } from '@/lib/date';
 import { ApiError, failedState, NOT_IMPLEMENTED, panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
 import { toE164 } from '@/lib/phone';
 import { StaffTabs } from './staff-tabs';
-import type { Role, StaffMember, StaffPage } from './types';
+import type { Role, RolePage, StaffMember, StaffPage } from './types';
 
 type Invite = { name: string; phone: string; roleId: string };
 const EMPTY: Invite = { name: '', phone: '', roleId: '' };
@@ -61,7 +61,7 @@ export function StaffList() {
   }, [cursor]);
   useEffect(() => void load(), [load]);
   useEffect(() => {
-    panelFetch<Role[]>('admin', '/api/admin/roles').then(setRoles, () => {});
+    panelFetch<RolePage>('admin', '/api/admin/roles').then((p) => setRoles(p.items), () => {});
   }, []);
 
   const today = dayOf(new Date().toISOString(), locale);
@@ -78,7 +78,7 @@ export function StaffList() {
 
   function failed(e: unknown, conflict: string) {
     const code = e instanceof ApiError ? e.code : '';
-    toast('error', code === NOT_IMPLEMENTED ? ts('soon.toast') : code === PERMISSION_DENIED ? t('denied') : code === 'CONFLICT' ? t('taken') : code === 'STAFF_SELF_CHANGE' ? t('self') : t(conflict));
+    toast('error', code === NOT_IMPLEMENTED ? ts('soon.toast') : code === PERMISSION_DENIED ? t('denied') : code === 'STAFF_ALREADY_EXISTS' ? t('taken') : code === 'STAFF_SELF_CHANGE' ? t('self') : code === 'ROLE_LOCKED' ? t('lastOwner') : t(conflict));
   }
 
   const inviteErrors = invite && {

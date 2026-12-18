@@ -14,7 +14,7 @@ import { toast } from '@/components/ui/toast';
 import { nameOf } from '@/features/orders/format';
 import { ApiError, failedState, NOT_IMPLEMENTED, panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
 import { StaffTabs } from './staff-tabs';
-import { AREAS, changedRoles, type Area, type Role } from './types';
+import { AREAS, changedRoles, type Area, type Role, type RolePage } from './types';
 
 /**
  * ADM-DSH-1: «مصفوفة الصلاحيات» (135:60566 and its states 135:60875 loading, 135:61066 error, 135:61302 not allowed):
@@ -34,7 +34,7 @@ export function RolesMatrix() {
   const load = useCallback(async () => {
     setRoles('loading');
     try {
-      const r = await panelFetch<Role[]>('admin', '/api/admin/roles');
+      const r = (await panelFetch<RolePage>('admin', '/api/admin/roles')).items;
       setRoles(r);
       setDraft(Object.fromEntries(r.map((x) => [x.id, x.permissions])));
     } catch (e) {

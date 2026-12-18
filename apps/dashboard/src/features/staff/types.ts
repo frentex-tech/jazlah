@@ -1,28 +1,28 @@
-// Staff, roles, permissions and the audit log for the admin (ADM-DSH-1). shortcut: the shapes follow the contract agreed
-// with the manager on 2026-12-18 (ADM-API-1, #111) until it is declared in openapi.json; then replace them with
-// `Schemas[...]` and keep the names. Plain TS: the unit tests run under plain node.
+// Staff, roles, permissions and the audit log for the admin (ADM-DSH-1), as the generated client types them (ADM-API-1,
+// the Part 1 contract #516). Type-only imports: the unit tests run under plain node.
+import type { Schemas } from '../../api/client.ts';
 
 /** A permission is an area: having it means seeing and changing that area. Owners have every area. */
 export const AREAS = [
   'overview', 'orders', 'vendors', 'catalog', 'customers', 'complaints', 'delivery', 'kitchens',
   'finance', 'stories', 'loyalty', 'charity', 'marketing', 'staff', 'audit', 'settings',
-] as const;
-export type Area = (typeof AREAS)[number];
+] as const satisfies readonly Schemas['AdminArea'][];
+export type Area = Schemas['AdminArea'];
 
-export type Me = { isOwner: boolean; permissions: Area[] };
-type Name = { ar: string; en: string };
-export type Role = { id: string; name: Name; isOwner: boolean; permissions: Area[]; staffCount: number };
-export type StaffMember = { id: string; name: string; phone: string; role: { id: string; name: Name }; lastSignInAt: string | null; isActive: boolean };
-export type StaffPage = { items: StaffMember[]; nextCursor: string | null };
-export type Invite = { name: string; phone: string; roleId: string };
-export type StaffPatch = { roleId?: string; isActive?: boolean };
-export type RoleInput = { name: Name; permissions: Area[] };
+export type Me = Pick<Schemas['AdminMeResponseDto'], 'isOwner' | 'permissions'>;
+export type Role = Schemas['RoleResponseDto'];
+export type RolePage = Schemas['RolePageResponseDto'];
+export type StaffMember = Schemas['StaffResponseDto'];
+export type StaffPage = Schemas['StaffPageResponseDto'];
+export type Invite = Schemas['CreateStaffDto'];
+export type StaffPatch = Schemas['UpdateStaffDto'];
+export type RoleInput = Schemas['CreateRoleDto'];
 
-export type AuditEntry = { id: string; number: string; actor: { id: string; name: string }; action: string; entity: { type: string; id: string; label: string }; ip: string | null; at: string };
-export type AuditPage = { items: AuditEntry[]; nextCursor: string | null };
-export type Snapshot = { key: string; label: string; value: string }[];
+export type AuditEntry = Schemas['AuditLogEntryResponseDto'];
+export type AuditPage = Schemas['AuditLogPageResponseDto'];
+export type Snapshot = Schemas['AuditChangeResponseDto'][];
 /** `before`/`after` are null for old entries with no snapshot: «لا توجد تفاصيل». */
-export type AuditDetail = AuditEntry & { before: Snapshot | null; after: Snapshot | null };
+export type AuditDetail = Schemas['AuditLogEntryDetailResponseDto'];
 export type AuditQuery = { actorId?: string; action?: string; from?: string; to?: string; q?: string; cursor?: string };
 
 /** The admin path's area (first segment after /admin), or null for pages every admin may open (the denied page). */
