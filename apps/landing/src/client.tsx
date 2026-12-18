@@ -86,7 +86,12 @@ export function bffClient(client: QueryClient) {
                     r.headers.get("Retry-After"),
                   );
                 const data = await r.json();
-                if (!data.authenticated) client.clear();
+                if (!data.authenticated) {
+                  client.removeQueries({
+                    predicate: (q) => q.queryKey[0] !== "me",
+                  });
+                  client.setQueryData(["me"], null);
+                }
                 return data.csrf;
               })
               .catch((error) => {
@@ -129,8 +134,12 @@ export function bffClient(client: QueryClient) {
         );
       }
       if (path === "/v1/public/auth/otp/verify") {
-        client.clear();
         sessions.set(client, Promise.resolve(data.csrf));
+        client.removeQueries({ predicate: (q) => q.queryKey[0] !== "me" });
+        // The header stays mounted while the customer completes the profile.
+        if (!data.profileComplete)
+          void client.resetQueries({ queryKey: ["me"] });
+        else client.removeQueries({ queryKey: ["me"] });
       }
       if (path === "/v1/customer/me" && method === "delete") {
         client.clear();

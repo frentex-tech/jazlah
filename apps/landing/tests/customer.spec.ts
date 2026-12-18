@@ -151,7 +151,7 @@ for (const lang of ["ar", "en"] as const)
               return send({ code: "RATE_LIMITED" }, 429);
             expect(body.code).toBe("123456");
             signed = true;
-            return send({ csrf: "new", profileComplete: false });
+            return send({ csrf: "new", profileComplete: flow === "account" });
           }
           if (path === "profile")
             return profileError
@@ -198,8 +198,12 @@ for (const lang of ["ar", "en"] as const)
             fullPage: true,
             animations: "disabled",
           });
-          if (existsSync(info.snapshotPath(file)))
-            expect.soft(png).toMatchSnapshot([file], { maxDiffPixels: 0 });
+          if (!existsSync(info.snapshotPath(file)))
+            info.annotations.push({
+              type: "baseline review required",
+              description: file,
+            });
+          else expect.soft(png).toMatchSnapshot([file], { maxDiffPixels: 0 });
           expect
             .soft(
               await page.evaluate(() => document.documentElement.scrollWidth),
@@ -219,6 +223,9 @@ for (const lang of ["ar", "en"] as const)
           await expect(page).toHaveURL(/login\/\?next=/);
           await expect(button(t.send)).toBeVisible();
           await shot("phone");
+          await page.locator("main input").first().focus();
+          await page.keyboard.press("Tab");
+          await expect(button(t.send)).toBeFocused();
           const input = page.locator("main input").first();
           await input.fill("05");
           await button(t.send).click();
@@ -232,6 +239,9 @@ for (const lang of ["ar", "en"] as const)
           await expect(button(t.verify)).toBeVisible();
           await expect(page.getByRole("dialog")).toHaveCount(0);
           await shot("otp");
+          await expect(
+            page.getByRole("button", { name: t.resend, exact: false }),
+          ).toBeDisabled();
           for (const [code, label, state] of [
             ["111111", t.wrong, "wrong"],
             ["222222", t.expired, "expired"],
@@ -247,6 +257,8 @@ for (const lang of ["ar", "en"] as const)
             for (let i = 0; i < 61; i++)
               window.dispatchEvent(new Event("advance-otp"));
           });
+          await expect(button(t.resend)).toBeEnabled();
+          await shot("resend");
           await button(t.resend).click();
           await expect(button(t.use)).toBeVisible();
           await shot("dev");
@@ -254,6 +266,9 @@ for (const lang of ["ar", "en"] as const)
           await expect(input).toHaveValue("123456");
           await button(t.verify).click();
           await expect(page.getByText(t.complete)).toBeVisible();
+          await expect(
+            page.locator("header summary").filter({ hasText: t.account }),
+          ).toBeVisible();
           await shot("complete");
           await input.fill(t.nameExample);
           await button(t.save).click();
@@ -283,9 +298,13 @@ for (const lang of ["ar", "en"] as const)
           await button(t.save).click();
           await expect(button(t.set)).toBeVisible();
           await button(t.set).click();
-          await expect(page.getByText(t.default)).toBeVisible();
+          await expect(
+            page.getByText(t.default, { exact: true }),
+          ).toBeVisible();
           await shot("list");
           await button(t.edit).click();
+          await expect(button(t.save)).toBeEnabled();
+          await shot("edit");
 
           await page.locator('[name="street"]').fill(t.streetExample);
           await button(t.save).click();
@@ -293,6 +312,8 @@ for (const lang of ["ar", "en"] as const)
             page.getByText(t.streetExample, { exact: false }),
           ).toBeVisible();
           await button(t.remove).click();
+          await expect(page.getByRole("dialog")).toBeVisible();
+          await shot("remove");
           await page
             .getByRole("dialog")
             .getByRole("button", { name: t.remove })
@@ -305,6 +326,22 @@ for (const lang of ["ar", "en"] as const)
           await button(t.add).click();
           await expect(page.getByText(t.fallback)).toBeVisible();
           await shot("fallback");
+          await page.evaluate(() =>
+            Object.defineProperty(navigator, "geolocation", {
+              value: {
+                getCurrentPosition: (_: unknown, deny: () => void) => deny(),
+              },
+            }),
+          );
+          await button(t.gps).click();
+          await expect(page.getByText(t.denied)).toBeVisible();
+          await shot("denied");
+          await page.locator('[name="latitude"]').fill("٢٤");
+          await page.locator('[name="longitude"]').fill("٤٦");
+          await page.locator('[name="label"]').fill(t.home);
+          await page.locator('[name="district"]').fill(t.districtExample);
+          await button(t.save).click();
+          await expect(button(t.edit)).toBeVisible();
           return;
         }
         await page.goto(base + "account/");
@@ -323,6 +360,8 @@ for (const lang of ["ar", "en"] as const)
         await shot("delete");
         await page.locator('[name="reason"]').selectOption("privacy");
         await button(t.forever).click();
+        await expect(button(t.send)).toBeVisible();
+        await shot("reauth");
         await button(t.send).click();
         await button(t.use).click();
         await button(t.verify).click();
@@ -331,6 +370,8 @@ for (const lang of ["ar", "en"] as const)
         signed = true;
         await page.goto(base + "account/");
         await button(t.logout).click();
+        await expect(page.getByRole("dialog")).toBeVisible();
+        await shot("logout");
         await page
           .getByRole("dialog")
           .getByRole("button", { name: t.logout })
