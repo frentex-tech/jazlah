@@ -4,11 +4,11 @@
 import type { ApiResult } from '@/lib/auth/panel-session';
 import { mockMedia } from '@/features/vendor-onboarding/backend.mock';
 import type { CharityBackend } from './backend';
-import type { Contribution, Sacrifice } from './types';
+import type { CharitySettings, Contribution, Sacrifice } from './types';
 
 const PAGE = 10;
 const NAMES = ['عبدالله السهلي', 'هند القرني', 'فهد العتيبي', 'نورة الشهري', 'سلمان الدوسري', null, 'ريم الحربي'];
-type State = { sacrifices: Sacrifice[]; contributions: Map<string, Contribution[]> };
+type State = { sacrifices: Sacrifice[]; contributions: Map<string, Contribution[]>; settings: CharitySettings };
 const g = globalThis as { __charity?: State };
 
 function seed(): State {
@@ -32,7 +32,7 @@ function seed(): State {
     }
     return [s.id, rows.reverse()];
   }));
-  return { sacrifices, contributions };
+  return { sacrifices, contributions, settings: { autoOpenNext: true, nextAnimal: 'camel', nextTotalShares: 7, nextPriceHalalasPerShare: 85_000, maxSharesPerContribution: 7 } };
 }
 const state = (): State => (g.__charity ??= seed());
 
@@ -101,5 +101,12 @@ export const mockCharity: CharityBackend = {
         sacrificesOpen: all.filter((s) => s.status === 'open').length,
       },
     };
+  },
+  async settings(token) {
+    return limited(token) ? denied : { ok: true, data: state().settings };
+  },
+  async updateSettings(token, _l, body) {
+    if (limited(token)) return denied;
+    return { ok: true, data: (state().settings = { ...body }) };
   },
 };
