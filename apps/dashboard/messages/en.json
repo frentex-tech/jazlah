@@ -1964,5 +1964,59 @@
         "body": "Stories that vendors and Jazlah publish to customers in the app."
       }
     }
+  },
+  "wallet": {
+    "breadcrumb": "Customers / Wallet",
+    "title": "Customer wallet",
+    "balance": "Current balance",
+    "history": "History",
+    "adjust": "Adjust balance",
+    "adjustTitle": "Adjust the wallet balance",
+    "adjustBody": "The balance is {balance}. The customer sees the change in the app at once; it is recorded with the reason.",
+    "type": "Adjustment",
+    "types": {
+      "credit": "Add credit",
+      "debit": "Take credit"
+    },
+    "credit": "Add",
+    "debit": "Take",
+    "amount": "Amount (SAR)",
+    "reason": "Reason",
+    "reasonHint": "Shown in the history and the audit log.",
+    "credited": "{amount} added to the wallet",
+    "debited": "{amount} taken from the wallet",
+    "insufficient": "The balance is not enough for this debit.",
+    "denied": "You are not allowed to adjust wallets.",
+    "failed": "Could not adjust the balance. Try again.",
+    "order": "View order",
+    "cols": {
+      "date": "Date",
+      "kind": "Movement",
+      "amount": "Amount",
+      "balance": "Balance after",
+      "note": "Reason / order"
+    },
+    "kinds": {
+      "admin_credit": "Admin credit",
+      "admin_debit": "Admin debit",
+      "order_payment": "Order payment",
+      "payment_restored": "Payment restored",
+      "order_refund": "Order refund"
+    },
+    "empty": {
+      "title": "No movements yet",
+      "body": "Every credit and debit on this wallet shows here."
+    },
+    "errors": {
+      "amount": {
+        "required": "Enter the amount.",
+        "range": "Enter an amount from SAR 0.01 to 100,000.",
+        "insufficient": "More than the balance ({balance})."
+      },
+      "reason": {
+        "required": "Write the reason.",
+        "length": "The reason is 3 to 500 characters."
+      }
+    }
   }
 }
