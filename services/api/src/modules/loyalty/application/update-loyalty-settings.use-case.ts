@@ -1,9 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { AuditLogWriter } from '@infra/audit/audit-log-writer';
 import { TransactionRunner } from '@infra/database/transaction-runner';
-import { AppError } from '@common/errors/app-error';
-import { ErrorCode } from '@common/errors/error-code.enum';
-import type { FieldError } from '@common/errors/field-error.type';
 import { LOYALTY_AUDIT_ACTIONS } from '../domain/loyalty-audit-actions.constants';
 import type { LoyaltySettings } from '../domain/loyalty-settings.type';
 import type { LoyaltySettingsChanges } from './loyalty-settings-changes.type';
@@ -14,9 +11,8 @@ import {
 
 /**
  * An admin replaces the loyalty rules; audited with the old and new values. Applies from
- * now on. A rule left out (`charityContributionPoints` and the tier thresholds, which
- * older dashboards do not send) keeps its stored value. VALIDATION_FAILED on
- * `platinumTierPoints` (`aboveGold`) unless platinum stays above gold.
+ * now on. A rule left out (`charityContributionPoints`, which older dashboards do not
+ * send) keeps its stored value, as do the tier thresholds (their own route).
  */
 @Injectable()
 export class UpdateLoyaltySettingsUseCase {
@@ -39,16 +35,9 @@ export class UpdateLoyaltySettingsUseCase {
         ...changes,
         charityContributionPoints:
           changes.charityContributionPoints ?? before.charityContributionPoints,
-        goldTierPoints: changes.goldTierPoints ?? before.goldTierPoints,
-        platinumTierPoints:
-          changes.platinumTierPoints ?? before.platinumTierPoints,
+        goldTierPoints: before.goldTierPoints,
+        platinumTierPoints: before.platinumTierPoints,
       };
-      if (next.platinumTierPoints <= next.goldTierPoints) {
-        const details: FieldError[] = [
-          { field: 'platinumTierPoints', constraints: ['aboveGold'] },
-        ];
-        throw new AppError(ErrorCode.VALIDATION_FAILED, { details });
-      }
       const id = await this.settings.save(next);
       await this.audit.write({
         actorId,

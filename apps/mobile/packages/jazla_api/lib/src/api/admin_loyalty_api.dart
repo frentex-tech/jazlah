@@ -13,9 +13,11 @@ import 'package:jazla_api/src/model/adjust_points_dto.dart';
 import 'package:jazla_api/src/model/error_response_dto.dart';
 import 'package:jazla_api/src/model/loyalty_settings_response_dto.dart';
 import 'package:jazla_api/src/model/loyalty_summary_response_dto.dart';
+import 'package:jazla_api/src/model/loyalty_tiers_response_dto.dart';
 import 'package:jazla_api/src/model/points_response_dto.dart';
 import 'package:jazla_api/src/model/points_transaction_page_response_dto.dart';
 import 'package:jazla_api/src/model/update_loyalty_settings_dto.dart';
+import 'package:jazla_api/src/model/update_loyalty_tiers_dto.dart';
 
 class AdminLoyaltyApi {
 
@@ -350,6 +352,81 @@ _responseData = rawData == null ? null : deserialize<LoyaltySummaryResponseDto, 
     );
   }
 
+  /// Loyalty tier thresholds
+  /// Admin dashboard: the points earned in the last 12 months that reach gold and platinum (silver needs none). Readable while the &#x60;loyalty&#x60; flag is off.
+  ///
+  /// Parameters:
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [LoyaltyTiersResponseDto] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<LoyaltyTiersResponseDto>> adminGetLoyaltyTiers({ 
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/admin/loyalty/tiers';
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearer',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    LoyaltyTiersResponseDto? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<LoyaltyTiersResponseDto, LoyaltyTiersResponseDto>(rawData, 'LoyaltyTiersResponseDto', growable: true);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<LoyaltyTiersResponseDto>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
   /// A customer’s points history
   /// Admin dashboard, customer screen: newest first. NOT_FOUND for an unknown customer.
   ///
@@ -521,6 +598,101 @@ _responseData = rawData == null ? null : deserialize<LoyaltySettingsResponseDto,
     }
 
     return Response<LoyaltySettingsResponseDto>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Change the loyalty tier thresholds
+  /// Admin dashboard: platinum above gold (VALIDATION_FAILED &#x60;aboveGold&#x60; otherwise). Every customer’s tier follows from the next read; recorded in the audit log. Allowed while the &#x60;loyalty&#x60; flag is off.
+  ///
+  /// Parameters:
+  /// * [updateLoyaltyTiersDto] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [LoyaltyTiersResponseDto] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<LoyaltyTiersResponseDto>> adminUpdateLoyaltyTiers({ 
+    required UpdateLoyaltyTiersDto updateLoyaltyTiersDto,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/admin/loyalty/tiers';
+    final _options = Options(
+      method: r'PUT',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearer',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+_bodyData=jsonEncode(updateLoyaltyTiersDto);
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    LoyaltyTiersResponseDto? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<LoyaltyTiersResponseDto, LoyaltyTiersResponseDto>(rawData, 'LoyaltyTiersResponseDto', growable: true);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<LoyaltyTiersResponseDto>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

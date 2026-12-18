@@ -17487,6 +17487,190 @@
         ]
       }
     },
+    "/v1/admin/loyalty/tiers": {
+      "get": {
+        "description": "Admin dashboard: the points earned in the last 12 months that reach gold and platinum (silver needs none). Readable while the `loyalty` flag is off.",
+        "operationId": "adminGetLoyaltyTiers",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The thresholds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoyaltyTiersResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Loyalty tier thresholds",
+        "tags": [
+          "Admin loyalty"
+        ]
+      },
+      "put": {
+        "description": "Admin dashboard: platinum above gold (VALIDATION_FAILED `aboveGold` otherwise). Every customer’s tier follows from the next read; recorded in the audit log. Allowed while the `loyalty` flag is off.",
+        "operationId": "adminUpdateLoyaltyTiers",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLoyaltyTiersDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The thresholds as saved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoyaltyTiersResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change the loyalty tier thresholds",
+        "tags": [
+          "Admin loyalty"
+        ]
+      }
+    },
     "/v1/admin/loyalty/summary": {
       "get": {
         "description": "Admin dashboard, «النقاط والمكافآت»: points issued, redeemed, expired and outstanding.",
@@ -34794,16 +34978,6 @@
             "type": "integer",
             "example": 20,
             "description": "Bonus points for each paid Sahm Al-Khair contribution; 0 turns it off."
-          },
-          "goldTierPoints": {
-            "type": "integer",
-            "example": 5000,
-            "description": "Points earned in the last 12 months that reach gold (silver needs none)."
-          },
-          "platinumTierPoints": {
-            "type": "integer",
-            "example": 15000,
-            "description": "Points earned in the last 12 months that reach platinum; above `goldTierPoints`."
           }
         },
         "required": [
@@ -34815,9 +34989,7 @@
           "storyPublishedPoints",
           "ratingPoints",
           "referralPoints",
-          "charityContributionPoints",
-          "goldTierPoints",
-          "platinumTierPoints"
+          "charityContributionPoints"
         ]
       },
       "UpdateLoyaltySettingsDto": {
@@ -34885,20 +35057,6 @@
             "maximum": 100000,
             "example": 20,
             "description": "Bonus for a paid Sahm Al-Khair contribution, 0 to 100000. Left out: unchanged."
-          },
-          "goldTierPoints": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 10000000,
-            "example": 5000,
-            "description": "Points earned in the last 12 months that reach gold, 1 to 10000000. Left out: unchanged."
-          },
-          "platinumTierPoints": {
-            "type": "integer",
-            "minimum": 2,
-            "maximum": 10000000,
-            "example": 15000,
-            "description": "Points earned in the last 12 months that reach platinum, above gold (VALIDATION_FAILED `aboveGold` otherwise, also when only gold changes). Left out: unchanged."
           }
         },
         "required": [
@@ -34910,6 +35068,48 @@
           "storyPublishedPoints",
           "ratingPoints",
           "referralPoints"
+        ]
+      },
+      "LoyaltyTiersResponseDto": {
+        "type": "object",
+        "properties": {
+          "goldTierPoints": {
+            "type": "integer",
+            "example": 5000,
+            "description": "Points earned in the last 12 months that reach gold."
+          },
+          "platinumTierPoints": {
+            "type": "integer",
+            "example": 15000,
+            "description": "Points earned in the last 12 months that reach platinum; above `goldTierPoints`."
+          }
+        },
+        "required": [
+          "goldTierPoints",
+          "platinumTierPoints"
+        ]
+      },
+      "UpdateLoyaltyTiersDto": {
+        "type": "object",
+        "properties": {
+          "goldTierPoints": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000000,
+            "example": 5000,
+            "description": "Points earned in the last 12 months that reach gold, 1 to 10000000."
+          },
+          "platinumTierPoints": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 10000000,
+            "example": 15000,
+            "description": "Points earned in the last 12 months that reach platinum, above gold (VALIDATION_FAILED `aboveGold` otherwise), up to 10000000."
+          }
+        },
+        "required": [
+          "goldTierPoints",
+          "platinumTierPoints"
         ]
       },
       "LoyaltySummaryResponseDto": {

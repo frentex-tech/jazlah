@@ -2854,6 +2854,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/loyalty/tiers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Loyalty tier thresholds
+         * @description Admin dashboard: the points earned in the last 12 months that reach gold and platinum (silver needs none). Readable while the `loyalty` flag is off.
+         */
+        get: operations["adminGetLoyaltyTiers"];
+        /**
+         * Change the loyalty tier thresholds
+         * @description Admin dashboard: platinum above gold (VALIDATION_FAILED `aboveGold` otherwise). Every customer’s tier follows from the next read; recorded in the audit log. Allowed while the `loyalty` flag is off.
+         */
+        put: operations["adminUpdateLoyaltyTiers"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/loyalty/summary": {
         parameters: {
             query?: never;
@@ -8755,6 +8779,28 @@ export interface components {
              */
             notes?: string;
         };
+        /**
+         * @description The tier now: `silver` from 0, `gold` and `platinum` from the admin’s thresholds, on points earned in the last 12 months (expired ones count, points taken back with a returned order do not).
+         * @enum {string}
+         */
+        LoyaltyTier: "silver" | "gold" | "platinum";
+        LoyaltyTierResponseDto: {
+            /**
+             * @description The tier now: `silver` from 0, `gold` and `platinum` from the admin’s thresholds, on points earned in the last 12 months (expired ones count, points taken back with a returned order do not).
+             * @example gold
+             */
+            current: components["schemas"]["LoyaltyTier"];
+            /**
+             * @description The tier above; null at `platinum`.
+             * @example platinum
+             */
+            nextTier: components["schemas"]["LoyaltyTier"] | null;
+            /**
+             * @description Points still to earn for `nextTier`, within the 12 months; null at `platinum`.
+             * @example 3200
+             */
+            pointsToNext: number | null;
+        };
         PointsBonusActionResponseDto: {
             /**
              * @description The action.
@@ -8790,6 +8836,8 @@ export interface components {
              * @example 2027-01-15T21:00:00.000Z
              */
             expiringAt: string | null;
+            /** @description The tier and what the next one needs. */
+            tier: components["schemas"]["LoyaltyTierResponseDto"];
             /**
              * @description Points earned per whole riyal of a delivered order’s total.
              * @example 1
@@ -8846,6 +8894,16 @@ export interface components {
              * @example 2b1c0d9e-8f7a-4b6c-9d5e-4f3a2b1c0d9e
              */
             orderId: string | null;
+            /**
+             * @description The number of the order it is about, as the customer sees it; null when it is about no order.
+             * @example JZ-261218-0042
+             */
+            orderNumber: string | null;
+            /**
+             * @description That order’s total, VAT included, in halalas; null when it is about no order.
+             * @example 19150
+             */
+            orderAmountHalalas: number | null;
             /**
              * @description The admin’s reason for an adjustment; null otherwise.
              * @example تعويض عن تأخير
@@ -8966,6 +9024,30 @@ export interface components {
              * @example 20
              */
             charityContributionPoints?: number;
+        };
+        LoyaltyTiersResponseDto: {
+            /**
+             * @description Points earned in the last 12 months that reach gold.
+             * @example 5000
+             */
+            goldTierPoints: number;
+            /**
+             * @description Points earned in the last 12 months that reach platinum; above `goldTierPoints`.
+             * @example 15000
+             */
+            platinumTierPoints: number;
+        };
+        UpdateLoyaltyTiersDto: {
+            /**
+             * @description Points earned in the last 12 months that reach gold, 1 to 10000000.
+             * @example 5000
+             */
+            goldTierPoints: number;
+            /**
+             * @description Points earned in the last 12 months that reach platinum, above gold (VALIDATION_FAILED `aboveGold` otherwise), up to 10000000.
+             * @example 15000
+             */
+            platinumTierPoints: number;
         };
         LoyaltySummaryResponseDto: {
             /**
@@ -24013,6 +24095,158 @@ export interface operations {
             };
             /** @description Error. code: FORBIDDEN. */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminGetLoyaltyTiers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The thresholds. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltyTiersResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminUpdateLoyaltyTiers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateLoyaltyTiersDto"];
+            };
+        };
+        responses: {
+            /** @description The thresholds as saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltyTiersResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

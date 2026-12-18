@@ -24,6 +24,7 @@ import { PricePointsRedemptionUseCase } from './application/price-points-redempt
 import { ProcessOrderPointsFeedUseCase } from './application/process-order-points-feed.use-case';
 import { RedeemOrderPointsUseCase } from './application/redeem-order-points.use-case';
 import { UpdateLoyaltySettingsUseCase } from './application/update-loyalty-settings.use-case';
+import { UpdateLoyaltyTiersUseCase } from './application/update-loyalty-tiers.use-case';
 import { CUSTOMER_LOOKUP } from './domain/ports/customer-lookup.port';
 import { POINTS_ORDER_REFERENCES } from './domain/ports/points-order-references.port';
 import { OrdersPointsOrderReferences } from './infrastructure/orders-points-order-references';
@@ -63,6 +64,7 @@ import { LoyaltyScheduler } from './loyalty.scheduler';
     AdjustPointsUseCase,
     GetLoyaltySettingsUseCase,
     UpdateLoyaltySettingsUseCase,
+    UpdateLoyaltyTiersUseCase,
     GetLoyaltySummaryUseCase,
     ApplyOrderPointsUseCase,
     AwardBonusPointsUseCase,
