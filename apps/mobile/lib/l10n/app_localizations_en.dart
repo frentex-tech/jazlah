@@ -2871,4 +2871,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pointsCharityBody => 'Per share';
+
+  @override
+  String get cartPointsDiscount => 'Points discount';
+
+  @override
+  String reviewUsePoints(int count, String value) {
+    return 'Use $count points · $value off';
+  }
+
+  @override
+  String reviewPointsBalance(int count) {
+    return 'You have $count points';
+  }
 }
