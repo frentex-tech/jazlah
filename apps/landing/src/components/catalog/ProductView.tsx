@@ -187,7 +187,7 @@ export function ProductView({ lang }: { lang: Locale }) {
 
   return (
     <>
-      <div className="wrap py-s40 md:py-s64">
+      <div className="wrap pb-s96 pt-s40 md:py-s64">
         <nav aria-label={t.title} className="text-caption-web text-ink-2">
           <Link href={url(lang, 'products/')} className="inline-flex items-center hover:text-ember hover:underline">
             {t.title}
@@ -501,8 +501,8 @@ export function ProductView({ lang }: { lang: Locale }) {
         </div>
       </div>
 
-      {/* Mobile Sticky Action Bar — nothing may cover it */}
-      <div className="md:hidden">
+      {/* Mobile Sticky Action Bar — always visible at bottom of viewport, nothing may cover it */}
+      <div className="fixed inset-x-0 bottom-0 z-20 md:hidden">
         <StickyActionBar>
           <div className="flex items-center justify-between gap-s12">
             <div className="min-w-0">
