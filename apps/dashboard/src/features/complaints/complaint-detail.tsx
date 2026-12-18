@@ -12,7 +12,6 @@ import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StateCard } from '@/components/ui/state-card';
 import { toast } from '@/components/ui/toast';
-import { nameOf } from '@/features/orders/format';
 import { Link } from '@/i18n/navigation';
 import { dayOf } from '@/lib/date';
 import { halalasOf, sar, sarInput } from '@/lib/money';
@@ -27,7 +26,7 @@ type Dialog = { kind: 'refund'; amount: string; destination: Destination } | { k
 /**
  * CAN-DSH-1: «الشكوى #…» (135:54034 and its states 135:54150 resolved, 135:54294 loading, 135:54403 not found, 135:54557
  * error, 135:54671 not allowed). The reply card's text is the note the customer gets: «استرجاع» resolves with a refund
- * (card or wallet, up to the order total), «إرسال الرد» resolves without one, «رفض» rejects (no frame: the reply card's
+ * (card or wallet, up to what can still be refunded), «إرسال الرد» resolves without one, «رفض» rejects (no frame: the reply card's
  * ghost button). «المسؤول» assigns; «تصعيد» makes it urgent. The wallet link shows while the `wallet` flag is on.
  */
 export function ComplaintDetail({ id, wallet }: { id: string; wallet: boolean }) {
@@ -68,6 +67,9 @@ export function ComplaintDetail({ id, wallet }: { id: string; wallet: boolean })
         toast('error', t('notOpen'));
         setDialog(null);
         void load();
+      } else if (code === 'REFUND_EXCEEDS_PAID') {
+        toast('error', t('exceeds'));
+        void load();
       } else toast('error', code === NOT_IMPLEMENTED ? ts('soon.toast') : code === PERMISSION_DENIED ? t('denied') : t('failed'));
     } finally {
       setBusy(false);
@@ -79,10 +81,10 @@ export function ComplaintDetail({ id, wallet }: { id: string; wallet: boolean })
       breadcrumb={t('detailBreadcrumb', { number: o ? `#${o.number}` : '' })}
       title={o ? t('detailTitle', { number: `#${o.number}` }) : t('title')}
       actions={
-        o?.status === 'open' && (
+        o?.status === 'pending' && (
           <>
             {o.priority !== 'urgent' && <Button variant="secondary" onClick={() => setDialog({ kind: 'escalate' })}>{t('escalate')}</Button>}
-            <Button onClick={() => open({ kind: 'refund', amount: sarInput(o.order.totalHalalas), destination: 'card' })}>{t('refund')}</Button>
+            <Button onClick={() => open({ kind: 'refund', amount: sarInput(o.order.refundableHalalas), destination: 'card' })}>{t('refund')}</Button>
           </>
         )
       }
@@ -108,8 +110,9 @@ export function ComplaintDetail({ id, wallet }: { id: string; wallet: boolean })
   }
 
   const total = c.order.totalHalalas;
+  const refundable = c.order.refundableHalalas;
   const refund = dialog?.kind === 'refund' ? halalasOf(dialog.amount) : 0;
-  const errors = resolveErrors({ refundHalalas: refund, note }, total);
+  const errors = resolveErrors({ refundHalalas: refund, note }, refundable);
   const noteError = shown && errors.note ? t(`errors.note.${errors.note}`) : undefined;
   const open = (d: Dialog) => {
     setShown(true);
@@ -121,13 +124,12 @@ export function ComplaintDetail({ id, wallet }: { id: string; wallet: boolean })
     if (!dialog) return;
     const post = (body: object): RequestInit => ({ method: 'POST', body: JSON.stringify(body) });
     if (dialog.kind === 'escalate') return void act(url, { method: 'PATCH', body: JSON.stringify({ priority: 'urgent' }) }, t('escalated'));
-    if (dialog.kind === 'reject') return void act(`${url}/reject`, post({ note: note.trim() }), t('rejected'));
-    if (dialog.kind === 'reply') return void act(`${url}/resolve`, post({ refundHalalas: 0, note: note.trim() }), t('replied'));
+    if (dialog.kind === 'reject') return void act(`${url}/reject`, post({ replyToCustomer: note.trim() }), t('rejected'));
+    if (dialog.kind === 'reply') return void act(`${url}/resolve`, post({ refundHalalas: 0, replyToCustomer: note.trim() }), t('replied'));
     setShown(true);
     if (errors.refund) return;
-    void act(`${url}/resolve`, post({ refundHalalas: refund, ...(refund! > 0 && { destination: dialog.destination }), note: note.trim() }), t('refunded', { amount: sar(refund!, locale) }));
+    void act(`${url}/resolve`, post({ refundHalalas: refund, ...(refund! > 0 && { destination: dialog.destination }), replyToCustomer: note.trim() }), t('refunded', { amount: sar(refund!, locale) }));
   };
-  const r = c.resolution;
 
   return (
     <>
@@ -140,14 +142,15 @@ export function ComplaintDetail({ id, wallet }: { id: string; wallet: boolean })
               <Badge type={PRIORITY_BADGE[c.priority]}>{t(`priorities.${c.priority}`)}</Badge>
               <Badge type={STATUS_BADGE[c.status]}>{t(`statuses.${c.status}`)}</Badge>
             </div>
-            <p className="text-body-l text-ink">{c.body}</p>
-            {c.photos.length > 0 && (
+            <p className="text-label-m text-ink-2">{t(`reasons.${c.reason}`)}</p>
+            <p className="text-body-l text-ink">{c.text}</p>
+            {c.photoUrls.length > 0 && (
               <ul aria-label={t('photos')} className="grid grid-cols-3 gap-s12 max-sm:gap-s8">
-                {c.photos.map((p, i) => (
-                  <li key={p.id}>
-                    <a href={p.url} target="_blank" rel="noreferrer" aria-label={t('photo', { n: i + 1 })}>
+                {c.photoUrls.map((url, i) => (
+                  <li key={url}>
+                    <a href={url} target="_blank" rel="noreferrer" aria-label={t('photo', { n: i + 1 })}>
                       {/* eslint-disable-next-line @next/next/no-img-element -- the API's signed media URL, shown as is */}
-                      <img src={p.url} alt="" className="h-[150px] w-full rounded-md object-cover max-sm:h-24" />
+                      <img src={url} alt="" className="h-[150px] w-full rounded-md object-cover max-sm:h-24" />
                     </a>
                   </li>
                 ))}
@@ -155,18 +158,15 @@ export function ComplaintDetail({ id, wallet }: { id: string; wallet: boolean })
             )}
           </section>
 
-          {r ? (
+          {c.status !== 'pending' ? (
             <section className={card}>
               <h2 className="text-h3 text-ink">
-                {r.kind === 'rejected' ? t('resolution.rejected') : r.refundHalalas > 0 ? t('resolution.refund', { amount: sar(r.refundHalalas, locale) }) : t('resolution.reply')}
+                {c.status === 'rejected' ? t('resolution.rejected') : c.refundHalalas > 0 ? t('resolution.refund', { amount: sar(c.refundHalalas, locale) }) : t('resolution.reply')}
               </h2>
               <p className="text-body-m text-ink-2">
-                {[
-                  r.refundHalalas > 0 && t(`resolution.to.${r.destination ?? 'card'}`),
-                  t('resolution.by', { name: r.by.name, date: dayOf(r.at, locale) }),
-                ].filter(Boolean).join(' ')}
+                {[c.refundHalalas > 0 && t(`resolution.to.${c.refundDestination ?? 'card'}`), c.resolvedAt && t('resolution.at', { date: dayOf(c.resolvedAt, locale) })].filter(Boolean).join(' ')}
               </p>
-              <p className="text-body-m text-ink">«{r.note}»</p>
+              {c.replyToCustomer && <p className="text-body-m text-ink">«{c.replyToCustomer}»</p>}
             </section>
           ) : (
             <section className={card} aria-labelledby="reply-title">
@@ -188,7 +188,7 @@ export function ComplaintDetail({ id, wallet }: { id: string; wallet: boolean })
               <div className="flex flex-wrap justify-end gap-s12">
                 <Button size="S" variant="ghost" onClick={() => open({ kind: 'reject' })}>{t('reject')}</Button>
                 <Button size="S" variant="secondary" onClick={() => open({ kind: 'reply' })}>{t('reply.send')}</Button>
-                <Button size="S" onClick={() => open({ kind: 'refund', amount: sarInput(total), destination: 'card' })}>{t('refundAmount', { amount: sar(total, locale) })}</Button>
+                <Button size="S" disabled={refundable === 0} onClick={() => open({ kind: 'refund', amount: sarInput(refundable), destination: 'card' })}>{t('refundAmount', { amount: sar(refundable, locale) })}</Button>
               </div>
             </section>
           )}
@@ -199,18 +199,18 @@ export function ComplaintDetail({ id, wallet }: { id: string; wallet: boolean })
           <dl className="flex flex-col gap-s16">
             <Row label={t('order.customer')} value={c.customer.name ?? '—'} />
             <Row label={t('order.order')} value={<Link href={`/admin/orders/${c.order.id}`} className="text-ember"><bdi dir="ltr">#{c.order.number}</bdi></Link>} />
-            <Row label={t('order.store')} value={nameOf(c.vendor.name, locale)} />
+            <Row label={t('order.store')} value={c.order.vendorName} />
             <Row label={t('order.amount')} value={sar(total, locale)} />
             <Row label={t('order.date')} value={dayOf(c.createdAt, locale)} />
             <div className="flex items-center justify-between gap-s12 text-body-m">
               <dt className="text-ink-2">{t('order.assignee')}</dt>
               <dd>
-                {c.status === 'open' && assignees.length > 0 ? (
+                {c.status === 'pending' && assignees.length > 0 ? (
                   <Select
                     aria-label={t('order.assignee')}
                     value={c.assignee?.id ?? ''}
                     disabled={busy}
-                    onChange={(e) => e.target.value && void act(`${url}/assign`, { method: 'POST', body: JSON.stringify({ staffUserId: e.target.value }) }, t('assigned'))}
+                    onChange={(e) => void act(`${url}/assign`, { method: 'POST', body: JSON.stringify({ staffUserId: e.target.value || null }) }, t(e.target.value ? 'assigned' : 'unassignedToast'))}
                     className="h-9 w-[180px] text-body-m"
                   >
                     <option value="">{t('unassigned')}</option>
@@ -243,8 +243,8 @@ export function ComplaintDetail({ id, wallet }: { id: string; wallet: boolean })
           <>
             <InputField
               label={t('dialog.refund.amount')}
-              hint={t('dialog.refund.max', { total: sar(total, locale) })}
-              error={shown && errors.refund ? t(`errors.refund.${errors.refund}`, { total: sar(total, locale) }) : undefined}
+              hint={t('dialog.refund.max', { total: sar(refundable, locale) })}
+              error={shown && errors.refund ? t(`errors.refund.${errors.refund}`, { total: sar(refundable, locale) }) : undefined}
               inputMode="decimal"
               dir="ltr"
               className="rtl:text-end"

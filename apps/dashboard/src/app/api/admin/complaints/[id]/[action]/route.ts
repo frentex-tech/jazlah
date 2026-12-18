@@ -5,14 +5,15 @@ import { DESTINATIONS, NOTE_MAX, NOTE_MIN } from '@/features/complaints/types';
 import { withPanelSession } from '@/lib/auth/panel-session';
 import { invalidBody, langOf } from '@/lib/route';
 
-const note = z.string().trim().min(NOTE_MIN).max(NOTE_MAX);
+const replyToCustomer = z.string().trim().min(NOTE_MIN).max(NOTE_MAX);
+const note = z.string().trim().min(1).max(NOTE_MAX).optional(); // internal, not shown to the customer
 const SCHEMAS = {
   // A refund needs where it goes; a reply without a refund sends 0 and no destination.
   resolve: z
-    .strictObject({ refundHalalas: z.int().min(0).max(10_000_000), destination: z.enum(DESTINATIONS).optional(), note })
+    .strictObject({ refundHalalas: z.int().min(0).max(10_000_000), destination: z.enum(DESTINATIONS).optional(), replyToCustomer, note })
     .refine((b) => b.refundHalalas === 0 || b.destination, { message: 'destinationRequired', path: ['destination'] }),
-  reject: z.strictObject({ note }),
-  assign: z.strictObject({ staffUserId: z.uuid() }),
+  reject: z.strictObject({ replyToCustomer, note }),
+  assign: z.strictObject({ staffUserId: z.uuid().nullable() }),
 };
 
 // A complaint's decisions (CAN-DSH-1): resolve (refund and reply), reject (reply), assign.

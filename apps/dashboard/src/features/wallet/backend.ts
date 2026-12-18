@@ -18,9 +18,8 @@ function apiBackend(): WalletBackend {
   const path = (id: string) => ({ path: { id } });
   return {
     get: (token, lang, id) => call(api.GET('/v1/admin/customers/{id}/wallet', { params: path(id), headers: headers(token, lang) })),
-    // shortcut: the admin history route is agreed but not in openapi.json yet; answers NOT_IMPLEMENTED until JAZ-API-1's
-    // contract lands, then call it through the typed client.
-    transactions: async () => ({ ok: false, code: 'NOT_IMPLEMENTED', status: 501 }),
+    transactions: (token, lang, id, cursor) =>
+      call(api.GET('/v1/admin/customers/{id}/wallet/transactions', { params: { ...path(id), query: { ...(cursor && { cursor }) } }, headers: headers(token, lang) })),
     adjust: (token, lang, id, key, body) =>
       call(api.POST('/v1/admin/customers/{id}/wallet/adjustments', { params: { ...path(id), header: { 'Idempotency-Key': key } }, body, headers: headers(token, lang) })),
   };

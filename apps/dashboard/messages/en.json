@@ -2037,7 +2037,7 @@
       "from": "From: {value}"
     },
     "statuses": {
-      "open": "In review",
+      "pending": "In review",
       "resolved": "Resolved",
       "rejected": "Rejected"
     },
@@ -2100,7 +2100,7 @@
         "card": "Refunded to the payment method and the customer was notified.",
         "wallet": "Refunded to the customer wallet and the customer was notified."
       },
-      "by": "Closed by {name} on {date}."
+      "at": "Closed on {date}."
     },
     "destinations": {
       "card": "To the original payment method",
@@ -2148,6 +2148,14 @@
     "assigned": "Assignee set",
     "notOpen": "This complaint was already decided. The page was updated.",
     "denied": "You are not allowed to do this.",
-    "failed": "Could not do that. Try again."
+    "failed": "Could not do that. Try again.",
+    "reasons": {
+      "product_quality": "Product quality",
+      "missing_items": "Missing items",
+      "late_delivery": "Late delivery",
+      "other": "Other"
+    },
+    "unassignedToast": "Assignee removed",
+    "exceeds": "More than can still be refunded. The page was updated."
   }
 }

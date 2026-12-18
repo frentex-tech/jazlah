@@ -17,9 +17,9 @@ import type { Vendor } from '@/features/admin-vendors/types';
 import { dateOf, nameOf } from '@/features/orders/format';
 import { Link, useRouter } from '@/i18n/navigation';
 import { failedState, panelFetch } from '@/lib/panel-fetch';
-import { COMPLAINT_STATUSES, type ComplaintPage, type ComplaintStatus, type ComplaintSummary, type Priority } from './types';
+import { COMPLAINT_STATUSES, type Complaint, type ComplaintPage, type ComplaintStatus, type Priority } from './types';
 
-export const STATUS_BADGE: Record<ComplaintStatus, BadgeType> = { open: 'warning', resolved: 'success', rejected: 'neutral' };
+export const STATUS_BADGE: Record<ComplaintStatus, BadgeType> = { pending: 'warning', resolved: 'success', rejected: 'neutral' };
 export const PRIORITY_BADGE: Record<Priority, BadgeType> = { urgent: 'danger', normal: 'neutral' };
 
 /** «ساعتان» / «2 hours»: how long ago, in the largest whole unit. */
@@ -43,12 +43,12 @@ export function ComplaintsList() {
   const router = useRouter();
   const [search, setSearch] = useState('');
   const [q, setQ] = useState('');
-  const [status, setStatus] = useState<ComplaintStatus | ''>('open');
+  const [status, setStatus] = useState<ComplaintStatus | ''>('pending');
   const [vendorId, setVendorId] = useState('');
   const [from, setFrom] = useState('');
   const [vendors, setVendors] = useState<Vendor[]>([]);
   const [paging, setPaging] = useState<{ key: string; cursors: (string | undefined)[] }>({ key: '', cursors: [undefined] });
-  const [data, setData] = useState<{ rows: ComplaintSummary[]; next: string | null } | 'loading' | 'error' | 'denied' | 'soon'>('loading');
+  const [data, setData] = useState<{ rows: Complaint[]; next: string | null } | 'loading' | 'error' | 'denied' | 'soon'>('loading');
 
   useEffect(() => {
     const id = setTimeout(() => setQ(search.trim().slice(0, 64)), 300);
@@ -75,7 +75,7 @@ export function ComplaintsList() {
   }, [status, vendorId, from, q, cursor]);
   useEffect(() => void load(), [load]);
 
-  const columns = useMemo<ColumnDef<ComplaintSummary, unknown>[]>(
+  const columns = useMemo<ColumnDef<Complaint, unknown>[]>(
     () => [
       {
         id: 'number',
@@ -87,7 +87,7 @@ export function ComplaintsList() {
       },
       { id: 'customer', header: t('cols.customer'), meta: { width: 190, skeleton: 110 }, cell: ({ row }) => row.original.customer.name ?? '—' },
       { id: 'order', header: t('cols.order'), meta: { width: 110, skeleton: 60 }, cell: ({ row }) => <bdi dir="ltr">#{row.original.order.number}</bdi> },
-      { id: 'reason', header: t('cols.reason'), meta: { width: 230, skeleton: 160 }, cell: ({ row }) => <span className="line-clamp-2">{row.original.reason}</span> },
+      { id: 'reason', header: t('cols.reason'), meta: { width: 230, skeleton: 160 }, cell: ({ row }) => t(`reasons.${row.original.reason}`) },
       { id: 'priority', header: t('cols.priority'), meta: { width: 120, skeleton: 60 }, cell: ({ row }) => <Badge type={PRIORITY_BADGE[row.original.priority]}>{t(`priorities.${row.original.priority}`)}</Badge> },
       { id: 'status', header: t('cols.status'), meta: { width: 130, skeleton: 90 }, cell: ({ row }) => <Badge type={STATUS_BADGE[row.original.status]}>{t(`statuses.${row.original.status}`)}</Badge> },
       { id: 'since', header: t('cols.since'), meta: { width: 184, skeleton: 70 }, cell: ({ row }) => since(row.original.createdAt, locale) },
