@@ -562,10 +562,11 @@ describe('Customer notifications (CI only)', () => {
       }),
     ).toBe(1);
   });
-  it('gives every inbox item a non-empty data.id, for legacy order rows and charity_executed', async () => {
+  it('gives every inbox item a non-empty data.id, for legacy order rows, charity_executed and complaint_resolved', async () => {
     const user = await customer('targets');
     const legacyOrderId = randomUUID();
     const sacrificeId = randomUUID();
+    const complaintOrderId = randomUUID();
     await prisma.notification.create({
       data: {
         eventId: randomUUID(),
@@ -590,6 +591,18 @@ describe('Customer notifications (CI only)', () => {
         },
       },
     });
+    // As AdminComplaintsService writes it when a complaint is resolved.
+    await prisma.outboxEvent.create({
+      data: {
+        sourceKey: `complaint:${randomUUID()}:resolved`,
+        topic: 'notifications.transactional',
+        payload: {
+          userId: user.userId,
+          orderId: complaintOrderId,
+          kind: 'complaint_resolved',
+        },
+      },
+    });
     await materialize(user);
     const list = await journey.http
       .get('/v1/customer/notifications')
@@ -600,7 +613,7 @@ describe('Customer notifications (CI only)', () => {
         items: { type: string; data: { route: string; id: unknown } }[];
       }
     ).items;
-    expect(items).toHaveLength(2);
+    expect(items).toHaveLength(3);
     for (const item of items) {
       expect(typeof item.data.id).toBe('string');
       expect(item.data.id).not.toBe('');
@@ -611,6 +624,10 @@ describe('Customer notifications (CI only)', () => {
         {
           type: 'charity_executed',
           data: { route: 'charity', id: sacrificeId },
+        },
+        {
+          type: 'complaint_resolved',
+          data: { route: 'order', id: complaintOrderId },
         },
       ]),
     );
