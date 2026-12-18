@@ -13,8 +13,8 @@ export class SupportContactsResponseDto {
   @ApiProperty({
     type: String,
     nullable: true,
-    example: '+966112345678',
-    description: 'The phone number to call; null when not offered.',
+    example: '+966500000005',
+    description: 'The number to call, E.164; null when not offered.',
   })
   phone!: string | null;
 }

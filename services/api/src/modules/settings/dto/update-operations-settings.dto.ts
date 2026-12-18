@@ -15,6 +15,7 @@ import { ClosedDayDto } from './closed-day.dto';
 import { CodSettingsDto } from './cod-settings.dto';
 import { CutoffsDto } from './cutoffs.dto';
 import { DefaultCapacityDto } from './default-capacity.dto';
+import { SupportContactsDto } from './support-contacts.dto';
 
 /** A change to the operations settings: only the keys sent change; the pause has its own route. */
 export class UpdateOperationsSettingsDto {
@@ -130,4 +131,15 @@ export class UpdateOperationsSettingsDto {
   @ValidateNested({ each: true })
   @Type(() => ClosedDayDto)
   closedDays?: ClosedDayDto[];
+
+  @ApiPropertyOptional({
+    type: SupportContactsDto,
+    description:
+      'The support WhatsApp and phone numbers the apps show; both replace the saved ones. A number that is not a Saudi mobile: VALIDATION_FAILED `isSaudiMobileNumber` on `support.whatsapp` or `support.phone`. Left out: unchanged; null: VALIDATION_FAILED.',
+  })
+  @ValidateIf((_dto, value) => value !== undefined)
+  @IsDefined()
+  @ValidateNested()
+  @Type(() => SupportContactsDto)
+  support?: SupportContactsDto;
 }

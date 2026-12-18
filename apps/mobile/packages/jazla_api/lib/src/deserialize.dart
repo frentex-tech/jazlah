@@ -229,6 +229,7 @@ import 'package:jazla_api/src/model/story_page_response_dto.dart';
 import 'package:jazla_api/src/model/story_response_dto.dart';
 import 'package:jazla_api/src/model/story_vendor_response_dto.dart';
 import 'package:jazla_api/src/model/submit_vendor_application_dto.dart';
+import 'package:jazla_api/src/model/support_contacts_dto.dart';
 import 'package:jazla_api/src/model/support_contacts_response_dto.dart';
 import 'package:jazla_api/src/model/time_window_dto.dart';
 import 'package:jazla_api/src/model/transition_order_dto.dart';
@@ -787,6 +788,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return StoryVendorResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SubmitVendorApplicationDto':
           return SubmitVendorApplicationDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'SupportContactsDto':
+          return SupportContactsDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SupportContactsResponseDto':
           return SupportContactsResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'TimeWindowDto':
