@@ -259,6 +259,19 @@ async function assertCleanAxe(page: Page) {
   expect(result.violations).toEqual([]);
 }
 
+async function waitForVisualReady(page: Page, scrollTop = true) {
+  await page.evaluate(async (shouldScrollTop) => {
+    if (shouldScrollTop) window.scrollTo(0, 0);
+    await document.fonts.ready;
+    await Promise.all(
+      Array.from(document.images, (img) => {
+        img.loading = "eager";
+        return img.decode().catch(() => {});
+      }),
+    );
+  }, scrollTop);
+}
+
 for (const lang of ["ar", "en"] as const) {
   for (const width of [375, 1440]) {
     test(`phase5 catalog, product configurator, and cart (${lang} ${width})`, async ({ page }) => {
@@ -335,6 +348,7 @@ for (const lang of ["ar", "en"] as const) {
       // 1. Catalog list
       await page.goto(`/${lang}/products/`);
       await expect(page.getByText(SAMPLE_PRODUCT.name[lang]).first()).toBeVisible();
+      await waitForVisualReady(page);
       await page.screenshot({
         path: `screens/phase5-catalog-list-${lang}-${width}.png`,
         fullPage: true,
@@ -345,15 +359,24 @@ for (const lang of ["ar", "en"] as const) {
       // 2. Product page — partially chosen (cut required)
       await page.goto(`/${lang}/products/item/?id=${SAMPLE_PRODUCT.id}`);
       await expect(page.locator("h1")).toContainText(SAMPLE_PRODUCT.name[lang]);
+      await waitForVisualReady(page);
       await page.screenshot({
         path: `screens/phase5-product-partial-${lang}-${width}.png`,
         fullPage: true,
         animations: "disabled",
       });
+      if (width === 375) {
+        await page.screenshot({
+          path: `screens/phase5-sticky-partial-${lang}-375.png`,
+          fullPage: false,
+          animations: "disabled",
+        });
+      }
       await assertCleanAxe(page);
 
       // 3. Product page — conflict state (Mufattah disables vacuum)
       await page.getByLabel(new RegExp(SAMPLE_PRODUCT.cuttings[1].name[lang])).check();
+      await waitForVisualReady(page);
       await page.screenshot({
         path: `screens/phase5-product-conflict-${lang}-${width}.png`,
         fullPage: true,
@@ -362,11 +385,19 @@ for (const lang of ["ar", "en"] as const) {
 
       // 4. Product page — fully chosen & add to cart
       await page.getByLabel(new RegExp(SAMPLE_PRODUCT.cuttings[0].name[lang])).check();
+      await waitForVisualReady(page);
       await page.screenshot({
         path: `screens/phase5-product-ready-${lang}-${width}.png`,
         fullPage: true,
         animations: "disabled",
       });
+      if (width === 375) {
+        await page.screenshot({
+          path: `screens/phase5-sticky-ready-${lang}-375.png`,
+          fullPage: false,
+          animations: "disabled",
+        });
+      }
       const addBtn = page.getByRole("button", { name: lang === "ar" ? "أضف للسلة" : "Add to cart" }).first();
       await addBtn.click();
       await expect(page.getByTestId("header-cart-count")).toHaveText("1");
@@ -374,6 +405,7 @@ for (const lang of ["ar", "en"] as const) {
       // 5. Product page — unavailable
       await page.goto(`/${lang}/products/item/?id=${UNAVAILABLE_PRODUCT.id}`);
       await expect(page.locator("h1")).toContainText(UNAVAILABLE_PRODUCT.name[lang]);
+      await waitForVisualReady(page);
       await page.screenshot({
         path: `screens/phase5-product-unavailable-${lang}-${width}.png`,
         fullPage: true,
@@ -385,15 +417,17 @@ for (const lang of ["ar", "en"] as const) {
       await expect(page.locator("h1")).toContainText(OTHER_VENDOR_PRODUCT.name[lang]);
       await page.getByRole("button", { name: lang === "ar" ? "أضف للسلة" : "Add to cart" }).first().click();
       await expect(page.locator("dialog[open]")).toBeVisible();
+      await waitForVisualReady(page, false);
       await page.screenshot({
         path: `screens/phase5-store-replace-${lang}-${width}.png`,
-        fullPage: true,
+        fullPage: false,
         animations: "disabled",
       });
 
       // 7. Guest cart (below minimum + remove/undo)
       await page.goto(`/${lang}/cart/`);
       await expect(page.getByText(SAMPLE_PRODUCT.name[lang])).toBeVisible();
+      await waitForVisualReady(page);
       await page.screenshot({
         path: `screens/phase5-cart-guest-${lang}-${width}.png`,
         fullPage: true,
@@ -404,6 +438,7 @@ for (const lang of ["ar", "en"] as const) {
       // Remove -> Undo toast
       await page.getByRole("button", { name: lang === "ar" ? "حذف" : "Remove" }).click();
       await expect(page.getByRole("button", { name: lang === "ar" ? "تراجع" : "Undo" })).toBeVisible();
+      await waitForVisualReady(page);
       await page.screenshot({
         path: `screens/phase5-cart-undo-${lang}-${width}.png`,
         fullPage: true,
@@ -413,6 +448,7 @@ for (const lang of ["ar", "en"] as const) {
       // Empty cart state
       await page.evaluate((k) => localStorage.removeItem(k), GUEST_CART_STORAGE_KEY);
       await page.reload();
+      await waitForVisualReady(page);
       await page.screenshot({
         path: `screens/phase5-cart-empty-${lang}-${width}.png`,
         fullPage: true,
