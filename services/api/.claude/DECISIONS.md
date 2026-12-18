@@ -529,7 +529,8 @@ Built by the coordinating session on the project owner's word of 2026-11-29 (Ker
 - **Payments are the existing attempts and ledger**: `payments.charity_contribution_id` (one of order or contribution, #507). The one payments webhook in orders routes a contribution's payment to `CHARITY_PAYMENT_STATUS`, a port declared in payments and provided by `CharityModule`, which is global. *Why: charity's files reach orders through settings and customers, so orders importing charity is a file cycle.*
 - **Filling a batch** opens the next from `charity_settings` (`autoOpenNext`, animal, shares, price) when no other is open; admins may open more by hand.
 - **Loyalty bonus**: a paid contribution earns `charityContributionPoints` (default 20) once (`bonus:charity_contribution:<contributionId>`) through loyalty's exported `AwardBonusPointsUseCase`, in the payment's transaction, only while `loyalty` is on.
-- **Not built in PR A**: executing with proof and notifying contributors (PR B, after the notifications generalization); the public stats (PR C).
+- **Executing (PR B).** Only a `full` batch, under its row lock; a second call is CHARITY_SACRIFICE_NOT_FULL. Proof is 1 to 10 ready `charity.proof` uploads in the admin's order, kept in `charity_sacrifice_proofs` with the public URL of the moment (shortcut: a CDN origin change needs a backfill, rebuilding from `media_id`). `slaughteredAt`, `distributionArea` (both languages or neither, a check constraint) and `familiesServed` are optional: the dashboard built before them sends only the proof. Each paid contributor gets one outbox fact `charity_executed` keyed `charity-executed:<sacrifice>:<user>` in the same transaction, so a rollback notifies no one.
+- **Not built yet**: the public stats (PR C).
 
 ### HTTP, API documentation and security
 

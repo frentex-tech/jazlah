@@ -1,4 +1,14 @@
-import { Body, Controller, Get, Param, Post, Put, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
 import { RequirePermission } from '@common/decorators/require-permission.decorator';
 import {
   ApiBearerAuth,
@@ -15,12 +25,12 @@ import { CurrentUser } from '@common/decorators/current-user.decorator';
 import { IdParamDto } from '@common/dto/id-param.dto';
 import { PageQueryDto } from '@common/dto/page-query.dto';
 import { ErrorCode } from '@common/errors/error-code.enum';
-import { notImplemented } from '@common/errors/not-implemented';
 import { Money } from '@common/money/money';
 import { toNextCursor } from '@common/pagination/to-next-cursor';
 import { toPageRequest } from '@common/pagination/to-page-request';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import { CreateCharitySacrificeUseCase } from '../../application/create-charity-sacrifice.use-case';
+import { ExecuteCharitySacrificeUseCase } from '../../application/execute-charity-sacrifice.use-case';
 import { GetCharityReportUseCase } from '../../application/get-charity-report.use-case';
 import { GetCharitySettingsUseCase } from '../../application/get-charity-settings.use-case';
 import { ListCharitySacrificesUseCase } from '../../application/list-charity-sacrifices.use-case';
@@ -50,6 +60,7 @@ export class AdminCharityController {
   constructor(
     private readonly listSacrificesUseCase: ListCharitySacrificesUseCase,
     private readonly createSacrificeUseCase: CreateCharitySacrificeUseCase,
+    private readonly executeSacrificeUseCase: ExecuteCharitySacrificeUseCase,
     private readonly listContributionsUseCase: ListSacrificeContributionsUseCase,
     private readonly getReportUseCase: GetCharityReportUseCase,
     private readonly getSettingsUseCase: GetCharitySettingsUseCase,
@@ -119,11 +130,12 @@ export class AdminCharityController {
   }
 
   @Post('sacrifices/:id/execute')
+  @HttpCode(HttpStatus.OK)
   @ApiOperation({
     operationId: 'adminExecuteCharitySacrifice',
     summary: 'Mark a batch executed, with proof',
     description:
-      'Admin dashboard, «رفع توثيق الدفعة»: records the slaughter with its photos and videos and notifies every contributor (push and inbox, FR-CHR-02). Only a `full` sacrifice: CHARITY_SACRIFICE_NOT_FULL otherwise. Audited. NOT_FOUND for an unknown id. Until execution lands: NOT_IMPLEMENTED.',
+      'Admin dashboard, «رفع توثيق الدفعة»: records the slaughter with its photos and videos and notifies every contributor (push and inbox, FR-CHR-02). Only a `full` sacrifice: CHARITY_SACRIFICE_NOT_FULL otherwise. Audited. NOT_FOUND for an unknown id.',
   })
   @ApiOkResponse({
     type: CharitySacrificeResponseDto,
@@ -134,15 +146,28 @@ export class AdminCharityController {
     ErrorCode.NOT_FOUND,
     ErrorCode.CHARITY_SACRIFICE_NOT_FULL,
     ErrorCode.TRANSACTION_CONFLICT,
-    ErrorCode.NOT_IMPLEMENTED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
-  executeSacrifice(
+  async executeSacrifice(
+    @CurrentUser() user: AuthenticatedUser,
     @Param() params: IdParamDto,
     @Body() body: ExecuteCharitySacrificeDto,
   ): Promise<CharitySacrificeResponseDto> {
-    return notImplemented('CHR-API-1', params, body);
+    const view = await this.executeSacrificeUseCase.execute(
+      user.userId,
+      params.id,
+      {
+        proofMediaIds: body.proofMediaIds,
+        slaughteredAt: body.slaughteredAt ?? null,
+        distributionArea: body.distributionArea ?? null,
+        familiesServed: body.familiesServed ?? null,
+      },
+    );
+    return toCharitySacrificeResponse(
+      view.sacrifice,
+      view.maxSharesPerContribution,
+    );
   }
 
   @Get('sacrifices/:id/contributions')

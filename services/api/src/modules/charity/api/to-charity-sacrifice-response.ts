@@ -2,7 +2,7 @@ import type { CharitySacrifice } from '../domain/charity-sacrifice.type';
 import { remainingShares } from '../domain/remaining-shares';
 import type { CharitySacrificeResponseDto } from './dto/charity-sacrifice-response.dto';
 
-/** A sacrifice with the shares on sale now; `proof` is empty until executing lands (CHR-API-1 PR B). */
+/** A sacrifice with the shares on sale now, and what was recorded when it was executed. */
 export function toCharitySacrificeResponse(
   sacrifice: CharitySacrifice,
   maxSharesPerContribution: number,
@@ -17,7 +17,10 @@ export function toCharitySacrificeResponse(
     maxSharesPerContribution,
     priceHalalasPerShare: sacrifice.pricePerShare.halalas,
     executedAt: sacrifice.executedAt?.toISOString() ?? null,
-    proof: [],
+    slaughteredAt: sacrifice.slaughteredAt,
+    distributionArea: sacrifice.distributionArea,
+    familiesServed: sacrifice.familiesServed,
+    proof: sacrifice.proof.map(({ kind, url }) => ({ kind, url })),
     createdAt: sacrifice.createdAt.toISOString(),
   };
 }

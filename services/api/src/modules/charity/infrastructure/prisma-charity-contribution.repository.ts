@@ -79,6 +79,17 @@ export class PrismaCharityContributionRepository implements CharityContributionR
     return this.page({ sacrificeId }, page);
   }
 
+  async paidContributorIds(sacrificeId: string): Promise<string[]> {
+    const rows = await this.query(() =>
+      this.db.client.charityContribution.findMany({
+        where: { sacrificeId, status: 'paid' },
+        distinct: ['userId'],
+        select: { userId: true },
+      }),
+    );
+    return rows.map(({ userId }) => userId);
+  }
+
   async markPaid(id: string, at: Date): Promise<void> {
     await this.query(() =>
       this.db.client.charityContribution.update({

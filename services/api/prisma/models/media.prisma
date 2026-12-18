@@ -50,6 +50,7 @@ enum MediaRejectionReason {
 /// has its location (check constraint `media_ready_location_check`).
 model Media {
   freshnessMedia FreshnessRecordMedia[]
+  charityProofs CharitySacrificeProof[]
   freshnessVetStamps FreshnessRecord[] @relation("FreshnessVetStamp")
   id                  String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   /// The upload purpose (`catalog.product-image`), from UPLOAD_PURPOSES in the media module.

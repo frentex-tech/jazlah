@@ -7,6 +7,7 @@ import { QueueRegistrationModule } from '@infra/queue/queue-registration.module'
 import { QUEUE_NAMES } from '@infra/queue/queue-names.constants';
 import { CustomersModule } from '@modules/customers';
 import { LoyaltyModule } from '@modules/loyalty';
+import { MediaModule } from '@modules/media';
 import { CHARITY_PAYMENT_STATUS, PaymentsModule } from '@modules/payments';
 import { SettingsModule } from '@modules/settings';
 import { AdminCharityController } from './api/controllers/admin.controller';
@@ -15,6 +16,7 @@ import { PublicCharityController } from './api/controllers/public.controller';
 import { ApplyCharityPaymentStatusUseCase } from './application/apply-charity-payment-status.use-case';
 import { CreateCharityContributionUseCase } from './application/create-charity-contribution.use-case';
 import { CreateCharitySacrificeUseCase } from './application/create-charity-sacrifice.use-case';
+import { ExecuteCharitySacrificeUseCase } from './application/execute-charity-sacrifice.use-case';
 import { ExpireCharityHoldsUseCase } from './application/expire-charity-holds.use-case';
 import { GetCharityReportUseCase } from './application/get-charity-report.use-case';
 import { GetCharitySacrificeUseCase } from './application/get-charity-sacrifice.use-case';
@@ -30,18 +32,20 @@ import { CharityScheduler } from './charity.scheduler';
 import { CHARITY_BONUS_POINTS } from './domain/ports/charity-bonus-points.port';
 import { CHARITY_CONTRIBUTIONS } from './domain/ports/charity-contribution.repository.port';
 import { CHARITY_CUSTOMER_NAMES } from './domain/ports/charity-customer-names.port';
+import { CHARITY_PROOF_FILES } from './domain/ports/charity-proof-files.port';
 import { CHARITY_REPORTS } from './domain/ports/charity-report.port';
 import { CHARITY_SACRIFICES } from './domain/ports/charity-sacrifice.repository.port';
 import { CHARITY_SETTINGS } from './domain/ports/charity-settings.repository.port';
 import { CustomerProfilesCharityNames } from './infrastructure/customer-profiles-charity-names';
 import { LoyaltyCharityBonusPoints } from './infrastructure/loyalty-charity-bonus-points';
+import { MediaServiceCharityProofFiles } from './infrastructure/media-service-charity-proof-files';
 import { PrismaCharityContributionRepository } from './infrastructure/prisma-charity-contribution.repository';
 import { PrismaCharityReports } from './infrastructure/prisma-charity-reports';
 import { PrismaCharitySacrificeRepository } from './infrastructure/prisma-charity-sacrifice.repository';
 import { PrismaCharitySettingsRepository } from './infrastructure/prisma-charity-settings.repository';
 
 /**
- * Sahm Al-Khair (CHR-API-1): charity sacrifices run by Jazlah, split into shares that customers buy with an intention and pay online; batches fill and the next opens from the settings. Behind the `charity` feature flag. Executing with proof and notifying contributors answer NOT_IMPLEMENTED until their task lands. Global so the payments webhook (orders) reaches `CHARITY_PAYMENT_STATUS` without importing this module (a file cycle through settings and customers).
+ * Sahm Al-Khair (CHR-API-1): charity sacrifices run by Jazlah, split into shares that customers buy with an intention and pay online; batches fill and the next opens from the settings. Behind the `charity` feature flag. An admin executes a full batch with proof, which notifies its contributors through the notifications outbox. Global so the payments webhook (orders) reaches `CHARITY_PAYMENT_STATUS` without importing this module (a file cycle through settings and customers).
  */
 @Global()
 @Module({
@@ -51,6 +55,7 @@ import { PrismaCharitySettingsRepository } from './infrastructure/prisma-charity
     SettingsModule,
     CustomersModule,
     LoyaltyModule,
+    MediaModule,
     QueueRegistrationModule.register({ name: QUEUE_NAMES.charityMaintenance }),
   ],
   controllers: [
@@ -62,6 +67,7 @@ import { PrismaCharitySettingsRepository } from './infrastructure/prisma-charity
     ApplyCharityPaymentStatusUseCase,
     CreateCharityContributionUseCase,
     CreateCharitySacrificeUseCase,
+    ExecuteCharitySacrificeUseCase,
     ExpireCharityHoldsUseCase,
     GetCharityReportUseCase,
     GetCharitySacrificeUseCase,
@@ -81,6 +87,7 @@ import { PrismaCharitySettingsRepository } from './infrastructure/prisma-charity
     { provide: CHARITY_REPORTS, useClass: PrismaCharityReports },
     { provide: CHARITY_CUSTOMER_NAMES, useClass: CustomerProfilesCharityNames },
     { provide: CHARITY_BONUS_POINTS, useClass: LoyaltyCharityBonusPoints },
+    { provide: CHARITY_PROOF_FILES, useClass: MediaServiceCharityProofFiles },
     {
       provide: CHARITY_PAYMENT_STATUS,
       useExisting: ApplyCharityPaymentStatusUseCase,

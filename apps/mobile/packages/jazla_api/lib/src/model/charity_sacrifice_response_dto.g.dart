@@ -21,6 +21,9 @@ CharitySacrificeResponseDto _$CharitySacrificeResponseDtoFromJson(
       'maxSharesPerContribution',
       'priceHalalasPerShare',
       'executedAt',
+      'slaughteredAt',
+      'distributionArea',
+      'familiesServed',
       'proof',
       'createdAt',
     ],
@@ -61,6 +64,17 @@ CharitySacrificeResponseDto _$CharitySacrificeResponseDtoFromJson(
       'executedAt',
       (v) => v == null ? null : DateTime.parse(v as String),
     ),
+    slaughteredAt: $checkedConvert('slaughteredAt', (v) => v as String?),
+    distributionArea: $checkedConvert(
+      'distributionArea',
+      (v) => v == null
+          ? null
+          : LocalizedTextResponseDto.fromJson(v as Map<String, dynamic>),
+    ),
+    familiesServed: $checkedConvert(
+      'familiesServed',
+      (v) => (v as num?)?.toInt(),
+    ),
     proof: $checkedConvert(
       'proof',
       (v) => (v as List<dynamic>)
@@ -86,6 +100,9 @@ Map<String, dynamic> _$CharitySacrificeResponseDtoToJson(
   'maxSharesPerContribution': instance.maxSharesPerContribution,
   'priceHalalasPerShare': instance.priceHalalasPerShare,
   'executedAt': instance.executedAt?.toIso8601String(),
+  'slaughteredAt': instance.slaughteredAt,
+  'distributionArea': instance.distributionArea?.toJson(),
+  'familiesServed': instance.familiesServed,
   'proof': instance.proof.map((e) => e.toJson()).toList(),
   'createdAt': instance.createdAt.toIso8601String(),
 };

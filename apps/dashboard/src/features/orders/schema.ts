@@ -12,6 +12,8 @@ export const OrderQuerySchema = z.object({
   cursor: z.string().min(1).optional(),
   limit: z.coerce.number().int().min(1).max(50).optional(),
 });
+export const ExportQuerySchema = z.object({ from: day, to: day, status: z.enum(STATUSES).optional(), vendorId: z.string().uuid().optional() });
+export const CourierSchema = z.object({ courierName: z.string().trim().min(1).max(120), courierPhone: z.string().regex(/^\+9665\d{8}$/) });
 export const FreshnessUploadSchema = z.object({
   purpose: z.literal('freshness.media'),
   contentType: z.enum(['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/quicktime']),

@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:jazla_api/src/model/charity_sacrifice_status.dart';
+import 'package:jazla_api/src/model/localized_text_response_dto.dart';
 import 'package:jazla_api/src/model/charity_animal.dart';
 import 'package:jazla_api/src/model/charity_proof_response_dto.dart';
 import 'package:json_annotation/json_annotation.dart';
@@ -38,6 +39,12 @@ class CharitySacrificeResponseDto {
     required  this.priceHalalasPerShare,
 
     required  this.executedAt,
+
+    required  this.slaughteredAt,
+
+    required  this.distributionArea,
+
+    required  this.familiesServed,
 
     required  this.proof,
 
@@ -163,6 +170,45 @@ class CharitySacrificeResponseDto {
 
 
 
+      /// The day of the slaughter, Riyadh calendar `yyyy-MM-dd`; null before execution or when the admin left it out.
+  @JsonKey(
+    
+    name: r'slaughteredAt',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? slaughteredAt;
+
+
+
+      /// Where the meat was distributed; null before execution or when the admin left it out.
+  @JsonKey(
+    
+    name: r'distributionArea',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final LocalizedTextResponseDto? distributionArea;
+
+
+
+      /// How many families received the meat; null before execution or when the admin left it out.
+  @JsonKey(
+    
+    name: r'familiesServed',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final int? familiesServed;
+
+
+
       /// The photos and videos of the execution (FR-CHR-02); empty before.
   @JsonKey(
     
@@ -202,6 +248,9 @@ class CharitySacrificeResponseDto {
       other.maxSharesPerContribution == maxSharesPerContribution &&
       other.priceHalalasPerShare == priceHalalasPerShare &&
       other.executedAt == executedAt &&
+      other.slaughteredAt == slaughteredAt &&
+      other.distributionArea == distributionArea &&
+      other.familiesServed == familiesServed &&
       other.proof == proof &&
       other.createdAt == createdAt;
 
@@ -216,6 +265,9 @@ class CharitySacrificeResponseDto {
         maxSharesPerContribution.hashCode +
         priceHalalasPerShare.hashCode +
         (executedAt == null ? 0 : executedAt.hashCode) +
+        (slaughteredAt == null ? 0 : slaughteredAt.hashCode) +
+        (distributionArea == null ? 0 : distributionArea.hashCode) +
+        (familiesServed == null ? 0 : familiesServed.hashCode) +
         proof.hashCode +
         createdAt.hashCode;
 
