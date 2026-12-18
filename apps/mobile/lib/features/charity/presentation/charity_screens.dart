@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart' show DateFormat;
+import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
@@ -198,6 +198,26 @@ class CharityScreen extends ConsumerWidget {
             JEmptyState(kind: JEmptyStateKind.search, title: l10n.charityEmpty, body: l10n.charityEmptyBody)
           else
             _BatchCard(sacrifice: featured),
+          if (ref.watch(charityStatsProvider).value case final stats?) ...[
+            const SizedBox(height: JSpace.s24),
+            Text(l10n.charityMonthTitle, style: JText.h3),
+            const SizedBox(height: JSpace.s12),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final (i, (n, label)) in [
+                  (stats.sacrificesExecuted, l10n.charityMonthSacrifices),
+                  (stats.familiesServed, l10n.charityMonthFamilies),
+                  (stats.shares, l10n.charityMonthShares),
+                ].indexed) ...[
+                  if (i > 0) const SizedBox(width: JSpace.s8),
+                  Expanded(
+                    child: _Stat(value: NumberFormat.decimalPattern('en').format(n), label: label),
+                  ),
+                ],
+              ],
+            ),
+          ],
           const SizedBox(height: JSpace.s24),
           Text(l10n.charityHowTitle, style: JText.h3),
           const SizedBox(height: JSpace.s12),

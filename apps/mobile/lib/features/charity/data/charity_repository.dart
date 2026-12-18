@@ -32,6 +32,9 @@ abstract interface class CharityRepository {
 
   /// GET /v1/customer/charity/contributions, newest first.
   Future<List<Contribution>> mine();
+
+  /// GET /v1/public/charity/stats: this month's figures.
+  Future<CharityStats> stats();
 }
 
 class ApiCharityRepository implements CharityRepository {
@@ -68,6 +71,12 @@ class ApiCharityRepository implements CharityRepository {
     }
     return all;
   }
+
+  @override
+  Future<CharityStats> stats() => _call(() async {
+    final s = (await _public.publicGetCharityStats()).data!;
+    return (shares: s.sharesCount, sacrificesExecuted: s.sacrificesExecuted, familiesServed: s.familiesServed);
+  });
 
   @override
   Future<List<CharitySacrifice>> openSacrifices() => _call(
@@ -212,6 +221,12 @@ class MockCharityRepository implements CharityRepository {
   ];
 
   Future<void> _wait() => delay > Duration.zero ? Future<void>.delayed(delay) : Future.value();
+
+  @override
+  Future<CharityStats> stats() async {
+    await _wait();
+    return (shares: 91, sacrificesExecuted: 12, familiesServed: 140);
+  }
 
   @override
   Future<List<CharitySacrifice>> openSacrifices() async {

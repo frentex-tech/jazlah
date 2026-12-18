@@ -2900,4 +2900,16 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get charityMonthTitle => 'Your impact this month';
+
+  @override
+  String get charityMonthSacrifices => 'Sacrifices';
+
+  @override
+  String get charityMonthFamilies => 'Families';
+
+  @override
+  String get charityMonthShares => 'Shares';
 }
