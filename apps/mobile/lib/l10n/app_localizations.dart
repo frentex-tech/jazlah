@@ -4003,6 +4003,210 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عرض المزيد'**
   String get walletMore;
+
+  /// No description provided for @cancelTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الطلب'**
+  String get cancelTitle;
+
+  /// No description provided for @cancelReasonTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لماذا تريد إلغاء الطلب؟'**
+  String get cancelReasonTitle;
+
+  /// No description provided for @cancelReasonChangedMind.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّرت رأيي'**
+  String get cancelReasonChangedMind;
+
+  /// No description provided for @cancelReasonChangeAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'أريد تعديل العنوان أو موعد التوصيل'**
+  String get cancelReasonChangeAddress;
+
+  /// No description provided for @cancelReasonBetterPrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'وجدت سعرًا أفضل'**
+  String get cancelReasonBetterPrice;
+
+  /// No description provided for @cancelReasonDelay.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأخر تجهيز الطلب'**
+  String get cancelReasonDelay;
+
+  /// No description provided for @cancelReasonOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب آخر'**
+  String get cancelReasonOther;
+
+  /// No description provided for @cancelOtherHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب السبب (اختياري)'**
+  String get cancelOtherHint;
+
+  /// No description provided for @cancelContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة'**
+  String get cancelContinue;
+
+  /// No description provided for @cancelRefundTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف تريد استرداد المبلغ؟'**
+  String get cancelRefundTitle;
+
+  /// No description provided for @cancelRefundBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر وجهة المبلغ المسترد، {amount}.'**
+  String cancelRefundBody(String amount);
+
+  /// No description provided for @cancelNothingToRefund.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تدفع شيئًا بعد، فلا يوجد مبلغ للاسترداد.'**
+  String get cancelNothingToRefund;
+
+  /// No description provided for @cancelToWallet.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى محفظة جزلة'**
+  String get cancelToWallet;
+
+  /// No description provided for @cancelToWalletBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'فوري، وتستخدمه في طلبك القادم'**
+  String get cancelToWalletBody;
+
+  /// No description provided for @cancelToCard.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى بطاقة مدى المنتهية بـ {last4}'**
+  String cancelToCard(String last4);
+
+  /// No description provided for @cancelToOriginal.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى وسيلة الدفع الأصلية'**
+  String get cancelToOriginal;
+
+  /// No description provided for @cancelToCardBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'من 3 إلى 5 أيام عمل'**
+  String get cancelToCardBody;
+
+  /// No description provided for @cancelItems.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنتجات'**
+  String get cancelItems;
+
+  /// No description provided for @cancelDelivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوصيل'**
+  String get cancelDelivery;
+
+  /// No description provided for @cancelFee.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسوم الإلغاء'**
+  String get cancelFee;
+
+  /// No description provided for @cancelRefundTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ المسترد'**
+  String get cancelRefundTotal;
+
+  /// No description provided for @cancelConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الإلغاء'**
+  String get cancelConfirm;
+
+  /// No description provided for @cancelFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر إلغاء الطلب، حاول مرة أخرى.'**
+  String get cancelFailed;
+
+  /// No description provided for @cancelQuoteError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر حساب المبلغ المسترد'**
+  String get cancelQuoteError;
+
+  /// No description provided for @cancelNotAllowedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن إلغاء الطلب الآن'**
+  String get cancelNotAllowedTitle;
+
+  /// No description provided for @cancelNotAllowedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدأ تجهيز طلبك. تواصل مع خدمة العملاء إن احتجت المساعدة.'**
+  String get cancelNotAllowedBody;
+
+  /// No description provided for @cancelBackToOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة إلى الطلب'**
+  String get cancelBackToOrder;
+
+  /// No description provided for @cancelDoneTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إلغاء الطلب'**
+  String get cancelDoneTitle;
+
+  /// No description provided for @cancelDoneWallet.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيصل {amount} إلى محفظة جزلة خلال دقائق، وسنرسل لك تأكيدًا بالإشعار.'**
+  String cancelDoneWallet(String amount);
+
+  /// No description provided for @cancelDoneCard.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيصل {amount} إلى بطاقتك خلال 3 إلى 5 أيام عمل، وسنرسل لك تأكيدًا بالإشعار.'**
+  String cancelDoneCard(String amount);
+
+  /// No description provided for @cancelDoneNoRefund.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألغينا طلبك، وسنرسل لك تأكيدًا بالإشعار.'**
+  String get cancelDoneNoRefund;
+
+  /// No description provided for @cancelBackToOrders.
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة إلى الطلبات'**
+  String get cancelBackToOrders;
+
+  /// No description provided for @orderCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الطلب'**
+  String get orderCancel;
+
+  /// No description provided for @orderContactSupport.
+  ///
+  /// In ar, this message translates to:
+  /// **'تواصل مع الدعم'**
+  String get orderContactSupport;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -24,11 +24,6 @@ FakeHttp walletApi({Object? balance, Object? Function(String? cursor)? page}) =>
   if (r.path == '/v1/customer/wallet/transactions') {
     return page?.call(r.queryParameters['cursor'] as String?) ?? {'items': <Object>[], 'nextCursor': null};
   }
-  if (r.path == '/v1/public/settings/client') {
-    return {
-      'features': {'wallet': true},
-    };
-  }
   return notImplemented('test');
 });
 
@@ -137,7 +132,6 @@ void main() {
       await tester.pumpScreen(
         const AccountScreen(),
         overrides: [
-          featureMocksProvider.overrideWithValue(false),
           sessionProvider.overrideWith(_SignedIn.new),
           profileProvider.overrideWith((_) async => profile),
         ],
@@ -150,11 +144,11 @@ void main() {
       await tester.pumpScreen(
         const AccountScreen(),
         overrides: [
-          featureMocksProvider.overrideWithValue(false),
           sessionProvider.overrideWith(_SignedIn.new),
           profileProvider.overrideWith((_) async => profile),
           apiOn(walletApi()),
         ],
+        flags: {Feature.wallet},
       );
       await tester.pumpAndSettle();
       // The row appears with the flags; its balance is read on the next frames.
