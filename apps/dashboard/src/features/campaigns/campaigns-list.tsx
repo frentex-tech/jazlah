@@ -1,5 +1,6 @@
 'use client';
 
+import { Info } from '@phosphor-icons/react';
 import type { ColumnDef } from '@tanstack/react-table';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -7,6 +8,7 @@ import { PageHeader } from '@/components/shell/page-header';
 import { Badge, type BadgeType } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { DataTable } from '@/components/ui/data-table';
+import { Notice } from '@/components/ui/notice';
 import { StateCard } from '@/components/ui/state-card';
 import { Link, useRouter } from '@/i18n/navigation';
 import { dayOf, timeOf } from '@/lib/date';
@@ -72,6 +74,7 @@ export function CampaignsList() {
     <>
       <PageHeader breadcrumb={t('breadcrumb')} title={t('title')} actions={data !== 'denied' && data !== 'soon' && <Link href="/admin/marketing/campaigns/new" className={buttonVariants()}>{t('new')}</Link>} />
       <MarketingTabs current="campaigns" />
+      <Notice tone="info" icon={Info} text={t('flagNote')} />
       {data === 'denied' ? (
         <StateCard kind="denied" title={ts('denied.title')} body={ts('denied.body')} action={<Link href="/admin" className={buttonVariants({ variant: 'secondary' })}>{ts('denied.action')}</Link>} />
       ) : data === 'soon' ? (

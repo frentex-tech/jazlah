@@ -2002,7 +2002,7 @@
       },
       "campaigns": {
         "name": "Campaigns",
-        "body": "Marketing notifications to customer segments, now or scheduled."
+        "body": "Marketing notifications to customer segments, now or scheduled. Turning it off pauses sending; scheduled campaigns wait until it is back on."
       },
       "staffRoles": {
         "name": "Staff & roles",
@@ -2734,6 +2734,7 @@
       "link": "Choose the product or category",
       "inFuture": "Choose a time in the future",
       "invalid": "Invalid value"
-    }
+    },
+    "flagNote": "Turning the campaigns feature off in the settings pauses sending; scheduled campaigns wait until it is back on."
   }
 }
