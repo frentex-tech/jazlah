@@ -71,6 +71,7 @@ export function placeTestOrder(
     },
     deliveryFee: Money.zero(),
     discount: Money.zero(),
+    pointsDiscount: Money.zero(),
     couponCode: null,
     paymentMethod: options.paymentMethod ?? 'cod',
     notes: null,
@@ -83,6 +84,7 @@ export function placeTestOrder(
     pricing: {
       subtotal: Money.of(97_000),
       discount: Money.zero(),
+      pointsDiscount: Money.zero(),
       deliveryFee: Money.zero(),
       total: Money.of(97_000),
       vat: Money.of(12_652),

@@ -34,6 +34,8 @@ export type NewOrder = Readonly<{
   deliveryFee: Money;
   /** The coupon's discount, already checked (CRT-API-3); zero for none. */
   discount: Money;
+  /** The loyalty points redeemed, as money, checked by the caller; zero for none. */
+  pointsDiscount: Money;
   /** The coupon applied, upper case; null for none. */
   couponCode: string | null;
   paymentMethod: OrderPaymentMethod;

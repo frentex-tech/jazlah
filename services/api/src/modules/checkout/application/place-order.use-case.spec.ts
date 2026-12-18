@@ -84,6 +84,7 @@ type Setup = Readonly<{
   reserveError: AppError | null;
   accountError: AppError | null;
   redeemError: AppError | null;
+  pointsError: AppError | null;
 }>;
 
 function build(setup: Partial<Setup> = {}) {
@@ -98,6 +99,7 @@ function build(setup: Partial<Setup> = {}) {
     reserveError: null,
     accountError: null,
     redeemError: null,
+    pointsError: null,
     ...setup,
   };
   const outcomes = new Map<string, unknown>();
@@ -107,6 +109,8 @@ function build(setup: Partial<Setup> = {}) {
   let cleared = 0;
   const calls: string[] = [];
   const redeemed: unknown[] = [];
+  const pointsPriced: unknown[] = [];
+  const pointsRedeemed: unknown[] = [];
   const useCase = new PlaceOrderUseCase(
     { run: <T>(work: () => Promise<T>) => work() },
     {
@@ -250,6 +254,20 @@ function build(setup: Partial<Setup> = {}) {
           : Promise.reject(s.redeemError);
       },
     },
+    {
+      price: (userId, points, items) => {
+        calls.push('price points');
+        pointsPriced.push({ userId, points, items });
+        return s.pointsError === null
+          ? Promise.resolve(Money.of(points))
+          : Promise.reject(s.pointsError);
+      },
+      redeem: (userId, orderId, points) => {
+        calls.push('redeem points');
+        pointsRedeemed.push({ userId, orderId, points });
+        return Promise.resolve();
+      },
+    },
     { execute: () => Promise.resolve() },
     { activeProvider: undefined },
     {
@@ -262,6 +280,8 @@ function build(setup: Partial<Setup> = {}) {
     transitioned,
     reserved,
     redeemed,
+    pointsPriced,
+    pointsRedeemed,
     calls,
     cleared: () => cleared,
   };
@@ -596,6 +616,70 @@ describe('PlaceOrderUseCase', () => {
       expect(await code(useCase.execute(USER, KEY, BODY))).toMatchObject({
         code: ErrorCode.COUPON_LIMIT_REACHED,
       });
+      expect(cleared()).toBe(0);
+    });
+  });
+
+  describe('loyalty points (LOY-API-1)', () => {
+    const withCoupon = cart({
+      coupon: {
+        code: 'JAZLA10',
+        discount: Money.of(19_400),
+        termsAt: new Date('2026-11-20T00:00:00.000Z'),
+      },
+      discount: Money.of(19_400),
+      total: Money.of(177_100),
+    });
+
+    it('prices the points on the items after the coupon, puts them in the order and records them against it', async () => {
+      const { useCase, created, pointsPriced, pointsRedeemed, calls } = build({
+        cart: withCoupon,
+      });
+
+      await useCase.execute(USER, KEY, { ...BODY, pointsToRedeem: 600 });
+
+      expect(pointsPriced).toEqual([
+        { userId: USER, points: 600, items: Money.of(174_600) },
+      ]);
+      expect(created).toEqual([
+        expect.objectContaining({
+          discount: Money.of(19_400),
+          pointsDiscount: Money.of(600),
+        }),
+      ]);
+      expect(pointsRedeemed).toEqual([
+        { userId: USER, orderId: 'order-1', points: 600 },
+      ]);
+      expect(calls.indexOf('cart')).toBeLessThan(calls.indexOf('price points'));
+    });
+
+    it('touches no points when none are asked (0 or left out)', async () => {
+      const { useCase, created, pointsPriced, pointsRedeemed } = build();
+
+      await useCase.execute(USER, KEY, BODY);
+      await useCase.execute(USER, 'another-key', {
+        ...BODY,
+        pointsToRedeem: 0,
+      });
+
+      expect(pointsPriced).toEqual([]);
+      expect(pointsRedeemed).toEqual([]);
+      expect(created).toEqual([
+        expect.objectContaining({ pointsDiscount: Money.zero() }),
+        expect.objectContaining({ pointsDiscount: Money.zero() }),
+      ]);
+    });
+
+    it('makes no order when the points are refused', async () => {
+      const { useCase, created, reserved, cleared } = build({
+        pointsError: new AppError(ErrorCode.POINTS_REDEMPTION_OUT_OF_RANGE),
+      });
+
+      expect(
+        await code(useCase.execute(USER, KEY, { ...BODY, pointsToRedeem: 1 })),
+      ).toMatchObject({ code: ErrorCode.POINTS_REDEMPTION_OUT_OF_RANGE });
+      expect(reserved).toEqual([]);
+      expect(created).toEqual([]);
       expect(cleared()).toBe(0);
     });
   });

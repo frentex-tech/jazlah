@@ -4,5 +4,6 @@ export type PlaceOrderRequest = Readonly<{
   locale?: 'ar' | 'en';
   paymentMethod: string;
   walletAmountHalalas?: number;
+  pointsToRedeem?: number;
   notes?: string;
 }>;

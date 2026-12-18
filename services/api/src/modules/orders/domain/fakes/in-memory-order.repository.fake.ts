@@ -108,6 +108,7 @@ export class InMemoryOrderRepository
       paymentMethod: request.paymentMethod,
       subtotal: pricing.subtotal,
       discount: pricing.discount,
+      pointsDiscount: pricing.pointsDiscount,
       couponCode: request.couponCode,
       deliveryFee: pricing.deliveryFee,
       vat: pricing.vat,

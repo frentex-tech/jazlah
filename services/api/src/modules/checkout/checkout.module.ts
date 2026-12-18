@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { CartModule } from '@modules/cart';
 import { CouponsModule } from '@modules/coupons';
 import { CustomersModule } from '@modules/customers';
+import { LoyaltyModule } from '@modules/loyalty';
 import { OrdersModule } from '@modules/orders';
 import { PaymentsModule } from '@modules/payments';
 import { SchedulingModule } from '@modules/scheduling';
@@ -13,9 +14,11 @@ import { ListPaymentMethodsUseCase } from './application/list-payment-methods.us
 import { PlaceOrderUseCase } from './application/place-order.use-case';
 import { CheckoutPaymentResponseUseCase } from './application/checkout-payment-response.use-case';
 import { CHECKOUT_COUPONS } from './domain/ports/checkout-coupons.port';
+import { CHECKOUT_POINTS } from './domain/ports/checkout-points.port';
 import { CHECKOUT_CART_SOURCE } from './domain/ports/checkout-cart-source.port';
 import { CHECKOUT_SCHEDULING } from './domain/ports/checkout-scheduling.port';
 import { CHECKOUT_SETTINGS } from './domain/ports/checkout-settings.port';
+import { LoyaltyCheckoutPoints } from './infrastructure/loyalty-checkout-points';
 import { RedeemCouponCheckoutCoupons } from './infrastructure/redeem-coupon-checkout-coupons';
 import { GetCartCheckoutCartSource } from './infrastructure/get-cart-checkout-cart-source';
 import { OperationsSettingsCheckoutSettings } from './infrastructure/operations-settings-checkout-settings';
@@ -32,6 +35,7 @@ import { SchedulingServiceCheckoutScheduling } from './infrastructure/scheduling
     CartModule,
     CouponsModule,
     CustomersModule,
+    LoyaltyModule,
     OrdersModule,
     PaymentsModule,
     SchedulingModule,
@@ -50,6 +54,7 @@ import { SchedulingServiceCheckoutScheduling } from './infrastructure/scheduling
       useClass: SchedulingServiceCheckoutScheduling,
     },
     { provide: CHECKOUT_COUPONS, useClass: RedeemCouponCheckoutCoupons },
+    { provide: CHECKOUT_POINTS, useClass: LoyaltyCheckoutPoints },
     {
       provide: CHECKOUT_SETTINGS,
       useClass: OperationsSettingsCheckoutSettings,
