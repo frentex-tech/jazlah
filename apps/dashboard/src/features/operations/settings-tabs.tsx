@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 
-const PAGES = { operations: '/admin/settings/operations', coverage: '/admin/settings/coverage' } as const;
+const PAGES = { operations: '/admin/settings/operations', coverage: '/admin/settings/coverage', features: '/admin/settings/features' } as const;
 
 /**
  * The admin settings pages (operations, coverage zones): the frames have no settings menu, so links drawn as the DS
