@@ -1,0 +1,60 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
+import { IsBoolean, IsOptional } from 'class-validator';
+
+/** The flags to change; the ones not sent stay. */
+export class UpdateFeatureFlagsDto {
+  @ApiPropertyOptional({
+    example: true,
+    description:
+      'The customer wallet: balance, history, paying with it (WAL-API-1).',
+  })
+  @IsOptional()
+  @IsBoolean()
+  wallet?: boolean;
+
+  @ApiPropertyOptional({
+    example: true,
+    description: 'Cancelling, refunds and complaints (CAN-API-1).',
+  })
+  @IsOptional()
+  @IsBoolean()
+  complaints?: boolean;
+
+  @ApiPropertyOptional({
+    example: true,
+    description: 'Sahm Al-Khair, giving through Jazlah.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  charity?: boolean;
+
+  @ApiPropertyOptional({ example: true, description: 'Loyalty points.' })
+  @IsOptional()
+  @IsBoolean()
+  loyalty?: boolean;
+
+  @ApiPropertyOptional({
+    example: true,
+    description: 'Marketing push campaigns (NOT-API-1).',
+  })
+  @IsOptional()
+  @IsBoolean()
+  campaigns?: boolean;
+
+  @ApiPropertyOptional({
+    example: true,
+    description:
+      'The dashboard’s staff, roles and audit log pages (ADM-API-1). Off hides the pages only: permission checks apply either way.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  staffRoles?: boolean;
+
+  @ApiPropertyOptional({
+    example: true,
+    description: 'Vendor stories (a later part).',
+  })
+  @IsOptional()
+  @IsBoolean()
+  vendorStories?: boolean;
+}

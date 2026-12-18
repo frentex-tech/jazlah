@@ -190,4 +190,6 @@ export enum ErrorCode {
   STORY_ALREADY_EXISTS = 'STORY_ALREADY_EXISTS',
   /** The story was already approved or rejected. Reload the queue. */
   STORY_ALREADY_REVIEWED = 'STORY_ALREADY_REVIEWED',
+  /** The feature is turned off by the platform (feature flags). Details: `{ feature }`. Hide its entry points. */
+  FEATURE_DISABLED = 'FEATURE_DISABLED',
 }

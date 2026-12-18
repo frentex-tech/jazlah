@@ -1,0 +1,45 @@
+import { ApiProperty } from '@nestjs/swagger';
+
+/** Every feature flag with whether it is on; off: hide the feature’s entry points. */
+export class FeatureFlagsResponseDto {
+  @ApiProperty({
+    example: false,
+    description:
+      'The customer wallet: balance, history, paying with it (WAL-API-1).',
+  })
+  wallet!: boolean;
+
+  @ApiProperty({
+    example: false,
+    description: 'Cancelling, refunds and complaints (CAN-API-1).',
+  })
+  complaints!: boolean;
+
+  @ApiProperty({
+    example: false,
+    description: 'Sahm Al-Khair, giving through Jazlah.',
+  })
+  charity!: boolean;
+
+  @ApiProperty({ example: false, description: 'Loyalty points.' })
+  loyalty!: boolean;
+
+  @ApiProperty({
+    example: false,
+    description: 'Marketing push campaigns (NOT-API-1).',
+  })
+  campaigns!: boolean;
+
+  @ApiProperty({
+    example: false,
+    description:
+      'The dashboard’s staff, roles and audit log pages (ADM-API-1). Off hides the pages only: permission checks apply either way.',
+  })
+  staffRoles!: boolean;
+
+  @ApiProperty({
+    example: false,
+    description: 'Vendor stories (a later part).',
+  })
+  vendorStories!: boolean;
+}

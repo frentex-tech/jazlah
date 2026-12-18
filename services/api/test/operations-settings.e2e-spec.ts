@@ -66,7 +66,8 @@ describe('Operations settings (e2e)', () => {
         "closed_days" = ${JSON.stringify(saved.closedDays)}::jsonb,
         "is_paused" = ${saved.isPaused},
         "pause_message_ar" = ${saved.pauseMessageAr},
-        "pause_message_en" = ${saved.pauseMessageEn}
+        "pause_message_en" = ${saved.pauseMessageEn},
+        "features" = ${JSON.stringify(saved.features)}::jsonb
       WHERE "singleton"`;
   });
 
@@ -130,6 +131,15 @@ describe('Operations settings (e2e)', () => {
       codEnabled: saved.codEnabled,
       codMaxOrderHalalas: saved.codMaxOrderHalalas,
       paused: { isPaused: false, messageAr: null, messageEn: null },
+      features: {
+        wallet: false,
+        complaints: false,
+        charity: false,
+        loyalty: false,
+        campaigns: false,
+        staffRoles: false,
+        vendorStories: false,
+      },
     });
   });
 
@@ -366,5 +376,54 @@ describe('Operations settings (e2e)', () => {
     expect(resumed.body).toMatchObject({
       paused: { isPaused: false, messageAr: null, messageEn: null },
     });
+  });
+
+  it('turns a feature on: only the flags sent change, audited, and the apps see it', async () => {
+    const before = await http()
+      .get('/v1/admin/settings/features')
+      .set(...token(admin))
+      .expect(200);
+    const res = await http()
+      .patch('/v1/admin/settings/features')
+      .set(...token(admin))
+      .send({ wallet: true })
+      .expect(200);
+    const client = await http().get('/v1/public/settings/client').expect(200);
+    const audit = await prisma.auditLog.findFirst({
+      where: {
+        actorId: admin.principal.userId,
+        action: 'settings.features.updated',
+      },
+    });
+
+    expect(before.body).toMatchObject({ wallet: false, complaints: false });
+    expect(res.body).toMatchObject({ wallet: true, complaints: false });
+    expect(client.body).toMatchObject({
+      features: { wallet: true, complaints: false },
+    });
+    expect(audit?.metadata).toEqual({ wallet: true });
+  });
+
+  it('refuses a flag that is not a boolean, an unknown flag, and non-admins', async () => {
+    const notBoolean = await http()
+      .patch('/v1/admin/settings/features')
+      .set(...token(admin))
+      .send({ wallet: 'yes' })
+      .expect(400);
+    const unknown = await http()
+      .patch('/v1/admin/settings/features')
+      .set(...token(admin))
+      .send({ teleport: true })
+      .expect(400);
+    const asCustomer = await http()
+      .patch('/v1/admin/settings/features')
+      .set(...token(customer))
+      .send({ wallet: true })
+      .expect(403);
+    await http().get('/v1/admin/settings/features').expect(401);
+
+    expect(notBoolean.body).toMatchObject({ details: [{ field: 'wallet' }] });
+    expect(codeOf(unknown.body)).toBe('VALIDATION_FAILED');
+    expect(codeOf(asCustomer.body)).toBe('FORBIDDEN');
   });
 });
