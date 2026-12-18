@@ -19,7 +19,7 @@ class PublicSettingsApi {
   const PublicSettingsApi(this._dio);
 
   /// Settings for the apps
-  /// Customer app (cart, checkout) and the dashboard’s pause banner: delivery window, booking horizon, minimum order, delivery fee, cash on delivery and the pause. Public; cache for a minute at most.
+  /// Customer app (cart, checkout) and the dashboard’s pause banner: delivery window, booking horizon, minimum order, delivery fee, cash on delivery, the pause and the feature flags (hide a feature whose flag is false). Public; cache for a minute at most.
   ///
   /// Parameters:
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation

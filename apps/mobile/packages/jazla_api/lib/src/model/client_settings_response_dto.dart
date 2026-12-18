@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:jazla_api/src/model/ordering_pause_response_dto.dart';
+import 'package:jazla_api/src/model/feature_flags_response_dto.dart';
 import 'package:jazla_api/src/model/time_window_dto.dart';
 import 'package:json_annotation/json_annotation.dart';
 
@@ -33,6 +34,8 @@ class ClientSettingsResponseDto {
     required  this.codMaxOrderHalalas,
 
     required  this.paused,
+
+    required  this.features,
   });
 
       /// The delivery window, Riyadh time.
@@ -126,6 +129,19 @@ class ClientSettingsResponseDto {
 
 
 
+      /// Which new features are on. False: hide every entry point of the feature (its routes answer FEATURE_DISABLED).
+  @JsonKey(
+    
+    name: r'features',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final FeatureFlagsResponseDto features;
+
+
+
 
 
     @override
@@ -136,7 +152,8 @@ class ClientSettingsResponseDto {
       other.deliveryFeeHalalas == deliveryFeeHalalas &&
       other.codEnabled == codEnabled &&
       other.codMaxOrderHalalas == codMaxOrderHalalas &&
-      other.paused == paused;
+      other.paused == paused &&
+      other.features == features;
 
     @override
     int get hashCode =>
@@ -146,7 +163,8 @@ class ClientSettingsResponseDto {
         deliveryFeeHalalas.hashCode +
         codEnabled.hashCode +
         (codMaxOrderHalalas == null ? 0 : codMaxOrderHalalas.hashCode) +
-        paused.hashCode;
+        paused.hashCode +
+        features.hashCode;
 
   factory ClientSettingsResponseDto.fromJson(Map<String, dynamic> json) => _$ClientSettingsResponseDtoFromJson(json);
 
