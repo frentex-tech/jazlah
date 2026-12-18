@@ -2194,4 +2194,114 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walletMore => 'Show more';
+
+  @override
+  String get cancelTitle => 'Cancel order';
+
+  @override
+  String get cancelReasonTitle => 'Why do you want to cancel?';
+
+  @override
+  String get cancelReasonChangedMind => 'I changed my mind';
+
+  @override
+  String get cancelReasonChangeAddress => 'I want to change the address or delivery time';
+
+  @override
+  String get cancelReasonBetterPrice => 'I found a better price';
+
+  @override
+  String get cancelReasonDelay => 'The order is taking too long';
+
+  @override
+  String get cancelReasonOther => 'Another reason';
+
+  @override
+  String get cancelOtherHint => 'Write the reason (optional)';
+
+  @override
+  String get cancelContinue => 'Continue';
+
+  @override
+  String get cancelRefundTitle => 'Where should the refund go?';
+
+  @override
+  String cancelRefundBody(String amount) {
+    return 'Choose where $amount goes back.';
+  }
+
+  @override
+  String get cancelNothingToRefund => 'You haven\'t paid anything yet, so there is nothing to refund.';
+
+  @override
+  String get cancelToWallet => 'To your Jazlah wallet';
+
+  @override
+  String get cancelToWalletBody => 'Instant, use it on your next order';
+
+  @override
+  String cancelToCard(String last4) {
+    return 'To the mada card ending in $last4';
+  }
+
+  @override
+  String get cancelToOriginal => 'To the original payment method';
+
+  @override
+  String get cancelToCardBody => '3 to 5 business days';
+
+  @override
+  String get cancelItems => 'Products';
+
+  @override
+  String get cancelDelivery => 'Delivery';
+
+  @override
+  String get cancelFee => 'Cancellation fee';
+
+  @override
+  String get cancelRefundTotal => 'Refund';
+
+  @override
+  String get cancelConfirm => 'Confirm cancellation';
+
+  @override
+  String get cancelFailed => 'Couldn\'t cancel the order. Try again.';
+
+  @override
+  String get cancelQuoteError => 'Couldn\'t work out the refund';
+
+  @override
+  String get cancelNotAllowedTitle => 'This order can\'t be cancelled now';
+
+  @override
+  String get cancelNotAllowedBody => 'Your order is being prepared. Contact customer service if you need help.';
+
+  @override
+  String get cancelBackToOrder => 'Back to the order';
+
+  @override
+  String get cancelDoneTitle => 'Order cancelled';
+
+  @override
+  String cancelDoneWallet(String amount) {
+    return '$amount will reach your Jazlah wallet within minutes. We\'ll confirm with a notification.';
+  }
+
+  @override
+  String cancelDoneCard(String amount) {
+    return '$amount will reach your card in 3 to 5 business days. We\'ll confirm with a notification.';
+  }
+
+  @override
+  String get cancelDoneNoRefund => 'Your order is cancelled. We\'ll confirm with a notification.';
+
+  @override
+  String get cancelBackToOrders => 'Back to orders';
+
+  @override
+  String get orderCancel => 'Cancel order';
+
+  @override
+  String get orderContactSupport => 'Contact support';
 }

@@ -4,7 +4,7 @@ import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/core/config/env.dart';
 
 /// The v1.1 features the admin turns on (`features.<name>` settings, all off by default).
-enum Feature { wallet, complaints, charity, loyalty, campaigns, vendorStories }
+enum Feature { wallet, cancellation, complaints, charity, loyalty, campaigns, vendorStories }
 
 /// USE_MOCKS turns every flag on (demos); a seam for tests.
 final featureMocksProvider = Provider<bool>((ref) => Env.useMocks);

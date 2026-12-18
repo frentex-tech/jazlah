@@ -7,6 +7,7 @@ import 'package:jazlah/app/locale.dart';
 import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/config/env.dart';
+import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/core/storage/prefs.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -16,12 +17,17 @@ import 'fake_api.dart';
 /// Pumps a full screen with Riverpod, go_router and the app's localisations on a 390x844 phone.
 extension PumpScreen on WidgetTester {
   /// Like [pumpScreen], with [screen] pushed over a root page, so it can pop like in the app.
-  Future<ProviderContainer> pumpPushed(Widget screen, {List<dynamic> overrides = const []}) async {
+  Future<ProviderContainer> pumpPushed(
+    Widget screen, {
+    List<dynamic> overrides = const [],
+    Set<Feature> flags = const {},
+  }) async {
     final c = await pumpScreen(
       Builder(
         builder: (context) => TextButton(onPressed: () => context.push('/pushed'), child: const Text('root')),
       ),
       overrides: overrides,
+      flags: flags,
       routes: [GoRoute(path: '/pushed', builder: (_, _) => screen)],
     );
     await tap(find.text('root'));
@@ -34,6 +40,7 @@ extension PumpScreen on WidgetTester {
     List<dynamic> overrides = const [],
     Map<String, Object> prefs = const {'locale': 'ar', 'onboardingSeen': true},
     List<RouteBase> routes = const [],
+    Set<Feature> flags = const {},
   }) async {
     SharedPreferences.setMockInitialValues(prefs);
     // A guest with no stored tokens, so a screen that asks for the session never reaches the platform channel.
@@ -49,6 +56,8 @@ extension PumpScreen on WidgetTester {
         prefsProvider.overrideWithValue(p),
         // No test reaches the network: an API route not faked by the test answers as before its task lands.
         apiAdapterProvider.overrideWithValue(FakeHttp((_) => notImplemented('test'))),
+        // The v1.1 flags: all off (build 4) unless the test turns some on.
+        featureFlagsProvider.overrideWith((_) async => flags),
         ...overrides.cast(),
       ],
     );

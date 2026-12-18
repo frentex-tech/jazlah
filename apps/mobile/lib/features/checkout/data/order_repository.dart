@@ -11,6 +11,7 @@ import 'package:jazlah/features/catalog/data/mock_catalog_repository.dart';
 import 'package:jazlah/features/checkout/data/checkout_repository.dart';
 import 'package:jazlah/features/checkout/domain/fulfilment.dart';
 import 'package:jazlah/features/checkout/domain/order.dart';
+import 'package:jazlah/features/orders/data/cancellation_repository.dart';
 import 'package:jazlah/features/orders/data/orders_repository.dart';
 import 'package:jazlah/features/payment/data/payment_repository.dart';
 import 'package:jazlah/features/payment/domain/payment_method.dart';
@@ -44,7 +45,7 @@ String newIdempotencyKey([Random? random]) {
 /// payments, captures or fails them on the fake provider's decision, and cancels an unpaid order after
 /// [paymentTimeout] (giving the wallet part back).
 // USE_MOCKS only (demos and tests); real builds use ApiOrderRepository and ApiPaymentRepository.
-class MockOrderRepository implements OrderRepository, OrdersRepository, OrderRealtime {
+class MockOrderRepository implements OrderRepository, OrdersRepository, OrderRealtime, CancellationRepository {
   MockOrderRepository(
     this.cart,
     this.checkout, {
@@ -249,8 +250,49 @@ class MockOrderRepository implements OrderRepository, OrdersRepository, OrderRea
       paymentStatus: s.paymentStatus,
       canCancel: o.status == OrderStatus.created || o.status == OrderStatus.confirmed,
       canComplain: o.status == OrderStatus.delivered || o.status == OrderStatus.collected,
+      cancelReason: _cancelReasons[id],
     );
   }
+
+  /// CAN-API-1 in memory: free before preparing; what was paid comes back (the wallet part always to the wallet).
+  bool _cancellable(Order o) => o.status == OrderStatus.created || o.status == OrderStatus.confirmed;
+
+  /// What the customer paid: the wallet part, plus the rest unless it is cash on delivery.
+  int _paid(Order o) => o.paymentMethod == PaymentMethodCode.cod ? o.walletAmount : o.total;
+
+  @override
+  Future<CancelQuote> quote(String orderId) async {
+    if (delay > Duration.zero) await Future<void>.delayed(delay);
+    final o = _order(orderId);
+    if (!_cancellable(o)) throw const ApiError(code: 'CANCEL_NOT_ALLOWED');
+    final delivery = o.fulfilment == Fulfilment.delivery ? o.deliveryFee : 0;
+    return CancelQuote(
+      items: o.total - delivery,
+      delivery: delivery,
+      fee: 0,
+      refund: _paid(o),
+      originalAllowed: _paid(o) > o.walletAmount,
+      cardLast4: o.cardLast4,
+    );
+  }
+
+  @override
+  Future<void> cancel(
+    String orderId, {
+    required CancelReason reason,
+    required RefundDestination to,
+    String? note,
+  }) async {
+    if (delay > Duration.zero) await Future<void>.delayed(delay);
+    final o = _order(orderId);
+    if (!_cancellable(o)) throw const ApiError(code: 'CANCEL_NOT_ALLOWED');
+    final toWallet = to == RefundDestination.wallet ? _paid(o) : o.walletAmount;
+    wallet.balance += toWallet;
+    if (note != null && note.isNotEmpty) _cancelReasons[orderId] = note; // the API gives the reason's text
+    _save(o.copyWith(status: OrderStatus.cancelled));
+  }
+
+  final _cancelReasons = <String, String>{};
 
   /// Two past orders of Al Falah (delivered a week ago, cancelled before that), for the order list.
   void _seed() {

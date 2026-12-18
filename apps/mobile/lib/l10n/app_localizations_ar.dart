@@ -2203,4 +2203,114 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get walletMore => 'عرض المزيد';
+
+  @override
+  String get cancelTitle => 'إلغاء الطلب';
+
+  @override
+  String get cancelReasonTitle => 'لماذا تريد إلغاء الطلب؟';
+
+  @override
+  String get cancelReasonChangedMind => 'غيّرت رأيي';
+
+  @override
+  String get cancelReasonChangeAddress => 'أريد تعديل العنوان أو موعد التوصيل';
+
+  @override
+  String get cancelReasonBetterPrice => 'وجدت سعرًا أفضل';
+
+  @override
+  String get cancelReasonDelay => 'تأخر تجهيز الطلب';
+
+  @override
+  String get cancelReasonOther => 'سبب آخر';
+
+  @override
+  String get cancelOtherHint => 'اكتب السبب (اختياري)';
+
+  @override
+  String get cancelContinue => 'متابعة';
+
+  @override
+  String get cancelRefundTitle => 'كيف تريد استرداد المبلغ؟';
+
+  @override
+  String cancelRefundBody(String amount) {
+    return 'اختر وجهة المبلغ المسترد، $amount.';
+  }
+
+  @override
+  String get cancelNothingToRefund => 'لم تدفع شيئًا بعد، فلا يوجد مبلغ للاسترداد.';
+
+  @override
+  String get cancelToWallet => 'إلى محفظة جزلة';
+
+  @override
+  String get cancelToWalletBody => 'فوري، وتستخدمه في طلبك القادم';
+
+  @override
+  String cancelToCard(String last4) {
+    return 'إلى بطاقة مدى المنتهية بـ $last4';
+  }
+
+  @override
+  String get cancelToOriginal => 'إلى وسيلة الدفع الأصلية';
+
+  @override
+  String get cancelToCardBody => 'من 3 إلى 5 أيام عمل';
+
+  @override
+  String get cancelItems => 'المنتجات';
+
+  @override
+  String get cancelDelivery => 'التوصيل';
+
+  @override
+  String get cancelFee => 'رسوم الإلغاء';
+
+  @override
+  String get cancelRefundTotal => 'المبلغ المسترد';
+
+  @override
+  String get cancelConfirm => 'تأكيد الإلغاء';
+
+  @override
+  String get cancelFailed => 'تعذّر إلغاء الطلب، حاول مرة أخرى.';
+
+  @override
+  String get cancelQuoteError => 'تعذّر حساب المبلغ المسترد';
+
+  @override
+  String get cancelNotAllowedTitle => 'لا يمكن إلغاء الطلب الآن';
+
+  @override
+  String get cancelNotAllowedBody => 'بدأ تجهيز طلبك. تواصل مع خدمة العملاء إن احتجت المساعدة.';
+
+  @override
+  String get cancelBackToOrder => 'العودة إلى الطلب';
+
+  @override
+  String get cancelDoneTitle => 'تم إلغاء الطلب';
+
+  @override
+  String cancelDoneWallet(String amount) {
+    return 'سيصل $amount إلى محفظة جزلة خلال دقائق، وسنرسل لك تأكيدًا بالإشعار.';
+  }
+
+  @override
+  String cancelDoneCard(String amount) {
+    return 'سيصل $amount إلى بطاقتك خلال 3 إلى 5 أيام عمل، وسنرسل لك تأكيدًا بالإشعار.';
+  }
+
+  @override
+  String get cancelDoneNoRefund => 'ألغينا طلبك، وسنرسل لك تأكيدًا بالإشعار.';
+
+  @override
+  String get cancelBackToOrders => 'العودة إلى الطلبات';
+
+  @override
+  String get orderCancel => 'إلغاء الطلب';
+
+  @override
+  String get orderContactSupport => 'تواصل مع الدعم';
 }

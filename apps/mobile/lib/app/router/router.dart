@@ -26,6 +26,7 @@ import 'package:jazlah/features/home/presentation/stores_screen.dart';
 import 'package:jazlah/features/location/presentation/map_picker_screen.dart';
 import 'package:jazlah/features/location/presentation/out_of_coverage_screen.dart';
 import 'package:jazlah/features/notifications/presentation/notifications_screen.dart';
+import 'package:jazlah/features/orders/presentation/cancel_order_screen.dart';
 import 'package:jazlah/features/orders/presentation/order_detail_screen.dart';
 import 'package:jazlah/features/orders/presentation/orders_screen.dart';
 import 'package:jazlah/features/payment/presentation/payment_screen.dart';
@@ -61,6 +62,7 @@ abstract final class Routes {
   static const orderPlaced = '/checkout/placed';
   static String payment(String orderId) => '/checkout/pay/$orderId';
   static String order(String id) => '/orders/$id';
+  static String cancelOrder(String id) => '/orders/$id/cancel';
   static const orders = '/orders';
   static const services = '/services';
   static const account = '/account';
@@ -165,6 +167,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/orders/:id',
         builder: (_, state) => OrderDetailScreen(id: state.pathParameters['id']!),
+      ),
+      // Reached only from the order's «إلغاء الطلب» (the `cancellation` flag and `canCancel`).
+      GoRoute(
+        path: '/orders/:id/cancel',
+        builder: (_, state) => CancelOrderScreen(id: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/product/:id',
