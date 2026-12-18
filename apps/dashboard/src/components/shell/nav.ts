@@ -1,5 +1,5 @@
 import {
-  Bank, Camera, ChartLineUp, CookingPot, Gear, ListChecks, Package, PawPrint, Receipt, Star, Storefront, Ticket, Truck, Users, Wallet,
+  Bank, ChatCircleText, Camera, ChartLineUp, CookingPot, Gear, ListChecks, Package, PawPrint, Receipt, Star, Storefront, Ticket, Truck, Users, Wallet,
 } from '@phosphor-icons/react/dist/ssr';
 import type { Icon, IconWeight } from '@phosphor-icons/react';
 import type { FeatureName } from '@/features/flags/types';
@@ -24,6 +24,8 @@ export const NAV: Record<Panel, NavItem[]> = {
     { key: 'stores', href: '/admin/vendors', icon: Storefront },
     { key: 'products', href: '/admin/catalog', icon: Package },
     { key: 'customers', href: '/admin/customers', icon: Users },
+    // No complaints item in the shell frame (135:46622; the queue 135:52918 marks «العملاء»): added so the queue can be reached.
+    { key: 'complaints', href: '/admin/complaints', icon: ChatCircleText, flag: 'complaints' },
     { key: 'delivery', href: '/admin/delivery', icon: Truck },
     { key: 'cooking', href: '/admin/kitchens', icon: Package },
     { key: 'finance', href: '/admin/finance', icon: Bank },

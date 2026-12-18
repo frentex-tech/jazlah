@@ -11,3 +11,4 @@ export { mockHome as home } from './home/backend.mock';
 export { mockStories as stories } from './stories/backend.mock';
 export { mockFlags as flags } from './flags/backend.mock';
 export { mockWallet as wallet } from './wallet/backend.mock';
+export { mockComplaints as complaints } from './complaints/backend.mock';
