@@ -8,6 +8,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { RequirePermission } from '@common/decorators/require-permission.decorator';
 import {
   ApiBearerAuth,
   ApiOkResponse,
@@ -49,6 +50,7 @@ import { ADMIN_AUTH_ERRORS } from '@common/decorators/admin-auth-errors.constant
   ErrorCode.SERVICE_UNAVAILABLE,
 )
 @Controller('admin/shipments')
+@RequirePermission('delivery')
 export class AdminShipmentsController {
   constructor(
     private readonly listShipments: ListShipmentsUseCase,

@@ -8,6 +8,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { RequirePermission } from '@common/decorators/require-permission.decorator';
 import {
   ApiBearerAuth,
   ApiOkResponse,
@@ -31,6 +32,7 @@ import { ReasonDto } from '@common/dto/reason.dto';
 /** Customers as admins see them (ADM-API-2, issue #112). */
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @Controller('admin')
+@RequirePermission('customers')
 export class AdminCustomersController {
   constructor(private readonly customers: AdminCustomersService) {}
 

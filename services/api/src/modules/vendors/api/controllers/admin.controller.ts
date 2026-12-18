@@ -10,6 +10,7 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
+import { RequirePermission } from '@common/decorators/require-permission.decorator';
 import {
   ApiBearerAuth,
   ApiOkResponse,
@@ -63,6 +64,7 @@ import { toVendorProfileChanges } from '../to-vendor-profile-changes';
  */
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @Controller('admin')
+@RequirePermission('vendors')
 export class AdminVendorsController {
   constructor(
     private readonly listApplications: ListVendorApplicationsUseCase,

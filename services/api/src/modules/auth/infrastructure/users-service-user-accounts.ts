@@ -37,6 +37,14 @@ export class UsersServiceUserAccounts implements UserAccounts {
     return this.users.markDeleted(id, at);
   }
 
+  recordStaffSignIn(
+    userId: string,
+    audience: StaffAudience,
+    at: Date,
+  ): Promise<void> {
+    return this.users.recordSignIn(userId, audience, at);
+  }
+
   async findStaffOrganisation(
     userId: string,
     audience: StaffAudience,

@@ -8,6 +8,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { RequirePermission } from '@common/decorators/require-permission.decorator';
 import {
   ApiBearerAuth,
   ApiOkResponse,
@@ -52,6 +53,7 @@ import { OrderExportResponseDto } from '../dto/order-export-response.dto';
  */
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @Controller('admin')
+@RequirePermission('orders')
 export class AdminOrdersController {
   constructor(
     private readonly listOrders: ListAdminOrdersUseCase,

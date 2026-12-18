@@ -1,0 +1,351 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { INestApplication } from '@nestjs/common';
+import request from 'supertest';
+import type { App } from 'supertest/types';
+import { PrismaService } from '@infra/database/prisma.service';
+import { SMS_PORTS } from '@integrations/sms';
+import { FakeSmsProvider } from '@integrations/sms/testing';
+import { STORAGE_PORT } from '@integrations/storage';
+import { FakeStorageProvider } from '@integrations/storage/testing';
+import { createHttpApp } from './support/create-http-app';
+import { VendorJourney, type TestUser } from './support/vendor-journey';
+
+/** Fills every path parameter: the guard refuses before anything reads it. */
+const ANY_ID = '7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b';
+
+type RoleBody = {
+  id: string;
+  isOwner: boolean;
+  permissions: string[];
+  staffCount: number;
+};
+type StaffBody = {
+  id: string;
+  name: string;
+  phone: string;
+  role: { id: string };
+  isActive: boolean;
+};
+type AuditBody = {
+  id: string;
+  number: string;
+  actor: { id: string; name: string | null } | null;
+  action: string;
+  entity: { type: string; id: string; label: string | null };
+  ip: string | null;
+};
+type AuditDetailBody = AuditBody & {
+  before: { key: string; label: string; value: string | null }[] | null;
+  after: { key: string; label: string; value: string | null }[] | null;
+};
+
+/**
+ * Staff, roles, permissions and the audit log end to end (ADM-API-1): the `staffRoles`
+ * flag, a role that allows only `orders` (its routes open, others PERMISSION_DENIED, and
+ * `me` saying so), the owner role locked, no change to yourself, deactivation refusing
+ * every admin route at once, and the audit entries with their snapshots. The admin
+ * granted by the journey has no staff row, so it is an owner. The flag is on the shared
+ * settings row, so the suite runs in the serial phase and puts it back.
+ */
+describe('Staff and roles (e2e)', () => {
+  let app: INestApplication<App>;
+  let prisma: PrismaService;
+  let journey: VendorJourney;
+  let owner: TestUser;
+  let savedFeatures: unknown = {};
+  const roleIds: string[] = [];
+
+  beforeAll(async () => {
+    const sms = new FakeSmsProvider();
+    app = await createHttpApp({
+      overrides: [
+        { provide: SMS_PORTS, useValue: [sms] },
+        { provide: STORAGE_PORT, useValue: new FakeStorageProvider() },
+      ],
+    });
+    prisma = app.get(PrismaService);
+    journey = new VendorJourney(app, sms, new FakeStorageProvider());
+    const settings = await prisma.operationsSettings.findFirst({
+      where: { singleton: true },
+      select: { features: true },
+    });
+    savedFeatures = settings?.features ?? {};
+    await setFlag(true);
+    owner = await journey.admin();
+  });
+
+  afterAll(async () => {
+    if (app === undefined) return;
+    await prisma.auditLog.deleteMany({
+      where: { action: { startsWith: 'staff.' }, actorId: owner?.userId },
+    });
+    await journey.cleanUp();
+    await prisma.staffRole.deleteMany({ where: { id: { in: roleIds } } });
+    await prisma.$executeRaw`
+      UPDATE "operations_settings"
+      SET "features" = ${JSON.stringify(savedFeatures)}::jsonb
+      WHERE "singleton"`;
+    await app.close();
+  });
+
+  const http = () => request(app.getHttpServer());
+  const setFlag = (on: boolean) => prisma.$executeRaw`
+    UPDATE "operations_settings"
+    SET "features" = jsonb_set("features", '{staffRoles}', ${on ? 'true' : 'false'}::jsonb)
+    WHERE "singleton"`;
+  const as = (user: TestUser) => `Bearer ${user.accessToken}`;
+
+  async function addRole(permissions: string[]): Promise<RoleBody> {
+    const response = await http()
+      .post('/v1/admin/roles')
+      .set('Authorization', as(owner))
+      .send({ name: { ar: 'مشرف طلبات', en: 'Orders desk' }, permissions })
+      .expect(201);
+    const role = response.body as RoleBody;
+    roleIds.push(role.id);
+    return role;
+  }
+
+  async function addStaff(roleId: string): Promise<{
+    staff: StaffBody;
+    user: TestUser;
+  }> {
+    const phone = journey.phone('staff');
+    const response = await http()
+      .post('/v1/admin/staff')
+      .set('Authorization', as(owner))
+      .send({ name: 'سارة', phone, roleId })
+      .expect(201);
+    return {
+      staff: response.body as StaffBody,
+      user: await journey.signIn(phone, 'admin'),
+    };
+  }
+
+  it('answers FEATURE_DISABLED while the flag is off', async () => {
+    await setFlag(false);
+    try {
+      const response = await http()
+        .get('/v1/admin/roles')
+        .set('Authorization', as(owner))
+        .expect(404);
+      expect(response.body).toMatchObject({ code: 'FEATURE_DISABLED' });
+    } finally {
+      await setFlag(true);
+    }
+  });
+
+  it('lists the owner role first, with every area, and refuses to change it', async () => {
+    const response = await http()
+      .get('/v1/admin/roles')
+      .set('Authorization', as(owner))
+      .expect(200);
+    const [first] = (response.body as { items: RoleBody[] }).items;
+    expect(first).toMatchObject({ isOwner: true });
+    expect(first?.permissions).toHaveLength(16);
+
+    const locked = await http()
+      .patch(`/v1/admin/roles/${first?.id}`)
+      .set('Authorization', as(owner))
+      .send({ permissions: ['orders'] })
+      .expect(409);
+    expect(locked.body).toMatchObject({ code: 'ROLE_LOCKED' });
+  });
+
+  it('gives a staff member exactly the areas of their role, from their next request', async () => {
+    const role = await addRole(['orders']);
+    const { staff, user } = await addStaff(role.id);
+    expect(staff).toMatchObject({
+      name: 'سارة',
+      role: { id: role.id },
+      isActive: true,
+    });
+    expect(staff.phone).toContain('*');
+
+    const me = await http()
+      .get('/v1/admin/me')
+      .set('Authorization', as(user))
+      .expect(200);
+    expect(me.body).toMatchObject({ isOwner: false, permissions: ['orders'] });
+    await http()
+      .get('/v1/admin/orders')
+      .set('Authorization', as(user))
+      .expect(200);
+    const denied = await http()
+      .get('/v1/admin/customers')
+      .set('Authorization', as(user))
+      .expect(403);
+    expect(denied.body).toMatchObject({
+      code: 'PERMISSION_DENIED',
+      details: { permission: 'customers' },
+    });
+    await http()
+      .get('/v1/admin/staff')
+      .set('Authorization', as(user))
+      .expect(403);
+
+    await http()
+      .patch(`/v1/admin/roles/${role.id}`)
+      .set('Authorization', as(owner))
+      .send({ permissions: ['orders', 'customers'] })
+      .expect(200);
+    await http()
+      .get('/v1/admin/customers')
+      .set('Authorization', as(user))
+      .expect(200);
+  });
+
+  it('refuses a second staff member on the same mobile', async () => {
+    const role = await addRole(['orders']);
+    const phone = journey.phone('twice');
+    const body = { name: 'خالد', phone, roleId: role.id };
+    await http()
+      .post('/v1/admin/staff')
+      .set('Authorization', as(owner))
+      .send(body)
+      .expect(201);
+
+    const again = await http()
+      .post('/v1/admin/staff')
+      .set('Authorization', as(owner))
+      .send(body)
+      .expect(409);
+    expect(again.body).toMatchObject({ code: 'STAFF_ALREADY_EXISTS' });
+  });
+
+  it('refuses a change to yourself', async () => {
+    const response = await http()
+      .patch(`/v1/admin/staff/${owner.userId}`)
+      .set('Authorization', as(owner))
+      .send({ isActive: false })
+      .expect(409);
+    expect(response.body).toMatchObject({ code: 'STAFF_SELF_CHANGE' });
+  });
+
+  it('shuts a deactivated staff member out of every admin route at once', async () => {
+    const role = await addRole(['orders']);
+    const { staff, user } = await addStaff(role.id);
+
+    const changed = await http()
+      .patch(`/v1/admin/staff/${staff.id}`)
+      .set('Authorization', as(owner))
+      .send({ isActive: false })
+      .expect(200);
+    expect(changed.body).toMatchObject({ isActive: false });
+
+    await http().get('/v1/admin/me').set('Authorization', as(user)).expect(403);
+    await http()
+      .get('/v1/admin/orders')
+      .set('Authorization', as(user))
+      .expect(403);
+    await journey.refresh(user.refreshToken).expect(401);
+  });
+
+  it('records each change with its snapshots, and finds it by number and name', async () => {
+    const role = await addRole(['orders']);
+    await http()
+      .patch(`/v1/admin/roles/${role.id}`)
+      .set('Authorization', as(owner))
+      .send({ permissions: ['orders', 'finance'] })
+      .expect(200);
+
+    const list = await http()
+      .get('/v1/admin/audit-log')
+      .query({ actorId: owner.userId, action: 'staff.role.changed' })
+      .set('Authorization', as(owner))
+      .expect(200);
+    const entry = (list.body as { items: AuditBody[] }).items.find(
+      (item) => item.entity.id === role.id,
+    );
+    expect(entry).toMatchObject({
+      actor: { id: owner.userId },
+      entity: { type: 'staff_role', label: 'مشرف طلبات' },
+    });
+    expect(entry?.number).toMatch(/^A-\d+$/);
+
+    const detail = await http()
+      .get(`/v1/admin/audit-log/${entry?.id}`)
+      .set('Authorization', as(owner))
+      .set('Accept-Language', 'en')
+      .expect(200);
+    const body = detail.body as AuditDetailBody;
+    expect(body.before).toContainEqual({
+      key: 'permissions',
+      label: 'Areas',
+      value: 'orders',
+    });
+    expect(body.after).toContainEqual({
+      key: 'permissions',
+      label: 'Areas',
+      value: 'orders, finance',
+    });
+
+    const byNumber = await http()
+      .get('/v1/admin/audit-log')
+      .query({ q: entry?.number })
+      .set('Authorization', as(owner))
+      .expect(200);
+    expect(
+      (byNumber.body as { items: AuditBody[] }).items.map((item) => item.id),
+    ).toEqual([entry?.id]);
+  });
+
+  it('refuses the last active owner being deactivated or demoted', async () => {
+    const roles = await http()
+      .get('/v1/admin/roles')
+      .set('Authorization', as(owner))
+      .expect(200);
+    const ownerRole = (roles.body as { items: RoleBody[] }).items[0];
+    // The journey's admin has no staff row, so this is the only owner the rule counts.
+    const { staff } = await addStaff(ownerRole?.id ?? '');
+    const other = await addRole(['orders']);
+
+    for (const change of [{ isActive: false }, { roleId: other.id }]) {
+      const response = await http()
+        .patch(`/v1/admin/staff/${staff.id}`)
+        .set('Authorization', as(owner))
+        .send(change)
+        .expect(409);
+      expect(response.body).toMatchObject({ code: 'ROLE_LOCKED' });
+    }
+  });
+
+  it('refuses every admin endpoint with an area to a role without it', async () => {
+    // `kitchens` guards no route yet, so a role with only it may open none of them.
+    const role = await addRole(['kitchens']);
+    const { user } = await addStaff(role.id);
+    const document = JSON.parse(
+      readFileSync(join(__dirname, '..', 'openapi.json'), 'utf8'),
+    ) as { paths: Record<string, Record<string, unknown>> };
+    const open = new Set([
+      'get /v1/admin/me',
+      'post /v1/admin/auth/logout-all',
+      'post /v1/admin/media/uploads',
+      'post /v1/admin/media/{id}/confirm',
+    ]);
+    const routes = Object.entries(document.paths).flatMap(([path, methods]) =>
+      path.startsWith('/v1/admin/')
+        ? Object.keys(methods).map((method) => `${method} ${path}`)
+        : [],
+    );
+    expect(routes.length).toBeGreaterThan(50);
+
+    const allowed: string[] = [];
+    for (const route of routes.filter((item) => !open.has(item))) {
+      const [method = '', path = ''] = route.split(' ');
+      const url = path.replace(/\{[^}]+\}/g, ANY_ID);
+      const response = await http()
+        [method as 'get' | 'post' | 'put' | 'patch' | 'delete'](url)
+        .set('Authorization', as(user))
+        .send({});
+      if (
+        response.status !== 403 ||
+        (response.body as { code?: string }).code !== 'PERMISSION_DENIED'
+      ) {
+        allowed.push(`${route}: ${response.status}`);
+      }
+    }
+    expect(allowed).toEqual([]);
+  });
+});
