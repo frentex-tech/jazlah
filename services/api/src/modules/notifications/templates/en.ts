@@ -46,4 +46,8 @@ export const EN_TEMPLATES = {
     title: 'Refund issued',
     body: 'Your order payment was refunded. Your payment provider determines when it appears.',
   },
+  charity_executed: {
+    title: 'Your Sahm Al-Khair share is done',
+    body: 'The sacrifice you shared in was carried out. Open it to see the proof.',
+  },
 } as const satisfies Record<NotificationKind, NotificationCopy>;

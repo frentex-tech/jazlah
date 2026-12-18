@@ -23,7 +23,7 @@ class NotificationDataDto {
     required  this.id,
   });
 
-      /// Allowlisted route key; open the authenticated order detail.
+      /// Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch. Show an unknown route as a plain message.
   @JsonKey(
     
     name: r'route',
@@ -37,7 +37,7 @@ class NotificationDataDto {
 
 
 
-      /// Order id; the order endpoint still enforces ownership.
+      /// Order id for `order`, charity sacrifice id for `charity`; never empty. The target endpoint still enforces ownership.
   @JsonKey(
     
     name: r'id',
@@ -73,12 +73,15 @@ class NotificationDataDto {
 
 }
 
-/// Allowlisted route key; open the authenticated order detail.
+/// Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch. Show an unknown route as a plain message.
 enum NotificationDataDtoRouteEnum {
-    /// Allowlisted route key; open the authenticated order detail.
+    /// Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch. Show an unknown route as a plain message.
 @JsonValue(r'order')
 order(r'order'),
-    /// Allowlisted route key; open the authenticated order detail.
+    /// Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch. Show an unknown route as a plain message.
+@JsonValue(r'charity')
+charity(r'charity'),
+    /// Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch. Show an unknown route as a plain message.
 @JsonValue(r'unknown_default_open_api')
 unknownDefaultOpenApi(r'unknown_default_open_api');
 

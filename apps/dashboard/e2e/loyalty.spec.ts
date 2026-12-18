@@ -37,6 +37,7 @@ test('the points summary, and the earning rules are checked and saved', async ({
   await expect(page.getByRole('region', { name: 'قيمة الالتزام' })).toContainText('18,430.00 ر.س');
   await expect(page.getByLabel('قيمة النقطة عند الاستبدال')).toHaveValue('0.10');
   await expect(page.getByText('100 نقطة = 10.00 ر.س')).toBeVisible();
+  await expect(page.getByLabel('نقاط سهم الخير')).toHaveValue('20'); // charity is on in this test
 
   await page.getByLabel('مدة صلاحية النقاط (يوم)').fill('10');
   await page.getByLabel('حد الاستبدال في الطلب (%)').fill('');

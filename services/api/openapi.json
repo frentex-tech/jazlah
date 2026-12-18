@@ -30393,6 +30393,27 @@
           "messageEn"
         ]
       },
+      "SupportContactsResponseDto": {
+        "type": "object",
+        "properties": {
+          "whatsapp": {
+            "type": "string",
+            "nullable": true,
+            "example": "+966500000004",
+            "description": "The WhatsApp number, E.164; null when not offered."
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "example": "+966500000005",
+            "description": "The number to call, E.164; null when not offered."
+          }
+        },
+        "required": [
+          "whatsapp",
+          "phone"
+        ]
+      },
       "OperationsSettingsResponseDto": {
         "type": "object",
         "properties": {
@@ -30463,6 +30484,14 @@
               }
             ]
           },
+          "support": {
+            "description": "How customers reach support, as the apps read it (GET /v1/public/settings/client).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SupportContactsResponseDto"
+              }
+            ]
+          },
           "updatedAt": {
             "format": "date-time",
             "type": "string",
@@ -30481,7 +30510,29 @@
           "complaintWindowHours",
           "closedDays",
           "paused",
+          "support",
           "updatedAt"
+        ]
+      },
+      "SupportContactsDto": {
+        "type": "object",
+        "properties": {
+          "whatsapp": {
+            "type": "string",
+            "nullable": true,
+            "example": "+966500000004",
+            "description": "The WhatsApp number: a Saudi mobile in any usual form, saved as E.164 (`+9665XXXXXXXX`); null: not offered."
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "example": "+966500000005",
+            "description": "The number to call: a Saudi mobile in any usual form, saved as E.164 (`+9665XXXXXXXX`); null: not offered."
+          }
+        },
+        "required": [
+          "whatsapp",
+          "phone"
         ]
       },
       "UpdateOperationsSettingsDto": {
@@ -30554,6 +30605,14 @@
             "items": {
               "$ref": "#/components/schemas/ClosedDayDto"
             }
+          },
+          "support": {
+            "description": "The support WhatsApp and phone numbers the apps show; both replace the saved ones. A number that is not a Saudi mobile: VALIDATION_FAILED `isSaudiMobileNumber` on `support.whatsapp` or `support.phone`. Left out: unchanged; null: VALIDATION_FAILED.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SupportContactsDto"
+              }
+            ]
           }
         }
       },
@@ -30679,27 +30738,6 @@
             "description": "Cancelling an order from the app with a refund (CAN-API-1)."
           }
         }
-      },
-      "SupportContactsResponseDto": {
-        "type": "object",
-        "properties": {
-          "whatsapp": {
-            "type": "string",
-            "nullable": true,
-            "example": "+966500000004",
-            "description": "The WhatsApp number, E.164; null when not offered."
-          },
-          "phone": {
-            "type": "string",
-            "nullable": true,
-            "example": "+966112345678",
-            "description": "The phone number to call; null when not offered."
-          }
-        },
-        "required": [
-          "whatsapp",
-          "phone"
-        ]
       },
       "ClientSettingsResponseDto": {
         "type": "object",
@@ -30842,15 +30880,16 @@
         "properties": {
           "route": {
             "type": "string",
-            "description": "Allowlisted route key; open the authenticated order detail.",
+            "description": "Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch. Show an unknown route as a plain message.",
             "enum": [
-              "order"
+              "order",
+              "charity"
             ],
             "example": "order"
           },
           "id": {
             "type": "string",
-            "description": "Order id; the order endpoint still enforces ownership.",
+            "description": "Order id for `order`, charity sacrifice id for `charity`; never empty. The target endpoint still enforces ownership.",
             "format": "uuid",
             "example": "bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb"
           }

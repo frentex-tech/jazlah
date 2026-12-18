@@ -6563,6 +6563,18 @@ export interface components {
              */
             messageEn: string | null;
         };
+        SupportContactsResponseDto: {
+            /**
+             * @description The WhatsApp number, E.164; null when not offered.
+             * @example +966500000004
+             */
+            whatsapp: string | null;
+            /**
+             * @description The number to call, E.164; null when not offered.
+             * @example +966500000005
+             */
+            phone: string | null;
+        };
         OperationsSettingsResponseDto: {
             /** @description The delivery window every delivery day uses, Riyadh time. */
             deliveryWindow: components["schemas"]["TimeWindowDto"];
@@ -6596,12 +6608,26 @@ export interface components {
             closedDays: components["schemas"]["ClosedDayDto"][];
             /** @description The pause; changed only with PUT /v1/admin/settings/operations/pause. */
             paused: components["schemas"]["OrderingPauseResponseDto"];
+            /** @description How customers reach support, as the apps read it (GET /v1/public/settings/client). */
+            support: components["schemas"]["SupportContactsResponseDto"];
             /**
              * Format: date-time
              * @description When the settings last changed (UTC).
              * @example 2026-11-22T09:30:00.000Z
              */
             updatedAt: string;
+        };
+        SupportContactsDto: {
+            /**
+             * @description The WhatsApp number: a Saudi mobile in any usual form, saved as E.164 (`+9665XXXXXXXX`); null: not offered.
+             * @example +966500000004
+             */
+            whatsapp: string | null;
+            /**
+             * @description The number to call: a Saudi mobile in any usual form, saved as E.164 (`+9665XXXXXXXX`); null: not offered.
+             * @example +966500000005
+             */
+            phone: string | null;
         };
         UpdateOperationsSettingsDto: {
             /** @description The delivery window every delivery day uses, Riyadh time. Left out: unchanged; null: VALIDATION_FAILED. */
@@ -6634,6 +6660,8 @@ export interface components {
             complaintWindowHours?: number;
             /** @description The whole list of closed days, at most 366; replaces the saved list. A date twice: VALIDATION_FAILED `isNotRepeated` on `closedDays.<i>.date`. Left out: unchanged; null: VALIDATION_FAILED. */
             closedDays?: components["schemas"]["ClosedDayDto"][];
+            /** @description The support WhatsApp and phone numbers the apps show; both replace the saved ones. A number that is not a Saudi mobile: VALIDATION_FAILED `isSaudiMobileNumber` on `support.whatsapp` or `support.phone`. Left out: unchanged; null: VALIDATION_FAILED. */
+            support?: components["schemas"]["SupportContactsDto"];
         };
         SetOrderingPauseDto: {
             /**
@@ -6736,18 +6764,6 @@ export interface components {
              */
             cancellation?: boolean;
         };
-        SupportContactsResponseDto: {
-            /**
-             * @description The WhatsApp number, E.164; null when not offered.
-             * @example +966500000004
-             */
-            whatsapp: string | null;
-            /**
-             * @description The phone number to call; null when not offered.
-             * @example +966112345678
-             */
-            phone: string | null;
-        };
         ClientSettingsResponseDto: {
             /** @description The delivery window, Riyadh time. */
             deliveryWindow: components["schemas"]["TimeWindowDto"];
@@ -6822,14 +6838,14 @@ export interface components {
         };
         NotificationDataDto: {
             /**
-             * @description Allowlisted route key; open the authenticated order detail.
+             * @description Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch. Show an unknown route as a plain message.
              * @example order
              * @enum {string}
              */
-            route: "order";
+            route: "order" | "charity";
             /**
              * Format: uuid
-             * @description Order id; the order endpoint still enforces ownership.
+             * @description Order id for `order`, charity sacrifice id for `charity`; never empty. The target endpoint still enforces ownership.
              * @example bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb
              */
             id: string;

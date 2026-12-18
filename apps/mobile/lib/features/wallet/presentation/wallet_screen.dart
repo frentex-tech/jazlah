@@ -118,7 +118,9 @@ class _BalanceCard extends StatelessWidget {
             children: [
               const Icon(JIcons.wallet, size: 20, color: JColors.goldLight),
               const SizedBox(width: JSpace.s8),
-              Text(l10n.walletBalance, style: JText.bodyM.copyWith(color: JColors.goldLight)),
+              Flexible(
+                child: Text(l10n.walletBalance, style: JText.bodyM.copyWith(color: JColors.goldLight)),
+              ),
             ],
           ),
           const SizedBox(height: JSpace.s8),

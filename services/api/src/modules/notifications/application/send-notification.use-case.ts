@@ -42,10 +42,7 @@ export class SendNotificationUseCase {
             destinations: [attempt.destination],
             title: attempt.title,
             body: attempt.body,
-            data: {
-              route: 'order',
-              id: attempt.orderId,
-            },
+            data: attempt.target,
           },
           signal,
         );
