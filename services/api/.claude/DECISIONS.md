@@ -532,7 +532,7 @@ Built by the coordinating session on the project owner's word of 2026-11-29 (Ker
 - **Filling a batch** opens the next from `charity_settings` (`autoOpenNext`, animal, shares, price) when no other is open; admins may open more by hand.
 - **Loyalty bonus**: a paid contribution earns `charityContributionPoints` (default 20) once (`bonus:charity_contribution:<contributionId>`) through loyalty's exported `AwardBonusPointsUseCase`, in the payment's transaction, only while `loyalty` is on.
 - **Executing (PR B).** Only a `full` batch, under its row lock; a second call is CHARITY_SACRIFICE_NOT_FULL. Proof is 1 to 10 ready `charity.proof` uploads in the admin's order, kept in `charity_sacrifice_proofs` with the public URL of the moment (shortcut: a CDN origin change needs a backfill, rebuilding from `media_id`). `slaughteredAt`, `distributionArea` (both languages or neither, a check constraint) and `familiesServed` are optional: the dashboard built before them sends only the proof. Each paid contributor gets one outbox fact `charity_executed` keyed `charity-executed:<sacrifice>:<user>` in the same transaction, so a rollback notifies no one.
-- **Not built yet**: the public stats (PR C).
+- **Public stats (PR C).** `GET /v1/public/charity/stats` is the admin report's figures for the current Riyadh month so far, from the month's first midnight in Riyadh: shares of contributions paid in it, batches executed in it and the sum of their recorded `familiesServed` (a batch without the figure adds 0). Read on each request, no cache: two aggregates on indexed columns.
 
 ### HTTP, API documentation and security
 

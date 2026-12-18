@@ -3731,6 +3731,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/public/charity/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sahm Al-Khair this month
+         * @description Customer app, «سهم الخير» banner: the current Riyadh month so far: shares paid, batches executed and the families they served. Refused with FEATURE_DISABLED while the `charity` flag is off.
+         */
+        get: operations["publicGetCharityStats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/public/charity/sacrifices": {
         parameters: {
             query?: never;
@@ -10074,6 +10094,28 @@ export interface components {
              * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
              */
             vetStampMediaId?: string;
+        };
+        CharityStatsResponseDto: {
+            /**
+             * @description The month, Riyadh calendar `yyyy-MM`: the current one, so far.
+             * @example 2026-12
+             */
+            month: string;
+            /**
+             * @description Shares paid this month.
+             * @example 91
+             */
+            sharesCount: number;
+            /**
+             * @description Batches executed this month.
+             * @example 12
+             */
+            sacrificesExecuted: number;
+            /**
+             * @description Families the batches executed this month served, as recorded at execution (a batch without the figure adds 0).
+             * @example 140
+             */
+            familiesServed: number;
         };
         /**
          * @description The animal.
@@ -28487,6 +28529,62 @@ export interface operations {
             };
             /** @description Error. code: MEDIA_UPLOAD_REJECTED. */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    publicGetCharityStats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description This month’s figures. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CharityStatsResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

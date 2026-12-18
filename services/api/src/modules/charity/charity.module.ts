@@ -21,6 +21,7 @@ import { ExpireCharityHoldsUseCase } from './application/expire-charity-holds.us
 import { GetCharityReportUseCase } from './application/get-charity-report.use-case';
 import { GetCharitySacrificeUseCase } from './application/get-charity-sacrifice.use-case';
 import { GetCharitySettingsUseCase } from './application/get-charity-settings.use-case';
+import { GetCharityStatsUseCase } from './application/get-charity-stats.use-case';
 import { GetMyCharityContributionUseCase } from './application/get-my-charity-contribution.use-case';
 import { ListCharitySacrificesUseCase } from './application/list-charity-sacrifices.use-case';
 import { ListMyCharityContributionsUseCase } from './application/list-my-charity-contributions.use-case';
@@ -72,6 +73,7 @@ import { PrismaCharitySettingsRepository } from './infrastructure/prisma-charity
     GetCharityReportUseCase,
     GetCharitySacrificeUseCase,
     GetCharitySettingsUseCase,
+    GetCharityStatsUseCase,
     GetMyCharityContributionUseCase,
     ListCharitySacrificesUseCase,
     ListMyCharityContributionsUseCase,
