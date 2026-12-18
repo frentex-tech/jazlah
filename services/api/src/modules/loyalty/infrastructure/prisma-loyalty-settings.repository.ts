@@ -17,15 +17,16 @@ export class PrismaLoyaltySettingsRepository implements LoyaltySettingsRepositor
     return row === null ? DEFAULT_LOYALTY_SETTINGS : toSettings(row);
   }
 
-  async save(settings: LoyaltySettings): Promise<LoyaltySettings> {
+  async save(settings: LoyaltySettings): Promise<string> {
     const row = await this.query(() =>
       this.db.client.loyaltySettings.upsert({
         where: { singleton: true },
         create: { ...settings },
         update: { ...settings },
+        select: { id: true },
       }),
     );
-    return toSettings(row);
+    return row.id;
   }
 
   private async query<T>(work: () => Promise<T>): Promise<T> {

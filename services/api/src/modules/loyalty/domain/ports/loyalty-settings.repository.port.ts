@@ -7,5 +7,6 @@ export interface LoyaltySettingsRepository {
   /** The saved rules; the defaults while none are saved. */
   get(): Promise<LoyaltySettings>;
 
-  save(settings: LoyaltySettings): Promise<LoyaltySettings>;
+  /** Saves the rules; the id of the settings row (what the audit log names). */
+  save(settings: LoyaltySettings): Promise<string>;
 }

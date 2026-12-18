@@ -23,18 +23,18 @@ export class UpdateLoyaltySettingsUseCase {
   execute(actorId: string, next: LoyaltySettings): Promise<LoyaltySettings> {
     return this.transactions.run(async () => {
       const before = await this.settings.get();
-      const saved = await this.settings.save(next);
+      const id = await this.settings.save(next);
       await this.audit.write({
         actorId,
         action: LOYALTY_AUDIT_ACTIONS.settingsUpdated,
         entity: 'loyalty_settings',
-        entityId: 'singleton',
+        entityId: id,
         metadata: {
           ...prefixed('before', before),
-          ...prefixed('after', saved),
+          ...prefixed('after', next),
         },
       });
-      return saved;
+      return next;
     });
   }
 }

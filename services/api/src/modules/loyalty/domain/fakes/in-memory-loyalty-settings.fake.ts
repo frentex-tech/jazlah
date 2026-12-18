@@ -10,8 +10,10 @@ export class InMemoryLoyaltySettings implements LoyaltySettingsRepository {
     return Promise.resolve(this.settings);
   }
 
-  save(settings: LoyaltySettings): Promise<LoyaltySettings> {
+  readonly id = '00000000-0000-4000-8000-00000000105e';
+
+  save(settings: LoyaltySettings): Promise<string> {
     this.settings = settings;
-    return Promise.resolve(settings);
+    return Promise.resolve(this.id);
   }
 }

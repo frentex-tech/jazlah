@@ -165,6 +165,11 @@ describe('Loyalty (e2e)', () => {
       .send(rules)
       .expect(200);
     expect(saved.body).toEqual(rules);
+    expect(
+      await prisma.auditLog.count({
+        where: { actorId: admin.userId, action: 'loyalty.settings.updated' },
+      }),
+    ).toBe(1);
     const read = await http()
       .get('/v1/admin/loyalty/settings')
       .set('Authorization', as(admin))

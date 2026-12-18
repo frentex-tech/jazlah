@@ -19,6 +19,8 @@ describe('UpdateLoyaltySettingsUseCase', () => {
       {
         actorId: 'admin-1',
         action: 'loyalty.settings.updated',
+        entity: 'loyalty_settings',
+        entityId: settings.id,
         metadata: { 'before.pointsPerRiyal': 1, 'after.pointsPerRiyal': 2 },
       },
     ]);
