@@ -80,6 +80,8 @@ abstract final class Routes {
   static const charityIntention = '/charity/intention';
   static const charityDone = '/charity/done';
   static const myCharity = '/account/charity';
+  static String myCharitySacrifice(String sacrificeId) =>
+      '$myCharity?sacrifice=${Uri.encodeQueryComponent(sacrificeId)}';
   static const account = '/account';
   static const editProfile = '/account/edit';
   static const settings = '/account/settings';
@@ -202,7 +204,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         redirect: (_, state) => state.extra is Contribution ? null : Routes.myCharity,
         builder: (_, state) => CharityDoneScreen(contribution: state.extra! as Contribution),
       ),
-      GoRoute(path: Routes.myCharity, builder: (_, _) => const MyCharityScreen()),
+      GoRoute(
+        path: Routes.myCharity,
+        builder: (_, state) => MyCharityScreen(sacrificeId: state.uri.queryParameters['sacrifice']),
+      ),
       GoRoute(
         path: '/orders/:id',
         builder: (_, state) => OrderDetailScreen(id: state.pathParameters['id']!),
