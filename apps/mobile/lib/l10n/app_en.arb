@@ -894,5 +894,9 @@
   "charityDistributedIn": "Distributed in {area}",
   "@charityDistributedIn": {"placeholders": {"area": {"type": "String"}}},
   "charityFamiliesServed": "{count, plural, =1{One family received it} other{{count} families received it}}",
-  "@charityFamiliesServed": {"placeholders": {"count": {"type": "int"}}}
+  "@charityFamiliesServed": {"placeholders": {"count": {"type": "int"}}},
+  "charityMonthTitle": "Your impact this month",
+  "charityMonthSacrifices": "Sacrifices",
+  "charityMonthFamilies": "Families",
+  "charityMonthShares": "Shares"
 }

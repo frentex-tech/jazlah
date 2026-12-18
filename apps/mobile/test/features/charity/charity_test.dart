@@ -134,9 +134,28 @@ void main() {
     expect(find.text('حاشي صدقة · الدفعة 124'), findsOneWidget);
     expect(find.text('5 من 7 أسهم'), findsOneWidget);
     expect(find.text('باقي سهمان'), findsOneWidget);
+    expect(find.text('أثركم هذا الشهر'), findsOneWidget);
+    for (final (n, label) in [('12', 'ذبيحة'), ('140', 'أسرة'), ('91', 'سهم')]) {
+      expect(find.text(n), findsOneWidget);
+      expect(find.text(label), findsOneWidget);
+    }
     await t.tap(find.text('ساهم بسهم · 1,200.00 ر.س'));
     await t.pumpAndSettle();
     expect(find.text('route:/charity/choose'), findsOneWidget);
+  });
+
+  testWidgets('home: the month figures hide when they cannot be read', (t) async {
+    await t.pumpScreen(
+      const CharityScreen(),
+      overrides: [
+        ...overrides(),
+        charityStatsProvider.overrideWith((_) => throw const ApiError(code: 'NETWORK')),
+      ],
+      flags: _on,
+    );
+    await t.pumpAndSettle();
+    expect(find.text('حاشي صدقة · الدفعة 124'), findsOneWidget);
+    expect(find.text('أثركم هذا الشهر'), findsNothing);
   });
 
   testWidgets('home: no open batch', (t) async {
@@ -485,6 +504,19 @@ void main() {
       expect(s.familiesServed, 14);
       expect(s.maxSharesPerContribution, 7);
       expect(s.shareCap, 3, reason: 'under the cap of 7, what is left');
+    });
+
+    test("this month's figures (#553)", () async {
+      final http = FakeHttp(
+        (r) => r.path == '/v1/public/charity/stats'
+            ? {'month': '2026-12', 'sharesCount': 1240, 'sacrificesExecuted': 86, 'familiesServed': 930}
+            : notImplemented('test'),
+      );
+      expect(await ApiCharityRepository(client(http)).stats(), (
+        shares: 1240,
+        sacrificesExecuted: 86,
+        familiesServed: 930,
+      ));
     });
 
     test('open batches, contributing with its key, and the contributions', () async {

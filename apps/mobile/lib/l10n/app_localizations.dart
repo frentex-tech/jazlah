@@ -5215,6 +5215,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{count, plural, =1{استفادت أسرة واحدة} =2{استفادت أسرتان} few{استفادت {count} أسر} other{استفادت {count} أسرة}}'**
   String charityFamiliesServed(int count);
+
+  /// No description provided for @charityMonthTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أثركم هذا الشهر'**
+  String get charityMonthTitle;
+
+  /// No description provided for @charityMonthSacrifices.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذبيحة'**
+  String get charityMonthSacrifices;
+
+  /// No description provided for @charityMonthFamilies.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسرة'**
+  String get charityMonthFamilies;
+
+  /// No description provided for @charityMonthShares.
+  ///
+  /// In ar, this message translates to:
+  /// **'سهم'**
+  String get charityMonthShares;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

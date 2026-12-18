@@ -54,6 +54,9 @@ class CharityProof {
   final String url;
 }
 
+/// «أثركم هذا الشهر»: the current Riyadh month so far.
+typedef CharityStats = ({int shares, int sacrificesExecuted, int familiesServed});
+
 /// One animal split into shares: «حاشي صدقة · الدفعة 124».
 @immutable
 class CharitySacrifice {

@@ -2917,4 +2917,16 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get charityMonthTitle => 'أثركم هذا الشهر';
+
+  @override
+  String get charityMonthSacrifices => 'ذبيحة';
+
+  @override
+  String get charityMonthFamilies => 'أسرة';
+
+  @override
+  String get charityMonthShares => 'سهم';
 }
