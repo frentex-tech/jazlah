@@ -30,7 +30,7 @@ ENV HUSKY=0
 WORKDIR /app
 
 FROM base AS build
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY .husky/install.mjs .husky/install.mjs
 RUN pnpm install --frozen-lockfile
 COPY . .
@@ -43,7 +43,7 @@ RUN found=$(find dist dist-seed \( -name 'testing.*' -o -name 'fake.provider.*' 
   && if [ -n "$found" ]; then echo "Test-only files in the build:"; echo "$found"; exit 1; fi
 
 FROM base AS prod-deps
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY .husky/install.mjs .husky/install.mjs
 RUN pnpm install --frozen-lockfile --prod
 
