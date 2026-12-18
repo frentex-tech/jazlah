@@ -3,7 +3,8 @@ import { Logo, ListIcon, XIcon } from '@/shared/icons';
 import { url, type Locale, type PagePath } from '@/site';
 import { common } from '@/content/common';
 
-import {AccountMenu} from "@/features/customer/session";
+import { AccountMenu } from "@/features/customer/session";
+import { CartBadgeLink } from "@/features/cart/useCart";
 const SECTIONS = ['about', 'livestock', 'how', 'cutting', 'occasions'] as const;
 
 // The navigation remains usable before the account menu hydrates.
@@ -41,6 +42,7 @@ export function Header({ lang, path }: { lang: Locale; path: PagePath }) {
           </ul>
         </nav>
         <div className="ms-auto flex items-center gap-s12">
+          <CartBadgeLink lang={lang} />
           {switcher}<AccountMenu lang={lang}/>
           <details className="group relative lg:hidden">
             <summary className="flex h-touch w-touch cursor-pointer list-none items-center justify-center rounded-sm border border-gold/40">
