@@ -1,6 +1,7 @@
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { Money } from '@common/money/money';
+import { FixedClock } from '@common/time/fixed-clock.fake';
 import { InMemoryAuditLog } from '@infra/audit/in-memory-audit-log.fake';
 import type { IdempotencyRunner } from '@infra/database/idempotency-runner';
 import {
@@ -12,6 +13,7 @@ import type { PaymentAttempt } from '@modules/payments';
 import type { WalletMovement } from '@modules/wallet';
 import { InMemoryRefundRepository } from '../domain/fakes/in-memory-refund.repository.fake';
 import { CancelOrderUseCase } from './cancel-order.use-case';
+import { ListOrderRefundsUseCase } from './list-order-refunds.use-case';
 import { QuoteOrderCancellationUseCase } from './quote-order-cancellation.use-case';
 import { ReadRefundableUseCase } from './read-refundable.use-case';
 import { RefundOrderUseCase } from './refund-order.use-case';
@@ -159,7 +161,10 @@ export function refundsTestKit(
       transition,
       readRefundable,
       refundOrder,
-      refunds,
+      new ListOrderRefundsUseCase(
+        refunds,
+        new FixedClock(new Date('2026-12-20T09:00:00Z')),
+      ),
     ),
     quote: new QuoteOrderCancellationUseCase(findOrder, readRefundable),
     send: new SendCardRefundsUseCase(
@@ -168,6 +173,8 @@ export function refundsTestKit(
       providers,
       transactions,
       outboxWriter,
+      idempotency,
+      audit,
     ),
   };
 }

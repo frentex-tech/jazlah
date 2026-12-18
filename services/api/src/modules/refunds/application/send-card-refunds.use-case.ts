@@ -1,10 +1,13 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
+import { AuditLogWriter } from '@infra/audit/audit-log-writer';
+import { IdempotencyRunner } from '@infra/database/idempotency-runner';
 import { OutboxWriter } from '@infra/database/outbox-writer';
 import { TransactionRunner } from '@infra/database/transaction-runner';
 import { PaymentProviderService } from '@integrations/payments';
 import { PAYMENT_REPOSITORY, type PaymentRepository } from '@modules/payments';
+import { REFUND_AUDIT } from '../domain/refund-audit-actions.constants';
 import type { RefundRecord } from '../domain/refund-record.type';
 import {
   REFUND_REPOSITORY,
@@ -16,11 +19,12 @@ import {
  * up to `limit` (the card-refunds job, every minute). Safe to repeat: the provider
  * refunds a payment only while less than the amount was refunded on it (one card refund
  * per payment), and a refund moves to succeeded once, with one `refund_completed`
- * notification. One that fails stays pending for the next pass; the pass goes on with
- * the others and then fails with every error, so the job shows them.
+ * notification. One that fails stays pending for the next pass and is audited once
+ * (`refunds.card_refund.refused`, with the error code); admins see it `overdue` in the
+ * order's refunds after a day. The pass goes on with the others and then fails with
+ * every error, so the job shows them.
  *
- * shortcut: nothing marks a refund `failed` yet: one the provider keeps refusing stays
- * pending and fails the job each pass; add an admin action when operations need one.
+ * shortcut: nothing marks a refund `failed` yet; add an admin action when operations need one.
  * shortcut: the payment stays `captured` and the payment ledger gets no refund entry (it
  * holds one full refund per payment); `order_refunds` is the record until finance does.
  */
@@ -39,6 +43,10 @@ export class SendCardRefundsUseCase {
     @Inject(TransactionRunner)
     private readonly transactions: Pick<TransactionRunner, 'run'>,
     @Inject(OutboxWriter) private readonly outbox: Pick<OutboxWriter, 'write'>,
+    @Inject(IdempotencyRunner)
+    private readonly idempotency: Pick<IdempotencyRunner, 'runOnce'>,
+    @Inject(AuditLogWriter)
+    private readonly audit: Pick<AuditLogWriter, 'write'>,
   ) {}
 
   async execute(limit: number, signal?: AbortSignal): Promise<number> {
@@ -50,12 +58,36 @@ export class SendCardRefundsUseCase {
         await this.send(refund);
       } catch (error) {
         failures.push(error);
+        await this.recordRefusal(refund, error).catch((auditError: unknown) =>
+          failures.push(auditError),
+        );
       }
     }
     if (failures.length > 0) {
       throw new AggregateError(failures, 'Card refunds not sent');
     }
     return pending.length;
+  }
+
+  private recordRefusal(
+    refund: RefundRecord,
+    error: unknown,
+  ): Promise<boolean> {
+    return this.transactions.run(() =>
+      this.idempotency.runOnce('card-refund-refused', refund.id, async () => {
+        await this.audit.write({
+          actorId: null,
+          ...REFUND_AUDIT.cardRefundRefused,
+          entityId: refund.orderId,
+          metadata: {
+            refundId: refund.id,
+            amountHalalas: refund.amount.halalas,
+            code: error instanceof AppError ? error.code : 'UNKNOWN',
+          },
+        });
+        return true;
+      }),
+    );
   }
 
   private async send(refund: RefundRecord): Promise<void> {

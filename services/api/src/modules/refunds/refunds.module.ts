@@ -1,4 +1,6 @@
 import { Global, Module } from '@nestjs/common';
+import { CLOCK } from '@common/time/clock.port';
+import { SystemClock } from '@common/time/system-clock';
 import { AuditModule } from '@infra/audit/audit.module';
 import { provideWorkers } from '@infra/queue/provide-workers';
 import { QueueRegistrationModule } from '@infra/queue/queue-registration.module';
@@ -9,6 +11,7 @@ import { SettingsModule } from '@modules/settings';
 import { AdminRefundsController } from './api/controllers/admin.controller';
 import { CustomerRefundsController } from './api/controllers/customer.controller';
 import { CancelOrderUseCase } from './application/cancel-order.use-case';
+import { ListOrderRefundsUseCase } from './application/list-order-refunds.use-case';
 import { QuoteOrderCancellationUseCase } from './application/quote-order-cancellation.use-case';
 import { ReadRefundableUseCase } from './application/read-refundable.use-case';
 import { RefundOrderUseCase } from './application/refund-order.use-case';
@@ -41,6 +44,7 @@ import { RefundsOrderCancellations } from './infrastructure/refunds-order-cancel
     { provide: REFUND_REPOSITORY, useExisting: PrismaRefundRepository },
     ReadRefundableUseCase,
     RefundOrderUseCase,
+    ListOrderRefundsUseCase,
     CancelOrderUseCase,
     QuoteOrderCancellationUseCase,
     SendCardRefundsUseCase,
@@ -48,6 +52,7 @@ import { RefundsOrderCancellations } from './infrastructure/refunds-order-cancel
     ...provideWorkers(CardRefundsProcessor, CardRefundsScheduler),
     RefundsOrderCancellations,
     { provide: ORDER_CANCELLATIONS, useExisting: RefundsOrderCancellations },
+    { provide: CLOCK, useClass: SystemClock },
   ],
   exports: [ORDER_CANCELLATIONS, RefundOrderUseCase, SumRefundsUseCase],
 })

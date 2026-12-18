@@ -4,12 +4,12 @@ import {
   type Order,
   type OrderResponseDto,
 } from '@modules/orders';
-import type { RefundRecord } from '../domain/refund-record.type';
+import type { RefundView } from '../domain/refund-view.type';
 
 /** The order after cancelling it, with its refunds. */
 export function toCancelledOrderResponse(
   order: Order,
-  refunds: readonly RefundRecord[],
+  refunds: readonly RefundView[],
   audience: 'customer' | 'admin',
 ): OrderResponseDto {
   return {

@@ -6,17 +6,14 @@ import {
   type OrderRefund,
 } from '@modules/orders';
 import { FeatureFlagsService } from '@modules/settings';
-import {
-  REFUND_REPOSITORY,
-  type RefundRepository,
-} from '../domain/ports/refund.repository.port';
+import { ListOrderRefundsUseCase } from '../application/list-order-refunds.use-case';
 
 /** The orders module's `OrderCancellations` on this module's refunds and the `cancellation` flag. */
 @Injectable()
 export class RefundsOrderCancellations implements OrderCancellations {
   constructor(
-    @Inject(REFUND_REPOSITORY)
-    private readonly refunds: Pick<RefundRepository, 'listOf'>,
+    @Inject(ListOrderRefundsUseCase)
+    private readonly refunds: Pick<ListOrderRefundsUseCase, 'execute'>,
     private readonly flags: FeatureFlagsService,
   ) {}
 
@@ -28,6 +25,6 @@ export class RefundsOrderCancellations implements OrderCancellations {
   }
 
   refundsOf(orderId: string): Promise<OrderRefund[]> {
-    return this.refunds.listOf(orderId);
+    return this.refunds.execute(orderId);
   }
 }

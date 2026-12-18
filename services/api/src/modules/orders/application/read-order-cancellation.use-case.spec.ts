@@ -11,6 +11,7 @@ it('reads canCancel and the refunds of the order through the port', async () => 
     status: 'succeeded',
     reason: 'changed_mind',
     createdAt: new Date('2026-12-20T09:00:00Z'),
+    overdue: false,
   };
   const useCase = new ReadOrderCancellationUseCase({
     canCancel: (order) => Promise.resolve(order.status === 'confirmed'),

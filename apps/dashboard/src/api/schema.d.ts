@@ -6080,6 +6080,11 @@ export interface components {
              * @example 2026-11-22T11:00:00.000Z
              */
             createdAt: string;
+            /**
+             * @description Admin dashboard: true for a card refund still `pending` more than 24 hours after it was made (the provider keeps refusing it); show it for follow-up.
+             * @example false
+             */
+            overdue: boolean;
         };
         OrderHistoryEntryResponseDto: {
             /**

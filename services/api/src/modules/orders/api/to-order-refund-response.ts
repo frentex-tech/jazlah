@@ -11,5 +11,6 @@ export function toOrderRefundResponse(
     status: refund.status,
     reason: refund.reason,
     createdAt: refund.createdAt,
+    overdue: refund.overdue,
   };
 }

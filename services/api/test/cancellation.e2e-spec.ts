@@ -263,6 +263,31 @@ describe('Cancellation (e2e)', () => {
     await adminCancel({}).expect(409);
   });
 
+  it('shows admins a card refund still pending after a day as overdue', async () => {
+    const { orderId } = await paidOrder('cancel-card-overdue');
+    const res = await catalog.http
+      .post(`/v1/admin/orders/${orderId}/cancel`)
+      .set('Authorization', bearer(admin))
+      .send({ reason: 'طلب العميل بالهاتف', refundTo: 'card' })
+      .expect(200);
+    expect(res.body).toMatchObject({
+      refunds: [{ destination: 'original', status: 'pending', overdue: false }],
+    });
+    await prisma.orderRefund.updateMany({
+      where: { orderId },
+      data: { createdAt: new Date(Date.now() - 25 * 60 * 60 * 1_000) },
+    });
+
+    const detail = await catalog.http
+      .get(`/v1/admin/orders/${orderId}`)
+      .set('Authorization', bearer(admin))
+      .expect(200);
+
+    expect(detail.body).toMatchObject({
+      refunds: [{ destination: 'original', status: 'pending', overdue: true }],
+    });
+  });
+
   it('answers FEATURE_DISABLED while the flag is off', async () => {
     const { customer, orderId } = await paidOrder('cancel-flag-off');
     await setFlag('cancellation', false);

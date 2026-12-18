@@ -6,7 +6,21 @@ import {
   testPayment,
 } from './refunds-test-kit.fake';
 
-async function setUp() {
+/** Replays the first result of a key, as `IdempotencyRunner` does. */
+function replaying() {
+  const outcomes = new Map<string, unknown>();
+  return {
+    runOnce: async <T>(op: string, key: string, work: () => Promise<T>) => {
+      const id = `${op}:${key}`;
+      if (outcomes.has(id)) return outcomes.get(id) as T;
+      const result = await work();
+      outcomes.set(id, result);
+      return result;
+    },
+  };
+}
+
+async function setUp(idempotency?: ReturnType<typeof replaying>) {
   const provider = new FakePaymentProvider();
   await provider.createIntent({
     paymentId: 'payment-1',
@@ -17,7 +31,7 @@ async function setUp() {
   });
   provider.resolve('payment-1', 'captured');
   provider.calls.length = 0;
-  const kit = refundsTestKit(provider);
+  const kit = refundsTestKit(provider, idempotency);
   kit.orders.set('order-1', testOrder());
   kit.payments.set('payment-1', testPayment());
   await kit.refundOrder.execute({
@@ -52,11 +66,22 @@ describe('SendCardRefundsUseCase', () => {
     ]);
   });
 
-  it('keeps a refund the provider fails pending for the next pass, and fails the pass', async () => {
-    const { kit, provider } = await setUp();
+  it('keeps a refund the provider fails pending for the next pass, audits it once, and fails the pass', async () => {
+    const { kit, provider } = await setUp(replaying());
     provider.failRefund = true;
     await expect(kit.send.execute(50)).rejects.toBeInstanceOf(AggregateError);
+    await expect(kit.send.execute(50)).rejects.toBeInstanceOf(AggregateError);
     expect(kit.refunds.rows[0]?.status).toBe('pending');
+    expect(kit.audit.rows).toEqual([
+      expect.objectContaining({
+        actorId: null,
+        action: 'refunds.card_refund.refused',
+        entityId: 'order-1',
+        metadata: expect.objectContaining({
+          refundId: kit.refunds.rows[0]?.id,
+        }) as unknown,
+      }),
+    ]);
     expect(kit.outbox).toEqual([]);
     provider.failRefund = false;
     expect(await kit.send.execute(50)).toBe(1);

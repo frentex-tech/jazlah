@@ -11,12 +11,9 @@ import {
   type Order,
 } from '@modules/orders';
 import type { CancelOrderRequest } from '../domain/cancel-order-request.type';
-import type { RefundRecord } from '../domain/refund-record.type';
+import type { RefundView } from '../domain/refund-view.type';
 import { splitRefund } from '../domain/split-refund';
-import {
-  REFUND_REPOSITORY,
-  type RefundRepository,
-} from '../domain/ports/refund.repository.port';
+import { ListOrderRefundsUseCase } from './list-order-refunds.use-case';
 import { ReadRefundableUseCase } from './read-refundable.use-case';
 import { RefundOrderUseCase } from './refund-order.use-case';
 
@@ -46,13 +43,13 @@ export class CancelOrderUseCase {
     private readonly readRefundable: Pick<ReadRefundableUseCase, 'execute'>,
     @Inject(RefundOrderUseCase)
     private readonly refundOrder: Pick<RefundOrderUseCase, 'execute'>,
-    @Inject(REFUND_REPOSITORY)
-    private readonly refunds: Pick<RefundRepository, 'listOf'>,
+    @Inject(ListOrderRefundsUseCase)
+    private readonly refunds: Pick<ListOrderRefundsUseCase, 'execute'>,
   ) {}
 
   async execute(
     request: CancelOrderRequest,
-  ): Promise<{ order: Order; refunds: RefundRecord[] }> {
+  ): Promise<{ order: Order; refunds: RefundView[] }> {
     const { actor, idempotencyKey } = request;
     const bodyHash = hashRequestBody({
       note: request.note,
@@ -76,7 +73,7 @@ export class CancelOrderUseCase {
       }
       return this.lockOrder.execute(request.orderId);
     });
-    return { order, refunds: await this.refunds.listOf(order.id) };
+    return { order, refunds: await this.refunds.execute(order.id) };
   }
 
   private async cancel(request: CancelOrderRequest): Promise<void> {
