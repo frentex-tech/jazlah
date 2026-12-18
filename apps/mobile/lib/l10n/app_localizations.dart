@@ -5143,6 +5143,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عرض المزيد'**
   String get pointsMore;
+
+  /// No description provided for @charityCamelSeventh.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبع حاشي'**
+  String get charityCamelSeventh;
+
+  /// No description provided for @charityCalfSeventh.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبع عجل'**
+  String get charityCalfSeventh;
+
+  /// No description provided for @charityWholeSheep.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذبيحة غنم كاملة'**
+  String get charityWholeSheep;
+
+  /// No description provided for @charityPointsToEarn.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقاط تكسبها'**
+  String get charityPointsToEarn;
+
+  /// No description provided for @charityEarned.
+  ///
+  /// In ar, this message translates to:
+  /// **'كسبت {count} نقطة'**
+  String charityEarned(int count);
+
+  /// No description provided for @pointsCharity.
+  ///
+  /// In ar, this message translates to:
+  /// **'ساهم في سهم الخير'**
+  String get pointsCharity;
+
+  /// No description provided for @pointsCharityBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لكل سهم'**
+  String get pointsCharityBody;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

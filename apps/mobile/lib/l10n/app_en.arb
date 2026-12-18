@@ -877,5 +877,13 @@
   "pointsHistoryEmpty": "No points activity yet",
   "pointsHistoryEmptyBody": "Points you earn and redeem show here.",
   "pointsFilterEmpty": "Nothing here",
-  "pointsMore": "Show more"
+  "pointsMore": "Show more",
+  "charityCamelSeventh": "A seventh of a camel",
+  "charityCalfSeventh": "A seventh of a calf",
+  "charityWholeSheep": "A whole sheep",
+  "charityPointsToEarn": "Points you earn",
+  "charityEarned": "You earned {count} points",
+  "@charityEarned": {"placeholders": {"count": {"type": "int"}}},
+  "pointsCharity": "Give to Sahm Al-Khair",
+  "pointsCharityBody": "Per share"
 }
