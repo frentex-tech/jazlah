@@ -85,6 +85,9 @@ rating(r'rating'),
 @JsonValue(r'referral')
 referral(r'referral'),
     /// The action.
+@JsonValue(r'charity_contribution')
+charityContribution(r'charity_contribution'),
+    /// The action.
 @JsonValue(r'unknown_default_open_api')
 unknownDefaultOpenApi(r'unknown_default_open_api');
 

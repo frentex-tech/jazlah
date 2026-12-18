@@ -18,6 +18,7 @@ CharitySacrificeResponseDto _$CharitySacrificeResponseDtoFromJson(
       'status',
       'totalShares',
       'remainingShares',
+      'maxSharesPerContribution',
       'priceHalalasPerShare',
       'executedAt',
       'proof',
@@ -46,6 +47,10 @@ CharitySacrificeResponseDto _$CharitySacrificeResponseDtoFromJson(
     totalShares: $checkedConvert('totalShares', (v) => (v as num).toInt()),
     remainingShares: $checkedConvert(
       'remainingShares',
+      (v) => (v as num).toInt(),
+    ),
+    maxSharesPerContribution: $checkedConvert(
+      'maxSharesPerContribution',
       (v) => (v as num).toInt(),
     ),
     priceHalalasPerShare: $checkedConvert(
@@ -78,6 +83,7 @@ Map<String, dynamic> _$CharitySacrificeResponseDtoToJson(
   'status': _$CharitySacrificeStatusEnumMap[instance.status]!,
   'totalShares': instance.totalShares,
   'remainingShares': instance.remainingShares,
+  'maxSharesPerContribution': instance.maxSharesPerContribution,
   'priceHalalasPerShare': instance.priceHalalasPerShare,
   'executedAt': instance.executedAt?.toIso8601String(),
   'proof': instance.proof.map((e) => e.toJson()).toList(),

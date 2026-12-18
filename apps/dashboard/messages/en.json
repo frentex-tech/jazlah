@@ -1355,7 +1355,8 @@
       "label": "Settings pages",
       "operations": "Operations",
       "coverage": "Coverage zones",
-      "features": "Features"
+      "features": "Features",
+      "charity": "Sahm Al-Khair"
     },
     "pause": {
       "section": "Taking orders",
@@ -2440,6 +2441,68 @@
       "notFull": "This batch isn't awaiting slaughter, so its proof can't be uploaded.",
       "notReady": "One of the files didn't finish uploading. Remove it and upload it again.",
       "failed": "Couldn't send the proof. Try again."
+    },
+    "settings": {
+      "title": "Sahm Al-Khair rules",
+      "body": "Apply to the next batch and are recorded in the audit log.",
+      "autoOpenNext": "Open the next batch by itself when the current one fills",
+      "nextAnimal": "Next batch animal",
+      "nextTotalShares": "Next batch shares",
+      "nextPrice": "Next batch share price (SAR)",
+      "maxShares": "Most shares per contribution",
+      "saved": "Sahm Al-Khair rules saved",
+      "breadcrumb": "Settings / Sahm Al-Khair"
+    }
+  },
+  "loyalty": {
+    "breadcrumb": "Loyalty / Settings",
+    "title": "Points and rewards",
+    "kpi": {
+      "label": "Points figures",
+      "outstanding": "Outstanding points",
+      "redeemed": "Points redeemed",
+      "value": "Liability value",
+      "members": "Customers holding points"
+    },
+    "rules": {
+      "title": "Earning rules",
+      "body": "Apply from now on to new orders and are recorded in the audit log. Points added before a change keep their date."
+    },
+    "fields": {
+      "pointsPerRiyal": "Points per riyal",
+      "storyPublishedPoints": "Pickup story points",
+      "ratingPoints": "Rating points",
+      "charityContributionPoints": "Sahm Al-Khair points",
+      "referralPoints": "Referral points",
+      "halalasPerPoint": "Point value at redemption",
+      "expiryDays": "Points validity (days)",
+      "minimumRedeemPoints": "Minimum points to redeem",
+      "maxRedeemPercent": "Redemption cap per order (%)"
+    },
+    "hints": {
+      "pointsPerRiyal": "Added once the order completes; 0 stops earning",
+      "storyPublishedPoints": "Once per order after publishing; 0 turns it off",
+      "ratingPoints": "After delivery; 0 turns it off",
+      "charityContributionPoints": "Per paid contribution; 0 turns it off",
+      "referralPoints": "To the inviter after a friend's first order; 0 turns it off",
+      "halalasPerPoint": "100 points = {value}",
+      "expiryDays": "From the day they're earned",
+      "minimumRedeemPoints": "Points in one order",
+      "maxRedeemPercent": "Of the order total"
+    },
+    "errors": {
+      "required": "Enter a whole number",
+      "range": "From {min} to {max}",
+      "money": "From SAR {min} to {max}"
+    },
+    "save": "Save",
+    "cancel": "Revert",
+    "saved": "Earning rules saved",
+    "failed": "Couldn't save. Try again.",
+    "invalid": "Check the highlighted fields",
+    "error": {
+      "title": "Couldn't load the points settings",
+      "body": "Something went wrong while loading. Try again."
     }
   }
 }

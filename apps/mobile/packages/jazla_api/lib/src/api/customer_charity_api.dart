@@ -22,7 +22,7 @@ class CustomerCharityApi {
   const CustomerCharityApi(this._dio);
 
   /// Buy charity shares
-  /// Customer app, «النيّة والإهداء» → pay. Holds the shares for 15 minutes while the payment runs; a declined or timed-out payment gives them back. The last shares are never sold twice: CHARITY_SHARES_UNAVAILABLE (&#x60;details.remainingShares&#x60;) when fewer remain than asked or the sacrifice is no longer open. A retry with the same &#x60;Idempotency-Key&#x60; answers the first result. Refused with FEATURE_DISABLED while the &#x60;charity&#x60; flag is off. Until CHR-API-1 lands: NOT_IMPLEMENTED.
+  /// Customer app, «النيّة والإهداء» → pay. Holds the shares for 15 minutes while the payment runs; a declined or timed-out payment gives them back. The last shares are never sold twice: CHARITY_SHARES_UNAVAILABLE (&#x60;details.remainingShares&#x60;) when fewer remain than asked or the sacrifice is no longer open. A retry with the same &#x60;Idempotency-Key&#x60; answers the first result. Refused with FEATURE_DISABLED while the &#x60;charity&#x60; flag is off.
   ///
   /// Parameters:
   /// * [idempotencyKey] - A UUID the app makes once per attempt and sends again on a retry of the same attempt: the same key answers the first success again (the body is not compared); a refusal is not kept. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.
@@ -120,7 +120,7 @@ _responseData = rawData == null ? null : deserialize<CharityContributionWithPaym
   }
 
   /// A charity contribution
-  /// Customer app, «تمت المساهمة» (poll after the payment page closes) and the contribution detail. NOT_FOUND for an unknown id or another customer’s. Refused with FEATURE_DISABLED while the &#x60;charity&#x60; flag is off. Until CHR-API-1 lands: NOT_IMPLEMENTED.
+  /// Customer app, «تمت المساهمة» (poll after the payment page closes) and the contribution detail. NOT_FOUND for an unknown id or another customer’s. Refused with FEATURE_DISABLED while the &#x60;charity&#x60; flag is off.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -197,7 +197,7 @@ _responseData = rawData == null ? null : deserialize<CharityContributionResponse
   }
 
   /// My charity contributions
-  /// Customer app, «صدقاتي والتوثيق»: newest first, each with its sacrifice and proof. Refused with FEATURE_DISABLED while the &#x60;charity&#x60; flag is off. Until CHR-API-1 lands: NOT_IMPLEMENTED.
+  /// Customer app, «صدقاتي والتوثيق»: newest first, each with its sacrifice and proof. Refused with FEATURE_DISABLED while the &#x60;charity&#x60; flag is off.
   ///
   /// Parameters:
   /// * [cursor] - The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.

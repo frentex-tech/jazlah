@@ -1,6 +1,7 @@
 import { getLocale, setRequestLocale } from 'next-intl/server';
 import { Shell } from '@/components/shell/shell';
 import { serverFlags } from '@/features/flags/backend';
+import { FeaturesProvider } from '@/features/flags/context';
 import { operationsBackend } from '@/features/operations/backend';
 import { PauseBanner, PauseProvider, PauseSwitch } from '@/features/operations/pause';
 import { adminMe } from '@/features/staff/me';
@@ -27,7 +28,9 @@ export default async function Layout({ children, params }: { children: React.Rea
   return (
     <PauseProvider initial={paused}>
       <Shell panel="admin" userName={await getStaffName('admin')} features={features} me={me} topBarExtra={<PauseSwitch />} banner={<PauseBanner />}>
-        <PermissionGate me={me}>{children}</PermissionGate>
+        <FeaturesProvider value={features}>
+          <PermissionGate me={me}>{children}</PermissionGate>
+        </FeaturesProvider>
       </Shell>
     </PauseProvider>
   );

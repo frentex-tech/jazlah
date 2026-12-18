@@ -430,6 +430,7 @@ void main() {
       'status': status,
       'totalShares': 7,
       'remainingShares': 3,
+      'maxSharesPerContribution': 7,
       'priceHalalasPerShare': 120000,
       'executedAt': status == 'executed' ? '2026-12-12T08:00:00Z' : null,
       'proof': [
