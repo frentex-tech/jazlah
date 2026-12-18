@@ -1,0 +1,19 @@
+import type { Money } from '@common/money/money';
+import type { NewRefund } from '../new-refund.type';
+import type { RefundRecord } from '../refund-record.type';
+
+export const REFUND_REPOSITORY = Symbol('REFUND_REPOSITORY');
+
+/** Orders' refunds (`order_refunds`). Joins the caller's transaction. */
+export interface RefundRepository {
+  create(refund: NewRefund): Promise<RefundRecord>;
+  find(id: string): Promise<RefundRecord | null>;
+  /** An order's refunds, oldest first. */
+  listOf(orderId: string): Promise<RefundRecord[]>;
+  /** Card refunds waiting for the provider, oldest first. */
+  pendingCard(limit: number): Promise<RefundRecord[]>;
+  /** Moves a pending refund to succeeded; false when it was no longer pending. */
+  markSucceeded(id: string): Promise<boolean>;
+  /** The refunds not failed made in [from, to). */
+  sumBetween(from: Date, to: Date): Promise<Money>;
+}

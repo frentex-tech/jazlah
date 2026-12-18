@@ -40,8 +40,8 @@ import { FindOrderCourierUseCase } from '../../application/find-order-courier.us
 import { toOrderResponse } from '../to-order-response';
 import { toOrdersCsv } from '../to-orders-csv';
 import { toOrderSummaryResponse } from '../to-order-summary-response';
-import { notImplemented } from '@common/errors/not-implemented';
-import { AdminCancelOrderDto } from '../dto/admin-cancel-order.dto';
+import { ReadOrderCancellationUseCase } from '../../application/read-order-cancellation.use-case';
+import { toOrderRefundResponse } from '../to-order-refund-response';
 import { ExportOrdersQueryDto } from '../dto/export-orders-query.dto';
 import { OrderBoardQueryDto } from '../dto/order-board-query.dto';
 import { OrderBoardResponseDto } from '../dto/order-board-response.dto';
@@ -63,6 +63,7 @@ export class AdminOrdersController {
     private readonly expirePage: ExpireOrderPageUseCase,
     private readonly expireOrder: ExpireOrderUseCase,
     private readonly moveOrder: TransitionOrderUseCase,
+    private readonly cancellation: ReadOrderCancellationUseCase,
   ) {}
 
   @Get('orders')
@@ -175,12 +176,16 @@ export class AdminOrdersController {
     const { order, payment } = await this.readPayment.execute(
       await this.findOrder.execute(params.id),
     );
-    return toOrderResponse(
-      order,
-      'admin',
-      payment,
-      await this.findCourier.execute(order.id),
-    );
+    const { refunds } = await this.cancellation.execute(order);
+    return {
+      ...toOrderResponse(
+        order,
+        'admin',
+        payment,
+        await this.findCourier.execute(order.id),
+      ),
+      refunds: refunds.map(toOrderRefundResponse),
+    };
   }
 
   @Post('orders/:id/transition')
@@ -223,32 +228,5 @@ export class AdminOrdersController {
         : new Date(body.slaughteredAt),
     );
     return toOrderResponse(order, 'admin');
-  }
-
-  @Post('orders/:id/cancel')
-  @HttpCode(HttpStatus.OK)
-  @ApiTags(API_TAGS.adminOrders.name)
-  @ApiOperation({
-    operationId: 'adminCancelOrder',
-    summary: 'Cancel an order with a refund',
-    description:
-      'Admin dashboard, order «إلغاء واسترداد»: at any stage before delivery, with a full or partial refund to the card or the wallet; frees the day’s capacity before preparing. ORDER_TRANSITION_NOT_ALLOWED for an order already cancelled, delivered or collected; REFUND_EXCEEDS_PAID above what was paid. Audited. Until CAN-API-1 lands: NOT_IMPLEMENTED.',
-  })
-  @ApiOkResponse({ type: OrderResponseDto, description: 'The order after it.' })
-  @ApiErrorResponses(
-    ErrorCode.VALIDATION_FAILED,
-    ErrorCode.NOT_FOUND,
-    ErrorCode.ORDER_TRANSITION_NOT_ALLOWED,
-    ErrorCode.REFUND_EXCEEDS_PAID,
-    ErrorCode.TRANSACTION_CONFLICT,
-    ErrorCode.NOT_IMPLEMENTED,
-    ErrorCode.SERVICE_UNAVAILABLE,
-    ...ADMIN_AUTH_ERRORS,
-  )
-  cancelOrder(
-    @Param() params: IdParamDto,
-    @Body() body: AdminCancelOrderDto,
-  ): Promise<OrderResponseDto> {
-    return notImplemented('CAN-API-1', params, body);
   }
 }

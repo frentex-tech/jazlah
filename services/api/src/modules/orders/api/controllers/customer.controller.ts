@@ -3,17 +3,13 @@ import {
   Controller,
   forwardRef,
   Get,
-  HttpCode,
-  HttpStatus,
   Inject,
   Param,
-  Post,
   Query,
 } from '@nestjs/common';
 import { FreshnessService } from '@modules/freshness';
 import {
   ApiBearerAuth,
-  ApiHeader,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
@@ -36,12 +32,10 @@ import { ListCustomerOrdersQueryDto } from '../dto/list-customer-orders-query.dt
 import { OrderPageResponseDto } from '../dto/order-page-response.dto';
 import { OrderResponseDto } from '../dto/order-response.dto';
 import { FindOrderCourierUseCase } from '../../application/find-order-courier.use-case';
+import { ReadOrderCancellationUseCase } from '../../application/read-order-cancellation.use-case';
+import { toOrderRefundResponse } from '../to-order-refund-response';
 import { toOrderResponse } from '../to-order-response';
 import { toOrderSummaryResponse } from '../to-order-summary-response';
-import { notImplemented } from '@common/errors/not-implemented';
-import { CancelOrderDto } from '../dto/cancel-order.dto';
-import { CancellationQuoteResponseDto } from '../dto/cancellation-quote-response.dto';
-import { IdempotencyKey } from '@common/decorators/idempotency-key.decorator';
 
 /**
  * The customer’s orders (ORD-API-3): the list and the detail, read from what was saved when each was placed.
@@ -54,6 +48,7 @@ export class CustomerOrdersController {
     private readonly findOrder: FindCustomerOrderUseCase,
     private readonly readPayment: ReadOrderPaymentUseCase,
     private readonly findCourier: FindOrderCourierUseCase,
+    private readonly cancellation: ReadOrderCancellationUseCase,
     private readonly expirePage: ExpireOrderPageUseCase,
     @Inject(forwardRef(() => FreshnessService))
     private readonly freshness: FreshnessService,
@@ -118,6 +113,7 @@ export class CustomerOrdersController {
     const { order, payment } = await this.readPayment.execute(
       await this.findOrder.execute(user.userId, params.id),
     );
+    const { canCancel, refunds } = await this.cancellation.execute(order);
     return {
       ...toOrderResponse(
         order,
@@ -126,73 +122,8 @@ export class CustomerOrdersController {
         await this.findCourier.execute(order.id),
       ),
       freshness: await this.freshness.getForOrder(order.id),
+      canCancel,
+      refunds: refunds.map(toOrderRefundResponse),
     };
-  }
-
-  @Get('orders/:id/cancellation-quote')
-  @ApiTags(API_TAGS.customerOrders.name)
-  @ApiOperation({
-    operationId: 'customerGetCancellationQuote',
-    summary: 'What cancelling my order gives back',
-    description:
-      'Customer app, cancel sheet: the amounts and whether the refund can go back to the card, before the customer confirms. CANCEL_NOT_ALLOWED once the store has started preparing. FEATURE_DISABLED while `features.cancellation` is off. Until CAN-API-1 lands: NOT_IMPLEMENTED.',
-  })
-  @ApiOkResponse({
-    type: CancellationQuoteResponseDto,
-    description: 'The quote.',
-  })
-  @ApiErrorResponses(
-    ErrorCode.VALIDATION_FAILED,
-    ErrorCode.NOT_FOUND,
-    ErrorCode.CANCEL_NOT_ALLOWED,
-    ErrorCode.FEATURE_DISABLED,
-    ErrorCode.NOT_IMPLEMENTED,
-    ErrorCode.SERVICE_UNAVAILABLE,
-    ...CUSTOMER_AUTH_ERRORS,
-  )
-  getCancellationQuote(
-    @Param() params: IdParamDto,
-  ): Promise<CancellationQuoteResponseDto> {
-    return notImplemented('CAN-API-1', params);
-  }
-
-  @Post('orders/:id/cancel')
-  @HttpCode(HttpStatus.OK)
-  @ApiTags(API_TAGS.customerOrders.name)
-  @ApiOperation({
-    operationId: 'customerCancelOrder',
-    summary: 'Cancel my order',
-    description:
-      'Customer app, order screen «إلغاء الطلب»: free before the store starts preparing (status `pending_payment`, `new` or `confirmed`), refunded (what was paid minus the cancellation fee, 0 by default; see GET …/cancellation-quote) to the card or the wallet; frees the day’s capacity. CANCEL_NOT_ALLOWED after that: show the customer-service hint. FEATURE_DISABLED while `features.cancellation` is off. Until CAN-API-1 lands: NOT_IMPLEMENTED.',
-  })
-  @ApiHeader({
-    name: 'Idempotency-Key',
-    required: true,
-    description:
-      'A UUID made once per attempt and sent again on a retry of it: the same key with the same body answers the first result and refunds once. A different body gives IDEMPOTENCY_KEY_REUSED. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.',
-    schema: {
-      type: 'string',
-      format: 'uuid',
-      example: '3c1f8e2a-5b7d-4c9e-a1f0-6d2b8c4e7a90',
-    },
-  })
-  @ApiOkResponse({ type: OrderResponseDto, description: 'The order after it.' })
-  @ApiErrorResponses(
-    ErrorCode.VALIDATION_FAILED,
-    ErrorCode.NOT_FOUND,
-    ErrorCode.CANCEL_NOT_ALLOWED,
-    ErrorCode.IDEMPOTENCY_KEY_REUSED,
-    ErrorCode.FEATURE_DISABLED,
-    ErrorCode.TRANSACTION_CONFLICT,
-    ErrorCode.NOT_IMPLEMENTED,
-    ErrorCode.SERVICE_UNAVAILABLE,
-    ...CUSTOMER_AUTH_ERRORS,
-  )
-  cancelOrder(
-    @Param() params: IdParamDto,
-    @IdempotencyKey() idempotencyKey: string,
-    @Body() body: CancelOrderDto,
-  ): Promise<OrderResponseDto> {
-    return notImplemented('CAN-API-1', params, idempotencyKey, body);
   }
 }

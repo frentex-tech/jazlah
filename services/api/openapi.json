@@ -6244,297 +6244,6 @@
         ]
       }
     },
-    "/v1/customer/orders/{id}/cancellation-quote": {
-      "get": {
-        "description": "Customer app, cancel sheet: the amounts and whether the refund can go back to the card, before the customer confirms. CANCEL_NOT_ALLOWED once the store has started preparing. FEATURE_DISABLED while `features.cancellation` is off. Until CAN-API-1 lands: NOT_IMPLEMENTED.",
-        "operationId": "customerGetCancellationQuote",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
-            "schema": {
-              "format": "uuid",
-              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The quote.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CancellationQuoteResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Error. code: VALIDATION_FAILED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Error. code: FORBIDDEN.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Error. code: CANCEL_NOT_ALLOWED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Error. code: RATE_LIMITED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Error. code: SERVICE_UNAVAILABLE.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "What cancelling my order gives back",
-        "tags": [
-          "Customer orders"
-        ]
-      }
-    },
-    "/v1/customer/orders/{id}/cancel": {
-      "post": {
-        "description": "Customer app, order screen «إلغاء الطلب»: free before the store starts preparing (status `pending_payment`, `new` or `confirmed`), refunded (what was paid minus the cancellation fee, 0 by default; see GET …/cancellation-quote) to the card or the wallet; frees the day’s capacity. CANCEL_NOT_ALLOWED after that: show the customer-service hint. FEATURE_DISABLED while `features.cancellation` is off. Until CAN-API-1 lands: NOT_IMPLEMENTED.",
-        "operationId": "customerCancelOrder",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
-            "schema": {
-              "format": "uuid",
-              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
-              "type": "string"
-            }
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "description": "A UUID made once per attempt and sent again on a retry of it: the same key with the same body answers the first result and refunds once. A different body gives IDEMPOTENCY_KEY_REUSED. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "example": "3c1f8e2a-5b7d-4c9e-a1f0-6d2b8c4e7a90"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CancelOrderDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The order after it.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OrderResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Error. code: VALIDATION_FAILED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Error. code: FORBIDDEN.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Error. code: CANCEL_NOT_ALLOWED, TRANSACTION_CONFLICT.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Error. code: IDEMPOTENCY_KEY_REUSED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Error. code: RATE_LIMITED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Error. code: SERVICE_UNAVAILABLE.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Cancel my order",
-        "tags": [
-          "Customer orders"
-        ]
-      }
-    },
     "/v1/vendor/orders": {
       "get": {
         "description": "Vendor dashboard, orders list: the vendor’s own orders, newest first. Status is the value last committed by the order state machine. The payment timeout is deferred to a later payment task.",
@@ -7703,156 +7412,6 @@
           }
         ],
         "summary": "Move an order to another status",
-        "tags": [
-          "Admin orders"
-        ]
-      }
-    },
-    "/v1/admin/orders/{id}/cancel": {
-      "post": {
-        "description": "Admin dashboard, order «إلغاء واسترداد»: at any stage before delivery, with a full or partial refund to the card or the wallet; frees the day’s capacity before preparing. ORDER_TRANSITION_NOT_ALLOWED for an order already cancelled, delivered or collected; REFUND_EXCEEDS_PAID above what was paid. Audited. Until CAN-API-1 lands: NOT_IMPLEMENTED.",
-        "operationId": "adminCancelOrder",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
-            "schema": {
-              "format": "uuid",
-              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AdminCancelOrderDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The order after it.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OrderResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Error. code: VALIDATION_FAILED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Error. code: FORBIDDEN.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Error. code: NOT_FOUND.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, TRANSACTION_CONFLICT.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Error. code: REFUND_EXCEEDS_PAID.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Error. code: RATE_LIMITED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Error. code: SERVICE_UNAVAILABLE.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Cancel an order with a refund",
         "tags": [
           "Admin orders"
         ]
@@ -20455,6 +20014,417 @@
         ]
       }
     },
+    "/v1/customer/orders/{id}/cancellation-quote": {
+      "get": {
+        "description": "Customer app, cancel sheet: the amounts and whether the refund can go back to the card, before the customer confirms. CANCEL_NOT_ALLOWED once the store has started preparing. FEATURE_DISABLED while `features.cancellation` is off.",
+        "operationId": "customerGetCancellationQuote",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The quote.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancellationQuoteResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: CANCEL_NOT_ALLOWED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "What cancelling my order gives back",
+        "tags": [
+          "Customer orders"
+        ]
+      }
+    },
+    "/v1/customer/orders/{id}/cancel": {
+      "post": {
+        "description": "Customer app, order screen «إلغاء الطلب»: free before the store starts preparing (status `pending_payment`, `new` or `confirmed`). Refunds what was paid (see GET …/cancellation-quote): with `refundTo: card`, back to the card that paid as far as it can take it and the rest (a wallet part, or everything for cash on delivery) to the wallet; with `wallet`, all to the wallet at once. A card refund shows `pending` in `refunds` until the provider confirms it. Frees the day’s capacity. CANCEL_NOT_ALLOWED after that: show the customer-service hint. FEATURE_DISABLED while `features.cancellation` is off.",
+        "operationId": "customerCancelOrder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A UUID made once per attempt and sent again on a retry of it: the same key with the same body answers the first result and refunds once. A different body gives IDEMPOTENCY_KEY_REUSED. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "3c1f8e2a-5b7d-4c9e-a1f0-6d2b8c4e7a90"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The order after it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: CANCEL_NOT_ALLOWED, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error. code: IDEMPOTENCY_KEY_REUSED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancel my order",
+        "tags": [
+          "Customer orders"
+        ]
+      }
+    },
+    "/v1/admin/orders/{id}/cancel": {
+      "post": {
+        "description": "Admin dashboard, order «إلغاء واسترداد»: at any stage before delivery, with a full or partial refund (`refundHalalas`, left out: all that can still be refunded). `refundTo: card` sends it back to the card that paid as far as it can take it, the rest to the wallet; `wallet` credits the wallet at once. Frees the day’s capacity before preparing. ORDER_TRANSITION_NOT_ALLOWED for an order already cancelled, delivered, collected or returned; REFUND_EXCEEDS_PAID above what can still be refunded (`details.refundableHalalas`). Audited. FEATURE_DISABLED while `features.cancellation` is off.",
+        "operationId": "adminCancelOrder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminCancelOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The order after it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error. code: REFUND_EXCEEDS_PAID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancel an order with a refund",
+        "tags": [
+          "Admin orders"
+        ]
+      }
+    },
     "/v1/vendor/orders/{id}/accept": {
       "post": {
         "description": "Only a COD order in new can be accepted; concurrent duplicate acceptance is rejected. Own vendor only; NOT_FOUND for another vendor.",
@@ -29804,87 +29774,6 @@
           "courier"
         ]
       },
-      "CancellationQuoteResponseDto": {
-        "type": "object",
-        "properties": {
-          "itemsHalalas": {
-            "type": "integer",
-            "example": 22500,
-            "description": "The items, after discounts, in halalas."
-          },
-          "deliveryFeeHalalas": {
-            "type": "integer",
-            "example": 1500,
-            "description": "The delivery fee, in halalas; 0 for pickup."
-          },
-          "cancellationFeeHalalas": {
-            "type": "integer",
-            "example": 0,
-            "description": "The cancellation fee kept, in halalas (a setting; 0 before preparing by default)."
-          },
-          "refundHalalas": {
-            "type": "integer",
-            "example": 24000,
-            "description": "What comes back, in halalas: what was paid minus the fee. 0 for an unpaid order."
-          },
-          "originalAllowed": {
-            "type": "boolean",
-            "example": true,
-            "description": "Whether the refund can go back to the card that paid (`refundTo: card`); false for cash on delivery and wallet payments."
-          },
-          "cardLast4": {
-            "type": "string",
-            "nullable": true,
-            "example": "4242",
-            "description": "The last 4 digits of that card; null when it cannot go back to a card."
-          }
-        },
-        "required": [
-          "itemsHalalas",
-          "deliveryFeeHalalas",
-          "cancellationFeeHalalas",
-          "refundHalalas",
-          "originalAllowed",
-          "cardLast4"
-        ]
-      },
-      "CancelOrderDto": {
-        "type": "object",
-        "properties": {
-          "reason": {
-            "type": "string",
-            "enum": [
-              "changed_mind",
-              "change_address_or_time",
-              "better_price",
-              "preparation_delay",
-              "other"
-            ],
-            "example": "changed_mind",
-            "description": "Why."
-          },
-          "note": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 500,
-            "example": "بغيت أغيّر الموعد",
-            "description": "More words, 1 to 500 characters; trimmed. Kept on the order."
-          },
-          "refundTo": {
-            "type": "string",
-            "enum": [
-              "card",
-              "wallet"
-            ],
-            "example": "wallet",
-            "description": "Where the money goes: `card` (back to the card that paid; only when the quote’s `originalAllowed` is true) or `wallet`."
-          }
-        },
-        "required": [
-          "reason",
-          "refundTo"
-        ]
-      },
       "TransitionOrderDto": {
         "type": "object",
         "properties": {
@@ -30000,38 +29889,6 @@
         "required": [
           "fileName",
           "content"
-        ]
-      },
-      "AdminCancelOrderDto": {
-        "type": "object",
-        "properties": {
-          "reason": {
-            "type": "string",
-            "minLength": 3,
-            "maxLength": 500,
-            "example": "العميل طلب الإلغاء بالهاتف",
-            "description": "Why, 3 to 500 characters; trimmed. Kept on the order and in the audit log."
-          },
-          "refundTo": {
-            "type": "string",
-            "enum": [
-              "card",
-              "wallet"
-            ],
-            "example": "wallet",
-            "description": "Where the money goes: `card` (back to the card that paid; otherwise the wallet) or `wallet`."
-          },
-          "refundHalalas": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 100000000,
-            "example": 5000,
-            "description": "How much to refund, in halalas, 0 to what can still be refunded; left out: all of it. More: REFUND_EXCEEDS_PAID."
-          }
-        },
-        "required": [
-          "reason",
-          "refundTo"
         ]
       },
       "VendorCapacityDayResponseDto": {
@@ -36045,6 +35902,119 @@
         },
         "required": [
           "date"
+        ]
+      },
+      "CancellationQuoteResponseDto": {
+        "type": "object",
+        "properties": {
+          "itemsHalalas": {
+            "type": "integer",
+            "example": 22500,
+            "description": "The items, after discounts, in halalas."
+          },
+          "deliveryFeeHalalas": {
+            "type": "integer",
+            "example": 1500,
+            "description": "The delivery fee, in halalas; 0 for pickup."
+          },
+          "cancellationFeeHalalas": {
+            "type": "integer",
+            "example": 0,
+            "description": "The cancellation fee kept, in halalas (a setting; 0 before preparing by default)."
+          },
+          "refundHalalas": {
+            "type": "integer",
+            "example": 24000,
+            "description": "What comes back, in halalas: what was paid minus the fee. 0 for an unpaid order."
+          },
+          "originalAllowed": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether the refund can go back to the card that paid (`refundTo: card`); false for cash on delivery and wallet payments."
+          },
+          "cardLast4": {
+            "type": "string",
+            "nullable": true,
+            "example": "4242",
+            "description": "The last 4 digits of that card; null when it cannot go back to a card."
+          }
+        },
+        "required": [
+          "itemsHalalas",
+          "deliveryFeeHalalas",
+          "cancellationFeeHalalas",
+          "refundHalalas",
+          "originalAllowed",
+          "cardLast4"
+        ]
+      },
+      "CancelOrderDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "changed_mind",
+              "change_address_or_time",
+              "better_price",
+              "preparation_delay",
+              "other"
+            ],
+            "example": "changed_mind",
+            "description": "Why."
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "example": "بغيت أغيّر الموعد",
+            "description": "More words, 1 to 500 characters; trimmed. Kept on the order."
+          },
+          "refundTo": {
+            "type": "string",
+            "enum": [
+              "card",
+              "wallet"
+            ],
+            "example": "wallet",
+            "description": "Where the money goes: `card` (back to the card that paid; only when the quote’s `originalAllowed` is true) or `wallet`."
+          }
+        },
+        "required": [
+          "reason",
+          "refundTo"
+        ]
+      },
+      "AdminCancelOrderDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500,
+            "example": "العميل طلب الإلغاء بالهاتف",
+            "description": "Why, 3 to 500 characters; trimmed. Kept on the order and in the audit log."
+          },
+          "refundTo": {
+            "type": "string",
+            "enum": [
+              "card",
+              "wallet"
+            ],
+            "example": "wallet",
+            "description": "Where the money goes: `card` (back to the card that paid; otherwise the wallet) or `wallet`."
+          },
+          "refundHalalas": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000,
+            "example": 5000,
+            "description": "How much to refund, in halalas, 0 to what can still be refunded; left out: all of it. More: REFUND_EXCEEDS_PAID."
+          }
+        },
+        "required": [
+          "reason",
+          "refundTo"
         ]
       },
       "StartPreparingOrderDto": {

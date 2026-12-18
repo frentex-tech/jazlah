@@ -2,7 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsIn, IsOptional, IsString, Length } from 'class-validator';
 import { CANCEL_REASONS } from '../../domain/cancel-reasons.constants';
-import { REFUND_CHOICES } from '../../domain/refund-choices.constants';
+import { REFUND_CHOICES } from '@modules/orders';
 import { trimText } from '@common/dto/trim-text';
 
 /** A customer cancelling an order, with where its refund goes. */

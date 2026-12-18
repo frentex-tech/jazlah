@@ -106,7 +106,7 @@ _responseData = rawData == null ? null : deserialize<OrderResponseDto, OrderResp
   }
 
   /// Cancel an order with a refund
-  /// Admin dashboard, order «إلغاء واسترداد»: at any stage before delivery, with a full or partial refund to the card or the wallet; frees the day’s capacity before preparing. ORDER_TRANSITION_NOT_ALLOWED for an order already cancelled, delivered or collected; REFUND_EXCEEDS_PAID above what was paid. Audited. Until CAN-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, order «إلغاء واسترداد»: at any stage before delivery, with a full or partial refund (&#x60;refundHalalas&#x60;, left out: all that can still be refunded). &#x60;refundTo: card&#x60; sends it back to the card that paid as far as it can take it, the rest to the wallet; &#x60;wallet&#x60; credits the wallet at once. Frees the day’s capacity before preparing. ORDER_TRANSITION_NOT_ALLOWED for an order already cancelled, delivered, collected or returned; REFUND_EXCEEDS_PAID above what can still be refunded (&#x60;details.refundableHalalas&#x60;). Audited. FEATURE_DISABLED while &#x60;features.cancellation&#x60; is off.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.

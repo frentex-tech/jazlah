@@ -124,6 +124,7 @@ model Order {
   story                 Story?
   payments              Payment[]
   walletTransactions    WalletTransaction[]
+  refunds               OrderRefund[]
 
   @@unique([number], map: "orders_number_key")
   @@index([vendorId, status])

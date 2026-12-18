@@ -58,6 +58,8 @@ export class TransitionOrderUseCase {
     actor: OrderTransitionActor,
     note: string | null = null,
     slaughteredAt?: Date,
+    /** Cancelling with a refund (`CancelOrderUseCase`), which may use the `refunding` rules. */
+    refunding = false,
   ): Promise<Order> {
     return this.transactions.run(async () => {
       const order = await this.orders.lockForWrite(
@@ -72,6 +74,7 @@ export class TransitionOrderUseCase {
         to,
         order.fulfilment,
         actor.type,
+        refunding,
       );
       if (
         rule === null ||

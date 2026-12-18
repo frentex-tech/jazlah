@@ -1,0 +1,173 @@
+import { AppError } from '@common/errors/app-error';
+import { ErrorCode } from '@common/errors/error-code.enum';
+import { Money } from '@common/money/money';
+import { InMemoryAuditLog } from '@infra/audit/in-memory-audit-log.fake';
+import type { IdempotencyRunner } from '@infra/database/idempotency-runner';
+import {
+  PaymentProviderService,
+  type PaymentProvider,
+} from '@integrations/payments';
+import type { Order, OrderTransitionActor } from '@modules/orders';
+import type { PaymentAttempt } from '@modules/payments';
+import type { WalletMovement } from '@modules/wallet';
+import { InMemoryRefundRepository } from '../domain/fakes/in-memory-refund.repository.fake';
+import { CancelOrderUseCase } from './cancel-order.use-case';
+import { QuoteOrderCancellationUseCase } from './quote-order-cancellation.use-case';
+import { ReadRefundableUseCase } from './read-refundable.use-case';
+import { RefundOrderUseCase } from './refund-order.use-case';
+import { SendCardRefundsUseCase } from './send-card-refunds.use-case';
+
+/** A confirmed delivery order of 1000 SAR (unit tests: a partial double of `Order`). */
+export function testOrder(overrides: Partial<Order> = {}): Order {
+  return {
+    id: 'order-1',
+    userId: 'user-1',
+    status: 'confirmed',
+    fulfilment: 'delivery',
+    paymentMethod: 'card',
+    subtotal: Money.of(98_500),
+    discount: Money.of(1_000),
+    pointsDiscount: Money.of(500),
+    deliveryFee: Money.of(3_000),
+    total: Money.of(100_000),
+    wallet: Money.zero(),
+    walletRestored: Money.zero(),
+    ...overrides,
+  } as Order;
+}
+
+/** A captured card payment of the order (unit tests). */
+export function testPayment(
+  overrides: Partial<PaymentAttempt> = {},
+): PaymentAttempt {
+  return {
+    id: 'payment-1',
+    orderId: 'order-1',
+    charityContributionId: null,
+    provider: 'fake',
+    method: 'card',
+    amount: Money.of(100_000),
+    status: 'captured',
+    providerRef: 'payment-1',
+    redirectUrl: null,
+    createdAt: new Date('2026-12-20T08:00:00Z'),
+    ...overrides,
+  };
+}
+
+/**
+ * The refunds use cases with their collaborators in memory (unit tests only). The spec
+ * passes the fake payment provider (R22) and, to test repeats, an idempotency double
+ * that replays; by default every run is a first run. Orders are a map; a transition
+ * records itself and sets the status; wallet movements and outbox writes are recorded.
+ */
+export function refundsTestKit(
+  provider: PaymentProvider,
+  idempotency: Pick<IdempotencyRunner, 'runOnce'> = {
+    runOnce: (_operation, _key, work) => work(),
+  },
+) {
+  const orders = new Map<string, Order>();
+  const payments = new Map<string, PaymentAttempt>();
+  const refunds = new InMemoryRefundRepository();
+  const audit = new InMemoryAuditLog();
+  const movements: WalletMovement[] = [];
+  const outbox: { key: string; payload: unknown }[] = [];
+  const transitions: {
+    orderId: string;
+    actor: OrderTransitionActor;
+    note: string | null;
+  }[] = [];
+  const transactions = { run: <T>(work: () => Promise<T>) => work() };
+  const find = (id: string) => {
+    const order = orders.get(id);
+    if (order === undefined) throw new AppError(ErrorCode.NOT_FOUND);
+    return Promise.resolve(order);
+  };
+  const lockOrder = { execute: find };
+  const findOrder = {
+    execute: async (userId: string, id: string) => {
+      const order = await find(id);
+      if (order.userId !== userId) throw new AppError(ErrorCode.NOT_FOUND);
+      return order;
+    },
+  };
+  const transition = {
+    execute: async (
+      orderId: string,
+      to: Order['status'],
+      actor: OrderTransitionActor,
+      note: string | null = null,
+    ) => {
+      const order = { ...(await find(orderId)), status: to };
+      orders.set(orderId, order);
+      transitions.push({ orderId, actor, note });
+      return order;
+    },
+  };
+  const paymentReads = {
+    latest: (orderId: string) =>
+      Promise.resolve(
+        [...payments.values()].find((p) => p.orderId === orderId) ?? null,
+      ),
+    find: (id: string) => Promise.resolve(payments.get(id) ?? null),
+  };
+  const wallet = {
+    execute: (movement: WalletMovement) => {
+      movements.push(movement);
+      return Promise.resolve({ applied: true } as never);
+    },
+  };
+  const outboxWriter = {
+    write: (key: string, _topic: string, payload: unknown) => {
+      outbox.push({ key, payload });
+      return Promise.resolve();
+    },
+  };
+  const providers = new PaymentProviderService(
+    {
+      activeProvider: 'fake',
+      deploymentEnv: 'development',
+      publicBaseUrl: 'http://localhost',
+    },
+    [provider],
+  );
+  const readRefundable = new ReadRefundableUseCase(paymentReads, refunds);
+  const refundOrder = new RefundOrderUseCase(
+    transactions,
+    idempotency,
+    lockOrder,
+    readRefundable,
+    refunds,
+    wallet,
+    audit,
+  );
+  return {
+    orders,
+    payments,
+    refunds,
+    audit,
+    movements,
+    outbox,
+    transitions,
+    readRefundable,
+    refundOrder,
+    cancel: new CancelOrderUseCase(
+      transactions,
+      idempotency,
+      lockOrder,
+      transition,
+      readRefundable,
+      refundOrder,
+      refunds,
+    ),
+    quote: new QuoteOrderCancellationUseCase(findOrder, readRefundable),
+    send: new SendCardRefundsUseCase(
+      refunds,
+      paymentReads,
+      providers,
+      transactions,
+      outboxWriter,
+    ),
+  };
+}
