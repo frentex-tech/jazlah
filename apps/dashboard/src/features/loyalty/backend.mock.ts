@@ -5,7 +5,7 @@ import type { LoyaltySettings } from './types';
 
 const g = globalThis as { __loyalty?: LoyaltySettings };
 const settings = () => (g.__loyalty ??= {
-  pointsPerRiyal: 1, storyPublishedPoints: 50, ratingPoints: 10, referralPoints: 20,
+  pointsPerRiyal: 1, storyPublishedPoints: 50, ratingPoints: 10, referralPoints: 20, charityContributionPoints: 20,
   halalasPerPoint: 10, expiryDays: 365, minimumRedeemPoints: 100, maxRedeemPercent: 30,
 });
 const denied = { ok: false, code: 'PERMISSION_DENIED', status: 403 } as const;
