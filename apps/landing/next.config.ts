@@ -5,6 +5,10 @@ const config: NextConfig = {
   output: 'standalone',
   outputFileTracingRoot: path.resolve(__dirname, '../..'),
   transpilePackages: ['@jazlah/ui', '@jazlah/icons'],
+  webpack(cfg) {
+    cfg.resolve.modules = [path.resolve(__dirname, 'node_modules'), ...(cfg.resolve.modules ?? ['node_modules'])];
+    return cfg;
+  },
   typescript: { tsconfigPath: './tsconfig.typecheck.json' },
   rewrites: async () => [{source:'/',destination:'/index.html'}],
   devIndicators: false,
