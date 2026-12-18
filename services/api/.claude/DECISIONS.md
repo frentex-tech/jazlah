@@ -738,7 +738,7 @@ Built by the coordinating session on the project owner's word of 2026-11-29 (Ker
 - **One a day.** `campaign_recipients.notified_on` (the Riyadh day) is unique per customer, and an advisory lock serialises every campaign's batches, so a customer who already had a campaign that day is `skipped`, never sent twice.
 - **Targets.** `campaign` joins the notification routes, with `id` the campaign; `notifications_one_target_check` now covers three columns. An optional deep link (`product` or `category`) is read from the campaign: `data.link` in the inbox, the string keys `linkKind` and `linkId` in the push data. The link's target is not checked to exist.
 - **Stats** are per customer and read live: `targeted` (snapshot), `sent` (a delivery sent), `failed` (no delivery left pending or sent), `readCount` (inbox read). The 180-day inbox retention also ages them out.
-- The flag hides the routes only: a campaign already scheduled still sends after the flag goes off; cancel it first.
+- `features.campaigns` is the kill switch: off, the routes are refused and the job does nothing, so scheduled campaigns wait and a sending one pauses between batches; both resume when it is back on.
 
 ## Payment ledger, #399 (2026-12-08)
 

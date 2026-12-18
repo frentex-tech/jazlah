@@ -15,6 +15,10 @@ import {
   type CampaignAudience,
 } from '../domain/ports/campaign-audience.port';
 import {
+  CAMPAIGN_FEATURE,
+  type CampaignFeature,
+} from '../domain/ports/campaign-feature.port';
+import {
   CAMPAIGNS,
   type CampaignRepository,
 } from '../domain/ports/campaign.repository.port';
@@ -24,7 +28,9 @@ import { resolveCampaignAudience } from '../domain/resolve-campaign-audience';
 const BATCHES_PER_RUN = 20;
 
 /**
- * The campaign job (every 30 s): outside the quiet hours, starts each due scheduled
+ * The campaign job (every 30 s): outside the quiet hours and while `features.campaigns`
+ * is on (the kill switch: off leaves scheduled campaigns waiting and pauses a sending one
+ * between batches, both resuming when it is back on), starts each due scheduled
  * campaign (audience snapshot into `campaign_recipients`, under its row lock) and sends
  * batches of CAMPAIGN_BATCH_SIZE recipients, each one transaction, until none is pending
  * (then `sent`). A run stopped by the quiet hours, a shutdown or BATCHES_PER_RUN
@@ -37,6 +43,7 @@ export class RunDueCampaignsUseCase {
   constructor(
     @Inject(CAMPAIGNS) private readonly campaigns: CampaignRepository,
     @Inject(CAMPAIGN_AUDIENCE) private readonly audience: CampaignAudience,
+    @Inject(CAMPAIGN_FEATURE) private readonly feature: CampaignFeature,
     @Inject(TransactionRunner)
     private readonly transactions: Pick<TransactionRunner, 'run'>,
     @Inject(CLOCK) private readonly clock: Clock,
@@ -45,11 +52,16 @@ export class RunDueCampaignsUseCase {
   ) {}
 
   async execute(signal: AbortSignal): Promise<void> {
-    if (this.quiet()) return;
+    if (this.quiet() || !(await this.feature.isEnabled())) return;
     for (const id of await this.campaigns.due(this.clock.now())) {
       if (!(await this.start(id))) continue;
       for (let batch = 0; batch < BATCHES_PER_RUN; batch += 1) {
-        if (signal.aborted || this.quiet()) return;
+        if (
+          signal.aborted ||
+          this.quiet() ||
+          (batch > 0 && !(await this.feature.isEnabled()))
+        )
+          return;
         const more = await this.sendBatch(id);
         if (!more) break;
       }

@@ -1,6 +1,7 @@
 import { FixedClock } from '@common/time/fixed-clock.fake';
 import { InMemoryCampaignAudience } from '../domain/fakes/in-memory-campaign-audience.fake';
 import { InMemoryCampaignRepository } from '../domain/fakes/in-memory-campaign.repository.fake';
+import { FixedCampaignFeature } from '../domain/fakes/fixed-campaign-feature.fake';
 import { CAMPAIGN_TEST_CONTENT } from './campaign-test-content.fake';
 import { RunDueCampaignsUseCase } from './run-due-campaigns.use-case';
 
@@ -16,9 +17,11 @@ function setup(now = NOW) {
   const campaigns = new InMemoryCampaignRepository();
   const clock = new FixedClock(now);
   const added: string[] = [];
+  const feature = new FixedCampaignFeature();
   const useCase = new RunDueCampaignsUseCase(
     campaigns,
     new InMemoryCampaignAudience(customers),
+    feature,
     { run: (work) => work() },
     clock,
     {
@@ -28,7 +31,7 @@ function setup(now = NOW) {
       },
     },
   );
-  return { campaigns, clock, added, useCase };
+  return { campaigns, clock, added, feature, useCase };
 }
 
 async function scheduled(campaigns: InMemoryCampaignRepository, at = NOW) {
@@ -86,6 +89,26 @@ describe('RunDueCampaignsUseCase', () => {
     await useCase.execute(new AbortController().signal);
     expect(added).toHaveLength(0);
     expect(campaigns.recipients).toHaveLength(0);
+  });
+
+  it('does nothing while the campaigns flag is off, and resumes when it is back on', async () => {
+    const { campaigns, added, feature, useCase } = setup();
+    const waiting = await scheduled(campaigns);
+    feature.enabled = false;
+    await useCase.execute(new AbortController().signal);
+    expect((await campaigns.find(waiting.id))?.status).toBe('scheduled');
+    expect(campaigns.recipients).toHaveLength(0);
+
+    // A campaign already sending pauses too.
+    await campaigns.save({ ...waiting, status: 'sending' });
+    await campaigns.addRecipients(waiting.id, ['u1', 'u2']);
+    await useCase.execute(new AbortController().signal);
+    expect(added).toHaveLength(0);
+
+    feature.enabled = true;
+    await useCase.execute(new AbortController().signal);
+    expect(added).toHaveLength(2);
+    expect((await campaigns.find(waiting.id))?.status).toBe('sent');
   });
 
   it('stops between batches on shutdown and resumes on the next run', async () => {

@@ -10,3 +10,4 @@ export { RelayNotificationsUseCase } from './application/relay-notifications.use
 export { RunDueCampaignsUseCase } from './application/run-due-campaigns.use-case';
 export { CAMPAIGNS } from './domain/ports/campaign.repository.port';
 export { CAMPAIGN_AUDIENCE } from './domain/ports/campaign-audience.port';
+export { CAMPAIGN_FEATURE } from './domain/ports/campaign-feature.port';

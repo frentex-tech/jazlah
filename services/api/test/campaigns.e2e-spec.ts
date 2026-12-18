@@ -12,6 +12,7 @@ import { STORAGE_PORT } from '@integrations/storage';
 import { FakeStorageProvider } from '@integrations/storage/testing';
 import {
   CAMPAIGN_AUDIENCE,
+  CAMPAIGN_FEATURE,
   CAMPAIGNS,
   RunDueCampaignsUseCase,
 } from '@modules/notifications';
@@ -173,6 +174,7 @@ describe('Campaigns (e2e)', () => {
     await new RunDueCampaignsUseCase(
       app.get(CAMPAIGNS),
       app.get(CAMPAIGN_AUDIENCE),
+      app.get(CAMPAIGN_FEATURE),
       app.get(TransactionRunner),
       new FixedClock(midday),
       {
@@ -288,6 +290,17 @@ describe('Campaigns (e2e)', () => {
       .set('Authorization', as(admin))
       .send({})
       .expect(200);
+    // The flag is the kill switch: off, the job leaves the campaign scheduled.
+    await setFlag(false);
+    try {
+      await runDue();
+    } finally {
+      await setFlag(true);
+    }
+    expect(
+      (await prisma.campaign.findUnique({ where: { id: first.id } }))?.status,
+    ).toBe('scheduled');
+    expect(enqueued).toHaveLength(0);
     await runDue();
 
     const sent = (

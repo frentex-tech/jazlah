@@ -3,6 +3,7 @@ import { FixedClock } from '@common/time/fixed-clock.fake';
 import { RunDueCampaignsUseCase } from './application/run-due-campaigns.use-case';
 import { CAMPAIGN_TEST_CONTENT } from './application/campaign-test-content.fake';
 import { CampaignProcessor } from './campaign.processor';
+import { FixedCampaignFeature } from './domain/fakes/fixed-campaign-feature.fake';
 import { InMemoryCampaignAudience } from './domain/fakes/in-memory-campaign-audience.fake';
 import { InMemoryCampaignRepository } from './domain/fakes/in-memory-campaign.repository.fake';
 
@@ -19,6 +20,7 @@ it('runs the due campaigns, and a second run sends nothing again', async () => {
       new InMemoryCampaignAudience([
         { id: 'u1', reachable: true, device: true },
       ]),
+      new FixedCampaignFeature(),
       { run: (work) => work() },
       new FixedClock(now),
       { add },

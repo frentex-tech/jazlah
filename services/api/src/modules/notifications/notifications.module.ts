@@ -29,6 +29,8 @@ import { NotificationScheduler } from './notification.scheduler';
 import { CampaignProcessor } from './campaign.processor';
 import { CAMPAIGNS } from './domain/ports/campaign.repository.port';
 import { CAMPAIGN_AUDIENCE } from './domain/ports/campaign-audience.port';
+import { CAMPAIGN_FEATURE } from './domain/ports/campaign-feature.port';
+import { SettingsCampaignFeature } from './infrastructure/settings-campaign-feature';
 import { PrismaCampaignRepository } from './infrastructure/prisma-campaign.repository';
 import { ModulesCampaignAudience } from './infrastructure/modules-campaign-audience';
 import { CreateCampaignUseCase } from './application/create-campaign.use-case';
@@ -71,6 +73,7 @@ import { RunDueCampaignsUseCase } from './application/run-due-campaigns.use-case
     },
     { provide: CAMPAIGNS, useClass: PrismaCampaignRepository },
     { provide: CAMPAIGN_AUDIENCE, useClass: ModulesCampaignAudience },
+    { provide: CAMPAIGN_FEATURE, useClass: SettingsCampaignFeature },
     { provide: CLOCK, useClass: SystemClock },
     CreateCampaignUseCase,
     UpdateCampaignUseCase,
