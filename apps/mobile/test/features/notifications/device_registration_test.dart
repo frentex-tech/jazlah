@@ -19,7 +19,7 @@ import 'notifications_test.dart' show repository;
 
 class TokenSource implements DeviceTokenSource {
   @override
-  Future<RegisterDeviceDto?> current() async => RegisterDeviceDto(
+  Future<RegisterDeviceDto?> current({bool prompt = false}) async => RegisterDeviceDto(
     fcmToken: 'test-token',
     platform: RegisterDeviceDtoPlatformEnum.android,
     appVersion: '1.0.0',
@@ -29,7 +29,7 @@ class TokenSource implements DeviceTokenSource {
 class DelayedToken implements DeviceTokenSource {
   final ready = Completer<RegisterDeviceDto?>();
   @override
-  Future<RegisterDeviceDto?> current() => ready.future;
+  Future<RegisterDeviceDto?> current({bool prompt = false}) => ready.future;
 }
 
 Future<Prefs> preferences() async {
@@ -104,6 +104,16 @@ void main() {
     expect(tokens.tokens, isNull);
   });
 
+  test('sign-in never asks for the push permission; only an explicit prompt does (after the first order)', () async {
+    final source = _Recording();
+    final registration = DeviceRegistration(source, repository(FakeHttp((_) => null)), await preferences());
+    await registration.register();
+    await registration.retry();
+    expect(source.prompts, [false, false]);
+    await registration.register(prompt: true);
+    expect(source.prompts.last, isTrue);
+  });
+
   test('offline removal does not block logout or retain account device id', () async {
     final prefs = await preferences();
     await prefs.setString('notifications.deviceId', 'd1');
@@ -115,4 +125,14 @@ void main() {
     await registration.unregister();
     expect(prefs.getString('notifications.deviceId'), isNull);
   });
+}
+
+class _Recording implements DeviceTokenSource {
+  final prompts = <bool>[];
+
+  @override
+  Future<RegisterDeviceDto?> current({bool prompt = false}) async {
+    prompts.add(prompt);
+    return null;
+  }
 }

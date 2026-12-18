@@ -7,7 +7,8 @@ import 'package:jazlah/features/notifications/data/notifications_repository.dart
 /// Provides the device token when push is configured for this build.
 // ignore: one_member_abstracts, token acquisition is a replaceable platform port.
 abstract interface class DeviceTokenSource {
-  Future<RegisterDeviceDto?> current();
+  /// The device, or null without permission. [prompt]: ask the system for permission if it was never asked.
+  Future<RegisterDeviceDto?> current({bool prompt = false});
 }
 
 abstract interface class RefreshingDeviceTokenSource implements DeviceTokenSource {
@@ -17,7 +18,7 @@ abstract interface class RefreshingDeviceTokenSource implements DeviceTokenSourc
 
 class NoopDeviceTokenSource implements DeviceTokenSource {
   @override
-  Future<RegisterDeviceDto?> current() async => null;
+  Future<RegisterDeviceDto?> current({bool prompt = false}) async => null;
 }
 
 /// Persists the server id so a restored session can unregister before logout.
@@ -34,7 +35,9 @@ class DeviceRegistration {
   bool _active = false;
   static const _key = 'notifications.deviceId';
 
-  Future<void> register() {
+  /// Registers the device if push is allowed. [prompt] asks for permission first (once per install): only after
+  /// the first order (NOT-MOB-1), never at sign-in. The server sends the welcome push when the device registers.
+  Future<void> register({bool prompt = false}) {
     _active = true;
     final source = _source;
     if (source is RefreshingDeviceTokenSource) {
@@ -42,7 +45,7 @@ class DeviceRegistration {
         _pending = _pending.then((_) => _register(() async => device, refresh: true));
       }, onError: (Object _) {});
     }
-    return _pending = _pending.then((_) => _register(_source.current));
+    return _pending = _pending.then((_) => _register(() => _source.current(prompt: prompt)));
   }
 
   Future<void> retry() => _active ? register() : Future<void>.value();

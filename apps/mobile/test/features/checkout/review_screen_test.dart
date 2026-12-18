@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:jazla_api/jazla_api.dart' show RegisterDeviceDto;
 import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/core/errors/api_error.dart';
@@ -24,6 +25,8 @@ import 'package:jazlah/features/checkout/presentation/checkout_providers.dart';
 import 'package:jazlah/features/checkout/presentation/checkout_screen.dart';
 import 'package:jazlah/features/checkout/presentation/order_placed_screen.dart';
 import 'package:jazlah/features/checkout/presentation/review_screen.dart';
+import 'package:jazlah/features/notifications/data/device_token_source.dart';
+import 'package:jazlah/features/notifications/presentation/notifications_providers.dart';
 import 'package:jazlah/features/payment/data/payment_repository.dart';
 import 'package:jazlah/features/payment/presentation/payment_providers.dart';
 import 'package:jazlah/features/product/data/mock_product_repository.dart';
@@ -89,6 +92,7 @@ Future<ProviderContainer> _pump(
   String? code,
   bool then = false,
   String lang = 'ar',
+  DeviceTokenSource? push,
 }) async {
   _cart = MockCartRepository(delay: Duration.zero);
   await _cart.add(kebab.withQuantity(3));
@@ -112,6 +116,7 @@ Future<ProviderContainer> _pump(
       checkoutRepositoryProvider.overrideWithValue(_checkout),
       paymentRepositoryProvider.overrideWithValue(MockPaymentRepository(_cart, _orders, delay: Duration.zero)),
       orderRepositoryProvider.overrideWithValue(_fake),
+      if (push != null) deviceTokenSourceProvider.overrideWithValue(push),
     ],
   );
   await _settle(t);
@@ -449,6 +454,19 @@ void main() {
       });
     }
 
+    testWidgets('the push permission is asked once the order is placed, not before (NOT-MOB-1)', (t) async {
+      final push = _Push();
+      await _pump(t, push: push);
+      expect(push.prompts, isNot(contains(true)), reason: 'the session restore reads it without asking');
+      await t.ensureVisible(find.text('الدفع عند الاستلام'));
+      await t.tap(find.text('الدفع عند الاستلام'));
+      await t.pump();
+      await t.tap(find.text('تأكيد الطلب'));
+      await _settle(t);
+      expect(find.text('تم استلام طلبك'), findsOneWidget);
+      expect(push.prompts.where((p) => p), hasLength(1));
+    });
+
     testWidgets('OrderPlacedScreen does not overflow at 320dp width', (t) async {
       t.view.physicalSize = const Size(320, 568);
       t.view.devicePixelRatio = 1;
@@ -464,4 +482,15 @@ void main() {
       expect(t.takeException(), isNull);
     });
   });
+}
+
+/// Records whether each read asked for the push permission; no permission, so nothing registers.
+class _Push implements DeviceTokenSource {
+  final prompts = <bool>[];
+
+  @override
+  Future<RegisterDeviceDto?> current({bool prompt = false}) async {
+    prompts.add(prompt);
+    return null;
+  }
 }

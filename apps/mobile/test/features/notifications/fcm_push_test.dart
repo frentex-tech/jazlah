@@ -110,17 +110,24 @@ void main() {
     expect(prefs.getString('notifications.deviceId'), isNull);
   });
 
-  test('asks after the signed-in frame and remembers a denied prompt', () async {
+  test('never asks without a prompt (sign-in, resume): no token and no permission request', () async {
+    final messaging = FakeMessaging()..status = AuthorizationStatus.notDetermined;
+    final source = FcmDeviceTokenSource(messaging, await preferences(), appVersion: '1.0.0', afterFrame: () async {});
+    expect(await source.current(), isNull);
+    expect(messaging.permissionRequests, 0);
+  });
+
+  test('asks after the frame when prompted (after the first order) and remembers a denied prompt', () async {
     final messaging = FakeMessaging()..status = AuthorizationStatus.denied;
     final frame = Completer<void>();
     final prefs = await preferences();
     final source = FcmDeviceTokenSource(messaging, prefs, appVersion: '1.0.0', afterFrame: () => frame.future);
 
-    final first = source.current();
+    final first = source.current(prompt: true);
     expect(messaging.permissionRequests, 0);
     frame.complete();
     expect(await first, isNull);
-    expect(await source.current(), isNull);
+    expect(await source.current(prompt: true), isNull);
     expect(messaging.permissionRequests, 1);
     expect(messaging.autoInit, isEmpty);
   });

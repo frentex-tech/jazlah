@@ -34,9 +34,11 @@ class FcmDeviceTokenSource implements RefreshingDeviceTokenSource {
   Stream<RegisterDeviceDto> get refreshed => _messaging.onTokenRefresh.map(_device);
 
   @override
-  Future<RegisterDeviceDto?> current() async {
+  Future<RegisterDeviceDto?> current({bool prompt = false}) async {
     var settings = await _messaging.getNotificationSettings();
-    if (settings.authorizationStatus != AuthorizationStatus.authorized && !_prefs.notificationPermissionRequested) {
+    if (prompt &&
+        settings.authorizationStatus != AuthorizationStatus.authorized &&
+        !_prefs.notificationPermissionRequested) {
       // An authenticated screen can render before the system prompt appears.
       await afterFrame();
       settings = await _messaging.requestPermission();

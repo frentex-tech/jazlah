@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
@@ -10,6 +13,7 @@ import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jazlah/features/checkout/domain/fulfilment.dart';
 import 'package:jazlah/features/checkout/domain/order.dart';
 import 'package:jazlah/features/checkout/presentation/review_screen.dart';
+import 'package:jazlah/features/notifications/presentation/notifications_providers.dart';
 import 'package:jazlah/features/payment/domain/payment_method.dart';
 import 'package:jazlah/features/payment/presentation/payment_widgets.dart';
 import 'package:jazlah/features/product/domain/product.dart';
@@ -17,13 +21,29 @@ import 'package:jazlah/l10n/app_localizations.dart';
 
 /// «تم استلام طلبك» (Figma 170-29472): a paid order, or one with nothing left to pay (COD, wallet only). Back goes home:
 /// the cart is empty and the order cannot be placed again.
-class OrderPlacedScreen extends StatelessWidget {
+class OrderPlacedScreen extends ConsumerStatefulWidget {
   const OrderPlacedScreen({required this.args, super.key});
 
   final OrderPlacedArgs args;
 
   @override
+  ConsumerState<OrderPlacedScreen> createState() => _OrderPlacedScreenState();
+}
+
+class _OrderPlacedScreenState extends ConsumerState<OrderPlacedScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // NOT-MOB-1: the push permission is asked after the first order (once per install), not at sign-in; the
+    // device then registers and the server sends the welcome push.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(ref.read(deviceRegistrationProvider).register(prompt: true));
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final args = widget.args;
     final l10n = AppLocalizations.of(context);
     final lang = context.lang;
     final o = args.order;
