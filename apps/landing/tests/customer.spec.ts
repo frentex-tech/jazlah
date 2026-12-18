@@ -1,0 +1,292 @@
+import { test, expect, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { customer } from "../src/content/customer";
+import {
+  normalizePhone,
+  destination,
+} from "../src/features/customer/navigation";
+import { existsSync } from "node:fs";
+
+test("Saudi numbers and localized destinations", () => {
+  for (const v of ["٠٥١٢٣٤٥٦٧٨", "۵۱۲۳۴۵۶۷۸", "+966512345678"])
+    expect(normalizePhone(v)).toBe("+966512345678");
+  for (const v of ["051", "00966512345678", "0412345678"])
+    expect(normalizePhone(v)).toBe("");
+  for (const v of [
+    "//outside.invalid",
+    "https://outside.invalid",
+    "/en/..//outside.invalid",
+    "/en/%2foutside",
+    "/en/login/",
+    "/en/\\outside",
+    "/ar/account/",
+  ])
+    expect(destination("en", v)).toBe("/en/account/");
+  expect(destination("en", "/en/products/item/?id=abc#info")).toBe(
+    "/en/products/item/?id=abc#info",
+  );
+});
+
+async function mockMap(page: Page) {
+  await page.route("**/*.googleapis.com/**", (route) => route.abort());
+  await page.addInitScript(() => {
+    let host: HTMLElement;
+    class MapView {
+      constructor(node: HTMLElement) {
+        host = node;
+        node.dataset.map = "true";
+        node.style.backgroundImage =
+          "repeating-linear-gradient(30deg, transparent 0 38px, white 38px 44px),repeating-linear-gradient(115deg,transparent 0 65px,white 65px 72px)";
+        node.style.display = "grid";
+        node.style.placeItems = "center";
+      }
+      panTo() {}
+      addListener(_: string, handler: (e: unknown) => void) {
+        const click = (e: MouseEvent) =>
+          handler({
+            latLng: { lat: () => (e.offsetX < 100 ? 24 : 25), lng: () => 46 },
+          });
+        host.addEventListener("click", click);
+        return { remove: () => host.removeEventListener("click", click) };
+      }
+    }
+    class Pin {
+      setPosition() {
+        host.textContent = "📍";
+      }
+      addListener() {
+        return { remove() {} };
+      }
+    }
+    Object.assign(window, {
+      google: {
+        maps: {
+          importLibrary: async () => {
+            if (location.search.includes("fallback")) throw Error("fixture");
+            return { Map: MapView, Marker: Pin };
+          },
+        },
+      },
+    });
+  });
+}
+
+for (const lang of ["ar", "en"] as const)
+  for (const width of [375, 768, 1024, 1440]) {
+    const t = customer[lang],
+      base = "/" + lang + "/";
+    test("customer " + lang + " " + width, async ({ page }, info) => {
+      test.setTimeout(180000);
+      await page.setViewportSize({ width, height: 900 });
+      await mockMap(page);
+      await page.clock.install({ time: new Date("2026-12-17T07:59:00Z") });
+      await page.clock.pauseAt(new Date("2026-12-17T08:00:00Z"));
+      let signed = false,
+        dev = false,
+        profileError = false;
+      let release!: () => void;
+      const pending = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      const id = "00000000-0000-4000-8000-000000000001";
+      let items: Record<string, unknown>[] = [];
+      await page.route("**/bff/**", async (route) => {
+        const req = route.request(),
+          path = new URL(req.url()).pathname.slice(5, -1),
+          body = req.postDataJSON() ?? {};
+        const send = (json: unknown, status = 200) =>
+          route.fulfill({
+            json,
+            status,
+            headers: status === 429 ? { "Retry-After": "37" } : {},
+          });
+        if (path === "session")
+          return send({ authenticated: signed, csrf: "fixture" });
+        if (path === "me")
+          return signed
+            ? send({
+                phone: "+966512345678",
+                fullName: t.nameExample,
+                email: "",
+                marketingConsent: { granted: false },
+                profileComplete: true,
+              })
+            : send({ code: "SESSION_EXPIRED" }, 401);
+        if (path === "auth/otp/request") {
+          expect(body.phone).toBe("+966512345678");
+          await pending;
+          return send({
+            resendAfterSeconds: 60,
+            devCode: dev ? "123456" : undefined,
+          });
+        }
+        if (path === "auth/otp/verify") {
+          if (body.code === "111111") return send({ code: "OTP_INVALID" }, 401);
+          if (body.code === "222222") return send({ code: "OTP_EXPIRED" }, 400);
+          if (body.code === "333333")
+            return send({ code: "RATE_LIMITED" }, 429);
+          expect(body.code).toBe("123456");
+          signed = true;
+          return send({ csrf: "new", profileComplete: false });
+        }
+        if (path === "profile")
+          return profileError
+            ? send({ code: "VALIDATION_FAILED", fields: ["email"] }, 400)
+            : send(body);
+        if (path === "auth/logout") {
+          signed = false;
+          return route.fulfill({ status: 204 });
+        }
+        if (path === "coverage/cities")
+          return send({ cities: [lang === "ar" ? "الرياض" : "Riyadh"] });
+        if (path === "coverage/check")
+          return send({
+            covered: new URL(req.url()).searchParams.get("lat") === "24",
+          });
+        if (path === "addresses" && req.method() === "GET")
+          return send({ items });
+        if (path.startsWith("addresses")) {
+          if (req.method() === "DELETE") items = [];
+          else if (path.endsWith("/default")) items[0].isDefault = true;
+          else
+            items = [
+              {
+                ...items[0],
+                ...body,
+                id,
+                isCovered: body.location.latitude === 24,
+              },
+            ];
+          return send(items[0] ?? {});
+        }
+        return route.abort();
+      });
+      const button = (name: string) =>
+        page.getByRole("button", { name, exact: true });
+      const shot = async (state: string) => {
+        await page.evaluate(async () => {
+          await document.fonts.ready;
+          window.scrollTo(0, 0);
+        });
+        const file = ["phase4", lang, width, state].join("-") + ".png";
+        const png = await page.screenshot({
+          path: "screens/" + file,
+          fullPage: true,
+          animations: "disabled",
+        });
+        if (existsSync(info.snapshotPath(file)))
+          expect.soft(png).toMatchSnapshot([file], { maxDiffPixels: 0 });
+        expect
+          .soft(await page.evaluate(() => document.documentElement.scrollWidth))
+          .toBeLessThanOrEqual(width);
+        const { violations } = await new AxeBuilder({ page }).analyze();
+        expect
+          .soft(
+            violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+            state,
+          )
+          .toEqual([]);
+      };
+      await page.goto(base + "account/addresses/");
+      await expect(page).toHaveURL(/login\/\?next=/);
+      await expect(button(t.send)).toBeVisible();
+      await shot("phone");
+      const input = page.locator("main input").first();
+      await input.fill("05");
+      await button(t.send).click();
+      await expect(page.getByText(t.invalidPhone)).toBeVisible();
+      await shot("invalid");
+      await input.fill("٠٥١٢٣٤٥٦٧٨");
+      await button(t.send).click();
+      await expect(button(t.send)).toBeDisabled();
+      await shot("sending");
+      release();
+      await expect(button(t.verify)).toBeVisible();
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await shot("otp");
+      for (const [code, label, state] of [
+        ["111111", t.wrong, "wrong"],
+        ["222222", t.expired, "expired"],
+        ["333333", t.wait.replace("X", "37"), "429"],
+      ]) {
+        await input.fill(code);
+        await button(t.verify).click();
+        await expect(page.getByText(label)).toBeVisible();
+        await shot(state);
+      }
+      dev = true;
+      await page.clock.runFor(61000);
+      await button(t.resend).click();
+      await expect(button(t.use)).toBeVisible();
+      await shot("dev");
+      await button(t.use).click();
+      await expect(input).toHaveValue("123456");
+      await button(t.verify).click();
+      await expect(page.getByText(t.complete)).toBeVisible();
+      await shot("complete");
+      await input.fill(t.nameExample);
+      await button(t.save).click();
+      await expect(page).toHaveURL(new RegExp(base + "account/addresses/$"));
+      await expect(button(t.add)).toBeVisible();
+      await shot("empty");
+      await button(t.add).click();
+      const map = page.locator("[data-map]");
+      for (const [x, label, state] of [
+        [40, t.inside, "inside"],
+        [160, t.outside, "outside"],
+      ] as const) {
+        await map.click({ position: { x, y: 50 } });
+        await page.clock.runFor(500);
+        await expect(page.getByText(label, { exact: true })).toBeVisible();
+        await shot(state);
+      }
+      await page.locator('[name="label"]').fill(t.home);
+      await page.locator('[name="district"]').fill(t.districtExample);
+      await button(t.save).click();
+      await expect(button(t.set)).toBeVisible();
+      await button(t.set).click();
+      await expect(page.getByText(t.default)).toBeVisible();
+      await shot("list");
+      await button(t.edit).click();
+      await page.clock.runFor(500);
+      await page.locator('[name="street"]').fill(t.streetExample);
+      await button(t.save).click();
+      await expect(
+        page.getByText(t.streetExample, { exact: false }),
+      ).toBeVisible();
+      await button(t.remove).click();
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: t.remove })
+        .click();
+      await expect(button(t.add)).toBeVisible();
+      await page.goto(base + "account/addresses/?fallback");
+      await button(t.add).click();
+      await expect(page.getByText(t.fallback)).toBeVisible();
+      await shot("fallback");
+      await page.goto(base + "account/");
+      await expect(button(t.save)).toBeVisible();
+      await shot("account");
+      profileError = true;
+      await page.locator('[name="email"]').fill("sara@example.com");
+      await button(t.save).click();
+      await expect(page.locator('[name="email"]')).toHaveAttribute(
+        "aria-invalid",
+        "true",
+      );
+      await shot("profile-error");
+      await button(t.deleteAccount).click();
+      await expect(button(t.forever)).toBeVisible();
+      await shot("delete");
+      await button(t.cancel).click();
+      await button(t.logout).click();
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: t.logout })
+        .click();
+      await expect(page).toHaveURL(new RegExp(base + "login/$"));
+      await expect(page.locator("header").getByText(t.login)).toBeVisible();
+      await page.goto(base + "account/");
+      await expect(page).toHaveURL(/login\/\?next=/);
+    });
+  }

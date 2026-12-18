@@ -42,7 +42,7 @@ jobs:
           pnpm build
           pnpm check:out
       - run: pnpm exec tsx --test scripts/session.test.ts
-      - run: GALLERY_TEST=1 pnpm build
+      - run: GALLERY_TEST=1 NEXT_PUBLIC_GOOGLE_MAPS_WEB_KEY=fixture pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       # Owner-selected theme, reviewed in #480. Pin the reference independently of the PR branch.
       - uses: actions/checkout@v4
