@@ -4915,6 +4915,234 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'صورة توثيق الذبح'**
   String get charityProofPhoto;
+
+  /// No description provided for @pointsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقاطي'**
+  String get pointsTitle;
+
+  /// No description provided for @pointsBalance.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيدك'**
+  String get pointsBalance;
+
+  /// No description provided for @pointsUnit.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقطة'**
+  String get pointsUnit;
+
+  /// No description provided for @pointsWorth.
+  ///
+  /// In ar, this message translates to:
+  /// **'تساوي {value} خصم'**
+  String pointsWorth(String value);
+
+  /// No description provided for @pointsExpiring.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنتهي {count} نقطة في {date}'**
+  String pointsExpiring(int count, String date);
+
+  /// No description provided for @pointsTierNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي {count} نقطة لـ{tier}'**
+  String pointsTierNext(int count, String tier);
+
+  /// No description provided for @pointsTierBronze.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستوى البرونزي'**
+  String get pointsTierBronze;
+
+  /// No description provided for @pointsTierSilver.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستوى الفضي'**
+  String get pointsTierSilver;
+
+  /// No description provided for @pointsTierGold.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستوى الذهبي'**
+  String get pointsTierGold;
+
+  /// No description provided for @pointsTierPlatinum.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستوى البلاتيني'**
+  String get pointsTierPlatinum;
+
+  /// No description provided for @pointsHistory.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل النقاط'**
+  String get pointsHistory;
+
+  /// No description provided for @pointsHowTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف تكسب النقاط'**
+  String get pointsHowTitle;
+
+  /// No description provided for @pointsPerRiyal.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل ريال تشتري به'**
+  String get pointsPerRiyal;
+
+  /// No description provided for @pointsPerRiyalBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُضاف بعد استلام الطلب'**
+  String get pointsPerRiyalBody;
+
+  /// No description provided for @pointsStory.
+  ///
+  /// In ar, this message translates to:
+  /// **'انشر قصة استلام'**
+  String get pointsStory;
+
+  /// No description provided for @pointsStoryBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرة واحدة لكل طلب'**
+  String get pointsStoryBody;
+
+  /// No description provided for @pointsRating.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيّم طلبك'**
+  String get pointsRating;
+
+  /// No description provided for @pointsRatingBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد التسليم'**
+  String get pointsRatingBody;
+
+  /// No description provided for @pointsReferral.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادعُ صديقًا'**
+  String get pointsReferral;
+
+  /// No description provided for @pointsReferralBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند تسليم أول طلب له'**
+  String get pointsReferralBody;
+
+  /// No description provided for @pointsPlusUnit.
+  ///
+  /// In ar, this message translates to:
+  /// **'+{count} نقطة'**
+  String pointsPlusUnit(int count);
+
+  /// No description provided for @pointsError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل النقاط'**
+  String get pointsError;
+
+  /// No description provided for @pointsFilterAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get pointsFilterAll;
+
+  /// No description provided for @pointsFilterEarned.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكتسبة'**
+  String get pointsFilterEarned;
+
+  /// No description provided for @pointsFilterRedeemed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستبدلة'**
+  String get pointsFilterRedeemed;
+
+  /// No description provided for @pointsTxOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب #{number}'**
+  String pointsTxOrder(String number);
+
+  /// No description provided for @pointsTxEarn.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقاط طلب'**
+  String get pointsTxEarn;
+
+  /// No description provided for @pointsTxBonus.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقاط مكافأة'**
+  String get pointsTxBonus;
+
+  /// No description provided for @pointsTxRedeem.
+  ///
+  /// In ar, this message translates to:
+  /// **'استبدال نقاط'**
+  String get pointsTxRedeem;
+
+  /// No description provided for @pointsTxExpire.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقاط منتهية'**
+  String get pointsTxExpire;
+
+  /// No description provided for @pointsTxReversal.
+  ///
+  /// In ar, this message translates to:
+  /// **'استرجاع نقاط'**
+  String get pointsTxReversal;
+
+  /// No description provided for @pointsTxAdminCredit.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة من جزلة'**
+  String get pointsTxAdminCredit;
+
+  /// No description provided for @pointsTxAdminDebit.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم من جزلة'**
+  String get pointsTxAdminDebit;
+
+  /// No description provided for @pointsTxOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'حركة نقاط'**
+  String get pointsTxOther;
+
+  /// No description provided for @pointsHistoryEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا حركات نقاط بعد'**
+  String get pointsHistoryEmpty;
+
+  /// No description provided for @pointsHistoryEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تظهر هنا النقاط التي تكسبها وتستبدلها.'**
+  String get pointsHistoryEmptyBody;
+
+  /// No description provided for @pointsFilterEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا حركات هنا'**
+  String get pointsFilterEmpty;
+
+  /// No description provided for @pointsMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض المزيد'**
+  String get pointsMore;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
