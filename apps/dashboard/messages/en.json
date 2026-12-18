@@ -1610,6 +1610,26 @@
       "action": "Clear filters",
       "noneTitle": "No orders yet",
       "noneBody": "Your past and current orders will show here."
+    },
+    "views": {
+      "label": "Saved views",
+      "today": "Today's deliveries",
+      "codReview": "Cash on delivery to review",
+      "failed": "Delivery failed"
+    },
+    "exportDialog": {
+      "title": "Export orders",
+      "body": "Orders placed on these days (up to {max} days), with the current status and store filters, as a CSV file that opens in Excel.",
+      "from": "From",
+      "to": "To",
+      "confirm": "Export",
+      "done": "Orders file downloaded",
+      "failed": "Couldn't export. Try again.",
+      "errors": {
+        "required": "Pick both days",
+        "order": "The end day is before the start day",
+        "maxRange": "The range is longer than {max} days"
+      }
     }
   },
   "orderDetail": {
@@ -1777,6 +1797,23 @@
       "body": "The link may be wrong, or the order is not your store's.",
       "adminBody": "The link may be wrong. Look the order up by its number in the orders list.",
       "action": "Back to orders"
+    },
+    "courier": {
+      "title": "Courier",
+      "none": "No courier assigned yet",
+      "notYet": "A courier is assigned once the order is ready",
+      "assign": "Assign courier",
+      "change": "Change courier",
+      "dialogTitle": "Courier for order {number}",
+      "dialogBody": "The customer sees the name and mobile in order tracking.",
+      "name": "Courier name",
+      "phone": "Courier mobile",
+      "confirm": "Save",
+      "saved": "Courier assigned",
+      "nameRequired": "Write the courier's name",
+      "phoneInvalid": "Enter a valid Saudi mobile",
+      "noShipment": "This order has no open shipment yet",
+      "failed": "Couldn't assign the courier. Try again."
     }
   },
   "coupons": {
@@ -2503,6 +2540,69 @@
     "error": {
       "title": "Couldn't load the points settings",
       "body": "Something went wrong while loading. Try again."
+    }
+  },
+  "customers": {
+    "breadcrumb": "Customers / All customers",
+    "title": "Customers",
+    "search": "Search",
+    "clear": "Clear all",
+    "status": "Status",
+    "unnamed": "Unnamed customer",
+    "statuses": {
+      "active": "Active",
+      "blocked": "Blocked"
+    },
+    "chip": {
+      "status": "Status: {value}"
+    },
+    "cols": {
+      "name": "Customer",
+      "phone": "Mobile",
+      "orders": "Orders",
+      "spent": "Total spent",
+      "last": "Last order",
+      "status": "Status"
+    },
+    "empty": {
+      "title": "No matching customers",
+      "body": "Try other words or change the status.",
+      "action": "Clear filters",
+      "noneTitle": "No customers yet",
+      "noneBody": "Customers who sign up in the app appear here."
+    },
+    "blocked": "Account blocked",
+    "unblocked": "Account unblocked",
+    "failed": "Couldn't do that. Try again.",
+    "detail": {
+      "breadcrumb": "Customers / {name}",
+      "orders": "Total orders",
+      "spent": "Total spent",
+      "average": "Average order",
+      "lastOrders": "Last orders",
+      "noOrders": "This customer has no orders yet.",
+      "data": "Customer details",
+      "email": "Email",
+      "joined": "Joined",
+      "blockedReason": "Block reason",
+      "wallet": "Wallet balance",
+      "marketing": "Accepts marketing",
+      "yes": "Yes",
+      "no": "No",
+      "openWallet": "Open wallet",
+      "block": "Block account",
+      "unblock": "Unblock",
+      "blockTitle": "Block {name}'s account?",
+      "blockBody": "The customer can't sign in or order until unblocked; the reason is kept in the audit log.",
+      "unblockTitle": "Unblock {name}'s account?",
+      "unblockBody": "The customer can sign in and order again.",
+      "reason": "Reason",
+      "reasonRequired": "Write why",
+      "missing": {
+        "title": "Customer not found",
+        "body": "The account may be deleted or the link changed.",
+        "action": "Back to customers"
+      }
     }
   }
 }

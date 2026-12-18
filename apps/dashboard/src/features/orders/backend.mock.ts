@@ -12,7 +12,7 @@ import { canReschedule, canTransition, nextStatuses } from './state-machine';
 import type { DayOption, Name, Order, OrderItem, OrderStatus, OrderSummary, PaymentMethod } from './types';
 
 /** An order as stored: `allowedTransitions` is worked out for each caller when answered. */
-type Stored = Omit<Order, 'allowedTransitions' | 'canCancel' | 'canComplain' | 'courier'>;
+type Stored = Omit<Order, 'allowedTransitions' | 'canCancel' | 'canComplain' | 'courier'> & { courier?: Order['courier'] };
 
 const vendorByEn = (en: string) => [...mockVendors.values()].find((v) => v.name.en === en)!;
 const myVendor = () => vendorByEn('Al Falah Butchery');
@@ -113,7 +113,10 @@ const summary = (o: Stored): OrderSummary => ({
 });
 /** The order as the caller gets it, with the moves it may make. */
 const out = (o: Stored, panel: OrdersPanel): ApiResult<Order> =>
-  ok({ ...o, allowedTransitions: nextStatuses(o, panel), canCancel: false, canComplain: false, courier: null });
+  ok({ ...o, allowedTransitions: nextStatuses(o, panel), canCancel: false, canComplain: false, courier: o.courier ?? courierOf(o) });
+/** The mock's manual courier: recorded once a delivery order is on its way. */
+const courierOf = (o: Stored): Order['courier'] =>
+  o.fulfilment === 'delivery' && ['out_for_delivery', 'delivered', 'delivery_failed'].includes(o.status) ? { name: 'ماجد الحربي', phone: '+966551234567' } : null;
 /** The order when this panel may see it: a vendor only its own (ORD-API-3: vendor A can't see vendor B's orders). */
 function visible(token: string, panel: OrdersPanel, id: string): ApiResult<Stored> {
   if (limited(token)) return denied;
@@ -141,13 +144,33 @@ async function daysFor(o: Stored): Promise<DayOption[]> {
 }
 
 export const mockOrders: OrdersBackend = {
+  async assignCourier(token, _lang, orderId, { courierName, courierPhone }) {
+    const r = visible(token, 'admin', orderId);
+    if (!r.ok) return r;
+    const o = r.data;
+    // The mock opens a shipment once a delivery order is ready, like the API's dispatch.
+    if (o.fulfilment !== 'delivery' || !['ready', 'picked_up', 'out_for_delivery', 'delivery_failed'].includes(o.status)) return { ok: false, code: 'ORDER_SHIPMENT_REQUIRED', status: 409 };
+    o.courier = { name: courierName, phone: courierPhone };
+    const at = new Date().toISOString();
+    return ok({
+      id: `5a1e0000-0000-4000-8000-${o.number.replace(/\D/g, '').padStart(12, '0').slice(-12)}`, orderId: o.id, vendorId: o.vendor.id, provider: 'manual', externalId: null,
+      status: 'assigned', active: true, courierName, courierPhone, trackingUrl: null, codAmountHalalas: o.paymentMethod === 'cod' ? o.totalHalalas : 0, attempts: 1, createdAt: at, history: [],
+    });
+  },
+  async exportCsv(token, _lang, { from, to, status, vendorId }) {
+    if (limited(token)) return denied;
+    const rows = [...state.orders.values()]
+      .filter((o) => o.createdAt.slice(0, 10) >= from && o.createdAt.slice(0, 10) <= to && (!status || o.status === status) && (!vendorId || o.vendor.id === vendorId))
+      .map((o) => [o.number, o.createdAt, o.status, o.vendor.name.ar, o.customer.name ?? '', o.paymentMethod, o.totalHalalas].join(','));
+    return ok({ fileName: `orders-${from}-${to}.csv`, content: `\uFEFFnumber,createdAt,status,vendor,customer,paymentMethod,totalHalalas\n${rows.join('\n')}\n` });
+  },
   async list(token, _lang, panel, { status, paymentMethod, vendorId, fulfilmentDate, q, cursor, limit = 20 }) {
     if (limited(token)) return denied;
     const words = q?.replace('#', '').trim().toLowerCase();
     const rows = [...state.orders.values()]
       .filter((o) => (panel === 'admin' ? !vendorId || o.vendor.id === vendorId : o.vendor.id === myVendor().id))
       .filter((o) => (!status || o.status === status) && (!paymentMethod || o.paymentMethod === paymentMethod) && (!fulfilmentDate || o.fulfilmentDate === fulfilmentDate))
-      .filter((o) => !words || o.number.toLowerCase().includes(words) || !!o.customer.name?.includes(words))
+      .filter((o) => !words || o.number.toLowerCase().includes(words) || !!o.customer.name?.includes(words) || (!!words.replace(/\D/g, '') && o.customer.phone.replace(/\D/g, '').includes(words.replace(/\D/g, ''))))
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     const start = Number(cursor ?? 0);
     const next = start + limit < rows.length ? String(start + limit) : null;
