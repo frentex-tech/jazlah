@@ -4441,6 +4441,78 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ربما حُذفت أو تخص حسابًا آخر.'**
   String get complaintNotFoundBody;
+
+  /// No description provided for @supportTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدعم والمساعدة'**
+  String get supportTitle;
+
+  /// No description provided for @supportHeading.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف نساعدك؟'**
+  String get supportHeading;
+
+  /// No description provided for @supportWhatsapp.
+  ///
+  /// In ar, this message translates to:
+  /// **'واتساب'**
+  String get supportWhatsapp;
+
+  /// No description provided for @supportWhatsappBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'نرد خلال دقائق'**
+  String get supportWhatsappBody;
+
+  /// No description provided for @supportPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصال هاتفي'**
+  String get supportPhone;
+
+  /// No description provided for @supportEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني'**
+  String get supportEmail;
+
+  /// No description provided for @supportCancelHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء طلب واسترداد المبلغ'**
+  String get supportCancelHelp;
+
+  /// No description provided for @supportComplaintHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإبلاغ عن مشكلة في طلب'**
+  String get supportComplaintHelp;
+
+  /// No description provided for @supportMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحبًا، أحتاج مساعدة من فريق جزلة.'**
+  String get supportMessage;
+
+  /// No description provided for @supportMessageOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحبًا، أحتاج مساعدة في الطلب رقم {number}.'**
+  String supportMessageOrder(String number);
+
+  /// No description provided for @supportOpenFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح التطبيق. جرّب وسيلة أخرى.'**
+  String get supportOpenFailed;
+
+  /// No description provided for @orderNeedHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحتاج مساعدة في هذا الطلب؟'**
+  String get orderNeedHelp;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

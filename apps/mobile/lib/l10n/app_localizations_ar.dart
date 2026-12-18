@@ -2438,4 +2438,42 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get complaintNotFoundBody => 'ربما حُذفت أو تخص حسابًا آخر.';
+
+  @override
+  String get supportTitle => 'الدعم والمساعدة';
+
+  @override
+  String get supportHeading => 'كيف نساعدك؟';
+
+  @override
+  String get supportWhatsapp => 'واتساب';
+
+  @override
+  String get supportWhatsappBody => 'نرد خلال دقائق';
+
+  @override
+  String get supportPhone => 'اتصال هاتفي';
+
+  @override
+  String get supportEmail => 'البريد الإلكتروني';
+
+  @override
+  String get supportCancelHelp => 'إلغاء طلب واسترداد المبلغ';
+
+  @override
+  String get supportComplaintHelp => 'الإبلاغ عن مشكلة في طلب';
+
+  @override
+  String get supportMessage => 'مرحبًا، أحتاج مساعدة من فريق جزلة.';
+
+  @override
+  String supportMessageOrder(String number) {
+    return 'مرحبًا، أحتاج مساعدة في الطلب رقم $number.';
+  }
+
+  @override
+  String get supportOpenFailed => 'تعذّر فتح التطبيق. جرّب وسيلة أخرى.';
+
+  @override
+  String get orderNeedHelp => 'تحتاج مساعدة في هذا الطلب؟';
 }

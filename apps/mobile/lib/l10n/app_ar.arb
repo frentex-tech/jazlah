@@ -1343,5 +1343,18 @@
   "@complaintRefunded": {"placeholders": {"amount": {"type": "String"}}},
   "complaintAttached": "الصور المرفقة",
   "complaintNotFound": "الشكوى غير موجودة",
-  "complaintNotFoundBody": "ربما حُذفت أو تخص حسابًا آخر."
+  "complaintNotFoundBody": "ربما حُذفت أو تخص حسابًا آخر.",
+  "supportTitle": "الدعم والمساعدة",
+  "supportHeading": "كيف نساعدك؟",
+  "supportWhatsapp": "واتساب",
+  "supportWhatsappBody": "نرد خلال دقائق",
+  "supportPhone": "اتصال هاتفي",
+  "supportEmail": "البريد الإلكتروني",
+  "supportCancelHelp": "إلغاء طلب واسترداد المبلغ",
+  "supportComplaintHelp": "الإبلاغ عن مشكلة في طلب",
+  "supportMessage": "مرحبًا، أحتاج مساعدة من فريق جزلة.",
+  "supportMessageOrder": "مرحبًا، أحتاج مساعدة في الطلب رقم {number}.",
+  "@supportMessageOrder": {"placeholders": {"number": {"type": "String"}}},
+  "supportOpenFailed": "تعذّر فتح التطبيق. جرّب وسيلة أخرى.",
+  "orderNeedHelp": "تحتاج مساعدة في هذا الطلب؟"
 }
