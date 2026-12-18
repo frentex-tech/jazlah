@@ -44,6 +44,7 @@ export class BffError extends Error {
     readonly code: string,
     readonly status: number,
     readonly retryAfter: string | null,
+    readonly fields: string[] = [],
   ) {
     super(code);
   }
@@ -109,22 +110,29 @@ export function useBff() {
       const data = res.status === 204 ? undefined : await res.json();
       if (!res.ok) {
         if (
-          res.status === 401 ||
+          (res.status === 401 && !path.includes("/otp/")) ||
           data.code === "SESSION_EXPIRED" ||
           data.code === "CSRF_REJECTED"
         ) {
-          client.clear();
+          if (path === "/v1/customer/me" && method === "get")
+            client.removeQueries({ predicate: (q) => q.queryKey[0] !== "me" });
+          else client.clear();
           sessions.delete(client);
         }
         throw new BffError(
           data.code,
           res.status,
           res.headers.get("Retry-After"),
+          data.fields,
         );
       }
       if (path === "/v1/public/auth/otp/verify") {
         client.clear();
         sessions.set(client, Promise.resolve(data.csrf));
+      }
+      if (path === "/v1/customer/me" && method === "delete") {
+        client.clear();
+        sessions.delete(client);
       }
       return data;
     } finally {

@@ -1,5 +1,6 @@
 "use client";
 import {
+  useEffect,
   useId,
   useRef,
   useState,
@@ -418,15 +419,35 @@ export function StatusTimeline({
     </ol>
   );
 }
-type Modal = Box & Busy & { label: string; close: string; sheet?: boolean };
-export function Dialog({ children, label, close, sheet, ...props }: Modal) {
+type Modal = Box &
+  Busy & {
+    label: string;
+    close: string;
+    sheet?: boolean;
+    onDismiss?: () => void;
+  };
+export function Dialog({
+  children,
+  label,
+  close,
+  sheet,
+  onDismiss,
+  ...props
+}: Modal) {
   const ref = useRef<HTMLDialogElement>(null);
+  const controlled = !!onDismiss;
+  useEffect(() => {
+    if (controlled) ref.current?.showModal();
+  }, [controlled]);
   return (
     <>
-      <Button {...props} onClick={() => ref.current?.showModal()}>
-        {label}
-      </Button>
+      {!controlled && (
+        <Button {...props} onClick={() => ref.current?.showModal()}>
+          {label}
+        </Button>
+      )}
       <dialog
+        onClose={onDismiss}
         aria-label={label}
         ref={ref}
         className={

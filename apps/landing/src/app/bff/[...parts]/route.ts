@@ -30,7 +30,12 @@ function failure(
   error?: components["schemas"]["ErrorResponseDto"],
 ) {
   return reply(
-    { code: error?.code ?? "UPSTREAM_ERROR" },
+    {
+      code: error?.code ?? "UPSTREAM_ERROR",
+      fields: Array.isArray(error?.details)
+        ? error.details.map((d) => d.field)
+        : undefined,
+    },
     response.status,
     response.headers.get("Retry-After"),
   );
@@ -120,12 +125,19 @@ async function handle(
       match === "/v1/public/auth/otp/request" ||
       match === "/v1/public/auth/otp/verify"
     ) {
-      if (!session || session.tokens)
-        return reply({ code: "ALREADY_AUTHENTICATED" }, 409);
+      if (!session) return reply({ code: "ALREADY_AUTHENTICATED" }, 409);
       const input = JSON.parse(body ?? "{}");
       if (typeof input?.phone !== "string")
         return reply({ code: "VALIDATION_FAILED" }, 400);
       const phone = input.phone;
+      if (session.tokens) {
+        const current = await client.GET("/v1/customer/me", {
+          headers: { Authorization: "Bearer " + session.tokens.accessToken },
+        });
+        if (!current.data) return failure(current.response, current.error);
+        if (current.data.phone !== phone)
+          return reply({ code: "FORBIDDEN" }, 403);
+      }
       if (match === "/v1/public/auth/otp/request") {
         const { response, data, error } = await client.POST(match, {
           body: { phone, audience: "customer" },
@@ -197,11 +209,24 @@ async function handle(
       }
       if (!rotated?.tokens) return expired();
       response = await call(rotated.tokens.accessToken);
+      if (response.ok && method === "delete" && match === "/v1/customer/me") {
+        await consume(rotated);
+        return setCookie(reply(null, 204));
+      }
       return setCookie(
         await resultResponse(response),
         session.id,
         rotated.tokens.refreshTokenExpiresInSeconds,
       );
+    }
+    if (
+      response.ok &&
+      method === "delete" &&
+      match === "/v1/customer/me" &&
+      session
+    ) {
+      await consume(session);
+      return setCookie(reply(null, 204));
     }
     return await resultResponse(response);
   } catch {
