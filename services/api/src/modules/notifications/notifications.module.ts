@@ -14,6 +14,7 @@ import { SendNotificationUseCase } from './application/send-notification.use-cas
 import { DevicesService } from './devices.service';
 import { WelcomePushService } from './welcome-push.service';
 import { InboxService } from './inbox.service';
+import { AdminCampaignsController } from './controllers/admin.controller';
 import { CustomerNotificationsController } from './controllers/customer.controller';
 import { NotificationProcessor } from './notification.processor';
 import { NotificationMaintenanceProcessor } from './notification-maintenance.processor';
@@ -31,7 +32,7 @@ import { NotificationScheduler } from './notification.scheduler';
       { name: QUEUE_NAMES.notificationRetention },
     ),
   ],
-  controllers: [CustomerNotificationsController],
+  controllers: [CustomerNotificationsController, AdminCampaignsController],
   providers: [
     DevicesService,
     WelcomePushService,

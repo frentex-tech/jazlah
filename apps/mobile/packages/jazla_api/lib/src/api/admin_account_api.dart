@@ -9,8 +9,8 @@ import 'dart:convert';
 import 'package:jazla_api/src/deserialize.dart';
 import 'package:dio/dio.dart';
 
+import 'package:jazla_api/src/model/admin_me_response_dto.dart';
 import 'package:jazla_api/src/model/error_response_dto.dart';
-import 'package:jazla_api/src/model/principal_response_dto.dart';
 
 class AdminAccountApi {
 
@@ -19,7 +19,7 @@ class AdminAccountApi {
   const AdminAccountApi(this._dio);
 
   /// Who is signed in
-  /// Admin dashboard, at start-up and in the account menu: the signed-in user of this session, with the phone number masked. &#x60;organisationId&#x60; is null for admins.  Errors: - UNAUTHORIZED (401): also when the user no longer exists; go to the sign-in screen. - ACCOUNT_DISABLED (403): the account is disabled; show the support message.
+  /// Admin dashboard, at start-up and in the account menu: the signed-in user of this session, with the phone number masked, whether they are an owner, and the areas they may open (&#x60;permissions&#x60;: hide the rest). &#x60;organisationId&#x60; is null for admins.  Errors: - UNAUTHORIZED (401): also when the user no longer exists; go to the sign-in screen. - ACCOUNT_DISABLED (403): the account is disabled; show the support message.
   ///
   /// Parameters:
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -29,9 +29,9 @@ class AdminAccountApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [PrincipalResponseDto] as data
+  /// Returns a [Future] containing a [Response] with a [AdminMeResponseDto] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<PrincipalResponseDto>> adminGetMe({ 
+  Future<Response<AdminMeResponseDto>> adminGetMe({ 
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -66,11 +66,11 @@ class AdminAccountApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    PrincipalResponseDto? _responseData;
+    AdminMeResponseDto? _responseData;
 
     try {
 final rawData = _response.data;
-_responseData = rawData == null ? null : deserialize<PrincipalResponseDto, PrincipalResponseDto>(rawData, 'PrincipalResponseDto', growable: true);
+_responseData = rawData == null ? null : deserialize<AdminMeResponseDto, AdminMeResponseDto>(rawData, 'AdminMeResponseDto', growable: true);
     } catch (error, stackTrace) {
       throw DioException(
         requestOptions: _response.requestOptions,
@@ -81,7 +81,7 @@ _responseData = rawData == null ? null : deserialize<PrincipalResponseDto, Princ
       );
     }
 
-    return Response<PrincipalResponseDto>(
+    return Response<AdminMeResponseDto>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

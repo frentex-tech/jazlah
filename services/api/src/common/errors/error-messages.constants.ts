@@ -312,4 +312,36 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     ar: 'هالخدمة غير متاحة حاليًا',
     en: 'This feature is not available right now.',
   },
+  [ErrorCode.CANCEL_NOT_ALLOWED]: {
+    ar: 'ما تقدر تلغي الطلب الحين لأن المتجر بدأ بتجهيزه، تواصل مع خدمة العملاء',
+    en: 'This order can no longer be cancelled from the app. Please contact customer service.',
+  },
+  [ErrorCode.COMPLAINT_WINDOW_CLOSED]: {
+    ar: 'انتهت مدة تقديم الشكوى لهالطلب، تواصل مع خدمة العملاء',
+    en: 'The time to send a complaint about this order has passed.',
+  },
+  [ErrorCode.COMPLAINT_NOT_OPEN]: {
+    ar: 'الشكوى تم إغلاقها من قبل، حدّث الصفحة',
+    en: 'This complaint has already been closed.',
+  },
+  [ErrorCode.REFUND_EXCEEDS_PAID]: {
+    ar: 'مبلغ الاسترداد أكبر من المبلغ المتاح للاسترداد',
+    en: 'The refund is more than what can still be refunded.',
+  },
+  [ErrorCode.STAFF_ALREADY_EXISTS]: {
+    ar: 'هالرقم مسجّل كموظف من قبل',
+    en: 'This mobile number is already a staff member.',
+  },
+  [ErrorCode.STAFF_SELF_CHANGE]: {
+    ar: 'ما تقدر توقف حسابك بنفسك',
+    en: 'You cannot deactivate your own account.',
+  },
+  [ErrorCode.ROLE_LOCKED]: {
+    ar: 'ما تقدر تعدّل دور المالك أو تشيل آخر مالك',
+    en: 'The owner role cannot be changed this way.',
+  },
+  [ErrorCode.CAMPAIGN_NOT_CANCELLABLE]: {
+    ar: 'الحملة بدأ إرسالها، ما تقدر تلغيها',
+    en: 'This campaign can no longer be cancelled.',
+  },
 };

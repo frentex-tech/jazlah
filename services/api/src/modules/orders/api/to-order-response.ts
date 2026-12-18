@@ -80,6 +80,12 @@ export function toOrderResponse(
         status !== 'confirmed' ||
         order.paymentMethod === 'cod',
     ),
+    // shortcut: false until CAN-API-1 builds cancelling (the `cancellation` flag is off until then anyway).
+    canCancel: false,
+    // shortcut: false until CAN-API-1 builds complaints (the `complaints` flag is off until then anyway).
+    canComplain: false,
+    // shortcut: null until the order-ops task returns the recorded courier (#101).
+    courier: null,
   };
 }
 

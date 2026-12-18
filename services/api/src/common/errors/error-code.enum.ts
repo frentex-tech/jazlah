@@ -192,4 +192,20 @@ export enum ErrorCode {
   STORY_ALREADY_REVIEWED = 'STORY_ALREADY_REVIEWED',
   /** The feature is turned off by the platform (feature flags). Details: `{ feature }`. Hide its entry points. */
   FEATURE_DISABLED = 'FEATURE_DISABLED',
+  /** The order can no longer be cancelled from the app: the store has started preparing it. Contact customer service. */
+  CANCEL_NOT_ALLOWED = 'CANCEL_NOT_ALLOWED',
+  /** A complaint can be sent only within the complaint window after the order was delivered or collected. */
+  COMPLAINT_WINDOW_CLOSED = 'COMPLAINT_WINDOW_CLOSED',
+  /** The complaint was already resolved or rejected. Reload it. */
+  COMPLAINT_NOT_OPEN = 'COMPLAINT_NOT_OPEN',
+  /** The refund is more than what can still be refunded for the order. Details: `{ refundableHalalas }`. */
+  REFUND_EXCEEDS_PAID = 'REFUND_EXCEEDS_PAID',
+  /** This mobile number already belongs to a staff member. */
+  STAFF_ALREADY_EXISTS = 'STAFF_ALREADY_EXISTS',
+  /** A staff member cannot deactivate themselves. */
+  STAFF_SELF_CHANGE = 'STAFF_SELF_CHANGE',
+  /** The owner role cannot be changed or deleted, and the last active owner cannot be demoted or deactivated. */
+  ROLE_LOCKED = 'ROLE_LOCKED',
+  /** The campaign has started sending or has finished; it cannot be cancelled. */
+  CAMPAIGN_NOT_CANCELLABLE = 'CAMPAIGN_NOT_CANCELLABLE',
 }

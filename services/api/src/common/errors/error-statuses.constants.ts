@@ -82,4 +82,12 @@ export const ERROR_STATUSES: Readonly<Record<ErrorCode, number>> = {
   [ErrorCode.STORY_ALREADY_EXISTS]: 409,
   [ErrorCode.STORY_ALREADY_REVIEWED]: 409,
   [ErrorCode.FEATURE_DISABLED]: 404,
+  [ErrorCode.CANCEL_NOT_ALLOWED]: 409,
+  [ErrorCode.COMPLAINT_WINDOW_CLOSED]: 409,
+  [ErrorCode.COMPLAINT_NOT_OPEN]: 409,
+  [ErrorCode.REFUND_EXCEEDS_PAID]: 422,
+  [ErrorCode.STAFF_ALREADY_EXISTS]: 409,
+  [ErrorCode.STAFF_SELF_CHANGE]: 409,
+  [ErrorCode.ROLE_LOCKED]: 409,
+  [ErrorCode.CAMPAIGN_NOT_CANCELLABLE]: 409,
 };

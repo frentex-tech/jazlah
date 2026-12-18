@@ -13,6 +13,7 @@ import { OrderPaymentSummaryResponseDto } from './order-payment-summary-response
 import { OrderRefundResponseDto } from './order-refund-response.dto';
 import { OrderVendorResponseDto } from './order-vendor-response.dto';
 import { PickupPointResponseDto } from './pickup-point-response.dto';
+import { OrderCourierResponseDto } from './order-courier-response.dto';
 
 /** One order, the same shape for the customer app and the dashboard: the list row plus its lines, place, money, payment, refunds and history. */
 export class OrderResponseDto {
@@ -229,4 +230,26 @@ export class OrderResponseDto {
       'The statuses this caller may move it to now with POST …/orders/{id}/transition, from the order state machine; empty for none. Customers cannot move order statuses in Sprint 3.',
   })
   allowedTransitions!: (typeof ORDER_STATUSES)[number][];
+
+  @ApiProperty({
+    example: false,
+    description:
+      'Customer app: show «إلغاء الطلب». True only before the store starts preparing and while `features.cancellation` is on; always false until CAN-API-1 lands.',
+  })
+  canCancel!: boolean;
+
+  @ApiProperty({
+    example: false,
+    description:
+      'Customer app: show «عندي مشكلة». True only for a delivered or collected order within the complaint window while `features.complaints` is on; always false until CAN-API-1 lands.',
+  })
+  canComplain!: boolean;
+
+  @ApiProperty({
+    type: OrderCourierResponseDto,
+    nullable: true,
+    description:
+      'The courier the admin recorded for a delivery order; null until one is recorded, and for pickup.',
+  })
+  courier!: OrderCourierResponseDto | null;
 }

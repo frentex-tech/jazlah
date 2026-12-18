@@ -14,7 +14,8 @@ export class UpdateFeatureFlagsDto {
 
   @ApiPropertyOptional({
     example: true,
-    description: 'Cancelling, refunds and complaints (CAN-API-1).',
+    description:
+      'Complaints about received orders (CAN-API-1); cancelling is `cancellation`.',
   })
   @IsOptional()
   @IsBoolean()
@@ -57,4 +58,12 @@ export class UpdateFeatureFlagsDto {
   @IsOptional()
   @IsBoolean()
   vendorStories?: boolean;
+
+  @ApiPropertyOptional({
+    example: true,
+    description: 'Cancelling an order from the app with a refund (CAN-API-1).',
+  })
+  @IsOptional()
+  @IsBoolean()
+  cancellation?: boolean;
 }

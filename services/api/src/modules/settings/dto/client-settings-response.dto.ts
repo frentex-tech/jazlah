@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { TimeWindowDto } from '@common/dto/time-window.dto';
 import { FeatureFlagsResponseDto } from './feature-flags-response.dto';
+import { SupportContactsResponseDto } from './support-contacts-response.dto';
 import { OrderingPauseResponseDto } from './ordering-pause-response.dto';
 
 /** What the apps need of the operations settings before checkout. */
@@ -62,4 +63,10 @@ export class ClientSettingsResponseDto {
       'Which new features are on. False: hide every entry point of the feature (its routes answer FEATURE_DISABLED).',
   })
   features!: FeatureFlagsResponseDto;
+
+  @ApiProperty({
+    type: SupportContactsResponseDto,
+    description: 'How to reach support; each null when not offered.',
+  })
+  support!: SupportContactsResponseDto;
 }
