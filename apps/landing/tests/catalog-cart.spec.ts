@@ -259,6 +259,8 @@ async function assertCleanAxe(page: Page) {
   expect(result.violations).toEqual([]);
 }
 
+const HIDE_STICKY_STYLE = "[data-sticky-bar] { display: none !important; }";
+
 async function waitForVisualReady(page: Page, scrollTop = true) {
   await page.evaluate(async (shouldScrollTop) => {
     if (shouldScrollTop) window.scrollTo(0, 0);
@@ -364,6 +366,7 @@ for (const lang of ["ar", "en"] as const) {
         path: `screens/phase5-product-partial-${lang}-${width}.png`,
         fullPage: true,
         animations: "disabled",
+        style: HIDE_STICKY_STYLE,
       });
       if (width === 375) {
         await page.screenshot({
@@ -381,6 +384,7 @@ for (const lang of ["ar", "en"] as const) {
         path: `screens/phase5-product-conflict-${lang}-${width}.png`,
         fullPage: true,
         animations: "disabled",
+        style: HIDE_STICKY_STYLE,
       });
 
       // 4. Product page — fully chosen & add to cart
@@ -390,6 +394,7 @@ for (const lang of ["ar", "en"] as const) {
         path: `screens/phase5-product-ready-${lang}-${width}.png`,
         fullPage: true,
         animations: "disabled",
+        style: HIDE_STICKY_STYLE,
       });
       if (width === 375) {
         await page.screenshot({
@@ -410,6 +415,7 @@ for (const lang of ["ar", "en"] as const) {
         path: `screens/phase5-product-unavailable-${lang}-${width}.png`,
         fullPage: true,
         animations: "disabled",
+        style: HIDE_STICKY_STYLE,
       });
 
       // 6. Store-replace dialog

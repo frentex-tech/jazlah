@@ -267,12 +267,9 @@ export function ProductView({ lang }: { lang: Locale }) {
                   <div className="grid gap-s12 sm:grid-cols-2">
                     {product.sizes.map((s) => {
                       const title = text(s.tag, lang) || name;
-                      const weightHint = [
-                        s.approxWeightGrams ? `${weight(s.approxWeightGrams, t)} ${t.approx}` : '',
-                        !s.isAvailable ? t.unavailable : '',
-                      ]
-                        .filter(Boolean)
-                        .join(' · ');
+                      const weightHint = s.approxWeightGrams
+                        ? `${weight(s.approxWeightGrams, t)} ${t.approx}`
+                        : undefined;
                       return (
                         <RadioCard
                           key={s.id}
@@ -281,8 +278,13 @@ export function ProductView({ lang }: { lang: Locale }) {
                           checked={selection.sizeId === s.id}
                           disabled={!available || !s.isAvailable}
                           label={title}
-                          detail={weightHint || undefined}
-                          trailing={<PriceTag halalas={s.priceHalalas} lang={lang} />}
+                          detail={weightHint}
+                          trailing={
+                            <span className="flex items-center gap-s8">
+                              {!s.isAvailable && <Badge>{t.unavailable}</Badge>}
+                              <PriceTag halalas={s.priceHalalas} lang={lang} />
+                            </span>
+                          }
                           onChange={() => setSelection(withSize(selection, s.id))}
                         />
                       );
@@ -502,7 +504,7 @@ export function ProductView({ lang }: { lang: Locale }) {
       </div>
 
       {/* Mobile Sticky Action Bar — always visible at bottom of viewport, nothing may cover it */}
-      <div className="fixed inset-x-0 bottom-0 z-20 md:hidden">
+      <div data-sticky-bar className="fixed inset-x-0 bottom-0 z-20 md:hidden">
         <StickyActionBar>
           <div className="flex items-center justify-between gap-s12">
             <div className="min-w-0">
