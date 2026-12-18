@@ -3,18 +3,24 @@ import type { Page } from '@common/pagination/page.type';
 import type { PageRequest } from '@common/pagination/page-request.type';
 import { toPage } from '@common/pagination/to-page';
 import { DbContext } from '@infra/database/db-context';
-import type {
-  CharitySacrifice as SacrificeRow,
-  Prisma,
-} from '@infra/database/generated/prisma/client';
+import type { Prisma } from '@infra/database/generated/prisma/client';
 import { keysetAfter } from '@infra/database/keyset-after';
 import { KEYSET_ORDER } from '@infra/database/keyset-order.constants';
 import { mapPrismaError } from '@infra/database/map-prisma-error';
 import type { CHARITY_SACRIFICE_STATUSES } from '../domain/charity-sacrifice-statuses.constants';
+import type { CharityExecution } from '../domain/charity-execution.type';
 import type { CharitySacrifice } from '../domain/charity-sacrifice.type';
 import type { NewCharitySacrifice } from '../domain/new-charity-sacrifice.type';
 import type { CharitySacrificeRepository } from '../domain/ports/charity-sacrifice.repository.port';
-import { type SacrificeShares, toCharitySacrifice } from './charity.mapper';
+import {
+  type SacrificeShares,
+  type SacrificeWithProofs,
+  toCharitySacrifice,
+} from './charity.mapper';
+
+const WITH_PROOFS = {
+  proofs: { orderBy: { position: 'asc' }, select: { kind: true, url: true } },
+} as const satisfies Prisma.CharitySacrificeInclude;
 
 /**
  * `CharitySacrificeRepository` on `charity_sacrifices`. Shares taken are summed from
@@ -45,6 +51,7 @@ export class PrismaCharitySacrificeRepository implements CharitySacrificeReposit
     const rows = await this.query(() =>
       this.db.client.charitySacrifice.findMany({
         where: { id: { in: [...ids] } },
+        include: WITH_PROOFS,
       }),
     );
     return this.withShares(rows, now).then(
@@ -65,6 +72,7 @@ export class PrismaCharitySacrificeRepository implements CharitySacrificeReposit
         },
         orderBy: [...KEYSET_ORDER],
         take: page.limit + 1,
+        include: WITH_PROOFS,
       }),
     );
     const found = toPage(rows, page.limit);
@@ -86,7 +94,7 @@ export class PrismaCharitySacrificeRepository implements CharitySacrificeReposit
         },
       }),
     );
-    return toCharitySacrifice(row, { paid: 0, held: 0 });
+    return toCharitySacrifice({ ...row, proofs: [] }, { paid: 0, held: 0 });
   }
 
   async markFull(id: string): Promise<void> {
@@ -94,6 +102,41 @@ export class PrismaCharitySacrificeRepository implements CharitySacrificeReposit
       this.db.client.charitySacrifice.updateMany({
         where: { id, status: 'open' },
         data: { status: 'full' },
+      }),
+    );
+  }
+
+  async markExecuted(
+    id: string,
+    at: Date,
+    execution: CharityExecution,
+  ): Promise<void> {
+    const area = execution.distributionArea;
+    await this.query(() =>
+      this.db.client.charitySacrifice.updateMany({
+        where: { id, status: 'full' },
+        data: {
+          status: 'executed',
+          executedAt: at,
+          slaughteredAt:
+            execution.slaughteredAt === null
+              ? null
+              : new Date(`${execution.slaughteredAt}T00:00:00.000Z`),
+          distributionAreaAr: area?.ar ?? null,
+          distributionAreaEn: area?.en ?? null,
+          familiesServed: execution.familiesServed,
+        },
+      }),
+    );
+    await this.query(() =>
+      this.db.client.charitySacrificeProof.createMany({
+        data: execution.proof.map((proof, position) => ({
+          sacrificeId: id,
+          mediaId: proof.mediaId,
+          kind: proof.kind,
+          url: proof.url,
+          position,
+        })),
       }),
     );
   }
@@ -109,7 +152,7 @@ export class PrismaCharitySacrificeRepository implements CharitySacrificeReposit
   }
 
   private async withShares(
-    rows: readonly SacrificeRow[],
+    rows: readonly SacrificeWithProofs[],
     now: Date,
   ): Promise<CharitySacrifice[]> {
     if (rows.length === 0) return [];

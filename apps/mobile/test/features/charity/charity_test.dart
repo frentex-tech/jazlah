@@ -433,6 +433,9 @@ void main() {
       'maxSharesPerContribution': 7,
       'priceHalalasPerShare': 120000,
       'executedAt': status == 'executed' ? '2026-12-12T08:00:00Z' : null,
+      'slaughteredAt': null,
+      'distributionArea': null,
+      'familiesServed': null,
       'proof': [
         if (status == 'executed') ...[
           {'kind': 'video', 'url': 'https://cdn.test/p.mp4'},

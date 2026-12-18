@@ -15,10 +15,26 @@ ExecuteCharitySacrificeDto _$ExecuteCharitySacrificeDtoFromJson(
       'proofMediaIds',
       (v) => (v as List<dynamic>).map((e) => e as String).toList(),
     ),
+    slaughteredAt: $checkedConvert('slaughteredAt', (v) => v as String?),
+    distributionArea: $checkedConvert(
+      'distributionArea',
+      (v) => v == null
+          ? null
+          : LocalizedNameDto.fromJson(v as Map<String, dynamic>),
+    ),
+    familiesServed: $checkedConvert(
+      'familiesServed',
+      (v) => (v as num?)?.toInt(),
+    ),
   );
   return val;
 });
 
 Map<String, dynamic> _$ExecuteCharitySacrificeDtoToJson(
   ExecuteCharitySacrificeDto instance,
-) => <String, dynamic>{'proofMediaIds': instance.proofMediaIds};
+) => <String, dynamic>{
+  'proofMediaIds': instance.proofMediaIds,
+  'slaughteredAt': ?instance.slaughteredAt,
+  'distributionArea': ?instance.distributionArea?.toJson(),
+  'familiesServed': ?instance.familiesServed,
+};

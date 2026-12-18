@@ -1,6 +1,7 @@
 import type { Page } from '@common/pagination/page.type';
 import type { PageRequest } from '@common/pagination/page-request.type';
 import type { CHARITY_SACRIFICE_STATUSES } from '../charity-sacrifice-statuses.constants';
+import type { CharityExecution } from '../charity-execution.type';
 import type { CharitySacrifice } from '../charity-sacrifice.type';
 import type { NewCharitySacrifice } from '../new-charity-sacrifice.type';
 
@@ -31,6 +32,13 @@ export interface CharitySacrificeRepository {
 
   /** Marks a locked open sacrifice full. */
   markFull(id: string): Promise<void>;
+
+  /** Marks a locked full sacrifice executed at `at`, with its proof. */
+  markExecuted(
+    id: string,
+    at: Date,
+    execution: CharityExecution,
+  ): Promise<void>;
 
   /** Whether any sacrifice is open. */
   anyOpen(): Promise<boolean>;

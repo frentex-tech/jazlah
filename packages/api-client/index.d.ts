@@ -3697,7 +3697,7 @@ export interface paths {
         put?: never;
         /**
          * Mark a batch executed, with proof
-         * @description Admin dashboard, «رفع توثيق الدفعة»: records the slaughter with its photos and videos and notifies every contributor (push and inbox, FR-CHR-02). Only a `full` sacrifice: CHARITY_SACRIFICE_NOT_FULL otherwise. Audited. NOT_FOUND for an unknown id. Until execution lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, «رفع توثيق الدفعة»: records the slaughter with its photos and videos and notifies every contributor (push and inbox, FR-CHR-02). Only a `full` sacrifice: CHARITY_SACRIFICE_NOT_FULL otherwise. Audited. NOT_FOUND for an unknown id.
          */
         post: operations["adminExecuteCharitySacrifice"];
         delete?: never;
@@ -9771,6 +9771,18 @@ export interface components {
              * @example null
              */
             executedAt: string | null;
+            /**
+             * @description The day of the slaughter, Riyadh calendar `yyyy-MM-dd`; null before execution or when the admin left it out.
+             * @example 2026-12-20
+             */
+            slaughteredAt: string | null;
+            /** @description Where the meat was distributed; null before execution or when the admin left it out. */
+            distributionArea: components["schemas"]["LocalizedTextResponseDto"] | null;
+            /**
+             * @description How many families received the meat; null before execution or when the admin left it out.
+             * @example 12
+             */
+            familiesServed: number | null;
             /** @description The photos and videos of the execution (FR-CHR-02); empty before. */
             proof: components["schemas"]["CharityProofResponseDto"][];
             /**
@@ -9926,12 +9938,24 @@ export interface components {
         };
         ExecuteCharitySacrificeDto: {
             /**
-             * @description The proof photos and videos, 1 to 10: confirmed uploads with purpose `charity.proof` (POST /v1/admin/media/uploads). Another file: VALIDATION_FAILED on `proofMediaIds`.
+             * @description The proof photos and videos, 1 to 10, shown in this order: confirmed uploads with purpose `charity.proof` (POST /v1/admin/media/uploads). Another file: VALIDATION_FAILED on `proofMediaIds` (`charityProof`).
              * @example [
              *       "9d8c7b6a-5f4e-4d3c-b2a1-0f9e8d7c6b5a"
              *     ]
              */
             proofMediaIds: string[];
+            /**
+             * @description The day of the slaughter, Riyadh calendar `yyyy-MM-dd`; after today: VALIDATION_FAILED `notInFuture`. Left out or null: not shown.
+             * @example 2026-12-20
+             */
+            slaughteredAt?: string | null;
+            /** @description Where the meat was distributed, in Arabic and English (both, 2 to 100 characters each). Left out or null: not shown. */
+            distributionArea?: components["schemas"]["LocalizedNameDto"] | null;
+            /**
+             * @description How many families received the meat. Left out or null: not shown.
+             * @example 12
+             */
+            familiesServed?: number | null;
         };
         AdminCharityContributionResponseDto: {
             /**
@@ -28157,15 +28181,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
