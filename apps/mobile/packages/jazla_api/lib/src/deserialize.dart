@@ -25,10 +25,12 @@ import 'package:jazla_api/src/model/audit_log_entry_response_dto.dart';
 import 'package:jazla_api/src/model/audit_log_page_response_dto.dart';
 import 'package:jazla_api/src/model/auth_tokens_response_dto.dart';
 import 'package:jazla_api/src/model/campaign_audience_response_dto.dart';
+import 'package:jazla_api/src/model/campaign_link_dto.dart';
 import 'package:jazla_api/src/model/campaign_page_response_dto.dart';
 import 'package:jazla_api/src/model/campaign_response_dto.dart';
 import 'package:jazla_api/src/model/campaign_segment_dto.dart';
 import 'package:jazla_api/src/model/campaign_segment_response_dto.dart';
+import 'package:jazla_api/src/model/campaign_stats_response_dto.dart';
 import 'package:jazla_api/src/model/cancel_order_dto.dart';
 import 'package:jazla_api/src/model/cancellation_quote_response_dto.dart';
 import 'package:jazla_api/src/model/cart_coupon_response_dto.dart';
@@ -129,6 +131,7 @@ import 'package:jazla_api/src/model/merge_cart_response_dto.dart';
 import 'package:jazla_api/src/model/named_reference_list_response_dto.dart';
 import 'package:jazla_api/src/model/named_reference_response_dto.dart';
 import 'package:jazla_api/src/model/notification_data_dto.dart';
+import 'package:jazla_api/src/model/notification_link_dto.dart';
 import 'package:jazla_api/src/model/notification_page_dto.dart';
 import 'package:jazla_api/src/model/notification_response_dto.dart';
 import 'package:jazla_api/src/model/operations_settings_response_dto.dart';
@@ -210,6 +213,7 @@ import 'package:jazla_api/src/model/review_queue_page_response_dto.dart';
 import 'package:jazla_api/src/model/reviewed_submission_dto.dart';
 import 'package:jazla_api/src/model/role_page_response_dto.dart';
 import 'package:jazla_api/src/model/role_response_dto.dart';
+import 'package:jazla_api/src/model/send_campaign_dto.dart';
 import 'package:jazla_api/src/model/set_cart_fulfilment_dto.dart';
 import 'package:jazla_api/src/model/set_marketing_consent_dto.dart';
 import 'package:jazla_api/src/model/set_ordering_pause_dto.dart';
@@ -236,6 +240,7 @@ import 'package:jazla_api/src/model/support_contacts_response_dto.dart';
 import 'package:jazla_api/src/model/time_window_dto.dart';
 import 'package:jazla_api/src/model/transition_order_dto.dart';
 import 'package:jazla_api/src/model/unread_count_dto.dart';
+import 'package:jazla_api/src/model/update_campaign_dto.dart';
 import 'package:jazla_api/src/model/update_cart_item_dto.dart';
 import 'package:jazla_api/src/model/update_charity_settings_dto.dart';
 import 'package:jazla_api/src/model/update_complaint_dto.dart';
@@ -347,6 +352,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return AuthTokensResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CampaignAudienceResponseDto':
           return CampaignAudienceResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CampaignLinkDto':
+          return CampaignLinkDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CampaignPageResponseDto':
           return CampaignPageResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CampaignResponseDto':
@@ -355,6 +362,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return CampaignSegmentDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CampaignSegmentResponseDto':
           return CampaignSegmentResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CampaignStatsResponseDto':
+          return CampaignStatsResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CancelOrderDto':
           return CancelOrderDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CancellationQuoteResponseDto':
@@ -576,6 +585,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return NamedReferenceResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'NotificationDataDto':
           return NotificationDataDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'NotificationLinkDto':
+          return NotificationLinkDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'NotificationPageDto':
           return NotificationPageDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'NotificationResponseDto':
@@ -753,6 +764,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return RolePageResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'RoleResponseDto':
           return RoleResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'SendCampaignDto':
+          return SendCampaignDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SetCartFulfilmentDto':
           return SetCartFulfilmentDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SetMarketingConsentDto':
@@ -808,6 +821,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return TransitionOrderDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'UnreadCountDto':
           return UnreadCountDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'UpdateCampaignDto':
+          return UpdateCampaignDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'UpdateCartItemDto':
           return UpdateCartItemDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'UpdateCharitySettingsDto':

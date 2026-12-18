@@ -12,6 +12,7 @@ import { AdminLoyaltyController } from './api/controllers/admin.controller';
 import { CustomerLoyaltyController } from './api/controllers/customer.controller';
 import { AdjustPointsUseCase } from './application/adjust-points.use-case';
 import { ApplyOrderPointsUseCase } from './application/apply-order-points.use-case';
+import { GetLoyaltyTierMembersUseCase } from './application/get-loyalty-tier-members.use-case';
 import { AwardBonusPointsUseCase } from './application/award-bonus-points.use-case';
 import { ExpirePointsUseCase } from './application/expire-points.use-case';
 import { GetCustomerPointsUseCase } from './application/get-customer-points.use-case';
@@ -57,6 +58,7 @@ import { LoyaltyScheduler } from './loyalty.scheduler';
   ],
   controllers: [CustomerLoyaltyController, AdminLoyaltyController],
   providers: [
+    GetLoyaltyTierMembersUseCase,
     GetPointsUseCase,
     ListPointsTransactionsUseCase,
     GetCustomerPointsUseCase,
@@ -85,6 +87,7 @@ import { LoyaltyScheduler } from './loyalty.scheduler';
     ...provideWorkers(LoyaltyMaintenanceProcessor, LoyaltyScheduler),
   ],
   exports: [
+    GetLoyaltyTierMembersUseCase,
     AwardBonusPointsUseCase,
     PricePointsRedemptionUseCase,
     RedeemOrderPointsUseCase,

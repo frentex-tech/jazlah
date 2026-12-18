@@ -74,10 +74,13 @@ Class | Method | HTTP request | Description
 [*AdminAuditLogApi*](doc/AdminAuditLogApi.md) | [**adminGetAuditLogEntry**](doc/AdminAuditLogApi.md#admingetauditlogentry) | **GET** /v1/admin/audit-log/{id} | An audit log entry
 [*AdminAuditLogApi*](doc/AdminAuditLogApi.md) | [**adminListAuditLog**](doc/AdminAuditLogApi.md#adminlistauditlog) | **GET** /v1/admin/audit-log | The audit log
 [*AdminCampaignsApi*](doc/AdminCampaignsApi.md) | [**adminCancelCampaign**](doc/AdminCampaignsApi.md#admincancelcampaign) | **POST** /v1/admin/campaigns/{id}/cancel | Cancel a scheduled campaign
-[*AdminCampaignsApi*](doc/AdminCampaignsApi.md) | [**adminCreateCampaign**](doc/AdminCampaignsApi.md#admincreatecampaign) | **POST** /v1/admin/campaigns | Send or schedule a campaign
+[*AdminCampaignsApi*](doc/AdminCampaignsApi.md) | [**adminCreateCampaign**](doc/AdminCampaignsApi.md#admincreatecampaign) | **POST** /v1/admin/campaigns | Write a campaign draft
+[*AdminCampaignsApi*](doc/AdminCampaignsApi.md) | [**adminDeleteCampaign**](doc/AdminCampaignsApi.md#admindeletecampaign) | **DELETE** /v1/admin/campaigns/{id} | Delete a draft
 [*AdminCampaignsApi*](doc/AdminCampaignsApi.md) | [**adminGetCampaign**](doc/AdminCampaignsApi.md#admingetcampaign) | **GET** /v1/admin/campaigns/{id} | A campaign
 [*AdminCampaignsApi*](doc/AdminCampaignsApi.md) | [**adminListCampaigns**](doc/AdminCampaignsApi.md#adminlistcampaigns) | **GET** /v1/admin/campaigns | Campaigns
 [*AdminCampaignsApi*](doc/AdminCampaignsApi.md) | [**adminPreviewCampaignAudience**](doc/AdminCampaignsApi.md#adminpreviewcampaignaudience) | **POST** /v1/admin/campaigns/audience-preview | Count a segment
+[*AdminCampaignsApi*](doc/AdminCampaignsApi.md) | [**adminSendCampaign**](doc/AdminCampaignsApi.md#adminsendcampaign) | **POST** /v1/admin/campaigns/{id}/send | Send or schedule a draft
+[*AdminCampaignsApi*](doc/AdminCampaignsApi.md) | [**adminUpdateCampaign**](doc/AdminCampaignsApi.md#adminupdatecampaign) | **PATCH** /v1/admin/campaigns/{id} | Change a draft
 [*AdminCatalogListsApi*](doc/AdminCatalogListsApi.md) | [**adminCreateCatalogListEntry**](doc/AdminCatalogListsApi.md#admincreatecataloglistentry) | **POST** /v1/admin/lists/{list} | Add an entry to a list (it starts active)
 [*AdminCatalogListsApi*](doc/AdminCatalogListsApi.md) | [**adminCreateCuttingPackagingIncompatibility**](doc/AdminCatalogListsApi.md#admincreatecuttingpackagingincompatibility) | **POST** /v1/admin/cutting-packaging-incompatibilities | Forbid a cutting style with a packaging
 [*AdminCatalogListsApi*](doc/AdminCatalogListsApi.md) | [**adminDeleteCuttingPackagingIncompatibility**](doc/AdminCatalogListsApi.md#admindeletecuttingpackagingincompatibility) | **DELETE** /v1/admin/cutting-packaging-incompatibilities/{id} | Remove a cutting and packaging rule
@@ -323,10 +326,12 @@ Class | Method | HTTP request | Description
  - [AuditLogPageResponseDto](doc/AuditLogPageResponseDto.md)
  - [AuthTokensResponseDto](doc/AuthTokensResponseDto.md)
  - [CampaignAudienceResponseDto](doc/CampaignAudienceResponseDto.md)
+ - [CampaignLinkDto](doc/CampaignLinkDto.md)
  - [CampaignPageResponseDto](doc/CampaignPageResponseDto.md)
  - [CampaignResponseDto](doc/CampaignResponseDto.md)
  - [CampaignSegmentDto](doc/CampaignSegmentDto.md)
  - [CampaignSegmentResponseDto](doc/CampaignSegmentResponseDto.md)
+ - [CampaignStatsResponseDto](doc/CampaignStatsResponseDto.md)
  - [CancelOrderDto](doc/CancelOrderDto.md)
  - [CancellationQuoteResponseDto](doc/CancellationQuoteResponseDto.md)
  - [CartCouponResponseDto](doc/CartCouponResponseDto.md)
@@ -434,6 +439,7 @@ Class | Method | HTTP request | Description
  - [NamedReferenceListResponseDto](doc/NamedReferenceListResponseDto.md)
  - [NamedReferenceResponseDto](doc/NamedReferenceResponseDto.md)
  - [NotificationDataDto](doc/NotificationDataDto.md)
+ - [NotificationLinkDto](doc/NotificationLinkDto.md)
  - [NotificationPageDto](doc/NotificationPageDto.md)
  - [NotificationResponseDto](doc/NotificationResponseDto.md)
  - [OperationsSettingsResponseDto](doc/OperationsSettingsResponseDto.md)
@@ -520,6 +526,7 @@ Class | Method | HTTP request | Description
  - [ReviewedSubmissionDto](doc/ReviewedSubmissionDto.md)
  - [RolePageResponseDto](doc/RolePageResponseDto.md)
  - [RoleResponseDto](doc/RoleResponseDto.md)
+ - [SendCampaignDto](doc/SendCampaignDto.md)
  - [SetCartFulfilmentDto](doc/SetCartFulfilmentDto.md)
  - [SetMarketingConsentDto](doc/SetMarketingConsentDto.md)
  - [SetOrderingPauseDto](doc/SetOrderingPauseDto.md)
@@ -547,6 +554,7 @@ Class | Method | HTTP request | Description
  - [TimeWindowDto](doc/TimeWindowDto.md)
  - [TransitionOrderDto](doc/TransitionOrderDto.md)
  - [UnreadCountDto](doc/UnreadCountDto.md)
+ - [UpdateCampaignDto](doc/UpdateCampaignDto.md)
  - [UpdateCartItemDto](doc/UpdateCartItemDto.md)
  - [UpdateCharitySettingsDto](doc/UpdateCharitySettingsDto.md)
  - [UpdateComplaintDto](doc/UpdateComplaintDto.md)

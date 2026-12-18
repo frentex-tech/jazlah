@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:jazla_api/src/model/notification_link_dto.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'notification_data_dto.g.dart';
@@ -21,9 +22,11 @@ class NotificationDataDto {
     required  this.route,
 
     required  this.id,
+
+     this.link,
   });
 
-      /// Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch. Show an unknown route as a plain message.
+      /// Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch, `campaign` a marketing message (its `link`, if any). Show an unknown route as a plain message.
   @JsonKey(
     
     name: r'route',
@@ -37,7 +40,7 @@ class NotificationDataDto {
 
 
 
-      /// Order id for `order`, charity sacrifice id for `charity`; never empty. The target endpoint still enforces ownership.
+      /// Order id for `order`, charity sacrifice id for `charity`, campaign id for `campaign`; never empty. The target endpoint still enforces ownership.
   @JsonKey(
     
     name: r'id',
@@ -50,17 +53,32 @@ class NotificationDataDto {
 
 
 
+      /// Only with `campaign`, when it has a deep link; push sends it as `linkKind` and `linkId`.
+  @JsonKey(
+    
+    name: r'link',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final NotificationLinkDto? link;
+
+
+
 
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is NotificationDataDto &&
       other.route == route &&
-      other.id == id;
+      other.id == id &&
+      other.link == link;
 
     @override
     int get hashCode =>
         route.hashCode +
-        id.hashCode;
+        id.hashCode +
+        link.hashCode;
 
   factory NotificationDataDto.fromJson(Map<String, dynamic> json) => _$NotificationDataDtoFromJson(json);
 
@@ -73,15 +91,18 @@ class NotificationDataDto {
 
 }
 
-/// Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch. Show an unknown route as a plain message.
+/// Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch, `campaign` a marketing message (its `link`, if any). Show an unknown route as a plain message.
 enum NotificationDataDtoRouteEnum {
-    /// Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch. Show an unknown route as a plain message.
+    /// Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch, `campaign` a marketing message (its `link`, if any). Show an unknown route as a plain message.
 @JsonValue(r'order')
 order(r'order'),
-    /// Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch. Show an unknown route as a plain message.
+    /// Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch, `campaign` a marketing message (its `link`, if any). Show an unknown route as a plain message.
 @JsonValue(r'charity')
 charity(r'charity'),
-    /// Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch. Show an unknown route as a plain message.
+    /// Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch, `campaign` a marketing message (its `link`, if any). Show an unknown route as a plain message.
+@JsonValue(r'campaign')
+campaign(r'campaign'),
+    /// Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch, `campaign` a marketing message (its `link`, if any). Show an unknown route as a plain message.
 @JsonValue(r'unknown_default_open_api')
 unknownDefaultOpenApi(r'unknown_default_open_api');
 

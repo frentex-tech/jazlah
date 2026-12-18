@@ -36,6 +36,10 @@ The batch of API changes decided after the design comparison (issue #243) is bui
 
 The routes are in `openapi.json` (tags `Public charity`, `Customer charity`, `Admin charity`, `Customer loyalty`, `Admin loyalty`) The charity routes are built: executing a full batch (`POST /v1/admin/charity/sacrifices/{id}/execute`) stores its proof, `slaughteredAt`, `distributionArea` and `familiesServed` (each optional, null when left out) and sends every paid contributor a `charity_executed` notification (`data.route` `charity`, `data.id` the sacrifice) once the notification targets (#549) are in; a paid contribution earns the `charity_contribution` bonus while `features.loyalty` is on. The loyalty routes are built (points are earned and redeemed only while `features.loyalty` is on). Build the screens on a mock behind the repository interface. Customer routes answer FEATURE_DISABLED while the `features.charity` / `features.loyalty` flag is off; hide every entry point then. Redeeming at checkout is built: `pointsToRedeem` on `POST /v1/customer/orders`, shown on the order as `pointsDiscountHalalas` (after the coupon, at most `maxRedeemPercent` of the items, never the delivery fee; given back on cancel or return). The points read has `tier` (`current`, `nextTier`, `pointsToNext`; silver, gold, platinum on the points earned in the last 12 months; the thresholds are `GET/PUT /v1/admin/loyalty/tiers`), and each history entry has `orderNumber` and `orderAmountHalalas` (null when it is about no order). `pointsToEarn` on the product page is not in the contract yet.
 
+## Marketing campaigns (built, v1.1)
+
+`/v1/admin/campaigns` (tag `Admin campaigns`, flag `campaigns`): drafts (create, `PATCH`, `DELETE`), `POST …/{id}/send` (now or `scheduledAt`; the quiet hours 23:00–09:00 Riyadh move it to 09:00), `POST …/{id}/cancel` (scheduled only), `POST …/audience-preview` and list/detail with `stats` (`targeted`, `sent`, `failed`, `readCount`). A campaign reaches customers as a push and an inbox item with `type` `campaign` and `data` `{ route: 'campaign', id, link? }`; `link` is `{ kind: 'product' | 'category', id }`, in the push data as `linkKind` and `linkId`. Open the link when the app knows its kind, otherwise just the inbox.
+
 ## Not built: the order side of the product
 
 The Sprint 3 contract (cart, checkout, payments, orders, settings, coupons, wallet) is in `openapi.json` and [orders.md](orders.md); its routes answer NOT_IMPLEMENTED until each task lands. The rows below say what is still missing beyond it.
@@ -68,7 +72,6 @@ These routes are in `openapi.json` with their final shapes and answer `501 NOT_I
 | Complaints | `/v1/customer/orders/{id}/complaints`, `/v1/customer/complaints`, `/v1/admin/complaints` (list, detail, resolve, reject, assign, escalate) | CAN-API-1 (#92) | `complaints` |
 | Staff, roles, audit log | `/v1/admin/staff`, `/v1/admin/roles`, `/v1/admin/audit-log`; `GET /v1/admin/me` already answers `isOwner: true` and every area until roles exist | ADM-API-1 (#111) | `staffRoles` hides the pages only |
 | Wallet history for admins | `GET /v1/admin/customers/{id}/wallet/transactions` | WAL-API-1 (#90) | `wallet` |
-| Campaigns | `/v1/admin/campaigns` (list, create, detail, cancel, audience preview) | NOT-API-1 (#104) | `campaigns` |
 
 ## Requested by the apps (dashboard)
 

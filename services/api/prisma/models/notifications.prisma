@@ -21,18 +21,22 @@ model Notification {
   titleEn String @map("title_en")
   bodyAr String @map("body_ar")
   bodyEn String @map("body_en")
-  /// Null when the notification is about a charity sacrifice; exactly one target id is set (notifications_one_target_check).
+  /// Null unless the notification is about an order; exactly one target id is set (notifications_one_target_check).
   orderId String? @map("order_id") @db.Uuid
-  /// Null when the notification is about an order.
+  /// Null unless the notification is about a charity sacrifice.
   charitySacrificeId String? @map("charity_sacrifice_id") @db.Uuid
+  /// Null unless the notification is a marketing campaign's.
+  campaignId String? @map("campaign_id") @db.Uuid
   /// Null until marked read by its owner.
   readAt DateTime? @map("read_at") @db.Timestamptz(3)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  campaign Campaign? @relation(fields: [campaignId], references: [id], onDelete: Cascade)
   deliveries NotificationDelivery[]
   @@unique([eventId, userId], map: "notifications_event_id_user_id_key")
   @@index([userId, createdAt(sort: Desc), id(sort: Desc)])
   @@index([createdAt])
+  @@index([campaignId])
   @@map("notifications")
 }
 model NotificationDelivery {
@@ -56,4 +60,52 @@ model NotificationDelivery {
   @@index([status, nextAttemptAt])
   @@index([status, leaseUntil])
   @@map("notification_deliveries")
+}
+/// A marketing push campaign (NOT-API-1): edited as a draft, then scheduled, then sent in batches.
+model Campaign {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  titleAr String @map("title_ar")
+  titleEn String @map("title_en")
+  bodyAr String @map("body_ar")
+  bodyEn String @map("body_en")
+  segmentKind String @map("segment_kind")
+  /// Null unless segment_kind is ordered_within_days.
+  segmentDays Int? @map("segment_days")
+  /// Null unless segment_kind is loyalty_tier.
+  segmentTier String? @map("segment_tier")
+  /// Null unless segment_kind is city.
+  segmentCity String? @map("segment_city")
+  /// Null without a deep link; set together with link_id (campaigns_link_check).
+  linkKind String? @map("link_kind")
+  /// Null without a deep link.
+  linkId String? @map("link_id") @db.Uuid
+  status String @default("draft")
+  /// Null while a draft; when sending starts (moved out of the quiet hours).
+  scheduledAt DateTime? @map("scheduled_at") @db.Timestamptz(3)
+  /// Null until the last recipient is processed.
+  sentAt DateTime? @map("sent_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  recipients CampaignRecipient[]
+  notifications Notification[]
+  @@index([status, scheduledAt])
+  @@index([createdAt(sort: Desc), id(sort: Desc)])
+  @@map("campaigns")
+}
+/// The audience snapshot taken when a campaign starts sending; one row per customer.
+model CampaignRecipient {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  campaignId String @map("campaign_id") @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  /// pending, notified, or skipped (already had a campaign that Riyadh day).
+  status String @default("pending")
+  /// Null until notified: the Riyadh day, unique per customer, so at most one campaign a day.
+  notifiedOn DateTime? @map("notified_on") @db.Date
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([campaignId, userId], map: "campaign_recipients_campaign_id_user_id_key")
+  @@unique([userId, notifiedOn], map: "campaign_recipients_user_id_notified_on_key")
+  @@index([campaignId, status])
+  @@map("campaign_recipients")
 }

@@ -51,6 +51,30 @@ export class CustomerAddressesService {
     private readonly orderAddressUsage: OrderAddressUsage,
   ) {}
 
+  /**
+   * Those of `userIds` with a saved address in `city`, compared without case or
+   * surrounding spaces: a campaign's city segment (NOT-API-1).
+   */
+  async userIdsInCity(
+    userIds: readonly string[],
+    city: string,
+  ): Promise<string[]> {
+    if (userIds.length === 0) return [];
+    try {
+      const rows = await this.db.client.customerAddress.findMany({
+        where: {
+          userId: { in: [...userIds] },
+          city: { equals: city.trim(), mode: 'insensitive' },
+        },
+        distinct: ['userId'],
+        select: { userId: true },
+      });
+      return rows.map((row) => row.userId);
+    } catch (error) {
+      mapPrismaError(error);
+    }
+  }
+
   /** The customer's addresses, the default first, then newest first; at most ten. */
   async list(userId: string): Promise<CustomerAddress[]> {
     await findCustomer(this.accounts, userId);
