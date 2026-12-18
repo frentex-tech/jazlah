@@ -45,6 +45,24 @@ export class PointsTransactionResponseDto {
   @ApiProperty({
     type: String,
     nullable: true,
+    example: 'JZ-261218-0042',
+    description:
+      'The number of the order it is about, as the customer sees it; null when it is about no order.',
+  })
+  orderNumber!: string | null;
+
+  @ApiProperty({
+    type: 'integer',
+    nullable: true,
+    example: 19_150,
+    description:
+      'That order’s total, VAT included, in halalas; null when it is about no order.',
+  })
+  orderAmountHalalas!: number | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
     example: 'تعويض عن تأخير',
     description: 'The admin’s reason for an adjustment; null otherwise.',
   })

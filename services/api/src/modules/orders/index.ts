@@ -38,6 +38,8 @@ export { GetOrderOverviewUseCase } from './application/get-order-overview.use-ca
 export { GetOrderKpisUseCase } from './application/get-order-kpis.use-case';
 export type { OrderKpis } from './domain/order-kpis.type';
 export { GetCustomerOrderSummariesUseCase } from './application/get-customer-order-summaries.use-case';
+export { GetOrderReferencesUseCase } from './application/get-order-references.use-case';
+export type { OrderReference } from './domain/order-reference.type';
 export type { CustomerOrderSummary } from './domain/customer-order-summary.type';
 export type { OrderOverview } from './domain/order-overview.type';
 export { LockOrderUseCase } from './application/lock-order.use-case';

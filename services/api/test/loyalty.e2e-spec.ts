@@ -109,6 +109,7 @@ describe('Loyalty (e2e)', () => {
       balanceValueHalalas: 0,
       expiringPoints: 0,
       expiringAt: null,
+      tier: { current: 'silver', nextTier: 'gold', pointsToNext: 5_000 },
       pointsPerRiyal: 1,
       halalasPerPoint: 1,
     });
@@ -154,12 +155,26 @@ describe('Loyalty (e2e)', () => {
       ratingPoints: 5,
       referralPoints: 50,
     };
-    const rules = { ...older, charityContributionPoints: 5 };
+    const rules = {
+      ...older,
+      charityContributionPoints: 5,
+      goldTierPoints: 3_000,
+      platinumTierPoints: 9_000,
+    };
     await http()
       .put('/v1/admin/loyalty/settings')
       .set('Authorization', as(admin))
       .send({ ...rules, expiryDays: 1 })
       .expect(400);
+    const tiers = await http()
+      .put('/v1/admin/loyalty/settings')
+      .set('Authorization', as(admin))
+      .send({ ...rules, platinumTierPoints: 3_000 })
+      .expect(400);
+    expect(tiers.body).toMatchObject({
+      code: 'VALIDATION_FAILED',
+      details: [{ field: 'platinumTierPoints', constraints: ['aboveGold'] }],
+    });
     const saved = await http()
       .put('/v1/admin/loyalty/settings')
       .set('Authorization', as(admin))

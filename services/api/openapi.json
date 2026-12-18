@@ -34489,6 +34489,50 @@
           "paymentMethod"
         ]
       },
+      "LoyaltyTier": {
+        "type": "string",
+        "enum": [
+          "silver",
+          "gold",
+          "platinum"
+        ],
+        "description": "The tier now: `silver` from 0, `gold` and `platinum` from the admin’s thresholds, on points earned in the last 12 months (expired ones count, points taken back with a returned order do not)."
+      },
+      "LoyaltyTierResponseDto": {
+        "type": "object",
+        "properties": {
+          "current": {
+            "example": "gold",
+            "description": "The tier now: `silver` from 0, `gold` and `platinum` from the admin’s thresholds, on points earned in the last 12 months (expired ones count, points taken back with a returned order do not).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LoyaltyTier"
+              }
+            ]
+          },
+          "nextTier": {
+            "nullable": true,
+            "example": "platinum",
+            "description": "The tier above; null at `platinum`.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LoyaltyTier"
+              }
+            ]
+          },
+          "pointsToNext": {
+            "type": "integer",
+            "nullable": true,
+            "example": 3200,
+            "description": "Points still to earn for `nextTier`, within the 12 months; null at `platinum`."
+          }
+        },
+        "required": [
+          "current",
+          "nextTier",
+          "pointsToNext"
+        ]
+      },
       "PointsBonusActionResponseDto": {
         "type": "object",
         "properties": {
@@ -34539,6 +34583,14 @@
             "example": "2027-01-15T21:00:00.000Z",
             "description": "When the earliest of `expiringPoints` expire (UTC); null when `expiringPoints` is 0."
           },
+          "tier": {
+            "description": "The tier and what the next one needs.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LoyaltyTierResponseDto"
+              }
+            ]
+          },
           "pointsPerRiyal": {
             "type": "integer",
             "example": 1,
@@ -34572,6 +34624,7 @@
           "balanceValueHalalas",
           "expiringPoints",
           "expiringAt",
+          "tier",
           "pointsPerRiyal",
           "halalasPerPoint",
           "minimumRedeemPoints",
@@ -34627,6 +34680,18 @@
             "example": "2b1c0d9e-8f7a-4b6c-9d5e-4f3a2b1c0d9e",
             "description": "The order it is about (earn, redeem, reversal); null otherwise."
           },
+          "orderNumber": {
+            "type": "string",
+            "nullable": true,
+            "example": "JZ-261218-0042",
+            "description": "The number of the order it is about, as the customer sees it; null when it is about no order."
+          },
+          "orderAmountHalalas": {
+            "type": "integer",
+            "nullable": true,
+            "example": 19150,
+            "description": "That order’s total, VAT included, in halalas; null when it is about no order."
+          },
           "note": {
             "type": "string",
             "nullable": true,
@@ -34653,6 +34718,8 @@
           "points",
           "balanceAfterPoints",
           "orderId",
+          "orderNumber",
+          "orderAmountHalalas",
           "note",
           "expiresAt",
           "createdAt"
@@ -34727,6 +34794,16 @@
             "type": "integer",
             "example": 20,
             "description": "Bonus points for each paid Sahm Al-Khair contribution; 0 turns it off."
+          },
+          "goldTierPoints": {
+            "type": "integer",
+            "example": 5000,
+            "description": "Points earned in the last 12 months that reach gold (silver needs none)."
+          },
+          "platinumTierPoints": {
+            "type": "integer",
+            "example": 15000,
+            "description": "Points earned in the last 12 months that reach platinum; above `goldTierPoints`."
           }
         },
         "required": [
@@ -34738,7 +34815,9 @@
           "storyPublishedPoints",
           "ratingPoints",
           "referralPoints",
-          "charityContributionPoints"
+          "charityContributionPoints",
+          "goldTierPoints",
+          "platinumTierPoints"
         ]
       },
       "UpdateLoyaltySettingsDto": {
@@ -34806,6 +34885,20 @@
             "maximum": 100000,
             "example": 20,
             "description": "Bonus for a paid Sahm Al-Khair contribution, 0 to 100000. Left out: unchanged."
+          },
+          "goldTierPoints": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000000,
+            "example": 5000,
+            "description": "Points earned in the last 12 months that reach gold, 1 to 10000000. Left out: unchanged."
+          },
+          "platinumTierPoints": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 10000000,
+            "example": 15000,
+            "description": "Points earned in the last 12 months that reach platinum, above gold (VALIDATION_FAILED `aboveGold` otherwise, also when only gold changes). Left out: unchanged."
           }
         },
         "required": [
