@@ -1,11 +1,35 @@
 import { Module } from '@nestjs/common';
+import { AuditModule } from '@infra/audit/audit.module';
+import { SettingsModule } from '@modules/settings';
+import { UsersModule } from '@modules/users';
 import { AdminWalletController } from './api/controllers/admin.controller';
 import { CustomerWalletController } from './api/controllers/customer.controller';
+import { AdjustWalletUseCase } from './application/adjust-wallet.use-case';
+import { GetWalletUseCase } from './application/get-wallet.use-case';
+import { ListWalletTransactionsUseCase } from './application/list-wallet-transactions.use-case';
+import { RecordWalletMovementUseCase } from './application/record-wallet-movement.use-case';
+import { WALLET_CUSTOMERS } from './domain/ports/wallet-customers.port';
+import { WALLET_REPOSITORY } from './domain/ports/wallet.repository.port';
+import { PrismaWalletRepository } from './infrastructure/prisma-wallet.repository';
+import { UsersWalletCustomers } from './infrastructure/users-wallet-customers';
 
 /**
- * The customer wallet (WAL-API-1): an append-only ledger, the balance, admin credits and debits. Until its tasks land, the controllers carry the contract and answer NOT_IMPLEMENTED.
+ * The customer wallet (WAL-API-1), four layers: the balance, its insert-only ledger and
+ * admin credits and debits (audited), behind the `wallet` feature flag. Exports
+ * `RecordWalletMovementUseCase` (checkout's wallet tender, refunds, admin cancellation)
+ * and `GetWalletUseCase`.
  */
 @Module({
+  imports: [AuditModule, SettingsModule, UsersModule],
   controllers: [CustomerWalletController, AdminWalletController],
+  providers: [
+    GetWalletUseCase,
+    ListWalletTransactionsUseCase,
+    RecordWalletMovementUseCase,
+    AdjustWalletUseCase,
+    { provide: WALLET_REPOSITORY, useClass: PrismaWalletRepository },
+    { provide: WALLET_CUSTOMERS, useClass: UsersWalletCustomers },
+  ],
+  exports: [RecordWalletMovementUseCase, GetWalletUseCase],
 })
 export class WalletModule {}

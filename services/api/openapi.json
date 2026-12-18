@@ -16137,7 +16137,7 @@
     },
     "/v1/customer/wallet": {
       "get": {
-        "description": "Customer app, wallet and the payment step. Until WAL-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Customer app, wallet and the payment step. FEATURE_DISABLED while the wallet is switched off.",
         "operationId": "customerGetWallet",
         "parameters": [],
         "responses": {
@@ -16171,6 +16171,16 @@
               }
             }
           },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Error. code: RATE_LIMITED.",
             "content": {
@@ -16183,16 +16193,6 @@
           },
           "500": {
             "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16225,7 +16225,7 @@
     },
     "/v1/customer/wallet/transactions": {
       "get": {
-        "description": "Customer app, wallet history: newest first. Until WAL-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Customer app, wallet history: newest first. FEATURE_DISABLED while the wallet is switched off.",
         "operationId": "customerListWalletTransactions",
         "parameters": [
           {
@@ -16293,6 +16293,16 @@
               }
             }
           },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Error. code: RATE_LIMITED.",
             "content": {
@@ -16305,16 +16315,6 @@
           },
           "500": {
             "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16347,7 +16347,7 @@
     },
     "/v1/admin/customers/{id}/wallet": {
       "get": {
-        "description": "Admin dashboard, customer screen. NOT_FOUND for an unknown customer. Until WAL-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, customer screen. NOT_FOUND for an unknown customer. FEATURE_DISABLED while the wallet is switched off.",
         "operationId": "adminGetCustomerWallet",
         "parameters": [
           {
@@ -16404,7 +16404,7 @@
             }
           },
           "404": {
-            "description": "Error. code: NOT_FOUND.",
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16425,16 +16425,6 @@
           },
           "500": {
             "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16467,7 +16457,7 @@
     },
     "/v1/admin/customers/{id}/wallet/adjustments": {
       "post": {
-        "description": "Admin dashboard, customer screen (and staging demos). A retry with the same `Idempotency-Key` answers the first result and moves nothing. Recorded in the wallet ledger and the audit log with the reason. WALLET_INSUFFICIENT (`details.balanceHalalas`) for a debit beyond the balance; NOT_FOUND for an unknown customer. Until WAL-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, customer screen (and staging demos). A retry with the same `Idempotency-Key` answers the first result and moves nothing. Recorded in the wallet ledger and the audit log with the reason. WALLET_INSUFFICIENT (`details.balanceHalalas`) for a debit beyond the balance; NOT_FOUND for an unknown customer. FEATURE_DISABLED while the wallet is switched off.",
         "operationId": "adminAdjustCustomerWallet",
         "parameters": [
           {
@@ -16545,7 +16535,7 @@
             }
           },
           "404": {
-            "description": "Error. code: NOT_FOUND.",
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16584,16 +16574,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -16618,7 +16598,7 @@
     },
     "/v1/admin/customers/{id}/wallet/transactions": {
       "get": {
-        "description": "Admin dashboard, customer screen: newest first. NOT_FOUND for an unknown customer. Until WAL-API-1 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, customer screen: newest first. NOT_FOUND for an unknown customer. FEATURE_DISABLED while the wallet is switched off.",
         "operationId": "adminListCustomerWalletTransactions",
         "parameters": [
           {
@@ -16698,7 +16678,7 @@
             }
           },
           "404": {
-            "description": "Error. code: NOT_FOUND.",
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16719,16 +16699,6 @@
           },
           "500": {
             "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
             "content": {
               "application/json": {
                 "schema": {

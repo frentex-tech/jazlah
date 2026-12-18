@@ -31,8 +31,8 @@ model User {
   access   UserAccess[]
   sessions AuthSession[]
 
-  devices Device[]
-  notifications Notification[]
+  devices           Device[]
+  notifications     Notification[]
   customerProfile   CustomerProfile?
   customerAddresses CustomerAddress[]
   consentRecords    ConsentRecord[]
@@ -47,8 +47,10 @@ model User {
   carts             Cart[]
   orders            Order[]
   couponRedemptions CouponRedemption[]
-  stories           Story[]            @relation("StoryAuthor")
-  reviewedStories   Story[]            @relation("StoryReviewer")
+  wallet            Wallet?
+  walletAdjustments WalletTransaction[] @relation("WalletTransactionActor")
+  stories           Story[]             @relation("StoryAuthor")
+  reviewedStories   Story[]             @relation("StoryReviewer")
 
   @@unique([phone], map: "users_phone_key")
   @@map("users")
