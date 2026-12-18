@@ -1,5 +1,6 @@
 import 'package:jazla_api/jazla_api.dart' as api;
 import 'package:jazlah/core/errors/api_error.dart';
+import 'package:jazlah/features/catalog/domain/catalog.dart';
 import 'package:jazlah/features/charity/domain/charity.dart';
 import 'package:jazlah/features/checkout/data/api_order_repository.dart' show paymentActionFrom, paymentMethodFrom;
 import 'package:jazlah/features/checkout/data/order_repository.dart' show newIdempotencyKey;
@@ -129,7 +130,14 @@ CharitySacrifice sacrificeFrom(api.CharitySacrificeResponseDto s) => CharitySacr
   remainingShares: s.remainingShares,
   priceHalalasPerShare: s.priceHalalasPerShare,
   createdAt: s.createdAt.toUtc(),
+  maxSharesPerContribution: s.maxSharesPerContribution,
   executedAt: s.executedAt?.toUtc(),
+  slaughteredOn: s.slaughteredAt,
+  distributionArea: switch (s.distributionArea) {
+    final a? => LocalizedText(a.ar, a.en),
+    null => null,
+  },
+  familiesServed: s.familiesServed,
   proof: [
     for (final p in s.proof) CharityProof(isVideo: p.kind == api.CharityProofResponseDtoKindEnum.video, url: p.url),
   ],
@@ -181,6 +189,8 @@ class MockCharityRepository implements CharityRepository {
     priceHalalasPerShare: 120000,
     createdAt: now().toUtc().subtract(const Duration(days: 12)),
     executedAt: now().toUtc().subtract(const Duration(days: 6)),
+    distributionArea: const LocalizedText('حي النسيم، الرياض', 'Al Naseem, Riyadh'),
+    familiesServed: 14,
     proof: const [
       CharityProof(isVideo: true, url: 'https://jazla-sa.com/media/charity/118.mp4'),
       CharityProof(isVideo: false, url: 'assets/images/butchers.jpg'),
@@ -220,7 +230,7 @@ class MockCharityRepository implements CharityRepository {
     String? locale,
   }) async {
     await _wait();
-    if (sacrificeId != _open.id || shares < 1 || shares > _open.remainingShares) {
+    if (sacrificeId != _open.id || shares < 1 || shares > _open.shareCap) {
       throw const ApiError(code: 'CHARITY_SHARES_UNAVAILABLE');
     }
     final left = _open.remainingShares - shares;
@@ -231,6 +241,7 @@ class MockCharityRepository implements CharityRepository {
       status: left == 0 ? SacrificeStatus.full : SacrificeStatus.open,
       totalShares: _open.totalShares,
       remainingShares: left,
+      maxSharesPerContribution: _open.maxSharesPerContribution,
       priceHalalasPerShare: _open.priceHalalasPerShare,
       createdAt: _open.createdAt,
     );

@@ -403,7 +403,7 @@ class _CharityChooseScreenState extends ConsumerState<CharityChooseScreen> {
     }
     final available = list.where((s) => s.available).toList();
     final chosen = available.where((s) => s.id == _id).firstOrNull ?? available.firstOrNull;
-    final max = chosen?.remainingShares ?? 1;
+    final max = chosen?.shareCap ?? 1;
     final shares = _shares.clamp(1, max);
     final total = (chosen?.priceHalalasPerShare ?? 0) * shares;
     return _scaffold(
@@ -1011,12 +1011,14 @@ class _ContributionCardState extends State<_ContributionCard> {
                 ],
               ),
           ],
-          if (s.executedAt case final at?)
-            note(
-              JIcons.check,
-              JColors.success,
-              l10n.charitySlaughteredOn(DateFormat('d MMMM', lang).format(at.toUtc().add(const Duration(hours: 3)))),
-            ),
+          // The admin's slaughter day when given, otherwise the day it was marked executed (Riyadh).
+          if (DateTime.tryParse(s.slaughteredOn ?? '') ?? s.executedAt?.toUtc().add(const Duration(hours: 3))
+              case final day?)
+            note(JIcons.check, JColors.success, l10n.charitySlaughteredOn(DateFormat('d MMMM', lang).format(day))),
+          if (s.distributionArea case final area?)
+            note(JIcons.mapPin, JColors.ink2, l10n.charityDistributedIn(area.of(lang))),
+          if (s.familiesServed case final n? when n > 0)
+            note(JIcons.usersThree, JColors.ink2, l10n.charityFamiliesServed(n)),
         ],
       ],
     );

@@ -147,6 +147,24 @@ void main() {
     expect(find.text('لا توجد دفعة مفتوحة الآن'), findsOneWidget);
   });
 
+  test('the share cap: the admin limit when under what is left', () {
+    CharitySacrifice batch(int left, int? max) => CharitySacrifice(
+      id: 's',
+      number: 1,
+      animal: CharityAnimal.camel,
+      status: SacrificeStatus.open,
+      totalShares: 7,
+      remainingShares: left,
+      maxSharesPerContribution: max,
+      priceHalalasPerShare: 1,
+      createdAt: DateTime.utc(2026),
+    );
+    expect(batch(5, 2).shareCap, 2);
+    expect(batch(2, 5).shareCap, 2);
+    expect(batch(5, null).shareCap, 5);
+    expect(batch(5, 0).shareCap, 5, reason: '0 is no limit, not none');
+  });
+
   testWidgets('choose: shares stop at what is left in the batch', (t) async {
     await t.pumpScreen(const CharityChooseScreen(), overrides: overrides(), flags: _on);
     await t.pumpAndSettle();
@@ -264,6 +282,8 @@ void main() {
     expect(find.text('تم الذبح'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('مشاهدة فيديو الذبح')), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('صورة توثيق الذبح')), findsNothing, reason: 'the photo is the video poster');
+    expect(find.text('وُزّعت في حي النسيم، الرياض'), findsOneWidget);
+    expect(find.text('استفادت 14 أسرة'), findsOneWidget);
   });
 
   group('points (loyalty on)', () {
@@ -433,9 +453,9 @@ void main() {
       'maxSharesPerContribution': 7,
       'priceHalalasPerShare': 120000,
       'executedAt': status == 'executed' ? '2026-12-12T08:00:00Z' : null,
-      'slaughteredAt': null,
-      'distributionArea': null,
-      'familiesServed': null,
+      'slaughteredAt': status == 'executed' ? '2026-12-11' : null,
+      'distributionArea': status == 'executed' ? {'ar': 'حي النسيم', 'en': 'Al Naseem'} : null,
+      'familiesServed': status == 'executed' ? 14 : null,
       'proof': [
         if (status == 'executed') ...[
           {'kind': 'video', 'url': 'https://cdn.test/p.mp4'},
@@ -456,6 +476,16 @@ void main() {
       'expiresAt': '2026-12-18T09:20:00Z',
       'createdAt': '2026-12-18T09:00:00Z',
     };
+
+    test('an executed batch: the slaughter day, where and how many families; the per-contribution cap', () async {
+      final http = FakeHttp((_) => contributionJson(status: 'paid', sacrifice: 'executed'));
+      final s = (await ApiCharityRepository(client(http)).contribution('k1')).sacrifice;
+      expect(s.slaughteredOn, '2026-12-11');
+      expect(s.distributionArea!.of('ar'), 'حي النسيم');
+      expect(s.familiesServed, 14);
+      expect(s.maxSharesPerContribution, 7);
+      expect(s.shareCap, 3, reason: 'under the cap of 7, what is left');
+    });
 
     test('open batches, contributing with its key, and the contributions', () async {
       final http = FakeHttp(
