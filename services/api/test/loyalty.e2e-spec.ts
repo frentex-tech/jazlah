@@ -109,6 +109,7 @@ describe('Loyalty (e2e)', () => {
       balanceValueHalalas: 0,
       expiringPoints: 0,
       expiringAt: null,
+      tier: { current: 'silver', nextTier: 'gold', pointsToNext: 5_000 },
       pointsPerRiyal: 1,
       halalasPerPoint: 1,
     });
@@ -160,6 +161,7 @@ describe('Loyalty (e2e)', () => {
       .set('Authorization', as(admin))
       .send({ ...rules, expiryDays: 1 })
       .expect(400);
+
     const saved = await http()
       .put('/v1/admin/loyalty/settings')
       .set('Authorization', as(admin))
@@ -182,6 +184,63 @@ describe('Loyalty (e2e)', () => {
       .send({ ...older, ratingPoints: 6 })
       .expect(200);
     expect(again.body).toEqual({ ...rules, ratingPoints: 6 });
+  });
+
+  it('sets the tier thresholds apart from the rules, and the customer’s tier follows', async () => {
+    const tiers = () =>
+      http().put('/v1/admin/loyalty/tiers').set('Authorization', as(admin));
+    const refused = await tiers()
+      .send({ goldTierPoints: 3_000, platinumTierPoints: 3_000 })
+      .expect(400);
+    expect(refused.body).toMatchObject({
+      code: 'VALIDATION_FAILED',
+      details: [{ field: 'platinumTierPoints', constraints: ['aboveGold'] }],
+    });
+    await http()
+      .get('/v1/admin/loyalty/tiers')
+      .set('Authorization', as(customer))
+      .expect(403);
+    const rulesBefore = (
+      await http()
+        .get('/v1/admin/loyalty/settings')
+        .set('Authorization', as(admin))
+        .expect(200)
+    ).body as unknown;
+    const saved = await tiers()
+      .send({ goldTierPoints: 3_000, platinumTierPoints: 9_000 })
+      .expect(200);
+    expect(saved.body).toEqual({
+      goldTierPoints: 3_000,
+      platinumTierPoints: 9_000,
+    });
+    expect(
+      (
+        await http()
+          .get('/v1/admin/loyalty/tiers')
+          .set('Authorization', as(admin))
+          .expect(200)
+      ).body,
+    ).toEqual({ goldTierPoints: 3_000, platinumTierPoints: 9_000 });
+    expect(
+      (
+        await http()
+          .get('/v1/admin/loyalty/settings')
+          .set('Authorization', as(admin))
+          .expect(200)
+      ).body,
+    ).toEqual(rulesBefore);
+    const points = await http()
+      .get('/v1/customer/points')
+      .set('Authorization', as(customer))
+      .expect(200);
+    expect((points.body as { tier: unknown }).tier).toMatchObject({
+      nextTier: expect.any(String) as string,
+    });
+    expect(
+      await prisma.auditLog.count({
+        where: { actorId: admin.userId, action: 'loyalty.tiers.updated' },
+      }),
+    ).toBe(1);
   });
 
   it('credits once per key, audits it, and shows it in both histories', async () => {

@@ -1,4 +1,5 @@
 import { Body, Controller, Delete, Get, Param, Put } from '@nestjs/common';
+import { RequirePermission } from '@common/decorators/require-permission.decorator';
 import {
   ApiBearerAuth,
   ApiOkResponse,
@@ -24,6 +25,7 @@ import { VendorCapacityService } from '../vendor-capacity.service';
  */
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @Controller('admin')
+@RequirePermission('vendors')
 export class AdminSchedulingController {
   constructor(private readonly capacity: VendorCapacityService) {}
 

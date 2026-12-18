@@ -94,6 +94,23 @@ export class PrismaPointsLedgerRepository implements PointsLedgerRepository {
     };
   }
 
+  async earnedSince(userId: string, since: Date): Promise<number> {
+    const { _sum } = await this.query(() =>
+      this.db.client.pointsTransaction.aggregate({
+        where: {
+          userId,
+          createdAt: { gte: since },
+          OR: [
+            { type: { in: ['earn', 'bonus'] } },
+            { type: 'reversal', points: { lt: 0 } },
+          ],
+        },
+        _sum: { points: true },
+      }),
+    );
+    return _sum.points ?? 0;
+  }
+
   async totalsAt(userId: string, at: Date): Promise<PointsLedgerTotals> {
     const sum = (where: Prisma.PointsTransactionWhereInput) =>
       this.query(() =>

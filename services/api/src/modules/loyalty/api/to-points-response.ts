@@ -5,6 +5,7 @@ import type { PointsResponseDto } from './dto/points-response.dto';
 
 export function toPointsResponse({
   balance,
+  tier,
   settings,
 }: PointsView): PointsResponseDto {
   const bonus = {
@@ -20,6 +21,7 @@ export function toPointsResponse({
     ).halalas,
     expiringPoints: balance.expiringPoints,
     expiringAt: balance.expiringAt?.toISOString() ?? null,
+    tier: { ...tier },
     pointsPerRiyal: settings.pointsPerRiyal,
     halalasPerPoint: settings.halalasPerPoint,
     minimumRedeemPoints: settings.minimumRedeemPoints,
