@@ -34,6 +34,9 @@ class ApiLoyaltyRepository implements LoyaltyRepository {
       expiringPoints: p.expiringPoints,
       expiringAt: p.expiringAt?.toUtc(),
       pointsPerRiyal: p.pointsPerRiyal,
+      halalasPerPoint: p.halalasPerPoint,
+      minimumRedeemPoints: p.minimumRedeemPoints,
+      maxRedeemPercent: p.maxRedeemPercent,
       bonuses: {
         for (final b in p.bonusActions)
           if (b.action != PointsBonusActionResponseDtoActionEnum.unknownDefaultOpenApi) b.action.value: b.points,
@@ -74,6 +77,8 @@ class MockLoyaltyRepository implements LoyaltyRepository {
     expiringPoints: 60,
     expiringAt: now().toUtc().add(const Duration(days: 13)),
     pointsPerRiyal: 1,
+    minimumRedeemPoints: 100,
+    maxRedeemPercent: 50,
     bonuses: const {'story_published': 50, 'rating': 20, 'referral': 100},
     tier: const PointsTier(current: 'silver', next: 'gold', pointsToNext: 260),
   );

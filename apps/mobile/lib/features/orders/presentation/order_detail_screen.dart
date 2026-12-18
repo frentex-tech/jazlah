@@ -360,6 +360,7 @@ class _Body extends ConsumerWidget {
         subtotal: o.subtotal,
         discount: o.discount,
         couponCode: o.couponCode,
+        pointsDiscount: o.pointsDiscount,
         deliveryFee: delivery ? o.deliveryFee : null,
         vat: o.vatAmount,
         total: o.total,

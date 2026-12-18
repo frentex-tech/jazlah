@@ -2886,4 +2886,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pointsCharityBody => 'لكل سهم';
+
+  @override
+  String get cartPointsDiscount => 'خصم النقاط';
+
+  @override
+  String reviewUsePoints(int count, String value) {
+    return 'استخدم $count نقطة · خصم $value';
+  }
+
+  @override
+  String reviewPointsBalance(int count) {
+    return 'رصيدك $count نقطة';
+  }
 }

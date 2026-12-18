@@ -411,6 +411,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
             subtotal: o.subtotal,
             discount: o.discount,
             couponCode: o.couponCode,
+            pointsDiscount: o.pointsDiscount,
             deliveryFee: o.fulfilment == Fulfilment.delivery ? o.deliveryFee : null,
             vat: o.vatAmount,
             total: o.total,

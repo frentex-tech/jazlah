@@ -608,13 +608,14 @@ class _Skeleton extends StatelessWidget {
 /// Subtotal, discount, delivery fee (once fulfilment is delivery), VAT and total, of a cart or (with the
 /// named constructor) of a placed order.
 class CartTotals extends StatelessWidget {
-  CartTotals({required Cart cart, super.key})
+  /// [pointsDiscount]: the points the customer chose to redeem at the review, taken off the cart's total.
+  CartTotals({required Cart cart, this.pointsDiscount = 0, super.key})
     : subtotal = cart.subtotal,
       discount = cart.discount,
       couponCode = cart.couponCode,
       deliveryFee = cart.delivery ? cart.deliveryFee : null,
       vat = cart.vatIncluded,
-      total = cart.total;
+      total = cart.total - pointsDiscount;
 
   const CartTotals.values({
     required this.subtotal,
@@ -624,11 +625,15 @@ class CartTotals extends StatelessWidget {
     required this.total,
     super.key,
     this.couponCode,
+    this.pointsDiscount = 0,
   });
 
   final int subtotal;
   final int discount;
   final String? couponCode;
+
+  /// The loyalty points redeemed (halalas); the row shows only when some are.
+  final int pointsDiscount;
 
   /// Null hides the row: only once fulfilment = delivery (SCH-MOB-1 #71 chooses it).
   final int? deliveryFee;
@@ -653,6 +658,7 @@ class CartTotals extends StatelessWidget {
       children: [
         row(l10n.cartSubtotal, subtotal),
         if (discount > 0) row(l10n.cartDiscountCode(couponCode ?? ''), -discount),
+        if (pointsDiscount > 0) row(l10n.cartPointsDiscount, -pointsDiscount),
         if (deliveryFee != null) row(l10n.cartDeliveryFee, deliveryFee!),
         row(l10n.cartVat, vat),
         row(l10n.cartTotal, total, total: true),

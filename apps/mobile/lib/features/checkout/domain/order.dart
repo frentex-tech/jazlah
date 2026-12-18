@@ -44,6 +44,11 @@ abstract final class OrderError {
 
   /// The wallet part (or wallet only) is above the balance: stay on the review and read the methods again.
   static const walletInsufficient = 'WALLET_INSUFFICIENT';
+
+  /// The points asked for are under the minimum or over what the order may take (`details.minimumPoints`,
+  /// `details.maximumPoints`), or more than the balance (LOY-API-1).
+  static const pointsOutOfRange = 'POINTS_REDEMPTION_OUT_OF_RANGE';
+  static const pointsInsufficient = 'POINTS_INSUFFICIENT';
 }
 
 /// An `OrderItem`: product, size and options as they were when ordered, names AR/EN and prices.
@@ -105,6 +110,7 @@ class Order {
     this.couponCode,
     this.notes,
     this.walletAmount = 0,
+    this.pointsDiscount = 0,
     this.window,
     this.vendorPhone,
     this.vendorPoint,
@@ -137,6 +143,9 @@ class Order {
   final TimeWindow? window;
   final int subtotal;
   final int discount;
+
+  /// The loyalty points redeemed, in halalas, taken after the coupon (never from the delivery fee); 0 for none.
+  final int pointsDiscount;
   final int deliveryFee;
   final int total;
 
