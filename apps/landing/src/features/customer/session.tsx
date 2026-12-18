@@ -2,7 +2,7 @@
 import { useEffect, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { BffError, useBff } from "@/client";
-import { Button, Link, Skeleton } from "@/shared/ui";
+import { Button, Link, Skeleton } from "@jazlah/ui";
 import type { Locale } from "@/site";
 import type { components } from "@jazlah/api-client";
 import { customer, type Copy } from "@/content/customer";

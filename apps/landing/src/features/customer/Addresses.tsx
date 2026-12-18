@@ -17,7 +17,7 @@ import {
   Select,
   TextField,
   Textarea,
-} from "@/shared/ui";
+} from "@jazlah/ui";
 import { MapPicker, type Point } from "./MapPicker";
 import { message } from "./session";
 

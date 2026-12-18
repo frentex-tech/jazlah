@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
-import * as UI from "@/shared/ui";
-import { weight } from "@/shared/format";
+import * as UI from "@jazlah/ui";
+import { weight } from "@jazlah/ui/format";
 import {
   BasketIcon,
   WarningCircleIcon,

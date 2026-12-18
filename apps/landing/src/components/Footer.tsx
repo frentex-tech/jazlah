@@ -1,4 +1,4 @@
-import { Link } from '@/shared/ui';
+import { Link } from '@jazlah/ui';
 import { Logo } from '@/shared/icons';
 import { CONTACT_EMAIL, VENDOR_APPLY_URL, url, type Locale } from '@/site';
 import { common } from '@/content/common';

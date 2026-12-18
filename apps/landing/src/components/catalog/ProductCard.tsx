@@ -1,9 +1,9 @@
 'use client';
-import { Link } from '@/shared/ui';
+import { Link } from '@jazlah/ui';
 
 import { url, type Locale } from '@/site';
 import { products } from '@/content/products';
-import { sar } from "@/shared/format";
+import { sar } from "@jazlah/ui/format";
 import { text, type Card } from '@/catalog';
 import { ProductImage } from './ProductImage';
 

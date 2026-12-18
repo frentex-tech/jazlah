@@ -1,4 +1,4 @@
-import { Link } from '@/shared/ui';
+import { Link } from '@jazlah/ui';
 import { CONTACT_EMAIL, url } from '@/site';
 
 // Draft for legal review. shortcut: no company legal name or CR number yet, add them to the intro once the client sends them.

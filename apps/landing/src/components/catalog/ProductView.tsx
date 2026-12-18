@@ -1,10 +1,10 @@
 'use client';
-import { Button, Link } from '@/shared/ui';
+import { Button, Link } from '@jazlah/ui';
 
 import { useCallback, useEffect, useState } from 'react';
 import { url, type Locale } from '@/site';
 import { products } from '@/content/products';
-import { sar, weight, formatNumber } from "@/shared/format";
+import { sar, weight, formatNumber } from "@jazlah/ui/format";
 import { NotFoundError, catalog, keepQueryOnLangSwitch, text, type Product } from '@/catalog';
 import { Diamond } from '@/components/Diamond';
 import { ProductImage } from './ProductImage';

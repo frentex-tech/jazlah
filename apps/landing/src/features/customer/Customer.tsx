@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Card } from "@/shared/ui";
+import { Card } from "@jazlah/ui";
 import { customer } from "@/content/customer";
 import type { Locale } from "@/site";
 import { destination } from "./navigation";

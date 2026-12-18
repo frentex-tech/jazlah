@@ -10,7 +10,7 @@ import {
   Switch,
   TextField,
   Toast,
-} from "@/shared/ui";
+} from "@jazlah/ui";
 import { BffError, useBff } from "@/client";
 import { customer } from "@/content/customer";
 import type { Locale } from "@/site";

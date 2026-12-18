@@ -1,6 +1,6 @@
 'use client';
-import { formatNumber } from "@/shared/format";
-import { Button, TextField } from '@/shared/ui';
+import { formatNumber } from "@jazlah/ui/format";
+import { Button, TextField } from '@jazlah/ui';
 import { Mark, MagnifyingGlassIcon } from '@/shared/icons';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
