@@ -36,6 +36,7 @@ What exists, by area. Before writing anything, read this index, then open the ar
 - **phone** — `.claude/registry/phone.md` — Saudi mobile and contact-number normalising, masking, LIKE escaping, the DTO decorator, Arabic digits, invisible format characters.
 - **storage** — `.claude/registry/storage.md` — the storage integration and its fake.
 - **sms** — `.claude/registry/sms.md` — the SMS integration and its fake, SMS text measuring.
+- **mail** — `.claude/registry/mail.md` — the mail integration (Resend, or the log without a key) and its fake.
 - **payments** — `.claude/registry/payments.md` — the payments integration and provider selection.
 - **pagination** — `.claude/registry/pagination.md` — keyset lists: page query, cursor, `Page`, `keysetAfter`.
 - **audit** — `.claude/registry/audit.md` — `AuditLogWriter`.
