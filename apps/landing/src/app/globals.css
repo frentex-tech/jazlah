@@ -70,3 +70,9 @@
     @apply text-ink;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .store-drawer[open] { animation: slide-in 220ms ease-out; }
+  .store-drawer:dir(rtl) { --entry: 100%; }
+  @keyframes slide-in { from { transform: translateX(var(--entry, -100%)); } }
+}

@@ -122,6 +122,7 @@ export function Examples({ lang }: { lang: Locale }) {
   return (
     <main className="wrap on-light py-s32">
       <h1 className="display text-web-4xl">{t.title}</h1>
+      <DeliveryLocation lang={lang}/>
       {t.states.map((title, i) => (
         <section key={title} data-state={i} className="my-s32">
           <h2 className="mb-s16 text-web-2xl">{title}</h2>
@@ -278,3 +279,5 @@ function Sample({ lang, i }: { lang: Locale; i: number }) {
     </UI.Card>
   );
 }
+
+import {DeliveryLocation} from "@/features/customer/DeliveryLocation";

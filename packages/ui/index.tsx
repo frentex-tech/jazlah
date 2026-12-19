@@ -611,3 +611,15 @@ export function Tabs({
     </>
   );
 }
+
+export function MenuDrawer({label,close,children}:{label:string;close:()=>void;children:ReactNode}){
+ const ref=useRef<HTMLDialogElement>(null);
+ useEffect(()=>{
+   const dialog=ref.current!;
+   const old=document.body.style.overflow;
+   document.body.style.overflow='hidden';
+   dialog.showModal();
+   return ()=>{document.body.style.overflow=old;dialog.close()};
+ },[]);
+ return <dialog ref={ref} aria-label={label} onCancel={close} className="store-drawer m-0 h-dvh max-h-full w-full max-w-full bg-white p-s16 text-ink">{children}</dialog>;
+}

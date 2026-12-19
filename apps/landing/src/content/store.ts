@@ -1,0 +1,4 @@
+export const store = {
+ ar:{choose:"اختر موقع التوصيل",to:"التوصيل إلى",start:"ابدأ التسوق",shop:"تسوّق الآن",orders:"طلباتي",categories:"تسوّق حسب الفئة",partners:"المتاجر الشريكة",headline:"لحوم طازجة على ذوقك",lead:"اختر من ملاحمنا الشريكة وحدّد التقطيع والتغليف المناسب لك.",steps:["اختر اللحم والكمية","حدّد التقطيع والتغليف","اختر موعد التوصيل"],close:"إغلاق",empty:"لا توجد خيارات متاحة حاليًا"},
+ en:{choose:"Choose delivery location",to:"Deliver to",start:"Start shopping",shop:"Shop now",orders:"My orders",categories:"Shop by category",partners:"Partner stores",headline:"Fresh meat, cut your way",lead:"Choose a partner butcher and tell us how you like your meat cut and packed.",steps:["Choose your meat and quantity","Select your cut and packaging","Pick a delivery time"],close:"Close",empty:"No options available right now"}
+};
