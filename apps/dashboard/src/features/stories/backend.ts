@@ -34,6 +34,23 @@ function apiBackend(): StoriesBackend {
   };
 }
 
+/** The store's own stories (`/v1/vendor/stories`, behind `features.vendorStories`). */
+export interface VendorStoriesBackend {
+  list(token: string, lang: string, query: { cursor?: string }): Promise<ApiResult<StoryPage>>;
+  /** `pending` under pre-moderation, `approved` under post. */
+  create(token: string, lang: string, body: OfferStory): Promise<ApiResult<Story>>;
+}
+
+export function vendorStoriesBackend(): VendorStoriesBackend {
+  const api = apiClient();
+  return (
+    mockBackends()?.vendorStories ?? {
+      list: (token, lang, query) => call(api.GET('/v1/vendor/stories', { params: { query }, headers: headers(token, lang) })),
+      create: (token, lang, body) => call(api.POST('/v1/vendor/stories', { body, headers: headers(token, lang) })),
+    }
+  );
+}
+
 export function storiesBackend(): StoriesBackend {
   return mockBackends()?.stories ?? apiBackend();
 }

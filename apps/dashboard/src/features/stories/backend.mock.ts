@@ -3,9 +3,9 @@
 // is STORY_ALREADY_REVIEWED, hiding what is not published STORY_NOT_PUBLISHED. «-limited» tokens are PERMISSION_DENIED.
 import { mockVendors } from '@/features/admin-vendors/backend.mock';
 import { mockFlags } from '@/features/flags/backend.mock';
-import { mockMedia } from '@/features/vendor-onboarding/backend.mock';
+import { mockMedia, mockProfileId } from '@/features/vendor-onboarding/backend.mock';
 import type { ApiResult } from '@/lib/auth/panel-session';
-import type { StoriesBackend } from './backend';
+import type { StoriesBackend, VendorStoriesBackend } from './backend';
 import type { Story, StorySettings } from './types';
 
 const PEOPLE = [['أم فهد', 'مفطح العزيمة وصل طازج'], ['خالد العتيبي', 'شوي الاستراحة'], ['نورة القحطاني', 'بوكس المندي يكفي ونزيد'], ['ريم الدوسري', 'ريش على الفحم'], ['سعد', null], ['هند', 'الصورة غير واضحة'], ['مها', 'نعيمي العيد']] as const;
@@ -107,5 +107,35 @@ export const mockStories: StoriesBackend = {
     if (limited(token)) return denied;
     state.settings = { ...body };
     return ok({ ...state.settings });
+  },
+};
+
+/** The store's side: the vendor session is «مجازر الفلاح»; a new story follows the review mode. */
+const falah = () => [...mockVendors.values()].find((v) => v.name.en === 'Al Falah Butchery')!;
+export const mockVendorStories: VendorStoriesBackend = {
+  async list(token, _l, { cursor }) {
+    if (limited(token)) return denied;
+    const own = [...state.stories.values()].filter((s) => s.authorType === 'vendor' && s.vendor?.id === falah().id).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const start = Number(cursor ?? 0);
+    return ok({ items: own.slice(start, start + PAGE), nextCursor: start + PAGE < own.length ? String(start + PAGE) : null });
+  },
+  async create(token, _l, body) {
+    if (limited(token)) return denied;
+    const flags = await mockFlags.flags('');
+    if (!flags.ok || !flags.data.vendorStories) return { ok: false, code: 'FEATURE_DISABLED', status: 403 };
+    const media = mockMedia.ready(body.mediaId);
+    if (!media || media.purpose !== 'stories.media') return { ok: false, code: 'MEDIA_NOT_FOUND', status: 404 };
+    if (!media.url) return { ok: false, code: 'MEDIA_NOT_READY', status: 409 };
+    const v = falah();
+    if (body.link && body.link.kind === 'store' && body.link.id !== mockProfileId()) return { ok: false, code: 'VALIDATION_FAILED', status: 400, details: [{ field: 'link.id', constraints: ['ownProductOrStore'] }] };
+    const video = media.contentType.startsWith('video/');
+    const pre = state.settings.moderation === 'pre';
+    const story: Story = {
+      id: crypto.randomUUID(), mediaKind: video ? 'video' : 'photo', mediaUrl: media.url, durationMs: video ? 15_000 : null, authorType: 'vendor', authorName: v.name.ar,
+      caption: body.caption?.trim() || null, link: body.link ?? null, vendor: { id: v.id, name: v.name, logoUrl: null }, createdAt: new Date().toISOString(),
+      ...(pre ? { publishedAt: null, expiresAt: null } : published()), status: pre ? 'pending' : 'approved', orderId: null, orderNumber: null, rejectionReason: null, viewCount: 0, reviewedAt: null,
+    };
+    state.stories.set(story.id, story);
+    return ok(story);
   },
 };

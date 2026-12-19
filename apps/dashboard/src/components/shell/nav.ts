@@ -45,6 +45,8 @@ export const NAV: Record<Panel, NavItem[]> = {
     { key: 'orders', href: '/vendor/orders', icon: ListChecks },
     { key: 'products', href: '/vendor/products', icon: Package, weight: 'fill' },
     { key: 'earnings', href: '/vendor/earnings', icon: Wallet },
+    // No stories item in the vendor shell frame (135:39184): added with the store's stories (STY-MOB-1 #177).
+    { key: 'stories', href: '/vendor/stories', icon: Camera, flag: 'vendorStories' },
     { key: 'store', href: '/vendor/store', icon: Storefront },
     { key: 'visits', href: '/vendor/visits', icon: PawPrint },
     { key: 'settings', href: '/vendor/settings', icon: Gear },
