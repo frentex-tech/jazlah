@@ -3,7 +3,7 @@
 // is STORY_ALREADY_REVIEWED, hiding what is not published STORY_NOT_PUBLISHED. «-limited» tokens are PERMISSION_DENIED.
 import { mockVendors } from '@/features/admin-vendors/backend.mock';
 import { mockFlags } from '@/features/flags/backend.mock';
-import { mockMedia } from '@/features/vendor-onboarding/backend.mock';
+import { mockMedia, mockProfileId } from '@/features/vendor-onboarding/backend.mock';
 import type { ApiResult } from '@/lib/auth/panel-session';
 import type { StoriesBackend, VendorStoriesBackend } from './backend';
 import type { Story, StorySettings } from './types';
@@ -127,7 +127,7 @@ export const mockVendorStories: VendorStoriesBackend = {
     if (!media || media.purpose !== 'stories.media') return { ok: false, code: 'MEDIA_NOT_FOUND', status: 404 };
     if (!media.url) return { ok: false, code: 'MEDIA_NOT_READY', status: 409 };
     const v = falah();
-    if (body.link && body.link.kind === 'store' && body.link.id !== v.id) return { ok: false, code: 'VALIDATION_FAILED', status: 400, details: [{ field: 'link.id', constraints: ['ownProductOrStore'] }] };
+    if (body.link && body.link.kind === 'store' && body.link.id !== mockProfileId()) return { ok: false, code: 'VALIDATION_FAILED', status: 400, details: [{ field: 'link.id', constraints: ['ownProductOrStore'] }] };
     const video = media.contentType.startsWith('video/');
     const pre = state.settings.moderation === 'pre';
     const story: Story = {
