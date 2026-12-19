@@ -31,7 +31,7 @@ import {
 } from './types';
 
 const BALANCE_BADGE: Record<Balance['status'], BadgeType> = { ready: 'success', on_hold: 'warning', nothing_due: 'neutral' };
-export const PAYOUT_BADGE: Record<Payout['status'], BadgeType> = { scheduled: 'info', paid: 'success', on_hold: 'warning' };
+const PAYOUT_BADGE: Record<Payout['status'], BadgeType> = { scheduled: 'warning', paid: 'success', on_hold: 'neutral' };
 const card = 'flex flex-col gap-s16 rounded-md border border-line bg-paper p-s20';
 const nameOf = (n: { ar: string; en: string }, locale: string) => (locale === 'en' ? n.en : n.ar);
 /** «SA•• •••• 7519»: only the last four digits are ever sent. */
