@@ -2143,6 +2143,10 @@
       "vendorStories": {
         "name": "Store stories",
         "body": "Stories that vendors and Jazlah publish to customers in the app."
+      },
+      "content": {
+        "name": "Content",
+        "body": "Home banners, pop-ups and static pages in the app."
       }
     }
   },
@@ -2784,7 +2788,10 @@
     "tabs": {
       "label": "Marketing pages",
       "coupons": "Coupons",
-      "campaigns": "Campaigns"
+      "campaigns": "Campaigns",
+      "banners": "Banners",
+      "popups": "Pop-ups",
+      "pages": "Pages"
     },
     "breadcrumb": "Marketing / Campaigns",
     "title": "Campaigns",
@@ -2903,5 +2910,152 @@
       "invalid": "Invalid value"
     },
     "flagNote": "Turning the campaigns feature off in the settings pauses sending; scheduled campaigns wait until it is back on."
+  },
+  "content": {
+    "imageHint": "A JPG, PNG or WebP image, up to 2 MB.",
+    "status": {
+      "live": "Showing now",
+      "scheduled": "Scheduled",
+      "ended": "Ended",
+      "off": "Off"
+    },
+    "window": {
+      "always": "Always shown",
+      "from": "From {at}",
+      "to": "until {at}",
+      "startsAt": "Starts at",
+      "endsAt": "Ends at",
+      "startsHint": "Riyadh time. Leave empty to start now.",
+      "endsHint": "Leave empty to keep it until you switch it off.",
+      "order": "Make the end after the start."
+    },
+    "link": {
+      "label": "Opens on tap",
+      "none": "Nothing",
+      "pick": "Choose",
+      "url": "Page address",
+      "urlHint": "An address starting with https://",
+      "targetRequired": "Choose what it opens.",
+      "urlRequired": "Enter a valid address starting with https://",
+      "invalid": "This link doesn't fit its type.",
+      "kinds": {
+        "product": "Product",
+        "category": "Category",
+        "store": "Store",
+        "url": "Web page",
+        "occasions": "Occasions",
+        "visits": "Visits",
+        "feed": "Explore"
+      }
+    },
+    "banners": {
+      "breadcrumb": "Marketing / Banners",
+      "title": "Banners",
+      "new": "New banner",
+      "newTitle": "New banner",
+      "editTitle": "Edit banner",
+      "dialogBody": "Shown on the app's home screen in the order shown here.",
+      "create": "Add banner",
+      "save": "Save",
+      "imageAr": "Arabic image",
+      "imageEn": "English image",
+      "imageRequired": "Upload the image.",
+      "imageFailed": "Couldn't use this image. Upload it again.",
+      "active": "On",
+      "item": "Banner {position}",
+      "up": "Move banner {position} up",
+      "down": "Move banner {position} down",
+      "editFor": "Edit banner {position}",
+      "deleteFor": "Delete banner {position}",
+      "created": "Banner added.",
+      "saved": "Banner saved.",
+      "deleted": "Banner deleted.",
+      "reordered": "Order saved.",
+      "failed": "Couldn't save. Try again.",
+      "deleteTitle": "Delete the banner?",
+      "deleteBody": "It disappears from the app and can't be restored.",
+      "error": "Couldn't load banners",
+      "empty": {
+        "title": "No banners",
+        "body": "Add a banner to show on the app's home screen."
+      }
+    },
+    "popups": {
+      "breadcrumb": "Marketing / Pop-ups",
+      "title": "Pop-ups",
+      "new": "New pop-up",
+      "newTitle": "New pop-up",
+      "editTitle": "Edit pop-up",
+      "dialogBody": "Shown to customers when they open the app.",
+      "create": "Add pop-up",
+      "save": "Save",
+      "titleAr": "Arabic title",
+      "titleEn": "English title",
+      "bodyAr": "Arabic text",
+      "bodyEn": "English text",
+      "bodyHint": "Up to {max} characters.",
+      "image": "Image (optional)",
+      "removeImage": "Remove image",
+      "imageFailed": "Couldn't use this image. Upload it again.",
+      "required": "This field is required.",
+      "frequency": {
+        "label": "How often",
+        "once": "Once per customer",
+        "daily": "Once a day",
+        "every_open": "Every time the app opens"
+      },
+      "audience": {
+        "label": "Shown to",
+        "all": "All customers",
+        "new": "New customers only"
+      },
+      "active": "On",
+      "editFor": "Edit {title}",
+      "deleteFor": "Delete {title}",
+      "created": "Pop-up added.",
+      "saved": "Pop-up saved.",
+      "deleted": "Pop-up deleted.",
+      "failed": "Couldn't save. Try again.",
+      "deleteTitle": "Delete the pop-up?",
+      "deleteBody": "Customers won't see it anymore, and it can't be restored.",
+      "error": "Couldn't load pop-ups",
+      "empty": {
+        "title": "No pop-ups",
+        "body": "Add a pop-up to show customers when they open the app."
+      }
+    },
+    "pages": {
+      "breadcrumb": "Marketing / Pages",
+      "title": "Pages",
+      "list": "Static pages",
+      "save": "Save page",
+      "slugs": {
+        "terms": "Terms and conditions",
+        "privacy": "Privacy policy",
+        "faq": "FAQ",
+        "about": "About us"
+      },
+      "version": "Version {version}",
+      "notWritten": "Not written yet",
+      "notWrittenBody": "This page isn't written yet, so the app opens it on the website.",
+      "updated": "Last saved {at} · version {version}",
+      "language": "Language",
+      "languages": {
+        "ar": "Arabic",
+        "en": "English"
+      },
+      "editor": {
+        "ar": "Arabic text (Markdown)",
+        "en": "English text (Markdown)"
+      },
+      "hint": "Headings with #, lists with -, **bold**, up to {max} characters.",
+      "preview": "Preview",
+      "empty": "Write the text to see its preview here.",
+      "required": "Write the page in both languages.",
+      "saved": "Page saved, version {version}.",
+      "failed": "Couldn't save. Try again.",
+      "discard": "You have unsaved changes. Leave them?",
+      "error": "Couldn't load pages"
+    }
   }
 }
