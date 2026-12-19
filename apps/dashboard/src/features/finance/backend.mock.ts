@@ -180,7 +180,7 @@ export const mockFinance: FinanceBackend = {
     return ok({ shipments: Math.ceil(t.completedOrders / 3), collectedHalalas: collected, settledHalalas: Math.round(collected * 0.75), pendingHalalas: collected - Math.round(collected * 0.75) });
   },
   async earnings(token, _lang, q) {
-    if (limited(token)) return denied;
+    if (limited(token)) return { ok: false, code: 'FORBIDDEN', status: 403 }; // the owner-only check, as the API
     const v = myVendor();
     const list = store().entries.get(v.id) ?? [];
     const { now, before } = ranges(q);
