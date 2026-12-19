@@ -33,8 +33,10 @@ class _NewComplaintScreenState extends ConsumerState<NewComplaintScreen> {
   final _description = TextEditingController();
   final List<String> _photos = [];
 
-  /// One key for this complaint: a retry after a lost answer files it once.
-  final String _key = newIdempotencyKey();
+  /// One key per content: a retry of the same form after a lost answer files it once; an edit after a failure
+  /// gets a new key, since the server refuses a different body under a used key.
+  String _key = newIdempotencyKey();
+  String? _sent;
   bool _busy = false;
 
   @override
@@ -85,6 +87,9 @@ class _NewComplaintScreenState extends ConsumerState<NewComplaintScreen> {
   }
 
   Future<void> _send() async {
+    final content = [_type!.code, _description.text.trim(), ..._photos].join('\n');
+    if (_sent != null && _sent != content) _key = newIdempotencyKey();
+    _sent = content;
     setState(() => _busy = true);
     try {
       final c = await ref
