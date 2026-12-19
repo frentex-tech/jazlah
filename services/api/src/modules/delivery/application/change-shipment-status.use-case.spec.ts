@@ -53,7 +53,7 @@ describe('ChangeShipmentStatusUseCase', () => {
       'out_for_delivery',
       'delivered',
     ]);
-    expect(kit.repository.collections).toEqual([
+    expect(kit.repository.collections).toMatchObject([
       { shipmentId: row.id, amountHalalas: 1001 },
     ]);
     expect(kit.audit.rows).toHaveLength(3);

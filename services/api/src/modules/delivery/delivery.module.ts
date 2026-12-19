@@ -1,3 +1,4 @@
+import { ReadCodTotalsUseCase } from './application/read-cod-totals.use-case';
 import { Global, Module } from '@nestjs/common';
 import { AuditModule } from '@infra/audit/audit.module';
 import { DeliveryIntegrationModule } from '@integrations/delivery';
@@ -47,6 +48,7 @@ import { AdminRescheduleController } from './api/controllers/admin-reschedule.co
     ChangeShipmentStatusUseCase,
     FindShipmentUseCase,
     ListShipmentsUseCase,
+    ReadCodTotalsUseCase,
     ReadCodOutstandingUseCase,
     CreateCodSettlementUseCase,
     SettleCodSettlementUseCase,
@@ -58,6 +60,7 @@ import { AdminRescheduleController } from './api/controllers/admin-reschedule.co
     ORDER_TRANSITION_EFFECT,
     ORDER_COURIER_READER,
     EnsureOrderShipmentUseCase,
+    ReadCodTotalsUseCase,
   ],
 })
 export class DeliveryModule {}

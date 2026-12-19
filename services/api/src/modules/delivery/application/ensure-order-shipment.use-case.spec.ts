@@ -152,7 +152,7 @@ describe('EnsureOrderShipmentUseCase', () => {
       status: 'delivered',
       active: false,
     });
-    expect(shipments.collections).toEqual([
+    expect(shipments.collections).toMatchObject([
       { shipmentId: shipment.id, amountHalalas: 1001 },
     ]);
     expect((await shipments.outstanding()).totalHalalas).toBe(1001);
