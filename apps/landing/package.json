@@ -21,6 +21,7 @@
     "@googlemaps/js-api-loader": "^2.1.3",
     "@hookform/resolvers": "^7.0.22",
     "@jazlah/api-client": "link:../../packages/api-client",
+    "@jazlah/icons": "link:../../packages/icons",
     "@jazlah/ui": "link:../../packages/ui",
     "@phosphor-icons/react": "^2.1.10",
     "@tanstack/react-query": "5.108.8",

@@ -6,7 +6,7 @@ import {
   BasketIcon,
   WarningCircleIcon,
   MagnifyingGlassIcon,
-} from "@/shared/icons";
+} from "@jazlah/icons";
 import { customer } from "@/content/customer";
 import { MapPicker, type Point } from "@/features/customer/MapPicker";
 import { gallery } from "@/content/gallery";

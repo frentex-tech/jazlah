@@ -1,12 +1,22 @@
 'use client';
-import { formatNumber } from "@jazlah/ui/format";
-import { Button, TextField } from '@jazlah/ui';
-import { Mark, MagnifyingGlassIcon } from '@/shared/icons';
-
+import { formatNumber } from '@jazlah/ui/format';
+import { Button, Select, TextField } from '@jazlah/ui';
+import { Mark, MagnifyingGlassIcon } from '@jazlah/icons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Locale } from '@/site';
 import { products } from '@/content/products';
-import { catalog, isAbort, keepQueryOnLangSwitch, text, type Card, type Category, type CardPage, type Categories } from '@/catalog';
+import {
+  catalog,
+  isAbort,
+  keepQueryOnLangSwitch,
+  text,
+  type Card,
+  type Category,
+  type CardPage,
+  type Categories,
+  type Vendor,
+  type Vendors,
+} from '@/catalog';
 import { CardSkeletons, GRID, ProductCard } from './ProductCard';
 import { BUTTON, BUTTON_QUIET, StatePanel } from './StatePanel';
 
@@ -15,36 +25,47 @@ const UUID = /^[0-9a-f-]{36}$/i;
 const ALL = 'all';
 
 type List = { items: Card[]; next: string | null };
+type Filter = { category: string; vendor: string; q: string };
 
-// The products page: the title band with the search, the categories in their display order, the grid and
-// "show more". The category and the search live in the address (?category=&q=), so a link opens the same view.
-// With neither, the page opens on the first category (the admins put what they want seen first), not on the
-// newest product of any kind; a search looks in every category.
-export function ProductsBrowser({ lang }: { lang: Locale }) {
+export type InitialCatalog = {
+  categories?: Category[];
+  vendors?: Vendor[];
+  page?: CardPage | null;
+};
+
+export function ProductsBrowser({ lang, initial }: { lang: Locale; initial?: InitialCatalog }) {
   const t = products[lang];
-  const [categories, setCategories] = useState<Category[]>([]);
-  // null until the address has been read: nothing loads before it.
-  const [filter, setFilter] = useState<{ category: string; q: string } | null>(null);
+  const [categories, setCategories] = useState<Category[]>(initial?.categories ?? []);
+  const [vendors, setVendors] = useState<Vendor[]>(initial?.vendors ?? []);
+  const [filter, setFilter] = useState<Filter | null>(null);
   const [search, setSearch] = useState('');
-  const [list, setList] = useState<List | 'loading' | 'error'>('loading');
+  const [list, setList] = useState<List | 'loading' | 'error'>(
+    initial?.page ? { items: initial.page.items, next: initial.page.nextCursor } : 'loading',
+  );
   const [more, setMore] = useState<'idle' | 'loading' | 'error'>('idle');
   const request = useRef<AbortController | null>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const category = params.get('category') ?? '';
+    const vendor = params.get('vendor') ?? '';
     const q = (params.get('q') ?? '').trim().slice(0, 100);
     setSearch(q);
-    const text = q.length < 2 ? '' : q;
-    const named = UUID.test(category) || category === ALL ? category : text ? ALL : null;
-    if (named !== null) setFilter({ category: named, q: text });
-    // A category list that fails leaves the page usable: every product, and the search.
+    const qText = q.length < 2 ? '' : q;
+    const namedVendor = UUID.test(vendor) ? vendor : ALL;
+    const namedCategory = UUID.test(category) || category === ALL ? category : qText || namedVendor !== ALL ? ALL : null;
+    if (namedCategory !== null) setFilter({ category: namedCategory, vendor: namedVendor, q: qText });
+
     catalog<Categories>('/categories/').then(
       (c) => {
         setCategories(c.items);
-        if (named === null) setFilter({ category: c.items[0]?.id ?? ALL, q: '' });
+        if (namedCategory === null) setFilter({ category: c.items[0]?.id ?? ALL, vendor: namedVendor, q: '' });
       },
-      () => named === null && setFilter({ category: ALL, q: '' }),
+      () => namedCategory === null && setFilter({ category: ALL, vendor: namedVendor, q: '' }),
+    );
+    catalog<Vendors>('/vendors/?limit=50').then(
+      (v) => setVendors(v.items),
+      () => {},
     );
   }, []);
 
@@ -52,15 +73,27 @@ export function ProductsBrowser({ lang }: { lang: Locale }) {
   useEffect(() => {
     const q = search.trim().slice(0, 100);
     const next = q.length < 2 ? '' : q;
-    const id = setTimeout(() => setFilter((f) => (f === null || f.q === next ? f : { category: next ? ALL : f.category, q: next })), 300);
+    const id = setTimeout(
+      () =>
+        setFilter((f) =>
+          f === null || f.q === next ? f : { ...f, category: next ? ALL : f.category, q: next },
+        ),
+      300,
+    );
     return () => clearTimeout(id);
   }, [search]);
 
-  const load = useCallback(async (f: { category: string; q: string }, cursor: string | null, previous: Card[]) => {
+  const load = useCallback(async (f: Filter, cursor: string | null, previous: Card[]) => {
     request.current?.abort();
     const controller = new AbortController();
     request.current = controller;
-    const query = new URLSearchParams({ limit: String(PAGE_SIZE), ...(f.category !== ALL && { categoryId: f.category }), ...(f.q && { q: f.q }), ...(cursor && { cursor }) });
+    const query = new URLSearchParams({
+      limit: String(PAGE_SIZE),
+      ...(f.category !== ALL && { categoryId: f.category }),
+      ...(f.vendor !== ALL && { vendorId: f.vendor }),
+      ...(f.q && { q: f.q }),
+      ...(cursor && { cursor }),
+    });
     if (cursor === null) setList('loading');
     else setMore('loading');
     try {
@@ -76,17 +109,21 @@ export function ProductsBrowser({ lang }: { lang: Locale }) {
 
   useEffect(() => {
     if (filter === null) return;
-    const params = new URLSearchParams({ category: filter.category, ...(filter.q && { q: filter.q }) });
+    const params = new URLSearchParams({
+      category: filter.category,
+      ...(filter.vendor !== ALL && { vendor: filter.vendor }),
+      ...(filter.q && { q: filter.q }),
+    });
     window.history.replaceState(null, '', `${window.location.pathname}?${params}`);
     keepQueryOnLangSwitch();
     void load(filter, null, []);
     return () => request.current?.abort();
   }, [filter, load]);
 
-  const filtered = filter !== null && (filter.category !== ALL || filter.q !== '');
+  const filtered = filter !== null && (filter.category !== ALL || filter.vendor !== ALL || filter.q !== '');
   const clear = () => {
     setSearch('');
-    setFilter({ category: ALL, q: '' });
+    setFilter({ category: ALL, vendor: ALL, q: '' });
   };
   const chip = (id: string, label: string) => {
     const on = filter?.category === id;
@@ -112,14 +149,19 @@ export function ProductsBrowser({ lang }: { lang: Locale }) {
         <div className="wrap relative py-s56 md:py-s80">
           <h1 className="display text-web-4xl md:text-web-5xl">{t.title}</h1>
           <p className="mt-s16 max-w-2xl text-web-lg text-paper/80">{t.lead}</p>
-          <div className="mt-s32 flex h-s56 max-w-xl items-center gap-s12 rounded-pill bg-paper px-s20 text-ink"><MagnifyingGlassIcon aria-hidden/><TextField label={t.search} labelHidden hiddenReason="Search icon and placeholder"
+          <div className="mt-s32 flex h-s56 max-w-xl items-center gap-s12 rounded-pill bg-paper px-s20 text-ink">
+            <MagnifyingGlassIcon aria-hidden />
+            <TextField
+              label={t.search}
+              labelHidden
+              hiddenReason="Search icon and placeholder"
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder={t.search}
+              placeholder={t.searchPlaceholder}
               maxLength={100}
               enterKeyHint="search"
-              className="min-w-0 w-full min-h-touch bg-transparent text-web-base placeholder:text-ink-2"
+              className="min-h-touch w-full min-w-0 bg-transparent text-web-base placeholder:text-ink-2"
             />
           </div>
         </div>
@@ -127,13 +169,32 @@ export function ProductsBrowser({ lang }: { lang: Locale }) {
 
       <div className="on-light">
         <div className="wrap pb-s96 pt-s32 md:pt-s40">
-          <nav aria-label={t.categories}>
-            {/* One row that scrolls sideways on a phone, to the edge of the screen. */}
-            <ul className="-mx-s20 flex gap-s8 overflow-x-auto px-s20 py-s8 sm:-mx-s32 sm:px-s32 lg:mx-0 lg:flex-wrap lg:px-0">
-              {categories.map((c) => chip(c.id, text(c.name, lang)))}
-              {chip(ALL, t.all)}
-            </ul>
-          </nav>
+          <div className="flex flex-col gap-s16 lg:flex-row lg:items-end lg:justify-between">
+            <nav aria-label={t.categories} className="min-w-0 flex-1">
+              <ul className="-mx-s20 flex gap-s8 overflow-x-auto px-s20 py-s8 sm:-mx-s32 sm:px-s32 lg:mx-0 lg:flex-wrap lg:px-0">
+                {categories.map((c) => chip(c.id, text(c.name, lang)))}
+                {chip(ALL, t.all)}
+              </ul>
+            </nav>
+            {vendors.length > 0 && (
+              <div className="w-full shrink-0 sm:w-s256">
+                <Select
+                  label={t.vendorFilter}
+                  value={filter?.vendor ?? ALL}
+                  onChange={(e) =>
+                    setFilter((f) => (f ? { ...f, vendor: e.target.value || ALL } : { category: ALL, vendor: e.target.value || ALL, q: '' }))
+                  }
+                >
+                  <option value={ALL}>{t.allVendors}</option>
+                  {vendors.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {text(v.name, lang)}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            )}
+          </div>
 
           <p className="sr-only" role="status">
             {list === 'loading' ? t.loading : ready ? t.shown(formatNumber(list.items.length)) : ''}

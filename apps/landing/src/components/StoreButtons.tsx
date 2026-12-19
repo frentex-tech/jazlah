@@ -1,5 +1,5 @@
 import { Link } from '@jazlah/ui';
-import { PlayIcon, AppleIcon } from '@/shared/icons';
+import { PlayIcon, AppleIcon } from '@jazlah/icons';
 import { STORE_LINKS, type Locale } from '@/site';
 import { common } from '@/content/common';
 

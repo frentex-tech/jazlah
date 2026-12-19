@@ -5,6 +5,8 @@
       "@/*": ["./src/*"],
       "@jazlah/ui": ["../../packages/ui/index.tsx"],
       "@jazlah/ui/format": ["../../packages/ui/format.ts"],
+      "@jazlah/icons": ["../../packages/icons/index.ts"],
+      "@phosphor-icons/react/ssr": ["./node_modules/@phosphor-icons/react/dist/ssr/index.d.ts"],
       "react": ["./node_modules/@types/react/index.d.ts"],
       "react/*": ["./node_modules/@types/react/*"]
     }
