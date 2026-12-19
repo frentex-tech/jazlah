@@ -50,7 +50,7 @@ describe('Admin customers (e2e)', () => {
     .toString(36)
     .replace(/\d/gu, (digit) => 'ghijklmnop'.charAt(Number(digit)))
     .toUpperCase()}`;
-  const paymentIds: string[] = [];
+  let delivered: string;
   let counter = 0;
 
   beforeAll(async () => {
@@ -81,12 +81,16 @@ describe('Admin customers (e2e)', () => {
       data: { userId: bob.userId, fullName: `Bob ${tag}` },
     });
 
-    // Alice: one delivered order, 30.00 of it refunded; one cancelled and refunded in
-    // full (placed, but no sale); one never paid (not placed).
-    const delivered = await save(alice, 'delivered', '2026-12-01T09:00:00Z');
-    await refund(delivered, 100_000, 30_000);
+    // Alice: one delivered order, 30.00 of it refunded in two parts (a pending card
+    // refund and a failed one do not count yet); one cancelled and refunded in full
+    // (placed, but no sale); one never paid (not placed).
+    delivered = await save(alice, 'delivered', '2026-12-01T09:00:00Z');
+    await refund(delivered, 10_000);
+    await refund(delivered, 20_000);
+    await refund(delivered, 5_000, 'pending');
+    await refund(delivered, 7_000, 'failed');
     const cancelled = await save(alice, 'cancelled', '2026-12-02T09:00:00Z');
-    await refund(cancelled, 100_000, 100_000);
+    await refund(cancelled, 100_000);
     await save(alice, 'pending_payment', '2026-12-03T09:00:00Z');
   });
 
@@ -94,10 +98,7 @@ describe('Admin customers (e2e)', () => {
     if (app === undefined) {
       return;
     }
-    await prisma.refund.deleteMany({
-      where: { paymentId: { in: paymentIds } },
-    });
-    await prisma.payment.deleteMany({ where: { id: { in: paymentIds } } });
+    await prisma.orderRefund.deleteMany({ where: { order: { vendorId } } });
     await prisma.order.deleteMany({ where: { vendorId } });
     await prisma.customerProfile.deleteMany({
       where: { userId: { in: [alice.userId, bob.userId] } },
@@ -149,23 +150,19 @@ describe('Admin customers (e2e)', () => {
     return order.id;
   }
 
-  async function refund(orderId: string, paid: number, refunded: number) {
-    const payment = await prisma.payment.create({
+  /** A refund of one of Alice's orders (`order_refunds`), to the wallet, `succeeded` unless said. */
+  async function refund(
+    orderId: string,
+    halalas: number,
+    status: 'succeeded' | 'pending' | 'failed' = 'succeeded',
+  ) {
+    await prisma.orderRefund.create({
       data: {
         orderId,
-        provider: 'fake',
-        method: 'mada',
-        amountHalalas: BigInt(paid),
-        status: 'refunded',
-        idempotencyKey: `admin-customers-${orderId}`,
-      },
-    });
-    paymentIds.push(payment.id);
-    await prisma.refund.create({
-      data: {
-        paymentId: payment.id,
-        amountHalalas: BigInt(refunded),
-        status: 'refunded',
+        userId: alice.userId,
+        amountHalalas: BigInt(halalas),
+        destination: 'wallet',
+        status,
         reason: 'e2e',
       },
     });
@@ -213,6 +210,31 @@ describe('Admin customers (e2e)', () => {
       totalSpentHalalas: 0,
       lastOrderAt: null,
     });
+  });
+
+  it('lowers what a customer spent once another refund of their sale succeeds', async () => {
+    const spent = async () =>
+      (
+        (await get(`/v1/admin/customers/${alice.userId}`, admin).expect(200))
+          .body as Customer
+      ).totalSpentHalalas;
+    expect(await spent()).toBe(70_000);
+
+    const extra = await prisma.orderRefund.create({
+      data: {
+        orderId: delivered,
+        userId: alice.userId,
+        amountHalalas: 12_345n,
+        destination: 'wallet',
+        status: 'succeeded',
+        reason: 'e2e',
+      },
+    });
+    try {
+      expect(await spent()).toBe(57_655);
+    } finally {
+      await prisma.orderRefund.delete({ where: { id: extra.id } });
+    }
   });
 
   it('pages with the cursor', async () => {

@@ -5,6 +5,10 @@ import {
   ORDER_STATS_REPOSITORY,
   type OrderStatsRepository,
 } from '../domain/ports/order-stats.repository.port';
+import {
+  ORDER_REFUND_TOTALS,
+  type OrderRefundTotals,
+} from '../domain/ports/order-refund-totals.port';
 
 const NO_ORDERS: CustomerOrderSummary = {
   ordersCount: 0,
@@ -22,14 +26,20 @@ export class GetCustomerOrderSummariesUseCase {
   constructor(
     @Inject(ORDER_STATS_REPOSITORY)
     private readonly stats: OrderStatsRepository,
+    @Inject(ORDER_REFUND_TOTALS)
+    private readonly refunds: OrderRefundTotals,
   ) {}
 
   async execute(
     userIds: readonly string[],
   ): Promise<ReadonlyMap<string, CustomerOrderSummary>> {
-    const totals =
-      userIds.length === 0 ? [] : await this.stats.totalsByCustomer(userIds);
+    if (userIds.length === 0) return new Map();
+    const totals = await this.stats.totalsByCustomer(userIds);
     const byUser = new Map(totals.map((row) => [row.userId, row]));
+    // One read for every customer's sales: succeeded refunds only.
+    const refunded = await this.refunds.refundedOf(
+      totals.flatMap((row) => row.saleOrderIds),
+    );
     return new Map(
       userIds.map((userId) => {
         const row = byUser.get(userId);
@@ -40,7 +50,11 @@ export class GetCustomerOrderSummariesUseCase {
             : {
                 ordersCount: row.orders,
                 spentHalalas: Money.of(row.totalHalalas).subtract(
-                  Money.of(row.refundedHalalas),
+                  Money.sum(
+                    row.saleOrderIds.map((id) =>
+                      Money.of(refunded.get(id) ?? 0),
+                    ),
+                  ),
                 ).halalas,
                 lastOrderAt: row.lastOrderAt,
               },

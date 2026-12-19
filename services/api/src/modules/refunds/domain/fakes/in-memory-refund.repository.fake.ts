@@ -61,4 +61,20 @@ export class InMemoryRefundRepository implements RefundRepository {
       ),
     );
   }
+
+  sumSucceededByOrder(
+    orderIds: readonly string[],
+  ): Promise<Map<string, Money>> {
+    const sums = new Map<string, Money>();
+    for (const row of this.rows) {
+      if (row.status !== 'succeeded' || !orderIds.includes(row.orderId)) {
+        continue;
+      }
+      sums.set(
+        row.orderId,
+        (sums.get(row.orderId) ?? Money.zero()).add(row.amount),
+      );
+    }
+    return Promise.resolve(sums);
+  }
 }

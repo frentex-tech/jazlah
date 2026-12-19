@@ -60,6 +60,8 @@ export { ORDER_WALLET } from './domain/ports/order-wallet.port';
 export type { OrderWallet } from './domain/ports/order-wallet.port';
 export { canCancelWithRefund } from './domain/can-cancel-with-refund';
 export { ORDER_CANCELLATIONS } from './domain/ports/order-cancellations.port';
+export { ORDER_REFUND_TOTALS } from './domain/ports/order-refund-totals.port';
+export type { OrderRefundTotals } from './domain/ports/order-refund-totals.port';
 export type { OrderCancellations } from './domain/ports/order-cancellations.port';
 export type { OrderRefund } from './domain/order-refund.type';
 export { toOrderRefundResponse } from './api/to-order-refund-response';

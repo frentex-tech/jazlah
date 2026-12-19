@@ -1,3 +1,4 @@
+import { InMemoryOrderRefundTotals } from '../domain/fakes/in-memory-order-refund-totals.fake';
 import { InMemoryOrderStatsRepository } from '../domain/fakes/in-memory-order-stats.repository.fake';
 import { GetCustomerOrderSummariesUseCase } from './get-customer-order-summaries.use-case';
 
@@ -6,28 +7,51 @@ describe('GetCustomerOrderSummariesUseCase', () => {
 
   function setUp() {
     const stats = new InMemoryOrderStatsRepository();
-    return { stats, useCase: new GetCustomerOrderSummariesUseCase(stats) };
+    const refunds = new InMemoryOrderRefundTotals();
+    return {
+      stats,
+      refunds,
+      useCase: new GetCustomerOrderSummariesUseCase(stats, refunds),
+    };
   }
 
-  it('nets the refunds out of what each customer spent, to the halala', async () => {
-    const { stats, useCase } = setUp();
+  it('nets each customer’s own refunds (partial, several) out of what they spent, in one read', async () => {
+    const { stats, refunds, useCase } = setUp();
     stats.customers = [
       {
         userId: 'a',
         orders: 3,
         totalHalalas: 120_001,
-        refundedHalalas: 20_000,
+        saleOrderIds: ['a1', 'a2'],
+        lastOrderAt: at,
+      },
+      {
+        userId: 'c',
+        orders: 1,
+        totalHalalas: 5_000,
+        saleOrderIds: ['c1'],
         lastOrderAt: at,
       },
     ];
+    // a1 partly refunded, a2 refunded twice (summed by the refunds module); c1 none.
+    refunds.refunded = new Map([
+      ['a1', 1],
+      ['a2', 19_999],
+    ]);
 
-    const summaries = await useCase.execute(['a']);
+    const summaries = await useCase.execute(['a', 'c']);
 
     expect(summaries.get('a')).toEqual({
       ordersCount: 3,
       spentHalalas: 100_001,
       lastOrderAt: at,
     });
+    expect(summaries.get('c')).toEqual({
+      ordersCount: 1,
+      spentHalalas: 5_000,
+      lastOrderAt: at,
+    });
+    expect(refunds.asked).toEqual([['a1', 'a2', 'c1']]);
   });
 
   it('answers zeros for a customer without orders, keeping the order asked', async () => {
@@ -37,7 +61,7 @@ describe('GetCustomerOrderSummariesUseCase', () => {
         userId: 'b',
         orders: 1,
         totalHalalas: 0,
-        refundedHalalas: 0,
+        saleOrderIds: [],
         lastOrderAt: at,
       },
     ];
@@ -53,9 +77,10 @@ describe('GetCustomerOrderSummariesUseCase', () => {
   });
 
   it('asks the repository nothing for no customers', async () => {
-    const { stats, useCase } = setUp();
+    const { stats, refunds, useCase } = setUp();
 
     expect((await useCase.execute([])).size).toBe(0);
     expect(stats.askedCustomers).toEqual([]);
+    expect(refunds.asked).toEqual([]);
   });
 });

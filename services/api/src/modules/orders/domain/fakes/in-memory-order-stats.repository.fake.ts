@@ -1,9 +1,9 @@
+import type { CountedOrderSales } from '../counted-order-sales.type';
 import type { OrderReference } from '../order-reference.type';
 import type { CustomerOrderTotals } from '../customer-order-totals.type';
 import type { OrderDayStatusCount } from '../order-day-status-count.type';
 import type { OrderDeliveryDayCount } from '../order-delivery-day-count.type';
 import type { OrderOverviewScope } from '../order-overview-scope.type';
-import type { OrderSalesTotals } from '../order-sales-totals.type';
 import type { OrderStatsRepository } from '../ports/order-stats.repository.port';
 import type { ProductSales } from '../product-sales.type';
 import type { VendorSales } from '../vendor-sales.type';
@@ -17,12 +17,12 @@ export class InMemoryOrderStatsRepository implements OrderStatsRepository {
   deliveries: OrderDeliveryDayCount[] = [];
   vendors: VendorSales[] = [];
   late = 0;
-  sales: OrderSalesTotals = {
+  sales: CountedOrderSales = {
     orders: 0,
     totalHalalas: 0,
     codOrders: 0,
     codTotalHalalas: 0,
-    refundedHalalas: 0,
+    orderIds: [],
   };
   products: ProductSales[] = [];
   customers: CustomerOrderTotals[] = [];
@@ -63,7 +63,7 @@ export class InMemoryOrderStatsRepository implements OrderStatsRepository {
     return Promise.resolve(this.late);
   }
 
-  sumSales(from: Date, to: Date): Promise<OrderSalesTotals> {
+  sumSales(from: Date, to: Date): Promise<CountedOrderSales> {
     this.askedRanges.push({ from, to });
     return Promise.resolve(this.sales);
   }

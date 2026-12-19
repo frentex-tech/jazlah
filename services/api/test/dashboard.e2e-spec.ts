@@ -363,11 +363,25 @@ describe('Dashboard overview (e2e)', () => {
   });
   describe('KPIs over a range (ADM-API-2)', () => {
     let paidOrderId: string;
-    const paymentIds: string[] = [];
+    const refund = (
+      orderId: string,
+      halalas: bigint,
+      status: 'succeeded' | 'pending' = 'succeeded',
+    ) =>
+      prisma.orderRefund.create({
+        data: {
+          orderId,
+          userId: customer.userId,
+          amountHalalas: halalas,
+          destination: 'wallet',
+          status,
+          reason: 'e2e',
+        },
+      });
 
     beforeAll(async () => {
       // One order paid online on the 5th (before the 7-day overview window), 150.00 of it
-      // refunded.
+      // refunded in two parts; a pending card refund of 40.00 is not counted yet.
       paidOrderId = await save(
         vendorB,
         'delivered',
@@ -379,48 +393,14 @@ describe('Dashboard overview (e2e)', () => {
         where: { id: paidOrderId },
         data: { paymentMethod: 'mada' },
       });
-      const payment = await prisma.payment.create({
-        data: {
-          orderId: paidOrderId,
-          provider: 'fake',
-          method: 'mada',
-          amountHalalas: 60_000n,
-          status: 'refunded',
-          idempotencyKey: `kpis-${tag}`,
-        },
-      });
-      paymentIds.push(payment.id);
-      await prisma.refund.create({
-        data: {
-          paymentId: payment.id,
-          amountHalalas: 15_000n,
-          status: 'refunded',
-          reason: 'e2e',
-        },
-      });
+      await refund(paidOrderId, 10_000n);
+      await refund(paidOrderId, 5_000n);
+      await refund(paidOrderId, 4_000n, 'pending');
       // The cancelled order of the 12th was refunded in full: it is not counted, nor is its refund.
       const cancelled = await prisma.order.findFirstOrThrow({
         where: { vendorId: vendorA, status: 'cancelled' },
       });
-      const cancelledPayment = await prisma.payment.create({
-        data: {
-          orderId: cancelled.id,
-          provider: 'fake',
-          method: 'mada',
-          amountHalalas: 50_000n,
-          status: 'refunded',
-          idempotencyKey: `kpis-cancelled-${tag}`,
-        },
-      });
-      paymentIds.push(cancelledPayment.id);
-      await prisma.refund.create({
-        data: {
-          paymentId: cancelledPayment.id,
-          amountHalalas: 50_000n,
-          status: 'refunded',
-          reason: 'e2e',
-        },
-      });
+      await refund(cancelled.id, 50_000n);
       // The customer signed up in March; the store owner too, but staff are not customers.
       await prisma.user.update({
         where: { id: customer.userId },
@@ -433,10 +413,9 @@ describe('Dashboard overview (e2e)', () => {
     });
 
     afterAll(async () => {
-      await prisma.refund.deleteMany({
-        where: { paymentId: { in: paymentIds } },
+      await prisma.orderRefund.deleteMany({
+        where: { order: { vendorId: { in: [vendorA, vendorB] } } },
       });
-      await prisma.payment.deleteMany({ where: { id: { in: paymentIds } } });
     });
 
     it('matches the figures worked out by hand for 1 to 12 March', async () => {

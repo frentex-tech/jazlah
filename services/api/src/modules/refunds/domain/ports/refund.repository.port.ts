@@ -16,4 +16,6 @@ export interface RefundRepository {
   markSucceeded(id: string): Promise<boolean>;
   /** The refunds not failed made in [from, to). */
   sumBetween(from: Date, to: Date): Promise<Money>;
+  /** The succeeded refunds of each of these orders; an order without one is left out. */
+  sumSucceededByOrder(orderIds: readonly string[]): Promise<Map<string, Money>>;
 }
