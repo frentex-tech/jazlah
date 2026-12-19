@@ -168,7 +168,7 @@ export class PrismaCampaignRepository implements CampaignRepository {
     const run = <T>(query: Promise<T>): Promise<T> =>
       query.catch(mapPrismaError);
     await run(
-      db.$queryRaw`SELECT pg_advisory_xact_lock(hashtext('campaign-delivery'))`,
+      db.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('campaign-delivery'))`,
     );
     const batch = await run(
       db.$queryRaw<{ id: string }[]>`
