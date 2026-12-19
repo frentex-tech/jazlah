@@ -91,6 +91,7 @@ export const ERROR_STATUSES: Readonly<Record<ErrorCode, number>> = {
   [ErrorCode.REFUND_EXCEEDS_PAID]: 422,
   [ErrorCode.STAFF_ALREADY_EXISTS]: 409,
   [ErrorCode.STAFF_SELF_CHANGE]: 409,
+  [ErrorCode.STAFF_PHONE_IS_CUSTOMER]: 409,
   [ErrorCode.ROLE_LOCKED]: 409,
   [ErrorCode.ROLE_SELF_CHANGE]: 409,
   [ErrorCode.PERMISSION_NOT_HELD]: 403,
