@@ -1,0 +1,41 @@
+/**
+ * The audit log's action keys and entity types the API writes (`*-audit-actions.constants.ts` in each module), each
+ * labelled under `audit.actions` and `audit.entities` in the messages; audit-labels.test.ts fails on a new one. An
+ * unknown one still shows as received.
+ */
+export const AUDIT_ACTIONS = [
+  'auth.account.deleted',
+  'campaign.created', 'campaign.updated', 'campaign.scheduled', 'campaign.cancelled', 'campaign.deleted',
+  'catalog.product.approved', 'catalog.product.rejected', 'catalog.product.published', 'catalog.product.updated', 'catalog.product.price_changed',
+  'catalog.change_request.approved', 'catalog.change_request.rejected',
+  'charity.sacrifice.created', 'charity.sacrifice.executed', 'charity.settings.updated',
+  'complaints.complaint.assigned', 'complaints.complaint.prioritised', 'complaints.complaint.resolved', 'complaints.complaint.rejected',
+  'coupons.coupon.created', 'coupons.coupon.updated',
+  'coverage.zone.created', 'coverage.zone.updated', 'coverage.zone.deleted',
+  'customers.customer.blocked', 'customers.customer.unblocked',
+  'delivery.shipment.assigned', 'delivery.shipment.status-changed', 'delivery.order.rescheduled', 'delivery.cod-settlement.created', 'delivery.cod-settlement.settled',
+  'finance.payout.paid', 'finance.settings.updated',
+  'freshness.record.updated',
+  'loyalty.points.adjusted', 'loyalty.settings.updated', 'loyalty.tiers.updated',
+  'orders.status.transitioned', 'orders.order.courier-requested',
+  'payments.payment.late_captured',
+  'refunds.refund.created', 'refunds.card_refund.refused',
+  'scheduling.vendor_capacity.updated', 'scheduling.day_capacity.updated', 'scheduling.day_capacity.cleared',
+  'settings.operations.updated', 'settings.features.updated', 'settings.ordering.paused', 'settings.ordering.resumed',
+  'staff.member.added', 'staff.member.changed', 'staff.role.added', 'staff.role.changed',
+  'stories.story.approved', 'stories.story.rejected',
+  'vendors.application.approved', 'vendors.application.rejected', 'vendors.vendor.created', 'vendors.vendor.profile_updated',
+  'vendors.vendor.commission_changed', 'vendors.vendor.suspended', 'vendors.vendor.reinstated',
+  'wallet.wallet.adjusted',
+] as const;
+
+export const AUDIT_ENTITIES = [
+  'campaign', 'charity_sacrifice', 'charity_settings', 'cod-settlement', 'complaint', 'coupon', 'coverage_zone', 'customer',
+  'finance_settings', 'freshness-record', 'loyalty_settings', 'operations_settings', 'order', 'payment', 'points_transaction',
+  'product', 'product_change_request', 'shipment', 'staff_member', 'staff_role', 'story', 'user', 'vendor', 'vendor_application',
+  'vendor_payout',
+] as const;
+
+type Translate = { has: (k: string) => boolean; (k: string): string };
+export const actionLabel = (t: Translate, action: string) => (t.has(`actions.${action}`) ? t(`actions.${action}`) : action);
+export const entityLabel = (t: Translate, type: string) => (t.has(`entities.${type}`) ? t(`entities.${type}`) : type);

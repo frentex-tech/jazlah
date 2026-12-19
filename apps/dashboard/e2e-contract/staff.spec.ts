@@ -49,17 +49,23 @@ test('invite sends CreateStaffDto; the matrix sends UpdateRoleDto for the change
   expect(api.callsTo('patch', `/v1/admin/roles/${OWNER}`)).toHaveLength(0);
 });
 
-test('the audit log filters with the contract query, and an entry without a snapshot says so', async ({ page, api }) => {
+test('the audit log names actions and entities, filters with the contract query, and an entry without a snapshot says so', async ({ page, api }) => {
   api.on('get', '/v1/admin/me', 200, me());
   api.on('get', '/v1/admin/staff', 200, { items: [], nextCursor: null });
-  const entry = { id: ENTRY, number: 'A-9119', actor: null, action: 'payout_approved', entity: { type: 'payout', id: ENTRY, label: null }, ip: null, at: '2026-12-18T09:00:00.000Z' };
+  const entry = { id: ENTRY, number: 'A-9119', actor: null, action: 'finance.payout.paid', entity: { type: 'vendor_payout', id: ENTRY, label: null }, ip: null, at: '2026-12-18T09:00:00.000Z' };
   api.on('get', '/v1/admin/audit-log', 200, { items: [entry], nextCursor: null });
   api.on('get', '/v1/admin/audit-log/{id}', 200, { ...entry, before: null, after: null });
   await page.goto('/admin/audit-log');
-  const row = page.getByRole('row').filter({ hasText: 'اعتماد دفعة' });
+  const row = page.getByRole('row').filter({ hasText: 'تحويل مستحقات تاجر' });
   await expect(row).toContainText('النظام');
-  await pick(page.getByRole('combobox', { name: 'الإجراء' }), 'payout_approved');
-  await expect.poll(() => api.callsTo('get', '/v1/admin/audit-log').at(-1)?.query.toString()).toBe('action=payout_approved');
-  await row.getByRole('link', { name: 'اعتماد دفعة' }).click();
+  await expect(row).toContainText('مستحقات تاجر');
+  await expect(row).not.toContainText('vendor_payout');
+  await pick(page.getByRole('combobox', { name: 'الإجراء' }), 'finance.payout.paid');
+  await expect.poll(() => api.callsTo('get', '/v1/admin/audit-log').at(-1)?.query.toString()).toBe('action=finance.payout.paid');
+  // A click that lands before hydration or during the filtered reload is lost: click again until the detail opens.
+  await expect(async () => {
+    if (!page.url().endsWith(ENTRY)) await row.getByRole('link', { name: 'تحويل مستحقات تاجر' }).click({ timeout: 2_000 });
+    await expect(page).toHaveURL(new RegExp(`${ENTRY}$`), { timeout: 2_000 });
+  }).toPass({ timeout: 15_000 });
   await expect(page.getByText('لا توجد تفاصيل')).toBeVisible();
 });
