@@ -6,6 +6,7 @@ import {
   Param,
   Post,
 } from '@nestjs/common';
+import { RequirePermission } from '@common/decorators/require-permission.decorator';
 import {
   ApiBearerAuth,
   ApiOkResponse,
@@ -37,6 +38,7 @@ import { toShipmentResponse } from '../to-shipment-response';
   ErrorCode.SERVICE_UNAVAILABLE,
 )
 @Controller('admin/orders')
+@RequirePermission('orders')
 export class AdminRescheduleController {
   constructor(private readonly reschedule: RescheduleDeliveryUseCase) {}
   @Post(':id/reschedule')

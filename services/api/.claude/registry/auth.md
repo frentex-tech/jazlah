@@ -15,3 +15,8 @@ One line per building block: name, path, purpose; the detail is in that file's d
 - **OrganisationStatusGuard** — `src/common/guards/organisation-status.guard.ts` — the second global guard: VENDOR_SUSPENDED on every vendor route, no skip.
 - **VendorRouteCheck** — `src/common/guards/vendor-route.check.ts` — startup fails on a public vendor route or no checker (`src/common/guards/vendor-route-misconfigured.error.ts`).
 - **organisationOf** — `src/common/auth/organisation-of.ts` — the vendor id of a vendor-audience user (from the token), for vendor-side calls.
+- **ADMIN_PERMISSIONS** — `src/common/auth/admin-permissions.constants.ts` — the 16 admin dashboard areas (`AdminArea` in the document); `src/common/auth/admin-permission.type.ts`, `src/common/auth/admin-access.type.ts`.
+- **AdminAccessReader** — `src/common/auth/admin-access-reader.interface.ts` — what an admin may open; token `src/common/auth/admin-access-reader.constants.ts`; bound by staff.
+- **RequirePermission** — `src/common/decorators/require-permission.decorator.ts` — the admin area a controller or route needs; key `src/common/decorators/required-permission.constants.ts`. Every admin controller names one, except `me` and media uploads.
+- **AdminPermissionGuard** — `src/common/guards/admin-permission.guard.ts` — the third global guard: PERMISSION_DENIED for an inactive staff member or a missing area.
+- **GetAdminAccessUseCase** — `src/modules/auth/application/get-admin-access.use-case.ts` — the admin `me`'s `isOwner` and `permissions`.

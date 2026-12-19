@@ -165,6 +165,9 @@ export class VerifyOtpUseCase {
       ) {
         throw new AppError(ErrorCode.VENDOR_SUSPENDED);
       }
+      if (audience !== 'customer') {
+        await this.users.recordStaffSignIn(user.id, audience, now);
+      }
       const session = await this.sessions.create({
         userId: user.id,
         audience,

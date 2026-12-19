@@ -9,6 +9,7 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
+import { RequirePermission } from '@common/decorators/require-permission.decorator';
 import {
   ApiBearerAuth,
   ApiCreatedResponse,
@@ -49,11 +50,12 @@ import { toAdminCharityContributionResponse } from '../to-admin-charity-contribu
 import { toCharitySacrificeResponse } from '../to-charity-sacrifice-response';
 
 /**
- * Sahm Al-Khair as admins run it (CHR-API-1, FR-CHR-02, FR-CHR-03): batches, executing them with proof, contributions, the report and the settings. Usable while the `charity` flag is off, so batches can be prepared before launch. Executing with proof answers NOT_IMPLEMENTED (501) until it lands.
+ * Sahm Al-Khair as admins run it (CHR-API-1, FR-CHR-02, FR-CHR-03): batches, executing them with proof, contributions, the report and the settings. Usable while the `charity` flag is off, so batches can be prepared before launch.
  */
 @ApiTags(API_TAGS.adminCharity.name)
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @Controller('admin/charity')
+@RequirePermission('charity')
 export class AdminCharityController {
   constructor(
     private readonly listSacrificesUseCase: ListCharitySacrificesUseCase,

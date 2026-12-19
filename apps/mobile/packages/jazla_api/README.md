@@ -74,10 +74,13 @@ Class | Method | HTTP request | Description
 [*AdminAuditLogApi*](doc/AdminAuditLogApi.md) | [**adminGetAuditLogEntry**](doc/AdminAuditLogApi.md#admingetauditlogentry) | **GET** /v1/admin/audit-log/{id} | An audit log entry
 [*AdminAuditLogApi*](doc/AdminAuditLogApi.md) | [**adminListAuditLog**](doc/AdminAuditLogApi.md#adminlistauditlog) | **GET** /v1/admin/audit-log | The audit log
 [*AdminCampaignsApi*](doc/AdminCampaignsApi.md) | [**adminCancelCampaign**](doc/AdminCampaignsApi.md#admincancelcampaign) | **POST** /v1/admin/campaigns/{id}/cancel | Cancel a scheduled campaign
-[*AdminCampaignsApi*](doc/AdminCampaignsApi.md) | [**adminCreateCampaign**](doc/AdminCampaignsApi.md#admincreatecampaign) | **POST** /v1/admin/campaigns | Send or schedule a campaign
+[*AdminCampaignsApi*](doc/AdminCampaignsApi.md) | [**adminCreateCampaign**](doc/AdminCampaignsApi.md#admincreatecampaign) | **POST** /v1/admin/campaigns | Write a campaign draft
+[*AdminCampaignsApi*](doc/AdminCampaignsApi.md) | [**adminDeleteCampaign**](doc/AdminCampaignsApi.md#admindeletecampaign) | **DELETE** /v1/admin/campaigns/{id} | Delete a draft
 [*AdminCampaignsApi*](doc/AdminCampaignsApi.md) | [**adminGetCampaign**](doc/AdminCampaignsApi.md#admingetcampaign) | **GET** /v1/admin/campaigns/{id} | A campaign
 [*AdminCampaignsApi*](doc/AdminCampaignsApi.md) | [**adminListCampaigns**](doc/AdminCampaignsApi.md#adminlistcampaigns) | **GET** /v1/admin/campaigns | Campaigns
 [*AdminCampaignsApi*](doc/AdminCampaignsApi.md) | [**adminPreviewCampaignAudience**](doc/AdminCampaignsApi.md#adminpreviewcampaignaudience) | **POST** /v1/admin/campaigns/audience-preview | Count a segment
+[*AdminCampaignsApi*](doc/AdminCampaignsApi.md) | [**adminSendCampaign**](doc/AdminCampaignsApi.md#adminsendcampaign) | **POST** /v1/admin/campaigns/{id}/send | Send or schedule a draft
+[*AdminCampaignsApi*](doc/AdminCampaignsApi.md) | [**adminUpdateCampaign**](doc/AdminCampaignsApi.md#adminupdatecampaign) | **PATCH** /v1/admin/campaigns/{id} | Change a draft
 [*AdminCatalogListsApi*](doc/AdminCatalogListsApi.md) | [**adminCreateCatalogListEntry**](doc/AdminCatalogListsApi.md#admincreatecataloglistentry) | **POST** /v1/admin/lists/{list} | Add an entry to a list (it starts active)
 [*AdminCatalogListsApi*](doc/AdminCatalogListsApi.md) | [**adminCreateCuttingPackagingIncompatibility**](doc/AdminCatalogListsApi.md#admincreatecuttingpackagingincompatibility) | **POST** /v1/admin/cutting-packaging-incompatibilities | Forbid a cutting style with a packaging
 [*AdminCatalogListsApi*](doc/AdminCatalogListsApi.md) | [**adminDeleteCuttingPackagingIncompatibility**](doc/AdminCatalogListsApi.md#admindeletecuttingpackagingincompatibility) | **DELETE** /v1/admin/cutting-packaging-incompatibilities/{id} | Remove a cutting and packaging rule
@@ -125,8 +128,10 @@ Class | Method | HTTP request | Description
 [*AdminLoyaltyApi*](doc/AdminLoyaltyApi.md) | [**adminGetCustomerPoints**](doc/AdminLoyaltyApi.md#admingetcustomerpoints) | **GET** /v1/admin/customers/{id}/points | A customer’s points
 [*AdminLoyaltyApi*](doc/AdminLoyaltyApi.md) | [**adminGetLoyaltySettings**](doc/AdminLoyaltyApi.md#admingetloyaltysettings) | **GET** /v1/admin/loyalty/settings | Loyalty rules
 [*AdminLoyaltyApi*](doc/AdminLoyaltyApi.md) | [**adminGetLoyaltySummary**](doc/AdminLoyaltyApi.md#admingetloyaltysummary) | **GET** /v1/admin/loyalty/summary | Loyalty programme at a glance
+[*AdminLoyaltyApi*](doc/AdminLoyaltyApi.md) | [**adminGetLoyaltyTiers**](doc/AdminLoyaltyApi.md#admingetloyaltytiers) | **GET** /v1/admin/loyalty/tiers | Loyalty tier thresholds
 [*AdminLoyaltyApi*](doc/AdminLoyaltyApi.md) | [**adminListCustomerPointsTransactions**](doc/AdminLoyaltyApi.md#adminlistcustomerpointstransactions) | **GET** /v1/admin/customers/{id}/points/transactions | A customer’s points history
 [*AdminLoyaltyApi*](doc/AdminLoyaltyApi.md) | [**adminUpdateLoyaltySettings**](doc/AdminLoyaltyApi.md#adminupdateloyaltysettings) | **PUT** /v1/admin/loyalty/settings | Change the loyalty rules
+[*AdminLoyaltyApi*](doc/AdminLoyaltyApi.md) | [**adminUpdateLoyaltyTiers**](doc/AdminLoyaltyApi.md#adminupdateloyaltytiers) | **PUT** /v1/admin/loyalty/tiers | Change the loyalty tier thresholds
 [*AdminMediaApi*](doc/AdminMediaApi.md) | [**adminConfirmMediaUpload**](doc/AdminMediaApi.md#adminconfirmmediaupload) | **POST** /v1/admin/media/{id}/confirm | Confirm an uploaded file
 [*AdminMediaApi*](doc/AdminMediaApi.md) | [**adminRequestMediaUpload**](doc/AdminMediaApi.md#adminrequestmediaupload) | **POST** /v1/admin/media/uploads | Get a ticket to upload one file
 [*AdminOperationsSettingsApi*](doc/AdminOperationsSettingsApi.md) | [**adminGetFeatureFlags**](doc/AdminOperationsSettingsApi.md#admingetfeatureflags) | **GET** /v1/admin/settings/features | The feature flags
@@ -249,6 +254,7 @@ Class | Method | HTTP request | Description
 [*PublicCatalogApi*](doc/PublicCatalogApi.md) | [**publicListCategories**](doc/PublicCatalogApi.md#publiclistcategories) | **GET** /v1/public/categories | The active categories, in the order admins set
 [*PublicCatalogApi*](doc/PublicCatalogApi.md) | [**publicListProducts**](doc/PublicCatalogApi.md#publiclistproducts) | **GET** /v1/public/products | Products, newest first, with filters
 [*PublicCharityApi*](doc/PublicCharityApi.md) | [**publicGetCharitySacrifice**](doc/PublicCharityApi.md#publicgetcharitysacrifice) | **GET** /v1/public/charity/sacrifices/{id} | A charity sacrifice
+[*PublicCharityApi*](doc/PublicCharityApi.md) | [**publicGetCharityStats**](doc/PublicCharityApi.md#publicgetcharitystats) | **GET** /v1/public/charity/stats | Sahm Al-Khair this month
 [*PublicCharityApi*](doc/PublicCharityApi.md) | [**publicListCharitySacrifices**](doc/PublicCharityApi.md#publiclistcharitysacrifices) | **GET** /v1/public/charity/sacrifices | Charity sacrifices
 [*PublicCoverageApi*](doc/PublicCoverageApi.md) | [**publicCheckCoverage**](doc/PublicCoverageApi.md#publiccheckcoverage) | **GET** /v1/public/coverage/check | Do we deliver to this point?
 [*PublicCoverageApi*](doc/PublicCoverageApi.md) | [**publicCoverageCities**](doc/PublicCoverageApi.md#publiccoveragecities) | **GET** /v1/public/coverage/cities | Which cities do we deliver to today?
@@ -321,10 +327,12 @@ Class | Method | HTTP request | Description
  - [AuditLogPageResponseDto](doc/AuditLogPageResponseDto.md)
  - [AuthTokensResponseDto](doc/AuthTokensResponseDto.md)
  - [CampaignAudienceResponseDto](doc/CampaignAudienceResponseDto.md)
+ - [CampaignLinkDto](doc/CampaignLinkDto.md)
  - [CampaignPageResponseDto](doc/CampaignPageResponseDto.md)
  - [CampaignResponseDto](doc/CampaignResponseDto.md)
  - [CampaignSegmentDto](doc/CampaignSegmentDto.md)
  - [CampaignSegmentResponseDto](doc/CampaignSegmentResponseDto.md)
+ - [CampaignStatsResponseDto](doc/CampaignStatsResponseDto.md)
  - [CancelOrderDto](doc/CancelOrderDto.md)
  - [CancellationQuoteResponseDto](doc/CancellationQuoteResponseDto.md)
  - [CartCouponResponseDto](doc/CartCouponResponseDto.md)
@@ -348,6 +356,7 @@ Class | Method | HTTP request | Description
  - [CharitySacrificeResponseDto](doc/CharitySacrificeResponseDto.md)
  - [CharitySacrificeStatus](doc/CharitySacrificeStatus.md)
  - [CharitySettingsResponseDto](doc/CharitySettingsResponseDto.md)
+ - [CharityStatsResponseDto](doc/CharityStatsResponseDto.md)
  - [CheckoutDayListResponseDto](doc/CheckoutDayListResponseDto.md)
  - [CheckoutDayResponseDto](doc/CheckoutDayResponseDto.md)
  - [ClientSettingsResponseDto](doc/ClientSettingsResponseDto.md)
@@ -422,6 +431,9 @@ Class | Method | HTTP request | Description
  - [LocalizedTextResponseDto](doc/LocalizedTextResponseDto.md)
  - [LoyaltySettingsResponseDto](doc/LoyaltySettingsResponseDto.md)
  - [LoyaltySummaryResponseDto](doc/LoyaltySummaryResponseDto.md)
+ - [LoyaltyTier](doc/LoyaltyTier.md)
+ - [LoyaltyTierResponseDto](doc/LoyaltyTierResponseDto.md)
+ - [LoyaltyTiersResponseDto](doc/LoyaltyTiersResponseDto.md)
  - [MarketingConsentResponseDto](doc/MarketingConsentResponseDto.md)
  - [MediaFileResponseDto](doc/MediaFileResponseDto.md)
  - [MergeCartDto](doc/MergeCartDto.md)
@@ -429,6 +441,7 @@ Class | Method | HTTP request | Description
  - [NamedReferenceListResponseDto](doc/NamedReferenceListResponseDto.md)
  - [NamedReferenceResponseDto](doc/NamedReferenceResponseDto.md)
  - [NotificationDataDto](doc/NotificationDataDto.md)
+ - [NotificationLinkDto](doc/NotificationLinkDto.md)
  - [NotificationPageDto](doc/NotificationPageDto.md)
  - [NotificationResponseDto](doc/NotificationResponseDto.md)
  - [OperationsSettingsResponseDto](doc/OperationsSettingsResponseDto.md)
@@ -515,6 +528,7 @@ Class | Method | HTTP request | Description
  - [ReviewedSubmissionDto](doc/ReviewedSubmissionDto.md)
  - [RolePageResponseDto](doc/RolePageResponseDto.md)
  - [RoleResponseDto](doc/RoleResponseDto.md)
+ - [SendCampaignDto](doc/SendCampaignDto.md)
  - [SetCartFulfilmentDto](doc/SetCartFulfilmentDto.md)
  - [SetMarketingConsentDto](doc/SetMarketingConsentDto.md)
  - [SetOrderingPauseDto](doc/SetOrderingPauseDto.md)
@@ -542,6 +556,7 @@ Class | Method | HTTP request | Description
  - [TimeWindowDto](doc/TimeWindowDto.md)
  - [TransitionOrderDto](doc/TransitionOrderDto.md)
  - [UnreadCountDto](doc/UnreadCountDto.md)
+ - [UpdateCampaignDto](doc/UpdateCampaignDto.md)
  - [UpdateCartItemDto](doc/UpdateCartItemDto.md)
  - [UpdateCharitySettingsDto](doc/UpdateCharitySettingsDto.md)
  - [UpdateComplaintDto](doc/UpdateComplaintDto.md)
@@ -551,6 +566,7 @@ Class | Method | HTTP request | Description
  - [UpdateCustomerProfileDto](doc/UpdateCustomerProfileDto.md)
  - [UpdateFeatureFlagsDto](doc/UpdateFeatureFlagsDto.md)
  - [UpdateLoyaltySettingsDto](doc/UpdateLoyaltySettingsDto.md)
+ - [UpdateLoyaltyTiersDto](doc/UpdateLoyaltyTiersDto.md)
  - [UpdateOperationsSettingsDto](doc/UpdateOperationsSettingsDto.md)
  - [UpdateReferenceItemDto](doc/UpdateReferenceItemDto.md)
  - [UpdateRoleDto](doc/UpdateRoleDto.md)

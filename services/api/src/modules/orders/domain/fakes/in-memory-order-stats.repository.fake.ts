@@ -1,3 +1,4 @@
+import type { OrderReference } from '../order-reference.type';
 import type { CustomerOrderTotals } from '../customer-order-totals.type';
 import type { OrderDayStatusCount } from '../order-day-status-count.type';
 import type { OrderDeliveryDayCount } from '../order-delivery-day-count.type';
@@ -25,6 +26,8 @@ export class InMemoryOrderStatsRepository implements OrderStatsRepository {
   };
   products: ProductSales[] = [];
   customers: CustomerOrderTotals[] = [];
+  references: OrderReference[] = [];
+  readonly askedReferences: (readonly string[])[] = [];
   readonly askedCustomers: (readonly string[])[] = [];
   readonly askedRanges: { from: Date; to: Date; limit?: number }[] = [];
   readonly asked: { scope: OrderOverviewScope; from?: Date; today?: string }[] =
@@ -74,6 +77,13 @@ export class InMemoryOrderStatsRepository implements OrderStatsRepository {
     this.askedCustomers.push(userIds);
     return Promise.resolve(
       this.customers.filter((row) => userIds.includes(row.userId)),
+    );
+  }
+
+  referencesOf(orderIds: readonly string[]): Promise<OrderReference[]> {
+    this.askedReferences.push(orderIds);
+    return Promise.resolve(
+      this.references.filter((row) => orderIds.includes(row.id)),
     );
   }
 }

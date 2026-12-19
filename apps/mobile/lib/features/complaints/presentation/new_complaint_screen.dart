@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
+import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/cart/presentation/cart_screen.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
@@ -32,8 +33,10 @@ class _NewComplaintScreenState extends ConsumerState<NewComplaintScreen> {
   final _description = TextEditingController();
   final List<String> _photos = [];
 
-  /// One key for this complaint: a retry after a lost answer files it once.
-  final String _key = newIdempotencyKey();
+  /// One key per content: a retry of the same form after a lost answer files it once; an edit after a failure
+  /// gets a new key, since the server refuses a different body under a used key.
+  String _key = newIdempotencyKey();
+  String? _sent;
   bool _busy = false;
 
   @override
@@ -84,6 +87,9 @@ class _NewComplaintScreenState extends ConsumerState<NewComplaintScreen> {
   }
 
   Future<void> _send() async {
+    final content = [_type!.code, _description.text.trim(), ..._photos].join('\n');
+    if (_sent != null && _sent != content) _key = newIdempotencyKey();
+    _sent = content;
     setState(() => _busy = true);
     try {
       final c = await ref
@@ -97,8 +103,12 @@ class _NewComplaintScreenState extends ConsumerState<NewComplaintScreen> {
           );
       ref.invalidate(complaintsProvider);
       if (mounted) context.pushReplacement(Routes.complaint(c.id));
-    } on Object {
-      if (mounted) {
+    } on Object catch (e) {
+      if (!mounted) return;
+      // The window closed meanwhile: the order re-reads without canComplain and the screen says it is not allowed.
+      if (ApiError.from(e).code == 'COMPLAINT_WINDOW_CLOSED') {
+        ref.invalidate(orderDetailProvider(widget.orderId));
+      } else {
         showJToast(context, message: AppLocalizations.of(context).complaintSendFailed, kind: JToastKind.error);
       }
     } finally {

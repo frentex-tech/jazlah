@@ -1,14 +1,8 @@
-import { cpSync, copyFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import preset from "../../../packages/config/tailwind-preset";
 import { landingColors, theme } from "../../../packages/config/themes";
 import customer from "../../../packages/config/customer.json";
 
-// Ship the same sources in the standalone landing build context.
-mkdirSync("src/shared/icons", { recursive: true });
-copyFileSync("../../packages/icons/index.ts", "src/shared/icons/index.ts");
-cpSync("../../packages/icons/generated", "src/shared/icons/generated", {
-  recursive: true,
-});
 const values = [preset.theme.extend, customer, { colors: landingColors }];
 const lines = values.flatMap((group) =>
   Object.entries(group).flatMap(([key, entries]) =>

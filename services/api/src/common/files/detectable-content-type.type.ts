@@ -5,4 +5,5 @@ export type DetectableContentType =
   | 'image/webp'
   | 'application/pdf'
   | 'video/mp4'
-  | 'video/quicktime';
+  | 'video/quicktime'
+  | 'image/heic';

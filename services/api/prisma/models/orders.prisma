@@ -116,6 +116,7 @@ model Order {
   savedAddress          CustomerAddress?     @relation("OrderSavedAddress", fields: [savedAddressId], references: [id], onDelete: SetNull)
   items                 OrderItem[]
   history               OrderStatusHistory[]
+  complaints            Complaint[]
   couponRedemption      CouponRedemption?
   story                 Story?
   payments              Payment[]

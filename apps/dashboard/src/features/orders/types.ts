@@ -43,3 +43,18 @@ export function exportRangeError(from: string, to: string): 'required' | 'order'
 
 /** The CSV as Excel opens Arabic correctly: with one UTF-8 BOM (the API sends one; never two). */
 export const withBom = (csv: string) => (csv.startsWith('\uFEFF') ? csv : `\uFEFF${csv}`);
+
+/** The live board's lanes (VOP-DSH-1, 135:39184): the open statuses, grouped as the frame's four columns. */
+export const LANES = { new: ['new', 'confirmed'], preparing: ['preparing'], ready: ['ready'], courier: ['picked_up', 'out_for_delivery'] } as const satisfies Record<string, readonly OrderStatus[]>;
+export type Lane = keyof typeof LANES;
+export type BoardQuery = { date: string; vendorId?: string };
+
+/** The board's lanes, oldest first in each; finished, cancelled and failed orders are not on it. */
+export function toLanes<O extends { status: OrderStatus; createdAt: string }>(orders: O[]): Record<Lane, O[]> {
+  const out = { new: [], preparing: [], ready: [], courier: [] } as Record<Lane, O[]>;
+  for (const o of [...orders].sort((a, b) => a.createdAt.localeCompare(b.createdAt))) {
+    const lane = (Object.keys(LANES) as Lane[]).find((l) => (LANES[l] as readonly OrderStatus[]).includes(o.status));
+    if (lane) out[lane].push(o);
+  }
+  return out;
+}

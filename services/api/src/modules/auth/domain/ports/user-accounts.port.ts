@@ -43,4 +43,11 @@ export interface UserAccounts {
     userId: string,
     audience: StaffAudience,
   ): Promise<string | null | undefined>;
+
+  /** Records a sign-in to a staff audience (the staff pages' "last sign-in"). */
+  recordStaffSignIn(
+    userId: string,
+    audience: StaffAudience,
+    at: Date,
+  ): Promise<void>;
 }

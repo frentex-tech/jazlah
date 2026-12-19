@@ -3,7 +3,9 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:jazla_api/src/model/notification_link_dto.dart';
 import 'package:jazla_api/src/model/campaign_segment_response_dto.dart';
+import 'package:jazla_api/src/model/campaign_stats_response_dto.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'campaign_response_dto.g.dart';
@@ -31,13 +33,15 @@ class CampaignResponseDto {
 
     required  this.segment,
 
+    required  this.link,
+
     required  this.status,
 
     required  this.scheduledAt,
 
     required  this.sentAt,
 
-    required  this.recipients,
+    required  this.stats,
 
     required  this.createdAt,
   });
@@ -120,7 +124,20 @@ class CampaignResponseDto {
 
 
 
-      /// Where it stands.
+      /// What it opens; null: the inbox only.
+  @JsonKey(
+    
+    name: r'link',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final NotificationLinkDto? link;
+
+
+
+      /// `draft` (editable), `scheduled`, `sending`, `sent` or `cancelled`.
   @JsonKey(
     
     name: r'status',
@@ -134,20 +151,20 @@ class CampaignResponseDto {
 
 
 
-      /// When it is (or was) sent (UTC).
+      /// When sending starts (UTC); null while a draft.
   @JsonKey(
     
     name: r'scheduledAt',
     required: true,
-    includeIfNull: false,
+    includeIfNull: true,
   )
 
 
-  final DateTime scheduledAt;
+  final DateTime? scheduledAt;
 
 
 
-      /// When sending finished (UTC); null until then.
+      /// When every recipient was processed (UTC); null until then.
   @JsonKey(
     
     name: r'sentAt',
@@ -160,16 +177,16 @@ class CampaignResponseDto {
 
 
 
-      /// Customers it was sent to; null until sent.
+      /// Its reach so far.
   @JsonKey(
     
-    name: r'recipients',
+    name: r'stats',
     required: true,
-    includeIfNull: true,
+    includeIfNull: false,
   )
 
 
-  final int? recipients;
+  final CampaignStatsResponseDto stats;
 
 
 
@@ -196,10 +213,11 @@ class CampaignResponseDto {
       other.bodyAr == bodyAr &&
       other.bodyEn == bodyEn &&
       other.segment == segment &&
+      other.link == link &&
       other.status == status &&
       other.scheduledAt == scheduledAt &&
       other.sentAt == sentAt &&
-      other.recipients == recipients &&
+      other.stats == stats &&
       other.createdAt == createdAt;
 
     @override
@@ -210,10 +228,11 @@ class CampaignResponseDto {
         bodyAr.hashCode +
         bodyEn.hashCode +
         segment.hashCode +
+        (link == null ? 0 : link.hashCode) +
         status.hashCode +
-        scheduledAt.hashCode +
+        (scheduledAt == null ? 0 : scheduledAt.hashCode) +
         (sentAt == null ? 0 : sentAt.hashCode) +
-        (recipients == null ? 0 : recipients.hashCode) +
+        stats.hashCode +
         createdAt.hashCode;
 
   factory CampaignResponseDto.fromJson(Map<String, dynamic> json) => _$CampaignResponseDtoFromJson(json);
@@ -227,24 +246,24 @@ class CampaignResponseDto {
 
 }
 
-/// Where it stands.
+/// `draft` (editable), `scheduled`, `sending`, `sent` or `cancelled`.
 enum CampaignResponseDtoStatusEnum {
-    /// Where it stands.
+    /// `draft` (editable), `scheduled`, `sending`, `sent` or `cancelled`.
+@JsonValue(r'draft')
+draft(r'draft'),
+    /// `draft` (editable), `scheduled`, `sending`, `sent` or `cancelled`.
 @JsonValue(r'scheduled')
 scheduled(r'scheduled'),
-    /// Where it stands.
+    /// `draft` (editable), `scheduled`, `sending`, `sent` or `cancelled`.
 @JsonValue(r'sending')
 sending(r'sending'),
-    /// Where it stands.
+    /// `draft` (editable), `scheduled`, `sending`, `sent` or `cancelled`.
 @JsonValue(r'sent')
 sent(r'sent'),
-    /// Where it stands.
+    /// `draft` (editable), `scheduled`, `sending`, `sent` or `cancelled`.
 @JsonValue(r'cancelled')
 cancelled(r'cancelled'),
-    /// Where it stands.
-@JsonValue(r'failed')
-failed(r'failed'),
-    /// Where it stands.
+    /// `draft` (editable), `scheduled`, `sending`, `sent` or `cancelled`.
 @JsonValue(r'unknown_default_open_api')
 unknownDefaultOpenApi(r'unknown_default_open_api');
 

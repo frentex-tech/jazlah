@@ -20,7 +20,7 @@ class AdminAuditLogApi {
   const AdminAuditLogApi(this._dio);
 
   /// An audit log entry
-  /// Admin dashboard, audit entry: with the fields before and after, or null for entries recorded without a snapshot. Area &#x60;audit&#x60;. Until ADM-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, audit entry: with the fields before and after, or null for entries recorded without a snapshot. Area &#x60;audit&#x60;.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -97,7 +97,7 @@ _responseData = rawData == null ? null : deserialize<AuditLogEntryDetailResponse
   }
 
   /// The audit log
-  /// Admin dashboard, audit log page: every audited action, newest first, filtered. Area &#x60;audit&#x60;. Until ADM-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, audit log page: every audited action, newest first, filtered. Area &#x60;audit&#x60;.
   ///
   /// Parameters:
   /// * [cursor] - The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.

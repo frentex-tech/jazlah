@@ -116,4 +116,11 @@ export class AdminComplaintResponseDto {
     description: 'When it was resolved or rejected (UTC); null while pending.',
   })
   resolvedAt!: Date | null;
+
+  @ApiProperty({
+    type: ComplaintAssigneeResponseDto,
+    nullable: true,
+    description: 'Who resolved or rejected it; null while pending.',
+  })
+  resolvedBy!: ComplaintAssigneeResponseDto | null;
 }

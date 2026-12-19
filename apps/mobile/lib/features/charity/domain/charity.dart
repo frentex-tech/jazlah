@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:jazlah/features/catalog/domain/catalog.dart';
 
 // Sahm Al-Khair, shaped like CHR-API (#497): `CharitySacrificeResponseDto` and `CharityContributionResponseDto`.
 // Prices, shares and limits all come from the API; the app fixes none of them.
@@ -53,6 +54,9 @@ class CharityProof {
   final String url;
 }
 
+/// «أثركم هذا الشهر»: the current Riyadh month so far.
+typedef CharityStats = ({int shares, int sacrificesExecuted, int familiesServed});
+
 /// One animal split into shares: «حاشي صدقة · الدفعة 124».
 @immutable
 class CharitySacrifice {
@@ -65,7 +69,11 @@ class CharitySacrifice {
     required this.remainingShares,
     required this.priceHalalasPerShare,
     required this.createdAt,
+    this.maxSharesPerContribution,
     this.executedAt,
+    this.slaughteredOn,
+    this.distributionArea,
+    this.familiesServed,
     this.proof = const [],
   });
 
@@ -78,9 +86,23 @@ class CharitySacrifice {
   final int priceHalalasPerShare;
   final DateTime createdAt;
 
+  /// The most shares one contribution may buy (an admin setting); null for no limit beyond what is left.
+  final int? maxSharesPerContribution;
+
   /// UTC; null before.
   final DateTime? executedAt;
+
+  /// The Riyadh day of the slaughter (`yyyy-MM-dd`); these three are null before execution or when left out.
+  final String? slaughteredOn;
+  final LocalizedText? distributionArea;
+  final int? familiesServed;
   final List<CharityProof> proof;
+
+  /// What the share picker allows now.
+  int get shareCap => switch (maxSharesPerContribution) {
+    final m? when m > 0 && m < remainingShares => m,
+    _ => remainingShares,
+  };
 
   int get takenShares => totalShares - remainingShares;
   bool get shared => totalShares > 1;
