@@ -113,7 +113,7 @@ class _StoryCaptureScreenState extends ConsumerState<StoryCaptureScreen> {
             if (media != null)
               media.isVideo
                   ? _VideoPreview(path: media.path, key: ValueKey(media.path))
-                  : Image.file(File(media.path), fit: BoxFit.cover),
+                  : Image.file(File(media.path), fit: BoxFit.cover, errorBuilder: _noFile),
             const DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -231,6 +231,9 @@ class _StoryCaptureScreenState extends ConsumerState<StoryCaptureScreen> {
   }
 }
 
+/// A file that went away (the system cleared its picker cache) shows the brand ground.
+Widget _noFile(BuildContext context, Object error, StackTrace? stack) => const ColoredBox(color: JColors.brandDeep);
+
 /// A 52 px glass disc (the frame's gallery and camera-flip buttons), 48 px or more to tap.
 class _Round extends StatelessWidget {
   const _Round({required this.label, required this.onTap, required this.child});
@@ -342,7 +345,7 @@ class StoryPostedScreen extends StatelessWidget {
                                   height: 300,
                                   child: p.isVideo
                                       ? _VideoPreview(path: p.path)
-                                      : Image.file(File(p.path), fit: BoxFit.cover),
+                                      : Image.file(File(p.path), fit: BoxFit.cover, errorBuilder: _noFile),
                                 ),
                               ),
                             ),
