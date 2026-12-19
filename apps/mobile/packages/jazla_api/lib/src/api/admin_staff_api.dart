@@ -220,7 +220,7 @@ _responseData = rawData == null ? null : deserialize<StaffResponseDto, StaffResp
   ///
   /// Parameters:
   /// * [cursor] - The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.
-  /// * [limit] - How many items to return, 1 to 50.
+  /// * [limit] - How many items to return, 1 to 100.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -305,7 +305,7 @@ _responseData = rawData == null ? null : deserialize<RolePageResponseDto, RolePa
   ///
   /// Parameters:
   /// * [cursor] - The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.
-  /// * [limit] - How many items to return, 1 to 50.
+  /// * [limit] - How many items to return, 1 to 100.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
