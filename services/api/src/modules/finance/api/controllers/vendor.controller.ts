@@ -33,7 +33,7 @@ import { toLedgerEntryResponse } from '../to-ledger-entry-response';
 import { toPayoutResponse } from '../to-payout-response';
 import { toVendorEarningsResponse } from '../to-vendor-earnings-response';
 
-/** The vendor's earnings and ledger (FIN-API-1), behind the `finance` flag. */
+/** The vendor's earnings, ledger and payouts (FIN-API-1, FIN-API-2), behind the `finance` flag. */
 @ApiTags(API_TAGS.vendorEarnings.name)
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @RequireFeature('finance')
