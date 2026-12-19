@@ -41,6 +41,8 @@ export type { OrderKpis } from './domain/order-kpis.type';
 export { GetCustomerOrderSummariesUseCase } from './application/get-customer-order-summaries.use-case';
 export { GetOrderReferencesUseCase } from './application/get-order-references.use-case';
 export type { OrderReference } from './domain/order-reference.type';
+export { GetHandedOverVatUseCase } from './application/get-handed-over-vat.use-case';
+export type { HandedOverVat } from './domain/handed-over-vat.type';
 export type { CustomerOrderSummary } from './domain/customer-order-summary.type';
 export type { OrderOverview } from './domain/order-overview.type';
 export { LockOrderUseCase } from './application/lock-order.use-case';

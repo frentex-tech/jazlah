@@ -1,9 +1,9 @@
-import type { LedgerEntry } from '../domain/ledger-entry.type';
+import type { LedgerEntryView } from '../application/ledger-entry-view.type';
 import type { LedgerEntryResponseDto } from './dto/ledger-entry-response.dto';
 
-/** A ledger entry as the API sends it. `settled` is false until payouts are recorded (FIN-API-2). */
+/** A ledger entry as the API sends it. */
 export function toLedgerEntryResponse(
-  entry: LedgerEntry,
+  entry: LedgerEntryView,
 ): LedgerEntryResponseDto {
   return {
     id: entry.id,
@@ -15,7 +15,7 @@ export function toLedgerEntryResponse(
     commissionHalalas: entry.commission.halalas,
     netHalalas: entry.net.halalas,
     balanceAfterHalalas: entry.balanceAfter.halalas,
-    settled: false,
+    settled: entry.settled,
     createdAt: entry.createdAt,
   };
 }

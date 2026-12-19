@@ -770,3 +770,10 @@ GET and POST to the payment return with the extra `/web/{locale}` suffix send 30
 - **Finance settings** (default commission, payout day) live in finance's own `finance_settings`, editable while the flag is off; the default commission is what the dashboard proposes on approval, so vendors keep no dependency on finance.
 - **Refunds come off the items first** (manager, 2026-12-19). A refund (`order_refunds`) records one amount. Nothing splits it between items and the delivery fee: cancellations and complaints refund an amount, not lines. So finance takes each refund off the store's sale first, without VAT and at most what is left, plus the commission on it (`refundShareOf`). What goes beyond the items (the delivery fee, points) is Jazlah's and takes nothing from the store. Consequence: a refund of the delivery fee alone, while items are still recorded, lowers the store's sales and Jazlah's commission. Pinned by `refund-share-of.spec.ts`. If refunds ever record the split, pass the items part to finance instead.
 
+## FIN-API-2 — weekly payouts and the finance reports (2026-12-19, issue #117)
+
+- **A payout is what no unpaid payout holds yet:** on the payout day (Riyadh) an hourly job gives each store with a positive balance one payout (`vendor_payouts`, one per store and day) of its balance minus its unpaid payouts, under the account lock; so the balance stays the ledger's and nothing is paid twice. Period: the seven days before.
+- **Holds follow suspension** every run (scheduled ⇄ on_hold); only a scheduled payout can be marked paid (PAYOUT_NOT_PAYABLE otherwise, with `details.status`).
+- **Mark paid** writes a `payout` ledger entry (net minus the amount, reference the payout number) in the same transaction, and the audit log. An entry is `settled` when it is a payout or was recorded before the latest paid payout's creation.
+- **Reports:** sales from the ledger (stores only, net of refunds); VAT from orders delivered or collected, a summary only (no ZATCA); cash on delivery from delivery's collections and settlements. Each module exports a read for it; finance reads no other table.
+

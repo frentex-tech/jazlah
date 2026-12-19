@@ -1,0 +1,150 @@
+import { Injectable } from '@nestjs/common';
+import { Money } from '@common/money/money';
+import type { Page } from '@common/pagination/page.type';
+import type { PageRequest } from '@common/pagination/page-request.type';
+import { toPage } from '@common/pagination/to-page';
+import { DbContext } from '@infra/database/db-context';
+import { keysetAfter } from '@infra/database/keyset-after';
+import { KEYSET_ORDER } from '@infra/database/keyset-order.constants';
+import { mapPrismaError } from '@infra/database/map-prisma-error';
+import type { NewPayout } from '../domain/new-payout.type';
+import type { Payout } from '../domain/payout.type';
+import type { PayoutFilter } from '../domain/payout-filter.type';
+import type { PayoutTransfer } from '../domain/payout-transfer.type';
+import type { VendorPayoutsRepository } from '../domain/ports/vendor-payouts.repository.port';
+import { dateColumn, toPayout } from './payout.mapper';
+
+/**
+ * `VendorPayoutsRepository` on `vendor_payouts`. One payout per store and payout day
+ * (`vendor_payouts_vendor_id_scheduled_for_key`, `INSERT … ON CONFLICT DO NOTHING`);
+ * paying is one conditional update, so two admins at once pay it once. Checks back up a
+ * positive amount and a paid payout's transfer.
+ */
+@Injectable()
+export class PrismaVendorPayoutsRepository implements VendorPayoutsRepository {
+  constructor(private readonly db: DbContext) {}
+
+  async createIfAbsent(payout: NewPayout): Promise<boolean> {
+    const created = await this.query(() =>
+      this.db.client.vendorPayout.createMany({
+        data: {
+          vendorId: payout.vendorId,
+          amountHalalas: BigInt(payout.amount.halalas),
+          status: payout.status,
+          periodStart: dateColumn(payout.periodStart),
+          periodEnd: dateColumn(payout.periodEnd),
+          scheduledFor: dateColumn(payout.scheduledFor),
+        },
+        skipDuplicates: true,
+      }),
+    );
+    return created.count === 1;
+  }
+
+  async unpaidTotal(vendorId: string): Promise<Money> {
+    const sum = await this.query(() =>
+      this.db.client.vendorPayout.aggregate({
+        where: { vendorId, status: { in: ['scheduled', 'on_hold'] } },
+        _sum: { amountHalalas: true },
+      }),
+    );
+    return Money.of(Number(sum._sum.amountHalalas ?? 0n));
+  }
+
+  async nextScheduled(vendorId: string): Promise<Payout | null> {
+    const row = await this.query(() =>
+      this.db.client.vendorPayout.findFirst({
+        where: { vendorId, status: 'scheduled' },
+        orderBy: [{ scheduledFor: 'asc' }, { createdAt: 'asc' }],
+      }),
+    );
+    return row === null ? null : toPayout(row);
+  }
+
+  async find(id: string): Promise<Payout | null> {
+    const row = await this.query(() =>
+      this.db.client.vendorPayout.findUnique({ where: { id } }),
+    );
+    return row === null ? null : toPayout(row);
+  }
+
+  async markPaid(id: string, transfer: PayoutTransfer): Promise<Payout | null> {
+    const updated = await this.query(() =>
+      this.db.client.vendorPayout.updateMany({
+        where: { id, status: 'scheduled' },
+        data: { status: 'paid', ...transfer },
+      }),
+    );
+    return updated.count === 1 ? this.find(id) : null;
+  }
+
+  async syncHolds(suspendedVendorIds: readonly string[]): Promise<void> {
+    const suspended = [...suspendedVendorIds];
+    await this.query(async () => {
+      await this.db.client.vendorPayout.updateMany({
+        where: { status: 'scheduled', vendorId: { in: suspended } },
+        data: { status: 'on_hold' },
+      });
+      await this.db.client.vendorPayout.updateMany({
+        where: { status: 'on_hold', vendorId: { notIn: suspended } },
+        data: { status: 'scheduled' },
+      });
+    });
+  }
+
+  async list(filter: PayoutFilter, page: PageRequest): Promise<Page<Payout>> {
+    const rows = await this.query(() =>
+      this.db.client.vendorPayout.findMany({
+        where: { ...keysetAfter(page.cursor), ...whereOf(filter) },
+        orderBy: [...KEYSET_ORDER],
+        take: page.limit + 1,
+      }),
+    );
+    const found = toPage(rows, page.limit);
+    return { items: found.items.map(toPayout), nextCursor: found.nextCursor };
+  }
+
+  async listAll(filter: PayoutFilter): Promise<Payout[]> {
+    const rows = await this.query(() =>
+      this.db.client.vendorPayout.findMany({
+        where: whereOf(filter),
+        orderBy: [{ periodEnd: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
+      }),
+    );
+    return rows.map(toPayout);
+  }
+
+  async settledUntil(vendorId: string): Promise<Date | null> {
+    const latest = await this.query(() =>
+      this.db.client.vendorPayout.aggregate({
+        where: { vendorId, status: 'paid' },
+        _max: { createdAt: true },
+      }),
+    );
+    return latest._max.createdAt;
+  }
+
+  private async query<T>(work: () => Promise<T>): Promise<T> {
+    try {
+      return await work();
+    } catch (error) {
+      mapPrismaError(error);
+    }
+  }
+}
+
+/** The `where` of a payout filter. */
+function whereOf(filter: PayoutFilter) {
+  return {
+    ...(filter.status === null ? {} : { status: filter.status }),
+    ...(filter.vendorId === null ? {} : { vendorId: filter.vendorId }),
+    ...(filter.from === null && filter.to === null
+      ? {}
+      : {
+          periodEnd: {
+            ...(filter.from === null ? {} : { gte: dateColumn(filter.from) }),
+            ...(filter.to === null ? {} : { lte: dateColumn(filter.to) }),
+          },
+        }),
+  };
+}

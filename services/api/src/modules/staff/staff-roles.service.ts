@@ -18,7 +18,9 @@ import type { CreateRoleDto } from './dto/create-role.dto';
 import type { RolePageResponseDto } from './dto/role-page-response.dto';
 import type { RoleResponseDto } from './dto/role-response.dto';
 import type { UpdateRoleDto } from './dto/update-role.dto';
+import { assertCanGrant } from './assert-can-grant';
 import { STAFF_AUDIT } from './staff-audit-actions.constants';
+import { StaffMembersService } from './staff-members.service';
 import type { StaffActor } from './staff-actor.type';
 import type { StaffRole } from './staff-role.type';
 import { toStaffRole } from './to-staff-role';
@@ -33,6 +35,8 @@ const AFTER_EVERY_ROLE = {
  * Staff roles (ADM-API-1): the list, adding and changing one. The owner role was made by
  * its migration, allows every area and cannot be changed (ROLE_LOCKED). A change applies
  * to its staff from their next request: AdminPermissionGuard reads the role each time.
+ * Nobody changes the role they hold (ROLE_SELF_CHANGE), and someone who is not an owner
+ * gives a role only areas they hold (PERMISSION_NOT_HELD).
  */
 @Injectable()
 export class StaffRolesService {
@@ -40,6 +44,7 @@ export class StaffRolesService {
     private readonly db: DbContext,
     private readonly transactions: TransactionRunner,
     private readonly audit: AuditLogWriter,
+    private readonly members: StaffMembersService,
   ) {}
 
   /** The owner role first (on the first page), then newest first. */
@@ -78,11 +83,15 @@ export class StaffRolesService {
     }
   }
 
-  /** Adds a role, audited. */
+  /** Adds a role, audited; PERMISSION_NOT_HELD for an area the actor lacks. */
   async create(
     body: CreateRoleDto,
     actor: StaffActor,
   ): Promise<RoleResponseDto> {
+    assertCanGrant(await this.members.accessOf(actor.userId), {
+      isOwner: false,
+      permissions: body.permissions,
+    });
     const role = await this.transactions.run(async () => {
       const created = toStaffRole(
         await this.db.client.staffRole.create({
@@ -107,12 +116,23 @@ export class StaffRolesService {
     return this.toResponse(role, new Map());
   }
 
-  /** Changes a role's name or areas, audited; NOT_FOUND, or ROLE_LOCKED for the owner role. */
+  /**
+   * Changes a role's name or areas, audited; NOT_FOUND, ROLE_LOCKED for the owner role,
+   * ROLE_SELF_CHANGE for the actor's own role, PERMISSION_NOT_HELD for an area they lack.
+   */
   async update(
     id: string,
     body: UpdateRoleDto,
     actor: StaffActor,
   ): Promise<RoleResponseDto> {
+    const access = await this.members.accessOf(actor.userId);
+    const held = await this.db.client.staffMember.findUnique({
+      where: { userId: actor.userId },
+      select: { roleId: true },
+    });
+    if (held?.roleId === id) {
+      throw new AppError(ErrorCode.ROLE_SELF_CHANGE);
+    }
     const role = await this.transactions.run(async () => {
       const before = await this.lock(id);
       if (before === null) {
@@ -124,6 +144,8 @@ export class StaffRolesService {
       const name: LocalizedText = body.name ?? before.name;
       const permissions: readonly AdminPermission[] =
         body.permissions ?? before.permissions;
+      // The areas kept count too: a manager cannot rename a role above them either.
+      assertCanGrant(access, { isOwner: false, permissions });
       const after = toStaffRole(
         await this.db.client.staffRole.update({
           where: { id },
