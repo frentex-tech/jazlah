@@ -238,7 +238,8 @@ function Kpi({ label, value }: { label: string; value: string | null }) {
   );
 }
 
-function StoryCard({ s, busy, disabled, onApprove, onReject, onHide }: { s: Story; busy: boolean; disabled: boolean; onApprove: () => void; onReject: () => void; onHide: () => void }) {
+/** One story; without the handlers (the store's own list) it shows its state only. */
+export function StoryCard({ s, busy = false, disabled = false, onApprove, onReject, onHide }: { s: Story; busy?: boolean; disabled?: boolean; onApprove?: () => void; onReject?: () => void; onHide?: () => void }) {
   const t = useTranslations('stories');
   const locale = useLocale();
   const store = s.vendor ? (locale === 'en' ? s.vendor.name.en : s.vendor.name.ar) : null;
@@ -269,15 +270,15 @@ function StoryCard({ s, busy, disabled, onApprove, onReject, onHide }: { s: Stor
         )}
         {(s.status === 'rejected' || s.status === 'hidden') && s.rejectionReason && <p className="text-caption text-danger">{t(s.status === 'hidden' ? 'hiddenReason' : 'reasonShown', { reason: s.rejectionReason })}</p>}
       </div>
-      {s.status === 'pending' ? (
+      {s.status === 'pending' && onApprove ? (
         <div className="mt-auto flex gap-s8">
           <Button size="S" className="flex-1 rounded-[12px]" loading={busy} disabled={disabled} onClick={onApprove}>{t('approve')}</Button>
           <Button size="S" variant="ghost" className="rounded-[12px]" disabled={disabled} onClick={onReject}>{t('reject')}</Button>
         </div>
       ) : (
         <div className="mt-auto flex items-center justify-between gap-s8">
-          <Badge type={s.status === 'approved' ? (live ? 'success' : 'neutral') : s.status === 'hidden' ? 'warning' : 'danger'}>{t(s.status === 'approved' && !live ? 'expiredBadge' : `tabs.${s.status}`)}</Badge>
-          {s.status === 'approved' && (
+          <Badge type={s.status === 'approved' ? (live ? 'success' : 'neutral') : s.status === 'pending' ? 'info' : s.status === 'hidden' ? 'warning' : 'danger'}>{t(s.status === 'approved' && !live ? 'expiredBadge' : `tabs.${s.status}`)}</Badge>
+          {s.status === 'approved' && onHide && (
             <Button size="S" variant="ghost" className="rounded-[12px]" loading={busy} disabled={disabled} onClick={onHide} aria-label={t('hideStory', { name: s.authorName })}>{t('hide')}</Button>
           )}
         </div>
@@ -375,8 +376,12 @@ function SettingsDialog({ settings, onClose, onSaved }: { settings: StorySetting
   );
 }
 
-/** «قصة جديدة من جزلة»: a photo or a video (30 s at most), a caption and an optional link, published at once. */
-function NewStoryDialog({ onClose, onCreated }: { onClose: () => void; onCreated: () => void }) {
+/**
+ * A new story: a photo or a video (30 s at most), a caption and an optional link. The admin's («قصة جديدة من جزلة»)
+ * shows at once and links any product or store; a store's links one of its products or itself, and waits for review
+ * under pre-moderation (the answer's status says which).
+ */
+export function NewStoryDialog({ panel = 'admin', onClose, onCreated }: { panel?: 'admin' | 'vendor'; onClose: () => void; onCreated: (s: Story) => void }) {
   const t = useTranslations('stories.new');
   const locale = useLocale();
   const [mediaId, setMediaId] = useState('');
@@ -388,9 +393,14 @@ function NewStoryDialog({ onClose, onCreated }: { onClose: () => void; onCreated
   const [options, setOptions] = useState<{ product: Named[]; store: Named[] }>({ product: [], store: [] });
   useEffect(() => {
     // shortcut: the link picker lists every published product and active store (fine for this catalog); add a search when it grows.
+    if (panel === 'vendor') {
+      loadAll<Named>('vendor', '/api/vendor/products?status=published').then((product) => setOptions((o) => ({ ...o, product })), () => {});
+      panelFetch<Named>('vendor', '/api/vendor/profile').then((p) => setOptions((o) => ({ ...o, store: [p] })), () => {});
+      return;
+    }
     loadAll<Named>('admin', '/api/admin/catalog/products?status=published').then((product) => setOptions((o) => ({ ...o, product })), () => {});
     loadAll<Named>('admin', '/api/admin/vendors?status=active').then((store) => setOptions((o) => ({ ...o, store })), () => {});
-  }, []);
+  }, [panel]);
 
   async function create() {
     const e: Record<string, string> = {};
@@ -402,9 +412,9 @@ function NewStoryDialog({ onClose, onCreated }: { onClose: () => void; onCreated
     setBusy(true);
     const body: OfferStory = { mediaId, caption: caption.trim() || null, link: kind ? { kind, id: target } : null };
     try {
-      await panelFetch<Story>('admin', '/api/admin/stories', { method: 'POST', body: JSON.stringify(body) });
-      toast('success', t('created'));
-      onCreated();
+      const s = await panelFetch<Story>(panel, `/api/${panel}/stories`, { method: 'POST', body: JSON.stringify(body) });
+      toast('success', t(panel === 'admin' ? 'created' : s.status === 'pending' ? 'sentForReview' : 'published'));
+      onCreated(s);
     } catch (err) {
       const f = fieldErrors(err);
       const code = err instanceof ApiError ? err.code : '';
@@ -417,12 +427,12 @@ function NewStoryDialog({ onClose, onCreated }: { onClose: () => void; onCreated
   }
 
   return (
-    <ConfirmDialog open wide onOpenChange={(o) => !o && !busy && onClose()} title={t('title')} body={t('body')} confirmLabel={t('publish')} loading={busy} onConfirm={() => void create()}>
+    <ConfirmDialog open wide onOpenChange={(o) => !o && !busy && onClose()} title={t(panel === 'admin' ? 'title' : 'vendorTitle')} body={t(panel === 'admin' ? 'body' : 'vendorBody')} confirmLabel={t('publish')} loading={busy} onConfirm={() => void create()}>
       <FileUpload
         label={t('media')}
         accept={STORY_MEDIA.join(',')}
-        requestTicket={(file) => panelFetch<UploadTicket>('admin', '/api/admin/media/uploads', { method: 'POST', body: JSON.stringify({ purpose: 'stories.media', contentType: file.type, fileName: file.name.slice(0, 255) }) })}
-        confirm={(id) => panelFetch('admin', `/api/admin/media/${id}/confirm`, { method: 'POST' }).then(() => {})}
+        requestTicket={(file) => panelFetch<UploadTicket>(panel, `/api/${panel}/media/uploads`, { method: 'POST', body: JSON.stringify({ purpose: 'stories.media', contentType: file.type, fileName: file.name.slice(0, 255) }) })}
+        confirm={(id) => panelFetch(panel, `/api/${panel}/media/${id}/confirm`, { method: 'POST' }).then(() => {})}
         onUploaded={(id) => (setMediaId(id), setErrors(({ mediaId: _, ...rest }) => rest))}
         onRemove={() => setMediaId('')}
       />
