@@ -18,6 +18,8 @@ it('ends an expired hold once when the job runs twice', async () => {
     kit.transactions,
     kit.idempotency,
     kit.clock,
+    kit.wallet,
+    kit.bonus,
   ).execute(
     {
       userId: 'user-1',

@@ -9,6 +9,7 @@ import { RecordedCharityBonusPoints } from '../domain/fakes/recorded-charity-bon
 import { FixedCharityCustomerNames } from '../domain/fakes/fixed-charity-customer-names.fake';
 import { InMemoryCharitySettings } from '../domain/fakes/in-memory-charity-settings.fake';
 import { InMemoryCharity } from '../domain/fakes/in-memory-charity.fake';
+import { InMemoryCharityWallet } from '../domain/fakes/in-memory-charity-wallet.fake';
 import { InMemoryCharityPayments } from './in-memory-charity-payments.fake';
 import { OpenCharityPaymentSessionUseCase } from './open-charity-payment-session.use-case';
 
@@ -40,6 +41,7 @@ export function charityTestKit<P extends PaymentProvider>(
     names: new FixedCharityCustomerNames({ 'user-1': 'Sara Ali' }),
     audit: new InMemoryAuditLog(),
     bonus: new RecordedCharityBonusPoints(),
+    wallet: new InMemoryCharityWallet(),
     payments,
     provider,
     providers,

@@ -1,4 +1,5 @@
 import { FakePaymentProvider } from '@integrations/payments/testing';
+import { Money } from '@common/money/money';
 import { charityTestKit } from './charity-test-kit.fake';
 import { CreateCharityContributionUseCase } from './create-charity-contribution.use-case';
 
@@ -28,6 +29,8 @@ function setUp() {
     kit.transactions,
     kit.idempotency,
     kit.clock,
+    kit.wallet,
+    kit.bonus,
   );
   const sacrifice = kit.charity.seedSacrifice();
   const command = {
@@ -86,15 +89,88 @@ describe('CreateCharityContributionUseCase', () => {
     expect(view.contribution.onBehalfOf).toBe('Late father');
   });
 
-  it.each(['cod', 'wallet'])(
-    'refuses the %s payment method',
-    async (method) => {
-      const { useCase, command } = setUp();
-      await expect(
-        useCase.execute({ ...command, paymentMethod: method }, 'ar'),
-      ).rejects.toMatchObject({ code: 'PAYMENT_METHOD_NOT_AVAILABLE' });
-    },
-  );
+  it('refuses the cod payment method', async () => {
+    const { useCase, command } = setUp();
+    await expect(
+      useCase.execute({ ...command, paymentMethod: 'cod' }, 'ar'),
+    ).rejects.toMatchObject({ code: 'PAYMENT_METHOD_NOT_AVAILABLE' });
+  });
+
+  it('refuses the wallet while the wallet flag is off, keeping nothing', async () => {
+    const { useCase, command, wallet, charity } = setUp();
+    wallet.enabled = false;
+    wallet.balance = Money.of(1_000_000);
+    await expect(
+      useCase.execute({ ...command, paymentMethod: 'wallet' }, 'ar'),
+    ).rejects.toMatchObject({ code: 'PAYMENT_METHOD_NOT_AVAILABLE' });
+    expect(wallet.taken).toEqual([]);
+    expect(charity.contributions).toEqual([]);
+  });
+
+  it('pays in full from the wallet at once: no hold, no payment attempt, the bonus earned', async () => {
+    const { useCase, command, wallet, payments, bonus } = setUp();
+    wallet.balance = Money.of(400_000);
+    const view = await useCase.execute(
+      { ...command, paymentMethod: 'wallet' },
+      'ar',
+    );
+    expect(view.contribution).toMatchObject({
+      status: 'paid',
+      expiresAt: null,
+    });
+    expect(view.payment).toBeNull();
+    expect(payments.attempts).toEqual([]);
+    expect(wallet.taken).toEqual([
+      {
+        userId: 'user-1',
+        contributionId: view.contribution.id,
+        amount: 360_000,
+      },
+    ]);
+    expect(wallet.balance.halalas).toBe(40_000);
+    expect(bonus.awarded).toEqual([
+      { userId: 'user-1', contributionId: view.contribution.id },
+    ]);
+    expect(view.sacrifice).toMatchObject({ takenShares: 3, paidShares: 3 });
+  });
+
+  it('refuses the wallet below the full amount: no split, no overdraft', async () => {
+    const { useCase, command, wallet, payments } = setUp();
+    wallet.balance = Money.of(359_999);
+    await expect(
+      useCase.execute({ ...command, paymentMethod: 'wallet' }, 'ar'),
+    ).rejects.toMatchObject({
+      code: 'WALLET_INSUFFICIENT',
+      details: { balanceHalalas: 359_999 },
+    });
+    expect(wallet.taken).toEqual([]);
+    expect(payments.attempts).toEqual([]);
+    // The transaction rolls the held contribution back (charity e2e); the fake does not.
+  });
+
+  it('fills the batch from the wallet and opens the next', async () => {
+    const { useCase, command, wallet, charity, sacrifice } = setUp();
+    wallet.balance = Money.of(1_000_000);
+    await useCase.execute(
+      { ...command, shares: 7, paymentMethod: 'wallet' },
+      'ar',
+    );
+    const now = new Date('2026-12-20T09:00:00Z');
+    expect(await charity.findSacrifice(sacrifice.id, now)).toMatchObject({
+      status: 'full',
+    });
+    expect(await charity.anyOpen()).toBe(true);
+  });
+
+  it('takes the wallet once for a repeat of the same key', async () => {
+    const { useCase, command, wallet } = setUp();
+    wallet.balance = Money.of(1_000_000);
+    const body = { ...command, paymentMethod: 'wallet' };
+    const first = await useCase.execute(body, 'ar');
+    const again = await useCase.execute(body, 'ar');
+    expect(again.contribution.id).toBe(first.contribution.id);
+    expect(wallet.taken).toHaveLength(1);
+  });
 
   it('refuses a name to give on behalf of with the self intention', async () => {
     const { useCase, command } = setUp();

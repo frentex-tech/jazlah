@@ -86,7 +86,7 @@ class WalletTransactionResponseDto {
 
 
 
-      /// The order it is about; null for an admin adjustment.
+      /// The order it is about; null for an admin adjustment or a charity contribution (`charity_payment`).
   @JsonKey(
     
     name: r'orderId',
@@ -175,6 +175,9 @@ paymentRestored(r'payment_restored'),
     /// Why it moved.
 @JsonValue(r'order_refund')
 orderRefund(r'order_refund'),
+    /// Why it moved.
+@JsonValue(r'charity_payment')
+charityPayment(r'charity_payment'),
     /// Why it moved.
 @JsonValue(r'unknown_default_open_api')
 unknownDefaultOpenApi(r'unknown_default_open_api');

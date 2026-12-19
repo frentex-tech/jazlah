@@ -90,7 +90,7 @@ class CreateCharityContributionDto {
 
 
 
-      /// How to pay: a card method now; `cod` is refused (PAYMENT_METHOD_NOT_AVAILABLE); `wallet` once the wallet lands.
+      /// How to pay: `mada` or `card` online, or `wallet` (while the `wallet` flag is on) for the whole amount at once: no split with a card and no overdraft (WALLET_INSUFFICIENT, `details.balanceHalalas`, keeping nothing). `cod`, and `wallet` while its flag is off, are refused (PAYMENT_METHOD_NOT_AVAILABLE).
   @JsonKey(
     
     name: r'paymentMethod',

@@ -23738,7 +23738,7 @@
     },
     "/v1/customer/charity/contributions": {
       "post": {
-        "description": "Customer app, «النيّة والإهداء» → pay. Holds the shares for 15 minutes while the payment runs; a declined or timed-out payment gives them back. The last shares are never sold twice: CHARITY_SHARES_UNAVAILABLE (`details.remainingShares`) when fewer remain than asked or the sacrifice is no longer open. A retry with the same `Idempotency-Key` answers the first result. Refused with FEATURE_DISABLED while the `charity` flag is off.",
+        "description": "Customer app, «النيّة والإهداء» → pay. Online (`mada`, `card`): holds the shares for 15 minutes while the payment runs; a declined or timed-out payment gives them back. `wallet`: takes shares x price from the balance in full and answers the contribution `paid` at once, with `payment` null; below the amount, WALLET_INSUFFICIENT and nothing is kept. The last shares are never sold twice: CHARITY_SHARES_UNAVAILABLE (`details.remainingShares`) when fewer remain than asked or the sacrifice is no longer open. A retry with the same `Idempotency-Key` answers the first result. Refused with FEATURE_DISABLED while the `charity` flag is off.",
         "operationId": "customerCreateCharityContribution",
         "parameters": [
           {
@@ -23765,7 +23765,7 @@
         },
         "responses": {
           "201": {
-            "description": "The contribution and its payment attempt.",
+            "description": "The contribution and its payment attempt; paid from the wallet, the contribution is `paid` and `payment` null.",
             "content": {
               "application/json": {
                 "schema": {
@@ -35575,7 +35575,8 @@
               "admin_debit",
               "order_payment",
               "payment_restored",
-              "order_refund"
+              "order_refund",
+              "charity_payment"
             ],
             "example": "admin_credit",
             "description": "Why it moved."
@@ -35595,7 +35596,7 @@
             "format": "uuid",
             "nullable": true,
             "example": null,
-            "description": "The order it is about; null for an admin adjustment."
+            "description": "The order it is about; null for an admin adjustment or a charity contribution (`charity_payment`)."
           },
           "note": {
             "type": "string",
@@ -37561,7 +37562,7 @@
           },
           "paymentMethod": {
             "example": "mada",
-            "description": "How to pay: a card method now; `cod` is refused (PAYMENT_METHOD_NOT_AVAILABLE); `wallet` once the wallet lands.",
+            "description": "How to pay: `mada` or `card` online, or `wallet` (while the `wallet` flag is on) for the whole amount at once: no split with a card and no overdraft (WALLET_INSUFFICIENT, `details.balanceHalalas`, keeping nothing). `cod`, and `wallet` while its flag is off, are refused (PAYMENT_METHOD_NOT_AVAILABLE).",
             "allOf": [
               {
                 "$ref": "#/components/schemas/PaymentMethod"
@@ -37692,7 +37693,7 @@
         "type": "object",
         "properties": {
           "contribution": {
-            "description": "The contribution as it is now (`pending_payment`).",
+            "description": "The contribution as it is now: `pending_payment` online, `paid` from the wallet.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/CharityContributionResponseDto"

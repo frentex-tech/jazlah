@@ -15,6 +15,8 @@ function setUp() {
     kit.transactions,
     kit.idempotency,
     kit.clock,
+    kit.wallet,
+    kit.bonus,
   );
   const expire = new ExpireCharityHoldsUseCase(
     kit.charity,

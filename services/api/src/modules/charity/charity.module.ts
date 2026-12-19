@@ -37,7 +37,9 @@ import { CHARITY_PROOF_FILES } from './domain/ports/charity-proof-files.port';
 import { CHARITY_REPORTS } from './domain/ports/charity-report.port';
 import { CHARITY_SACRIFICES } from './domain/ports/charity-sacrifice.repository.port';
 import { CHARITY_SETTINGS } from './domain/ports/charity-settings.repository.port';
+import { CHARITY_WALLET } from './domain/ports/charity-wallet.port';
 import { CustomerProfilesCharityNames } from './infrastructure/customer-profiles-charity-names';
+import { LedgerCharityWallet } from './infrastructure/ledger-charity-wallet';
 import { LoyaltyCharityBonusPoints } from './infrastructure/loyalty-charity-bonus-points';
 import { MediaServiceCharityProofFiles } from './infrastructure/media-service-charity-proof-files';
 import { PrismaCharityContributionRepository } from './infrastructure/prisma-charity-contribution.repository';
@@ -46,7 +48,7 @@ import { PrismaCharitySacrificeRepository } from './infrastructure/prisma-charit
 import { PrismaCharitySettingsRepository } from './infrastructure/prisma-charity-settings.repository';
 
 /**
- * Sahm Al-Khair (CHR-API-1): charity sacrifices run by Jazlah, split into shares that customers buy with an intention and pay online; batches fill and the next opens from the settings. Behind the `charity` feature flag. An admin executes a full batch with proof, which notifies its contributors through the notifications outbox. Global so the payments webhook (orders) reaches `CHARITY_PAYMENT_STATUS` without importing this module (a file cycle through settings and customers).
+ * Sahm Al-Khair (CHR-API-1): charity sacrifices run by Jazlah, split into shares that customers buy with an intention and pay online or from the wallet (`wallet` flag; the wallet module is global); batches fill and the next opens from the settings. Behind the `charity` feature flag. An admin executes a full batch with proof, which notifies its contributors through the notifications outbox. Global so the payments webhook (orders) reaches `CHARITY_PAYMENT_STATUS` without importing this module (a file cycle through settings and customers).
  */
 @Global()
 @Module({
@@ -89,6 +91,7 @@ import { PrismaCharitySettingsRepository } from './infrastructure/prisma-charity
     { provide: CHARITY_REPORTS, useClass: PrismaCharityReports },
     { provide: CHARITY_CUSTOMER_NAMES, useClass: CustomerProfilesCharityNames },
     { provide: CHARITY_BONUS_POINTS, useClass: LoyaltyCharityBonusPoints },
+    { provide: CHARITY_WALLET, useClass: LedgerCharityWallet },
     { provide: CHARITY_PROOF_FILES, useClass: MediaServiceCharityProofFiles },
     {
       provide: CHARITY_PAYMENT_STATUS,

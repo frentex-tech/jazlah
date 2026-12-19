@@ -49,7 +49,7 @@ export class CustomerCharityController {
     operationId: 'customerCreateCharityContribution',
     summary: 'Buy charity shares',
     description:
-      'Customer app, «النيّة والإهداء» → pay. Holds the shares for 15 minutes while the payment runs; a declined or timed-out payment gives them back. The last shares are never sold twice: CHARITY_SHARES_UNAVAILABLE (`details.remainingShares`) when fewer remain than asked or the sacrifice is no longer open. A retry with the same `Idempotency-Key` answers the first result. Refused with FEATURE_DISABLED while the `charity` flag is off.',
+      'Customer app, «النيّة والإهداء» → pay. Online (`mada`, `card`): holds the shares for 15 minutes while the payment runs; a declined or timed-out payment gives them back. `wallet`: takes shares x price from the balance in full and answers the contribution `paid` at once, with `payment` null; below the amount, WALLET_INSUFFICIENT and nothing is kept. The last shares are never sold twice: CHARITY_SHARES_UNAVAILABLE (`details.remainingShares`) when fewer remain than asked or the sacrifice is no longer open. A retry with the same `Idempotency-Key` answers the first result. Refused with FEATURE_DISABLED while the `charity` flag is off.',
   })
   @ApiHeader({
     name: 'Idempotency-Key',
@@ -64,7 +64,8 @@ export class CustomerCharityController {
   })
   @ApiCreatedResponse({
     type: CharityContributionWithPaymentResponseDto,
-    description: 'The contribution and its payment attempt.',
+    description:
+      'The contribution and its payment attempt; paid from the wallet, the contribution is `paid` and `payment` null.',
   })
   @ApiErrorResponses(
     ErrorCode.FEATURE_DISABLED,

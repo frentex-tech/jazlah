@@ -25,7 +25,7 @@ class CharityContributionWithPaymentResponseDto {
     required  this.payment,
   });
 
-      /// The contribution as it is now (`pending_payment`).
+      /// The contribution as it is now: `pending_payment` online, `paid` from the wallet.
   @JsonKey(
     
     name: r'contribution',

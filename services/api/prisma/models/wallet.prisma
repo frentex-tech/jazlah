@@ -24,6 +24,7 @@ enum WalletTransactionKind {
   order_payment
   payment_restored
   order_refund
+  charity_payment
 
   @@map("wallet_transaction_kind")
 }
