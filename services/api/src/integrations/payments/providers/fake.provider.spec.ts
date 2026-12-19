@@ -52,4 +52,41 @@ describe('FakePaymentProvider', () => {
       { operation: 'status', paymentId },
     ]);
   });
+
+  it('refunds part of a captured payment as Geidea does: adding up, repeats answered, never above the amount', async () => {
+    const provider = new FakePaymentProvider();
+    await provider.createIntent(request);
+    provider.resolve(paymentId, 'captured');
+
+    await expect(
+      provider.refund(paymentId, paymentId, Money.of(500)),
+    ).resolves.toMatchObject({ status: 'refunded' });
+    // Already refunded at least this much: answered without refunding again.
+    await expect(
+      provider.refund(paymentId, paymentId, Money.of(500)),
+    ).resolves.toMatchObject({ status: 'refunded' });
+    expect((await provider.getStatus({ providerRef: paymentId }))?.status).toBe(
+      'captured',
+    );
+    await expect(
+      provider.refund(paymentId, paymentId, Money.of(1999)),
+    ).rejects.toMatchObject({ code: 'PAYMENT_NOT_REFUNDABLE' });
+    await expect(
+      provider.refund(paymentId, paymentId, Money.of(1499)),
+    ).resolves.toMatchObject({ status: 'refunded' });
+    expect((await provider.getStatus({ providerRef: paymentId }))?.status).toBe(
+      'refunded',
+    );
+  });
+
+  it('refuses for good a refund of a payment it does not know or that was not captured', async () => {
+    const provider = new FakePaymentProvider();
+    await expect(
+      provider.refund(paymentId, paymentId, Money.of(1)),
+    ).rejects.toMatchObject({ code: 'PAYMENT_NOT_REFUNDABLE' });
+    await provider.createIntent(request);
+    await expect(
+      provider.refund(paymentId, paymentId, Money.of(1)),
+    ).rejects.toMatchObject({ code: 'PAYMENT_NOT_REFUNDABLE' });
+  });
 });

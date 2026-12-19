@@ -210,6 +210,10 @@ export enum ErrorCode {
   COMPLAINT_NOT_OPEN = 'COMPLAINT_NOT_OPEN',
   /** The refund is more than what can still be refunded for the order. Details: `{ refundableHalalas }`. */
   REFUND_EXCEEDS_PAID = 'REFUND_EXCEEDS_PAID',
+  /** The payment provider will never refund this payment: it does not know it, or it was not captured, or the amount is above what is left. Not retryable. */
+  PAYMENT_NOT_REFUNDABLE = 'PAYMENT_NOT_REFUNDABLE',
+  /** Only a card refund that failed, or still waits a day after it was made, can go to the wallet instead. Details: `{ status }`. */
+  REFUND_NOT_REDIRECTABLE = 'REFUND_NOT_REDIRECTABLE',
   /** This mobile number already belongs to a staff member. */
   STAFF_ALREADY_EXISTS = 'STAFF_ALREADY_EXISTS',
   /** This mobile number belongs to a customer; a customer is never made staff. Use another number. */
