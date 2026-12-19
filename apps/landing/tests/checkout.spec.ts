@@ -376,8 +376,14 @@ for (const lang of ["ar", "en"] as const)
       f.addresses = "covered";
       f.paused = true;
       await checkout();
-      await expect(page.getByText(t.paused.title)).toBeVisible();
+      await expect(
+        page.getByRole("heading", { name: t.paused.title, exact: true }),
+      ).toBeVisible();
       await expect(submit).toBeDisabled();
+      const reason = width < 768 ? "checkout-missing-mobile" : "checkout-missing-desktop";
+      await expect(submit).toHaveAttribute("aria-describedby", reason);
+      await expect(page.locator("#" + reason)).toBeVisible();
+      await expect(page.locator("#" + reason)).toHaveText(t.paused.fallback);
       await shot("paused");
       f.paused = false;
       f.blocked = true;

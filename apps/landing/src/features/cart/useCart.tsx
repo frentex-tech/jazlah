@@ -366,16 +366,17 @@ export function CartBadgeLink({ lang }: { lang: Locale }) {
   return (
     <Link
       href={url(lang, 'cart/')}
-      aria-label={t.badgeLabel(countText)}
       className="inline-flex items-center gap-s4 rounded-pill border border-gold/40 px-s8 py-s6 text-web-sm text-paper hover:border-gold-light hover:text-gold-light sm:px-s12"
     >
       <BasketIcon aria-hidden />
+      <span className="sr-only">{t.cartWord}</span>
       <span
         data-testid="header-cart-count"
         className="inline-block min-w-s16 text-center font-medium tabular-nums"
       >
         {cartCount > 0 ? countText : ''}
       </span>
+      {cartCount > 0 && <span className="sr-only">{t.itemsWord(cartCount)}</span>}
     </Link>
   );
 }
