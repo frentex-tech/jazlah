@@ -4,7 +4,7 @@ A customer posts a photo or a short video of an order they received. An admin re
 
 ## Customer app: posting a story
 
-1. **Upload the file** as purpose `stories.media` ([uploads.md](uploads.md)): `image/jpeg`, `image/png`, `image/webp` or `video/mp4`, up to 30 MiB. A video may last at most 30 seconds: a longer one, or one whose length can't be read, fails at confirm with `DURATION_NOT_ALLOWED`. Request the ticket, upload, then confirm.
+1. **Upload the file** as purpose `stories.media` ([uploads.md](uploads.md)): `image/jpeg`, `image/png`, `image/webp` or `video/mp4`, up to 30 MiB. A video may last at most 30 seconds: a longer one, or one whose length can't be read, fails at confirm with `MEDIA_UPLOAD_REJECTED` (its reason says the duration is not allowed). Request the ticket, upload, then confirm.
 2. **Post it:** `POST /v1/customer/stories` with `{ orderId, mediaId, caption? }`. It answers 201 with the story: `status: "pending"` while the review mode is `pre` (the default), or `approved` and live at once when it is `post`.
 
 ```json
@@ -55,14 +55,14 @@ A customer posts a photo or a short video of an order they received. An admin re
 | `POST /v1/admin/stories/{id}/reject` | `{ reason }`, 1 to 500 characters, shown to the customer. The story never shows. |
 | `POST /v1/admin/stories/{id}/hide` | `{ reason }`. Takes a published story out of the feed (status `hidden`). A story that isn't published is `STORY_NOT_PUBLISHED`. |
 | `POST /v1/admin/stories` | `{ mediaId, caption?, link? }`: a Jazlah story, live at once (`features.vendorStories` must be on). The file is the admin's own `stories.media` upload. |
-| `GET /v1/admin/stories/counts` | `{ pending, approved, rejected, hidden }` for the tabs. |
+| `GET /v1/admin/stories/counts` | `{ pending, approved, rejected, hidden }` for the tabs, and the stats row: `publishedThisWeek` (since Sunday 00:00 Riyadh), `avgReviewMinutes` (posting to approve or reject, last 30 days, null for none) and `pointsAwarded` (story points given, last 30 days). |
 | `GET` / `PUT /v1/admin/stories/settings` | Read or set `{ moderation, visibilityHours }`. Audited. |
 
 The list also filters by `authorType` (repeatable) and has `status=hidden`; each story has `viewCount`. Approving publishes the story for `visibilityHours` and gives a customer author the `story_published` loyalty bonus (amount from the loyalty settings, only while `features.loyalty` is on); a post-moderation customer story gets it on posting.
 
 Both review calls answer 200 with the story and are audited. Reviewing a story that is no longer pending is `STORY_ALREADY_REVIEWED`: reload the queue. An unknown id is `NOT_FOUND`.
 
-The design's weekly stats, the «reported» tab and export are not in the API yet.
+The design's «reported» tab (customer reports, deferred) and export are not in the API yet.
 
 ## Development data
 

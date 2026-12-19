@@ -102,8 +102,8 @@ _responseData = rawData == null ? null : deserialize<StoryResponseDto, StoryResp
     );
   }
 
-  /// Stories by state
-  /// Admin dashboard, the review tabs’ counts.
+  /// Stories by state, and the review stats
+  /// Admin dashboard, the review tabs’ counts and the stats row: published this Riyadh week, and the last 30 days’ average review time and points given.
   ///
   /// Parameters:
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation

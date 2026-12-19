@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 
-/** How many stories are in each state: the review tabs' counts. */
+/** The stories review header: the tabs' counts and the stats row. */
 export class StoryCountsResponseDto {
   @ApiProperty({
     type: 'integer',
@@ -25,4 +25,29 @@ export class StoryCountsResponseDto {
     description: 'Hidden after publishing.',
   })
   hidden!: number;
+
+  @ApiProperty({
+    type: 'integer',
+    example: 12,
+    description:
+      'Published since the start of this Riyadh week (Sunday 00:00), still showing or not.',
+  })
+  publishedThisWeek!: number;
+
+  @ApiProperty({
+    type: 'integer',
+    nullable: true,
+    example: 42,
+    description:
+      'Average minutes from posting to approve or reject, over the last 30 days (Jazlah’s own and post-moderation stories left out); null when none was reviewed.',
+  })
+  avgReviewMinutes!: number | null;
+
+  @ApiProperty({
+    type: 'integer',
+    example: 600,
+    description:
+      'Loyalty points given for published stories over the last 30 days.',
+  })
+  pointsAwarded!: number;
 }

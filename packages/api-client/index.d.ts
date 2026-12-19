@@ -3173,8 +3173,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Stories by state
-         * @description Admin dashboard, the review tabs’ counts.
+         * Stories by state, and the review stats
+         * @description Admin dashboard, the review tabs’ counts and the stats row: published this Riyadh week, and the last 30 days’ average review time and points given.
          */
         get: operations["adminCountStories"];
         put?: never;
@@ -10075,6 +10075,21 @@ export interface components {
              * @example 1
              */
             hidden: number;
+            /**
+             * @description Published since the start of this Riyadh week (Sunday 00:00), still showing or not.
+             * @example 12
+             */
+            publishedThisWeek: number;
+            /**
+             * @description Average minutes from posting to approve or reject, over the last 30 days (Jazlah’s own and post-moderation stories left out); null when none was reviewed.
+             * @example 42
+             */
+            avgReviewMinutes: number | null;
+            /**
+             * @description Loyalty points given for published stories over the last 30 days.
+             * @example 600
+             */
+            pointsAwarded: number;
         };
         /**
          * @description `pre`: a new story waits for an admin before it shows (tell the author it is under review). `post`: it shows at once and an admin may hide it later. Jazlah’s own stories always show at once.

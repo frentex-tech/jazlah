@@ -131,4 +131,20 @@ describe('CreateStoryUseCase', () => {
     });
     expect(kit.stories.rows).toHaveLength(1);
   });
+
+  it('publishes at once and awards the bonus under post-moderation', async () => {
+    const kit = buildStoriesUseCases();
+    kit.settings.current = { moderation: 'post', visibilityHours: 24 };
+
+    const { story } = await kit.create.execute(POST);
+
+    expect(story).toMatchObject({
+      authorType: 'customer',
+      status: 'approved',
+      publishedAt: kit.clock.now(),
+    });
+    expect(kit.bonus.awarded).toEqual([
+      { userId: POST.userId, storyId: story.id },
+    ]);
+  });
 });

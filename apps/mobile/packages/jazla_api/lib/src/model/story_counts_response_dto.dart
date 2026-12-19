@@ -25,6 +25,12 @@ class StoryCountsResponseDto {
     required  this.rejected,
 
     required  this.hidden,
+
+    required  this.publishedThisWeek,
+
+    required  this.avgReviewMinutes,
+
+    required  this.pointsAwarded,
   });
 
       /// Waiting for review.
@@ -79,6 +85,45 @@ class StoryCountsResponseDto {
 
 
 
+      /// Published since the start of this Riyadh week (Sunday 00:00), still showing or not.
+  @JsonKey(
+    
+    name: r'publishedThisWeek',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int publishedThisWeek;
+
+
+
+      /// Average minutes from posting to approve or reject, over the last 30 days (Jazlah’s own and post-moderation stories left out); null when none was reviewed.
+  @JsonKey(
+    
+    name: r'avgReviewMinutes',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final int? avgReviewMinutes;
+
+
+
+      /// Loyalty points given for published stories over the last 30 days.
+  @JsonKey(
+    
+    name: r'pointsAwarded',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int pointsAwarded;
+
+
+
 
 
     @override
@@ -86,14 +131,20 @@ class StoryCountsResponseDto {
       other.pending == pending &&
       other.approved == approved &&
       other.rejected == rejected &&
-      other.hidden == hidden;
+      other.hidden == hidden &&
+      other.publishedThisWeek == publishedThisWeek &&
+      other.avgReviewMinutes == avgReviewMinutes &&
+      other.pointsAwarded == pointsAwarded;
 
     @override
     int get hashCode =>
         pending.hashCode +
         approved.hashCode +
         rejected.hashCode +
-        hidden.hashCode;
+        hidden.hashCode +
+        publishedThisWeek.hashCode +
+        (avgReviewMinutes == null ? 0 : avgReviewMinutes.hashCode) +
+        pointsAwarded.hashCode;
 
   factory StoryCountsResponseDto.fromJson(Map<String, dynamic> json) => _$StoryCountsResponseDtoFromJson(json);
 

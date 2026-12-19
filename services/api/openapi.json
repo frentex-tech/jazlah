@@ -19815,7 +19815,7 @@
     },
     "/v1/admin/stories/counts": {
       "get": {
-        "description": "Admin dashboard, the review tabs’ counts.",
+        "description": "Admin dashboard, the review tabs’ counts and the stats row: published this Riyadh week, and the last 30 days’ average review time and points given.",
         "operationId": "adminCountStories",
         "parameters": [],
         "responses": {
@@ -19885,7 +19885,7 @@
             "bearer": []
           }
         ],
-        "summary": "Stories by state",
+        "summary": "Stories by state, and the review stats",
         "tags": [
           "Admin stories"
         ]
@@ -37775,13 +37775,32 @@
             "type": "integer",
             "example": 1,
             "description": "Hidden after publishing."
+          },
+          "publishedThisWeek": {
+            "type": "integer",
+            "example": 12,
+            "description": "Published since the start of this Riyadh week (Sunday 00:00), still showing or not."
+          },
+          "avgReviewMinutes": {
+            "type": "integer",
+            "nullable": true,
+            "example": 42,
+            "description": "Average minutes from posting to approve or reject, over the last 30 days (Jazlah’s own and post-moderation stories left out); null when none was reviewed."
+          },
+          "pointsAwarded": {
+            "type": "integer",
+            "example": 600,
+            "description": "Loyalty points given for published stories over the last 30 days."
           }
         },
         "required": [
           "pending",
           "approved",
           "rejected",
-          "hidden"
+          "hidden",
+          "publishedThisWeek",
+          "avgReviewMinutes",
+          "pointsAwarded"
         ]
       },
       "StoryModeration": {

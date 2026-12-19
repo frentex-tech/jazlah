@@ -114,6 +114,33 @@ export class InMemoryStoryRepository implements StoryRepository {
     for (const row of this.rows) counts[row.status] += 1;
     return Promise.resolve(counts);
   }
+
+  publishedSince(since: Date): Promise<number> {
+    return Promise.resolve(
+      this.rows.filter(
+        (row) => row.publishedAt !== null && row.publishedAt >= since,
+      ).length,
+    );
+  }
+
+  averageReviewMinutesSince(since: Date): Promise<number | null> {
+    const minutes = this.rows
+      .filter(
+        (row) =>
+          (row.status === 'approved' || row.status === 'rejected') &&
+          row.authorType !== 'platform' &&
+          row.reviewedAt !== null &&
+          row.reviewedAt >= since,
+      )
+      .map(
+        (row) => (row.reviewedAt!.getTime() - row.createdAt.getTime()) / 60_000,
+      );
+    return Promise.resolve(
+      minutes.length === 0
+        ? null
+        : minutes.reduce((sum, value) => sum + value, 0) / minutes.length,
+    );
+  }
 }
 
 function isLive(story: Story, now: Date): boolean {

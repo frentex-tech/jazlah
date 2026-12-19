@@ -40,4 +40,10 @@ export interface StoryRepository {
 
   /** How many stories are in each state. */
   counts(): Promise<Record<StoryStatus, number>>;
+
+  /** How many stories were published at or after `since`. */
+  publishedSince(since: Date): Promise<number>;
+
+  /** Average minutes from posting to approve or reject, of stories reviewed at or after `since` (Jazlah's own left out); null for none. */
+  averageReviewMinutesSince(since: Date): Promise<number | null>;
 }

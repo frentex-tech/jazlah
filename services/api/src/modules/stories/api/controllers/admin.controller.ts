@@ -101,8 +101,9 @@ export class AdminStoriesController {
   @Get('counts')
   @ApiOperation({
     operationId: 'adminCountStories',
-    summary: 'Stories by state',
-    description: 'Admin dashboard, the review tabs’ counts.',
+    summary: 'Stories by state, and the review stats',
+    description:
+      'Admin dashboard, the review tabs’ counts and the stats row: published this Riyadh week, and the last 30 days’ average review time and points given.',
   })
   @ApiOkResponse({ type: StoryCountsResponseDto, description: 'The counts.' })
   @ApiErrorResponses(...ADMIN_AUTH_ERRORS, ErrorCode.SERVICE_UNAVAILABLE)

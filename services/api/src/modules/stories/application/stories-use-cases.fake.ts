@@ -14,7 +14,6 @@ import { ListCustomerStoriesUseCase } from './list-customer-stories.use-case';
 import { ListPublicStoriesUseCase } from './list-public-stories.use-case';
 import { RejectStoryUseCase } from './reject-story.use-case';
 
-/** The moment of the stories unit tests. */
 import { FixedStoryFeature } from '../domain/fakes/fixed-story-feature.fake';
 import { InMemoryStoryLinks } from '../domain/fakes/in-memory-story-links.fake';
 import { InMemoryStorySettings } from '../domain/fakes/in-memory-story-settings.fake';
@@ -29,6 +28,7 @@ import { ListVendorStoriesUseCase } from './list-vendor-stories.use-case';
 import { RecordStoryViewUseCase } from './record-story-view.use-case';
 import { UpdateStorySettingsUseCase } from './update-story-settings.use-case';
 
+/** The moment of the stories unit tests. */
 export const STORIES_NOW = new Date('2026-11-30T12:00:00.000Z');
 export const CUSTOMER = '00000000-0000-4000-8000-0000000000c1';
 export const OTHER_CUSTOMER = '00000000-0000-4000-8000-0000000000c2';
@@ -179,7 +179,7 @@ export function buildStoriesUseCases() {
       clock,
     ),
     view: new RecordStoryViewUseCase(stories, clock),
-    counts: new CountStoriesUseCase(stories),
+    counts: new CountStoriesUseCase(stories, bonus, clock),
     getSettings: new GetStorySettingsUseCase(settings),
     updateSettings: new UpdateStorySettingsUseCase(
       settings,

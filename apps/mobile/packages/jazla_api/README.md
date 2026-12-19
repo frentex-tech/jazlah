@@ -172,7 +172,7 @@ Class | Method | HTTP request | Description
 [*AdminStaffApi*](doc/AdminStaffApi.md) | [**adminUpdateRole**](doc/AdminStaffApi.md#adminupdaterole) | **PATCH** /v1/admin/roles/{id} | Change a role
 [*AdminStaffApi*](doc/AdminStaffApi.md) | [**adminUpdateStaff**](doc/AdminStaffApi.md#adminupdatestaff) | **PATCH** /v1/admin/staff/{id} | Change a staff member
 [*AdminStoriesApi*](doc/AdminStoriesApi.md) | [**adminApproveStory**](doc/AdminStoriesApi.md#adminapprovestory) | **POST** /v1/admin/stories/{id}/approve | Approve a story
-[*AdminStoriesApi*](doc/AdminStoriesApi.md) | [**adminCountStories**](doc/AdminStoriesApi.md#admincountstories) | **GET** /v1/admin/stories/counts | Stories by state
+[*AdminStoriesApi*](doc/AdminStoriesApi.md) | [**adminCountStories**](doc/AdminStoriesApi.md#admincountstories) | **GET** /v1/admin/stories/counts | Stories by state, and the review stats
 [*AdminStoriesApi*](doc/AdminStoriesApi.md) | [**adminCreateStory**](doc/AdminStoriesApi.md#admincreatestory) | **POST** /v1/admin/stories | Post a Jazlah story
 [*AdminStoriesApi*](doc/AdminStoriesApi.md) | [**adminGetStorySettings**](doc/AdminStoriesApi.md#admingetstorysettings) | **GET** /v1/admin/stories/settings | The stories rules
 [*AdminStoriesApi*](doc/AdminStoriesApi.md) | [**adminHideStory**](doc/AdminStoriesApi.md#adminhidestory) | **POST** /v1/admin/stories/{id}/hide | Hide a published story

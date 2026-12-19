@@ -132,6 +132,24 @@ export class PrismaStoryRepository implements StoryRepository {
     return counts;
   }
 
+  publishedSince(since: Date): Promise<number> {
+    return this.query(() =>
+      this.db.client.story.count({ where: { publishedAt: { gte: since } } }),
+    );
+  }
+
+  async averageReviewMinutesSince(since: Date): Promise<number | null> {
+    const [row] = await this.query(
+      () => this.db.client.$queryRaw<{ minutes: number | null }[]>`
+        SELECT (avg(extract(epoch FROM "reviewed_at" - "created_at")) / 60)::float8 AS "minutes"
+        FROM "stories"
+        WHERE "status" IN ('approved', 'rejected')
+          AND "author_type" <> 'platform'
+          AND "reviewed_at" >= ${since}`,
+    );
+    return row?.minutes ?? null;
+  }
+
   private async query<T>(work: () => Promise<T>): Promise<T> {
     try {
       return await work();
