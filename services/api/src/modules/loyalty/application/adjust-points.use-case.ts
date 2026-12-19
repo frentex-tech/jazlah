@@ -26,7 +26,7 @@ import { readPoints } from './read-points';
 /**
  * An admin credits or debits a customer's points, with the reason, in the ledger and the
  * audit log, under the account lock. A retry with the same key moves nothing (the entry's
- * key is `admin:<key>`). A credit expires as earned points do; a debit beyond the balance
+ * key is `admin:<key>`); the same key with another body is IDEMPOTENCY_KEY_REUSED. A credit expires as earned points do; a debit beyond the balance
  * is POINTS_INSUFFICIENT.
  */
 @Injectable()
@@ -50,9 +50,19 @@ export class AdjustPointsUseCase {
     await this.transactions.run(async () => {
       const key = `admin:${command.idempotencyKey}`;
       const balance = await this.ledger.lockAccount(command.userId);
-      if ((await this.ledger.findByKey(key)) !== null) return;
       const points =
         command.type === 'credit' ? command.points : -command.points;
+      const first = await this.ledger.findByKey(key);
+      if (first !== null) {
+        // The same key with another body: not a retry (QA 7).
+        if (
+          first.userId !== command.userId ||
+          first.points !== points ||
+          first.note !== command.reason
+        )
+          throw new AppError(ErrorCode.IDEMPOTENCY_KEY_REUSED);
+        return;
+      }
       const { expiryDays } = await this.settings.get();
       const entry = await this.ledger.append(
         {
