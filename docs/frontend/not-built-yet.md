@@ -232,6 +232,7 @@ Real builds use the contract routes (#314, [orders.md](orders.md)) through the g
 | Complaints | Order detail: «الإبلاغ عن مشكلة» | Hidden | CMP (Sprint 5) |
 | Tracking (driver, ETA, map) and the freshness certificate | Order detail: «تتبع التوصيل», «شهادة الطزاجة»; tracking screen | The frame's own not started states before shipping; nothing after; no tracking screen | DLV-MOB-1 #101 |
 | Invoice and rating | Order detail | Not shown | INV-MOB-1 #32, RAT-MOB-1 #159 |
+| Sharing a story outside the app (Snapchat, Instagram, WhatsApp): deferred by the owner, no package for it yet | «تم نشر القصة» (352-33202): «شاركها خارج التطبيق» | Hidden; only «شاهد القصص» | STY-MOB-1 #177 |
 
 ### Search and filters (STF-MOB-4 #57)
 
