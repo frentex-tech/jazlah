@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '@infra/database/generated/prisma/client';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { Money } from '@common/money/money';
@@ -16,6 +17,7 @@ import type { LedgerTotals } from '../domain/ledger-totals.type';
 import type { LockedAccount } from '../domain/locked-account.type';
 import type { NewLedgerEntry } from '../domain/new-ledger-entry.type';
 import type { SaleAmounts } from '../domain/sale-amounts.type';
+import type { SalesRow } from '../domain/sales-row.type';
 import type { VendorBalance } from '../domain/vendor-balance.type';
 import type { VendorLedgerRepository } from '../domain/ports/vendor-ledger.repository.port';
 import { toLedgerEntry } from './ledger-entry.mapper';
@@ -246,6 +248,46 @@ export class PrismaVendorLedgerRepository implements VendorLedgerRepository {
     return new Map(
       rows.map((row) => [row.vendorId, Money.of(Number(row.balanceHalalas))]),
     );
+  }
+
+  salesByDay(range: InstantRange): Promise<SalesRow[]> {
+    const start = range.start ?? new Date(0);
+    return this.salesBy(
+      range,
+      Prisma.sql`floor(extract(epoch FROM (e."created_at" - ${start}::timestamptz)) / 86400)::int::text`,
+    );
+  }
+
+  salesByVendor(range: InstantRange): Promise<SalesRow[]> {
+    return this.salesBy(range, Prisma.sql`a."vendor_id"::text`);
+  }
+
+  /** Sale and refund entries in the range summed per `key`, in the database. */
+  private async salesBy(
+    range: InstantRange,
+    key: Prisma.Sql,
+  ): Promise<SalesRow[]> {
+    const rows = await this.query(
+      () => this.db.client.$queryRaw<
+        { key: string; orders: number; sales: bigint; commission: bigint }[]
+      >`
+        SELECT ${key} AS "key",
+               (count(*) FILTER (WHERE e."kind" = 'sale'))::int AS "orders",
+               coalesce(sum(e."sales_halalas"), 0)::bigint AS "sales",
+               coalesce(sum(e."commission_halalas"), 0)::bigint AS "commission"
+        FROM "vendor_ledger_entries" e
+        JOIN "vendor_accounts" a ON a."id" = e."account_id"
+        WHERE e."kind" IN ('sale', 'refund')
+          ${range.start === null ? Prisma.empty : Prisma.sql`AND e."created_at" >= ${range.start}`}
+          ${range.end === null ? Prisma.empty : Prisma.sql`AND e."created_at" < ${range.end}`}
+        GROUP BY 1`,
+    );
+    return rows.map((row) => ({
+      key: row.key,
+      orders: row.orders,
+      sales: Money.of(Number(row.sales)),
+      commission: Money.zero().subtract(Money.of(Number(row.commission))),
+    }));
   }
 
   private async query<T>(work: () => Promise<T>): Promise<T> {

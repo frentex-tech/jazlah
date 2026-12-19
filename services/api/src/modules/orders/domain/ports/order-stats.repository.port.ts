@@ -1,5 +1,6 @@
 import type { CountedOrderSales } from '../counted-order-sales.type';
 import type { CustomerOrderTotals } from '../customer-order-totals.type';
+import type { HandedOverDayVat } from '../handed-over-day-vat.type';
 import type { OrderDayStatusCount } from '../order-day-status-count.type';
 import type { OrderDeliveryDayCount } from '../order-delivery-day-count.type';
 import type { OrderOverviewScope } from '../order-overview-scope.type';
@@ -46,6 +47,9 @@ export interface OrderStatsRepository {
 
   /** The totals of each of these customers who placed an order; the others are left out. */
   totalsByCustomer(userIds: readonly string[]): Promise<CustomerOrderTotals[]>;
+
+  /** Orders moved to `delivered` or `collected` in [from, to), by day of that move; days without any are left out. */
+  vatByDay(from: Date, to: Date): Promise<HandedOverDayVat[]>;
 
   /** The number and total of each of these orders that exists. */
   referencesOf(orderIds: readonly string[]): Promise<OrderReference[]>;
