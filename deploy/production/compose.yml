@@ -1,6 +1,8 @@
 # JAZLA production stack (one server). Run from this folder with the .env beside it:
 #   docker compose --env-file .env up -d --build
 # Only Caddy publishes ports (80/443); everything else stays on the internal network.
+# Third-party images come from our GHCR mirror, pinned by digest; each line names its
+# upstream (`# mirror of …`), which .github/workflows/mirror-images.yml copies unchanged.
 name: jazla
 
 x-api-env: &api-env
@@ -48,7 +50,7 @@ x-api-env: &api-env
 
 services:
   postgres:
-    image: postgis/postgis:17-3.5
+    image: ghcr.io/frentex-tech/mirror/postgis:17-3.5@sha256:01a6a70e41e6c4467c8f55f6063555ed72db2d6662cd0d571040d42eadaeb6f6 # mirror of docker.io/postgis/postgis:17-3.5
     restart: unless-stopped
     environment:
       POSTGRES_USER: jazla
@@ -62,7 +64,7 @@ services:
       retries: 30
 
   redis:
-    image: redis:7-alpine
+    image: ghcr.io/frentex-tech/mirror/redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe # mirror of docker.io/library/redis:7-alpine
     restart: unless-stopped
     # AOF so queued jobs survive a restart; noeviction because BullMQ needs every key.
     command: ['redis-server', '--appendonly', 'yes', '--appendfsync', 'everysec', '--maxmemory-policy', 'noeviction']
@@ -74,7 +76,7 @@ services:
       retries: 30
 
   minio:
-    image: cgr.dev/chainguard/minio@sha256:0f9fda72fbc6bd3560ea903aec2ceefa20f6ba82628d67656f37fb370c39ae9c
+    image: ghcr.io/frentex-tech/mirror/minio:0f9fda72@sha256:0f9fda72fbc6bd3560ea903aec2ceefa20f6ba82628d67656f37fb370c39ae9c # mirror of cgr.dev/chainguard/minio:latest
     restart: unless-stopped
     entrypoint: ['sh', '/init/entrypoint.sh']
     environment:
@@ -159,7 +161,7 @@ services:
     restart: unless-stopped
 
   caddy:
-    image: caddy:2-alpine
+    image: ghcr.io/frentex-tech/mirror/caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0 # mirror of docker.io/library/caddy:2-alpine
     restart: unless-stopped
     ports: ['80:80', '443:443', '443:443/udp']
     environment:
