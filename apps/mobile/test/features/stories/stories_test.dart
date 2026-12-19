@@ -23,11 +23,6 @@ Map<String, Object?> _story(String id, String author, {String? caption, String k
   'id': id,
   'mediaKind': kind,
   'mediaUrl': url, // none by default (no network in tests): the sand placeholder shows
-  'durationMs': null,
-  'authorType': 'customer',
-  'link': null,
-  'publishedAt': '2026-12-19T07:00:00.000Z',
-  'expiresAt': '2026-12-20T07:00:00.000Z',
   'authorName': author,
   'caption': caption,
   'vendor': {'id': 'v1', 'name': ar('ملحمة النخبة', 'Al Nokhba'), 'logoUrl': null},
