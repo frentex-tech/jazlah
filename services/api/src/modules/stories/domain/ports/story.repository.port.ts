@@ -4,6 +4,8 @@ import type { NewStory } from '../new-story.type';
 import type { StoryListFilter } from '../story-list-filter.type';
 import type { StoryReview } from '../story-review.type';
 import type { Story } from '../story.type';
+import type { StoryAuthorType } from '../story-author-type.type';
+import type { StoryStatus } from '../story-status.type';
 
 export const STORY_REPOSITORY = Symbol('STORY_REPOSITORY');
 
@@ -20,9 +22,28 @@ export interface StoryRepository {
   /** The story with its row locked for the rest of the transaction (`SELECT … FOR UPDATE`); null for none. */
   lockById(id: string): Promise<Story | null>;
 
-  /** Saves a new pending story; STORY_ALREADY_EXISTS when its order has one. */
+  /** Saves a new story; STORY_ALREADY_EXISTS when its order has one. */
   create(story: NewStory): Promise<Story>;
 
   /** Records the review. Call after `lockById`. */
   review(id: string, review: StoryReview): Promise<void>;
+
+  /** The live stories (approved, `expiresAt` after `now`) of those authors, newest first, at most `limit`. */
+  live(
+    now: Date,
+    authorTypes: readonly StoryAuthorType[],
+    limit: number,
+  ): Promise<Story[]>;
+
+  /** Counts one more view of a live story; false when it is not live (or missing). */
+  addView(id: string, now: Date): Promise<boolean>;
+
+  /** How many stories are in each state. */
+  counts(): Promise<Record<StoryStatus, number>>;
+
+  /** How many stories were published at or after `since`. */
+  publishedSince(since: Date): Promise<number>;
+
+  /** Average minutes from posting to approve or reject, of stories reviewed at or after `since` (Jazlah's own left out); null for none. */
+  averageReviewMinutesSince(since: Date): Promise<number | null>;
 }

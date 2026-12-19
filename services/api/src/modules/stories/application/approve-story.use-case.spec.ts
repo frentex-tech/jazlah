@@ -47,4 +47,20 @@ describe('ApproveStoryUseCase', () => {
     expect(kit.audit.rows).toEqual([]);
     expect((await kit.get.execute(story.id)).story.status).toBe('rejected');
   });
+
+  it('publishes for the visibility hours and awards the customer once', async () => {
+    const kit = buildStoriesUseCases();
+    kit.settings.current = { moderation: 'pre', visibilityHours: 48 };
+    const { story } = await kit.create.execute(POST);
+
+    const view = await kit.approve.execute(story.id, ADMIN);
+
+    expect(view.story).toMatchObject({
+      publishedAt: STORIES_NOW,
+      expiresAt: new Date(STORIES_NOW.getTime() + 48 * 3_600_000),
+    });
+    expect(kit.bonus.awarded).toEqual([
+      { userId: POST.userId, storyId: story.id },
+    ]);
+  });
 });

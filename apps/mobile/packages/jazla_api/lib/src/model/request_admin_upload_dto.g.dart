@@ -34,6 +34,7 @@ Map<String, dynamic> _$RequestAdminUploadDtoToJson(
 };
 
 const _$RequestAdminUploadDtoPurposeEnumEnumMap = {
+  RequestAdminUploadDtoPurposeEnum.storiesPeriodMedia: 'stories.media',
   RequestAdminUploadDtoPurposeEnum.vendorPeriodLogo: 'vendor.logo',
   RequestAdminUploadDtoPurposeEnum.vendorPeriodCover: 'vendor.cover',
   RequestAdminUploadDtoPurposeEnum.catalogPeriodProductImage:

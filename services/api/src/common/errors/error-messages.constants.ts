@@ -308,6 +308,10 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     ar: 'القصة تمت مراجعتها من قبل، حدّث الصفحة',
     en: 'This story has already been reviewed.',
   },
+  [ErrorCode.STORY_NOT_PUBLISHED]: {
+    ar: 'القصة مو منشورة، حدّث الصفحة',
+    en: 'This story is not published.',
+  },
   [ErrorCode.FEATURE_DISABLED]: {
     ar: 'هالخدمة غير متاحة حاليًا',
     en: 'This feature is not available right now.',
