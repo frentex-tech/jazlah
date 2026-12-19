@@ -9,6 +9,13 @@ import 'package:jazlah/features/stories/domain/story.dart';
 abstract interface class StoriesRepository {
   Future<CatalogPage<Story>> list({String? cursor, int limit = 20});
 
+  /// The bar's stories (`vendorStories`): one run per author, Jazlah's first, each author's oldest first; every
+  /// [Story.group] set.
+  Future<List<Story>> groups();
+
+  /// Counts one open of a live story.
+  Future<void> view(String id);
+
   /// Uploads [path] (a photo or an MP4/MOV) as `stories.media` and posts the story of [orderId]. True when it is
   /// public at once; false while it waits for review. STORY_ALREADY_EXISTS, STORY_ORDER_NOT_DELIVERED and the
   /// media errors are [ApiError]s. A retry after a failure does not upload the file again.
@@ -41,6 +48,19 @@ class ApiStoriesRepository implements StoriesRepository {
   });
 
   @override
+  Future<List<Story>> groups() => _call(() async {
+    final page = (await _api.getPublicStoriesApi().publicListStoryGroups()).data!;
+    return [
+      for (final g in page.items)
+        for (final s in g.stories)
+          if (s.mediaUrl != null) storyFrom(s, group: g.key),
+    ];
+  });
+
+  @override
+  Future<void> view(String id) => _call(() => _api.getPublicStoriesApi().publicRecordStoryView(id: id));
+
+  @override
   Future<bool> post({required String orderId, required String path, String? caption}) => _call(() async {
     final mediaId = await _media.upload(path);
     final story = (await _api.getCustomerStoriesApi().customerCreateStory(
@@ -56,7 +76,7 @@ class ApiStoriesRepository implements StoriesRepository {
     return {for (final s in page.items) ?s.orderId};
   });
 
-  static Story storyFrom(PublicStoryResponseDto s) => Story(
+  static Story storyFrom(PublicStoryResponseDto s, {String? group}) => Story(
     id: s.id,
     isVideo: s.mediaKind == PublicStoryResponseDtoMediaKindEnum.video,
     mediaUrl: s.mediaUrl,
@@ -66,6 +86,13 @@ class ApiStoriesRepository implements StoriesRepository {
     vendorName: s.vendor == null ? null : LocalizedText(s.vendor!.name.ar, s.vendor!.name.en),
     vendorLogoUrl: s.vendor?.logoUrl,
     createdAt: s.createdAt,
+    group: group,
+    // Build 4's flat list keeps its store card: a link is followed only in the bar's groups.
+    link: switch (s.link) {
+      final l? when group != null && l.kind == StoryLinkKind.product => (product: true, id: l.id),
+      final l? when group != null && l.kind == StoryLinkKind.store => (product: false, id: l.id),
+      _ => null,
+    },
   );
 }
 
@@ -82,6 +109,53 @@ class MockStoriesRepository implements StoriesRepository {
 
   @override
   Future<Set<String>> postedOrderIds() async => {...posted};
+
+  final viewed = <String>[];
+
+  @override
+  Future<void> view(String id) async => viewed.add(id);
+
+  /// Jazlah's story, a store's two offers, then each customer's story.
+  @override
+  Future<List<Story>> groups() async {
+    final customers = (await list()).items;
+    final now = DateTime.now();
+    const store = LocalizedText('ملحمة النخبة', 'Al Nokhba Butchery');
+    Story offer(String id, String caption, String photo, int hoursAgo, StoryLink link) => Story(
+      id: id,
+      mediaUrl: 'assets/images/$photo',
+      authorName: store.ar,
+      caption: caption,
+      vendorId: 'v-nukhba',
+      vendorName: store,
+      createdAt: now.subtract(Duration(hours: hoursAgo)),
+      group: 'vendor:v-nukhba',
+      link: link,
+    );
+    return [
+      Story(
+        id: 'p1',
+        mediaUrl: 'assets/images/butchers.jpg',
+        authorName: 'جزلة',
+        caption: 'ذبائح اليوم وصلت',
+        createdAt: now.subtract(const Duration(hours: 1)),
+        group: 'platform',
+      ),
+      offer('v1', 'خصم ١٥٪ على الريب آي', 'steaks-dark.jpg', 6, (product: true, id: 'p-ribeye')),
+      offer('v2', 'تعرّف على ملحمتنا', 'cuts.jpg', 3, (product: false, id: 'v-nukhba')),
+      for (final c in customers)
+        Story(
+          id: c.id,
+          mediaUrl: c.mediaUrl,
+          authorName: c.authorName,
+          caption: c.caption,
+          vendorId: c.vendorId,
+          vendorName: c.vendorName,
+          createdAt: c.createdAt,
+          group: 'customer:${c.id}',
+        ),
+    ];
+  }
 
   @override
   Future<CatalogPage<Story>> list({String? cursor, int limit = 20}) async {

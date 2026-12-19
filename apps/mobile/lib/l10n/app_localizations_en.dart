@@ -2095,6 +2095,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storyVisitStore => 'Visit store';
 
   @override
+  String get storyViewProduct => 'View product';
+
+  @override
   String get storyVideoSoon => 'Video: playing in the next update';
 
   @override

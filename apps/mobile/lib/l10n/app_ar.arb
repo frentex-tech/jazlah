@@ -1236,6 +1236,7 @@
   "storySeeStories": "شاهد القصص",
   "orderShareStory": "شارك قصتك",
   "storyVisitStore": "زيارة المتجر",
+  "storyViewProduct": "عرض المنتج",
   "storyVideoSoon": "فيديو: يُعرض في التحديث القادم",
   "storyAgoMinutes": "{count, plural, =0{الآن} =1{قبل دقيقة} =2{قبل دقيقتين} few{قبل {count} دقائق} other{قبل {count} دقيقة}}",
   "@storyAgoMinutes": {"placeholders": {"count": {"type": "int"}}},

@@ -2098,6 +2098,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storyVisitStore => 'زيارة المتجر';
 
   @override
+  String get storyViewProduct => 'عرض المنتج';
+
+  @override
   String get storyVideoSoon => 'فيديو: يُعرض في التحديث القادم';
 
   @override

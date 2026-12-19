@@ -54,6 +54,23 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen> with Sing
 
   bool get _plays => ref.read(featureOnProvider(Feature.vendorStories));
 
+  /// The story on screen's author: its stories' first index and how many (build 4: the whole list).
+  (int, int) get _run {
+    final key = _stories[_index].group;
+    if (key == null) return (0, _stories.length);
+    var start = _index;
+    while (start > 0 && _stories[start - 1].group == key) {
+      start--;
+    }
+    var end = _index + 1;
+    while (end < _stories.length && _stories[end].group == key) {
+      end++;
+    }
+    return (start, end - start);
+  }
+
+  final _viewed = <String>{};
+
   void _show(int i) {
     if (i < 0) return _play(from: 0);
     if (i >= _stories.length) return _close();
@@ -62,8 +79,15 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen> with Sing
   }
 
   /// Runs the story on screen from its start: a playable video waits for its file, then runs for its length.
+  /// Counts one open of a grouped story, once per open of the viewer; a failed count is not the customer's concern.
+  void _count(Story story) {
+    if (story.group == null || !_viewed.add(story.id)) return;
+    unawaited(ref.read(storiesRepositoryProvider).view(story.id).catchError((Object _) {}));
+  }
+
   void _start() {
     final story = _stories[_index];
+    _count(story);
     final old = _video;
     _video = null;
     unawaited(old?.dispose());
@@ -188,6 +212,8 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen> with Sing
       _stories = list;
       final kept = current == null ? -1 : list.indexWhere((s) => s.id == current);
       _index = kept >= 0 ? kept : _index.clamp(0, list.length - 1);
+      // The groups can arrive after the story started (the flags load late): it counts then.
+      if (_progress.isAnimating || _progress.value > 0) _count(list[_index]);
       if (!_progress.isAnimating && _progress.value == 0) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) _start();
@@ -214,7 +240,7 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen> with Sing
             _play();
           },
           child: Semantics(
-            label: l10n.storyOf(story.authorName, _index + 1, _stories.length),
+            label: l10n.storyOf(story.authorName, _index - _run.$1 + 1, _run.$2),
             onIncrease: _index < _stories.length - 1 ? _next : null,
             onDecrease: _index > 0 ? () => _show(_index - 1) : null,
             child: Transform.translate(
@@ -262,7 +288,10 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen> with Sing
                             Text(l10n.storyVideoSoon, style: JText.caption.copyWith(color: JColors.goldLight)),
                           if (story.caption != null)
                             Text(story.caption!, style: JText.raw(16, FontWeight.w500, color: JColors.paper)),
-                          if (story.vendorId != null) ...[const SizedBox(height: JSpace.s12), _storeCard(l10n, story)],
+                          if (story.vendorId != null || story.link != null) ...[
+                            const SizedBox(height: JSpace.s12),
+                            _storeCard(l10n, story),
+                          ],
                         ],
                       ),
                     ),
@@ -276,30 +305,33 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen> with Sing
     );
   }
 
-  /// The bars run in reading order: the first story at the start edge.
-  Widget _bars() => Row(
-    children: [
-      for (var i = 0; i < _stories.length; i++) ...[
-        if (i > 0) const SizedBox(width: 4),
-        Expanded(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(2),
-            child: SizedBox(
-              height: 3,
-              child: AnimatedBuilder(
-                animation: _progress,
-                builder: (_, _) => LinearProgressIndicator(
-                  value: i < _index ? 1 : (i == _index ? _progress.value : 0),
-                  backgroundColor: const Color(0x59FFFFFF),
-                  color: JColors.paper,
+  /// The author's stories only, in reading order: the first story at the start edge.
+  Widget _bars() {
+    final (start, count) = _run;
+    return Row(
+      children: [
+        for (var i = start; i < start + count; i++) ...[
+          if (i > 0) const SizedBox(width: 4),
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(2),
+              child: SizedBox(
+                height: 3,
+                child: AnimatedBuilder(
+                  animation: _progress,
+                  builder: (_, _) => LinearProgressIndicator(
+                    value: i < _index ? 1 : (i == _index ? _progress.value : 0),
+                    backgroundColor: const Color(0x59FFFFFF),
+                    color: JColors.paper,
+                  ),
                 ),
               ),
             ),
           ),
-        ),
+        ],
       ],
-    ],
-  );
+    );
+  }
 
   Widget _header(AppLocalizations l10n, Story story) {
     final vendor = story.vendorName?.of(context.lang);
@@ -344,12 +376,21 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen> with Sing
     );
   }
 
+  /// The story's link (`vendorStories`): a product or a store; otherwise the store it came from.
   Widget _storeCard(AppLocalizations l10n, Story story) {
-    final name = story.vendorName!.of(context.lang);
+    final name = story.vendorName?.of(context.lang) ?? story.authorName;
+    final link = story.link;
+    final product = link?.product ?? false;
+    final action = product ? l10n.storyViewProduct : l10n.storyVisitStore;
     void open() {
       _pause();
+      final to = switch (link) {
+        (product: true, :final id) => context.push(Routes.product(id)),
+        (product: false, :final id) => context.push(Routes.store(id), extra: name),
+        null => context.push(Routes.store(story.vendorId!), extra: name),
+      };
       unawaited(
-        context.push(Routes.store(story.vendorId!), extra: name).then((_) {
+        to.then((_) {
           if (mounted) _play();
         }),
       );
@@ -357,7 +398,7 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen> with Sing
 
     return Semantics(
       button: true,
-      label: '${l10n.storyVisitStore}: $name',
+      label: '$action: $name',
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -383,7 +424,7 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen> with Sing
               ),
               const SizedBox(width: JSpace.s8),
               IgnorePointer(
-                child: JButton(label: l10n.storyVisitStore, onPressed: open, size: JButtonSize.s),
+                child: JButton(label: action, onPressed: open, size: JButtonSize.s),
               ),
             ],
           ),

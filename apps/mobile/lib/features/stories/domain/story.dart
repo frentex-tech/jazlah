@@ -1,5 +1,8 @@
 import 'package:jazlah/features/catalog/domain/catalog.dart';
 
+/// Where a story leads: a product, or a store (`product` false).
+typedef StoryLink = ({bool product, String id});
+
 /// A pickup story: a customer's photo (or MP4) of a delivered order, with the store it came from.
 class Story {
   const Story({
@@ -12,6 +15,8 @@ class Story {
     this.vendorId,
     this.vendorName,
     this.vendorLogoUrl,
+    this.group,
+    this.link,
   });
 
   final String id;
@@ -25,6 +30,10 @@ class Story {
   final LocalizedText? vendorName;
   final String? vendorLogoUrl;
   final DateTime createdAt;
+
+  /// The author's key in the stories bar (`vendorStories`: one circle per author); null in build 4's flat list.
+  final String? group;
+  final StoryLink? link;
 
   /// The author's initials for the avatar disc («أم فهد» → «أف»).
   String get initials {

@@ -3860,6 +3860,12 @@ abstract class AppLocalizations {
   /// **'زيارة المتجر'**
   String get storyVisitStore;
 
+  /// No description provided for @storyViewProduct.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض المنتج'**
+  String get storyViewProduct;
+
   /// No description provided for @storyVideoSoon.
   ///
   /// In ar, this message translates to:

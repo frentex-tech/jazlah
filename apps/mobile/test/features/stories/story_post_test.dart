@@ -24,6 +24,12 @@ Map<String, Object?> _storyJson(String id, {String status = 'pending', String? o
   'id': id,
   'mediaKind': 'photo',
   'mediaUrl': 'https://media.test/$id.jpg',
+  'durationMs': null,
+  'authorType': 'customer',
+  'link': null,
+  'publishedAt': null,
+  'expiresAt': null,
+  'viewCount': 0,
   'authorName': 'خالد',
   'caption': null,
   'vendor': null,
@@ -75,6 +81,7 @@ void main() {
             'confirmedAt': '2026-12-19T09:01:00Z',
           },
           '/v1/customer/stories' when r.method == 'POST' => HttpAnswer(201, _storyJson('s1')),
+          '/v1/public/stories/s0/views' => const HttpAnswer(204, ''),
           '/v1/customer/stories' => {
             'items': [
               _storyJson('s1'),
@@ -106,6 +113,8 @@ void main() {
         'caption': 'ذُبح اليوم',
       });
       expect(await repo.postedOrderIds(), {'o1', 'o0'});
+      await repo.view('s0');
+      expect(http.to('/v1/public/stories/s0/views').single.method, 'POST');
     });
 
     test('a refused story is an ApiError with its code', () async {

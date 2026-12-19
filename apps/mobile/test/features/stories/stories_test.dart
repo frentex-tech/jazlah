@@ -1,8 +1,12 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:jazla_api/jazla_api.dart' show JazlaApi;
 import 'package:jazlah/core/features/feature_flags.dart';
+import 'package:jazlah/features/stories/data/stories_repository.dart';
+import 'package:jazlah/features/stories/presentation/stories_providers.dart';
 import 'package:jazlah/features/stories/presentation/stories_screen.dart';
 import 'package:jazlah/features/stories/presentation/story_viewer_screen.dart';
 import 'package:jazlah/features/stories/presentation/story_widgets.dart';
@@ -19,6 +23,11 @@ Map<String, Object?> _story(String id, String author, {String? caption, String k
   'id': id,
   'mediaKind': kind,
   'mediaUrl': url, // none by default (no network in tests): the sand placeholder shows
+  'durationMs': null,
+  'authorType': 'customer',
+  'link': null,
+  'publishedAt': '2026-12-19T07:00:00.000Z',
+  'expiresAt': '2026-12-20T07:00:00.000Z',
   'authorName': author,
   'caption': caption,
   'vendor': {'id': 'v1', 'name': ar('ملحمة النخبة', 'Al Nokhba'), 'logoUrl': null},
@@ -30,8 +39,28 @@ Map<String, Object?> _story(String id, String author, {String? caption, String k
   'expiresAt': DateTime.now().toUtc().add(const Duration(hours: 22)).toIso8601String(),
 };
 
+/// Build 4's list, and the bar's groups (`vendorStories`): stories by the same author in a row form one group.
 FakeHttp _server(List<Map<String, Object?>> stories) => FakeHttp(
-  (r) => r.path == '/v1/public/stories' ? {'items': stories, 'nextCursor': null} : null,
+  (r) => switch (r.path) {
+    '/v1/public/stories' => {'items': stories, 'nextCursor': null},
+    '/v1/public/stories/groups' => {
+      'items': [
+        for (final (i, s) in stories.indexed)
+          if (i == 0 || stories[i - 1]['authorName'] != s['authorName'])
+            {
+              'key': 'customer:${s['authorName']}',
+              'authorType': s['authorType'],
+              'authorName': s['authorName'],
+              'vendor': s['vendor'],
+              'stories': [
+                for (final t in stories.skip(i).takeWhile((t) => t['authorName'] == s['authorName'])) t,
+              ],
+            },
+      ],
+    },
+    _ when r.path.endsWith('/views') => const HttpAnswer(204, ''),
+    _ => null,
+  },
 );
 
 final List<Map<String, Object?>> _three = [
@@ -41,7 +70,13 @@ final List<Map<String, Object?>> _three = [
 ];
 
 /// The viewer opened on [index], with the screen it came from under it.
-Future<void> _pumpViewer(WidgetTester t, FakeHttp http, {int index = 0, Set<Feature> flags = const {}}) async {
+Future<void> _pumpViewer(
+  WidgetTester t,
+  FakeHttp http, {
+  int index = 0,
+  Set<Feature> flags = const {},
+  StoriesRepository? repo,
+}) async {
   await t.pumpScreen(
     Builder(
       builder: (context) => TextButton(
@@ -49,7 +84,7 @@ Future<void> _pumpViewer(WidgetTester t, FakeHttp http, {int index = 0, Set<Feat
         child: const Text('open'),
       ),
     ),
-    overrides: [apiOn(http)],
+    overrides: [apiOn(http), if (repo != null) storiesRepositoryProvider.overrideWithValue(repo)],
     routes: [
       GoRoute(
         path: '/stories/view/:index',
@@ -62,6 +97,20 @@ Future<void> _pumpViewer(WidgetTester t, FakeHttp http, {int index = 0, Set<Feat
   await t.pump();
   await t.pump(const Duration(milliseconds: 500));
   await t.pump(); // the progress ticker's first frame
+}
+
+/// The viewer's label for the story on screen («قصة X، 1 من 2»).
+Finder _storyLabel(String label) => find.byWidgetPredicate((w) => w is Semantics && w.properties.label == label);
+
+/// The API's stories, recording each view the viewer counts (the route itself: story_post_test).
+class _Counting extends ApiStoriesRepository {
+  _Counting(FakeHttp http)
+    : super(JazlaApi(dio: Dio(BaseOptions(baseUrl: 'http://api.test'))..httpClientAdapter = http));
+
+  final viewed = <String>[];
+
+  @override
+  Future<void> view(String id) async => viewed.add(id);
 }
 
 void main() {
@@ -124,6 +173,65 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byType(StoryViewerScreen), findsNothing);
     expect(find.text('open'), findsOneWidget);
+  });
+
+  group('grouped (vendorStories on)', () {
+    // The bar skips a story without its file: these point at a bundled photo.
+    const photo = 'assets/images/cuts.jpg';
+    Map<String, Object?> offer(String id, Map<String, Object?> link) => {
+      ..._story(id, 'ملحمة النخبة', caption: 'عرض $id', url: photo),
+      'authorType': 'vendor',
+      'link': link,
+    };
+    final stories = [
+      offer('v1', {'kind': 'product', 'id': 'p9'}),
+      offer('v2', {'kind': 'store', 'id': 'v1'}),
+      _story('c1', 'خالد', caption: 'شوي الاستراحة', url: photo),
+    ];
+
+    testWidgets('home shows one circle per author, opening its first story', (t) async {
+      await t.pumpScreen(const StoryRow(), overrides: [apiOn(_server(stories))], flags: {Feature.vendorStories});
+      await t.pump(const Duration(milliseconds: 500));
+      expect(find.bySemanticsLabel('ملحمة النخبة'), findsOneWidget);
+      expect(find.bySemanticsLabel('خالد'), findsOneWidget);
+      await t.tap(find.bySemanticsLabel('خالد'));
+      await t.pumpAndSettle();
+      expect(find.text('route:/stories/view/2'), findsOneWidget);
+    });
+
+    testWidgets("the bars are the author's; each story is counted once; the link opens the product", (t) async {
+      final http = _server(stories);
+      final repo = _Counting(http);
+      await _pumpViewer(t, http, flags: {Feature.vendorStories}, repo: repo);
+      expect(_storyLabel('قصة ملحمة النخبة، 1 من 2'), findsOneWidget);
+      expect(repo.viewed, ['v1']);
+      await t.tapAt(const Offset(40, 400)); // next
+      await t.pump();
+      expect(_storyLabel('قصة ملحمة النخبة، 2 من 2'), findsOneWidget);
+      await t.tapAt(const Offset(370, 400)); // back
+      await t.pump();
+      expect(repo.viewed, ['v1', 'v2'], reason: 'once per open of the viewer');
+      await t.tap(find.bySemanticsLabel('عرض المنتج: ملحمة النخبة'));
+      await t.pumpAndSettle();
+      expect(find.text('route:/product/p9'), findsOneWidget);
+    });
+
+    testWidgets('a store link opens that store', (t) async {
+      await _pumpViewer(t, _server(stories), index: 1, flags: {Feature.vendorStories});
+      await t.tap(find.bySemanticsLabel('زيارة المتجر: ملحمة النخبة'));
+      await t.pumpAndSettle();
+      expect(find.text('route:/home/store/v1'), findsOneWidget);
+    });
+
+    testWidgets('build 4 ignores groups: no views, every story on one strip', (t) async {
+      final http = _server(stories);
+      final repo = _Counting(http);
+      await _pumpViewer(t, http, repo: repo);
+      expect(_storyLabel('قصة ملحمة النخبة، 1 من 3'), findsOneWidget);
+      expect(http.to('/v1/public/stories/groups'), isEmpty);
+      expect(repo.viewed, isEmpty);
+      expect(find.text('عرض المنتج'), findsNothing, reason: 'build 4 keeps the store card');
+    });
   });
 
   group('video (vendorStories on)', () {

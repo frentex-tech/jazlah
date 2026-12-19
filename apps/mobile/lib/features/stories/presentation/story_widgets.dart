@@ -58,6 +58,19 @@ class StoryRow extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final stories = ref.watch(storiesProvider).value ?? const <Story>[];
     if (stories.isEmpty) return const SizedBox.shrink();
+    // One circle per author (`vendorStories`), showing its newest story and opening its first; build 4: one per story.
+    final starts = [
+      for (var i = 0; i < stories.length; i++)
+        if (stories[i].group == null || i == 0 || stories[i - 1].group != stories[i].group) i,
+    ];
+    int newest(int start) {
+      var i = start;
+      while (stories[i].group != null && i + 1 < stories.length && stories[i + 1].group == stories[i].group) {
+        i++;
+      }
+      return i;
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -74,11 +87,11 @@ class StoryRow extends ConsumerWidget {
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: JSpace.s16),
-              itemCount: stories.length,
+              itemCount: starts.length,
               separatorBuilder: (_, _) => const SizedBox(width: JSpace.s12),
               itemBuilder: (_, i) => _StoryBubble(
-                story: stories[i],
-                onTap: () => context.push(Routes.storyViewer(i)),
+                story: stories[newest(starts[i])],
+                onTap: () => context.push(Routes.storyViewer(starts[i])),
               ),
             ),
           ),
