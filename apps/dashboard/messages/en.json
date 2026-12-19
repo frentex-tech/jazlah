@@ -2034,7 +2034,7 @@
       },
       "campaigns": {
         "name": "Campaigns",
-        "body": "Marketing notifications to customer segments, now or scheduled."
+        "body": "Marketing notifications to customer segments, now or scheduled. Turning it off pauses sending; scheduled campaigns wait until it is back on."
       },
       "staffRoles": {
         "name": "Staff & roles",
@@ -2675,5 +2675,129 @@
         "action": "Back to customers"
       }
     }
+  },
+  "campaigns": {
+    "tabs": {
+      "label": "Marketing pages",
+      "coupons": "Coupons",
+      "campaigns": "Campaigns"
+    },
+    "breadcrumb": "Marketing / Campaigns",
+    "title": "Campaigns",
+    "new": "New campaign",
+    "newTitle": "New campaign",
+    "formBreadcrumb": "Campaigns / New campaign",
+    "back": "Back to campaigns",
+    "loading": "Loading the campaign",
+    "cols": {
+      "title": "Title",
+      "segment": "Audience",
+      "status": "Status",
+      "when": "When",
+      "stats": "Reach"
+    },
+    "statsText": "{sent} of {targeted} delivered · {read} read",
+    "statuses": {
+      "draft": "Draft",
+      "scheduled": "Scheduled",
+      "sending": "Sending",
+      "sent": "Sent",
+      "cancelled": "Cancelled"
+    },
+    "segmentKinds": {
+      "all": "All customers",
+      "ordered_within_days": "Ordered in the last days",
+      "never_ordered": "Never ordered",
+      "loyalty_tier": "Loyalty tier",
+      "city": "Customers in a city"
+    },
+    "segments": {
+      "all": "All customers",
+      "ordered_within_days": "Ordered in the last {days} days",
+      "never_ordered": "Never ordered",
+      "loyalty_tier": "{tier} tier",
+      "city": "Customers in {city}",
+      "tiers": {
+        "silver": "Silver",
+        "gold": "Gold",
+        "platinum": "Platinum"
+      }
+    },
+    "empty": {
+      "title": "No campaigns yet",
+      "body": "Create a campaign to send a notification to your customers."
+    },
+    "missing": {
+      "title": "Campaign not found",
+      "body": "The draft may have been deleted, or the link changed."
+    },
+    "details": "Campaign details",
+    "form": {
+      "titleAr": "Notification title (Arabic)",
+      "titleEn": "Notification title (English)",
+      "segment": "Audience",
+      "reach": "{count} customers",
+      "days": "Days",
+      "city": "City",
+      "tier": "Tier",
+      "bodyAr": "Message (Arabic)",
+      "bodyEn": "Message (English)",
+      "bodyHint": "Up to {max} characters",
+      "link": "Opens on tap",
+      "linkHint": "Optional: a product or category in the app",
+      "noLink": "Home",
+      "product": "Product",
+      "category": "Category",
+      "choose": "Choose",
+      "schedule": "Send time",
+      "scheduleHint": "Leave empty to send now; Riyadh time",
+      "time": "Time"
+    },
+    "preview": {
+      "title": "Notification preview",
+      "app": "Jazlah",
+      "titlePlaceholder": "Notification title",
+      "bodyPlaceholder": "The message shows here.",
+      "reach": "Reaches {count} customers who accepted marketing notifications."
+    },
+    "rules": "Only customers who accepted marketing messages get it, at most one campaign per customer a day. Sends between 23:00 and 09:00 wait until 09:00.",
+    "quietShift": "This time is in the quiet hours (23:00–09:00); the campaign goes out at 09:00.",
+    "saveDraft": "Save as draft",
+    "send": "Send campaign",
+    "schedule": "Schedule campaign",
+    "saved": "Draft saved",
+    "scheduledToast": "Campaign scheduled to {count} customers",
+    "sentToast": "Campaign sent to {count} customers",
+    "cancel": "Cancel schedule",
+    "cancelTitle": "Cancel this campaign?",
+    "cancelBody": "It will not be sent. This can't be undone.",
+    "keep": "Keep",
+    "cancelled": "Campaign cancelled",
+    "delete": "Delete draft",
+    "deleteTitle": "Delete this draft?",
+    "deleteBody": "The draft will be deleted for good.",
+    "deleted": "Draft deleted",
+    "sentAt": "Sent at",
+    "scheduledAt": "Send time",
+    "stats": {
+      "targeted": "Targeted",
+      "sent": "Delivered",
+      "failed": "Failed",
+      "readCount": "Read"
+    },
+    "invalid": "Check the fields marked in red.",
+    "failed": "Couldn't save the campaign, try again",
+    "changed": "The campaign changed; we refreshed the page",
+    "errors": {
+      "required": "This field is required",
+      "titleMax": "Up to 60 characters",
+      "bodyMax": "Up to 200 characters",
+      "days": "1 to 365 days",
+      "city": "Enter the city (at least 2 letters)",
+      "link": "Choose the product or category",
+      "inFuture": "Choose a time in the future",
+      "invalid": "Invalid value"
+    },
+    "flagNote": "Turning the campaigns feature off in the settings pauses sending; scheduled campaigns wait until it is back on."
   }
 }
