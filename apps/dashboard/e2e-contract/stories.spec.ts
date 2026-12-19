@@ -51,6 +51,7 @@ test('hide a published story: { reason }', async ({ page, api }) => {
   await card('خالد').getByRole('button', { name: 'إخفاء قصة خالد' }).click();
   await page.getByRole('dialog').getByLabel('سبب الإخفاء').fill('تعليق مسيء');
   await page.getByRole('dialog').getByRole('button', { name: 'إخفاء القصة' }).click();
+  await expect(page.getByRole('dialog')).toBeHidden(); // the open dialog hides the list from the accessibility tree
   await expect(card('خالد')).toHaveCount(0);
   expect(api.callsTo('post', `/v1/admin/stories/${STORY_ID}/hide`)[0]?.body).toEqual({ reason: 'تعليق مسيء' });
 });
