@@ -1,7 +1,6 @@
 import type { components } from '@jazlah/api-client';
 import { BffError } from '@/client';
 import { checkoutCopy } from '@/content/checkout';
-import { sar } from '@jazlah/ui/format';
 import type { Locale } from '@/site';
 
 type Schema = components['schemas'];

@@ -16,7 +16,7 @@ import {
   Switch,
   Sheet,
 } from '@jazlah/ui';
-import { weight } from '@jazlah/ui/format';
+import { weight, sar as formatMoney } from '@jazlah/ui/format';
 import {
   StorefrontIcon,
   TruckIcon,
@@ -47,7 +47,6 @@ import {
   paymentReason,
   placementKey,
   type Address,
-  type Cart,
   type OrderWithPayment,
   type PaymentMethods,
 } from './helpers';
@@ -120,7 +119,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
   const daysBase = { enabled: hasCart };
 
   const deliveryDaysQuery = useQuery({
-    queryKey: ['checkout-days', 'delivery', pickedAddressId ?? 'none'],
+    queryKey: ['checkout-days', 'delivery'],
     queryFn: ({ signal }) =>
       request('/v1/customer/checkout/days', 'get', {
         query: new URLSearchParams({ method: 'delivery' }),
@@ -154,11 +153,6 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
       : savedMethod && offered.includes(savedMethod)
         ? savedMethod
         : (offered[0] ?? null);
-
-  useEffect(() => {
-    if (pickedMethod && !offered.includes(pickedMethod) && offered.length > 0)
-      setPickedMethod(offered[0]);
-  }, [deliveryUnsupported, pickupUnsupported, offered, pickedMethod]);
 
   useEffect(() => {
     if (!addressesQuery.data) return;
@@ -248,7 +242,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
   }
 
   async function chooseDay(date: string) {
-    if (patchBusy || !cart || !method) return;
+    if (placing || patchBusy || !cart || !method) return;
     const day = days.find((d) => d.date === date);
     if (!day?.isAvailable) return;
     setPickedDate(date);
@@ -359,7 +353,8 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
   const minShortfall = cart?.minOrderRemainingHalalas ?? 0;
 
   let missing: string | null = null;
-  if (paused) missing = pausedMessage;
+  if (!settings || settingsQuery.error) missing = settingsQuery.error ? errorText(lang, settingsQuery.error) : t.loading;
+  else if (paused) missing = pausedMessage;
   else if (!cart) missing = t.loading;
   else if (hasUnavailable) missing = t.action.missing.cartIssue;
   else if (minShortfall > 0)
@@ -384,11 +379,12 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
   const ready = missing === null && !placing && !redirecting;
 
   async function placeOrder() {
-    if (!ready || !cart || !chosen || !method || !activeDate) return;
+    if (leftRef.current || !ready || !cart || !chosen || !method || !activeDate) return;
     const walletAmount =
       chosen.method !== 'wallet' && useWallet && tender !== null ? tender : 0;
     const version = cartVersion(cart, chosen.method, walletAmount);
-    const idempotencyKey = placementKey(version);
+    
+    leftRef.current = true;
     setPlacing(true);
     setPlaceError(null);
     try {
@@ -396,7 +392,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
         '/v1/customer/orders',
         'post',
         {
-          idempotencyKey,
+          idempotencyKey: placementKey(version),
           body: {
             paymentMethod: chosen.method,
             channel: 'web',
@@ -424,6 +420,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
       }
       window.location.assign(url(lang, `orders/${placed.order.id}/placed/`));
     } catch (error) {
+      leftRef.current = false;
       setPlacing(false);
       setPlaceError(errorText(lang, error));
       const code = errorCode(error);
@@ -458,7 +455,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
     }
   }
 
-  if (cartError) {
+  if (cartError || settingsQuery.error) {
     return (
       <>
         <CheckoutHeading lang={lang} />
@@ -466,13 +463,13 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
           <div role="alert" className="text-center">
             <WarningCircleIcon aria-hidden size={40} className="mx-auto text-danger" />
             <h2 className="display mt-s12 text-web-2xl text-brand">
-              {checkoutCopy[lang].day.errorTitle}
+              {errorText(lang, cartError || settingsQuery.error)}
             </h2>
-            <p className="mt-s8 text-ink-2">{checkoutCopy[lang].day.errorBody}</p>
+
             <Button
               type="button"
               className={`${BUTTON_QUIET} mt-s16`}
-              onClick={() => void refreshCart()}
+              onClick={() => void (cartError ? refreshCart() : settingsQuery.refetch())}
             >
               {checkoutCopy[lang].retry}
             </Button>
@@ -522,7 +519,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
           {paused && (
             <div
               role="alert"
-              className="flex items-start gap-s12 rounded-md border-s-4 border-warning bg-warning-bg p-s16 text-warning"
+              className="flex items-start gap-s12 rounded-md border-s-4 border-brand bg-sand p-s16 text-ink"
             >
               <WarningCircleIcon aria-hidden size={24} className="mt-s2 shrink-0" />
               <div>
@@ -546,7 +543,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
                   label={t.fulfilment.legend}
                   labelHidden
                   hiddenReason="The section heading names the fulfilment group"
-                  disabled={patchBusy}
+                  disabled={placing || patchBusy}
                 >
                   <div
                     className={
@@ -565,7 +562,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
                             : t.fulfilment.pickupDetail
                         }
                         checked={method === m}
-                        disabled={patchBusy}
+                        disabled={placing || patchBusy}
                         onChange={() => setPickedMethod(m)}
                         trailing={
                           m === 'delivery' ? (
@@ -631,7 +628,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
                         label={t.fulfilment.addressLegend}
                         labelHidden
                         hiddenReason="The address heading names the group"
-                        disabled={patchBusy}
+                        disabled={placing || patchBusy}
                       >
                         <div className="grid gap-s8">
                           {addresses.map((a) => (
@@ -640,7 +637,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
                               address={a}
                               lang={lang}
                               checked={selectedAddress === a.id}
-                              disabled={patchBusy || !a.isCovered}
+                              disabled={placing || patchBusy || !a.isCovered}
                               onChoose={() => setPickedAddressId(a.id)}
                             />
                           ))}
@@ -722,7 +719,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
                   label={t.day.legend}
                   labelHidden
                   hiddenReason="The day heading names the group"
-                  disabled={patchBusy || !canPickDays}
+                  disabled={placing || patchBusy || !canPickDays}
                   loading={patchBusy}
                 >
                   <div className="grid gap-s8">
@@ -733,7 +730,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
                         value={d.date}
                         label={formatDay(lang, d.date)}
                         detail={
-                          d.isAvailable && d.window
+                          d.window
                             ? formatWindow(lang, d.window)
                             : undefined
                         }
@@ -1119,29 +1116,4 @@ function AddressOption({
       }
     />
   );
-}
-
-function formatMoney(halalas: number, lang: Locale) {
-  return needMoney(halalas, lang);
-}
-
-function needMoney(halalas: number, lang: Locale) {
-  return lang === 'ar'
-    ? formatSarAr(halalas)
-    : formatSarEn(halalas);
-}
-
-function formatSarAr(halalas: number) {
-  return formatNumberFixed(halalas / 100) + ' ر.س';
-}
-
-function formatSarEn(halalas: number) {
-  return 'SAR ' + formatNumberFixed(halalas / 100);
-}
-
-function formatNumberFixed(value: number) {
-  return new Intl.NumberFormat('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(value);
 }
