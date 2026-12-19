@@ -32,6 +32,7 @@ const line = {
 function fixture() {
   return {
     paused: false,
+    consumed: false,
     addresses: "covered",
     blocked: false,
     saved: false,
@@ -112,6 +113,21 @@ const api = createServer(async (req, res) => {
     state.saved = true;
   }
   const totalHalalas = state.saved ? 97000 : 95000;
+  if (route === "cart" && state.consumed)
+    return send({
+      lines: [],
+      vendor: null,
+      fulfilment: null,
+      coupon: null,
+      subtotalHalalas: 0,
+      deliveryFeeHalalas: 0,
+      discountHalalas: 0,
+      totalHalalas: 0,
+      vatHalalas: 0,
+      minOrderRemainingHalalas: 0,
+      issues: [],
+      canCheckout: false,
+    });
   if (route === "cart" || route === "cart/fulfilment")
     return send({
       lines: [line],
@@ -170,6 +186,7 @@ const api = createServer(async (req, res) => {
       await new Promise((resolve) => setTimeout(resolve, 30));
     if (state.fail) return send({ code: "SERVICE_UNAVAILABLE" }, 503);
     if (body.paymentMethod === "cod") {
+      state.consumed = true;
       state.status = "cod";
       return send({ order: { ...order, status: "new" }, payment: null }, 201);
     }
@@ -311,6 +328,9 @@ for (const lang of ["ar", "en"] as const)
           await document.fonts.ready;
           window.scrollTo(0, 0);
         });
+        // Keep the complete sticky summary beside the payment options on desktop.
+        if (width >= 1024 && heading === t.payment.title)
+          heading = t.day.deliveryTitle;
         if (heading)
           await page
             .getByRole("heading", { name: heading, exact: true })
@@ -380,7 +400,8 @@ for (const lang of ["ar", "en"] as const)
         page.getByRole("heading", { name: t.paused.title, exact: true }),
       ).toBeVisible();
       await expect(submit).toBeDisabled();
-      const reason = width < 768 ? "checkout-missing-mobile" : "checkout-missing-desktop";
+      const reason =
+        width < 768 ? "checkout-missing-mobile" : "checkout-missing-desktop";
       await expect(submit).toHaveAttribute("aria-describedby", reason);
       await expect(page.locator("#" + reason)).toBeVisible();
       await expect(page.locator("#" + reason)).toHaveText(t.paused.fallback);
@@ -424,7 +445,16 @@ for (const lang of ["ar", "en"] as const)
         locale: lang,
         paymentMethod: "cod",
       });
+      await expect(page.getByTestId("header-cart-count")).toBeEmpty();
       await shot("placed");
+      await page
+        .getByRole("link", { name: t.placed.track, exact: true })
+        .click();
+      await expect(page.getByText(t.orders.trackBody)).toBeVisible();
+      await shot("tracking");
+      await page.goto(base + "/orders/");
+      await expect(page.getByText(t.orders.body)).toBeVisible();
+      await shot("orders");
       f.status = "initiated";
       await page.goto(base + result);
       await expect(page.getByText(t.result.pending.title)).toBeVisible();
