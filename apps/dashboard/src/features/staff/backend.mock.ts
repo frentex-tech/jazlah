@@ -5,7 +5,7 @@ import type { ApiResult } from '@/lib/auth/panel-session';
 import type { StaffBackend } from './backend';
 import { AREAS, type Area, type AuditDetail, type Role, type StaffMember } from './types';
 
-const AREA_AR: Record<Area, string> = {"overview": "لوحة المعلومات", "orders": "الطلبات", "vendors": "المتاجر", "catalog": "المنتجات", "customers": "العملاء", "complaints": "الشكاوى", "delivery": "التوصيل", "kitchens": "مهام الطبخ", "finance": "المالية", "stories": "القصص", "loyalty": "الولاء والنقاط", "charity": "سهم الخير", "marketing": "الحملات التسويقية", "staff": "الموظفون والصلاحيات", "audit": "سجل التدقيق", "settings": "الإعدادات"};
+const AREA_AR: Record<Area, string> = {"overview": "لوحة المعلومات", "orders": "الطلبات", "vendors": "المتاجر", "catalog": "المنتجات", "customers": "العملاء", "complaints": "الشكاوى", "delivery": "التوصيل", "kitchens": "مهام الطبخ", "finance": "المالية", "stories": "القصص", "ratings": "التقييمات", "loyalty": "الولاء والنقاط", "charity": "سهم الخير", "marketing": "الحملات التسويقية", "staff": "الموظفون والصلاحيات", "audit": "سجل التدقيق", "settings": "الإعدادات"};
 const uid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 type State = { roles: Role[]; staff: StaffMember[]; audit: AuditDetail[] };
 

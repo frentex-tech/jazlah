@@ -26,7 +26,7 @@ The batch of API changes decided after the design comparison (issue #243) is bui
 
 ## Later (recorded, not scheduled)
 
-- Ratings and reviews, banners, Eid al-Adha campaigns. Stories are built ([stories.md](stories.md)).
+- Banners, Eid al-Adha campaigns. Stories ([stories.md](stories.md)) and ratings ([ratings.md](ratings.md)) are built.
 - Store opening hours and an open or closed status, a minimum order, delivery time estimates.
 - Per product: preparation time and availability by weekday.
 - Itemised rejection feedback (per field), and re-uploading a single document of an application.
@@ -156,7 +156,7 @@ The app reads the public catalog through one repository. Categories, product lis
 | A "stores near you are paused" flag | Home: closed state | Never shown from the API; the mock can show it | SCH-API-1 #68 (the public paused setting) |
 | Filtering home and lists by the customer's location | Home: empty state ("no stores in your area") | Shown only when the catalog has no stores | CAT-API-5 #50 |
 | Sorting product lists (best selling, price up, price down) | Category page: sort chips | Chips hidden with the API; the mock sorts | CAT-API-5 #50 |
-| Store rating and rating count | Home store cards, store page | Hidden | RAT-API-1 #158 |
+| Store rating and rating count on home store cards | Home store cards | Hidden; the store page can show them from the reviews summary ([ratings.md](ratings.md)) | Not in a store card yet: RAT-MOB-1 #159 |
 | Store opening hours and open/closed now | Store page: open/closed badge, closed notice, info sheet; products shown unavailable while closed | Hidden; a store is treated as open | VND-API-2 #44 (working hours in the public store) |
 | Store delivery time and minimum order | Store page badges and minimum order line | Hidden | SCH-API-1 #68 (minimum order); delivery time: CAT-API-5 #50 |
 | Store pickup flag | Store info sheet | Hidden | VND-API-2 #44 |
@@ -170,7 +170,7 @@ The product page reads one public product (images, sizes with their availability
 | Gap | Screen waiting on it | The app today | Issue |
 |---|---|---|---|
 | Slaughter time and chilled delivery window | Product: freshness card | Hidden | VOP-API-1 #108, DLV-MOB-1 #101 |
-| Store rating in the product | Product: rating next to the store name | Hidden | RAT-API-1 #158 |
+| Store rating in the product | Product: rating next to the store name | Hidden; available from the store's reviews summary ([ratings.md](ratings.md)) | RAT-MOB-1 #159 |
 | A gift box packaging | Product: packaging list (the design shows one) | The API knows trays, bags, vacuum and none; only the mock offers a gift box | No task yet: an API decision on the packaging list (raised in CAT-API-1 #48) |
 | Server price for a product line | Product: total and price details | Computed on the device by the same function, errors in the fixture's and price-line.ts's order, proven on the shared cases; no route prices a single line: the cart returns the server's prices | CRT-API-1 #61 |
 | A design for the fulfilment badge (delivery, pickup or both) | Product: the badge the task Output asks for | The value is read from the product and kept, nothing is drawn until the badge is designed | Design gap |

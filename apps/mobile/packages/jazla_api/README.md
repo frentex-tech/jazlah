@@ -175,6 +175,9 @@ Class | Method | HTTP request | Description
 [*AdminProductsApi*](doc/AdminProductsApi.md) | [**adminSetPlatformProductAvailability**](doc/AdminProductsApi.md#adminsetplatformproductavailability) | **PATCH** /v1/admin/products/{id}/availability | Switch a JAZLA product on or off, at once
 [*AdminProductsApi*](doc/AdminProductsApi.md) | [**adminSetPlatformProductFulfilment**](doc/AdminProductsApi.md#adminsetplatformproductfulfilment) | **PATCH** /v1/admin/products/{id}/fulfilment | Set delivery, pickup or both on a JAZLA product, at once
 [*AdminProductsApi*](doc/AdminProductsApi.md) | [**adminUpdatePlatformProductContent**](doc/AdminProductsApi.md#adminupdateplatformproductcontent) | **PUT** /v1/admin/products/{id} | Replace a JAZLA product’s content
+[*AdminRatingsApi*](doc/AdminRatingsApi.md) | [**adminHideRating**](doc/AdminRatingsApi.md#adminhiderating) | **POST** /v1/admin/ratings/{id}/hide | Hide a rating’s comment
+[*AdminRatingsApi*](doc/AdminRatingsApi.md) | [**adminListRatings**](doc/AdminRatingsApi.md#adminlistratings) | **GET** /v1/admin/ratings | Ratings
+[*AdminRatingsApi*](doc/AdminRatingsApi.md) | [**adminUnhideRating**](doc/AdminRatingsApi.md#adminunhiderating) | **POST** /v1/admin/ratings/{id}/unhide | Show a rating’s comment again
 [*AdminStaffApi*](doc/AdminStaffApi.md) | [**adminCreateRole**](doc/AdminStaffApi.md#admincreaterole) | **POST** /v1/admin/roles | Add a role
 [*AdminStaffApi*](doc/AdminStaffApi.md) | [**adminCreateStaff**](doc/AdminStaffApi.md#admincreatestaff) | **POST** /v1/admin/staff | Add a staff member
 [*AdminStaffApi*](doc/AdminStaffApi.md) | [**adminListRoles**](doc/AdminStaffApi.md#adminlistroles) | **GET** /v1/admin/roles | Roles
@@ -250,6 +253,8 @@ Class | Method | HTTP request | Description
 [*CustomerOrdersApi*](doc/CustomerOrdersApi.md) | [**customerListOrders**](doc/CustomerOrdersApi.md#customerlistorders) | **GET** /v1/customer/orders | My orders
 [*CustomerProfileApi*](doc/CustomerProfileApi.md) | [**customerSetMarketingConsent**](doc/CustomerProfileApi.md#customersetmarketingconsent) | **PUT** /v1/customer/profile/marketing-consent | Grant or withdraw my marketing consent
 [*CustomerProfileApi*](doc/CustomerProfileApi.md) | [**customerUpdateProfile**](doc/CustomerProfileApi.md#customerupdateprofile) | **PATCH** /v1/customer/profile | Update my profile
+[*CustomerRatingsApi*](doc/CustomerRatingsApi.md) | [**customerGetOrderRating**](doc/CustomerRatingsApi.md#customergetorderrating) | **GET** /v1/customer/orders/{id}/rating | My rating of an order
+[*CustomerRatingsApi*](doc/CustomerRatingsApi.md) | [**customerRateOrder**](doc/CustomerRatingsApi.md#customerrateorder) | **POST** /v1/customer/orders/{id}/rating | Rate a received order
 [*CustomerSchedulingApi*](doc/CustomerSchedulingApi.md) | [**customerListCheckoutDays**](doc/CustomerSchedulingApi.md#customerlistcheckoutdays) | **GET** /v1/customer/checkout/days | Days I can choose
 [*CustomerStoriesApi*](doc/CustomerStoriesApi.md) | [**customerCreateStory**](doc/CustomerStoriesApi.md#customercreatestory) | **POST** /v1/customer/stories | Post a pickup story
 [*CustomerStoriesApi*](doc/CustomerStoriesApi.md) | [**customerListStories**](doc/CustomerStoriesApi.md#customerliststories) | **GET** /v1/customer/stories | My stories
@@ -273,6 +278,8 @@ Class | Method | HTTP request | Description
 [*PublicCharityApi*](doc/PublicCharityApi.md) | [**publicListCharitySacrifices**](doc/PublicCharityApi.md#publiclistcharitysacrifices) | **GET** /v1/public/charity/sacrifices | Charity sacrifices
 [*PublicCoverageApi*](doc/PublicCoverageApi.md) | [**publicCheckCoverage**](doc/PublicCoverageApi.md#publiccheckcoverage) | **GET** /v1/public/coverage/check | Do we deliver to this point?
 [*PublicCoverageApi*](doc/PublicCoverageApi.md) | [**publicCoverageCities**](doc/PublicCoverageApi.md#publiccoveragecities) | **GET** /v1/public/coverage/cities | Which cities do we deliver to today?
+[*PublicReviewsApi*](doc/PublicReviewsApi.md) | [**publicListProductReviews**](doc/PublicReviewsApi.md#publiclistproductreviews) | **GET** /v1/public/products/{id}/reviews | A product’s reviews
+[*PublicReviewsApi*](doc/PublicReviewsApi.md) | [**publicListVendorReviews**](doc/PublicReviewsApi.md#publiclistvendorreviews) | **GET** /v1/public/vendors/{id}/reviews | A store’s reviews
 [*PublicSettingsApi*](doc/PublicSettingsApi.md) | [**publicGetClientSettings**](doc/PublicSettingsApi.md#publicgetclientsettings) | **GET** /v1/public/settings/client | Settings for the apps
 [*PublicStoriesApi*](doc/PublicStoriesApi.md) | [**publicGetStorySettings**](doc/PublicStoriesApi.md#publicgetstorysettings) | **GET** /v1/public/stories/settings | The stories rules
 [*PublicStoriesApi*](doc/PublicStoriesApi.md) | [**publicListStories**](doc/PublicStoriesApi.md#publicliststories) | **GET** /v1/public/stories | The stories feed
@@ -338,6 +345,8 @@ Class | Method | HTTP request | Description
  - [AdminDashboardKpisResponseDto](doc/AdminDashboardKpisResponseDto.md)
  - [AdminDashboardOverviewResponseDto](doc/AdminDashboardOverviewResponseDto.md)
  - [AdminMeResponseDto](doc/AdminMeResponseDto.md)
+ - [AdminRatingPageResponseDto](doc/AdminRatingPageResponseDto.md)
+ - [AdminRatingResponseDto](doc/AdminRatingResponseDto.md)
  - [AdminVendorPageResponseDto](doc/AdminVendorPageResponseDto.md)
  - [AdminVendorResponseDto](doc/AdminVendorResponseDto.md)
  - [ApplyCouponDto](doc/ApplyCouponDto.md)
@@ -416,6 +425,7 @@ Class | Method | HTTP request | Description
  - [CreateOfferStoryDto](doc/CreateOfferStoryDto.md)
  - [CreatePaymentDto](doc/CreatePaymentDto.md)
  - [CreateProductDto](doc/CreateProductDto.md)
+ - [CreateRatingDto](doc/CreateRatingDto.md)
  - [CreateReferenceItemDto](doc/CreateReferenceItemDto.md)
  - [CreateRoleDto](doc/CreateRoleDto.md)
  - [CreateStaffDto](doc/CreateStaffDto.md)
@@ -454,6 +464,7 @@ Class | Method | HTTP request | Description
  - [FulfilmentMethod](doc/FulfilmentMethod.md)
  - [GeoJsonPolygonDto](doc/GeoJsonPolygonDto.md)
  - [GeoPointDto](doc/GeoPointDto.md)
+ - [HideRatingDto](doc/HideRatingDto.md)
  - [IncompatiblePairResponseDto](doc/IncompatiblePairResponseDto.md)
  - [LedgerEntryPageResponseDto](doc/LedgerEntryPageResponseDto.md)
  - [LedgerEntryResponseDto](doc/LedgerEntryResponseDto.md)
@@ -546,6 +557,8 @@ Class | Method | HTTP request | Description
  - [PublicVendorPageResponseDto](doc/PublicVendorPageResponseDto.md)
  - [PublicVendorResponseDto](doc/PublicVendorResponseDto.md)
  - [PutFreshnessDto](doc/PutFreshnessDto.md)
+ - [RatingResponseDto](doc/RatingResponseDto.md)
+ - [RatingSummaryResponseDto](doc/RatingSummaryResponseDto.md)
  - [ReadinessChecksDto](doc/ReadinessChecksDto.md)
  - [ReadinessResponseDto](doc/ReadinessResponseDto.md)
  - [ReasonDto](doc/ReasonDto.md)
@@ -561,8 +574,10 @@ Class | Method | HTTP request | Description
  - [RequestVendorUploadDto](doc/RequestVendorUploadDto.md)
  - [RescheduleDeliveryDto](doc/RescheduleDeliveryDto.md)
  - [ResolveComplaintDto](doc/ResolveComplaintDto.md)
+ - [ReviewPageResponseDto](doc/ReviewPageResponseDto.md)
  - [ReviewQueueItemResponseDto](doc/ReviewQueueItemResponseDto.md)
  - [ReviewQueuePageResponseDto](doc/ReviewQueuePageResponseDto.md)
+ - [ReviewResponseDto](doc/ReviewResponseDto.md)
  - [ReviewedSubmissionDto](doc/ReviewedSubmissionDto.md)
  - [RolePageResponseDto](doc/RolePageResponseDto.md)
  - [RoleResponseDto](doc/RoleResponseDto.md)

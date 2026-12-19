@@ -67,5 +67,6 @@ What exists, by area. Before writing anything, read this index, then open the ar
 
 - **push** — `.claude/registry/push.md` — push integration and test fake.
 - **complaints** — `.claude/registry/complaints.md` — `ComplaintsModule`: complaints about received orders.
+- **ratings** — `.claude/registry/ratings.md` — `RatingsModule`: ratings of received orders, public reviews, moderation.
 - **staff** — `.claude/registry/staff.md` — `StaffModule`: staff, roles, permissions, audit log query.
 - **notifications** — `.claude/registry/notifications.md` — durable customer notifications, devices and inbox.

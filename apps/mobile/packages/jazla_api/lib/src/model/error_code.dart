@@ -284,6 +284,12 @@ enum ErrorCode {
       @JsonValue(r'POINTS_REDEMPTION_OUT_OF_RANGE')
       POINTS_REDEMPTION_OUT_OF_RANGE(r'POINTS_REDEMPTION_OUT_OF_RANGE'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'RATING_ORDER_NOT_RECEIVED')
+      RATING_ORDER_NOT_RECEIVED(r'RATING_ORDER_NOT_RECEIVED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'RATING_ALREADY_EXISTS')
+      RATING_ALREADY_EXISTS(r'RATING_ALREADY_EXISTS'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'PAYOUT_NOT_PAYABLE')
       PAYOUT_NOT_PAYABLE(r'PAYOUT_NOT_PAYABLE'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
