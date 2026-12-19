@@ -55,8 +55,9 @@ void main() {
     expect(c.value.isInitialized, isTrue);
     expect(c.value.duration, greaterThan(const Duration(seconds: 3)));
     final at = c.value.position;
-    await t.pump(const Duration(seconds: 2));
-    await Future<void>.delayed(const Duration(seconds: 2));
+    // A short look: the 7.5 s clip must still be running (a long wait can see it end and the viewer close).
+    await t.pump(const Duration(milliseconds: 500));
+    await Future<void>.delayed(const Duration(milliseconds: 700));
     expect(c.value.isPlaying, isTrue);
     expect(c.value.position, greaterThan(at), reason: 'it plays');
     // The run's log shows what played.
