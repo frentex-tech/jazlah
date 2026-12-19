@@ -26,7 +26,7 @@ The batch of API changes decided after the design comparison (issue #243) is bui
 
 ## Later (recorded, not scheduled)
 
-- Ratings and reviews, banners, Eid al-Adha campaigns. Customer pickup stories are built ([stories.md](stories.md)); vendor and Jazlah stories, story points and expiry are not.
+- Ratings and reviews, banners, Eid al-Adha campaigns. Stories are built ([stories.md](stories.md)).
 - Store opening hours and an open or closed status, a minimum order, delivery time estimates.
 - Per product: preparation time and availability by weekday.
 - Itemised rejection feedback (per field), and re-uploading a single document of an application.
@@ -121,8 +121,8 @@ What a built dashboard screen needs and the API does not give yet. Until it land
 | Admin permissions (orders): the order routes list only FORBIDDEN for 403 | Not-allowed states of the orders board and detail (135:48887, 135:50278) | The pages show it on PERMISSION_DENIED; only the mock answers it | #111 (ADM-API-1) |
 | Admin permissions (marketing): the coupon routes list only FORBIDDEN for 403 | Not-allowed state of the coupons pages | The pages show it on PERMISSION_DENIED; only the mock answers it | #111 (ADM-API-1) |
 | First-order-only coupons (`firstOrderOnly`, not in the contract) | Coupon form switch «للطلب الأول فقط» | Shown disabled with «غير متاح حاليًا», never sent | by design (decision 25) |
-| Story tab counts, the weekly stats (average review time, points given, published this week), a «reported» state, and points on publishing | Stories review header, tabs and «نشر +50 نقطة» (352-34228) | Tabs without counts, no stats row, no «مُبلَّغ عنها» tab; «نشر» without points | none open yet (loyalty brings points) |
-| Story export and story settings | Stories review «تصدير» and «إعدادات القصص» (352-34228) | Not shown | none open yet |
+| The weekly stats (average review time, points given, published this week) and a «reported» state | Stories review header and tabs (352-34228) | No stats row, no «مُبلَّغ عنها» tab | none open yet |
+| Story export | Stories review «تصدير» (352-34228) | Not shown | none open yet |
 | Open complaints and vendor payouts awaiting approval (`attention.openComplaints`, `attention.payoutsAwaitingApproval` are always null) | Admin home «تحتاج انتباهك» (135:46622) | Those rows are left out; only late shipments show | complaints and payouts are not built yet |
 
 The code length in the code request answer is asked for in the mobile section below; the dashboard needs it too (a dashboard setting today).

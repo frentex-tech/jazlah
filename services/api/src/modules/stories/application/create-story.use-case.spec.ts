@@ -51,6 +51,7 @@ describe('CreateStoryUseCase', () => {
         purpose: 'stories.media',
         isReady: true,
         contentType: 'video/mp4',
+        durationMs: null,
       },
     ];
 
@@ -98,6 +99,7 @@ describe('CreateStoryUseCase', () => {
         purpose: 'stories.media',
         isReady: true,
         contentType: 'image/jpeg',
+        durationMs: null,
       },
     ];
 

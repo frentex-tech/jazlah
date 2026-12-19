@@ -82,6 +82,11 @@ export const API_TAGS = {
     description:
       'The vendor own products: drafts, review, edits, prices, availability and fulfilment. Vendor dashboard.',
   },
+  vendorStories: {
+    name: 'Vendor stories',
+    description:
+      'A store’s stories about its offers, and its own stories with their review. Vendor dashboard. Behind `features.vendorStories`.',
+  },
   vendorCatalogLists: {
     name: 'Vendor catalog lists',
     description:

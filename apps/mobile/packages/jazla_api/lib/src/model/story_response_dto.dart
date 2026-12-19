@@ -4,6 +4,8 @@
 
 // ignore_for_file: unused_element
 import 'package:jazla_api/src/model/story_vendor_response_dto.dart';
+import 'package:jazla_api/src/model/story_author_type.dart';
+import 'package:jazla_api/src/model/story_link_response_dto.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'story_response_dto.g.dart';
@@ -25,13 +27,23 @@ class StoryResponseDto {
 
     required  this.mediaUrl,
 
+    required  this.durationMs,
+
+    required  this.authorType,
+
     required  this.authorName,
 
     required  this.caption,
 
+    required  this.link,
+
     required  this.vendor,
 
     required  this.createdAt,
+
+    required  this.publishedAt,
+
+    required  this.expiresAt,
 
     required  this.status,
 
@@ -40,6 +52,8 @@ class StoryResponseDto {
     required  this.orderNumber,
 
     required  this.rejectionReason,
+
+    required  this.viewCount,
 
     required  this.reviewedAt,
   });
@@ -84,7 +98,34 @@ class StoryResponseDto {
 
 
 
-      /// The first name of the customer who posted it.
+      /// A video’s length in milliseconds (at most 30,000); null for a photo.
+  @JsonKey(
+    
+    name: r'durationMs',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final int? durationMs;
+
+
+
+      /// `customer` (about an order), `vendor` (a store’s offers) or `platform` (Jazlah).
+  @JsonKey(
+    
+    name: r'authorType',
+    required: true,
+    includeIfNull: false,
+  unknownEnumValue: StoryAuthorType.unknownDefaultOpenApi,
+  )
+
+
+  final StoryAuthorType authorType;
+
+
+
+      /// Who posted it: the customer’s first name, or the store’s name (Jazlah’s for `platform`).
   @JsonKey(
     
     name: r'authorName',
@@ -97,7 +138,7 @@ class StoryResponseDto {
 
 
 
-      /// The customer’s caption; null for none.
+      /// The caption; null for none.
   @JsonKey(
     
     name: r'caption',
@@ -110,7 +151,20 @@ class StoryResponseDto {
 
 
 
-      /// The store the order came from; null only if the store no longer exists.
+      /// Where tapping the story leads; null for nowhere.
+  @JsonKey(
+    
+    name: r'link',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final StoryLinkResponseDto? link;
+
+
+
+      /// The store: the order’s for a customer’s story, the poster’s for a vendor’s, Jazlah’s for `platform`. Null only if the store no longer exists.
   @JsonKey(
     
     name: r'vendor',
@@ -123,7 +177,7 @@ class StoryResponseDto {
 
 
 
-      /// When the customer posted it (UTC).
+      /// When it was posted (UTC).
   @JsonKey(
     
     name: r'createdAt',
@@ -136,7 +190,33 @@ class StoryResponseDto {
 
 
 
-      /// `pending` until an admin reviews it; `approved` shows in the public feed; `rejected` never does.
+      /// When it was published (UTC); null until approved.
+  @JsonKey(
+    
+    name: r'publishedAt',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final DateTime? publishedAt;
+
+
+
+      /// When it leaves the feed (UTC): published + the visibility hours. Null exactly when `publishedAt` is.
+  @JsonKey(
+    
+    name: r'expiresAt',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final DateTime? expiresAt;
+
+
+
+      /// `pending` until an admin reviews it (pre-moderation); `approved` shows in the public feed until `expiresAt`; `rejected` never does; `hidden` was approved, then taken down by an admin.
   @JsonKey(
     
     name: r'status',
@@ -150,7 +230,7 @@ class StoryResponseDto {
 
 
 
-      /// The order it was posted for; null only for a demo story of the development seed.
+      /// The order it was posted for; null for a vendor’s or Jazlah’s story, and for a demo story of the development seed.
   @JsonKey(
     
     name: r'orderId',
@@ -176,7 +256,7 @@ class StoryResponseDto {
 
 
 
-      /// Why an admin rejected it, for the customer; null unless rejected.
+      /// Why an admin rejected or hid it, for its author; null unless `rejected` or `hidden`.
   @JsonKey(
     
     name: r'rejectionReason',
@@ -189,7 +269,21 @@ class StoryResponseDto {
 
 
 
-      /// When it was approved or rejected (UTC); null while pending.
+      /// How often the feed opened it.
+          // minimum: 0
+  @JsonKey(
+    
+    name: r'viewCount',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int viewCount;
+
+
+
+      /// When an admin last approved, rejected or hid it (UTC); null while pending, and for a story published at once without an admin.
   @JsonKey(
     
     name: r'reviewedAt',
@@ -209,14 +303,20 @@ class StoryResponseDto {
       other.id == id &&
       other.mediaKind == mediaKind &&
       other.mediaUrl == mediaUrl &&
+      other.durationMs == durationMs &&
+      other.authorType == authorType &&
       other.authorName == authorName &&
       other.caption == caption &&
+      other.link == link &&
       other.vendor == vendor &&
       other.createdAt == createdAt &&
+      other.publishedAt == publishedAt &&
+      other.expiresAt == expiresAt &&
       other.status == status &&
       other.orderId == orderId &&
       other.orderNumber == orderNumber &&
       other.rejectionReason == rejectionReason &&
+      other.viewCount == viewCount &&
       other.reviewedAt == reviewedAt;
 
     @override
@@ -224,14 +324,20 @@ class StoryResponseDto {
         id.hashCode +
         mediaKind.hashCode +
         (mediaUrl == null ? 0 : mediaUrl.hashCode) +
+        (durationMs == null ? 0 : durationMs.hashCode) +
+        authorType.hashCode +
         authorName.hashCode +
         (caption == null ? 0 : caption.hashCode) +
+        (link == null ? 0 : link.hashCode) +
         (vendor == null ? 0 : vendor.hashCode) +
         createdAt.hashCode +
+        (publishedAt == null ? 0 : publishedAt.hashCode) +
+        (expiresAt == null ? 0 : expiresAt.hashCode) +
         status.hashCode +
         (orderId == null ? 0 : orderId.hashCode) +
         (orderNumber == null ? 0 : orderNumber.hashCode) +
         (rejectionReason == null ? 0 : rejectionReason.hashCode) +
+        viewCount.hashCode +
         (reviewedAt == null ? 0 : reviewedAt.hashCode);
 
   factory StoryResponseDto.fromJson(Map<String, dynamic> json) => _$StoryResponseDtoFromJson(json);
@@ -266,18 +372,21 @@ String toString() => value;
 }
 
 
-/// `pending` until an admin reviews it; `approved` shows in the public feed; `rejected` never does.
+/// `pending` until an admin reviews it (pre-moderation); `approved` shows in the public feed until `expiresAt`; `rejected` never does; `hidden` was approved, then taken down by an admin.
 enum StoryResponseDtoStatusEnum {
-    /// `pending` until an admin reviews it; `approved` shows in the public feed; `rejected` never does.
+    /// `pending` until an admin reviews it (pre-moderation); `approved` shows in the public feed until `expiresAt`; `rejected` never does; `hidden` was approved, then taken down by an admin.
 @JsonValue(r'pending')
 pending(r'pending'),
-    /// `pending` until an admin reviews it; `approved` shows in the public feed; `rejected` never does.
+    /// `pending` until an admin reviews it (pre-moderation); `approved` shows in the public feed until `expiresAt`; `rejected` never does; `hidden` was approved, then taken down by an admin.
 @JsonValue(r'approved')
 approved(r'approved'),
-    /// `pending` until an admin reviews it; `approved` shows in the public feed; `rejected` never does.
+    /// `pending` until an admin reviews it (pre-moderation); `approved` shows in the public feed until `expiresAt`; `rejected` never does; `hidden` was approved, then taken down by an admin.
 @JsonValue(r'rejected')
 rejected(r'rejected'),
-    /// `pending` until an admin reviews it; `approved` shows in the public feed; `rejected` never does.
+    /// `pending` until an admin reviews it (pre-moderation); `approved` shows in the public feed until `expiresAt`; `rejected` never does; `hidden` was approved, then taken down by an admin.
+@JsonValue(r'hidden')
+hidden(r'hidden'),
+    /// `pending` until an admin reviews it (pre-moderation); `approved` shows in the public feed until `expiresAt`; `rejected` never does; `hidden` was approved, then taken down by an admin.
 @JsonValue(r'unknown_default_open_api')
 unknownDefaultOpenApi(r'unknown_default_open_api');
 

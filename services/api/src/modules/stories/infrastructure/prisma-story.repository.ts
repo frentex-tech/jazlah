@@ -13,7 +13,10 @@ import type { StoryRepository } from '../domain/ports/story.repository.port';
 import type { StoryListFilter } from '../domain/story-list-filter.type';
 import type { StoryReview } from '../domain/story-review.type';
 import type { Story } from '../domain/story.type';
-import { toStory } from './story.mapper';
+import type { StoryAuthorType } from '../domain/story-author-type.type';
+import type { StoryStatus } from '../domain/story-status.type';
+import { STORY_STATUSES } from '../domain/story-statuses.constants';
+import { toStory, toStoryColumns } from './story.mapper';
 
 /** The unique constraints a write can hit, by name (database.md 17a). */
 const ONE_PER_ORDER = {
@@ -33,7 +36,14 @@ export class PrismaStoryRepository implements StoryRepository {
           // Under AND, so they never meet the OR of keysetAfter.
           AND: [
             filter.userId === undefined ? {} : { userId: filter.userId },
+            filter.vendorId === undefined ? {} : { vendorId: filter.vendorId },
             filter.status === undefined ? {} : { status: filter.status },
+            filter.authorTypes === undefined
+              ? {}
+              : { authorType: { in: [...filter.authorTypes] } },
+            filter.liveAt === undefined
+              ? {}
+              : { status: 'approved', expiresAt: { gt: filter.liveAt } },
           ],
         },
         orderBy: [...KEYSET_ORDER],
@@ -68,7 +78,9 @@ export class PrismaStoryRepository implements StoryRepository {
 
   async create(story: NewStory): Promise<Story> {
     try {
-      return toStory(await this.db.client.story.create({ data: story }));
+      return toStory(
+        await this.db.client.story.create({ data: toStoryColumns(story) }),
+      );
     } catch (error) {
       mapConstraintViolation(error, ONE_PER_ORDER);
     }
@@ -78,6 +90,46 @@ export class PrismaStoryRepository implements StoryRepository {
     await this.query(() =>
       this.db.client.story.update({ where: { id }, data: review }),
     );
+  }
+
+  async live(
+    now: Date,
+    authorTypes: readonly StoryAuthorType[],
+    limit: number,
+  ): Promise<Story[]> {
+    const rows = await this.query(() =>
+      this.db.client.story.findMany({
+        where: {
+          status: 'approved',
+          expiresAt: { gt: now },
+          authorType: { in: [...authorTypes] },
+        },
+        orderBy: [...KEYSET_ORDER],
+        take: limit,
+      }),
+    );
+    return rows.map(toStory);
+  }
+
+  async addView(id: string, now: Date): Promise<boolean> {
+    const { count } = await this.query(() =>
+      this.db.client.story.updateMany({
+        where: { id, status: 'approved', expiresAt: { gt: now } },
+        data: { viewCount: { increment: 1 } },
+      }),
+    );
+    return count === 1;
+  }
+
+  async counts(): Promise<Record<StoryStatus, number>> {
+    const rows = await this.query(() =>
+      this.db.client.story.groupBy({ by: ['status'], _count: { _all: true } }),
+    );
+    const counts = Object.fromEntries(
+      STORY_STATUSES.map((status) => [status, 0]),
+    ) as Record<StoryStatus, number>;
+    for (const row of rows) counts[row.status] = row._count._all;
+    return counts;
   }
 
   private async query<T>(work: () => Promise<T>): Promise<T> {
