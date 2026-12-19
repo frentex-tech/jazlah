@@ -1,3 +1,5 @@
+import { CatalogModule } from '@modules/catalog';
+import { VendorsModule } from '@modules/vendors';
 import { Module } from '@nestjs/common';
 import { CLOCK } from '@common/time/clock.port';
 import { SystemClock } from '@common/time/system-clock';
@@ -28,10 +30,12 @@ import { RatingsScheduler } from './ratings.scheduler';
 @Module({
   imports: [
     AuditModule,
+    CatalogModule,
     LoyaltyModule,
     OrdersModule,
     SettingsModule,
     StaffModule,
+    VendorsModule,
     QueueRegistrationModule.register({ name: QUEUE_NAMES.ratingRequests }),
   ],
   controllers: [

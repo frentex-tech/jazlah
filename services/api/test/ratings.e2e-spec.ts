@@ -286,6 +286,30 @@ describe('Ratings (e2e)', () => {
       await http().get(`/v1/public/products/${productId}/reviews`).expect(200)
     ).body as ReviewPage;
     expect(product.summary).toEqual({ ratingAvg: 3, ratingCount: 2 });
+    // The counters on the store header and the product card agree with the reviews.
+    expect(
+      (await http().get(`/v1/public/vendors/${vendorId}`).expect(200)).body,
+    ).toMatchObject({ ratingAvg: 3.5, ratingCount: 2 });
+    const cards = (
+      await http()
+        .get(`/v1/admin/products?vendorId=${vendorId}`)
+        .set('Authorization', as(admin))
+        .expect(200)
+    ).body as {
+      items: { id: string; ratingAvg: number; ratingCount: number }[];
+    };
+    expect(cards.items.find((item) => item.id === productId)).toMatchObject({
+      ratingAvg: 3,
+      ratingCount: 2,
+    });
+    await setFlag('ratings', false);
+    try {
+      expect(
+        (await http().get(`/v1/public/vendors/${vendorId}`).expect(200)).body,
+      ).toMatchObject({ ratingAvg: null, ratingCount: null });
+    } finally {
+      await setFlag('ratings', true);
+    }
 
     const low = (
       await http()

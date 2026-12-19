@@ -30954,6 +30954,18 @@
             "description": "The city the store is in, as written (usually Arabic); null for stores approved before the city was asked and for the platform vendor.",
             "example": "الرياض"
           },
+          "ratingAvg": {
+            "type": "number",
+            "nullable": true,
+            "example": 4.6,
+            "description": "The store’s average store stars, one decimal (RAT-API-1), for the store header and cards; null before the first rating and while `features.ratings` is off. Public store routes only."
+          },
+          "ratingCount": {
+            "type": "integer",
+            "nullable": true,
+            "example": 38,
+            "description": "How many ratings `ratingAvg` averages; null while `features.ratings` is off (hide the stars). Public store routes only."
+          },
           "commissionBasisPoints": {
             "type": "number",
             "minimum": 0,
@@ -31328,6 +31340,18 @@
             "description": "The city the store is in, as written (usually Arabic); null for stores approved before the city was asked and for the platform vendor.",
             "example": "الرياض"
           },
+          "ratingAvg": {
+            "type": "number",
+            "nullable": true,
+            "example": 4.6,
+            "description": "The store’s average store stars, one decimal (RAT-API-1), for the store header and cards; null before the first rating and while `features.ratings` is off. Public store routes only."
+          },
+          "ratingCount": {
+            "type": "integer",
+            "nullable": true,
+            "example": 38,
+            "description": "How many ratings `ratingAvg` averages; null while `features.ratings` is off (hide the stars). Public store routes only."
+          },
           "commissionBasisPoints": {
             "type": "number",
             "minimum": 0,
@@ -31641,6 +31665,18 @@
             "nullable": true,
             "description": "The city the store is in, as written (usually Arabic); null for stores approved before the city was asked and for the platform vendor.",
             "example": "الرياض"
+          },
+          "ratingAvg": {
+            "type": "number",
+            "nullable": true,
+            "example": 4.6,
+            "description": "The store’s average store stars, one decimal (RAT-API-1), for the store header and cards; null before the first rating and while `features.ratings` is off. Public store routes only."
+          },
+          "ratingCount": {
+            "type": "integer",
+            "nullable": true,
+            "example": 38,
+            "description": "How many ratings `ratingAvg` averages; null while `features.ratings` is off (hide the stars). Public store routes only."
           }
         },
         "required": [
@@ -37284,6 +37320,18 @@
             "type": "string",
             "description": "When the product was created, UTC ISO 8601; lists are ordered by it, newest first.",
             "example": "2026-11-15T10:00:00.000Z"
+          },
+          "ratingAvg": {
+            "type": "number",
+            "nullable": true,
+            "example": 4.6,
+            "description": "The average order stars of the ratings of orders holding it, one decimal (RAT-API-1); null before the first rating and while `features.ratings` is off."
+          },
+          "ratingCount": {
+            "type": "integer",
+            "nullable": true,
+            "example": 38,
+            "description": "How many ratings `ratingAvg` averages; null while `features.ratings` is off (hide the stars)."
           }
         },
         "required": [

@@ -78,3 +78,13 @@ ALTER TABLE "ratings" ADD CONSTRAINT "ratings_hidden_check"
   CHECK ("is_hidden" = ("hidden_reason" IS NOT NULL)
      AND "is_hidden" = ("hidden_at" IS NOT NULL)
      AND ("is_hidden" OR "hidden_by" IS NULL));
+
+-- The denormalised rating counters a product card and a store header show (count, stars added up).
+ALTER TABLE "products" ADD COLUMN "rating_count" INTEGER NOT NULL DEFAULT 0,
+ADD COLUMN "rating_stars_total" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "vendors" ADD COLUMN "rating_count" INTEGER NOT NULL DEFAULT 0,
+ADD COLUMN "rating_stars_total" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "products" ADD CONSTRAINT "products_rating_check"
+  CHECK ("rating_count" >= 0 AND "rating_stars_total" BETWEEN "rating_count" AND 5 * "rating_count");
+ALTER TABLE "vendors" ADD CONSTRAINT "vendors_rating_check"
+  CHECK ("rating_count" >= 0 AND "rating_stars_total" BETWEEN "rating_count" AND 5 * "rating_count");

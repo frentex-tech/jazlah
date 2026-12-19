@@ -179,6 +179,11 @@ model Product {
   reviewedById    String?           @map("reviewed_by_id") @db.Uuid
   /// Nullable: null until the product is first published.
   publishedAt     DateTime?         @map("published_at") @db.Timestamptz(3)
+  /// Ratings of orders holding it (RAT-API-1), kept by the ratings module through
+  /// catalog's AddProductRatingUseCase in the rating's transaction: how many, and their
+  /// order stars added up (average = total / count). Hiding a comment keeps its stars.
+  ratingCount       Int               @default(0) @map("rating_count")
+  ratingStarsTotal  Int               @default(0) @map("rating_stars_total")
   createdAt       DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt       DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
 

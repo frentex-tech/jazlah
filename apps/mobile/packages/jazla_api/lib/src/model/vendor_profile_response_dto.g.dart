@@ -43,6 +43,8 @@ VendorProfileResponseDto _$VendorProfileResponseDtoFromJson(
     logoUrl: $checkedConvert('logoUrl', (v) => v as String?),
     coverUrl: $checkedConvert('coverUrl', (v) => v as String?),
     city: $checkedConvert('city', (v) => v as String?),
+    ratingAvg: $checkedConvert('ratingAvg', (v) => v as num?),
+    ratingCount: $checkedConvert('ratingCount', (v) => (v as num?)?.toInt()),
     commissionBasisPoints: $checkedConvert(
       'commissionBasisPoints',
       (v) => v as num,
@@ -77,6 +79,8 @@ Map<String, dynamic> _$VendorProfileResponseDtoToJson(
   'logoUrl': instance.logoUrl,
   'coverUrl': instance.coverUrl,
   'city': instance.city,
+  'ratingAvg': ?instance.ratingAvg,
+  'ratingCount': ?instance.ratingCount,
   'commissionBasisPoints': instance.commissionBasisPoints,
   'commercialRegistrationNumber': instance.commercialRegistrationNumber,
   'vatNumber': instance.vatNumber,

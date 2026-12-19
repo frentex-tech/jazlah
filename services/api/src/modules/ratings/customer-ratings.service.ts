@@ -4,8 +4,10 @@ import { ErrorCode } from '@common/errors/error-code.enum';
 import { DbContext } from '@infra/database/db-context';
 import { mapPrismaError } from '@infra/database/map-prisma-error';
 import { TransactionRunner } from '@infra/database/transaction-runner';
+import { AddProductRatingUseCase } from '@modules/catalog';
 import { AwardBonusPointsUseCase } from '@modules/loyalty';
 import { FindCustomerOrderUseCase } from '@modules/orders';
+import { AddVendorRatingUseCase } from '@modules/vendors';
 import type { CreateRatingDto } from './dto/create-rating.dto';
 import type { RatingResponseDto } from './dto/rating-response.dto';
 import { toRatingResponse } from './to-rating-response';
@@ -15,7 +17,8 @@ const RECEIVED = ['delivered', 'collected'];
 /**
  * A customer's ratings (RAT-API-1): one per order they received (delivered or
  * collected), with the order's products kept for their averages, and the `rating`
- * loyalty bonus once per rating. A second rating of the order, also a racing one, is
+ * loyalty bonus once per rating. The store's and each product's rating counters (shown on
+ * cards and the store header) grow in the same transaction; hiding a comment keeps its stars. A second rating of the order, also a racing one, is
  * RATING_ALREADY_EXISTS.
  */
 @Injectable()
@@ -25,6 +28,8 @@ export class CustomerRatingsService {
     private readonly transactions: TransactionRunner,
     private readonly orders: FindCustomerOrderUseCase,
     private readonly bonus: AwardBonusPointsUseCase,
+    private readonly productRatings: AddProductRatingUseCase,
+    private readonly vendorRatings: AddVendorRatingUseCase,
   ) {}
 
   /** NOT_FOUND for an order that is not the customer's. */
@@ -67,14 +72,20 @@ export class CustomerRatingsService {
         .findUnique({ where: { orderId } })
         .catch(mapPrismaError);
       if (rating === null) throw new AppError(ErrorCode.INTERNAL_ERROR);
+      const productIds = [
+        ...new Set(order.items.map((item) => item.productId)),
+      ];
       await this.db.client.ratingProduct
         .createMany({
-          data: [...new Set(order.items.map((item) => item.productId))].map(
-            (productId) => ({ ratingId: rating.id, productId }),
-          ),
+          data: productIds.map((productId) => ({
+            ratingId: rating.id,
+            productId,
+          })),
           skipDuplicates: true,
         })
         .catch(mapPrismaError);
+      await this.vendorRatings.execute(order.vendorId, body.vendorStars);
+      await this.productRatings.execute(productIds, body.orderStars);
       await this.bonus.execute(userId, 'rating', rating.id);
       return toRatingResponse(rating);
     });

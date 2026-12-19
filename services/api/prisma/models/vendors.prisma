@@ -93,6 +93,11 @@ model Vendor {
   longitude                    Float?
   /// Nullable: null only for the platform vendor. The approved application it came from.
   applicationId                String?      @map("application_id") @db.Uuid
+  /// Ratings of the store (RAT-API-1), kept by the ratings module through vendors'
+  /// AddVendorRatingUseCase in the rating's transaction: how many, and their store stars
+  /// added up (average = total / count). Hiding a comment keeps its stars.
+  ratingCount                  Int          @default(0) @map("rating_count")
+  ratingStarsTotal             Int          @default(0) @map("rating_stars_total")
   createdAt                    DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt                    DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
 

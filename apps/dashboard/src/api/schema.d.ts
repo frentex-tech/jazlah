@@ -5216,6 +5216,16 @@ export interface components {
              */
             city: string | null;
             /**
+             * @description The store’s average store stars, one decimal (RAT-API-1), for the store header and cards; null before the first rating and while `features.ratings` is off. Public store routes only.
+             * @example 4.6
+             */
+            ratingAvg?: number | null;
+            /**
+             * @description How many ratings `ratingAvg` averages; null while `features.ratings` is off (hide the stars). Public store routes only.
+             * @example 38
+             */
+            ratingCount?: number | null;
+            /**
              * @description The platform commission on future orders, in basis points (an integer, 0 to 10000): 1250 is 12.5%. Orders already placed keep the commission they were placed with.
              * @example 1250
              */
@@ -5434,6 +5444,16 @@ export interface components {
              */
             city: string | null;
             /**
+             * @description The store’s average store stars, one decimal (RAT-API-1), for the store header and cards; null before the first rating and while `features.ratings` is off. Public store routes only.
+             * @example 4.6
+             */
+            ratingAvg?: number | null;
+            /**
+             * @description How many ratings `ratingAvg` averages; null while `features.ratings` is off (hide the stars). Public store routes only.
+             * @example 38
+             */
+            ratingCount?: number | null;
+            /**
              * @description The platform commission on future orders, in basis points (an integer, 0 to 10000): 1250 is 12.5%. Orders already placed keep the commission they were placed with.
              * @example 1250
              */
@@ -5622,6 +5642,16 @@ export interface components {
              * @example الرياض
              */
             city: string | null;
+            /**
+             * @description The store’s average store stars, one decimal (RAT-API-1), for the store header and cards; null before the first rating and while `features.ratings` is off. Public store routes only.
+             * @example 4.6
+             */
+            ratingAvg?: number | null;
+            /**
+             * @description How many ratings `ratingAvg` averages; null while `features.ratings` is off (hide the stars). Public store routes only.
+             * @example 38
+             */
+            ratingCount?: number | null;
         };
         PublicVendorPageResponseDto: {
             /** @description The active vendors of this page, newest first. */
@@ -8771,6 +8801,16 @@ export interface components {
              * @example 2026-11-15T10:00:00.000Z
              */
             createdAt: string;
+            /**
+             * @description The average order stars of the ratings of orders holding it, one decimal (RAT-API-1); null before the first rating and while `features.ratings` is off.
+             * @example 4.6
+             */
+            ratingAvg?: number | null;
+            /**
+             * @description How many ratings `ratingAvg` averages; null while `features.ratings` is off (hide the stars).
+             * @example 38
+             */
+            ratingCount?: number | null;
         };
         ProductCardPageResponseDto: {
             /** @description The products of this page, newest first; empty when none match. */
