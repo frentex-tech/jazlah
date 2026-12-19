@@ -43,3 +43,12 @@ function apiBackend(): FinanceBackend {
 export function financeBackend(): FinanceBackend {
   return mockBackends()?.finance ?? apiBackend();
 }
+
+/**
+ * The vendor finance routes answer FORBIDDEN to a store member without the finance permission. The panel routes end
+ * the session on FORBIDDEN (a wrong token), so it is passed on as PERMISSION_DENIED: the page shows «لمالك المتجر فقط».
+ */
+export async function ownerOnly<T>(result: Promise<ApiResult<T>>): Promise<ApiResult<T>> {
+  const r = await result;
+  return !r.ok && r.code === 'FORBIDDEN' ? { ...r, code: 'PERMISSION_DENIED' } : r;
+}

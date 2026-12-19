@@ -17,14 +17,12 @@ import { loadAll } from '@/features/catalog/client';
 import { Link } from '@/i18n/navigation';
 import { dayOf, riyadhToday } from '@/lib/date';
 import { sar } from '@/lib/money';
-import { ApiError, failedState, panelFetch } from '@/lib/panel-fetch';
+import { failedState, panelFetch } from '@/lib/panel-fetch';
 import { download, EntriesTable, exportEntries, FinanceTabs, Kpi, kpiRow, Money, rangeQuery } from './parts';
 import { changeOf, csvMoney, PERIODS, periodOf, rangeOf, weekdayOf, type Earnings, type Payout, type Period } from './types';
 
 const monthOf = (day: string, locale: string) => new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'ar-SA-u-ca-gregory-nu-latn', { month: 'long', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 const PAYOUT_BADGE: Record<Payout['status'], BadgeType> = { scheduled: 'info', paid: 'success', on_hold: 'warning' };
-/** The owner-only check of the vendor finance routes answers FORBIDDEN (a member without the finance permission). */
-const stateOf = (e: unknown) => (e instanceof ApiError && e.code === 'FORBIDDEN' ? 'denied' : failedState(e));
 const band = 'flex flex-wrap items-center gap-s16 rounded-md border border-line bg-sand p-s20';
 
 function Periods({ period, onChange }: { period: Period; onChange: (p: Period) => void }) {
@@ -57,7 +55,7 @@ export function VendorEarnings() {
   const [data, setData] = useState<Earnings | 'loading' | 'error' | 'denied' | 'soon'>('loading');
   const load = () => {
     setData('loading');
-    panelFetch<Earnings>('vendor', `/api/vendor/earnings?${q}`).then(setData, (e) => setData(stateOf(e)));
+    panelFetch<Earnings>('vendor', `/api/vendor/earnings?${q}`).then(setData, (e) => setData(failedState(e)));
   };
   useEffect(load, [q]);
   const e = typeof data === 'object' ? data : null;
@@ -122,7 +120,7 @@ export function VendorPayouts() {
   const load = () => {
     setAll('loading');
     // shortcut: every payout is loaded and filtered here (one a week, ~52 a year; the API has no range on payouts), add `from`/`to` when it does.
-    loadAll<Payout>('vendor', '/api/vendor/earnings/payouts').then(setAll, (e) => setAll(stateOf(e)));
+    loadAll<Payout>('vendor', '/api/vendor/earnings/payouts').then(setAll, (e) => setAll(failedState(e)));
     panelFetch<Earnings>('vendor', `/api/vendor/earnings?${rangeQuery(range)}`).then((e) => setAccount(e.payoutAccount), () => setAccount(null));
   };
   // eslint-disable-next-line react-hooks/exhaustive-deps -- once

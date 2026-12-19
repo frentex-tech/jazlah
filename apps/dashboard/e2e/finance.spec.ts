@@ -42,7 +42,7 @@ test('balances: the month against the last, every store, and a store ledger', as
   await page.getByRole('button', { name: 'تصدير الأرصدة' }).click();
   expect((await download).suggestedFilename()).toMatch(/^jazla-balances-\d{4}-\d{2}-\d{2}\.csv$/);
 
-  await table.getByRole('row').filter({ hasText: 'مجازر الفلاح' }).getByRole('link').click();
+  await follow(page, table.getByRole('row').filter({ hasText: 'مجازر الفلاح' }).getByRole('link'), /\/admin\/finance\/vendors\//);
   await expect(page.getByRole('heading', { level: 1, name: 'رصيد مجازر الفلاح' })).toBeVisible();
   const ledger = page.getByRole('table', { name: 'حركات الرصيد' });
   await expect(ledger.getByRole('row').filter({ hasText: '#C-2031' })).toContainText('استرداد شكوى');
@@ -146,13 +146,18 @@ test("the store's numbers match the admin's view of the same store", async ({ pa
   await expect(balance).toContainText('ر.س');
   const storeBalance = await balance.innerText();
   await page.getByRole('group', { name: 'الفترة' }).getByRole('button', { name: 'آخر 7 أيام' }).click();
+  await expect(page.getByRole('table', { name: 'حركات الرصيد' }).getByRole('row').filter({ hasText: '#10478' })).toBeVisible(); // the 7 days' page
   const storeRows = await page.getByRole('table', { name: 'حركات الرصيد' }).getByRole('row').filter({ hasText: '#104' }).allInnerTexts();
 
   await page.goto('/admin/finance');
   const row = page.getByRole('table', { name: 'الأرصدة' }).getByRole('row').filter({ hasText: 'مجازر الفلاح' });
   await expect(row).toContainText(storeBalance);
-  await row.getByRole('link').click();
+  await follow(page, row.getByRole('link'), /\/admin\/finance\/vendors\//);
   await expect(page.getByRole('region', { name: 'الرصيد المستحق' })).toContainText(storeBalance);
   const ledger = page.getByRole('table', { name: 'حركات الرصيد' });
-  for (const r of storeRows) await expect(ledger.getByRole('row').filter({ hasText: r.split('\t')[0]!.trim() })).toContainText(r.split('\t').at(-1)!.trim());
+  expect(storeRows.length).toBeGreaterThan(0);
+  for (const r of storeRows) {
+    const cells = r.split(/[\t\n]+/).map((c) => c.trim()).filter(Boolean); // order, date, kind, sales, commission, net
+    await expect(ledger.getByRole('row').filter({ hasText: cells[0] })).toContainText(cells.at(-1)!);
+  }
 });

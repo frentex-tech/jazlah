@@ -1,5 +1,6 @@
 import { balance, clientSettings, earnings, entry, FIN_VENDOR_ID, financeSummary, payout, PAYOUT_ID, vendorProfile } from './fixtures';
 import { error, expect, signInAs, test } from './stub';
+import { follow } from '../e2e/helpers';
 
 // FIN-DSH-1 (#118) on the real build: GET /v1/admin/finance/{summary,balances,vendors/{id}/entries}, GET /v1/admin/payouts,
 // POST …/{id}/mark-paid, GET /v1/admin/reports/{sales,vat,cod}, GET /v1/vendor/{earnings,earnings/entries,payouts}.
@@ -32,7 +33,7 @@ test('balances read the summary of this month and the balances; a row opens the 
   await page.getByRole('group', { name: 'حالة الرصيد' }).getByRole('button', { name: 'جاهز للدفع' }).click();
   await expect.poll(() => api.callsTo('get', '/v1/admin/finance/balances').at(-1)?.query.toString()).toBe('status=ready');
 
-  await table.getByRole('row').filter({ hasText: 'مجازر الفلاح' }).getByRole('link').click();
+  await follow(page, table.getByRole('row').filter({ hasText: 'مجازر الفلاح' }).getByRole('link'), /\/admin\/finance\/vendors\//);
   const ledger = page.getByRole('table', { name: 'حركات الرصيد' });
   await expect(ledger.getByRole('row').filter({ hasText: '#JZ-261211-0042' })).toContainText('قيد التسوية');
   await expect(ledger.getByRole('row').filter({ hasText: '#C-2031' })).toContainText('استرداد شكوى');
@@ -114,6 +115,8 @@ test('vendor earnings read the range, the next payout and the entries; payouts r
 test('a store member without the finance permission sees the owner-only state', async ({ page, context, api }) => {
   await signInAs(context, ['vendor']);
   api.on('get', '/v1/vendor/earnings', 403, error('FORBIDDEN'));
+  api.on('get', '/v1/vendor/earnings/entries', 403, error('FORBIDDEN'));
   await page.goto('/vendor/earnings');
   await expect(page.getByText('الأرباح متاحة لمالك المتجر فقط')).toBeVisible();
+  expect(api.callsTo('post', '/v1/public/auth/logout')).toHaveLength(0); // still signed in
 });
