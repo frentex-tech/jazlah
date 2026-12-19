@@ -124,27 +124,30 @@ class _StoryCaptureScreenState extends ConsumerState<StoryCaptureScreen> {
                 ),
               ),
             ),
+            // Figma 352-33121: the close at the start side, the order at the end side.
             PositionedDirectional(
               top: pad.top + JSpace.s8,
-              start: JSpace.s16,
-              end: JSpace.s8,
+              start: JSpace.s8,
+              end: JSpace.s16,
               child: Row(
                 children: [
+                  IconButton(
+                    tooltip: l10n.storiesClose,
+                    onPressed: _busy ? null : () => context.pop(),
+                    icon: const Icon(JIcons.x, color: JColors.paper),
+                  ),
+                  const SizedBox(width: JSpace.s8),
                   Expanded(
                     child: Text(
                       [
                         if (order != null) l10n.storyOrderLabel(order.number),
                         if (order?.items.firstOrNull case final item?) item.name.of(lang),
                       ].join(' · '),
+                      textAlign: TextAlign.end,
                       style: JText.labelM.copyWith(color: JColors.paper),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                  ),
-                  IconButton(
-                    tooltip: l10n.storiesClose,
-                    onPressed: _busy ? null : () => context.pop(),
-                    icon: const Icon(JIcons.x, color: JColors.paper),
                   ),
                 ],
               ),
