@@ -77,10 +77,12 @@ async function handle(
       );
     }
     if (!match) return reply({ code: "NOT_FOUND" }, 404);
-    const coverage = match.startsWith("/v1/public/coverage/");
+    const publicRead =
+      match.startsWith("/v1/public/coverage/") ||
+      match === "/v1/public/settings/client";
     if (match === "/v1/customer/me" && method === "get" && !session?.tokens)
       return reply({ code: "UNAUTHORIZED" }, 401);
-    if (!coverage && !session) return expired();
+    if (!publicRead && !session) return expired();
     if (method !== "get" && req.headers.get("x-csrf-token") !== session?.csrf)
       return reply({ code: "CSRF_REJECTED" }, 403);
     const headers = new Headers();
@@ -184,7 +186,7 @@ async function handle(
         next.ttl,
       );
     }
-    if (!coverage && !session?.tokens) return expired();
+    if (!publicRead && !session?.tokens) return expired();
     const url = new URL(
       match.replace(
         "{id}",
@@ -202,9 +204,9 @@ async function handle(
       return send(new Request(url, { method: req.method, headers, body }));
     };
     let response = await call(
-      coverage ? undefined : session?.tokens?.accessToken,
+      publicRead ? undefined : session?.tokens?.accessToken,
     );
-    if (response.status === 401 && session?.tokens && !coverage) {
+    if (response.status === 401 && session?.tokens && !publicRead) {
       const error = await response.json().catch(() => null);
       if (error?.code !== "ACCESS_TOKEN_EXPIRED")
         return failure(response, error);
