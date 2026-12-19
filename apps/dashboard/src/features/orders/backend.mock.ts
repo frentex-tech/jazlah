@@ -93,7 +93,7 @@ function build(s: Seed): Stored {
       method: s.method, status: online ? (s.status === 'cancelled' ? 'refunded' : 'captured') : null, paymentId: online ? crypto.randomUUID() : null,
       walletHalalas: s.method === 'wallet' ? s.total : 0, walletRestoredHalalas: 0, cardLast4: ['mada', 'card'].includes(s.method) ? '4821' : null,
     },
-    refunds: s.status === 'cancelled' ? [{ id: crypto.randomUUID(), amountHalalas: s.total, destination: 'original', status: 'succeeded', reason: 'طلب العميل الإلغاء', createdAt: s.at }] : [],
+    refunds: s.status === 'cancelled' ? [{ id: crypto.randomUUID(), amountHalalas: s.total, destination: 'original', status: 'succeeded', reason: 'طلب العميل الإلغاء', createdAt: s.at, overdue: false }] : [],
     history: historyOf(s.status, s.at, s.method, pickup),
   };
 }
@@ -237,7 +237,7 @@ export const mockOrders: OrdersBackend = {
     const now = new Date().toISOString();
     const paid = o.payment.status === 'captured' ? o.totalHalalas - o.payment.walletHalalas : 0;
     const refund = (amountHalalas: number, destination: 'wallet' | 'original') =>
-      ({ id: crypto.randomUUID(), amountHalalas, destination, status: destination === 'wallet' ? 'succeeded' : 'pending', reason, createdAt: now }) as const;
+      ({ id: crypto.randomUUID(), amountHalalas, destination, status: destination === 'wallet' ? 'succeeded' : 'pending', reason, createdAt: now, overdue: false }) as const;
     if (o.payment.walletHalalas > 0) o.refunds.push(refund(o.payment.walletHalalas, 'wallet'));
     if (paid > 0) o.refunds.push(refund(paid, refundTo));
     if (o.payment.status) o.payment.status = o.refunds.length ? 'refunded' : 'cancelled';

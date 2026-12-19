@@ -1223,46 +1223,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/customer/orders/{id}/cancellation-quote": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * What cancelling my order gives back
-         * @description Customer app, cancel sheet: the amounts and whether the refund can go back to the card, before the customer confirms. CANCEL_NOT_ALLOWED once the store has started preparing. FEATURE_DISABLED while `features.cancellation` is off. Until CAN-API-1 lands: NOT_IMPLEMENTED.
-         */
-        get: operations["customerGetCancellationQuote"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/customer/orders/{id}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Cancel my order
-         * @description Customer app, order screen «إلغاء الطلب»: free before the store starts preparing (status `pending_payment`, `new` or `confirmed`), refunded (what was paid minus the cancellation fee, 0 by default; see GET …/cancellation-quote) to the card or the wallet; frees the day’s capacity. CANCEL_NOT_ALLOWED after that: show the customer-service hint. FEATURE_DISABLED while `features.cancellation` is off. Until CAN-API-1 lands: NOT_IMPLEMENTED.
-         */
-        post: operations["customerCancelOrder"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/vendor/orders": {
         parameters: {
             query?: never;
@@ -1437,26 +1397,6 @@ export interface paths {
          * @description Admin dashboard, order actions. Moves the order along its state machine: `to` must be one of the order’s `allowedTransitions`, else ORDER_TRANSITION_NOT_ALLOWED (`details.from`, `details.to`). The move and one history row are saved together and published as `order.status.changed` after commit. Rejecting a COD order under review is `{ to: "cancelled", note: <reason> }`. Admins alone can retry a failed delivery or return it. NOT_FOUND for an unknown order.
          */
         post: operations["adminTransitionOrder"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/orders/{id}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Cancel an order with a refund
-         * @description Admin dashboard, order «إلغاء واسترداد»: at any stage before delivery, with a full or partial refund to the card or the wallet; frees the day’s capacity before preparing. ORDER_TRANSITION_NOT_ALLOWED for an order already cancelled, delivered or collected; REFUND_EXCEEDS_PAID above what was paid. Audited. Until CAN-API-1 lands: NOT_IMPLEMENTED.
-         */
-        post: operations["adminCancelOrder"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3513,6 +3453,66 @@ export interface paths {
          * @description Ready or failed delivery only: atomically moves capacity, cancels the previous shipment, and creates its replacement. The order status is preserved. Provider work occurs after commit.
          */
         post: operations["adminRescheduleDelivery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/orders/{id}/cancellation-quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What cancelling my order gives back
+         * @description Customer app, cancel sheet: the amounts and whether the refund can go back to the card, before the customer confirms. CANCEL_NOT_ALLOWED once the store has started preparing. FEATURE_DISABLED while `features.cancellation` is off.
+         */
+        get: operations["customerGetCancellationQuote"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/orders/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel my order
+         * @description Customer app, order screen «إلغاء الطلب»: free before the store starts preparing (status `pending_payment`, `new` or `confirmed`). Refunds what was paid (see GET …/cancellation-quote): with `refundTo: card`, back to the card that paid as far as it can take it and the rest (a wallet part, or everything for cash on delivery) to the wallet; with `wallet`, all to the wallet at once. A card refund shows `pending` in `refunds` until the provider confirms it. Frees the day’s capacity. CANCEL_NOT_ALLOWED after that: show the customer-service hint. FEATURE_DISABLED while `features.cancellation` is off.
+         */
+        post: operations["customerCancelOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/orders/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel an order with a refund
+         * @description Admin dashboard, order «إلغاء واسترداد»: at any stage before delivery, with a full or partial refund (`refundHalalas`, left out: all that can still be refunded). `refundTo: card` sends it back to the card that paid as far as it can take it, the rest to the wallet; `wallet` credits the wallet at once. Frees the day’s capacity before preparing. ORDER_TRANSITION_NOT_ALLOWED for an order already cancelled, delivered, collected or returned; REFUND_EXCEEDS_PAID above what can still be refunded (`details.refundableHalalas`). Audited. FEATURE_DISABLED while `features.cancellation` is off.
+         */
+        post: operations["adminCancelOrder"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6154,6 +6154,11 @@ export interface components {
              * @example 2026-11-22T11:00:00.000Z
              */
             createdAt: string;
+            /**
+             * @description Admin dashboard: true for a card refund still `pending` more than 24 hours after it was made (the provider keeps refusing it); show it for follow-up.
+             * @example false
+             */
+            overdue: boolean;
         };
         OrderHistoryEntryResponseDto: {
             /**
@@ -6337,57 +6342,6 @@ export interface components {
             /** @description The courier the admin recorded for a delivery order; null until one is recorded, and for pickup. */
             courier: components["schemas"]["OrderCourierResponseDto"] | null;
         };
-        CancellationQuoteResponseDto: {
-            /**
-             * @description The items, after discounts, in halalas.
-             * @example 22500
-             */
-            itemsHalalas: number;
-            /**
-             * @description The delivery fee, in halalas; 0 for pickup.
-             * @example 1500
-             */
-            deliveryFeeHalalas: number;
-            /**
-             * @description The cancellation fee kept, in halalas (a setting; 0 before preparing by default).
-             * @example 0
-             */
-            cancellationFeeHalalas: number;
-            /**
-             * @description What comes back, in halalas: what was paid minus the fee. 0 for an unpaid order.
-             * @example 24000
-             */
-            refundHalalas: number;
-            /**
-             * @description Whether the refund can go back to the card that paid (`refundTo: card`); false for cash on delivery and wallet payments.
-             * @example true
-             */
-            originalAllowed: boolean;
-            /**
-             * @description The last 4 digits of that card; null when it cannot go back to a card.
-             * @example 4242
-             */
-            cardLast4: string | null;
-        };
-        CancelOrderDto: {
-            /**
-             * @description Why.
-             * @example changed_mind
-             * @enum {string}
-             */
-            reason: "changed_mind" | "change_address_or_time" | "better_price" | "preparation_delay" | "other";
-            /**
-             * @description More words, 1 to 500 characters; trimmed. Kept on the order.
-             * @example بغيت أغيّر الموعد
-             */
-            note?: string;
-            /**
-             * @description Where the money goes: `card` (back to the card that paid; only when the quote’s `originalAllowed` is true) or `wallet`.
-             * @example wallet
-             * @enum {string}
-             */
-            refundTo: "card" | "wallet";
-        };
         TransitionOrderDto: {
             /**
              * Format: date-time
@@ -6445,24 +6399,6 @@ export interface components {
              *     JZ-261122,2026-12-01 10:12,delivered,25000
              */
             content: string;
-        };
-        AdminCancelOrderDto: {
-            /**
-             * @description Why, 3 to 500 characters; trimmed. Kept on the order and in the audit log.
-             * @example العميل طلب الإلغاء بالهاتف
-             */
-            reason: string;
-            /**
-             * @description Where the money goes: `card` (back to the card that paid; otherwise the wallet) or `wallet`.
-             * @example wallet
-             * @enum {string}
-             */
-            refundTo: "card" | "wallet";
-            /**
-             * @description How much to refund, in halalas, 0 to what can still be refunded; left out: all of it. More: REFUND_EXCEEDS_PAID.
-             * @example 5000
-             */
-            refundHalalas?: number;
         };
         VendorCapacityDayResponseDto: {
             /**
@@ -10181,6 +10117,75 @@ export interface components {
              * @example 2026-12-06
              */
             date: string;
+        };
+        CancellationQuoteResponseDto: {
+            /**
+             * @description The items, after discounts, in halalas.
+             * @example 22500
+             */
+            itemsHalalas: number;
+            /**
+             * @description The delivery fee, in halalas; 0 for pickup.
+             * @example 1500
+             */
+            deliveryFeeHalalas: number;
+            /**
+             * @description The cancellation fee kept, in halalas (a setting; 0 before preparing by default).
+             * @example 0
+             */
+            cancellationFeeHalalas: number;
+            /**
+             * @description What comes back, in halalas: what was paid minus the fee. 0 for an unpaid order.
+             * @example 24000
+             */
+            refundHalalas: number;
+            /**
+             * @description Whether the refund can go back to the card that paid (`refundTo: card`); false for cash on delivery and wallet payments.
+             * @example true
+             */
+            originalAllowed: boolean;
+            /**
+             * @description The last 4 digits of that card; null when it cannot go back to a card.
+             * @example 4242
+             */
+            cardLast4: string | null;
+        };
+        CancelOrderDto: {
+            /**
+             * @description Why.
+             * @example changed_mind
+             * @enum {string}
+             */
+            reason: "changed_mind" | "change_address_or_time" | "better_price" | "preparation_delay" | "other";
+            /**
+             * @description More words, 1 to 500 characters; trimmed. Kept on the order.
+             * @example بغيت أغيّر الموعد
+             */
+            note?: string;
+            /**
+             * @description Where the money goes: `card` (back to the card that paid; only when the quote’s `originalAllowed` is true) or `wallet`.
+             * @example wallet
+             * @enum {string}
+             */
+            refundTo: "card" | "wallet";
+        };
+        AdminCancelOrderDto: {
+            /**
+             * @description Why, 3 to 500 characters; trimmed. Kept on the order and in the audit log.
+             * @example العميل طلب الإلغاء بالهاتف
+             */
+            reason: string;
+            /**
+             * @description Where the money goes: `card` (back to the card that paid; otherwise the wallet) or `wallet`.
+             * @example wallet
+             * @enum {string}
+             */
+            refundTo: "card" | "wallet";
+            /**
+             * @description How much to refund, in halalas, 0 to what can still be refunded; left out: all of it. More: REFUND_EXCEEDS_PAID.
+             * @example 5000
+             */
+            refundHalalas?: number;
         };
         StartPreparingOrderDto: {
             /**
@@ -15839,230 +15844,6 @@ export interface operations {
             };
         };
     };
-    customerGetCancellationQuote: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The quote. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CancellationQuoteResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: CANCEL_NOT_ALLOWED. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    customerCancelOrder: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description A UUID made once per attempt and sent again on a retry of it: the same key with the same body answers the first result and refunds once. A different body gives IDEMPOTENCY_KEY_REUSED. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`. */
-                "Idempotency-Key": string;
-            };
-            path: {
-                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CancelOrderDto"];
-            };
-        };
-        responses: {
-            /** @description The order after it. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrderResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: CANCEL_NOT_ALLOWED, TRANSACTION_CONFLICT. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: IDEMPOTENCY_KEY_REUSED. */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
     vendorListOrders: {
         parameters: {
             query?: {
@@ -16839,123 +16620,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    adminCancelOrder: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AdminCancelOrderDto"];
-            };
-        };
-        responses: {
-            /** @description The order after it. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrderResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_FOUND. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, TRANSACTION_CONFLICT. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: REFUND_EXCEEDS_PAID. */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -27675,6 +27339,320 @@ export interface operations {
             };
             /** @description Error. code: CONFLICT, DAY_FULL, DAY_NOT_AVAILABLE, TRANSACTION_CONFLICT. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerGetCancellationQuote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The quote. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CancellationQuoteResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: CANCEL_NOT_ALLOWED. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerCancelOrder: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID made once per attempt and sent again on a retry of it: the same key with the same body answers the first result and refunds once. A different body gives IDEMPOTENCY_KEY_REUSED. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelOrderDto"];
+            };
+        };
+        responses: {
+            /** @description The order after it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: CANCEL_NOT_ALLOWED, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: IDEMPOTENCY_KEY_REUSED. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminCancelOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminCancelOrderDto"];
+            };
+        };
+        responses: {
+            /** @description The order after it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: REFUND_EXCEEDS_PAID. */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

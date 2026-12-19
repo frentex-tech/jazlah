@@ -803,5 +803,30 @@ describe('PlaceOrderUseCase', () => {
         expect.objectContaining({ pointsDiscount: Money.of(500) }),
       ]);
     });
+
+    it('checks the COD cap against the cash left after the wallet part', async () => {
+      const capped = {
+        enabled: true,
+        autoConfirm: false,
+        maxOrder: Money.of(196_000),
+      };
+      const over = build({ cod: capped, walletBalance: Money.of(1_000) });
+      expect(
+        await code(
+          over.useCase.execute(USER, KEY, {
+            ...BODY,
+            walletAmountHalalas: 499,
+          }),
+        ),
+      ).toMatchObject({ code: ErrorCode.PAYMENT_METHOD_NOT_AVAILABLE });
+      expect(over.taken).toEqual([]);
+
+      const { useCase, taken } = build({
+        cod: capped,
+        walletBalance: Money.of(1_000),
+      });
+      await useCase.execute(USER, KEY, { ...BODY, walletAmountHalalas: 500 });
+      expect(taken).toEqual([{ amount: 500, key: KEY }]);
+    });
   });
 });

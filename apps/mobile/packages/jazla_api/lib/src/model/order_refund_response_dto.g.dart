@@ -18,6 +18,7 @@ OrderRefundResponseDto _$OrderRefundResponseDtoFromJson(
       'status',
       'reason',
       'createdAt',
+      'overdue',
     ],
   );
   final val = OrderRefundResponseDto(
@@ -42,6 +43,7 @@ OrderRefundResponseDto _$OrderRefundResponseDtoFromJson(
     ),
     reason: $checkedConvert('reason', (v) => v as String),
     createdAt: $checkedConvert('createdAt', (v) => DateTime.parse(v as String)),
+    overdue: $checkedConvert('overdue', (v) => v as bool),
   );
   return val;
 });
@@ -56,6 +58,7 @@ Map<String, dynamic> _$OrderRefundResponseDtoToJson(
   'status': _$OrderRefundResponseDtoStatusEnumEnumMap[instance.status]!,
   'reason': instance.reason,
   'createdAt': instance.createdAt.toIso8601String(),
+  'overdue': instance.overdue,
 };
 
 const _$OrderRefundResponseDtoDestinationEnumEnumMap = {

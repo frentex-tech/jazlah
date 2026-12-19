@@ -248,9 +248,16 @@ export class PlaceOrderUseCase {
             cart.subtotal.subtract(cart.discount),
           )
         : Money.zero();
-    // The COD cap is on the cash collected at the door: the total after the points.
+    // The COD cap is on the cash collected at the door: the total after the points and
+    // the wallet part (a part as large as that is refused later, lessThanTotal).
+    const afterPoints = checkoutCart.total.subtract(pointsDiscount);
     const autoConfirm = await this.assertPaymentAllowed(
-      { ...checkoutCart, total: checkoutCart.total.subtract(pointsDiscount) },
+      {
+        ...checkoutCart,
+        total: walletPart.isGreaterThan(afterPoints)
+          ? Money.zero()
+          : afterPoints.subtract(walletPart),
+      },
       request,
     );
     const [store, commission] = await Promise.all([

@@ -1,0 +1,110 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { AppError } from '@common/errors/app-error';
+import { ErrorCode } from '@common/errors/error-code.enum';
+import { AuditLogWriter } from '@infra/audit/audit-log-writer';
+import { IdempotencyRunner } from '@infra/database/idempotency-runner';
+import { TransactionRunner } from '@infra/database/transaction-runner';
+import { LockOrderUseCase } from '@modules/orders';
+import { RecordWalletMovementUseCase } from '@modules/wallet';
+import { REFUND_AUDIT } from '../domain/refund-audit-actions.constants';
+import type { RefundOrderRequest } from '../domain/refund-order-request.type';
+import type { RefundOrderResult } from '../domain/refund-order-result.type';
+import { REFUND_WALLET_REFERENCE } from '../domain/refund-wallet-reference.constants';
+import {
+  REFUND_REPOSITORY,
+  type RefundRepository,
+} from '../domain/ports/refund.repository.port';
+import { ReadRefundableUseCase } from './read-refundable.use-case';
+
+/**
+ * Refunds part or all of an order to one destination, once per `idempotencyKey` (a
+ * repeat answers the first result). Under the order's lock: REFUND_EXCEEDS_PAID
+ * (`details.refundableHalalas`) above what can still be refunded there. To the wallet:
+ * credited now, in this transaction (`succeeded`). To the card: recorded `pending`, sent
+ * by the card-refunds job (`SendCardRefundsUseCase`). Audited when an admin makes it.
+ */
+@Injectable()
+export class RefundOrderUseCase {
+  constructor(
+    @Inject(TransactionRunner)
+    private readonly transactions: Pick<TransactionRunner, 'run'>,
+    @Inject(IdempotencyRunner)
+    private readonly idempotency: Pick<IdempotencyRunner, 'runOnce'>,
+    @Inject(LockOrderUseCase)
+    private readonly lockOrder: Pick<LockOrderUseCase, 'execute'>,
+    @Inject(ReadRefundableUseCase)
+    private readonly readRefundable: Pick<ReadRefundableUseCase, 'execute'>,
+    @Inject(REFUND_REPOSITORY)
+    private readonly refunds: Pick<RefundRepository, 'create'>,
+    @Inject(RecordWalletMovementUseCase)
+    private readonly wallet: Pick<RecordWalletMovementUseCase, 'execute'>,
+    @Inject(AuditLogWriter)
+    private readonly audit: Pick<AuditLogWriter, 'write'>,
+  ) {}
+
+  execute(request: RefundOrderRequest): Promise<RefundOrderResult> {
+    if (request.amount.halalas <= 0) {
+      throw new RangeError('A refund moves money');
+    }
+    return this.transactions.run(() =>
+      this.idempotency.runOnce('order-refund', request.idempotencyKey, () =>
+        this.refund(request),
+      ),
+    );
+  }
+
+  private async refund(
+    request: RefundOrderRequest,
+  ): Promise<RefundOrderResult> {
+    const { amount, actorId, reason } = request;
+    const order = await this.lockOrder.execute(request.orderId);
+    const refundable = await this.readRefundable.execute(order);
+    const toCard = request.destination === 'card';
+    const limit = toCard ? refundable.card : refundable.total;
+    if (amount.isGreaterThan(limit)) {
+      throw new AppError(ErrorCode.REFUND_EXCEEDS_PAID, {
+        details: { refundableHalalas: limit.halalas },
+      });
+    }
+    const refund = await this.refunds.create({
+      orderId: order.id,
+      userId: order.userId,
+      amount,
+      destination: toCard ? 'original' : 'wallet',
+      status: toCard ? 'pending' : 'succeeded',
+      paymentId: toCard ? refundable.cardPaymentId : null,
+      reason,
+      actorId,
+    });
+    if (!toCard) {
+      await this.wallet.execute({
+        userId: order.userId,
+        kind: 'order_refund',
+        amount,
+        referenceType: REFUND_WALLET_REFERENCE,
+        referenceId: refund.id,
+        orderId: order.id,
+        actorId,
+        note: reason,
+      });
+    }
+    if (actorId !== null) {
+      await this.audit.write({
+        actorId,
+        ...REFUND_AUDIT.refundCreated,
+        entityId: order.id,
+        metadata: {
+          refundId: refund.id,
+          amountHalalas: amount.halalas,
+          destination: refund.destination,
+        },
+      });
+    }
+    return {
+      refundId: refund.id,
+      status: refund.status,
+      amountHalalas: amount.halalas,
+      destination: refund.destination,
+    };
+  }
+}

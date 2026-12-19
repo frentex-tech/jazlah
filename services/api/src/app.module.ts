@@ -30,6 +30,7 @@ import { CheckoutModule } from '@modules/checkout';
 import { DashboardModule } from '@modules/dashboard';
 import { StoriesModule } from '@modules/stories';
 import { DeliveryModule } from '@modules/delivery';
+import { RefundsModule } from '@modules/refunds';
 import { OrderOperationsModule } from '@modules/orders';
 import { FreshnessModule } from '@modules/freshness';
 import { CharityModule } from '@modules/charity';
@@ -68,6 +69,7 @@ import { StaffModule } from '@modules/staff';
     DashboardModule,
     StoriesModule,
     DeliveryModule,
+    RefundsModule,
     OrderOperationsModule,
     FreshnessModule,
     NotificationsModule,

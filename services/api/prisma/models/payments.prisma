@@ -59,6 +59,7 @@ model Payment {
   events                PaymentEvent[]
   refund                Refund?
   ledgerEntries         PaymentLedgerEntry[]
+  orderRefunds          OrderRefund[]
 
   @@unique([provider, providerRef], map: "payments_provider_provider_ref_key")
   @@index([orderId, createdAt(sort: Desc), id(sort: Desc)], map: "payments_order_id_created_at_id_idx")

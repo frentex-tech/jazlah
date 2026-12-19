@@ -10,4 +10,9 @@ export type OrderTransitionRule = Readonly<{
   fulfilment?: FulfilmentMethod;
   /** Whether this transition gives the order's capacity reservation back. */
   releaseCapacity?: boolean;
+  /**
+   * Only through cancelling with a refund (`CancelOrderUseCase`): never offered in
+   * `allowedTransitions` nor accepted by a plain transition, which would move no money.
+   */
+  refunding?: boolean;
 }>;

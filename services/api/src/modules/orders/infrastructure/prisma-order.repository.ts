@@ -264,7 +264,9 @@ export class PrismaOrderRepository
           userId: order.userId,
           orderId: order.id,
           kind:
-            change.from === 'pending_payment' && change.to === 'cancelled'
+            change.from === 'pending_payment' &&
+            change.to === 'cancelled' &&
+            change.actorType === 'system'
               ? 'payment_expired'
               : change.to,
         },
