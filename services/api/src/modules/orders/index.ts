@@ -53,3 +53,8 @@ export {
 export type { OrderCourier } from './domain/order-courier.type';
 export type { OrderTransitionEffect } from './domain/ports/order-transition-effect.port';
 export { OrderOperationsModule } from './order-operations.module';
+export { TakeOrderWalletPartUseCase } from './application/take-order-wallet-part.use-case';
+export { assertWalletPartFits } from './domain/assert-wallet-part-fits';
+export { walletHeldOf } from './domain/wallet-held-of';
+export { ORDER_WALLET } from './domain/ports/order-wallet.port';
+export type { OrderWallet } from './domain/ports/order-wallet.port';

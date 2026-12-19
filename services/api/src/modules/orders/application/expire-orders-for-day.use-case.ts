@@ -7,6 +7,7 @@ import {
   ORDER_REPOSITORY,
   type OrderRepository,
 } from '../domain/ports/order.repository.port';
+import { RestoreOrderWalletPartUseCase } from './restore-order-wallet-part.use-case';
 import { TransitionOrderUseCase } from './transition-order.use-case';
 
 @Injectable()
@@ -22,6 +23,7 @@ export class ExpireOrdersForDayUseCase {
     @Inject(CLOCK) private readonly clock: Clock,
     private readonly transactions: TransactionRunner,
     private readonly transition: TransitionOrderUseCase,
+    private readonly restoreWallet: RestoreOrderWalletPartUseCase,
   ) {}
 
   execute(vendorId: string, date: CalendarDate): Promise<void> {
@@ -42,6 +44,7 @@ export class ExpireOrdersForDayUseCase {
         }
       }
       for (const id of orderIds) {
+        await this.restoreWallet.execute(id);
         await this.transition.execute(id, 'cancelled', {
           type: 'system',
           id: null,

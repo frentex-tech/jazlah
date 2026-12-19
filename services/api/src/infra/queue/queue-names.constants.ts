@@ -7,6 +7,8 @@
 export const QUEUE_NAMES = {
   /** Removes uploads not confirmed in time (media module). */
   mediaCleanup: 'media-cleanup',
+  /** Gives back the wallet part of unpaid orders past their payment window (orders module). */
+  walletHoldRelease: 'wallet-hold-release',
   notifications: 'notifications',
   notificationRetention: 'notification-retention',
   notificationMaintenance: 'notification-maintenance',

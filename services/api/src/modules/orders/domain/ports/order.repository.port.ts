@@ -1,3 +1,4 @@
+import type { Money } from '@common/money/money';
 import type { Page } from '@common/pagination/page.type';
 import type { PageRequest } from '@common/pagination/page-request.type';
 import type { Order } from '../order.type';
@@ -38,6 +39,16 @@ export interface OrderRepository {
 
   /** Locks the order row for a transition; a vendor's lookup is scoped to its own store. */
   lockForWrite(id: string, vendorId?: string): Promise<Order | null>;
+
+  /** Sets what the wallet paid and what came back. Call after `lockForWrite`, in its transaction. */
+  setWalletParts(
+    id: string,
+    wallet: Money,
+    walletRestored: Money,
+  ): Promise<Order>;
+
+  /** Up to `limit` unpaid orders past their `expiresAt` at `now` still holding a wallet part, oldest first. */
+  overdueHoldingWallet(now: Date, limit: number): Promise<string[]>;
 
   lockExpiredForDay(
     vendorId: string,

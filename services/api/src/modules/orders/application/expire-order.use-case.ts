@@ -7,9 +7,10 @@ import {
   ORDER_REPOSITORY,
   type OrderRepository,
 } from '../domain/ports/order.repository.port';
+import { RestoreOrderWalletPartUseCase } from './restore-order-wallet-part.use-case';
 import { TransitionOrderUseCase } from './transition-order.use-case';
 
-/** Expires an order under its lock, then the payment lock, before capacity is released. */
+/** Expires an order under its lock, then the payment lock, gives back its wallet part, before capacity is released. */
 @Injectable()
 export class ExpireOrderUseCase {
   constructor(
@@ -25,6 +26,11 @@ export class ExpireOrderUseCase {
     private readonly transactions: Pick<TransactionRunner, 'run'>,
     @Inject(TransitionOrderUseCase)
     private readonly transition: Pick<TransitionOrderUseCase, 'execute'>,
+    @Inject(RestoreOrderWalletPartUseCase)
+    private readonly restoreWallet: Pick<
+      RestoreOrderWalletPartUseCase,
+      'execute'
+    >,
   ) {}
 
   execute(id: string, vendorId?: string): Promise<Order | null> {
@@ -43,6 +49,7 @@ export class ExpireOrderUseCase {
         if (locked?.status === 'initiated')
           await this.payments.move(locked, 'cancelled');
       }
+      await this.restoreWallet.execute(order.id);
       return this.transition.execute(order.id, 'cancelled', {
         type: 'system',
         id: null,

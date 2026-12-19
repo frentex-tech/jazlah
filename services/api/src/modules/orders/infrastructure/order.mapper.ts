@@ -53,6 +53,8 @@ export const OrderMapper = {
       deliveryFee: Money.of(row.deliveryFeeHalalas),
       vat: Money.of(Number(row.vatHalalas)),
       total: Money.of(Number(row.totalHalalas)),
+      wallet: Money.of(row.walletHalalas),
+      walletRestored: Money.of(row.walletRestoredHalalas),
       carcasses: row.carcasses,
       notes: row.notes,
       items: [...row.items]

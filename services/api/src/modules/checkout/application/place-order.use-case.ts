@@ -15,8 +15,11 @@ import {
   CreateOrderUseCase,
   ExpireOrdersForDayUseCase,
   FindCustomerOrderUseCase,
+  TakeOrderWalletPartUseCase,
   TransitionOrderUseCase,
+  assertWalletPartFits,
   orderTypeOf,
+  walletHeldOf,
   type NewOrder,
   type Order,
   type OrderAddressSnapshot,
@@ -37,6 +40,10 @@ import {
   type CheckoutCoupons,
 } from '../domain/ports/checkout-coupons.port';
 import {
+  CHECKOUT_WALLET,
+  type CheckoutWallet,
+} from '../domain/ports/checkout-wallet.port';
+import {
   CHECKOUT_POINTS,
   type CheckoutPoints,
 } from '../domain/ports/checkout-points.port';
@@ -50,8 +57,8 @@ import { toCheckoutCart } from './to-checkout-cart';
 import { toOrderLine } from './to-order-line';
 
 /**
- * Turns the customer's cart into an order (POST /v1/customer/orders, ORD-API-1), cash
- * on delivery only, in one transaction keyed by `Idempotency-Key`:
+ * Turns the customer's cart into an order (POST /v1/customer/orders, ORD-API-1),
+ * in one transaction keyed by `Idempotency-Key`:
  *
  * - **The key.** Kept per customer with a hash of the request body
  *   (`IdempotencyRunner.runOnce`). The same key and body answer the first order again,
@@ -74,9 +81,13 @@ import { toOrderLine } from './to-order-line';
  *   engine, as the days route does (DAY_NOT_AVAILABLE, DAY_FULL), and its capacity
  *   taken by `CapacityService.reserve` (an atomic conditional update: of two orders for
  *   the last place, one wins).
- * - **Payment.** Only cash on delivery, and only when the cart may use it
- *   (`paymentMethodsFor`): another method is PAYMENT_METHOD_NOT_AVAILABLE
- *   (`details.method`), a wallet part is WALLET_INSUFFICIENT (the balance is 0).
+ * - **Payment.** Cash on delivery when the cart may use it (`paymentMethodsFor`), an
+ *   online method when a provider is active, or `wallet` while the wallet is on;
+ *   otherwise PAYMENT_METHOD_NOT_AVAILABLE (`details.method`). The wallet pays the
+ *   whole total (`wallet`, the order confirmed at once) or a part beside another method
+ *   (`walletAmountHalalas`, less than the total: VALIDATION_FAILED `lessThanTotal`),
+ *   taken in this transaction (`TakeOrderWalletPartUseCase`: WALLET_INSUFFICIENT beyond
+ *   the balance, with balance 0 while the wallet is off); the online payment is the rest.
  * - **The coupon** (CRT-API-3), checked when the cart was priced under its lock: one
  *   that stopped applying is its refusal (COUPON_*), after the minimum order. Its
  *   discount enters the order, and the order's use is recorded under the coupon's row
@@ -138,6 +149,9 @@ export class PlaceOrderUseCase {
     private readonly providers: Pick<PaymentProviderService, 'activeProvider'>,
     @Inject(PAYMENT_REPOSITORY)
     private readonly payments: Pick<PaymentRepository, 'create'>,
+    @Inject(TakeOrderWalletPartUseCase)
+    private readonly takeWallet: Pick<TakeOrderWalletPartUseCase, 'execute'>,
+    @Inject(CHECKOUT_WALLET) private readonly wallet: CheckoutWallet,
   ) {}
 
   async execute(
@@ -199,7 +213,24 @@ export class PlaceOrderUseCase {
     );
     const { paymentMethod } = request;
     const provider = this.providers.activeProvider;
-    if (
+    const walletPart = Money.of(request.walletAmountHalalas ?? 0);
+    if (paymentMethod === 'wallet') {
+      if ((await this.wallet.balanceOf(userId)) === null) {
+        throw new AppError(ErrorCode.PAYMENT_METHOD_NOT_AVAILABLE, {
+          details: { method: paymentMethod },
+        });
+      }
+      if (walletPart.halalas > 0) {
+        throw new AppError(ErrorCode.VALIDATION_FAILED, {
+          details: [
+            {
+              field: 'walletAmountHalalas',
+              constraints: ['walletMethodTakesWholeTotal'],
+            },
+          ],
+        });
+      }
+    } else if (
       paymentMethod !== 'cod' &&
       (provider === undefined ||
         (paymentMethod !== 'mada' && paymentMethod !== 'card'))
@@ -285,7 +316,22 @@ export class PlaceOrderUseCase {
     if (pointsToRedeem > 0) {
       await this.points.redeem(userId, order.id, pointsToRedeem);
     }
-    if (paymentMethod !== 'cod' && provider !== undefined) {
+    let placed = order;
+    if (paymentMethod === 'wallet') {
+      placed = await this.takeWallet.execute(
+        order,
+        order.total,
+        idempotencyKey,
+      );
+    } else if (walletPart.halalas > 0) {
+      assertWalletPartFits(walletPart, order.total);
+      placed = await this.takeWallet.execute(order, walletPart, idempotencyKey);
+    }
+    if (
+      paymentMethod !== 'cod' &&
+      paymentMethod !== 'wallet' &&
+      provider !== undefined
+    ) {
       await this.payments.create(
         {
           orderId: order.id,
@@ -294,13 +340,14 @@ export class PlaceOrderUseCase {
             ? { webLocale: request.locale ?? 'ar' }
             : {}),
           method: paymentMethod,
-          amount: order.total,
+          amount: placed.total.subtract(walletHeldOf(placed)),
           createdAt: order.createdAt,
         },
         idempotencyKey,
       );
     }
-    if (autoConfirm) {
+    // Paid in full from the wallet: nothing left to wait for.
+    if (autoConfirm || paymentMethod === 'wallet') {
       await this.transitionOrder.execute(order.id, 'confirmed', {
         type: 'system',
         id: null,
@@ -346,11 +393,6 @@ export class PlaceOrderUseCase {
     cart: CheckoutCart,
     request: PlaceOrderRequest,
   ): Promise<boolean> {
-    if ((request.walletAmountHalalas ?? 0) > 0) {
-      throw new AppError(ErrorCode.WALLET_INSUFFICIENT, {
-        details: { balanceHalalas: 0 },
-      });
-    }
     if (request.paymentMethod !== 'cod') return false;
     const codRules = await this.settings.cod();
     const offered = paymentMethodsFor(cart, codRules);

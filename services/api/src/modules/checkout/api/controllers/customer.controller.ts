@@ -95,7 +95,7 @@ export class CustomerCheckoutController {
     operationId: 'customerListPaymentMethods',
     summary: 'How I can pay',
     description:
-      'Lists available methods for the cart, or for an unpaid order when orderId is supplied. Mada and card require a configured provider. Wallet balance is 0. NOT_FOUND for an unknown order and ORDER_NOT_PAYABLE for a closed order.',
+      'Lists available methods for the cart, or for an unpaid order when orderId is supplied. Mada and card require a configured provider. While the wallet is on: its balance, and for the cart `wallet` (unavailable with INSUFFICIENT_BALANCE below the total); off: a balance of 0 and no `wallet`. NOT_FOUND for an unknown order and ORDER_NOT_PAYABLE for a closed order.',
   })
   @ApiOkResponse({
     type: PaymentMethodListResponseDto,
@@ -187,7 +187,7 @@ export class CustomerCheckoutController {
     operationId: 'customerPlaceOrder',
     summary: 'Place my order',
     description:
-      'Checks the cart and reserves the day. Cash on delivery follows the configured confirmation rule. Mada and card create a pending order and return a hosted payment action when available. Unpaid orders expire after 15 minutes. Coupon discounts are included in the order total.',
+      'Checks the cart and reserves the day. Cash on delivery follows the configured confirmation rule. Mada and card create a pending order and return a hosted payment action when available. Unpaid orders expire after 15 minutes, and a wallet part comes back when the online part fails or the order expires. `wallet` pays the whole total and confirms the order at once; `walletAmountHalalas` pays part beside another method. While the wallet is off, a wallet part is WALLET_INSUFFICIENT (balance 0) and `wallet` is PAYMENT_METHOD_NOT_AVAILABLE. Coupon discounts are included in the order total.',
   })
   @ApiHeader({
     name: 'Idempotency-Key',

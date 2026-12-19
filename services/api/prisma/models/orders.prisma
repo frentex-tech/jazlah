@@ -91,6 +91,10 @@ model Order {
   deliveryFeeHalalas    Int                  @map("delivery_fee_halalas")
   vatHalalas            BigInt               @map("vat_halalas")
   totalHalalas          BigInt               @map("total_halalas")
+  /// Taken from the customer's wallet for this order, over every payment attempt (`wallet_transactions` holds each move); 0 for none.
+  walletHalalas         Int                  @default(0) @map("wallet_halalas")
+  /// The part of `wallet_halalas` given back because the online part failed or the unpaid order expired; 0 for none.
+  walletRestoredHalalas Int                  @default(0) @map("wallet_restored_halalas")
   /// The vendor's commission when the order was placed, in basis points (1250 = 12.5%).
   commissionBasisPoints Int                  @map("commission_basis_points")
   /// Whole carcasses the order holds, as booked against the day's capacity (0 until products have an order type).

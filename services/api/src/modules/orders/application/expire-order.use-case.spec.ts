@@ -1,10 +1,12 @@
 import { Money } from '@common/money/money';
 import { FixedClock } from '@common/time/fixed-clock.fake';
 import type { PaymentAttempt } from '@modules/payments';
+import { InMemoryOrderWallet } from '../domain/fakes/in-memory-order-wallet.fake';
 import { InMemoryOrderRepository } from '../domain/fakes/in-memory-order.repository.fake';
 import { placeTestOrder } from '../domain/fakes/place-test-order.fake';
 import type { OrderStatus } from '../domain/order-status.type';
 import { ExpireOrderUseCase } from './expire-order.use-case';
+import { RestoreOrderWalletPartUseCase } from './restore-order-wallet-part.use-case';
 
 const PLACED = new Date('2026-12-01T08:00:00Z');
 const DEADLINE = new Date('2026-12-01T08:15:00Z');
@@ -17,7 +19,9 @@ async function setUp(status: OrderStatus, now: Date) {
     paymentMethod: 'card',
     at: PLACED,
   });
-  orders.saved[0] = { ...order, expiresAt: DEADLINE };
+  orders.saved[0] = { ...order, expiresAt: DEADLINE, wallet: Money.of(500) };
+  const wallet = new InMemoryOrderWallet();
+  const transactions = { run: <T>(work: () => Promise<T>) => work() };
   let payment: PaymentAttempt = {
     id: '7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b',
     orderId: order.id,
@@ -42,7 +46,7 @@ async function setUp(status: OrderStatus, now: Date) {
       },
     },
     new FixedClock(now),
-    { run: <T>(work: () => Promise<T>) => work() },
+    transactions,
     {
       execute: (id, to, actor) => {
         transitions.push({ id, to, actor: actor.type });
@@ -57,8 +61,16 @@ async function setUp(status: OrderStatus, now: Date) {
         });
       },
     },
+    new RestoreOrderWalletPartUseCase(orders, wallet, transactions),
   );
-  return { useCase, order, transitions, payment: () => payment };
+  return {
+    useCase,
+    order,
+    orders,
+    wallet,
+    transitions,
+    payment: () => payment,
+  };
 }
 
 describe('ExpireOrderUseCase', () => {
@@ -76,8 +88,21 @@ describe('ExpireOrderUseCase', () => {
     expect(payment().status).toBe('cancelled');
   });
 
+  it('gives back the wallet part of an expired order once', async () => {
+    const { useCase, order, orders, wallet } = await setUp(
+      'pending_payment',
+      new Date('2026-12-01T08:15:00.001Z'),
+    );
+
+    await useCase.execute(order.id);
+    await useCase.execute(order.id);
+
+    expect(wallet.moves.map((move) => move.amount.halalas)).toEqual([500]);
+    expect(orders.saved[0]?.walletRestored.halalas).toBe(500);
+  });
+
   it('leaves an unpaid order alone at its deadline', async () => {
-    const { useCase, order, transitions, payment } = await setUp(
+    const { useCase, order, transitions, payment, wallet } = await setUp(
       'pending_payment',
       DEADLINE,
     );
@@ -86,6 +111,7 @@ describe('ExpireOrderUseCase', () => {
     });
     expect(transitions).toEqual([]);
     expect(payment().status).toBe('initiated');
+    expect(wallet.moves).toEqual([]);
   });
 
   it('leaves an order that is no longer waiting for payment alone', async () => {

@@ -6,8 +6,8 @@ import type { PaymentMethodOption } from './payment-method-option.type';
  * The methods a cart can be paid with, in display order (FR-PAY-01, cash on delivery
  * first: DECISIONS.md "Sprint 3 order"). Cash on delivery is listed when it is on, the
  * total is within its cap (none: no cap) and every kind of order of the cart allows
- * it; otherwise it is left out. Online methods and the wallet come after November 30
- * and are not listed yet.
+ * it; otherwise it is left out. The online methods and the wallet are added by
+ * `ListPaymentMethodsUseCase`.
  */
 export function paymentMethodsFor(
   cart: CheckoutCart,

@@ -5,7 +5,7 @@ import { FakeCheckoutCartSource } from '../domain/fakes/fake-checkout-cart-sourc
 import { FakeCheckoutSettings } from '../domain/fakes/fake-checkout-settings.fake';
 import { ListPaymentMethodsUseCase } from './list-payment-methods.use-case';
 
-function setUp() {
+function setUp(balance: Money | null = null) {
   const carts = new FakeCheckoutCartSource();
   const settings = new FakeCheckoutSettings();
   carts.cart = {
@@ -23,6 +23,7 @@ function setUp() {
       { activeProvider: undefined },
       { execute: () => Promise.reject(new AppError(ErrorCode.NOT_FOUND)) },
       { execute: () => Promise.resolve(null) },
+      { balanceOf: () => Promise.resolve(balance) },
     ),
   };
 }
@@ -30,7 +31,22 @@ function setUp() {
 const COD = [{ method: 'cod', isAvailable: true, reason: null }];
 
 describe('ListPaymentMethodsUseCase', () => {
-  it('lists cash on delivery with the total and a wallet balance of 0', async () => {
+  it('lists the wallet with its balance while it is on, unavailable below the total', async () => {
+    const short = await setUp(Money.of(19_999)).useCase.execute('user-1');
+    const enough = await setUp(Money.of(20_000)).useCase.execute('user-1');
+
+    expect(short.items).toEqual([
+      ...COD,
+      { method: 'wallet', isAvailable: false, reason: 'INSUFFICIENT_BALANCE' },
+    ]);
+    expect(short.walletBalance.halalas).toBe(19_999);
+    expect(enough.items).toEqual([
+      ...COD,
+      { method: 'wallet', isAvailable: true, reason: null },
+    ]);
+  });
+
+  it('lists cash on delivery with the total and a wallet balance of 0 while the wallet is off', async () => {
     const { useCase } = setUp();
 
     const list = await useCase.execute('user-1');
