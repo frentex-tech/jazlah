@@ -298,6 +298,26 @@ test('an admin cancels a paid order and refunds it to the wallet', async ({ page
   await expect(page.locator('[aria-current=step]')).toContainText('ملغي');
 });
 
+test('an admin cancels with a partial refund to the card; an amount above what was paid is refused', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  const o = await place(context);
+  await page.goto(`/admin/orders/${o.id}`);
+  await page.getByRole('button', { name: 'إلغاء واسترجاع' }).first().click();
+  const dialog = page.getByRole('dialog', { name: `إلغاء الطلب ${o.number}؟` });
+  await dialog.getByLabel('سبب الإلغاء').fill('ab');
+  await dialog.getByRole('button', { name: 'تأكيد الإلغاء' }).click();
+  await expect(dialog.getByText('السبب قصير، اكتب 3 أحرف على الأقل')).toBeVisible();
+  await dialog.getByLabel('سبب الإلغاء').fill('نفاد جزء من الطلب');
+  await dialog.getByLabel('المبلغ المسترد (ر.س)').fill('500');
+  await dialog.getByRole('button', { name: 'تأكيد الإلغاء' }).click();
+  await expect(dialog.getByText('اكتب مبلغًا من 0 إلى 193.00 ر.س')).toBeVisible();
+  await dialog.getByLabel('المبلغ المسترد (ر.س)').fill('40.50');
+  await expect(dialog.getByText('سيُسترجع مبلغ 40.50 ر.س إلى بطاقة مدى ••4821 خلال 3 إلى 5 أيام عمل.')).toBeVisible();
+  await dialog.getByRole('button', { name: 'تأكيد الإلغاء' }).click();
+  await toast(page, `أُلغي الطلب ${o.number}`);
+  await expect(page.getByText('40.50 ر.س · قيد التنفيذ')).toBeVisible();
+});
+
 test('an admin reschedules to an available day only', async ({ page, context }) => {
   await signInAs(context, ['admin']);
   const o = await place(context);

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { METHODS, STATUSES } from './types';
+import { METHODS, STATUSES, type CancelBody } from './types';
 
 // The bodies and queries our order routes accept, checked before the call (the API checks them again).
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -26,5 +26,5 @@ export const FreshnessSchema = z.object({
 });
 export const StartPreparingSchema = z.object({ slaughteredAt: z.iso.datetime({ offset: true }).optional() });
 export const TransitionSchema = StartPreparingSchema.extend({ to: z.enum(STATUSES), note: z.string().trim().max(500).optional() });
-export const CancelSchema = z.object({ reason: z.string().trim().min(1).max(500), refundTo: z.enum(['wallet', 'original']) });
+export const CancelSchema = z.object({ reason: z.string().trim().min(3).max(500), refundTo: z.enum(['card', 'wallet']), refundHalalas: z.number().int().min(0).max(100_000_000).optional() }) satisfies z.ZodType<CancelBody, unknown>;
 export const RescheduleSchema = z.object({ date: day });
