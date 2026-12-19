@@ -32,8 +32,8 @@ import { CreateRoleDto } from '../dto/create-role.dto';
 import { CreateStaffDto } from '../dto/create-staff.dto';
 import { IdParamDto } from '@common/dto/id-param.dto';
 import { ListAuditLogQueryDto } from '../dto/list-audit-log-query.dto';
-import { PageQueryDto } from '@common/dto/page-query.dto';
 import { RolePageResponseDto } from '../dto/role-page-response.dto';
+import { StaffPageQueryDto } from '../dto/staff-page-query.dto';
 import { RoleResponseDto } from '../dto/role-response.dto';
 import { StaffPageResponseDto } from '../dto/staff-page-response.dto';
 import { StaffResponseDto } from '../dto/staff-response.dto';
@@ -74,7 +74,7 @@ export class AdminStaffController {
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
-  listStaff(@Query() query: PageQueryDto): Promise<StaffPageResponseDto> {
+  listStaff(@Query() query: StaffPageQueryDto): Promise<StaffPageResponseDto> {
     return this.staff.list(query);
   }
 
@@ -158,7 +158,7 @@ export class AdminStaffController {
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
-  listRoles(@Query() query: PageQueryDto): Promise<RolePageResponseDto> {
+  listRoles(@Query() query: StaffPageQueryDto): Promise<RolePageResponseDto> {
     return this.roles.list(query);
   }
 

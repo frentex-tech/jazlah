@@ -18321,7 +18321,7 @@ export interface operations {
             query?: {
                 /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
                 cursor?: string;
-                /** @description How many items to return, 1 to 50. */
+                /** @description How many items to return, 1 to 100. */
                 limit?: number;
             };
             header?: never;
@@ -18604,7 +18604,7 @@ export interface operations {
             query?: {
                 /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
                 cursor?: string;
-                /** @description How many items to return, 1 to 50. */
+                /** @description How many items to return, 1 to 100. */
                 limit?: number;
             };
             header?: never;

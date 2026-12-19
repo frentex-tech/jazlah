@@ -13,7 +13,7 @@ import { keysetAfter } from '@infra/database/keyset-after';
 import { KEYSET_ORDER } from '@infra/database/keyset-order.constants';
 import { mapPrismaError } from '@infra/database/map-prisma-error';
 import { TransactionRunner } from '@infra/database/transaction-runner';
-import type { PageQueryDto } from '@common/dto/page-query.dto';
+import type { StaffPageQueryDto } from './dto/staff-page-query.dto';
 import type { CreateRoleDto } from './dto/create-role.dto';
 import type { RolePageResponseDto } from './dto/role-page-response.dto';
 import type { RoleResponseDto } from './dto/role-response.dto';
@@ -48,7 +48,7 @@ export class StaffRolesService {
   ) {}
 
   /** The owner role first (on the first page), then newest first. */
-  async list(query: PageQueryDto): Promise<RolePageResponseDto> {
+  async list(query: StaffPageQueryDto): Promise<RolePageResponseDto> {
     const page = toPageRequest(query);
     const first = page.cursor === null;
     const room = first ? page.limit - 1 : page.limit;

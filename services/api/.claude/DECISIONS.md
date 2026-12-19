@@ -11,6 +11,10 @@ Paths are relative to `services/api/`.
 - You make an architectural decision while working (a new shared building block, a new convention, a new dependency the user approved, a pattern the next module should copy): add a dated line under the right heading in the same change, update the rule file it affects, and update `.claude/ARCHITECTURE.md` if it changes the layout. A decision that lives only in a chat transcript will be made again, differently.
 - A decision listed here is changed only by the backend owner. If you think one is wrong, say so in your report.
 
+## Staff and roles: 100 per page (2026-12-19, manager, QA Part 1)
+
+`GET admin/staff` and `GET admin/roles` take `limit` up to **100** (`StaffPageQueryDto`), an exception to the lists' maximum of 50 (http.md, "Lists"). The dashboard reads every role and every staff member (the complaint assignee picker) in one page, as the v1.1 operating defaults say, and both lists stay small. They keep keyset paging, so a longer list still pages.
+
 ## Customer OTP via Twilio Verify (`AUTH_OTP_DELIVERY=twilio_verify`, 2026-12-16)
 
 - **Why:** Saudi mobile networks block Twilio Programmable Messaging numeric senders, and Twilio cannot register alphanumeric sender IDs for Saudi domestic brands. Twilio Verify uses pre-registered sender routes that deliver Arabic OTP SMS to Saudi numbers reliably.
