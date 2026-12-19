@@ -41,6 +41,13 @@ describe('Wallet tender (e2e)', () => {
   let productId: string;
   let vendorId: string;
   let savedFeatures: string;
+  let savedCod:
+    | {
+        codEnabled: boolean;
+        codMaxOrderHalalas: number | null;
+        codAllowedOrderTypes: string[];
+      }
+    | undefined;
   const customerIds: string[] = [];
 
   const setWallet = (on: boolean) => prisma.$executeRaw`
@@ -80,6 +87,16 @@ describe('Wallet tender (e2e)', () => {
       select: { features: true },
     });
     savedFeatures = JSON.stringify(settings?.features ?? {});
+    const cod = await prisma.operationsSettings.findUnique({
+      where: { singleton: true },
+      select: {
+        codEnabled: true,
+        codMaxOrderHalalas: true,
+        codAllowedOrderTypes: true,
+      },
+    });
+    if (cod === null) throw new Error('Missing operations settings');
+    savedCod = cod;
     await setWallet(true);
   });
 
@@ -88,6 +105,12 @@ describe('Wallet tender (e2e)', () => {
     await prisma.$executeRaw`
       UPDATE "operations_settings" SET "features" = ${savedFeatures}::jsonb
       WHERE "singleton"`;
+    if (savedCod) {
+      await prisma.operationsSettings.update({
+        where: { singleton: true },
+        data: savedCod,
+      });
+    }
     await prisma.walletTransaction.deleteMany({
       where: { wallet: { userId: { in: customerIds } } },
     });
@@ -215,5 +238,44 @@ describe('Wallet tender (e2e)', () => {
       isAvailable: false,
       reason: 'INSUFFICIENT_BALANCE',
     });
+  });
+
+  it('applies the COD cap to the cash left after a wallet part', async () => {
+    const customer = await ready('wallet-cod-cap', 1_000);
+    const methods = await catalog.http
+      .get('/v1/customer/checkout/payment-methods')
+      .set('Authorization', `Bearer ${customer.accessToken}`)
+      .expect(200);
+    const total = (methods.body as { totalHalalas: number }).totalHalalas;
+    await prisma.operationsSettings.update({
+      where: { singleton: true },
+      data: {
+        codEnabled: true,
+        codMaxOrderHalalas: total - 500,
+        codAllowedOrderTypes: ['ready_meat'],
+      },
+    });
+
+    const refused = await checkout
+      .place(customer, randomUUID(), {
+        paymentMethod: 'cod',
+        walletAmountHalalas: 499,
+      })
+      .expect(422);
+    expect(refused.body).toMatchObject({
+      code: 'PAYMENT_METHOD_NOT_AVAILABLE',
+    });
+    expect(await balanceOf(customer)).toBe(1_000);
+
+    const res = await checkout
+      .place(customer, randomUUID(), {
+        paymentMethod: 'cod',
+        walletAmountHalalas: 500,
+      })
+      .expect(201);
+    const { order, payment } = res.body as PaidOrderBody;
+    expect(payment).toBeNull();
+    expect(order.payment.walletHalalas).toBe(500);
+    expect(await balanceOf(customer)).toBe(500);
   });
 });
