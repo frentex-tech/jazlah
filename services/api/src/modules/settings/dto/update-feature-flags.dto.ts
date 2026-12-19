@@ -66,4 +66,13 @@ export class UpdateFeatureFlagsDto {
   @IsOptional()
   @IsBoolean()
   cancellation?: boolean;
+
+  @ApiPropertyOptional({
+    example: true,
+    description:
+      'Rating received orders and the store and product reviews (RAT-API-1).',
+  })
+  @IsOptional()
+  @IsBoolean()
+  ratings?: boolean;
 }

@@ -123,6 +123,7 @@ model Order {
   complaints            Complaint[]
   couponRedemption      CouponRedemption?
   story                 Story?
+  rating                Rating?
   payments              Payment[]
   walletTransactions    WalletTransaction[]
   refunds               OrderRefund[]

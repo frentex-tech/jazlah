@@ -189,6 +189,7 @@ model Product {
   images         ProductImage[]
   sizes          ProductSize[]
   cuttings       ProductCutting[]
+  ratings        RatingProduct[]
   packagings     ProductPackagingOption[]
   exclusions     ProductExclusion[]
   changeRequests ProductChangeRequest[]

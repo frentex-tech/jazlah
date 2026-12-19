@@ -295,6 +295,17 @@ export class PrismaOrderRepository
         },
       );
     }
+    if (
+      order !== null &&
+      (change.to === 'delivered' || change.to === 'collected')
+    ) {
+      // The ratings module asks for a rating 2 hours after it (RAT-API-1).
+      await this.outbox.write(
+        `rating-request:${history.id}`,
+        'ratings.rating-request',
+        { userId: order.userId, orderId: order.id },
+      );
+    }
     if (order === null) {
       throw new AppError(ErrorCode.NOT_FOUND);
     }

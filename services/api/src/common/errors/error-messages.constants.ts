@@ -364,4 +364,12 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     ar: 'عدد النقاط ما يناسب هالطلب، اختر عدد ضمن المسموح',
     en: 'You cannot redeem this many points on this order.',
   },
+  [ErrorCode.RATING_ORDER_NOT_RECEIVED]: {
+    ar: 'تقدر تقيّم الطلب بعد ما يوصلك',
+    en: 'You can rate your order once it has arrived.',
+  },
+  [ErrorCode.RATING_ALREADY_EXISTS]: {
+    ar: 'قيّمت هالطلب من قبل',
+    en: 'You have already rated this order.',
+  },
 };

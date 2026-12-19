@@ -49,4 +49,11 @@ export class FeatureFlagsResponseDto {
     description: 'Cancelling an order from the app with a refund (CAN-API-1).',
   })
   cancellation!: boolean;
+
+  @ApiProperty({
+    example: false,
+    description:
+      'Rating received orders and the store and product reviews (RAT-API-1).',
+  })
+  ratings!: boolean;
 }
