@@ -89,6 +89,8 @@ export const ERROR_STATUSES: Readonly<Record<ErrorCode, number>> = {
   [ErrorCode.COMPLAINT_WINDOW_CLOSED]: 409,
   [ErrorCode.COMPLAINT_NOT_OPEN]: 409,
   [ErrorCode.REFUND_EXCEEDS_PAID]: 422,
+  [ErrorCode.PAYMENT_NOT_REFUNDABLE]: 422,
+  [ErrorCode.REFUND_NOT_REDIRECTABLE]: 409,
   [ErrorCode.STAFF_ALREADY_EXISTS]: 409,
   [ErrorCode.STAFF_SELF_CHANGE]: 409,
   [ErrorCode.ROLE_LOCKED]: 409,
