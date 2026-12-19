@@ -214,6 +214,61 @@ describe('Staff and roles (e2e)', () => {
     expect(again.body).toMatchObject({ code: 'STAFF_ALREADY_EXISTS' });
   });
 
+  it('refuses a staff manager raising their own role or granting areas they lack', async () => {
+    const own = await addRole(['staff']);
+    const other = await addRole(['orders']);
+    const finance = await addRole(['finance']);
+    const { user: manager } = await addStaff(own.id);
+
+    const raise = await http()
+      .patch(`/v1/admin/roles/${own.id}`)
+      .set('Authorization', as(manager))
+      .send({ permissions: ['staff', 'finance', 'settings'] })
+      .expect(409);
+    expect(raise.body).toMatchObject({ code: 'ROLE_SELF_CHANGE' });
+
+    for (const [method, path, body] of [
+      [
+        'patch',
+        `/v1/admin/roles/${other.id}`,
+        { permissions: ['orders', 'finance'] },
+      ],
+      [
+        'post',
+        '/v1/admin/roles',
+        { name: { ar: 'مالية', en: 'Finance' }, permissions: ['finance'] },
+      ],
+      [
+        'post',
+        '/v1/admin/staff',
+        { name: 'خالد', phone: journey.phone('grant'), roleId: finance.id },
+      ],
+    ] as const) {
+      const response = await http()
+        [method](path)
+        .set('Authorization', as(manager))
+        .send(body)
+        .expect(403);
+      expect(response.body).toMatchObject({ code: 'PERMISSION_NOT_HELD' });
+    }
+
+    const roles = await prisma.staffRole.findMany({
+      where: { id: { in: [own.id, other.id] } },
+      select: { permissions: true },
+      orderBy: { createdAt: 'asc' },
+    });
+    expect(roles.map((role) => role.permissions)).toEqual([
+      ['staff'],
+      ['orders'],
+    ]);
+    // Within what they hold, they still manage roles.
+    await http()
+      .patch(`/v1/admin/roles/${other.id}`)
+      .set('Authorization', as(manager))
+      .send({ permissions: ['staff'] })
+      .expect(200);
+  });
+
   it('refuses a change to yourself', async () => {
     const response = await http()
       .patch(`/v1/admin/staff/${owner.userId}`)

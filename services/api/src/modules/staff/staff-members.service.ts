@@ -22,6 +22,7 @@ import type { StaffPageResponseDto } from './dto/staff-page-response.dto';
 import type { StaffResponseDto } from './dto/staff-response.dto';
 import type { UpdateStaffDto } from './dto/update-staff.dto';
 import { removesAnOwner } from './removes-an-owner';
+import { assertCanGrant } from './assert-can-grant';
 import { STAFF_AUDIT } from './staff-audit-actions.constants';
 import type { StaffActor } from './staff-actor.type';
 import type { StaffRole } from './staff-role.type';
@@ -106,8 +107,10 @@ export class StaffMembersService implements AdminAccessReader {
     body: CreateStaffDto,
     actor: StaffActor,
   ): Promise<StaffResponseDto> {
+    const access = await this.accessOf(actor.userId);
     const member = await this.transactions.run(async () => {
       const role = await this.findRole(body.roleId);
+      assertCanGrant(access, role);
       const user = await this.users.grantAdminAccess(body.phone);
       const { count } = await this.db.client.staffMember.createMany({
         data: [{ userId: user.id, name: body.name, roleId: role.id }],
@@ -144,6 +147,7 @@ export class StaffMembersService implements AdminAccessReader {
     if (userId === actor.userId) {
       throw new AppError(ErrorCode.STAFF_SELF_CHANGE);
     }
+    const access = await this.accessOf(actor.userId);
     const member = await this.transactions.run(async () => {
       await this.db.client.$queryRaw`
         SELECT "id" FROM "staff_roles" WHERE "is_owner" FOR UPDATE`;
@@ -152,6 +156,11 @@ export class StaffMembersService implements AdminAccessReader {
         body.roleId === undefined
           ? toStaffRole(before.role)
           : await this.findRole(body.roleId);
+      // Raising someone above you, or turning off someone above you, is giving out more than you hold.
+      assertCanGrant(
+        access,
+        before.role.isOwner ? toStaffRole(before.role) : role,
+      );
       const active = body.isActive ?? before.deactivatedAt === null;
       if (
         removesAnOwner(

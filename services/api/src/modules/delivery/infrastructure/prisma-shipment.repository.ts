@@ -18,6 +18,7 @@ import type { ShipmentStatus } from '../domain/shipment-status.type';
 import type { Shipment } from '../domain/shipment.type';
 import type { CodSettlement } from '../domain/cod-settlement.type';
 import type { CodOutstanding } from '../domain/cod-outstanding.type';
+import type { CodTotals } from '../domain/cod-totals.type';
 import { ShipmentMapper } from './shipment.mapper';
 
 /** Locks are taken by the owning use case: order first, shipment second. Cash rows are append-only. */
@@ -171,6 +172,31 @@ export class PrismaShipmentRepository implements ShipmentRepository {
         .halalas,
     };
   }
+  async codTotals(from: Date, to: Date): Promise<CodTotals> {
+    const where = { createdAt: { gte: from, lt: to } };
+    const collected = await this.query(() =>
+      this.db.client.shipmentCashCollection.aggregate({
+        where,
+        _count: { _all: true },
+        _sum: { amountHalalas: true },
+      }),
+    );
+    const settled = await this.query(() =>
+      this.db.client.shipmentCashCollection.aggregate({
+        where: {
+          ...where,
+          shipment: { settlementItem: { settlement: { status: 'settled' } } },
+        },
+        _sum: { amountHalalas: true },
+      }),
+    );
+    return {
+      shipments: collected._count._all,
+      collectedHalalas: Number(collected._sum.amountHalalas ?? 0n),
+      settledHalalas: Number(settled._sum.amountHalalas ?? 0n),
+    };
+  }
+
   async createSettlement(input: NewCodSettlement): Promise<CodSettlement> {
     // Sorted locks prevent cycles between overlapping batches; no order locks here.
     const ids = [...input.shipmentIds].sort();

@@ -8767,7 +8767,7 @@
         ]
       },
       "post": {
-        "description": "Admin dashboard, staff page: they sign in to the dashboard with their mobile and a code, as today. STAFF_ALREADY_EXISTS for a mobile that is already staff; NOT_FOUND for an unknown role. Audited. Area `staff`.",
+        "description": "Admin dashboard, staff page: they sign in to the dashboard with their mobile and a code, as today. STAFF_ALREADY_EXISTS for a mobile that is already staff; NOT_FOUND for an unknown role. Audited. Area `staff`. PERMISSION_NOT_HELD when someone who is not an owner gives a role with an area they lack, or the owner role.",
         "operationId": "adminCreateStaff",
         "parameters": [],
         "requestBody": {
@@ -8812,7 +8812,7 @@
             }
           },
           "403": {
-            "description": "Error. code: PERMISSION_DENIED, FORBIDDEN.",
+            "description": "Error. code: PERMISSION_NOT_HELD, PERMISSION_DENIED, FORBIDDEN.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8885,7 +8885,7 @@
     },
     "/v1/admin/staff/{id}": {
       "patch": {
-        "description": "Admin dashboard: role, or deactivate (signs them out everywhere). STAFF_SELF_CHANGE for deactivating yourself; ROLE_LOCKED for demoting or deactivating the last active owner. Audited. Area `staff`.",
+        "description": "Admin dashboard: role, or deactivate (signs them out everywhere). STAFF_SELF_CHANGE for deactivating yourself; ROLE_LOCKED for demoting or deactivating the last active owner. Audited. Area `staff`. PERMISSION_NOT_HELD when someone who is not an owner gives a role with an area they lack, or changes an owner.",
         "operationId": "adminUpdateStaff",
         "parameters": [
           {
@@ -8942,7 +8942,7 @@
             }
           },
           "403": {
-            "description": "Error. code: PERMISSION_DENIED, FORBIDDEN.",
+            "description": "Error. code: PERMISSION_NOT_HELD, PERMISSION_DENIED, FORBIDDEN.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9135,7 +9135,7 @@
         ]
       },
       "post": {
-        "description": "Admin dashboard, roles page. Audited. Area `staff`.",
+        "description": "Admin dashboard, roles page. Audited. Area `staff`. PERMISSION_NOT_HELD for an area the caller lacks (an owner gives any).",
         "operationId": "adminCreateRole",
         "parameters": [],
         "requestBody": {
@@ -9180,7 +9180,7 @@
             }
           },
           "403": {
-            "description": "Error. code: PERMISSION_DENIED, FORBIDDEN.",
+            "description": "Error. code: PERMISSION_NOT_HELD, PERMISSION_DENIED, FORBIDDEN.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9253,7 +9253,7 @@
     },
     "/v1/admin/roles/{id}": {
       "patch": {
-        "description": "Admin dashboard, roles page: applies to its staff from their next request. ROLE_LOCKED for the owner role. Audited. Area `staff`.",
+        "description": "Admin dashboard, roles page: applies to its staff from their next request. ROLE_LOCKED for the owner role. Audited. Area `staff`. ROLE_SELF_CHANGE for the caller’s own role; PERMISSION_NOT_HELD when the role would have an area the caller lacks (an owner gives any).",
         "operationId": "adminUpdateRole",
         "parameters": [
           {
@@ -9310,7 +9310,7 @@
             }
           },
           "403": {
-            "description": "Error. code: PERMISSION_DENIED, FORBIDDEN.",
+            "description": "Error. code: PERMISSION_NOT_HELD, PERMISSION_DENIED, FORBIDDEN.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9330,7 +9330,7 @@
             }
           },
           "409": {
-            "description": "Error. code: ROLE_LOCKED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: ROLE_LOCKED, ROLE_SELF_CHANGE, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -22550,6 +22550,661 @@
         ]
       }
     },
+    "/v1/admin/payouts": {
+      "get": {
+        "description": "Admin dashboard, finance «التحويلات» table: payouts newest first, optionally by status, store, or the Riyadh days their period ends in. Scheduled on the payout day for each store with a positive balance; on hold while the store is suspended. FEATURE_DISABLED while `features.finance` is off.",
+        "operationId": "adminListPayouts",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.",
+            "schema": {
+              "example": "WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "How many items to return, 1 to 50.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Only payouts in this status.",
+            "schema": {
+              "example": "scheduled",
+              "type": "string",
+              "enum": [
+                "scheduled",
+                "paid",
+                "on_hold"
+              ]
+            }
+          },
+          {
+            "name": "vendorId",
+            "required": false,
+            "in": "query",
+            "description": "Only this store’s payouts (UUID).",
+            "schema": {
+              "format": "uuid",
+              "example": "6b7c8d9e-0000-4000-8000-00000000000a",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of payouts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutPageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Weekly payouts",
+        "tags": [
+          "Admin finance"
+        ]
+      }
+    },
+    "/v1/admin/payouts/{id}/mark-paid": {
+      "post": {
+        "description": "Admin dashboard, «تأكيد التحويل»: records the transfer reference and time, writes the payout to the store’s ledger (its entries up to then become settled) and the audit log. PAYOUT_NOT_PAYABLE unless the payout is scheduled (paid or on hold; `details.status`). NOT_FOUND for an unknown payout. FEATURE_DISABLED while `features.finance` is off.",
+        "operationId": "adminMarkPayoutPaid",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkPayoutPaidDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The paid payout.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: PAYOUT_NOT_PAYABLE, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record a payout’s bank transfer",
+        "tags": [
+          "Admin finance"
+        ]
+      }
+    },
+    "/v1/admin/reports/sales": {
+      "get": {
+        "description": "Admin dashboard, «التقارير» sales: the stores’ sales without VAT net of refunds, and Jazlah’s commission, one row per Riyadh day (every day of the range) or per store (most sales first), with the total. The platform’s own store is not in it. FEATURE_DISABLED while `features.finance` is off.",
+        "operationId": "adminGetSalesReport",
+        "parameters": [
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "description": "The first day, Riyadh, `yyyy-MM-dd`.",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "description": "The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days after `from` (VALIDATION_FAILED `maxRange` on `to`).",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "groupBy",
+            "required": true,
+            "in": "query",
+            "description": "One row per Riyadh day, or per store.",
+            "schema": {
+              "example": "day",
+              "type": "string",
+              "enum": [
+                "day",
+                "vendor"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The report.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesReportResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sales report",
+        "tags": [
+          "Admin finance"
+        ]
+      }
+    },
+    "/v1/admin/reports/vat": {
+      "get": {
+        "description": "Admin dashboard, «التقارير» VAT: orders delivered or collected each Riyadh day of the range, their totals with VAT and the VAT in them, and the range’s totals. A summary only: no e-invoices. FEATURE_DISABLED while `features.finance` is off.",
+        "operationId": "adminGetVatReport",
+        "parameters": [
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "description": "The first day, Riyadh, `yyyy-MM-dd`.",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "description": "The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days after `from` (VALIDATION_FAILED `maxRange` on `to`).",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The report.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VatReportResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Output VAT summary",
+        "tags": [
+          "Admin finance"
+        ]
+      }
+    },
+    "/v1/admin/reports/cod": {
+      "get": {
+        "description": "Admin dashboard, «التقارير» cash on delivery: cash couriers collected in the Riyadh days of the range, the part the delivery company has settled, and what is still pending. FEATURE_DISABLED while `features.finance` is off.",
+        "operationId": "adminGetCodReport",
+        "parameters": [
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "description": "The first day, Riyadh, `yyyy-MM-dd`.",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "description": "The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days after `from` (VALIDATION_FAILED `maxRange` on `to`).",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The report.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodReportResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cash on delivery report",
+        "tags": [
+          "Admin finance"
+        ]
+      }
+    },
     "/v1/vendor/earnings": {
       "get": {
         "description": "Vendor dashboard, «الأرباح» cards: the balance, the range’s sales and Jazlah’s commission against as many days before it, the next payout and where it goes. FEATURE_DISABLED while `features.finance` is off.",
@@ -22931,6 +23586,128 @@
           }
         ],
         "summary": "Export the store’s ledger entries as CSV",
+        "tags": [
+          "Vendor earnings"
+        ]
+      }
+    },
+    "/v1/vendor/payouts": {
+      "get": {
+        "description": "Vendor dashboard, «الأرباح» payouts: the store’s weekly payouts newest first, with the transfer reference once paid. FEATURE_DISABLED while `features.finance` is off.",
+        "operationId": "vendorListPayouts",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.",
+            "schema": {
+              "example": "WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "How many items to return, 1 to 50.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of payouts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutPageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, VENDOR_SUSPENDED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The store’s payouts",
         "tags": [
           "Vendor earnings"
         ]
@@ -27495,6 +28272,8 @@
           "STAFF_ALREADY_EXISTS",
           "STAFF_SELF_CHANGE",
           "ROLE_LOCKED",
+          "ROLE_SELF_CHANGE",
+          "PERMISSION_NOT_HELD",
           "CAMPAIGN_NOT_CANCELLABLE",
           "CAMPAIGN_NOT_EDITABLE",
           "POINTS_REDEMPTION_OUT_OF_RANGE",
@@ -38550,6 +39329,346 @@
         "required": [
           "defaultCommissionBasisPoints",
           "payoutDay"
+        ]
+      },
+      "PayoutActorResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0b5c7d2e-0000-4000-8000-000000000003",
+            "description": "Their user id."
+          },
+          "name": {
+            "type": "string",
+            "example": "سارة",
+            "description": "Their name; empty when unknown."
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "PayoutResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "9a8b7c6d-0000-4000-8000-000000000004",
+            "description": "The payout."
+          },
+          "number": {
+            "type": "string",
+            "example": "P-0318",
+            "description": "Its number, as shown."
+          },
+          "vendorId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "6b7c8d9e-0000-4000-8000-00000000000a",
+            "description": "The store."
+          },
+          "vendorName": {
+            "description": "The store’s name.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          },
+          "ibanLast4": {
+            "type": "string",
+            "nullable": true,
+            "example": "7519",
+            "description": "The last four digits of the IBAN it goes to; null when the store has none."
+          },
+          "amountHalalas": {
+            "type": "integer",
+            "example": 486000,
+            "description": "The amount in halalas."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "scheduled",
+              "paid",
+              "on_hold"
+            ],
+            "example": "scheduled",
+            "description": "`scheduled`: to transfer; `paid`: transferred; `on_hold`: the store is suspended."
+          },
+          "periodStart": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-12-06",
+            "description": "The first Riyadh day of the week it settles."
+          },
+          "periodEnd": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-12-12",
+            "description": "The last Riyadh day of that week, included."
+          },
+          "scheduledFor": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-12-13",
+            "description": "The Riyadh day it is due (the payout day)."
+          },
+          "transferRef": {
+            "type": "string",
+            "nullable": true,
+            "example": "TRX-20261213-0091",
+            "description": "The bank transfer reference; null until paid."
+          },
+          "paidAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-13T09:30:00.000Z",
+            "description": "When it was transferred (UTC); null until paid."
+          },
+          "paidBy": {
+            "nullable": true,
+            "description": "Who marked it paid; null until paid.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PayoutActorResponseDto"
+              }
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-12-13T00:05:00.000Z",
+            "description": "When it was created (UTC)."
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "vendorId",
+          "vendorName",
+          "ibanLast4",
+          "amountHalalas",
+          "status",
+          "periodStart",
+          "periodEnd",
+          "scheduledFor",
+          "transferRef",
+          "paidAt",
+          "paidBy",
+          "createdAt"
+        ]
+      },
+      "PayoutPageResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "The payouts on this page.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PayoutResponseDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "example": "eyJjIjoiMjAyNi0xMS0yMlQwOTowMDowMC4wMDBaIn0",
+            "description": "Send as `cursor` for the next page; null on the last."
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "MarkPayoutPaidDto": {
+        "type": "object",
+        "properties": {
+          "transferRef": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 100,
+            "example": "TRX-20261213-0091",
+            "description": "The bank’s transfer reference, 3 to 100 characters; trimmed."
+          },
+          "paidAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-13T09:30:00.000Z",
+            "description": "When the transfer was made (UTC); not in the future."
+          }
+        },
+        "required": [
+          "transferRef",
+          "paidAt"
+        ]
+      },
+      "SalesReportRowResponseDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "2026-12-11",
+            "description": "The Riyadh day (`yyyy-MM-dd`), or the store’s id."
+          },
+          "vendorName": {
+            "nullable": true,
+            "description": "The store’s name for a store row; null for a day.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          },
+          "orders": {
+            "type": "integer",
+            "example": 42,
+            "description": "Orders delivered or collected."
+          },
+          "salesHalalas": {
+            "type": "integer",
+            "example": 4100000,
+            "description": "Sales net of VAT, minus refunds after delivery."
+          },
+          "commissionHalalas": {
+            "type": "integer",
+            "example": 492000,
+            "description": "Jazlah’s commission, net of reversals."
+          }
+        },
+        "required": [
+          "key",
+          "vendorName",
+          "orders",
+          "salesHalalas",
+          "commissionHalalas"
+        ]
+      },
+      "SalesReportResponseDto": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "description": "The rows: every day of the range in order, or every store with sales, most first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SalesReportRowResponseDto"
+            }
+          },
+          "total": {
+            "description": "The whole range (`key` `total`, no store).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SalesReportRowResponseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "rows",
+          "total"
+        ]
+      },
+      "VatReportRowResponseDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-12-11",
+            "description": "The Riyadh day the orders were delivered or collected."
+          },
+          "orders": {
+            "type": "integer",
+            "example": 42,
+            "description": "Orders delivered or collected that day."
+          },
+          "totalHalalas": {
+            "type": "integer",
+            "example": 4715000,
+            "description": "Their totals, VAT included."
+          },
+          "vatHalalas": {
+            "type": "integer",
+            "example": 615000,
+            "description": "Their output VAT (each order’s VAT as charged)."
+          }
+        },
+        "required": [
+          "date",
+          "orders",
+          "totalHalalas",
+          "vatHalalas"
+        ]
+      },
+      "VatReportResponseDto": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "description": "Every day of the range, in order.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VatReportRowResponseDto"
+            }
+          },
+          "orders": {
+            "type": "integer",
+            "example": 42,
+            "description": "Orders in the range."
+          },
+          "totalHalalas": {
+            "type": "integer",
+            "example": 4715000,
+            "description": "Their totals, VAT included."
+          },
+          "vatHalalas": {
+            "type": "integer",
+            "example": 615000,
+            "description": "Their VAT."
+          }
+        },
+        "required": [
+          "rows",
+          "orders",
+          "totalHalalas",
+          "vatHalalas"
+        ]
+      },
+      "CodReportResponseDto": {
+        "type": "object",
+        "properties": {
+          "shipments": {
+            "type": "integer",
+            "example": 37,
+            "description": "Cash-on-delivery shipments collected in the range."
+          },
+          "collectedHalalas": {
+            "type": "integer",
+            "example": 1248000,
+            "description": "Cash collected by couriers in the range."
+          },
+          "settledHalalas": {
+            "type": "integer",
+            "example": 826500,
+            "description": "The part of it in a settled COD settlement."
+          },
+          "pendingHalalas": {
+            "type": "integer",
+            "example": 421500,
+            "description": "The part not settled yet (collected minus settled)."
+          }
+        },
+        "required": [
+          "shipments",
+          "collectedHalalas",
+          "settledHalalas",
+          "pendingHalalas"
         ]
       },
       "EarningsTotalsResponseDto": {
