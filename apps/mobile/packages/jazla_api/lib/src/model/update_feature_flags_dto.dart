@@ -35,6 +35,8 @@ class UpdateFeatureFlagsDto {
      this.cancellation,
 
      this.finance,
+
+     this.content,
   });
 
       /// The customer wallet: balance, history, paying with it (WAL-API-1).
@@ -154,6 +156,19 @@ class UpdateFeatureFlagsDto {
 
 
 
+      /// Home banners, pop-ups and the static pages (terms, privacy, FAQ, about) managed from the dashboard (CMS-API-1).
+  @JsonKey(
+    
+    name: r'content',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final bool? content;
+
+
+
 
 
     @override
@@ -166,7 +181,8 @@ class UpdateFeatureFlagsDto {
       other.staffRoles == staffRoles &&
       other.vendorStories == vendorStories &&
       other.cancellation == cancellation &&
-      other.finance == finance;
+      other.finance == finance &&
+      other.content == content;
 
     @override
     int get hashCode =>
@@ -178,7 +194,8 @@ class UpdateFeatureFlagsDto {
         staffRoles.hashCode +
         vendorStories.hashCode +
         cancellation.hashCode +
-        finance.hashCode;
+        finance.hashCode +
+        content.hashCode;
 
   factory UpdateFeatureFlagsDto.fromJson(Map<String, dynamic> json) => _$UpdateFeatureFlagsDtoFromJson(json);
 

@@ -56,4 +56,11 @@ export class FeatureFlagsResponseDto {
       'Vendor commissions, earnings, weekly payouts and the finance reports (FIN-API-1, FIN-API-2).',
   })
   finance!: boolean;
+
+  @ApiProperty({
+    example: false,
+    description:
+      'Home banners, pop-ups and the static pages (terms, privacy, FAQ, about) managed from the dashboard (CMS-API-1).',
+  })
+  content!: boolean;
 }
