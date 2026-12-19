@@ -19,7 +19,7 @@ import { toast } from '@/components/ui/toast';
 import { loadAll } from '@/features/catalog/client';
 import { Link } from '@/i18n/navigation';
 import { timeOf } from '@/lib/date';
-import { sar } from '@/lib/money';
+import { halalasOf, sar, sarInput } from '@/lib/money';
 import { ApiError, failedState, NOT_IMPLEMENTED, ORDER_TRANSITION_NOT_ALLOWED, panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
 import type { OrdersPanel } from './backend';
 import { code39 } from './barcode';
@@ -61,7 +61,9 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
   const [busy, setBusy] = useState<string | null>(null);
   const [reason, setReason] = useState('');
   const [reasonError, setReasonError] = useState<string>();
-  const [refundTo, setRefundTo] = useState<'original' | 'wallet'>('original');
+  const [refundTo, setRefundTo] = useState<'card' | 'wallet'>('card');
+  const [amount, setAmount] = useState('');
+  const [amountError, setAmountError] = useState<string>();
   const [days, setDays] = useState<DayOption[] | 'loading' | 'error'>('loading');
   const [day, setDay] = useState('');
   const [slaughterTime, setSlaughterTime] = useState('');
@@ -93,8 +95,8 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
 
   const o = typeof order === 'object' ? order : null;
   const admin = panel === 'admin';
-  // Cancel & refund and reschedule are Sprint 4 routes, not in the contract: on the API both show disabled, as drawn.
-  const cancellable = !!o && admin && adminActions && o.allowedTransitions.includes('cancelled');
+  // Reschedule is not in the contract yet: on the API it shows disabled, as drawn. Cancel & refund is CAN-API-1.
+  const cancellable = !!o && admin && o.allowedTransitions.includes('cancelled');
   const openLabel = () => (view === 'label' ? window.print() : setView('label'));
   const header = (
     <PageHeader
@@ -148,7 +150,9 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
     setSlaughterError(undefined);
     setReason('');
     setReasonError(undefined);
-    setRefundTo('original');
+    setRefundTo('card');
+    if (o) setAmount(sarInput(refundOf(o).paid + refundOf(o).wallet));
+    setAmountError(undefined);
     setDialog(d);
     if (d === 'reschedule') {
       setDays('loading');
@@ -175,6 +179,11 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
     } catch (e) {
       const code = e instanceof ApiError ? e.code : 'NETWORK';
       if (code === 'VALIDATION_FAILED' && (dialog === 'cancel' || dialog === 'codReject')) return setReasonError(t('cancel.reasonRequired'));
+      // What can still be refunded changed meanwhile (another refund): the field says the new maximum.
+      if (code === 'REFUND_EXCEEDS_PAID') {
+        const max = (e as ApiError).details as { refundableHalalas?: number } | undefined;
+        return setAmountError(t('cancel.amountInvalid', { max: sar(max?.refundableHalalas ?? 0, locale) }));
+      }
       if (code === 'DAY_NOT_AVAILABLE') {
         toast('error', t('toast.dayGone'));
         return openDialog('reschedule');
@@ -190,6 +199,7 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
       }
       setDialog(null);
       if (code === PERMISSION_DENIED) return setOrder('denied');
+      if (code === 'FEATURE_DISABLED') return toast('error', t('cancel.disabled'));
       const conflict = code === ORDER_TRANSITION_NOT_ALLOWED || code === 'TRANSACTION_CONFLICT';
       toast('error', code === NOT_IMPLEMENTED ? ts('soon.toast') : t(
         conflict ? 'toast.conflict' : code === 'ORDER_SHIPMENT_REQUIRED' ? 'toast.shipmentRequired' :
@@ -232,19 +242,29 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
     }
     const r = reason.trim();
     if (!r || r.length > 500) return setReasonError(t(r ? 'cancel.reasonTooLong' : 'cancel.reasonRequired'));
-    // COD reject is a plain Sprint 3 move to `cancelled` (nothing was paid); cancel & refund is the Sprint 4 route.
-    if (dialog === 'codReject') void act('cancel', `/api/admin/orders/${id}/transition`, { to: 'cancelled', note: r }, t('toast.cancelled', { number: o!.number }));
-    else void act('cancel', `/api/admin/orders/${id}/cancel`, { reason: r, refundTo }, t('toast.cancelled', { number: o!.number }));
+    // COD reject is a plain move to `cancelled` (nothing was paid); cancel & refund is CAN-API-1's route.
+    if (dialog === 'codReject') return void act('cancel', `/api/admin/orders/${id}/transition`, { to: 'cancelled', note: r }, t('toast.cancelled', { number: o!.number }));
+    if (r.length < 3) return setReasonError(t('cancel.reasonTooShort'));
+    if (refund === null) return setAmountError(t('cancel.amountInvalid', { max: sar(full, locale) }));
+    // Left out when it is all of it: the API then refunds what can still be refunded, even if that moved.
+    void act('cancel', `/api/admin/orders/${id}/cancel`, { reason: r, refundTo, ...(refund !== full && { refundHalalas: refund }) }, t('toast.cancelled', { number: o!.number }));
   }
 
   const { paid, wallet } = refundOf(o);
+  const full = paid + wallet;
+  // The amount typed (SAR), or null when it is not 0 to `full`; `card` takes as much as the card paid, the rest goes to the wallet.
+  const typed = halalasOf(amount);
+  const refund = typed !== null && typed <= full ? typed : null;
+  const toCard = refundTo === 'card' ? Math.min(refund ?? 0, paid) : 0;
   const methodName = `${to(`methods.${o.paymentMethod}`)}${o.payment.cardLast4 ? ` ••${o.payment.cardLast4}` : ''}`;
   const refundText =
-    paid > 0 && refundTo === 'original'
-      ? t(wallet > 0 ? 'cancel.split' : 'cancel.original', { amount: sar(paid, locale), method: methodName, wallet: sar(wallet, locale) })
-      : paid + wallet > 0
-        ? t('cancel.wallet', { amount: sar(paid + wallet, locale) })
-        : t('cancel.nothing');
+    full === 0
+      ? t('cancel.nothing')
+      : refund === 0
+        ? t('cancel.none')
+        : toCard > 0
+          ? t((refund ?? 0) > toCard ? 'cancel.split' : 'cancel.original', { amount: sar(toCard, locale), method: methodName, wallet: sar((refund ?? 0) - toCard, locale) })
+          : t('cancel.wallet', { amount: sar(refund ?? full, locale) });
   const chosen = typeof days === 'object' ? days.find((x) => x.date === day) : undefined;
   // The moves come from the order (`allowedTransitions` for this caller); cancel has its own dialogs. An admin's COD
   // confirm sits in the review card; any other caller offered `confirmed` gets it as a plain move.
@@ -463,9 +483,21 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
               )}
             </FormField>
           ))}
+        {dialog === 'cancel' && full > 0 && (
+          <InputField
+            label={t('cancel.amount')}
+            error={amountError}
+            inputMode="decimal"
+            value={amount}
+            onChange={(e) => {
+              setAmount(e.target.value);
+              setAmountError(undefined);
+            }}
+          />
+        )}
         {dialog === 'cancel' && paid > 0 && (
           <div role="group" aria-label={t('cancel.refundTo')} className="flex flex-wrap gap-s8">
-            <Chip selected={refundTo === 'original'} onClick={() => setRefundTo('original')}>{t('cancel.toOriginal', { method: methodName })}</Chip>
+            <Chip selected={refundTo === 'card'} onClick={() => setRefundTo('card')}>{t('cancel.toOriginal', { method: methodName })}</Chip>
             <Chip selected={refundTo === 'wallet'} onClick={() => setRefundTo('wallet')}>{t('cancel.toWallet')}</Chip>
           </div>
         )}

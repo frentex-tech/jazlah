@@ -1783,7 +1783,12 @@
       "toWallet": "Customer wallet",
       "reason": "Cancellation reason",
       "reasonRequired": "Write the cancellation reason",
-      "reasonTooLong": "The reason is longer than 500 characters"
+      "reasonTooLong": "The reason is longer than 500 characters",
+      "amount": "Refund amount (SAR)",
+      "amountInvalid": "Enter an amount from 0 to {max}",
+      "none": "Nothing will be refunded.",
+      "reasonTooShort": "The reason is too short: write at least 3 characters",
+      "disabled": "Cancel & refund is off. Turn it on in Settings → Features."
     },
     "rescheduleDialog": {
       "title": "Reschedule delivery",

@@ -149,6 +149,47 @@ test('an admin confirms or rejects a cash-on-delivery order', async ({ page, con
   expect(api.callsTo('post', `/v1/admin/orders/${ORDER_ID}/transition`)).toHaveLength(1);
 });
 
+test('an admin cancels with a partial refund to the card: the contract body, then a refused amount and a flag that is off', async ({ page, context, api }) => {
+  await signInAs(context, ['admin']);
+  const paid = order({
+    status: 'confirmed', paymentMethod: 'mada', totalHalalas: 19300, allowedTransitions: ['preparing', 'cancelled'],
+    payment: { method: 'mada', status: 'captured', paymentId: 'pay_1', walletHalalas: 0, walletRestoredHalalas: 0, cardLast4: '4821' },
+  });
+  api.on('get', '/v1/admin/orders', 200, page1(summary()));
+  let current = paid;
+  api.on('get', '/v1/admin/orders/{id}', 200, () => current);
+  api.on('post', '/v1/admin/orders/{id}/cancel', 200, (c) =>
+    (current = order({ ...paid, status: 'cancelled', allowedTransitions: [], cancelReason: c.body.reason,
+      refunds: [{ id: 'r1', amountHalalas: c.body.refundHalalas ?? 19300, destination: 'original', status: 'pending', reason: c.body.reason, createdAt: '2026-11-23T09:00:00.000Z', overdue: false }] })),
+  );
+  await page.goto(`/admin/orders/${ORDER_ID}`);
+  await page.getByRole('button', { name: 'إلغاء واسترجاع' }).first().click();
+  const dialog = page.getByRole('dialog');
+  const amount = dialog.getByLabel('المبلغ المسترد (ر.س)');
+  await expect(amount).toHaveValue('193.00');
+  await amount.fill('50');
+  await expect(dialog.getByText('سيُسترجع مبلغ 50.00 ر.س إلى بطاقة مدى ••4821 خلال 3 إلى 5 أيام عمل.')).toBeVisible();
+  await dialog.getByLabel('سبب الإلغاء').fill('نفاد المنتج');
+  await dialog.getByRole('button', { name: 'تأكيد الإلغاء' }).click();
+  await toast(page, 'أُلغي الطلب JZ-261123-0001');
+  expect(api.callsTo('post', `/v1/admin/orders/${ORDER_ID}/cancel`)[0]!.body).toEqual({ reason: 'نفاد المنتج', refundTo: 'card', refundHalalas: 5000 });
+  await expect(page.getByText('50.00 ر.س · قيد التنفيذ')).toBeVisible();
+
+  // All of it to the wallet sends no amount; a refused amount lands on the field; the flag off says so.
+  current = paid;
+  await page.reload();
+  api.on('post', '/v1/admin/orders/{id}/cancel', 422, error('REFUND_EXCEEDS_PAID', { refundableHalalas: 10000 }));
+  await page.getByRole('button', { name: 'إلغاء واسترجاع' }).first().click();
+  await dialog.getByRole('button', { name: 'محفظة العميل' }).click();
+  await dialog.getByLabel('سبب الإلغاء').fill('طلب العميل');
+  await dialog.getByRole('button', { name: 'تأكيد الإلغاء' }).click();
+  await expect(dialog.getByText('اكتب مبلغًا من 0 إلى 100.00 ر.س')).toBeVisible();
+  expect(api.callsTo('post', `/v1/admin/orders/${ORDER_ID}/cancel`)[1]!.body).toEqual({ reason: 'طلب العميل', refundTo: 'wallet' });
+  api.on('post', '/v1/admin/orders/{id}/cancel', 404, error('FEATURE_DISABLED'));
+  await dialog.getByRole('button', { name: 'تأكيد الإلغاء' }).click();
+  await toast(page, 'الإلغاء مع الاسترداد غير مفعّل. فعّله من الإعدادات ← المزايا.');
+});
+
 test('the COD review offers only what allowedTransitions holds', async ({ page, context, api }) => {
   await signInAs(context, ['admin']);
   api.on('get', '/v1/admin/orders', 200, page1(summary()));

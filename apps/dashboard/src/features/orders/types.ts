@@ -28,7 +28,8 @@ export type OrderQuery = { status?: OrderStatus; paymentMethod?: PaymentMethod; 
  * them disabled on the API. A day offered for a reschedule, as the customer's checkout days (`CheckoutDayResponseDto`).
  */
 export type DayOption = Pick<Schemas['CheckoutDayResponseDto'], 'date' | 'isAvailable' | 'reason' | 'window'>;
-export type CancelBody = { reason: string; refundTo: 'wallet' | 'original' };
+/** POST /v1/admin/orders/{id}/cancel: `refundHalalas` left out refunds all that can still be refunded. */
+export type CancelBody = Schemas['AdminCancelOrderDto'];
 
 /** The export query (ADM-DSH-2 «تصدير»): Riyadh days, `to` included and at most 31 days after `from`. */
 export type ExportQuery = { from: string; to: string; status?: OrderStatus; vendorId?: string };

@@ -228,18 +228,22 @@ export const mockOrders: OrdersBackend = {
     order.freshness = freshness;
     return ok(freshness);
   },
-  async cancel(token, _lang, id, { reason, refundTo }) {
+  async cancel(token, _lang, id, { reason, refundTo, refundHalalas }) {
     const r = visible(token, 'admin', id);
     if (!r.ok) return r;
     const o = r.data;
     if (!canTransition(o, 'cancelled', 'admin')) return { ok: false, code: 'ORDER_TRANSITION_NOT_ALLOWED', status: 409, details: { from: o.status, to: 'cancelled' } };
-    // The wallet part always goes back to the wallet (WAL-API-1 reason `refund`); a captured gateway payment where the admin chose.
+    // As CAN-API-1: `card` sends back to the card as much as it took, the rest to the wallet; `wallet` all to the wallet.
     const now = new Date().toISOString();
     const paid = o.payment.status === 'captured' ? o.totalHalalas - o.payment.walletHalalas : 0;
+    const refundable = paid + o.payment.walletHalalas;
+    const amount = refundHalalas ?? refundable;
+    if (amount > refundable) return { ok: false, code: 'REFUND_EXCEEDS_PAID', status: 422, details: { refundableHalalas: refundable } };
+    const toCard = refundTo === 'card' ? Math.min(amount, paid) : 0;
     const refund = (amountHalalas: number, destination: 'wallet' | 'original') =>
       ({ id: crypto.randomUUID(), amountHalalas, destination, status: destination === 'wallet' ? 'succeeded' : 'pending', reason, createdAt: now, overdue: false }) as const;
-    if (o.payment.walletHalalas > 0) o.refunds.push(refund(o.payment.walletHalalas, 'wallet'));
-    if (paid > 0) o.refunds.push(refund(paid, refundTo));
+    if (toCard > 0) o.refunds.push(refund(toCard, 'original'));
+    if (amount - toCard > 0) o.refunds.push(refund(amount - toCard, 'wallet'));
     if (o.payment.status) o.payment.status = o.refunds.length ? 'refunded' : 'cancelled';
     o.cancelReason = reason;
     move(o, 'cancelled', 'admin', reason);

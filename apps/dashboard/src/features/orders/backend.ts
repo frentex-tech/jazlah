@@ -2,8 +2,8 @@ import { watchOrders } from './socket-relay';
 // Orders for the admin and vendor boards (ORD-DSH-1) behind one interface: the API through the generated client
 // (ORD-API-3 `GET /v1/{vendor,admin}/orders`, `…/{id}`; ORD-API-2 `POST …/{id}/transition`), or the in-memory mock with
 // the same shapes (DASHBOARD_API_MOCK=1). Until its task lands a route answers NOT_IMPLEMENTED: the page shows «قريبًا»
-// from that answer. Admin cancel & refund and reschedule are Sprint 4 routes (not in the contract), so they are optional
-// here: the mock has them, the API backend does not.
+// from that answer. Reschedule is not in the contract yet, so it is optional here: the mock has it, the API backend
+// does not. Admin cancel & refund is CAN-API-1's `POST /v1/admin/orders/{id}/cancel`.
 import { apiCall as call, apiClient, apiHeaders as headers } from '@/api/client';
 import type { ApiResult } from '@/lib/auth/panel-session';
 import { mockBackends } from '@/lib/mock-backends';
@@ -31,8 +31,8 @@ export interface OrdersBackend {
    * ?orderId=`, then `POST …/{id}/assign`). ORDER_SHIPMENT_REQUIRED when the order has no open shipment yet.
    */
   assignCourier(token: string, lang: string, orderId: string, courier: Schemas['AssignShipmentDto']): Promise<ApiResult<Schemas['ShipmentResponseDto']>>;
-  /** Sprint 4 (CAN-API-1): absent on the API; the page shows the action disabled. */
-  cancel?(token: string, lang: string, id: string, body: CancelBody): Promise<ApiResult<Order>>;
+  /** Admin «إلغاء واسترجاع» (CAN-API-1): full or partial refund, to the card or the wallet. */
+  cancel(token: string, lang: string, id: string, body: CancelBody): Promise<ApiResult<Order>>;
   /** Not in any sprint yet: the days a reschedule may pick. */
   rescheduleDays?(token: string, lang: string, id: string): Promise<ApiResult<DayOption[]>>;
   /** Sprint 4 (DLV-API-1). */
@@ -83,6 +83,7 @@ function apiBackend(): OrdersBackend {
     saveFreshness: (token, lang, panel, id, body) =>
       call(api.PUT(`/v1/${panel}/orders/{id}/freshness`, { params: path(id), headers: headers(token, lang), body })),
     board: (token, lang, query) => call(api.GET('/v1/admin/orders/board', { params: { query }, headers: headers(token, lang) })),
+    cancel: (token, lang, id, body) => call(api.POST('/v1/admin/orders/{id}/cancel', { params: path(id), body, headers: headers(token, lang) })),
     exportCsv: (token, lang, query) => call(api.GET('/v1/admin/orders/export', { params: { query }, headers: headers(token, lang) })),
     async assignCourier(token, lang, orderId, body) {
       const list = await call(api.GET('/v1/admin/shipments', { params: { query: { orderId, limit: 50 } }, headers: headers(token, lang) }));
@@ -100,5 +101,5 @@ export function ordersBackend(): OrdersBackend {
   return mockBackends()?.orders ?? apiBackend();
 }
 
-/** Whether the backend has the Sprint 4 admin cancel & refund and reschedule (the mock does). */
-export const hasAdminOrderActions = () => !!ordersBackend().cancel;
+/** Whether the backend has the admin reschedule (the mock does; not in the contract yet). */
+export const hasAdminOrderActions = () => !!ordersBackend().reschedule;
