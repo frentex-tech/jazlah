@@ -769,3 +769,9 @@ GET and POST to the payment return with the extra `/web/{locale}` suffix send 30
 - **Open question 3 answered by the manager:** payouts are bank transfers an admin records (FIN-API-2). Question 2 (kitchens) stays open: kitchens are Part 3, and finance records stores only.
 - **Finance settings** (default commission, payout day) live in finance's own `finance_settings`, editable while the flag is off; the default commission is what the dashboard proposes on approval, so vendors keep no dependency on finance.
 
+
+## QA #10 — card refunds the provider will not make (2026-12-19)
+
+- **Retryable or not:** a provider error the payments port marks PAYMENT_NOT_REFUNDABLE (the provider does not know the payment, it was not captured, or the amount is above what is left), or a missing payment row, makes the card refund `failed` at once (audited `refunds.card_refund.failed`). Anything else stays `pending` and is retried every minute, as before. *Why: retrying a refusal that cannot change only fills the job's error log.*
+- **The way out is the wallet:** an admin sends a `failed` card refund, or one still `pending` and overdue (a day), to the wallet instead. The card refund becomes `failed` and a new wallet refund of the same amount is `succeeded` (and told to finance). Never a second card refund. Permission `orders`, no flag, because card refunds also come from complaints.
+- **The fake refunds like Geidea:** partial refunds add up to at most what was captured, and a repeat answers without refunding again. The Geidea provider keeps answering SERVICE_UNAVAILABLE when it finds no paid order; it does not map anything to PAYMENT_NOT_REFUNDABLE yet.
