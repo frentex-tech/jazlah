@@ -53,7 +53,7 @@ The Sprint 3 contract (cart, checkout, payments, orders, settings, coupons, wall
 | **Payments** | Card payment (Geidea), Apple Pay, cash on delivery, BNPL (instalments) | not built |
 | **Delivery and scheduling** | Slots and capacity, Eid days, driver tracking (coverage zones are built) | not built |
 | **Refunds and wallet** | Refunds, partial refunds, weight adjustments, wallet balance | not built |
-| **Finance** | Vendor statements, payouts, commission reports | not built |
+| **Finance** | Vendor statements, payouts, commission reports | Built behind the `finance` flag (FIN-API-1, #116): the vendor ledger and commission, `GET /v1/admin/finance/summary`, `GET /v1/admin/finance/balances`, `GET /v1/admin/finance/vendors/{id}/entries`, `GET /v1/vendor/earnings`, `GET /v1/vendor/earnings/entries`, and `GET`/`PUT /v1/admin/finance/settings` (readable while the flag is off). Not built: payouts and the sales, VAT and COD reports (FIN-API-2, #117; until then `settled` is always false). Kitchens have no ledger yet (Part 3): finance records sales of stores only. |
 | **Invoices** | VAT invoices (ZATCA e-invoicing) | not built |
 | **Notifications** | Push notifications, notification list, notification settings; SMS other than the sign-in code | not built |
 | **Kitchen dashboard** | Everything except sign-in, `GET /v1/kitchen/me` and sign-out | not built |
@@ -69,8 +69,6 @@ These routes are in `openapi.json` with their final shapes and answer `501 NOT_I
 | Area | Routes | Task | Flag |
 |---|---|---|---|
 | Staff, roles, audit log | `/v1/admin/staff`, `/v1/admin/roles`, `/v1/admin/audit-log`; `GET /v1/admin/me` already answers `isOwner: true` and every area until roles exist | ADM-API-1 (#111) | `staffRoles` hides the pages only |
-| Finance: commissions, vendor ledger, earnings | `GET /v1/admin/finance/summary`, `GET /v1/admin/finance/balances`, `GET /v1/admin/finance/vendors/{id}/entries`, `GET /v1/vendor/earnings`, `GET /v1/vendor/earnings/entries` | FIN-API-1 (#116) | `finance` |
-| Finance: payouts and reports | `GET /v1/admin/payouts`, `POST /v1/admin/payouts/{id}/mark-paid`, `GET /v1/vendor/payouts`, `GET /v1/admin/reports/sales`, `GET /v1/admin/reports/vat`, `GET /v1/admin/reports/cod` | FIN-API-2 (#117) | `finance` |
 
 ## Requested by the apps (dashboard)
 
