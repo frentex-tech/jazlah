@@ -1,7 +1,7 @@
 'use client';
 import { formatNumber } from '@jazlah/ui/format';
 import { Button, Select, TextField } from '@jazlah/ui';
-import { Mark, MagnifyingGlassIcon } from '@jazlah/icons';
+import { MagnifyingGlassIcon } from '@jazlah/icons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Locale } from '@/site';
 import { products } from '@/content/products';
@@ -144,11 +144,10 @@ export function ProductsBrowser({ lang, initial }: { lang: Locale; initial?: Ini
 
   return (
     <>
-      <div className="relative overflow-hidden bg-ink text-white">
-        <Mark aria-hidden="true" width={746} height={345} className="pointer-events-none absolute -end-s80 -top-s24 h-auto w-masthead max-w-none opacity-watermark" />
-        <div className="wrap relative py-s56 md:py-s80">
+      <div className="bg-white text-ink">
+        <div className="wrap pt-s32 md:pt-s48">
           <h1 className="display text-web-4xl md:text-web-5xl">{t.title}</h1>
-          <p className="mt-s16 max-w-2xl text-web-lg text-white/80">{t.lead}</p>
+          <p className="mt-s16 max-w-2xl text-web-lg text-ink-2">{t.lead}</p>
           <div className="mt-s32 flex h-s56 max-w-xl items-center gap-s12 rounded-control bg-white px-s20 text-ink">
             <MagnifyingGlassIcon aria-hidden />
             <TextField

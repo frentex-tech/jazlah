@@ -76,3 +76,5 @@
   .store-drawer:dir(rtl) { --entry: 100%; }
   @keyframes slide-in { from { transform: translateX(var(--entry, -100%)); } }
 }
+
+.choice-row:has(:checked) { border-color: var(--jz-colors-primary); }

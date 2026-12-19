@@ -281,7 +281,7 @@ export function RadioCard(
       .filter(Boolean)
       .join(" ") || undefined;
   return (
-    <div className="rounded-control border border-border bg-white px-s12 py-s12 has-[:checked]:border-primary focus-within:border-primary">
+    <div className="rounded-control border border-border bg-white px-s12 py-s12 choice-row focus-within:border-primary">
       <label
         htmlFor={name}
         className="flex min-h-touch min-w-touch cursor-pointer items-center gap-s8"

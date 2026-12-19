@@ -125,7 +125,7 @@ export function Header({ lang, path }: { lang: Locale; path: PagePath }) {
       </Link>
       <div className="wrap flex h-header items-center gap-s8 lg:gap-s24">
         <div className="flex-1 lg:hidden">
-          <IconButton label={t.menu} onClick={() => setDrawer(true)}>
+          <IconButton data-testid="menu-open" label={t.menu} onClick={() => setDrawer(true)}>
             <ListIcon size={24} />
           </IconButton>
         </div>

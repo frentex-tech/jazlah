@@ -1,4 +1,4 @@
-import { Mark } from '@jazlah/icons';
+
 import type { ReactNode } from 'react';
 import type { Locale, PagePath } from '@/site';
 import { common } from '@/content/common';
@@ -33,20 +33,19 @@ export function LegalPage({
     <>
       <Header lang={lang} path={path} />
       <main id="main" className="on-light">
-        <div className="relative overflow-hidden bg-ink text-white">
-          <Mark aria-hidden="true" width={746} height={345} className="pointer-events-none absolute -end-s80 -top-s24 h-auto w-masthead max-w-none opacity-watermark" />
-          <div className="wrap relative py-s56 md:py-s80">
+        <div className="bg-white text-ink">
+          <div className="wrap max-w-article pt-s32 md:pt-s48">
             <h1 className="display text-web-4xl md:text-web-5xl">{title}</h1>
-            {intro && <p className="mt-s16 max-w-2xl text-web-lg text-white/80">{intro}</p>}
+            {intro && <p className="mt-s16 max-w-2xl text-web-lg text-ink-2">{intro}</p>}
             {date && (
-              <p className="mt-s20 text-web-sm text-white">
+              <p className="mt-s20 text-web-sm text-ink-2">
                 {t.updated}: <time dateTime={updated}>{date}</time>
               </p>
             )}
           </div>
         </div>
-        <div className="wrap py-s56 md:py-s80">
-          <article className="prose-legal">{children}</article>
+        <div className="wrap pb-s48">
+          <article className="prose-legal mx-auto">{children}</article>
         </div>
       </main>
       <Footer lang={lang} />

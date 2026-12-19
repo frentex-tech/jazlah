@@ -5,7 +5,7 @@ import { products } from '@/content/products';
 import { text, type Card } from '@/catalog';
 import { ProductImage } from './ProductImage';
 
-// One product in a grid: the photo under the site's arch, the name, vendor, and lowest price.
+// One product in a grid: the photo in a fixed frame, the name, vendor, and lowest price.
 export function ProductCard({ lang, product, heading: Heading = 'h3' }: { heading?: 'h2' | 'h3'; lang: Locale; product: Card }) {
   const t = products[lang];
   const name = text(product.name, lang);
@@ -14,7 +14,7 @@ export function ProductCard({ lang, product, heading: Heading = 'h3' }: { headin
 
   return (
     <Link href={`${url(lang, 'products/item/')}?id=${product.id}`} className="group block">
-      <div className="arch-sm relative aspect-portrait bg-surface-muted">
+      <div className="overflow-hidden rounded-image relative aspect-landscape bg-surface-muted">
         <ProductImage
           src={product.coverUrl}
           alt={name}
@@ -46,7 +46,7 @@ export const GRID = 'grid grid-cols-2 gap-x-s16 gap-y-s40 sm:gap-x-s24 md:grid-c
 export function CardSkeletons({ count }: { count: number }) {
   return Array.from({ length: count }, (_, i) => (
     <li key={i} aria-hidden="true" className="motion-safe:animate-pulse">
-      <div className="arch-sm aspect-portrait bg-surface-muted" />
+      <div className="overflow-hidden rounded-image aspect-landscape bg-surface-muted" />
       <div className="mt-s16 h-s16 w-4/5 rounded-control bg-surface-muted" />
       <div className="mt-s12 h-s16 w-2/5 rounded-control bg-surface-muted" />
     </li>

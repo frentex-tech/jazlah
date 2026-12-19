@@ -26,7 +26,7 @@ export function Customer({
   return (
     <main
       id="main"
-      className="on-light mx-auto w-full max-w-lg px-s20 py-s32 sm:py-s64"
+      className="on-light mx-auto w-full max-w-lg px-s16 md:px-s24 py-s32 sm:py-s64"
     >
       <h1 className="display mb-s24 text-web-3xl text-ink">
         {complete ? t.complete : t[page]}

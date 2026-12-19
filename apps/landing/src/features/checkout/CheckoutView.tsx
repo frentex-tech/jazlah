@@ -570,6 +570,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
 
           <Card>
             <h2 className="display text-web-2xl text-ink">
+              <span aria-hidden="true" className="me-s8 text-primary">1.</span>
               {t.fulfilment.title}
             </h2>
             {offered.length === 0 ? (
@@ -752,6 +753,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
 
           <Card>
             <h2 className="display text-web-2xl text-ink">
+              <span aria-hidden="true" className="me-s8 text-primary">2.</span>
               {method === "pickup" ? t.day.pickupTitle : t.day.deliveryTitle}
             </h2>
             {method === "delivery" && !selectedAddress && (
@@ -847,6 +849,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
 
           <Card>
             <h2 className="display text-web-2xl text-ink">
+              <span aria-hidden="true" className="me-s8 text-primary">3.</span>
               {t.payment.title}
             </h2>
             {paymentMethodsQuery.isPending && !paymentMethodsQuery.error ? (
@@ -931,6 +934,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
         <div className="grid gap-s16 lg:sticky lg:top-s112">
           <Card>
             <h2 className="display text-web-2xl text-ink">
+              <span aria-hidden="true" className="me-s8 text-primary">4.</span>
               {t.review.title}
             </h2>
             <ul className="mt-s12 grid gap-s12 border-b border-border pb-s16">

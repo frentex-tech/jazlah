@@ -117,7 +117,7 @@ export function ProductView({ lang }: { lang: Locale }) {
         <p className="sr-only" role="status">
           {t.loading}
         </p>
-        <div className="arch mx-auto aspect-portrait w-full max-w-md bg-surface-muted" />
+        <div className="overflow-hidden rounded-image mx-auto aspect-landscape w-full max-w-md bg-surface-muted" />
         <div aria-hidden="true">
           <div className="h-s16 w-1/4 rounded-control bg-surface-muted" />
           <div className="mt-s20 h-s40 w-3/4 rounded-control bg-surface-muted" />
@@ -207,7 +207,7 @@ export function ProductView({ lang }: { lang: Locale }) {
 
         <div className="mt-s32 grid items-start gap-s40 md:grid-cols-detail md:gap-s64">
           <div className="mx-auto w-full max-w-md md:sticky md:top-s112">
-            <div className="arch aspect-portrait bg-surface-muted">
+            <div className="overflow-hidden rounded-image aspect-landscape bg-surface-muted">
               <ProductImage src={image} alt={name} eager className={available ? '' : 'opacity-60 grayscale'} />
             </div>
             {product.images.length > 1 && (
@@ -219,7 +219,7 @@ export function ProductView({ lang }: { lang: Locale }) {
                       aria-label={t.image(formatNumber(i + 1))}
                       aria-current={i === shown}
                       onClick={() => setShown(i)}
-                      className={`block h-s80 w-s64 overflow-hidden rounded-control border-2 bg-surface-muted p-0 ${i === shown ? 'border-primary' : 'border-transparent opacity-70 hover:opacity-100'}`}
+                      className={`block h-s64 w-s64 overflow-hidden rounded-control border-2 bg-surface-muted p-0 ${i === shown ? 'border-primary' : 'border-transparent opacity-70 hover:opacity-100'}`}
                     >
                       <ProductImage src={img.url} alt="" />
                     </Button>
@@ -419,7 +419,7 @@ export function ProductView({ lang }: { lang: Locale }) {
             />
 
             {/* 6. Quantity */}
-            <QuantityStepper
+<div className="hidden md:block">            <QuantityStepper
               label={t.quantity}
               value={selection.quantity}
               min={1}
@@ -428,7 +428,7 @@ export function ProductView({ lang }: { lang: Locale }) {
               plus={t.increase}
               disabled={!available}
               onChange={(q) => setSelection(withQuantity(selection, q))}
-            />
+            /></div>
 
             {/* 7. Price breakdown & desktop Add to Cart */}
             <Card>
@@ -514,7 +514,16 @@ export function ProductView({ lang }: { lang: Locale }) {
               </p>
               {missingReason && <p className="truncate text-web-xs text-danger">{missingReason}</p>}
             </div>
-            <Button
+            </div><div className="mt-s8 flex items-center justify-between gap-s8">            <QuantityStepper labelHidden hiddenReason="Sticky quantity"
+              label={t.quantity}
+              value={selection.quantity}
+              min={1}
+              max={MAX_QUANTITY}
+              minus={t.decrease}
+              plus={t.increase}
+              disabled={!available}
+              onChange={(q) => setSelection(withQuantity(selection, q))}
+            /><Button
               type="button"
               loading={adding}
               disabled={!canAdd}

@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { theme, themes } from "../../../packages/config/themes";
+
 import AxeBuilder from "@axe-core/playwright";
 const category = { id: "1", name: { ar: "الأغنام", en: "Sheep" } };
 const vendor = {
@@ -36,6 +36,7 @@ for (const lang of ["ar", "en"] as const)
       "",
       "products",
       "products/item",
+      "about",
       "privacy",
       "terms",
       "delete-account",
@@ -121,7 +122,7 @@ for (const lang of ["ar", "en"] as const)
           await page.locator("[data-focus=yes]").focus();
           await page.evaluate(() => window.scrollTo(0, 0));
         }
-        if (theme.displayFont === themes.owner.displayFont) {
+        {
           const unexpected = await page
             .locator("h1,h2,h3,h4,h5,h6,.display")
             .evaluateAll((nodes) => {

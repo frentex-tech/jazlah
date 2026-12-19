@@ -47,7 +47,7 @@ export function DeliveryLocation({ lang }: { lang: Locale }) {
   const options = me.data
     ? addresses.data?.items.map((a) => ({
         value: a.id,
-        label: [a.city, a.district].filter(Boolean).join("، ") || a.label,
+        label: [a.city, a.district].filter(Boolean).join(lang === "ar" ? "، " : ", ") || a.label,
       }))
     : cities.data?.cities.map((value) => ({ value, label: value }));
   const label = me.data
