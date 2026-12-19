@@ -18,6 +18,10 @@ import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import { RequireFeature } from '@modules/settings';
 import { GetVendorEarningsUseCase } from '../../application/get-vendor-earnings.use-case';
 import { ListLedgerEntriesUseCase } from '../../application/list-ledger-entries.use-case';
+import { ReadLedgerEntriesUseCase } from '../../application/read-ledger-entries.use-case';
+import { ExportFinanceRangeQueryDto } from '../dto/export-finance-range-query.dto';
+import { FinanceExportResponseDto } from '../dto/finance-export-response.dto';
+import { toLedgerEntriesCsv } from '../to-ledger-entries-csv';
 import { FinanceEntriesQueryDto } from '../dto/finance-entries-query.dto';
 import { FinanceRangeQueryDto } from '../dto/finance-range-query.dto';
 import { LedgerEntryPageResponseDto } from '../dto/ledger-entry-page-response.dto';
@@ -34,6 +38,7 @@ export class VendorFinanceController {
   constructor(
     private readonly getEarningsUseCase: GetVendorEarningsUseCase,
     private readonly listEntriesUseCase: ListLedgerEntriesUseCase,
+    private readonly readEntriesUseCase: ReadLedgerEntriesUseCase,
   ) {}
 
   @Get('earnings')
@@ -100,6 +105,36 @@ export class VendorFinanceController {
     return {
       items: page.items.map(toLedgerEntryResponse),
       nextCursor: toNextCursor(page),
+    };
+  }
+
+  @Get('earnings/export')
+  @ApiOperation({
+    operationId: 'vendorExportEarningsEntries',
+    summary: 'Export the store’s ledger entries as CSV',
+    description:
+      "Vendor dashboard, «الأرباح» «تصدير»: the store’s ledger entries of the Riyadh days (at most 31), oldest first, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row, CRLF line ends; a cell starting with `=`, `+`, `-` or `@` is prefixed with `'` unless it is a plain number. FEATURE_DISABLED while `features.finance` is off.",
+  })
+  @ApiOkResponse({ type: FinanceExportResponseDto, description: 'The file.' })
+  @ApiErrorResponses(
+    ErrorCode.VALIDATION_FAILED,
+    ErrorCode.NOT_FOUND,
+    ErrorCode.FEATURE_DISABLED,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...VENDOR_AUTH_ERRORS,
+  )
+  async exportEarningsEntries(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query() query: ExportFinanceRangeQueryDto,
+  ): Promise<FinanceExportResponseDto> {
+    const entries = await this.readEntriesUseCase.execute({
+      vendorId: organisationOf(user),
+      from: query.from,
+      to: query.to,
+    });
+    return {
+      fileName: `jazlah-earnings-${query.from}-${query.to}.csv`,
+      content: toLedgerEntriesCsv(entries.map(toLedgerEntryResponse)),
     };
   }
 }

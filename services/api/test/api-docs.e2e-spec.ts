@@ -218,6 +218,7 @@ describe('API documentation (e2e)', () => {
         'ExecuteCharitySacrificeDto',
         'FeatureFlagsResponseDto',
         'FieldErrorDto',
+        'FinanceExportResponseDto',
         'FinanceSettingsResponseDto',
         'FinanceSummaryResponseDto',
         'FreshnessMediaResponseDto',

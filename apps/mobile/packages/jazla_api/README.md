@@ -276,6 +276,7 @@ Class | Method | HTTP request | Description
 [*VendorDeliveryApi*](doc/VendorDeliveryApi.md) | [**vendorChangeShipmentStatus**](doc/VendorDeliveryApi.md#vendorchangeshipmentstatus) | **POST** /v1/vendor/shipments/{id}/status | Move shipment status
 [*VendorDeliveryApi*](doc/VendorDeliveryApi.md) | [**vendorGetShipment**](doc/VendorDeliveryApi.md#vendorgetshipment) | **GET** /v1/vendor/shipments/{id} | Get shipment
 [*VendorDeliveryApi*](doc/VendorDeliveryApi.md) | [**vendorListShipments**](doc/VendorDeliveryApi.md#vendorlistshipments) | **GET** /v1/vendor/shipments | List shipments
+[*VendorEarningsApi*](doc/VendorEarningsApi.md) | [**vendorExportEarningsEntries**](doc/VendorEarningsApi.md#vendorexportearningsentries) | **GET** /v1/vendor/earnings/export | Export the store’s ledger entries as CSV
 [*VendorEarningsApi*](doc/VendorEarningsApi.md) | [**vendorGetEarnings**](doc/VendorEarningsApi.md#vendorgetearnings) | **GET** /v1/vendor/earnings | The store’s earnings
 [*VendorEarningsApi*](doc/VendorEarningsApi.md) | [**vendorListEarningsEntries**](doc/VendorEarningsApi.md#vendorlistearningsentries) | **GET** /v1/vendor/earnings/entries | The store’s ledger entries
 [*VendorMediaApi*](doc/VendorMediaApi.md) | [**vendorConfirmMediaUpload**](doc/VendorMediaApi.md#vendorconfirmmediaupload) | **POST** /v1/vendor/media/{id}/confirm | Confirm an uploaded file
@@ -427,6 +428,7 @@ Class | Method | HTTP request | Description
  - [ExecuteCharitySacrificeDto](doc/ExecuteCharitySacrificeDto.md)
  - [FeatureFlagsResponseDto](doc/FeatureFlagsResponseDto.md)
  - [FieldErrorDto](doc/FieldErrorDto.md)
+ - [FinanceExportResponseDto](doc/FinanceExportResponseDto.md)
  - [FinanceSettingsResponseDto](doc/FinanceSettingsResponseDto.md)
  - [FinanceSummaryResponseDto](doc/FinanceSummaryResponseDto.md)
  - [FreshnessMediaResponseDto](doc/FreshnessMediaResponseDto.md)
