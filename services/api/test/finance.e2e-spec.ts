@@ -1,0 +1,351 @@
+import { randomUUID } from 'node:crypto';
+import type { INestApplication } from '@nestjs/common';
+import request from 'supertest';
+import type { App } from 'supertest/types';
+import { Money } from '@common/money/money';
+import { PrismaService } from '@infra/database/prisma.service';
+import { SMS_PORTS } from '@integrations/sms';
+import { FakeSmsProvider } from '@integrations/sms/testing';
+import { STORAGE_PORT } from '@integrations/storage';
+import { FakeStorageProvider } from '@integrations/storage/testing';
+import { ProcessFinanceFeedUseCase } from '@modules/finance/application/process-finance-feed.use-case';
+import { RefundOrderUseCase } from '@modules/refunds';
+import { createHttpApp } from './support/create-http-app';
+import { VendorJourney, type TestUser } from './support/vendor-journey';
+
+type EntryBody = {
+  kind: string;
+  orderId: string | null;
+  salesHalalas: number;
+  commissionHalalas: number;
+  netHalalas: number;
+  balanceAfterHalalas: number;
+  settled: boolean;
+};
+
+/**
+ * Finance end to end (FIN-API-1): an order collected through the real transition route
+ * reaches the store's ledger through the outbox with Jazlah's commission; a wallet
+ * refund through the refunds module takes its share back; both once however often the
+ * feed runs. Then the admin and vendor routes, the `finance` flag and permission, and
+ * the audited settings. The flag sits on the shared settings row and the settings row
+ * is this suite's alone, so it runs in the serial phase and puts both back.
+ */
+describe('Finance (e2e)', () => {
+  let app: INestApplication<App>;
+  let prisma: PrismaService;
+  let journey: VendorJourney;
+  let admin: TestUser;
+  let owner: TestUser;
+  let customer: TestUser;
+  let vendorId: string;
+  let orderId: string;
+  let savedFeatures: unknown = {};
+  let savedSettings: unknown;
+  const tag = randomUUID().slice(0, 8);
+
+  beforeAll(async () => {
+    const sms = new FakeSmsProvider();
+    const storage = new FakeStorageProvider();
+    app = await createHttpApp({
+      overrides: [
+        { provide: SMS_PORTS, useValue: [sms] },
+        { provide: STORAGE_PORT, useValue: storage },
+      ],
+    });
+    prisma = app.get(PrismaService);
+    journey = new VendorJourney(app, sms, storage);
+    const settings = await prisma.operationsSettings.findFirst({
+      where: { singleton: true },
+      select: { features: true },
+    });
+    savedFeatures = settings?.features ?? {};
+    savedSettings = await prisma.financeSettings.findUnique({
+      where: { singleton: true },
+    });
+    await setFlag(true);
+    const vendor = await journey.approvedVendor('finance');
+    admin = vendor.admin;
+    owner = vendor.owner;
+    vendorId = vendor.vendorId;
+    customer = await journey.customer('finance');
+  });
+
+  afterAll(async () => {
+    if (app === undefined) return;
+    // The ledger is insert-only in the application; a test removes its own rows.
+    await prisma.vendorLedgerEntry.deleteMany({
+      where: { account: { vendorId } },
+    });
+    await prisma.vendorAccount.deleteMany({ where: { vendorId } });
+    await prisma.walletTransaction.deleteMany({
+      where: { wallet: { userId: customer?.userId } },
+    });
+    await prisma.wallet.deleteMany({ where: { userId: customer?.userId } });
+    await prisma.orderRefund.deleteMany({ where: { order: { vendorId } } });
+    await prisma.payment.deleteMany({ where: { order: { vendorId } } });
+    await prisma.outboxEvent.deleteMany({
+      where: { payload: { path: ['orderId'], equals: orderId ?? '' } },
+    });
+    await prisma.auditLog.deleteMany({
+      where: {
+        actorId: admin?.userId,
+        OR: [
+          { action: { startsWith: 'finance.' } },
+          { action: { startsWith: 'refunds.' } },
+          { action: { startsWith: 'orders.' } },
+        ],
+      },
+    });
+    await prisma.order.deleteMany({ where: { vendorId } });
+    await prisma.financeSettings.deleteMany({});
+    if (savedSettings !== null)
+      await prisma.financeSettings.create({
+        data: savedSettings as Parameters<
+          typeof prisma.financeSettings.create
+        >[0]['data'],
+      });
+    await prisma.$executeRaw`
+      UPDATE "operations_settings"
+      SET "features" = ${JSON.stringify(savedFeatures)}::jsonb
+      WHERE "singleton"`;
+    await journey.cleanUp();
+    await app.close();
+  });
+
+  const http = () => request(app.getHttpServer());
+  const setFlag = (on: boolean) => prisma.$executeRaw`
+    UPDATE "operations_settings"
+    SET "features" = jsonb_set("features", '{finance}', ${on ? 'true' : 'false'}::jsonb)
+    WHERE "singleton"`;
+  const as = (user: TestUser) => `Bearer ${user.accessToken}`;
+  const runFeed = () => app.get(ProcessFinanceFeedUseCase).execute();
+  const entries = async () =>
+    (
+      (
+        await http()
+          .get('/v1/vendor/earnings/entries')
+          .set('Authorization', as(owner))
+          .expect(200)
+      ).body as { items: EntryBody[] }
+    ).items;
+
+  /** A pickup order of the customer, ready: 736.00 SAR of items (640.00 without VAT), 12.5%. */
+  async function readyOrder(): Promise<string> {
+    const saved = await prisma.order.create({
+      data: {
+        number: `JZ-FIN-${tag}`,
+        userId: customer.userId,
+        vendorId,
+        status: 'ready',
+        orderType: 'ready_meat',
+        fulfilmentMethod: 'pickup',
+        fulfilmentDate: new Date('2026-12-20T00:00:00Z'),
+        paymentMethod: 'mada',
+        subtotalHalalas: 73_600n,
+        vatHalalas: 9_600n,
+        totalHalalas: 73_600n,
+        deliveryFeeHalalas: 0,
+        commissionBasisPoints: 1250,
+        customerName: 'Customer',
+        customerPhone: customer.phone,
+        vendorSnapshot: {
+          name: { ar: 'متجر', en: 'Store' },
+          phone: null,
+          location: null,
+          city: null,
+        },
+        pickupSnapshot: {
+          name: { ar: 'متجر', en: 'Store' },
+          address: null,
+          location: null,
+          phone: null,
+          hours: null,
+        },
+        history: { create: [{ toStatus: 'ready', actorType: 'vendor' }] },
+      },
+    });
+    await prisma.payment.create({
+      data: {
+        orderId: saved.id,
+        provider: 'fake',
+        method: 'mada',
+        amountHalalas: 73_600n,
+        status: 'captured',
+        providerRef: `finance-${tag}`,
+        idempotencyKey: randomUUID(),
+      },
+    });
+    return saved.id;
+  }
+
+  it('records a collected order’s sale and Jazlah’s commission, once', async () => {
+    orderId = await readyOrder();
+    await http()
+      .post(`/v1/admin/orders/${orderId}/transition`)
+      .set('Authorization', as(admin))
+      .send({ to: 'collected' })
+      .expect(200);
+
+    await runFeed();
+    await runFeed();
+
+    // 64000 × 12.5% = 8000.
+    expect(await entries()).toEqual([
+      expect.objectContaining({
+        kind: 'sale',
+        orderId,
+        salesHalalas: 64_000,
+        commissionHalalas: -8_000,
+        netHalalas: 56_000,
+        balanceAfterHalalas: 56_000,
+        settled: false,
+      }),
+    ]);
+  });
+
+  it('takes a refund’s share back, once', async () => {
+    await app.get(RefundOrderUseCase).execute({
+      orderId,
+      amount: Money.of(11_500),
+      destination: 'wallet',
+      reason: 'قطعة ناقصة',
+      actorId: null,
+      idempotencyKey: `finance-${tag}`,
+    });
+
+    await runFeed();
+    await runFeed();
+
+    const [refund, sale] = await entries();
+    expect(sale?.kind).toBe('sale');
+    // 10000 without VAT, 1250 of commission given back.
+    expect(refund).toMatchObject({
+      kind: 'refund',
+      orderId,
+      salesHalalas: -10_000,
+      commissionHalalas: 1_250,
+      netHalalas: -8_750,
+      balanceAfterHalalas: 47_250,
+    });
+  });
+
+  it('answers the store’s earnings and the admin’s totals and balances', async () => {
+    // Riyadh days around now, so the entries just recorded are inside whatever the UTC date.
+    const day = (offset: number) =>
+      new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+    const earnings = await http()
+      .get('/v1/vendor/earnings')
+      .query({ from: day(-1), to: day(1) })
+      .set('Authorization', as(owner))
+      .expect(200);
+    expect(earnings.body).toMatchObject({
+      balanceHalalas: 47_250,
+      commissionBasisPoints: 1250,
+      current: {
+        salesHalalas: 54_000,
+        commissionHalalas: 6_750,
+        netHalalas: 47_250,
+        completedOrders: 1,
+      },
+      nextPayout: { amountHalalas: 47_250 },
+    });
+
+    const balances = await http()
+      .get('/v1/admin/finance/balances')
+      .query({ status: 'ready', limit: 50 })
+      .set('Authorization', as(admin))
+      .expect(200);
+    expect(
+      (balances.body as { items: { vendorId: string }[] }).items,
+    ).toContainEqual(
+      expect.objectContaining({
+        vendorId,
+        salesHalalas: 54_000,
+        commissionHalalas: 6_750,
+        balanceHalalas: 47_250,
+        status: 'ready',
+      }),
+    );
+
+    const summary = await http()
+      .get('/v1/admin/finance/summary')
+      .query({ from: day(-1), to: day(1) })
+      .set('Authorization', as(admin))
+      .expect(200);
+    expect(
+      (summary.body as { vendorDuesHalalas: number }).vendorDuesHalalas,
+    ).toBeGreaterThanOrEqual(47_250);
+
+    const drill = await http()
+      .get(`/v1/admin/finance/vendors/${vendorId}/entries`)
+      .set('Authorization', as(admin))
+      .expect(200);
+    expect((drill.body as { items: unknown[] }).items).toHaveLength(2);
+    await http()
+      .get(`/v1/admin/finance/vendors/${randomUUID()}/entries`)
+      .set('Authorization', as(admin))
+      .expect(404);
+  });
+
+  it('refuses the routes while the flag is off, but not the settings', async () => {
+    await setFlag(false);
+    try {
+      const response = await http()
+        .get('/v1/vendor/earnings/entries')
+        .set('Authorization', as(owner))
+        .expect(404);
+      expect(response.body).toMatchObject({ code: 'FEATURE_DISABLED' });
+      await http()
+        .get('/v1/admin/finance/balances')
+        .set('Authorization', as(admin))
+        .expect(404);
+      await http()
+        .get('/v1/admin/finance/settings')
+        .set('Authorization', as(admin))
+        .expect(200);
+    } finally {
+      await setFlag(true);
+    }
+  });
+
+  it('refuses another audience and invalid input', async () => {
+    await http()
+      .get('/v1/admin/finance/balances')
+      .set('Authorization', as(owner))
+      .expect(403);
+    await http()
+      .get('/v1/admin/finance/summary')
+      .query({ from: '2026-12-20', to: 'tomorrow' })
+      .set('Authorization', as(admin))
+      .expect(400);
+    await http().get('/v1/vendor/earnings').expect(401);
+  });
+
+  it('saves the settings, audited, and refuses a rate above 100%', async () => {
+    await http()
+      .put('/v1/admin/finance/settings')
+      .set('Authorization', as(admin))
+      .send({ defaultCommissionBasisPoints: 10_001, payoutDay: 'sunday' })
+      .expect(400);
+    const saved = await http()
+      .put('/v1/admin/finance/settings')
+      .set('Authorization', as(admin))
+      .send({ defaultCommissionBasisPoints: 1000, payoutDay: 'thursday' })
+      .expect(200);
+    expect(saved.body).toEqual({
+      defaultCommissionBasisPoints: 1000,
+      payoutDay: 'thursday',
+    });
+    const read = await http()
+      .get('/v1/admin/finance/settings')
+      .set('Authorization', as(admin))
+      .expect(200);
+    expect(read.body).toEqual(saved.body);
+    expect(
+      await prisma.auditLog.count({
+        where: { action: 'finance.settings.updated', actorId: admin.userId },
+      }),
+    ).toBe(1);
+  });
+});
