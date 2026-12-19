@@ -29,6 +29,8 @@ class OrderRefundResponseDto {
     required  this.reason,
 
     required  this.createdAt,
+
+    required  this.overdue,
   });
 
       /// The refund (UUID).
@@ -111,6 +113,19 @@ class OrderRefundResponseDto {
 
 
 
+      /// Admin dashboard: true for a card refund still `pending` more than 24 hours after it was made (the provider keeps refusing it); show it for follow-up.
+  @JsonKey(
+    
+    name: r'overdue',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final bool overdue;
+
+
+
 
 
     @override
@@ -120,7 +135,8 @@ class OrderRefundResponseDto {
       other.destination == destination &&
       other.status == status &&
       other.reason == reason &&
-      other.createdAt == createdAt;
+      other.createdAt == createdAt &&
+      other.overdue == overdue;
 
     @override
     int get hashCode =>
@@ -129,7 +145,8 @@ class OrderRefundResponseDto {
         destination.hashCode +
         status.hashCode +
         reason.hashCode +
-        createdAt.hashCode;
+        createdAt.hashCode +
+        overdue.hashCode;
 
   factory OrderRefundResponseDto.fromJson(Map<String, dynamic> json) => _$OrderRefundResponseDtoFromJson(json);
 

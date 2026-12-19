@@ -20,6 +20,7 @@ import { CreateOrderUseCase } from './application/create-order.use-case';
 import { ExportOrdersUseCase } from './application/export-orders.use-case';
 import { GetOrderBoardUseCase } from './application/get-order-board.use-case';
 import { FindOrderCourierUseCase } from './application/find-order-courier.use-case';
+import { ReadOrderCancellationUseCase } from './application/read-order-cancellation.use-case';
 import { FindAdminOrderUseCase } from './application/find-admin-order.use-case';
 import { FindCustomerOrderUseCase } from './application/find-customer-order.use-case';
 import { FindOrderUseCase } from './application/find-order.use-case';
@@ -53,7 +54,8 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
  * (ORD-API-2), plus the lists and details of each audience (ORD-API-3), payments and
  * their expiry, and the wallet part of a payment (PAY-API-1): taken at placement or a new
  * attempt, given back when the online part fails or the unpaid order expires (the wallet
- * module binds `ORDER_WALLET`).
+ * module binds `ORDER_WALLET`). Cancelling with a refund is the refunds module's, which
+ * binds `ORDER_CANCELLATIONS` (the detail's `canCancel` and `refunds`).
  */
 @Module({
   // Through forwardRef: the file imports are circular (scheduling imports settings,
@@ -80,6 +82,7 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
     FindVendorOrderUseCase,
     FindAdminOrderUseCase,
     FindOrderCourierUseCase,
+    ReadOrderCancellationUseCase,
     GetOrderBoardUseCase,
     ExportOrdersUseCase,
     ListCustomerOrdersUseCase,

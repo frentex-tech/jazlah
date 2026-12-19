@@ -6,7 +6,9 @@ import type { OrderTransitionRule } from './order-transition-rule.type';
 /**
  * The Sprint 3 transitions. Keep actor and fulfilment constraints here so the same
  * table controls both a requested transition and `allowedTransitions` in the response.
- * Only the system confirms or expires an order waiting for online payment.
+ * Only the system confirms or expires an order waiting for online payment. The
+ * `refunding` rows are cancelling with a refund (CAN-API-1): the customer before
+ * preparing, an admin until delivery; capacity comes back only before preparing.
  */
 export const ORDER_TRANSITION_RULES: readonly OrderTransitionRule[] = [
   { from: 'pending_payment', to: 'confirmed', actors: ['system'] },
@@ -67,18 +69,41 @@ export const ORDER_TRANSITION_RULES: readonly OrderTransitionRule[] = [
     actors: ['admin'],
     fulfilment: 'delivery',
   },
+  ...(['pending_payment', 'new', 'confirmed'] as const).map((from) => ({
+    from,
+    to: 'cancelled' as const,
+    actors: ['customer', 'admin'] as const,
+    releaseCapacity: true,
+    refunding: true,
+  })),
+  ...(
+    [
+      'preparing',
+      'ready',
+      'picked_up',
+      'out_for_delivery',
+      'delivery_failed',
+    ] as const
+  ).map((from) => ({
+    from,
+    to: 'cancelled' as const,
+    actors: ['admin'] as const,
+    refunding: true,
+  })),
 ];
 
-/** The rule that authorizes this exact move, or null when it is forbidden. */
+/** The rule that authorizes this exact move, or null when it is forbidden; `refunding` rows only when cancelling with a refund. */
 export function orderTransitionRuleFor(
   from: OrderStatus,
   to: OrderStatus,
   fulfilment: FulfilmentMethod,
   actor: OrderActorType,
+  refunding = false,
 ): OrderTransitionRule | null {
   return (
     ORDER_TRANSITION_RULES.find(
       (rule) =>
+        (refunding || rule.refunding !== true) &&
         rule.from === from &&
         rule.to === to &&
         rule.actors.includes(actor) &&
@@ -95,6 +120,7 @@ export function allowedOrderTransitions(
 ): OrderStatus[] {
   return ORDER_TRANSITION_RULES.filter(
     (rule) =>
+      rule.refunding !== true &&
       rule.from === status &&
       rule.actors.includes(actor) &&
       (rule.fulfilment === undefined || rule.fulfilment === fulfilment),

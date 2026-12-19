@@ -53,6 +53,8 @@ model User {
   couponRedemptions    CouponRedemption[]
   wallet               Wallet?
   walletAdjustments    WalletTransaction[]   @relation("WalletTransactionActor")
+  orderRefunds         OrderRefund[]         @relation("OrderRefundCustomer")
+  refundsMade          OrderRefund[]         @relation("OrderRefundActor")
   stories              Story[]               @relation("StoryAuthor")
   reviewedStories      Story[]               @relation("StoryReviewer")
   pointsAccount        PointsAccount?

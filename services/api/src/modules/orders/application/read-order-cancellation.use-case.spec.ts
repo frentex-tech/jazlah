@@ -1,0 +1,23 @@
+import { Money } from '@common/money/money';
+import type { Order } from '../domain/order.type';
+import type { OrderRefund } from '../domain/order-refund.type';
+import { ReadOrderCancellationUseCase } from './read-order-cancellation.use-case';
+
+it('reads canCancel and the refunds of the order through the port', async () => {
+  const refund: OrderRefund = {
+    id: 'r1',
+    amount: Money.of(100),
+    destination: 'wallet',
+    status: 'succeeded',
+    reason: 'changed_mind',
+    createdAt: new Date('2026-12-20T09:00:00Z'),
+    overdue: false,
+  };
+  const useCase = new ReadOrderCancellationUseCase({
+    canCancel: (order) => Promise.resolve(order.status === 'confirmed'),
+    refundsOf: (orderId) => Promise.resolve(orderId === 'o1' ? [refund] : []),
+  });
+  expect(
+    await useCase.execute({ id: 'o1', status: 'confirmed' } as Order),
+  ).toEqual({ canCancel: true, refunds: [refund] });
+});

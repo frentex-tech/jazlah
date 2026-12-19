@@ -22,7 +22,7 @@ class CustomerOrdersApi {
   const CustomerOrdersApi(this._dio);
 
   /// Cancel my order
-  /// Customer app, order screen «إلغاء الطلب»: free before the store starts preparing (status &#x60;pending_payment&#x60;, &#x60;new&#x60; or &#x60;confirmed&#x60;), refunded (what was paid minus the cancellation fee, 0 by default; see GET …/cancellation-quote) to the card or the wallet; frees the day’s capacity. CANCEL_NOT_ALLOWED after that: show the customer-service hint. FEATURE_DISABLED while &#x60;features.cancellation&#x60; is off. Until CAN-API-1 lands: NOT_IMPLEMENTED.
+  /// Customer app, order screen «إلغاء الطلب»: free before the store starts preparing (status &#x60;pending_payment&#x60;, &#x60;new&#x60; or &#x60;confirmed&#x60;). Refunds what was paid (see GET …/cancellation-quote): with &#x60;refundTo: card&#x60;, back to the card that paid as far as it can take it and the rest (a wallet part, or everything for cash on delivery) to the wallet; with &#x60;wallet&#x60;, all to the wallet at once. A card refund shows &#x60;pending&#x60; in &#x60;refunds&#x60; until the provider confirms it. Frees the day’s capacity. CANCEL_NOT_ALLOWED after that: show the customer-service hint. FEATURE_DISABLED while &#x60;features.cancellation&#x60; is off.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -122,7 +122,7 @@ _responseData = rawData == null ? null : deserialize<OrderResponseDto, OrderResp
   }
 
   /// What cancelling my order gives back
-  /// Customer app, cancel sheet: the amounts and whether the refund can go back to the card, before the customer confirms. CANCEL_NOT_ALLOWED once the store has started preparing. FEATURE_DISABLED while &#x60;features.cancellation&#x60; is off. Until CAN-API-1 lands: NOT_IMPLEMENTED.
+  /// Customer app, cancel sheet: the amounts and whether the refund can go back to the card, before the customer confirms. CANCEL_NOT_ALLOWED once the store has started preparing. FEATURE_DISABLED while &#x60;features.cancellation&#x60; is off.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.

@@ -1,0 +1,46 @@
+enum OrderRefundDestination {
+  wallet
+  original
+
+  @@map("order_refund_destination")
+}
+
+enum OrderRefundStatus {
+  pending
+  succeeded
+  failed
+
+  @@map("order_refund_status")
+}
+
+/// A refund of part or all of an order (CAN-API-1): to the wallet at once (`succeeded`),
+/// or back to the card that paid, `pending` until the provider confirms it. Never deleted;
+/// only the status moves. At most one card refund per payment (not `failed`), checked
+/// under the order's lock.
+model OrderRefund {
+  id            String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId       String                 @map("order_id") @db.Uuid
+  userId        String                 @map("user_id") @db.Uuid
+  amountHalalas BigInt                 @map("amount_halalas")
+  destination   OrderRefundDestination
+  status        OrderRefundStatus
+  /// Null for a wallet refund; the captured payment a card refund goes back to.
+  paymentId     String?                @map("payment_id") @db.Uuid
+  reason        String
+  /// Null when the customer or the system made it.
+  actorId       String?                @map("actor_id") @db.Uuid
+  createdAt     DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  order         Order                  @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  user          User                   @relation("OrderRefundCustomer", fields: [userId], references: [id], onDelete: Restrict)
+  payment       Payment?               @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  actor         User?                  @relation("OrderRefundActor", fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([orderId, createdAt], map: "order_refunds_order_id_created_at_idx")
+  @@index([userId], map: "order_refunds_user_id_idx")
+  @@index([paymentId], map: "order_refunds_payment_id_idx")
+  @@index([actorId], map: "order_refunds_actor_id_idx")
+  @@index([status, createdAt], map: "order_refunds_status_created_at_idx")
+  @@index([createdAt], map: "order_refunds_created_at_idx")
+  @@map("order_refunds")
+}

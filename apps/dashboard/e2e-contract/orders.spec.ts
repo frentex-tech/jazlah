@@ -160,7 +160,7 @@ test('an admin cancels with a partial refund to the card: the contract body, the
   api.on('get', '/v1/admin/orders/{id}', 200, () => current);
   api.on('post', '/v1/admin/orders/{id}/cancel', 200, (c) =>
     (current = order({ ...paid, status: 'cancelled', allowedTransitions: [], cancelReason: c.body.reason,
-      refunds: [{ id: 'r1', amountHalalas: c.body.refundHalalas ?? 19300, destination: 'original', status: 'pending', reason: c.body.reason, createdAt: '2026-11-23T09:00:00.000Z' }] })),
+      refunds: [{ id: 'r1', amountHalalas: c.body.refundHalalas ?? 19300, destination: 'original', status: 'pending', reason: c.body.reason, createdAt: '2026-11-23T09:00:00.000Z', overdue: false }] })),
   );
   await page.goto(`/admin/orders/${ORDER_ID}`);
   await page.getByRole('button', { name: 'إلغاء واسترجاع' }).first().click();

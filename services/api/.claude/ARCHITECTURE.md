@@ -211,6 +211,9 @@ src/
                               batches, rules, report, executing a full batch with proof and notifying its
                               contributors). Global: provides payments' CHARITY_PAYMENT_STATUS for the webhook
                               in orders
+    refunds/                  four layers: refunds of orders (order_refunds; wallet at once, card through the
+                              payment provider by the card-refunds job) and cancelling with a refund (customer
+                              and admin routes, flag `cancellation`). Global: binds orders' ORDER_CANCELLATIONS
 test/
   *.e2e-spec.ts               health, errors, request-id, database, queue, event-bus, api-docs, http-security,
                               rate-limit, startup, logging, redis-logging, shutdown, media (fake storage),
