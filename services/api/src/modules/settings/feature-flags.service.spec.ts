@@ -46,6 +46,7 @@ describe('FeatureFlagsService', () => {
       staffRoles: false,
       vendorStories: false,
       cancellation: false,
+      finance: false,
     });
   });
 

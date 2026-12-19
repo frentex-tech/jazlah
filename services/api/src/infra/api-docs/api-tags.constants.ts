@@ -239,6 +239,16 @@ export const API_TAGS = {
     description:
       'Customers’ wallet balances and audited credits or debits. Admin dashboard.',
   },
+  adminFinance: {
+    name: 'Admin finance',
+    description:
+      'Vendor balances, the vendor ledger, weekly payouts (mark paid) and the finance reports: sales, VAT, cash on delivery. Admin dashboard.',
+  },
+  vendorEarnings: {
+    name: 'Vendor earnings',
+    description:
+      'The vendor’s earnings: sales, Jazlah’s commission, the balance, ledger entries and payouts. Vendor dashboard.',
+  },
   webhooksPayments: {
     name: 'Webhooks payments',
     description:

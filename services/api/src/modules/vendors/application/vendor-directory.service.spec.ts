@@ -93,4 +93,39 @@ describe('VendorDirectory', () => {
       `https://cdn.example.invalid/${logo}`,
     );
   });
+
+  it('gives finance facts by id and the suspended ids', async () => {
+    const kit = buildVendorsUseCases();
+    const directory = new VendorDirectory(kit.vendors, kit.media);
+    const application = await submitted(kit);
+    const vendor = await kit.approveApplication.execute({
+      applicationId: application.id,
+      reviewerId: ADMIN,
+      commissionBasisPoints: 1000,
+    });
+    expect(await directory.suspendedIds()).toEqual([]);
+    await kit.suspendVendor.execute({
+      vendorId: vendor.id,
+      actorId: ADMIN,
+      reason: 'r',
+    });
+
+    const facts = await directory.payoutFactsOf([
+      vendor.id,
+      '00000000-0000-4000-8000-0000000000ff',
+    ]);
+
+    expect([...facts.values()]).toEqual([
+      {
+        id: vendor.id,
+        name: vendor.name,
+        suspended: true,
+        isPlatform: false,
+        commissionBasisPoints: 1000,
+        ibanLast4: vendor.ibanLast4,
+        accountHolderName: vendor.accountHolderName,
+      },
+    ]);
+    expect(await directory.suspendedIds()).toEqual([vendor.id]);
+  });
 });

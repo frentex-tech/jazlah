@@ -64,6 +64,7 @@ model User {
   resolvedComplaints   Complaint[]           @relation("ComplaintResolver")
   pointsTransactions   PointsTransaction[]
   charityContributions CharityContribution[]
+  ledgerEntriesCreated  VendorLedgerEntry[] @relation("VendorLedgerEntryCreator")
 
   @@unique([phone], map: "users_phone_key")
   @@index([createdAt, id])

@@ -368,4 +368,8 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     ar: 'عدد النقاط ما يناسب هالطلب، اختر عدد ضمن المسموح',
     en: 'You cannot redeem this many points on this order.',
   },
+  [ErrorCode.PAYOUT_NOT_PAYABLE]: {
+    ar: 'هالدفعة ما يمديها تتسجّل كمحوّلة، حدّث الصفحة وشيّك على حالتها',
+    en: 'This payout cannot be marked paid: it is already paid or on hold.',
+  },
 };

@@ -18,6 +18,7 @@ UpdateFeatureFlagsDto _$UpdateFeatureFlagsDtoFromJson(
     staffRoles: $checkedConvert('staffRoles', (v) => v as bool?),
     vendorStories: $checkedConvert('vendorStories', (v) => v as bool?),
     cancellation: $checkedConvert('cancellation', (v) => v as bool?),
+    finance: $checkedConvert('finance', (v) => v as bool?),
   );
   return val;
 });
@@ -33,4 +34,5 @@ Map<String, dynamic> _$UpdateFeatureFlagsDtoToJson(
   'staffRoles': ?instance.staffRoles,
   'vendorStories': ?instance.vendorStories,
   'cancellation': ?instance.cancellation,
+  'finance': ?instance.finance,
 };

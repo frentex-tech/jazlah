@@ -124,6 +124,11 @@ Class | Method | HTTP request | Description
 [*AdminDeliveryApi*](doc/AdminDeliveryApi.md) | [**adminListShipments**](doc/AdminDeliveryApi.md#adminlistshipments) | **GET** /v1/admin/shipments | List shipments
 [*AdminDeliveryApi*](doc/AdminDeliveryApi.md) | [**adminRescheduleDelivery**](doc/AdminDeliveryApi.md#adminrescheduledelivery) | **POST** /v1/admin/orders/{id}/reschedule | Reschedule an open delivery
 [*AdminDeliveryApi*](doc/AdminDeliveryApi.md) | [**adminSettleCodSettlement**](doc/AdminDeliveryApi.md#adminsettlecodsettlement) | **POST** /v1/admin/cod/settlements/{id}/settle | Confirm received courier cash
+[*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminGetFinanceSettings**](doc/AdminFinanceApi.md#admingetfinancesettings) | **GET** /v1/admin/finance/settings | Finance settings
+[*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminGetFinanceSummary**](doc/AdminFinanceApi.md#admingetfinancesummary) | **GET** /v1/admin/finance/summary | Finance totals of a range of days
+[*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminListVendorBalances**](doc/AdminFinanceApi.md#adminlistvendorbalances) | **GET** /v1/admin/finance/balances | Every store’s balance
+[*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminListVendorLedgerEntries**](doc/AdminFinanceApi.md#adminlistvendorledgerentries) | **GET** /v1/admin/finance/vendors/{id}/entries | A store’s ledger
+[*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminUpdateFinanceSettings**](doc/AdminFinanceApi.md#adminupdatefinancesettings) | **PUT** /v1/admin/finance/settings | Change the finance settings
 [*AdminLoyaltyApi*](doc/AdminLoyaltyApi.md) | [**adminAdjustCustomerPoints**](doc/AdminLoyaltyApi.md#adminadjustcustomerpoints) | **POST** /v1/admin/customers/{id}/points/adjustments | Credit or debit a customer’s points
 [*AdminLoyaltyApi*](doc/AdminLoyaltyApi.md) | [**adminGetCustomerPoints**](doc/AdminLoyaltyApi.md#admingetcustomerpoints) | **GET** /v1/admin/customers/{id}/points | A customer’s points
 [*AdminLoyaltyApi*](doc/AdminLoyaltyApi.md) | [**adminGetLoyaltySettings**](doc/AdminLoyaltyApi.md#admingetloyaltysettings) | **GET** /v1/admin/loyalty/settings | Loyalty rules
@@ -279,6 +284,8 @@ Class | Method | HTTP request | Description
 [*VendorDeliveryApi*](doc/VendorDeliveryApi.md) | [**vendorChangeShipmentStatus**](doc/VendorDeliveryApi.md#vendorchangeshipmentstatus) | **POST** /v1/vendor/shipments/{id}/status | Move shipment status
 [*VendorDeliveryApi*](doc/VendorDeliveryApi.md) | [**vendorGetShipment**](doc/VendorDeliveryApi.md#vendorgetshipment) | **GET** /v1/vendor/shipments/{id} | Get shipment
 [*VendorDeliveryApi*](doc/VendorDeliveryApi.md) | [**vendorListShipments**](doc/VendorDeliveryApi.md#vendorlistshipments) | **GET** /v1/vendor/shipments | List shipments
+[*VendorEarningsApi*](doc/VendorEarningsApi.md) | [**vendorGetEarnings**](doc/VendorEarningsApi.md#vendorgetearnings) | **GET** /v1/vendor/earnings | The store’s earnings
+[*VendorEarningsApi*](doc/VendorEarningsApi.md) | [**vendorListEarningsEntries**](doc/VendorEarningsApi.md#vendorlistearningsentries) | **GET** /v1/vendor/earnings/entries | The store’s ledger entries
 [*VendorMediaApi*](doc/VendorMediaApi.md) | [**vendorConfirmMediaUpload**](doc/VendorMediaApi.md#vendorconfirmmediaupload) | **POST** /v1/vendor/media/{id}/confirm | Confirm an uploaded file
 [*VendorMediaApi*](doc/VendorMediaApi.md) | [**vendorRequestMediaUpload**](doc/VendorMediaApi.md#vendorrequestmediaupload) | **POST** /v1/vendor/media/uploads | Get a ticket to upload one file
 [*VendorOrdersApi*](doc/VendorOrdersApi.md) | [**vendorAcceptOrder**](doc/VendorOrdersApi.md#vendoracceptorder) | **POST** /v1/vendor/orders/{id}/accept | Accept a COD order
@@ -424,18 +431,23 @@ Class | Method | HTTP request | Description
  - [DashboardTopVendorResponseDto](doc/DashboardTopVendorResponseDto.md)
  - [DefaultCapacityDto](doc/DefaultCapacityDto.md)
  - [DeviceResponseDto](doc/DeviceResponseDto.md)
+ - [EarningsTotalsResponseDto](doc/EarningsTotalsResponseDto.md)
  - [ErrorCode](doc/ErrorCode.md)
  - [ErrorResponseDto](doc/ErrorResponseDto.md)
  - [ErrorResponseDtoDetails](doc/ErrorResponseDtoDetails.md)
  - [ExecuteCharitySacrificeDto](doc/ExecuteCharitySacrificeDto.md)
  - [FeatureFlagsResponseDto](doc/FeatureFlagsResponseDto.md)
  - [FieldErrorDto](doc/FieldErrorDto.md)
+ - [FinanceSettingsResponseDto](doc/FinanceSettingsResponseDto.md)
+ - [FinanceSummaryResponseDto](doc/FinanceSummaryResponseDto.md)
  - [FreshnessMediaResponseDto](doc/FreshnessMediaResponseDto.md)
  - [FreshnessResponseDto](doc/FreshnessResponseDto.md)
  - [FulfilmentMethod](doc/FulfilmentMethod.md)
  - [GeoJsonPolygonDto](doc/GeoJsonPolygonDto.md)
  - [GeoPointDto](doc/GeoPointDto.md)
  - [IncompatiblePairResponseDto](doc/IncompatiblePairResponseDto.md)
+ - [LedgerEntryPageResponseDto](doc/LedgerEntryPageResponseDto.md)
+ - [LedgerEntryResponseDto](doc/LedgerEntryResponseDto.md)
  - [LivenessResponseDto](doc/LivenessResponseDto.md)
  - [LocalizedDescriptionDto](doc/LocalizedDescriptionDto.md)
  - [LocalizedNameDto](doc/LocalizedNameDto.md)
@@ -451,6 +463,7 @@ Class | Method | HTTP request | Description
  - [MergeCartResponseDto](doc/MergeCartResponseDto.md)
  - [NamedReferenceListResponseDto](doc/NamedReferenceListResponseDto.md)
  - [NamedReferenceResponseDto](doc/NamedReferenceResponseDto.md)
+ - [NextPayoutResponseDto](doc/NextPayoutResponseDto.md)
  - [NotificationDataDto](doc/NotificationDataDto.md)
  - [NotificationLinkDto](doc/NotificationLinkDto.md)
  - [NotificationPageDto](doc/NotificationPageDto.md)
@@ -486,6 +499,7 @@ Class | Method | HTTP request | Description
  - [PaymentResponseDto](doc/PaymentResponseDto.md)
  - [PaymentStatus](doc/PaymentStatus.md)
  - [PaymentWebhookAckResponseDto](doc/PaymentWebhookAckResponseDto.md)
+ - [PayoutAccountResponseDto](doc/PayoutAccountResponseDto.md)
  - [PickupPointResponseDto](doc/PickupPointResponseDto.md)
  - [PlaceOrderDto](doc/PlaceOrderDto.md)
  - [PointsBonusActionResponseDto](doc/PointsBonusActionResponseDto.md)
@@ -585,6 +599,7 @@ Class | Method | HTTP request | Description
  - [UpdateCustomerAddressDto](doc/UpdateCustomerAddressDto.md)
  - [UpdateCustomerProfileDto](doc/UpdateCustomerProfileDto.md)
  - [UpdateFeatureFlagsDto](doc/UpdateFeatureFlagsDto.md)
+ - [UpdateFinanceSettingsDto](doc/UpdateFinanceSettingsDto.md)
  - [UpdateLoyaltySettingsDto](doc/UpdateLoyaltySettingsDto.md)
  - [UpdateLoyaltyTiersDto](doc/UpdateLoyaltyTiersDto.md)
  - [UpdateOperationsSettingsDto](doc/UpdateOperationsSettingsDto.md)
@@ -601,11 +616,14 @@ Class | Method | HTTP request | Description
  - [VendorApplicationDocumentResponseDto](doc/VendorApplicationDocumentResponseDto.md)
  - [VendorApplicationPageResponseDto](doc/VendorApplicationPageResponseDto.md)
  - [VendorApplicationResponseDto](doc/VendorApplicationResponseDto.md)
+ - [VendorBalancePageResponseDto](doc/VendorBalancePageResponseDto.md)
+ - [VendorBalanceResponseDto](doc/VendorBalanceResponseDto.md)
  - [VendorCapacityDayResponseDto](doc/VendorCapacityDayResponseDto.md)
  - [VendorCapacityResponseDto](doc/VendorCapacityResponseDto.md)
  - [VendorCommissionChangePageResponseDto](doc/VendorCommissionChangePageResponseDto.md)
  - [VendorCommissionChangeResponseDto](doc/VendorCommissionChangeResponseDto.md)
  - [VendorDashboardOverviewResponseDto](doc/VendorDashboardOverviewResponseDto.md)
+ - [VendorEarningsResponseDto](doc/VendorEarningsResponseDto.md)
  - [VendorIncompatibilityListResponseDto](doc/VendorIncompatibilityListResponseDto.md)
  - [VendorIncompatibilityResponseDto](doc/VendorIncompatibilityResponseDto.md)
  - [VendorProfileResponseDto](doc/VendorProfileResponseDto.md)

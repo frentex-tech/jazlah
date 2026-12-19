@@ -96,4 +96,5 @@ export const ERROR_STATUSES: Readonly<Record<ErrorCode, number>> = {
   [ErrorCode.CAMPAIGN_NOT_CANCELLABLE]: 409,
   [ErrorCode.CAMPAIGN_NOT_EDITABLE]: 409,
   [ErrorCode.POINTS_REDEMPTION_OUT_OF_RANGE]: 422,
+  [ErrorCode.PAYOUT_NOT_PAYABLE]: 409,
 };
