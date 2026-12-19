@@ -29,7 +29,7 @@ export type AuditQuery = { actorId?: string; action?: string; from?: string; to?
 const SEGMENT: Record<string, Area> = {
   '': 'overview', orders: 'orders', vendors: 'vendors', catalog: 'catalog', customers: 'customers', complaints: 'complaints',
   delivery: 'delivery', kitchens: 'kitchens', finance: 'finance', stories: 'stories', loyalty: 'loyalty', charity: 'charity',
-  marketing: 'marketing', staff: 'staff', 'audit-log': 'audit', settings: 'settings',
+  marketing: 'marketing', content: 'marketing', staff: 'staff', 'audit-log': 'audit', settings: 'settings',
 };
 export function areaOf(pathname: string): Area | null {
   const m = /^(?:\/en)?\/admin(?:\/([^/]*))?/.exec(pathname);
