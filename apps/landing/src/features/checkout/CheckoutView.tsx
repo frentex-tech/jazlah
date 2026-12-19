@@ -32,8 +32,7 @@ import { BUTTON, BUTTON_QUIET } from "@/components/catalog/StatePanel";
 import {
   addressLine,
   addressPlace,
-  cartVersion,
-  clearPlacementKey,
+  attempt,
   dayReason,
   EMPTY_CART,
   errorText,
@@ -41,7 +40,6 @@ import {
   formatWindow,
   paymentMethodLabel,
   paymentReason,
-  placementKey,
   type Address,
   type OrderWithPayment,
   type PaymentMethods,
@@ -115,7 +113,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
   const daysBase = { enabled: hasCart };
 
   const deliveryDaysQuery = useQuery({
-    queryKey: ["checkout-days", "delivery"],
+    queryKey: ["checkout-days", "delivery", pickedAddressId, pickedMethod],
     queryFn: ({ signal }) =>
       request("/v1/customer/checkout/days", "get", {
         query: new URLSearchParams({ method: "delivery" }),
@@ -125,7 +123,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
     retry: false,
   });
   const pickupDaysQuery = useQuery({
-    queryKey: ["checkout-days", "pickup", "none"],
+    queryKey: ["checkout-days", "pickup", pickedMethod],
     queryFn: ({ signal }) =>
       request("/v1/customer/checkout/days", "get", {
         query: new URLSearchParams({ method: "pickup" }),
@@ -372,6 +370,9 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
   else if (paymentMethodsQuery.isPending)
     missing = t.action.missing.paymentLoading;
   else if (paymentMethodsQuery.error) missing = t.action.missing.paymentError;
+  else if (cart.issues.some((i) => i.code === "PRICE_CHANGED"))
+    missing = t.errors.PRICE_CHANGED;
+  else if (!cart.canCheckout) missing = t.action.missing.cartIssue;
   else if (!chosen) missing = t.action.missing.choosePayment;
 
   const ready = missing === null && !placing && !redirecting;
@@ -381,26 +382,55 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
       return;
     const walletAmount =
       chosen.method !== "wallet" && useWallet && tender !== null ? tender : 0;
-    const version = cartVersion(cart, chosen.method, walletAmount);
 
     leftRef.current = true;
     setPlacing(true);
     setPlaceError(null);
     try {
+      const body = {
+        paymentMethod: chosen.method,
+        channel: "web" as const,
+        locale: lang,
+        ...(walletAmount > 0 ? { walletAmountHalalas: walletAmount } : {}),
+      };
+      const version = await attempt("checkout", [
+        cart.vendor?.id,
+        cart.lines.map(
+          ({
+            id,
+            productId,
+            size,
+            cutting,
+            packaging,
+            exclusions,
+            notes,
+            quantity,
+            unitPriceHalalas,
+          }) => [
+            id,
+            productId,
+            size.id,
+            cutting?.id,
+            packaging,
+            exclusions.map((e) => e.id),
+            notes,
+            quantity,
+            unitPriceHalalas,
+          ],
+        ),
+        cart.fulfilment?.method,
+        cart.fulfilment?.date,
+        cart.fulfilment?.addressId,
+        cart.coupon?.code,
+        cart.totalHalalas,
+        body,
+      ]);
       const placed: OrderWithPayment = await request(
         "/v1/customer/orders",
         "post",
-        {
-          idempotencyKey: placementKey(version),
-          body: {
-            paymentMethod: chosen.method,
-            channel: "web",
-            locale: lang,
-            ...(walletAmount > 0 ? { walletAmountHalalas: walletAmount } : {}),
-          },
-        },
+        { idempotencyKey: version.key, body },
       );
-      clearPlacementKey(version);
+      version.complete();
       leftRef.current = true;
       queryClient.setQueryData(["cart"], EMPTY_CART);
       const redirectUrl = placed.payment?.nextAction?.redirectUrl;

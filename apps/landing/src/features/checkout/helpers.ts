@@ -30,89 +30,22 @@ export const EMPTY_CART: Cart = {
   canCheckout: false,
 };
 
-const PLACEMENT_PREFIX = "jazla:web:checkout:key:";
-const PAYMENT_PREFIX = "jazla:web:payment:key:";
-
-function session(): Storage | null {
-  try {
-    return typeof window === "undefined" ? null : window.sessionStorage;
-  } catch {
-    return null;
-  }
-}
-
-export function newIdempotencyKey() {
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function")
-    return crypto.randomUUID();
-  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
-    const r = (Math.random() * 16) | 0;
-    return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
-  });
-}
-
-/** One key per distinct checkout attempt: cart contents, saved fulfilment and the chosen tender. */
-export function cartVersion(cart: Cart, method: string, walletAmount: number) {
-  const lines = cart.lines
-    .map(
-      (l) =>
-        `${l.id}:${l.productId}:${l.size.id}:${l.quantity}:${l.unitPriceHalalas}:${l.totalHalalas}`,
-    )
-    .join(",");
-  const f = cart.fulfilment;
-  return [
-    cart.vendor?.id ?? "",
-    lines,
-    f ? `${f.method}:${f.addressId ?? ""}:${f.date}` : "",
-    cart.subtotalHalalas,
-    cart.discountHalalas,
-    cart.deliveryFeeHalalas,
-    cart.totalHalalas,
-    cart.coupon?.code ?? "",
-    method,
-    walletAmount,
-  ].join("|");
-}
-
-export function placementKey(version: string) {
-  const store = session();
-  const name = PLACEMENT_PREFIX + version;
-  const existing = store?.getItem(name);
-  if (existing) return existing;
-  const key = newIdempotencyKey();
-  store?.setItem(name, key);
-  return key;
-}
-
-export function clearPlacementKey(version: string) {
-  session()?.removeItem(PLACEMENT_PREFIX + version);
-}
-
-export function paymentKey(orderId: string, method: string) {
-  const store = session();
-  const name = `${PAYMENT_PREFIX}${orderId}:${method}`;
-  const existing = store?.getItem(name);
-  if (existing) return existing;
-  const key = newIdempotencyKey();
-  store?.setItem(name, key);
-  return key;
-}
-
-export function clearPaymentKey(orderId: string, method: string) {
-  session()?.removeItem(`${PAYMENT_PREFIX}${orderId}:${method}`);
-}
-
-export function clearOrderLocalState(orderId?: string) {
-  const store = session();
-  if (!store) return;
-  const remove: string[] = [];
-  for (let i = 0; i < store.length; i++) {
-    const name = store.key(i);
-    if (!name) continue;
-    if (name.startsWith(PLACEMENT_PREFIX)) remove.push(name);
-    if (orderId && name.startsWith(`${PAYMENT_PREFIX}${orderId}:`))
-      remove.push(name);
-  }
-  remove.forEach((name) => store.removeItem(name));
+// Persist only an opaque request fingerprint and a random key, never the tender or order data.
+export async function attempt(scope: string, identity: unknown) {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(JSON.stringify(identity)),
+  );
+  const name =
+    "jazla:web:" +
+    scope +
+    ":" +
+    Array.from(new Uint8Array(digest), (b) =>
+      b.toString(16).padStart(2, "0"),
+    ).join("");
+  const key = sessionStorage.getItem(name) ?? crypto.randomUUID();
+  sessionStorage.setItem(name, key);
+  return { key, complete: () => sessionStorage.removeItem(name) };
 }
 
 function calendarDate(date: string) {

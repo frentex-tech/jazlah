@@ -10,17 +10,16 @@ import {
   RadioGroup,
   Skeleton,
 } from "@jazlah/ui";
-import { useBff } from "@/client";
+import { BffError, useBff } from "@/client";
 import { Guard } from "@/features/customer/session";
 import { BUTTON, BUTTON_QUIET } from "@/components/catalog/StatePanel";
 import { url, type Locale } from "@/site";
 import { checkoutCopy } from "@/content/checkout";
 import {
-  clearPaymentKey,
+  attempt,
   errorText,
   isNotFound,
   isUuid,
-  paymentKey,
   paymentMethodLabel,
   type Order,
 } from "./helpers";
@@ -129,7 +128,11 @@ function OrderStatus({ lang, id }: Props) {
   if (o.status === "cancelled")
     return (
       <Card>
-        <p role="alert">{t.notPayable}</p>
+        <p role="alert">
+          {o.cancelReason === "payment_expired"
+            ? t.failed.expired
+            : t.notPayable}
+        </p>
         <Link href={url(lang, "orders/")} className={BUTTON_QUIET}>
           {t.notFound.action}
         </Link>
@@ -137,7 +140,12 @@ function OrderStatus({ lang, id }: Props) {
     );
   if (failed)
     return (
-      <Retry lang={lang} id={id} cancelled={o.payment.status === "cancelled"} />
+      <Retry
+        refresh={refetch}
+        lang={lang}
+        id={id}
+        cancelled={o.payment.status === "cancelled"}
+      />
     );
   const state = done ? t.stillProcessing : t.pending;
   return (
@@ -163,7 +171,12 @@ function OrderStatus({ lang, id }: Props) {
     </Card>
   );
 }
-function Retry({ lang, id, cancelled }: Props & { cancelled: boolean }) {
+function Retry({
+  lang,
+  id,
+  cancelled,
+  refresh,
+}: Props & { cancelled: boolean; refresh: () => void }) {
   const t = checkoutCopy[lang].result;
   const request = useBff();
   const methods = useQuery({
@@ -175,6 +188,13 @@ function Retry({ lang, id, cancelled }: Props & { cancelled: boolean }) {
         query: new URLSearchParams({ orderId: id }),
       }),
   });
+  useEffect(() => {
+    if (
+      methods.error instanceof BffError &&
+      methods.error.code === "ORDER_NOT_PAYABLE"
+    )
+      void refresh();
+  }, [methods.error, refresh]);
   const [choice, choose] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -186,16 +206,22 @@ function Retry({ lang, id, cancelled }: Props & { cancelled: boolean }) {
     setBusy(true);
     setMessage("");
     try {
+      const version = await attempt("retry", [id, method, lang]);
       const res = await request("/v1/customer/orders/{id}/payments", "post", {
         id,
-        idempotencyKey: paymentKey(id, method),
+        idempotencyKey: version.key,
         body: { paymentMethod: method, channel: "web", locale: lang },
       });
-      clearPaymentKey(id, method);
+      version.complete();
       const target = res.payment?.nextAction?.redirectUrl;
       if (target && /^https:\/\//i.test(target)) location.assign(target);
       else location.reload();
     } catch (e) {
+      if (
+        e instanceof BffError &&
+        ["PAYMENT_IN_PROGRESS", "ORDER_NOT_PAYABLE"].includes(e.code)
+      )
+        void refresh();
       setMessage(errorText(lang, e));
       setBusy(false);
     }
