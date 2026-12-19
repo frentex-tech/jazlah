@@ -139,3 +139,20 @@ test('a store member without the finance permission sees the owner-only state', 
   await page.goto('/vendor/earnings/payouts');
   await expect(page.getByText('الدفعات متاحة لمالك المتجر فقط')).toBeVisible();
 });
+
+test("the store's numbers match the admin's view of the same store", async ({ page }) => {
+  await page.goto('/vendor/earnings');
+  const balance = page.getByRole('region', { name: 'الرصيد القابل للسحب' }).locator('p').first();
+  await expect(balance).toContainText('ر.س');
+  const storeBalance = await balance.innerText();
+  await page.getByRole('group', { name: 'الفترة' }).getByRole('button', { name: 'آخر 7 أيام' }).click();
+  const storeRows = await page.getByRole('table', { name: 'حركات الرصيد' }).getByRole('row').filter({ hasText: '#104' }).allInnerTexts();
+
+  await page.goto('/admin/finance');
+  const row = page.getByRole('table', { name: 'الأرصدة' }).getByRole('row').filter({ hasText: 'مجازر الفلاح' });
+  await expect(row).toContainText(storeBalance);
+  await row.getByRole('link').click();
+  await expect(page.getByRole('region', { name: 'الرصيد المستحق' })).toContainText(storeBalance);
+  const ledger = page.getByRole('table', { name: 'حركات الرصيد' });
+  for (const r of storeRows) await expect(ledger.getByRole('row').filter({ hasText: r.split('\t')[0]!.trim() })).toContainText(r.split('\t').at(-1)!.trim());
+});
