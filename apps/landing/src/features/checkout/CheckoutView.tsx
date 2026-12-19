@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useEffect, useRef, useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import type { components } from '@jazlah/api-client';
+import { useEffect, useRef, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import type { components } from "@jazlah/api-client";
 import {
   Badge,
   Button,
@@ -15,24 +15,20 @@ import {
   StickyActionBar,
   Switch,
   Sheet,
-} from '@jazlah/ui';
-import { weight, sar as formatMoney } from '@jazlah/ui/format';
-import {
-  StorefrontIcon,
-  TruckIcon,
-  WarningCircleIcon,
-} from '@jazlah/icons';
-import { BffError, useBff } from '@/client';
-import { checkoutCopy } from '@/content/checkout';
-import { customer } from '@/content/customer';
-import { products } from '@/content/products';
-import { text } from '@/catalog';
-import { url, type Locale } from '@/site';
-import { useCart } from '@/features/cart/useCart';
-import { Guard } from '@/features/customer/session';
-import { AddressForm } from '@/features/customer/Addresses';
-import { ProductImage } from '@/components/catalog/ProductImage';
-import { BUTTON, BUTTON_QUIET } from '@/components/catalog/StatePanel';
+} from "@jazlah/ui";
+import { weight, sar as formatMoney } from "@jazlah/ui/format";
+import { StorefrontIcon, TruckIcon, WarningCircleIcon } from "@jazlah/icons";
+import { BffError, useBff } from "@/client";
+import { checkoutCopy } from "@/content/checkout";
+import { customer } from "@/content/customer";
+import { products } from "@/content/products";
+import { text } from "@/catalog";
+import { url, type Locale } from "@/site";
+import { useCart } from "@/features/cart/useCart";
+import { Guard } from "@/features/customer/session";
+import { AddressForm } from "@/features/customer/Addresses";
+import { ProductImage } from "@/components/catalog/ProductImage";
+import { BUTTON, BUTTON_QUIET } from "@/components/catalog/StatePanel";
 import {
   addressLine,
   addressPlace,
@@ -49,10 +45,10 @@ import {
   type Address,
   type OrderWithPayment,
   type PaymentMethods,
-} from './helpers';
+} from "./helpers";
 
-type PaymentMethod = components['schemas']['PaymentMethod'];
-type Fulfilment = components['schemas']['FulfilmentMethod'];
+type PaymentMethod = components["schemas"]["PaymentMethod"];
+type Fulfilment = components["schemas"]["FulfilmentMethod"];
 
 type MethodRow = {
   method: PaymentMethod;
@@ -86,18 +82,18 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
   const leftRef = useRef(false);
 
   const settingsQuery = useQuery({
-    queryKey: ['client-settings'],
+    queryKey: ["client-settings"],
     queryFn: ({ signal }) =>
-      request('/v1/public/settings/client', 'get', { signal }),
+      request("/v1/public/settings/client", "get", { signal }),
     staleTime: 0,
     retry: false,
   });
   const settings = settingsQuery.data;
 
   const addressesQuery = useQuery({
-    queryKey: ['addresses'],
+    queryKey: ["addresses"],
     queryFn: ({ signal }) =>
-      request('/v1/customer/addresses', 'get', { signal }),
+      request("/v1/customer/addresses", "get", { signal }),
     retry: false,
   });
   const addresses = addressesQuery.data?.items ?? [];
@@ -119,20 +115,20 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
   const daysBase = { enabled: hasCart };
 
   const deliveryDaysQuery = useQuery({
-    queryKey: ['checkout-days', 'delivery'],
+    queryKey: ["checkout-days", "delivery"],
     queryFn: ({ signal }) =>
-      request('/v1/customer/checkout/days', 'get', {
-        query: new URLSearchParams({ method: 'delivery' }),
+      request("/v1/customer/checkout/days", "get", {
+        query: new URLSearchParams({ method: "delivery" }),
         signal,
       }),
     ...daysBase,
     retry: false,
   });
   const pickupDaysQuery = useQuery({
-    queryKey: ['checkout-days', 'pickup', 'none'],
+    queryKey: ["checkout-days", "pickup", "none"],
     queryFn: ({ signal }) =>
-      request('/v1/customer/checkout/days', 'get', {
-        query: new URLSearchParams({ method: 'pickup' }),
+      request("/v1/customer/checkout/days", "get", {
+        query: new URLSearchParams({ method: "pickup" }),
         signal,
       }),
     ...daysBase,
@@ -140,12 +136,12 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
   });
 
   const deliveryUnsupported =
-    errorCode(deliveryDaysQuery.error) === 'FULFILMENT_NOT_SUPPORTED';
+    errorCode(deliveryDaysQuery.error) === "FULFILMENT_NOT_SUPPORTED";
   const pickupUnsupported =
-    errorCode(pickupDaysQuery.error) === 'FULFILMENT_NOT_SUPPORTED';
+    errorCode(pickupDaysQuery.error) === "FULFILMENT_NOT_SUPPORTED";
   const offered: Fulfilment[] = [];
-  if (!deliveryUnsupported) offered.push('delivery');
-  if (!pickupUnsupported) offered.push('pickup');
+  if (!deliveryUnsupported) offered.push("delivery");
+  if (!pickupUnsupported) offered.push("pickup");
   const savedMethod = cart?.fulfilment?.method ?? null;
   const method: Fulfilment | null =
     pickedMethod && offered.includes(pickedMethod)
@@ -159,7 +155,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
     const items = addressesQuery.data.items;
     const coveredItems = items.filter((a) => a.isCovered);
     const saved =
-      cart?.fulfilment?.method === 'delivery'
+      cart?.fulfilment?.method === "delivery"
         ? cart.fulfilment.addressId
         : null;
     setPickedAddressId((prev) => {
@@ -167,9 +163,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
       const savedMatch = coveredItems.find((a) => a.id === saved);
       if (savedMatch) return savedMatch.id;
       return (
-        coveredItems.find((a) => a.isDefault)?.id ??
-        coveredItems[0]?.id ??
-        null
+        coveredItems.find((a) => a.isDefault)?.id ?? coveredItems[0]?.id ?? null
       );
     });
   }, [
@@ -184,7 +178,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
       : null;
 
   const activeDaysQuery =
-    method === 'pickup' ? pickupDaysQuery : deliveryDaysQuery;
+    method === "pickup" ? pickupDaysQuery : deliveryDaysQuery;
   const days = activeDaysQuery.data?.items ?? [];
 
   useEffect(() => {
@@ -195,8 +189,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
   const savedMatches =
     !!cart?.fulfilment &&
     cart.fulfilment.method === method &&
-    (method === 'pickup' ||
-      cart.fulfilment.addressId === selectedAddress);
+    (method === "pickup" || cart.fulfilment.addressId === selectedAddress);
   const savedDate = savedMatches ? (cart?.fulfilment?.date ?? null) : null;
   const availableDates = new Set(
     days.filter((d) => d.isAvailable).map((d) => d.date),
@@ -210,20 +203,20 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
   const activeDay = days.find((d) => d.date === activeDate) ?? null;
   const fulfilmentSynced =
     savedMatches && !!activeDate && savedDate === activeDate;
-  const canPickDays = method === 'pickup' || !!selectedAddress;
+  const canPickDays = method === "pickup" || !!selectedAddress;
 
   const cartTotal = cart?.totalHalalas ?? 0;
   const paymentMethodsQuery = useQuery({
     queryKey: [
-      'payment-methods',
-      'cart',
+      "payment-methods",
+      "cart",
       cartTotal,
-      cart?.fulfilment?.method ?? '',
-      cart?.fulfilment?.addressId ?? '',
-      cart?.fulfilment?.date ?? '',
+      cart?.fulfilment?.method ?? "",
+      cart?.fulfilment?.addressId ?? "",
+      cart?.fulfilment?.date ?? "",
     ],
     queryFn: ({ signal }) =>
-      request('/v1/customer/checkout/payment-methods', 'get', { signal }),
+      request("/v1/customer/checkout/payment-methods", "get", { signal }),
     enabled: hasCart,
     retry: false,
   });
@@ -232,13 +225,13 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
   useEffect(() => {
     if (!leftRef.current && !cartLoading && cart && cart.lines.length === 0) {
       leftRef.current = true;
-      window.location.replace(url(lang, 'cart/'));
+      window.location.replace(url(lang, "cart/"));
     }
   }, [cart, cartLoading, lang]);
 
   function updateWalletContribution(on: boolean) {
     setUseWalletFlag(on);
-    if (on && pickedPayment === 'wallet') setPickedPayment(null);
+    if (on && pickedPayment === "wallet") setPickedPayment(null);
   }
 
   async function chooseDay(date: string) {
@@ -249,29 +242,29 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
     setPatchError(null);
     setPatchBusy(true);
     try {
-      const updated = await request('/v1/customer/cart/fulfilment', 'patch', {
+      const updated = await request("/v1/customer/cart/fulfilment", "patch", {
         body: {
           method,
           date,
-          ...(method === 'delivery'
+          ...(method === "delivery"
             ? { addressId: selectedAddress ?? undefined }
             : {}),
         },
       });
-      queryClient.setQueryData(['cart'], updated);
+      queryClient.setQueryData(["cart"], updated);
     } catch (error) {
       setPickedDate(null);
       setPatchError(errorText(lang, error));
       const code = errorCode(error);
-      if (code === 'ORDERING_PAUSED') void settingsQuery.refetch();
-      if (code === 'ADDRESS_NOT_COVERED' || code === 'NOT_FOUND') {
+      if (code === "ORDERING_PAUSED") void settingsQuery.refetch();
+      if (code === "ADDRESS_NOT_COVERED" || code === "NOT_FOUND") {
         void addressesQuery.refetch();
       }
       if (
-        code === 'DAY_FULL' ||
-        code === 'DAY_NOT_AVAILABLE' ||
-        code === 'FULFILMENT_NOT_SUPPORTED' ||
-        code === 'FULFILMENT_REQUIRED'
+        code === "DAY_FULL" ||
+        code === "DAY_NOT_AVAILABLE" ||
+        code === "FULFILMENT_NOT_SUPPORTED" ||
+        code === "FULFILMENT_REQUIRED"
       ) {
         void activeDaysQuery.refetch();
       }
@@ -298,14 +291,17 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
   const tender = balance > 0 && balance < methodsTotal ? balance : null;
   const useWallet = useWalletFlag && tender !== null;
 
-  const codItem = methods?.items.find((m) => m.method === 'cod');
+  const codItem = methods?.items.find((m) => m.method === "cod");
   const codMaxBlocked =
     !!settings &&
     settings.codMaxOrderHalalas !== null &&
     cartTotal > settings.codMaxOrderHalalas;
   const codDisabledBySettings = !!settings && !settings.codEnabled;
   const codAvailable =
-    !!codItem && codItem.isAvailable && !codMaxBlocked && !codDisabledBySettings;
+    !!codItem &&
+    codItem.isAvailable &&
+    !codMaxBlocked &&
+    !codDisabledBySettings;
   const codReason = codDisabledBySettings
     ? t.payment.codDisabled
     : codMaxBlocked && settings?.codMaxOrderHalalas != null
@@ -314,7 +310,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
         ? paymentReason(lang, codItem.reason)
         : t.payment.codUnavailable;
   const codRow: MethodRow = {
-    method: 'cod',
+    method: "cod",
     label: t.payment.cod,
     detail: t.payment.codDetail,
     available: codAvailable,
@@ -322,10 +318,10 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
     badge: codAvailable ? undefined : t.payment.unavailableBadge,
   };
   const otherRows: MethodRow[] = (methods?.items ?? [])
-    .filter((m) => m.method !== 'cod')
-    .filter((m) => !(useWallet && m.method === 'wallet'))
+    .filter((m) => m.method !== "cod")
+    .filter((m) => !(useWallet && m.method === "wallet"))
     .map((m) => {
-      const online = m.method !== 'wallet';
+      const online = m.method !== "wallet";
       return {
         method: m.method,
         label: paymentMethodLabel(lang, m.method),
@@ -345,24 +341,27 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
 
   const paused = !!settings?.paused.isPaused;
   const pausedMessage =
-    (lang === 'ar' ? settings?.paused.messageAr : settings?.paused.messageEn) ||
+    (lang === "ar" ? settings?.paused.messageAr : settings?.paused.messageEn) ||
     t.paused.fallback;
   const hasUnavailable = (cart?.issues ?? []).some(
-    (i) => i.code === 'ITEM_UNAVAILABLE',
+    (i) => i.code === "ITEM_UNAVAILABLE",
   );
   const minShortfall = cart?.minOrderRemainingHalalas ?? 0;
 
   let missing: string | null = null;
-  if (!settings || settingsQuery.error) missing = settingsQuery.error ? errorText(lang, settingsQuery.error) : t.loading;
+  if (!settings || settingsQuery.error)
+    missing = settingsQuery.error
+      ? errorText(lang, settingsQuery.error)
+      : t.loading;
   else if (paused) missing = pausedMessage;
   else if (!cart) missing = t.loading;
   else if (hasUnavailable) missing = t.action.missing.cartIssue;
   else if (minShortfall > 0)
     missing = t.action.missing.minOrder(formatMoney(minShortfall, lang));
   else if (!method) missing = t.action.missing.noFulfilment;
-  else if (method === 'delivery' && addressesQuery.isPending)
+  else if (method === "delivery" && addressesQuery.isPending)
     missing = t.loading;
-  else if (method === 'delivery' && !selectedAddress)
+  else if (method === "delivery" && !selectedAddress)
     missing = t.action.missing.noAddress;
   else if (!activeDaysQuery.data && activeDaysQuery.isPending)
     missing = t.day.loading;
@@ -372,30 +371,30 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
   else if (!fulfilmentSynced) missing = t.action.missing.noDay;
   else if (paymentMethodsQuery.isPending)
     missing = t.action.missing.paymentLoading;
-  else if (paymentMethodsQuery.error)
-    missing = t.action.missing.paymentError;
+  else if (paymentMethodsQuery.error) missing = t.action.missing.paymentError;
   else if (!chosen) missing = t.action.missing.choosePayment;
 
   const ready = missing === null && !placing && !redirecting;
 
   async function placeOrder() {
-    if (leftRef.current || !ready || !cart || !chosen || !method || !activeDate) return;
+    if (leftRef.current || !ready || !cart || !chosen || !method || !activeDate)
+      return;
     const walletAmount =
-      chosen.method !== 'wallet' && useWallet && tender !== null ? tender : 0;
+      chosen.method !== "wallet" && useWallet && tender !== null ? tender : 0;
     const version = cartVersion(cart, chosen.method, walletAmount);
-    
+
     leftRef.current = true;
     setPlacing(true);
     setPlaceError(null);
     try {
       const placed: OrderWithPayment = await request(
-        '/v1/customer/orders',
-        'post',
+        "/v1/customer/orders",
+        "post",
         {
           idempotencyKey: placementKey(version),
           body: {
             paymentMethod: chosen.method,
-            channel: 'web',
+            channel: "web",
             locale: lang,
             ...(walletAmount > 0 ? { walletAmountHalalas: walletAmount } : {}),
           },
@@ -403,17 +402,17 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
       );
       clearPlacementKey(version);
       leftRef.current = true;
-      queryClient.setQueryData(['cart'], EMPTY_CART);
+      queryClient.setQueryData(["cart"], EMPTY_CART);
       const redirectUrl = placed.payment?.nextAction?.redirectUrl;
       if (redirectUrl && /^https?:\/\//i.test(redirectUrl)) {
         setRedirecting(true);
         window.location.assign(redirectUrl);
         return;
       }
-      if (placed.order.status === 'pending_payment') {
+      if (placed.order.status === "pending_payment") {
         window.location.replace(
-          url(lang, 'checkout/result/') +
-            '?orderId=' +
+          url(lang, "checkout/result/") +
+            "?orderId=" +
             encodeURIComponent(placed.order.id),
         );
         return;
@@ -424,33 +423,33 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
       setPlacing(false);
       setPlaceError(errorText(lang, error));
       const code = errorCode(error);
-      if (code === 'ORDERING_PAUSED') void settingsQuery.refetch();
-      if (code === 'WALLET_INSUFFICIENT') {
+      if (code === "ORDERING_PAUSED") void settingsQuery.refetch();
+      if (code === "WALLET_INSUFFICIENT") {
         setUseWalletFlag(false);
         void paymentMethodsQuery.refetch();
       }
-      if (code === 'PAYMENT_METHOD_NOT_AVAILABLE') {
+      if (code === "PAYMENT_METHOD_NOT_AVAILABLE") {
         setPickedPayment(null);
         void paymentMethodsQuery.refetch();
       }
-      if (code === 'ADDRESS_NOT_COVERED' || code === 'NOT_FOUND') {
+      if (code === "ADDRESS_NOT_COVERED" || code === "NOT_FOUND") {
         void addressesQuery.refetch();
       }
       if (
-        code === 'DAY_FULL' ||
-        code === 'DAY_NOT_AVAILABLE' ||
-        code === 'FULFILMENT_REQUIRED'
+        code === "DAY_FULL" ||
+        code === "DAY_NOT_AVAILABLE" ||
+        code === "FULFILMENT_REQUIRED"
       ) {
         void activeDaysQuery.refetch();
       }
       if (
-        code === 'CART_EMPTY' ||
-        code === 'PRICE_CHANGED' ||
-        code === 'ITEM_UNAVAILABLE' ||
-        code === 'MIN_ORDER_NOT_MET' ||
-        code?.startsWith('COUPON_')
+        code === "CART_EMPTY" ||
+        code === "PRICE_CHANGED" ||
+        code === "ITEM_UNAVAILABLE" ||
+        code === "MIN_ORDER_NOT_MET" ||
+        code?.startsWith("COUPON_")
       ) {
-        void queryClient.invalidateQueries({ queryKey: ['cart'] });
+        void queryClient.invalidateQueries({ queryKey: ["cart"] });
       }
     }
   }
@@ -461,7 +460,11 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
         <CheckoutHeading lang={lang} />
         <Card>
           <div role="alert" className="text-center">
-            <WarningCircleIcon aria-hidden size={40} className="mx-auto text-danger" />
+            <WarningCircleIcon
+              aria-hidden
+              size={40}
+              className="mx-auto text-danger"
+            />
             <h2 className="display mt-s12 text-web-2xl text-brand">
               {errorText(lang, cartError || settingsQuery.error)}
             </h2>
@@ -469,7 +472,9 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
             <Button
               type="button"
               className={`${BUTTON_QUIET} mt-s16`}
-              onClick={() => void (cartError ? refreshCart() : settingsQuery.refetch())}
+              onClick={() =>
+                void (cartError ? refreshCart() : settingsQuery.refetch())
+              }
             >
               {checkoutCopy[lang].retry}
             </Button>
@@ -503,7 +508,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
 
   const vendorName = text(cart.vendor?.name, lang);
   const pickupPoint =
-    cart.fulfilment?.method === 'pickup' ? cart.fulfilment.pickupPoint : null;
+    cart.fulfilment?.method === "pickup" ? cart.fulfilment.pickupPoint : null;
   const showDesktopMissing = missing && !placing && !redirecting;
   const stickyStatus = placing
     ? t.action.placing
@@ -521,7 +526,11 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
               role="alert"
               className="flex items-start gap-s12 rounded-md border-s-4 border-brand bg-sand p-s16 text-ink"
             >
-              <WarningCircleIcon aria-hidden size={24} className="mt-s2 shrink-0" />
+              <WarningCircleIcon
+                aria-hidden
+                size={24}
+                className="mt-s4 shrink-0"
+              />
               <div>
                 <h2 className="display text-web-xl">{t.paused.title}</h2>
                 <p className="mt-s4 text-web-sm">{pausedMessage}</p>
@@ -547,7 +556,9 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
                 >
                   <div
                     className={
-                      offered.length > 1 ? 'grid gap-s8 sm:grid-cols-2' : 'grid gap-s8'
+                      offered.length > 1
+                        ? "grid gap-s8 sm:grid-cols-2"
+                        : "grid gap-s8"
                     }
                   >
                     {offered.map((m) => (
@@ -555,9 +566,13 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
                         key={m}
                         name="checkout-method"
                         value={m}
-                        label={m === 'delivery' ? t.fulfilment.delivery : t.fulfilment.pickup}
+                        label={
+                          m === "delivery"
+                            ? t.fulfilment.delivery
+                            : t.fulfilment.pickup
+                        }
                         detail={
-                          m === 'delivery'
+                          m === "delivery"
                             ? t.fulfilment.deliveryDetail
                             : t.fulfilment.pickupDetail
                         }
@@ -565,7 +580,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
                         disabled={placing || patchBusy}
                         onChange={() => setPickedMethod(m)}
                         trailing={
-                          m === 'delivery' ? (
+                          m === "delivery" ? (
                             <TruckIcon aria-hidden size={20} />
                           ) : (
                             <StorefrontIcon aria-hidden size={20} />
@@ -578,10 +593,12 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
               </div>
             )}
 
-            {method === 'delivery' && offered.length > 0 && (
+            {method === "delivery" && offered.length > 0 && (
               <div className="mt-s20 border-t border-line pt-s16">
                 <div className="flex flex-wrap items-center justify-between gap-s8">
-                  <h3 className="font-bold text-ink">{t.fulfilment.addressTitle}</h3>
+                  <h3 className="font-bold text-ink">
+                    {t.fulfilment.addressTitle}
+                  </h3>
                   <Button
                     type="button"
                     className={`${BUTTON_QUIET} px-s16 py-s8 text-web-sm`}
@@ -596,9 +613,16 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
                     <Skeleton />
                   </div>
                 ) : addressesQuery.error ? (
-                  <div role="alert" className="mt-s12 rounded-md border border-danger bg-danger-bg p-s12 text-danger">
-                    <p className="font-medium">{t.fulfilment.addressErrorTitle}</p>
-                    <p className="mt-s4 text-web-sm">{t.fulfilment.addressErrorBody}</p>
+                  <div
+                    role="alert"
+                    className="mt-s12 rounded-md border border-danger bg-danger-bg p-s12 text-danger"
+                  >
+                    <p className="font-medium">
+                      {t.fulfilment.addressErrorTitle}
+                    </p>
+                    <p className="mt-s4 text-web-sm">
+                      {t.fulfilment.addressErrorBody}
+                    </p>
                     <Button
                       type="button"
                       className={`${BUTTON_QUIET} mt-s8 px-s16 py-s8 text-web-sm`}
@@ -608,10 +632,21 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
                     </Button>
                   </div>
                 ) : addresses.length === 0 ? (
-                  <div role="status" className="mt-s12 rounded-md bg-sand p-s16 text-center">
-                    <StorefrontIcon aria-hidden size={32} className="mx-auto text-brand" />
-                    <p className="mt-s8 font-medium text-ink">{t.fulfilment.emptyTitle}</p>
-                    <p className="mt-s4 text-web-sm text-ink-2">{t.fulfilment.emptyBody}</p>
+                  <div
+                    role="status"
+                    className="mt-s12 rounded-md bg-sand p-s16 text-center"
+                  >
+                    <StorefrontIcon
+                      aria-hidden
+                      size={32}
+                      className="mx-auto text-brand"
+                    />
+                    <p className="mt-s8 font-medium text-ink">
+                      {t.fulfilment.emptyTitle}
+                    </p>
+                    <p className="mt-s4 text-web-sm text-ink-2">
+                      {t.fulfilment.emptyBody}
+                    </p>
                   </div>
                 ) : (
                   <>
@@ -620,7 +655,8 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
                         role="alert"
                         className="mt-s12 rounded-md border border-danger bg-danger-bg p-s12 text-web-sm text-danger"
                       >
-                        {t.fulfilment.noCoveredTitle}. {t.fulfilment.noCoveredBody}
+                        {t.fulfilment.noCoveredTitle}.{" "}
+                        {t.fulfilment.noCoveredBody}
                       </p>
                     )}
                     <div className="mt-s12">
@@ -649,14 +685,20 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
               </div>
             )}
 
-            {method === 'pickup' && offered.length > 0 && (
+            {method === "pickup" && offered.length > 0 && (
               <div className="mt-s20 border-t border-line pt-s16">
-                <h3 className="font-bold text-ink">{t.fulfilment.pickupTitle}</h3>
+                <h3 className="font-bold text-ink">
+                  {t.fulfilment.pickupTitle}
+                </h3>
                 {pickupPoint ? (
                   <div className="mt-s8 grid gap-s4 text-web-sm">
-                    <p className="font-medium text-ink">{text(pickupPoint.name, lang)}</p>
+                    <p className="font-medium text-ink">
+                      {text(pickupPoint.name, lang)}
+                    </p>
                     {pickupPoint.address && (
-                      <p className="text-ink-2">{text(pickupPoint.address, lang)}</p>
+                      <p className="text-ink-2">
+                        {text(pickupPoint.address, lang)}
+                      </p>
                     )}
                     {pickupPoint.phone && (
                       <p className="text-ink-2" dir="ltr">
@@ -664,11 +706,15 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
                       </p>
                     )}
                     {pickupPoint.hours && (
-                      <p className="text-ink-2">{formatWindow(lang, pickupPoint.hours)}</p>
+                      <p className="text-ink-2">
+                        {formatWindow(lang, pickupPoint.hours)}
+                      </p>
                     )}
                   </div>
                 ) : (
-                  <p className="mt-s8 text-web-sm text-ink-2">{t.fulfilment.pickupHint}</p>
+                  <p className="mt-s8 text-web-sm text-ink-2">
+                    {t.fulfilment.pickupHint}
+                  </p>
                 )}
               </div>
             )}
@@ -676,9 +722,9 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
 
           <Card>
             <h2 className="display text-web-2xl text-brand">
-              {method === 'pickup' ? t.day.pickupTitle : t.day.deliveryTitle}
+              {method === "pickup" ? t.day.pickupTitle : t.day.deliveryTitle}
             </h2>
-            {method === 'delivery' && !selectedAddress && (
+            {method === "delivery" && !selectedAddress && (
               <p className="mt-s8 text-web-sm text-ink-2">
                 {t.day.chooseAddressFirst}
               </p>
@@ -690,11 +736,17 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
                 <Skeleton />
               </div>
             ) : activeDaysQuery.error ? (
-              <div role="alert" className="mt-s12 rounded-md border border-danger bg-danger-bg p-s12 text-danger">
-                {errorCode(activeDaysQuery.error) === 'ORDERING_PAUSED' ? (
+              <div
+                role="alert"
+                className="mt-s12 rounded-md border border-danger bg-danger-bg p-s12 text-danger"
+              >
+                {errorCode(activeDaysQuery.error) === "ORDERING_PAUSED" ? (
                   <p className="text-web-sm">{t.day.paused}</p>
-                ) : errorCode(activeDaysQuery.error) === 'FULFILMENT_NOT_SUPPORTED' ? (
-                  <p className="text-web-sm">{t.errors.FULFILMENT_NOT_SUPPORTED}</p>
+                ) : errorCode(activeDaysQuery.error) ===
+                  "FULFILMENT_NOT_SUPPORTED" ? (
+                  <p className="text-web-sm">
+                    {t.errors.FULFILMENT_NOT_SUPPORTED}
+                  </p>
                 ) : (
                   <>
                     <p className="font-medium">{t.day.errorTitle}</p>
@@ -730,11 +782,11 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
                         value={d.date}
                         label={formatDay(lang, d.date)}
                         detail={
-                          d.window
-                            ? formatWindow(lang, d.window)
-                            : undefined
+                          d.window ? formatWindow(lang, d.window) : undefined
                         }
-                        hint={!d.isAvailable ? dayReason(lang, d.reason) : undefined}
+                        hint={
+                          !d.isAvailable ? dayReason(lang, d.reason) : undefined
+                        }
                         checked={activeDate === d.date}
                         disabled={!d.isAvailable || patchBusy || !canPickDays}
                         onChange={() => void chooseDay(d.date)}
@@ -764,14 +816,19 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
           </Card>
 
           <Card>
-            <h2 className="display text-web-2xl text-brand">{t.payment.title}</h2>
+            <h2 className="display text-web-2xl text-brand">
+              {t.payment.title}
+            </h2>
             {paymentMethodsQuery.isPending && !paymentMethodsQuery.error ? (
               <div className="mt-s12 grid gap-s8" aria-busy="true">
                 <Skeleton />
                 <Skeleton />
               </div>
             ) : paymentMethodsQuery.error ? (
-              <div role="alert" className="mt-s12 rounded-md border border-danger bg-danger-bg p-s12 text-danger">
+              <div
+                role="alert"
+                className="mt-s12 rounded-md border border-danger bg-danger-bg p-s12 text-danger"
+              >
                 <p className="font-medium">{t.payment.errorTitle}</p>
                 <p className="mt-s4 text-web-sm">
                   {errorText(lang, paymentMethodsQuery.error)}
@@ -820,10 +877,15 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
                       hint={t.payment.walletHint}
                       checked={useWallet}
                       disabled={placing || redirecting}
-                      onChange={(e) => updateWalletContribution(e.target.checked)}
+                      onChange={(e) =>
+                        updateWalletContribution(e.target.checked)
+                      }
                     />
                     {useWallet && (
-                      <p role="status" className="mt-s8 text-web-sm font-medium text-ink">
+                      <p
+                        role="status"
+                        className="mt-s8 text-web-sm font-medium text-ink"
+                      >
                         {t.payment.walletRemaining(
                           formatMoney(methodsTotal - tender, lang),
                         )}
@@ -838,7 +900,9 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
 
         <div className="grid gap-s16 lg:sticky lg:top-s112">
           <Card>
-            <h2 className="display text-web-2xl text-brand">{t.review.title}</h2>
+            <h2 className="display text-web-2xl text-brand">
+              {t.review.title}
+            </h2>
             <ul className="mt-s12 grid gap-s12 border-b border-line pb-s16">
               {cart.lines.map((line) => {
                 const name = text(line.name, lang);
@@ -846,10 +910,10 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
                   text(line.size.tag, lang),
                   line.size.approxWeightGrams
                     ? weight(line.size.approxWeightGrams, pt)
-                    : '',
+                    : "",
                 ]
                   .filter(Boolean)
-                  .join(' · ');
+                  .join(" · ");
                 const cutText = line.cutting
                   ? text(line.cutting.name, lang)
                   : null;
@@ -858,7 +922,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
                   : null;
                 const exclusions = line.exclusions
                   .map((e) => text(e.name, lang))
-                  .join(lang === 'ar' ? '، ' : ', ');
+                  .join(lang === "ar" ? "، " : ", ");
                 return (
                   <li key={line.id} className="flex gap-s12">
                     <div className="h-s64 w-s64 shrink-0 overflow-hidden rounded-sm bg-sand">
@@ -867,7 +931,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-s8">
                         <p className="font-medium text-ink">
-                          {name}{' '}
+                          {name}{" "}
                           <span className="text-web-sm text-ink-2">
                             × {line.quantity}
                           </span>
@@ -878,7 +942,9 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
                       </div>
                       {(sizeText || cutText || packText) && (
                         <p className="mt-s4 text-web-xs text-ink-2">
-                          {[sizeText, cutText, packText].filter(Boolean).join(' · ')}
+                          {[sizeText, cutText, packText]
+                            .filter(Boolean)
+                            .join(" · ")}
                         </p>
                       )}
                       {exclusions && (
@@ -899,7 +965,10 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
             <dl className="mt-s16 grid gap-s8 text-web-sm">
               <div className="flex items-center justify-between gap-s12">
                 <dt className="text-ink-2">{t.review.subtotal}</dt>
-                <dd className="font-medium text-ink" data-testid="checkout-subtotal">
+                <dd
+                  className="font-medium text-ink"
+                  data-testid="checkout-subtotal"
+                >
                   <PriceTag halalas={cart.subtotalHalalas} lang={lang} />
                 </dd>
               </div>
@@ -917,7 +986,10 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
               {cart.deliveryFeeHalalas > 0 && (
                 <div className="flex items-center justify-between gap-s12">
                   <dt className="text-ink-2">{t.review.deliveryFee}</dt>
-                  <dd className="font-medium text-ink" data-testid="checkout-delivery-fee">
+                  <dd
+                    className="font-medium text-ink"
+                    data-testid="checkout-delivery-fee"
+                  >
                     <PriceTag halalas={cart.deliveryFeeHalalas} lang={lang} />
                   </dd>
                 </div>
@@ -952,12 +1024,18 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
               {t.review.vatNote(formatMoney(cart.vatHalalas, lang))}
             </p>
             {minShortfall > 0 && (
-              <p role="status" className="mt-s12 rounded-sm bg-sand p-s12 text-web-sm font-medium text-ink">
+              <p
+                role="status"
+                className="mt-s12 rounded-sm bg-sand p-s12 text-web-sm font-medium text-ink"
+              >
                 {t.review.minShortfall(formatMoney(minShortfall, lang))}
               </p>
             )}
             {hasUnavailable && (
-              <p role="alert" className="mt-s12 text-web-sm font-medium text-danger">
+              <p
+                role="alert"
+                className="mt-s12 text-web-sm font-medium text-danger"
+              >
                 {t.review.unavailable}
               </p>
             )}
@@ -983,7 +1061,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
                 loading={placing || redirecting}
                 disabled={!ready}
                 aria-describedby={
-                  showDesktopMissing ? 'checkout-missing-desktop' : undefined
+                  showDesktopMissing ? "checkout-missing-desktop" : undefined
                 }
                 className={`${BUTTON} w-full py-s12 text-center text-web-lg`}
                 onClick={() => void placeOrder()}
@@ -1011,8 +1089,8 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
                   id="checkout-missing-mobile"
                   className={
                     placing || redirecting
-                      ? 'text-web-xs text-ink-2'
-                      : 'text-web-xs font-medium text-danger'
+                      ? "text-web-xs text-ink-2"
+                      : "text-web-xs font-medium text-danger"
                   }
                 >
                   {stickyStatus}
@@ -1024,7 +1102,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
               loading={placing || redirecting}
               disabled={!ready}
               aria-describedby={
-                stickyStatus ? 'checkout-missing-mobile' : undefined
+                stickyStatus ? "checkout-missing-mobile" : undefined
               }
               className={`${BUTTON} shrink-0 px-s20 py-s10`}
               onClick={() => void placeOrder()}
@@ -1075,7 +1153,7 @@ function CheckoutHeading({
           </p>
         )}
       </div>
-      <Link href={url(lang, 'cart/')} className={BUTTON_QUIET}>
+      <Link href={url(lang, "cart/")} className={BUTTON_QUIET}>
         {t.backToCart}
       </Link>
     </div>
