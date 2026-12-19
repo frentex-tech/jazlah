@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/core/config/env.dart';
 import 'package:jazlah/features/stories/data/stories_repository.dart';
+import 'package:jazlah/features/stories/data/story_picker.dart';
 import 'package:jazlah/features/stories/domain/story.dart';
 
 final storiesRepositoryProvider = Provider<StoriesRepository>(
@@ -15,3 +16,12 @@ final FutureProvider<List<Story>> storiesProvider = FutureProvider.autoDispose<L
   (ref) async => (await ref.watch(storiesRepositoryProvider).list(limit: 30)).items,
   retry: (_, _) => null,
 );
+
+/// The orders the customer already shared a story of: their «شارك قصتك» stays hidden.
+final FutureProvider<Set<String>> postedStoryOrdersProvider = FutureProvider.autoDispose<Set<String>>((ref) {
+  ref.watch(accountDataClearedProvider);
+  return ref.watch(storiesRepositoryProvider).postedOrderIds();
+}, retry: (_, _) => null);
+
+/// The system camera and gallery (a seam for tests).
+final storyPickerProvider = Provider<PickStory>((ref) => pickStory);

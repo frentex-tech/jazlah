@@ -1,30 +1,60 @@
 import 'package:jazla_api/jazla_api.dart';
 
 import 'package:jazlah/core/errors/api_error.dart';
+import 'package:jazlah/core/media/media_upload.dart';
 import 'package:jazlah/features/catalog/domain/catalog.dart';
 import 'package:jazlah/features/stories/domain/story.dart';
 
-/// Pickup stories customers shared after delivery, newest first (approved ones only).
-// ignore: one_member_abstracts, the seam between the API and the USE_MOCKS data.
+/// Pickup stories customers shared after delivery, newest first (approved ones only), and posting one.
 abstract interface class StoriesRepository {
   Future<CatalogPage<Story>> list({String? cursor, int limit = 20});
+
+  /// Uploads [path] (a photo or an MP4/MOV) as `stories.media` and posts the story of [orderId]. True when it is
+  /// public at once; false while it waits for review. STORY_ALREADY_EXISTS, STORY_ORDER_NOT_DELIVERED and the
+  /// media errors are [ApiError]s. A retry after a failure does not upload the file again.
+  Future<bool> post({required String orderId, required String path, String? caption});
+
+  /// The orders the customer already posted a story for (`GET /v1/customer/stories`).
+  Future<Set<String>> postedOrderIds();
 }
 
-/// `GET /v1/public/stories` (PublicStoryPageResponseDto).
+/// `GET /v1/public/stories` (PublicStoryPageResponseDto) and the customer's `/v1/customer/stories`.
 class ApiStoriesRepository implements StoriesRepository {
-  ApiStoriesRepository(this._api);
+  ApiStoriesRepository(this._api)
+    : _media = MediaUploader(_api, RequestCustomerUploadDtoPurposeEnum.storiesPeriodMedia);
 
   final JazlaApi _api;
+  final MediaUploader _media;
 
-  @override
-  Future<CatalogPage<Story>> list({String? cursor, int limit = 20}) async {
+  Future<T> _call<T>(Future<T> Function() f) async {
     try {
-      final page = (await _api.getPublicStoriesApi().publicListStories(cursor: cursor, limit: limit)).data!;
-      return CatalogPage([for (final s in page.items) storyFrom(s)], page.nextCursor);
-    } catch (e) {
+      return await f();
+    } on Object catch (e) {
       throw ApiError.from(e);
     }
   }
+
+  @override
+  Future<CatalogPage<Story>> list({String? cursor, int limit = 20}) => _call(() async {
+    final page = (await _api.getPublicStoriesApi().publicListStories(cursor: cursor, limit: limit)).data!;
+    return CatalogPage([for (final s in page.items) storyFrom(s)], page.nextCursor);
+  });
+
+  @override
+  Future<bool> post({required String orderId, required String path, String? caption}) => _call(() async {
+    final mediaId = await _media.upload(path);
+    final story = (await _api.getCustomerStoriesApi().customerCreateStory(
+      createStoryDto: CreateStoryDto(orderId: orderId, mediaId: mediaId, caption: caption),
+    )).data!;
+    return story.status == StoryResponseDtoStatusEnum.approved;
+  });
+
+  // shortcut: the newest 50 only (one per received order); page when a customer has more stories than that.
+  @override
+  Future<Set<String>> postedOrderIds() => _call(() async {
+    final page = (await _api.getCustomerStoriesApi().customerListStories(limit: 50)).data!;
+    return {for (final s in page.items) ?s.orderId};
+  });
 
   static Story storyFrom(PublicStoryResponseDto s) => Story(
     id: s.id,
@@ -39,8 +69,20 @@ class ApiStoriesRepository implements StoriesRepository {
   );
 }
 
-/// USE_MOCKS: a few stories on the bundled photos.
+/// USE_MOCKS: a few stories on the bundled photos; a posted story waits for review.
 class MockStoriesRepository implements StoriesRepository {
+  final Set<String> posted = {};
+
+  @override
+  Future<bool> post({required String orderId, required String path, String? caption}) async {
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    if (!posted.add(orderId)) throw const ApiError(code: 'STORY_ALREADY_EXISTS');
+    return false;
+  }
+
+  @override
+  Future<Set<String>> postedOrderIds() async => {...posted};
+
   @override
   Future<CatalogPage<Story>> list({String? cursor, int limit = 20}) async {
     await Future<void>.delayed(const Duration(milliseconds: 300));
