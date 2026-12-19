@@ -239,6 +239,9 @@ enum ErrorCode {
       @JsonValue(r'CHARITY_SACRIFICE_NOT_FULL')
       CHARITY_SACRIFICE_NOT_FULL(r'CHARITY_SACRIFICE_NOT_FULL'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'CHARITY_SACRIFICE_ALREADY_EXECUTED')
+      CHARITY_SACRIFICE_ALREADY_EXECUTED(r'CHARITY_SACRIFICE_ALREADY_EXECUTED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'POINTS_INSUFFICIENT')
       POINTS_INSUFFICIENT(r'POINTS_INSUFFICIENT'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.

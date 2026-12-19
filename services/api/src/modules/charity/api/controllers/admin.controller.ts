@@ -135,7 +135,7 @@ export class AdminCharityController {
     operationId: 'adminExecuteCharitySacrifice',
     summary: 'Mark a batch executed, with proof',
     description:
-      'Admin dashboard, «رفع توثيق الدفعة»: records the slaughter with its photos and videos and notifies every contributor (push and inbox, FR-CHR-02). Only a `full` sacrifice: CHARITY_SACRIFICE_NOT_FULL otherwise. Audited. NOT_FOUND for an unknown id.',
+      'Admin dashboard, «رفع توثيق الدفعة»: records the slaughter with its photos and videos and notifies every contributor (push and inbox, FR-CHR-02). Only a `full` sacrifice: CHARITY_SACRIFICE_NOT_FULL while still open, CHARITY_SACRIFICE_ALREADY_EXECUTED once executed. Audited. NOT_FOUND for an unknown id.',
   })
   @ApiOkResponse({
     type: CharitySacrificeResponseDto,
@@ -145,6 +145,7 @@ export class AdminCharityController {
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.CHARITY_SACRIFICE_NOT_FULL,
+    ErrorCode.CHARITY_SACRIFICE_ALREADY_EXECUTED,
     ErrorCode.TRANSACTION_CONFLICT,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,

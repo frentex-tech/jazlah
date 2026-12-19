@@ -569,7 +569,9 @@ describe('Sahm Al-Khair (e2e)', () => {
     ).toBe(1);
 
     const again = await execute(sacrifice.id, body).expect(409);
-    expect(again.body).toMatchObject({ code: 'CHARITY_SACRIFICE_NOT_FULL' });
+    expect(again.body).toMatchObject({
+      code: 'CHARITY_SACRIFICE_ALREADY_EXECUTED',
+    });
   });
 
   it('counts this month’s paid shares, executed batches and families served', async () => {
