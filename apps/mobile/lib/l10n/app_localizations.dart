@@ -4760,6 +4760,24 @@ abstract class AppLocalizations {
   /// **'اكتملت أسهم هذه الدفعة. اختر من جديد.'**
   String get charitySharesGone;
 
+  /// No description provided for @charityWalletBalance.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيد محفظتك {amount} ر.س. تُدفع المساهمة من المحفظة كاملة فقط.'**
+  String charityWalletBalance(String amount);
+
+  /// No description provided for @charityWalletShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيد المحفظة لا يكفي لهذه المساهمة. اختر طريقة دفع أخرى.'**
+  String get charityWalletShort;
+
+  /// No description provided for @charityWalletOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع من المحفظة غير متاح الآن. اختر طريقة دفع أخرى.'**
+  String get charityWalletOff;
+
   /// No description provided for @charityDoneTitle.
   ///
   /// In ar, this message translates to:

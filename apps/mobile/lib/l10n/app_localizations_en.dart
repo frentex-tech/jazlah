@@ -2623,6 +2623,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get charitySharesGone => 'This batch just filled up. Choose again.';
 
   @override
+  String charityWalletBalance(String amount) {
+    return 'Your wallet balance is SAR $amount. The wallet can only pay for the whole contribution.';
+  }
+
+  @override
+  String get charityWalletShort =>
+      'Your wallet balance doesn\'t cover this contribution. Choose another payment method.';
+
+  @override
+  String get charityWalletOff => 'Paying from the wallet isn\'t available right now. Choose another payment method.';
+
+  @override
   String get charityDoneTitle => 'May God accept it from you';
 
   @override

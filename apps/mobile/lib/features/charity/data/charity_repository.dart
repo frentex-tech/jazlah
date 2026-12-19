@@ -4,6 +4,7 @@ import 'package:jazlah/features/catalog/domain/catalog.dart';
 import 'package:jazlah/features/charity/domain/charity.dart';
 import 'package:jazlah/features/checkout/data/api_order_repository.dart' show paymentActionFrom, paymentMethodFrom;
 import 'package:jazlah/features/checkout/data/order_repository.dart' show newIdempotencyKey;
+import 'package:jazlah/features/payment/data/payment_repository.dart' show MockWallet;
 import 'package:jazlah/features/payment/domain/payment_method.dart';
 
 /// A new contribution and its payment step: the hosted page to open, or null when nothing is paid online.
@@ -169,13 +170,15 @@ Contribution contributionFrom(api.CharityContributionResponseDto c) => Contribut
 );
 
 /// Sahm Al-Khair in memory (USE_MOCKS and tests), with the API's defaults: a camel of 7 shares at 1,200 SAR
-/// (batch 124, 5 taken) and an executed batch 118 the customer had a share in. Payment always succeeds.
+/// (batch 124, 5 taken) and an executed batch 118 the customer had a share in. Payment always succeeds; the
+/// wallet pays only when [wallet] covers the whole contribution.
 class MockCharityRepository implements CharityRepository {
-  MockCharityRepository({DateTime Function()? now, this.delay = const Duration(milliseconds: 400)})
+  MockCharityRepository({DateTime Function()? now, this.delay = const Duration(milliseconds: 400), this.wallet})
     : now = now ?? DateTime.now;
 
   final DateTime Function() now;
   final Duration delay;
+  final MockWallet? wallet;
 
   late CharitySacrifice _open = CharitySacrifice(
     id: 's-124',
@@ -247,6 +250,12 @@ class MockCharityRepository implements CharityRepository {
     await _wait();
     if (sacrificeId != _open.id || shares < 1 || shares > _open.shareCap) {
       throw const ApiError(code: 'CHARITY_SHARES_UNAVAILABLE');
+    }
+    if (paymentMethod == PaymentMethodCode.wallet) {
+      final total = _open.priceHalalasPerShare * shares;
+      final w = wallet;
+      if (w == null || w.balance < total) throw const ApiError(code: 'WALLET_INSUFFICIENT');
+      w.balance -= total;
     }
     final left = _open.remainingShares - shares;
     _open = CharitySacrifice(
