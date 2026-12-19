@@ -10,4 +10,8 @@ export class UsersWalletCustomers implements WalletCustomers {
   async exists(userId: string): Promise<boolean> {
     return (await this.users.findById(userId)) !== null;
   }
+
+  async isCustomer(userId: string): Promise<boolean> {
+    return (await this.users.findCustomer(userId)) !== null;
+  }
 }

@@ -1,4 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { AppError } from '@common/errors/app-error';
+import { ErrorCode } from '@common/errors/error-code.enum';
 import { Money } from '@common/money/money';
 import { AuditLogWriter } from '@infra/audit/audit-log-writer';
 import { TransactionRunner } from '@infra/database/transaction-runner';
@@ -9,15 +11,14 @@ import {
   WALLET_CUSTOMERS,
   type WalletCustomers,
 } from '../domain/ports/wallet-customers.port';
-import { assertWalletCustomer } from './assert-wallet-customer';
 import { RecordWalletMovementUseCase } from './record-wallet-movement.use-case';
 
 /**
  * An admin credits or debits a customer's wallet (POST admin/customers/:id/wallet/adjustments),
  * with the reason in the ledger and the audit log, in one transaction. Keyed by the admin
  * and their `Idempotency-Key`: a retry answers the balance after the first and moves and
- * audits nothing. NOT_FOUND for an unknown or deleted account; WALLET_INSUFFICIENT for a
- * debit beyond the balance. Returns the balance after it.
+ * audits nothing. NOT_FOUND for an unknown or deleted account, or one with staff, vendor or
+ * kitchen access (not a customer's); WALLET_INSUFFICIENT for a debit beyond the balance. Returns the balance after it.
  */
 @Injectable()
 export class AdjustWalletUseCase {
@@ -36,7 +37,10 @@ export class AdjustWalletUseCase {
     actorId: string,
     idempotencyKey: string,
   ): Promise<Money> {
-    await assertWalletCustomer(this.customers, adjustment.customerId);
+    // Only a customer's wallet is adjusted: never an admin's own, or any staff's.
+    if (!(await this.customers.isCustomer(adjustment.customerId))) {
+      throw new AppError(ErrorCode.NOT_FOUND);
+    }
     const credit = adjustment.type === 'credit';
     return this.transactions.run(async () => {
       const { entry, applied } = await this.record.execute({
