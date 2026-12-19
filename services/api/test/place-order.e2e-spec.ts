@@ -860,17 +860,17 @@ describe('Place order (e2e)', () => {
       },
     );
 
-    it('refuses a wallet part: WALLET_INSUFFICIENT with a balance of 0', async () => {
+    it('refuses a wallet part while the wallet is off: FEATURE_DISABLED (QA-8)', async () => {
       const { user } = await ready('po-wallet', 'pickup');
 
       const res = await place(user, newKey(), {
         paymentMethod: 'cod',
         walletAmountHalalas: 100,
-      }).expect(409);
+      }).expect(404);
 
       expect(res.body).toMatchObject({
-        code: 'WALLET_INSUFFICIENT',
-        details: { balanceHalalas: 0 },
+        code: 'FEATURE_DISABLED',
+        details: { feature: 'wallet' },
       });
       await expectNothingPlaced(user);
     });
