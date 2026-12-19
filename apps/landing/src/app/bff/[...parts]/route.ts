@@ -186,6 +186,16 @@ async function handle(
         next.ttl,
       );
     }
+    if (
+      method === "post" &&
+      (match === "/v1/customer/orders" ||
+        match === "/v1/customer/orders/{id}/payments")
+    ) {
+      const input = JSON.parse(body ?? "null");
+      if (input?.locale !== "ar" && input?.locale !== "en")
+        return reply({ code: "VALIDATION_FAILED" }, 400);
+      body = JSON.stringify({ ...input, channel: "web" });
+    }
     if (!publicRead && !session?.tokens) return expired();
     const url = new URL(
       match.replace(
