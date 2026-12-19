@@ -187,7 +187,7 @@ export class CustomerCheckoutController {
     operationId: 'customerPlaceOrder',
     summary: 'Place my order',
     description:
-      'Checks the cart and reserves the day. Cash on delivery follows the configured confirmation rule. Mada and card create a pending order and return a hosted payment action when available. Unpaid orders expire after 15 minutes, and a wallet part comes back when the online part fails or the order expires. `wallet` pays the whole total and confirms the order at once; `walletAmountHalalas` pays part beside another method. While the wallet is off, a wallet part is WALLET_INSUFFICIENT (balance 0) and `wallet` is PAYMENT_METHOD_NOT_AVAILABLE. Coupon discounts are included in the order total.',
+      'Checks the cart and reserves the day. Cash on delivery follows the configured confirmation rule. Mada and card create a pending order and return a hosted payment action when available. Unpaid orders expire after 15 minutes, and a wallet part comes back when the online part fails or the order expires. `wallet` pays the whole total and confirms the order at once; `walletAmountHalalas` pays part beside another method. While the wallet is off, a wallet part is FEATURE_DISABLED (`details.feature` `wallet`) and `wallet` is PAYMENT_METHOD_NOT_AVAILABLE. Coupon discounts are included in the order total.',
   })
   @ApiHeader({
     name: 'Idempotency-Key',

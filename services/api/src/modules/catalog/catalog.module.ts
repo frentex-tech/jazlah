@@ -147,6 +147,6 @@ import { VendorDirectoryCatalogVendors } from './infrastructure/vendor-directory
     { provide: CATALOG_MEDIA, useClass: MediaServiceCatalogMedia },
     { provide: CATALOG_VENDORS, useClass: VendorDirectoryCatalogVendors },
   ],
-  exports: [PricingService],
+  exports: [PricingService, GetPublicProductUseCase],
 })
 export class CatalogModule {}

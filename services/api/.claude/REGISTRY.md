@@ -57,6 +57,7 @@ What exists, by area. Before writing anything, read this index, then open the ar
 - **charity** — `.claude/registry/charity.md` — `CharityModule`: Sahm Al-Khair sacrifices, shares and their payments.
 - **orders** — `.claude/registry/orders.md` — `OrdersModule`: orders, `CreateOrderUseCase`; `CheckoutModule`: placing an order; `OrderStatsModule`: the dashboard's aggregates.
 - **refunds** — `.claude/registry/refunds.md` — `RefundsModule`: refunds of orders, cancelling with a refund, `RefundOrderUseCase`, `SumRefundsUseCase`.
+- **finance** — `.claude/registry/finance.md` — `FinanceModule`: the vendor ledger, commissions, payouts and the finance reports.
 - **dashboard** — `.claude/registry/dashboard.md` — `DashboardModule`: the admin and vendor dashboard home.
 
 - **delivery integration** — `.claude/registry/delivery-integration.md` — delivery providers and typed port.

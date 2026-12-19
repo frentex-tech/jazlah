@@ -526,7 +526,7 @@ describe('PlaceOrderUseCase', () => {
     },
   );
 
-  it('refuses a wallet part while the wallet is off: the balance is 0', async () => {
+  it('refuses a wallet part while the wallet is off: FEATURE_DISABLED, not a balance of 0 (QA-8)', async () => {
     const { useCase } = build();
 
     expect(
@@ -534,8 +534,8 @@ describe('PlaceOrderUseCase', () => {
         useCase.execute(USER, KEY, { ...BODY, walletAmountHalalas: 100 }),
       ),
     ).toEqual({
-      code: ErrorCode.WALLET_INSUFFICIENT,
-      details: { balanceHalalas: 0 },
+      code: ErrorCode.FEATURE_DISABLED,
+      details: { feature: 'wallet' },
     });
   });
 

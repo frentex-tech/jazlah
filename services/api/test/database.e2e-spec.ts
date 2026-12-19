@@ -327,6 +327,26 @@ describe('Database (e2e, test database)', () => {
   });
 
   describe('runOnce (idempotency keys)', () => {
+    it('refuses a repeat whose fingerprint differs (IDEMPOTENCY_KEY_REUSED), and answers one that matches', async () => {
+      let executions = 0;
+      const once = (fingerprint: string) =>
+        transactions.run(() =>
+          idempotency.runOnce(
+            onceOperation,
+            'event-fingerprint',
+            () => Promise.resolve(++executions),
+            fingerprint,
+          ),
+        );
+
+      expect(await once('body-a')).toBe(1);
+      expect(await once('body-a')).toBe(1);
+      await expect(once('body-b')).rejects.toMatchObject({
+        code: 'IDEMPOTENCY_KEY_REUSED',
+      });
+      expect(executions).toBe(1);
+    });
+
     it('does the work once for one key and returns the same result on the repeat', async () => {
       let executions = 0;
       const once = () =>

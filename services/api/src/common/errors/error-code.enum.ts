@@ -190,12 +190,16 @@ export enum ErrorCode {
   STORY_ALREADY_EXISTS = 'STORY_ALREADY_EXISTS',
   /** The story was already approved or rejected. Reload the queue. */
   STORY_ALREADY_REVIEWED = 'STORY_ALREADY_REVIEWED',
+  /** Only a published (approved) story can be hidden. Details: `{ status }`, the story's status now. Reload it. */
+  STORY_NOT_PUBLISHED = 'STORY_NOT_PUBLISHED',
   /** The feature is turned off by the platform (feature flags). Details: `{ feature }`. Hide its entry points. */
   FEATURE_DISABLED = 'FEATURE_DISABLED',
   /** Fewer shares remain than asked, or the sacrifice is no longer open. Details: `{ remainingShares }`. Reload the sacrifices. */
   CHARITY_SHARES_UNAVAILABLE = 'CHARITY_SHARES_UNAVAILABLE',
   /** Only a full sacrifice can be executed. */
   CHARITY_SACRIFICE_NOT_FULL = 'CHARITY_SACRIFICE_NOT_FULL',
+  /** The sacrifice was already executed and documented. Reload it. */
+  CHARITY_SACRIFICE_ALREADY_EXECUTED = 'CHARITY_SACRIFICE_ALREADY_EXECUTED',
   /** The points balance does not cover the points asked. Details: `{ balancePoints }`. */
   POINTS_INSUFFICIENT = 'POINTS_INSUFFICIENT',
   /** The order can no longer be cancelled from the app: the store has started preparing it. Contact customer service. */
@@ -206,16 +210,28 @@ export enum ErrorCode {
   COMPLAINT_NOT_OPEN = 'COMPLAINT_NOT_OPEN',
   /** The refund is more than what can still be refunded for the order. Details: `{ refundableHalalas }`. */
   REFUND_EXCEEDS_PAID = 'REFUND_EXCEEDS_PAID',
+  /** The payment provider will never refund this payment: it does not know it, or it was not captured, or the amount is above what is left. Not retryable. */
+  PAYMENT_NOT_REFUNDABLE = 'PAYMENT_NOT_REFUNDABLE',
+  /** Only a card refund that failed, or still waits a day after it was made, can go to the wallet instead. Details: `{ status }`. */
+  REFUND_NOT_REDIRECTABLE = 'REFUND_NOT_REDIRECTABLE',
   /** This mobile number already belongs to a staff member. */
   STAFF_ALREADY_EXISTS = 'STAFF_ALREADY_EXISTS',
+  /** This mobile number belongs to a customer; a customer is never made staff. Use another number. */
+  STAFF_PHONE_IS_CUSTOMER = 'STAFF_PHONE_IS_CUSTOMER',
   /** A staff member cannot deactivate themselves. */
   STAFF_SELF_CHANGE = 'STAFF_SELF_CHANGE',
   /** The owner role cannot be changed or deleted, and the last active owner cannot be demoted or deactivated. */
   ROLE_LOCKED = 'ROLE_LOCKED',
+  /** Nobody can change the role they hold themselves. */
+  ROLE_SELF_CHANGE = 'ROLE_SELF_CHANGE',
+  /** A staff member who is not an owner can only give out areas they hold themselves (a role's areas, or a role given to staff). */
+  PERMISSION_NOT_HELD = 'PERMISSION_NOT_HELD',
   /** The campaign has started sending or has finished; it cannot be cancelled. */
   CAMPAIGN_NOT_CANCELLABLE = 'CAMPAIGN_NOT_CANCELLABLE',
   /** The campaign is no longer a draft: it cannot be edited, deleted or sent again. */
   CAMPAIGN_NOT_EDITABLE = 'CAMPAIGN_NOT_EDITABLE',
   /** The points asked are below the minimum or worth more than the cap allows on this order. Details: `{ minimumPoints, maximumPoints }`. */
   POINTS_REDEMPTION_OUT_OF_RANGE = 'POINTS_REDEMPTION_OUT_OF_RANGE',
+  /** The payout is already paid, or on hold while its store is suspended: it cannot be marked paid. Details: `{ status }`. */
+  PAYOUT_NOT_PAYABLE = 'PAYOUT_NOT_PAYABLE',
 }

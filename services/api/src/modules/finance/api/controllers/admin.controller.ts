@@ -1,0 +1,368 @@
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Param,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
+import type { AuthenticatedUser } from '@common/auth/authenticated-user.type';
+import { ADMIN_AUTH_ERRORS } from '@common/decorators/admin-auth-errors.constants';
+import { ApiErrorResponses } from '@common/decorators/api-error-responses.decorator';
+import { BEARER_AUTH_SCHEME } from '@common/decorators/bearer-auth.constants';
+import { CurrentUser } from '@common/decorators/current-user.decorator';
+import { RequirePermission } from '@common/decorators/require-permission.decorator';
+import { IdParamDto } from '@common/dto/id-param.dto';
+import { ErrorCode } from '@common/errors/error-code.enum';
+import { toNextCursor } from '@common/pagination/to-next-cursor';
+import { toPageRequest } from '@common/pagination/to-page-request';
+import { API_TAGS } from '@infra/api-docs/api-tags.constants';
+import { RequireFeature } from '@modules/settings';
+import { GetFinanceSettingsUseCase } from '../../application/get-finance-settings.use-case';
+import { GetFinanceSummaryUseCase } from '../../application/get-finance-summary.use-case';
+import { ListLedgerEntriesUseCase } from '../../application/list-ledger-entries.use-case';
+import { ListVendorBalancesUseCase } from '../../application/list-vendor-balances.use-case';
+import { GetCodReportUseCase } from '../../application/get-cod-report.use-case';
+import { GetSalesReportUseCase } from '../../application/get-sales-report.use-case';
+import { GetVatReportUseCase } from '../../application/get-vat-report.use-case';
+import { ListPayoutsUseCase } from '../../application/list-payouts.use-case';
+import { MarkPayoutPaidUseCase } from '../../application/mark-payout-paid.use-case';
+import { UpdateFinanceSettingsUseCase } from '../../application/update-finance-settings.use-case';
+import { CodReportResponseDto } from '../dto/cod-report-response.dto';
+import { ListPayoutsQueryDto } from '../dto/list-payouts-query.dto';
+import { MarkPayoutPaidDto } from '../dto/mark-payout-paid.dto';
+import { PayoutPageResponseDto } from '../dto/payout-page-response.dto';
+import { PayoutResponseDto } from '../dto/payout-response.dto';
+import { SalesReportQueryDto } from '../dto/sales-report-query.dto';
+import { SalesReportResponseDto } from '../dto/sales-report-response.dto';
+import { VatReportResponseDto } from '../dto/vat-report-response.dto';
+import { FinanceEntriesQueryDto } from '../dto/finance-entries-query.dto';
+import { FinanceRangeQueryDto } from '../dto/finance-range-query.dto';
+import { FinanceSettingsResponseDto } from '../dto/finance-settings-response.dto';
+import { FinanceSummaryResponseDto } from '../dto/finance-summary-response.dto';
+import { LedgerEntryPageResponseDto } from '../dto/ledger-entry-page-response.dto';
+import { ListVendorBalancesQueryDto } from '../dto/list-vendor-balances-query.dto';
+import { UpdateFinanceSettingsDto } from '../dto/update-finance-settings.dto';
+import { VendorBalancePageResponseDto } from '../dto/vendor-balance-page-response.dto';
+import { toFinanceSummaryResponse } from '../to-finance-summary-response';
+import { toLedgerEntryResponse } from '../to-ledger-entry-response';
+import { toPayoutResponse } from '../to-payout-response';
+import { toSalesReportResponse } from '../to-sales-report-response';
+import { toVatReportResponse } from '../to-vat-report-response';
+import { toVendorBalanceResponse } from '../to-vendor-balance-response';
+
+/**
+ * The admin finance pages (FIN-API-1, FIN-API-2), under the `finance` permission: totals,
+ * the stores' balances and ledgers, payouts and reports behind the `finance` flag, and the finance settings,
+ * readable and editable while the flag is off so they can be set before launch.
+ */
+@ApiTags(API_TAGS.adminFinance.name)
+@ApiBearerAuth(BEARER_AUTH_SCHEME)
+@Controller('admin')
+@RequirePermission('finance')
+export class AdminFinanceController {
+  constructor(
+    private readonly getSummaryUseCase: GetFinanceSummaryUseCase,
+    private readonly listBalancesUseCase: ListVendorBalancesUseCase,
+    private readonly listEntriesUseCase: ListLedgerEntriesUseCase,
+    private readonly getSettingsUseCase: GetFinanceSettingsUseCase,
+    private readonly updateSettingsUseCase: UpdateFinanceSettingsUseCase,
+    private readonly listPayoutsUseCase: ListPayoutsUseCase,
+    private readonly markPaidUseCase: MarkPayoutPaidUseCase,
+    private readonly salesReportUseCase: GetSalesReportUseCase,
+    private readonly vatReportUseCase: GetVatReportUseCase,
+    private readonly codReportUseCase: GetCodReportUseCase,
+  ) {}
+
+  @Get('finance/summary')
+  @RequireFeature('finance')
+  @ApiOperation({
+    operationId: 'adminGetFinanceSummary',
+    summary: 'Finance totals of a range of days',
+    description:
+      'Admin dashboard, finance «الأرصدة» cards: the stores’ sales and Jazlah’s commission in the range against as many days before it, what is owed to active stores and what is on hold now. FEATURE_DISABLED while `features.finance` is off.',
+  })
+  @ApiOkResponse({
+    type: FinanceSummaryResponseDto,
+    description: 'The totals.',
+  })
+  @ApiErrorResponses(
+    ErrorCode.VALIDATION_FAILED,
+    ErrorCode.FEATURE_DISABLED,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...ADMIN_AUTH_ERRORS,
+  )
+  async getFinanceSummary(
+    @Query() query: FinanceRangeQueryDto,
+  ): Promise<FinanceSummaryResponseDto> {
+    return toFinanceSummaryResponse(
+      await this.getSummaryUseCase.execute(query.from, query.to),
+    );
+  }
+
+  @Get('finance/balances')
+  @RequireFeature('finance')
+  @ApiOperation({
+    operationId: 'adminListVendorBalances',
+    summary: 'Every store’s balance',
+    description:
+      'Admin dashboard, finance «الأرصدة» table: each store with a ledger, its sales and commission so far and its balance now, newest account first. FEATURE_DISABLED while `features.finance` is off.',
+  })
+  @ApiOkResponse({
+    type: VendorBalancePageResponseDto,
+    description: 'One page of balances.',
+  })
+  @ApiErrorResponses(
+    ErrorCode.VALIDATION_FAILED,
+    ErrorCode.FEATURE_DISABLED,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...ADMIN_AUTH_ERRORS,
+  )
+  async listVendorBalances(
+    @Query() query: ListVendorBalancesQueryDto,
+  ): Promise<VendorBalancePageResponseDto> {
+    const page = await this.listBalancesUseCase.execute(
+      query.status ?? null,
+      toPageRequest(query),
+    );
+    return {
+      items: page.items.map(toVendorBalanceResponse),
+      nextCursor: toNextCursor(page),
+    };
+  }
+
+  @Get('finance/vendors/:id/entries')
+  @RequireFeature('finance')
+  @ApiOperation({
+    operationId: 'adminListVendorLedgerEntries',
+    summary: 'A store’s ledger',
+    description:
+      'Admin dashboard, a store’s ledger drill-down: its entries, newest first, optionally within Riyadh days. NOT_FOUND for an unknown store. FEATURE_DISABLED while `features.finance` is off.',
+  })
+  @ApiOkResponse({
+    type: LedgerEntryPageResponseDto,
+    description: 'One page of entries.',
+  })
+  @ApiErrorResponses(
+    ErrorCode.VALIDATION_FAILED,
+    ErrorCode.NOT_FOUND,
+    ErrorCode.FEATURE_DISABLED,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...ADMIN_AUTH_ERRORS,
+  )
+  async listVendorLedgerEntries(
+    @Param() params: IdParamDto,
+    @Query() query: FinanceEntriesQueryDto,
+  ): Promise<LedgerEntryPageResponseDto> {
+    const page = await this.listEntriesUseCase.execute(
+      { vendorId: params.id, from: query.from ?? null, to: query.to ?? null },
+      toPageRequest(query),
+    );
+    return {
+      items: page.items.map(toLedgerEntryResponse),
+      nextCursor: toNextCursor(page),
+    };
+  }
+
+  @Get('finance/settings')
+  @ApiOperation({
+    operationId: 'adminGetFinanceSettings',
+    summary: 'Finance settings',
+    description:
+      'Admin dashboard, finance settings: the commission proposed for new stores and the payout day. Readable while the `finance` flag is off, so they can be set before launch.',
+  })
+  @ApiOkResponse({
+    type: FinanceSettingsResponseDto,
+    description: 'The settings.',
+  })
+  @ApiErrorResponses(ErrorCode.SERVICE_UNAVAILABLE, ...ADMIN_AUTH_ERRORS)
+  async getFinanceSettings(): Promise<FinanceSettingsResponseDto> {
+    return { ...(await this.getSettingsUseCase.execute()) };
+  }
+
+  @Put('finance/settings')
+  @ApiOperation({
+    operationId: 'adminUpdateFinanceSettings',
+    summary: 'Change the finance settings',
+    description:
+      'Admin dashboard, finance settings: replaces both; recorded in the audit log. Stores already approved keep their commission. Allowed while the `finance` flag is off.',
+  })
+  @ApiOkResponse({
+    type: FinanceSettingsResponseDto,
+    description: 'The settings as saved.',
+  })
+  @ApiErrorResponses(
+    ErrorCode.VALIDATION_FAILED,
+    ErrorCode.TRANSACTION_CONFLICT,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...ADMIN_AUTH_ERRORS,
+  )
+  async updateFinanceSettings(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() body: UpdateFinanceSettingsDto,
+  ): Promise<FinanceSettingsResponseDto> {
+    return {
+      ...(await this.updateSettingsUseCase.execute(user.userId, {
+        defaultCommissionBasisPoints: body.defaultCommissionBasisPoints,
+        payoutDay: body.payoutDay,
+      })),
+    };
+  }
+
+  @Get('payouts')
+  @RequireFeature('finance')
+  @ApiOperation({
+    operationId: 'adminListPayouts',
+    summary: 'Weekly payouts',
+    description:
+      'Admin dashboard, finance «التحويلات» table: payouts newest first, optionally by status, store, or the Riyadh days their period ends in. Scheduled on the payout day for each store with a positive balance; on hold while the store is suspended. FEATURE_DISABLED while `features.finance` is off.',
+  })
+  @ApiOkResponse({
+    type: PayoutPageResponseDto,
+    description: 'One page of payouts.',
+  })
+  @ApiErrorResponses(
+    ErrorCode.VALIDATION_FAILED,
+    ErrorCode.FEATURE_DISABLED,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...ADMIN_AUTH_ERRORS,
+  )
+  async listPayouts(
+    @Query() query: ListPayoutsQueryDto,
+  ): Promise<PayoutPageResponseDto> {
+    const page = await this.listPayoutsUseCase.execute(
+      {
+        status: query.status ?? null,
+        vendorId: query.vendorId ?? null,
+        from: null,
+        to: null,
+      },
+      toPageRequest(query),
+    );
+    return {
+      items: page.items.map(toPayoutResponse),
+      nextCursor: toNextCursor(page),
+    };
+  }
+
+  @Post('payouts/:id/mark-paid')
+  @HttpCode(200)
+  @RequireFeature('finance')
+  @ApiOperation({
+    operationId: 'adminMarkPayoutPaid',
+    summary: 'Record a payout’s bank transfer',
+    description:
+      'Admin dashboard, «تأكيد التحويل»: records the transfer reference and time, writes the payout to the store’s ledger (its entries up to then become settled) and the audit log. PAYOUT_NOT_PAYABLE unless the payout is scheduled (paid or on hold; `details.status`). NOT_FOUND for an unknown payout. FEATURE_DISABLED while `features.finance` is off.',
+  })
+  @ApiOkResponse({ type: PayoutResponseDto, description: 'The paid payout.' })
+  @ApiErrorResponses(
+    ErrorCode.VALIDATION_FAILED,
+    ErrorCode.NOT_FOUND,
+    ErrorCode.PAYOUT_NOT_PAYABLE,
+    ErrorCode.FEATURE_DISABLED,
+    ErrorCode.TRANSACTION_CONFLICT,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...ADMIN_AUTH_ERRORS,
+  )
+  async markPayoutPaid(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param() params: IdParamDto,
+    @Body() body: MarkPayoutPaidDto,
+  ): Promise<PayoutResponseDto> {
+    return toPayoutResponse(
+      await this.markPaidUseCase.execute(params.id, {
+        transferRef: body.transferRef,
+        paidAt: new Date(body.paidAt),
+        paidById: user.userId,
+      }),
+    );
+  }
+
+  @Get('reports/sales')
+  @RequireFeature('finance')
+  @ApiOperation({
+    operationId: 'adminGetSalesReport',
+    summary: 'Sales report',
+    description:
+      'Admin dashboard, «التقارير» sales: the stores’ sales without VAT net of refunds, and Jazlah’s commission, one row per Riyadh day (every day of the range) or per store (most sales first), with the total. The platform’s own store is not in it. FEATURE_DISABLED while `features.finance` is off.',
+  })
+  @ApiOkResponse({
+    type: SalesReportResponseDto,
+    description: 'The report.',
+  })
+  @ApiErrorResponses(
+    ErrorCode.VALIDATION_FAILED,
+    ErrorCode.FEATURE_DISABLED,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...ADMIN_AUTH_ERRORS,
+  )
+  async getSalesReport(
+    @Query() query: SalesReportQueryDto,
+  ): Promise<SalesReportResponseDto> {
+    return toSalesReportResponse(
+      await this.salesReportUseCase.execute(
+        query.from,
+        query.to,
+        query.groupBy,
+      ),
+    );
+  }
+
+  @Get('reports/vat')
+  @RequireFeature('finance')
+  @ApiOperation({
+    operationId: 'adminGetVatReport',
+    summary: 'Output VAT summary',
+    description:
+      'Admin dashboard, «التقارير» VAT: orders delivered or collected each Riyadh day of the range, their totals with VAT and the VAT in them, and the range’s totals. A summary only: no e-invoices. FEATURE_DISABLED while `features.finance` is off.',
+  })
+  @ApiOkResponse({ type: VatReportResponseDto, description: 'The report.' })
+  @ApiErrorResponses(
+    ErrorCode.VALIDATION_FAILED,
+    ErrorCode.FEATURE_DISABLED,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...ADMIN_AUTH_ERRORS,
+  )
+  async getVatReport(
+    @Query() query: FinanceRangeQueryDto,
+  ): Promise<VatReportResponseDto> {
+    return toVatReportResponse(
+      await this.vatReportUseCase.execute(query.from, query.to),
+    );
+  }
+
+  @Get('reports/cod')
+  @RequireFeature('finance')
+  @ApiOperation({
+    operationId: 'adminGetCodReport',
+    summary: 'Cash on delivery report',
+    description:
+      'Admin dashboard, «التقارير» cash on delivery: cash couriers collected in the Riyadh days of the range, the part the delivery company has settled, and what is still pending. FEATURE_DISABLED while `features.finance` is off.',
+  })
+  @ApiOkResponse({ type: CodReportResponseDto, description: 'The report.' })
+  @ApiErrorResponses(
+    ErrorCode.VALIDATION_FAILED,
+    ErrorCode.FEATURE_DISABLED,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...ADMIN_AUTH_ERRORS,
+  )
+  async getCodReport(
+    @Query() query: FinanceRangeQueryDto,
+  ): Promise<CodReportResponseDto> {
+    const cod = await this.codReportUseCase.execute(query.from, query.to);
+    return {
+      shipments: cod.shipments,
+      collectedHalalas: cod.collected.halalas,
+      settledHalalas: cod.settled.halalas,
+      pendingHalalas: cod.collected.subtract(cod.settled).halalas,
+    };
+  }
+}

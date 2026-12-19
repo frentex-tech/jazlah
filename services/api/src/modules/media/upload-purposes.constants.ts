@@ -44,6 +44,8 @@ export const UPLOAD_PURPOSES = {
       'video/quicktime',
     ],
     maxSizeBytes: 30 * MEGABYTE,
+    // A story video plays at most 30 s (STY-API-1), read from the file when confirmed.
+    maxVideoDurationMs: 30_000,
   },
   'vendor.document': {
     visibility: 'private',

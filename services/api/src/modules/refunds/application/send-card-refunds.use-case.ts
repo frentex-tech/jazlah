@@ -14,17 +14,20 @@ import {
   type RefundRepository,
 } from '../domain/ports/refund.repository.port';
 
+import { writeFinanceRefund } from './write-finance-refund';
 /**
  * Sends card refunds still pending to the provider that took the payment, oldest first,
  * up to `limit` (the card-refunds job, every minute). Safe to repeat: the provider
  * refunds a payment only while less than the amount was refunded on it (one card refund
  * per payment), and a refund moves to succeeded once, with one `refund_completed`
- * notification. One that fails stays pending for the next pass and is audited once
+ * notification. One the provider refuses for good (PAYMENT_NOT_REFUNDABLE, or its payment
+ * is gone) becomes `failed` at once, audited (`refunds.card_refund.failed`), and is not
+ * retried. Any other failure stays pending for the next pass and is audited once
  * (`refunds.card_refund.refused`, with the error code); admins see it `overdue` in the
  * order's refunds after a day. The pass goes on with the others and then fails with
- * every error, so the job shows them.
+ * every retryable error, so the job shows them. Admins send a failed or overdue one to
+ * the wallet instead (`SendCardRefundToWalletUseCase`).
  *
- * shortcut: nothing marks a refund `failed` yet; add an admin action when operations need one.
  * shortcut: the payment stays `captured` and the payment ledger gets no refund entry (it
  * holds one full refund per payment); `order_refunds` is the record until finance does.
  */
@@ -34,7 +37,7 @@ export class SendCardRefundsUseCase {
     @Inject(REFUND_REPOSITORY)
     private readonly refunds: Pick<
       RefundRepository,
-      'pendingCard' | 'markSucceeded'
+      'pendingCard' | 'markSucceeded' | 'markFailed'
     >,
     @Inject(PAYMENT_REPOSITORY)
     private readonly payments: Pick<PaymentRepository, 'find'>,
@@ -57,16 +60,38 @@ export class SendCardRefundsUseCase {
       try {
         await this.send(refund);
       } catch (error) {
-        failures.push(error);
-        await this.recordRefusal(refund, error).catch((auditError: unknown) =>
-          failures.push(auditError),
-        );
+        const permanent =
+          error instanceof AppError &&
+          (error.code === ErrorCode.PAYMENT_NOT_REFUNDABLE ||
+            error.code === ErrorCode.NOT_FOUND);
+        if (!permanent) failures.push(error);
+        await (
+          permanent
+            ? this.recordFailure(refund, error)
+            : this.recordRefusal(refund, error)
+        ).catch((auditError: unknown) => failures.push(auditError));
       }
     }
     if (failures.length > 0) {
       throw new AggregateError(failures, 'Card refunds not sent');
     }
     return pending.length;
+  }
+
+  private recordFailure(refund: RefundRecord, error: AppError): Promise<void> {
+    return this.transactions.run(async () => {
+      if (!(await this.refunds.markFailed(refund.id))) return;
+      await this.audit.write({
+        actorId: null,
+        ...REFUND_AUDIT.cardRefundFailed,
+        entityId: refund.orderId,
+        metadata: {
+          refundId: refund.id,
+          amountHalalas: refund.amount.halalas,
+          code: error.code,
+        },
+      });
+    });
   }
 
   private recordRefusal(
@@ -112,6 +137,7 @@ export class SendCardRefundsUseCase {
           kind: 'refund_completed',
         },
       );
+      await writeFinanceRefund(this.outbox, refund);
     });
   }
 }

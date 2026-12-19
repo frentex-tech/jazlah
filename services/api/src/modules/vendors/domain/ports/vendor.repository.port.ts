@@ -50,6 +50,9 @@ export interface VendorRepository {
   /** The vendors with these ids, whatever their status; unknown ids are left out. */
   findByIds(ids: readonly string[]): Promise<Vendor[]>;
 
+  /** The ids of the suspended vendors. */
+  suspendedIds(): Promise<string[]>;
+
   /** Whether the vendor is suspended; true when no vendor has this id. */
   isSuspended(id: string): Promise<boolean>;
 

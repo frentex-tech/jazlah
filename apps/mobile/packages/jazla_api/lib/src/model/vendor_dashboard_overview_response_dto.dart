@@ -52,7 +52,7 @@ class VendorDashboardOverviewResponseDto {
 
 
 
-      /// Orders placed (طلبات اليوم).
+      /// Orders placed that count as sales (طلبات اليوم): not cancelled, returned or unpaid, as the KPIs.
   @JsonKey(
     
     name: r'orders',
@@ -65,7 +65,7 @@ class VendorDashboardOverviewResponseDto {
 
 
 
-      /// Sales (إيراد اليوم): the totals of the orders placed that day, not cancelled, returned or unpaid; never null.
+      /// Sales (إيراد اليوم): the totals of those orders net of their succeeded refunds, as the KPIs’ `netSalesHalalas`; never null.
   @JsonKey(
     
     name: r'revenue',
@@ -78,7 +78,7 @@ class VendorDashboardOverviewResponseDto {
 
 
 
-      /// Average order value (متوسط قيمة الطلب): sales divided by their orders, half a halala up; null on a day without sales.
+      /// Average order value (متوسط قيمة الطلب): net sales divided by their orders, rounded down, never below zero; null on a day without sales.
   @JsonKey(
     
     name: r'averageOrderValue',

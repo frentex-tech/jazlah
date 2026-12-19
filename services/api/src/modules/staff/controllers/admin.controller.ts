@@ -84,7 +84,7 @@ export class AdminStaffController {
     operationId: 'adminCreateStaff',
     summary: 'Add a staff member',
     description:
-      'Admin dashboard, staff page: they sign in to the dashboard with their mobile and a code, as today. STAFF_ALREADY_EXISTS for a mobile that is already staff; NOT_FOUND for an unknown role. Audited. Area `staff`.',
+      'Admin dashboard, staff page: they sign in to the dashboard with their mobile and a code, as today. STAFF_ALREADY_EXISTS for a mobile that is already staff; STAFF_PHONE_IS_CUSTOMER for a customer’s mobile; NOT_FOUND for an unknown role. Audited. Area `staff`. PERMISSION_NOT_HELD when someone who is not an owner gives a role with an area they lack, or the owner role.',
   })
   @ApiCreatedResponse({
     type: StaffResponseDto,
@@ -93,7 +93,9 @@ export class AdminStaffController {
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
+    ErrorCode.STAFF_PHONE_IS_CUSTOMER,
     ErrorCode.STAFF_ALREADY_EXISTS,
+    ErrorCode.PERMISSION_NOT_HELD,
     ErrorCode.PERMISSION_DENIED,
     ErrorCode.TRANSACTION_CONFLICT,
     ErrorCode.FEATURE_DISABLED,
@@ -114,7 +116,7 @@ export class AdminStaffController {
     operationId: 'adminUpdateStaff',
     summary: 'Change a staff member',
     description:
-      'Admin dashboard: role, or deactivate (signs them out everywhere). STAFF_SELF_CHANGE for deactivating yourself; ROLE_LOCKED for demoting or deactivating the last active owner. Audited. Area `staff`.',
+      'Admin dashboard: role, or deactivate (signs them out everywhere). STAFF_SELF_CHANGE for deactivating yourself; ROLE_LOCKED for demoting or deactivating the last active owner. Audited. Area `staff`. PERMISSION_NOT_HELD when someone who is not an owner gives a role with an area they lack, or changes an owner.',
   })
   @ApiOkResponse({
     type: StaffResponseDto,
@@ -125,6 +127,7 @@ export class AdminStaffController {
     ErrorCode.NOT_FOUND,
     ErrorCode.STAFF_SELF_CHANGE,
     ErrorCode.ROLE_LOCKED,
+    ErrorCode.PERMISSION_NOT_HELD,
     ErrorCode.PERMISSION_DENIED,
     ErrorCode.TRANSACTION_CONFLICT,
     ErrorCode.FEATURE_DISABLED,
@@ -165,11 +168,13 @@ export class AdminStaffController {
   @ApiOperation({
     operationId: 'adminCreateRole',
     summary: 'Add a role',
-    description: 'Admin dashboard, roles page. Audited. Area `staff`.',
+    description:
+      'Admin dashboard, roles page. Audited. Area `staff`. PERMISSION_NOT_HELD for an area the caller lacks (an owner gives any).',
   })
   @ApiCreatedResponse({ type: RoleResponseDto, description: 'The role.' })
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
+    ErrorCode.PERMISSION_NOT_HELD,
     ErrorCode.PERMISSION_DENIED,
     ErrorCode.TRANSACTION_CONFLICT,
     ErrorCode.FEATURE_DISABLED,
@@ -190,13 +195,15 @@ export class AdminStaffController {
     operationId: 'adminUpdateRole',
     summary: 'Change a role',
     description:
-      'Admin dashboard, roles page: applies to its staff from their next request. ROLE_LOCKED for the owner role. Audited. Area `staff`.',
+      'Admin dashboard, roles page: applies to its staff from their next request. ROLE_LOCKED for the owner role. Audited. Area `staff`. ROLE_SELF_CHANGE for the caller’s own role; PERMISSION_NOT_HELD when the role would have an area the caller lacks (an owner gives any).',
   })
   @ApiOkResponse({ type: RoleResponseDto, description: 'The role after it.' })
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.ROLE_LOCKED,
+    ErrorCode.ROLE_SELF_CHANGE,
+    ErrorCode.PERMISSION_NOT_HELD,
     ErrorCode.PERMISSION_DENIED,
     ErrorCode.TRANSACTION_CONFLICT,
     ErrorCode.FEATURE_DISABLED,

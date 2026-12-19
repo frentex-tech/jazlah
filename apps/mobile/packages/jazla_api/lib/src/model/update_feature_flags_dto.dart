@@ -33,6 +33,8 @@ class UpdateFeatureFlagsDto {
      this.vendorStories,
 
      this.cancellation,
+
+     this.finance,
   });
 
       /// The customer wallet: balance, history, paying with it (WAL-API-1).
@@ -139,6 +141,19 @@ class UpdateFeatureFlagsDto {
 
 
 
+      /// Vendor commissions, earnings, weekly payouts and the finance reports (FIN-API-1, FIN-API-2).
+  @JsonKey(
+    
+    name: r'finance',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final bool? finance;
+
+
+
 
 
     @override
@@ -150,7 +165,8 @@ class UpdateFeatureFlagsDto {
       other.campaigns == campaigns &&
       other.staffRoles == staffRoles &&
       other.vendorStories == vendorStories &&
-      other.cancellation == cancellation;
+      other.cancellation == cancellation &&
+      other.finance == finance;
 
     @override
     int get hashCode =>
@@ -161,7 +177,8 @@ class UpdateFeatureFlagsDto {
         campaigns.hashCode +
         staffRoles.hashCode +
         vendorStories.hashCode +
-        cancellation.hashCode;
+        cancellation.hashCode +
+        finance.hashCode;
 
   factory UpdateFeatureFlagsDto.fromJson(Map<String, dynamic> json) => _$UpdateFeatureFlagsDtoFromJson(json);
 
