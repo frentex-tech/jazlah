@@ -1,7 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
-import { Money } from '@common/money/money';
 import { CLOCK, type Clock } from '@common/time/clock.port';
 import { AuditLogWriter } from '@infra/audit/audit-log-writer';
 import { IdempotencyRunner } from '@infra/database/idempotency-runner';
@@ -17,7 +16,6 @@ import {
   type PaymentEventRecord,
   type PaymentRepository,
 } from '@modules/payments';
-import type { CharitySacrifice } from '../domain/charity-sacrifice.type';
 import {
   CHARITY_CONTRIBUTIONS,
   type CharityContributionRepository,
@@ -35,6 +33,7 @@ import {
   type CharityBonusPoints,
 } from '../domain/ports/charity-bonus-points.port';
 import { remainingShares } from '../domain/remaining-shares';
+import { closeSacrificeIfFull } from './close-sacrifice-if-full';
 
 /**
  * Applies a verified provider status to a contribution's payment (from the payments
@@ -156,7 +155,12 @@ export class ApplyCharityPaymentStatusUseCase implements CharityPaymentStatus {
       if (held || free) {
         await this.contributions.markPaid(contribution.id, now);
         await this.bonus.award(contribution.userId, contribution.id);
-        await this.closeIfFull(sacrifice, contribution.shares);
+        await closeSacrificeIfFull(
+          this.sacrifices,
+          this.settings,
+          sacrifice,
+          contribution.shares,
+        );
         return false;
       }
       if (contribution.status === 'pending_payment')
@@ -184,26 +188,6 @@ export class ApplyCharityPaymentStatusUseCase implements CharityPaymentStatus {
         await this.contributions.markFailed(contribution.id);
     }
     return this.payments.hasPendingRefund(payment.id);
-  }
-
-  /** Marks the locked sacrifice full once `paid` more shares complete it, and opens the next. */
-  private async closeIfFull(
-    sacrifice: CharitySacrifice,
-    paid: number,
-  ): Promise<void> {
-    if (
-      sacrifice.status !== 'open' ||
-      sacrifice.paidShares + paid < sacrifice.totalShares
-    )
-      return;
-    await this.sacrifices.markFull(sacrifice.id);
-    const settings = await this.settings.get();
-    if (!settings.autoOpenNext || (await this.sacrifices.anyOpen())) return;
-    await this.sacrifices.createSacrifice({
-      animal: settings.nextAnimal,
-      totalShares: settings.nextTotalShares,
-      pricePerShare: Money.of(settings.nextPriceHalalasPerShare),
-    });
   }
 
   private async refund(

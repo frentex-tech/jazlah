@@ -6,7 +6,8 @@ import { CharityContributionResponseDto } from './charity-contribution-response.
 export class CharityContributionWithPaymentResponseDto {
   @ApiProperty({
     type: CharityContributionResponseDto,
-    description: 'The contribution as it is now (`pending_payment`).',
+    description:
+      'The contribution as it is now: `pending_payment` online, `paid` from the wallet.',
   })
   contribution!: CharityContributionResponseDto;
 

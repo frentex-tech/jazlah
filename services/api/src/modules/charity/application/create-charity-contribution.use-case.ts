@@ -11,6 +11,10 @@ import { PAYMENT_REPOSITORY, type PaymentRepository } from '@modules/payments';
 import { assertSharesAvailable } from '../domain/assert-shares-available';
 import { CHARITY_HOLD_MS } from '../domain/charity-hold.constants';
 import {
+  CHARITY_BONUS_POINTS,
+  type CharityBonusPoints,
+} from '../domain/ports/charity-bonus-points.port';
+import {
   CHARITY_CONTRIBUTIONS,
   type CharityContributionRepository,
 } from '../domain/ports/charity-contribution.repository.port';
@@ -22,6 +26,11 @@ import {
   CHARITY_SETTINGS,
   type CharitySettingsRepository,
 } from '../domain/ports/charity-settings.repository.port';
+import {
+  CHARITY_WALLET,
+  type CharityWallet,
+} from '../domain/ports/charity-wallet.port';
+import { closeSacrificeIfFull } from './close-sacrifice-if-full';
 import type { CharityContributionView } from './charity-contribution-view.type';
 import type { CharityPaymentView } from './charity-payment-view.type';
 import type { CreateCharityContributionCommand } from './create-charity-contribution-command.type';
@@ -30,11 +39,11 @@ import { OpenCharityPaymentSessionUseCase } from './open-charity-payment-session
 const OPERATION = 'charity-contribution';
 
 /**
- * A customer buys shares and pays online (FR-CHR-01), in one transaction keyed by the
- * customer and `Idempotency-Key` (a repeat answers the first contribution; a refusal
- * keeps nothing):
+ * A customer buys shares and pays online or from the wallet (FR-CHR-01), in one
+ * transaction keyed by the customer and `Idempotency-Key` (a repeat answers the first
+ * contribution; a refusal keeps nothing):
  * - PAYMENT_METHOD_NOT_AVAILABLE unless the method is mada or card with an active
- *   provider; VALIDATION_FAILED on `shares` above `maxSharesPerContribution`, and on
+ *   provider, or `wallet` with the `wallet` flag on; VALIDATION_FAILED on `shares` above `maxSharesPerContribution`, and on
  *   `onBehalfOf` (`emptyWithSelf`) when it names someone with the `self` intention.
  * - Under the sacrifice's row lock: NOT_FOUND for an unknown sacrifice;
  *   CHARITY_SHARES_UNAVAILABLE (`details.remainingShares`) unless it is open with that
@@ -42,6 +51,10 @@ const OPERATION = 'charity-contribution';
  *   so the second sees them taken: the last shares are never sold twice.
  * - The contribution holds its shares for `CHARITY_HOLD_MS`; its payment attempt is
  *   created for shares x price. After the commit, the provider's page is opened.
+ * - `wallet` pays shares x price in full in the same transaction (WALLET_INSUFFICIENT
+ *   beyond the balance: no split, no overdraft): the contribution is paid at once, with
+ *   no hold and no payment attempt, earns the bonus and may fill the batch, as a
+ *   captured card payment does.
  */
 @Injectable()
 export class CreateCharityContributionUseCase {
@@ -69,6 +82,8 @@ export class CreateCharityContributionUseCase {
     @Inject(IdempotencyRunner)
     private readonly idempotency: Pick<IdempotencyRunner, 'runOnce'>,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(CHARITY_WALLET) private readonly wallet: CharityWallet,
+    @Inject(CHARITY_BONUS_POINTS) private readonly bonus: CharityBonusPoints,
   ) {}
 
   async execute(
@@ -77,7 +92,12 @@ export class CreateCharityContributionUseCase {
   ): Promise<CharityContributionView & { payment: CharityPaymentView | null }> {
     const provider = this.providers.activeProvider;
     const method = command.paymentMethod;
-    if (provider === undefined || (method !== 'mada' && method !== 'card')) {
+    const byWallet = method === 'wallet' && (await this.wallet.isEnabled());
+    const online =
+      provider !== undefined && (method === 'mada' || method === 'card')
+        ? ({ provider, method } as const)
+        : null;
+    if (!byWallet && online === null) {
       throw new AppError(ErrorCode.PAYMENT_METHOD_NOT_AVAILABLE, {
         details: { method },
       });
@@ -117,17 +137,28 @@ export class CreateCharityContributionUseCase {
             expiresAt: new Date(now.getTime() + CHARITY_HOLD_MS),
             idempotencyKey: command.idempotencyKey,
           });
-          await this.payments.create(
-            {
-              orderId: null,
-              charityContributionId: contribution.id,
-              provider,
-              method,
-              amount,
-              createdAt: now,
-            },
-            command.idempotencyKey,
-          );
+          if (byWallet) {
+            await this.wallet.take(command.userId, contribution.id, amount);
+            await this.contributions.markPaid(contribution.id, now);
+            await this.bonus.award(command.userId, contribution.id);
+            await closeSacrificeIfFull(
+              this.sacrifices,
+              this.settings,
+              sacrifice,
+              command.shares,
+            );
+          } else if (online !== null) {
+            await this.payments.create(
+              {
+                orderId: null,
+                charityContributionId: contribution.id,
+                ...online,
+                amount,
+                createdAt: now,
+              },
+              command.idempotencyKey,
+            );
+          }
           return { contributionId: contribution.id };
         },
       ),

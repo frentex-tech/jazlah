@@ -139,6 +139,12 @@ describe('Sahm Al-Khair (e2e)', () => {
     await prisma.charityContribution.deleteMany({
       where: { userId: { in: userIds } },
     });
+    // The wallet ledger is insert-only in the application; a test removes its own rows.
+    await prisma.walletTransaction.deleteMany({
+      where: { wallet: { userId: { in: userIds } } },
+    });
+    await prisma.wallet.deleteMany({ where: { userId: { in: userIds } } });
+    await prisma.auditLog.deleteMany({ where: { entityId: { in: userIds } } });
     // The points ledger is insert-only in the application; a test removes its own rows.
     await prisma.pointsTransaction.deleteMany({
       where: { userId: { in: userIds } },
@@ -190,7 +196,7 @@ describe('Sahm Al-Khair (e2e)', () => {
 
   const http = () => request(app.getHttpServer());
   const setFlag = (
-    flag: 'charity' | 'loyalty',
+    flag: 'charity' | 'loyalty' | 'wallet',
     on: boolean,
   ) => prisma.$executeRaw`
     UPDATE "operations_settings"
@@ -607,5 +613,82 @@ describe('Sahm Al-Khair (e2e)', () => {
       .expect(403);
     expect(forbidden.body).toMatchObject({ code: 'FORBIDDEN' });
     await http().get('/v1/admin/charity/settings').expect(401);
+  });
+
+  it('pays a contribution from the wallet in full only, behind the wallet flag', async () => {
+    const sacrifice = await openSacrifice(3);
+    await http()
+      .post(`/v1/admin/customers/${other.userId}/wallet/adjustments`)
+      .set('Authorization', as(admin))
+      .set('Idempotency-Key', randomUUID())
+      .send({ type: 'credit', amountHalalas: 300_000, reason: 'رصيد تجربة' })
+      .expect(201);
+    const balance = async () =>
+      (
+        (
+          await http()
+            .get('/v1/customer/wallet')
+            .set('Authorization', as(other))
+            .expect(200)
+        ).body as { balanceHalalas: number }
+      ).balanceHalalas;
+    const countOf = () =>
+      prisma.charityContribution.count({
+        where: { userId: other.userId, sacrificeId: sacrifice.id },
+      });
+
+    await setFlag('wallet', false);
+    const off = await buy(sacrifice.id, 1, {
+      user: other,
+      method: 'wallet',
+    }).expect(422);
+    expect(off.body).toMatchObject({ code: 'PAYMENT_METHOD_NOT_AVAILABLE' });
+    await setFlag('wallet', true);
+
+    // 3 shares are 360,000: no split with a card, no overdraft, nothing held.
+    const short = await buy(sacrifice.id, 3, {
+      user: other,
+      method: 'wallet',
+    }).expect(409);
+    expect(short.body).toMatchObject({
+      code: 'WALLET_INSUFFICIENT',
+      details: { balanceHalalas: 300_000 },
+    });
+    expect(await countOf()).toBe(0);
+    expect(await publicSacrifice(sacrifice.id)).toMatchObject({
+      remainingShares: 3,
+    });
+
+    const key = randomUUID();
+    const paid = (
+      await buy(sacrifice.id, 2, { user: other, method: 'wallet', key }).expect(
+        201,
+      )
+    ).body as PurchaseBody;
+    expect(paid.payment).toBeNull();
+    expect(paid.contribution).toMatchObject({
+      status: 'paid',
+      shares: 2,
+      amountHalalas: 240_000,
+      sacrifice: { remainingShares: 1 },
+    });
+    const again = (
+      await buy(sacrifice.id, 2, { user: other, method: 'wallet', key }).expect(
+        201,
+      )
+    ).body as PurchaseBody;
+    expect(again.contribution.id).toBe(paid.contribution.id);
+    expect(await balance()).toBe(60_000);
+    expect(
+      await prisma.walletTransaction.findMany({
+        where: { wallet: { userId: other.userId }, kind: 'charity_payment' },
+        select: { amountHalalas: true, referenceId: true },
+      }),
+    ).toEqual([{ amountHalalas: -240_000, referenceId: paid.contribution.id }]);
+    // Paid at once: no hold to end, so the shares stay sold.
+    clock.advanceSeconds(16 * 60);
+    expect(await publicSacrifice(sacrifice.id)).toMatchObject({
+      remainingShares: 1,
+    });
   });
 });

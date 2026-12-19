@@ -22,7 +22,7 @@ class CustomerCharityApi {
   const CustomerCharityApi(this._dio);
 
   /// Buy charity shares
-  /// Customer app, «النيّة والإهداء» → pay. Holds the shares for 15 minutes while the payment runs; a declined or timed-out payment gives them back. The last shares are never sold twice: CHARITY_SHARES_UNAVAILABLE (&#x60;details.remainingShares&#x60;) when fewer remain than asked or the sacrifice is no longer open. A retry with the same &#x60;Idempotency-Key&#x60; answers the first result. Refused with FEATURE_DISABLED while the &#x60;charity&#x60; flag is off.
+  /// Customer app, «النيّة والإهداء» → pay. Online (&#x60;mada&#x60;, &#x60;card&#x60;): holds the shares for 15 minutes while the payment runs; a declined or timed-out payment gives them back. &#x60;wallet&#x60;: takes shares x price from the balance in full and answers the contribution &#x60;paid&#x60; at once, with &#x60;payment&#x60; null; below the amount, WALLET_INSUFFICIENT and nothing is kept. The last shares are never sold twice: CHARITY_SHARES_UNAVAILABLE (&#x60;details.remainingShares&#x60;) when fewer remain than asked or the sacrifice is no longer open. A retry with the same &#x60;Idempotency-Key&#x60; answers the first result. Refused with FEATURE_DISABLED while the &#x60;charity&#x60; flag is off.
   ///
   /// Parameters:
   /// * [idempotencyKey] - A UUID the app makes once per attempt and sends again on a retry of the same attempt: the same key answers the first success again (the body is not compared); a refusal is not kept. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.

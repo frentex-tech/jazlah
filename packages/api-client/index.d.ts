@@ -3834,7 +3834,7 @@ export interface paths {
         put?: never;
         /**
          * Buy charity shares
-         * @description Customer app, «النيّة والإهداء» → pay. Holds the shares for 15 minutes while the payment runs; a declined or timed-out payment gives them back. The last shares are never sold twice: CHARITY_SHARES_UNAVAILABLE (`details.remainingShares`) when fewer remain than asked or the sacrifice is no longer open. A retry with the same `Idempotency-Key` answers the first result. Refused with FEATURE_DISABLED while the `charity` flag is off.
+         * @description Customer app, «النيّة والإهداء» → pay. Online (`mada`, `card`): holds the shares for 15 minutes while the payment runs; a declined or timed-out payment gives them back. `wallet`: takes shares x price from the balance in full and answers the contribution `paid` at once, with `payment` null; below the amount, WALLET_INSUFFICIENT and nothing is kept. The last shares are never sold twice: CHARITY_SHARES_UNAVAILABLE (`details.remainingShares`) when fewer remain than asked or the sacrifice is no longer open. A retry with the same `Idempotency-Key` answers the first result. Refused with FEATURE_DISABLED while the `charity` flag is off.
          */
         post: operations["customerCreateCharityContribution"];
         delete?: never;
@@ -9306,7 +9306,7 @@ export interface components {
              * @example admin_credit
              * @enum {string}
              */
-            kind: "admin_credit" | "admin_debit" | "order_payment" | "payment_restored" | "order_refund";
+            kind: "admin_credit" | "admin_debit" | "order_payment" | "payment_restored" | "order_refund" | "charity_payment";
             /**
              * @description How much, in halalas: positive added, negative taken.
              * @example 5000
@@ -9319,7 +9319,7 @@ export interface components {
             balanceAfterHalalas: number;
             /**
              * Format: uuid
-             * @description The order it is about; null for an admin adjustment.
+             * @description The order it is about; null for an admin adjustment or a charity contribution (`charity_payment`).
              * @example null
              */
             orderId: string | null;
@@ -10365,7 +10365,7 @@ export interface components {
              */
             onBehalfOf?: string;
             /**
-             * @description How to pay: a card method now; `cod` is refused (PAYMENT_METHOD_NOT_AVAILABLE); `wallet` once the wallet lands.
+             * @description How to pay: `mada` or `card` online, or `wallet` (while the `wallet` flag is on) for the whole amount at once: no split with a card and no overdraft (WALLET_INSUFFICIENT, `details.balanceHalalas`, keeping nothing). `cod`, and `wallet` while its flag is off, are refused (PAYMENT_METHOD_NOT_AVAILABLE).
              * @example mada
              */
             paymentMethod: components["schemas"]["PaymentMethod"];
@@ -10441,7 +10441,7 @@ export interface components {
             createdAt: string;
         };
         CharityContributionWithPaymentResponseDto: {
-            /** @description The contribution as it is now (`pending_payment`). */
+            /** @description The contribution as it is now: `pending_payment` online, `paid` from the wallet. */
             contribution: components["schemas"]["CharityContributionResponseDto"];
             /** @description The payment attempt: open `nextAction.redirectUrl`, then poll GET /v1/customer/charity/contributions/{id}. Null when nothing is paid online (wallet only). */
             payment: components["schemas"]["PaymentResponseDto"] | null;
@@ -29203,7 +29203,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The contribution and its payment attempt. */
+            /** @description The contribution and its payment attempt; paid from the wallet, the contribution is `paid` and `payment` null. */
             201: {
                 headers: {
                     [name: string]: unknown;

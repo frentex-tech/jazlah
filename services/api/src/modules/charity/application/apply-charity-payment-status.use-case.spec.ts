@@ -30,6 +30,8 @@ function setUp() {
     kit.transactions,
     kit.idempotency,
     kit.clock,
+    kit.wallet,
+    kit.bonus,
   );
   const apply = new ApplyCharityPaymentStatusUseCase(
     kit.charity,

@@ -36,7 +36,8 @@ export class WalletTransactionResponseDto {
     format: 'uuid',
     nullable: true,
     example: null,
-    description: 'The order it is about; null for an admin adjustment.',
+    description:
+      'The order it is about; null for an admin adjustment or a charity contribution (`charity_payment`).',
   })
   orderId!: string | null;
 
