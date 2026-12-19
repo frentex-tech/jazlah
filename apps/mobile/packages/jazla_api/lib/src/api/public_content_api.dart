@@ -21,7 +21,7 @@ class PublicContentApi {
   const PublicContentApi(this._dio);
 
   /// A static page
-  /// Customer app, settings › terms, privacy, FAQ, about: the page’s markdown in both languages. NOT_FOUND until the admin writes it, and FEATURE_DISABLED while &#x60;features.content&#x60; is off: show the text bundled with the app.
+  /// Customer app, settings › terms, privacy, FAQ, about: the page’s markdown in both languages. NOT_FOUND until the admin writes it, and FEATURE_DISABLED while &#x60;features.content&#x60; is off: open the website page as today.
   ///
   /// Parameters:
   /// * [slug] - Which page.

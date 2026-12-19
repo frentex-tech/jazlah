@@ -85,10 +85,9 @@ export class CreatePopupDto {
 
   @ApiPropertyOptional({
     enum: POPUP_FREQUENCIES,
-    default: 'once',
     example: 'once',
     description:
-      'once: one time per customer; daily: once a Riyadh day; every_open: each time the app opens.',
+      'Left out: once. once: one time per customer; daily: once a Riyadh day; every_open: each time the app opens.',
   })
   @IsOptional()
   @IsIn(POPUP_FREQUENCIES)
@@ -96,10 +95,9 @@ export class CreatePopupDto {
 
   @ApiPropertyOptional({
     enum: POPUP_AUDIENCES,
-    default: 'all',
     example: 'all',
     description:
-      'all, or new: customers who have not placed an order yet (and guests).',
+      'Left out: all. all, or new: customers who have not placed an order yet (and guests).',
   })
   @IsOptional()
   @IsIn(POPUP_AUDIENCES)

@@ -25,23 +25,19 @@ CreatePopupDto _$CreatePopupDtoFromJson(Map<String, dynamic> json) =>
         ),
         frequency: $checkedConvert(
           'frequency',
-          (v) =>
-              $enumDecodeNullable(
-                _$CreatePopupDtoFrequencyEnumEnumMap,
-                v,
-                unknownValue: CreatePopupDtoFrequencyEnum.unknownDefaultOpenApi,
-              ) ??
-              'once',
+          (v) => $enumDecodeNullable(
+            _$CreatePopupDtoFrequencyEnumEnumMap,
+            v,
+            unknownValue: CreatePopupDtoFrequencyEnum.unknownDefaultOpenApi,
+          ),
         ),
         audience: $checkedConvert(
           'audience',
-          (v) =>
-              $enumDecodeNullable(
-                _$CreatePopupDtoAudienceEnumEnumMap,
-                v,
-                unknownValue: CreatePopupDtoAudienceEnum.unknownDefaultOpenApi,
-              ) ??
-              'all',
+          (v) => $enumDecodeNullable(
+            _$CreatePopupDtoAudienceEnumEnumMap,
+            v,
+            unknownValue: CreatePopupDtoAudienceEnum.unknownDefaultOpenApi,
+          ),
         ),
         startsAt: $checkedConvert(
           'startsAt',

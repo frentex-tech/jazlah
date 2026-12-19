@@ -4739,7 +4739,7 @@ export interface paths {
         };
         /**
          * A static page
-         * @description Customer app, settings › terms, privacy, FAQ, about: the page’s markdown in both languages. NOT_FOUND until the admin writes it, and FEATURE_DISABLED while `features.content` is off: show the text bundled with the app.
+         * @description Customer app, settings › terms, privacy, FAQ, about: the page’s markdown in both languages. NOT_FOUND until the admin writes it, and FEATURE_DISABLED while `features.content` is off: open the website page as today.
          */
         get: operations["publicGetCmsPage"];
         put?: never;
@@ -12600,19 +12600,17 @@ export interface components {
             /** @description What its button opens; left out or null: it only closes. */
             link?: components["schemas"]["CmsLinkDto"] | null;
             /**
-             * @description once: one time per customer; daily: once a Riyadh day; every_open: each time the app opens.
-             * @default once
+             * @description Left out: once. once: one time per customer; daily: once a Riyadh day; every_open: each time the app opens.
              * @example once
              * @enum {string}
              */
-            frequency: "once" | "daily" | "every_open";
+            frequency?: "once" | "daily" | "every_open";
             /**
-             * @description all, or new: customers who have not placed an order yet (and guests).
-             * @default all
+             * @description Left out: all. all, or new: customers who have not placed an order yet (and guests).
              * @example all
              * @enum {string}
              */
-            audience: "all" | "new";
+            audience?: "all" | "new";
             /**
              * Format: date-time
              * @description When it starts showing (UTC). Null or left out: now.
@@ -12662,19 +12660,17 @@ export interface components {
             /** @description What its button opens; left out or null: it only closes. */
             link?: components["schemas"]["CmsLinkDto"] | null;
             /**
-             * @description once: one time per customer; daily: once a Riyadh day; every_open: each time the app opens.
-             * @default once
+             * @description Left out: once. once: one time per customer; daily: once a Riyadh day; every_open: each time the app opens.
              * @example once
              * @enum {string}
              */
-            frequency: "once" | "daily" | "every_open";
+            frequency?: "once" | "daily" | "every_open";
             /**
-             * @description all, or new: customers who have not placed an order yet (and guests).
-             * @default all
+             * @description Left out: all. all, or new: customers who have not placed an order yet (and guests).
              * @example all
              * @enum {string}
              */
-            audience: "all" | "new";
+            audience?: "all" | "new";
             /**
              * Format: date-time
              * @description When it starts showing (UTC). Null or left out: now.

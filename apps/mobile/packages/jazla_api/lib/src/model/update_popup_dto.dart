@@ -31,9 +31,9 @@ class UpdatePopupDto {
 
      this.link,
 
-     this.frequency = const UpdatePopupDtoFrequencyEnum._('once'),
+     this.frequency,
 
-     this.audience = const UpdatePopupDtoAudienceEnum._('all'),
+     this.audience,
 
      this.startsAt,
 
@@ -120,9 +120,9 @@ class UpdatePopupDto {
 
 
 
-      /// once: one time per customer; daily: once a Riyadh day; every_open: each time the app opens.
+      /// Left out: once. once: one time per customer; daily: once a Riyadh day; every_open: each time the app opens.
   @JsonKey(
-    defaultValue: 'once',
+    
     name: r'frequency',
     required: false,
     includeIfNull: false,
@@ -134,9 +134,9 @@ class UpdatePopupDto {
 
 
 
-      /// all, or new: customers who have not placed an order yet (and guests).
+      /// Left out: all. all, or new: customers who have not placed an order yet (and guests).
   @JsonKey(
-    defaultValue: 'all',
+    
     name: r'audience',
     required: false,
     includeIfNull: false,
@@ -228,18 +228,18 @@ class UpdatePopupDto {
 
 }
 
-/// once: one time per customer; daily: once a Riyadh day; every_open: each time the app opens.
+/// Left out: once. once: one time per customer; daily: once a Riyadh day; every_open: each time the app opens.
 enum UpdatePopupDtoFrequencyEnum {
-    /// once: one time per customer; daily: once a Riyadh day; every_open: each time the app opens.
+    /// Left out: once. once: one time per customer; daily: once a Riyadh day; every_open: each time the app opens.
 @JsonValue(r'once')
 once(r'once'),
-    /// once: one time per customer; daily: once a Riyadh day; every_open: each time the app opens.
+    /// Left out: once. once: one time per customer; daily: once a Riyadh day; every_open: each time the app opens.
 @JsonValue(r'daily')
 daily(r'daily'),
-    /// once: one time per customer; daily: once a Riyadh day; every_open: each time the app opens.
+    /// Left out: once. once: one time per customer; daily: once a Riyadh day; every_open: each time the app opens.
 @JsonValue(r'every_open')
 everyOpen(r'every_open'),
-    /// once: one time per customer; daily: once a Riyadh day; every_open: each time the app opens.
+    /// Left out: once. once: one time per customer; daily: once a Riyadh day; every_open: each time the app opens.
 @JsonValue(r'unknown_default_open_api')
 unknownDefaultOpenApi(r'unknown_default_open_api');
 
@@ -252,15 +252,15 @@ String toString() => value;
 }
 
 
-/// all, or new: customers who have not placed an order yet (and guests).
+/// Left out: all. all, or new: customers who have not placed an order yet (and guests).
 enum UpdatePopupDtoAudienceEnum {
-    /// all, or new: customers who have not placed an order yet (and guests).
+    /// Left out: all. all, or new: customers who have not placed an order yet (and guests).
 @JsonValue(r'all')
 all(r'all'),
-    /// all, or new: customers who have not placed an order yet (and guests).
+    /// Left out: all. all, or new: customers who have not placed an order yet (and guests).
 @JsonValue(r'new')
 new_(r'new'),
-    /// all, or new: customers who have not placed an order yet (and guests).
+    /// Left out: all. all, or new: customers who have not placed an order yet (and guests).
 @JsonValue(r'unknown_default_open_api')
 unknownDefaultOpenApi(r'unknown_default_open_api');
 

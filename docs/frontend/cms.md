@@ -1,6 +1,6 @@
 # Content: banners, pop-ups and static pages
 
-What the marketing team shows in the app without a release (CMS-API-1, #162): the home banners, the pop-ups shown when the app opens, and the static pages (terms, privacy, FAQ, about). Everything here is behind the `content` feature flag (`GET /v1/public/settings/client` → `features.content`); while it is off every route answers `FEATURE_DISABLED`: hide the banner row and pop-ups, and show the page text bundled with the app.
+What the marketing team shows in the app without a release (CMS-API-1, #162): the home banners, the pop-ups shown when the app opens, and the static pages (terms, privacy, FAQ, about). Everything here is behind the `content` feature flag (`GET /v1/public/settings/client` → `features.content`); while it is off every route answers `FEATURE_DISABLED`: hide the banner row and pop-ups, and open the static pages on the website as today (`sitePage` in the app: `https://jazla-sa.com/<lang>/<page>/`).
 
 ## Customer app
 
@@ -21,7 +21,7 @@ What the marketing team shows in the app without a release (CMS-API-1, #162): th
 
 Each item: `{ id, titleAr, titleEn, bodyAr, bodyEn, imageUrl, link, frequency }` (`imageUrl` null: text only; `link` as for banners: the button; null: the button only closes).
 
-**Static pages.** `GET /v1/public/pages/{slug}`, `slug` one of `terms`, `privacy`, `faq`, `about`, gives `{ slug, contentAr, contentEn, version, updatedAt }`: render the markdown of the app's language. `NOT_FOUND` until the admin writes the page: show the bundled text. `version` grows with each save.
+**Static pages.** `GET /v1/public/pages/{slug}`, `slug` one of `terms`, `privacy`, `faq`, `about`, gives `{ slug, contentAr, contentEn, version, updatedAt }`: render the markdown of the app's language. `NOT_FOUND` until the admin writes the page: open the website page as today. The 1.0 app reads terms and privacy only from the website and calls no route here, so turning `content` on changes nothing for it. `version` grows with each save.
 
 ## Admin dashboard (area `marketing`)
 

@@ -21,23 +21,19 @@ UpdatePopupDto _$UpdatePopupDtoFromJson(Map<String, dynamic> json) =>
         ),
         frequency: $checkedConvert(
           'frequency',
-          (v) =>
-              $enumDecodeNullable(
-                _$UpdatePopupDtoFrequencyEnumEnumMap,
-                v,
-                unknownValue: UpdatePopupDtoFrequencyEnum.unknownDefaultOpenApi,
-              ) ??
-              'once',
+          (v) => $enumDecodeNullable(
+            _$UpdatePopupDtoFrequencyEnumEnumMap,
+            v,
+            unknownValue: UpdatePopupDtoFrequencyEnum.unknownDefaultOpenApi,
+          ),
         ),
         audience: $checkedConvert(
           'audience',
-          (v) =>
-              $enumDecodeNullable(
-                _$UpdatePopupDtoAudienceEnumEnumMap,
-                v,
-                unknownValue: UpdatePopupDtoAudienceEnum.unknownDefaultOpenApi,
-              ) ??
-              'all',
+          (v) => $enumDecodeNullable(
+            _$UpdatePopupDtoAudienceEnumEnumMap,
+            v,
+            unknownValue: UpdatePopupDtoAudienceEnum.unknownDefaultOpenApi,
+          ),
         ),
         startsAt: $checkedConvert(
           'startsAt',

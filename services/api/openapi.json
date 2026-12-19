@@ -30065,7 +30065,7 @@
     },
     "/v1/public/pages/{slug}": {
       "get": {
-        "description": "Customer app, settings › terms, privacy, FAQ, about: the page’s markdown in both languages. NOT_FOUND until the admin writes it, and FEATURE_DISABLED while `features.content` is off: show the text bundled with the app.",
+        "description": "Customer app, settings › terms, privacy, FAQ, about: the page’s markdown in both languages. NOT_FOUND until the admin writes it, and FEATURE_DISABLED while `features.content` is off: open the website page as today.",
         "operationId": "publicGetCmsPage",
         "parameters": [
           {
@@ -44533,9 +44533,8 @@
               "daily",
               "every_open"
             ],
-            "default": "once",
             "example": "once",
-            "description": "once: one time per customer; daily: once a Riyadh day; every_open: each time the app opens."
+            "description": "Left out: once. once: one time per customer; daily: once a Riyadh day; every_open: each time the app opens."
           },
           "audience": {
             "type": "string",
@@ -44543,9 +44542,8 @@
               "all",
               "new"
             ],
-            "default": "all",
             "example": "all",
-            "description": "all, or new: customers who have not placed an order yet (and guests)."
+            "description": "Left out: all. all, or new: customers who have not placed an order yet (and guests)."
           },
           "startsAt": {
             "type": "string",
@@ -44630,9 +44628,8 @@
               "daily",
               "every_open"
             ],
-            "default": "once",
             "example": "once",
-            "description": "once: one time per customer; daily: once a Riyadh day; every_open: each time the app opens."
+            "description": "Left out: once. once: one time per customer; daily: once a Riyadh day; every_open: each time the app opens."
           },
           "audience": {
             "type": "string",
@@ -44640,9 +44637,8 @@
               "all",
               "new"
             ],
-            "default": "all",
             "example": "all",
-            "description": "all, or new: customers who have not placed an order yet (and guests)."
+            "description": "Left out: all. all, or new: customers who have not placed an order yet (and guests)."
           },
           "startsAt": {
             "type": "string",

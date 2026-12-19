@@ -62,7 +62,7 @@ export class PublicCmsController {
     operationId: 'publicGetCmsPage',
     summary: 'A static page',
     description:
-      'Customer app, settings › terms, privacy, FAQ, about: the page’s markdown in both languages. NOT_FOUND until the admin writes it, and FEATURE_DISABLED while `features.content` is off: show the text bundled with the app.',
+      'Customer app, settings › terms, privacy, FAQ, about: the page’s markdown in both languages. NOT_FOUND until the admin writes it, and FEATURE_DISABLED while `features.content` is off: open the website page as today.',
   })
   @ApiOkResponse({ type: PageResponseDto, description: 'The page.' })
   @ApiErrorResponses(
