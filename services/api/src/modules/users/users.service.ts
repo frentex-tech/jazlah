@@ -228,6 +228,32 @@ export class UsersService {
     }
   }
 
+  /**
+   * Those of `ids` who are customers (as listCustomers) and neither blocked nor one of
+   * `excludedPhones` (the App Review accounts): the marketing campaigns' reach (NOT-API-1).
+   */
+  async reachableCustomerIds(
+    ids: readonly string[],
+    excludedPhones: readonly string[],
+  ): Promise<string[]> {
+    if (ids.length === 0) return [];
+    try {
+      const rows = await this.db.client.user.findMany({
+        where: {
+          id: { in: [...ids] },
+          deletedAt: null,
+          disabledAt: null,
+          access: { none: {} },
+          phone: { notIn: [...excludedPhones] },
+        },
+        select: { id: true },
+      });
+      return rows.map((row) => row.id);
+    } catch (error) {
+      mapPrismaError(error);
+    }
+  }
+
   /** The customer with this id; null when there is none, it was deleted or it is staff. */
   async findCustomer(id: string): Promise<CustomerAccount | null> {
     try {

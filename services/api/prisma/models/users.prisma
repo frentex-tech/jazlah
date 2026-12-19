@@ -36,6 +36,7 @@ model User {
 
   devices           Device[]
   notifications     Notification[]
+  campaignRecipients CampaignRecipient[]
   customerProfile   CustomerProfile?
   customerAddresses CustomerAddress[]
   consentRecords    ConsentRecord[]

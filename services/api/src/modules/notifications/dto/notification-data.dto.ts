@@ -1,19 +1,26 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { NotificationLinkDto } from './notification-link.dto';
 import { NOTIFICATION_ROUTES } from '../domain/notification-routes.constants';
 import type { NotificationTarget } from '../domain/notification-target.type';
 export class NotificationDataDto {
   @ApiProperty({
     description:
-      'Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch. Show an unknown route as a plain message.',
+      'Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch, `campaign` a marketing message (its `link`, if any). Show an unknown route as a plain message.',
     enum: NOTIFICATION_ROUTES,
     example: 'order',
   })
   route!: NotificationTarget['route'];
   @ApiProperty({
     description:
-      'Order id for `order`, charity sacrifice id for `charity`; never empty. The target endpoint still enforces ownership.',
+      'Order id for `order`, charity sacrifice id for `charity`, campaign id for `campaign`; never empty. The target endpoint still enforces ownership.',
     format: 'uuid',
     example: 'bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb',
   })
   id!: string;
+  @ApiPropertyOptional({
+    type: NotificationLinkDto,
+    description:
+      'Only with `campaign`, when it has a deep link; push sends it as `linkKind` and `linkId`.',
+  })
+  link?: NotificationLinkDto;
 }

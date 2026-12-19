@@ -7,3 +7,7 @@ export { NOTIFICATION_DELIVERIES } from './domain/ports/notification-delivery.re
 export type { NotificationDeliveryRepository } from './domain/ports/notification-delivery.repository.port';
 export { NotificationProcessor } from './notification.processor';
 export { RelayNotificationsUseCase } from './application/relay-notifications.use-case';
+export { RunDueCampaignsUseCase } from './application/run-due-campaigns.use-case';
+export { CAMPAIGNS } from './domain/ports/campaign.repository.port';
+export { CAMPAIGN_AUDIENCE } from './domain/ports/campaign-audience.port';
+export { CAMPAIGN_FEATURE } from './domain/ports/campaign-feature.port';

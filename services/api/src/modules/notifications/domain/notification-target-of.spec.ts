@@ -1,19 +1,34 @@
 import { AppError } from '@common/errors/app-error';
 import { notificationTargetOf } from './notification-target-of';
+const NONE = { orderId: null, charitySacrificeId: null, campaignId: null };
 describe('notificationTargetOf', () => {
   it('opens the order when the notification is about one', () => {
-    expect(notificationTargetOf('order-1', null)).toEqual({
+    expect(notificationTargetOf({ ...NONE, orderId: 'order-1' })).toEqual({
       route: 'order',
       id: 'order-1',
     });
   });
   it('opens the batch when the notification is about a charity sacrifice', () => {
-    expect(notificationTargetOf(null, 'sacrifice-1')).toEqual({
-      route: 'charity',
-      id: 'sacrifice-1',
+    expect(
+      notificationTargetOf({ ...NONE, charitySacrificeId: 'sacrifice-1' }),
+    ).toEqual({ route: 'charity', id: 'sacrifice-1' });
+  });
+  it('opens a campaign, with its deep link when it has one', () => {
+    expect(notificationTargetOf({ ...NONE, campaignId: 'campaign-1' })).toEqual(
+      { route: 'campaign', id: 'campaign-1' },
+    );
+    expect(
+      notificationTargetOf(
+        { ...NONE, campaignId: 'campaign-1' },
+        { kind: 'category', id: 'category-1' },
+      ),
+    ).toEqual({
+      route: 'campaign',
+      id: 'campaign-1',
+      link: { kind: 'category', id: 'category-1' },
     });
   });
   it('never answers without an id', () => {
-    expect(() => notificationTargetOf(null, null)).toThrow(AppError);
+    expect(() => notificationTargetOf(NONE)).toThrow(AppError);
   });
 });

@@ -1,8 +1,8 @@
-/** Who a campaign goes to; always only customers who accept marketing, never App Review accounts. */
+/** Who a campaign goes to; always only reachable customers who accept marketing, never App Review accounts. */
 export const CAMPAIGN_SEGMENT_KINDS = [
   'all',
-  'city',
-  'has_ordered',
+  'ordered_within_days',
   'never_ordered',
-  'last_order_before',
+  'loyalty_tier',
+  'city',
 ] as const;

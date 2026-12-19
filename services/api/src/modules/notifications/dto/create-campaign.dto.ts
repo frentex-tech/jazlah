@@ -2,16 +2,16 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
   IsDefined,
-  IsISO8601,
   IsOptional,
   IsString,
   Length,
   ValidateNested,
 } from 'class-validator';
+import { CampaignLinkDto } from './campaign-link.dto';
 import { CampaignSegmentDto } from './campaign-segment.dto';
 import { trimText } from '@common/dto/trim-text';
 
-/** A marketing push campaign, sent now or at a time. */
+/** A marketing push campaign draft. */
 export class CreateCampaignDto {
   @ApiProperty({
     minLength: 1,
@@ -64,12 +64,12 @@ export class CreateCampaignDto {
   segment!: CampaignSegmentDto;
 
   @ApiPropertyOptional({
-    type: String,
-    format: 'date-time',
-    example: '2026-12-19T15:00:00.000Z',
-    description: 'When to send it (UTC), in the future; left out: now.',
+    type: CampaignLinkDto,
+    nullable: true,
+    description: 'What it opens; left out or null: the inbox only.',
   })
+  @Type(() => CampaignLinkDto)
   @IsOptional()
-  @IsISO8601({ strict: true })
-  scheduledAt?: string;
+  @ValidateNested()
+  link?: CampaignLinkDto | null;
 }

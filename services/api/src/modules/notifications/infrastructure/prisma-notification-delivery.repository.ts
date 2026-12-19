@@ -1,5 +1,6 @@
 import { selectNotificationCopy } from '../domain/select-notification-copy';
 import { notificationTargetOf } from '../domain/notification-target-of';
+import { toCampaignLink } from './campaign.mapper';
 import type { NotificationDraft } from '../domain/notification-draft.type';
 import { Inject, Injectable } from '@nestjs/common';
 import { smsConfig } from '@config/sms.config';
@@ -37,6 +38,7 @@ export class PrismaNotificationDeliveryRepository implements NotificationDeliver
         bodyEn: en.body,
         orderId: target.route === 'order' ? target.id : null,
         charitySacrificeId: target.route === 'charity' ? target.id : null,
+        campaignId: target.route === 'campaign' ? target.id : null,
       },
       update: {},
     });
@@ -80,14 +82,26 @@ export class PrismaNotificationDeliveryRepository implements NotificationDeliver
     return this.transactions.run(async () => {
       let row = await this.db.client.notificationDelivery.findUnique({
         where: { id },
-        include: { notification: true },
+        include: {
+          notification: {
+            include: {
+              campaign: { select: { linkKind: true, linkId: true } },
+            },
+          },
+        },
       });
       if (row === null) return null;
       const userId = row.notification.userId;
       const user = await this.users.lockForWrite(userId);
       row = await this.db.client.notificationDelivery.findUnique({
         where: { id },
-        include: { notification: true },
+        include: {
+          notification: {
+            include: {
+              campaign: { select: { linkKind: true, linkId: true } },
+            },
+          },
+        },
       });
       if (row === null) return null;
       const now = new Date();
@@ -151,8 +165,11 @@ export class PrismaNotificationDeliveryRepository implements NotificationDeliver
         title: copy.title,
         body: copy.body,
         target: notificationTargetOf(
-          row.notification.orderId,
-          row.notification.charitySacrificeId,
+          row.notification,
+          toCampaignLink(
+            row.notification.campaign?.linkKind ?? null,
+            row.notification.campaign?.linkId ?? null,
+          ),
         ),
         notificationId: row.notification.id,
       };

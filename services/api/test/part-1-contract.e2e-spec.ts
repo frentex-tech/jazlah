@@ -102,35 +102,6 @@ describe('Part 1 contract (e2e)', () => {
       undefined,
       'WAL-API-1',
     ],
-    ['admin', 'get', '/v1/admin/campaigns', undefined, 'NOT-API-1'],
-    [
-      'admin',
-      'post',
-      '/v1/admin/campaigns',
-      {
-        titleAr: 'عرض',
-        titleEn: 'Offer',
-        bodyAr: 'خصم',
-        bodyEn: 'Discount',
-        segment: { kind: 'all' },
-      },
-      'NOT-API-1',
-    ],
-    [
-      'admin',
-      'post',
-      '/v1/admin/campaigns/audience-preview',
-      { segment: { kind: 'never_ordered' } },
-      'NOT-API-1',
-    ],
-    ['admin', 'get', `/v1/admin/campaigns/${ID}`, undefined, 'NOT-API-1'],
-    [
-      'admin',
-      'post',
-      `/v1/admin/campaigns/${ID}/cancel`,
-      undefined,
-      'NOT-API-1',
-    ],
   ];
 
   it.each(routes)(

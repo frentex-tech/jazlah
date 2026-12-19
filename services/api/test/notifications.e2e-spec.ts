@@ -562,11 +562,34 @@ describe('Customer notifications (CI only)', () => {
       }),
     ).toBe(1);
   });
-  it('gives every inbox item a non-empty data.id, for legacy order rows, charity_executed and complaint_resolved', async () => {
+  it('gives every inbox item a non-empty data.id, for legacy order rows, charity_executed, complaint_resolved and campaigns', async () => {
     const user = await customer('targets');
     const legacyOrderId = randomUUID();
     const sacrificeId = randomUUID();
     const complaintOrderId = randomUUID();
+    const campaign = await prisma.campaign.create({
+      data: {
+        titleAr: 'عرض',
+        titleEn: 'Offer',
+        bodyAr: 'خصم',
+        bodyEn: 'Discount',
+        segmentKind: 'all',
+        status: 'sent',
+      },
+    });
+    await prisma.notification.create({
+      data: {
+        eventId: campaign.id,
+        userId: user.userId,
+        type: 'campaign',
+        templateVersion: 1,
+        titleAr: 'عرض',
+        titleEn: 'Offer',
+        bodyAr: 'خصم',
+        bodyEn: 'Discount',
+        campaignId: campaign.id,
+      },
+    });
     await prisma.notification.create({
       data: {
         eventId: randomUUID(),
@@ -613,7 +636,8 @@ describe('Customer notifications (CI only)', () => {
         items: { type: string; data: { route: string; id: unknown } }[];
       }
     ).items;
-    expect(items).toHaveLength(3);
+    await prisma.campaign.delete({ where: { id: campaign.id } });
+    expect(items).toHaveLength(4);
     for (const item of items) {
       expect(typeof item.data.id).toBe('string');
       expect(item.data.id).not.toBe('');
@@ -625,6 +649,7 @@ describe('Customer notifications (CI only)', () => {
           type: 'charity_executed',
           data: { route: 'charity', id: sacrificeId },
         },
+        { type: 'campaign', data: { route: 'campaign', id: campaign.id } },
         {
           type: 'complaint_resolved',
           data: { route: 'order', id: complaintOrderId },
