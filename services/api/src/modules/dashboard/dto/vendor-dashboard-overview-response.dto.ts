@@ -10,7 +10,8 @@ import { DashboardStatusSplitResponseDto } from './dashboard-status-split-respon
 /**
  * The dashboard home of a store's own orders (the admin's adds the platform-wide parts).
  * Orders count by the Riyadh day they were placed; an unpaid `pending_payment` order is
- * never counted; sales leave out cancelled and returned orders.
+ * never counted; orders and sales leave out cancelled and returned orders, and sales are
+ * net of succeeded refunds, as `GET /v1/admin/dashboard/kpis` counts them.
  */
 export class VendorDashboardOverviewResponseDto {
   @ApiProperty({
@@ -23,21 +24,22 @@ export class VendorDashboardOverviewResponseDto {
 
   @ApiProperty({
     type: DashboardCountKpiResponseDto,
-    description: 'Orders placed (طلبات اليوم).',
+    description:
+      'Orders placed that count as sales (طلبات اليوم): not cancelled, returned or unpaid, as the KPIs.',
   })
   orders!: DashboardCountKpiResponseDto;
 
   @ApiProperty({
     type: DashboardAmountKpiResponseDto,
     description:
-      'Sales (إيراد اليوم): the totals of the orders placed that day, not cancelled, returned or unpaid; never null.',
+      'Sales (إيراد اليوم): the totals of those orders net of their succeeded refunds, as the KPIs’ `netSalesHalalas`; never null.',
   })
   revenue!: DashboardAmountKpiResponseDto;
 
   @ApiProperty({
     type: DashboardAmountKpiResponseDto,
     description:
-      'Average order value (متوسط قيمة الطلب): sales divided by their orders, half a halala up; null on a day without sales.',
+      'Average order value (متوسط قيمة الطلب): net sales divided by their orders, rounded down, never below zero; null on a day without sales.',
   })
   averageOrderValue!: DashboardAmountKpiResponseDto;
 

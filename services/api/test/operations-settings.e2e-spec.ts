@@ -143,6 +143,7 @@ describe('Operations settings (e2e)', () => {
         vendorStories: false,
         cancellation: false,
         ratings: false,
+        finance: false,
       },
       support: { whatsapp: null, phone: null },
     });

@@ -3,6 +3,7 @@ import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { AuditLogWriter } from '@infra/audit/audit-log-writer';
 import { IdempotencyRunner } from '@infra/database/idempotency-runner';
+import { OutboxWriter } from '@infra/database/outbox-writer';
 import { TransactionRunner } from '@infra/database/transaction-runner';
 import { LockOrderUseCase } from '@modules/orders';
 import { RecordWalletMovementUseCase } from '@modules/wallet';
@@ -15,6 +16,7 @@ import {
   type RefundRepository,
 } from '../domain/ports/refund.repository.port';
 import { ReadRefundableUseCase } from './read-refundable.use-case';
+import { writeFinanceRefund } from './write-finance-refund';
 
 /**
  * Refunds part or all of an order to one destination, once per `idempotencyKey` (a
@@ -22,6 +24,7 @@ import { ReadRefundableUseCase } from './read-refundable.use-case';
  * (`details.refundableHalalas`) above what can still be refunded there. To the wallet:
  * credited now, in this transaction (`succeeded`). To the card: recorded `pending`, sent
  * by the card-refunds job (`SendCardRefundsUseCase`). Audited when an admin makes it.
+ * A refund that succeeds is told to finance through the outbox (`writeFinanceRefund`).
  */
 @Injectable()
 export class RefundOrderUseCase {
@@ -40,6 +43,7 @@ export class RefundOrderUseCase {
     private readonly wallet: Pick<RecordWalletMovementUseCase, 'execute'>,
     @Inject(AuditLogWriter)
     private readonly audit: Pick<AuditLogWriter, 'write'>,
+    @Inject(OutboxWriter) private readonly outbox: Pick<OutboxWriter, 'write'>,
   ) {}
 
   execute(request: RefundOrderRequest): Promise<RefundOrderResult> {
@@ -87,6 +91,7 @@ export class RefundOrderUseCase {
         actorId,
         note: reason,
       });
+      await writeFinanceRefund(this.outbox, refund);
     }
     if (actorId !== null) {
       await this.audit.write({

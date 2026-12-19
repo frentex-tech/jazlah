@@ -13,7 +13,7 @@ describe('ListAdminStoriesUseCase', () => {
     const all = { cursor: null, limit: 20 };
 
     const ids = async (status?: 'pending' | 'approved' | 'rejected') =>
-      (await kit.listAdmin.execute(status, all)).items.map(
+      (await kit.listAdmin.execute({ status }, all)).items.map(
         (view) => view.story.id,
       );
 

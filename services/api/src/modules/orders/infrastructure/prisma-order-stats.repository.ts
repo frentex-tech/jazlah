@@ -5,6 +5,7 @@ import { Prisma } from '@infra/database/generated/prisma/client';
 import { mapPrismaError } from '@infra/database/map-prisma-error';
 import type { OrderReference } from '../domain/order-reference.type';
 import type { CustomerOrderTotals } from '../domain/customer-order-totals.type';
+import type { HandedOverDayVat } from '../domain/handed-over-day-vat.type';
 import { FINAL_ORDER_STATUSES } from '../domain/final-order-statuses.constants';
 import type { OrderDayStatusCount } from '../domain/order-day-status-count.type';
 import type { OrderDeliveryDayCount } from '../domain/order-delivery-day-count.type';
@@ -124,7 +125,11 @@ export class PrismaOrderStatsRepository implements OrderStatsRepository {
    * (`ORDER_REFUND_TOTALS`). shortcut: every id of the range in memory (a year of orders
    * is tens of thousands of uuids); aggregate in the database if the KPIs get slow.
    */
-  async sumSales(from: Date, to: Date): Promise<CountedOrderSales> {
+  async sumSales(
+    from: Date,
+    to: Date,
+    scope: OrderOverviewScope = {},
+  ): Promise<CountedOrderSales> {
     const rows = await this.query(
       () => this.db.client.$queryRaw<
         {
@@ -140,6 +145,7 @@ export class PrismaOrderStatsRepository implements OrderStatsRepository {
           FROM "orders"
           WHERE "created_at" >= ${from} AND "created_at" < ${to}
             AND NOT ("status" = ANY(${NOT_SALES}::"order_status"[]))
+            ${vendorCondition(scope, Prisma.sql`"vendor_id"`)}
         )
         SELECT count(*)::int AS "orders",
                coalesce(sum("total_halalas"), 0)::bigint AS "totalHalalas",
@@ -157,6 +163,29 @@ export class PrismaOrderStatsRepository implements OrderStatsRepository {
       codTotalHalalas: Number(row?.codTotalHalalas ?? 0n),
       orderIds: row?.orderIds ?? [],
     };
+  }
+
+  async vatByDay(from: Date, to: Date): Promise<HandedOverDayVat[]> {
+    const rows = await this.query(
+      () => this.db.client.$queryRaw<
+        { dayIndex: number; orders: number; total: bigint; vat: bigint }[]
+      >`
+        SELECT ${dayIndexOf(Prisma.sql`h."created_at"`, from)} AS "dayIndex",
+               count(*)::int AS "orders",
+               coalesce(sum(o."total_halalas"), 0)::bigint AS "total",
+               coalesce(sum(o."vat_halalas"), 0)::bigint AS "vat"
+        FROM "order_status_history" h
+        JOIN "orders" o ON o."id" = h."order_id"
+        WHERE h."to_status" = ANY(${HANDED_OVER}::"order_status"[])
+          AND h."created_at" >= ${from} AND h."created_at" < ${to}
+        GROUP BY 1`,
+    );
+    return rows.map((row) => ({
+      dayIndex: row.dayIndex,
+      orders: row.orders,
+      totalHalalas: Number(row.total),
+      vatHalalas: Number(row.vat),
+    }));
   }
 
   /**

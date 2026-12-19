@@ -63,6 +63,15 @@ describe('SendCardRefundsUseCase', () => {
           kind: 'refund_completed',
         },
       },
+      {
+        key: `finance-refund:${kit.refunds.rows[0]?.id}`,
+        payload: {
+          refundId: kit.refunds.rows[0]?.id,
+          orderId: 'order-1',
+          amountHalalas: '100000',
+          reason: 'changed_mind',
+        },
+      },
     ]);
   });
 

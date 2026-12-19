@@ -8,6 +8,8 @@ import type { StoryRepository } from '../ports/story.repository.port';
 import type { StoryListFilter } from '../story-list-filter.type';
 import type { StoryReview } from '../story-review.type';
 import type { Story } from '../story.type';
+import type { StoryAuthorType } from '../story-author-type.type';
+import type { StoryStatus } from '../story-status.type';
 
 /**
  * StoryRepository in memory (unit tests only): ids are counters, one story per order
@@ -28,7 +30,12 @@ export class InMemoryStoryRepository implements StoryRepository {
         this.rows.filter(
           (story) =>
             (filter.userId === undefined || story.userId === filter.userId) &&
-            (filter.status === undefined || story.status === filter.status),
+            (filter.vendorId === undefined ||
+              story.vendorId === filter.vendorId) &&
+            (filter.status === undefined || story.status === filter.status) &&
+            (filter.authorTypes === undefined ||
+              filter.authorTypes.includes(story.authorType)) &&
+            (filter.liveAt === undefined || isLive(story, filter.liveAt)),
         ),
         page,
       ),
@@ -51,17 +58,18 @@ export class InMemoryStoryRepository implements StoryRepository {
   }
 
   create(story: NewStory): Promise<Story> {
-    if (this.rows.some((row) => row.orderId === story.orderId)) {
+    if (
+      story.orderId !== null &&
+      this.rows.some((row) => row.orderId === story.orderId)
+    ) {
       return Promise.reject(new AppError(ErrorCode.STORY_ALREADY_EXISTS));
     }
     const index = this.nextId++;
     const saved: Story = {
       ...story,
       id: `story-${String(index).padStart(4, '0')}`,
-      status: 'pending',
+      viewCount: 0,
       rejectionReason: null,
-      reviewedBy: null,
-      reviewedAt: null,
       createdAt: new Date(this.start.getTime() + index * 1_000),
     };
     this.rows = [...this.rows, saved];
@@ -74,4 +82,71 @@ export class InMemoryStoryRepository implements StoryRepository {
     );
     return Promise.resolve();
   }
+
+  live(
+    now: Date,
+    authorTypes: readonly StoryAuthorType[],
+    limit: number,
+  ): Promise<Story[]> {
+    return Promise.resolve(
+      [...this.rows]
+        .filter(
+          (story) =>
+            isLive(story, now) && authorTypes.includes(story.authorType),
+        )
+        .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+        .slice(0, limit),
+    );
+  }
+
+  addView(id: string, now: Date): Promise<boolean> {
+    const story = this.rows.find((row) => row.id === id);
+    if (story === undefined || !isLive(story, now))
+      return Promise.resolve(false);
+    this.rows = this.rows.map((row) =>
+      row.id === id ? { ...row, viewCount: row.viewCount + 1 } : row,
+    );
+    return Promise.resolve(true);
+  }
+
+  counts(): Promise<Record<StoryStatus, number>> {
+    const counts = { pending: 0, approved: 0, rejected: 0, hidden: 0 };
+    for (const row of this.rows) counts[row.status] += 1;
+    return Promise.resolve(counts);
+  }
+
+  publishedSince(since: Date): Promise<number> {
+    return Promise.resolve(
+      this.rows.filter(
+        (row) => row.publishedAt !== null && row.publishedAt >= since,
+      ).length,
+    );
+  }
+
+  averageReviewMinutesSince(since: Date): Promise<number | null> {
+    const minutes = this.rows
+      .filter(
+        (row) =>
+          (row.status === 'approved' || row.status === 'rejected') &&
+          row.authorType !== 'platform' &&
+          row.reviewedAt !== null &&
+          row.reviewedAt >= since,
+      )
+      .map(
+        (row) => (row.reviewedAt!.getTime() - row.createdAt.getTime()) / 60_000,
+      );
+    return Promise.resolve(
+      minutes.length === 0
+        ? null
+        : minutes.reduce((sum, value) => sum + value, 0) / minutes.length,
+    );
+  }
+}
+
+function isLive(story: Story, now: Date): boolean {
+  return (
+    story.status === 'approved' &&
+    story.expiresAt !== null &&
+    story.expiresAt > now
+  );
 }

@@ -149,6 +149,18 @@ export class PrismaVendorRepository implements VendorRepository {
     }
   }
 
+  async suspendedIds(): Promise<string[]> {
+    try {
+      const rows = await this.db.client.vendor.findMany({
+        where: { status: 'suspended' },
+        select: { id: true },
+      });
+      return rows.map((row) => row.id);
+    } catch (error) {
+      mapPrismaError(error);
+    }
+  }
+
   async isSuspended(id: string): Promise<boolean> {
     try {
       const row = await this.db.client.vendor.findUnique({

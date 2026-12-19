@@ -308,6 +308,10 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     ar: 'القصة تمت مراجعتها من قبل، حدّث الصفحة',
     en: 'This story has already been reviewed.',
   },
+  [ErrorCode.STORY_NOT_PUBLISHED]: {
+    ar: 'القصة مو منشورة، حدّث الصفحة',
+    en: 'This story is not published.',
+  },
   [ErrorCode.FEATURE_DISABLED]: {
     ar: 'هالخدمة غير متاحة حاليًا',
     en: 'This feature is not available right now.',
@@ -344,6 +348,10 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     ar: 'هالرقم مسجّل كموظف من قبل',
     en: 'This mobile number is already a staff member.',
   },
+  [ErrorCode.STAFF_PHONE_IS_CUSTOMER]: {
+    ar: 'هالرقم لعميل في التطبيق، استخدم رقم ثاني للموظف',
+    en: 'This mobile number belongs to a customer. Use another number for the staff member.',
+  },
   [ErrorCode.STAFF_SELF_CHANGE]: {
     ar: 'ما تقدر توقف حسابك بنفسك',
     en: 'You cannot deactivate your own account.',
@@ -351,6 +359,14 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
   [ErrorCode.ROLE_LOCKED]: {
     ar: 'ما تقدر تعدّل دور المالك أو تشيل آخر مالك',
     en: 'The owner role cannot be changed this way.',
+  },
+  [ErrorCode.ROLE_SELF_CHANGE]: {
+    ar: 'ما تقدر تعدّل الدور اللي أنت عليه، اطلب من المالك',
+    en: 'You cannot change the role you hold. Ask an owner.',
+  },
+  [ErrorCode.PERMISSION_NOT_HELD]: {
+    ar: 'ما تقدر تعطي صلاحية ما هي عندك',
+    en: 'You can only give access you have yourself.',
   },
   [ErrorCode.CAMPAIGN_NOT_CANCELLABLE]: {
     ar: 'الحملة بدأ إرسالها، ما تقدر تلغيها',
@@ -371,5 +387,9 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
   [ErrorCode.RATING_ALREADY_EXISTS]: {
     ar: 'قيّمت هالطلب من قبل',
     en: 'You have already rated this order.',
+  },
+  [ErrorCode.PAYOUT_NOT_PAYABLE]: {
+    ar: 'هالدفعة ما يمديها تتسجّل كمحوّلة، حدّث الصفحة وشيّك على حالتها',
+    en: 'This payout cannot be marked paid: it is already paid or on hold.',
   },
 };

@@ -1,9 +1,29 @@
 import type { Story } from './story.type';
 
-/** A story to save: always pending, posted for an order. */
+/** A story to save, as it starts: pending, or approved and published at once. */
 export type NewStory = Readonly<
   Pick<
     Story,
-    'userId' | 'vendorId' | 'mediaId' | 'mediaKind' | 'authorName' | 'caption'
-  > & { orderId: string; orderNumber: string }
+    | 'authorType'
+    | 'userId'
+    | 'orderId'
+    | 'orderNumber'
+    | 'vendorId'
+    | 'mediaId'
+    | 'mediaKind'
+    | 'mediaDurationMs'
+    | 'authorName'
+    | 'caption'
+    | 'link'
+    | 'reviewedBy'
+    | 'reviewedAt'
+  > &
+    StoryPublication
+>;
+
+/** Whether a story shows yet, and until when. */
+export type StoryPublication = Readonly<
+  Pick<Story, 'publishedAt' | 'expiresAt'> & {
+    status: Extract<Story['status'], 'pending' | 'approved'>;
+  }
 >;

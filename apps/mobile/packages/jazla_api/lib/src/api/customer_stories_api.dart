@@ -21,7 +21,7 @@ class CustomerStoriesApi {
   const CustomerStoriesApi(this._dio);
 
   /// Post a pickup story
-  /// Customer app, «تصوير القصة» then «انشر قصتك»: a photo or MP4 video of an order the customer received, uploaded first as &#x60;stories.media&#x60; (&#x60;POST /v1/customer/media/uploads&#x60;, upload, confirm). The story is &#x60;pending&#x60; until an admin approves it; only then does it show in the public feed. NOT_FOUND for an order not the customer’s; STORY_ORDER_NOT_DELIVERED before delivered or collected; STORY_ALREADY_EXISTS for a second story of the order; MEDIA_NOT_FOUND, MEDIA_NOT_READY for the file.
+  /// Customer app, «تصوير القصة» then «انشر قصتك»: a photo or MP4 video of an order the customer received, uploaded first as &#x60;stories.media&#x60; (&#x60;POST /v1/customer/media/uploads&#x60;, upload, confirm). Under pre-moderation (the default) the story is &#x60;pending&#x60; until an admin approves it; under post-moderation it is &#x60;approved&#x60; at once (&#x60;GET /v1/public/stories/settings&#x60;). Once approved it shows in the public feed for the visibility hours and earns the story bonus. A video is at most 30 s (refused when the upload is confirmed). NOT_FOUND for an order not the customer’s; STORY_ORDER_NOT_DELIVERED before delivered or collected; STORY_ALREADY_EXISTS for a second story of the order; MEDIA_NOT_FOUND, MEDIA_NOT_READY for the file.
   ///
   /// Parameters:
   /// * [createStoryDto] 

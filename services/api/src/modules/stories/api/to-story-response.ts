@@ -11,6 +11,7 @@ export function toStoryResponse(view: StoryView): StoryResponseDto {
     orderId: story.orderId,
     orderNumber: story.orderNumber,
     rejectionReason: story.rejectionReason,
+    viewCount: story.viewCount,
     reviewedAt: story.reviewedAt?.toISOString() ?? null,
   };
 }

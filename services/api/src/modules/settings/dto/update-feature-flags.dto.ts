@@ -75,4 +75,13 @@ export class UpdateFeatureFlagsDto {
   @IsOptional()
   @IsBoolean()
   ratings?: boolean;
+
+  @ApiPropertyOptional({
+    example: true,
+    description:
+      'Vendor commissions, earnings, weekly payouts and the finance reports (FIN-API-1, FIN-API-2).',
+  })
+  @IsOptional()
+  @IsBoolean()
+  finance?: boolean;
 }

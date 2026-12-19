@@ -14,8 +14,9 @@ function seed(): Map<string, Story> {
       const v = vendors[i % vendors.length]!;
       const status = i < 4 ? 'pending' : i === 4 ? 'approved' : 'rejected';
       const story: Story = {
-        id, mediaKind: 'photo', mediaUrl: i % 2 ? '/login/vendor.jpg' : '/login/admin.jpg', authorName, caption,
+        id, mediaKind: 'photo', mediaUrl: i % 2 ? '/login/vendor.jpg' : '/login/admin.jpg', durationMs: null, authorType: 'customer', authorName, caption, link: null,
         vendor: { id: v.id, name: v.name, logoUrl: null }, createdAt: new Date(Date.now() - (i + 1) * 3_600_000).toISOString(),
+        publishedAt: null, expiresAt: null, viewCount: 0,
         status, orderId: i === 3 ? null : crypto.randomUUID(), orderNumber: i === 3 ? null : `JZ-261130-04${80 + i}`,
         rejectionReason: status === 'rejected' ? 'الصورة غير واضحة' : null, reviewedAt: status === 'pending' ? null : new Date().toISOString(),
       };
