@@ -9,6 +9,7 @@ import type { LedgerTotals } from '../ledger-totals.type';
 import type { LockedAccount } from '../locked-account.type';
 import type { NewLedgerEntry } from '../new-ledger-entry.type';
 import type { SaleAmounts } from '../sale-amounts.type';
+import type { SalesRow } from '../sales-row.type';
 import type { VendorBalance } from '../vendor-balance.type';
 import type { VendorLedgerRepository } from '../ports/vendor-ledger.repository.port';
 
@@ -193,6 +194,40 @@ export class InMemoryVendorLedger implements VendorLedgerRepository {
           .map((account) => [account.vendorId, account.balance]),
       ),
     );
+  }
+
+  salesByDay(range: InstantRange): Promise<SalesRow[]> {
+    const start = range.start?.getTime() ?? 0;
+    return Promise.resolve(
+      this.salesBy(range, (entry) =>
+        String(Math.floor((entry.createdAt.getTime() - start) / 86_400_000)),
+      ),
+    );
+  }
+
+  salesByVendor(range: InstantRange): Promise<SalesRow[]> {
+    return Promise.resolve(this.salesBy(range, (entry) => entry.vendorId));
+  }
+
+  private salesBy(
+    range: InstantRange,
+    keyOf: (entry: LedgerEntry) => string,
+  ): SalesRow[] {
+    const groups = new Map<string, LedgerEntry[]>();
+    for (const entry of this.entries) {
+      if (entry.kind !== 'sale' && entry.kind !== 'refund') continue;
+      if (!inRange(entry.createdAt, range)) continue;
+      const key = keyOf(entry);
+      groups.set(key, [...(groups.get(key) ?? []), entry]);
+    }
+    return [...groups].map(([key, rows]) => ({
+      key,
+      orders: rows.filter((entry) => entry.kind === 'sale').length,
+      sales: Money.sum(rows.map((entry) => entry.sales)),
+      commission: Money.zero().subtract(
+        Money.sum(rows.map((entry) => entry.commission)),
+      ),
+    }));
   }
 
   private within(vendorId: string, range: InstantRange): LedgerEntry[] {

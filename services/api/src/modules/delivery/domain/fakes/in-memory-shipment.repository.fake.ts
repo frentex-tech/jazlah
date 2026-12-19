@@ -4,6 +4,7 @@ import { Money } from '@common/money/money';
 import { keysetPage } from '@common/pagination/keyset-page.fake';
 import type { Page } from '@common/pagination/page.type';
 import type { PageRequest } from '@common/pagination/page-request.type';
+import type { CodTotals } from '../cod-totals.type';
 import type { CodOutstanding } from '../cod-outstanding.type';
 import type { CodSettlement } from '../cod-settlement.type';
 import type { NewCodSettlement } from '../new-cod-settlement.type';
@@ -16,7 +17,11 @@ import type { Shipment } from '../shipment.type';
 export class InMemoryShipmentRepository implements ShipmentRepository {
   readonly saved: Shipment[] = [];
   readonly settlements: CodSettlement[] = [];
-  readonly collections: { shipmentId: string; amountHalalas: number }[] = [];
+  readonly collections: {
+    shipmentId: string;
+    amountHalalas: number;
+    createdAt: Date;
+  }[] = [];
 
   find(id: string, vendorId?: string): Promise<Shipment | null> {
     return Promise.resolve(
@@ -147,6 +152,7 @@ export class InMemoryShipmentRepository implements ShipmentRepository {
       this.collections.push({
         shipmentId: id,
         amountHalalas: updated.codAmountHalalas,
+        createdAt,
       });
     }
     return updated;
@@ -199,6 +205,28 @@ export class InMemoryShipmentRepository implements ShipmentRepository {
       items,
       totalHalalas: Money.sum(items.map((row) => Money.of(row.amountHalalas)))
         .halalas,
+    });
+  }
+
+  codTotals(from: Date, to: Date): Promise<CodTotals> {
+    const inRange = this.collections.filter(
+      (row) => row.createdAt >= from && row.createdAt < to,
+    );
+    const settled = inRange.filter((row) =>
+      this.settlements.some(
+        (settlement) =>
+          settlement.status === 'settled' &&
+          settlement.shipmentIds.includes(row.shipmentId),
+      ),
+    );
+    return Promise.resolve({
+      shipments: inRange.length,
+      collectedHalalas: Money.sum(
+        inRange.map((row) => Money.of(row.amountHalalas)),
+      ).halalas,
+      settledHalalas: Money.sum(
+        settled.map((row) => Money.of(row.amountHalalas)),
+      ).halalas,
     });
   }
 

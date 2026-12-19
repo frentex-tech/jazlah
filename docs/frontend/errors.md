@@ -166,6 +166,8 @@ Business refusals have their own code, never VALIDATION_FAILED. Until a route's 
 | `STAFF_ALREADY_EXISTS` | 409 | This mobile number is already a staff member. | Admin dashboard: **show** at the mobile field. |
 | `STAFF_SELF_CHANGE` | 409 | You cannot deactivate your own account. | Admin dashboard: **show**; another owner must do it. |
 | `ROLE_LOCKED` | 409 | The owner role cannot be changed this way. | Admin dashboard: **show**. |
+| `ROLE_SELF_CHANGE` | 409 | You cannot change the role you hold. Ask an owner. | Admin dashboard: **show**; another owner must do it. |
+| `PERMISSION_NOT_HELD` | 403 | You can only give access you have yourself. | Admin dashboard: **show** on the role or staff form. |
 | `CAMPAIGN_NOT_CANCELLABLE` | 409 | This campaign can no longer be cancelled. | Admin dashboard: **reload** the campaign. |
 
 ## Which codes an endpoint returns
