@@ -55,6 +55,9 @@ model User {
   reviewedStories      Story[]               @relation("StoryReviewer")
   pointsAccount        PointsAccount?
   staffMember          StaffMember?
+  complaints           Complaint[]           @relation("ComplaintAuthor")
+  assignedComplaints   Complaint[]           @relation("ComplaintAssignee")
+  resolvedComplaints   Complaint[]           @relation("ComplaintResolver")
   pointsTransactions   PointsTransaction[]
   charityContributions CharityContribution[]
 

@@ -1,7 +1,10 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jazla_api/jazla_api.dart' show JazlaApi;
 import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
+import 'package:jazlah/features/loyalty/data/loyalty_repository.dart';
 import 'package:jazlah/features/loyalty/domain/points.dart';
 import 'package:jazlah/features/loyalty/presentation/loyalty_providers.dart';
 import 'package:jazlah/features/loyalty/presentation/points_screens.dart';
@@ -45,6 +48,8 @@ Map<String, Object?> moveJson(String id, String type, int points, String at, {St
   'createdAt': at,
 };
 
+JazlaApi _api(FakeHttp http) => JazlaApi(dio: Dio(BaseOptions(baseUrl: 'https://api.test'))..httpClientAdapter = http);
+
 FakeHttp pointsApi({Object? points, Object? page}) => FakeHttp((r) {
   if (r.path == '/v1/customer/points') return points ?? pointsJson();
   if (r.path == '/v1/customer/points/transactions') return page ?? {'items': <Object>[], 'nextCursor': null};
@@ -57,7 +62,8 @@ void main() {
       await t.pumpScreen(const PointsScreen(), overrides: [apiOn(pointsApi())], flags: {Feature.loyalty});
       await t.pumpAndSettle();
       expect(find.text('240'), findsOneWidget);
-      expect(find.text('تساوي 24.00 ر.س خصم'), findsOneWidget);
+      expect(find.text('المستوى الفضي'), findsOneWidget, reason: 'the tier from the API (#557)');
+      expect(find.text('باقي 4760 نقطة لـالمستوى الذهبي · تساوي 24.00 ر.س خصم'), findsOneWidget);
       expect(find.text('تنتهي 60 نقطة في 31 ديسمبر'), findsOneWidget);
       expect(find.text('+1 نقطة'), findsOneWidget);
       expect(find.text('انشر قصة استلام'), findsOneWidget);
@@ -65,7 +71,6 @@ void main() {
       expect(find.text('+20'), findsOneWidget);
       expect(find.text('ادعُ صديقًا'), findsNothing, reason: 'referral is off (0 points)');
       expect(find.text('+30'), findsNothing, reason: 'an action the app does not know');
-      expect(find.textContaining('المستوى'), findsNothing, reason: 'no tier from the API yet');
       await t.tap(find.text('سجل النقاط'));
       await t.pumpAndSettle();
       expect(find.text('route:/account/points/history'), findsOneWidget);
@@ -166,7 +171,8 @@ void main() {
 
       await t.tap(find.text('الكل'));
       await t.pump();
-      await t.tap(find.text('نقاط طلب'));
+      expect(find.text('11 نوفمبر · 191.50 ر.س'), findsOneWidget, reason: 'the order amount from the API (#557)');
+      await t.tap(find.text('طلب #JZ-261218-0001'));
       await t.pumpAndSettle();
       expect(find.text('route:/orders/o-9'), findsOneWidget);
     });
@@ -255,6 +261,21 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text('route:/account/points'), findsOneWidget);
     });
+  });
+
+  test('the top tier has no next level; an unknown level hides the tier', () async {
+    final top = {
+      ...pointsJson(),
+      'tier': {'current': 'platinum', 'nextTier': null, 'pointsToNext': null},
+    };
+    final p = await ApiLoyaltyRepository(_api(pointsApi(points: top))).summary();
+    expect(p.tier!.current, 'platinum');
+    expect(p.tier!.next, isNull);
+    final odd = {
+      ...pointsJson(),
+      'tier': {'current': 'diamond', 'nextTier': null, 'pointsToNext': null},
+    };
+    expect((await ApiLoyaltyRepository(_api(pointsApi(points: odd))).summary()).tier, isNull);
   });
 }
 

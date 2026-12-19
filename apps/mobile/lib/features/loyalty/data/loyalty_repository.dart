@@ -23,8 +23,6 @@ class ApiLoyaltyRepository implements LoyaltyRepository {
     }
   }
 
-  // shortcut: `tier` and a movement's `orderNumber`/`orderAmountHalalas` are mapped once the regenerated client
-  // has them (asked of JAZ-API-2); until then the tier section and the order lines stay hidden.
   @override
   Future<PointsSummary> summary() => _call(() async {
     final p = (await _api.customerGetPoints()).data!;
@@ -37,6 +35,14 @@ class ApiLoyaltyRepository implements LoyaltyRepository {
       halalasPerPoint: p.halalasPerPoint,
       minimumRedeemPoints: p.minimumRedeemPoints,
       maxRedeemPercent: p.maxRedeemPercent,
+      // A level this build doesn't know hides the tier section.
+      tier: p.tier.current == LoyaltyTier.unknownDefaultOpenApi
+          ? null
+          : PointsTier(
+              current: p.tier.current.value,
+              next: p.tier.nextTier == LoyaltyTier.unknownDefaultOpenApi ? null : p.tier.nextTier?.value,
+              pointsToNext: p.tier.pointsToNext ?? 0,
+            ),
       bonuses: {
         for (final b in p.bonusActions)
           if (b.action != PointsBonusActionResponseDtoActionEnum.unknownDefaultOpenApi) b.action.value: b.points,
@@ -56,6 +62,8 @@ class ApiLoyaltyRepository implements LoyaltyRepository {
             points: t.points,
             createdAt: t.createdAt.toUtc(),
             orderId: t.orderId,
+            orderNumber: t.orderNumber,
+            orderAmountHalalas: t.orderAmountHalalas,
             note: t.note,
           ),
       ],

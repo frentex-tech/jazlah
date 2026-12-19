@@ -1638,6 +1638,38 @@
         "order": "The end day is before the start day",
         "maxRange": "The range is longer than {max} days"
       }
+    },
+    "board": {
+      "breadcrumb": "Orders / Live board",
+      "title": "Live orders",
+      "list": "List view",
+      "open": "Live board",
+      "lanes": {
+        "new": "New",
+        "preparing": "Preparing",
+        "ready": "Ready to hand over",
+        "courier": "With the courier"
+      },
+      "accept": "Accept order",
+      "setSlaughter": "Set slaughter time",
+      "freshness": "Upload freshness photos",
+      "markReady": "Ready to hand over",
+      "markCollected": "Collected",
+      "track": "Track delivery",
+      "view": "View order",
+      "fulfilment": {
+        "delivery": "Delivery",
+        "pickup": "Store pickup"
+      },
+      "alert": "{count, plural, =1 {New order {number} arrived. Accept it soon.} other {New order {number} arrived; # orders are waiting.}}",
+      "notification": {
+        "title": "New Jazlah order",
+        "body": "Order {number} arrived"
+      },
+      "empty": {
+        "title": "No orders for this day",
+        "body": "New orders show here as they arrive, with a sound alert."
+      }
     }
   },
   "orderDetail": {
@@ -2463,7 +2495,10 @@
       "noContributions": "No contributions yet",
       "unnamed": "Unnamed customer",
       "video": "Proof video {n}",
-      "photo": "Proof photo {n}"
+      "photo": "Proof photo {n}",
+      "slaughteredAt": "Slaughtered: {date}",
+      "distributionArea": "Distributed in: {area}",
+      "familiesServed": "Families served: {count}"
     },
     "proof": {
       "breadcrumb": "Sahm Al-Khair / Batch {number} / Proof",
@@ -2485,7 +2520,20 @@
       "needOne": "Add at least one photo or video",
       "notFull": "This batch isn't awaiting slaughter, so its proof can't be uploaded.",
       "notReady": "One of the files didn't finish uploading. Remove it and upload it again.",
-      "failed": "Couldn't send the proof. Try again."
+      "failed": "Couldn't send the proof. Try again.",
+      "details": "Execution details",
+      "optional": "Optional",
+      "slaughteredAt": "Slaughter day",
+      "familiesServed": "Families served",
+      "areaAr": "Distribution area (Arabic)",
+      "areaEn": "Distribution area (English)",
+      "areaHint": "Optional; in Arabic and English together",
+      "errors": {
+        "notInFuture": "Choose a day no later than today",
+        "bothOrNone": "Enter the area in Arabic and English, or leave both empty",
+        "length": "{min} to {max} characters",
+        "range": "A number from {fmin} to {fmax}"
+      }
     },
     "settings": {
       "title": "Sahm Al-Khair rules",
@@ -2548,6 +2596,21 @@
     "error": {
       "title": "Couldn't load the points settings",
       "body": "Something went wrong while loading. Try again."
+    },
+    "tiers": {
+      "title": "Membership tiers",
+      "body": "The points a customer earns in the last 365 days to reach each tier.",
+      "goldTierPoints": "Gold tier points",
+      "goldTierPointsHint": "From 1 point",
+      "platinumTierPoints": "Platinum tier points",
+      "platinumTierPointsHint": "Above gold",
+      "aboveGold": "Must be above the gold tier points",
+      "required": "Enter a whole number",
+      "range": "{min} to {max}",
+      "save": "Save tiers",
+      "cancel": "Cancel",
+      "saved": "Membership tiers saved",
+      "failed": "Couldn't save the tiers, try again"
     }
   },
   "customers": {

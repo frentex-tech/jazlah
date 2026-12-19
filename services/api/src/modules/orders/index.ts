@@ -15,6 +15,7 @@ export { EnsurePaymentSessionUseCase } from './application/ensure-payment-sessio
 export { ReconcileOrderPaymentUseCase } from './application/reconcile-order-payment.use-case';
 export { RetryOrderPaymentUseCase } from './application/retry-order-payment.use-case';
 export { FindCustomerOrderUseCase } from './application/find-customer-order.use-case';
+export { FindOrderUseCase } from './application/find-order.use-case';
 export { OrderPlacedEvent } from './domain/events/order-placed.event';
 export { OrderStatusChangedEvent } from './domain/events/order-status-changed.event';
 export { ORDER_ADDRESS_USAGE } from './domain/ports/order-address-usage.port';

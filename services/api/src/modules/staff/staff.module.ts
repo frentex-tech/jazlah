@@ -25,6 +25,6 @@ import { StaffRolesService } from './staff-roles.service';
     { provide: ADMIN_ACCESS_READER, useExisting: StaffMembersService },
     { provide: CLOCK, useClass: SystemClock },
   ],
-  exports: [ADMIN_ACCESS_READER],
+  exports: [ADMIN_ACCESS_READER, StaffMembersService],
 })
 export class StaffModule {}

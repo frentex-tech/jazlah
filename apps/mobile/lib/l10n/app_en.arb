@@ -890,5 +890,13 @@
   "reviewUsePoints": "Use {count} points · {value} off",
   "@reviewUsePoints": {"placeholders": {"count": {"type": "int"}, "value": {"type": "String"}}},
   "reviewPointsBalance": "You have {count} points",
-  "@reviewPointsBalance": {"placeholders": {"count": {"type": "int"}}}
+  "@reviewPointsBalance": {"placeholders": {"count": {"type": "int"}}},
+  "charityDistributedIn": "Distributed in {area}",
+  "@charityDistributedIn": {"placeholders": {"area": {"type": "String"}}},
+  "charityFamiliesServed": "{count, plural, =1{One family received it} other{{count} families received it}}",
+  "@charityFamiliesServed": {"placeholders": {"count": {"type": "int"}}},
+  "charityMonthTitle": "Your impact this month",
+  "charityMonthSacrifices": "Sacrifices",
+  "charityMonthFamilies": "Families",
+  "charityMonthShares": "Shares"
 }

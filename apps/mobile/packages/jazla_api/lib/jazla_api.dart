@@ -123,6 +123,7 @@ export 'package:jazla_api/src/model/charity_sacrifice_page_response_dto.dart';
 export 'package:jazla_api/src/model/charity_sacrifice_response_dto.dart';
 export 'package:jazla_api/src/model/charity_sacrifice_status.dart';
 export 'package:jazla_api/src/model/charity_settings_response_dto.dart';
+export 'package:jazla_api/src/model/charity_stats_response_dto.dart';
 export 'package:jazla_api/src/model/checkout_day_list_response_dto.dart';
 export 'package:jazla_api/src/model/checkout_day_response_dto.dart';
 export 'package:jazla_api/src/model/client_settings_response_dto.dart';

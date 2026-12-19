@@ -7,7 +7,7 @@ import { BackButton } from '@/components/shell/back-button';
 import { PageHeader } from '@/components/shell/page-header';
 import { PanelLoading } from '@/components/shell/panel-loading';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { DataTable } from '@/components/ui/data-table';
 import { DatePicker } from '@/components/ui/date-picker';
 import { FiltersBar } from '@/components/ui/filters-bar';
@@ -178,7 +178,12 @@ export function OrdersList({ panel, live }: { panel: OrdersPanel; live: boolean 
       <PageHeader
         breadcrumb={t('breadcrumb')}
         title={t('title')}
-        actions={panel === 'admin' && <Button variant="secondary" onClick={() => setExporting(true)}>{t('export')}</Button>}
+        actions={
+          <>
+            <Link href={`/${panel}/orders/board`} className={buttonVariants({ variant: 'secondary' })}>{t('board.open')}</Link>
+            {panel === 'admin' && <Button variant="secondary" onClick={() => setExporting(true)}>{t('export')}</Button>}
+          </>
+        }
       />
       {panel === 'admin' && <ExportDialog open={exporting} onOpenChange={setExporting} status={status} vendorId={vendorId} />}
       <p aria-live="polite" className="sr-only">{announce}</p>

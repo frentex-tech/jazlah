@@ -6,23 +6,33 @@ import { useEffect, useRef, useState } from 'react';
 import { PageHeader } from '@/components/shell/page-header';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { DatePicker } from '@/components/ui/date-picker';
+import { FormField, InputField } from '@/components/ui/form-field';
 import { Spinner } from '@/components/ui/spinner';
 import { StateCard } from '@/components/ui/state-card';
 import { toast } from '@/components/ui/toast';
 import { uploadImage } from '@/features/catalog/client';
 import { useRouter } from '@/i18n/navigation';
+import { fieldErrors } from '@/features/catalog/client';
+import { riyadhToday } from '@/lib/date';
 import { ApiError, panelFetch } from '@/lib/panel-fetch';
 import { cn } from '@/lib/utils';
 import { BatchCard, BatchState, useBatch } from './sacrifice-detail';
-import { PROOF_BYTES, PROOF_MAX, PROOF_TYPES, type Sacrifice } from './types';
+import { AREA, executeDetails, FAMILIES, PROOF_BYTES, PROOF_MAX, PROOF_TYPES, type ExecuteDraft, type Sacrifice } from './types';
 
 type Item = { key: string; name: string; video: boolean; preview: string; mediaId?: string; failed?: boolean };
 const VIDEO = PROOF_TYPES.filter((m) => m.startsWith('video/')).join(',');
+/** ExecuteCharitySacrificeDto's field paths → the form field and its message. */
+const API_FIELDS = {
+  slaughteredAt: ['slaughteredAt', 'notInFuture'], familiesServed: ['familiesServed', 'range'],
+  'distributionArea.ar': ['areaAr', 'length'], 'distributionArea.en': ['areaEn', 'length'], distributionArea: ['areaAr', 'bothOrNone'],
+} as const;
 const PHOTO = PROOF_TYPES.filter((m) => m.startsWith('image/')).join(',');
 
 /**
  * «رفع توثيق الدفعة» (352:35085): the slaughter video and the distribution photos of a full batch, sent to every
- * contributor (FR-CHR-02). Agreed differences (no contract field): no beneficiary families or note to contributors.
+ * contributor (FR-CHR-02), with the optional slaughter day, distribution area and families served. Agreed difference (no
+ * contract field): no note to contributors.
  */
 export function ProofForm({ id }: { id: string }) {
   const t = useTranslations('charity');
@@ -33,6 +43,8 @@ export function ProofForm({ id }: { id: string }) {
   const [error, setError] = useState<string>();
   const [asking, setAsking] = useState(false);
   const [sending, setSending] = useState(false);
+  const [details, setDetails] = useState<ExecuteDraft>({ slaughteredAt: '', areaAr: '', areaEn: '', familiesServed: '' });
+  const [detailErrors, setDetailErrors] = useState<Partial<Record<keyof ExecuteDraft, string>>>({});
   const live = useRef(items);
   live.current = items;
   useEffect(() => () => live.current.forEach((i) => URL.revokeObjectURL(i.preview)), []);
@@ -62,7 +74,14 @@ export function ProofForm({ id }: { id: string }) {
 
   const ready = items.filter((i) => i.mediaId);
   const busy = items.some((i) => !i.mediaId && !i.failed);
+  const detailError = (code: string) => tp(`errors.${code}`, { min: AREA.min, max: AREA.max, fmin: FAMILIES.min, fmax: FAMILIES.max.toLocaleString('en') });
+  const edit = (k: keyof ExecuteDraft, v: string) => {
+    setDetails((d) => ({ ...d, [k]: v }));
+    setDetailErrors((e) => Object.fromEntries(Object.entries(e).filter(([f]) => f !== k && !(k.startsWith('area') && f.startsWith('area')))));
+  };
   function ask() {
+    const checked = executeDetails(details, riyadhToday());
+    if (checked.errors) return setDetailErrors(Object.fromEntries(Object.entries(checked.errors).map(([k, c]) => [k, detailError(c)])));
     if (ready.length === 0) return setError(tp('needOne'));
     if (busy || items.some((i) => i.failed)) return setError(tp('notReady'));
     setError(undefined);
@@ -72,12 +91,19 @@ export function ProofForm({ id }: { id: string }) {
     setAsking(false);
     setSending(true);
     try {
-      const s = await panelFetch<Sacrifice>('admin', `/api/admin/charity/sacrifices/${id}/execute`, { method: 'POST', body: JSON.stringify({ proofMediaIds: ready.map((i) => i.mediaId) }) });
+      const s = await panelFetch<Sacrifice>('admin', `/api/admin/charity/sacrifices/${id}/execute`, { method: 'POST', body: JSON.stringify({ proofMediaIds: ready.map((i) => i.mediaId), ...executeDetails(details, riyadhToday()).value }) });
       toast('success', tp('sent', { number: s.number }));
       router.push(`/admin/charity/${id}`);
     } catch (e) {
       const code = e instanceof ApiError ? e.code : '';
       if (code === 'CHARITY_SACRIFICE_NOT_FULL') void load();
+      // The API's details errors land on their fields, with the message of that field's rule.
+      const fields = Object.keys(fieldErrors(e) ?? {}).flatMap((f) => (f in API_FIELDS ? [API_FIELDS[f as keyof typeof API_FIELDS]] : []));
+      if (fields.length) {
+        setDetailErrors(Object.fromEntries(fields.map(([k, code]) => [k, detailError(code)])));
+        setSending(false);
+        return;
+      }
       setError(tp(code === 'CHARITY_SACRIFICE_NOT_FULL' ? 'notFull' : code === 'VALIDATION_FAILED' ? 'notReady' : 'failed'));
       setSending(false);
     }
@@ -101,6 +127,16 @@ export function ProofForm({ id }: { id: string }) {
               </div>
               <p className="text-caption text-ink-2">{tp('limits', { max: PROOF_MAX })}</p>
               {error && <p role="alert" className="text-body-m text-danger">{error}</p>}
+              <hr className="border-line" />
+              <h3 className="text-label-m text-ink">{tp('details')}</h3>
+              <div className="grid grid-cols-1 gap-s16 md:grid-cols-2">
+                <FormField label={tp('slaughteredAt')} hint={tp('optional')} error={detailErrors.slaughteredAt}>
+                  {({ id: fid, describedBy, invalid }) => <DatePicker id={fid} field aria-describedby={describedBy} invalid={invalid} value={details.slaughteredAt} onChange={(v) => edit('slaughteredAt', v)} />}
+                </FormField>
+                <InputField label={tp('familiesServed')} hint={tp('optional')} inputMode="numeric" dir="ltr" className="rtl:text-end" value={details.familiesServed} error={detailErrors.familiesServed} onChange={(e) => edit('familiesServed', e.target.value)} />
+                <InputField label={tp('areaAr')} hint={tp('areaHint')} maxLength={AREA.max} value={details.areaAr} error={detailErrors.areaAr} onChange={(e) => edit('areaAr', e.target.value)} />
+                <InputField label={tp('areaEn')} hint={tp('areaHint')} maxLength={AREA.max} dir="ltr" value={details.areaEn} error={detailErrors.areaEn} onChange={(e) => edit('areaEn', e.target.value)} />
+              </div>
             </section>
           ) : (
             <StateCard kind="search" className="w-full" title={tp('notFull')} body="" action={<Button variant="secondary" onClick={() => router.push(`/admin/charity/${id}`)}>{t('view')}</Button>} />

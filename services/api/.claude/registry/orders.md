@@ -25,3 +25,4 @@ One line per building block: name, path, purpose; the detail is in that file's d
 - **OrderOperationsModule** — `src/modules/orders/order-operations.module.ts` — appended vendor/platform-admin actions composed through the existing TransitionOrderUseCase; scoped under the order lock.
 - **Order production rules** — `src/modules/orders/domain/slaughter-time-for.ts` — required carcass slaughter time, validated under the root lock on every path to preparing.
 - **REFUND_CHOICES** — `src/modules/orders/domain/refund-choices.constants.ts` — where a cancel or complaint refund is asked to go: `card` or `wallet`.
+- **FindOrderUseCase** — `src/modules/orders/application/find-order.use-case.ts` — any order by id, for admin reads (a complaint's order); NOT_FOUND.

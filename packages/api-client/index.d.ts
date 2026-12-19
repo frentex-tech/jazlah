@@ -693,6 +693,7 @@ export interface paths {
          *     Purposes accepted here (accepted types; size; who can read the file):
          *     - `vendor.document`: application/pdf, image/jpeg, image/png; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API).
          *     - `stories.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).
+         *     - `complaint.photo`: image/jpeg, image/png, image/webp, image/heic; 1 byte to 30 MiB (31457280 bytes); private (read only through a short-lived link from the API).
          */
         post: operations["customerRequestMediaUpload"];
         delete?: never;
@@ -3758,6 +3759,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/public/charity/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sahm Al-Khair this month
+         * @description Customer app, «سهم الخير» banner: the current Riyadh month so far: shares paid, batches executed and the families they served. Refused with FEATURE_DISABLED while the `charity` flag is off.
+         */
+        get: operations["publicGetCharityStats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/public/charity/sacrifices": {
         parameters: {
             query?: never;
@@ -3961,7 +3982,7 @@ export interface paths {
         put?: never;
         /**
          * Complain about an order
-         * @description Customer app, order screen «عندي مشكلة»: within the complaint window after the order was delivered or collected (COMPLAINT_WINDOW_CLOSED after it, or before delivery). NOT_FOUND for an order that is not the customer’s. FEATURE_DISABLED while `features.complaints` is off. Until CAN-API-1 lands: NOT_IMPLEMENTED.
+         * @description Customer app, order screen «عندي مشكلة»: within the complaint window after the order was delivered or collected (COMPLAINT_WINDOW_CLOSED after it, or before delivery). NOT_FOUND for an order that is not the customer’s. FEATURE_DISABLED while `features.complaints` is off.
          */
         post: operations["customerCreateComplaint"];
         delete?: never;
@@ -3979,7 +4000,7 @@ export interface paths {
         };
         /**
          * My complaints
-         * @description Customer app, complaints list, newest first. FEATURE_DISABLED while `features.complaints` is off. Until CAN-API-1 lands: NOT_IMPLEMENTED.
+         * @description Customer app, complaints list, newest first. FEATURE_DISABLED while `features.complaints` is off.
          */
         get: operations["customerListComplaints"];
         put?: never;
@@ -3999,7 +4020,7 @@ export interface paths {
         };
         /**
          * One of my complaints
-         * @description Customer app, complaint detail. NOT_FOUND for another customer’s. FEATURE_DISABLED while `features.complaints` is off. Until CAN-API-1 lands: NOT_IMPLEMENTED.
+         * @description Customer app, complaint detail. NOT_FOUND for another customer’s. FEATURE_DISABLED while `features.complaints` is off.
          */
         get: operations["customerGetComplaint"];
         put?: never;
@@ -4019,7 +4040,7 @@ export interface paths {
         };
         /**
          * The complaints queue
-         * @description Admin dashboard, complaints: newest first, filtered. Until CAN-API-1 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, complaints: newest first, filtered.
          */
         get: operations["adminListComplaints"];
         put?: never;
@@ -4039,7 +4060,7 @@ export interface paths {
         };
         /**
          * A complaint
-         * @description Admin dashboard, complaint detail. Until CAN-API-1 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, complaint detail.
          */
         get: operations["adminGetComplaint"];
         put?: never;
@@ -4049,7 +4070,7 @@ export interface paths {
         head?: never;
         /**
          * Escalate a complaint
-         * @description Admin dashboard, «تصعيد»: sets the priority. Until CAN-API-1 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, «تصعيد»: sets the priority.
          */
         patch: operations["adminUpdateComplaint"];
         trace?: never;
@@ -4065,7 +4086,7 @@ export interface paths {
         put?: never;
         /**
          * Resolve a complaint
-         * @description Admin dashboard: resolves with the reply (the customer is notified) and an optional refund, to the card or the wallet. Audited. COMPLAINT_NOT_OPEN once resolved or rejected; REFUND_EXCEEDS_PAID above what can still be refunded. Until CAN-API-1 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard: resolves with the reply (the customer is notified) and an optional refund, to the card or the wallet. Audited. COMPLAINT_NOT_OPEN once resolved or rejected; REFUND_EXCEEDS_PAID above what can still be refunded.
          */
         post: operations["adminResolveComplaint"];
         delete?: never;
@@ -4085,7 +4106,7 @@ export interface paths {
         put?: never;
         /**
          * Reject a complaint
-         * @description Admin dashboard: rejects with the reply (the customer is notified). Audited. COMPLAINT_NOT_OPEN once resolved or rejected. Until CAN-API-1 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard: rejects with the reply (the customer is notified). Audited. COMPLAINT_NOT_OPEN once resolved or rejected.
          */
         post: operations["adminRejectComplaint"];
         delete?: never;
@@ -4105,7 +4126,7 @@ export interface paths {
         put?: never;
         /**
          * Assign a complaint
-         * @description Admin dashboard: who handles it; null unassigns. NOT_FOUND for an unknown complaint or staff user. Until CAN-API-1 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard: who handles it; null unassigns. NOT_FOUND for an unknown complaint or staff user.
          */
         post: operations["adminAssignComplaint"];
         delete?: never;
@@ -5085,10 +5106,11 @@ export interface components {
              *
              *     - `vendor.document`: application/pdf, image/jpeg, image/png; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API).
              *     - `stories.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).
+             *     - `complaint.photo`: image/jpeg, image/png, image/webp, image/heic; 1 byte to 30 MiB (31457280 bytes); private (read only through a short-lived link from the API).
              * @example vendor.document
              * @enum {string}
              */
-            purpose: "vendor.document" | "stories.media";
+            purpose: "vendor.document" | "stories.media" | "complaint.photo";
         };
         UploadTicketResponseDto: {
             /**
@@ -10192,6 +10214,28 @@ export interface components {
              */
             vetStampMediaId?: string;
         };
+        CharityStatsResponseDto: {
+            /**
+             * @description The month, Riyadh calendar `yyyy-MM`: the current one, so far.
+             * @example 2026-12
+             */
+            month: string;
+            /**
+             * @description Shares paid this month.
+             * @example 91
+             */
+            sharesCount: number;
+            /**
+             * @description Batches executed this month.
+             * @example 12
+             */
+            sacrificesExecuted: number;
+            /**
+             * @description Families the batches executed this month served, as recorded at execution (a batch without the figure adds 0).
+             * @example 140
+             */
+            familiesServed: number;
+        };
         /**
          * @description The animal.
          * @enum {string}
@@ -10856,6 +10900,8 @@ export interface components {
              * @example 2026-12-18T12:00:00.000Z
              */
             resolvedAt: string | null;
+            /** @description Who resolved or rejected it; null while pending. */
+            resolvedBy: components["schemas"]["ComplaintAssigneeResponseDto"] | null;
         };
         AdminComplaintPageResponseDto: {
             /** @description The items on this page. */
@@ -28884,6 +28930,62 @@ export interface operations {
             };
         };
     };
+    publicGetCharityStats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description This month’s figures. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CharityStatsResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     publicListCharitySacrifices: {
         parameters: {
             query?: {
@@ -29977,15 +30079,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
             /** @description Error. code: SERVICE_UNAVAILABLE. */
             503: {
                 headers: {
@@ -30067,15 +30160,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -30169,15 +30253,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
             /** @description Error. code: SERVICE_UNAVAILABLE. */
             503: {
                 headers: {
@@ -30251,6 +30326,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
             /** @description Error. code: RATE_LIMITED. */
             429: {
                 headers: {
@@ -30262,15 +30346,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -30337,7 +30412,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_FOUND. */
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -30357,15 +30432,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -30436,7 +30502,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_FOUND. */
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -30465,15 +30531,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -30544,7 +30601,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_FOUND. */
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -30582,15 +30639,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -30661,7 +30709,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_FOUND. */
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -30690,15 +30738,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -30769,7 +30808,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_FOUND. */
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -30798,15 +30837,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };

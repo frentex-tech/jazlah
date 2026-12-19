@@ -27,8 +27,10 @@ export class PrismaCharityReports implements CharityReports {
         }),
       ),
       this.query(() =>
-        this.db.client.charitySacrifice.count({
+        this.db.client.charitySacrifice.aggregate({
           where: { status: 'executed', executedAt: { gte: from, lt: to } },
+          _count: { _all: true },
+          _sum: { familiesServed: true },
         }),
       ),
       this.query(() =>
@@ -43,7 +45,8 @@ export class PrismaCharityReports implements CharityReports {
       sharesSold: totals._sum.shares ?? 0,
       amount: Money.of(Number(totals._sum.amountHalalas ?? 0n)),
       contributorsCount: contributors.length,
-      sacrificesExecuted: executed,
+      sacrificesExecuted: executed._count._all,
+      familiesServed: executed._sum.familiesServed ?? 0,
       sacrificesFull: full,
       sacrificesOpen: open,
     };
