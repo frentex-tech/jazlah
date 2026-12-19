@@ -6,3 +6,4 @@
 
 - **EnsureOrderShipmentUseCase** — `src/modules/delivery/application/ensure-order-shipment.use-case.ts` — exported composition boundary for #108: call only under the order lock and transaction, with the actual saved order. Dispatch is deferred until commit.
 - **ReadOrderCourierUseCase** — `src/modules/delivery/application/read-order-courier.use-case.ts` — the orders' `ORDER_COURIER_READER`: the courier on the order's active shipment.
+- **ReadCodTotalsUseCase** — `src/modules/delivery/application/read-cod-totals.use-case.ts` — cash collected by couriers in Riyadh days and the part in settled COD settlements (`ShipmentRepository.codTotals`), for finance's COD report; type `CodTotals` in `domain/`.

@@ -9,6 +9,7 @@ import { FakeSmsProvider } from '@integrations/sms/testing';
 import { STORAGE_PORT } from '@integrations/storage';
 import { FakeStorageProvider } from '@integrations/storage/testing';
 import { ProcessFinanceFeedUseCase } from '@modules/finance/application/process-finance-feed.use-case';
+import { SchedulePayoutsUseCase } from '@modules/finance/application/schedule-payouts.use-case';
 import { RefundOrderUseCase } from '@modules/refunds';
 import { createHttpApp } from './support/create-http-app';
 import { VendorJourney, type TestUser } from './support/vendor-journey';
@@ -27,8 +28,9 @@ type EntryBody = {
  * Finance end to end (FIN-API-1): an order collected through the real transition route
  * reaches the store's ledger through the outbox with Jazlah's commission; a wallet
  * refund through the refunds module takes its share back; both once however often the
- * feed runs. Then the admin and vendor routes, the `finance` flag and permission, and
- * the audited settings. The flag sits on the shared settings row and the settings row
+ * feed runs. Then the admin and vendor routes; a weekly payout scheduled on the payout
+ * day, marked paid and written to the ledger, which settles the entries it covers (FIN-API-2);
+ * the reports; the `finance` flag and permission, and the audited settings. The flag sits on the shared settings row and the settings row
  * is this suite's alone, so it runs in the serial phase and puts both back.
  */
 describe('Finance (e2e)', () => {
@@ -74,6 +76,7 @@ describe('Finance (e2e)', () => {
   afterAll(async () => {
     if (app === undefined) return;
     // The ledger is insert-only in the application; a test removes its own rows.
+    await prisma.vendorPayout.deleteMany({ where: { vendorId } });
     await prisma.vendorLedgerEntry.deleteMany({
       where: { account: { vendorId } },
     });
@@ -325,6 +328,151 @@ describe('Finance (e2e)', () => {
       .expect(401);
   });
 
+  it('schedules a payout on the payout day; marking it paid settles the entries', async () => {
+    // Today in Riyadh is the payout day, so the hourly run schedules this store's balance.
+    const today = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Riyadh',
+      weekday: 'long',
+    })
+      .format(new Date())
+      .toLowerCase() as 'sunday';
+    await prisma.financeSettings.upsert({
+      where: { singleton: true },
+      create: { defaultCommissionBasisPoints: 1200, payoutDay: today },
+      update: { payoutDay: today },
+    });
+    await app.get(SchedulePayoutsUseCase).execute();
+    await app.get(SchedulePayoutsUseCase).execute();
+
+    const listed = await http()
+      .get('/v1/admin/payouts')
+      .query({ vendorId, status: 'scheduled' })
+      .set('Authorization', as(admin))
+      .expect(200);
+    const items = (listed.body as { items: { id: string }[] }).items;
+    expect(items).toEqual([
+      expect.objectContaining({
+        vendorId,
+        amountHalalas: 47_250,
+        status: 'scheduled',
+        transferRef: null,
+        paidBy: null,
+      }),
+    ]);
+    const payoutId = items[0].id;
+
+    await http()
+      .post(`/v1/admin/payouts/${payoutId}/mark-paid`)
+      .set('Authorization', as(admin))
+      .send({
+        transferRef: 'TRX-FIN-1',
+        paidAt: new Date(Date.now() + 86_400_000).toISOString(),
+      })
+      .expect(400);
+    const paid = await http()
+      .post(`/v1/admin/payouts/${payoutId}/mark-paid`)
+      .set('Authorization', as(admin))
+      .send({ transferRef: 'TRX-FIN-1', paidAt: new Date().toISOString() })
+      .expect(200);
+    expect(paid.body).toMatchObject({
+      id: payoutId,
+      status: 'paid',
+      transferRef: 'TRX-FIN-1',
+      paidBy: { id: admin.userId },
+    });
+    const again = await http()
+      .post(`/v1/admin/payouts/${payoutId}/mark-paid`)
+      .set('Authorization', as(admin))
+      .send({ transferRef: 'TRX-FIN-2', paidAt: new Date().toISOString() })
+      .expect(409);
+    expect(again.body).toMatchObject({
+      code: 'PAYOUT_NOT_PAYABLE',
+      details: { status: 'paid' },
+    });
+    await http()
+      .post(`/v1/admin/payouts/${randomUUID()}/mark-paid`)
+      .set('Authorization', as(admin))
+      .send({ transferRef: 'TRX-FIN-3', paidAt: new Date().toISOString() })
+      .expect(404);
+
+    const [payout, ...rest] = await entries();
+    expect(payout).toMatchObject({
+      kind: 'payout',
+      netHalalas: -47_250,
+      balanceAfterHalalas: 0,
+      settled: true,
+    });
+    expect(rest.map((entry) => entry.settled)).toEqual([true, true]);
+
+    const mine = await http()
+      .get('/v1/vendor/payouts')
+      .set('Authorization', as(owner))
+      .expect(200);
+    expect((mine.body as { items: unknown[] }).items).toEqual([
+      expect.objectContaining({ id: payoutId, status: 'paid' }),
+    ]);
+    expect(
+      await prisma.auditLog.count({
+        where: { action: 'finance.payout.paid', actorId: admin.userId },
+      }),
+    ).toBe(1);
+  });
+
+  it('answers the sales, VAT and cash on delivery reports', async () => {
+    const day = (offset: number) =>
+      new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+    const range = { from: day(-1), to: day(1) };
+    const byVendor = await http()
+      .get('/v1/admin/reports/sales')
+      .query({ ...range, groupBy: 'vendor' })
+      .set('Authorization', as(admin))
+      .expect(200);
+    expect((byVendor.body as { rows: { key: string }[] }).rows).toContainEqual(
+      expect.objectContaining({
+        key: vendorId,
+        orders: 1,
+        salesHalalas: 54_000,
+        commissionHalalas: 6_750,
+      }),
+    );
+    const byDay = await http()
+      .get('/v1/admin/reports/sales')
+      .query({ ...range, groupBy: 'day' })
+      .set('Authorization', as(admin))
+      .expect(200);
+    expect((byDay.body as { rows: unknown[] }).rows).toHaveLength(3);
+
+    const vat = await http()
+      .get('/v1/admin/reports/vat')
+      .query(range)
+      .set('Authorization', as(admin))
+      .expect(200);
+    expect((vat.body as { rows: unknown[] }).rows).toHaveLength(3);
+    expect(vat.body).toMatchObject({ orders: expect.any(Number) as number });
+    expect(
+      (vat.body as { vatHalalas: number }).vatHalalas,
+    ).toBeGreaterThanOrEqual(9_600);
+
+    const cod = await http()
+      .get('/v1/admin/reports/cod')
+      .query(range)
+      .set('Authorization', as(admin))
+      .expect(200);
+    const totals = cod.body as {
+      collectedHalalas: number;
+      settledHalalas: number;
+      pendingHalalas: number;
+    };
+    expect(totals.pendingHalalas).toBe(
+      totals.collectedHalalas - totals.settledHalalas,
+    );
+    await http()
+      .get('/v1/admin/reports/sales')
+      .query(range)
+      .set('Authorization', as(admin))
+      .expect(400);
+  });
+
   it('refuses the routes while the flag is off, but not the settings', async () => {
     await setFlag(false);
     try {
@@ -340,6 +488,10 @@ describe('Finance (e2e)', () => {
         .expect(404);
       await http()
         .get('/v1/admin/finance/balances')
+        .set('Authorization', as(admin))
+        .expect(404);
+      await http()
+        .get('/v1/admin/payouts')
         .set('Authorization', as(admin))
         .expect(404);
       await http()

@@ -19,6 +19,14 @@ enum FinanceWeekday {
   @@map("finance_weekday")
 }
 
+enum VendorPayoutStatus {
+  scheduled
+  paid
+  on_hold
+
+  @@map("vendor_payout_status")
+}
+
 /// The finance settings (FIN-API-1): one row, the defaults while it is absent. Admins edit them.
 model FinanceSettings {
   id                           String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
@@ -87,4 +95,39 @@ model VendorLedgerEntry {
   @@index([createdById], map: "vendor_ledger_entries_created_by_id_idx")
   @@index([kind, createdAt], map: "vendor_ledger_entries_kind_created_at_idx")
   @@map("vendor_ledger_entries")
+}
+
+/// A store's weekly payout (FIN-API-2): its positive balance not yet in another unpaid
+/// payout, made on the payout day, transferred by bank and recorded paid by an admin,
+/// which writes its `payout` ledger entry. Once per store and payout day.
+model VendorPayout {
+  id            String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Its number, shown as `P-0001`.
+  number        Int                @default(autoincrement())
+  vendorId      String             @map("vendor_id") @db.Uuid
+  amountHalalas BigInt             @map("amount_halalas")
+  status        VendorPayoutStatus
+  /// The Riyadh week it settles: the seven days before the payout day.
+  periodStart   DateTime           @map("period_start") @db.Date
+  periodEnd     DateTime           @map("period_end") @db.Date
+  /// The Riyadh payout day it was made on.
+  scheduledFor  DateTime           @map("scheduled_for") @db.Date
+  /// Null until paid: the bank's transfer reference.
+  transferRef   String?            @map("transfer_ref")
+  /// Null until paid: when the transfer was made.
+  paidAt        DateTime?          @map("paid_at") @db.Timestamptz(3)
+  /// Null until paid: the admin who recorded it.
+  paidById      String?            @map("paid_by_id") @db.Uuid
+  createdAt     DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  vendor        Vendor             @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  paidBy        User?              @relation("VendorPayoutPaidBy", fields: [paidById], references: [id], onDelete: Restrict)
+
+  @@unique([vendorId, scheduledFor], map: "vendor_payouts_vendor_id_scheduled_for_key")
+  @@unique([number], map: "vendor_payouts_number_key")
+  @@index([createdAt, id], map: "vendor_payouts_created_at_id_idx")
+  @@index([vendorId, createdAt, id], map: "vendor_payouts_vendor_id_created_at_id_idx")
+  @@index([status, createdAt, id], map: "vendor_payouts_status_created_at_id_idx")
+  @@index([paidById], map: "vendor_payouts_paid_by_id_idx")
+  @@map("vendor_payouts")
 }

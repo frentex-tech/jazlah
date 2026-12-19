@@ -131,6 +131,7 @@ lib/src/model/client_settings_response_dto.dart
 lib/src/model/closed_day_dto.dart
 lib/src/model/cod_outstanding_item_response_dto.dart
 lib/src/model/cod_outstanding_response_dto.dart
+lib/src/model/cod_report_response_dto.dart
 lib/src/model/cod_settings_dto.dart
 lib/src/model/cod_settlement_response_dto.dart
 lib/src/model/commission_dto.dart
@@ -208,6 +209,7 @@ lib/src/model/loyalty_summary_response_dto.dart
 lib/src/model/loyalty_tier.dart
 lib/src/model/loyalty_tier_response_dto.dart
 lib/src/model/loyalty_tiers_response_dto.dart
+lib/src/model/mark_payout_paid_dto.dart
 lib/src/model/marketing_consent_response_dto.dart
 lib/src/model/media_file_response_dto.dart
 lib/src/model/merge_cart_dto.dart
@@ -251,6 +253,9 @@ lib/src/model/payment_response_dto.dart
 lib/src/model/payment_status.dart
 lib/src/model/payment_webhook_ack_response_dto.dart
 lib/src/model/payout_account_response_dto.dart
+lib/src/model/payout_actor_response_dto.dart
+lib/src/model/payout_page_response_dto.dart
+lib/src/model/payout_response_dto.dart
 lib/src/model/pickup_point_response_dto.dart
 lib/src/model/place_order_dto.dart
 lib/src/model/points_bonus_action_response_dto.dart
@@ -304,6 +309,8 @@ lib/src/model/review_queue_page_response_dto.dart
 lib/src/model/reviewed_submission_dto.dart
 lib/src/model/role_page_response_dto.dart
 lib/src/model/role_response_dto.dart
+lib/src/model/sales_report_response_dto.dart
+lib/src/model/sales_report_row_response_dto.dart
 lib/src/model/send_campaign_dto.dart
 lib/src/model/set_cart_fulfilment_dto.dart
 lib/src/model/set_marketing_consent_dto.dart
@@ -351,6 +358,8 @@ lib/src/model/update_staff_dto.dart
 lib/src/model/update_vendor_profile_as_admin_dto.dart
 lib/src/model/update_vendor_profile_dto.dart
 lib/src/model/upload_ticket_response_dto.dart
+lib/src/model/vat_report_response_dto.dart
+lib/src/model/vat_report_row_response_dto.dart
 lib/src/model/vendor_application_detail_response_dto.dart
 lib/src/model/vendor_application_document_dto.dart
 lib/src/model/vendor_application_document_link_response_dto.dart

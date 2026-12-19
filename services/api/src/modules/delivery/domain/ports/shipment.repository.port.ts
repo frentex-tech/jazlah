@@ -4,6 +4,7 @@ import type { Shipment } from '../shipment.type';
 import type { ShipmentStatus } from '../shipment-status.type';
 import type { NewShipment } from '../new-shipment.type';
 import type { CodOutstanding } from '../cod-outstanding.type';
+import type { CodTotals } from '../cod-totals.type';
 import type { CodSettlement } from '../cod-settlement.type';
 import type { NewCodSettlement } from '../new-cod-settlement.type';
 
@@ -27,6 +28,8 @@ export interface ShipmentRepository {
   claimDispatch(id: string): Promise<boolean>;
   recordDispatch(id: string, externalId: string | null): Promise<void>;
   outstanding(): Promise<CodOutstanding>;
+  /** Cash collected in [from, to) and the part settled (finance's COD report). */
+  codTotals(from: Date, to: Date): Promise<CodTotals>;
   createSettlement(input: NewCodSettlement): Promise<CodSettlement>;
   settle(id: string): Promise<CodSettlement>;
 }

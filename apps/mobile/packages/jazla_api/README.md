@@ -124,10 +124,15 @@ Class | Method | HTTP request | Description
 [*AdminDeliveryApi*](doc/AdminDeliveryApi.md) | [**adminListShipments**](doc/AdminDeliveryApi.md#adminlistshipments) | **GET** /v1/admin/shipments | List shipments
 [*AdminDeliveryApi*](doc/AdminDeliveryApi.md) | [**adminRescheduleDelivery**](doc/AdminDeliveryApi.md#adminrescheduledelivery) | **POST** /v1/admin/orders/{id}/reschedule | Reschedule an open delivery
 [*AdminDeliveryApi*](doc/AdminDeliveryApi.md) | [**adminSettleCodSettlement**](doc/AdminDeliveryApi.md#adminsettlecodsettlement) | **POST** /v1/admin/cod/settlements/{id}/settle | Confirm received courier cash
+[*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminGetCodReport**](doc/AdminFinanceApi.md#admingetcodreport) | **GET** /v1/admin/reports/cod | Cash on delivery report
 [*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminGetFinanceSettings**](doc/AdminFinanceApi.md#admingetfinancesettings) | **GET** /v1/admin/finance/settings | Finance settings
 [*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminGetFinanceSummary**](doc/AdminFinanceApi.md#admingetfinancesummary) | **GET** /v1/admin/finance/summary | Finance totals of a range of days
+[*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminGetSalesReport**](doc/AdminFinanceApi.md#admingetsalesreport) | **GET** /v1/admin/reports/sales | Sales report
+[*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminGetVatReport**](doc/AdminFinanceApi.md#admingetvatreport) | **GET** /v1/admin/reports/vat | Output VAT summary
+[*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminListPayouts**](doc/AdminFinanceApi.md#adminlistpayouts) | **GET** /v1/admin/payouts | Weekly payouts
 [*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminListVendorBalances**](doc/AdminFinanceApi.md#adminlistvendorbalances) | **GET** /v1/admin/finance/balances | Every store’s balance
 [*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminListVendorLedgerEntries**](doc/AdminFinanceApi.md#adminlistvendorledgerentries) | **GET** /v1/admin/finance/vendors/{id}/entries | A store’s ledger
+[*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminMarkPayoutPaid**](doc/AdminFinanceApi.md#adminmarkpayoutpaid) | **POST** /v1/admin/payouts/{id}/mark-paid | Record a payout’s bank transfer
 [*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminUpdateFinanceSettings**](doc/AdminFinanceApi.md#adminupdatefinancesettings) | **PUT** /v1/admin/finance/settings | Change the finance settings
 [*AdminLoyaltyApi*](doc/AdminLoyaltyApi.md) | [**adminAdjustCustomerPoints**](doc/AdminLoyaltyApi.md#adminadjustcustomerpoints) | **POST** /v1/admin/customers/{id}/points/adjustments | Credit or debit a customer’s points
 [*AdminLoyaltyApi*](doc/AdminLoyaltyApi.md) | [**adminGetCustomerPoints**](doc/AdminLoyaltyApi.md#admingetcustomerpoints) | **GET** /v1/admin/customers/{id}/points | A customer’s points
@@ -279,6 +284,7 @@ Class | Method | HTTP request | Description
 [*VendorEarningsApi*](doc/VendorEarningsApi.md) | [**vendorExportEarningsEntries**](doc/VendorEarningsApi.md#vendorexportearningsentries) | **GET** /v1/vendor/earnings/export | Export the store’s ledger entries as CSV
 [*VendorEarningsApi*](doc/VendorEarningsApi.md) | [**vendorGetEarnings**](doc/VendorEarningsApi.md#vendorgetearnings) | **GET** /v1/vendor/earnings | The store’s earnings
 [*VendorEarningsApi*](doc/VendorEarningsApi.md) | [**vendorListEarningsEntries**](doc/VendorEarningsApi.md#vendorlistearningsentries) | **GET** /v1/vendor/earnings/entries | The store’s ledger entries
+[*VendorEarningsApi*](doc/VendorEarningsApi.md) | [**vendorListPayouts**](doc/VendorEarningsApi.md#vendorlistpayouts) | **GET** /v1/vendor/payouts | The store’s payouts
 [*VendorMediaApi*](doc/VendorMediaApi.md) | [**vendorConfirmMediaUpload**](doc/VendorMediaApi.md#vendorconfirmmediaupload) | **POST** /v1/vendor/media/{id}/confirm | Confirm an uploaded file
 [*VendorMediaApi*](doc/VendorMediaApi.md) | [**vendorRequestMediaUpload**](doc/VendorMediaApi.md#vendorrequestmediaupload) | **POST** /v1/vendor/media/uploads | Get a ticket to upload one file
 [*VendorOrdersApi*](doc/VendorOrdersApi.md) | [**vendorAcceptOrder**](doc/VendorOrdersApi.md#vendoracceptorder) | **POST** /v1/vendor/orders/{id}/accept | Accept a COD order
@@ -371,6 +377,7 @@ Class | Method | HTTP request | Description
  - [ClosedDayDto](doc/ClosedDayDto.md)
  - [CodOutstandingItemResponseDto](doc/CodOutstandingItemResponseDto.md)
  - [CodOutstandingResponseDto](doc/CodOutstandingResponseDto.md)
+ - [CodReportResponseDto](doc/CodReportResponseDto.md)
  - [CodSettingsDto](doc/CodSettingsDto.md)
  - [CodSettlementResponseDto](doc/CodSettlementResponseDto.md)
  - [CommissionDto](doc/CommissionDto.md)
@@ -448,6 +455,7 @@ Class | Method | HTTP request | Description
  - [LoyaltyTier](doc/LoyaltyTier.md)
  - [LoyaltyTierResponseDto](doc/LoyaltyTierResponseDto.md)
  - [LoyaltyTiersResponseDto](doc/LoyaltyTiersResponseDto.md)
+ - [MarkPayoutPaidDto](doc/MarkPayoutPaidDto.md)
  - [MarketingConsentResponseDto](doc/MarketingConsentResponseDto.md)
  - [MediaFileResponseDto](doc/MediaFileResponseDto.md)
  - [MergeCartDto](doc/MergeCartDto.md)
@@ -491,6 +499,9 @@ Class | Method | HTTP request | Description
  - [PaymentStatus](doc/PaymentStatus.md)
  - [PaymentWebhookAckResponseDto](doc/PaymentWebhookAckResponseDto.md)
  - [PayoutAccountResponseDto](doc/PayoutAccountResponseDto.md)
+ - [PayoutActorResponseDto](doc/PayoutActorResponseDto.md)
+ - [PayoutPageResponseDto](doc/PayoutPageResponseDto.md)
+ - [PayoutResponseDto](doc/PayoutResponseDto.md)
  - [PickupPointResponseDto](doc/PickupPointResponseDto.md)
  - [PlaceOrderDto](doc/PlaceOrderDto.md)
  - [PointsBonusActionResponseDto](doc/PointsBonusActionResponseDto.md)
@@ -544,6 +555,8 @@ Class | Method | HTTP request | Description
  - [ReviewedSubmissionDto](doc/ReviewedSubmissionDto.md)
  - [RolePageResponseDto](doc/RolePageResponseDto.md)
  - [RoleResponseDto](doc/RoleResponseDto.md)
+ - [SalesReportResponseDto](doc/SalesReportResponseDto.md)
+ - [SalesReportRowResponseDto](doc/SalesReportRowResponseDto.md)
  - [SendCampaignDto](doc/SendCampaignDto.md)
  - [SetCartFulfilmentDto](doc/SetCartFulfilmentDto.md)
  - [SetMarketingConsentDto](doc/SetMarketingConsentDto.md)
@@ -591,6 +604,8 @@ Class | Method | HTTP request | Description
  - [UpdateVendorProfileAsAdminDto](doc/UpdateVendorProfileAsAdminDto.md)
  - [UpdateVendorProfileDto](doc/UpdateVendorProfileDto.md)
  - [UploadTicketResponseDto](doc/UploadTicketResponseDto.md)
+ - [VatReportResponseDto](doc/VatReportResponseDto.md)
+ - [VatReportRowResponseDto](doc/VatReportRowResponseDto.md)
  - [VendorApplicationDetailResponseDto](doc/VendorApplicationDetailResponseDto.md)
  - [VendorApplicationDocumentDto](doc/VendorApplicationDocumentDto.md)
  - [VendorApplicationDocumentLinkResponseDto](doc/VendorApplicationDocumentLinkResponseDto.md)
