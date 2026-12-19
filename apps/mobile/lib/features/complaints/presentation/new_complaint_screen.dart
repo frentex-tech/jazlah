@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
+import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/cart/presentation/cart_screen.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
@@ -97,8 +98,12 @@ class _NewComplaintScreenState extends ConsumerState<NewComplaintScreen> {
           );
       ref.invalidate(complaintsProvider);
       if (mounted) context.pushReplacement(Routes.complaint(c.id));
-    } on Object {
-      if (mounted) {
+    } on Object catch (e) {
+      if (!mounted) return;
+      // The window closed meanwhile: the order re-reads without canComplain and the screen says it is not allowed.
+      if (ApiError.from(e).code == 'COMPLAINT_WINDOW_CLOSED') {
+        ref.invalidate(orderDetailProvider(widget.orderId));
+      } else {
         showJToast(context, message: AppLocalizations.of(context).complaintSendFailed, kind: JToastKind.error);
       }
     } finally {

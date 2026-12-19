@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/checkout/domain/order.dart';
@@ -116,6 +117,25 @@ void main() {
     expect(find.textContaining('تعذّر إضافة الصورة'), findsOneWidget);
   });
 
+  testWidgets('COMPLAINT_WINDOW_CLOSED meanwhile: the order re-reads and says it is not allowed', (t) async {
+    final orders = await pumpOrderScreen(
+      t,
+      const NewComplaintScreen(orderId: 'o-1'),
+      status: OrderStatus.delivered,
+      flags: _on,
+      overrides: [complaintsRepositoryProvider.overrideWithValue(_Closed())],
+    );
+    await t.tap(find.text('جودة المنتج'));
+    await t.enterText(find.byType(EditableText), 'اللحم غير طازج');
+    await t.pump();
+    // The server closed the window: the order no longer takes a complaint.
+    orders.orders[0] = orders.orders[0].copyWith(status: OrderStatus.cancelled);
+    await t.tap(find.text('إرسال الشكوى'));
+    await t.pumpAndSettle();
+    expect(find.text('لا يمكن تقديم شكوى على هذا الطلب'), findsOneWidget);
+    expect(find.text('إرسال الشكوى'), findsNothing);
+  });
+
   testWidgets('an order that cannot take a complaint shows the not-allowed state', (t) async {
     await pumpOrderScreen(
       t,
@@ -177,4 +197,17 @@ void main() {
     await expectLater(send('  ', 0), throwsA(anything));
     expect((await send('x', maxComplaintPhotos)).photos, hasLength(maxComplaintPhotos));
   });
+}
+
+class _Closed extends MockComplaintsRepository {
+  _Closed() : super(delay: Duration.zero);
+
+  @override
+  Future<Complaint> create({
+    required String orderId,
+    required ComplaintType type,
+    required String description,
+    required List<String> photos,
+    String? idempotencyKey,
+  }) async => throw const ApiError(code: 'COMPLAINT_WINDOW_CLOSED');
 }
