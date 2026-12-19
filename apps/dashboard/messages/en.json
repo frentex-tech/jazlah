@@ -299,7 +299,8 @@
       "created": "Jazlah’s story is published",
       "failed": "Couldn’t publish the story. Try again.",
       "disabled": "Store stories are turned off in settings."
-    }
+    },
+    "minutes": "{count, plural, one {# minute} other {# minutes}}"
   },
   "table": {
     "filters": "Filters",
