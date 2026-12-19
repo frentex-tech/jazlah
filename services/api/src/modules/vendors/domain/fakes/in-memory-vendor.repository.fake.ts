@@ -146,6 +146,15 @@ export class InMemoryVendorRepository implements VendorRepository {
     );
   }
 
+  suspendedIds(): Promise<string[]> {
+    return Promise.resolve(
+      this.rows
+        .map(({ vendor }) => vendor)
+        .filter((vendor) => vendor.status === 'suspended')
+        .map((vendor) => vendor.id),
+    );
+  }
+
   isSuspended(id: string): Promise<boolean> {
     const vendor = this.get(id);
     return Promise.resolve(

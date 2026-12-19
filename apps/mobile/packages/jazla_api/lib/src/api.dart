@@ -18,6 +18,7 @@ import 'package:jazla_api/src/api/admin_coverage_zones_api.dart';
 import 'package:jazla_api/src/api/admin_customers_api.dart';
 import 'package:jazla_api/src/api/admin_dashboard_api.dart';
 import 'package:jazla_api/src/api/admin_delivery_api.dart';
+import 'package:jazla_api/src/api/admin_finance_api.dart';
 import 'package:jazla_api/src/api/admin_loyalty_api.dart';
 import 'package:jazla_api/src/api/admin_media_api.dart';
 import 'package:jazla_api/src/api/admin_operations_settings_api.dart';
@@ -58,6 +59,7 @@ import 'package:jazla_api/src/api/vendor_account_api.dart';
 import 'package:jazla_api/src/api/vendor_catalog_lists_api.dart';
 import 'package:jazla_api/src/api/vendor_dashboard_api.dart';
 import 'package:jazla_api/src/api/vendor_delivery_api.dart';
+import 'package:jazla_api/src/api/vendor_earnings_api.dart';
 import 'package:jazla_api/src/api/vendor_media_api.dart';
 import 'package:jazla_api/src/api/vendor_orders_api.dart';
 import 'package:jazla_api/src/api/vendor_products_api.dart';
@@ -179,6 +181,12 @@ class JazlaApi {
   /// by doing that all interceptors will not be executed
   AdminDeliveryApi getAdminDeliveryApi() {
     return AdminDeliveryApi(dio);
+  }
+
+  /// Get AdminFinanceApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  AdminFinanceApi getAdminFinanceApi() {
+    return AdminFinanceApi(dio);
   }
 
   /// Get AdminLoyaltyApi instance, base route and serializer can be overridden by a given but be careful,
@@ -419,6 +427,12 @@ class JazlaApi {
   /// by doing that all interceptors will not be executed
   VendorDeliveryApi getVendorDeliveryApi() {
     return VendorDeliveryApi(dio);
+  }
+
+  /// Get VendorEarningsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  VendorEarningsApi getVendorEarningsApi() {
+    return VendorEarningsApi(dio);
   }
 
   /// Get VendorMediaApi instance, base route and serializer can be overridden by a given but be careful,

@@ -144,6 +144,7 @@ export function refundsTestKit(
     refunds,
     wallet,
     audit,
+    outboxWriter,
   );
   const refundByChoice = new RefundOrderByChoiceUseCase(
     transactions,

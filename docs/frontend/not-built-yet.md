@@ -53,7 +53,7 @@ The Sprint 3 contract (cart, checkout, payments, orders, settings, coupons, wall
 | **Payments** | Card payment (Geidea), Apple Pay, cash on delivery, BNPL (instalments) | not built |
 | **Delivery and scheduling** | Slots and capacity, Eid days, driver tracking (coverage zones are built) | not built |
 | **Refunds and wallet** | Refunds, partial refunds, weight adjustments, wallet balance | not built |
-| **Finance** | Vendor statements, payouts, commission reports | not built |
+| **Finance** | Vendor statements, payouts, commission reports | Built behind the `finance` flag (FIN-API-1, #116): the vendor ledger and commission, `GET /v1/admin/finance/summary`, `GET /v1/admin/finance/balances`, `GET /v1/admin/finance/vendors/{id}/entries`, `GET /v1/vendor/earnings`, `GET /v1/vendor/earnings/entries`, `GET /v1/vendor/earnings/export` (CSV, at most 31 days), and `GET`/`PUT /v1/admin/finance/settings` (readable while the flag is off). Not built: payouts and the sales, VAT and COD reports, and the admin's payouts and reports CSV exports (FIN-API-2, #117; until then `settled` is always false). Kitchens have no ledger yet (Part 3): finance records sales of stores only. |
 | **Invoices** | VAT invoices (ZATCA e-invoicing) | not built |
 | **Notifications** | Push notifications, notification list, notification settings; SMS other than the sign-in code | not built |
 | **Kitchen dashboard** | Everything except sign-in, `GET /v1/kitchen/me` and sign-out | not built |
@@ -124,6 +124,8 @@ What a built dashboard screen needs and the API does not give yet. Until it land
 | Story tab counts, the weekly stats (average review time, points given, published this week), a «reported» state, and points on publishing | Stories review header, tabs and «نشر +50 نقطة» (352-34228) | Tabs without counts, no stats row, no «مُبلَّغ عنها» tab; «نشر» without points | none open yet (loyalty brings points) |
 | Story export and story settings | Stories review «تصدير» and «إعدادات القصص» (352-34228) | Not shown | none open yet |
 | Open complaints and vendor payouts awaiting approval (`attention.openComplaints`, `attention.payoutsAwaitingApproval` are always null) | Admin home «تحتاج انتباهك» (135:46622) | Those rows are left out; only late shipments show | complaints and payouts are not built yet |
+| A CSV export of the COD report | Finance reports «تصدير» on the COD card | Not offered; the report is 4 totals, shown on screen | none open yet (left out of #584) |
+| XLSX exports | Finance and orders «تصدير» | CSV only (UTF-8 with a BOM, opens in Excel) | none open yet (left out of #584) |
 
 The code length in the code request answer is asked for in the mobile section below; the dashboard needs it too (a dashboard setting today).
 
