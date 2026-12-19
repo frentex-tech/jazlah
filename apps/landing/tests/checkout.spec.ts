@@ -292,3 +292,142 @@ test("timeout, manual refresh and ownership", async ({ page }) => {
     page.getByText(checkoutCopy.en.result.notFound.title),
   ).toBeVisible();
 });
+
+for (const lang of ["ar", "en"] as const)
+  for (const width of [375, 768, 1024, 1440]) {
+    test("checkout " + lang + " " + width, async ({ page }, info) => {
+      test.setTimeout(180000);
+      await page.setViewportSize({ width, height: 900 });
+      await login(page, lang);
+      const t = checkoutCopy[lang];
+      const base = "/" + lang;
+      const submit = page.getByRole("button", {
+        name: t.action.place,
+        exact: true,
+      });
+      const cod = radio(page, "cod");
+      async function shot(state: string, heading?: string) {
+        await page.evaluate(async () => {
+          await document.fonts.ready;
+          window.scrollTo(0, 0);
+        });
+        if (heading)
+          await page
+            .getByRole("heading", { name: heading, exact: true })
+            .first()
+            .evaluate((el) =>
+              window.scrollBy(0, el.getBoundingClientRect().top - 100),
+            );
+        await page.evaluate(async () => {
+          await Promise.all(
+            Array.from(document.images)
+              .filter(
+                (i) =>
+                  i.loading !== "lazy" ||
+                  i.getBoundingClientRect().top < innerHeight,
+              )
+              .map((i) => i.decode().catch(() => {})),
+          );
+        });
+        const file = ["phase6", lang, width, state].join("-") + ".png";
+        const png = await page.screenshot({
+          path: "screens/" + file,
+          animations: "disabled",
+          fullPage: state === "placed",
+        });
+        if (existsSync(info.snapshotPath(file)))
+          expect.soft(png).toMatchSnapshot([file], { maxDiffPixels: 0 });
+        else
+          info.annotations.push({
+            type: "baseline review required",
+            description: file,
+          });
+        expect
+          .soft(
+            await page.evaluate(() => document.documentElement.scrollWidth),
+            state,
+          )
+          .toBeLessThanOrEqual(width);
+        const { violations } = await new AxeBuilder({ page }).analyze();
+        expect
+          .soft(
+            violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+            state,
+          )
+          .toEqual([]);
+      }
+      async function checkout() {
+        await page.goto(base + "/checkout/");
+        await expect(cod).toBeVisible();
+        await expect(
+          page.getByText(t.day.reasons.FULL, { exact: true }),
+        ).toBeVisible();
+        await expect(radio(page, "2027-01-11")).toBeDisabled();
+      }
+      f.addresses = "none";
+      await checkout();
+      await expect(page.getByText(t.fulfilment.emptyTitle)).toBeVisible();
+      await expect(submit).toBeDisabled();
+      await shot("empty");
+      f.addresses = "outside";
+      await checkout();
+      await expect(radio(page, id)).toBeDisabled();
+      await shot("outside", t.fulfilment.title);
+      f.addresses = "covered";
+      f.paused = true;
+      await checkout();
+      await expect(page.getByText(t.paused.title)).toBeVisible();
+      await expect(submit).toBeDisabled();
+      await shot("paused");
+      f.paused = false;
+      f.blocked = true;
+      await checkout();
+      await expect(cod).toBeDisabled();
+      await expect(
+        page.getByText(t.payment.codMax(sar(50000, lang))),
+      ).toBeVisible();
+      await shot("cod-blocked", t.payment.title);
+      f.blocked = false;
+      await checkout();
+      await expect(radio(page, id)).toBeChecked();
+      await shot("address");
+      await shot("days", t.day.deliveryTitle);
+      await shot("sticky-disabled", t.review.title);
+      await radio(page, day.date).check();
+      await expect(page.getByTestId("checkout-total")).toContainText(
+        sar(97000, lang),
+      );
+      await expect(cod).toBeEnabled();
+      await shot("cod-allowed", t.payment.title);
+      await cod.check();
+      await expect(submit).toBeEnabled();
+      await shot("sticky-ready", t.payment.title);
+      await shot("review", t.review.title);
+      f.hold = true;
+      try {
+        await submit.click();
+        await expect.poll(() => f.keys.length).toBe(1);
+        await expect(submit).toBeDisabled();
+        await shot("placing", t.review.title);
+      } finally {
+        f.hold = false;
+      }
+      await expect(page.getByText(t.placed.codReview)).toBeVisible();
+      expect(f.bodies[0]).toEqual({
+        channel: "web",
+        locale: lang,
+        paymentMethod: "cod",
+      });
+      await shot("placed");
+      f.status = "initiated";
+      await page.goto(base + result);
+      await expect(page.getByText(t.result.pending.title)).toBeVisible();
+      await shot("pending");
+      f.status = "failed";
+      await page.reload();
+      await expect(
+        page.getByRole("button", { name: t.result.retry.submit }),
+      ).toBeVisible();
+      await shot("failed");
+    });
+  }
