@@ -418,6 +418,50 @@ describe('Finance (e2e)', () => {
     ).toBe(1);
   });
 
+  it('exports the paid payout of at most 31 days as CSV, by store', async () => {
+    const day = (offset: number) =>
+      new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+    const range = { from: day(-14), to: day(1) };
+    const response = await http()
+      .get('/v1/admin/payouts/export')
+      .query({ ...range, vendorId, status: 'paid' })
+      .set('Authorization', as(admin))
+      .expect(200);
+    const body = response.body as { fileName: string; content: string };
+    expect(body.fileName).toBe(`jazlah-payouts-${range.from}-${range.to}.csv`);
+    const [header, row, end] = body.content.split('\r\n');
+    expect(header).toBe(
+      '\uFEFFnumber,vendor,vendorId,periodStart,periodEnd,scheduledFor,amountHalalas,status,ibanLast4,transferRef,paidAt,paidBy',
+    );
+    expect(row).toContain(`,${vendorId},`);
+    // paidBy is the admin's staff name; this admin has none (before #618 it stays empty).
+    expect(row).toMatch(
+      /,47250,paid,[^,]*,TRX-FIN-1,\d{4}-\d{2}-\d{2} \d{2}:\d{2},[^,]*$/,
+    );
+    expect(end).toBe('');
+
+    const none = await http()
+      .get('/v1/admin/payouts/export')
+      .query({ ...range, vendorId, status: 'scheduled' })
+      .set('Authorization', as(admin))
+      .expect(200);
+    expect(
+      (none.body as { content: string }).content.split('\r\n'),
+    ).toHaveLength(2);
+    const tooLong = await http()
+      .get('/v1/admin/payouts/export')
+      .query({ from: '2026-11-01', to: '2026-12-03' })
+      .set('Authorization', as(admin))
+      .expect(400);
+    expect(tooLong.body).toMatchObject({ code: 'VALIDATION_FAILED' });
+    await http()
+      .get('/v1/admin/payouts/export')
+      .query(range)
+      .set('Authorization', as(owner))
+      .expect(403);
+    await http().get('/v1/admin/payouts/export').query(range).expect(401);
+  });
+
   it('answers the sales, VAT and cash on delivery reports', async () => {
     const day = (offset: number) =>
       new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
@@ -473,6 +517,72 @@ describe('Finance (e2e)', () => {
       .expect(400);
   });
 
+  it('exports the sales and VAT reports as CSV, with their total rows', async () => {
+    const day = (offset: number) =>
+      new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+    const range = { from: day(-1), to: day(1) };
+    const report = await http()
+      .get('/v1/admin/reports/sales')
+      .query({ ...range, groupBy: 'vendor' })
+      .set('Authorization', as(admin))
+      .expect(200);
+    const total = (
+      report.body as {
+        total: {
+          orders: number;
+          salesHalalas: number;
+          commissionHalalas: number;
+        };
+      }
+    ).total;
+    const sales = await http()
+      .get('/v1/admin/reports/sales/export')
+      .query({ ...range, groupBy: 'vendor' })
+      .set('Authorization', as(admin))
+      .expect(200);
+    const salesBody = sales.body as { fileName: string; content: string };
+    expect(salesBody.fileName).toBe(
+      `jazlah-sales-vendor-${range.from}-${range.to}.csv`,
+    );
+    const salesLines = salesBody.content.split('\r\n');
+    expect(salesLines[0]).toBe(
+      '\uFEFFkey,vendor,orders,salesHalalas,commissionHalalas',
+    );
+    expect(salesLines).toContainEqual(
+      expect.stringMatching(new RegExp(`^${vendorId},[^,]+,1,54000,6750$`)),
+    );
+    expect(salesLines.at(-2)).toBe(
+      `total,,${total.orders},${total.salesHalalas},${total.commissionHalalas}`,
+    );
+    await http()
+      .get('/v1/admin/reports/sales/export')
+      .query(range)
+      .set('Authorization', as(admin))
+      .expect(400);
+
+    const vat = await http()
+      .get('/v1/admin/reports/vat/export')
+      .query(range)
+      .set('Authorization', as(admin))
+      .expect(200);
+    const vatBody = vat.body as { fileName: string; content: string };
+    expect(vatBody.fileName).toBe(`jazlah-vat-${range.from}-${range.to}.csv`);
+    const vatLines = vatBody.content.split('\r\n');
+    expect(vatLines[0]).toBe('\uFEFFdate,orders,totalHalalas,vatHalalas');
+    expect(vatLines.slice(1, 4).map((line) => line.slice(0, 10))).toEqual([
+      day(-1),
+      day(0),
+      day(1),
+    ]);
+    expect(vatLines[4]).toMatch(/^total,\d+,\d+,\d+$/);
+    expect(vatLines[5]).toBe('');
+    await http()
+      .get('/v1/admin/reports/vat/export')
+      .query(range)
+      .set('Authorization', as(owner))
+      .expect(403);
+  });
+
   it('refuses the routes while the flag is off, but not the settings', async () => {
     await setFlag(false);
     try {
@@ -494,6 +604,17 @@ describe('Finance (e2e)', () => {
         .get('/v1/admin/payouts')
         .set('Authorization', as(admin))
         .expect(404);
+      for (const path of [
+        '/v1/admin/payouts/export',
+        '/v1/admin/reports/sales/export',
+        '/v1/admin/reports/vat/export',
+      ]) {
+        await http()
+          .get(path)
+          .query({ from: '2026-12-01', to: '2026-12-02', groupBy: 'day' })
+          .set('Authorization', as(admin))
+          .expect(404);
+      }
       await http()
         .get('/v1/admin/finance/settings')
         .set('Authorization', as(admin))
