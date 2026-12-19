@@ -39,6 +39,12 @@ export class ModulesCampaignAudience implements CampaignAudience {
     );
   }
 
+  consenting(userIds: readonly string[]): Promise<readonly string[]> {
+    return userIds.length === 0
+      ? Promise.resolve([])
+      : this.consents.grantedUserIds(userIds);
+  }
+
   async withDevices(userIds: readonly string[]): Promise<readonly string[]> {
     if (userIds.length === 0) return [];
     const rows = await this.db.client.device

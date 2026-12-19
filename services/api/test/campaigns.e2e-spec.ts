@@ -24,7 +24,13 @@ type CampaignBody = {
   id: string;
   status: string;
   scheduledAt: string | null;
-  stats: { targeted: number; sent: number; failed: number; readCount: number };
+  stats: {
+    targeted: number;
+    sent: number;
+    failed: number;
+    readCount: number;
+    skipped: { dailyCap: number; noConsent: number };
+  };
 };
 type InboxBody = {
   items: {
@@ -311,7 +317,13 @@ describe('Campaigns (e2e)', () => {
     ).body as CampaignBody;
     expect(sent).toMatchObject({
       status: 'sent',
-      stats: { targeted: 1, sent: 0, failed: 0, readCount: 0 },
+      stats: {
+        targeted: 1,
+        sent: 0,
+        failed: 0,
+        readCount: 0,
+        skipped: { dailyCap: 0, noConsent: 0 },
+      },
     });
     // The preview counts exactly who the campaign then reached.
     expect(sent.stats.targeted).toBe((preview.body as { count: number }).count);
@@ -372,6 +384,22 @@ describe('Campaigns (e2e)', () => {
         select: { status: true },
       }),
     ).toEqual([{ status: 'skipped' }]);
+    // The admin sees why nothing went out: the cap, not a failure.
+    expect(
+      (
+        (
+          await http()
+            .get(`/v1/admin/campaigns/${second.id}`)
+            .set('Authorization', as(admin))
+            .expect(200)
+        ).body as CampaignBody
+      ).stats,
+    ).toMatchObject({
+      targeted: 1,
+      sent: 0,
+      failed: 0,
+      skipped: { dailyCap: 1, noConsent: 0 },
+    });
     expect(
       await prisma.notification.count({ where: { campaignId: second.id } }),
     ).toBe(0);
@@ -389,5 +417,43 @@ describe('Campaigns (e2e)', () => {
         where: { entityId: first.id, action: 'campaign.scheduled' },
       }),
     ).toBe(1);
+  });
+
+  it('skips a customer who withdrew marketing consent after the snapshot', async () => {
+    const withdrawn = await journey.customer('campaign-withdrawn');
+    await reachable(withdrawn.userId);
+    const campaign = (await draft().expect(201)).body as CampaignBody;
+    // Sending started with the customer in the snapshot; the batch has not run yet.
+    await prisma.campaign.update({
+      where: { id: campaign.id },
+      data: { status: 'sending', scheduledAt: midday },
+    });
+    await prisma.campaignRecipient.create({
+      data: { campaignId: campaign.id, userId: withdrawn.userId },
+    });
+    await http()
+      .put('/v1/customer/profile/marketing-consent')
+      .set('Authorization', as(withdrawn))
+      .send({ granted: false })
+      .expect(200);
+    const before = enqueued.length;
+    await runDue();
+    expect(
+      await prisma.campaignRecipient.findMany({
+        where: { campaignId: campaign.id },
+        select: { status: true, skipReason: true },
+      }),
+    ).toEqual([{ status: 'skipped', skipReason: 'no_consent' }]);
+    expect(enqueued).toHaveLength(before);
+    const sent = (
+      await http()
+        .get(`/v1/admin/campaigns/${campaign.id}`)
+        .set('Authorization', as(admin))
+        .expect(200)
+    ).body as CampaignBody;
+    expect(sent).toMatchObject({
+      status: 'sent',
+      stats: { targeted: 1, sent: 0, skipped: { dailyCap: 0, noConsent: 1 } },
+    });
   });
 });

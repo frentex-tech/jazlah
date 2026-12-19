@@ -102,6 +102,7 @@ export 'package:jazla_api/src/model/campaign_page_response_dto.dart';
 export 'package:jazla_api/src/model/campaign_response_dto.dart';
 export 'package:jazla_api/src/model/campaign_segment_dto.dart';
 export 'package:jazla_api/src/model/campaign_segment_response_dto.dart';
+export 'package:jazla_api/src/model/campaign_skipped_response_dto.dart';
 export 'package:jazla_api/src/model/campaign_stats_response_dto.dart';
 export 'package:jazla_api/src/model/cancel_order_dto.dart';
 export 'package:jazla_api/src/model/cancellation_quote_response_dto.dart';

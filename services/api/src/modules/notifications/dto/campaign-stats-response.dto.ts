@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { CampaignSkippedResponseDto } from './campaign-skipped-response.dto';
 
 /** A campaign's reach so far, per customer. */
 export class CampaignStatsResponseDto {
@@ -29,4 +30,11 @@ export class CampaignStatsResponseDto {
     description: 'Customers who opened it in the inbox.',
   })
   readCount!: number;
+
+  @ApiProperty({
+    type: CampaignSkippedResponseDto,
+    description:
+      'Customers in the audience who were not sent to, by reason. targeted = sent + failed + skipped + those still pending.',
+  })
+  skipped!: CampaignSkippedResponseDto;
 }

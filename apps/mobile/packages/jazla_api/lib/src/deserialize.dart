@@ -30,6 +30,7 @@ import 'package:jazla_api/src/model/campaign_page_response_dto.dart';
 import 'package:jazla_api/src/model/campaign_response_dto.dart';
 import 'package:jazla_api/src/model/campaign_segment_dto.dart';
 import 'package:jazla_api/src/model/campaign_segment_response_dto.dart';
+import 'package:jazla_api/src/model/campaign_skipped_response_dto.dart';
 import 'package:jazla_api/src/model/campaign_stats_response_dto.dart';
 import 'package:jazla_api/src/model/cancel_order_dto.dart';
 import 'package:jazla_api/src/model/cancellation_quote_response_dto.dart';
@@ -392,6 +393,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return CampaignSegmentDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CampaignSegmentResponseDto':
           return CampaignSegmentResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CampaignSkippedResponseDto':
+          return CampaignSkippedResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CampaignStatsResponseDto':
           return CampaignStatsResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CancelOrderDto':

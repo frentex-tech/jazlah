@@ -6,7 +6,9 @@ import type { LoggableJob } from './loggable-job.type';
 /**
  * Writes the log line for each step of a job's life: started, completed, failed with a
  * retry to come (warn), failed for the last time (error, with the error), and stalled
- * (warn: the worker running it stopped renewing its lock). Every line carries the
+ * (warn: the worker running it stopped renewing its lock). Completed and failed lines
+ * carry the run's duration, so a run that sat waiting on a lock or the connection pool
+ * shows as one. Every line carries the
  * queue, the job name, the job id and the attempt number; never the job's data, which
  * can hold personal data.
  *
@@ -52,12 +54,20 @@ export class JobLifecycleLogger {
     }
     if (willRetry(job, error)) {
       this.logger.warn(
-        { ...contextOf(job, job.attemptsMade), err: error },
+        {
+          ...contextOf(job, job.attemptsMade),
+          durationMs: durationOf(job),
+          err: error,
+        },
         'Job failed; it will be retried',
       );
     } else {
       this.logger.error(
-        { ...contextOf(job, job.attemptsMade), err: error },
+        {
+          ...contextOf(job, job.attemptsMade),
+          durationMs: durationOf(job),
+          err: error,
+        },
         'Job failed on its last attempt; it is kept as failed',
       );
     }
