@@ -7,17 +7,18 @@ import { mockBackends } from '@/lib/mock-backends';
 import type { Balance, BalancePage, CodReport, Earnings, EntryPage, MarkPaid, Payout, PayoutPage, Range, SalesReport, Summary, VatReport } from './types';
 
 type Q<T> = Partial<Range> & T;
+type R<T> = Range & T;
 export interface FinanceBackend {
-  summary(token: string, lang: string, q: Q<object>): Promise<ApiResult<Summary>>;
+  summary(token: string, lang: string, q: Range): Promise<ApiResult<Summary>>;
   balances(token: string, lang: string, q: { status?: Balance['status']; cursor?: string }): Promise<ApiResult<BalancePage>>;
   ledger(token: string, lang: string, vendorId: string, q: Q<{ cursor?: string }>): Promise<ApiResult<EntryPage>>;
   payouts(token: string, lang: string, q: { status?: Payout['status']; vendorId?: string; cursor?: string }): Promise<ApiResult<PayoutPage>>;
   /** Scheduled payouts only (409 otherwise). */
   markPaid(token: string, lang: string, id: string, body: MarkPaid): Promise<ApiResult<Payout>>;
-  sales(token: string, lang: string, q: Q<{ groupBy?: 'day' | 'vendor' }>): Promise<ApiResult<SalesReport>>;
-  vat(token: string, lang: string, q: Q<object>): Promise<ApiResult<VatReport>>;
-  cod(token: string, lang: string, q: Q<object>): Promise<ApiResult<CodReport>>;
-  earnings(token: string, lang: string, q: Q<object>): Promise<ApiResult<Earnings>>;
+  sales(token: string, lang: string, q: R<{ groupBy: 'day' | 'vendor' }>): Promise<ApiResult<SalesReport>>;
+  vat(token: string, lang: string, q: Range): Promise<ApiResult<VatReport>>;
+  cod(token: string, lang: string, q: Range): Promise<ApiResult<CodReport>>;
+  earnings(token: string, lang: string, q: Range): Promise<ApiResult<Earnings>>;
   entries(token: string, lang: string, q: Q<{ cursor?: string }>): Promise<ApiResult<EntryPage>>;
   vendorPayouts(token: string, lang: string, q: { cursor?: string }): Promise<ApiResult<PayoutPage>>;
 }

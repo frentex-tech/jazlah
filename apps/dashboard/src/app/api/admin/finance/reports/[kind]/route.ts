@@ -15,5 +15,6 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ kind
     return withPanelSession(req, 'admin', async (token) => (parsed.success ? financeBackend().sales(token, langOf(req), parsed.data) : invalidBody(parsed.error)));
   }
   const parsed = RangeSchema.safeParse(query);
-  return withPanelSession(req, 'admin', async (token) => (parsed.success ? financeBackend()[kind](token, langOf(req), parsed.data) : invalidBody(parsed.error)));
+  if (kind === 'vat') return withPanelSession(req, 'admin', async (token) => (parsed.success ? financeBackend().vat(token, langOf(req), parsed.data) : invalidBody(parsed.error)));
+  return withPanelSession(req, 'admin', async (token) => (parsed.success ? financeBackend().cod(token, langOf(req), parsed.data) : invalidBody(parsed.error)));
 }
