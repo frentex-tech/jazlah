@@ -1,7 +1,7 @@
 'use client';
 import { formatNumber } from '@jazlah/ui/format';
 import { Button, Select, TextField } from '@jazlah/ui';
-import { Mark, MagnifyingGlassIcon } from '@jazlah/icons';
+import { MagnifyingGlassIcon } from '@jazlah/icons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Locale } from '@/site';
 import { products } from '@/content/products';
@@ -133,7 +133,7 @@ export function ProductsBrowser({ lang, initial }: { lang: Locale; initial?: Ini
           type="button"
           aria-pressed={on}
           onClick={() => setFilter((f) => (f ? { ...f, category: id } : f))}
-          className={`rounded-pill border px-s20 py-s8 text-caption-web motion-safe:transition-colors ${on ? 'border-brand bg-brand font-medium text-paper' : 'border-line bg-paper text-ink-2 hover:border-brand hover:text-brand'}`}
+          className={`rounded-control border px-s20 py-s8 text-caption-web motion-safe:transition-colors ${on ? 'border-primary bg-primary font-medium text-white' : 'border-border bg-white text-ink-2 hover:border-primary hover:text-ink'}`}
         >
           {label}
         </Button>
@@ -144,12 +144,11 @@ export function ProductsBrowser({ lang, initial }: { lang: Locale; initial?: Ini
 
   return (
     <>
-      <div className="relative overflow-hidden bg-brand-deep text-paper">
-        <Mark aria-hidden="true" width={746} height={345} className="pointer-events-none absolute -end-s80 -top-s24 h-auto w-masthead max-w-none opacity-watermark" />
-        <div className="wrap relative py-s56 md:py-s80">
+      <div className="bg-white text-ink">
+        <div className="wrap pt-s32 md:pt-s48">
           <h1 className="display text-web-4xl md:text-web-5xl">{t.title}</h1>
-          <p className="mt-s16 max-w-2xl text-web-lg text-paper/80">{t.lead}</p>
-          <div className="mt-s32 flex h-s56 max-w-xl items-center gap-s12 rounded-pill bg-paper px-s20 text-ink">
+          <p className="mt-s16 max-w-2xl text-web-lg text-ink-2">{t.lead}</p>
+          <div className="mt-s32 flex h-s56 max-w-xl items-center gap-s12 rounded-control border border-border-strong bg-white px-s12 text-ink">
             <MagnifyingGlassIcon aria-hidden />
             <TextField
               label={t.search}
@@ -171,7 +170,7 @@ export function ProductsBrowser({ lang, initial }: { lang: Locale; initial?: Ini
         <div className="wrap pb-s96 pt-s32 md:pt-s40">
           <div className="flex flex-col gap-s16 lg:flex-row lg:items-end lg:justify-between">
             <nav aria-label={t.categories} className="min-w-0 flex-1">
-              <ul className="-mx-s20 flex gap-s8 overflow-x-auto px-s20 py-s8 sm:-mx-s32 sm:px-s32 lg:mx-0 lg:flex-wrap lg:px-0">
+              <ul className="flex gap-s8 overflow-x-auto py-s8 lg:flex-wrap">
                 {categories.map((c) => chip(c.id, text(c.name, lang)))}
                 {chip(ALL, t.all)}
               </ul>

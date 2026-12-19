@@ -19,7 +19,7 @@ export default async function Page({ params }: Props) {
       <Header lang={lang} path={`orders/`} />
       <main id="main" className="wrap py-s40">
         <div className="mx-auto max-w-s70ch">
-          <h1 className="display mb-s20 text-web-3xl text-brand">
+          <h1 className="display mb-s20 text-web-3xl text-ink">
             {checkoutCopy[lang].orders.title}
           </h1>
           <Placeholder lang={lang} />

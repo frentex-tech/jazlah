@@ -24,7 +24,7 @@
     "s10": "10px"
   },
   "fontSize": {
-    "reading": "1.0625rem",
+    "reading": "1rem",
     "hero": "clamp(2.4rem,5.2vw,4rem)",
     "quote": "1.75rem",
     "caption-web": "0.95rem",
@@ -40,6 +40,10 @@
     "web-base": "16px"
   },
   "borderRadius": {
+    "control": "6px",
+    "card": "10px",
+    "image": "10px",
+    "badge": "4px",
     "focus": "6px"
   },
   "opacity": {
@@ -57,22 +61,21 @@
   },
   "lineHeight": {
     "hero": "1.2",
-    "heading": "1.25", "reading": "1.75"
+    "heading": "1.25",
+    "reading": "1.75"
   },
   "aspectRatio": {
     "portrait": "4/5",
-    "arch": "3/4",
     "landscape": "4/3"
   },
   "maxWidth": {
     "s62ch": "62ch",
     "s60ch": "60ch",
     "s70ch": "70ch",
-    "s52ch": "52ch"
-  },
-  "dropShadow": {
-    "slip": "0 24px 32px rgba(36,7,9,0.45)",
-    "sizes": "0 12px 20px rgba(42,18,21,0.12)"
+    "s52ch": "52ch",
+    "store": "1200px",
+    "article": "720px",
+    "search": "560px"
   },
   "minHeight": {
     "page": "60vh",
@@ -80,5 +83,8 @@
   },
   "scale": {
     "zoom": "1.04"
+  },
+  "boxShadow": {
+    "bar": "0 -2px 12px rgba(0,0,0,0.07)"
   }
 }

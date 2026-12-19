@@ -44,10 +44,10 @@ jobs:
       - run: pnpm exec tsx --test scripts/session.test.ts
       - run: GALLERY_TEST=1 NEXT_PUBLIC_GOOGLE_MAPS_WEB_KEY=fixture pnpm build
       - run: pnpm exec playwright install --with-deps chromium
-      # Phase 6 adds checkout, payment and order captures to the Phase 5 references.
+      # Storefront redesign, including the mobile menu and local delivery preferences.
       - uses: actions/checkout@v4
         with:
-          ref: 5f549e5a9ae8fea27697a4f297c2fe98e822edf0
+          ref: f4849e0856d2cf649e15465fa37b051cd864dc2a
           path: apps/landing/tests/reference
           sparse-checkout: /screens/
           sparse-checkout-cone-mode: false

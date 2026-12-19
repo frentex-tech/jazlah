@@ -1,73 +1,218 @@
-import { Link } from '@jazlah/ui';
-import { Logo, ListIcon, XIcon } from '@jazlah/icons';
-import { url, type Locale, type PagePath } from '@/site';
-import { common } from '@/content/common';
-
+"use client";
+import { useState } from "react";
+import { usePublicList } from "./catalog/usePublicList";
+import { IconButton, Link, MenuDrawer, TextField } from "@jazlah/ui";
+import {
+  ArrowRightIcon,
+  StoreLogo,
+  ListIcon,
+  XIcon,
+  MagnifyingGlassIcon,
+} from "@jazlah/icons";
+import { url, type Locale, type PagePath } from "@/site";
+import { common } from "@/content/common";
+import { products } from "@/content/products";
+import { store } from "@/content/store";
 import { AccountMenu } from "@/features/customer/session";
+import { DeliveryLocation } from "@/features/customer/DeliveryLocation";
 import { CartBadgeLink } from "@/features/cart/useCart";
-const SECTIONS = ['about', 'livestock', 'how', 'cutting', 'occasions'] as const;
+import { text, type Categories } from "@/catalog";
+import { ProductImage } from "./catalog/ProductImage";
 
-// The navigation remains usable before the account menu hydrates.
+export function CategoriesNav({
+  lang,
+  tiles = false,
+}: {
+  lang: Locale;
+  tiles?: boolean;
+}) {
+  const data = usePublicList<Categories>("/categories/");
+  if (!data?.items.length) return null;
+  return (
+    <nav
+      aria-label={tiles ? store[lang].categories : store[lang].browse}
+      className={
+        tiles
+          ? "grid grid-cols-2 gap-s16 md:grid-cols-4"
+          : "wrap hidden items-center gap-s32 overflow-x-auto text-web-sm lg:flex"
+      }
+    >
+      {data.items.map((cat, i) => (
+        <Link
+          key={cat.id}
+          href={url(lang, "products/") + "?category=" + cat.id}
+          className={
+            tiles
+              ? "block font-medium hover:text-primary"
+              : "inline-flex items-center whitespace-nowrap hover:text-primary"
+          }
+        >
+          {tiles && (
+            <span className="mb-s8 block aspect-landscape overflow-hidden rounded-image">
+              <ProductImage
+                src={
+                  "/images/" +
+                  ["lamb-raw", "cuts", "steaks-dark", "butcher-block"][i % 4] +
+                  ".jpg"
+                }
+                alt=""
+              />
+            </span>
+          )}
+          {text(cat.name, lang)}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
 export function Header({ lang, path }: { lang: Locale; path: PagePath }) {
-  const t = common[lang];
-  const other: Locale = lang === 'ar' ? 'en' : 'ar';
-  const links = [
-    { href: url(lang, 'products/'), label: t.nav.products },
-    ...SECTIONS.map((s) => ({ href: `${url(lang)}#${s}`, label: t.nav[s] })),
-    { href: url(lang, 'contact/'), label: t.nav.contact },
-  ];
-  const switcher = (
-    <Link href={url(other, path)} data-lang-switch hrefLang={other} lang={other} title={t.switchLang} className="inline-flex items-center rounded-pill border border-gold/50 px-s10 py-s6 text-web-sm text-gold-light hover:border-gold-light hover:text-paper sm:px-s16">
+  const t = common[lang],
+    s = store[lang],
+    p = products[lang],
+    other = lang === "ar" ? "en" : "ar";
+  const [drawer, setDrawer] = useState(false),
+    [search, setSearch] = useState(false);
+  const field = (
+    <form
+      role="search"
+      action={url(lang, "products/")}
+      className="flex min-w-0 flex-1 items-center gap-s4 lg:max-w-search"
+    >
+      <div className="min-w-0 flex-1">
+        <TextField
+          name="q"
+          type="search"
+          minLength={2}
+          maxLength={100}
+          label={p.search}
+          labelHidden
+          hiddenReason="Search landmark"
+          placeholder={p.searchPlaceholder}
+        />
+      </div>
+      <IconButton type="submit" label={p.search}>
+        <MagnifyingGlassIcon size={22} />
+      </IconButton>
+    </form>
+  );
+  const language = (
+    <Link
+      href={url(other, path)}
+      data-lang-switch
+      hrefLang={other}
+      lang={other}
+      title={t.switchLang}
+      className="inline-flex items-center text-web-sm"
+    >
       {t.switchLabel}
     </Link>
   );
+  const toggle = (
+    <IconButton
+      label={p.search}
+      aria-expanded={search}
+      onClick={() => setSearch(!search)}
+    >
+      <MagnifyingGlassIcon size={22} />
+    </IconButton>
+  );
   return (
-    <header className="sticky top-0 z-30 border-b border-gold/15 bg-brand-deep/95 text-paper backdrop-blur">
-      <Link href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-s16 focus:top-s12 focus:z-40 focus:rounded-sm focus:bg-paper focus:px-s16 focus:py-s8 focus:text-ink">
+    <header className="sticky top-0 z-30 border-b border-border bg-white text-ink">
+      <Link
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:bg-white"
+      >
         {t.skip}
       </Link>
-      <div className="wrap flex h-header items-center gap-s12">
-        <Link href={url(lang)} className="shrink-0" aria-label={`${t.siteName}, ${t.home}`}>
-          <Logo aria-hidden width={52} height={51} className="h-s52 w-auto" />
+      <div className="wrap flex h-header items-center gap-s8 lg:justify-between lg:gap-s24">
+        <div className="flex-1 lg:hidden">
+          <IconButton
+            data-testid="menu-open"
+            label={t.menu}
+            onClick={() => setDrawer(true)}
+          >
+            <ListIcon size={22} />
+          </IconButton>
+        </div>
+        <Link
+          href={url(lang)}
+          aria-label={t.siteName + " " + t.home}
+          className="shrink-0"
+        >
+          <StoreLogo aria-hidden className="h-s52 w-auto" />
         </Link>
-        <nav aria-label={t.menu} className="hidden flex-1 lg:block">
-          <ul className="flex items-center gap-s24 text-caption-web text-paper/85">
-            {links.map((l) => (
-              <li key={l.href}>
-                <Link href={l.href} className="inline-flex items-center hover:text-gold-light">
-                  {l.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <div className="ms-auto flex items-center gap-s6 sm:gap-s12">
+        <div className="hidden lg:contents">
+          <div className="min-w-0 max-w-sm">
+            <DeliveryLocation lang={lang} />
+          </div>
+          {field}
+          <AccountMenu lang={lang} />
+          {language}
+        </div>
+        <div className="flex flex-1 items-center justify-end lg:flex-none">
+          <div className="lg:hidden">{toggle}</div>
           <CartBadgeLink lang={lang} />
-          {switcher}<AccountMenu lang={lang}/>
-          <details className="group relative lg:hidden">
-            <summary className="flex h-touch w-touch cursor-pointer list-none items-center justify-center rounded-sm border border-gold/40">
-              <span className="sr-only">{t.menu}</span>
-              <ListIcon aria-hidden className="group-open:hidden"/><XIcon aria-hidden className="hidden group-open:block"/>
-            </summary>
-            <nav aria-label={t.menu} className="absolute end-0 top-s48 w-s256 rounded-md border border-gold/20 bg-brand-deep p-s12 shadow-card">
-              <ul className="flex flex-col">
-                {links.map((l) => (
-                  <li key={l.href}>
-                    <Link href={l.href} className="block rounded-sm px-s12 py-s10 hover:bg-brand">
-                      {l.label}
-                    </Link>
-                  </li>
-                ))}
-                <li>
-                  <Link href={`${url(lang)}#download`} className="mt-s8 block rounded-sm bg-gold px-s12 py-s10 text-center font-medium text-brand-deep">
-                    {t.download}
-                  </Link>
-                </li>
-              </ul>
-            </nav>
-          </details>
         </div>
       </div>
+      {!drawer && search && (
+        <div className="wrap pb-s12 lg:hidden">{field}</div>
+      )}
+      <CategoriesNav lang={lang} />
+      {drawer && (
+        <MenuDrawer label={t.menu} close={() => setDrawer(false)}>
+          <div className="mb-s16 flex items-center justify-between">
+            <IconButton label={s.close} onClick={() => setDrawer(false)}>
+              <XIcon size={22} />
+            </IconButton>
+            {toggle}
+            <AccountMenu lang={lang} />
+            <CartBadgeLink lang={lang} />
+          </div>
+          {search && field}
+          <nav
+            aria-label={t.menu}
+            className="flex gap-s24 border-b border-border"
+          >
+            <Link href={url(lang)}>{t.home}</Link>
+            <Link href={url(lang, "products/")}>{t.nav.products}</Link>
+            <Link href={url(lang, "orders/")}>{s.orders}</Link>
+          </nav>
+          <DeliveryLocation lang={lang} />
+          <Link
+            href={url(lang, "products/")}
+            className="my-s16 flex items-center gap-s12 rounded-card border border-border bg-white p-s12 hover:border-primary"
+          >
+            <span className="size-s80 shrink-0 overflow-hidden rounded-image">
+              <ProductImage src="/images/cuts.jpg" alt="" eager />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-web-lg font-bold text-primary">
+                {s.start}
+              </span>
+              <span className="block text-web-sm text-ink-2">
+                {s.startLine}
+              </span>
+            </span>
+            <ArrowRightIcon
+              aria-hidden
+              size={22}
+              className="shrink-0 text-primary rtl:rotate-180"
+            />
+          </Link>
+          <CategoriesNav lang={lang} tiles />
+          <nav
+            aria-label={t.footer.legal + " · " + t.footer.company}
+            className="mt-s24 grid border-t border-border pt-s16"
+          >
+            <Link href={url(lang, "about/")}>{t.nav.about}</Link>
+            <Link href={url(lang, "contact/")}>{t.nav.contact}</Link>
+            <Link href={url(lang, "privacy/")}>{t.footer.privacy}</Link>
+            <Link href={url(lang, "terms/")}>{t.footer.terms}</Link>
+            {language}
+          </nav>
+        </MenuDrawer>
+      )}
     </header>
   );
 }

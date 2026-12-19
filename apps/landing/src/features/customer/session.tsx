@@ -26,7 +26,7 @@ export function message(e: unknown, t: Copy) {
     ).get(e.code) ?? t.error
   );
 }
-function useMe() {
+export function useMe() {
   const request = useBff();
   return useQuery({
     queryKey: ["me"],
@@ -73,17 +73,18 @@ export function AccountMenu({ lang }: { lang: Locale }) {
     t = customer[lang],
     href = "/" + lang + "/account/";
   return (
-    <div className="relative whitespace-nowrap text-center text-web-sm text-paper sm:w-s96">
+    <div className="relative whitespace-nowrap text-center text-web-sm text-ink">
       {data ? (
         <details>
-          <summary className="cursor-pointer">{t.account}</summary>
-          <div className="absolute end-0 top-s36 grid w-s160 gap-s16 rounded-md bg-brand-deep p-s16 text-start shadow-card">
+          <summary className="cursor-pointer leading-normal">{t.account}</summary>
+          <div className="absolute end-0 top-s36 grid w-s160 gap-s16 rounded-card border border-border bg-white p-s16 text-start ">
             <Link href={href}>{t.account}</Link>
             <Link href={href + "addresses/"}>{t.addresses}</Link>
           </div>
         </details>
       ) : (
         <Link
+          className="inline-flex items-center justify-center"
           href={loginUrl(lang, "/" + lang + "/")}
           onClick={(e) => {
             e.preventDefault();

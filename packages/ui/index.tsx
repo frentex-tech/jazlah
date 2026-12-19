@@ -9,7 +9,15 @@ import {
 } from "react";
 import { formatNumber, sar } from "./format";
 type Busy = { loading?: boolean; disabled?: boolean };
-type Action = ComponentProps<"button"> & Busy;
+const variants = {
+  primary:
+    "bg-primary text-white hover:bg-primary-hover active:bg-primary-pressed",
+  secondary: "border border-ink bg-white text-ink hover:bg-surface-muted",
+  ghost: "bg-transparent text-ink hover:bg-surface-muted",
+  danger: "bg-danger text-white active:bg-primary-pressed",
+};
+type Action = ComponentProps<"button"> &
+  Busy & { variant?: keyof typeof variants };
 export function Spinner() {
   return (
     <span
@@ -38,7 +46,8 @@ export function Button({
   loading,
   disabled,
   children,
-  className = "rounded-md bg-brand px-s16 py-s8 text-paper hover:bg-brand-deep",
+  variant = "primary",
+  className = "px-s16 py-s8 " + variants[variant],
   ...props
 }: Action) {
   return (
@@ -48,7 +57,7 @@ export function Button({
       disabled={disabled || loading}
       aria-busy={loading}
       className={
-        "relative min-h-touch min-w-touch disabled:cursor-not-allowed disabled:opacity-60 " +
+        "relative rounded-control font-medium min-h-touch min-w-touch disabled:cursor-not-allowed disabled:opacity-60 " +
         className
       }
     >
@@ -57,7 +66,14 @@ export function Button({
   );
 }
 export function IconButton({ label, ...props }: Action & { label: string }) {
-  return <Button {...props} aria-label={label} />;
+  return (
+    <Button
+      variant="ghost"
+      className="grid place-items-center hover:bg-surface-muted"
+      {...props}
+      aria-label={label}
+    />
+  );
 }
 export function Link({
   className = "",
@@ -196,7 +212,7 @@ function split<T extends Field>({
   return requiredText ? { ...rest, required: true } : rest;
 }
 const base =
-  "block min-h-touch w-full rounded-sm border border-muted bg-paper px-s12 text-ink disabled:opacity-60 aria-invalid:border-danger";
+  "block min-h-touch w-full rounded-control border border-border-strong bg-white px-s12 text-ink placeholder:text-ink-3 focus:ring-2 focus:ring-primary disabled:opacity-60 aria-invalid:border-danger";
 type Input = Field & ComponentProps<"input">;
 export function TextField(p: Input) {
   return frame(p, useId(), (w) => (
@@ -242,8 +258,8 @@ export function CheckboxField(p: Input) {
         type="checkbox"
         className={
           p.role === "switch"
-            ? "relative h-s24 w-s40 cursor-pointer appearance-none rounded-pill bg-muted checked:bg-brand before:absolute before:top-s4 before:start-s4 before:size-s16 before:rounded-full before:bg-paper checked:before:start-s20 disabled:opacity-60"
-            : "size-s24 cursor-pointer accent-brand disabled:cursor-not-allowed"
+            ? "relative h-s24 w-s40 cursor-pointer appearance-none rounded-control bg-ink-3 checked:bg-primary before:absolute before:top-s4 before:start-s4 before:size-s16 before:rounded-full before:bg-white checked:before:start-s20 disabled:opacity-60"
+            : "size-s24 cursor-pointer accent-primary disabled:cursor-not-allowed"
         }
       />
     ),
@@ -265,7 +281,7 @@ export function RadioCard(
       .filter(Boolean)
       .join(" ") || undefined;
   return (
-    <div className="rounded-md border border-line px-s12 py-s8 focus-within:border-brand">
+    <div className="rounded-control border border-border bg-white px-s12 py-s12 choice-row focus-within:border-primary">
       <label
         htmlFor={name}
         className="flex min-h-touch min-w-touch cursor-pointer items-center gap-s8"
@@ -279,7 +295,7 @@ export function RadioCard(
             aria-describedby={describedBy}
             aria-busy={rest.loading}
             type="radio"
-            className="size-s24 cursor-pointer accent-brand disabled:cursor-not-allowed"
+            className="size-s24 cursor-pointer accent-primary disabled:cursor-not-allowed"
           />
         </span>
         <span className="min-w-0 flex-1">
@@ -289,7 +305,7 @@ export function RadioCard(
           )}
         </span>
         {trailing && (
-          <span className="ms-auto shrink-0 whitespace-nowrap font-medium text-brand">
+          <span className="ms-auto shrink-0 whitespace-nowrap font-medium text-ink">
             {trailing}
           </span>
         )}
@@ -351,7 +367,7 @@ export function QuantityStepper(
       >
         {p.label}
       </label>
-      <div className="flex items-center gap-s8">
+      <div className="inline-flex items-center rounded-control border border-border-strong bg-white">
         <IconButton
           label={p.minus}
           disabled={disabled || p.value <= min}
@@ -366,14 +382,16 @@ export function QuantityStepper(
           aria-busy={p.loading}
           aria-invalid={!!p.error}
           aria-describedby={p.hint || p.error ? name + "-help" : undefined}
-          className="block min-h-touch w-s64 shrink-0 rounded-sm border border-muted bg-paper px-s4 text-center text-ink disabled:opacity-60 aria-invalid:border-danger"
+          className="block min-h-touch w-touch shrink-0 border-0 bg-white px-s4 text-center text-ink disabled:opacity-60 aria-invalid:border-danger"
           type="number"
           min={min}
           max={max}
           lang="en"
           dir="ltr"
           value={formatNumber(p.value)}
-          onChange={(e) => p.onChange(clamp(Math.trunc(Number(e.target.value))))}
+          onChange={(e) =>
+            p.onChange(clamp(Math.trunc(Number(e.target.value))))
+          }
         />
         <IconButton
           label={p.plus}
@@ -397,19 +415,21 @@ export function QuantityStepper(
 type Box = { children: ReactNode };
 export function Card({ children }: Box) {
   return (
-    <div className="rounded-md bg-paper p-s16 shadow-card">{children}</div>
+    <div className="rounded-card border border-border bg-white p-s16">
+      {children}
+    </div>
   );
 }
 export function Badge({ children }: Box) {
   return (
-    <span className="inline-block rounded-md bg-sand px-s12 text-ink">
+    <span className="inline-block rounded-badge bg-surface-muted px-s12 text-ink">
       {children}
     </span>
   );
 }
 export function Toast({ children }: Box) {
   return (
-    <div role="status" className="rounded-md bg-brand p-s12 text-paper">
+    <div role="status" className="rounded-card bg-primary p-s12 text-white">
       {children}
     </div>
   );
@@ -431,11 +451,11 @@ function FeedbackPanel({
 }: Feedback & { error?: boolean }) {
   return (
     <div className="mx-auto flex max-w-md flex-col items-center gap-s12 py-s24 text-center">
-      <span aria-hidden className={error ? "text-danger" : "text-brand"}>
+      <span aria-hidden className={error ? "text-danger" : "text-ink"}>
         {icon}
       </span>
       <div role={error ? "alert" : "status"}>
-        <Heading className="display text-web-2xl text-brand">{title}</Heading>
+        <Heading className="display text-web-2xl text-ink">{title}</Heading>
         <p className="mt-s8 text-ink-2">{description}</p>
       </div>
       {action}
@@ -452,7 +472,7 @@ export function Skeleton() {
   return (
     <div
       aria-hidden
-      className="h-touch rounded-md bg-sand motion-safe:animate-pulse"
+      className="h-touch rounded-card bg-surface-muted motion-safe:animate-pulse"
     />
   );
 }
@@ -471,7 +491,7 @@ export function PriceTag({
 }
 export function StickyActionBar({ children }: Box) {
   return (
-    <div className="sticky bottom-0 z-20 border-t border-line bg-paper p-s12 shadow-card">
+    <div className="sticky bottom-0 z-20 border-t border-border bg-white p-s12 shadow-bar">
       {children}
     </div>
   );
@@ -484,7 +504,7 @@ export function StatusTimeline({
   current: number;
 }) {
   return (
-    <ol className="border-s border-brand ps-s16">
+    <ol className="border-s border-primary ps-s16">
       {steps.map((s, i) => (
         <li
           key={s}
@@ -530,11 +550,11 @@ export function Dialog({
         ref={ref}
         className={
           sheet
-            ? "mb-0 w-full max-w-md rounded-t-lg bg-paper p-s24 text-ink backdrop:bg-brand-deep/60"
-            : "w-4/5 max-w-md rounded-md bg-paper p-s24 text-ink backdrop:bg-brand-deep/60"
+            ? "mb-0 w-full max-w-md rounded-t-card bg-white p-s24 text-ink backdrop:bg-ink/60"
+            : "w-4/5 max-w-md rounded-card bg-white p-s24 text-ink backdrop:bg-ink/60"
         }
       >
-        <h2 className="display text-web-2xl text-brand">{label}</h2>
+        <h2 className="display text-web-2xl text-ink">{label}</h2>
         <div className="my-s16">{children}</div>
         <Button onClick={() => ref.current?.close()}>{close}</Button>
       </dialog>
@@ -565,7 +585,7 @@ export function Tabs({
             aria-selected={i === index}
             tabIndex={i === index ? 0 : -1}
             aria-controls={id + "panel"}
-            className="rounded-sm px-s12 aria-selected:bg-sand aria-selected:font-bold"
+            className="rounded-control px-s12 aria-selected:bg-primary-soft aria-selected:text-primary aria-selected:font-bold"
             onClick={() => set(i)}
             onKeyDown={(e) => {
               if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) {
@@ -602,5 +622,37 @@ export function Tabs({
         </div>
       )}
     </>
+  );
+}
+
+export function MenuDrawer({
+  label,
+  close,
+  children,
+}: {
+  label: string;
+  close: () => void;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current!;
+    const old = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    dialog.showModal();
+    return () => {
+      document.body.style.overflow = old;
+      dialog.close();
+    };
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      aria-label={label}
+      onCancel={close}
+      className="store-drawer m-0 h-dvh max-h-full w-full max-w-full bg-white p-s16 text-ink"
+    >
+      {children}
+    </dialog>
   );
 }
