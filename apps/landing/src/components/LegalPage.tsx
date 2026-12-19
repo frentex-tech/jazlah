@@ -33,13 +33,13 @@ export function LegalPage({
     <>
       <Header lang={lang} path={path} />
       <main id="main" className="on-light">
-        <div className="relative overflow-hidden bg-brand-deep text-paper">
+        <div className="relative overflow-hidden bg-ink text-white">
           <Mark aria-hidden="true" width={746} height={345} className="pointer-events-none absolute -end-s80 -top-s24 h-auto w-masthead max-w-none opacity-watermark" />
           <div className="wrap relative py-s56 md:py-s80">
             <h1 className="display text-web-4xl md:text-web-5xl">{title}</h1>
-            {intro && <p className="mt-s16 max-w-2xl text-web-lg text-paper/80">{intro}</p>}
+            {intro && <p className="mt-s16 max-w-2xl text-web-lg text-white/80">{intro}</p>}
             {date && (
-              <p className="mt-s20 text-web-sm text-gold-light">
+              <p className="mt-s20 text-web-sm text-white">
                 {t.updated}: <time dateTime={updated}>{date}</time>
               </p>
             )}

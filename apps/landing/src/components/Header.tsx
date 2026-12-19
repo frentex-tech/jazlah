@@ -17,13 +17,13 @@ export function Header({ lang, path }: { lang: Locale; path: PagePath }) {
     { href: url(lang, 'contact/'), label: t.nav.contact },
   ];
   const switcher = (
-    <Link href={url(other, path)} data-lang-switch hrefLang={other} lang={other} title={t.switchLang} className="inline-flex items-center rounded-pill border border-gold/50 px-s10 py-s6 text-web-sm text-gold-light hover:border-gold-light hover:text-paper sm:px-s16">
+    <Link href={url(other, path)} data-lang-switch hrefLang={other} lang={other} title={t.switchLang} className="inline-flex items-center rounded-control border border-border/50 px-s10 py-s6 text-web-sm text-white hover:border-white hover:text-white sm:px-s16">
       {t.switchLabel}
     </Link>
   );
   return (
-    <header className="sticky top-0 z-30 border-b border-gold/15 bg-brand-deep/95 text-paper backdrop-blur">
-      <Link href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-s16 focus:top-s12 focus:z-40 focus:rounded-sm focus:bg-paper focus:px-s16 focus:py-s8 focus:text-ink">
+    <header className="sticky top-0 z-30 border-b border-border/15 bg-ink/95 text-white backdrop-blur">
+      <Link href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-s16 focus:top-s12 focus:z-40 focus:rounded-control focus:bg-white focus:px-s16 focus:py-s8 focus:text-ink">
         {t.skip}
       </Link>
       <div className="wrap flex h-header items-center gap-s12">
@@ -31,10 +31,10 @@ export function Header({ lang, path }: { lang: Locale; path: PagePath }) {
           <Logo aria-hidden width={52} height={51} className="h-s52 w-auto" />
         </Link>
         <nav aria-label={t.menu} className="hidden flex-1 lg:block">
-          <ul className="flex items-center gap-s24 text-caption-web text-paper/85">
+          <ul className="flex items-center gap-s24 text-caption-web text-white/85">
             {links.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="inline-flex items-center hover:text-gold-light">
+                <Link href={l.href} className="inline-flex items-center hover:text-white">
                   {l.label}
                 </Link>
               </li>
@@ -45,21 +45,21 @@ export function Header({ lang, path }: { lang: Locale; path: PagePath }) {
           <CartBadgeLink lang={lang} />
           {switcher}<AccountMenu lang={lang}/>
           <details className="group relative lg:hidden">
-            <summary className="flex h-touch w-touch cursor-pointer list-none items-center justify-center rounded-sm border border-gold/40">
+            <summary className="flex h-touch w-touch cursor-pointer list-none items-center justify-center rounded-control border border-border/40">
               <span className="sr-only">{t.menu}</span>
               <ListIcon aria-hidden className="group-open:hidden"/><XIcon aria-hidden className="hidden group-open:block"/>
             </summary>
-            <nav aria-label={t.menu} className="absolute end-0 top-s48 w-s256 rounded-md border border-gold/20 bg-brand-deep p-s12 shadow-card">
+            <nav aria-label={t.menu} className="absolute end-0 top-s48 w-s256 rounded-card border border-border/20 bg-ink p-s12 ">
               <ul className="flex flex-col">
                 {links.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href} className="block rounded-sm px-s12 py-s10 hover:bg-brand">
+                    <Link href={l.href} className="block rounded-control px-s12 py-s10 hover:bg-primary">
                       {l.label}
                     </Link>
                   </li>
                 ))}
                 <li>
-                  <Link href={`${url(lang)}#download`} className="mt-s8 block rounded-sm bg-gold px-s12 py-s10 text-center font-medium text-brand-deep">
+                  <Link href={`${url(lang)}#download`} className="mt-s8 block rounded-control bg-gold px-s12 py-s10 text-center font-medium text-ink">
                     {t.download}
                   </Link>
                 </li>

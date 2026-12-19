@@ -123,12 +123,12 @@ export function MapPicker({
         className={
           provider === "failed"
             ? "hidden"
-            : "relative isolate h-s256 overflow-hidden rounded-md bg-sand"
+            : "relative isolate h-s256 overflow-hidden rounded-card bg-surface-muted"
         }
       />
       {provider === "osm" && (
         <Link
-          className="text-web-sm text-brand underline"
+          className="text-web-sm text-ink underline"
           href="https://www.openstreetmap.org/copyright"
           target="_blank"
           rel="noopener noreferrer"

@@ -366,13 +366,13 @@ export function CartBadgeLink({ lang }: { lang: Locale }) {
   return (
     <Link
       href={url(lang, 'cart/')}
-      className="inline-flex items-center gap-s4 rounded-pill border border-gold/40 px-s8 py-s6 text-web-sm text-paper hover:border-gold-light hover:text-gold-light sm:px-s12"
+      className="inline-flex items-center gap-s4 px-s4 text-web-sm text-ink hover:text-primary"
     >
       <BasketIcon aria-hidden />
       <span className="sr-only">{t.cartWord}</span>
       <span
         data-testid="header-cart-count"
-        className="inline-block min-w-s16 text-center font-medium tabular-nums"
+        className="inline-block min-w-s16 text-primary text-center font-medium tabular-nums"
       >
         {cartCount > 0 ? countText : ''}
       </span>

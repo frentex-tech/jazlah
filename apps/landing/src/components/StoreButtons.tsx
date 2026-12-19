@@ -8,8 +8,8 @@ export function StoreButtons({ lang, tone = 'dark' }: { lang: Locale; tone?: 'da
   const t = common[lang];
   const cls =
     tone === 'dark'
-      ? 'border-gold/50 bg-brand-deep text-paper hover:border-gold-light hover:bg-brand'
-      : 'border-ink bg-ink text-paper hover:bg-brand';
+      ? 'border-border/50 bg-ink text-white hover:border-white hover:bg-primary'
+      : 'border-ink bg-ink text-white hover:bg-primary';
   const buttons = [
     { href: STORE_LINKS.googlePlay, icon: <PlayIcon />, ...t.googlePlay },
     { href: STORE_LINKS.appStore, icon: <AppleIcon />, ...t.appStore },
@@ -28,7 +28,7 @@ export function StoreButtons({ lang, tone = 'dark' }: { lang: Locale; tone?: 'da
             </span>
           </>
         );
-        const base = 'flex min-h-store items-center gap-s12 rounded-sm border px-s16 py-s8';
+        const base = 'flex min-h-store items-center gap-s12 rounded-control border px-s16 py-s8';
         return (
           <li key={b.big}>
             {b.href ? (

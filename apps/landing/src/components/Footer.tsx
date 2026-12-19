@@ -32,12 +32,12 @@ export function Footer({ lang }: { lang: Locale }) {
     },
   ];
   return (
-    <footer className="bg-brand-deep text-paper/80">
+    <footer className="bg-ink text-white/80">
       <div className="wrap grid gap-s48 py-s64 md:grid-cols-footer">
         <div className="max-w-sm">
           <Logo aria-label={t.siteName} role="img" width={88} height={87} className="h-s88 w-auto" />
           <p className="mt-s24 text-caption-web">{f.about}</p>
-          <p className="mt-s12 text-caption-web text-gold-light">{f.coverage}</p>
+          <p className="mt-s12 text-caption-web text-white">{f.coverage}</p>
           <div className="mt-s24">
             <StoreButtons lang={lang} />
           </div>
@@ -45,11 +45,11 @@ export function Footer({ lang }: { lang: Locale }) {
         <div className="grid gap-s40 sm:grid-cols-3">
           {columns.map((c) => (
             <nav key={c.title} aria-label={c.title}>
-              <h2 className="font-medium text-gold-light">{c.title}</h2>
+              <h2 className="font-medium text-white">{c.title}</h2>
               <ul className="mt-s16 space-y-s12 text-caption-web">
                 {c.links.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href} dir={'ltr' in l ? 'ltr' : undefined} className="inline-flex items-center hover:text-paper hover:underline">
+                    <Link href={l.href} dir={'ltr' in l ? 'ltr' : undefined} className="inline-flex items-center hover:text-white hover:underline">
                       {l.label}
                     </Link>
                   </li>
@@ -59,8 +59,8 @@ export function Footer({ lang }: { lang: Locale }) {
           ))}
         </div>
       </div>
-      <div className="border-t border-gold/15">
-        <p className="wrap flex flex-wrap justify-between gap-s8 py-s24 text-web-sm text-paper/65">
+      <div className="border-t border-border/15">
+        <p className="wrap flex flex-wrap justify-between gap-s8 py-s24 text-web-sm text-white/65">
           <span>
             © {year} {t.siteName}. {f.rights}.
           </span>

@@ -90,7 +90,7 @@ export function Profile({
         onChange={() => setSaved(false)}
       >
         {me && (
-          <bdi dir="ltr" className="text-start text-brand">
+          <bdi dir="ltr" className="text-start text-ink">
             {me.phone}
           </bdi>
         )}
@@ -170,16 +170,16 @@ function AccountActions({ me, lang }: { me: Me; lang: Locale }) {
     }
   }
   return (
-    <div className="mt-s24 grid gap-s12 border-t border-gold/40 pt-s20">
+    <div className="mt-s24 grid gap-s12 border-t border-border/40 pt-s20">
       <Link
-        className="font-medium text-brand underline"
+        className="font-medium text-ink underline"
         href={"/" + lang + "/account/addresses/"}
       >
         {t.addresses}
       </Link>
       <div className="flex flex-wrap justify-between">
         <Button
-          className="text-brand underline"
+          className="text-ink underline"
           onClick={() => setAction("logout")}
         >
           {t.logout}

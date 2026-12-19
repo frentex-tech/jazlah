@@ -82,7 +82,7 @@ export function Addresses({ lang }: { lang: Locale }) {
   );
   return (
     <div className="grid gap-s20">
-      <Link className="text-brand underline" href={"/" + lang + "/account/"}>
+      <Link className="text-ink underline" href={"/" + lang + "/account/"}>
         {t.account}
       </Link>
       {error && <p role="alert">{error}</p>}
@@ -99,10 +99,10 @@ export function Addresses({ lang }: { lang: Locale }) {
           {list.data.items.map((a) => (
             <section
               key={a.id}
-              className="grid gap-s8 border-b border-gold/40 pb-s12"
+              className="grid gap-s8 border-b border-border/40 pb-s12"
             >
               <div className="flex flex-wrap justify-between gap-s8">
-                <h2 className="display break-words text-web-xl text-brand">
+                <h2 className="display break-words text-web-xl text-ink">
                   {a.label}
                 </h2>
                 {a.isDefault && <Badge>{t.default}</Badge>}
@@ -123,7 +123,7 @@ export function Addresses({ lang }: { lang: Locale }) {
                   </Button>
                 )}
                 <Button
-                  className="text-brand underline"
+                  className="text-ink underline"
                   disabled={busy || a.isLocked}
                   onClick={() => edit(a)}
                 >
@@ -283,11 +283,11 @@ export function AddressForm({
   return (
     <form className="grid gap-s16" onSubmit={submit} noValidate>
       {!inSheet && (
-        <h2 className="display text-web-2xl text-brand">{a ? t.edit : t.add}</h2>
+        <h2 className="display text-web-2xl text-ink">{a ? t.edit : t.add}</h2>
       )}
       <MapPicker t={t} point={selected} move={move} />
       <Button
-        className="rounded-md border border-brand text-brand"
+        className="rounded-card border border-primary text-ink"
         onClick={locate}
       >
         {t.gps}
@@ -338,7 +338,7 @@ export function AddressForm({
       {!inSheet && (
         <Button
           disabled={isSubmitting}
-          className="text-brand underline"
+          className="text-ink underline"
           onClick={() => close(false)}
         >
           {t.cancel}

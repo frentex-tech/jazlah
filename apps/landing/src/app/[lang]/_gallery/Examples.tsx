@@ -30,7 +30,7 @@ function Summary({ lang }: { lang: Locale }) {
               icon={<BasketIcon size={40} />}
               action={
                 <UI.Link
-                  className="inline-flex items-center rounded-md bg-brand px-s16 text-paper"
+                  className="inline-flex items-center rounded-card bg-primary px-s16 text-white"
                   href={"/" + lang + "/products/"}
                 >
                   {t.all}
@@ -94,7 +94,7 @@ function Summary({ lang }: { lang: Locale }) {
               <UI.StatusTimeline steps={t.steps} current={1} />
             </div>
           </div>
-          <div className="mt-s24 overflow-auto border-t border-line">
+          <div className="mt-s24 overflow-auto border-t border-border">
             <UI.StickyActionBar>
               <div className="flex items-center justify-between gap-s12">
                 <span>

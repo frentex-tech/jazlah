@@ -133,7 +133,7 @@ export function ProductsBrowser({ lang, initial }: { lang: Locale; initial?: Ini
           type="button"
           aria-pressed={on}
           onClick={() => setFilter((f) => (f ? { ...f, category: id } : f))}
-          className={`rounded-pill border px-s20 py-s8 text-caption-web motion-safe:transition-colors ${on ? 'border-brand bg-brand font-medium text-paper' : 'border-line bg-paper text-ink-2 hover:border-brand hover:text-brand'}`}
+          className={`rounded-control border px-s20 py-s8 text-caption-web motion-safe:transition-colors ${on ? 'border-primary bg-primary font-medium text-white' : 'border-border bg-white text-ink-2 hover:border-primary hover:text-ink'}`}
         >
           {label}
         </Button>
@@ -144,12 +144,12 @@ export function ProductsBrowser({ lang, initial }: { lang: Locale; initial?: Ini
 
   return (
     <>
-      <div className="relative overflow-hidden bg-brand-deep text-paper">
+      <div className="relative overflow-hidden bg-ink text-white">
         <Mark aria-hidden="true" width={746} height={345} className="pointer-events-none absolute -end-s80 -top-s24 h-auto w-masthead max-w-none opacity-watermark" />
         <div className="wrap relative py-s56 md:py-s80">
           <h1 className="display text-web-4xl md:text-web-5xl">{t.title}</h1>
-          <p className="mt-s16 max-w-2xl text-web-lg text-paper/80">{t.lead}</p>
-          <div className="mt-s32 flex h-s56 max-w-xl items-center gap-s12 rounded-pill bg-paper px-s20 text-ink">
+          <p className="mt-s16 max-w-2xl text-web-lg text-white/80">{t.lead}</p>
+          <div className="mt-s32 flex h-s56 max-w-xl items-center gap-s12 rounded-control bg-white px-s20 text-ink">
             <MagnifyingGlassIcon aria-hidden />
             <TextField
               label={t.search}

@@ -28,7 +28,7 @@ export function Customer({
       id="main"
       className="on-light mx-auto w-full max-w-lg px-s20 py-s32 sm:py-s64"
     >
-      <h1 className="display mb-s24 text-web-3xl text-brand">
+      <h1 className="display mb-s24 text-web-3xl text-ink">
         {complete ? t.complete : t[page]}
       </h1>
       <Card>

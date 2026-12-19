@@ -24,7 +24,7 @@ export function leafletView(
     // An offline grid keeps the gallery interactive without requesting map tiles.
     class OfflineGrid extends L.GridLayer {
       protected createTile() {
-        return L.DomUtil.create("div", "border border-paper bg-sand");
+        return L.DomUtil.create("div", "border border-white bg-surface-muted");
       }
     }
     new OfflineGrid({ tileSize: 64 }).addTo(map);
@@ -33,7 +33,7 @@ export function leafletView(
       maxZoom: 19,
     }).addTo(map);
   const icon = L.divIcon({
-    className: "rounded-full border-4 border-paper bg-brand shadow-card",
+    className: "rounded-full border-4 border-white bg-primary",
     iconSize: [24, 24],
     iconAnchor: [12, 12],
   });

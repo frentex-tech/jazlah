@@ -117,11 +117,11 @@ export function ProductView({ lang }: { lang: Locale }) {
         <p className="sr-only" role="status">
           {t.loading}
         </p>
-        <div className="arch mx-auto aspect-portrait w-full max-w-md bg-sand" />
+        <div className="arch mx-auto aspect-portrait w-full max-w-md bg-surface-muted" />
         <div aria-hidden="true">
-          <div className="h-s16 w-1/4 rounded-sm bg-sand" />
-          <div className="mt-s20 h-s40 w-3/4 rounded-sm bg-sand" />
-          <div className="mt-s32 h-s160 rounded-sm bg-sand" />
+          <div className="h-s16 w-1/4 rounded-control bg-surface-muted" />
+          <div className="mt-s20 h-s40 w-3/4 rounded-control bg-surface-muted" />
+          <div className="mt-s32 h-s160 rounded-control bg-surface-muted" />
         </div>
       </div>
     );
@@ -189,17 +189,17 @@ export function ProductView({ lang }: { lang: Locale }) {
     <>
       <div className="wrap pb-s96 pt-s40 md:py-s64">
         <nav aria-label={t.title} className="text-caption-web text-ink-2">
-          <Link href={url(lang, 'products/')} className="inline-flex items-center hover:text-ember hover:underline">
+          <Link href={url(lang, 'products/')} className="inline-flex items-center hover:text-primary hover:underline">
             {t.title}
           </Link>
           <span aria-hidden="true" className="mx-s8">/</span>
-          <Link href={`${url(lang, 'products/')}?category=${product.category.id}`} className="inline-flex items-center hover:text-ember hover:underline">
+          <Link href={`${url(lang, 'products/')}?category=${product.category.id}`} className="inline-flex items-center hover:text-primary hover:underline">
             {text(product.category.name, lang)}
           </Link>
         </nav>
 
         {!available && (
-          <div role="status" className="mt-s20 flex items-center gap-s12 rounded-md border border-line bg-sand p-s16 text-ink">
+          <div role="status" className="mt-s20 flex items-center gap-s12 rounded-card border border-border bg-surface-muted p-s16 text-ink">
             <WarningCircleIcon aria-hidden className="shrink-0 text-danger" />
             <p className="font-medium">{t.unavailableNotice}</p>
           </div>
@@ -207,7 +207,7 @@ export function ProductView({ lang }: { lang: Locale }) {
 
         <div className="mt-s32 grid items-start gap-s40 md:grid-cols-detail md:gap-s64">
           <div className="mx-auto w-full max-w-md md:sticky md:top-s112">
-            <div className="arch aspect-portrait bg-sand">
+            <div className="arch aspect-portrait bg-surface-muted">
               <ProductImage src={image} alt={name} eager className={available ? '' : 'opacity-60 grayscale'} />
             </div>
             {product.images.length > 1 && (
@@ -219,7 +219,7 @@ export function ProductView({ lang }: { lang: Locale }) {
                       aria-label={t.image(formatNumber(i + 1))}
                       aria-current={i === shown}
                       onClick={() => setShown(i)}
-                      className={`block h-s80 w-s64 overflow-hidden rounded-sm border-2 bg-sand p-0 ${i === shown ? 'border-brand' : 'border-transparent opacity-70 hover:opacity-100'}`}
+                      className={`block h-s80 w-s64 overflow-hidden rounded-control border-2 bg-surface-muted p-0 ${i === shown ? 'border-primary' : 'border-transparent opacity-70 hover:opacity-100'}`}
                     >
                       <ProductImage src={img.url} alt="" />
                     </Button>
@@ -231,7 +231,7 @@ export function ProductView({ lang }: { lang: Locale }) {
 
           <div className="space-y-s24">
             <div>
-              <h1 className="display text-web-4xl text-brand md:text-web-5xl">{name}</h1>
+              <h1 className="display text-web-4xl text-ink md:text-web-5xl">{name}</h1>
               <div className="mt-s12 flex flex-wrap items-center gap-s12 text-ink-2">
                 {vendor && (
                   <span className="inline-flex items-center gap-s6">
@@ -253,7 +253,7 @@ export function ProductView({ lang }: { lang: Locale }) {
             {/* 1. Size / Weight band */}
             {product.sizes.length > 0 && (
               <section aria-labelledby="size-heading" className="space-y-s12">
-                <h2 id="size-heading" className="display text-web-xl text-brand">
+                <h2 id="size-heading" className="display text-web-xl text-ink">
                   {t.sizes}
                   <RequiredMark text={t.required} />
                 </h2>
@@ -297,7 +297,7 @@ export function ProductView({ lang }: { lang: Locale }) {
             {/* 2. Cutting style */}
             {product.cuttings.length > 0 && (
               <section aria-labelledby="cut-heading" className="space-y-s12">
-                <h2 id="cut-heading" className="display text-web-xl text-brand">
+                <h2 id="cut-heading" className="display text-web-xl text-ink">
                   {t.cuttings}
                   <RequiredMark text={t.required} />
                 </h2>
@@ -333,7 +333,7 @@ export function ProductView({ lang }: { lang: Locale }) {
             {/* 3. Packaging (with conflict handling) */}
             {product.packagings.length > 0 && (
               <section aria-labelledby="packaging-heading" className="space-y-s12">
-                <h2 id="packaging-heading" className="display text-web-xl text-brand">
+                <h2 id="packaging-heading" className="display text-web-xl text-ink">
                   {t.packagings}
                 </h2>
                 <RadioGroup
@@ -384,7 +384,7 @@ export function ProductView({ lang }: { lang: Locale }) {
             {/* 4. Exclusions: explicit Included / Removed choices */}
             {product.exclusions.length > 0 && (
               <section aria-labelledby="exclusions-heading" className="space-y-s12">
-                <h2 id="exclusions-heading" className="display text-web-xl text-brand">
+                <h2 id="exclusions-heading" className="display text-web-xl text-ink">
                   {t.exclusions}
                 </h2>
                 <p className="text-caption-web text-ink-2">{t.exclusionsHint}</p>
@@ -393,7 +393,7 @@ export function ProductView({ lang }: { lang: Locale }) {
                     const excluded = selection.exclusionIds.includes(ex.id);
                     const exName = text(ex.name, lang);
                     return (
-                      <div key={ex.id} className="rounded-md border border-line bg-paper p-s12">
+                      <div key={ex.id} className="rounded-card border border-border bg-white p-s12">
                         <Switch
                           checked={!excluded}
                           disabled={!available}
@@ -432,7 +432,7 @@ export function ProductView({ lang }: { lang: Locale }) {
 
             {/* 7. Price breakdown & desktop Add to Cart */}
             <Card>
-              <h2 className="display text-web-xl text-brand">{t.breakdown}</h2>
+              <h2 className="display text-web-xl text-ink">{t.breakdown}</h2>
               <dl className="mt-s12 space-y-s8 text-web-sm">
                 {priced.breakdown.map((comp) => {
                   const rowLabel =
@@ -456,9 +456,9 @@ export function ProductView({ lang }: { lang: Locale }) {
                     <dd className="font-medium text-ink">× {formatNumber(selection.quantity)}</dd>
                   </div>
                 )}
-                <div className="flex items-baseline justify-between gap-s12 border-t border-line pt-s12">
+                <div className="flex items-baseline justify-between gap-s12 border-t border-border pt-s12">
                   <dt className="font-bold text-ink">{showFromPrice ? t.from : t.total}</dt>
-                  <dd className="display text-web-2xl text-brand" data-testid="product-display-price">
+                  <dd className="display text-web-2xl text-ink" data-testid="product-display-price">
                     {displayPriceHalalas > 0 ? <PriceTag halalas={displayPriceHalalas} lang={lang} /> : t.unavailable}
                   </dd>
                 </div>
@@ -509,7 +509,7 @@ export function ProductView({ lang }: { lang: Locale }) {
           <div className="flex items-center justify-between gap-s12">
             <div className="min-w-0">
               <p className="text-web-xs text-ink-2">{showFromPrice ? t.from : t.total}</p>
-              <p className="display text-web-xl text-brand" data-testid="sticky-display-price">
+              <p className="display text-web-xl text-ink" data-testid="sticky-display-price">
                 {displayPriceHalalas > 0 ? <PriceTag halalas={displayPriceHalalas} lang={lang} /> : t.unavailable}
               </p>
               {missingReason && <p className="truncate text-web-xs text-danger">{missingReason}</p>}
