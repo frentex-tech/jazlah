@@ -16,7 +16,7 @@ const nav = (page: Page) => page.getByRole('navigation', { name: 'القائمة
 
 test.beforeEach(async ({ context, api }) => {
   await signInAs(context, ['admin']);
-  api.on('get', '/v1/public/settings/client', 200, clientSettings(undefined, { staffRoles: true }));
+  api.on('get', '/v1/public/settings/client', 200, clientSettings(undefined, { staffRoles: true, finance: true }));
   api.on('get', '/v1/admin/review-queue', 200, { items: [], nextCursor: null, count: 0 });
   api.on('get', '/v1/admin/roles', 200, { items: [role(OWNER, 'المالك', [], true), role(SUPPORT, 'دعم العملاء', ['orders'])], nextCursor: null });
 });
