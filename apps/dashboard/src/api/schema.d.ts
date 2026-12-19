@@ -2944,7 +2944,7 @@ export interface paths {
         };
         /**
          * A customer’s wallet balance
-         * @description Admin dashboard, customer screen. NOT_FOUND for an unknown customer. FEATURE_DISABLED while the wallet is switched off.
+         * @description Admin dashboard, customer screen. NOT_FOUND for an unknown customer, or an account with staff, vendor or kitchen access (an admin’s own included). FEATURE_DISABLED while the wallet is switched off.
          */
         get: operations["adminGetCustomerWallet"];
         put?: never;
@@ -2966,7 +2966,7 @@ export interface paths {
         put?: never;
         /**
          * Credit or debit a customer’s wallet
-         * @description Admin dashboard, customer screen (and staging demos). A retry with the same `Idempotency-Key` answers the first result and moves nothing. Recorded in the wallet ledger and the audit log with the reason. WALLET_INSUFFICIENT (`details.balanceHalalas`) for a debit beyond the balance; NOT_FOUND for an unknown customer. FEATURE_DISABLED while the wallet is switched off.
+         * @description Admin dashboard, customer screen (and staging demos). A retry with the same `Idempotency-Key` answers the first result and moves nothing. Recorded in the wallet ledger and the audit log with the reason. WALLET_INSUFFICIENT (`details.balanceHalalas`) for a debit beyond the balance; NOT_FOUND for an unknown customer, or an account with staff, vendor or kitchen access (an admin’s own included). FEATURE_DISABLED while the wallet is switched off.
          */
         post: operations["adminAdjustCustomerWallet"];
         delete?: never;
@@ -2984,7 +2984,7 @@ export interface paths {
         };
         /**
          * A customer’s wallet history
-         * @description Admin dashboard, customer screen: newest first. NOT_FOUND for an unknown customer. FEATURE_DISABLED while the wallet is switched off.
+         * @description Admin dashboard, customer screen: newest first. NOT_FOUND for an unknown customer, or an account with staff, vendor or kitchen access (an admin’s own included). FEATURE_DISABLED while the wallet is switched off.
          */
         get: operations["adminListCustomerWalletTransactions"];
         put?: never;
