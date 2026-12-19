@@ -36,7 +36,7 @@ class AuditActorResponseDto {
 
 
 
-      /// Their name; null if not set.
+      /// Their staff name, else their phone (an admin added outside the staff page); null for a deleted account.
   @JsonKey(
     
     name: r'name',

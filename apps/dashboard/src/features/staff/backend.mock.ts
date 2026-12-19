@@ -30,12 +30,12 @@ function seed(): State {
   const actor = (i: number) => ({ id: staff[i]!.id, name: staff[i]!.name });
   const row = (key: string, label: string, value: string) => ({ key, label, value });
   const audit: AuditDetail[] = [
-    { id: uid(7001), number: 'A-9121', actor: actor(1), action: 'refund', entity: { type: 'order', id: uid(1), label: 'الطلب #10479' }, ip: '185.93.12.40', at: ago(2), before: [row('refund', 'المسترد', '0.00 ر.س')], after: [row('refund', 'المسترد', '430.00 ر.س')] },
-    { id: uid(7002), number: 'A-9120', actor: actor(2), action: 'role_permissions', entity: { type: 'role', id: roles[3]!.id, label: 'دور المالية' }, ip: '185.93.12.18', at: ago(4),
+    { id: uid(7001), number: 'A-9121', actor: actor(1), action: 'refunds.refund.created', entity: { type: 'order', id: uid(1), label: 'الطلب #10479' }, ip: '185.93.12.40', at: ago(2), before: [row('refund', 'المسترد', '0.00 ر.س')], after: [row('refund', 'المسترد', '430.00 ر.س')] },
+    { id: uid(7002), number: 'A-9120', actor: actor(2), action: 'staff.role.changed', entity: { type: 'staff_role', id: roles[3]!.id, label: 'دور المالية' }, ip: '185.93.12.18', at: ago(4),
       before: [row('orders', 'الطلبات', 'غير مسموح'), row('finance', 'المالية', 'مسموح'), row('marketing', 'الحملات التسويقية', 'غير مسموح'), row('audit', 'سجل التدقيق', 'غير مسموح')],
       after: [row('orders', 'الطلبات', 'غير مسموح'), row('finance', 'المالية', 'مسموح'), row('marketing', 'الحملات التسويقية', 'مسموح'), row('audit', 'سجل التدقيق', 'مسموح')] },
-    { id: uid(7003), number: 'A-9119', actor: actor(3), action: 'payout_approved', entity: { type: 'payout', id: uid(2), label: 'الدفعة #P-0403' }, ip: '94.99.201.7', at: ago(30), before: null, after: null },
-    { id: uid(7004), number: 'A-9118', actor: actor(2), action: 'settings_updated', entity: { type: 'settings', id: uid(3), label: 'إعدادات التوصيل' }, ip: '185.93.12.18', at: ago(40), before: [row('fee', 'رسوم التوصيل', '15.00 ر.س')], after: [row('fee', 'رسوم التوصيل', '20.00 ر.س')] },
+    { id: uid(7003), number: 'A-9119', actor: actor(3), action: 'finance.payout.paid', entity: { type: 'vendor_payout', id: uid(2), label: 'الدفعة #P-0403' }, ip: '94.99.201.7', at: ago(30), before: null, after: null },
+    { id: uid(7004), number: 'A-9118', actor: actor(2), action: 'settings.operations.updated', entity: { type: 'operations_settings', id: uid(3), label: 'إعدادات التوصيل' }, ip: '185.93.12.18', at: ago(40), before: [row('fee', 'رسوم التوصيل', '15.00 ر.س')], after: [row('fee', 'رسوم التوصيل', '20.00 ر.س')] },
   ];
   return { roles, staff, audit };
 }
@@ -72,7 +72,7 @@ export const mockStaff: StaffBackend = {
     const s: StaffMember = { id: crypto.randomUUID(), name: body.name, phone: `+966 5•• ••• ${digits.slice(-3)}`, role: { id: role.id, name: role.name }, lastSignInAt: null, isActive: true };
     state.staff.push(s);
     recount();
-    log('staff_invited', { type: 'staff', id: s.id, label: s.name }, null, [{ key: 'role', label: 'الدور', value: role.name.ar }]);
+    log('staff.member.added', { type: 'staff_member', id: s.id, label: s.name }, null, [{ key: 'role', label: 'الدور', value: role.name.ar }]);
     return ok(s);
   },
   async update(token, _lang, id, patch) {
@@ -84,7 +84,7 @@ export const mockStaff: StaffBackend = {
     if (patch.roleId) {
       const role = state.roles.find((r) => r.id === patch.roleId);
       if (!role) return invalid('roleId', 'exists');
-      log('staff_role', { type: 'staff', id, label: s.name }, [{ key: 'role', label: 'الدور', value: s.role.name.ar }], [{ key: 'role', label: 'الدور', value: role.name.ar }]);
+      log('staff.member.changed', { type: 'staff_member', id, label: s.name }, [{ key: 'role', label: 'الدور', value: s.role.name.ar }], [{ key: 'role', label: 'الدور', value: role.name.ar }]);
       s.role = { id: role.id, name: role.name };
     }
     if (typeof patch.isActive === 'boolean') s.isActive = patch.isActive;
@@ -107,7 +107,7 @@ export const mockStaff: StaffBackend = {
     if (r.isOwner) return { ok: false, code: 'ROLE_LOCKED', status: 409 };
     if (patch.permissions) {
       const show = (p: Area[]) => AREAS.map((a) => ({ key: a, label: AREA_AR[a], value: p.includes(a) ? 'مسموح' : 'غير مسموح' }));
-      log('role_permissions', { type: 'role', id, label: r.name.ar }, show(r.permissions), show(patch.permissions));
+      log('staff.role.changed', { type: 'staff_role', id, label: r.name.ar }, show(r.permissions), show(patch.permissions));
     }
     Object.assign(r, patch);
     return ok(r);

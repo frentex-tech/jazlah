@@ -13,7 +13,8 @@ export class AuditActorResponseDto {
     type: String,
     nullable: true,
     example: 'سارة',
-    description: 'Their name; null if not set.',
+    description:
+      'Their staff name, else their phone (an admin added outside the staff page); null for a deleted account.',
   })
   name!: string | null;
 }

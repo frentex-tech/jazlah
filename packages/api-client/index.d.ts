@@ -7389,7 +7389,7 @@ export interface components {
              */
             id: string;
             /**
-             * @description Their name; null if not set.
+             * @description Their staff name, else their phone (an admin added outside the staff page); null for a deleted account.
              * @example سارة
              */
             name: string | null;
@@ -11901,7 +11901,7 @@ export interface components {
              */
             id: string;
             /**
-             * @description Their name.
+             * @description Their staff name, else their phone (an admin added outside the staff page); empty for a deleted account.
              * @example سارة
              */
             name: string;

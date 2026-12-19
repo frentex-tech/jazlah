@@ -80,13 +80,13 @@ test('roles: the matrix saves a changed role and the audit log shows the diff', 
 
   await nav(page).getByRole('link', { name: 'سجل التدقيق' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'سجل التدقيق' })).toBeVisible();
-  await page.getByRole('row').filter({ hasText: 'مشرف توصيل' }).getByRole('link', { name: 'تعديل صلاحيات' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: /^تعديل صلاحيات #A-/ })).toBeVisible();
+  await page.getByRole('row').filter({ hasText: 'مشرف توصيل' }).getByRole('link', { name: 'تعديل صلاحيات دور' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: /^تعديل صلاحيات دور #A-/ })).toBeVisible();
   await expect(page.getByRole('region').or(page.locator('section')).filter({ hasText: 'قبل التعديل' })).toContainText('غير مسموح');
   await expect(page.locator('section').filter({ hasText: 'بعد التعديل' }).locator('div').filter({ hasText: 'الشكاوى' }).last()).toContainText('مسموح');
 
   // An entry with no snapshot.
   await page.goto('/admin/audit-log');
-  await page.getByRole('link', { name: 'اعتماد دفعة' }).click();
+  await page.getByRole('link', { name: 'تحويل مستحقات تاجر' }).click();
   await expect(page.getByText('لا توجد تفاصيل')).toBeVisible();
 });
