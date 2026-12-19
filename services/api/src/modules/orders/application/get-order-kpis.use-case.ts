@@ -1,5 +1,4 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { Money } from '@common/money/money';
 import type { CalendarDate } from '@common/time/calendar-date.type';
 import { RiyadhCalendar } from '@common/time/riyadh-calendar';
 import type { OrderKpis } from '../domain/order-kpis.type';
@@ -11,6 +10,7 @@ import {
   ORDER_STATS_REPOSITORY,
   type OrderStatsRepository,
 } from '../domain/ports/order-stats.repository.port';
+import { sumNetSales } from './sum-net-sales';
 
 /** How many products the KPIs rank. */
 const TOP_PRODUCTS = 10;
@@ -33,19 +33,10 @@ export class GetOrderKpisUseCase {
   async execute(from: CalendarDate, to: CalendarDate): Promise<OrderKpis> {
     const start = RiyadhCalendar.startOf(from);
     const end = RiyadhCalendar.startOf(RiyadhCalendar.addDays(to, 1));
-    const [{ orderIds, ...sales }, topProducts] = await Promise.all([
-      this.stats.sumSales(start, end),
+    const [sales, topProducts] = await Promise.all([
+      sumNetSales(this.stats, this.refunds, start, end),
       this.stats.topProducts(start, end, TOP_PRODUCTS),
     ]);
-    const refunded = await this.refunds.refundedOf(orderIds);
-    return {
-      sales: {
-        ...sales,
-        refundedHalalas: Money.sum(
-          [...refunded.values()].map((halalas) => Money.of(halalas)),
-        ).halalas,
-      },
-      topProducts,
-    };
+    return { sales, topProducts };
   }
 }

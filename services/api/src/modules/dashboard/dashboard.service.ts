@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import type { CalendarDate } from '@common/time/calendar-date.type';
-import { Money } from '@common/money/money';
 import { RiyadhCalendar } from '@common/time/riyadh-calendar';
 import {
   GetOrderKpisUseCase,
   GetOrderOverviewUseCase,
+  netSalesOf,
   type OrderOverview,
 } from '@modules/orders';
 import { UsersService } from '@modules/users';
@@ -47,12 +47,7 @@ export class DashboardService {
       this.users.countCustomersCreated(start, end),
     ]);
     const refundsHalalas = sales.refundedHalalas;
-    const net = Money.of(sales.totalHalalas).subtract(Money.of(refundsHalalas));
-    // A refund larger than its order would make the net negative: no negative average.
-    const average =
-      sales.orders === 0 || net.halalas < 0
-        ? Money.zero()
-        : net.multiplyByFractionDown(1, sales.orders);
+    const { net, average } = netSalesOf(sales);
     return {
       from,
       to,
@@ -60,7 +55,7 @@ export class DashboardService {
       grossSalesHalalas: sales.totalHalalas,
       refundsHalalas,
       netSalesHalalas: net.halalas,
-      averageOrderValueHalalas: average.halalas,
+      averageOrderValueHalalas: average?.halalas ?? 0,
       newCustomers,
       codOrdersCount: sales.codOrders,
       codSalesHalalas: sales.codTotalHalalas,

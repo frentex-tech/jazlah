@@ -31,6 +31,8 @@ dependencies:
   webview_flutter_wkwebview: ^3.26.2
   url_launcher: ^6.3.3
   image_picker: ^1.2.4
+  # Plays story videos (STY-MOB-1) and reads a picked video's length; pinned (release age, see the PR).
+  video_player: 2.14.1
   sentry_flutter: ^10.9.0
 
 dev_dependencies:
@@ -38,6 +40,8 @@ dev_dependencies:
     sdk: flutter
   integration_test:
     sdk: flutter
+  # A fake video player in widget tests (the version video_player resolves).
+  video_player_platform_interface: 6.9.0
   very_good_analysis: ^10.3.0
 
 flutter:

@@ -12,7 +12,8 @@ export class DashboardDayOrdersResponseDto {
   @ApiProperty({
     type: 'integer',
     example: 112,
-    description: 'Orders placed that day (0 when none).',
+    description:
+      'Orders placed that day that count as sales, not cancelled or returned (0 when none).',
   })
   orders!: number;
 }
