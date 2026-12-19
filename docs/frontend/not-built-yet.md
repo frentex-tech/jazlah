@@ -38,7 +38,7 @@ The routes are in `openapi.json` (tags `Public charity`, `Customer charity`, `Ad
 
 ## Marketing campaigns (built, v1.1)
 
-`/v1/admin/campaigns` (tag `Admin campaigns`, flag `campaigns`): drafts (create, `PATCH`, `DELETE`), `POST …/{id}/send` (now or `scheduledAt`; the quiet hours 23:00–09:00 Riyadh move it to 09:00), `POST …/{id}/cancel` (scheduled only), `POST …/audience-preview` and list/detail with `stats` (`targeted`, `sent`, `failed`, `readCount`). A campaign reaches customers as a push and an inbox item with `type` `campaign` and `data` `{ route: 'campaign', id, link? }`; `link` is `{ kind: 'product' | 'category', id }`, in the push data as `linkKind` and `linkId`. Open the link when the app knows its kind, otherwise just the inbox.
+`/v1/admin/campaigns` (tag `Admin campaigns`, flag `campaigns`): drafts (create, `PATCH`, `DELETE`), `POST …/{id}/send` (now or `scheduledAt`; the quiet hours 23:00–09:00 Riyadh move it to 09:00), `POST …/{id}/cancel` (scheduled only), `POST …/audience-preview` and list/detail with `stats` (`targeted`, `sent`, `failed`, `readCount`, and `skipped` `{ dailyCap, noConsent }`: customers left out because they already had a campaign that Riyadh day, or withdrew marketing consent after sending started; show these so "0 sent" explains itself). A campaign reaches customers as a push and an inbox item with `type` `campaign` and `data` `{ route: 'campaign', id, link? }`; `link` is `{ kind: 'product' | 'category', id }`, in the push data as `linkKind` and `linkId`. Open the link when the app knows its kind, otherwise just the inbox.
 
 ## Not built: the order side of the product
 

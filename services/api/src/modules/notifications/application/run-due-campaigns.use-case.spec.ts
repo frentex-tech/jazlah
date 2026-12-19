@@ -18,9 +18,10 @@ function setup(now = NOW) {
   const clock = new FixedClock(now);
   const added: string[] = [];
   const feature = new FixedCampaignFeature();
+  const audience = new InMemoryCampaignAudience(customers);
   const useCase = new RunDueCampaignsUseCase(
     campaigns,
-    new InMemoryCampaignAudience(customers),
+    audience,
     feature,
     { run: (work) => work() },
     clock,
@@ -31,7 +32,7 @@ function setup(now = NOW) {
       },
     },
   );
-  return { campaigns, clock, added, feature, useCase };
+  return { campaigns, clock, added, feature, audience, useCase };
 }
 
 async function scheduled(campaigns: InMemoryCampaignRepository, at = NOW) {
@@ -74,6 +75,36 @@ describe('RunDueCampaignsUseCase', () => {
       ),
     ).toHaveLength(500);
     expect((await campaigns.find(second.id))?.status).toBe('sent');
+  });
+
+  it('counts the capped recipients as skipped (daily cap) and still completes the job', async () => {
+    const { campaigns, useCase } = setup();
+    await scheduled(campaigns);
+    await useCase.execute(new AbortController().signal);
+    const second = await scheduled(campaigns);
+    await expect(
+      useCase.execute(new AbortController().signal),
+    ).resolves.toBeUndefined();
+    expect((await campaigns.statsOf([second.id])).get(second.id)).toMatchObject(
+      { targeted: 500, sent: 0, skipped: { dailyCap: 500, noConsent: 0 } },
+    );
+  });
+
+  it('skips a customer who withdrew consent after the snapshot (no consent)', async () => {
+    const { campaigns, added, audience, useCase } = setup();
+    const draft = await scheduled(campaigns);
+    // Snapshotted while u1 and u2 consented, then u1 withdrew before the batch.
+    await campaigns.save({ ...draft, status: 'sending' });
+    await campaigns.addRecipients(draft.id, ['u1', 'u2']);
+    audience.withdraw('u1');
+    await useCase.execute(new AbortController().signal);
+    expect(added).toEqual([JSON.stringify({ id: `${draft.id}:u2` })]);
+    expect((await campaigns.statsOf([draft.id])).get(draft.id)).toMatchObject({
+      targeted: 2,
+      sent: 1,
+      skipped: { dailyCap: 0, noConsent: 1 },
+    });
+    expect((await campaigns.find(draft.id))?.status).toBe('sent');
   });
 
   it('waits for 09:00 in the quiet hours and leaves a cancelled or future campaign alone', async () => {

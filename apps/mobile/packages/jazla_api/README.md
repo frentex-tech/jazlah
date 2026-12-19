@@ -346,6 +346,7 @@ Class | Method | HTTP request | Description
  - [CampaignResponseDto](doc/CampaignResponseDto.md)
  - [CampaignSegmentDto](doc/CampaignSegmentDto.md)
  - [CampaignSegmentResponseDto](doc/CampaignSegmentResponseDto.md)
+ - [CampaignSkippedResponseDto](doc/CampaignSkippedResponseDto.md)
  - [CampaignStatsResponseDto](doc/CampaignStatsResponseDto.md)
  - [CancelOrderDto](doc/CancelOrderDto.md)
  - [CancellationQuoteResponseDto](doc/CancellationQuoteResponseDto.md)

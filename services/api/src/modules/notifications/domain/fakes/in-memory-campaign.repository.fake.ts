@@ -11,6 +11,7 @@ type Recipient = {
   userId: string;
   status: 'pending' | 'notified' | 'skipped';
   notifiedOn: string | null;
+  skipReason: 'daily_cap' | 'no_consent' | null;
 };
 
 /** In memory; a notified recipient's delivery id is `<campaign>:<user>`. */
@@ -68,6 +69,12 @@ export class InMemoryCampaignRepository implements CampaignRepository {
               sent: mine.filter((row) => row.status === 'notified').length,
               failed: 0,
               readCount: 0,
+              skipped: {
+                dailyCap: mine.filter((row) => row.skipReason === 'daily_cap')
+                  .length,
+                noConsent: mine.filter((row) => row.skipReason === 'no_consent')
+                  .length,
+              },
             },
           ];
         }),
@@ -101,36 +108,43 @@ export class InMemoryCampaignRepository implements CampaignRepository {
           userId,
           status: 'pending',
           notifiedOn: null,
+          skipReason: null,
         });
     }
     return Promise.resolve();
   }
 
-  deliverBatch(
+  async deliverBatch(
     campaign: Campaign,
     riyadhDay: string,
     size: number,
+    consenting: (userIds: readonly string[]) => Promise<readonly string[]>,
   ): Promise<Readonly<{ deliveryIds: readonly string[]; more: boolean }>> {
     const batch = this.recipients
       .filter(
         (row) => row.campaignId === campaign.id && row.status === 'pending',
       )
       .slice(0, size);
+    const allowed = new Set(await consenting(batch.map((row) => row.userId)));
     const deliveryIds: string[] = [];
     for (const row of batch) {
-      if (
+      if (!allowed.has(row.userId)) {
+        row.status = 'skipped';
+        row.skipReason = 'no_consent';
+      } else if (
         this.recipients.some(
           (other) =>
             other.userId === row.userId && other.notifiedOn === riyadhDay,
         )
       ) {
         row.status = 'skipped';
+        row.skipReason = 'daily_cap';
       } else {
         row.status = 'notified';
         row.notifiedOn = riyadhDay;
         deliveryIds.push(`${campaign.id}:${row.userId}`);
       }
     }
-    return Promise.resolve({ deliveryIds, more: batch.length === size });
+    return { deliveryIds, more: batch.length === size };
   }
 }

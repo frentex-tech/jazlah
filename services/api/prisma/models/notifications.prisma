@@ -97,10 +97,13 @@ model CampaignRecipient {
   id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   campaignId String @map("campaign_id") @db.Uuid
   userId String @map("user_id") @db.Uuid
-  /// pending, notified, or skipped (already had a campaign that Riyadh day).
+  /// pending, notified, or skipped (see skipReason).
   status String @default("pending")
   /// Null until notified: the Riyadh day, unique per customer, so at most one campaign a day.
   notifiedOn DateTime? @map("notified_on") @db.Date
+  /// Nullable: set only when skipped. daily_cap (already had a campaign that Riyadh day) or
+  /// no_consent (withdrew marketing consent after the audience snapshot).
+  skipReason String? @map("skip_reason")
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
