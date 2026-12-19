@@ -122,8 +122,7 @@ What a built dashboard screen needs and the API does not give yet. Until it land
 | Admin permissions (orders): the order routes list only FORBIDDEN for 403 | Not-allowed states of the orders board and detail (135:48887, 135:50278) | The pages show it on PERMISSION_DENIED; only the mock answers it | #111 (ADM-API-1) |
 | Admin permissions (marketing): the coupon routes list only FORBIDDEN for 403 | Not-allowed state of the coupons pages | The pages show it on PERMISSION_DENIED; only the mock answers it | #111 (ADM-API-1) |
 | First-order-only coupons (`firstOrderOnly`, not in the contract) | Coupon form switch «للطلب الأول فقط» | Shown disabled with «غير متاح حاليًا», never sent | by design (decision 25) |
-| A «reported» state (customers reporting a story) | Stories review tabs (352-34228) | No «مُبلَّغ عنها» tab | deferred (manager decision 2026-12-19) |
-| Story export | Stories review «تصدير» (352-34228) | Not shown | none open yet |
+| A «reported» story state (customers reporting a story) and points on publishing | Stories review «مُبلَّغ عنها» tab and «نشر +50 نقطة» (352-34228) | No «مُبلَّغ عنها» tab (a «مخفية» tab for hidden stories takes its place); «نشر» without points | Reporting: postponed (needs customer reporting); points per story: loyalty |
 | Open complaints and vendor payouts awaiting approval (`attention.openComplaints`, `attention.payoutsAwaitingApproval` are always null) | Admin home «تحتاج انتباهك» (135:46622) | Those rows are left out; only late shipments show | complaints and payouts are not built yet |
 | A CSV export of the COD report | Finance reports «تصدير» on the COD card | Not offered; the report is 4 totals, shown on screen | none open yet (left out of #584) |
 | XLSX exports | Finance and orders «تصدير» | CSV only (UTF-8 with a BOM, opens in Excel) | none open yet (left out of #584) |

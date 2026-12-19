@@ -215,11 +215,11 @@ export const story = (over: Partial<S['StoryResponseDto']> = {}): S['StoryRespon
   createdAt: '2026-11-30T09:15:00.000Z',
   publishedAt: null,
   expiresAt: null,
-  viewCount: 0,
   status: 'pending',
   orderId: null,
   orderNumber: null,
   rejectionReason: null,
+  viewCount: 0,
   reviewedAt: null,
   ...over,
 });
