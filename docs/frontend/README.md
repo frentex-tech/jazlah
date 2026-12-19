@@ -74,6 +74,7 @@ To stop the containers, run `pnpm infra:down`. Your data is kept in Docker volum
 | [orders.md](orders.md) | Sprint 3: the cart, days, placing and paying, the one order shape, settings, coupons, the wallet; differences from the mocks. |
 | [dashboard.md](dashboard.md) | The dashboard home (admin and vendor): today against yesterday, orders per day, statuses, best sellers, what needs attention, and how each figure is defined. |
 | [stories.md](stories.md) | Pickup stories («قصص الاستلام»): posting one for a received order, the admin review, the public feed. |
+| [cms.md](cms.md) | Home banners, pop-ups and the static pages (terms, privacy, FAQ, about), and the admin's content screens. |
 | [client-generation.md](client-generation.md) | Generating the Dart and TypeScript clients from `openapi.json`. |
 | [not-built-yet.md](not-built-yet.md) | What the designs show that the API does not have yet, and what comes next. |
 | [CLAUDE-SNIPPET.md](CLAUDE-SNIPPET.md) | The block to paste into your app's `CLAUDE.md`. |

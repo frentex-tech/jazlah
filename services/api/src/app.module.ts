@@ -37,6 +37,7 @@ import { FreshnessModule } from '@modules/freshness';
 import { CharityModule } from '@modules/charity';
 import { LoyaltyModule } from '@modules/loyalty';
 import { ComplaintsModule } from '@modules/complaints';
+import { CmsModule } from '@modules/cms';
 import { StaffModule } from '@modules/staff';
 
 @Module({
@@ -78,6 +79,7 @@ import { StaffModule } from '@modules/staff';
     CharityModule,
     LoyaltyModule,
     ComplaintsModule,
+    CmsModule,
     StaffModule,
   ],
   providers: [

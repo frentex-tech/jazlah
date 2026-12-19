@@ -848,6 +848,7 @@ export interface paths {
          *     - `freshness.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); private (read only through a short-lived link from the API).
          *     - `freshness.vet-stamp`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); private (read only through a short-lived link from the API).
          *     - `charity.proof`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).
+         *     - `cms.image`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).
          */
         post: operations["adminRequestMediaUpload"];
         delete?: never;
@@ -4573,6 +4574,242 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/cms/banners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The banners
+         * @description Admin dashboard, content › banners: every banner, lowest `sortOrder` first, with `isLive` (showing now). Times are UTC; show them in Riyadh time.
+         */
+        get: operations["adminListCmsBanners"];
+        put?: never;
+        /**
+         * Add a banner
+         * @description Admin dashboard: two confirmed `cms.image` uploads (Arabic and English), what it opens, and when it shows (UTC; the dashboard enters Riyadh time). VALIDATION_FAILED on `link.id`/`link.url` when they do not fit `link.kind`, on `endsAt` not after `startsAt`. Audited.
+         */
+        post: operations["adminCreateCmsBanner"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/cms/banners/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a banner
+         * @description Admin dashboard: removes it at once. Audited.
+         */
+        delete: operations["adminDeleteCmsBanner"];
+        options?: never;
+        head?: never;
+        /**
+         * Change a banner
+         * @description Admin dashboard: only the fields sent change; null clears `link`, `startsAt` or `endsAt`. Errors as adding one, and NOT_FOUND. Audited.
+         */
+        patch: operations["adminUpdateCmsBanner"];
+        trace?: never;
+    };
+    "/v1/admin/cms/popups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The pop-ups
+         * @description Admin dashboard, content › pop-ups: every pop-up, newest first, with `isLive`.
+         */
+        get: operations["adminListCmsPopups"];
+        put?: never;
+        /**
+         * Add a pop-up
+         * @description Admin dashboard: text in both languages, an optional `cms.image` upload and link, how often and to whom, and when it shows. VALIDATION_FAILED as for banners. Audited.
+         */
+        post: operations["adminCreateCmsPopup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/cms/popups/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a pop-up
+         * @description Admin dashboard: removes it and who saw it. Audited.
+         */
+        delete: operations["adminDeleteCmsPopup"];
+        options?: never;
+        head?: never;
+        /**
+         * Change a pop-up
+         * @description Admin dashboard: only the fields sent change; null clears `imageId`, `link`, `startsAt` or `endsAt`. Errors as adding one, and NOT_FOUND. Audited.
+         */
+        patch: operations["adminUpdateCmsPopup"];
+        trace?: never;
+    };
+    "/v1/admin/cms/pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The static pages
+         * @description Admin dashboard, content › pages: the pages written so far (terms, privacy, faq, about), with their markdown and version.
+         */
+        get: operations["adminListCmsPages"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/cms/pages/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save a static page
+         * @description Admin dashboard: replaces both languages; the first save is version 1, each later one adds 1. Audited.
+         */
+        put: operations["adminSaveCmsPage"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/cms/banners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The home banners
+         * @description Customer app, home screen: the banners showing now (switched on and within their dates), in order; show `imageArUrl` or `imageEnUrl` by language. A scheduled banner appears and disappears on its time; nothing is cached. No sign-in needed. FEATURE_DISABLED while `features.content` is off: hide the banner row.
+         */
+        get: operations["publicListCmsBanners"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/cms/popups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The pop-ups, for a guest
+         * @description Customer app, on opening, signed out: every live pop-up, newest first (a guest counts as a new customer). The app keeps on the device which it showed and when, per `frequency`. Signed in: GET /v1/customer/cms/popups. FEATURE_DISABLED while `features.content` is off.
+         */
+        get: operations["publicListCmsPopups"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/pages/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A static page
+         * @description Customer app, settings › terms, privacy, FAQ, about: the page’s markdown in both languages. NOT_FOUND until the admin writes it, and FEATURE_DISABLED while `features.content` is off: show the text bundled with the app.
+         */
+        get: operations["publicGetCmsPage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/cms/popups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My pop-ups
+         * @description Customer app, on opening, signed in: the live pop-ups for this customer, newest first: `audience` new only before their first order; a `once` pop-up they saw is left out for good, a `daily` one for the rest of the Riyadh day. Show the first, then report it with POST …/seen. FEATURE_DISABLED while `features.content` is off.
+         */
+        get: operations["customerListCmsPopups"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/cms/popups/{id}/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * I saw a pop-up
+         * @description Customer app: after showing a pop-up. Repeating it the same Riyadh day changes nothing. NOT_FOUND for an unknown pop-up.
+         */
+        post: operations["customerMarkCmsPopupSeen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -5684,10 +5921,11 @@ export interface components {
              *     - `freshness.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); private (read only through a short-lived link from the API).
              *     - `freshness.vet-stamp`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); private (read only through a short-lived link from the API).
              *     - `charity.proof`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).
+             *     - `cms.image`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).
              * @example stories.media
              * @enum {string}
              */
-            purpose: "stories.media" | "vendor.logo" | "vendor.cover" | "catalog.product-image" | "catalog.category-image" | "freshness.media" | "freshness.vet-stamp" | "charity.proof";
+            purpose: "stories.media" | "vendor.logo" | "vendor.cover" | "catalog.product-image" | "catalog.category-image" | "freshness.media" | "freshness.vet-stamp" | "charity.proof" | "cms.image";
         };
         UpdateCustomerProfileDto: {
             /**
@@ -7176,6 +7414,11 @@ export interface components {
              * @example false
              */
             finance: boolean;
+            /**
+             * @description Home banners, pop-ups and the static pages (terms, privacy, FAQ, about) managed from the dashboard (CMS-API-1).
+             * @example false
+             */
+            content: boolean;
         };
         UpdateFeatureFlagsDto: {
             /**
@@ -7223,6 +7466,11 @@ export interface components {
              * @example true
              */
             finance?: boolean;
+            /**
+             * @description Home banners, pop-ups and the static pages (terms, privacy, FAQ, about) managed from the dashboard (CMS-API-1).
+             * @example true
+             */
+            content?: boolean;
         };
         ClientSettingsResponseDto: {
             /** @description The delivery window, Riyadh time. */
@@ -12082,6 +12330,524 @@ export interface components {
              * @enum {string}
              */
             priority: "normal" | "urgent";
+        };
+        CmsLinkResponseDto: {
+            /**
+             * @description Open the product, category or store `id`, the web page `url`, or the app’s occasions, visits or feed screen.
+             * @example product
+             * @enum {string}
+             */
+            kind: "product" | "category" | "store" | "url" | "occasions" | "visits" | "feed";
+            /**
+             * Format: uuid
+             * @description The product, category or store; null for other kinds.
+             * @example 3f2a1b4c-0000-4000-8000-000000000001
+             */
+            id: string | null;
+            /**
+             * @description The https web page; null for other kinds.
+             * @example null
+             */
+            url: string | null;
+        };
+        BannerResponseDto: {
+            /**
+             * Format: uuid
+             * @description The banner’s id.
+             * @example 5c6d7e8f-0000-4000-8000-000000000001
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @description The Arabic image upload.
+             * @example 0b9e6a1d-0000-4000-8000-000000000001
+             */
+            imageArId: string;
+            /**
+             * Format: uuid
+             * @description The English image upload.
+             * @example 0b9e6a1d-0000-4000-8000-000000000002
+             */
+            imageEnId: string;
+            /**
+             * @description The Arabic image’s public URL; null if the file is gone.
+             * @example https://cdn.example.com/cms/image/2026/12/ar.webp
+             */
+            imageArUrl: string | null;
+            /**
+             * @description The English image’s public URL; null if the file is gone.
+             * @example https://cdn.example.com/cms/image/2026/12/en.webp
+             */
+            imageEnUrl: string | null;
+            /** @description What it opens; null: nothing. */
+            link: components["schemas"]["CmsLinkResponseDto"] | null;
+            /**
+             * Format: date-time
+             * @description When it starts showing; null: at once.
+             * @example 2026-12-20T06:00:00.000Z
+             */
+            startsAt: string | null;
+            /**
+             * Format: date-time
+             * @description When it stops showing; null: never.
+             * @example 2026-12-27T21:00:00.000Z
+             */
+            endsAt: string | null;
+            /**
+             * @description Position, lowest first.
+             * @example 1
+             */
+            sortOrder: number;
+            /**
+             * @description Switched on.
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Showing in the app now: switched on and within its dates.
+             * @example true
+             */
+            isLive: boolean;
+            /**
+             * Format: date-time
+             * @description When it was created.
+             * @example 2026-12-19T13:00:00.000Z
+             */
+            createdAt: string;
+        };
+        BannerListResponseDto: {
+            /** @description The banners, lowest `sortOrder` first. */
+            items: components["schemas"]["BannerResponseDto"][];
+        };
+        CmsLinkDto: {
+            /**
+             * @description product, category or store (send `id`); url (send `url`); occasions, visits or feed (the app’s own screens, nothing else).
+             * @example product
+             * @enum {string}
+             */
+            kind: "product" | "category" | "store" | "url" | "occasions" | "visits" | "feed";
+            /**
+             * Format: uuid
+             * @description The product, category or store (UUID). Only with those kinds.
+             * @example 3f2a1b4c-0000-4000-8000-000000000001
+             */
+            id?: string;
+            /**
+             * @description An https web page. Only with kind `url`.
+             * @example https://jazla-sa.com/eid
+             */
+            url?: string;
+        };
+        CreateBannerDto: {
+            /**
+             * Format: uuid
+             * @description The Arabic image: a confirmed `cms.image` upload (`POST /v1/admin/media/uploads`, upload, confirm).
+             * @example 0b9e6a1d-0000-4000-8000-000000000001
+             */
+            imageArId: string;
+            /**
+             * Format: uuid
+             * @description The English image: a confirmed `cms.image` upload.
+             * @example 0b9e6a1d-0000-4000-8000-000000000002
+             */
+            imageEnId: string;
+            /** @description What it opens; left out or null: nothing. */
+            link?: components["schemas"]["CmsLinkDto"] | null;
+            /**
+             * Format: date-time
+             * @description When it starts showing (UTC; the dashboard enters Riyadh time). Null or left out: now.
+             * @example 2026-12-20T06:00:00.000Z
+             */
+            startsAt?: string | null;
+            /**
+             * Format: date-time
+             * @description When it stops showing (UTC), after `startsAt`. Null or left out: until switched off.
+             * @example 2026-12-27T21:00:00.000Z
+             */
+            endsAt?: string | null;
+            /**
+             * @description Position among the banners, lowest first.
+             * @default 0
+             * @example 1
+             */
+            sortOrder: number;
+            /**
+             * @description Switched on; off hides it whatever the dates.
+             * @default true
+             * @example true
+             */
+            isActive: boolean;
+        };
+        UpdateBannerDto: {
+            /**
+             * Format: uuid
+             * @description The Arabic image: a confirmed `cms.image` upload (`POST /v1/admin/media/uploads`, upload, confirm).
+             * @example 0b9e6a1d-0000-4000-8000-000000000001
+             */
+            imageArId?: string;
+            /**
+             * Format: uuid
+             * @description The English image: a confirmed `cms.image` upload.
+             * @example 0b9e6a1d-0000-4000-8000-000000000002
+             */
+            imageEnId?: string;
+            /** @description What it opens; left out or null: nothing. */
+            link?: components["schemas"]["CmsLinkDto"] | null;
+            /**
+             * Format: date-time
+             * @description When it starts showing (UTC; the dashboard enters Riyadh time). Null or left out: now.
+             * @example 2026-12-20T06:00:00.000Z
+             */
+            startsAt?: string | null;
+            /**
+             * Format: date-time
+             * @description When it stops showing (UTC), after `startsAt`. Null or left out: until switched off.
+             * @example 2026-12-27T21:00:00.000Z
+             */
+            endsAt?: string | null;
+            /**
+             * @description Position among the banners, lowest first.
+             * @default 0
+             * @example 1
+             */
+            sortOrder: number;
+            /**
+             * @description Switched on; off hides it whatever the dates.
+             * @default true
+             * @example true
+             */
+            isActive: boolean;
+        };
+        PopupResponseDto: {
+            /**
+             * Format: uuid
+             * @description The pop-up’s id.
+             * @example 6d7e8f90-0000-4000-8000-000000000001
+             */
+            id: string;
+            /**
+             * @description Arabic title.
+             * @example عرض العيد
+             */
+            titleAr: string;
+            /**
+             * @description English title.
+             * @example Eid offer
+             */
+            titleEn: string;
+            /**
+             * @description Arabic text.
+             * @example خصم ١٠٪ على الذبائح حتى نهاية الأسبوع
+             */
+            bodyAr: string;
+            /**
+             * @description English text.
+             * @example 10% off whole animals until the weekend
+             */
+            bodyEn: string;
+            /**
+             * Format: uuid
+             * @description The image upload; null: text only.
+             * @example 0b9e6a1d-0000-4000-8000-000000000003
+             */
+            imageId: string | null;
+            /**
+             * @description The image’s public URL; null without one.
+             * @example https://cdn.example.com/cms/image/2026/12/popup.webp
+             */
+            imageUrl: string | null;
+            /** @description What its button opens; null: it only closes. */
+            link: components["schemas"]["CmsLinkResponseDto"] | null;
+            /**
+             * @description How often one customer sees it.
+             * @example once
+             * @enum {string}
+             */
+            frequency: "once" | "daily" | "every_open";
+            /**
+             * @description Who sees it.
+             * @example all
+             * @enum {string}
+             */
+            audience: "all" | "new";
+            /**
+             * Format: date-time
+             * @description When it starts showing; null: at once.
+             * @example 2026-12-20T06:00:00.000Z
+             */
+            startsAt: string | null;
+            /**
+             * Format: date-time
+             * @description When it stops showing; null: never.
+             * @example 2026-12-27T21:00:00.000Z
+             */
+            endsAt: string | null;
+            /**
+             * @description Switched on.
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Showing in the app now: switched on and within its dates.
+             * @example true
+             */
+            isLive: boolean;
+            /**
+             * Format: date-time
+             * @description When it was created.
+             * @example 2026-12-19T13:00:00.000Z
+             */
+            createdAt: string;
+        };
+        PopupListResponseDto: {
+            /** @description The pop-ups, newest first. */
+            items: components["schemas"]["PopupResponseDto"][];
+        };
+        CreatePopupDto: {
+            /**
+             * @description Arabic title, 1 to 80 characters after trimming.
+             * @example عرض العيد
+             */
+            titleAr: string;
+            /**
+             * @description English title, 1 to 80 characters after trimming.
+             * @example Eid offer
+             */
+            titleEn: string;
+            /**
+             * @description Arabic text, 1 to 500 characters after trimming.
+             * @example خصم ١٠٪ على الذبائح حتى نهاية الأسبوع
+             */
+            bodyAr: string;
+            /**
+             * @description English text, 1 to 500 characters after trimming.
+             * @example 10% off whole animals until the weekend
+             */
+            bodyEn: string;
+            /**
+             * Format: uuid
+             * @description An image: a confirmed `cms.image` upload. Null or left out: text only.
+             * @example 0b9e6a1d-0000-4000-8000-000000000003
+             */
+            imageId?: string | null;
+            /** @description What its button opens; left out or null: it only closes. */
+            link?: components["schemas"]["CmsLinkDto"] | null;
+            /**
+             * @description once: one time per customer; daily: once a Riyadh day; every_open: each time the app opens.
+             * @default once
+             * @example once
+             * @enum {string}
+             */
+            frequency: "once" | "daily" | "every_open";
+            /**
+             * @description all, or new: customers who have not placed an order yet (and guests).
+             * @default all
+             * @example all
+             * @enum {string}
+             */
+            audience: "all" | "new";
+            /**
+             * Format: date-time
+             * @description When it starts showing (UTC). Null or left out: now.
+             * @example 2026-12-20T06:00:00.000Z
+             */
+            startsAt?: string | null;
+            /**
+             * Format: date-time
+             * @description When it stops showing (UTC), after `startsAt`. Null or left out: until switched off.
+             * @example 2026-12-27T21:00:00.000Z
+             */
+            endsAt?: string | null;
+            /**
+             * @description Switched on; off hides it whatever the dates.
+             * @default true
+             * @example true
+             */
+            isActive: boolean;
+        };
+        UpdatePopupDto: {
+            /**
+             * @description Arabic title, 1 to 80 characters after trimming.
+             * @example عرض العيد
+             */
+            titleAr?: string;
+            /**
+             * @description English title, 1 to 80 characters after trimming.
+             * @example Eid offer
+             */
+            titleEn?: string;
+            /**
+             * @description Arabic text, 1 to 500 characters after trimming.
+             * @example خصم ١٠٪ على الذبائح حتى نهاية الأسبوع
+             */
+            bodyAr?: string;
+            /**
+             * @description English text, 1 to 500 characters after trimming.
+             * @example 10% off whole animals until the weekend
+             */
+            bodyEn?: string;
+            /**
+             * Format: uuid
+             * @description An image: a confirmed `cms.image` upload. Null or left out: text only.
+             * @example 0b9e6a1d-0000-4000-8000-000000000003
+             */
+            imageId?: string | null;
+            /** @description What its button opens; left out or null: it only closes. */
+            link?: components["schemas"]["CmsLinkDto"] | null;
+            /**
+             * @description once: one time per customer; daily: once a Riyadh day; every_open: each time the app opens.
+             * @default once
+             * @example once
+             * @enum {string}
+             */
+            frequency: "once" | "daily" | "every_open";
+            /**
+             * @description all, or new: customers who have not placed an order yet (and guests).
+             * @default all
+             * @example all
+             * @enum {string}
+             */
+            audience: "all" | "new";
+            /**
+             * Format: date-time
+             * @description When it starts showing (UTC). Null or left out: now.
+             * @example 2026-12-20T06:00:00.000Z
+             */
+            startsAt?: string | null;
+            /**
+             * Format: date-time
+             * @description When it stops showing (UTC), after `startsAt`. Null or left out: until switched off.
+             * @example 2026-12-27T21:00:00.000Z
+             */
+            endsAt?: string | null;
+            /**
+             * @description Switched on; off hides it whatever the dates.
+             * @default true
+             * @example true
+             */
+            isActive: boolean;
+        };
+        PageResponseDto: {
+            /**
+             * @description Which page.
+             * @example terms
+             * @enum {string}
+             */
+            slug: "terms" | "privacy" | "faq" | "about";
+            /**
+             * @description Arabic markdown.
+             * @example # الشروط والأحكام
+             *
+             *     باستخدامك تطبيق جزلة…
+             */
+            contentAr: string;
+            /**
+             * @description English markdown.
+             * @example # Terms of use
+             *
+             *     By using the Jazlah app…
+             */
+            contentEn: string;
+            /**
+             * @description Counts the saves, from 1: a new version means the text changed.
+             * @example 3
+             */
+            version: number;
+            /**
+             * Format: date-time
+             * @description When it was last saved.
+             * @example 2026-12-19T13:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        PageListResponseDto: {
+            /** @description The pages that exist; a slug missing here has not been written. */
+            items: components["schemas"]["PageResponseDto"][];
+        };
+        UpdatePageDto: {
+            /**
+             * @description Arabic markdown, 1 to 50000 characters after trimming.
+             * @example # الشروط والأحكام
+             *
+             *     باستخدامك تطبيق جزلة…
+             */
+            contentAr: string;
+            /**
+             * @description English markdown, 1 to 50000 characters after trimming.
+             * @example # Terms of use
+             *
+             *     By using the Jazlah app…
+             */
+            contentEn: string;
+        };
+        PublicBannerResponseDto: {
+            /**
+             * Format: uuid
+             * @description The banner’s id.
+             * @example 5c6d7e8f-0000-4000-8000-000000000001
+             */
+            id: string;
+            /**
+             * @description The image for Arabic; stable public URL.
+             * @example https://cdn.example.com/cms/image/2026/12/ar.webp
+             */
+            imageArUrl: string;
+            /**
+             * @description The image for English; stable public URL.
+             * @example https://cdn.example.com/cms/image/2026/12/en.webp
+             */
+            imageEnUrl: string;
+            /** @description What a tap opens; null: nothing. */
+            link: components["schemas"]["CmsLinkResponseDto"] | null;
+        };
+        PublicBannerListResponseDto: {
+            /** @description In display order; empty: hide the banner row. */
+            items: components["schemas"]["PublicBannerResponseDto"][];
+        };
+        PublicPopupResponseDto: {
+            /**
+             * Format: uuid
+             * @description The pop-up’s id: report it seen with it.
+             * @example 6d7e8f90-0000-4000-8000-000000000001
+             */
+            id: string;
+            /**
+             * @description Arabic title.
+             * @example عرض العيد
+             */
+            titleAr: string;
+            /**
+             * @description English title.
+             * @example Eid offer
+             */
+            titleEn: string;
+            /**
+             * @description Arabic text.
+             * @example خصم ١٠٪ على الذبائح حتى نهاية الأسبوع
+             */
+            bodyAr: string;
+            /**
+             * @description English text.
+             * @example 10% off whole animals until the weekend
+             */
+            bodyEn: string;
+            /**
+             * @description The image’s public URL; null: text only.
+             * @example https://cdn.example.com/cms/image/2026/12/popup.webp
+             */
+            imageUrl: string | null;
+            /** @description What its button opens; null: it only closes. */
+            link: components["schemas"]["CmsLinkResponseDto"] | null;
+            /**
+             * @description For a guest, the app keeps what was seen on the device: once, once a Riyadh day, or every open.
+             * @example once
+             * @enum {string}
+             */
+            frequency: "once" | "daily" | "every_open";
+        };
+        PublicPopupListResponseDto: {
+            /** @description Show the first; empty: none. */
+            items: components["schemas"]["PublicPopupResponseDto"][];
         };
     };
     responses: never;
@@ -33994,6 +34760,1241 @@ export interface operations {
             };
             /** @description Error. code: TRANSACTION_CONFLICT. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminListCmsBanners: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every banner. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BannerListResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminCreateCmsBanner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateBannerDto"];
+            };
+        };
+        responses: {
+            /** @description The banner. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BannerResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: MEDIA_NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: MEDIA_NOT_READY, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminDeleteCmsBanner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminUpdateCmsBanner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateBannerDto"];
+            };
+        };
+        responses: {
+            /** @description The banner after it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BannerResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, MEDIA_NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: MEDIA_NOT_READY, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminListCmsPopups: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every pop-up. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PopupListResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminCreateCmsPopup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePopupDto"];
+            };
+        };
+        responses: {
+            /** @description The pop-up. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PopupResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: MEDIA_NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: MEDIA_NOT_READY, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminDeleteCmsPopup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminUpdateCmsPopup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePopupDto"];
+            };
+        };
+        responses: {
+            /** @description The pop-up after it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PopupResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, MEDIA_NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: MEDIA_NOT_READY, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminListCmsPages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The pages. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageListResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminSaveCmsPage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Which page. */
+                slug: "terms" | "privacy" | "faq" | "about";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePageDto"];
+            };
+        };
+        responses: {
+            /** @description The page after it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    publicListCmsBanners: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The live banners. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicBannerListResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    publicListCmsPopups: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The live pop-ups. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicPopupListResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    publicGetCmsPage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Which page. */
+                slug: "terms" | "privacy" | "faq" | "about";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerListCmsPopups: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The pop-ups due. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicPopupListResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerMarkCmsPopupSeen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Recorded. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -296,6 +296,21 @@ export const API_TAGS = {
     description:
       'Marketing push campaigns to customer segments. Admin dashboard.',
   },
+  adminCms: {
+    name: 'Admin content',
+    description:
+      'Home banners, pop-ups and the static pages, scheduled in Riyadh time. Admin dashboard.',
+  },
+  customerCms: {
+    name: 'Customer content',
+    description:
+      'The pop-ups due for the signed-in customer and reporting one seen. Customer app.',
+  },
+  publicCms: {
+    name: 'Public content',
+    description:
+      'The banners and pop-ups showing now, and the static pages. Customer app.',
+  },
 } as const satisfies Record<
   string,
   Readonly<{ name: string; description: string }>
