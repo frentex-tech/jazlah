@@ -352,6 +352,14 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     ar: 'ما تقدر تعدّل دور المالك أو تشيل آخر مالك',
     en: 'The owner role cannot be changed this way.',
   },
+  [ErrorCode.ROLE_SELF_CHANGE]: {
+    ar: 'ما تقدر تعدّل الدور اللي أنت عليه، اطلب من المالك',
+    en: 'You cannot change the role you hold. Ask an owner.',
+  },
+  [ErrorCode.PERMISSION_NOT_HELD]: {
+    ar: 'ما تقدر تعطي صلاحية ما عندك',
+    en: 'You can only give access you have yourself.',
+  },
   [ErrorCode.CAMPAIGN_NOT_CANCELLABLE]: {
     ar: 'الحملة بدأ إرسالها، ما تقدر تلغيها',
     en: 'This campaign can no longer be cancelled.',

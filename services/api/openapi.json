@@ -8767,7 +8767,7 @@
         ]
       },
       "post": {
-        "description": "Admin dashboard, staff page: they sign in to the dashboard with their mobile and a code, as today. STAFF_ALREADY_EXISTS for a mobile that is already staff; NOT_FOUND for an unknown role. Audited. Area `staff`.",
+        "description": "Admin dashboard, staff page: they sign in to the dashboard with their mobile and a code, as today. STAFF_ALREADY_EXISTS for a mobile that is already staff; NOT_FOUND for an unknown role. Audited. Area `staff`. PERMISSION_NOT_HELD when someone who is not an owner gives a role with an area they lack, or the owner role.",
         "operationId": "adminCreateStaff",
         "parameters": [],
         "requestBody": {
@@ -8812,7 +8812,7 @@
             }
           },
           "403": {
-            "description": "Error. code: PERMISSION_DENIED, FORBIDDEN.",
+            "description": "Error. code: PERMISSION_NOT_HELD, PERMISSION_DENIED, FORBIDDEN.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8885,7 +8885,7 @@
     },
     "/v1/admin/staff/{id}": {
       "patch": {
-        "description": "Admin dashboard: role, or deactivate (signs them out everywhere). STAFF_SELF_CHANGE for deactivating yourself; ROLE_LOCKED for demoting or deactivating the last active owner. Audited. Area `staff`.",
+        "description": "Admin dashboard: role, or deactivate (signs them out everywhere). STAFF_SELF_CHANGE for deactivating yourself; ROLE_LOCKED for demoting or deactivating the last active owner. Audited. Area `staff`. PERMISSION_NOT_HELD when someone who is not an owner gives a role with an area they lack, or changes an owner.",
         "operationId": "adminUpdateStaff",
         "parameters": [
           {
@@ -8942,7 +8942,7 @@
             }
           },
           "403": {
-            "description": "Error. code: PERMISSION_DENIED, FORBIDDEN.",
+            "description": "Error. code: PERMISSION_NOT_HELD, PERMISSION_DENIED, FORBIDDEN.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9135,7 +9135,7 @@
         ]
       },
       "post": {
-        "description": "Admin dashboard, roles page. Audited. Area `staff`.",
+        "description": "Admin dashboard, roles page. Audited. Area `staff`. PERMISSION_NOT_HELD for an area the caller lacks (an owner gives any).",
         "operationId": "adminCreateRole",
         "parameters": [],
         "requestBody": {
@@ -9180,7 +9180,7 @@
             }
           },
           "403": {
-            "description": "Error. code: PERMISSION_DENIED, FORBIDDEN.",
+            "description": "Error. code: PERMISSION_NOT_HELD, PERMISSION_DENIED, FORBIDDEN.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9253,7 +9253,7 @@
     },
     "/v1/admin/roles/{id}": {
       "patch": {
-        "description": "Admin dashboard, roles page: applies to its staff from their next request. ROLE_LOCKED for the owner role. Audited. Area `staff`.",
+        "description": "Admin dashboard, roles page: applies to its staff from their next request. ROLE_LOCKED for the owner role. Audited. Area `staff`. ROLE_SELF_CHANGE for the caller’s own role; PERMISSION_NOT_HELD when the role would have an area the caller lacks (an owner gives any).",
         "operationId": "adminUpdateRole",
         "parameters": [
           {
@@ -9310,7 +9310,7 @@
             }
           },
           "403": {
-            "description": "Error. code: PERMISSION_DENIED, FORBIDDEN.",
+            "description": "Error. code: PERMISSION_NOT_HELD, PERMISSION_DENIED, FORBIDDEN.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9330,7 +9330,7 @@
             }
           },
           "409": {
-            "description": "Error. code: ROLE_LOCKED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: ROLE_LOCKED, ROLE_SELF_CHANGE, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -27495,6 +27495,8 @@
           "STAFF_ALREADY_EXISTS",
           "STAFF_SELF_CHANGE",
           "ROLE_LOCKED",
+          "ROLE_SELF_CHANGE",
+          "PERMISSION_NOT_HELD",
           "CAMPAIGN_NOT_CANCELLABLE",
           "CAMPAIGN_NOT_EDITABLE",
           "POINTS_REDEMPTION_OUT_OF_RANGE",
