@@ -8664,12 +8664,12 @@
             "name": "limit",
             "required": false,
             "in": "query",
-            "description": "How many items to return, 1 to 50.",
+            "description": "How many items to return, 1 to 100.",
             "schema": {
               "minimum": 1,
-              "maximum": 50,
+              "maximum": 100,
               "default": 20,
-              "example": 20,
+              "example": 100,
               "type": "number"
             }
           }
@@ -9032,12 +9032,12 @@
             "name": "limit",
             "required": false,
             "in": "query",
-            "description": "How many items to return, 1 to 50.",
+            "description": "How many items to return, 1 to 100.",
             "schema": {
               "minimum": 1,
-              "maximum": 50,
+              "maximum": 100,
               "default": 20,
-              "example": 20,
+              "example": 100,
               "type": "number"
             }
           }

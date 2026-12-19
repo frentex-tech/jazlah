@@ -269,6 +269,22 @@ describe('Staff and roles (e2e)', () => {
       .expect(200);
   });
 
+  it('pages staff and roles 100 at a time, as the dashboard asks, and no more', async () => {
+    for (const path of ['/v1/admin/staff', '/v1/admin/roles']) {
+      await http()
+        .get(path)
+        .query({ limit: 100 })
+        .set('Authorization', as(owner))
+        .expect(200);
+      const tooMany = await http()
+        .get(path)
+        .query({ limit: 101 })
+        .set('Authorization', as(owner))
+        .expect(400);
+      expect(tooMany.body).toMatchObject({ code: 'VALIDATION_FAILED' });
+    }
+  });
+
   it('refuses a customer’s mobile as staff, and the customer stays listed', async () => {
     const customer = await journey.customer('staff-customer');
     const role = await addRole(['orders']);
