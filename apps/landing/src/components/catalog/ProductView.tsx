@@ -187,7 +187,7 @@ export function ProductView({ lang }: { lang: Locale }) {
 
   return (
     <>
-      <div className="wrap pb-s96 pt-s40 md:py-s64">
+      <div className="wrap pb-s160 pt-s40 md:py-s64">
         <nav aria-label={t.title} className="text-caption-web text-ink-2">
           <Link href={url(lang, 'products/')} className="inline-flex items-center hover:text-primary hover:underline">
             {t.title}
@@ -419,16 +419,18 @@ export function ProductView({ lang }: { lang: Locale }) {
             />
 
             {/* 6. Quantity */}
-<div className="hidden md:block">            <QuantityStepper
-              label={t.quantity}
-              value={selection.quantity}
-              min={1}
-              max={MAX_QUANTITY}
-              minus={t.decrease}
-              plus={t.increase}
-              disabled={!available}
-              onChange={(q) => setSelection(withQuantity(selection, q))}
-            /></div>
+            <div className="hidden md:block">
+              <QuantityStepper
+                label={t.quantity}
+                value={selection.quantity}
+                min={1}
+                max={MAX_QUANTITY}
+                minus={t.decrease}
+                plus={t.increase}
+                disabled={!available}
+                onChange={(q) => setSelection(withQuantity(selection, q))}
+              />
+            </div>
 
             {/* 7. Price breakdown & desktop Add to Cart */}
             <Card>
@@ -514,7 +516,9 @@ export function ProductView({ lang }: { lang: Locale }) {
               </p>
               {missingReason && <p className="truncate text-web-xs text-danger">{missingReason}</p>}
             </div>
-            </div><div className="mt-s8 flex items-center justify-between gap-s8">            <QuantityStepper labelHidden hiddenReason="Sticky quantity"
+          </div>
+          <div className="mt-s8 flex items-center justify-between gap-s8">
+            <QuantityStepper labelHidden hiddenReason="Sticky quantity"
               label={t.quantity}
               value={selection.quantity}
               min={1}
@@ -523,7 +527,8 @@ export function ProductView({ lang }: { lang: Locale }) {
               plus={t.increase}
               disabled={!available}
               onChange={(q) => setSelection(withQuantity(selection, q))}
-            /><Button
+            />
+            <Button
               type="button"
               loading={adding}
               disabled={!canAdd}

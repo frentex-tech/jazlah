@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { usePublicList } from "./catalog/usePublicList";
 import { IconButton, Link, MenuDrawer, TextField } from "@jazlah/ui";
 import { StoreLogo, ListIcon, XIcon, MagnifyingGlassIcon } from "@jazlah/icons";
 import { url, type Locale, type PagePath } from "@/site";
@@ -10,7 +10,7 @@ import { store } from "@/content/store";
 import { AccountMenu } from "@/features/customer/session";
 import { DeliveryLocation } from "@/features/customer/DeliveryLocation";
 import { CartBadgeLink } from "@/features/cart/useCart";
-import { catalog, text, type Categories } from "@/catalog";
+import { text, type Categories } from "@/catalog";
 import { ProductImage } from "./catalog/ProductImage";
 
 export function CategoriesNav({
@@ -20,15 +20,11 @@ export function CategoriesNav({
   lang: Locale;
   tiles?: boolean;
 }) {
-  const { data } = useQuery({
-    queryKey: ["store-categories"],
-    queryFn: ({ signal }) => catalog<Categories>("/categories/", signal),
-    staleTime: 30000,
-  });
+  const data = usePublicList<Categories>("/categories/");
   if (!data?.items.length) return null;
   return (
     <nav
-      aria-label={store[lang].categories}
+      aria-label={tiles ? store[lang].categories : common[lang].nav.products}
       className={
         tiles
           ? "grid grid-cols-2 gap-s16 md:grid-cols-4"
@@ -168,7 +164,10 @@ export function Header({ lang, path }: { lang: Locale; path: PagePath }) {
             <CartBadgeLink lang={lang} />
           </div>
           {search && field}
-          <nav className="flex gap-s24 border-b border-border">
+          <nav
+            aria-label={t.menu}
+            className="flex gap-s24 border-b border-border"
+          >
             <Link href={url(lang)}>{t.home}</Link>
             <Link href={url(lang, "products/")}>{t.nav.products}</Link>
             <Link href={url(lang, "orders/")}>{s.orders}</Link>
@@ -181,7 +180,10 @@ export function Header({ lang, path }: { lang: Locale; path: PagePath }) {
             {s.start}
           </Link>
           <CategoriesNav lang={lang} tiles />
-          <nav className="mt-s24 grid border-t border-border pt-s16">
+          <nav
+            aria-label={t.footer.legal + " · " + t.footer.company}
+            className="mt-s24 grid border-t border-border pt-s16"
+          >
             <Link href={url(lang, "about/")}>{t.nav.about}</Link>
             <Link href={url(lang, "contact/")}>{t.nav.contact}</Link>
             <Link href={url(lang, "privacy/")}>{t.footer.privacy}</Link>

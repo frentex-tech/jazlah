@@ -33,7 +33,6 @@ export function FeaturedProducts({ lang }: { lang: Locale }) {
         <div className="flex flex-wrap items-end justify-between gap-s24">
           <div>
             <h2 id="featured-title" className="display text-web-3xl text-ink">{products[lang].title}</h2>
-
           </div>
           <Link href={url(lang, 'products/')} className={BUTTON_QUIET}>
             {t.all}

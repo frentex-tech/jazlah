@@ -1,15 +1,12 @@
 "use client";
-import { useQuery } from "@tanstack/react-query";
+import { usePublicList } from "./catalog/usePublicList";
 import { StorefrontIcon } from "@jazlah/icons";
 import { Link } from "@jazlah/ui";
-import { catalog, text, type Vendors } from "@/catalog";
+import { text, type Vendors } from "@/catalog";
 import { store } from "@/content/store";
 import { url, type Locale } from "@/site";
 export function PartnerStores({ lang }: { lang: Locale }) {
-  const { data } = useQuery({
-    queryKey: ["store-vendors"],
-    queryFn: ({ signal }) => catalog<Vendors>("/vendors/?limit=50", signal),
-  });
+  const data = usePublicList<Vendors>("/vendors/?limit=50");
   if (!data?.items.length) return null;
   return (
     <section>

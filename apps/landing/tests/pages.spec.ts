@@ -49,7 +49,16 @@ for (const lang of ["ar", "en"] as const)
         await page.route("**/bff/catalog/**", (route) => {
           const url = new URL(route.request().url());
           if (url.pathname.endsWith("/categories/")) {
-            return route.fulfill({ json: { items: [category] } });
+            return route.fulfill({
+              json: {
+                items: [
+                  category,
+                  { id: "2", name: { ar: "اللحوم", en: "Cuts" } },
+                  { id: "3", name: { ar: "شرائح اللحم", en: "Steaks" } },
+                  { id: "4", name: { ar: "المفروم", en: "Mince" } },
+                ],
+              },
+            });
           }
           if (url.pathname.endsWith("/vendors/")) {
             return route.fulfill({
@@ -89,6 +98,13 @@ for (const lang of ["ar", "en"] as const)
           lang === "ar" ? "rtl" : "ltr",
         );
         await expect(page.locator("h1")).toBeVisible();
+        if (path !== "_gallery") await expect(page.locator("header nav a")).toHaveCount(4);
+        if (!path) {
+          await expect(page.locator("main nav img")).toHaveCount(4);
+          await expect(
+            page.getByText(vendor.name[lang], { exact: true }),
+          ).toBeVisible();
+        }
         if (!path || path.startsWith("products"))
           await expect(
             page

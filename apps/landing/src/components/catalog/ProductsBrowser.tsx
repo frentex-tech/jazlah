@@ -148,7 +148,7 @@ export function ProductsBrowser({ lang, initial }: { lang: Locale; initial?: Ini
         <div className="wrap pt-s32 md:pt-s48">
           <h1 className="display text-web-4xl md:text-web-5xl">{t.title}</h1>
           <p className="mt-s16 max-w-2xl text-web-lg text-ink-2">{t.lead}</p>
-          <div className="mt-s32 flex h-s56 max-w-xl items-center gap-s12 rounded-control bg-white px-s20 text-ink">
+          <div className="mt-s32 flex h-s56 max-w-xl items-center gap-s12 rounded-control border border-border-strong bg-white px-s12 text-ink">
             <MagnifyingGlassIcon aria-hidden />
             <TextField
               label={t.search}
@@ -170,7 +170,7 @@ export function ProductsBrowser({ lang, initial }: { lang: Locale; initial?: Ini
         <div className="wrap pb-s96 pt-s32 md:pt-s40">
           <div className="flex flex-col gap-s16 lg:flex-row lg:items-end lg:justify-between">
             <nav aria-label={t.categories} className="min-w-0 flex-1">
-              <ul className="-mx-s20 flex gap-s8 overflow-x-auto px-s20 py-s8 sm:-mx-s32 sm:px-s32 lg:mx-0 lg:flex-wrap lg:px-0">
+              <ul className="flex gap-s8 overflow-x-auto py-s8 lg:flex-wrap">
                 {categories.map((c) => chip(c.id, text(c.name, lang)))}
                 {chip(ALL, t.all)}
               </ul>
