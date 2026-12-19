@@ -344,8 +344,8 @@ test('an admin reschedules to an available day only', async ({ page, context }) 
 
 test('the order label previews, and prints alone', async ({ page, context }) => {
   await signInAs(context, ['admin']);
-  await page.goto('/admin/orders');
-  await follow(page, page.getByRole('link', { name: 'فتح الطلب JZ-261110-0482' }), /\/admin\/orders\/[0-9a-f-]{36}$/);
+  // By its number: orders the other specs placed in the shared mock store can push it off the list's first page.
+  await page.goto(`/admin/orders/${(await find(page, 'JZ-261110-0482')).id}`);
   await page.getByRole('button', { name: 'طباعة الملصق', exact: true }).click();
   const label = page.getByRole('region', { name: 'ملصق الطلب A6 (معاينة)' });
   await expect(label.getByText('سعد العتيبي')).toBeVisible();

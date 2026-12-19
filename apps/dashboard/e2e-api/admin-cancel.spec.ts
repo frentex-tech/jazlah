@@ -4,7 +4,14 @@ import { ADMIN, API_URL, CUSTOMER, apiGet, customerToken, signInTo, toast } from
 // CAN-API-1 on the real API: a customer's cash-on-delivery pickup order, cancelled from the admin order page. Nothing
 // was paid, so nothing is refunded; what this proves is the route, its body and the `cancellation` flag end to end.
 
-type Product = { id: string; fulfilment: 'delivery' | 'pickup' | 'both'; isAvailable: boolean; sizes: { id: string; isAvailable: boolean }[] };
+type Product = {
+  id: string;
+  fulfilment: 'delivery' | 'pickup' | 'both';
+  isAvailable: boolean;
+  sizes: { id: string; isAvailable: boolean }[];
+  cuttings: { cuttingStyleId: string }[];
+  packagings: { packaging: string }[];
+};
 
 async function staffToken(who: { phone: string; code: string }) {
   const post = (path: string, body: unknown) =>
@@ -25,14 +32,26 @@ const call = async (token: string, method: string, path: string, body?: unknown,
   return { status: r.status, body: (await r.json().catch(() => null)) as unknown };
 };
 
-/** A placed COD pickup order: the first seeded product that can be picked up, on the first day offered. */
+/**
+ * A placed COD pickup order: the first seeded product that can be picked up, with its first cut and packaging
+ * (a product may require them), on the first day offered. The customer needs a name to order.
+ */
 async function placeCodPickup(token: string) {
+  expect((await call(token, 'PATCH', '/v1/customer/profile', { fullName: 'عميل اختبار الإلغاء' })).status).toBe(200);
   const list = await apiGet<{ items: { id: string }[] }>('/v1/public/products?limit=50');
   for (const { id } of list.items) {
     const p = await apiGet<Product>(`/v1/public/products/${id}`);
     const size = p.sizes.find((s) => s.isAvailable);
     if (p.fulfilment === 'delivery' || !p.isAvailable || !size) continue;
-    if ((await call(token, 'POST', '/v1/customer/cart/items', { productId: p.id, sizeId: size.id, quantity: 1, replaceCart: true })).status !== 200) continue;
+    const line = {
+      productId: p.id,
+      sizeId: size.id,
+      quantity: 1,
+      replaceCart: true,
+      ...(p.cuttings[0] && { cuttingStyleId: p.cuttings[0].cuttingStyleId }),
+      ...(p.packagings[0] && { packaging: p.packagings[0].packaging }),
+    };
+    if ((await call(token, 'POST', '/v1/customer/cart/items', line)).status !== 200) continue;
     const days = await call(token, 'GET', '/v1/customer/checkout/days?method=pickup');
     const day = (days.body as { items?: { date: string; isAvailable: boolean }[] }).items?.find((d) => d.isAvailable);
     if (!day || (await call(token, 'PATCH', '/v1/customer/cart/fulfilment', { method: 'pickup', date: day.date })).status !== 200) continue;
