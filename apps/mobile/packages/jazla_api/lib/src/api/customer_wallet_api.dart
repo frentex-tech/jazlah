@@ -20,7 +20,7 @@ class CustomerWalletApi {
   const CustomerWalletApi(this._dio);
 
   /// My wallet balance
-  /// Customer app, wallet and the payment step. Until WAL-API-1 lands: NOT_IMPLEMENTED.
+  /// Customer app, wallet and the payment step. FEATURE_DISABLED while the wallet is switched off.
   ///
   /// Parameters:
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -95,7 +95,7 @@ _responseData = rawData == null ? null : deserialize<WalletResponseDto, WalletRe
   }
 
   /// My wallet history
-  /// Customer app, wallet history: newest first. Until WAL-API-1 lands: NOT_IMPLEMENTED.
+  /// Customer app, wallet history: newest first. FEATURE_DISABLED while the wallet is switched off.
   ///
   /// Parameters:
   /// * [cursor] - The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.

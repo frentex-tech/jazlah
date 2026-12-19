@@ -1,0 +1,61 @@
+// Domain: wallet. Owned by the wallet module (src/modules/wallet/): each customer's
+// balance and the append-only ledger of its movements (WAL-API-1).
+
+/// A customer's wallet: made on its first movement. `balance_halalas` is a cache of the
+/// sum of its transactions, kept under the row lock with each movement and never below 0
+/// (check constraint `wallets_balance_halalas_check`).
+model Wallet {
+  id             String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String              @map("user_id") @db.Uuid
+  balanceHalalas Int                 @default(0) @map("balance_halalas")
+  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user           User                @relation(fields: [userId], references: [id], onDelete: Restrict)
+  transactions   WalletTransaction[]
+
+  @@unique([userId], map: "wallets_user_id_key")
+  @@map("wallets")
+}
+
+/// Why a wallet balance moved (WALLET_TRANSACTION_KINDS in the wallet module).
+enum WalletTransactionKind {
+  admin_credit
+  admin_debit
+  order_payment
+  payment_restored
+  order_refund
+
+  @@map("wallet_transaction_kind")
+}
+
+/// One movement of a wallet: insert-only, never updated or deleted (database.md, 14). A
+/// correction is a new movement. Each movement is keyed by what caused it
+/// (`reference_type`, `reference_id`): the same cause moves the balance once.
+model WalletTransaction {
+  id                  String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  walletId            String                @map("wallet_id") @db.Uuid
+  kind                WalletTransactionKind
+  /// Signed: positive added, negative taken; never 0.
+  amountHalalas       Int                   @map("amount_halalas")
+  balanceAfterHalalas Int                   @map("balance_after_halalas")
+  /// The cause: `admin_adjustment`, `order_payment`, `payment_restored`, `refund`.
+  referenceType       String                @map("reference_type")
+  /// The cause's own id (an idempotency key, a payment, a refund); never an order id alone.
+  referenceId         String                @map("reference_id")
+  /// The order it is about; null for an admin adjustment.
+  orderId             String?               @map("order_id") @db.Uuid
+  /// The admin who made an adjustment; null otherwise.
+  actorId             String?               @map("actor_id") @db.Uuid
+  /// The admin's reason for an adjustment; null otherwise.
+  note                String?
+  createdAt           DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  wallet              Wallet                @relation(fields: [walletId], references: [id], onDelete: Restrict)
+  order               Order?                @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  actor               User?                 @relation("WalletTransactionActor", fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@unique([referenceType, referenceId], map: "wallet_transactions_reference_type_reference_id_key")
+  @@index([walletId, createdAt(sort: Desc), id(sort: Desc)], map: "wallet_transactions_wallet_id_created_at_id_idx")
+  @@index([orderId])
+  @@index([actorId])
+  @@map("wallet_transactions")
+}

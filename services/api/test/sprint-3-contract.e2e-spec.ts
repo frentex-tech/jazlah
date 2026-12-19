@@ -5,7 +5,6 @@ import type { ErrorResponseBody } from '@common/filters/error-response-body.inte
 import { PrismaService } from '@infra/database/prisma.service';
 import { SMS_PORTS } from '@integrations/sms';
 import { FakeSmsProvider } from '@integrations/sms/testing';
-import { UsersService } from '@modules/users';
 import { AuthClient, type SignedInBody } from './support/auth-client';
 import { createHttpApp } from './support/create-http-app';
 import { testPhone } from './support/test-phone';
@@ -21,7 +20,6 @@ describe('Sprint 3 contract (e2e)', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
   let customer: SignedInBody;
-  let admin: SignedInBody;
   const phones: string[] = [];
 
   beforeAll(async () => {
@@ -32,11 +30,8 @@ describe('Sprint 3 contract (e2e)', () => {
     prisma = app.get(PrismaService);
     const auth = new AuthClient(app, sms);
     const customerPhone = testPhone('contract-customer');
-    const adminPhone = testPhone('contract-admin');
-    phones.push(customerPhone, adminPhone);
+    phones.push(customerPhone);
     customer = await auth.signIn(customerPhone);
-    await app.get(UsersService).grantAdminAccess(adminPhone);
-    admin = await auth.signIn(adminPhone, 'admin');
   });
 
   afterAll(async () => {
@@ -63,22 +58,6 @@ describe('Sprint 3 contract (e2e)', () => {
     `Bearer ${user.accessToken}`,
   ];
   const codeOf = (body: unknown) => (body as ErrorResponseBody).code;
-
-  it.each([
-    ['customer', '/v1/customer/wallet', 'WAL-API-1'],
-    ['admin', `/v1/admin/customers/${ID}/wallet`, 'WAL-API-1'],
-  ])('%s GET %s answers NOT_IMPLEMENTED for %s', async (who, path, task) => {
-    const call = http().get(path);
-    if (who !== 'public') {
-      call.set(...token(who === 'admin' ? admin : customer));
-    }
-    const res = await call.expect(501);
-
-    expect(res.body).toMatchObject({
-      code: 'NOT_IMPLEMENTED',
-      details: { task },
-    });
-  });
 
   it.each(['/v1/vendor/orders', `/v1/vendor/orders/${ID}`])(
     'refuses GET %s without a vendor token',

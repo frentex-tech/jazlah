@@ -51,6 +51,8 @@ model User {
   carts                Cart[]
   orders               Order[]
   couponRedemptions    CouponRedemption[]
+  wallet               Wallet?
+  walletAdjustments    WalletTransaction[]   @relation("WalletTransactionActor")
   stories              Story[]               @relation("StoryAuthor")
   reviewedStories      Story[]               @relation("StoryReviewer")
   pointsAccount        PointsAccount?

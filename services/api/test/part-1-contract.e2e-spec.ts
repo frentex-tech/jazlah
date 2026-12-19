@@ -95,13 +95,6 @@ describe('Part 1 contract (e2e)', () => {
       adminCancel,
       'CAN-API-1',
     ],
-    [
-      'admin',
-      'get',
-      `/v1/admin/customers/${ID}/wallet/transactions`,
-      undefined,
-      'WAL-API-1',
-    ],
   ];
 
   it.each(routes)(

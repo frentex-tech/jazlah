@@ -1,12 +1,4 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Headers,
-  Param,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { RequirePermission } from '@common/decorators/require-permission.decorator';
 import {
   ApiBearerAuth,
@@ -16,32 +8,47 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
+import type { AuthenticatedUser } from '@common/auth/authenticated-user.type';
 import { ADMIN_AUTH_ERRORS } from '@common/decorators/admin-auth-errors.constants';
 import { ApiErrorResponses } from '@common/decorators/api-error-responses.decorator';
 import { BEARER_AUTH_SCHEME } from '@common/decorators/bearer-auth.constants';
+import { CurrentUser } from '@common/decorators/current-user.decorator';
+import { IdempotencyKey } from '@common/decorators/idempotency-key.decorator';
 import { IdParamDto } from '@common/dto/id-param.dto';
 import { ErrorCode } from '@common/errors/error-code.enum';
-import { notImplemented } from '@common/errors/not-implemented';
+import { Money } from '@common/money/money';
+import { toNextCursor } from '@common/pagination/to-next-cursor';
+import { toPageRequest } from '@common/pagination/to-page-request';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
+import { RequireFeature } from '@modules/settings';
+import { AdjustWalletUseCase } from '../../application/adjust-wallet.use-case';
+import { GetWalletUseCase } from '../../application/get-wallet.use-case';
+import { ListWalletTransactionsUseCase } from '../../application/list-wallet-transactions.use-case';
 import { AdjustWalletDto } from '../dto/adjust-wallet.dto';
 import { WalletResponseDto } from '../dto/wallet-response.dto';
 import { PageQueryDto } from '@common/dto/page-query.dto';
 import { WalletTransactionPageResponseDto } from '../dto/wallet-transaction-page-response.dto';
+import { toWalletTransactionResponse } from '../to-wallet-transaction-response';
 
-/**
- * Customers’ wallets as admins see them (WAL-API-1). Every operation answers NOT_IMPLEMENTED (501) until its task lands; the shapes are the contract.
- */
+/** Customers’ wallets as admins see them (WAL-API-1), behind the `wallet` feature flag. */
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
+@RequireFeature('wallet')
 @Controller('admin')
 @RequirePermission('customers')
 export class AdminWalletController {
+  constructor(
+    private readonly getWalletUseCase: GetWalletUseCase,
+    private readonly listWalletTransactionsUseCase: ListWalletTransactionsUseCase,
+    private readonly adjustWalletUseCase: AdjustWalletUseCase,
+  ) {}
+
   @Get('customers/:id/wallet')
   @ApiTags(API_TAGS.adminWallets.name)
   @ApiOperation({
     operationId: 'adminGetCustomerWallet',
     summary: 'A customer’s wallet balance',
     description:
-      'Admin dashboard, customer screen. NOT_FOUND for an unknown customer. Until WAL-API-1 lands: NOT_IMPLEMENTED.',
+      'Admin dashboard, customer screen. NOT_FOUND for an unknown customer. FEATURE_DISABLED while the wallet is switched off.',
   })
   @ApiOkResponse({
     type: WalletResponseDto,
@@ -50,12 +57,15 @@ export class AdminWalletController {
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
-    ErrorCode.NOT_IMPLEMENTED,
+    ErrorCode.FEATURE_DISABLED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
-  getCustomerWallet(@Param() params: IdParamDto): Promise<WalletResponseDto> {
-    return notImplemented('WAL-API-1', params);
+  async getCustomerWallet(
+    @Param() params: IdParamDto,
+  ): Promise<WalletResponseDto> {
+    const balance = await this.getWalletUseCase.execute(params.id);
+    return { balanceHalalas: balance.halalas };
   }
 
   @Post('customers/:id/wallet/adjustments')
@@ -64,7 +74,7 @@ export class AdminWalletController {
     operationId: 'adminAdjustCustomerWallet',
     summary: 'Credit or debit a customer’s wallet',
     description:
-      'Admin dashboard, customer screen (and staging demos). A retry with the same `Idempotency-Key` answers the first result and moves nothing. Recorded in the wallet ledger and the audit log with the reason. WALLET_INSUFFICIENT (`details.balanceHalalas`) for a debit beyond the balance; NOT_FOUND for an unknown customer. Until WAL-API-1 lands: NOT_IMPLEMENTED.',
+      'Admin dashboard, customer screen (and staging demos). A retry with the same `Idempotency-Key` answers the first result and moves nothing. Recorded in the wallet ledger and the audit log with the reason. WALLET_INSUFFICIENT (`details.balanceHalalas`) for a debit beyond the balance; NOT_FOUND for an unknown customer. FEATURE_DISABLED while the wallet is switched off.',
   })
   @ApiHeader({
     name: 'Idempotency-Key',
@@ -86,16 +96,27 @@ export class AdminWalletController {
     ErrorCode.NOT_FOUND,
     ErrorCode.WALLET_INSUFFICIENT,
     ErrorCode.TRANSACTION_CONFLICT,
-    ErrorCode.NOT_IMPLEMENTED,
+    ErrorCode.FEATURE_DISABLED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
-  adjustCustomerWallet(
+  async adjustCustomerWallet(
+    @CurrentUser() user: AuthenticatedUser,
     @Param() params: IdParamDto,
-    @Headers('idempotency-key') idempotencyKey: string | undefined,
+    @IdempotencyKey() idempotencyKey: string,
     @Body() body: AdjustWalletDto,
   ): Promise<WalletResponseDto> {
-    return notImplemented('WAL-API-1', params, idempotencyKey, body);
+    const balance = await this.adjustWalletUseCase.execute(
+      {
+        customerId: params.id,
+        type: body.type,
+        amount: Money.of(body.amountHalalas),
+        reason: body.reason,
+      },
+      user.userId,
+      idempotencyKey,
+    );
+    return { balanceHalalas: balance.halalas };
   }
 
   @Get('customers/:id/wallet/transactions')
@@ -104,7 +125,7 @@ export class AdminWalletController {
     operationId: 'adminListCustomerWalletTransactions',
     summary: 'A customer’s wallet history',
     description:
-      'Admin dashboard, customer screen: newest first. NOT_FOUND for an unknown customer. Until WAL-API-1 lands: NOT_IMPLEMENTED.',
+      'Admin dashboard, customer screen: newest first. NOT_FOUND for an unknown customer. FEATURE_DISABLED while the wallet is switched off.',
   })
   @ApiOkResponse({
     type: WalletTransactionPageResponseDto,
@@ -113,14 +134,21 @@ export class AdminWalletController {
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
-    ErrorCode.NOT_IMPLEMENTED,
+    ErrorCode.FEATURE_DISABLED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
-  listCustomerWalletTransactions(
+  async listCustomerWalletTransactions(
     @Param() params: IdParamDto,
     @Query() query: PageQueryDto,
   ): Promise<WalletTransactionPageResponseDto> {
-    return notImplemented('WAL-API-1', params, query);
+    const page = await this.listWalletTransactionsUseCase.execute(
+      params.id,
+      toPageRequest(query),
+    );
+    return {
+      items: page.items.map(toWalletTransactionResponse),
+      nextCursor: toNextCursor(page),
+    };
   }
 }
