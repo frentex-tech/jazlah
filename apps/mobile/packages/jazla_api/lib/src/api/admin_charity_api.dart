@@ -121,7 +121,7 @@ _responseData = rawData == null ? null : deserialize<CharitySacrificeResponseDto
   }
 
   /// Mark a batch executed, with proof
-  /// Admin dashboard, «رفع توثيق الدفعة»: records the slaughter with its photos and videos and notifies every contributor (push and inbox, FR-CHR-02). Only a &#x60;full&#x60; sacrifice: CHARITY_SACRIFICE_NOT_FULL otherwise. Audited. NOT_FOUND for an unknown id.
+  /// Admin dashboard, «رفع توثيق الدفعة»: records the slaughter with its photos and videos and notifies every contributor (push and inbox, FR-CHR-02). Only a &#x60;full&#x60; sacrifice: CHARITY_SACRIFICE_NOT_FULL while still open, CHARITY_SACRIFICE_ALREADY_EXECUTED once executed. Audited. NOT_FOUND for an unknown id.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.

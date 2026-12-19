@@ -198,6 +198,8 @@ export enum ErrorCode {
   CHARITY_SHARES_UNAVAILABLE = 'CHARITY_SHARES_UNAVAILABLE',
   /** Only a full sacrifice can be executed. */
   CHARITY_SACRIFICE_NOT_FULL = 'CHARITY_SACRIFICE_NOT_FULL',
+  /** The sacrifice was already executed and documented. Reload it. */
+  CHARITY_SACRIFICE_ALREADY_EXECUTED = 'CHARITY_SACRIFICE_ALREADY_EXECUTED',
   /** The points balance does not cover the points asked. Details: `{ balancePoints }`. */
   POINTS_INSUFFICIENT = 'POINTS_INSUFFICIENT',
   /** The order can no longer be cancelled from the app: the store has started preparing it. Contact customer service. */

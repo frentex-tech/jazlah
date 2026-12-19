@@ -35,8 +35,8 @@ const PROOF_PURPOSE = 'charity.proof';
  * paid contributor gets one `charity_executed` notification (an outbox fact in the same
  * transaction). VALIDATION_FAILED on `proofMediaIds` (`charityProof`) unless every file is a
  * ready public `charity.proof` upload, and on `slaughteredAt` (`notInFuture`) after today in
- * Riyadh; NOT_FOUND for no sacrifice; CHARITY_SACRIFICE_NOT_FULL unless it is `full` (so a
- * second execution is refused too).
+ * Riyadh; NOT_FOUND for no sacrifice; CHARITY_SACRIFICE_ALREADY_EXECUTED once executed;
+ * CHARITY_SACRIFICE_NOT_FULL while it is still open.
  */
 @Injectable()
 export class ExecuteCharitySacrificeUseCase {
@@ -79,6 +79,8 @@ export class ExecuteCharitySacrificeUseCase {
     await this.transactions.run(async () => {
       const sacrifice = await this.sacrifices.lockSacrifice(sacrificeId, now);
       if (sacrifice === null) throw new AppError(ErrorCode.NOT_FOUND);
+      if (sacrifice.status === 'executed')
+        throw new AppError(ErrorCode.CHARITY_SACRIFICE_ALREADY_EXECUTED);
       if (sacrifice.status !== 'full')
         throw new AppError(ErrorCode.CHARITY_SACRIFICE_NOT_FULL);
       await this.sacrifices.markExecuted(sacrificeId, now, {

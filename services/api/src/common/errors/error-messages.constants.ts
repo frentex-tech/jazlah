@@ -324,6 +324,10 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     ar: 'ما تقدر توثّق الدفعة قبل ما تكتمل أسهمها',
     en: 'Only a full sacrifice can be marked executed.',
   },
+  [ErrorCode.CHARITY_SACRIFICE_ALREADY_EXECUTED]: {
+    ar: 'الدفعة منفّذة وموثّقة من قبل، حدّث الصفحة',
+    en: 'This batch has already been executed and documented.',
+  },
   [ErrorCode.POINTS_INSUFFICIENT]: {
     ar: 'رصيد النقاط ما يكفي',
     en: 'Your points balance is not enough.',
