@@ -182,8 +182,13 @@ Class | Method | HTTP request | Description
 [*AdminStaffApi*](doc/AdminStaffApi.md) | [**adminUpdateRole**](doc/AdminStaffApi.md#adminupdaterole) | **PATCH** /v1/admin/roles/{id} | Change a role
 [*AdminStaffApi*](doc/AdminStaffApi.md) | [**adminUpdateStaff**](doc/AdminStaffApi.md#adminupdatestaff) | **PATCH** /v1/admin/staff/{id} | Change a staff member
 [*AdminStoriesApi*](doc/AdminStoriesApi.md) | [**adminApproveStory**](doc/AdminStoriesApi.md#adminapprovestory) | **POST** /v1/admin/stories/{id}/approve | Approve a story
+[*AdminStoriesApi*](doc/AdminStoriesApi.md) | [**adminCountStories**](doc/AdminStoriesApi.md#admincountstories) | **GET** /v1/admin/stories/counts | Stories by state, and the review stats
+[*AdminStoriesApi*](doc/AdminStoriesApi.md) | [**adminCreateStory**](doc/AdminStoriesApi.md#admincreatestory) | **POST** /v1/admin/stories | Post a Jazlah story
+[*AdminStoriesApi*](doc/AdminStoriesApi.md) | [**adminGetStorySettings**](doc/AdminStoriesApi.md#admingetstorysettings) | **GET** /v1/admin/stories/settings | The stories rules
+[*AdminStoriesApi*](doc/AdminStoriesApi.md) | [**adminHideStory**](doc/AdminStoriesApi.md#adminhidestory) | **POST** /v1/admin/stories/{id}/hide | Hide a published story
 [*AdminStoriesApi*](doc/AdminStoriesApi.md) | [**adminListStories**](doc/AdminStoriesApi.md#adminliststories) | **GET** /v1/admin/stories | Stories
 [*AdminStoriesApi*](doc/AdminStoriesApi.md) | [**adminRejectStory**](doc/AdminStoriesApi.md#adminrejectstory) | **POST** /v1/admin/stories/{id}/reject | Reject a story
+[*AdminStoriesApi*](doc/AdminStoriesApi.md) | [**adminUpdateStorySettings**](doc/AdminStoriesApi.md#adminupdatestorysettings) | **PUT** /v1/admin/stories/settings | Save the stories rules
 [*AdminVendorApplicationsApi*](doc/AdminVendorApplicationsApi.md) | [**adminApproveVendorApplication**](doc/AdminVendorApplicationsApi.md#adminapprovevendorapplication) | **POST** /v1/admin/vendor-applications/{id}/approve | Approve a pending application with a commission
 [*AdminVendorApplicationsApi*](doc/AdminVendorApplicationsApi.md) | [**adminGetVendorApplication**](doc/AdminVendorApplicationsApi.md#admingetvendorapplication) | **GET** /v1/admin/vendor-applications/{id} | One vendor application, with a link to each document
 [*AdminVendorApplicationsApi*](doc/AdminVendorApplicationsApi.md) | [**adminListVendorApplications**](doc/AdminVendorApplicationsApi.md#adminlistvendorapplications) | **GET** /v1/admin/vendor-applications | Vendor applications, newest first
@@ -269,7 +274,10 @@ Class | Method | HTTP request | Description
 [*PublicCoverageApi*](doc/PublicCoverageApi.md) | [**publicCheckCoverage**](doc/PublicCoverageApi.md#publiccheckcoverage) | **GET** /v1/public/coverage/check | Do we deliver to this point?
 [*PublicCoverageApi*](doc/PublicCoverageApi.md) | [**publicCoverageCities**](doc/PublicCoverageApi.md#publiccoveragecities) | **GET** /v1/public/coverage/cities | Which cities do we deliver to today?
 [*PublicSettingsApi*](doc/PublicSettingsApi.md) | [**publicGetClientSettings**](doc/PublicSettingsApi.md#publicgetclientsettings) | **GET** /v1/public/settings/client | Settings for the apps
+[*PublicStoriesApi*](doc/PublicStoriesApi.md) | [**publicGetStorySettings**](doc/PublicStoriesApi.md#publicgetstorysettings) | **GET** /v1/public/stories/settings | The stories rules
 [*PublicStoriesApi*](doc/PublicStoriesApi.md) | [**publicListStories**](doc/PublicStoriesApi.md#publicliststories) | **GET** /v1/public/stories | The stories feed
+[*PublicStoriesApi*](doc/PublicStoriesApi.md) | [**publicListStoryGroups**](doc/PublicStoriesApi.md#publicliststorygroups) | **GET** /v1/public/stories/groups | The stories bar
+[*PublicStoriesApi*](doc/PublicStoriesApi.md) | [**publicRecordStoryView**](doc/PublicStoriesApi.md#publicrecordstoryview) | **POST** /v1/public/stories/{id}/views | Count a view
 [*PublicVendorsApi*](doc/PublicVendorsApi.md) | [**publicGetVendor**](doc/PublicVendorsApi.md#publicgetvendor) | **GET** /v1/public/vendors/{id} | One active vendor
 [*PublicVendorsApi*](doc/PublicVendorsApi.md) | [**publicListVendors**](doc/PublicVendorsApi.md#publiclistvendors) | **GET** /v1/public/vendors | The active vendors, newest first
 [*VendorAccountApi*](doc/VendorAccountApi.md) | [**vendorGetMe**](doc/VendorAccountApi.md#vendorgetme) | **GET** /v1/vendor/me | Who is signed in
@@ -306,6 +314,8 @@ Class | Method | HTTP request | Description
 [*VendorProductsApi*](doc/VendorProductsApi.md) | [**vendorUpdateProductContent**](doc/VendorProductsApi.md#vendorupdateproductcontent) | **PUT** /v1/vendor/products/{id} | Replace a product’s content
 [*VendorProfileApi*](doc/VendorProfileApi.md) | [**vendorGetProfile**](doc/VendorProfileApi.md#vendorgetprofile) | **GET** /v1/vendor/profile | My store profile
 [*VendorProfileApi*](doc/VendorProfileApi.md) | [**vendorUpdateProfile**](doc/VendorProfileApi.md#vendorupdateprofile) | **PATCH** /v1/vendor/profile | Change my store profile
+[*VendorStoriesApi*](doc/VendorStoriesApi.md) | [**vendorCreateStory**](doc/VendorStoriesApi.md#vendorcreatestory) | **POST** /v1/vendor/stories | Post a story
+[*VendorStoriesApi*](doc/VendorStoriesApi.md) | [**vendorListStories**](doc/VendorStoriesApi.md#vendorliststories) | **GET** /v1/vendor/stories | The store’s stories
 [*WebhooksPaymentsApi*](doc/WebhooksPaymentsApi.md) | [**webhooksGetPaymentReturn**](doc/WebhooksPaymentsApi.md#webhooksgetpaymentreturn) | **GET** /v1/webhooks/payments/{provider}/return/{orderId}/web/{locale} | Return the browser to checkout
 [*WebhooksPaymentsApi*](doc/WebhooksPaymentsApi.md) | [**webhooksPostPaymentReturn**](doc/WebhooksPaymentsApi.md#webhookspostpaymentreturn) | **POST** /v1/webhooks/payments/{provider}/return/{orderId}/web/{locale} | Return the browser to checkout
 [*WebhooksPaymentsApi*](doc/WebhooksPaymentsApi.md) | [**webhooksReceivePaymentEvent**](doc/WebhooksPaymentsApi.md#webhooksreceivepaymentevent) | **POST** /v1/webhooks/payments/{provider} | A payment provider’s event
@@ -403,6 +413,7 @@ Class | Method | HTTP request | Description
  - [CreateCoverageZoneDto](doc/CreateCoverageZoneDto.md)
  - [CreateCustomerAddressDto](doc/CreateCustomerAddressDto.md)
  - [CreateCuttingPackagingIncompatibilityDto](doc/CreateCuttingPackagingIncompatibilityDto.md)
+ - [CreateOfferStoryDto](doc/CreateOfferStoryDto.md)
  - [CreatePaymentDto](doc/CreatePaymentDto.md)
  - [CreateProductDto](doc/CreateProductDto.md)
  - [CreateReferenceItemDto](doc/CreateReferenceItemDto.md)
@@ -576,8 +587,17 @@ Class | Method | HTTP request | Description
  - [StaffResponseDto](doc/StaffResponseDto.md)
  - [StaffRoleResponseDto](doc/StaffRoleResponseDto.md)
  - [StartPreparingOrderDto](doc/StartPreparingOrderDto.md)
+ - [StoryAuthorType](doc/StoryAuthorType.md)
+ - [StoryCountsResponseDto](doc/StoryCountsResponseDto.md)
+ - [StoryGroupResponseDto](doc/StoryGroupResponseDto.md)
+ - [StoryGroupsResponseDto](doc/StoryGroupsResponseDto.md)
+ - [StoryLinkDto](doc/StoryLinkDto.md)
+ - [StoryLinkKind](doc/StoryLinkKind.md)
+ - [StoryLinkResponseDto](doc/StoryLinkResponseDto.md)
+ - [StoryModeration](doc/StoryModeration.md)
  - [StoryPageResponseDto](doc/StoryPageResponseDto.md)
  - [StoryResponseDto](doc/StoryResponseDto.md)
+ - [StorySettingsResponseDto](doc/StorySettingsResponseDto.md)
  - [StoryVendorResponseDto](doc/StoryVendorResponseDto.md)
  - [SubmitVendorApplicationDto](doc/SubmitVendorApplicationDto.md)
  - [SupportContactsDto](doc/SupportContactsDto.md)
@@ -601,6 +621,7 @@ Class | Method | HTTP request | Description
  - [UpdateReferenceItemDto](doc/UpdateReferenceItemDto.md)
  - [UpdateRoleDto](doc/UpdateRoleDto.md)
  - [UpdateStaffDto](doc/UpdateStaffDto.md)
+ - [UpdateStorySettingsDto](doc/UpdateStorySettingsDto.md)
  - [UpdateVendorProfileAsAdminDto](doc/UpdateVendorProfileAsAdminDto.md)
  - [UpdateVendorProfileDto](doc/UpdateVendorProfileDto.md)
  - [UploadTicketResponseDto](doc/UploadTicketResponseDto.md)

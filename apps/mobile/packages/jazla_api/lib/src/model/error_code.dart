@@ -230,6 +230,9 @@ enum ErrorCode {
       @JsonValue(r'STORY_ALREADY_REVIEWED')
       STORY_ALREADY_REVIEWED(r'STORY_ALREADY_REVIEWED'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'STORY_NOT_PUBLISHED')
+      STORY_NOT_PUBLISHED(r'STORY_NOT_PUBLISHED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'FEATURE_DISABLED')
       FEATURE_DISABLED(r'FEATURE_DISABLED'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
@@ -259,6 +262,9 @@ enum ErrorCode {
           /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'STAFF_ALREADY_EXISTS')
       STAFF_ALREADY_EXISTS(r'STAFF_ALREADY_EXISTS'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'STAFF_PHONE_IS_CUSTOMER')
+      STAFF_PHONE_IS_CUSTOMER(r'STAFF_PHONE_IS_CUSTOMER'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'STAFF_SELF_CHANGE')
       STAFF_SELF_CHANGE(r'STAFF_SELF_CHANGE'),

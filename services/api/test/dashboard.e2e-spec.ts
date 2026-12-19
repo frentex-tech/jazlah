@@ -246,16 +246,17 @@ describe('Dashboard overview (e2e)', () => {
     const res = await get('/v1/vendor/dashboard/overview', ownerA).expect(200);
     const body = res.body as Overview;
     expect(body.range).toBe('7d');
-    // Today: delivered, new, cancelled and the one placed at 00:00; the unpaid one is not counted.
-    expect(body.orders).toEqual({ today: 4, yesterday: 1, changePercent: 300 });
+    // Today: delivered, new and the one placed at 00:00, as the KPIs count sales; the
+    // cancelled and the unpaid ones are not counted.
+    expect(body.orders).toEqual({ today: 3, yesterday: 1, changePercent: 200 });
     expect(body.revenue).toEqual({
       todayHalalas: 35_000,
       yesterdayHalalas: 10_000,
       changePercent: 250,
     });
-    // 35,000 / 3 orders, half a halala up.
+    // 35,000 / 3 orders, rounded down as the KPIs.
     expect(body.averageOrderValue).toEqual({
-      todayHalalas: 11_667,
+      todayHalalas: 11_666,
       yesterdayHalalas: 10_000,
       changePercent: 16.7,
     });
@@ -277,7 +278,7 @@ describe('Dashboard overview (e2e)', () => {
       { date: '2025-03-09', orders: 0 },
       { date: '2025-03-10', orders: 0 },
       { date: '2025-03-11', orders: 1 },
-      { date: '2025-03-12', orders: 4 },
+      { date: '2025-03-12', orders: 3 },
     ]);
     expect(body).not.toHaveProperty('topVendors');
   });
@@ -307,7 +308,7 @@ describe('Dashboard overview (e2e)', () => {
   it('gives the admin every store, the best sellers and the late orders', async () => {
     const res = await get('/v1/admin/dashboard/overview', admin).expect(200);
     const body = res.body as Overview;
-    expect(body.orders).toEqual({ today: 5, yesterday: 1, changePercent: 400 });
+    expect(body.orders).toEqual({ today: 4, yesterday: 1, changePercent: 300 });
     expect(body.revenue.todayHalalas).toBe(135_000);
     expect(body.onTimeDelivery.todayPercent).toBe(66.7);
     // Only this suite's stores: suites running beside it (admin customers) add their own.
@@ -487,6 +488,43 @@ describe('Dashboard overview (e2e)', () => {
       expect(backwards.body).toMatchObject({
         details: [{ field: 'to', constraints: ['minRange'] }],
       });
+    });
+
+    it('agrees with the overview for the same day: net of refunds, cancelled left out', async () => {
+      // Today's delivered order of store A gives back 2,500 too.
+      const delivered = await prisma.order.findFirstOrThrow({
+        where: {
+          vendorId: vendorA,
+          status: 'delivered',
+          createdAt: riyadh('2025-03-12T10:00'),
+        },
+      });
+      const partial = await refund(delivered.id, 2_500n);
+      try {
+        const kpis = (
+          await get('/v1/admin/dashboard/kpis', admin, {
+            from: '2025-03-12',
+            to: '2025-03-12',
+          }).expect(200)
+        ).body as {
+          ordersCount: number;
+          netSalesHalalas: number;
+          averageOrderValueHalalas: number;
+        };
+        // Only this suite's orders are placed on 12 March 2025, so the platform figures are its own.
+        const overview = (
+          await get('/v1/admin/dashboard/overview', admin).expect(200)
+        ).body as Overview;
+        expect(kpis.ordersCount).toBe(4);
+        expect(kpis.netSalesHalalas).toBe(132_500);
+        expect(overview.orders.today).toBe(kpis.ordersCount);
+        expect(overview.revenue.todayHalalas).toBe(kpis.netSalesHalalas);
+        expect(overview.averageOrderValue.todayHalalas).toBe(
+          kpis.averageOrderValueHalalas,
+        );
+      } finally {
+        await prisma.orderRefund.delete({ where: { id: partial.id } });
+      }
     });
 
     it('is the admin’s only', async () => {

@@ -188,6 +188,20 @@ export class PrismaPointsLedgerRepository implements PointsLedgerRepository {
     return rows.map((row) => row.userId);
   }
 
+  async bonusPointsSince(action: string, since: Date): Promise<number> {
+    const result = await this.query(() =>
+      this.db.client.pointsTransaction.aggregate({
+        where: {
+          type: 'bonus',
+          createdAt: { gte: since },
+          idempotencyKey: { startsWith: `bonus:${action}:` },
+        },
+        _sum: { points: true },
+      }),
+    );
+    return result._sum.points ?? 0;
+  }
+
   async summary(): Promise<LoyaltySummary> {
     const [byType, accounts, members] = await Promise.all([
       this.query(() =>

@@ -38,11 +38,11 @@ export class CustomerStoriesController {
     operationId: 'customerCreateStory',
     summary: 'Post a pickup story',
     description:
-      'Customer app, «تصوير القصة» then «انشر قصتك»: a photo or MP4 video of an order the customer received, uploaded first as `stories.media` (`POST /v1/customer/media/uploads`, upload, confirm). The story is `pending` until an admin approves it; only then does it show in the public feed. NOT_FOUND for an order not the customer’s; STORY_ORDER_NOT_DELIVERED before delivered or collected; STORY_ALREADY_EXISTS for a second story of the order; MEDIA_NOT_FOUND, MEDIA_NOT_READY for the file.',
+      'Customer app, «تصوير القصة» then «انشر قصتك»: a photo or MP4 video of an order the customer received, uploaded first as `stories.media` (`POST /v1/customer/media/uploads`, upload, confirm). Under pre-moderation (the default) the story is `pending` until an admin approves it; under post-moderation it is `approved` at once (`GET /v1/public/stories/settings`). Once approved it shows in the public feed for the visibility hours and earns the story bonus. A video is at most 30 s (refused when the upload is confirmed). NOT_FOUND for an order not the customer’s; STORY_ORDER_NOT_DELIVERED before delivered or collected; STORY_ALREADY_EXISTS for a second story of the order; MEDIA_NOT_FOUND, MEDIA_NOT_READY for the file.',
   })
   @ApiCreatedResponse({
     type: StoryResponseDto,
-    description: 'The story, pending review.',
+    description: 'The story, pending review or approved.',
   })
   @ApiErrorResponses(
     ...CUSTOMER_AUTH_ERRORS,

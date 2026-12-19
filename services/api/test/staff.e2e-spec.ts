@@ -269,6 +269,26 @@ describe('Staff and roles (e2e)', () => {
       .expect(200);
   });
 
+  it('refuses a customer’s mobile as staff, and the customer stays listed', async () => {
+    const customer = await journey.customer('staff-customer');
+    const role = await addRole(['orders']);
+
+    const response = await http()
+      .post('/v1/admin/staff')
+      .set('Authorization', as(owner))
+      .send({ name: 'عميل', phone: customer.phone, roleId: role.id })
+      .expect(409);
+    expect(response.body).toMatchObject({ code: 'STAFF_PHONE_IS_CUSTOMER' });
+
+    await http()
+      .get(`/v1/admin/customers/${customer.userId}`)
+      .set('Authorization', as(owner))
+      .expect(200);
+    expect(
+      await prisma.userAccess.count({ where: { userId: customer.userId } }),
+    ).toBe(0);
+  });
+
   it('refuses a change to yourself', async () => {
     const response = await http()
       .patch(`/v1/admin/staff/${owner.userId}`)

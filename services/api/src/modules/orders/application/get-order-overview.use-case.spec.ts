@@ -1,14 +1,17 @@
 import { FixedClock } from '@common/time/fixed-clock.fake';
+import { InMemoryOrderRefundTotals } from '../domain/fakes/in-memory-order-refund-totals.fake';
 import { InMemoryOrderStatsRepository } from '../domain/fakes/in-memory-order-stats.repository.fake';
 import { GetOrderOverviewUseCase } from './get-order-overview.use-case';
 
 function setUp(now: string) {
   const stats = new InMemoryOrderStatsRepository();
+  const refunds = new InMemoryOrderRefundTotals();
   const useCase = new GetOrderOverviewUseCase(
     stats,
+    refunds,
     new FixedClock(new Date(now)),
   );
-  return { stats, useCase };
+  return { stats, refunds, useCase };
 }
 
 describe('GetOrderOverviewUseCase', () => {
@@ -42,11 +45,28 @@ describe('GetOrderOverviewUseCase', () => {
   });
 
   it('summarizes what the repository counted, with the top five stores', async () => {
-    const { stats, useCase } = setUp('2026-11-30T09:00:00.000Z');
+    const { stats, refunds, useCase } = setUp('2026-11-30T09:00:00.000Z');
     stats.byDayAndStatus = [
       { dayIndex: 13, status: 'delivered', orders: 3, totalHalalas: 30_000 },
       { dayIndex: 12, status: 'delivered', orders: 2, totalHalalas: 10_000 },
     ];
+    const sales = (orders: number, totalHalalas: number, ids: string[]) => ({
+      orders,
+      totalHalalas,
+      codOrders: 0,
+      codTotalHalalas: 0,
+      orderIds: ids,
+    });
+    // Today and yesterday from Riyadh midnight, as the KPIs sum them; 1,000 refunded today.
+    stats.salesFrom.set(
+      '2026-11-29T21:00:00.000Z',
+      sales(3, 30_000, ['a', 'b', 'c']),
+    );
+    stats.salesFrom.set(
+      '2026-11-28T21:00:00.000Z',
+      sales(2, 10_000, ['d', 'e']),
+    );
+    refunds.refunded.set('a', 1_000);
     stats.vendors = Array.from({ length: 6 }, (_, index) => ({
       vendorId: `vendor-${index}`,
       salesHalalas: 1_000 - index,
@@ -55,7 +75,10 @@ describe('GetOrderOverviewUseCase', () => {
     stats.late = 4;
     const overview = await useCase.execute({}, 14);
     expect(overview.orders).toEqual({ today: 3, yesterday: 2, change: 50 });
-    expect(overview.revenue.today.halalas).toBe(30_000);
+    expect(overview.revenue.today.halalas).toBe(29_000);
+    expect(overview.revenue.yesterday.halalas).toBe(10_000);
+    // 29,000 / 3 = 9,666.7, rounded down as the KPIs.
+    expect(overview.averageOrderValue.today?.halalas).toBe(9_666);
     expect(overview.ordersPerDay).toHaveLength(14);
     expect(overview.topVendors).toHaveLength(5);
     expect(overview.lateOrders).toBe(4);

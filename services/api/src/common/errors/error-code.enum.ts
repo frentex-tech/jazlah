@@ -190,6 +190,8 @@ export enum ErrorCode {
   STORY_ALREADY_EXISTS = 'STORY_ALREADY_EXISTS',
   /** The story was already approved or rejected. Reload the queue. */
   STORY_ALREADY_REVIEWED = 'STORY_ALREADY_REVIEWED',
+  /** Only a published (approved) story can be hidden. Details: `{ status }`, the story's status now. Reload it. */
+  STORY_NOT_PUBLISHED = 'STORY_NOT_PUBLISHED',
   /** The feature is turned off by the platform (feature flags). Details: `{ feature }`. Hide its entry points. */
   FEATURE_DISABLED = 'FEATURE_DISABLED',
   /** Fewer shares remain than asked, or the sacrifice is no longer open. Details: `{ remainingShares }`. Reload the sacrifices. */
@@ -210,6 +212,8 @@ export enum ErrorCode {
   REFUND_EXCEEDS_PAID = 'REFUND_EXCEEDS_PAID',
   /** This mobile number already belongs to a staff member. */
   STAFF_ALREADY_EXISTS = 'STAFF_ALREADY_EXISTS',
+  /** This mobile number belongs to a customer; a customer is never made staff. Use another number. */
+  STAFF_PHONE_IS_CUSTOMER = 'STAFF_PHONE_IS_CUSTOMER',
   /** A staff member cannot deactivate themselves. */
   STAFF_SELF_CHANGE = 'STAFF_SELF_CHANGE',
   /** The owner role cannot be changed or deleted, and the last active owner cannot be demoted or deactivated. */
