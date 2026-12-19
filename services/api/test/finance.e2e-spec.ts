@@ -288,6 +288,43 @@ describe('Finance (e2e)', () => {
       .expect(404);
   });
 
+  it('exports the store’s entries of at most 31 days as CSV, oldest first', async () => {
+    const day = (offset: number) =>
+      new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+    const response = await http()
+      .get('/v1/vendor/earnings/export')
+      .query({ from: day(-1), to: day(1) })
+      .set('Authorization', as(owner))
+      .expect(200);
+    const body = response.body as { fileName: string; content: string };
+    expect(body.fileName).toBe(`jazlah-earnings-${day(-1)}-${day(1)}.csv`);
+    const [header, sale, refund, end] = body.content.split('\r\n');
+    expect(header).toBe(
+      '\uFEFFcreatedAt,kind,orderNumber,reference,salesHalalas,commissionHalalas,netHalalas,balanceAfterHalalas,settled',
+    );
+    expect(sale).toMatch(
+      /^\d{4}-\d{2}-\d{2} \d{2}:\d{2},sale,.*,64000,-8000,56000,56000,false$/,
+    );
+    expect(refund).toMatch(/,refund,.*,-10000,1250,-8750,47250,false$/);
+    expect(end).toBe('');
+
+    const tooLong = await http()
+      .get('/v1/vendor/earnings/export')
+      .query({ from: '2026-11-01', to: '2026-12-03' })
+      .set('Authorization', as(owner))
+      .expect(400);
+    expect(tooLong.body).toMatchObject({ code: 'VALIDATION_FAILED' });
+    await http()
+      .get('/v1/vendor/earnings/export')
+      .query({ from: day(-1), to: day(1) })
+      .set('Authorization', as(admin))
+      .expect(403);
+    await http()
+      .get('/v1/vendor/earnings/export')
+      .query({ from: day(-1), to: day(1) })
+      .expect(401);
+  });
+
   it('refuses the routes while the flag is off, but not the settings', async () => {
     await setFlag(false);
     try {
@@ -296,6 +333,11 @@ describe('Finance (e2e)', () => {
         .set('Authorization', as(owner))
         .expect(404);
       expect(response.body).toMatchObject({ code: 'FEATURE_DISABLED' });
+      await http()
+        .get('/v1/vendor/earnings/export')
+        .query({ from: '2026-12-01', to: '2026-12-02' })
+        .set('Authorization', as(owner))
+        .expect(404);
       await http()
         .get('/v1/admin/finance/balances')
         .set('Authorization', as(admin))
