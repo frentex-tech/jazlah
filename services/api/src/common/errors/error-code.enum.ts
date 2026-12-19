@@ -212,6 +212,10 @@ export enum ErrorCode {
   STAFF_SELF_CHANGE = 'STAFF_SELF_CHANGE',
   /** The owner role cannot be changed or deleted, and the last active owner cannot be demoted or deactivated. */
   ROLE_LOCKED = 'ROLE_LOCKED',
+  /** Nobody can change the role they hold themselves. */
+  ROLE_SELF_CHANGE = 'ROLE_SELF_CHANGE',
+  /** A staff member who is not an owner can only give out areas they hold themselves (a role's areas, or a role given to staff). */
+  PERMISSION_NOT_HELD = 'PERMISSION_NOT_HELD',
   /** The campaign has started sending or has finished; it cannot be cancelled. */
   CAMPAIGN_NOT_CANCELLABLE = 'CAMPAIGN_NOT_CANCELLABLE',
   /** The campaign is no longer a draft: it cannot be edited, deleted or sent again. */
