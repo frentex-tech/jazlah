@@ -2291,7 +2291,8 @@
     "self": "You cannot deactivate yourself.",
     "denied": "You are not allowed to do this.",
     "failed": "Could not save. Try again.",
-    "lastOwner": "The last owner cannot be deactivated or moved to another role."
+    "lastOwner": "The last owner cannot be deactivated or moved to another role.",
+    "customerPhone": "This mobile number belongs to a customer. Use another number for the staff member."
   },
   "roles": {
     "breadcrumb": "Staff & roles / Permissions",

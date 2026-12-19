@@ -8767,7 +8767,7 @@
         ]
       },
       "post": {
-        "description": "Admin dashboard, staff page: they sign in to the dashboard with their mobile and a code, as today. STAFF_ALREADY_EXISTS for a mobile that is already staff; NOT_FOUND for an unknown role. Audited. Area `staff`.",
+        "description": "Admin dashboard, staff page: they sign in to the dashboard with their mobile and a code, as today. STAFF_ALREADY_EXISTS for a mobile that is already staff; STAFF_PHONE_IS_CUSTOMER for a customer’s mobile; NOT_FOUND for an unknown role. Audited. Area `staff`.",
         "operationId": "adminCreateStaff",
         "parameters": [],
         "requestBody": {
@@ -8832,7 +8832,7 @@
             }
           },
           "409": {
-            "description": "Error. code: STAFF_ALREADY_EXISTS, TRANSACTION_CONFLICT.",
+            "description": "Error. code: STAFF_PHONE_IS_CUSTOMER, STAFF_ALREADY_EXISTS, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -27493,6 +27493,7 @@
           "COMPLAINT_NOT_OPEN",
           "REFUND_EXCEEDS_PAID",
           "STAFF_ALREADY_EXISTS",
+          "STAFF_PHONE_IS_CUSTOMER",
           "STAFF_SELF_CHANGE",
           "ROLE_LOCKED",
           "CAMPAIGN_NOT_CANCELLABLE",

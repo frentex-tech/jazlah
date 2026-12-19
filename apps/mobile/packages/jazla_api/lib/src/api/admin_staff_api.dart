@@ -121,7 +121,7 @@ _responseData = rawData == null ? null : deserialize<RoleResponseDto, RoleRespon
   }
 
   /// Add a staff member
-  /// Admin dashboard, staff page: they sign in to the dashboard with their mobile and a code, as today. STAFF_ALREADY_EXISTS for a mobile that is already staff; NOT_FOUND for an unknown role. Audited. Area &#x60;staff&#x60;.
+  /// Admin dashboard, staff page: they sign in to the dashboard with their mobile and a code, as today. STAFF_ALREADY_EXISTS for a mobile that is already staff; STAFF_PHONE_IS_CUSTOMER for a customer’s mobile; NOT_FOUND for an unknown role. Audited. Area &#x60;staff&#x60;.
   ///
   /// Parameters:
   /// * [createStaffDto] 

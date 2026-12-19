@@ -108,6 +108,10 @@ export class StaffMembersService implements AdminAccessReader {
   ): Promise<StaffResponseDto> {
     const member = await this.transactions.run(async () => {
       const role = await this.findRole(body.roleId);
+      // Staff access would hide a customer from the admin's customers: never convert one.
+      if (await this.users.isCustomerPhone(body.phone)) {
+        throw new AppError(ErrorCode.STAFF_PHONE_IS_CUSTOMER);
+      }
       const user = await this.users.grantAdminAccess(body.phone);
       const { count } = await this.db.client.staffMember.createMany({
         data: [{ userId: user.id, name: body.name, roleId: role.id }],

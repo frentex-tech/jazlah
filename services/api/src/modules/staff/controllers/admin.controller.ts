@@ -84,7 +84,7 @@ export class AdminStaffController {
     operationId: 'adminCreateStaff',
     summary: 'Add a staff member',
     description:
-      'Admin dashboard, staff page: they sign in to the dashboard with their mobile and a code, as today. STAFF_ALREADY_EXISTS for a mobile that is already staff; NOT_FOUND for an unknown role. Audited. Area `staff`.',
+      'Admin dashboard, staff page: they sign in to the dashboard with their mobile and a code, as today. STAFF_ALREADY_EXISTS for a mobile that is already staff; STAFF_PHONE_IS_CUSTOMER for a customer’s mobile; NOT_FOUND for an unknown role. Audited. Area `staff`.',
   })
   @ApiCreatedResponse({
     type: StaffResponseDto,
@@ -93,6 +93,7 @@ export class AdminStaffController {
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
+    ErrorCode.STAFF_PHONE_IS_CUSTOMER,
     ErrorCode.STAFF_ALREADY_EXISTS,
     ErrorCode.PERMISSION_DENIED,
     ErrorCode.TRANSACTION_CONFLICT,
