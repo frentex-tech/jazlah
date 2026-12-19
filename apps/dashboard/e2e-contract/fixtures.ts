@@ -228,3 +228,11 @@ export const story = (over: Partial<S['StoryResponseDto']> = {}): S['StoryRespon
 export const adminMe = (over: Partial<components['schemas']['AdminMeResponseDto']> = {}): components['schemas']['AdminMeResponseDto'] => ({
   userId: '40404040-1111-4111-8111-000000000001', phone: '+966*******78', audience: 'admin', organisationId: null, sessionId: '40404040-2222-4222-8222-000000000001', isOwner: true, permissions: [], ...over,
 });
+
+// Ratings (RAT-DSH-1): one rating of GET /v1/admin/ratings.
+export const RATING_ID = '7a000000-0000-4000-8000-000000000001';
+export const rating = (over: Partial<S['AdminRatingResponseDto']> = {}): S['AdminRatingResponseDto'] => ({
+  id: RATING_ID, orderId: '7b000000-0000-4000-8000-000000000001', orderNumber: 'JZ-261218-0041', vendorId: VENDOR_ID, customerId: '7c000000-0000-4000-8000-000000000001',
+  authorName: 'سعد العتيبي', orderStars: 1, vendorStars: 1, deliveryStars: 2, comment: 'تعليق مسيء', isHidden: false, hiddenReason: null, hiddenAt: null,
+  createdAt: '2026-12-19T13:00:00.000Z', ...over,
+});
