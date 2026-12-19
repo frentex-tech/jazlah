@@ -1,6 +1,6 @@
 "use client";
 import { usePublicList } from "./catalog/usePublicList";
-import { StorefrontIcon } from "@jazlah/icons";
+import { ProductImage } from "./catalog/ProductImage";
 import { Link } from "@jazlah/ui";
 import { text, type Vendors } from "@/catalog";
 import { store } from "@/content/store";
@@ -11,15 +11,22 @@ export function PartnerStores({ lang }: { lang: Locale }) {
   return (
     <section>
       <h2 className="display mb-s20 text-web-3xl">{store[lang].partners}</h2>
-      <div className="flex gap-s16 overflow-x-auto">
+      <div className="grid grid-cols-2 gap-s16 lg:grid-cols-4">
         {data.items.map((v) => (
           <Link
             key={v.id}
-            className="flex shrink-0 items-center gap-s12 rounded-card border border-border px-s24 py-s16 font-medium hover:border-primary"
+            className="block min-w-0 overflow-hidden rounded-card border border-border bg-white font-medium hover:border-primary"
             href={url(lang, "products/") + "?vendor=" + v.id}
           >
-            <StorefrontIcon size={24} aria-hidden />
-            {text(v.name, lang)}
+            <span className="block aspect-landscape overflow-hidden rounded-image">
+              <ProductImage
+                src={v.coverUrl || v.logoUrl || "/images/butcher-block.jpg"}
+                alt=""
+              />
+            </span>
+            <span className="block break-words p-s12">
+              {text(v.name, lang)}
+            </span>
           </Link>
         ))}
       </div>

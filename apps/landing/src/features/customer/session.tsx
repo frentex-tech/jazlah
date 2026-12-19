@@ -73,10 +73,10 @@ export function AccountMenu({ lang }: { lang: Locale }) {
     t = customer[lang],
     href = "/" + lang + "/account/";
   return (
-    <div className="relative whitespace-nowrap text-center text-web-sm text-ink sm:w-s96">
+    <div className="relative whitespace-nowrap text-center text-web-sm text-ink">
       {data ? (
         <details>
-          <summary className="cursor-pointer">{t.account}</summary>
+          <summary className="cursor-pointer leading-normal">{t.account}</summary>
           <div className="absolute end-0 top-s36 grid w-s160 gap-s16 rounded-card border border-border bg-white p-s16 text-start ">
             <Link href={href}>{t.account}</Link>
             <Link href={href + "addresses/"}>{t.addresses}</Link>
@@ -84,6 +84,7 @@ export function AccountMenu({ lang }: { lang: Locale }) {
         </details>
       ) : (
         <Link
+          className="inline-flex items-center justify-center"
           href={loginUrl(lang, "/" + lang + "/")}
           onClick={(e) => {
             e.preventDefault();

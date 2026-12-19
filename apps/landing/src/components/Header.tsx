@@ -2,7 +2,13 @@
 import { useState } from "react";
 import { usePublicList } from "./catalog/usePublicList";
 import { IconButton, Link, MenuDrawer, TextField } from "@jazlah/ui";
-import { StoreLogo, ListIcon, XIcon, MagnifyingGlassIcon } from "@jazlah/icons";
+import {
+  ArrowRightIcon,
+  StoreLogo,
+  ListIcon,
+  XIcon,
+  MagnifyingGlassIcon,
+} from "@jazlah/icons";
 import { url, type Locale, type PagePath } from "@/site";
 import { common } from "@/content/common";
 import { products } from "@/content/products";
@@ -71,7 +77,7 @@ export function Header({ lang, path }: { lang: Locale; path: PagePath }) {
     <form
       role="search"
       action={url(lang, "products/")}
-      className="flex min-w-0 flex-1 items-center gap-s4"
+      className="flex min-w-0 flex-1 items-center gap-s4 lg:max-w-search"
     >
       <div className="min-w-0 flex-1">
         <TextField
@@ -119,14 +125,14 @@ export function Header({ lang, path }: { lang: Locale; path: PagePath }) {
       >
         {t.skip}
       </Link>
-      <div className="wrap flex h-header items-center gap-s8 lg:gap-s24">
+      <div className="wrap flex h-header items-center gap-s8 lg:justify-between lg:gap-s24">
         <div className="flex-1 lg:hidden">
           <IconButton
             data-testid="menu-open"
             label={t.menu}
             onClick={() => setDrawer(true)}
           >
-            <ListIcon size={24} />
+            <ListIcon size={22} />
           </IconButton>
         </div>
         <Link
@@ -136,8 +142,8 @@ export function Header({ lang, path }: { lang: Locale; path: PagePath }) {
         >
           <StoreLogo aria-hidden className="h-s52 w-auto" />
         </Link>
-        <div className="hidden min-w-0 flex-1 items-center gap-s24 lg:flex">
-          <div className="max-w-sm">
+        <div className="hidden lg:contents">
+          <div className="min-w-0 max-w-sm">
             <DeliveryLocation lang={lang} />
           </div>
           {field}
@@ -175,9 +181,24 @@ export function Header({ lang, path }: { lang: Locale; path: PagePath }) {
           <DeliveryLocation lang={lang} />
           <Link
             href={url(lang, "products/")}
-            className="my-s16 block rounded-card bg-surface-muted p-s20 text-web-xl font-bold text-primary"
+            className="my-s16 flex items-center gap-s12 rounded-card border border-border bg-white p-s12 hover:border-primary"
           >
-            {s.start}
+            <span className="size-s80 shrink-0 overflow-hidden rounded-image">
+              <ProductImage src="/images/cuts.jpg" alt="" eager />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-web-lg font-bold text-primary">
+                {s.start}
+              </span>
+              <span className="block text-web-sm text-ink-2">
+                {s.startLine}
+              </span>
+            </span>
+            <ArrowRightIcon
+              aria-hidden
+              size={22}
+              className="shrink-0 text-primary rtl:rotate-180"
+            />
           </Link>
           <CategoriesNav lang={lang} tiles />
           <nav

@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { url, type Locale } from '@/site';
 import { products } from '@/content/products';
 import { catalog, type Card, type CardPage, type Categories } from '@/catalog';
-import { CardSkeletons, GRID, ProductCard } from './ProductCard';
+import { CardSkeletons, ProductCard } from './ProductCard';
 import { BUTTON_QUIET } from './StatePanel';
 
 // The home page's taste of the catalog, from the first category in display order (the carcasses). If the catalog
@@ -28,7 +28,7 @@ export function FeaturedProducts({ lang }: { lang: Locale }) {
   }, []);
   if (items === 'none') return null;
   return (
-    <section aria-labelledby="featured-title" className="py-s48">
+    <section aria-labelledby="featured-title" className="py-s32">
       <div className="wrap">
         <div className="flex flex-wrap items-end justify-between gap-s24">
           <div>
@@ -38,12 +38,12 @@ export function FeaturedProducts({ lang }: { lang: Locale }) {
             {t.all}
           </Link>
         </div>
-        <ul className={`mt-s20 ${GRID}`} aria-busy={items === 'loading'}>
+        <ul className="mt-s20 grid grid-cols-2 gap-s16 lg:grid-cols-4" aria-busy={items === 'loading'}>
           {items === 'loading' ? (
-            <CardSkeletons count={8} />
+            <CardSkeletons count={4} />
           ) : (
             items.map((p) => (
-              <li key={p.id}>
+              <li className="min-w-0" key={p.id}>
                 <ProductCard lang={lang} product={p} />
               </li>
             ))

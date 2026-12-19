@@ -74,7 +74,8 @@
     "s70ch": "70ch",
     "s52ch": "52ch",
     "store": "1200px",
-    "article": "720px"
+    "article": "720px",
+    "search": "560px"
   },
   "minHeight": {
     "page": "60vh",

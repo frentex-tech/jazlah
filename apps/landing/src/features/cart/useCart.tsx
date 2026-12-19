@@ -358,7 +358,7 @@ export function useCart() {
   return ctx;
 }
 
-/** Header cart link with fixed-width count slot to avoid layout shift. */
+/** Header cart link with a count badge inside the same accessible link. */
 export function CartBadgeLink({ lang }: { lang: Locale }) {
   const { cartCount } = useCart();
   const t = cartCopy[lang];
@@ -366,13 +366,13 @@ export function CartBadgeLink({ lang }: { lang: Locale }) {
   return (
     <Link
       href={url(lang, 'cart/')}
-      className="inline-flex items-center gap-s4 px-s4 text-web-sm text-ink hover:text-primary"
+      className="relative inline-flex size-touch shrink-0 items-center justify-center text-ink hover:text-primary"
     >
-      <BasketIcon aria-hidden />
+      <BasketIcon aria-hidden size={22} />
       <span className="sr-only">{t.cartWord}</span>
       <span
         data-testid="header-cart-count"
-        className="inline-block min-w-s16 text-primary text-center font-medium tabular-nums"
+        className="absolute end-0 top-0 grid h-s20 min-w-s20 place-items-center rounded-full border border-white bg-primary px-s4 text-web-xs font-bold leading-none tabular-nums text-white empty:hidden"
       >
         {cartCount > 0 ? countText : ''}
       </span>

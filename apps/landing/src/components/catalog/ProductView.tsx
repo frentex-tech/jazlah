@@ -244,10 +244,12 @@ export function ProductView({ lang }: { lang: Locale }) {
                 {!available && <Badge>{t.unavailable}</Badge>}
               </div>
               {description && <p className="mt-s16 max-w-s62ch whitespace-pre-line text-web-lg text-ink-2">{description}</p>}
-              <p className="mt-s12 inline-flex items-center gap-s8 text-caption-web text-ink-2">
-                <TruckIcon aria-hidden />
-                <span>{t.fulfilment[product.fulfilment]}</span>
-              </p>
+              {t.fulfilment[product.fulfilment] && (
+                <p className="mt-s12 inline-flex items-center gap-s8 text-caption-web text-ink-2">
+                  <TruckIcon aria-hidden size={22} className="shrink-0" />
+                  <span>{t.fulfilment[product.fulfilment]}</span>
+                </p>
+              )}
             </div>
 
             {/* 1. Size / Weight band */}

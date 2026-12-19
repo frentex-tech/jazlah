@@ -123,6 +123,19 @@ for (const lang of ["ar", "en"] as const)
             }),
           );
         });
+        if (!path) {
+          const columns = width >= 1024 ? 4 : 2;
+          const products = page.locator('section[aria-labelledby="featured-title"] ul');
+          const partners = page.locator('main a[href*="?vendor="]').first().locator("..");
+          for (const grid of [products, partners]) {
+            const tracks = await grid.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(" "));
+            expect(tracks).toHaveLength(columns);
+          }
+          if (width >= 1024) {
+            const search = await page.locator('header form[role="search"]').boundingBox();
+            expect(search!.width).toBeLessThanOrEqual(560);
+          }
+        }
         if (path === "_gallery") {
           await expect(
             page.locator("[data-provider=preview] .leaflet-marker-icon"),

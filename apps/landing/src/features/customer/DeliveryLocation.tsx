@@ -78,11 +78,11 @@ export function DeliveryLocation({ lang }: { lang: Locale }) {
         onClick={() => setOpen(true)}
       >
         <span className="flex items-center gap-s8">
-          <MapPinIcon aria-hidden size={20} />
+          <MapPinIcon aria-hidden size={22} />
           <span className="line-clamp-2">
             {label ? t.to + ": " + label : t.choose}
           </span>
-          <CaretDownIcon aria-hidden />
+          <CaretDownIcon aria-hidden size={22} />
         </span>
       </Button>
       {open && (

@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { cartCopy } from "../src/content/cart";
 import { sar } from "../../../packages/ui/format";
 import {
   initialSelection,
@@ -405,7 +406,31 @@ for (const lang of ["ar", "en"] as const) {
       }
       const addBtn = page.getByRole("button", { name: lang === "ar" ? "أضف للسلة" : "Add to cart" }).first();
       await addBtn.click();
-      await expect(page.getByTestId("header-cart-count")).toHaveText("1");
+      const checkCart = async (link: ReturnType<Page["locator"]>) => {
+        const badge = link.getByTestId("header-cart-count");
+        await expect(badge).toHaveText("1");
+        await expect(badge).toBeVisible();
+        await expect(link).not.toHaveAttribute("aria-label");
+        const copy = cartCopy[lang];
+        await expect(link).toHaveAccessibleName(new RegExp(copy.cartWord + ".*1.*" + copy.itemsWord(1)));
+        await expect(link.locator("svg")).toHaveCSS("width", "22px");
+        await expect(link).toHaveCSS("height", "44px");
+        await expect(link).toHaveCSS("width", "44px");
+      };
+      await checkCart(page.locator('header a[href$="/cart/"]'));
+      if (width === 375) {
+        await page.getByTestId("menu-open").click();
+        const menu = page.getByRole("dialog");
+        await checkCart(menu.locator('a[href$="/cart/"]'));
+        await expect(menu.locator('a[href$="/products/"] img')).toBeVisible();
+        await waitForVisualReady(page);
+        await page.screenshot({
+          path: `screens/menu-filled-${lang}-375.png`,
+          animations: "disabled",
+        });
+        await page.keyboard.press("Escape");
+        await expect(menu).toBeHidden();
+      }
 
       // 5. Product page — unavailable
       await page.goto(`/${lang}/products/item/?id=${UNAVAILABLE_PRODUCT.id}`);
