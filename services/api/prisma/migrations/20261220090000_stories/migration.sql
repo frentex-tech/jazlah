@@ -40,6 +40,15 @@ CREATE INDEX "stories_status_expires_at_idx" ON "stories"("status", "expires_at"
 -- Checks Prisma cannot express: a link has both parts or none; published and expiry go together; counts and hours stay in range.
 ALTER TABLE "stories" ADD CONSTRAINT "stories_link_check" CHECK (("link_kind" IS NULL) = ("link_id" IS NULL));
 ALTER TABLE "stories" ADD CONSTRAINT "stories_published_check" CHECK (("published_at" IS NULL) = ("expires_at" IS NULL));
+
+-- v1.1 review states: a reason on a rejected or hidden story; no review time while pending, one
+-- once rejected or hidden; an approved story may have none (published by post-moderation).
+-- Compared as text: the new enum value can't be used in the transaction that adds it.
+ALTER TABLE "stories" DROP CONSTRAINT "stories_review_check";
+ALTER TABLE "stories" ADD CONSTRAINT "stories_review_check"
+  CHECK ((("status"::text IN ('rejected', 'hidden')) = ("rejection_reason" IS NOT NULL))
+     AND ("status"::text <> 'pending' OR "reviewed_at" IS NULL)
+     AND ("status"::text NOT IN ('rejected', 'hidden') OR "reviewed_at" IS NOT NULL));
 ALTER TABLE "stories" ADD CONSTRAINT "stories_view_count_check" CHECK ("view_count" >= 0);
 ALTER TABLE "stories" ADD CONSTRAINT "stories_media_duration_ms_check" CHECK ("media_duration_ms" IS NULL OR "media_duration_ms" > 0);
 ALTER TABLE "story_settings" ADD CONSTRAINT "story_settings_visibility_hours_check" CHECK ("visibility_hours" BETWEEN 1 AND 168);
@@ -49,3 +58,7 @@ UPDATE "stories"
 SET "published_at" = COALESCE("reviewed_at", "created_at"),
     "expires_at" = COALESCE("reviewed_at", "created_at") + INTERVAL '24 hours'
 WHERE "status" = 'approved';
+
+-- Published exactly when approved or hidden after publishing.
+ALTER TABLE "stories" ADD CONSTRAINT "stories_published_status_check"
+  CHECK (("published_at" IS NOT NULL) = ("status"::text IN ('approved', 'hidden')));
