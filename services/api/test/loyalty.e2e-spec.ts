@@ -115,7 +115,7 @@ describe('Loyalty (e2e)', () => {
     });
   });
 
-  it('refuses the customer routes while the loyalty flag is off', async () => {
+  it('refuses the customer routes while the loyalty flag is off, and keeps the admin ones open', async () => {
     await setLoyaltyFlag(false);
     try {
       for (const path of [
@@ -130,6 +130,14 @@ describe('Loyalty (e2e)', () => {
           code: 'FEATURE_DISABLED',
           details: { feature: 'loyalty' },
         });
+      }
+      // The admin sets loyalty up before launch: its routes stay open (QA-9, #603).
+      for (const path of [
+        '/v1/admin/loyalty/settings',
+        '/v1/admin/loyalty/tiers',
+        `/v1/admin/customers/${customer.userId}/points`,
+      ]) {
+        await http().get(path).set('Authorization', as(admin)).expect(200);
       }
     } finally {
       await setLoyaltyFlag(true);
