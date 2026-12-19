@@ -47,7 +47,7 @@ jobs:
       # Approved Phase 5 baselines (#491: header cart badge, catalog/product/cart, gallery UI updates).
       - uses: actions/checkout@v4
         with:
-          ref: 3f48d34b7c7766b253813a0025711500f7669015
+          ref: 4a30765015616f4acc603d20935ac0a69643a7cd
           path: apps/landing/tests/reference
           sparse-checkout: /screens/
           sparse-checkout-cone-mode: false
