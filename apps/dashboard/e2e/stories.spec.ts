@@ -37,7 +37,7 @@ test('publish one, reject one with a reason, and the counts follow', async ({ pa
   await page.getByRole('tab', { name: 'مرفوضة' }).click();
   await expect(card(page, 'خالد العتيبي')).toContainText('سبب الرفض: الصورة غير واضحة، شاركنا صورة أوضح للطلب.');
   await page.getByRole('tab', { name: 'منشورة' }).click();
-  await expect(card(page, 'أم فهد')).toContainText('مشاهدة');
+  await expect(card(page, 'أم فهد')).toContainText('لا مشاهدات');
   await expect(card(page, 'أم فهد')).toContainText('تنتهي');
 });
 
