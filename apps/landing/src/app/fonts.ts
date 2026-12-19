@@ -2,9 +2,10 @@
 import localFont from "next/font/local";
 export const body = localFont({
   src: [
-    { path: "../fonts/ReadexPro-Regular.ttf", weight: "400" },
-    { path: "../fonts/ReadexPro-Medium.ttf", weight: "500" },
-    { path: "../fonts/ReadexPro-Bold.ttf", weight: "700" },
+    { path: "../fonts/IBMPlexSansArabic-Regular.ttf", weight: "400" },
+    { path: "../fonts/IBMPlexSansArabic-Medium.ttf", weight: "500" },
+    { path: "../fonts/IBMPlexSansArabic-SemiBold.ttf", weight: "600" },
+    { path: "../fonts/IBMPlexSansArabic-Bold.ttf", weight: "700" },
   ],
   variable: "--font-body",
   display: "swap",

@@ -1,4 +1,4 @@
-import preset from '../../../../../packages/config/tailwind-preset';
+import { landingColors } from '../../../../../packages/config/themes';
 import type { ReactNode } from 'react';
 import type { Viewport } from 'next';
 import { body, display } from '../fonts';
@@ -10,7 +10,7 @@ import '../globals.css';
 
 export const dynamicParams = false;
 export const generateStaticParams = () => LOCALES.map((lang) => ({ lang }));
-export const viewport: Viewport = { themeColor: (preset.theme.colors as Record<string,string>)['brand-deep'], width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = { themeColor: landingColors.white, width: 'device-width', initialScale: 1 };
 
 export default async function RootLayout({ children, params }: { children: ReactNode } & LangParams) {
   const lang = await langOf(params);

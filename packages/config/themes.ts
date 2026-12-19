@@ -1,43 +1,13 @@
-import preset from "./tailwind-preset";
+const font = "IBMPlexSansArabic";
+export const theme = { displayFont: font, bodyFont: font };
 
-const palette: Record<string, string> = preset.theme.colors;
-const previous = {
-  displayFont: "ElMessiri",
-  bodyFont: "ReadexPro",
-  surface: {
-    bg: palette.bg,
-    paper: palette.paper,
-    sand: palette.sand,
-    line: palette.line,
-  },
-};
-
-export const themes = {
-  previous,
-  owner: {
-    displayFont: "IBMPlexSansArabic",
-    bodyFont: "ReadexPro",
-    surface: {
-      bg: "#FFFFFF",
-      paper: "#FDF8F8",
-      sand: "#FBF1F2",
-      line: "#EDDBDC",
-    },
-  },
-};
-
-export const theme = themes.owner;
-
-// Landing only. Keep shared dashboard defaults untouched.
-const { bg, paper, sand, line } = theme.surface;
 export const landingColors = {
-  ...preset.theme.colors,
-  ...theme.surface,
-  background: bg,
-  card: paper,
-  popover: paper,
-  secondary: sand,
-  accent: sand,
-  border: line,
-  input: line,
+  transparent: "transparent", current: "currentColor",
+  white: "#FFFFFF", "surface-muted": "#F6F6F6",
+  border: "#E6E6E6", "border-strong": "#CFCFCF",
+  ink: "#141414", "ink-2": "#5C5C5C", "ink-3": "#737373",
+  primary: "#8E1F26", "primary-hover": "#A3242C",
+  "primary-pressed": "#6E161C", "primary-soft": "#FBEDEE",
+  gold: "#B8863B", success: "#226344", warning: "#805100",
+  danger: "#AE2029", "danger-bg": "#F6F6F6", info: "#245477",
 };

@@ -9,18 +9,18 @@
     -webkit-text-size-adjust: 100%;
   }
   body {
-    @apply bg-bg font-body text-ink antialiased;
+    @apply bg-white font-body text-ink antialiased;
     font-size: var(--jz-fontSize-reading);
     line-height: var(--jz-lineHeight-reading);
   }
   :focus-visible {
-    outline: var(--jz-spacing-hair) solid theme('colors.gold-light');
+    outline: var(--jz-spacing-hair) solid theme('colors.primary');
     outline-offset: var(--jz-spacing-hair);
     border-radius: var(--jz-borderRadius-focus);
   }
   .on-light :focus-visible,
   input:focus-visible {
-    outline-color: var(--jz-colors-ember);
+    outline-color: var(--jz-colors-primary);
   }
   [id] {
     scroll-margin-top: var(--jz-spacing-anchor);
@@ -30,38 +30,21 @@
 
 @layer components {
   .wrap {
-    @apply mx-auto w-full max-w-6xl px-s20 sm:px-s32;
+    @apply mx-auto w-full max-w-store px-s16 md:px-s24 lg:px-s32;
   }
+  :lang(en):is(h1,h2,h3,.display) { letter-spacing: -0.025em; }
   .display {
     @apply font-display;
     font-weight: 700;
     line-height: var(--jz-lineHeight-heading);
     text-wrap: balance;
   }
-  /* The arch: the Hijazi doorway the photos sit in, the one shape the site repeats. */
-  .arch {
-    border-start-start-radius: 50% 40%;
-    border-start-end-radius: 50% 40%;
-    overflow: hidden;
-  }
-  .arch-sm {
-    border-start-start-radius: 50% 28%;
-    border-start-end-radius: 50% 28%;
-    overflow: hidden;
-  }
-  /* The perforated edge of the order slip. */
-  .perforated {
-    background-image: radial-gradient(circle at 50% 0, transparent 7px, theme('colors.paper') 7.5px);
-    background-size: 22px 14px;
-    background-repeat: repeat-x;
-    height: 14px;
-  }
   .prose-legal {
     @apply text-ink-2;
-    max-width: 70ch;
+    max-width: var(--jz-maxWidth-article);
   }
   .prose-legal h2 {
-    @apply display mt-s48 text-web-2xl text-brand;
+    @apply display mt-s48 text-web-2xl text-ink;
   }
   .prose-legal h3 {
     @apply mt-s32 text-web-lg font-bold text-ink;
@@ -81,7 +64,7 @@
     @apply mt-s8;
   }
   .prose-legal a {
-    @apply font-medium text-ember underline underline-offset-4;
+    @apply font-medium text-primary underline underline-offset-4;
   }
   .prose-legal strong {
     @apply text-ink;
