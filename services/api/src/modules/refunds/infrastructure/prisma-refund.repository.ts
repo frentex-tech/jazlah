@@ -78,6 +78,26 @@ export class PrismaRefundRepository implements RefundRepository {
     return Money.of(Number(sum._sum.amountHalalas ?? 0n));
   }
 
+  /**
+   * One array parameter, not a Prisma `in` list: the KPIs pass every order of up to
+   * 366 days, past Postgres' bind-parameter limit. Served by `(order_id, created_at)`.
+   */
+  async sumSucceededByOrder(
+    orderIds: readonly string[],
+  ): Promise<Map<string, Money>> {
+    if (orderIds.length === 0) return new Map();
+    const rows = await this.query(
+      () => this.db.client.$queryRaw<{ orderId: string; halalas: bigint }[]>`
+        SELECT "order_id"::text AS "orderId", sum("amount_halalas")::bigint AS "halalas"
+        FROM "order_refunds"
+        WHERE "order_id" = ANY(${[...orderIds]}::uuid[]) AND "status" = 'succeeded'
+        GROUP BY "order_id"`,
+    );
+    return new Map(
+      rows.map((row) => [row.orderId, Money.of(Number(row.halalas))]),
+    );
+  }
+
   private async query<T>(run: () => Promise<T>): Promise<T> {
     try {
       return await run();

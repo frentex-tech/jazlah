@@ -10,7 +10,7 @@ import type { OrderDayStatusCount } from '../domain/order-day-status-count.type'
 import type { OrderDeliveryDayCount } from '../domain/order-delivery-day-count.type';
 import { ORDER_OVERVIEW_STATUSES } from '../domain/order-overview-statuses.constants';
 import type { OrderOverviewScope } from '../domain/order-overview-scope.type';
-import type { OrderSalesTotals } from '../domain/order-sales-totals.type';
+import type { CountedOrderSales } from '../domain/counted-order-sales.type';
 import type { OrderStatus } from '../domain/order-status.type';
 import { ORDER_STATUSES } from '../domain/order-statuses.constants';
 import type { OrderStatsRepository } from '../domain/ports/order-stats.repository.port';
@@ -120,11 +120,11 @@ export class PrismaOrderStatsRepository implements OrderStatsRepository {
   }
 
   /**
-   * The refunds are read from payments' `refunds` (completed ones, of the counted orders).
-   * shortcut: reads another module's tables for this report; switch to the refunds module's
-   * `order_refunds` when CAN-API-1 (#92) lands, which also records wallet refunds.
+   * With the counted orders' ids: their refunds are the refunds module's
+   * (`ORDER_REFUND_TOTALS`). shortcut: every id of the range in memory (a year of orders
+   * is tens of thousands of uuids); aggregate in the database if the KPIs get slow.
    */
-  async sumSales(from: Date, to: Date): Promise<OrderSalesTotals> {
+  async sumSales(from: Date, to: Date): Promise<CountedOrderSales> {
     const rows = await this.query(
       () => this.db.client.$queryRaw<
         {
@@ -132,7 +132,7 @@ export class PrismaOrderStatsRepository implements OrderStatsRepository {
           totalHalalas: bigint;
           codOrders: number;
           codTotalHalalas: bigint;
-          refundedHalalas: bigint;
+          orderIds: string[];
         }[]
       >`
         WITH counted AS (
@@ -146,11 +146,7 @@ export class PrismaOrderStatsRepository implements OrderStatsRepository {
                (count(*) FILTER (WHERE "payment_method" = 'cod'))::int AS "codOrders",
                coalesce(sum("total_halalas") FILTER (WHERE "payment_method" = 'cod'), 0)::bigint
                  AS "codTotalHalalas",
-               (SELECT coalesce(sum(r."amount_halalas"), 0)
-                  FROM "refunds" r
-                  JOIN "payments" p ON p."id" = r."payment_id"
-                  JOIN counted c ON c."id" = p."order_id"
-                 WHERE r."status" = 'refunded')::bigint AS "refundedHalalas"
+               coalesce(array_agg("id"::text), '{}') AS "orderIds"
         FROM counted`,
     );
     const row = rows[0];
@@ -159,14 +155,13 @@ export class PrismaOrderStatsRepository implements OrderStatsRepository {
       totalHalalas: Number(row?.totalHalalas ?? 0n),
       codOrders: row?.codOrders ?? 0,
       codTotalHalalas: Number(row?.codTotalHalalas ?? 0n),
-      refundedHalalas: Number(row?.refundedHalalas ?? 0n),
+      orderIds: row?.orderIds ?? [],
     };
   }
 
   /**
-   * Refunds as sumSales: completed ones of the orders that count as sales.
-   * shortcut: reads payments' `refunds`; switch to `order_refunds` with CAN-API-1 (#92).
-   * Served by the orders' user index; a page of customers is at most 50 ids.
+   * With the ids of each customer's sales, as sumSales: their refunds are the refunds
+   * module's. Served by the orders' user index; a page of customers is at most 50 ids.
    */
   async totalsByCustomer(
     userIds: readonly string[],
@@ -177,7 +172,7 @@ export class PrismaOrderStatsRepository implements OrderStatsRepository {
           userId: string;
           orders: number;
           totalHalalas: bigint;
-          refundedHalalas: bigint;
+          saleOrderIds: string[];
           lastOrderAt: Date;
         }[]
       >`
@@ -187,28 +182,19 @@ export class PrismaOrderStatsRepository implements OrderStatsRepository {
           FROM "orders"
           WHERE "user_id" = ANY(${[...userIds]}::uuid[])
             AND NOT ("status" = ANY(${UNCOUNTED}::"order_status"[]))
-        ),
-        refunded AS (
-          SELECT o."user_id", sum(r."amount_halalas") AS "halalas"
-          FROM "refunds" r
-          JOIN "payments" p ON p."id" = r."payment_id"
-          JOIN placed o ON o."id" = p."order_id" AND o."isSale"
-          WHERE r."status" = 'refunded'
-          GROUP BY o."user_id"
         )
         SELECT o."user_id"::text AS "userId", count(*)::int AS "orders",
                coalesce(sum(o."total_halalas") FILTER (WHERE o."isSale"), 0)::bigint
                  AS "totalHalalas",
-               coalesce(max(f."halalas"), 0)::bigint AS "refundedHalalas",
+               coalesce(array_agg(o."id"::text) FILTER (WHERE o."isSale"), '{}')
+                 AS "saleOrderIds",
                max(o."created_at") AS "lastOrderAt"
         FROM placed o
-        LEFT JOIN refunded f ON f."user_id" = o."user_id"
         GROUP BY o."user_id"`,
     );
     return rows.map((row) => ({
       ...row,
       totalHalalas: Number(row.totalHalalas),
-      refundedHalalas: Number(row.refundedHalalas),
     }));
   }
 
