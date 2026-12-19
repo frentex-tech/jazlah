@@ -21,6 +21,11 @@ Map<String, Object?> _story(String id, String author, {String? caption, String k
   'caption': caption,
   'vendor': {'id': 'v1', 'name': ar('ملحمة النخبة', 'Al Nokhba'), 'logoUrl': null},
   'createdAt': DateTime.now().toUtc().subtract(const Duration(hours: 2)).toIso8601String(),
+  'authorType': 'customer',
+  'durationMs': kind == 'video' ? 12000 : null,
+  'link': null,
+  'publishedAt': DateTime.now().toUtc().subtract(const Duration(hours: 2)).toIso8601String(),
+  'expiresAt': DateTime.now().toUtc().add(const Duration(hours: 22)).toIso8601String(),
 };
 
 FakeHttp _server(List<Map<String, Object?>> stories) => FakeHttp(
