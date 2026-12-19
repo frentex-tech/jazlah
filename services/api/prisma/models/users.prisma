@@ -65,6 +65,7 @@ model User {
   pointsTransactions   PointsTransaction[]
   charityContributions CharityContribution[]
   ledgerEntriesCreated  VendorLedgerEntry[] @relation("VendorLedgerEntryCreator")
+  payoutsPaid           VendorPayout[]      @relation("VendorPayoutPaidBy")
 
   @@unique([phone], map: "users_phone_key")
   @@index([createdAt, id])

@@ -110,6 +110,7 @@ model Vendor {
   complaints    Complaint[]
   stories       Story[]
   financeAccount               VendorAccount?
+  payouts                      VendorPayout[]
 
   @@unique([applicationId], map: "vendors_application_id_key")
   /// One vendor per commercial registration number (null for the platform vendor).
