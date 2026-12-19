@@ -124,7 +124,11 @@ export class PrismaOrderStatsRepository implements OrderStatsRepository {
    * (`ORDER_REFUND_TOTALS`). shortcut: every id of the range in memory (a year of orders
    * is tens of thousands of uuids); aggregate in the database if the KPIs get slow.
    */
-  async sumSales(from: Date, to: Date): Promise<CountedOrderSales> {
+  async sumSales(
+    from: Date,
+    to: Date,
+    scope: OrderOverviewScope = {},
+  ): Promise<CountedOrderSales> {
     const rows = await this.query(
       () => this.db.client.$queryRaw<
         {
@@ -140,6 +144,7 @@ export class PrismaOrderStatsRepository implements OrderStatsRepository {
           FROM "orders"
           WHERE "created_at" >= ${from} AND "created_at" < ${to}
             AND NOT ("status" = ANY(${NOT_SALES}::"order_status"[]))
+            ${vendorCondition(scope, Prisma.sql`"vendor_id"`)}
         )
         SELECT count(*)::int AS "orders",
                coalesce(sum("total_halalas"), 0)::bigint AS "totalHalalas",

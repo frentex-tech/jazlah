@@ -9680,7 +9680,7 @@ export interface components {
              */
             date: string;
             /**
-             * @description Orders placed that day (0 when none).
+             * @description Orders placed that day that count as sales, not cancelled or returned (0 when none).
              * @example 112
              */
             orders: number;
@@ -9751,11 +9751,11 @@ export interface components {
              * @enum {string}
              */
             range: "7d" | "14d" | "30d";
-            /** @description Orders placed (طلبات اليوم). */
+            /** @description Orders placed that count as sales (طلبات اليوم): not cancelled, returned or unpaid, as the KPIs. */
             orders: components["schemas"]["DashboardCountKpiResponseDto"];
-            /** @description Sales (إيراد اليوم): the totals of the orders placed that day, not cancelled, returned or unpaid; never null. */
+            /** @description Sales (إيراد اليوم): the totals of those orders net of their succeeded refunds, as the KPIs’ `netSalesHalalas`; never null. */
             revenue: components["schemas"]["DashboardAmountKpiResponseDto"];
-            /** @description Average order value (متوسط قيمة الطلب): sales divided by their orders, half a halala up; null on a day without sales. */
+            /** @description Average order value (متوسط قيمة الطلب): net sales divided by their orders, rounded down, never below zero; null on a day without sales. */
             averageOrderValue: components["schemas"]["DashboardAmountKpiResponseDto"];
             /** @description On-time delivery (التسليم في الوقت). */
             onTimeDelivery: components["schemas"]["DashboardOnTimeKpiResponseDto"];
@@ -9851,11 +9851,11 @@ export interface components {
              * @enum {string}
              */
             range: "7d" | "14d" | "30d";
-            /** @description Orders placed (طلبات اليوم). */
+            /** @description Orders placed that count as sales (طلبات اليوم): not cancelled, returned or unpaid, as the KPIs. */
             orders: components["schemas"]["DashboardCountKpiResponseDto"];
-            /** @description Sales (إيراد اليوم): the totals of the orders placed that day, not cancelled, returned or unpaid; never null. */
+            /** @description Sales (إيراد اليوم): the totals of those orders net of their succeeded refunds, as the KPIs’ `netSalesHalalas`; never null. */
             revenue: components["schemas"]["DashboardAmountKpiResponseDto"];
-            /** @description Average order value (متوسط قيمة الطلب): sales divided by their orders, half a halala up; null on a day without sales. */
+            /** @description Average order value (متوسط قيمة الطلب): net sales divided by their orders, rounded down, never below zero; null on a day without sales. */
             averageOrderValue: components["schemas"]["DashboardAmountKpiResponseDto"];
             /** @description On-time delivery (التسليم في الوقت). */
             onTimeDelivery: components["schemas"]["DashboardOnTimeKpiResponseDto"];

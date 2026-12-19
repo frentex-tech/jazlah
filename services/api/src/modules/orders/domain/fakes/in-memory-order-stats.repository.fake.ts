@@ -24,6 +24,8 @@ export class InMemoryOrderStatsRepository implements OrderStatsRepository {
     codTotalHalalas: 0,
     orderIds: [],
   };
+  /** The sales of a range starting at this instant (ISO), instead of `sales`. */
+  salesFrom = new Map<string, CountedOrderSales>();
   products: ProductSales[] = [];
   customers: CustomerOrderTotals[] = [];
   references: OrderReference[] = [];
@@ -63,9 +65,16 @@ export class InMemoryOrderStatsRepository implements OrderStatsRepository {
     return Promise.resolve(this.late);
   }
 
-  sumSales(from: Date, to: Date): Promise<CountedOrderSales> {
+  sumSales(
+    from: Date,
+    to: Date,
+    scope: OrderOverviewScope = {},
+  ): Promise<CountedOrderSales> {
     this.askedRanges.push({ from, to });
-    return Promise.resolve(this.sales);
+    this.asked.push({ scope, from });
+    return Promise.resolve(
+      this.salesFrom.get(from.toISOString()) ?? this.sales,
+    );
   }
 
   topProducts(from: Date, to: Date, limit: number): Promise<ProductSales[]> {
