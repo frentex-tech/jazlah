@@ -214,6 +214,9 @@ src/
     refunds/                  four layers: refunds of orders (order_refunds; wallet at once, card through the
                               payment provider by the card-refunds job) and cancelling with a refund (customer
                               and admin routes, flag `cancellation`). Global: binds orders' ORDER_CANCELLATIONS
+    finance/                  four layers: what each store earns (vendor ledger, insert-only: sales and commission
+                              on delivery, reversals on refunds after it), weekly payouts and the finance
+                              reports; admin and vendor routes, flag `finance`, permission `finance`
 test/
   *.e2e-spec.ts               health, errors, request-id, database, queue, event-bus, api-docs, http-security,
                               rate-limit, startup, logging, redis-logging, shutdown, media (fake storage),

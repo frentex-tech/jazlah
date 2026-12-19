@@ -69,6 +69,8 @@ These routes are in `openapi.json` with their final shapes and answer `501 NOT_I
 | Area | Routes | Task | Flag |
 |---|---|---|---|
 | Staff, roles, audit log | `/v1/admin/staff`, `/v1/admin/roles`, `/v1/admin/audit-log`; `GET /v1/admin/me` already answers `isOwner: true` and every area until roles exist | ADM-API-1 (#111) | `staffRoles` hides the pages only |
+| Finance: commissions, vendor ledger, earnings | `GET /v1/admin/finance/summary`, `GET /v1/admin/finance/balances`, `GET /v1/admin/finance/vendors/{id}/entries`, `GET /v1/vendor/earnings`, `GET /v1/vendor/earnings/entries` | FIN-API-1 (#116) | `finance` |
+| Finance: payouts and reports | `GET /v1/admin/payouts`, `POST /v1/admin/payouts/{id}/mark-paid`, `GET /v1/vendor/payouts`, `GET /v1/admin/reports/sales`, `GET /v1/admin/reports/vat`, `GET /v1/admin/reports/cod` | FIN-API-2 (#117) | `finance` |
 
 ## Requested by the apps (dashboard)
 

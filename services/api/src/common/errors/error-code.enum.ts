@@ -218,4 +218,6 @@ export enum ErrorCode {
   CAMPAIGN_NOT_EDITABLE = 'CAMPAIGN_NOT_EDITABLE',
   /** The points asked are below the minimum or worth more than the cap allows on this order. Details: `{ minimumPoints, maximumPoints }`. */
   POINTS_REDEMPTION_OUT_OF_RANGE = 'POINTS_REDEMPTION_OUT_OF_RANGE',
+  /** The payout is already paid, or on hold while its store is suspended: it cannot be marked paid. Details: `{ status }`. */
+  PAYOUT_NOT_PAYABLE = 'PAYOUT_NOT_PAYABLE',
 }

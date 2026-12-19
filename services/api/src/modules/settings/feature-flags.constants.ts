@@ -13,4 +13,5 @@ export const FEATURE_FLAGS = [
   'staffRoles',
   'vendorStories',
   'cancellation',
+  'finance',
 ] as const;
