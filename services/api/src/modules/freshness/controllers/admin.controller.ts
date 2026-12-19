@@ -1,4 +1,5 @@
 import { Body, Controller, Param, Put } from '@nestjs/common';
+import { RequirePermission } from '@common/decorators/require-permission.decorator';
 import {
   ApiBearerAuth,
   ApiOkResponse,
@@ -36,6 +37,7 @@ import { ADMIN_AUTH_ERRORS } from '@common/decorators/admin-auth-errors.constant
   ErrorCode.SERVICE_UNAVAILABLE,
 )
 @Controller('admin/orders')
+@RequirePermission('orders')
 export class AdminFreshnessController {
   constructor(private readonly freshness: FreshnessService) {}
   @Put(':id/freshness')

@@ -27,9 +27,11 @@ CreateCampaignDto _$CreateCampaignDtoFromJson(Map<String, dynamic> json) =>
           'segment',
           (v) => CampaignSegmentDto.fromJson(v as Map<String, dynamic>),
         ),
-        scheduledAt: $checkedConvert(
-          'scheduledAt',
-          (v) => v == null ? null : DateTime.parse(v as String),
+        link: $checkedConvert(
+          'link',
+          (v) => v == null
+              ? null
+              : CampaignLinkDto.fromJson(v as Map<String, dynamic>),
         ),
       );
       return val;
@@ -42,5 +44,5 @@ Map<String, dynamic> _$CreateCampaignDtoToJson(CreateCampaignDto instance) =>
       'bodyAr': instance.bodyAr,
       'bodyEn': instance.bodyEn,
       'segment': instance.segment.toJson(),
-      'scheduledAt': ?instance.scheduledAt?.toIso8601String(),
+      'link': ?instance.link?.toJson(),
     };

@@ -37,6 +37,7 @@ function seed(): Complaint[] {
     refundDestination: null,
     createdAt: ago(hours),
     resolvedAt: null,
+    resolvedBy: null,
   }));
 }
 

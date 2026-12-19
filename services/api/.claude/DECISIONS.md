@@ -520,6 +520,8 @@ Built by the coordinating session on the project owner's word of 2026-11-29 (Ker
 - **Expiry without updating entries:** points are spent soonest-expiring first, so what expires by an instant is `max(0, credits expiring by then − points spent) − points already expired` (`pointsDueToExpire`); an hourly job writes at most one `expire` entry per customer per Riyadh day. Points expire at the start of the Riyadh day `expiryDays` after they are added.
 - **A reversal takes at most the balance** (points already spent stay spent); recorded as a `shortcut:` in `ApplyOrderPointsUseCase`.
 - **Settings are the module's own one-row table** (`loyalty_settings`, defaults in code until an admin saves), not the operations settings row, so the feature-flag work does not collide.
+- **Tiers are computed on read** (2026-12-19): silver from 0, gold and platinum from the admin's `goldTierPoints` / `platinumTierPoints` (defaults 5,000 / 15,000; platinum above gold, VALIDATION_FAILED `aboveGold`), on the points earned in the last 365 days: earn and bonus entries less earn taken back (negative reversals). Expired points still count, redeemed points given back and admin credits do not. No stored tier and no job, so a threshold change applies at once. The thresholds live in `loyalty_settings` but have their own route (`GET/PUT /v1/admin/loyalty/tiers`, audited `loyalty.tiers.updated`). Why: the dashboard's rules form types itself from the settings DTO and must cover each key, so a new rule there forces dashboard work.
+- **The history names orders on read** (2026-12-19): `orderNumber` and `orderAmountHalalas` (the order total) come from `GetOrderReferencesUseCase` in `OrderStatsModule` (database only, so loyalty imports no order write path). They are null for an entry about no order.
 
 ### Sahm Al-Khair: shares, holds and their payments (CHR-API-1 #179; v1.1, 2026-12-18)
 
@@ -530,7 +532,7 @@ Built by the coordinating session on the project owner's word of 2026-11-29 (Ker
 - **Filling a batch** opens the next from `charity_settings` (`autoOpenNext`, animal, shares, price) when no other is open; admins may open more by hand.
 - **Loyalty bonus**: a paid contribution earns `charityContributionPoints` (default 20) once (`bonus:charity_contribution:<contributionId>`) through loyalty's exported `AwardBonusPointsUseCase`, in the payment's transaction, only while `loyalty` is on.
 - **Executing (PR B).** Only a `full` batch, under its row lock; a second call is CHARITY_SACRIFICE_NOT_FULL. Proof is 1 to 10 ready `charity.proof` uploads in the admin's order, kept in `charity_sacrifice_proofs` with the public URL of the moment (shortcut: a CDN origin change needs a backfill, rebuilding from `media_id`). `slaughteredAt`, `distributionArea` (both languages or neither, a check constraint) and `familiesServed` are optional: the dashboard built before them sends only the proof. Each paid contributor gets one outbox fact `charity_executed` keyed `charity-executed:<sacrifice>:<user>` in the same transaction, so a rollback notifies no one.
-- **Not built yet**: the public stats (PR C).
+- **Public stats (PR C).** `GET /v1/public/charity/stats` is the admin report's figures for the current Riyadh month so far, from the month's first midnight in Riyadh: shares of contributions paid in it, batches executed in it and the sum of their recorded `familiesServed` (a batch without the figure adds 0). Read on each request, no cache: two aggregates on indexed columns.
 
 ### HTTP, API documentation and security
 
@@ -727,6 +729,16 @@ Built by the coordinating session on the project owner's word of 2026-11-29 (Ker
 
 - A notification opens one target, `{ route, id }`: `order` (order id) or `charity` (charity sacrifice id). The inbox `data` and the push data carry the same two keys. `notifications.order_id` became nullable beside a nullable `charity_sacrifice_id`. The check `notifications_one_target_check` keeps exactly one set, so `data.id` is never null, legacy rows included. Why: the charity batch is the first thing to notify about that is not an order, and the mobile app routes by these two keys (agreed with the app session).
 - An outbox fact names `orderId` or `charitySacrificeId`. A fact naming neither is dropped as invalid, like any other malformed fact. Kind `charity_executed` (push and inbox, no SMS) has no producer until a batch can be executed with proof. Unknown routes are not filtered for old app builds.
+
+## Marketing campaigns, NOT-API-1 (#104, 2026-12-19)
+
+- **Lifecycle.** `draft` (edit, delete) → `scheduled` (send, cancel) → `sending` → `sent`; only `CampaignStateMachine` changes the status. A draft is sent now or at a future time; a time in the quiet hours (23:00–09:00 Riyadh, a default) moves to 09:00. Every write is audited (`campaign.*`).
+- **Audience.** Customers whose current marketing consent is granted, not blocked, deleted or staff, never an `AUTH_REVIEW_ACCOUNTS` phone, with a device, narrowed by the segment (`all`, `ordered_within_days`, `never_ordered`, `loyalty_tier`, `city`). Each set comes from its owner's export (customers, users, orders stats, loyalty); devices are this module's table. It is resolved when sending starts and snapshotted into `campaign_recipients`; the preview counts it now. shortcut: the sets are id lists in memory, fine to about 100k customers; move to a database-side join past that.
+- **Sending.** The `campaigns` queue runs every 30 s outside the quiet hours: it starts due campaigns, then takes batches of 500 recipients (a default), each one transaction under the campaign's row lock, writing one `notifications` row (`type` `campaign`, `campaign_id`) and one pending push delivery per device; never SMS. The existing claim and send path delivers them; their jobs are added after the commit and the relay's scan is the fallback. A batch that reaches 23:00 stops and the next scan after 09:00 resumes it.
+- **One a day.** `campaign_recipients.notified_on` (the Riyadh day) is unique per customer, and an advisory lock serialises every campaign's batches, so a customer who already had a campaign that day is `skipped`, never sent twice.
+- **Targets.** `campaign` joins the notification routes, with `id` the campaign; `notifications_one_target_check` now covers three columns. An optional deep link (`product` or `category`) is read from the campaign: `data.link` in the inbox, the string keys `linkKind` and `linkId` in the push data. The link's target is not checked to exist.
+- **Stats** are per customer and read live: `targeted` (snapshot), `sent` (a delivery sent), `failed` (no delivery left pending or sent), `readCount` (inbox read). The 180-day inbox retention also ages them out.
+- `features.campaigns` is the kill switch: off, the routes are refused and the job does nothing, so scheduled campaigns wait and a sending one pauses between batches; both resume when it is back on.
 
 ## Payment ledger, #399 (2026-12-08)
 

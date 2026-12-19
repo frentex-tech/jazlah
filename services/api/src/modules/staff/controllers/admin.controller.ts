@@ -2,6 +2,8 @@ import {
   Body,
   Controller,
   Get,
+  Headers,
+  Ip,
   Param,
   Patch,
   Post,
@@ -18,7 +20,11 @@ import { ADMIN_AUTH_ERRORS } from '@common/decorators/admin-auth-errors.constant
 import { ApiErrorResponses } from '@common/decorators/api-error-responses.decorator';
 import { BEARER_AUTH_SCHEME } from '@common/decorators/bearer-auth.constants';
 import { ErrorCode } from '@common/errors/error-code.enum';
-import { notImplemented } from '@common/errors/not-implemented';
+import type { AuthenticatedUser } from '@common/auth/authenticated-user.type';
+import { CurrentUser } from '@common/decorators/current-user.decorator';
+import { RequirePermission } from '@common/decorators/require-permission.decorator';
+import { resolveLanguage } from '@common/i18n/resolve-language';
+import { RequireFeature } from '@modules/settings';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import { AuditLogEntryDetailResponseDto } from '../dto/audit-log-entry-detail-response.dto';
 import { AuditLogPageResponseDto } from '../dto/audit-log-page-response.dto';
@@ -33,31 +39,43 @@ import { StaffPageResponseDto } from '../dto/staff-page-response.dto';
 import { StaffResponseDto } from '../dto/staff-response.dto';
 import { UpdateRoleDto } from '../dto/update-role.dto';
 import { UpdateStaffDto } from '../dto/update-staff.dto';
+import { AuditLogService } from '../audit-log.service';
+import { toStaffActor } from '../to-staff-actor';
+import { StaffMembersService } from '../staff-members.service';
+import { StaffRolesService } from '../staff-roles.service';
 
 /**
- * Staff accounts, roles and the audit log (ADM-API-1). Every operation answers NOT_IMPLEMENTED (501) until its task lands; the shapes are the contract.
+ * Staff accounts, roles and the audit log (ADM-API-1), behind the `staffRoles` flag
+ * (FEATURE_DISABLED while it is off). Staff and roles need the area `staff`, the audit
+ * log `audit`.
  */
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @Controller('admin')
+@RequireFeature('staffRoles')
+@RequirePermission('staff')
 export class AdminStaffController {
+  constructor(
+    private readonly staff: StaffMembersService,
+    private readonly roles: StaffRolesService,
+    private readonly auditLog: AuditLogService,
+  ) {}
   @Get('staff')
   @ApiTags(API_TAGS.adminStaff.name)
   @ApiOperation({
     operationId: 'adminListStaff',
     summary: 'Staff',
-    description:
-      'Admin dashboard, staff page: newest first. Area `staff`. Until ADM-API-1 lands: NOT_IMPLEMENTED.',
+    description: 'Admin dashboard, staff page: newest first. Area `staff`.',
   })
   @ApiOkResponse({ type: StaffPageResponseDto, description: 'One page.' })
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.PERMISSION_DENIED,
-    ErrorCode.NOT_IMPLEMENTED,
+    ErrorCode.FEATURE_DISABLED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
   listStaff(@Query() query: PageQueryDto): Promise<StaffPageResponseDto> {
-    return notImplemented('ADM-API-1', query);
+    return this.staff.list(query);
   }
 
   @Post('staff')
@@ -66,7 +84,7 @@ export class AdminStaffController {
     operationId: 'adminCreateStaff',
     summary: 'Add a staff member',
     description:
-      'Admin dashboard, staff page: they sign in to the dashboard with their mobile and a code, as today. STAFF_ALREADY_EXISTS for a mobile that is already staff; NOT_FOUND for an unknown role. Audited. Area `staff`. Until ADM-API-1 lands: NOT_IMPLEMENTED.',
+      'Admin dashboard, staff page: they sign in to the dashboard with their mobile and a code, as today. STAFF_ALREADY_EXISTS for a mobile that is already staff; NOT_FOUND for an unknown role. Audited. Area `staff`.',
   })
   @ApiCreatedResponse({
     type: StaffResponseDto,
@@ -78,12 +96,16 @@ export class AdminStaffController {
     ErrorCode.STAFF_ALREADY_EXISTS,
     ErrorCode.PERMISSION_DENIED,
     ErrorCode.TRANSACTION_CONFLICT,
-    ErrorCode.NOT_IMPLEMENTED,
+    ErrorCode.FEATURE_DISABLED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
-  createStaff(@Body() body: CreateStaffDto): Promise<StaffResponseDto> {
-    return notImplemented('ADM-API-1', body);
+  createStaff(
+    @Body() body: CreateStaffDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @Ip() ip: string | undefined,
+  ): Promise<StaffResponseDto> {
+    return this.staff.create(body, toStaffActor(user, ip));
   }
 
   @Patch('staff/:id')
@@ -92,7 +114,7 @@ export class AdminStaffController {
     operationId: 'adminUpdateStaff',
     summary: 'Change a staff member',
     description:
-      'Admin dashboard: role, or deactivate (signs them out everywhere). STAFF_SELF_CHANGE for deactivating yourself; ROLE_LOCKED for demoting or deactivating the last active owner. Audited. Area `staff`. Until ADM-API-1 lands: NOT_IMPLEMENTED.',
+      'Admin dashboard: role, or deactivate (signs them out everywhere). STAFF_SELF_CHANGE for deactivating yourself; ROLE_LOCKED for demoting or deactivating the last active owner. Audited. Area `staff`.',
   })
   @ApiOkResponse({
     type: StaffResponseDto,
@@ -105,15 +127,17 @@ export class AdminStaffController {
     ErrorCode.ROLE_LOCKED,
     ErrorCode.PERMISSION_DENIED,
     ErrorCode.TRANSACTION_CONFLICT,
-    ErrorCode.NOT_IMPLEMENTED,
+    ErrorCode.FEATURE_DISABLED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
   updateStaff(
     @Param() params: IdParamDto,
     @Body() body: UpdateStaffDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @Ip() ip: string | undefined,
   ): Promise<StaffResponseDto> {
-    return notImplemented('ADM-API-1', params, body);
+    return this.staff.update(params.id, body, toStaffActor(user, ip));
   }
 
   @Get('roles')
@@ -122,18 +146,18 @@ export class AdminStaffController {
     operationId: 'adminListRoles',
     summary: 'Roles',
     description:
-      'Admin dashboard, roles page: the owner role first, then newest first. Area `staff`. Until ADM-API-1 lands: NOT_IMPLEMENTED.',
+      'Admin dashboard, roles page: the owner role first, then newest first. Area `staff`.',
   })
   @ApiOkResponse({ type: RolePageResponseDto, description: 'One page.' })
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.PERMISSION_DENIED,
-    ErrorCode.NOT_IMPLEMENTED,
+    ErrorCode.FEATURE_DISABLED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
   listRoles(@Query() query: PageQueryDto): Promise<RolePageResponseDto> {
-    return notImplemented('ADM-API-1', query);
+    return this.roles.list(query);
   }
 
   @Post('roles')
@@ -141,20 +165,23 @@ export class AdminStaffController {
   @ApiOperation({
     operationId: 'adminCreateRole',
     summary: 'Add a role',
-    description:
-      'Admin dashboard, roles page. Audited. Area `staff`. Until ADM-API-1 lands: NOT_IMPLEMENTED.',
+    description: 'Admin dashboard, roles page. Audited. Area `staff`.',
   })
   @ApiCreatedResponse({ type: RoleResponseDto, description: 'The role.' })
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.PERMISSION_DENIED,
     ErrorCode.TRANSACTION_CONFLICT,
-    ErrorCode.NOT_IMPLEMENTED,
+    ErrorCode.FEATURE_DISABLED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
-  createRole(@Body() body: CreateRoleDto): Promise<RoleResponseDto> {
-    return notImplemented('ADM-API-1', body);
+  createRole(
+    @Body() body: CreateRoleDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @Ip() ip: string | undefined,
+  ): Promise<RoleResponseDto> {
+    return this.roles.create(body, toStaffActor(user, ip));
   }
 
   @Patch('roles/:id')
@@ -163,7 +190,7 @@ export class AdminStaffController {
     operationId: 'adminUpdateRole',
     summary: 'Change a role',
     description:
-      'Admin dashboard, roles page: applies to its staff from their next request. ROLE_LOCKED for the owner role. Audited. Area `staff`. Until ADM-API-1 lands: NOT_IMPLEMENTED.',
+      'Admin dashboard, roles page: applies to its staff from their next request. ROLE_LOCKED for the owner role. Audited. Area `staff`.',
   })
   @ApiOkResponse({ type: RoleResponseDto, description: 'The role after it.' })
   @ApiErrorResponses(
@@ -172,46 +199,50 @@ export class AdminStaffController {
     ErrorCode.ROLE_LOCKED,
     ErrorCode.PERMISSION_DENIED,
     ErrorCode.TRANSACTION_CONFLICT,
-    ErrorCode.NOT_IMPLEMENTED,
+    ErrorCode.FEATURE_DISABLED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
   updateRole(
     @Param() params: IdParamDto,
     @Body() body: UpdateRoleDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @Ip() ip: string | undefined,
   ): Promise<RoleResponseDto> {
-    return notImplemented('ADM-API-1', params, body);
+    return this.roles.update(params.id, body, toStaffActor(user, ip));
   }
 
   @Get('audit-log')
+  @RequirePermission('audit')
   @ApiTags(API_TAGS.adminAuditLog.name)
   @ApiOperation({
     operationId: 'adminListAuditLog',
     summary: 'The audit log',
     description:
-      'Admin dashboard, audit log page: every audited action, newest first, filtered. Area `audit`. Until ADM-API-1 lands: NOT_IMPLEMENTED.',
+      'Admin dashboard, audit log page: every audited action, newest first, filtered. Area `audit`.',
   })
   @ApiOkResponse({ type: AuditLogPageResponseDto, description: 'One page.' })
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.PERMISSION_DENIED,
-    ErrorCode.NOT_IMPLEMENTED,
+    ErrorCode.FEATURE_DISABLED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
   listAuditLog(
     @Query() query: ListAuditLogQueryDto,
   ): Promise<AuditLogPageResponseDto> {
-    return notImplemented('ADM-API-1', query);
+    return this.auditLog.list(query);
   }
 
   @Get('audit-log/:id')
+  @RequirePermission('audit')
   @ApiTags(API_TAGS.adminAuditLog.name)
   @ApiOperation({
     operationId: 'adminGetAuditLogEntry',
     summary: 'An audit log entry',
     description:
-      'Admin dashboard, audit entry: with the fields before and after, or null for entries recorded without a snapshot. Area `audit`. Until ADM-API-1 lands: NOT_IMPLEMENTED.',
+      'Admin dashboard, audit entry: with the fields before and after, or null for entries recorded without a snapshot. Area `audit`.',
   })
   @ApiOkResponse({
     type: AuditLogEntryDetailResponseDto,
@@ -221,13 +252,14 @@ export class AdminStaffController {
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.PERMISSION_DENIED,
-    ErrorCode.NOT_IMPLEMENTED,
+    ErrorCode.FEATURE_DISABLED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
   getAuditLogEntry(
     @Param() params: IdParamDto,
+    @Headers('accept-language') language: string | undefined,
   ): Promise<AuditLogEntryDetailResponseDto> {
-    return notImplemented('ADM-API-1', params);
+    return this.auditLog.get(params.id, resolveLanguage(language));
   }
 }

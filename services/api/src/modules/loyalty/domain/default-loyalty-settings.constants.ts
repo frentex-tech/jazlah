@@ -11,4 +11,6 @@ export const DEFAULT_LOYALTY_SETTINGS: LoyaltySettings = {
   ratingPoints: 20,
   referralPoints: 100,
   charityContributionPoints: 20,
+  goldTierPoints: 5_000,
+  platinumTierPoints: 15_000,
 };

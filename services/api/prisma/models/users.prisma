@@ -36,6 +36,7 @@ model User {
 
   devices           Device[]
   notifications     Notification[]
+  campaignRecipients CampaignRecipient[]
   customerProfile   CustomerProfile?
   customerAddresses CustomerAddress[]
   consentRecords    ConsentRecord[]
@@ -53,6 +54,10 @@ model User {
   stories              Story[]               @relation("StoryAuthor")
   reviewedStories      Story[]               @relation("StoryReviewer")
   pointsAccount        PointsAccount?
+  staffMember          StaffMember?
+  complaints           Complaint[]           @relation("ComplaintAuthor")
+  assignedComplaints   Complaint[]           @relation("ComplaintAssignee")
+  resolvedComplaints   Complaint[]           @relation("ComplaintResolver")
   pointsTransactions   PointsTransaction[]
   charityContributions CharityContribution[]
 
@@ -74,6 +79,9 @@ model UserAccess {
   organisationId String?   @map("organisation_id") @db.Uuid
   /// Nullable: null while the access is active.
   deactivatedAt  DateTime? @map("deactivated_at") @db.Timestamptz(3)
+  /// Nullable: null until the user's first sign-in to this audience after sign-ins were
+  /// recorded (admins' earlier ones were filled from their sessions).
+  lastSignInAt   DateTime? @map("last_sign_in_at") @db.Timestamptz(3)
   createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 

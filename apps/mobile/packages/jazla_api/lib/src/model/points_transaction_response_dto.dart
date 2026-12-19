@@ -29,6 +29,10 @@ class PointsTransactionResponseDto {
 
     required  this.orderId,
 
+    required  this.orderNumber,
+
+    required  this.orderAmountHalalas,
+
     required  this.note,
 
     required  this.expiresAt,
@@ -102,6 +106,32 @@ class PointsTransactionResponseDto {
 
 
 
+      /// The number of the order it is about, as the customer sees it; null when it is about no order.
+  @JsonKey(
+    
+    name: r'orderNumber',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? orderNumber;
+
+
+
+      /// That order’s total, VAT included, in halalas; null when it is about no order.
+  @JsonKey(
+    
+    name: r'orderAmountHalalas',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final int? orderAmountHalalas;
+
+
+
       /// The admin’s reason for an adjustment; null otherwise.
   @JsonKey(
     
@@ -150,6 +180,8 @@ class PointsTransactionResponseDto {
       other.points == points &&
       other.balanceAfterPoints == balanceAfterPoints &&
       other.orderId == orderId &&
+      other.orderNumber == orderNumber &&
+      other.orderAmountHalalas == orderAmountHalalas &&
       other.note == note &&
       other.expiresAt == expiresAt &&
       other.createdAt == createdAt;
@@ -161,6 +193,8 @@ class PointsTransactionResponseDto {
         points.hashCode +
         balanceAfterPoints.hashCode +
         (orderId == null ? 0 : orderId.hashCode) +
+        (orderNumber == null ? 0 : orderNumber.hashCode) +
+        (orderAmountHalalas == null ? 0 : orderAmountHalalas.hashCode) +
         (note == null ? 0 : note.hashCode) +
         (expiresAt == null ? 0 : expiresAt.hashCode) +
         createdAt.hashCode;

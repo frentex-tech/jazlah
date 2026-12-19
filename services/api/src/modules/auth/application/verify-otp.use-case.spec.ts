@@ -322,6 +322,18 @@ describe('VerifyOtpUseCase', () => {
         organisationId: ORGANISATION,
       });
       expect(kit.sessions.rows[0]?.organisationId).toBe(ORGANISATION);
+      expect(
+        kit.users.signIns.get(`${result.principal.userId}:vendor`),
+      ).toEqual(kit.clock.now());
+    });
+
+    it('records no staff sign-in for a customer', async () => {
+      const kit = buildAuthUseCases();
+      await request(kit);
+
+      await kit.verifyOtp.execute(input());
+
+      expect(kit.users.signIns.size).toBe(0);
     });
   });
 

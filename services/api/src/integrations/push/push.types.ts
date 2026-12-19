@@ -3,7 +3,12 @@ export type PushMessage = Readonly<{
   destinations: readonly string[];
   title: string;
   body: string;
-  data?: Readonly<{ route: 'order' | 'charity'; id: string }>;
+  data?: Readonly<{
+    route: 'order' | 'charity' | 'campaign';
+    id: string;
+    /** A campaign's deep link; sent as the string keys `linkKind` and `linkId`. */
+    link?: Readonly<{ kind: 'product' | 'category'; id: string }>;
+  }>;
 }>;
 export type PushResult = Readonly<
   { destination: string } & (

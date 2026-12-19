@@ -5,12 +5,14 @@ import { AuditModule } from '@infra/audit/audit.module';
 import { provideWorkers } from '@infra/queue/provide-workers';
 import { QueueRegistrationModule } from '@infra/queue/queue-registration.module';
 import { QUEUE_NAMES } from '@infra/queue/queue-names.constants';
+import { OrderStatsModule } from '@modules/orders';
 import { SettingsModule } from '@modules/settings';
 import { UsersModule } from '@modules/users';
 import { AdminLoyaltyController } from './api/controllers/admin.controller';
 import { CustomerLoyaltyController } from './api/controllers/customer.controller';
 import { AdjustPointsUseCase } from './application/adjust-points.use-case';
 import { ApplyOrderPointsUseCase } from './application/apply-order-points.use-case';
+import { GetLoyaltyTierMembersUseCase } from './application/get-loyalty-tier-members.use-case';
 import { AwardBonusPointsUseCase } from './application/award-bonus-points.use-case';
 import { ExpirePointsUseCase } from './application/expire-points.use-case';
 import { GetCustomerPointsUseCase } from './application/get-customer-points.use-case';
@@ -23,7 +25,10 @@ import { PricePointsRedemptionUseCase } from './application/price-points-redempt
 import { ProcessOrderPointsFeedUseCase } from './application/process-order-points-feed.use-case';
 import { RedeemOrderPointsUseCase } from './application/redeem-order-points.use-case';
 import { UpdateLoyaltySettingsUseCase } from './application/update-loyalty-settings.use-case';
+import { UpdateLoyaltyTiersUseCase } from './application/update-loyalty-tiers.use-case';
 import { CUSTOMER_LOOKUP } from './domain/ports/customer-lookup.port';
+import { POINTS_ORDER_REFERENCES } from './domain/ports/points-order-references.port';
+import { OrdersPointsOrderReferences } from './infrastructure/orders-points-order-references';
 import { LOYALTY_FEATURE } from './domain/ports/loyalty-feature.port';
 import { LOYALTY_SETTINGS } from './domain/ports/loyalty-settings.repository.port';
 import { ORDER_POINTS_FEED } from './domain/ports/order-points-feed.port';
@@ -45,6 +50,7 @@ import { LoyaltyScheduler } from './loyalty.scheduler';
  */
 @Module({
   imports: [
+    OrderStatsModule,
     AuditModule,
     SettingsModule,
     UsersModule,
@@ -52,6 +58,7 @@ import { LoyaltyScheduler } from './loyalty.scheduler';
   ],
   controllers: [CustomerLoyaltyController, AdminLoyaltyController],
   providers: [
+    GetLoyaltyTierMembersUseCase,
     GetPointsUseCase,
     ListPointsTransactionsUseCase,
     GetCustomerPointsUseCase,
@@ -59,6 +66,7 @@ import { LoyaltyScheduler } from './loyalty.scheduler';
     AdjustPointsUseCase,
     GetLoyaltySettingsUseCase,
     UpdateLoyaltySettingsUseCase,
+    UpdateLoyaltyTiersUseCase,
     GetLoyaltySummaryUseCase,
     ApplyOrderPointsUseCase,
     AwardBonusPointsUseCase,
@@ -70,11 +78,16 @@ import { LoyaltyScheduler } from './loyalty.scheduler';
     { provide: LOYALTY_SETTINGS, useClass: PrismaLoyaltySettingsRepository },
     { provide: ORDER_POINTS_FEED, useClass: OutboxOrderPointsFeed },
     { provide: CUSTOMER_LOOKUP, useClass: UsersCustomerLookup },
+    {
+      provide: POINTS_ORDER_REFERENCES,
+      useClass: OrdersPointsOrderReferences,
+    },
     { provide: LOYALTY_FEATURE, useClass: SettingsLoyaltyFeature },
     { provide: CLOCK, useClass: SystemClock },
     ...provideWorkers(LoyaltyMaintenanceProcessor, LoyaltyScheduler),
   ],
   exports: [
+    GetLoyaltyTierMembersUseCase,
     AwardBonusPointsUseCase,
     PricePointsRedemptionUseCase,
     RedeemOrderPointsUseCase,

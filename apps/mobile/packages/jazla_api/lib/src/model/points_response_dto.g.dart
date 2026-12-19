@@ -15,6 +15,7 @@ PointsResponseDto _$PointsResponseDtoFromJson(Map<String, dynamic> json) =>
           'balanceValueHalalas',
           'expiringPoints',
           'expiringAt',
+          'tier',
           'pointsPerRiyal',
           'halalasPerPoint',
           'minimumRedeemPoints',
@@ -38,6 +39,10 @@ PointsResponseDto _$PointsResponseDtoFromJson(Map<String, dynamic> json) =>
         expiringAt: $checkedConvert(
           'expiringAt',
           (v) => v == null ? null : DateTime.parse(v as String),
+        ),
+        tier: $checkedConvert(
+          'tier',
+          (v) => LoyaltyTierResponseDto.fromJson(v as Map<String, dynamic>),
         ),
         pointsPerRiyal: $checkedConvert(
           'pointsPerRiyal',
@@ -75,6 +80,7 @@ Map<String, dynamic> _$PointsResponseDtoToJson(PointsResponseDto instance) =>
       'balanceValueHalalas': instance.balanceValueHalalas,
       'expiringPoints': instance.expiringPoints,
       'expiringAt': instance.expiringAt?.toIso8601String(),
+      'tier': instance.tier.toJson(),
       'pointsPerRiyal': instance.pointsPerRiyal,
       'halalasPerPoint': instance.halalasPerPoint,
       'minimumRedeemPoints': instance.minimumRedeemPoints,

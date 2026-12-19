@@ -251,6 +251,7 @@ describe('Sahm Al-Khair (e2e)', () => {
         code: 'FEATURE_DISABLED',
         details: { feature: 'charity' },
       });
+      await http().get('/v1/public/charity/stats').expect(404);
       await http()
         .get('/v1/customer/charity/contributions')
         .set('Authorization', as(customer))
@@ -563,6 +564,40 @@ describe('Sahm Al-Khair (e2e)', () => {
 
     const again = await execute(sacrifice.id, body).expect(409);
     expect(again.body).toMatchObject({ code: 'CHARITY_SACRIFICE_NOT_FULL' });
+  });
+
+  it('counts this month’s paid shares, executed batches and families served', async () => {
+    type Stats = {
+      month: string;
+      sharesCount: number;
+      sacrificesExecuted: number;
+      familiesServed: number;
+    };
+    const stats = async () =>
+      (await http().get('/v1/public/charity/stats').expect(200)).body as Stats;
+    const before = await stats();
+    expect(before.month).toBe(RiyadhCalendar.dateOf(clock.now()).slice(0, 7));
+    const sacrifice = await openSacrifice(2);
+    const purchase = (await buy(sacrifice.id, 2).expect(201))
+      .body as PurchaseBody;
+    await capture(purchase.payment!.id).expect(200);
+    const proof = await journey.uploadedFile(
+      admin,
+      'admin',
+      'charity.proof',
+      'png',
+    );
+    await http()
+      .post(`/v1/admin/charity/sacrifices/${sacrifice.id}/execute`)
+      .set('Authorization', as(admin))
+      .send({ proofMediaIds: [proof], familiesServed: 5 })
+      .expect(200);
+    expect(await stats()).toEqual({
+      month: before.month,
+      sharesCount: before.sharesCount + 2,
+      sacrificesExecuted: before.sacrificesExecuted + 1,
+      familiesServed: before.familiesServed + 5,
+    });
   });
 
   it('keeps the admin routes from customers and anonymous callers', async () => {

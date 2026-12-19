@@ -1494,5 +1494,13 @@
   "reviewUsePoints": "استخدم {count} نقطة · خصم {value}",
   "@reviewUsePoints": {"placeholders": {"count": {"type": "int"}, "value": {"type": "String"}}},
   "reviewPointsBalance": "رصيدك {count} نقطة",
-  "@reviewPointsBalance": {"placeholders": {"count": {"type": "int"}}}
+  "@reviewPointsBalance": {"placeholders": {"count": {"type": "int"}}},
+  "charityDistributedIn": "وُزّعت في {area}",
+  "@charityDistributedIn": {"placeholders": {"area": {"type": "String"}}},
+  "charityFamiliesServed": "{count, plural, =1{استفادت أسرة واحدة} =2{استفادت أسرتان} few{استفادت {count} أسر} other{استفادت {count} أسرة}}",
+  "@charityFamiliesServed": {"placeholders": {"count": {"type": "int"}}},
+  "charityMonthTitle": "أثركم هذا الشهر",
+  "charityMonthSacrifices": "ذبيحة",
+  "charityMonthFamilies": "أسرة",
+  "charityMonthShares": "سهم"
 }

@@ -6,6 +6,7 @@ import {
   Param,
   Post,
 } from '@nestjs/common';
+import { RequirePermission } from '@common/decorators/require-permission.decorator';
 import {
   ApiBearerAuth,
   ApiOkResponse,
@@ -44,6 +45,7 @@ import { ADMIN_AUTH_ERRORS } from '@common/decorators/admin-auth-errors.constant
   ErrorCode.SERVICE_UNAVAILABLE,
 )
 @Controller('admin/orders')
+@RequirePermission('orders')
 export class AdminOrderActionsController {
   constructor(
     private readonly acceptOrder: AcceptVendorOrderUseCase,

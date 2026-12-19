@@ -74,6 +74,12 @@ export const UPLOAD_PURPOSES = {
     ],
     maxSizeBytes: 30 * MEGABYTE,
   },
+  // A complaint's photos: only its customer and admins see them.
+  'complaint.photo': {
+    visibility: 'private',
+    contentTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/heic'],
+    maxSizeBytes: 30 * MEGABYTE,
+  },
   'freshness.vet-stamp': {
     visibility: 'private',
     contentTypes: ['image/jpeg', 'image/png', 'image/webp'],

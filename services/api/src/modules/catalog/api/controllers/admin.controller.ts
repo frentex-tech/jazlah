@@ -11,6 +11,7 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
+import { RequirePermission } from '@common/decorators/require-permission.decorator';
 import {
   ApiBearerAuth,
   ApiCreatedResponse,
@@ -94,6 +95,7 @@ import { toReferenceList } from '../to-reference-list';
  */
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @Controller('admin')
+@RequirePermission('catalog')
 export class AdminCatalogController {
   constructor(
     private readonly createItem: CreateReferenceItemUseCase,

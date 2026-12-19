@@ -19,6 +19,12 @@ NotificationDataDto _$NotificationDataDtoFromJson(Map<String, dynamic> json) =>
           ),
         ),
         id: $checkedConvert('id', (v) => v as String),
+        link: $checkedConvert(
+          'link',
+          (v) => v == null
+              ? null
+              : NotificationLinkDto.fromJson(v as Map<String, dynamic>),
+        ),
       );
       return val;
     });
@@ -28,11 +34,13 @@ Map<String, dynamic> _$NotificationDataDtoToJson(
 ) => <String, dynamic>{
   'route': _$NotificationDataDtoRouteEnumEnumMap[instance.route]!,
   'id': instance.id,
+  'link': ?instance.link?.toJson(),
 };
 
 const _$NotificationDataDtoRouteEnumEnumMap = {
   NotificationDataDtoRouteEnum.order: 'order',
   NotificationDataDtoRouteEnum.charity: 'charity',
+  NotificationDataDtoRouteEnum.campaign: 'campaign',
   NotificationDataDtoRouteEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
 };

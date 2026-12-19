@@ -7,6 +7,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { RequirePermission } from '@common/decorators/require-permission.decorator';
 import {
   ApiBearerAuth,
   ApiCreatedResponse,
@@ -44,6 +45,7 @@ import { toCouponResponse } from '../to-coupon-response';
  */
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @Controller('admin')
+@RequirePermission('marketing')
 export class AdminCouponsController {
   constructor(
     private readonly listCouponsUseCase: ListCouponsUseCase,

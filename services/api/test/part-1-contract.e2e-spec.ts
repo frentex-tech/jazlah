@@ -89,134 +89,18 @@ describe('Part 1 contract (e2e)', () => {
       'CAN-API-1',
     ],
     [
-      'customer',
-      'post',
-      `/v1/customer/orders/${ID}/complaints`,
-      {
-        type: 'product_quality',
-        description: 'اللحم وصل وفيه ريحة',
-        mediaIds: [],
-      },
-      'CAN-API-1',
-    ],
-    ['customer', 'get', '/v1/customer/complaints', undefined, 'CAN-API-1'],
-    [
-      'customer',
-      'get',
-      `/v1/customer/complaints/${ID}`,
-      undefined,
-      'CAN-API-1',
-    ],
-    [
-      'admin',
-      'get',
-      '/v1/admin/complaints?status=pending',
-      undefined,
-      'CAN-API-1',
-    ],
-    ['admin', 'get', `/v1/admin/complaints/${ID}`, undefined, 'CAN-API-1'],
-    [
-      'admin',
-      'post',
-      `/v1/admin/complaints/${ID}/resolve`,
-      { refundHalalas: 0, replyToCustomer: 'نعتذر منك' },
-      'CAN-API-1',
-    ],
-    [
-      'admin',
-      'post',
-      `/v1/admin/complaints/${ID}/reject`,
-      { replyToCustomer: 'نعتذر منك' },
-      'CAN-API-1',
-    ],
-    [
-      'admin',
-      'post',
-      `/v1/admin/complaints/${ID}/assign`,
-      { staffUserId: null },
-      'CAN-API-1',
-    ],
-    [
-      'admin',
-      'patch',
-      `/v1/admin/complaints/${ID}`,
-      { priority: 'urgent' },
-      'CAN-API-1',
-    ],
-    [
       'admin',
       'post',
       `/v1/admin/orders/${ID}/cancel`,
       adminCancel,
       'CAN-API-1',
     ],
-    ['admin', 'get', '/v1/admin/staff', undefined, 'ADM-API-1'],
-    [
-      'admin',
-      'post',
-      '/v1/admin/staff',
-      { name: 'سارة', phone: '0500000001', roleId: ID },
-      'ADM-API-1',
-    ],
-    [
-      'admin',
-      'patch',
-      `/v1/admin/staff/${ID}`,
-      { isActive: false },
-      'ADM-API-1',
-    ],
-    ['admin', 'get', '/v1/admin/roles', undefined, 'ADM-API-1'],
-    [
-      'admin',
-      'post',
-      '/v1/admin/roles',
-      { name: { ar: 'خدمة العملاء', en: 'Support' }, permissions: ['orders'] },
-      'ADM-API-1',
-    ],
-    [
-      'admin',
-      'patch',
-      `/v1/admin/roles/${ID}`,
-      { permissions: ['orders', 'customers'] },
-      'ADM-API-1',
-    ],
-    ['admin', 'get', '/v1/admin/audit-log', undefined, 'ADM-API-1'],
-    ['admin', 'get', `/v1/admin/audit-log/${ID}`, undefined, 'ADM-API-1'],
     [
       'admin',
       'get',
       `/v1/admin/customers/${ID}/wallet/transactions`,
       undefined,
       'WAL-API-1',
-    ],
-    ['admin', 'get', '/v1/admin/campaigns', undefined, 'NOT-API-1'],
-    [
-      'admin',
-      'post',
-      '/v1/admin/campaigns',
-      {
-        titleAr: 'عرض',
-        titleEn: 'Offer',
-        bodyAr: 'خصم',
-        bodyEn: 'Discount',
-        segment: { kind: 'all' },
-      },
-      'NOT-API-1',
-    ],
-    [
-      'admin',
-      'post',
-      '/v1/admin/campaigns/audience-preview',
-      { segment: { kind: 'never_ordered' } },
-      'NOT-API-1',
-    ],
-    ['admin', 'get', `/v1/admin/campaigns/${ID}`, undefined, 'NOT-API-1'],
-    [
-      'admin',
-      'post',
-      `/v1/admin/campaigns/${ID}/cancel`,
-      undefined,
-      'NOT-API-1',
     ],
   ];
 
@@ -271,7 +155,7 @@ describe('Part 1 contract (e2e)', () => {
     expect(board.body).toMatchObject({ details: [{ field: 'date' }] });
   });
 
-  it('answers every admin as an owner with every area until roles exist', async () => {
+  it('answers an admin granted by `pnpm admin:create` as an owner with every area', async () => {
     const res = await http()
       .get('/v1/admin/me')
       .set(...token(admin))

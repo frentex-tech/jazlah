@@ -94,6 +94,45 @@ export class PrismaPointsLedgerRepository implements PointsLedgerRepository {
     };
   }
 
+  async earnedSince(userId: string, since: Date): Promise<number> {
+    const { _sum } = await this.query(() =>
+      this.db.client.pointsTransaction.aggregate({
+        where: {
+          userId,
+          createdAt: { gte: since },
+          OR: [
+            { type: { in: ['earn', 'bonus'] } },
+            { type: 'reversal', points: { lt: 0 } },
+          ],
+        },
+        _sum: { points: true },
+      }),
+    );
+    return _sum.points ?? 0;
+  }
+
+  async earnedSinceEach(
+    userIds: readonly string[],
+    since: Date,
+  ): Promise<ReadonlyMap<string, number>> {
+    if (userIds.length === 0) return new Map();
+    const rows = await this.query(() =>
+      this.db.client.pointsTransaction.groupBy({
+        by: ['userId'],
+        where: {
+          userId: { in: [...userIds] },
+          createdAt: { gte: since },
+          OR: [
+            { type: { in: ['earn', 'bonus'] } },
+            { type: 'reversal', points: { lt: 0 } },
+          ],
+        },
+        _sum: { points: true },
+      }),
+    );
+    return new Map(rows.map((row) => [row.userId, row._sum.points ?? 0]));
+  }
+
   async totalsAt(userId: string, at: Date): Promise<PointsLedgerTotals> {
     const sum = (where: Prisma.PointsTransactionWhereInput) =>
       this.query(() =>

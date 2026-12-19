@@ -15,6 +15,7 @@ import { halalasOf, sar, sarInput } from '@/lib/money';
 import { ApiError, failedState, NOT_IMPLEMENTED, panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
 import { cn } from '@/lib/utils';
 import { type LoyaltySettings, type LoyaltySummary, readRules, type RuleKey, RULES } from './types';
+import { TiersCard } from './tiers-card';
 
 type Draft = Record<RuleKey, string>;
 const KEYS = Object.keys(RULES) as RuleKey[];
@@ -144,6 +145,7 @@ export function LoyaltySettingsPage() {
           <Button variant="secondary" disabled={saving || typeof saved !== 'object'} onClick={() => { if (typeof saved === 'object') setDraft(toDraft(saved)); setErrors({}); }}>{t('cancel')}</Button>
         </div>
       </form>
+      <TiersCard />
     </>
   );
 }

@@ -20,6 +20,8 @@ export class NotificationScheduler
     private readonly queue: Queue,
     @InjectQueue(QUEUE_NAMES.notificationRetention)
     private readonly retention: Queue,
+    @InjectQueue(QUEUE_NAMES.campaigns)
+    private readonly campaigns: Queue,
   ) {}
   onApplicationBootstrap(): void {
     this.schedules = [
@@ -39,6 +41,16 @@ export class NotificationScheduler
           schedulerId: 'notification-retention',
           jobName: 'purge',
           everyMs: 3_600_000,
+          refreshEveryMs: 300_000,
+        },
+        this.logger,
+      ),
+      keepJobScheduled(
+        this.campaigns,
+        {
+          schedulerId: 'campaign-run',
+          jobName: 'run',
+          everyMs: 30_000,
           refreshEveryMs: 300_000,
         },
         this.logger,

@@ -7,6 +7,8 @@ export type CharityReport = Readonly<{
   amount: Money;
   contributorsCount: number;
   sacrificesExecuted: number;
+  /** Families the executed ones served, as the admin recorded them (none recorded counts 0). */
+  familiesServed: number;
   sacrificesFull: number;
   sacrificesOpen: number;
 }>;

@@ -1,0 +1,43 @@
+// Domain: staff. Owned by the staff module (src/modules/staff/): admin dashboard roles
+// and the staff who hold them. Signing in stays the users module's admin access.
+
+/// A role of the admin dashboard and the areas it allows. Exactly one is the owner role
+/// (created by the migration that added roles; no endpoint creates another), which
+/// allows every area, so its `permissions` stays empty, and cannot be changed.
+model StaffRole {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nameAr      String   @map("name_ar")
+  nameEn      String   @map("name_en")
+  isOwner     Boolean  @default(false) @map("is_owner")
+  /// The admin areas allowed (ADMIN_PERMISSIONS); empty for the owner role.
+  permissions String[]
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  members StaffMember[]
+
+  @@index([createdAt, id])
+  @@map("staff_roles")
+}
+
+/// A staff member of the admin dashboard: one per user, holding one role. Signing in
+/// needs the user's admin access too (user_access), which is deactivated with them.
+model StaffMember {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId        String    @map("user_id") @db.Uuid
+  name          String
+  roleId        String    @map("role_id") @db.Uuid
+  /// Nullable: null while active. Set: signing in is refused and every admin route
+  /// answers PERMISSION_DENIED.
+  deactivatedAt DateTime? @map("deactivated_at") @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role StaffRole @relation(fields: [roleId], references: [id], onDelete: Restrict)
+
+  @@unique([userId], map: "staff_members_user_id_key")
+  @@index([roleId])
+  @@index([createdAt, id])
+  @@map("staff_members")
+}
