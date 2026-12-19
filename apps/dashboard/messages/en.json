@@ -24,6 +24,7 @@
       "cooking": "Cooking tasks",
       "finance": "Finance",
       "stories": "Stories",
+      "ratings": "Ratings",
       "loyalty": "Loyalty & points",
       "charity": "Sahm Al-Khair",
       "marketing": "Marketing",
@@ -2048,6 +2049,10 @@
       "vendorStories": {
         "name": "Store stories",
         "body": "Stories that vendors and Jazlah publish to customers in the app."
+      },
+      "ratings": {
+        "name": "Ratings",
+        "body": "Customers rate orders and stores, and admins hide abusive comments."
       }
     }
   },
@@ -2330,6 +2335,7 @@
       "kitchens": "Cooking tasks",
       "finance": "Finance",
       "stories": "Stories",
+      "ratings": "Ratings",
       "loyalty": "Loyalty & points",
       "charity": "Sahm Al-Khair",
       "marketing": "Marketing campaigns",
@@ -2808,5 +2814,63 @@
       "invalid": "Invalid value"
     },
     "flagNote": "Turning the campaigns feature off in the settings pauses sending; scheduled campaigns wait until it is back on."
+  },
+  "ratings": {
+    "breadcrumb": "Ratings",
+    "title": "Ratings",
+    "clear": "Clear all",
+    "vendor": "Store",
+    "chip": {
+      "vendor": "Store: {value}",
+      "stars": "{value} stars or fewer"
+    },
+    "stars": {
+      "label": "Store rating",
+      "atMost": "{value} stars or fewer",
+      "store": "Store rating {value} of 5",
+      "order": "Order rating {value} of 5",
+      "delivery": "Delivery rating {value} of 5"
+    },
+    "visibility": {
+      "label": "Visibility",
+      "shown": "Shown",
+      "hidden": "Hidden"
+    },
+    "cols": {
+      "order": "Order",
+      "store": "Store",
+      "author": "Customer",
+      "stars": "Stars",
+      "comment": "Comment",
+      "date": "Date"
+    },
+    "noComment": "No comment",
+    "hiddenBadge": "Hidden",
+    "hiddenReason": "Reason: {reason}",
+    "hide": "Hide comment",
+    "unhide": "Show comment",
+    "hideFor": "Hide the comment of order {order}",
+    "unhideFor": "Show the comment of order {order}",
+    "hidden": "Comment hidden; its stars still count in the average.",
+    "unhidden": "The comment shows again.",
+    "failed": "Couldn't do that. Try again.",
+    "dialog": {
+      "title": "Hide the comment?",
+      "body": "Customers won't see {author}'s comment; its stars still count in the store's average. Hiding and its reason are recorded in the audit log.",
+      "reason": "Reason for hiding",
+      "hint": "Kept with the rating and in the audit log, up to 200 characters.",
+      "required": "Enter a reason for hiding."
+    },
+    "empty": {
+      "title": "No ratings match these filters",
+      "body": "Change or clear the filters to see every rating.",
+      "action": "Clear filters",
+      "noneTitle": "No ratings yet",
+      "noneBody": "Customer ratings appear here once their orders are received."
+    },
+    "error": {
+      "title": "Couldn't load ratings",
+      "body": "Something went wrong. Try again."
+    }
   }
 }

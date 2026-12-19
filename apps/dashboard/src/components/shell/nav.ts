@@ -30,6 +30,8 @@ export const NAV: Record<Panel, NavItem[]> = {
     { key: 'cooking', href: '/admin/kitchens', icon: Package },
     { key: 'finance', href: '/admin/finance', icon: Bank },
     { key: 'stories', href: '/admin/stories', icon: Camera },
+    // No ratings item in the shell frame (135:46622): added for the ratings moderation (RAT-DSH-1).
+    { key: 'ratings', href: '/admin/ratings', icon: ChatCircleText, flag: 'ratings' },
     { key: 'loyalty', href: '/admin/loyalty', icon: Star, weight: 'fill', flag: 'loyalty' },
     { key: 'charity', href: '/admin/charity', icon: PawPrint, flag: 'charity' },
     // No marketing item in the shell frame (135:46622): added for the coupons (CRT-DSH-1), signoff.md.
