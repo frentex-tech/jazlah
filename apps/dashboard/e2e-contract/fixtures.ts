@@ -228,3 +228,18 @@ export const story = (over: Partial<S['StoryResponseDto']> = {}): S['StoryRespon
 export const adminMe = (over: Partial<components['schemas']['AdminMeResponseDto']> = {}): components['schemas']['AdminMeResponseDto'] => ({
   userId: '40404040-1111-4111-8111-000000000001', phone: '+966*******78', audience: 'admin', organisationId: null, sessionId: '40404040-2222-4222-8222-000000000001', isOwner: true, permissions: [], ...over,
 });
+
+// Content (CMS-DSH-1): a banner, a pop-up and a page of GET /v1/admin/cms/*.
+export const BANNER_ID = 'c1000000-0000-4000-8000-000000000001';
+export const POPUP_ID = 'c4000000-0000-4000-8000-000000000001';
+export const banner = (over: Partial<S['BannerResponseDto']> = {}): S['BannerResponseDto'] => ({
+  id: BANNER_ID, imageArId: 'c2000000-0000-4000-8000-000000000001', imageEnId: 'c3000000-0000-4000-8000-000000000001', imageArUrl: null, imageEnUrl: null,
+  link: { kind: 'occasions', id: null, url: null }, startsAt: null, endsAt: null, sortOrder: 0, isActive: true, isLive: true, createdAt: '2026-12-19T09:00:00.000Z', ...over,
+});
+export const popup = (over: Partial<S['PopupResponseDto']> = {}): S['PopupResponseDto'] => ({
+  id: POPUP_ID, titleAr: 'خصم الطلب الأول', titleEn: 'First order discount', bodyAr: 'خصم 10% على طلبك الأول.', bodyEn: '10% off your first order.', imageId: null, imageUrl: null,
+  link: null, frequency: 'once', audience: 'new', startsAt: null, endsAt: null, isActive: true, isLive: true, createdAt: '2026-12-19T09:00:00.000Z', ...over,
+});
+export const cmsPage = (over: Partial<S['PageResponseDto']> = {}): S['PageResponseDto'] => ({
+  slug: 'terms', contentAr: '# الشروط\n\nنص.', contentEn: '# Terms\n\nText.', version: 3, updatedAt: '2026-12-18T09:00:00.000Z', ...over,
+});

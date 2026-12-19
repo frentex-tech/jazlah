@@ -55,9 +55,9 @@ export function LinkField({ value, onChange, error }: { value: LinkDraft; onChan
   }, [listKind, options]);
   return (
     <>
-      <FormField label={t('label')}>
-        {({ id }) => (
-          <Select id={id} field value={kind} onChange={(e) => onChange({ kind: e.target.value as LinkDraft['kind'], target: '' })}>
+      <FormField label={t('label')} error={listKind || kind === 'url' ? undefined : error}>
+        {({ id, invalid }) => (
+          <Select id={id} field invalid={invalid} value={kind} onChange={(e) => onChange({ kind: e.target.value as LinkDraft['kind'], target: '' })}>
             <option value="">{t('none')}</option>
             {LINK_KINDS.map((k) => <option key={k} value={k}>{t(`kinds.${k}`)}</option>)}
           </Select>
