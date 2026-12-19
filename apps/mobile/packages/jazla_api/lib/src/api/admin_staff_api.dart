@@ -26,7 +26,7 @@ class AdminStaffApi {
   const AdminStaffApi(this._dio);
 
   /// Add a role
-  /// Admin dashboard, roles page. Audited. Area &#x60;staff&#x60;.
+  /// Admin dashboard, roles page. Audited. Area &#x60;staff&#x60;. PERMISSION_NOT_HELD for an area the caller lacks (an owner gives any).
   ///
   /// Parameters:
   /// * [createRoleDto] 
@@ -121,7 +121,7 @@ _responseData = rawData == null ? null : deserialize<RoleResponseDto, RoleRespon
   }
 
   /// Add a staff member
-  /// Admin dashboard, staff page: they sign in to the dashboard with their mobile and a code, as today. STAFF_ALREADY_EXISTS for a mobile that is already staff; STAFF_PHONE_IS_CUSTOMER for a customer’s mobile; NOT_FOUND for an unknown role. Audited. Area &#x60;staff&#x60;.
+  /// Admin dashboard, staff page: they sign in to the dashboard with their mobile and a code, as today. STAFF_ALREADY_EXISTS for a mobile that is already staff; STAFF_PHONE_IS_CUSTOMER for a customer’s mobile; NOT_FOUND for an unknown role. Audited. Area &#x60;staff&#x60;. PERMISSION_NOT_HELD when someone who is not an owner gives a role with an area they lack, or the owner role.
   ///
   /// Parameters:
   /// * [createStaffDto] 
@@ -386,7 +386,7 @@ _responseData = rawData == null ? null : deserialize<StaffPageResponseDto, Staff
   }
 
   /// Change a role
-  /// Admin dashboard, roles page: applies to its staff from their next request. ROLE_LOCKED for the owner role. Audited. Area &#x60;staff&#x60;.
+  /// Admin dashboard, roles page: applies to its staff from their next request. ROLE_LOCKED for the owner role. Audited. Area &#x60;staff&#x60;. ROLE_SELF_CHANGE for the caller’s own role; PERMISSION_NOT_HELD when the role would have an area the caller lacks (an owner gives any).
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -483,7 +483,7 @@ _responseData = rawData == null ? null : deserialize<RoleResponseDto, RoleRespon
   }
 
   /// Change a staff member
-  /// Admin dashboard: role, or deactivate (signs them out everywhere). STAFF_SELF_CHANGE for deactivating yourself; ROLE_LOCKED for demoting or deactivating the last active owner. Audited. Area &#x60;staff&#x60;.
+  /// Admin dashboard: role, or deactivate (signs them out everywhere). STAFF_SELF_CHANGE for deactivating yourself; ROLE_LOCKED for demoting or deactivating the last active owner. Audited. Area &#x60;staff&#x60;. PERMISSION_NOT_HELD when someone who is not an owner gives a role with an area they lack, or changes an owner.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
