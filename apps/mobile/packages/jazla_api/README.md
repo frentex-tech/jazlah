@@ -124,6 +124,9 @@ Class | Method | HTTP request | Description
 [*AdminDeliveryApi*](doc/AdminDeliveryApi.md) | [**adminListShipments**](doc/AdminDeliveryApi.md#adminlistshipments) | **GET** /v1/admin/shipments | List shipments
 [*AdminDeliveryApi*](doc/AdminDeliveryApi.md) | [**adminRescheduleDelivery**](doc/AdminDeliveryApi.md#adminrescheduledelivery) | **POST** /v1/admin/orders/{id}/reschedule | Reschedule an open delivery
 [*AdminDeliveryApi*](doc/AdminDeliveryApi.md) | [**adminSettleCodSettlement**](doc/AdminDeliveryApi.md#adminsettlecodsettlement) | **POST** /v1/admin/cod/settlements/{id}/settle | Confirm received courier cash
+[*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminExportPayouts**](doc/AdminFinanceApi.md#adminexportpayouts) | **GET** /v1/admin/payouts/export | Export payouts as CSV
+[*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminExportSalesReport**](doc/AdminFinanceApi.md#adminexportsalesreport) | **GET** /v1/admin/reports/sales/export | Export the sales report as CSV
+[*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminExportVatReport**](doc/AdminFinanceApi.md#adminexportvatreport) | **GET** /v1/admin/reports/vat/export | Export the output VAT report as CSV
 [*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminGetCodReport**](doc/AdminFinanceApi.md#admingetcodreport) | **GET** /v1/admin/reports/cod | Cash on delivery report
 [*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminGetFinanceSettings**](doc/AdminFinanceApi.md#admingetfinancesettings) | **GET** /v1/admin/finance/settings | Finance settings
 [*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminGetFinanceSummary**](doc/AdminFinanceApi.md#admingetfinancesummary) | **GET** /v1/admin/finance/summary | Finance totals of a range of days

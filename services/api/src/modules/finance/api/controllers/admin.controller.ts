@@ -35,8 +35,13 @@ import { GetSalesReportUseCase } from '../../application/get-sales-report.use-ca
 import { GetVatReportUseCase } from '../../application/get-vat-report.use-case';
 import { ListPayoutsUseCase } from '../../application/list-payouts.use-case';
 import { MarkPayoutPaidUseCase } from '../../application/mark-payout-paid.use-case';
+import { ReadPayoutsUseCase } from '../../application/read-payouts.use-case';
 import { UpdateFinanceSettingsUseCase } from '../../application/update-finance-settings.use-case';
 import { CodReportResponseDto } from '../dto/cod-report-response.dto';
+import { ExportFinanceRangeQueryDto } from '../dto/export-finance-range-query.dto';
+import { ExportPayoutsQueryDto } from '../dto/export-payouts-query.dto';
+import { ExportSalesReportQueryDto } from '../dto/export-sales-report-query.dto';
+import { FinanceExportResponseDto } from '../dto/finance-export-response.dto';
 import { ListPayoutsQueryDto } from '../dto/list-payouts-query.dto';
 import { MarkPayoutPaidDto } from '../dto/mark-payout-paid.dto';
 import { PayoutPageResponseDto } from '../dto/payout-page-response.dto';
@@ -55,7 +60,10 @@ import { VendorBalancePageResponseDto } from '../dto/vendor-balance-page-respons
 import { toFinanceSummaryResponse } from '../to-finance-summary-response';
 import { toLedgerEntryResponse } from '../to-ledger-entry-response';
 import { toPayoutResponse } from '../to-payout-response';
+import { toPayoutsCsv } from '../to-payouts-csv';
+import { toSalesReportCsv } from '../to-sales-report-csv';
 import { toSalesReportResponse } from '../to-sales-report-response';
+import { toVatReportCsv } from '../to-vat-report-csv';
 import { toVatReportResponse } from '../to-vat-report-response';
 import { toVendorBalanceResponse } from '../to-vendor-balance-response';
 
@@ -77,6 +85,7 @@ export class AdminFinanceController {
     private readonly updateSettingsUseCase: UpdateFinanceSettingsUseCase,
     private readonly listPayoutsUseCase: ListPayoutsUseCase,
     private readonly markPaidUseCase: MarkPayoutPaidUseCase,
+    private readonly readPayoutsUseCase: ReadPayoutsUseCase,
     private readonly salesReportUseCase: GetSalesReportUseCase,
     private readonly vatReportUseCase: GetVatReportUseCase,
     private readonly codReportUseCase: GetCodReportUseCase,
@@ -253,6 +262,36 @@ export class AdminFinanceController {
     };
   }
 
+  @Get('payouts/export')
+  @RequireFeature('finance')
+  @ApiOperation({
+    operationId: 'adminExportPayouts',
+    summary: 'Export payouts as CSV',
+    description:
+      "Admin dashboard, finance «التحويلات» «تصدير»: the payouts whose period ends in the Riyadh days (at most 31), optionally by status or store, oldest period first, with the store’s Arabic name and Riyadh times, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row, CRLF line ends; a cell starting with `=`, `+`, `-` or `@` is prefixed with `'` unless it is a plain number. FEATURE_DISABLED while `features.finance` is off.",
+  })
+  @ApiOkResponse({ type: FinanceExportResponseDto, description: 'The file.' })
+  @ApiErrorResponses(
+    ErrorCode.VALIDATION_FAILED,
+    ErrorCode.FEATURE_DISABLED,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...ADMIN_AUTH_ERRORS,
+  )
+  async exportPayouts(
+    @Query() query: ExportPayoutsQueryDto,
+  ): Promise<FinanceExportResponseDto> {
+    const payouts = await this.readPayoutsUseCase.execute({
+      status: query.status ?? null,
+      vendorId: query.vendorId ?? null,
+      from: query.from,
+      to: query.to,
+    });
+    return {
+      fileName: `jazlah-payouts-${query.from}-${query.to}.csv`,
+      content: toPayoutsCsv(payouts.map(toPayoutResponse)),
+    };
+  }
+
   @Post('payouts/:id/mark-paid')
   @HttpCode(200)
   @RequireFeature('finance')
@@ -337,6 +376,60 @@ export class AdminFinanceController {
     return toVatReportResponse(
       await this.vatReportUseCase.execute(query.from, query.to),
     );
+  }
+
+  @Get('reports/sales/export')
+  @RequireFeature('finance')
+  @ApiOperation({
+    operationId: 'adminExportSalesReport',
+    summary: 'Export the sales report as CSV',
+    description:
+      "Admin dashboard, «التقارير» sales «تصدير»: the sales report of the Riyadh days (at most 31) as `GET reports/sales` gives it, a row per day or store, then the `total` row, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row, CRLF line ends; a cell starting with `=`, `+`, `-` or `@` is prefixed with `'` unless it is a plain number. FEATURE_DISABLED while `features.finance` is off.",
+  })
+  @ApiOkResponse({ type: FinanceExportResponseDto, description: 'The file.' })
+  @ApiErrorResponses(
+    ErrorCode.VALIDATION_FAILED,
+    ErrorCode.FEATURE_DISABLED,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...ADMIN_AUTH_ERRORS,
+  )
+  async exportSalesReport(
+    @Query() query: ExportSalesReportQueryDto,
+  ): Promise<FinanceExportResponseDto> {
+    const report = await this.salesReportUseCase.execute(
+      query.from,
+      query.to,
+      query.groupBy,
+    );
+    return {
+      fileName: `jazlah-sales-${query.groupBy}-${query.from}-${query.to}.csv`,
+      content: toSalesReportCsv(toSalesReportResponse(report)),
+    };
+  }
+
+  @Get('reports/vat/export')
+  @RequireFeature('finance')
+  @ApiOperation({
+    operationId: 'adminExportVatReport',
+    summary: 'Export the output VAT report as CSV',
+    description:
+      "Admin dashboard, «التقارير» VAT «تصدير»: the output VAT of the Riyadh days (at most 31) as `GET reports/vat` gives it, a row per day, then the `total` row, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row, CRLF line ends; a cell starting with `=`, `+`, `-` or `@` is prefixed with `'` unless it is a plain number. FEATURE_DISABLED while `features.finance` is off.",
+  })
+  @ApiOkResponse({ type: FinanceExportResponseDto, description: 'The file.' })
+  @ApiErrorResponses(
+    ErrorCode.VALIDATION_FAILED,
+    ErrorCode.FEATURE_DISABLED,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...ADMIN_AUTH_ERRORS,
+  )
+  async exportVatReport(
+    @Query() query: ExportFinanceRangeQueryDto,
+  ): Promise<FinanceExportResponseDto> {
+    const report = await this.vatReportUseCase.execute(query.from, query.to);
+    return {
+      fileName: `jazlah-vat-${query.from}-${query.to}.csv`,
+      content: toVatReportCsv(toVatReportResponse(report)),
+    };
   }
 
   @Get('reports/cod')
