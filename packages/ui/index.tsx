@@ -10,12 +10,14 @@ import {
 import { formatNumber, sar } from "./format";
 type Busy = { loading?: boolean; disabled?: boolean };
 const variants = {
-  primary: "bg-primary text-white hover:bg-primary-hover active:bg-primary-pressed",
+  primary:
+    "bg-primary text-white hover:bg-primary-hover active:bg-primary-pressed",
   secondary: "border border-ink bg-white text-ink hover:bg-surface-muted",
   ghost: "bg-transparent text-ink hover:bg-surface-muted",
   danger: "bg-danger text-white active:bg-primary-pressed",
 };
-type Action = ComponentProps<"button"> & Busy & { variant?: keyof typeof variants };
+type Action = ComponentProps<"button"> &
+  Busy & { variant?: keyof typeof variants };
 export function Spinner() {
   return (
     <span
@@ -64,7 +66,14 @@ export function Button({
   );
 }
 export function IconButton({ label, ...props }: Action & { label: string }) {
-  return <Button variant="ghost" className="grid place-items-center hover:bg-surface-muted" {...props} aria-label={label} />;
+  return (
+    <Button
+      variant="ghost"
+      className="grid place-items-center hover:bg-surface-muted"
+      {...props}
+      aria-label={label}
+    />
+  );
 }
 export function Link({
   className = "",
@@ -380,7 +389,9 @@ export function QuantityStepper(
           lang="en"
           dir="ltr"
           value={formatNumber(p.value)}
-          onChange={(e) => p.onChange(clamp(Math.trunc(Number(e.target.value))))}
+          onChange={(e) =>
+            p.onChange(clamp(Math.trunc(Number(e.target.value))))
+          }
         />
         <IconButton
           label={p.plus}
@@ -404,7 +415,9 @@ export function QuantityStepper(
 type Box = { children: ReactNode };
 export function Card({ children }: Box) {
   return (
-    <div className="rounded-card border border-border bg-white p-s16">{children}</div>
+    <div className="rounded-card border border-border bg-white p-s16">
+      {children}
+    </div>
   );
 }
 export function Badge({ children }: Box) {
@@ -612,14 +625,34 @@ export function Tabs({
   );
 }
 
-export function MenuDrawer({label,close,children}:{label:string;close:()=>void;children:ReactNode}){
- const ref=useRef<HTMLDialogElement>(null);
- useEffect(()=>{
-   const dialog=ref.current!;
-   const old=document.body.style.overflow;
-   document.body.style.overflow='hidden';
-   dialog.showModal();
-   return ()=>{document.body.style.overflow=old;dialog.close()};
- },[]);
- return <dialog ref={ref} aria-label={label} onCancel={close} className="store-drawer m-0 h-dvh max-h-full w-full max-w-full bg-white p-s16 text-ink">{children}</dialog>;
+export function MenuDrawer({
+  label,
+  close,
+  children,
+}: {
+  label: string;
+  close: () => void;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current!;
+    const old = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    dialog.showModal();
+    return () => {
+      document.body.style.overflow = old;
+      dialog.close();
+    };
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      aria-label={label}
+      onCancel={close}
+      className="store-drawer m-0 h-dvh max-h-full w-full max-w-full bg-white p-s16 text-ink"
+    >
+      {children}
+    </dialog>
+  );
 }
