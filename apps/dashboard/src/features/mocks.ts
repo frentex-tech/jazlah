@@ -17,3 +17,4 @@ export { mockCharity as charity } from './charity/backend.mock';
 export { mockLoyalty as loyalty } from './loyalty/backend.mock';
 export { mockCustomers as customers } from './customers/backend.mock';
 export { mockCampaigns as campaigns } from './campaigns/backend.mock';
+export { mockFinance as finance } from './finance/backend.mock';
