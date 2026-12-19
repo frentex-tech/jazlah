@@ -212,6 +212,8 @@ export enum ErrorCode {
   REFUND_NOT_REDIRECTABLE = 'REFUND_NOT_REDIRECTABLE',
   /** This mobile number already belongs to a staff member. */
   STAFF_ALREADY_EXISTS = 'STAFF_ALREADY_EXISTS',
+  /** This mobile number belongs to a customer; a customer is never made staff. Use another number. */
+  STAFF_PHONE_IS_CUSTOMER = 'STAFF_PHONE_IS_CUSTOMER',
   /** A staff member cannot deactivate themselves. */
   STAFF_SELF_CHANGE = 'STAFF_SELF_CHANGE',
   /** The owner role cannot be changed or deleted, and the last active owner cannot be demoted or deactivated. */

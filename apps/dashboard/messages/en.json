@@ -2292,7 +2292,8 @@
     "denied": "You are not allowed to do this.",
     "failed": "Could not save. Try again.",
     "lastOwner": "The last owner cannot be deactivated or moved to another role.",
-    "notHeld": "You can only give access you have yourself."
+    "notHeld": "You can only give access you have yourself.",
+    "customerPhone": "This mobile number belongs to a customer. Use another number for the staff member."
   },
   "roles": {
     "breadcrumb": "Staff & roles / Permissions",

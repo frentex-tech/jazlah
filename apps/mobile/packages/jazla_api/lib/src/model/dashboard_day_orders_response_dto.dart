@@ -36,7 +36,7 @@ class DashboardDayOrdersResponseDto {
 
 
 
-      /// Orders placed that day (0 when none).
+      /// Orders placed that day that count as sales, not cancelled or returned (0 when none).
   @JsonKey(
     
     name: r'orders',

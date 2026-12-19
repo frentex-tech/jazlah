@@ -164,6 +164,7 @@ Business refusals have their own code, never VALIDATION_FAILED. Until a route's 
 | `PAYMENT_NOT_REFUNDABLE` | 422 | The payment provider cannot refund this card payment. | Not answered by a route: the reason a card refund became `failed` (audit `refunds.card_refund.failed`). Offer «حوّل للمحفظة». |
 | `REFUND_NOT_REDIRECTABLE` | 409 | Only a failed or overdue card refund can go to the wallet instead. | Admin dashboard: **toast** and reload the order; `details.status` is the refund's status now. |
 | `STAFF_ALREADY_EXISTS` | 409 | This mobile number is already a staff member. | Admin dashboard: **show** at the mobile field. |
+| `STAFF_PHONE_IS_CUSTOMER` | 409 | This mobile number belongs to a customer. Use another number for the staff member. | Admin dashboard: **show** on the add-staff form. |
 | `STAFF_SELF_CHANGE` | 409 | You cannot deactivate your own account. | Admin dashboard: **show**; another owner must do it. |
 | `ROLE_LOCKED` | 409 | The owner role cannot be changed this way. | Admin dashboard: **show**. |
 | `ROLE_SELF_CHANGE` | 409 | You cannot change the role you hold. Ask an owner. | Admin dashboard: **show**; another owner must do it. |

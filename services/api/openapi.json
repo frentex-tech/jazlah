@@ -8767,7 +8767,7 @@
         ]
       },
       "post": {
-        "description": "Admin dashboard, staff page: they sign in to the dashboard with their mobile and a code, as today. STAFF_ALREADY_EXISTS for a mobile that is already staff; NOT_FOUND for an unknown role. Audited. Area `staff`. PERMISSION_NOT_HELD when someone who is not an owner gives a role with an area they lack, or the owner role.",
+        "description": "Admin dashboard, staff page: they sign in to the dashboard with their mobile and a code, as today. STAFF_ALREADY_EXISTS for a mobile that is already staff; STAFF_PHONE_IS_CUSTOMER for a customer’s mobile; NOT_FOUND for an unknown role. Audited. Area `staff`. PERMISSION_NOT_HELD when someone who is not an owner gives a role with an area they lack, or the owner role.",
         "operationId": "adminCreateStaff",
         "parameters": [],
         "requestBody": {
@@ -8832,7 +8832,7 @@
             }
           },
           "409": {
-            "description": "Error. code: STAFF_ALREADY_EXISTS, TRANSACTION_CONFLICT.",
+            "description": "Error. code: STAFF_PHONE_IS_CUSTOMER, STAFF_ALREADY_EXISTS, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -28392,6 +28392,7 @@
           "PAYMENT_NOT_REFUNDABLE",
           "REFUND_NOT_REDIRECTABLE",
           "STAFF_ALREADY_EXISTS",
+          "STAFF_PHONE_IS_CUSTOMER",
           "STAFF_SELF_CHANGE",
           "ROLE_LOCKED",
           "ROLE_SELF_CHANGE",
@@ -37997,7 +37998,7 @@
           "orders": {
             "type": "integer",
             "example": 112,
-            "description": "Orders placed that day (0 when none)."
+            "description": "Orders placed that day that count as sales, not cancelled or returned (0 when none)."
           }
         },
         "required": [
@@ -38112,7 +38113,7 @@
             "description": "The window used for `ordersPerDay` (and the admin’s `topVendors`)."
           },
           "orders": {
-            "description": "Orders placed (طلبات اليوم).",
+            "description": "Orders placed that count as sales (طلبات اليوم): not cancelled, returned or unpaid, as the KPIs.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/DashboardCountKpiResponseDto"
@@ -38120,7 +38121,7 @@
             ]
           },
           "revenue": {
-            "description": "Sales (إيراد اليوم): the totals of the orders placed that day, not cancelled, returned or unpaid; never null.",
+            "description": "Sales (إيراد اليوم): the totals of those orders net of their succeeded refunds, as the KPIs’ `netSalesHalalas`; never null.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/DashboardAmountKpiResponseDto"
@@ -38128,7 +38129,7 @@
             ]
           },
           "averageOrderValue": {
-            "description": "Average order value (متوسط قيمة الطلب): sales divided by their orders, half a halala up; null on a day without sales.",
+            "description": "Average order value (متوسط قيمة الطلب): net sales divided by their orders, rounded down, never below zero; null on a day without sales.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/DashboardAmountKpiResponseDto"
@@ -38312,7 +38313,7 @@
             "description": "The window used for `ordersPerDay` (and the admin’s `topVendors`)."
           },
           "orders": {
-            "description": "Orders placed (طلبات اليوم).",
+            "description": "Orders placed that count as sales (طلبات اليوم): not cancelled, returned or unpaid, as the KPIs.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/DashboardCountKpiResponseDto"
@@ -38320,7 +38321,7 @@
             ]
           },
           "revenue": {
-            "description": "Sales (إيراد اليوم): the totals of the orders placed that day, not cancelled, returned or unpaid; never null.",
+            "description": "Sales (إيراد اليوم): the totals of those orders net of their succeeded refunds, as the KPIs’ `netSalesHalalas`; never null.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/DashboardAmountKpiResponseDto"
@@ -38328,7 +38329,7 @@
             ]
           },
           "averageOrderValue": {
-            "description": "Average order value (متوسط قيمة الطلب): sales divided by their orders, half a halala up; null on a day without sales.",
+            "description": "Average order value (متوسط قيمة الطلب): net sales divided by their orders, rounded down, never below zero; null on a day without sales.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/DashboardAmountKpiResponseDto"
