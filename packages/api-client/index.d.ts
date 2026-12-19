@@ -3519,6 +3519,130 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/finance/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Finance totals of a range of days
+         * @description Admin dashboard, finance «الأرصدة» cards: the stores’ sales and Jazlah’s commission in the range against as many days before it, what is owed to active stores and what is on hold now. FEATURE_DISABLED while `features.finance` is off.
+         */
+        get: operations["adminGetFinanceSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/finance/balances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Every store’s balance
+         * @description Admin dashboard, finance «الأرصدة» table: each store with a ledger, its sales and commission so far and its balance now, newest account first. FEATURE_DISABLED while `features.finance` is off.
+         */
+        get: operations["adminListVendorBalances"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/finance/vendors/{id}/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A store’s ledger
+         * @description Admin dashboard, a store’s ledger drill-down: its entries, newest first, optionally within Riyadh days. NOT_FOUND for an unknown store. FEATURE_DISABLED while `features.finance` is off.
+         */
+        get: operations["adminListVendorLedgerEntries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/finance/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Finance settings
+         * @description Admin dashboard, finance settings: the commission proposed for new stores and the payout day. Readable while the `finance` flag is off, so they can be set before launch.
+         */
+        get: operations["adminGetFinanceSettings"];
+        /**
+         * Change the finance settings
+         * @description Admin dashboard, finance settings: replaces both; recorded in the audit log. Stores already approved keep their commission. Allowed while the `finance` flag is off.
+         */
+        put: operations["adminUpdateFinanceSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vendor/earnings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The store’s earnings
+         * @description Vendor dashboard, «الأرباح» cards: the balance, the range’s sales and Jazlah’s commission against as many days before it, the next payout and where it goes. FEATURE_DISABLED while `features.finance` is off.
+         */
+        get: operations["vendorGetEarnings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vendor/earnings/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The store’s ledger entries
+         * @description Vendor dashboard, «الأرباح» table: the store’s ledger, newest first, optionally within Riyadh days; `settled` once a paid payout covers it. FEATURE_DISABLED while `features.finance` is off.
+         */
+        get: operations["vendorListEarningsEntries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/vendor/orders/{id}/accept": {
         parameters: {
             query?: never;
@@ -4188,7 +4312,7 @@ export interface components {
          * @description Stable error code. Clients branch on it; it is never renamed or reused.
          * @enum {string}
          */
-        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "FEATURE_DISABLED" | "CHARITY_SHARES_UNAVAILABLE" | "CHARITY_SACRIFICE_NOT_FULL" | "POINTS_INSUFFICIENT" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_NOT_OPEN" | "REFUND_EXCEEDS_PAID" | "STAFF_ALREADY_EXISTS" | "STAFF_SELF_CHANGE" | "ROLE_LOCKED" | "CAMPAIGN_NOT_CANCELLABLE" | "CAMPAIGN_NOT_EDITABLE" | "POINTS_REDEMPTION_OUT_OF_RANGE";
+        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "FEATURE_DISABLED" | "CHARITY_SHARES_UNAVAILABLE" | "CHARITY_SACRIFICE_NOT_FULL" | "POINTS_INSUFFICIENT" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_NOT_OPEN" | "REFUND_EXCEEDS_PAID" | "STAFF_ALREADY_EXISTS" | "STAFF_SELF_CHANGE" | "ROLE_LOCKED" | "CAMPAIGN_NOT_CANCELLABLE" | "CAMPAIGN_NOT_EDITABLE" | "POINTS_REDEMPTION_OUT_OF_RANGE" | "PAYOUT_NOT_PAYABLE";
         ErrorResponseDto: {
             /**
              * @description Stable error code. Clients branch on it; it is never renamed or reused.
@@ -6731,6 +6855,11 @@ export interface components {
              * @example false
              */
             cancellation: boolean;
+            /**
+             * @description Vendor commissions, earnings, weekly payouts and the finance reports (FIN-API-1, FIN-API-2).
+             * @example false
+             */
+            finance: boolean;
         };
         UpdateFeatureFlagsDto: {
             /**
@@ -6773,6 +6902,11 @@ export interface components {
              * @example true
              */
             cancellation?: boolean;
+            /**
+             * @description Vendor commissions, earnings, weekly payouts and the finance reports (FIN-API-1, FIN-API-2).
+             * @example true
+             */
+            finance?: boolean;
         };
         ClientSettingsResponseDto: {
             /** @description The delivery window, Riyadh time. */
@@ -10186,6 +10320,247 @@ export interface components {
              * @example 5000
              */
             refundHalalas?: number;
+        };
+        FinanceSummaryResponseDto: {
+            /**
+             * @description The stores’ sales in the range: delivered or collected orders, net of VAT, minus refunds after delivery.
+             * @example 21264000
+             */
+            salesHalalas: number;
+            /**
+             * @description Jazlah’s commission on those sales, net of reversals.
+             * @example 2126400
+             */
+            commissionHalalas: number;
+            /**
+             * @description The sales of the days just before the range, as many days.
+             * @example 19508000
+             */
+            previousSalesHalalas: number;
+            /**
+             * @description The commission of the days just before the range.
+             * @example 1950800
+             */
+            previousCommissionHalalas: number;
+            /**
+             * @description What Jazlah owes active stores now: the sum of their positive balances.
+             * @example 16831000
+             */
+            vendorDuesHalalas: number;
+            /**
+             * @description The positive balances of suspended stores now, held back from payouts.
+             * @example 842000
+             */
+            onHoldHalalas: number;
+        };
+        VendorBalanceResponseDto: {
+            /**
+             * Format: uuid
+             * @description The store.
+             * @example 6b7c8d9e-0000-4000-8000-00000000000a
+             */
+            vendorId: string;
+            /** @description The store’s name. */
+            vendorName: components["schemas"]["LocalizedTextResponseDto"];
+            /**
+             * @description All its sales so far, net of VAT, minus refunds after delivery.
+             * @example 7432000
+             */
+            salesHalalas: number;
+            /**
+             * @description All Jazlah’s commission on them so far.
+             * @example 743200
+             */
+            commissionHalalas: number;
+            /**
+             * @description What Jazlah owes it now: every ledger entry summed (sales minus commission, refunds and payouts).
+             * @example 5288000
+             */
+            balanceHalalas: number;
+            /**
+             * @description `ready`: a positive balance of an active store; `on_hold`: the store is suspended; `nothing_due`: zero or less.
+             * @example ready
+             * @enum {string}
+             */
+            status: "ready" | "on_hold" | "nothing_due";
+        };
+        VendorBalancePageResponseDto: {
+            /** @description The vendor balances on this page. */
+            items: components["schemas"]["VendorBalanceResponseDto"][];
+            /**
+             * @description Send as `cursor` for the next page; null on the last.
+             * @example eyJjIjoiMjAyNi0xMS0yMlQwOTowMDowMC4wMDBaIn0
+             */
+            nextCursor: string | null;
+        };
+        LedgerEntryResponseDto: {
+            /**
+             * Format: uuid
+             * @description The entry.
+             * @example 1f2e3d4c-0000-4000-8000-000000000001
+             */
+            id: string;
+            /**
+             * @description `sale`: a delivered or collected order; `refund`: a refund after delivery; `payout`: a transfer to the store; `adjustment`: an admin correction.
+             * @example sale
+             * @enum {string}
+             */
+            kind: "sale" | "refund" | "payout" | "adjustment";
+            /**
+             * Format: uuid
+             * @description The order of a sale or a refund; null otherwise.
+             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            orderId: string | null;
+            /**
+             * @description That order’s number; null without an order.
+             * @example JZ-261211-0042
+             */
+            orderNumber: string | null;
+            /**
+             * @description What else it refers to: the payout number of a payout, the reason of a refund (a complaint `C-2031`, or a cancel note); null for a sale.
+             * @example P-0318
+             */
+            reference: string | null;
+            /**
+             * @description The sales it records, net of VAT: positive for a sale, negative for a refund, 0 for a payout.
+             * @example 64000
+             */
+            salesHalalas: number;
+            /**
+             * @description Jazlah’s commission it records: negative for a sale (taken), positive for a refund (given back), 0 for a payout.
+             * @example -7680
+             */
+            commissionHalalas: number;
+            /**
+             * @description What it changes in the balance: sales plus commission for a sale or refund, minus the amount for a payout.
+             * @example 56320
+             */
+            netHalalas: number;
+            /**
+             * @description The store’s balance right after it.
+             * @example 486000
+             */
+            balanceAfterHalalas: number;
+            /**
+             * @description True once a paid payout covers it (badge «مكتمل»); false while it waits for the next payout («قيد التسوية»).
+             * @example false
+             */
+            settled: boolean;
+            /**
+             * Format: date-time
+             * @description When it was recorded (UTC).
+             * @example 2026-12-11T09:00:00.000Z
+             */
+            createdAt: string;
+        };
+        LedgerEntryPageResponseDto: {
+            /** @description The ledger entries on this page. */
+            items: components["schemas"]["LedgerEntryResponseDto"][];
+            /**
+             * @description Send as `cursor` for the next page; null on the last.
+             * @example eyJjIjoiMjAyNi0xMS0yMlQwOTowMDowMC4wMDBaIn0
+             */
+            nextCursor: string | null;
+        };
+        FinanceSettingsResponseDto: {
+            /**
+             * @description The commission proposed when approving a new store, in basis points (1200 = 12%); each store keeps its own rate, each order the rate it was placed with.
+             * @example 1200
+             */
+            defaultCommissionBasisPoints: number;
+            /**
+             * @description The Riyadh weekday stores are paid.
+             * @example sunday
+             * @enum {string}
+             */
+            payoutDay: "sunday" | "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday";
+        };
+        UpdateFinanceSettingsDto: {
+            /**
+             * @description The commission proposed for new stores, in basis points, 0 to 10000; stores already approved keep theirs.
+             * @example 1200
+             */
+            defaultCommissionBasisPoints: number;
+            /**
+             * @description The Riyadh weekday stores are paid.
+             * @example sunday
+             * @enum {string}
+             */
+            payoutDay: "sunday" | "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday";
+        };
+        EarningsTotalsResponseDto: {
+            /**
+             * @description Sales, net of VAT, minus refunds after delivery.
+             * @example 1842000
+             */
+            salesHalalas: number;
+            /**
+             * @description Jazlah’s commission, net of reversals.
+             * @example 221040
+             */
+            commissionHalalas: number;
+            /**
+             * @description Sales minus commission.
+             * @example 1620960
+             */
+            netHalalas: number;
+            /**
+             * @description Orders delivered or collected in those days.
+             * @example 142
+             */
+            completedOrders: number;
+        };
+        NextPayoutResponseDto: {
+            /**
+             * Format: date
+             * @description The Riyadh day it is due: a scheduled payout’s day, else the next payout day.
+             * @example 2026-12-13
+             */
+            date: string;
+            /**
+             * @description Its amount in halalas: a scheduled payout’s, else the positive balance now.
+             * @example 486000
+             */
+            amountHalalas: number;
+        };
+        PayoutAccountResponseDto: {
+            /**
+             * @description The name on the account.
+             * @example مؤسسة النخبة للحوم
+             */
+            accountName: string;
+            /**
+             * @description The IBAN’s last four digits; the IBAN is never sent.
+             * @example 7741
+             */
+            ibanLast4: string;
+        };
+        VendorEarningsResponseDto: {
+            /**
+             * @description What Jazlah owes the store now, in halalas (every ledger entry summed).
+             * @example 486000
+             */
+            balanceHalalas: number;
+            /**
+             * @description The store’s commission now, in basis points (1200 = 12%); an order keeps the rate it was placed with.
+             * @example 1200
+             */
+            commissionBasisPoints: number;
+            /** @description The range’s totals. */
+            current: components["schemas"]["EarningsTotalsResponseDto"];
+            /** @description The totals of as many days just before the range, for the trend. */
+            previous: components["schemas"]["EarningsTotalsResponseDto"];
+            /** @description The next payout; null with nothing to pay. */
+            nextPayout: components["schemas"]["NextPayoutResponseDto"] | null;
+            /** @description Where payouts go; null until the store gave bank details. */
+            payoutAccount: components["schemas"]["PayoutAccountResponseDto"] | null;
+            /**
+             * @description The day of the week payouts are made (an admin setting).
+             * @example sunday
+             * @enum {string}
+             */
+            payoutDay: "sunday" | "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday";
         };
         StartPreparingOrderDto: {
             /**
@@ -27653,6 +28028,611 @@ export interface operations {
             };
             /** @description Error. code: REFUND_EXCEEDS_PAID. */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminGetFinanceSummary: {
+        parameters: {
+            query: {
+                /** @description The first day, Riyadh, `yyyy-MM-dd`. */
+                from: string;
+                /** @description The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days after `from` (VALIDATION_FAILED `maxRange` on `to`). */
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The totals. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceSummaryResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminListVendorBalances: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+                /** @description Only balances in this state. */
+                status?: "ready" | "on_hold" | "nothing_due";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of balances. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorBalancePageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminListVendorLedgerEntries: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+                /** @description Only entries from this Riyadh day, `yyyy-MM-dd`. */
+                from?: string;
+                /** @description Only entries up to this Riyadh day, included, `yyyy-MM-dd`. */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of entries. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerEntryPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminGetFinanceSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The settings. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceSettingsResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminUpdateFinanceSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateFinanceSettingsDto"];
+            };
+        };
+        responses: {
+            /** @description The settings as saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceSettingsResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorGetEarnings: {
+        parameters: {
+            query: {
+                /** @description The first day, Riyadh, `yyyy-MM-dd`. */
+                from: string;
+                /** @description The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days after `from` (VALIDATION_FAILED `maxRange` on `to`). */
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The earnings. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorEarningsResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorListEarningsEntries: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+                /** @description Only entries from this Riyadh day, `yyyy-MM-dd`. */
+                from?: string;
+                /** @description Only entries up to this Riyadh day, included, `yyyy-MM-dd`. */
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of entries. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerEntryPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

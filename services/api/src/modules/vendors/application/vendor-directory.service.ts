@@ -9,6 +9,7 @@ import {
   type VendorRepository,
 } from '../domain/ports/vendor.repository.port';
 import type { VendorCard } from './vendor-card.type';
+import type { VendorPayoutFacts } from './vendor-payout-facts.type';
 import type { VendorStore } from './vendor-store.type';
 
 /**
@@ -57,6 +58,32 @@ export class VendorDirectory {
   /** The commission of a vendor now, in basis points; null for an unknown id. */
   async commissionBasisPointsOf(id: string): Promise<number | null> {
     return (await this.vendors.findById(id))?.commissionBasisPoints ?? null;
+  }
+
+  /** Each vendor's finance facts by id, whatever its status; unknown ids are left out (finance). */
+  async payoutFactsOf(
+    ids: readonly string[],
+  ): Promise<ReadonlyMap<string, VendorPayoutFacts>> {
+    const unique = [...new Set(ids)];
+    return new Map(
+      (await this.vendors.findByIds(unique)).map((vendor) => [
+        vendor.id,
+        {
+          id: vendor.id,
+          name: vendor.name,
+          suspended: vendor.status === 'suspended',
+          isPlatform: vendor.isPlatform,
+          commissionBasisPoints: vendor.commissionBasisPoints,
+          ibanLast4: vendor.ibanLast4,
+          accountHolderName: vendor.accountHolderName,
+        },
+      ]),
+    );
+  }
+
+  /** The ids of the suspended vendors (finance holds their payouts). */
+  suspendedIds(): Promise<string[]> {
+    return this.vendors.suspendedIds();
   }
 
   /** The store a customer collects from, whatever its status; null for an unknown id. */

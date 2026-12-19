@@ -21953,6 +21953,868 @@
         ]
       }
     },
+    "/v1/admin/finance/summary": {
+      "get": {
+        "description": "Admin dashboard, finance «الأرصدة» cards: the stores’ sales and Jazlah’s commission in the range against as many days before it, what is owed to active stores and what is on hold now. FEATURE_DISABLED while `features.finance` is off.",
+        "operationId": "adminGetFinanceSummary",
+        "parameters": [
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "description": "The first day, Riyadh, `yyyy-MM-dd`.",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "description": "The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days after `from` (VALIDATION_FAILED `maxRange` on `to`).",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The totals.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinanceSummaryResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Finance totals of a range of days",
+        "tags": [
+          "Admin finance"
+        ]
+      }
+    },
+    "/v1/admin/finance/balances": {
+      "get": {
+        "description": "Admin dashboard, finance «الأرصدة» table: each store with a ledger, its sales and commission so far and its balance now, newest account first. FEATURE_DISABLED while `features.finance` is off.",
+        "operationId": "adminListVendorBalances",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.",
+            "schema": {
+              "example": "WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "How many items to return, 1 to 50.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Only balances in this state.",
+            "schema": {
+              "example": "ready",
+              "type": "string",
+              "enum": [
+                "ready",
+                "on_hold",
+                "nothing_due"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of balances.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendorBalancePageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Every store’s balance",
+        "tags": [
+          "Admin finance"
+        ]
+      }
+    },
+    "/v1/admin/finance/vendors/{id}/entries": {
+      "get": {
+        "description": "Admin dashboard, a store’s ledger drill-down: its entries, newest first, optionally within Riyadh days. NOT_FOUND for an unknown store. FEATURE_DISABLED while `features.finance` is off.",
+        "operationId": "adminListVendorLedgerEntries",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.",
+            "schema": {
+              "example": "WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "How many items to return, 1 to 50.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Only entries from this Riyadh day, `yyyy-MM-dd`.",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Only entries up to this Riyadh day, included, `yyyy-MM-dd`.",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of entries.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerEntryPageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A store’s ledger",
+        "tags": [
+          "Admin finance"
+        ]
+      }
+    },
+    "/v1/admin/finance/settings": {
+      "get": {
+        "description": "Admin dashboard, finance settings: the commission proposed for new stores and the payout day. Readable while the `finance` flag is off, so they can be set before launch.",
+        "operationId": "adminGetFinanceSettings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The settings.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinanceSettingsResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Finance settings",
+        "tags": [
+          "Admin finance"
+        ]
+      },
+      "put": {
+        "description": "Admin dashboard, finance settings: replaces both; recorded in the audit log. Stores already approved keep their commission. Allowed while the `finance` flag is off.",
+        "operationId": "adminUpdateFinanceSettings",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateFinanceSettingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The settings as saved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinanceSettingsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change the finance settings",
+        "tags": [
+          "Admin finance"
+        ]
+      }
+    },
+    "/v1/vendor/earnings": {
+      "get": {
+        "description": "Vendor dashboard, «الأرباح» cards: the balance, the range’s sales and Jazlah’s commission against as many days before it, the next payout and where it goes. FEATURE_DISABLED while `features.finance` is off.",
+        "operationId": "vendorGetEarnings",
+        "parameters": [
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "description": "The first day, Riyadh, `yyyy-MM-dd`.",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "description": "The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days after `from` (VALIDATION_FAILED `maxRange` on `to`).",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The earnings.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendorEarningsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, VENDOR_SUSPENDED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The store’s earnings",
+        "tags": [
+          "Vendor earnings"
+        ]
+      }
+    },
+    "/v1/vendor/earnings/entries": {
+      "get": {
+        "description": "Vendor dashboard, «الأرباح» table: the store’s ledger, newest first, optionally within Riyadh days; `settled` once a paid payout covers it. FEATURE_DISABLED while `features.finance` is off.",
+        "operationId": "vendorListEarningsEntries",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.",
+            "schema": {
+              "example": "WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "How many items to return, 1 to 50.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Only entries from this Riyadh day, `yyyy-MM-dd`.",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Only entries up to this Riyadh day, included, `yyyy-MM-dd`.",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of entries.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerEntryPageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, VENDOR_SUSPENDED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The store’s ledger entries",
+        "tags": [
+          "Vendor earnings"
+        ]
+      }
+    },
     "/v1/vendor/orders/{id}/accept": {
       "post": {
         "description": "Only a COD order in new can be accepted; concurrent duplicate acceptance is rejected. Own vendor only; NOT_FOUND for another vendor.",
@@ -26287,6 +27149,14 @@
       "description": "Customers’ wallet balances and audited credits or debits. Admin dashboard."
     },
     {
+      "name": "Admin finance",
+      "description": "Vendor balances, the vendor ledger, weekly payouts (mark paid) and the finance reports: sales, VAT, cash on delivery. Admin dashboard."
+    },
+    {
+      "name": "Vendor earnings",
+      "description": "The vendor’s earnings: sales, Jazlah’s commission, the balance, ledger entries and payouts. Vendor dashboard."
+    },
+    {
       "name": "Webhooks payments",
       "description": "Events from payment providers. Called by the providers, never by the apps."
     },
@@ -26506,7 +27376,8 @@
           "ROLE_LOCKED",
           "CAMPAIGN_NOT_CANCELLABLE",
           "CAMPAIGN_NOT_EDITABLE",
-          "POINTS_REDEMPTION_OUT_OF_RANGE"
+          "POINTS_REDEMPTION_OUT_OF_RANGE",
+          "PAYOUT_NOT_PAYABLE"
         ],
         "description": "Stable error code. Clients branch on it; it is never renamed or reused."
       },
@@ -30963,6 +31834,11 @@
             "type": "boolean",
             "example": false,
             "description": "Cancelling an order from the app with a refund (CAN-API-1)."
+          },
+          "finance": {
+            "type": "boolean",
+            "example": false,
+            "description": "Vendor commissions, earnings, weekly payouts and the finance reports (FIN-API-1, FIN-API-2)."
           }
         },
         "required": [
@@ -30973,7 +31849,8 @@
           "campaigns",
           "staffRoles",
           "vendorStories",
-          "cancellation"
+          "cancellation",
+          "finance"
         ]
       },
       "UpdateFeatureFlagsDto": {
@@ -31018,6 +31895,11 @@
             "type": "boolean",
             "example": true,
             "description": "Cancelling an order from the app with a refund (CAN-API-1)."
+          },
+          "finance": {
+            "type": "boolean",
+            "example": true,
+            "description": "Vendor commissions, earnings, weekly payouts and the finance reports (FIN-API-1, FIN-API-2)."
           }
         }
       },
@@ -37265,6 +38147,432 @@
         "required": [
           "reason",
           "refundTo"
+        ]
+      },
+      "FinanceSummaryResponseDto": {
+        "type": "object",
+        "properties": {
+          "salesHalalas": {
+            "type": "integer",
+            "example": 21264000,
+            "description": "The stores’ sales in the range: delivered or collected orders, net of VAT, minus refunds after delivery."
+          },
+          "commissionHalalas": {
+            "type": "integer",
+            "example": 2126400,
+            "description": "Jazlah’s commission on those sales, net of reversals."
+          },
+          "previousSalesHalalas": {
+            "type": "integer",
+            "example": 19508000,
+            "description": "The sales of the days just before the range, as many days."
+          },
+          "previousCommissionHalalas": {
+            "type": "integer",
+            "example": 1950800,
+            "description": "The commission of the days just before the range."
+          },
+          "vendorDuesHalalas": {
+            "type": "integer",
+            "example": 16831000,
+            "description": "What Jazlah owes active stores now: the sum of their positive balances."
+          },
+          "onHoldHalalas": {
+            "type": "integer",
+            "example": 842000,
+            "description": "The positive balances of suspended stores now, held back from payouts."
+          }
+        },
+        "required": [
+          "salesHalalas",
+          "commissionHalalas",
+          "previousSalesHalalas",
+          "previousCommissionHalalas",
+          "vendorDuesHalalas",
+          "onHoldHalalas"
+        ]
+      },
+      "VendorBalanceResponseDto": {
+        "type": "object",
+        "properties": {
+          "vendorId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "6b7c8d9e-0000-4000-8000-00000000000a",
+            "description": "The store."
+          },
+          "vendorName": {
+            "description": "The store’s name.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          },
+          "salesHalalas": {
+            "type": "integer",
+            "example": 7432000,
+            "description": "All its sales so far, net of VAT, minus refunds after delivery."
+          },
+          "commissionHalalas": {
+            "type": "integer",
+            "example": 743200,
+            "description": "All Jazlah’s commission on them so far."
+          },
+          "balanceHalalas": {
+            "type": "integer",
+            "example": 5288000,
+            "description": "What Jazlah owes it now: every ledger entry summed (sales minus commission, refunds and payouts)."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "on_hold",
+              "nothing_due"
+            ],
+            "example": "ready",
+            "description": "`ready`: a positive balance of an active store; `on_hold`: the store is suspended; `nothing_due`: zero or less."
+          }
+        },
+        "required": [
+          "vendorId",
+          "vendorName",
+          "salesHalalas",
+          "commissionHalalas",
+          "balanceHalalas",
+          "status"
+        ]
+      },
+      "VendorBalancePageResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "The vendor balances on this page.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VendorBalanceResponseDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "example": "eyJjIjoiMjAyNi0xMS0yMlQwOTowMDowMC4wMDBaIn0",
+            "description": "Send as `cursor` for the next page; null on the last."
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "LedgerEntryResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "1f2e3d4c-0000-4000-8000-000000000001",
+            "description": "The entry."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "sale",
+              "refund",
+              "payout",
+              "adjustment"
+            ],
+            "example": "sale",
+            "description": "`sale`: a delivered or collected order; `refund`: a refund after delivery; `payout`: a transfer to the store; `adjustment`: an admin correction."
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+            "description": "The order of a sale or a refund; null otherwise."
+          },
+          "orderNumber": {
+            "type": "string",
+            "nullable": true,
+            "example": "JZ-261211-0042",
+            "description": "That order’s number; null without an order."
+          },
+          "reference": {
+            "type": "string",
+            "nullable": true,
+            "example": "P-0318",
+            "description": "What else it refers to: the payout number of a payout, the reason of a refund (a complaint `C-2031`, or a cancel note); null for a sale."
+          },
+          "salesHalalas": {
+            "type": "integer",
+            "example": 64000,
+            "description": "The sales it records, net of VAT: positive for a sale, negative for a refund, 0 for a payout."
+          },
+          "commissionHalalas": {
+            "type": "integer",
+            "example": -7680,
+            "description": "Jazlah’s commission it records: negative for a sale (taken), positive for a refund (given back), 0 for a payout."
+          },
+          "netHalalas": {
+            "type": "integer",
+            "example": 56320,
+            "description": "What it changes in the balance: sales plus commission for a sale or refund, minus the amount for a payout."
+          },
+          "balanceAfterHalalas": {
+            "type": "integer",
+            "example": 486000,
+            "description": "The store’s balance right after it."
+          },
+          "settled": {
+            "type": "boolean",
+            "example": false,
+            "description": "True once a paid payout covers it (badge «مكتمل»); false while it waits for the next payout («قيد التسوية»)."
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-12-11T09:00:00.000Z",
+            "description": "When it was recorded (UTC)."
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "orderId",
+          "orderNumber",
+          "reference",
+          "salesHalalas",
+          "commissionHalalas",
+          "netHalalas",
+          "balanceAfterHalalas",
+          "settled",
+          "createdAt"
+        ]
+      },
+      "LedgerEntryPageResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "The ledger entries on this page.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LedgerEntryResponseDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "example": "eyJjIjoiMjAyNi0xMS0yMlQwOTowMDowMC4wMDBaIn0",
+            "description": "Send as `cursor` for the next page; null on the last."
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "FinanceSettingsResponseDto": {
+        "type": "object",
+        "properties": {
+          "defaultCommissionBasisPoints": {
+            "type": "integer",
+            "example": 1200,
+            "description": "The commission proposed when approving a new store, in basis points (1200 = 12%); each store keeps its own rate, each order the rate it was placed with."
+          },
+          "payoutDay": {
+            "type": "string",
+            "enum": [
+              "sunday",
+              "monday",
+              "tuesday",
+              "wednesday",
+              "thursday",
+              "friday",
+              "saturday"
+            ],
+            "example": "sunday",
+            "description": "The Riyadh weekday stores are paid."
+          }
+        },
+        "required": [
+          "defaultCommissionBasisPoints",
+          "payoutDay"
+        ]
+      },
+      "UpdateFinanceSettingsDto": {
+        "type": "object",
+        "properties": {
+          "defaultCommissionBasisPoints": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "example": 1200,
+            "description": "The commission proposed for new stores, in basis points, 0 to 10000; stores already approved keep theirs."
+          },
+          "payoutDay": {
+            "type": "string",
+            "enum": [
+              "sunday",
+              "monday",
+              "tuesday",
+              "wednesday",
+              "thursday",
+              "friday",
+              "saturday"
+            ],
+            "example": "sunday",
+            "description": "The Riyadh weekday stores are paid."
+          }
+        },
+        "required": [
+          "defaultCommissionBasisPoints",
+          "payoutDay"
+        ]
+      },
+      "EarningsTotalsResponseDto": {
+        "type": "object",
+        "properties": {
+          "salesHalalas": {
+            "type": "integer",
+            "example": 1842000,
+            "description": "Sales, net of VAT, minus refunds after delivery."
+          },
+          "commissionHalalas": {
+            "type": "integer",
+            "example": 221040,
+            "description": "Jazlah’s commission, net of reversals."
+          },
+          "netHalalas": {
+            "type": "integer",
+            "example": 1620960,
+            "description": "Sales minus commission."
+          },
+          "completedOrders": {
+            "type": "integer",
+            "example": 142,
+            "description": "Orders delivered or collected in those days."
+          }
+        },
+        "required": [
+          "salesHalalas",
+          "commissionHalalas",
+          "netHalalas",
+          "completedOrders"
+        ]
+      },
+      "NextPayoutResponseDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-12-13",
+            "description": "The Riyadh day it is due: a scheduled payout’s day, else the next payout day."
+          },
+          "amountHalalas": {
+            "type": "integer",
+            "example": 486000,
+            "description": "Its amount in halalas: a scheduled payout’s, else the positive balance now."
+          }
+        },
+        "required": [
+          "date",
+          "amountHalalas"
+        ]
+      },
+      "PayoutAccountResponseDto": {
+        "type": "object",
+        "properties": {
+          "accountName": {
+            "type": "string",
+            "example": "مؤسسة النخبة للحوم",
+            "description": "The name on the account."
+          },
+          "ibanLast4": {
+            "type": "string",
+            "example": "7741",
+            "description": "The IBAN’s last four digits; the IBAN is never sent."
+          }
+        },
+        "required": [
+          "accountName",
+          "ibanLast4"
+        ]
+      },
+      "VendorEarningsResponseDto": {
+        "type": "object",
+        "properties": {
+          "balanceHalalas": {
+            "type": "integer",
+            "example": 486000,
+            "description": "What Jazlah owes the store now, in halalas (every ledger entry summed)."
+          },
+          "commissionBasisPoints": {
+            "type": "integer",
+            "example": 1200,
+            "description": "The store’s commission now, in basis points (1200 = 12%); an order keeps the rate it was placed with."
+          },
+          "current": {
+            "description": "The range’s totals.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EarningsTotalsResponseDto"
+              }
+            ]
+          },
+          "previous": {
+            "description": "The totals of as many days just before the range, for the trend.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EarningsTotalsResponseDto"
+              }
+            ]
+          },
+          "nextPayout": {
+            "nullable": true,
+            "description": "The next payout; null with nothing to pay.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NextPayoutResponseDto"
+              }
+            ]
+          },
+          "payoutAccount": {
+            "nullable": true,
+            "description": "Where payouts go; null until the store gave bank details.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PayoutAccountResponseDto"
+              }
+            ]
+          },
+          "payoutDay": {
+            "type": "string",
+            "enum": [
+              "sunday",
+              "monday",
+              "tuesday",
+              "wednesday",
+              "thursday",
+              "friday",
+              "saturday"
+            ],
+            "example": "sunday",
+            "description": "The day of the week payouts are made (an admin setting)."
+          }
+        },
+        "required": [
+          "balanceHalalas",
+          "commissionBasisPoints",
+          "current",
+          "previous",
+          "nextPayout",
+          "payoutAccount",
+          "payoutDay"
         ]
       },
       "StartPreparingOrderDto": {
