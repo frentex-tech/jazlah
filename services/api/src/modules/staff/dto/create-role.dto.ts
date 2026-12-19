@@ -8,7 +8,7 @@ import {
   IsIn,
   ValidateNested,
 } from 'class-validator';
-import { ADMIN_PERMISSIONS } from '../admin-permissions.constants';
+import { ADMIN_PERMISSIONS } from '@common/auth/admin-permissions.constants';
 import { LocalizedNameDto } from '@common/dto/localized-name.dto';
 
 /** A new staff role. */

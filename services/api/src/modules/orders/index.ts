@@ -15,6 +15,7 @@ export { EnsurePaymentSessionUseCase } from './application/ensure-payment-sessio
 export { ReconcileOrderPaymentUseCase } from './application/reconcile-order-payment.use-case';
 export { RetryOrderPaymentUseCase } from './application/retry-order-payment.use-case';
 export { FindCustomerOrderUseCase } from './application/find-customer-order.use-case';
+export { FindOrderUseCase } from './application/find-order.use-case';
 export { OrderPlacedEvent } from './domain/events/order-placed.event';
 export { OrderStatusChangedEvent } from './domain/events/order-status-changed.event';
 export { ORDER_ADDRESS_USAGE } from './domain/ports/order-address-usage.port';
@@ -38,6 +39,8 @@ export { GetOrderOverviewUseCase } from './application/get-order-overview.use-ca
 export { GetOrderKpisUseCase } from './application/get-order-kpis.use-case';
 export type { OrderKpis } from './domain/order-kpis.type';
 export { GetCustomerOrderSummariesUseCase } from './application/get-customer-order-summaries.use-case';
+export { GetOrderReferencesUseCase } from './application/get-order-references.use-case';
+export type { OrderReference } from './domain/order-reference.type';
 export type { CustomerOrderSummary } from './domain/customer-order-summary.type';
 export type { OrderOverview } from './domain/order-overview.type';
 export { LockOrderUseCase } from './application/lock-order.use-case';

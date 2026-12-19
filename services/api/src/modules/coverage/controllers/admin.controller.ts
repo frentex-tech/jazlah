@@ -10,6 +10,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { RequirePermission } from '@common/decorators/require-permission.decorator';
 import {
   ApiBearerAuth,
   ApiCreatedResponse,
@@ -45,6 +46,7 @@ import { toPolygon } from '../to-polygon';
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @ApiTags(API_TAGS.adminCoverageZones.name)
 @Controller('admin/coverage-zones')
+@RequirePermission('settings')
 export class AdminCoverageController {
   constructor(private readonly zones: CoverageZonesService) {}
 

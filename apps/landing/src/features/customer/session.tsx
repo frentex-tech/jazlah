@@ -73,7 +73,7 @@ export function AccountMenu({ lang }: { lang: Locale }) {
     t = customer[lang],
     href = "/" + lang + "/account/";
   return (
-    <div className="relative w-s96 text-center text-web-sm text-paper">
+    <div className="relative whitespace-nowrap text-center text-web-sm text-paper sm:w-s96">
       {data ? (
         <details>
           <summary className="cursor-pointer">{t.account}</summary>

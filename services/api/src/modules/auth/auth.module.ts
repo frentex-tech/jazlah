@@ -4,6 +4,7 @@ import { APP_GUARD, DiscoveryModule } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { ACCESS_TOKEN_VERIFIER } from '@common/auth/access-token-verifier.constants';
 import { AuthenticationGuard } from '@common/guards/authentication.guard';
+import { AdminPermissionGuard } from '@common/guards/admin-permission.guard';
 import { OrganisationStatusGuard } from '@common/guards/organisation-status.guard';
 import { RouteAudienceCheck } from '@common/guards/route-audience.check';
 import { VendorRouteCheck } from '@common/guards/vendor-route.check';
@@ -11,6 +12,7 @@ import { AuditModule } from '@infra/audit/audit.module';
 import { RateLimitModule } from '@infra/rate-limit/rate-limit.module';
 import { SmsModule } from '@integrations/sms';
 import { CustomersModule } from '@modules/customers';
+import { StaffModule } from '@modules/staff';
 import { OrdersModule } from '@modules/orders';
 import { UsersModule } from '@modules/users';
 import { VendorsModule } from '@modules/vendors';
@@ -20,6 +22,7 @@ import { KitchenAuthController } from './api/controllers/kitchen.controller';
 import { PublicAuthController } from './api/controllers/public.controller';
 import { VendorAuthController } from './api/controllers/vendor.controller';
 import { DeleteCustomerAccountUseCase } from './application/delete-customer-account.use-case';
+import { GetAdminAccessUseCase } from './application/get-admin-access.use-case';
 import { GetCurrentUserUseCase } from './application/get-current-user.use-case';
 import { GetCustomerMeUseCase } from './application/get-customer-me.use-case';
 import { LogoutAllUseCase } from './application/logout-all.use-case';
@@ -92,6 +95,7 @@ import { VendorsApplicantData } from './infrastructure/vendors-applicant-data';
     VendorsModule,
     CustomersModule,
     OrdersModule,
+    StaffModule,
     // Append new dependencies: Swagger preserves Nest module discovery order.
     NotificationsModule,
   ],
@@ -109,6 +113,7 @@ import { VendorsApplicantData } from './infrastructure/vendors-applicant-data';
     LogoutUseCase,
     LogoutAllUseCase,
     GetCurrentUserUseCase,
+    GetAdminAccessUseCase,
     GetCustomerMeUseCase,
     DeleteCustomerAccountUseCase,
     JwtAccessTokens,
@@ -139,6 +144,7 @@ import { VendorsApplicantData } from './infrastructure/vendors-applicant-data';
     // In this order: Nest runs global guards in registration order.
     { provide: APP_GUARD, useClass: AuthenticationGuard },
     { provide: APP_GUARD, useClass: OrganisationStatusGuard },
+    { provide: APP_GUARD, useClass: AdminPermissionGuard },
   ],
   // The realtime gateway's handshake verifies with the same binding, so the token is
   // exported: AppModule wires the gateway where this binding is visible (R3 keeps

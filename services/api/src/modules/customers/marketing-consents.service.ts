@@ -31,6 +31,21 @@ export class MarketingConsentsService {
     return this.toConsent(await this.latestOf(userId));
   }
 
+  /** Every user whose current marketing consent is granted (the latest record of each). */
+  async grantedUserIds(): Promise<string[]> {
+    try {
+      const rows = await this.db.client.$queryRaw<{ userId: string }[]>`
+        SELECT "userId" FROM (
+          SELECT DISTINCT ON ("user_id") "user_id"::text AS "userId", "granted"
+          FROM "consent_records" WHERE "kind" = 'marketing'
+          ORDER BY "user_id", "sequence" DESC
+        ) latest WHERE "granted"`;
+      return rows.map((row) => row.userId);
+    } catch (error) {
+      mapPrismaError(error);
+    }
+  }
+
   /**
    * Grants or withdraws the customer's consent: a new record, unless it is already in
    * that state (then nothing is written). Returns the current consent. UNAUTHORIZED for a

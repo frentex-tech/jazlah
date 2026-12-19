@@ -78,9 +78,11 @@ export class TransitionOrderUseCase {
       );
       if (
         rule === null ||
+        // Only COD and a wallet-paid order (confirmed by the system at placement) sit in `new`.
         (order.status === 'new' &&
           to === 'confirmed' &&
-          order.paymentMethod !== 'cod')
+          order.paymentMethod !== 'cod' &&
+          !(order.paymentMethod === 'wallet' && actor.type === 'system'))
       ) {
         throw new AppError(ErrorCode.ORDER_TRANSITION_NOT_ALLOWED, {
           details: { from: order.status, to },

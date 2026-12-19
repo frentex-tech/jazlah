@@ -17,10 +17,11 @@ CampaignResponseDto _$CampaignResponseDtoFromJson(Map<String, dynamic> json) =>
           'bodyAr',
           'bodyEn',
           'segment',
+          'link',
           'status',
           'scheduledAt',
           'sentAt',
-          'recipients',
+          'stats',
           'createdAt',
         ],
       );
@@ -34,6 +35,12 @@ CampaignResponseDto _$CampaignResponseDtoFromJson(Map<String, dynamic> json) =>
           'segment',
           (v) => CampaignSegmentResponseDto.fromJson(v as Map<String, dynamic>),
         ),
+        link: $checkedConvert(
+          'link',
+          (v) => v == null
+              ? null
+              : NotificationLinkDto.fromJson(v as Map<String, dynamic>),
+        ),
         status: $checkedConvert(
           'status',
           (v) => $enumDecode(
@@ -44,13 +51,16 @@ CampaignResponseDto _$CampaignResponseDtoFromJson(Map<String, dynamic> json) =>
         ),
         scheduledAt: $checkedConvert(
           'scheduledAt',
-          (v) => DateTime.parse(v as String),
+          (v) => v == null ? null : DateTime.parse(v as String),
         ),
         sentAt: $checkedConvert(
           'sentAt',
           (v) => v == null ? null : DateTime.parse(v as String),
         ),
-        recipients: $checkedConvert('recipients', (v) => (v as num?)?.toInt()),
+        stats: $checkedConvert(
+          'stats',
+          (v) => CampaignStatsResponseDto.fromJson(v as Map<String, dynamic>),
+        ),
         createdAt: $checkedConvert(
           'createdAt',
           (v) => DateTime.parse(v as String),
@@ -68,19 +78,20 @@ Map<String, dynamic> _$CampaignResponseDtoToJson(
   'bodyAr': instance.bodyAr,
   'bodyEn': instance.bodyEn,
   'segment': instance.segment.toJson(),
+  'link': instance.link?.toJson(),
   'status': _$CampaignResponseDtoStatusEnumEnumMap[instance.status]!,
-  'scheduledAt': instance.scheduledAt.toIso8601String(),
+  'scheduledAt': instance.scheduledAt?.toIso8601String(),
   'sentAt': instance.sentAt?.toIso8601String(),
-  'recipients': instance.recipients,
+  'stats': instance.stats.toJson(),
   'createdAt': instance.createdAt.toIso8601String(),
 };
 
 const _$CampaignResponseDtoStatusEnumEnumMap = {
+  CampaignResponseDtoStatusEnum.draft: 'draft',
   CampaignResponseDtoStatusEnum.scheduled: 'scheduled',
   CampaignResponseDtoStatusEnum.sending: 'sending',
   CampaignResponseDtoStatusEnum.sent: 'sent',
   CampaignResponseDtoStatusEnum.cancelled: 'cancelled',
-  CampaignResponseDtoStatusEnum.failed: 'failed',
   CampaignResponseDtoStatusEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
 };

@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { DbContext } from '@infra/database/db-context';
 import { Prisma } from '@infra/database/generated/prisma/client';
 import { mapPrismaError } from '@infra/database/map-prisma-error';
+import type { OrderReference } from '../domain/order-reference.type';
 import type { CustomerOrderTotals } from '../domain/customer-order-totals.type';
 import { FINAL_ORDER_STATUSES } from '../domain/final-order-statuses.constants';
 import type { OrderDayStatusCount } from '../domain/order-day-status-count.type';
@@ -242,6 +243,20 @@ export class PrismaOrderStatsRepository implements OrderStatsRepository {
       name: LOCALIZED_NAME.parse(row.name),
       quantity: row.quantity,
       salesHalalas: Number(row.salesHalalas),
+    }));
+  }
+
+  async referencesOf(orderIds: readonly string[]): Promise<OrderReference[]> {
+    const rows = await this.query(() =>
+      this.db.client.order.findMany({
+        where: { id: { in: [...orderIds] } },
+        select: { id: true, number: true, totalHalalas: true },
+      }),
+    );
+    return rows.map((row) => ({
+      id: row.id,
+      number: row.number,
+      totalHalalas: Number(row.totalHalalas),
     }));
   }
 

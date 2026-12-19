@@ -1,6 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { CAMPAIGN_STATUSES } from '../domain/campaign-statuses.constants';
+import { NotificationLinkDto } from './notification-link.dto';
 import { CampaignSegmentResponseDto } from './campaign-segment-response.dto';
+import { CampaignStatsResponseDto } from './campaign-stats-response.dto';
 
 /** A marketing push campaign. */
 export class CampaignResponseDto {
@@ -42,36 +44,43 @@ export class CampaignResponseDto {
   segment!: CampaignSegmentResponseDto;
 
   @ApiProperty({
+    type: NotificationLinkDto,
+    nullable: true,
+    description: 'What it opens; null: the inbox only.',
+  })
+  link!: NotificationLinkDto | null;
+
+  @ApiProperty({
     enum: CAMPAIGN_STATUSES,
     example: 'scheduled',
-    description: 'Where it stands.',
+    description:
+      '`draft` (editable), `scheduled`, `sending`, `sent` or `cancelled`.',
   })
   status!: (typeof CAMPAIGN_STATUSES)[number];
 
   @ApiProperty({
     type: String,
     format: 'date-time',
+    nullable: true,
     example: '2026-12-19T15:00:00.000Z',
-    description: 'When it is (or was) sent (UTC).',
+    description: 'When sending starts (UTC); null while a draft.',
   })
-  scheduledAt!: Date;
+  scheduledAt!: Date | null;
 
   @ApiProperty({
     type: String,
     format: 'date-time',
     nullable: true,
     example: '2026-12-19T15:02:00.000Z',
-    description: 'When sending finished (UTC); null until then.',
+    description: 'When every recipient was processed (UTC); null until then.',
   })
   sentAt!: Date | null;
 
   @ApiProperty({
-    type: 'integer',
-    nullable: true,
-    example: 1240,
-    description: 'Customers it was sent to; null until sent.',
+    type: CampaignStatsResponseDto,
+    description: 'Its reach so far.',
   })
-  recipients!: number | null;
+  stats!: CampaignStatsResponseDto;
 
   @ApiProperty({
     type: String,

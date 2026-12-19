@@ -1,4 +1,4 @@
-import { Mark } from '@/shared/icons';
+import { Mark } from '@jazlah/icons';
 import type { ReactNode } from 'react';
 import type { Locale, PagePath } from '@/site';
 import { common } from '@/content/common';

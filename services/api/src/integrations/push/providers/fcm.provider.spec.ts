@@ -163,6 +163,31 @@ describe('FcmPushProvider', () => {
     });
   });
 
+  it('flattens a campaign deep link into string data keys', async () => {
+    const { provider, sendEachForMulticast } = setup();
+    sendEachForMulticast.mockResolvedValue({
+      responses: [{ success: true, messageId: 'accepted-id' }],
+      successCount: 1,
+      failureCount: 0,
+    });
+    const data = {
+      route: 'campaign' as const,
+      id: 'campaign-id',
+      link: { kind: 'product' as const, id: 'product-id' },
+    };
+    await provider.send({ ...message, data }, signal);
+    expect(sendEachForMulticast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: {
+          route: 'campaign',
+          id: 'campaign-id',
+          linkKind: 'product',
+          linkId: 'product-id',
+        },
+      }),
+    );
+  });
+
   it.each([
     ['messaging/invalid-registration-token', 'invalid-destination', false],
     [

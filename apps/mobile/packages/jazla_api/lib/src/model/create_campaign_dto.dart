@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:jazla_api/src/model/campaign_link_dto.dart';
 import 'package:jazla_api/src/model/campaign_segment_dto.dart';
 import 'package:json_annotation/json_annotation.dart';
 
@@ -29,7 +30,7 @@ class CreateCampaignDto {
 
     required  this.segment,
 
-     this.scheduledAt,
+     this.link,
   });
 
       /// The title in Arabic, 1 to 60 characters.
@@ -97,16 +98,16 @@ class CreateCampaignDto {
 
 
 
-      /// When to send it (UTC), in the future; left out: now.
+      /// What it opens; left out or null: the inbox only.
   @JsonKey(
     
-    name: r'scheduledAt',
+    name: r'link',
     required: false,
     includeIfNull: false,
   )
 
 
-  final DateTime? scheduledAt;
+  final CampaignLinkDto? link;
 
 
 
@@ -119,7 +120,7 @@ class CreateCampaignDto {
       other.bodyAr == bodyAr &&
       other.bodyEn == bodyEn &&
       other.segment == segment &&
-      other.scheduledAt == scheduledAt;
+      other.link == link;
 
     @override
     int get hashCode =>
@@ -128,7 +129,7 @@ class CreateCampaignDto {
         bodyAr.hashCode +
         bodyEn.hashCode +
         segment.hashCode +
-        scheduledAt.hashCode;
+        (link == null ? 0 : link.hashCode);
 
   factory CreateCampaignDto.fromJson(Map<String, dynamic> json) => _$CreateCampaignDtoFromJson(json);
 

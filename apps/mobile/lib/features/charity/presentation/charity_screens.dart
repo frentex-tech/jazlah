@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart' show DateFormat;
+import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
@@ -198,6 +198,26 @@ class CharityScreen extends ConsumerWidget {
             JEmptyState(kind: JEmptyStateKind.search, title: l10n.charityEmpty, body: l10n.charityEmptyBody)
           else
             _BatchCard(sacrifice: featured),
+          if (ref.watch(charityStatsProvider).value case final stats?) ...[
+            const SizedBox(height: JSpace.s24),
+            Text(l10n.charityMonthTitle, style: JText.h3),
+            const SizedBox(height: JSpace.s12),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final (i, (n, label)) in [
+                  (stats.sacrificesExecuted, l10n.charityMonthSacrifices),
+                  (stats.familiesServed, l10n.charityMonthFamilies),
+                  (stats.shares, l10n.charityMonthShares),
+                ].indexed) ...[
+                  if (i > 0) const SizedBox(width: JSpace.s8),
+                  Expanded(
+                    child: _Stat(value: NumberFormat.decimalPattern('en').format(n), label: label),
+                  ),
+                ],
+              ],
+            ),
+          ],
           const SizedBox(height: JSpace.s24),
           Text(l10n.charityHowTitle, style: JText.h3),
           const SizedBox(height: JSpace.s12),
@@ -403,7 +423,7 @@ class _CharityChooseScreenState extends ConsumerState<CharityChooseScreen> {
     }
     final available = list.where((s) => s.available).toList();
     final chosen = available.where((s) => s.id == _id).firstOrNull ?? available.firstOrNull;
-    final max = chosen?.remainingShares ?? 1;
+    final max = chosen?.shareCap ?? 1;
     final shares = _shares.clamp(1, max);
     final total = (chosen?.priceHalalasPerShare ?? 0) * shares;
     return _scaffold(
@@ -1011,12 +1031,14 @@ class _ContributionCardState extends State<_ContributionCard> {
                 ],
               ),
           ],
-          if (s.executedAt case final at?)
-            note(
-              JIcons.check,
-              JColors.success,
-              l10n.charitySlaughteredOn(DateFormat('d MMMM', lang).format(at.toUtc().add(const Duration(hours: 3)))),
-            ),
+          // The admin's slaughter day when given, otherwise the day it was marked executed (Riyadh).
+          if (DateTime.tryParse(s.slaughteredOn ?? '') ?? s.executedAt?.toUtc().add(const Duration(hours: 3))
+              case final day?)
+            note(JIcons.check, JColors.success, l10n.charitySlaughteredOn(DateFormat('d MMMM', lang).format(day))),
+          if (s.distributionArea case final area?)
+            note(JIcons.mapPin, JColors.ink2, l10n.charityDistributedIn(area.of(lang))),
+          if (s.familiesServed case final n? when n > 0)
+            note(JIcons.usersThree, JColors.ink2, l10n.charityFamiliesServed(n)),
         ],
       ],
     );

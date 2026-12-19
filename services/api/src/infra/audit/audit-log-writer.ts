@@ -23,6 +23,10 @@ export class AuditLogWriter {
           entity: entry.entity,
           entityId: entry.entityId,
           metadata: entry.metadata ?? {},
+          entityLabel: entry.entityLabel ?? null,
+          before: entry.before ?? undefined,
+          after: entry.after ?? undefined,
+          ip: entry.ip ?? null,
         },
       });
     } catch (error) {

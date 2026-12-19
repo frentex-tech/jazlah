@@ -1,0 +1,85 @@
+import type { Schemas } from '../src/api/client';
+import { clientSettings } from './fixtures';
+import { error, expect, signInAs, test } from './stub';
+import { pick } from '../e2e/pickers';
+
+// NOT-DSH-1 (#106) on the real build: GET/POST /v1/admin/campaigns, GET/PATCH/DELETE …/{id}, POST …/{id}/send and
+// …/{id}/cancel, POST …/audience-preview. Behind features.campaigns.
+
+const ID = 'ca000000-0000-4000-8000-000000000001';
+const campaign = (over: Partial<Schemas['CampaignResponseDto']> = {}): Schemas['CampaignResponseDto'] => ({
+  id: ID, titleAr: 'عروض نهاية الأسبوع', titleEn: 'Weekend offers', bodyAr: 'خصم 10% هذا الأسبوع.', bodyEn: '10% off this week.',
+  segment: { kind: 'all', days: null, tier: null, city: null }, link: null, status: 'draft', scheduledAt: null, sentAt: null,
+  stats: { targeted: 0, sent: 0, failed: 0, readCount: 0 }, createdAt: '2026-12-19T07:00:00.000Z', ...over,
+});
+
+test.beforeEach(async ({ context, api }) => {
+  await signInAs(context, ['admin']);
+  api.on('get', '/v1/public/settings/client', 200, clientSettings(undefined, { campaigns: true }));
+  api.on('get', '/v1/admin/review-queue', 200, { items: [], nextCursor: null, count: 0 });
+  api.on('get', '/v1/admin/products', 200, { items: [], nextCursor: null });
+  api.on('get', '/v1/admin/lists/{list}', 200, { items: [], nextCursor: null });
+  api.on('post', '/v1/admin/campaigns/audience-preview', 200, ({ body }) => ({ count: body.segment.kind === 'ordered_within_days' ? 512 : 1284 }));
+});
+
+test('the list reads the page and shows the counts of a sent campaign', async ({ page, api }) => {
+  api.on('get', '/v1/admin/campaigns', 200, { items: [campaign({ status: 'sent', sentAt: '2026-12-18T07:00:00.000Z', stats: { targeted: 1284, sent: 1270, failed: 14, readCount: 642 } })], nextCursor: null });
+  await page.goto('/admin/marketing/campaigns');
+  await expect(page.getByRole('row').filter({ hasText: 'عروض نهاية الأسبوع' })).toContainText('وصلت 1270 من 1284 · قرأها 642');
+  expect(api.callsTo('get', '/v1/admin/campaigns')[0]?.query.toString()).toBe('');
+});
+
+test('a new campaign: CreateCampaignDto with only its segment field, the live count, then send now', async ({ page, api }) => {
+  api.on('post', '/v1/admin/campaigns', 201, ({ body }) => campaign({ ...body, link: body.link ?? null, segment: { kind: body.segment.kind, days: body.segment.days ?? null, tier: null, city: null } }));
+  api.on('post', '/v1/admin/campaigns/{id}/send', 200, ({ body }) => campaign({ status: 'scheduled', scheduledAt: body.scheduledAt ?? null, stats: { targeted: 512, sent: 0, failed: 0, readCount: 0 } }));
+  api.on('get', '/v1/admin/campaigns/{id}', 200, campaign({ status: 'scheduled', scheduledAt: '2027-01-05T07:00:00.000Z', stats: { targeted: 512, sent: 0, failed: 0, readCount: 0 } }));
+  await page.goto('/admin/marketing/campaigns/new');
+  await page.getByLabel('عنوان الإشعار (عربي)').fill('عروض نهاية الأسبوع');
+  await page.getByLabel('عنوان الإشعار (إنجليزي)').fill('Weekend offers');
+  await page.getByLabel('نص الرسالة (عربي)').fill('خصم 10% هذا الأسبوع.');
+  await page.getByLabel('نص الرسالة (إنجليزي)').fill('10% off this week.');
+  await pick(page.getByLabel('الجمهور المستهدف'), 'ordered_within_days');
+  await page.getByLabel('عدد الأيام').fill('90');
+  await expect(page.getByText('512 عميل', { exact: true })).toBeVisible();
+  expect(api.callsTo('post', '/v1/admin/campaigns/audience-preview').at(-1)?.body).toEqual({ segment: { kind: 'ordered_within_days', days: 90 } });
+
+  await page.getByRole('button', { name: 'إرسال الحملة' }).click();
+  await expect(page.getByRole('status').getByText(/إلى 512 عميلًا$/).last()).toBeVisible();
+  expect(api.callsTo('post', '/v1/admin/campaigns').at(-1)?.body).toEqual({
+    titleAr: 'عروض نهاية الأسبوع', titleEn: 'Weekend offers', bodyAr: 'خصم 10% هذا الأسبوع.', bodyEn: '10% off this week.',
+    segment: { kind: 'ordered_within_days', days: 90 }, link: null,
+  });
+  expect(api.callsTo('post', `/v1/admin/campaigns/${ID}/send`).at(-1)?.body).toEqual({}); // now
+});
+
+test('a draft: PATCH with link null, VALIDATION_FAILED on its field, DELETE', async ({ page, api }) => {
+  api.on('get', '/v1/admin/campaigns/{id}', 200, campaign({ link: { kind: 'category', id: '0f0f0f0f-7777-4777-8777-000000000001' } }));
+  api.on('patch', '/v1/admin/campaigns/{id}', 400, error('VALIDATION_FAILED', [{ field: 'titleEn', constraints: ['maxLength'] }]));
+  await page.goto(`/admin/marketing/campaigns/${ID}`);
+  await pick(page.getByLabel('يفتح عند الضغط'), '');
+  await page.getByRole('button', { name: 'حفظ كمسودة' }).click();
+  await expect(page.getByText('العنوان 60 حرفًا كحد أقصى')).toBeVisible();
+  expect((api.callsTo('patch', `/v1/admin/campaigns/${ID}`).at(-1)?.body as { link: unknown }).link).toBeNull();
+
+  api.on('delete', '/v1/admin/campaigns/{id}', 204, null);
+  api.on('get', '/v1/admin/campaigns', 200, { items: [], nextCursor: null });
+  await page.getByRole('button', { name: 'حذف المسودة' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'حذف المسودة' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'الحملات' })).toBeVisible();
+  expect(api.callsTo('delete', `/v1/admin/campaigns/${ID}`)).toHaveLength(1);
+});
+
+test('a scheduled campaign is cancelled; CAMPAIGN_NOT_CANCELLABLE reloads it', async ({ page, api }) => {
+  api.on('get', '/v1/admin/campaigns/{id}', 200, campaign({ status: 'scheduled', scheduledAt: '2027-01-05T07:00:00.000Z', stats: { targeted: 512, sent: 0, failed: 0, readCount: 0 } }));
+  api.on('post', '/v1/admin/campaigns/{id}/cancel', 409, error('CAMPAIGN_NOT_CANCELLABLE'));
+  await page.goto(`/admin/marketing/campaigns/${ID}`);
+  await page.getByRole('button', { name: 'إلغاء الجدولة' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'إلغاء الجدولة' }).click();
+  await expect(page.getByRole('status').getByText('تغيّرت حالة الحملة، حدّثنا الصفحة').last()).toBeVisible();
+  await expect.poll(() => api.callsTo('get', `/v1/admin/campaigns/${ID}`).length).toBeGreaterThanOrEqual(2);
+
+  api.on('post', '/v1/admin/campaigns/{id}/cancel', 200, campaign({ status: 'cancelled', scheduledAt: '2027-01-05T07:00:00.000Z' }));
+  await page.getByRole('button', { name: 'إلغاء الجدولة' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'إلغاء الجدولة' }).click();
+  await expect(page.getByRole('main')).toContainText('ملغاة');
+});

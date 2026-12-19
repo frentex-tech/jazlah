@@ -10,6 +10,7 @@ import { addDays, riyadhToday } from '@/lib/date';
 import type { OrderChangeHint, OrdersBackend, OrdersPanel } from './backend';
 import { canReschedule, canTransition, nextStatuses } from './state-machine';
 import type { DayOption, Name, Order, OrderItem, OrderStatus, OrderSummary, PaymentMethod } from './types';
+import { STATUSES } from './types';
 
 /** An order as stored: `allowedTransitions` is worked out for each caller when answered. */
 type Stored = Omit<Order, 'allowedTransitions' | 'canCancel' | 'canComplain' | 'courier'> & { courier?: Order['courier'] };
@@ -156,6 +157,11 @@ export const mockOrders: OrdersBackend = {
       id: `5a1e0000-0000-4000-8000-${o.number.replace(/\D/g, '').padStart(12, '0').slice(-12)}`, orderId: o.id, vendorId: o.vendor.id, provider: 'manual', externalId: null,
       status: 'assigned', active: true, courierName, courierPhone, trackingUrl: null, codAmountHalalas: o.paymentMethod === 'cod' ? o.totalHalalas : 0, attempts: 1, createdAt: at, history: [],
     });
+  },
+  async board(token, _lang, { date, vendorId }) {
+    if (limited(token)) return denied;
+    const day = [...state.orders.values()].filter((o) => o.fulfilmentDate === date && (!vendorId || o.vendor.id === vendorId)).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    return ok({ date, columns: STATUSES.map((status) => ({ status, orders: day.filter((o) => o.status === status).map(summary) })) });
   },
   async exportCsv(token, _lang, { from, to, status, vendorId }) {
     if (limited(token)) return denied;

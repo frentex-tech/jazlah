@@ -5,6 +5,16 @@ import type { Schemas } from '../../api/client.ts';
 export type LoyaltySettings = Schemas['LoyaltySettingsResponseDto'];
 export type LoyaltySummary = Schemas['LoyaltySummaryResponseDto'];
 export type RuleKey = keyof Required<Schemas['UpdateLoyaltySettingsDto']>;
+export type LoyaltyTiers = Schemas['LoyaltyTiersResponseDto'];
+/** UpdateLoyaltyTiersDto's bounds (points earned in the last 365 days); platinum must also be above gold. */
+export const TIER_BOUNDS = { goldTierPoints: [1, 10_000_000], platinumTierPoints: [1, 10_000_000] } as const satisfies Record<keyof LoyaltyTiers, readonly [number, number]>;
+
+/** The tiers to send, or each bad field (`aboveGold`: platinum not above gold). */
+export function readTiers(draft: Record<keyof LoyaltyTiers, string>): { value: LoyaltyTiers; errors?: undefined } | { value?: undefined; errors: Partial<Record<keyof LoyaltyTiers, 'required' | 'range' | 'aboveGold'>> } {
+  const r = readRules(draft, TIER_BOUNDS);
+  if (r.errors) return { errors: r.errors };
+  return r.value.platinumTierPoints > r.value.goldTierPoints ? { value: r.value } : { errors: { platinumTierPoints: 'aboveGold' } };
+}
 
 /** UpdateLoyaltySettingsDto's bounds, in the order of the «قواعد الكسب» card (352:34455). */
 export const RULES = {

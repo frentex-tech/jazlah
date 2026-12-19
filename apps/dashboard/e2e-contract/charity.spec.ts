@@ -63,3 +63,13 @@ test('a batch reads the public batch and its contributions', async ({ page, api 
   expect(api.callsTo('get', `/v1/admin/charity/sacrifices/${ID}/contributions`)[0]?.query.toString()).toBe('limit=50');
 
 });
+
+test('an executed batch shows its slaughter day, distribution area and families served', async ({ page, api }) => {
+  api.on('get', '/v1/public/charity/sacrifices/{id}', 200, batch({ status: 'executed', remainingShares: 0, executedAt: '2026-12-17T07:00:00.000Z', slaughteredAt: '2026-12-16', distributionArea: { ar: 'حي النسيم', en: 'Al Naseem' }, familiesServed: 12, proof: [{ kind: 'photo', url: 'http://localhost:9002/proof.jpg' }] }));
+  api.on('get', '/v1/admin/charity/sacrifices/{id}/contributions', 200, { items: [], nextCursor: null });
+  await page.goto(`/admin/charity/${ID}`);
+  const card = page.getByRole('complementary');
+  await expect(card).toContainText('الذبح: 16 ديسمبر 2026');
+  await expect(card).toContainText('التوزيع: حي النسيم');
+  await expect(card).toContainText('الأسر المستفيدة: 12');
+});

@@ -162,6 +162,29 @@ describe('TransitionOrderUseCase', () => {
     ]);
   });
 
+  it('lets the system confirm a new order paid in full from the wallet, but not an admin', async () => {
+    const kit = build();
+    await placeTestOrder(kit.orders, {
+      number: 'JZ-261128-0001',
+      status: 'new',
+      paymentMethod: 'wallet',
+      at: new Date('2026-11-28T11:00:00.000Z'),
+    });
+
+    await expect(
+      kit.useCase.execute(ORDER_ID, 'confirmed', {
+        type: 'admin',
+        id: 'admin-1',
+      }),
+    ).rejects.toMatchObject({ code: ErrorCode.ORDER_TRANSITION_NOT_ALLOWED });
+    const order = await kit.useCase.execute(ORDER_ID, 'confirmed', {
+      type: 'system',
+      id: null,
+    });
+
+    expect(order.status).toBe('confirmed');
+  });
+
   it('rejection saves the note as cancelReason and returns capacity', async () => {
     const kit = build();
     await kit.place();

@@ -1,29 +1,39 @@
 'use client';
-import { Link } from '@jazlah/ui';
-
+import { Badge, Link, PriceTag } from '@jazlah/ui';
 import { url, type Locale } from '@/site';
 import { products } from '@/content/products';
-import { sar } from "@jazlah/ui/format";
 import { text, type Card } from '@/catalog';
 import { ProductImage } from './ProductImage';
 
-// One product in a grid: the photo under the site's arch, the name, the lowest price. The whole card is the link.
-export function ProductCard({ lang, product, heading: Heading = "h3" }: { heading?: "h2"|"h3"; lang: Locale; product: Card }) {
+// One product in a grid: the photo under the site's arch, the name, vendor, and lowest price.
+export function ProductCard({ lang, product, heading: Heading = 'h3' }: { heading?: 'h2' | 'h3'; lang: Locale; product: Card }) {
   const t = products[lang];
   const name = text(product.name, lang);
+  const vendor = text(product.vendor?.name, lang);
+  const price = product.minPriceHalalas !== null && product.minPriceHalalas > 0 ? product.minPriceHalalas : null;
+
   return (
     <Link href={`${url(lang, 'products/item/')}?id=${product.id}`} className="group block">
       <div className="arch-sm relative aspect-portrait bg-sand">
-        <ProductImage src={product.coverUrl} alt={name} className={`motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-zoom ${product.isAvailable ? '' : 'opacity-50 grayscale'}`} />
+        <ProductImage
+          src={product.coverUrl}
+          alt={name}
+          className={`motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-zoom ${product.isAvailable ? '' : 'opacity-50 grayscale'}`}
+        />
         {!product.isAvailable && (
-          <span className="absolute bottom-s12 start-s12 rounded-pill bg-paper px-s12 py-s4 text-web-xs font-medium text-ink">{t.unavailable}</span>
+          <div className="absolute bottom-s12 start-s12">
+            <Badge>{t.unavailable}</Badge>
+          </div>
         )}
       </div>
       <Heading className="mt-s16 line-clamp-2 font-medium leading-snug text-ink group-hover:text-ember">{name}</Heading>
-      {product.minPriceHalalas !== null && (
+      {vendor && <p className="mt-s4 line-clamp-1 text-web-xs text-ink-2">{vendor}</p>}
+      {price !== null && (
         <p className="mt-s6 flex flex-wrap items-baseline gap-x-s8 text-web-sm text-ink-2">
-          {t.from}
-          <span className="display text-web-xl text-brand">{sar(product.minPriceHalalas, lang)}</span>
+          <span>{t.from}</span>
+          <span className="display text-web-xl text-brand">
+            <PriceTag halalas={price} lang={lang} />
+          </span>
         </p>
       )}
     </Link>

@@ -107,6 +107,7 @@ model Vendor {
   dayCapacities DayCapacity[]
   capacity      VendorCapacity?
   orders        Order[]
+  complaints    Complaint[]
   stories       Story[]
 
   @@unique([applicationId], map: "vendors_application_id_key")

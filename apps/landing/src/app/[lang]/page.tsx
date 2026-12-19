@@ -1,6 +1,6 @@
 import { formatNumber } from '@jazlah/ui/format';
 import { Link } from '@jazlah/ui';
-import { Mark, LightMark } from '@/shared/icons';
+import { Mark, LightMark } from '@jazlah/icons';
 import { CONTACT_EMAIL, VENDOR_APPLY_URL } from '@/site';
 import { home } from '@/content/home';
 import { langOf, jsonLd, pageMetadata, type LangParams } from '@/seo';

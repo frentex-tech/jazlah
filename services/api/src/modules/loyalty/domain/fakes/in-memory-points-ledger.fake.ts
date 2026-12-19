@@ -69,6 +69,33 @@ export class InMemoryPointsLedger implements PointsLedgerRepository {
     );
   }
 
+  earnedSince(userId: string, since: Date): Promise<number> {
+    return Promise.resolve(
+      this.rows
+        .filter(
+          (row) =>
+            row.userId === userId &&
+            row.createdAt >= since &&
+            (row.type === 'earn' ||
+              row.type === 'bonus' ||
+              (row.type === 'reversal' && row.points < 0)),
+        )
+        .reduce((total, row) => total + row.points, 0),
+    );
+  }
+
+  async earnedSinceEach(
+    userIds: readonly string[],
+    since: Date,
+  ): Promise<ReadonlyMap<string, number>> {
+    const earned = new Map<string, number>();
+    for (const userId of userIds) {
+      if (this.rows.some((row) => row.userId === userId))
+        earned.set(userId, await this.earnedSince(userId, since));
+    }
+    return earned;
+  }
+
   totalsAt(userId: string, at: Date): Promise<PointsLedgerTotals> {
     const mine = this.rows.filter((row) => row.userId === userId);
     const sum = (rows: readonly Stored[]) =>

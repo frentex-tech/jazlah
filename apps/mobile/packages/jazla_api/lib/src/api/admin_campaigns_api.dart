@@ -15,6 +15,8 @@ import 'package:jazla_api/src/model/campaign_response_dto.dart';
 import 'package:jazla_api/src/model/create_campaign_dto.dart';
 import 'package:jazla_api/src/model/error_response_dto.dart';
 import 'package:jazla_api/src/model/preview_campaign_audience_dto.dart';
+import 'package:jazla_api/src/model/send_campaign_dto.dart';
+import 'package:jazla_api/src/model/update_campaign_dto.dart';
 
 class AdminCampaignsApi {
 
@@ -23,7 +25,7 @@ class AdminCampaignsApi {
   const AdminCampaignsApi(this._dio);
 
   /// Cancel a scheduled campaign
-  /// Admin dashboard. CAMPAIGN_NOT_CANCELLABLE once sending has started. Audited. FEATURE_DISABLED while &#x60;features.campaigns&#x60; is off. Until NOT-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard. CAMPAIGN_NOT_CANCELLABLE unless scheduled (once sending has started, or a draft: delete it). Audited.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -99,8 +101,8 @@ _responseData = rawData == null ? null : deserialize<CampaignResponseDto, Campai
     );
   }
 
-  /// Send or schedule a campaign
-  /// Admin dashboard: sends now or at &#x60;scheduledAt&#x60; through push, only to customers who accept marketing, never to App Review accounts. Audited. FEATURE_DISABLED while &#x60;features.campaigns&#x60; is off. Until NOT-API-1 lands: NOT_IMPLEMENTED.
+  /// Write a campaign draft
+  /// Admin dashboard: a draft, sent only by &#x60;POST /admin/campaigns/{id}/send&#x60;. Audited.
   ///
   /// Parameters:
   /// * [createCampaignDto] 
@@ -194,8 +196,61 @@ _responseData = rawData == null ? null : deserialize<CampaignResponseDto, Campai
     );
   }
 
+  /// Delete a draft
+  /// Admin dashboard. CAMPAIGN_NOT_EDITABLE once sent or scheduled (cancel it instead). Audited.
+  ///
+  /// Parameters:
+  /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future]
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<void>> adminDeleteCampaign({ 
+    required String id,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/admin/campaigns/{id}'.replaceAll('{' r'id' '}', id.toString());
+    final _options = Options(
+      method: r'DELETE',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearer',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    return _response;
+  }
+
   /// A campaign
-  /// Admin dashboard, campaign detail. FEATURE_DISABLED while &#x60;features.campaigns&#x60; is off. Until NOT-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, campaign detail with its reach.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -272,7 +327,7 @@ _responseData = rawData == null ? null : deserialize<CampaignResponseDto, Campai
   }
 
   /// Campaigns
-  /// Admin dashboard, campaigns page: newest first. FEATURE_DISABLED while &#x60;features.campaigns&#x60; is off. Until NOT-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, campaigns page: newest first, each with its reach.
   ///
   /// Parameters:
   /// * [cursor] - The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.
@@ -357,7 +412,7 @@ _responseData = rawData == null ? null : deserialize<CampaignPageResponseDto, Ca
   }
 
   /// Count a segment
-  /// Admin dashboard, campaign form: how many customers the segment reaches now. FEATURE_DISABLED while &#x60;features.campaigns&#x60; is off. Until NOT-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, campaign form: how many customers the segment reaches now (before the one-a-day cap).
   ///
   /// Parameters:
   /// * [previewCampaignAudienceDto] 
@@ -440,6 +495,200 @@ _responseData = rawData == null ? null : deserialize<CampaignAudienceResponseDto
     }
 
     return Response<CampaignAudienceResponseDto>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Send or schedule a draft
+  /// Admin dashboard: now or at &#x60;scheduledAt&#x60;, moved out of the quiet hours (23:00–09:00 Riyadh) to 09:00. The audience is taken when sending starts. VALIDATION_FAILED on &#x60;scheduledAt&#x60; (&#x60;inFuture&#x60;); CAMPAIGN_NOT_EDITABLE unless a draft. Audited.
+  ///
+  /// Parameters:
+  /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
+  /// * [sendCampaignDto] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [CampaignResponseDto] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<CampaignResponseDto>> adminSendCampaign({ 
+    required String id,
+    required SendCampaignDto sendCampaignDto,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/admin/campaigns/{id}/send'.replaceAll('{' r'id' '}', id.toString());
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearer',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+_bodyData=jsonEncode(sendCampaignDto);
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    CampaignResponseDto? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<CampaignResponseDto, CampaignResponseDto>(rawData, 'CampaignResponseDto', growable: true);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<CampaignResponseDto>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Change a draft
+  /// Admin dashboard: only the fields sent change. CAMPAIGN_NOT_EDITABLE once sent or scheduled. Audited.
+  ///
+  /// Parameters:
+  /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
+  /// * [updateCampaignDto] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [CampaignResponseDto] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<CampaignResponseDto>> adminUpdateCampaign({ 
+    required String id,
+    required UpdateCampaignDto updateCampaignDto,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/admin/campaigns/{id}'.replaceAll('{' r'id' '}', id.toString());
+    final _options = Options(
+      method: r'PATCH',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearer',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+_bodyData=jsonEncode(updateCampaignDto);
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    CampaignResponseDto? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<CampaignResponseDto, CampaignResponseDto>(rawData, 'CampaignResponseDto', growable: true);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<CampaignResponseDto>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

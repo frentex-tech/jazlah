@@ -1,5 +1,5 @@
 'use client';
-import { LightMark } from '@/shared/icons';
+import { LightMark } from '@jazlah/icons';
 
 import { useState } from 'react';
 

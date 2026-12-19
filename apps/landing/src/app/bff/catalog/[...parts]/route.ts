@@ -26,12 +26,24 @@ export async function GET(request: NextRequest, context: { params: Promise<{ par
     let result;
     if (parts.length === 1 && resource === 'categories') {
       result = await api.GET('/v1/public/categories');
+    } else if (parts.length === 1 && resource === 'vendors') {
+      const query = request.nextUrl.searchParams;
+      result = await api.GET('/v1/public/vendors', {
+        params: { query: {
+          q: query.get('q') ?? undefined,
+          cursor: query.get('cursor') ?? undefined,
+          limit: query.has('limit') ? Number(query.get('limit')) : undefined,
+        } },
+      });
+    } else if (parts.length === 1 && resource === 'settings') {
+      result = await api.GET('/v1/public/settings/client');
     } else if (parts.length === 1 && resource === 'products') {
       const query = request.nextUrl.searchParams;
       result = await api.GET('/v1/public/products', {
         params: { query: {
           q: query.get('q') ?? undefined,
           categoryId: query.get('categoryId') ?? undefined,
+          vendorId: query.get('vendorId') ?? undefined,
           cursor: query.get('cursor') ?? undefined,
           limit: query.has('limit') ? Number(query.get('limit')) : undefined,
         } },

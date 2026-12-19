@@ -8,6 +8,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { RequirePermission } from '@common/decorators/require-permission.decorator';
 import {
   ApiBearerAuth,
   ApiOkResponse,
@@ -37,6 +38,7 @@ import { toStoryResponse } from '../to-story-response';
 @ApiTags(API_TAGS.adminStories.name)
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @Controller('admin/stories')
+@RequirePermission('stories')
 export class AdminStoriesController {
   constructor(
     private readonly listAdminStoriesUseCase: ListAdminStoriesUseCase,

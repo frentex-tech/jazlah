@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/checkout/domain/order.dart';
@@ -116,6 +117,59 @@ void main() {
     expect(find.textContaining('تعذّر إضافة الصورة'), findsOneWidget);
   });
 
+  testWidgets('COMPLAINT_WINDOW_CLOSED meanwhile: the order re-reads and says it is not allowed', (t) async {
+    final orders = await pumpOrderScreen(
+      t,
+      const NewComplaintScreen(orderId: 'o-1'),
+      status: OrderStatus.delivered,
+      flags: _on,
+      overrides: [complaintsRepositoryProvider.overrideWithValue(_Closed())],
+    );
+    await t.tap(find.text('جودة المنتج'));
+    await t.enterText(find.byType(EditableText), 'اللحم غير طازج');
+    await t.pump();
+    // The server closed the window: the order no longer takes a complaint.
+    orders.orders[0] = orders.orders[0].copyWith(status: OrderStatus.cancelled);
+    await t.tap(find.text('إرسال الشكوى'));
+    await t.pumpAndSettle();
+    expect(find.text('لا يمكن تقديم شكوى على هذا الطلب'), findsOneWidget);
+    expect(find.text('إرسال الشكوى'), findsNothing);
+  });
+
+  testWidgets('a retry keeps the key; an edit after a failure gets a new one', (t) async {
+    final repo = _Failing();
+    await pumpOrderScreen(
+      t,
+      const NewComplaintScreen(orderId: 'o-1'),
+      status: OrderStatus.delivered,
+      flags: _on,
+      overrides: [complaintsRepositoryProvider.overrideWithValue(repo)],
+    );
+    Future<void> send() async {
+      await t.ensureVisible(find.text('إرسال الشكوى'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('إرسال الشكوى'));
+      await t.pump();
+      // The failure toast covers the button until it is gone.
+      for (var i = 0; i < 20 && find.textContaining('تعذّر إرسال').evaluate().isNotEmpty; i++) {
+        await t.pump(const Duration(milliseconds: 500));
+      }
+      await t.pumpAndSettle();
+    }
+
+    await t.tap(find.text('جودة المنتج'));
+    await t.enterText(find.byType(EditableText), 'اللحم غير طازح');
+    await t.pump();
+    await send();
+    await send();
+    await t.enterText(find.byType(EditableText), 'اللحم غير طازج');
+    await t.pump();
+    await send();
+    expect(repo.keys, hasLength(3));
+    expect(repo.keys[1], repo.keys[0], reason: 'the same form');
+    expect(repo.keys[2], isNot(repo.keys[1]), reason: 'the typo fixed');
+  });
+
   testWidgets('an order that cannot take a complaint shows the not-allowed state', (t) async {
     await pumpOrderScreen(
       t,
@@ -177,4 +231,35 @@ void main() {
     await expectLater(send('  ', 0), throwsA(anything));
     expect((await send('x', maxComplaintPhotos)).photos, hasLength(maxComplaintPhotos));
   });
+}
+
+class _Closed extends MockComplaintsRepository {
+  _Closed() : super(delay: Duration.zero);
+
+  @override
+  Future<Complaint> create({
+    required String orderId,
+    required ComplaintType type,
+    required String description,
+    required List<String> photos,
+    String? idempotencyKey,
+  }) async => throw const ApiError(code: 'COMPLAINT_WINDOW_CLOSED');
+}
+
+class _Failing extends MockComplaintsRepository {
+  _Failing() : super(delay: Duration.zero);
+
+  final keys = <String?>[];
+
+  @override
+  Future<Complaint> create({
+    required String orderId,
+    required ComplaintType type,
+    required String description,
+    required List<String> photos,
+    String? idempotencyKey,
+  }) async {
+    keys.add(idempotencyKey);
+    throw const ApiError(code: 'NETWORK');
+  }
 }

@@ -3,6 +3,7 @@ import { AuditLogWriter } from '@infra/audit/audit-log-writer';
 import { TransactionRunner } from '@infra/database/transaction-runner';
 import { LOYALTY_AUDIT_ACTIONS } from '../domain/loyalty-audit-actions.constants';
 import type { LoyaltySettings } from '../domain/loyalty-settings.type';
+import type { LoyaltySettingsChanges } from './loyalty-settings-changes.type';
 import {
   LOYALTY_SETTINGS,
   type LoyaltySettingsRepository,
@@ -11,7 +12,7 @@ import {
 /**
  * An admin replaces the loyalty rules; audited with the old and new values. Applies from
  * now on. A rule left out (`charityContributionPoints`, which older dashboards do not
- * send) keeps its stored value.
+ * send) keeps its stored value, as do the tier thresholds (their own route).
  */
 @Injectable()
 export class UpdateLoyaltySettingsUseCase {
@@ -26,8 +27,7 @@ export class UpdateLoyaltySettingsUseCase {
 
   execute(
     actorId: string,
-    changes: Omit<LoyaltySettings, 'charityContributionPoints'> &
-      Partial<Pick<LoyaltySettings, 'charityContributionPoints'>>,
+    changes: LoyaltySettingsChanges,
   ): Promise<LoyaltySettings> {
     return this.transactions.run(async () => {
       const before = await this.settings.get();
@@ -35,6 +35,8 @@ export class UpdateLoyaltySettingsUseCase {
         ...changes,
         charityContributionPoints:
           changes.charityContributionPoints ?? before.charityContributionPoints,
+        goldTierPoints: before.goldTierPoints,
+        platinumTierPoints: before.platinumTierPoints,
       };
       const id = await this.settings.save(next);
       await this.audit.write({

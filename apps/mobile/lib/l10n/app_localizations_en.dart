@@ -2884,4 +2884,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String reviewPointsBalance(int count) {
     return 'You have $count points';
   }
+
+  @override
+  String charityDistributedIn(String area) {
+    return 'Distributed in $area';
+  }
+
+  @override
+  String charityFamiliesServed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count families received it',
+      one: 'One family received it',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get charityMonthTitle => 'Your impact this month';
+
+  @override
+  String get charityMonthSacrifices => 'Sacrifices';
+
+  @override
+  String get charityMonthFamilies => 'Families';
+
+  @override
+  String get charityMonthShares => 'Shares';
 }

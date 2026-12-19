@@ -1,0 +1,8 @@
+{
+  "name": "@jazlah/icons",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts"
+  }
+}

@@ -65,7 +65,7 @@ export const mockCharity: CharityBackend = {
     state().contributions.set(s.id, []);
     return { ok: true, data: s };
   },
-  async execute(token, _l, id, proofMediaIds): Promise<ApiResult<Sacrifice>> {
+  async execute(token, _l, id, { proofMediaIds, slaughteredAt = null, distributionArea = null, familiesServed = null }): Promise<ApiResult<Sacrifice>> {
     if (limited(token)) return denied;
     const s = find(id);
     if (!s) return notFound;
@@ -76,7 +76,7 @@ export const mockCharity: CharityBackend = {
       if (!m?.url || m.purpose !== 'charity.proof') return { ok: false, code: 'VALIDATION_FAILED', status: 400, details: [{ field: 'proofMediaIds', constraints: ['mediaNotReady'] }] };
       proof.push({ kind: m.contentType.startsWith('video/') ? 'video' : 'photo', url: m.url });
     }
-    Object.assign(s, { status: 'executed', executedAt: new Date().toISOString(), proof });
+    Object.assign(s, { status: 'executed', executedAt: new Date().toISOString(), proof, slaughteredAt, distributionArea, familiesServed });
     return { ok: true, data: s };
   },
   async contributions(token, _l, id, cursor) {

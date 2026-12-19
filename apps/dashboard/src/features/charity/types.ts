@@ -14,6 +14,7 @@ export type Contribution = Schemas['AdminCharityContributionResponseDto'];
 export type ContributionPage = Schemas['AdminCharityContributionPageResponseDto'];
 export type Report = Schemas['CharityReportResponseDto'];
 export type CharitySettings = Schemas['CharitySettingsResponseDto'];
+export type ExecuteBody = Schemas['ExecuteCharitySacrificeDto'];
 
 /** UpdateCharitySettingsDto's number bounds. */
 export const SETTINGS = { nextTotalShares: [1, 100], nextPriceHalalasPerShare: [100, 10_000_000], maxSharesPerContribution: [1, 50] } as const;
@@ -43,4 +44,34 @@ export function newBatchErrors(b: { shares: number | null; price: number | null 
   if (b.price === null) e.price = 'required';
   else if (b.price < PRICE.min || b.price > PRICE.max) e.price = 'range';
   return e;
+}
+
+/** The optional execution details (ExecuteCharitySacrificeDto): area 2–100 characters each, both or neither. */
+export const AREA = { min: 2, max: 100 } as const;
+export const FAMILIES = { min: 1, max: 100_000 } as const;
+export type ExecuteDraft = { slaughteredAt: string; areaAr: string; areaEn: string; familiesServed: string };
+type ExecuteError = 'notInFuture' | 'bothOrNone' | 'length' | 'range';
+
+/** The details to send with the proof (empty fields left out), or each bad field. `today` is the Riyadh day. */
+export function executeDetails(d: ExecuteDraft, today: string): { value: Omit<ExecuteBody, 'proofMediaIds'>; errors?: undefined } | { value?: undefined; errors: Partial<Record<keyof ExecuteDraft, ExecuteError>> } {
+  const errors: Partial<Record<keyof ExecuteDraft, ExecuteError>> = {};
+  const value: Omit<ExecuteBody, 'proofMediaIds'> = {};
+  if (d.slaughteredAt) {
+    if (d.slaughteredAt > today) errors.slaughteredAt = 'notInFuture';
+    else value.slaughteredAt = d.slaughteredAt;
+  }
+  const ar = d.areaAr.trim();
+  const en = d.areaEn.trim();
+  if (ar || en) {
+    if (!ar || !en) errors[ar ? 'areaEn' : 'areaAr'] = 'bothOrNone';
+    else if ([ar, en].some((x) => x.length < AREA.min || x.length > AREA.max)) errors[ar.length < AREA.min || ar.length > AREA.max ? 'areaAr' : 'areaEn'] = 'length';
+    else value.distributionArea = { ar, en };
+  }
+  const families = d.familiesServed.trim().replace(/[٠-٩]/g, (c) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(c)));
+  if (families) {
+    const n = /^\d+$/.test(families) ? Number(families) : NaN;
+    if (!(n >= FAMILIES.min && n <= FAMILIES.max)) errors.familiesServed = 'range';
+    else value.familiesServed = n;
+  }
+  return Object.keys(errors).length ? { errors } : { value };
 }

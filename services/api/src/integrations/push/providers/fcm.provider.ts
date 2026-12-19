@@ -104,7 +104,14 @@ export class FcmPushProvider implements NotificationProvider {
     const payload: Omit<MulticastMessage, 'tokens'> = {
       notification: { title: message.title, body: message.body },
       ...(message.data && {
-        data: { route: message.data.route, id: message.data.id },
+        data: {
+          route: message.data.route,
+          id: message.data.id,
+          ...(message.data.link && {
+            linkKind: message.data.link.kind,
+            linkId: message.data.link.id,
+          }),
+        },
       }),
       android: {
         priority: 'high',

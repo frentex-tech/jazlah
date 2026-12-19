@@ -2,6 +2,7 @@ import type { CustomerOrderTotals } from '../customer-order-totals.type';
 import type { OrderDayStatusCount } from '../order-day-status-count.type';
 import type { OrderDeliveryDayCount } from '../order-delivery-day-count.type';
 import type { OrderOverviewScope } from '../order-overview-scope.type';
+import type { OrderReference } from '../order-reference.type';
 import type { OrderSalesTotals } from '../order-sales-totals.type';
 import type { ProductSales } from '../product-sales.type';
 import type { VendorSales } from '../vendor-sales.type';
@@ -45,4 +46,7 @@ export interface OrderStatsRepository {
 
   /** The totals of each of these customers who placed an order; the others are left out. */
   totalsByCustomer(userIds: readonly string[]): Promise<CustomerOrderTotals[]>;
+
+  /** The number and total of each of these orders that exists. */
+  referencesOf(orderIds: readonly string[]): Promise<OrderReference[]>;
 }

@@ -1,0 +1,325 @@
+import { randomUUID } from 'node:crypto';
+import type { INestApplication } from '@nestjs/common';
+import request from 'supertest';
+import type { App } from 'supertest/types';
+import type { OrderStatus } from '@infra/database/generated/prisma/client';
+import { PrismaService } from '@infra/database/prisma.service';
+import { SMS_PORTS } from '@integrations/sms';
+import { FakeSmsProvider } from '@integrations/sms/testing';
+import { STORAGE_PORT } from '@integrations/storage';
+import { FakeStorageProvider } from '@integrations/storage/testing';
+import { createHttpApp } from './support/create-http-app';
+import { VendorJourney, type TestUser } from './support/vendor-journey';
+
+type ComplaintBody = {
+  id: string;
+  number: string;
+  orderNumber: string;
+  status: string;
+  photoUrls: string[];
+  adminReply: string | null;
+};
+type AdminComplaintBody = {
+  id: string;
+  status: string;
+  assignee: { id: string } | null;
+  resolvedBy: { id: string } | null;
+  order: { id: string; vendorId: string; totalHalalas: number };
+};
+
+const HOUR_MS = 3_600_000;
+
+/**
+ * Complaints end to end (CAN-API-1): the `complaints` flag, a complaint with a private
+ * photo inside the window and COMPLAINT_WINDOW_CLOSED outside it, the Idempotency-Key,
+ * the customer's own list only, and the admin queue: assigning, rejecting a refund
+ * until refunds land, resolving (final, audited, and the customer's notification in the
+ * outbox). The flag is on the shared settings row, so the suite runs in the serial phase
+ * and puts it back.
+ */
+describe('Complaints (e2e)', () => {
+  let app: INestApplication<App>;
+  let prisma: PrismaService;
+  let journey: VendorJourney;
+  let admin: TestUser;
+  let customer: TestUser;
+  let other: TestUser;
+  let vendorId: string;
+  let savedFeatures: unknown = {};
+  let windowHours = 48;
+  const tag = randomUUID().slice(0, 8);
+  let counter = 0;
+
+  beforeAll(async () => {
+    const sms = new FakeSmsProvider();
+    const storage = new FakeStorageProvider();
+    app = await createHttpApp({
+      overrides: [
+        { provide: SMS_PORTS, useValue: [sms] },
+        { provide: STORAGE_PORT, useValue: storage },
+      ],
+    });
+    prisma = app.get(PrismaService);
+    journey = new VendorJourney(app, sms, storage);
+    const settings = await prisma.operationsSettings.findFirst({
+      where: { singleton: true },
+      select: { features: true, complaintWindowHours: true },
+    });
+    savedFeatures = settings?.features ?? {};
+    windowHours = settings?.complaintWindowHours ?? windowHours;
+    await setFlag(true);
+    const vendor = await journey.approvedVendor('complaints');
+    admin = vendor.admin;
+    vendorId = vendor.vendorId;
+    customer = await journey.customer('complaints');
+    other = await journey.customer('complaints-other');
+  });
+
+  afterAll(async () => {
+    if (app === undefined) return;
+    await prisma.complaint.deleteMany({ where: { vendorId } });
+    await prisma.outboxEvent.deleteMany({
+      where: {
+        sourceKey: { startsWith: 'complaint:' },
+        payload: { path: ['userId'], equals: customer?.userId },
+      },
+    });
+    await prisma.auditLog.deleteMany({
+      where: { action: { startsWith: 'complaints.' }, actorId: admin?.userId },
+    });
+    await prisma.order.deleteMany({ where: { vendorId } });
+    await prisma.$executeRaw`
+      UPDATE "operations_settings"
+      SET "features" = ${JSON.stringify(savedFeatures)}::jsonb
+      WHERE "singleton"`;
+    await journey.cleanUp();
+    await app.close();
+  });
+
+  const http = () => request(app.getHttpServer());
+  const setFlag = (on: boolean) => prisma.$executeRaw`
+    UPDATE "operations_settings"
+    SET "features" = jsonb_set("features", '{complaints}', ${on ? 'true' : 'false'}::jsonb)
+    WHERE "singleton"`;
+  const as = (user: TestUser) => `Bearer ${user.accessToken}`;
+
+  /** Saves an order of the customer whose last history entry is `status`, `hoursAgo` ago. */
+  async function order(status: OrderStatus, hoursAgo: number): Promise<string> {
+    counter += 1;
+    const at = new Date(Date.now() - hoursAgo * HOUR_MS);
+    const saved = await prisma.order.create({
+      data: {
+        number: `JZ-E2E-${tag}-${counter}`,
+        userId: customer.userId,
+        vendorId,
+        status,
+        orderType: 'ready_meat',
+        fulfilmentMethod: 'pickup',
+        fulfilmentDate: new Date('2026-12-05T00:00:00Z'),
+        paymentMethod: 'mada',
+        subtotalHalalas: 100_000n,
+        vatHalalas: 0n,
+        totalHalalas: 100_000n,
+        deliveryFeeHalalas: 0,
+        commissionBasisPoints: 1250,
+        customerName: 'Customer',
+        customerPhone: customer.phone,
+        vendorSnapshot: {
+          name: { ar: 'متجر', en: 'Store' },
+          phone: null,
+          location: null,
+          city: null,
+        },
+        pickupSnapshot: {
+          name: { ar: 'متجر', en: 'Store' },
+          address: null,
+          location: null,
+          phone: null,
+          hours: null,
+        },
+        history: {
+          create: [
+            {
+              toStatus: 'new',
+              actorType: 'customer',
+              createdAt: new Date(at.getTime() - HOUR_MS),
+            },
+            {
+              fromStatus: 'new',
+              toStatus: status,
+              actorType: 'vendor',
+              createdAt: at,
+            },
+          ],
+        },
+      },
+    });
+    return saved.id;
+  }
+
+  function complain(
+    orderId: string,
+    mediaIds: string[] = [],
+    key: string = randomUUID(),
+    user: TestUser = customer,
+  ) {
+    return http()
+      .post(`/v1/customer/orders/${orderId}/complaints`)
+      .set('Authorization', as(user))
+      .set('Idempotency-Key', key)
+      .send({
+        type: 'product_quality',
+        description: 'اللحم وصل بارد وريحته مو زينة',
+        mediaIds,
+      });
+  }
+
+  it('answers FEATURE_DISABLED while the flag is off', async () => {
+    await setFlag(false);
+    try {
+      const response = await http()
+        .get('/v1/customer/complaints')
+        .set('Authorization', as(customer))
+        .expect(404);
+      expect(response.body).toMatchObject({ code: 'FEATURE_DISABLED' });
+    } finally {
+      await setFlag(true);
+    }
+  });
+
+  it('takes a complaint with a private photo within the window, once per key', async () => {
+    const orderId = await order('delivered', 1);
+    const photo = await journey.uploadedFile(
+      customer,
+      'customer',
+      'complaint.photo',
+      'png',
+    );
+    const key = randomUUID();
+
+    const first = await complain(orderId, [photo], key).expect(201);
+    const body = first.body as ComplaintBody;
+    expect(body).toMatchObject({ status: 'open', adminReply: null });
+    expect(body.number).toMatch(/^C-\d+$/);
+    expect(body.photoUrls).toHaveLength(1);
+
+    const again = await complain(orderId, [photo], key).expect(201);
+    expect((again.body as ComplaintBody).id).toBe(body.id);
+    const reused = await http()
+      .post(`/v1/customer/orders/${orderId}/complaints`)
+      .set('Authorization', as(customer))
+      .set('Idempotency-Key', key)
+      .send({
+        type: 'other',
+        description: 'شي ثاني تمامًا عن الطلب',
+        mediaIds: [],
+      })
+      .expect(422);
+    expect(reused.body).toMatchObject({ code: 'IDEMPOTENCY_KEY_REUSED' });
+
+    await http()
+      .get(`/v1/customer/complaints/${body.id}`)
+      .set('Authorization', as(other))
+      .expect(404);
+  });
+
+  it('is COMPLAINT_WINDOW_CLOSED after the window and before delivery', async () => {
+    const late = await order('delivered', windowHours + 1);
+    const early = await order('preparing', 1);
+
+    for (const orderId of [late, early]) {
+      const response = await complain(orderId).expect(409);
+      expect(response.body).toMatchObject({ code: 'COMPLAINT_WINDOW_CLOSED' });
+    }
+  });
+
+  it('refuses another customer’s photo and order', async () => {
+    const orderId = await order('collected', 1);
+    const foreign = await journey.uploadedFile(
+      other,
+      'customer',
+      'complaint.photo',
+      'png',
+    );
+
+    const photo = await complain(orderId, [foreign]).expect(400);
+    expect(photo.body).toMatchObject({
+      details: [{ field: 'mediaIds', constraints: ['isComplaintPhoto'] }],
+    });
+    await complain(orderId, [], randomUUID(), other).expect(404);
+  });
+
+  it('lets an admin assign and resolve it once, notifying the customer', async () => {
+    const orderId = await order('delivered', 2);
+    const created = (await complain(orderId).expect(201)).body as ComplaintBody;
+
+    const assigned = await http()
+      .post(`/v1/admin/complaints/${created.id}/assign`)
+      .set('Authorization', as(admin))
+      .send({ staffUserId: admin.userId })
+      .expect(200);
+    expect((assigned.body as AdminComplaintBody).assignee).toMatchObject({
+      id: admin.userId,
+    });
+    const mine = await http()
+      .get(`/v1/customer/complaints/${created.id}`)
+      .set('Authorization', as(customer))
+      .expect(200);
+    expect(mine.body).toMatchObject({ status: 'in_review' });
+
+    const refund = await http()
+      .post(`/v1/admin/complaints/${created.id}/resolve`)
+      .set('Authorization', as(admin))
+      .send({
+        refundHalalas: 5_000,
+        destination: 'wallet',
+        replyToCustomer: 'نعتذر منك',
+      })
+      .expect(400);
+    expect(refund.body).toMatchObject({
+      details: [
+        { field: 'refundHalalas', constraints: ['refundsNotAvailableYet'] },
+      ],
+    });
+
+    const resolved = await http()
+      .post(`/v1/admin/complaints/${created.id}/resolve`)
+      .set('Authorization', as(admin))
+      .send({
+        refundHalalas: 0,
+        replyToCustomer: 'نعتذر منك، بنتابع مع المتجر',
+      })
+      .expect(200);
+    expect(resolved.body).toMatchObject({
+      status: 'resolved',
+      resolvedBy: { id: admin.userId },
+      order: { id: orderId, vendorId, totalHalalas: 100_000 },
+    });
+    const notice = await prisma.outboxEvent.findUnique({
+      where: { sourceKey: `complaint:${created.id}:resolved` },
+    });
+    expect(notice?.payload).toMatchObject({
+      userId: customer.userId,
+      orderId,
+      kind: 'complaint_resolved',
+    });
+
+    const twice = await http()
+      .post(`/v1/admin/complaints/${created.id}/reject`)
+      .set('Authorization', as(admin))
+      .send({ replyToCustomer: 'متأخر' })
+      .expect(409);
+    expect(twice.body).toMatchObject({ code: 'COMPLAINT_NOT_OPEN' });
+
+    const queue = await http()
+      .get('/v1/admin/complaints')
+      .query({ vendorId, status: 'resolved', q: created.number })
+      .set('Authorization', as(admin))
+      .expect(200);
+    expect(
+      (queue.body as { items: AdminComplaintBody[] }).items.map(
+        (item) => item.id,
+      ),
+    ).toEqual([created.id]);
+  });
+});

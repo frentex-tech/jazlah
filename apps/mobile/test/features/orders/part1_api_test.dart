@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jazla_api/jazla_api.dart' show JazlaApi;
@@ -81,9 +83,31 @@ void main() {
     await expectLater(repo.quote('o1'), throwsA(isA<ApiError>().having((e) => e.code, 'code', 'NOT_IMPLEMENTED')));
   });
 
-  test('complaints: list, one, and filing one', () async {
+  test('complaints: list, one, and filing one with its photos', () async {
+    final dir = Directory.systemTemp.createTempSync('complaint');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final photo = File('${dir.path}/IMG_1.HEIC')..writeAsBytesSync([1, 2, 3]);
+    var tickets = 0;
     final http = FakeHttp(
       (r) => switch (r.path) {
+        _ when r.uri.host == 'storage.test' => const HttpAnswer(204, ''),
+        '/v1/customer/media/uploads' => HttpAnswer(201, {
+          'mediaId': 'm${++tickets}',
+          'url': 'https://storage.test/jazlah-private',
+          'fields': {'key': 'complaint/m$tickets', 'policy': 'p'},
+          'expiresAt': '2026-12-19T10:00:00Z',
+          'confirmBy': '2026-12-19T11:00:00Z',
+        }),
+        '/v1/customer/media/m1/confirm' => {
+          'id': 'm1',
+          'purpose': 'complaint.photo',
+          'visibility': 'private',
+          'status': 'confirmed',
+          'sizeBytes': 3,
+          'contentType': 'image/heic',
+          'originalFileName': 'IMG_1.HEIC',
+          'confirmedAt': '2026-12-19T09:01:00Z',
+        },
         '/v1/customer/complaints' => {
           'items': [complaintJson('c1')],
           'nextCursor': null,
@@ -107,14 +131,36 @@ void main() {
       orderId: 'o1',
       type: ComplaintType.quality,
       description: ' اللحم غير طازج ',
-      photos: const ['/tmp/a.jpg'],
+      photos: [photo.path],
       idempotencyKey: 'k2',
     );
+    final ticket = jsonBody(http.to('/v1/customer/media/uploads').single);
+    expect(ticket, {'contentType': 'image/heic', 'fileName': 'IMG_1.HEIC', 'purpose': 'complaint.photo'});
+    final upload = http.requests.singleWhere((r) => r.uri.host == 'storage.test');
+    expect(upload.headers['Authorization'], isNull, reason: 'no API token goes to the storage');
+    final form = upload.data as FormData;
+    expect(Map.fromEntries(form.fields), {'key': 'complaint/m1', 'policy': 'p'});
+    expect(form.files.single.key, 'file');
+    expect(http.to('/v1/customer/media/m1/confirm'), hasLength(1));
     expect(filed.status, ComplaintStatus.open);
     final post = http.to('/v1/customer/orders/o1/complaints').single;
-    // Photos wait for the `complaint.photo` upload purpose.
-    expect(jsonBody(post), {'type': 'product_quality', 'description': 'اللحم غير طازج', 'mediaIds': <Object?>[]});
+    expect(jsonBody(post), {
+      'type': 'product_quality',
+      'description': 'اللحم غير طازج',
+      'mediaIds': ['m1'],
+    });
     expect(post.headers['Idempotency-Key'], 'k2');
+
+    // A retry with the same key sends the same photo without uploading it again.
+    await repo.create(
+      orderId: 'o1',
+      type: ComplaintType.quality,
+      description: 'اللحم غير طازج',
+      photos: [photo.path],
+      idempotencyKey: 'k2',
+    );
+    expect(tickets, 1);
+    expect(jsonBody(http.to('/v1/customer/orders/o1/complaints').last)['mediaIds'], ['m1']);
   });
 
   test('placing with points sends pointsToRedeem and maps the points discount (#524)', () async {

@@ -9,7 +9,7 @@ part of 'campaign_segment_response_dto.dart';
 CampaignSegmentResponseDto _$CampaignSegmentResponseDtoFromJson(
   Map<String, dynamic> json,
 ) => $checkedCreate('CampaignSegmentResponseDto', json, ($checkedConvert) {
-  $checkKeys(json, requiredKeys: const ['kind', 'city', 'lastOrderBefore']);
+  $checkKeys(json, requiredKeys: const ['kind', 'days', 'tier', 'city']);
   final val = CampaignSegmentResponseDto(
     kind: $checkedConvert(
       'kind',
@@ -19,11 +19,16 @@ CampaignSegmentResponseDto _$CampaignSegmentResponseDtoFromJson(
         unknownValue: CampaignSegmentResponseDtoKindEnum.unknownDefaultOpenApi,
       ),
     ),
-    city: $checkedConvert('city', (v) => v as String?),
-    lastOrderBefore: $checkedConvert(
-      'lastOrderBefore',
-      (v) => v == null ? null : DateTime.parse(v as String),
+    days: $checkedConvert('days', (v) => (v as num?)?.toInt()),
+    tier: $checkedConvert(
+      'tier',
+      (v) => $enumDecodeNullable(
+        _$CampaignSegmentResponseDtoTierEnumEnumMap,
+        v,
+        unknownValue: CampaignSegmentResponseDtoTierEnum.unknownDefaultOpenApi,
+      ),
     ),
+    city: $checkedConvert('city', (v) => v as String?),
   );
   return val;
 });
@@ -32,16 +37,25 @@ Map<String, dynamic> _$CampaignSegmentResponseDtoToJson(
   CampaignSegmentResponseDto instance,
 ) => <String, dynamic>{
   'kind': _$CampaignSegmentResponseDtoKindEnumEnumMap[instance.kind]!,
+  'days': instance.days,
+  'tier': _$CampaignSegmentResponseDtoTierEnumEnumMap[instance.tier],
   'city': instance.city,
-  'lastOrderBefore': instance.lastOrderBefore?.toIso8601String(),
 };
 
 const _$CampaignSegmentResponseDtoKindEnumEnumMap = {
   CampaignSegmentResponseDtoKindEnum.all: 'all',
-  CampaignSegmentResponseDtoKindEnum.city: 'city',
-  CampaignSegmentResponseDtoKindEnum.hasOrdered: 'has_ordered',
+  CampaignSegmentResponseDtoKindEnum.orderedWithinDays: 'ordered_within_days',
   CampaignSegmentResponseDtoKindEnum.neverOrdered: 'never_ordered',
-  CampaignSegmentResponseDtoKindEnum.lastOrderBefore: 'last_order_before',
+  CampaignSegmentResponseDtoKindEnum.loyaltyTier: 'loyalty_tier',
+  CampaignSegmentResponseDtoKindEnum.city: 'city',
   CampaignSegmentResponseDtoKindEnum.unknownDefaultOpenApi:
+      'unknown_default_open_api',
+};
+
+const _$CampaignSegmentResponseDtoTierEnumEnumMap = {
+  CampaignSegmentResponseDtoTierEnum.silver: 'silver',
+  CampaignSegmentResponseDtoTierEnum.gold: 'gold',
+  CampaignSegmentResponseDtoTierEnum.platinum: 'platinum',
+  CampaignSegmentResponseDtoTierEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
 };

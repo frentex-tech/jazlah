@@ -11,6 +11,7 @@ import { DataTable } from '@/components/ui/data-table';
 import { FiltersBar } from '@/components/ui/filters-bar';
 import { Select } from '@/components/ui/select';
 import { StateCard } from '@/components/ui/state-card';
+import { MarketingTabs } from '@/features/campaigns/marketing-tabs';
 import { Link, useRouter } from '@/i18n/navigation';
 import { dayOf } from '@/lib/date';
 import { sar } from '@/lib/money';
@@ -113,6 +114,7 @@ export function CouponsList() {
         title={t('title')}
         actions={data !== 'denied' && <Link href="/admin/marketing/coupons/new" className={buttonVariants()}>{t('new')}</Link>}
       />
+      <MarketingTabs current="coupons" />
       <FiltersBar search={search} onSearch={setSearch} searchLabel={t('search')} clearLabel={t('clear')} applied={data === 'denied' ? [] : applied}>
         <Select aria-label={t('status')} value={status} onChange={(e) => setStatus(e.target.value as CouponStatus | '')} className="w-[220px]">
           <option value="">{t('status')}</option>

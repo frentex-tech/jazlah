@@ -42,4 +42,12 @@ export const AR_TEMPLATES = {
     title: 'تم تنفيذ سهم الخير',
     body: 'تم ذبح الذبيحة اللي ساهمت فيها، افتحها وشوف التوثيق.',
   },
+  complaint_resolved: {
+    title: 'رد على شكواك',
+    body: 'راجعنا شكواك وحلّيناها، تقدر تشوف الرد في التطبيق.',
+  },
+  complaint_rejected: {
+    title: 'رد على شكواك',
+    body: 'راجعنا شكواك، تقدر تشوف الرد في التطبيق.',
+  },
 } as const satisfies Record<NotificationKind, NotificationCopy>;

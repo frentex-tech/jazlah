@@ -17,6 +17,7 @@ import { ADMIN_AUTH_ERRORS } from '@common/decorators/admin-auth-errors.constant
 import { ApiErrorResponses } from '@common/decorators/api-error-responses.decorator';
 import { BEARER_AUTH_SCHEME } from '@common/decorators/bearer-auth.constants';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
+import { RequirePermission } from '@common/decorators/require-permission.decorator';
 import { IdParamDto } from '@common/dto/id-param.dto';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { Money } from '@common/money/money';
@@ -31,6 +32,7 @@ import { toCancelledOrderResponse } from '../to-cancelled-order-response';
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @RequireFeature('cancellation')
 @Controller('admin')
+@RequirePermission('orders')
 export class AdminRefundsController {
   constructor(private readonly cancel: CancelOrderUseCase) {}
 
