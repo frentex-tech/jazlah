@@ -12208,7 +12208,7 @@
           {
             "name": "Idempotency-Key",
             "in": "header",
-            "description": "A UUID the dashboard makes once per attempt and sends again on a retry of the same attempt: the same key answers the first success again (the body is not compared); a refusal is not kept. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.",
+            "description": "A UUID the dashboard makes once per attempt and sends again on a retry of the same attempt: the same key and body answer the first success again, the same key with another body is IDEMPOTENCY_KEY_REUSED; a refusal is not kept. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.",
             "required": true,
             "schema": {
               "type": "string",
@@ -12280,6 +12280,16 @@
           },
           "409": {
             "description": "Error. code: POINTS_INSUFFICIENT, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error. code: IDEMPOTENCY_KEY_REUSED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18357,7 +18367,7 @@
           {
             "name": "Idempotency-Key",
             "in": "header",
-            "description": "A UUID the app makes once per attempt and sends again on a retry of the same attempt: the same key answers the first success again (the body is not compared); a refusal is not kept, so the same key may be sent again after fixing it. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.",
+            "description": "A UUID the app makes once per attempt and sends again on a retry of the same attempt: the same key and body answer the first success again, the same key with another body is IDEMPOTENCY_KEY_REUSED; a refusal is not kept, so the same key may be sent again after fixing it. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.",
             "required": true,
             "schema": {
               "type": "string",
@@ -18429,6 +18439,16 @@
           },
           "409": {
             "description": "Error. code: WALLET_INSUFFICIENT, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error. code: IDEMPOTENCY_KEY_REUSED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -26452,7 +26472,7 @@
           {
             "name": "Idempotency-Key",
             "in": "header",
-            "description": "A UUID the app makes once per attempt and sends again on a retry of the same attempt: the same key answers the first success again (the body is not compared); a refusal is not kept. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.",
+            "description": "A UUID the app makes once per attempt and sends again on a retry of the same attempt: the same key and body answer the first success again, the same key with another body is IDEMPOTENCY_KEY_REUSED; a refusal is not kept. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.",
             "required": true,
             "schema": {
               "type": "string",

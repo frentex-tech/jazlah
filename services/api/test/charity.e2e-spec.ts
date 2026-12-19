@@ -310,6 +310,11 @@ describe('Sahm Al-Khair (e2e)', () => {
     );
     const again = (await buy(sacrifice.id, 2, { key }).expect(201))
       .body as PurchaseBody;
+    // The same key with another body is not a retry (QA 7).
+    const reused = await buy(sacrifice.id, 3, { key }).expect(422);
+    expect((reused.body as { code: string }).code).toBe(
+      'IDEMPOTENCY_KEY_REUSED',
+    );
     expect(again.contribution.id).toBe(first.contribution.id);
 
     await setFlag('loyalty', true);
