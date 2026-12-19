@@ -13,8 +13,10 @@ import 'package:jazlah/features/charity/presentation/charity_screens.dart';
 import 'package:jazlah/features/loyalty/domain/points.dart';
 import 'package:jazlah/features/loyalty/presentation/loyalty_providers.dart';
 import 'package:jazlah/features/payment/data/payment_gateway.dart';
+import 'package:jazlah/features/payment/data/payment_repository.dart' show MockWallet;
 import 'package:jazlah/features/payment/domain/payment_method.dart';
 import 'package:jazlah/features/payment/presentation/payment_providers.dart';
+import 'package:jazlah/features/wallet/presentation/wallet_providers.dart';
 
 import '../../helpers/fake_api.dart';
 import '../../helpers/pump_screen.dart';
@@ -92,6 +94,22 @@ class _HostedRepo extends MockCharityRepository {
 
   @override
   Future<Contribution> contribution(String id) async => _as(await super.contribution(id), outcome);
+}
+
+/// The API with the wallet flag off: a wallet contribution is 422 PAYMENT_METHOD_NOT_AVAILABLE.
+class _WalletOff extends MockCharityRepository {
+  _WalletOff() : super(delay: Duration.zero);
+
+  @override
+  Future<CharityCheckout> contribute({
+    required String sacrificeId,
+    required int shares,
+    required CharityIntention intention,
+    String? onBehalfOf,
+    String paymentMethod = PaymentMethodCode.mada,
+    String? idempotencyKey,
+    String? locale,
+  }) async => throw const ApiError(code: PaymentError.methodNotAvailable);
 }
 
 class _Gateway implements PaymentGateway {
@@ -244,6 +262,102 @@ void main() {
     final paid = (await repo.mine()).first;
     expect(paid.intention, CharityIntention.self);
     expect(paid.onBehalfOf, isNull);
+  });
+
+  group('wallet', () {
+    const on = {Feature.charity, Feature.wallet};
+    late MockWallet wallet;
+    late _Gateway gateway;
+
+    /// The mock paying from [balance]; [shown] is the balance the screen reads, when it is stale.
+    Future<void> pump(WidgetTester t, int balance, {Set<Feature> flags = on, List<int>? shown}) async {
+      wallet = MockWallet(balance: balance);
+      gateway = _Gateway();
+      repo = MockCharityRepository(now: () => DateTime.utc(2026, 12, 14, 9), delay: Duration.zero, wallet: wallet);
+      final open = (await repo.openSacrifices()).first;
+      final reads = [...?shown];
+      await t.pumpScreen(
+        CharityIntentionScreen(choice: CharityChoice(open, 1)),
+        overrides: [
+          charityRepositoryProvider.overrideWithValue(repo),
+          _methods,
+          paymentGatewayProvider.overrideWithValue(gateway),
+          walletBalanceProvider.overrideWith((_) async => reads.isEmpty ? wallet.balance : reads.removeAt(0)),
+        ],
+        flags: flags,
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.text('عن نفسي'));
+      await t.pump();
+    }
+
+    testWidgets('a balance that covers it pays the whole contribution with no hosted page', (t) async {
+      await pump(t, 200000);
+      expect(find.text('رصيد محفظتك 2,000.00 ر.س. تُدفع المساهمة من المحفظة كاملة فقط.'), findsOneWidget);
+      await _choose(t, 'محفظة جزلة');
+      await t.tap(find.text('ادفع 1,200.00 ر.س'));
+      await t.pumpAndSettle();
+      expect(find.text('route:/charity/done'), findsOneWidget);
+      expect(wallet.balance, 80000);
+      expect(gateway.opened, isEmpty);
+    });
+
+    testWidgets('a short balance shows the row off and it cannot be chosen', (t) async {
+      await pump(t, 5000);
+      final row = find.text('محفظة جزلة · الرصيد غير كافٍ');
+      expect(row, findsOneWidget);
+      await t.ensureVisible(row);
+      await t.tap(row);
+      await t.pump();
+      expect(find.text('اختر طريقة دفع للمتابعة'), findsOneWidget);
+      await t.tap(find.text('ادفع 1,200.00 ر.س'));
+      await t.pumpAndSettle();
+      expect(wallet.balance, 5000);
+      expect(find.text('route:/charity/done'), findsNothing);
+    });
+
+    testWidgets('with the wallet flag off there is no wallet row, even when the list has one', (t) async {
+      await pump(t, 200000, flags: _on);
+      expect(find.textContaining('محفظة جزلة'), findsNothing);
+      expect(find.textContaining('رصيد محفظتك'), findsNothing);
+    });
+
+    testWidgets('WALLET_INSUFFICIENT says so and reads the balance again', (t) async {
+      await pump(t, 0, shown: [200000]);
+      await _choose(t, 'محفظة جزلة');
+      await t.tap(find.text('ادفع 1,200.00 ر.س'));
+      await t.pump();
+      expect(find.text('رصيد المحفظة لا يكفي لهذه المساهمة. اختر طريقة دفع أخرى.'), findsOneWidget);
+      await t.pumpAndSettle(const Duration(seconds: 5));
+      expect(find.text('محفظة جزلة · الرصيد غير كافٍ'), findsOneWidget);
+      expect(find.text('اختر طريقة دفع للمتابعة'), findsOneWidget);
+    });
+
+    testWidgets('a wallet flag turned off meanwhile (422) says so and the row goes', (t) async {
+      repo = _WalletOff();
+      final open = (await repo.openSacrifices()).first;
+      final flags = {Feature.charity, Feature.wallet};
+      await t.pumpScreen(
+        CharityIntentionScreen(choice: CharityChoice(open, 1)),
+        overrides: [
+          charityRepositoryProvider.overrideWithValue(repo),
+          _methods,
+          walletBalanceProvider.overrideWith((_) async => 200000),
+        ],
+        flags: flags,
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.text('عن نفسي'));
+      await t.pump();
+      await _choose(t, 'محفظة جزلة');
+      flags.remove(Feature.wallet);
+      await t.tap(find.text('ادفع 1,200.00 ر.س'));
+      await t.pump();
+      expect(find.text('الدفع من المحفظة غير متاح الآن. اختر طريقة دفع أخرى.'), findsOneWidget);
+      await t.pumpAndSettle(const Duration(seconds: 5));
+      expect(find.textContaining('محفظة جزلة'), findsNothing);
+      expect(find.text('اختر طريقة دفع للمتابعة'), findsOneWidget);
+    });
   });
 
   testWidgets('intention: a batch that filled meanwhile says so', (t) async {

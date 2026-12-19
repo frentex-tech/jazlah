@@ -21,6 +21,7 @@ import 'package:jazlah/features/loyalty/presentation/loyalty_providers.dart';
 import 'package:jazlah/features/payment/domain/payment_method.dart';
 import 'package:jazlah/features/payment/presentation/payment_providers.dart';
 import 'package:jazlah/features/payment/presentation/payment_widgets.dart';
+import 'package:jazlah/features/wallet/presentation/wallet_providers.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 
 /// Points a contribution earns, from the `charity_contribution` bonus per share; 0 with `loyalty` off or unread.
@@ -604,7 +605,8 @@ class _CharityIntentionScreenState extends ConsumerState<CharityIntentionScreen>
       }
       ref
         ..invalidate(openSacrificesProvider)
-        ..invalidate(myContributionsProvider);
+        ..invalidate(myContributionsProvider)
+        ..invalidate(walletBalanceProvider);
       if (!mounted) return;
       switch (c.status) {
         case ContributionStatus.paid:
@@ -620,8 +622,29 @@ class _CharityIntentionScreenState extends ConsumerState<CharityIntentionScreen>
       final code = ApiError.from(e).code;
       if (code != ApiError.network && code != ApiError.unknown) _key = newIdempotencyKey();
       final full = code == 'CHARITY_SHARES_UNAVAILABLE';
-      showJToast(context, message: full ? l10n.charitySharesGone : l10n.charityPayFailed, kind: JToastKind.error);
+      final wallet = method == PaymentMethodCode.wallet;
+      final short = wallet && code == 'WALLET_INSUFFICIENT';
+      // The wallet flag turned off meanwhile (422, details.method «wallet»).
+      final off = wallet && code == PaymentError.methodNotAvailable;
+      showJToast(
+        context,
+        message: full
+            ? l10n.charitySharesGone
+            : short
+            ? l10n.charityWalletShort
+            : off
+            ? l10n.charityWalletOff
+            : l10n.charityPayFailed,
+        kind: JToastKind.error,
+      );
       if (full) ref.invalidate(openSacrificesProvider);
+      // The fresh balance (or flag) turns the wallet row off; the customer picks another method.
+      if (short) ref.invalidate(walletBalanceProvider);
+      if (off) {
+        ref
+          ..invalidate(clientSettingsJsonProvider)
+          ..invalidate(featureFlagsProvider);
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -647,8 +670,9 @@ class _CharityIntentionScreenState extends ConsumerState<CharityIntentionScreen>
     final l10n = AppLocalizations.of(context);
     final c = widget.choice;
     final short = !_self && _name.text.trim().length == 1;
-    // The order picker's data, kept to what a contribution takes now: the gateway's methods (no cash, and the
-    // wallet once CHR-API accepts it).
+    // The order picker's data, kept to what a contribution takes: the gateway's methods (no cash), and the wallet
+    // judged against this contribution (the list's is against the cart). Wallet only, never a part of it.
+    final balance = ref.watch(featureOnProvider(Feature.wallet)) ? ref.watch(walletBalanceProvider).value : null;
     final methods = ref
         .watch(paymentMethodsProvider(null))
         .whenData(
@@ -656,6 +680,12 @@ class _CharityIntentionScreenState extends ConsumerState<CharityIntentionScreen>
             options: [
               for (final o in m.options)
                 if (PaymentMethodCode.gateway.contains(o.method)) o,
+              if (balance != null)
+                PaymentMethodOption(
+                  method: PaymentMethodCode.wallet,
+                  available: balance >= c.total,
+                  reason: balance >= c.total ? null : PaymentMethodReason.walletInsufficient,
+                ),
             ],
           ),
         );
@@ -728,7 +758,10 @@ class _CharityIntentionScreenState extends ConsumerState<CharityIntentionScreen>
             chosen: chosen,
             frozen: _busy,
             onChoose: (m) => setState(() => _method = m),
-            onRetry: () => ref.invalidate(paymentMethodsProvider(null)),
+            onRetry: () => ref
+              ..invalidate(paymentMethodsProvider(null))
+              ..invalidate(walletBalanceProvider),
+            notice: balance == null ? null : l10n.charityWalletBalance(formatHalalas(balance)),
           ),
         ],
       ),

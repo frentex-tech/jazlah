@@ -2187,6 +2187,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get walletKindOrderRefund => 'استرداد طلب';
 
   @override
+  String get walletKindCharityPayment => 'سهم الخير';
+
+  @override
   String get walletKindOther => 'حركة';
 
   @override
@@ -2633,6 +2636,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get charitySharesGone => 'اكتملت أسهم هذه الدفعة. اختر من جديد.';
+
+  @override
+  String charityWalletBalance(String amount) {
+    return 'رصيد محفظتك $amount ر.س. تُدفع المساهمة من المحفظة كاملة فقط.';
+  }
+
+  @override
+  String get charityWalletShort => 'رصيد المحفظة لا يكفي لهذه المساهمة. اختر طريقة دفع أخرى.';
+
+  @override
+  String get charityWalletOff => 'الدفع من المحفظة غير متاح الآن. اختر طريقة دفع أخرى.';
 
   @override
   String get charityDoneTitle => 'تقبّل الله منك';

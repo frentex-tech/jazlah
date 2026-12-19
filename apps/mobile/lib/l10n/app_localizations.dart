@@ -3968,6 +3968,12 @@ abstract class AppLocalizations {
   /// **'استرداد طلب'**
   String get walletKindOrderRefund;
 
+  /// No description provided for @walletKindCharityPayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'سهم الخير'**
+  String get walletKindCharityPayment;
+
   /// No description provided for @walletKindOther.
   ///
   /// In ar, this message translates to:
@@ -4759,6 +4765,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اكتملت أسهم هذه الدفعة. اختر من جديد.'**
   String get charitySharesGone;
+
+  /// No description provided for @charityWalletBalance.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيد محفظتك {amount} ر.س. تُدفع المساهمة من المحفظة كاملة فقط.'**
+  String charityWalletBalance(String amount);
+
+  /// No description provided for @charityWalletShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيد المحفظة لا يكفي لهذه المساهمة. اختر طريقة دفع أخرى.'**
+  String get charityWalletShort;
+
+  /// No description provided for @charityWalletOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع من المحفظة غير متاح الآن. اختر طريقة دفع أخرى.'**
+  String get charityWalletOff;
 
   /// No description provided for @charityDoneTitle.
   ///
