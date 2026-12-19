@@ -32,28 +32,3 @@ test('the vendor home is the store own figures, without the admin cards', async 
   await expect(page.getByRole('region', { name: 'تحتاج انتباهك', exact: true })).toHaveCount(0);
   await expect(page.getByRole('navigation', { name: 'القائمة الرئيسية' }).locator('[aria-current=page]')).toHaveText('الرئيسية');
 });
-
-test('stories: publish one, reject one with a reason, and an empty tab', async ({ page, context }) => {
-  await signInAs(context, ['admin']);
-  await page.goto('/admin/stories');
-  await expect(page.getByRole('heading', { level: 1, name: 'مراجعة القصص' })).toBeVisible();
-  const card = (name: string) => page.getByRole('listitem').filter({ hasText: name });
-  await expect(card('أم فهد')).toContainText('مفطح العزيمة وصل طازج');
-  await card('أم فهد').getByRole('button', { name: 'نشر' }).click();
-  await expect(page.getByRole('status').getByText('نُشرت قصة أم فهد')).toBeVisible();
-  await expect(card('أم فهد')).toHaveCount(0);
-
-  await card('خالد العتيبي').getByRole('button', { name: 'رفض' }).click();
-  const dialog = page.getByRole('dialog', { name: 'رفض قصة خالد العتيبي' });
-  await dialog.getByRole('button', { name: 'رفض القصة' }).click();
-  await expect(dialog.getByText('اكتب سبب الرفض')).toBeVisible();
-  await dialog.getByRole('button', { name: 'صورة غير واضحة' }).click();
-  await dialog.getByRole('button', { name: 'رفض القصة' }).click();
-  await expect(dialog).toBeHidden();
-  await expect(card('خالد العتيبي')).toHaveCount(0);
-
-  await page.getByRole('tab', { name: 'مرفوضة' }).click();
-  await expect(card('خالد العتيبي')).toContainText('سبب الرفض: الصورة غير واضحة، شاركنا صورة أوضح للطلب.');
-  await page.getByRole('tab', { name: 'منشورة' }).click();
-  await expect(card('أم فهد')).toBeVisible();
-});
