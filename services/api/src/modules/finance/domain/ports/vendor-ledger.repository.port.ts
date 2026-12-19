@@ -8,6 +8,7 @@ import type { LedgerTotals } from '../ledger-totals.type';
 import type { LockedAccount } from '../locked-account.type';
 import type { NewLedgerEntry } from '../new-ledger-entry.type';
 import type { SaleAmounts } from '../sale-amounts.type';
+import type { SalesRow } from '../sales-row.type';
 import type { VendorBalance } from '../vendor-balance.type';
 
 export const VENDOR_LEDGER = Symbol('VENDOR_LEDGER');
@@ -61,4 +62,10 @@ export interface VendorLedgerRepository {
 
   /** Each store whose balance is above zero now, with that balance. */
   positiveBalances(): Promise<ReadonlyMap<string, Money>>;
+
+  /** Sale and refund entries in the range per whole day from its start (`key` the day index, from 0). */
+  salesByDay(range: InstantRange): Promise<SalesRow[]>;
+
+  /** Sale and refund entries in the range per store (`key` the store id). */
+  salesByVendor(range: InstantRange): Promise<SalesRow[]>;
 }

@@ -24,12 +24,13 @@ export class FinanceScheduler
   ) {}
 
   onApplicationBootstrap(): void {
-    this.schedules = [FINANCE_JOBS.ledgerFeed].map((schedule) =>
-      keepJobScheduled(
-        this.queue,
-        { ...schedule, refreshEveryMs: 300_000 },
-        this.logger,
-      ),
+    this.schedules = [FINANCE_JOBS.ledgerFeed, FINANCE_JOBS.payouts].map(
+      (schedule) =>
+        keepJobScheduled(
+          this.queue,
+          { ...schedule, refreshEveryMs: 300_000 },
+          this.logger,
+        ),
     );
   }
 

@@ -9,15 +9,15 @@ import type { VendorSales } from './vendor-sales.type';
  * cancelled or returned ones are not sales (ORDER_OVERVIEW_STATUSES).
  */
 export type OrderOverview = Readonly<{
-  /** Orders placed. */
+  /** Orders placed that count as sales (not cancelled or returned), as the KPIs count them. */
   orders: DayComparison<number>;
-  /** Sales: the totals (VAT and delivery included) of the orders that count as sales. */
+  /** Sales: those orders' totals (VAT and delivery included) net of their succeeded refunds, as the KPIs (netSalesOf). */
   revenue: DayComparison<Money>;
-  /** Sales divided by their orders, half a halala up; null on a day without sales. */
+  /** Net sales divided by their orders, rounded down, never below zero; null on a day without sales. */
   averageOrderValue: DayComparison<Money | null>;
   /** Share of the day's hand-overs made on or before the fulfilment day, in percent (one decimal); null on a day without hand-overs; `change` in points. */
   onTimeDeliveryPercent: DayComparison<number | null>;
-  /** Orders placed on each day of the window, oldest first, zero-filled. */
+  /** Orders placed on each day of the window that count as sales, oldest first, zero-filled. */
   ordersPerDay: ReadonlyArray<Readonly<{ date: string; orders: number }>>;
   /** Today's orders by status group. */
   todayByStatus: Readonly<Record<OrderStatusGroup, number>>;

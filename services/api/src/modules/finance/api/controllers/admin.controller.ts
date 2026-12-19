@@ -1,4 +1,13 @@
-import { Body, Controller, Get, Param, Put, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Param,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiOkResponse,
@@ -21,7 +30,20 @@ import { GetFinanceSettingsUseCase } from '../../application/get-finance-setting
 import { GetFinanceSummaryUseCase } from '../../application/get-finance-summary.use-case';
 import { ListLedgerEntriesUseCase } from '../../application/list-ledger-entries.use-case';
 import { ListVendorBalancesUseCase } from '../../application/list-vendor-balances.use-case';
+import { GetCodReportUseCase } from '../../application/get-cod-report.use-case';
+import { GetSalesReportUseCase } from '../../application/get-sales-report.use-case';
+import { GetVatReportUseCase } from '../../application/get-vat-report.use-case';
+import { ListPayoutsUseCase } from '../../application/list-payouts.use-case';
+import { MarkPayoutPaidUseCase } from '../../application/mark-payout-paid.use-case';
 import { UpdateFinanceSettingsUseCase } from '../../application/update-finance-settings.use-case';
+import { CodReportResponseDto } from '../dto/cod-report-response.dto';
+import { ListPayoutsQueryDto } from '../dto/list-payouts-query.dto';
+import { MarkPayoutPaidDto } from '../dto/mark-payout-paid.dto';
+import { PayoutPageResponseDto } from '../dto/payout-page-response.dto';
+import { PayoutResponseDto } from '../dto/payout-response.dto';
+import { SalesReportQueryDto } from '../dto/sales-report-query.dto';
+import { SalesReportResponseDto } from '../dto/sales-report-response.dto';
+import { VatReportResponseDto } from '../dto/vat-report-response.dto';
 import { FinanceEntriesQueryDto } from '../dto/finance-entries-query.dto';
 import { FinanceRangeQueryDto } from '../dto/finance-range-query.dto';
 import { FinanceSettingsResponseDto } from '../dto/finance-settings-response.dto';
@@ -32,11 +54,14 @@ import { UpdateFinanceSettingsDto } from '../dto/update-finance-settings.dto';
 import { VendorBalancePageResponseDto } from '../dto/vendor-balance-page-response.dto';
 import { toFinanceSummaryResponse } from '../to-finance-summary-response';
 import { toLedgerEntryResponse } from '../to-ledger-entry-response';
+import { toPayoutResponse } from '../to-payout-response';
+import { toSalesReportResponse } from '../to-sales-report-response';
+import { toVatReportResponse } from '../to-vat-report-response';
 import { toVendorBalanceResponse } from '../to-vendor-balance-response';
 
 /**
- * The admin finance pages (FIN-API-1), under the `finance` permission: totals, the
- * stores' balances and ledgers behind the `finance` flag, and the finance settings,
+ * The admin finance pages (FIN-API-1, FIN-API-2), under the `finance` permission: totals,
+ * the stores' balances and ledgers, payouts and reports behind the `finance` flag, and the finance settings,
  * readable and editable while the flag is off so they can be set before launch.
  */
 @ApiTags(API_TAGS.adminFinance.name)
@@ -50,6 +75,11 @@ export class AdminFinanceController {
     private readonly listEntriesUseCase: ListLedgerEntriesUseCase,
     private readonly getSettingsUseCase: GetFinanceSettingsUseCase,
     private readonly updateSettingsUseCase: UpdateFinanceSettingsUseCase,
+    private readonly listPayoutsUseCase: ListPayoutsUseCase,
+    private readonly markPaidUseCase: MarkPayoutPaidUseCase,
+    private readonly salesReportUseCase: GetSalesReportUseCase,
+    private readonly vatReportUseCase: GetVatReportUseCase,
+    private readonly codReportUseCase: GetCodReportUseCase,
   ) {}
 
   @Get('finance/summary')
@@ -184,6 +214,155 @@ export class AdminFinanceController {
         defaultCommissionBasisPoints: body.defaultCommissionBasisPoints,
         payoutDay: body.payoutDay,
       })),
+    };
+  }
+
+  @Get('payouts')
+  @RequireFeature('finance')
+  @ApiOperation({
+    operationId: 'adminListPayouts',
+    summary: 'Weekly payouts',
+    description:
+      'Admin dashboard, finance «التحويلات» table: payouts newest first, optionally by status, store, or the Riyadh days their period ends in. Scheduled on the payout day for each store with a positive balance; on hold while the store is suspended. FEATURE_DISABLED while `features.finance` is off.',
+  })
+  @ApiOkResponse({
+    type: PayoutPageResponseDto,
+    description: 'One page of payouts.',
+  })
+  @ApiErrorResponses(
+    ErrorCode.VALIDATION_FAILED,
+    ErrorCode.FEATURE_DISABLED,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...ADMIN_AUTH_ERRORS,
+  )
+  async listPayouts(
+    @Query() query: ListPayoutsQueryDto,
+  ): Promise<PayoutPageResponseDto> {
+    const page = await this.listPayoutsUseCase.execute(
+      {
+        status: query.status ?? null,
+        vendorId: query.vendorId ?? null,
+        from: null,
+        to: null,
+      },
+      toPageRequest(query),
+    );
+    return {
+      items: page.items.map(toPayoutResponse),
+      nextCursor: toNextCursor(page),
+    };
+  }
+
+  @Post('payouts/:id/mark-paid')
+  @HttpCode(200)
+  @RequireFeature('finance')
+  @ApiOperation({
+    operationId: 'adminMarkPayoutPaid',
+    summary: 'Record a payout’s bank transfer',
+    description:
+      'Admin dashboard, «تأكيد التحويل»: records the transfer reference and time, writes the payout to the store’s ledger (its entries up to then become settled) and the audit log. PAYOUT_NOT_PAYABLE unless the payout is scheduled (paid or on hold; `details.status`). NOT_FOUND for an unknown payout. FEATURE_DISABLED while `features.finance` is off.',
+  })
+  @ApiOkResponse({ type: PayoutResponseDto, description: 'The paid payout.' })
+  @ApiErrorResponses(
+    ErrorCode.VALIDATION_FAILED,
+    ErrorCode.NOT_FOUND,
+    ErrorCode.PAYOUT_NOT_PAYABLE,
+    ErrorCode.FEATURE_DISABLED,
+    ErrorCode.TRANSACTION_CONFLICT,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...ADMIN_AUTH_ERRORS,
+  )
+  async markPayoutPaid(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param() params: IdParamDto,
+    @Body() body: MarkPayoutPaidDto,
+  ): Promise<PayoutResponseDto> {
+    return toPayoutResponse(
+      await this.markPaidUseCase.execute(params.id, {
+        transferRef: body.transferRef,
+        paidAt: new Date(body.paidAt),
+        paidById: user.userId,
+      }),
+    );
+  }
+
+  @Get('reports/sales')
+  @RequireFeature('finance')
+  @ApiOperation({
+    operationId: 'adminGetSalesReport',
+    summary: 'Sales report',
+    description:
+      'Admin dashboard, «التقارير» sales: the stores’ sales without VAT net of refunds, and Jazlah’s commission, one row per Riyadh day (every day of the range) or per store (most sales first), with the total. The platform’s own store is not in it. FEATURE_DISABLED while `features.finance` is off.',
+  })
+  @ApiOkResponse({
+    type: SalesReportResponseDto,
+    description: 'The report.',
+  })
+  @ApiErrorResponses(
+    ErrorCode.VALIDATION_FAILED,
+    ErrorCode.FEATURE_DISABLED,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...ADMIN_AUTH_ERRORS,
+  )
+  async getSalesReport(
+    @Query() query: SalesReportQueryDto,
+  ): Promise<SalesReportResponseDto> {
+    return toSalesReportResponse(
+      await this.salesReportUseCase.execute(
+        query.from,
+        query.to,
+        query.groupBy,
+      ),
+    );
+  }
+
+  @Get('reports/vat')
+  @RequireFeature('finance')
+  @ApiOperation({
+    operationId: 'adminGetVatReport',
+    summary: 'Output VAT summary',
+    description:
+      'Admin dashboard, «التقارير» VAT: orders delivered or collected each Riyadh day of the range, their totals with VAT and the VAT in them, and the range’s totals. A summary only: no e-invoices. FEATURE_DISABLED while `features.finance` is off.',
+  })
+  @ApiOkResponse({ type: VatReportResponseDto, description: 'The report.' })
+  @ApiErrorResponses(
+    ErrorCode.VALIDATION_FAILED,
+    ErrorCode.FEATURE_DISABLED,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...ADMIN_AUTH_ERRORS,
+  )
+  async getVatReport(
+    @Query() query: FinanceRangeQueryDto,
+  ): Promise<VatReportResponseDto> {
+    return toVatReportResponse(
+      await this.vatReportUseCase.execute(query.from, query.to),
+    );
+  }
+
+  @Get('reports/cod')
+  @RequireFeature('finance')
+  @ApiOperation({
+    operationId: 'adminGetCodReport',
+    summary: 'Cash on delivery report',
+    description:
+      'Admin dashboard, «التقارير» cash on delivery: cash couriers collected in the Riyadh days of the range, the part the delivery company has settled, and what is still pending. FEATURE_DISABLED while `features.finance` is off.',
+  })
+  @ApiOkResponse({ type: CodReportResponseDto, description: 'The report.' })
+  @ApiErrorResponses(
+    ErrorCode.VALIDATION_FAILED,
+    ErrorCode.FEATURE_DISABLED,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...ADMIN_AUTH_ERRORS,
+  )
+  async getCodReport(
+    @Query() query: FinanceRangeQueryDto,
+  ): Promise<CodReportResponseDto> {
+    const cod = await this.codReportUseCase.execute(query.from, query.to);
+    return {
+      shipments: cod.shipments,
+      collectedHalalas: cod.collected.halalas,
+      settledHalalas: cod.settled.halalas,
+      pendingHalalas: cod.collected.subtract(cod.settled).halalas,
     };
   }
 }

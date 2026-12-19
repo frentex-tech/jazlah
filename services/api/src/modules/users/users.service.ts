@@ -309,6 +309,19 @@ export class UsersService {
     }
   }
 
+  /** Whether this phone is a customer's: a user with no access (as `findCustomer`). */
+  async isCustomerPhone(phone: string): Promise<boolean> {
+    try {
+      return (
+        (await this.db.client.user.count({
+          where: { phone, deletedAt: null, access: { none: {} } },
+        })) > 0
+      );
+    } catch (error) {
+      mapPrismaError(error);
+    }
+  }
+
   /**
    * Grants admin access to a phone, creating the user if needed, and reactivating an
    * access that was deactivated. Doing it again changes nothing.

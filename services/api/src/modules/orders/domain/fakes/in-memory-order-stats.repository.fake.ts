@@ -1,4 +1,5 @@
 import type { CountedOrderSales } from '../counted-order-sales.type';
+import type { HandedOverDayVat } from '../handed-over-day-vat.type';
 import type { OrderReference } from '../order-reference.type';
 import type { CustomerOrderTotals } from '../customer-order-totals.type';
 import type { OrderDayStatusCount } from '../order-day-status-count.type';
@@ -24,9 +25,12 @@ export class InMemoryOrderStatsRepository implements OrderStatsRepository {
     codTotalHalalas: 0,
     orderIds: [],
   };
+  /** The sales of a range starting at this instant (ISO), instead of `sales`. */
+  salesFrom = new Map<string, CountedOrderSales>();
   products: ProductSales[] = [];
   customers: CustomerOrderTotals[] = [];
   references: OrderReference[] = [];
+  vatDays: HandedOverDayVat[] = [];
   readonly askedReferences: (readonly string[])[] = [];
   readonly askedCustomers: (readonly string[])[] = [];
   readonly askedRanges: { from: Date; to: Date; limit?: number }[] = [];
@@ -63,9 +67,16 @@ export class InMemoryOrderStatsRepository implements OrderStatsRepository {
     return Promise.resolve(this.late);
   }
 
-  sumSales(from: Date, to: Date): Promise<CountedOrderSales> {
+  sumSales(
+    from: Date,
+    to: Date,
+    scope: OrderOverviewScope = {},
+  ): Promise<CountedOrderSales> {
     this.askedRanges.push({ from, to });
-    return Promise.resolve(this.sales);
+    this.asked.push({ scope, from });
+    return Promise.resolve(
+      this.salesFrom.get(from.toISOString()) ?? this.sales,
+    );
   }
 
   topProducts(from: Date, to: Date, limit: number): Promise<ProductSales[]> {
@@ -85,5 +96,10 @@ export class InMemoryOrderStatsRepository implements OrderStatsRepository {
     return Promise.resolve(
       this.references.filter((row) => orderIds.includes(row.id)),
     );
+  }
+
+  vatByDay(from: Date, to: Date): Promise<HandedOverDayVat[]> {
+    this.askedRanges.push({ from, to });
+    return Promise.resolve(this.vatDays);
   }
 }

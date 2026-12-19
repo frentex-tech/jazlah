@@ -1,5 +1,6 @@
 import type { CountedOrderSales } from '../counted-order-sales.type';
 import type { CustomerOrderTotals } from '../customer-order-totals.type';
+import type { HandedOverDayVat } from '../handed-over-day-vat.type';
 import type { OrderDayStatusCount } from '../order-day-status-count.type';
 import type { OrderDeliveryDayCount } from '../order-delivery-day-count.type';
 import type { OrderOverviewScope } from '../order-overview-scope.type';
@@ -38,14 +39,21 @@ export interface OrderStatsRepository {
   /** Open orders (not final, not uncounted) whose fulfilment day is before `today` (`yyyy-MM-dd`). */
   countLate(scope: OrderOverviewScope, today: string): Promise<number>;
 
-  /** Every store's orders placed in [from, to) that count as sales, the cash-on-delivery part and their ids. */
-  sumSales(from: Date, to: Date): Promise<CountedOrderSales>;
+  /** A scope's orders (every store by default) placed in [from, to) that count as sales, the cash-on-delivery part and their ids. */
+  sumSales(
+    from: Date,
+    to: Date,
+    scope?: OrderOverviewScope,
+  ): Promise<CountedOrderSales>;
 
   /** The `limit` products with the most line sales in those orders, biggest first, ties by id. */
   topProducts(from: Date, to: Date, limit: number): Promise<ProductSales[]>;
 
   /** The totals of each of these customers who placed an order; the others are left out. */
   totalsByCustomer(userIds: readonly string[]): Promise<CustomerOrderTotals[]>;
+
+  /** Orders moved to `delivered` or `collected` in [from, to), by day of that move; days without any are left out. */
+  vatByDay(from: Date, to: Date): Promise<HandedOverDayVat[]>;
 
   /** The number and total of each of these orders that exists. */
   referencesOf(orderIds: readonly string[]): Promise<OrderReference[]>;

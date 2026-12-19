@@ -12,6 +12,10 @@ import {
   type FinanceVendors,
 } from '../domain/ports/finance-vendors.port';
 import {
+  VENDOR_PAYOUTS,
+  type VendorPayoutsRepository,
+} from '../domain/ports/vendor-payouts.repository.port';
+import {
   VENDOR_LEDGER,
   type VendorLedgerRepository,
 } from '../domain/ports/vendor-ledger.repository.port';
@@ -22,8 +26,9 @@ import type { VendorEarnings } from './vendor-earnings.type';
 
 /**
  * The store's earnings in Riyadh days `from` to `to` against the days before, its
- * balance now and the next payout: the positive balance on the next payout day (today
- * included), none while the store is suspended.
+ * balance now and the next payout: its earliest scheduled payout, else what is not yet
+ * in a payout, if positive, on the next payout day (today included); none while the
+ * store is suspended.
  */
 @Injectable()
 export class GetVendorEarningsUseCase {
@@ -32,6 +37,11 @@ export class GetVendorEarningsUseCase {
     @Inject(FINANCE_VENDORS) private readonly vendors: FinanceVendors,
     @Inject(FINANCE_SETTINGS)
     private readonly settings: FinanceSettingsRepository,
+    @Inject(VENDOR_PAYOUTS)
+    private readonly payouts: Pick<
+      VendorPayoutsRepository,
+      'nextScheduled' | 'unpaidTotal'
+    >,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
@@ -44,6 +54,8 @@ export class GetVendorEarningsUseCase {
     const { payoutDay } = await this.settings.get();
     const balance = await this.ledger.balanceOf(vendorId);
     const today = RiyadhCalendar.dateOf(this.clock.now());
+    const scheduled = await this.payouts.nextScheduled(vendorId);
+    const due = balance.subtract(await this.payouts.unpaidTotal(vendorId));
     const daysUntil =
       (WEEKDAYS.indexOf(payoutDay) - RiyadhCalendar.dayOfWeek(today) + 7) % 7;
     return {
@@ -51,10 +63,13 @@ export class GetVendorEarningsUseCase {
       commissionBasisPoints: vendor.commissionBasisPoints,
       current: await this.ledger.totals(instantRangeOf(from, to), vendorId),
       previous: await this.ledger.totals(previousRangeOf(from, to), vendorId),
-      nextPayout:
-        vendor.suspended || balance.halalas <= 0
-          ? null
-          : { date: RiyadhCalendar.addDays(today, daysUntil), amount: balance },
+      nextPayout: vendor.suspended
+        ? null
+        : scheduled !== null
+          ? { date: scheduled.scheduledFor, amount: scheduled.amount }
+          : due.halalas > 0
+            ? { date: RiyadhCalendar.addDays(today, daysUntil), amount: due }
+            : null,
       payoutAccount:
         vendor.ibanLast4 === null || vendor.accountHolderName === null
           ? null

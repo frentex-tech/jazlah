@@ -260,11 +260,20 @@ enum ErrorCode {
       @JsonValue(r'STAFF_ALREADY_EXISTS')
       STAFF_ALREADY_EXISTS(r'STAFF_ALREADY_EXISTS'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'STAFF_PHONE_IS_CUSTOMER')
+      STAFF_PHONE_IS_CUSTOMER(r'STAFF_PHONE_IS_CUSTOMER'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'STAFF_SELF_CHANGE')
       STAFF_SELF_CHANGE(r'STAFF_SELF_CHANGE'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'ROLE_LOCKED')
       ROLE_LOCKED(r'ROLE_LOCKED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'ROLE_SELF_CHANGE')
+      ROLE_SELF_CHANGE(r'ROLE_SELF_CHANGE'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'PERMISSION_NOT_HELD')
+      PERMISSION_NOT_HELD(r'PERMISSION_NOT_HELD'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'CAMPAIGN_NOT_CANCELLABLE')
       CAMPAIGN_NOT_CANCELLABLE(r'CAMPAIGN_NOT_CANCELLABLE'),
