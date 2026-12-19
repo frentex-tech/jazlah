@@ -310,12 +310,15 @@ describe('Dashboard overview (e2e)', () => {
     expect(body.orders).toEqual({ today: 5, yesterday: 1, changePercent: 400 });
     expect(body.revenue.todayHalalas).toBe(135_000);
     expect(body.onTimeDelivery.todayPercent).toBe(66.7);
+    // Only this suite's stores: suites running beside it (admin customers) add their own.
     expect(
-      body.topVendors?.map(({ vendorId, salesHalalas, orders }) => ({
-        vendorId,
-        salesHalalas,
-        orders,
-      })),
+      body.topVendors
+        ?.filter(({ vendorId }) => [vendorA, vendorB].includes(vendorId))
+        .map(({ vendorId, salesHalalas, orders }) => ({
+          vendorId,
+          salesHalalas,
+          orders,
+        })),
     ).toEqual([
       { vendorId: vendorA, salesHalalas: 115_000, orders: 6 },
       { vendorId: vendorB, salesHalalas: 100_000, orders: 1 },
