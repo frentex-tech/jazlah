@@ -85,4 +85,22 @@ describe('GetVendorEarningsUseCase', () => {
 
     expect((error as AppError).code).toBe(ErrorCode.NOT_FOUND);
   });
+
+  it('answers the scheduled payout once made, and only what is not in it after', async () => {
+    const { earnings, accrue, orders, clock, schedule } =
+      buildFinanceUseCases();
+    orders.sales.set('a', orderSale({ orderId: 'a' }));
+    await accrue.execute('a');
+    clock.set(new Date('2026-12-20T09:00:00.000Z'));
+    await schedule.execute();
+
+    const result = await earnings.execute(
+      FINANCE_VENDOR_ID,
+      '2026-12-20',
+      '2026-12-20',
+    );
+
+    expect(result.nextPayout?.date).toBe('2026-12-20');
+    expect(result.nextPayout?.amount.halalas).toBe(56320);
+  });
 });
