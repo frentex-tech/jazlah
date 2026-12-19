@@ -3299,7 +3299,7 @@
     },
     "/v1/vendor/media/uploads": {
       "post": {
-        "description": "Called by the vendor dashboard to upload the store logo and product images. The confirmed ids go in the vendor profile `logoMediaId` and a product `imageMediaIds`.\n\nStep 1 of 3 of a file upload. The file never passes through this API: this returns a ticket for a direct upload to storage.\n\n1. Call this with the purpose, the file Content-Type and, optionally, its name. Nothing is uploaded yet.\n2. Before `expiresAt` (5 minutes after the request by default), send `POST` to `url` as `multipart/form-data`: first one text part for every entry of `fields`, name and value exactly as given (add none, change none), then the file itself as the **last** part, named `file`. Send no Authorization header to the storage. The storage answers 204 with no body when it stored the file. It refuses an empty file, a file larger than the purpose allows, a changed field or an expired ticket with an error status (4xx) and an XML body of its own, not this API error format. Until `expiresAt` the same ticket can be used again (after a network failure): the last upload replaces the earlier one.\n3. Only after the storage answered 204, and before `confirmBy` (1 hour after the request by default), confirm the file: `POST .../media/{mediaId}/confirm`. Only a confirmed file can be used, and only by the user who uploaded it.\n\nRead both times from the response: they are server settings and may change.\n\nLimits: 30 ticket requests a minute per client address and 100 an hour per user; over them, 429 RATE_LIMITED with Retry-After.\n\nErrors:\n- MEDIA_CONTENT_TYPE_NOT_ALLOWED (415): the purpose does not accept this `contentType`; `details.allowed` lists the types it accepts. Nothing was created.\n- VALIDATION_FAILED (400): a purpose this app may not upload, or a missing or too long `contentType` or `fileName`.\n- SERVICE_UNAVAILABLE (503): the storage or the database cannot be reached, or the upload limits cannot be counted right now (uploads are then refused). Nothing was created; try again shortly.\n\nPurposes accepted here (accepted types; size; who can read the file):\n- `vendor.logo`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).\n- `vendor.cover`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).\n- `catalog.product-image`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); public (anyone can read it at a stable URL).\n- `freshness.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); private (read only through a short-lived link from the API).\n- `freshness.vet-stamp`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); private (read only through a short-lived link from the API).",
+        "description": "Called by the vendor dashboard to upload the store logo and product images. The confirmed ids go in the vendor profile `logoMediaId` and a product `imageMediaIds`.\n\nStep 1 of 3 of a file upload. The file never passes through this API: this returns a ticket for a direct upload to storage.\n\n1. Call this with the purpose, the file Content-Type and, optionally, its name. Nothing is uploaded yet.\n2. Before `expiresAt` (5 minutes after the request by default), send `POST` to `url` as `multipart/form-data`: first one text part for every entry of `fields`, name and value exactly as given (add none, change none), then the file itself as the **last** part, named `file`. Send no Authorization header to the storage. The storage answers 204 with no body when it stored the file. It refuses an empty file, a file larger than the purpose allows, a changed field or an expired ticket with an error status (4xx) and an XML body of its own, not this API error format. Until `expiresAt` the same ticket can be used again (after a network failure): the last upload replaces the earlier one.\n3. Only after the storage answered 204, and before `confirmBy` (1 hour after the request by default), confirm the file: `POST .../media/{mediaId}/confirm`. Only a confirmed file can be used, and only by the user who uploaded it.\n\nRead both times from the response: they are server settings and may change.\n\nLimits: 30 ticket requests a minute per client address and 100 an hour per user; over them, 429 RATE_LIMITED with Retry-After.\n\nErrors:\n- MEDIA_CONTENT_TYPE_NOT_ALLOWED (415): the purpose does not accept this `contentType`; `details.allowed` lists the types it accepts. Nothing was created.\n- VALIDATION_FAILED (400): a purpose this app may not upload, or a missing or too long `contentType` or `fileName`.\n- SERVICE_UNAVAILABLE (503): the storage or the database cannot be reached, or the upload limits cannot be counted right now (uploads are then refused). Nothing was created; try again shortly.\n\nPurposes accepted here (accepted types; size; who can read the file):\n- `stories.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).\n- `vendor.logo`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).\n- `vendor.cover`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).\n- `catalog.product-image`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); public (anyone can read it at a stable URL).\n- `freshness.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); private (read only through a short-lived link from the API).\n- `freshness.vet-stamp`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); private (read only through a short-lived link from the API).",
         "operationId": "vendorRequestMediaUpload",
         "parameters": [],
         "requestBody": {
@@ -3537,7 +3537,7 @@
     },
     "/v1/admin/media/uploads": {
       "post": {
-        "description": "Called by the admin dashboard to upload a vendor logo, product images (the platform vendor own products, and product edits made by an admin) and category images. The confirmed ids go in the vendor `logoMediaId`, a product `imageMediaIds` and a category `imageMediaId`.\n\nStep 1 of 3 of a file upload. The file never passes through this API: this returns a ticket for a direct upload to storage.\n\n1. Call this with the purpose, the file Content-Type and, optionally, its name. Nothing is uploaded yet.\n2. Before `expiresAt` (5 minutes after the request by default), send `POST` to `url` as `multipart/form-data`: first one text part for every entry of `fields`, name and value exactly as given (add none, change none), then the file itself as the **last** part, named `file`. Send no Authorization header to the storage. The storage answers 204 with no body when it stored the file. It refuses an empty file, a file larger than the purpose allows, a changed field or an expired ticket with an error status (4xx) and an XML body of its own, not this API error format. Until `expiresAt` the same ticket can be used again (after a network failure): the last upload replaces the earlier one.\n3. Only after the storage answered 204, and before `confirmBy` (1 hour after the request by default), confirm the file: `POST .../media/{mediaId}/confirm`. Only a confirmed file can be used, and only by the user who uploaded it.\n\nRead both times from the response: they are server settings and may change.\n\nLimits: 30 ticket requests a minute per client address and 100 an hour per user; over them, 429 RATE_LIMITED with Retry-After.\n\nErrors:\n- MEDIA_CONTENT_TYPE_NOT_ALLOWED (415): the purpose does not accept this `contentType`; `details.allowed` lists the types it accepts. Nothing was created.\n- VALIDATION_FAILED (400): a purpose this app may not upload, or a missing or too long `contentType` or `fileName`.\n- SERVICE_UNAVAILABLE (503): the storage or the database cannot be reached, or the upload limits cannot be counted right now (uploads are then refused). Nothing was created; try again shortly.\n\nPurposes accepted here (accepted types; size; who can read the file):\n- `vendor.logo`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).\n- `vendor.cover`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).\n- `catalog.product-image`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); public (anyone can read it at a stable URL).\n- `catalog.category-image`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).\n- `freshness.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); private (read only through a short-lived link from the API).\n- `freshness.vet-stamp`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); private (read only through a short-lived link from the API).\n- `charity.proof`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).",
+        "description": "Called by the admin dashboard to upload a vendor logo, product images (the platform vendor own products, and product edits made by an admin) and category images. The confirmed ids go in the vendor `logoMediaId`, a product `imageMediaIds` and a category `imageMediaId`.\n\nStep 1 of 3 of a file upload. The file never passes through this API: this returns a ticket for a direct upload to storage.\n\n1. Call this with the purpose, the file Content-Type and, optionally, its name. Nothing is uploaded yet.\n2. Before `expiresAt` (5 minutes after the request by default), send `POST` to `url` as `multipart/form-data`: first one text part for every entry of `fields`, name and value exactly as given (add none, change none), then the file itself as the **last** part, named `file`. Send no Authorization header to the storage. The storage answers 204 with no body when it stored the file. It refuses an empty file, a file larger than the purpose allows, a changed field or an expired ticket with an error status (4xx) and an XML body of its own, not this API error format. Until `expiresAt` the same ticket can be used again (after a network failure): the last upload replaces the earlier one.\n3. Only after the storage answered 204, and before `confirmBy` (1 hour after the request by default), confirm the file: `POST .../media/{mediaId}/confirm`. Only a confirmed file can be used, and only by the user who uploaded it.\n\nRead both times from the response: they are server settings and may change.\n\nLimits: 30 ticket requests a minute per client address and 100 an hour per user; over them, 429 RATE_LIMITED with Retry-After.\n\nErrors:\n- MEDIA_CONTENT_TYPE_NOT_ALLOWED (415): the purpose does not accept this `contentType`; `details.allowed` lists the types it accepts. Nothing was created.\n- VALIDATION_FAILED (400): a purpose this app may not upload, or a missing or too long `contentType` or `fileName`.\n- SERVICE_UNAVAILABLE (503): the storage or the database cannot be reached, or the upload limits cannot be counted right now (uploads are then refused). Nothing was created; try again shortly.\n\nPurposes accepted here (accepted types; size; who can read the file):\n- `stories.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).\n- `vendor.logo`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).\n- `vendor.cover`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).\n- `catalog.product-image`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); public (anyone can read it at a stable URL).\n- `catalog.category-image`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).\n- `freshness.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); private (read only through a short-lived link from the API).\n- `freshness.vet-stamp`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); private (read only through a short-lived link from the API).\n- `charity.proof`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).",
         "operationId": "adminRequestMediaUpload",
         "parameters": [],
         "requestBody": {
@@ -19329,7 +19329,7 @@
     },
     "/v1/customer/stories": {
       "post": {
-        "description": "Customer app, «تصوير القصة» then «انشر قصتك»: a photo or MP4 video of an order the customer received, uploaded first as `stories.media` (`POST /v1/customer/media/uploads`, upload, confirm). The story is `pending` until an admin approves it; only then does it show in the public feed. NOT_FOUND for an order not the customer’s; STORY_ORDER_NOT_DELIVERED before delivered or collected; STORY_ALREADY_EXISTS for a second story of the order; MEDIA_NOT_FOUND, MEDIA_NOT_READY for the file.",
+        "description": "Customer app, «تصوير القصة» then «انشر قصتك»: a photo or MP4 video of an order the customer received, uploaded first as `stories.media` (`POST /v1/customer/media/uploads`, upload, confirm). Under pre-moderation (the default) the story is `pending` until an admin approves it; under post-moderation it is `approved` at once (`GET /v1/public/stories/settings`). Once approved it shows in the public feed for the visibility hours and earns the story bonus. A video is at most 30 s (refused when the upload is confirmed). NOT_FOUND for an order not the customer’s; STORY_ORDER_NOT_DELIVERED before delivered or collected; STORY_ALREADY_EXISTS for a second story of the order; MEDIA_NOT_FOUND, MEDIA_NOT_READY for the file.",
         "operationId": "customerCreateStory",
         "parameters": [],
         "requestBody": {
@@ -19344,7 +19344,7 @@
         },
         "responses": {
           "201": {
-            "description": "The story, pending review.",
+            "description": "The story, pending review or approved.",
             "content": {
               "application/json": {
                 "schema": {
@@ -19556,8 +19556,124 @@
       }
     },
     "/v1/admin/stories": {
+      "post": {
+        "description": "Admin dashboard, «قصة جديدة من جزلة»: a photo or a video (at most 30 s) uploaded first as `stories.media` (`POST /v1/admin/media/uploads`, upload, confirm), shown under Jazlah’s name at once (no review), optionally leading to any published product or store. Audited. MEDIA_NOT_FOUND, MEDIA_NOT_READY for the file; VALIDATION_FAILED `link.id`; FEATURE_DISABLED while `features.vendorStories` is off.",
+        "operationId": "adminCreateStory",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOfferStoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The story, approved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoryResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED, MEDIA_NOT_FOUND.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: MEDIA_NOT_READY, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Post a Jazlah story",
+        "tags": [
+          "Admin stories"
+        ]
+      },
       "get": {
-        "description": "Admin dashboard, «مراجعة القصص»: stories newest first; `status=pending` is the review queue, `approved` the published, `rejected` the refused.",
+        "description": "Admin dashboard, «مراجعة القصص»: stories newest first; `status=pending` is the review queue, `approved` the published (live or expired), `rejected` the refused, `hidden` the taken down; `authorType` keeps one kind of author.",
         "operationId": "adminListStories",
         "parameters": [
           {
@@ -19594,7 +19710,22 @@
               "enum": [
                 "pending",
                 "approved",
-                "rejected"
+                "rejected",
+                "hidden"
+              ]
+            }
+          },
+          {
+            "name": "authorType",
+            "required": false,
+            "in": "query",
+            "description": "Only stories of this kind of author. Left out: every author.",
+            "schema": {
+              "example": "vendor",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/StoryAuthorType"
+                }
               ]
             }
           }
@@ -19682,9 +19813,271 @@
         ]
       }
     },
+    "/v1/admin/stories/counts": {
+      "get": {
+        "description": "Admin dashboard, the review tabs’ counts and the stats row: published this Riyadh week, and the last 30 days’ average review time and points given.",
+        "operationId": "adminCountStories",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The counts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoryCountsResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Stories by state, and the review stats",
+        "tags": [
+          "Admin stories"
+        ]
+      }
+    },
+    "/v1/admin/stories/settings": {
+      "get": {
+        "description": "Admin dashboard, «إعدادات القصص»: the review mode and how long a story shows.",
+        "operationId": "adminGetStorySettings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The rules.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorySettingsResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The stories rules",
+        "tags": [
+          "Admin stories"
+        ]
+      },
+      "put": {
+        "description": "Admin dashboard, «إعدادات القصص» → save: both rules, audited. They apply to stories posted or approved from now; published stories keep their expiry.",
+        "operationId": "adminUpdateStorySettings",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStorySettingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The rules, saved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorySettingsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save the stories rules",
+        "tags": [
+          "Admin stories"
+        ]
+      }
+    },
     "/v1/admin/stories/{id}/approve": {
       "post": {
-        "description": "Admin dashboard, «نشر»: the pending story shows in the public feed from now. NOT_FOUND; STORY_ALREADY_REVIEWED once approved or rejected.",
+        "description": "Admin dashboard, «نشر»: the pending story shows in the public feed from now for the visibility hours; a customer’s story earns the story bonus (loyalty settings, while `features.loyalty` is on). NOT_FOUND; STORY_ALREADY_REVIEWED unless pending.",
         "operationId": "adminApproveStory",
         "parameters": [
           {
@@ -19804,7 +20197,7 @@
     },
     "/v1/admin/stories/{id}/reject": {
       "post": {
-        "description": "Admin dashboard, «رفض»: the pending story never shows in the feed; the reason is shown to the customer. NOT_FOUND; STORY_ALREADY_REVIEWED once approved or rejected.",
+        "description": "Admin dashboard, «رفض»: the pending story never shows in the feed; the reason is shown to its author. NOT_FOUND; STORY_ALREADY_REVIEWED unless pending (hide a published one instead).",
         "operationId": "adminRejectStory",
         "parameters": [
           {
@@ -19932,9 +20325,326 @@
         ]
       }
     },
+    "/v1/admin/stories/{id}/hide": {
+      "post": {
+        "description": "Admin dashboard, «إخفاء»: an approved story leaves the feed at once (post-moderation’s take-down); the reason is shown to its author. Audited. NOT_FOUND; STORY_NOT_PUBLISHED unless approved.",
+        "operationId": "adminHideStory",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The story, hidden.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoryResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: STORY_NOT_PUBLISHED, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Hide a published story",
+        "tags": [
+          "Admin stories"
+        ]
+      }
+    },
+    "/v1/public/stories/groups": {
+      "get": {
+        "description": "Customer app, the home screen’s stories bar: every author with live stories (approved, not expired), Jazlah first, then by their newest story; each author’s stories oldest first, in play order. Vendors’ and Jazlah’s stories only while `features.vendorStories` is on. No sign-in needed.",
+        "operationId": "publicListStoryGroups",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The authors.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoryGroupsResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The stories bar",
+        "tags": [
+          "Public stories"
+        ],
+        "security": []
+      }
+    },
+    "/v1/public/stories/settings": {
+      "get": {
+        "description": "Customer app and vendor dashboard, before posting: whether a new story waits for review (`pre`) or shows at once (`post`), and how long a story shows. No sign-in needed.",
+        "operationId": "publicGetStorySettings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The rules.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorySettingsResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The stories rules",
+        "tags": [
+          "Public stories"
+        ],
+        "security": []
+      }
+    },
+    "/v1/public/stories/{id}/views": {
+      "post": {
+        "description": "Customer app, when a story is opened in the viewer: counts one view (every open counts). NOT_FOUND unless the story is live. No sign-in needed.",
+        "operationId": "publicRecordStoryView",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Counted."
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Count a view",
+        "tags": [
+          "Public stories"
+        ],
+        "security": []
+      }
+    },
     "/v1/public/stories": {
       "get": {
-        "description": "Customer app, the home screen’s stories row and «قصص الاستلام» (one card per story: the photo or video, the customer’s first name, the caption, the store): approved stories only, newest first, at most 50 a page. No sign-in needed.",
+        "description": "Customer app, the home screen’s stories row and «قصص الاستلام» (one card per story: the photo or video, the author’s name, the caption, the store): live stories only (approved and not expired), newest first, at most 50 a page; vendors’ and Jazlah’s only while `features.vendorStories` is on. No sign-in needed.",
         "operationId": "publicListStories",
         "parameters": [
           {
@@ -19963,7 +20673,7 @@
         ],
         "responses": {
           "200": {
-            "description": "One page of approved stories.",
+            "description": "One page of live stories.",
             "content": {
               "application/json": {
                 "schema": {
@@ -20018,6 +20728,244 @@
           "Public stories"
         ],
         "security": []
+      }
+    },
+    "/v1/vendor/stories": {
+      "post": {
+        "description": "Vendor dashboard, «قصة جديدة»: a photo or a video (at most 30 s) uploaded first as `stories.media` (`POST /v1/vendor/media/uploads`, upload, confirm), shown under the store’s name, optionally leading to one of its products or its store. Under pre-moderation it is `pending` until an admin approves it; under post-moderation it shows at once (`GET /v1/public/stories/settings`). MEDIA_NOT_FOUND, MEDIA_NOT_READY for the file; VALIDATION_FAILED `link.id` for a product that is not its own and published.",
+        "operationId": "vendorCreateStory",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOfferStoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The story, pending or approved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoryResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, VENDOR_SUSPENDED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED, MEDIA_NOT_FOUND.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: MEDIA_NOT_READY.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Post a story",
+        "tags": [
+          "Vendor stories"
+        ]
+      },
+      "get": {
+        "description": "Vendor dashboard, «قصصي»: the store’s own stories in every state, newest first, with their views and any rejection or hiding reason.",
+        "operationId": "vendorListStories",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.",
+            "schema": {
+              "example": "WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "How many items to return, 1 to 50.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the store’s stories.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoryPageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, VENDOR_SUSPENDED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The store’s stories",
+        "tags": [
+          "Vendor stories"
+        ]
       }
     },
     "/v1/admin/shipments": {
@@ -28043,6 +28991,10 @@
       "description": "The vendor own products: drafts, review, edits, prices, availability and fulfilment. Vendor dashboard."
     },
     {
+      "name": "Vendor stories",
+      "description": "A store’s stories about its offers, and its own stories with their review. Vendor dashboard. Behind `features.vendorStories`."
+    },
+    {
       "name": "Vendor catalog lists",
       "description": "The active meat types, cutting styles and \"without\" items a product can choose, and the cutting and packaging pairs it cannot combine, for the product form. Vendor dashboard."
     },
@@ -28381,6 +29333,7 @@
           "STORY_ORDER_NOT_DELIVERED",
           "STORY_ALREADY_EXISTS",
           "STORY_ALREADY_REVIEWED",
+          "STORY_NOT_PUBLISHED",
           "FEATURE_DISABLED",
           "CHARITY_SHARES_UNAVAILABLE",
           "CHARITY_SACRIFICE_NOT_FULL",
@@ -30132,14 +31085,15 @@
           "purpose": {
             "type": "string",
             "enum": [
+              "stories.media",
               "vendor.logo",
               "vendor.cover",
               "catalog.product-image",
               "freshness.media",
               "freshness.vet-stamp"
             ],
-            "example": "vendor.logo",
-            "description": "Why the file is uploaded: decides the accepted types, the size limit and who can read the file. Accepted here:\n\n- `vendor.logo`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).\n- `vendor.cover`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).\n- `catalog.product-image`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); public (anyone can read it at a stable URL).\n- `freshness.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); private (read only through a short-lived link from the API).\n- `freshness.vet-stamp`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); private (read only through a short-lived link from the API)."
+            "example": "stories.media",
+            "description": "Why the file is uploaded: decides the accepted types, the size limit and who can read the file. Accepted here:\n\n- `stories.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).\n- `vendor.logo`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).\n- `vendor.cover`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).\n- `catalog.product-image`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); public (anyone can read it at a stable URL).\n- `freshness.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); private (read only through a short-lived link from the API).\n- `freshness.vet-stamp`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); private (read only through a short-lived link from the API)."
           }
         },
         "required": [
@@ -30166,6 +31120,7 @@
           "purpose": {
             "type": "string",
             "enum": [
+              "stories.media",
               "vendor.logo",
               "vendor.cover",
               "catalog.product-image",
@@ -30174,8 +31129,8 @@
               "freshness.vet-stamp",
               "charity.proof"
             ],
-            "example": "vendor.logo",
-            "description": "Why the file is uploaded: decides the accepted types, the size limit and who can read the file. Accepted here:\n\n- `vendor.logo`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).\n- `vendor.cover`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).\n- `catalog.product-image`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); public (anyone can read it at a stable URL).\n- `catalog.category-image`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).\n- `freshness.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); private (read only through a short-lived link from the API).\n- `freshness.vet-stamp`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); private (read only through a short-lived link from the API).\n- `charity.proof`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL)."
+            "example": "stories.media",
+            "description": "Why the file is uploaded: decides the accepted types, the size limit and who can read the file. Accepted here:\n\n- `stories.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).\n- `vendor.logo`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).\n- `vendor.cover`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).\n- `catalog.product-image`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); public (anyone can read it at a stable URL).\n- `catalog.category-image`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).\n- `freshness.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); private (read only through a short-lived link from the API).\n- `freshness.vet-stamp`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); private (read only through a short-lived link from the API).\n- `charity.proof`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL)."
           }
         },
         "required": [
@@ -38399,6 +39354,47 @@
           "mediaId"
         ]
       },
+      "StoryAuthorType": {
+        "type": "string",
+        "enum": [
+          "customer",
+          "vendor",
+          "platform"
+        ],
+        "description": "`customer` (about an order), `vendor` (a store’s offers) or `platform` (Jazlah)."
+      },
+      "StoryLinkKind": {
+        "type": "string",
+        "enum": [
+          "product",
+          "store"
+        ],
+        "description": "`product` or `store`."
+      },
+      "StoryLinkResponseDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "example": "product",
+            "description": "`product` or `store`.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StoryLinkKind"
+              }
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "5a4b3c2d-1e0f-4a9b-8c7d-6e5f4a3b2c1d",
+            "description": "The product’s or the store’s id."
+          }
+        },
+        "required": [
+          "kind",
+          "id"
+        ]
+      },
       "StoryVendorResponseDto": {
         "type": "object",
         "properties": {
@@ -38453,20 +39449,45 @@
             "example": "https://cdn.example.com/stories/media/2026/11/9d8c.jpg",
             "description": "The photo or video, at a stable URL; null only if the file is gone (skip the story)."
           },
+          "durationMs": {
+            "type": "integer",
+            "nullable": true,
+            "example": 12000,
+            "description": "A video’s length in milliseconds (at most 30,000); null for a photo."
+          },
+          "authorType": {
+            "example": "customer",
+            "description": "`customer` (about an order), `vendor` (a store’s offers) or `platform` (Jazlah).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StoryAuthorType"
+              }
+            ]
+          },
           "authorName": {
             "type": "string",
             "example": "خالد",
-            "description": "The first name of the customer who posted it."
+            "description": "Who posted it: the customer’s first name, or the store’s name (Jazlah’s for `platform`)."
           },
           "caption": {
             "type": "string",
             "nullable": true,
             "example": "مفطح العزيمة وصل طازج وفي وقته",
-            "description": "The customer’s caption; null for none."
+            "description": "The caption; null for none."
+          },
+          "link": {
+            "nullable": true,
+            "description": "Where tapping the story leads; null for nowhere.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StoryLinkResponseDto"
+              }
+            ]
           },
           "vendor": {
             "nullable": true,
-            "description": "The store the order came from; null only if the store no longer exists.",
+            "description": "The store: the order’s for a customer’s story, the poster’s for a vendor’s, Jazlah’s for `platform`. Null only if the store no longer exists.",
             "type": "object",
             "allOf": [
               {
@@ -38478,24 +39499,39 @@
             "type": "string",
             "format": "date-time",
             "example": "2026-11-30T09:15:00.000Z",
-            "description": "When the customer posted it (UTC)."
+            "description": "When it was posted (UTC)."
+          },
+          "publishedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "example": "2026-11-30T10:00:00.000Z",
+            "description": "When it was published (UTC); null until approved."
+          },
+          "expiresAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "example": "2026-12-01T10:00:00.000Z",
+            "description": "When it leaves the feed (UTC): published + the visibility hours. Null exactly when `publishedAt` is."
           },
           "status": {
             "type": "string",
             "enum": [
               "pending",
               "approved",
-              "rejected"
+              "rejected",
+              "hidden"
             ],
             "example": "pending",
-            "description": "`pending` until an admin reviews it; `approved` shows in the public feed; `rejected` never does."
+            "description": "`pending` until an admin reviews it (pre-moderation); `approved` shows in the public feed until `expiresAt`; `rejected` never does; `hidden` was approved, then taken down by an admin."
           },
           "orderId": {
             "type": "string",
             "nullable": true,
             "format": "uuid",
             "example": "7f3a1c2e-1b2d-4c5e-8f90-1a2b3c4d5e6f",
-            "description": "The order it was posted for; null only for a demo story of the development seed."
+            "description": "The order it was posted for; null for a vendor’s or Jazlah’s story, and for a demo story of the development seed."
           },
           "orderNumber": {
             "type": "string",
@@ -38507,28 +39543,40 @@
             "type": "string",
             "nullable": true,
             "example": "الصورة غير واضحة",
-            "description": "Why an admin rejected it, for the customer; null unless rejected."
+            "description": "Why an admin rejected or hid it, for its author; null unless `rejected` or `hidden`."
+          },
+          "viewCount": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 128,
+            "description": "How often the feed opened it."
           },
           "reviewedAt": {
             "type": "string",
             "nullable": true,
             "format": "date-time",
             "example": "2026-11-30T10:00:00.000Z",
-            "description": "When it was approved or rejected (UTC); null while pending."
+            "description": "When an admin last approved, rejected or hid it (UTC); null while pending, and for a story published at once without an admin."
           }
         },
         "required": [
           "id",
           "mediaKind",
           "mediaUrl",
+          "durationMs",
+          "authorType",
           "authorName",
           "caption",
+          "link",
           "vendor",
           "createdAt",
+          "publishedAt",
+          "expiresAt",
           "status",
           "orderId",
           "orderNumber",
           "rejectionReason",
+          "viewCount",
           "reviewedAt"
         ]
       },
@@ -38552,6 +39600,170 @@
         "required": [
           "items",
           "nextCursor"
+        ]
+      },
+      "StoryLinkDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "example": "product",
+            "description": "`product` or `store`.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StoryLinkKind"
+              }
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "5a4b3c2d-1e0f-4a9b-8c7d-6e5f4a3b2c1d",
+            "description": "A published product, or an active store. A vendor links only its own product or its own store. Otherwise VALIDATION_FAILED on `link.id` (`notFound`)."
+          }
+        },
+        "required": [
+          "kind",
+          "id"
+        ]
+      },
+      "CreateOfferStoryDto": {
+        "type": "object",
+        "properties": {
+          "mediaId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0b9e6a1d-2f3c-4d5e-8a7b-6c5d4e3f2a1b",
+            "description": "The confirmed `stories.media` upload of this user (a photo, or a video of at most 30 seconds): `POST /v1/{vendor|admin}/media/uploads`, upload, then confirm. MEDIA_NOT_FOUND for another file, MEDIA_NOT_READY before it is confirmed."
+          },
+          "caption": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 1,
+            "maxLength": 300,
+            "example": "عرض نهاية الأسبوع على النعيمي",
+            "description": "1 to 300 characters; trimmed, and blank or left out is no caption."
+          },
+          "link": {
+            "nullable": true,
+            "description": "Where the story leads; left out or null for nowhere.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StoryLinkDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "mediaId"
+        ]
+      },
+      "StoryCountsResponseDto": {
+        "type": "object",
+        "properties": {
+          "pending": {
+            "type": "integer",
+            "example": 4,
+            "description": "Waiting for review."
+          },
+          "approved": {
+            "type": "integer",
+            "example": 37,
+            "description": "Approved, live or expired."
+          },
+          "rejected": {
+            "type": "integer",
+            "example": 2,
+            "description": "Rejected."
+          },
+          "hidden": {
+            "type": "integer",
+            "example": 1,
+            "description": "Hidden after publishing."
+          },
+          "publishedThisWeek": {
+            "type": "integer",
+            "example": 12,
+            "description": "Published since the start of this Riyadh week (Sunday 00:00), still showing or not."
+          },
+          "avgReviewMinutes": {
+            "type": "integer",
+            "nullable": true,
+            "example": 42,
+            "description": "Average minutes from posting to approve or reject, over the last 30 days (Jazlah’s own and post-moderation stories left out); null when none was reviewed."
+          },
+          "pointsAwarded": {
+            "type": "integer",
+            "example": 600,
+            "description": "Loyalty points given for published stories over the last 30 days."
+          }
+        },
+        "required": [
+          "pending",
+          "approved",
+          "rejected",
+          "hidden",
+          "publishedThisWeek",
+          "avgReviewMinutes",
+          "pointsAwarded"
+        ]
+      },
+      "StoryModeration": {
+        "type": "string",
+        "enum": [
+          "pre",
+          "post"
+        ],
+        "description": "`pre`: a new story waits for an admin before it shows (tell the author it is under review). `post`: it shows at once and an admin may hide it later. Jazlah’s own stories always show at once."
+      },
+      "StorySettingsResponseDto": {
+        "type": "object",
+        "properties": {
+          "moderation": {
+            "example": "pre",
+            "description": "`pre`: a new story waits for an admin before it shows (tell the author it is under review). `post`: it shows at once and an admin may hide it later. Jazlah’s own stories always show at once.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StoryModeration"
+              }
+            ]
+          },
+          "visibilityHours": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 168,
+            "example": 24,
+            "description": "How many hours a story shows once published."
+          }
+        },
+        "required": [
+          "moderation",
+          "visibilityHours"
+        ]
+      },
+      "UpdateStorySettingsDto": {
+        "type": "object",
+        "properties": {
+          "moderation": {
+            "example": "pre",
+            "description": "`pre` (review before showing) or `post` (show at once).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StoryModeration"
+              }
+            ]
+          },
+          "visibilityHours": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 168,
+            "example": 24,
+            "description": "Hours a story shows once published, 1 to 168. Stories already published keep their expiry."
+          }
+        },
+        "required": [
+          "moderation",
+          "visibilityHours"
         ]
       },
       "PublicStoryResponseDto": {
@@ -38578,20 +39790,45 @@
             "example": "https://cdn.example.com/stories/media/2026/11/9d8c.jpg",
             "description": "The photo or video, at a stable URL; null only if the file is gone (skip the story)."
           },
+          "durationMs": {
+            "type": "integer",
+            "nullable": true,
+            "example": 12000,
+            "description": "A video’s length in milliseconds (at most 30,000); null for a photo."
+          },
+          "authorType": {
+            "example": "customer",
+            "description": "`customer` (about an order), `vendor` (a store’s offers) or `platform` (Jazlah).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StoryAuthorType"
+              }
+            ]
+          },
           "authorName": {
             "type": "string",
             "example": "خالد",
-            "description": "The first name of the customer who posted it."
+            "description": "Who posted it: the customer’s first name, or the store’s name (Jazlah’s for `platform`)."
           },
           "caption": {
             "type": "string",
             "nullable": true,
             "example": "مفطح العزيمة وصل طازج وفي وقته",
-            "description": "The customer’s caption; null for none."
+            "description": "The caption; null for none."
+          },
+          "link": {
+            "nullable": true,
+            "description": "Where tapping the story leads; null for nowhere.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StoryLinkResponseDto"
+              }
+            ]
           },
           "vendor": {
             "nullable": true,
-            "description": "The store the order came from; null only if the store no longer exists.",
+            "description": "The store: the order’s for a customer’s story, the poster’s for a vendor’s, Jazlah’s for `platform`. Null only if the store no longer exists.",
             "type": "object",
             "allOf": [
               {
@@ -38603,17 +39840,99 @@
             "type": "string",
             "format": "date-time",
             "example": "2026-11-30T09:15:00.000Z",
-            "description": "When the customer posted it (UTC)."
+            "description": "When it was posted (UTC)."
+          },
+          "publishedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "example": "2026-11-30T10:00:00.000Z",
+            "description": "When it was published (UTC); null until approved."
+          },
+          "expiresAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "example": "2026-12-01T10:00:00.000Z",
+            "description": "When it leaves the feed (UTC): published + the visibility hours. Null exactly when `publishedAt` is."
           }
         },
         "required": [
           "id",
           "mediaKind",
           "mediaUrl",
+          "durationMs",
+          "authorType",
           "authorName",
           "caption",
+          "link",
           "vendor",
-          "createdAt"
+          "createdAt",
+          "publishedAt",
+          "expiresAt"
+        ]
+      },
+      "StoryGroupResponseDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "vendor:3c2b1a0f-9e8d-4c7b-a6f5-e4d3c2b1a0f9",
+            "description": "A stable key for the author, to remember what was seen: `vendor:<store id>`, `platform`, or `customer:<opaque>` (it never reveals who the customer is)."
+          },
+          "authorType": {
+            "example": "vendor",
+            "description": "Who posted them.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StoryAuthorType"
+              }
+            ]
+          },
+          "authorName": {
+            "type": "string",
+            "example": "ملحمة الريان",
+            "description": "The name under the circle: the newest story’s `authorName`."
+          },
+          "vendor": {
+            "nullable": true,
+            "description": "The store (its logo is the circle) for `vendor` and `platform`; for `customer`, the newest story’s store. Null only if the store no longer exists.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StoryVendorResponseDto"
+              }
+            ]
+          },
+          "stories": {
+            "description": "The author’s live stories, oldest first (the order they play in).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicStoryResponseDto"
+            }
+          }
+        },
+        "required": [
+          "key",
+          "authorType",
+          "authorName",
+          "vendor",
+          "stories"
+        ]
+      },
+      "StoryGroupsResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Jazlah first, then the authors by their newest story, newest first. Only live stories (approved and not expired); vendors’ and Jazlah’s only while `features.vendorStories` is on.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StoryGroupResponseDto"
+            }
+          }
+        },
+        "required": [
+          "items"
         ]
       },
       "PublicStoryPageResponseDto": {

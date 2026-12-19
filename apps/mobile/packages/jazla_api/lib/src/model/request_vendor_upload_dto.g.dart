@@ -34,6 +34,7 @@ Map<String, dynamic> _$RequestVendorUploadDtoToJson(
 };
 
 const _$RequestVendorUploadDtoPurposeEnumEnumMap = {
+  RequestVendorUploadDtoPurposeEnum.storiesPeriodMedia: 'stories.media',
   RequestVendorUploadDtoPurposeEnum.vendorPeriodLogo: 'vendor.logo',
   RequestVendorUploadDtoPurposeEnum.vendorPeriodCover: 'vendor.cover',
   RequestVendorUploadDtoPurposeEnum.catalogPeriodProductImage:

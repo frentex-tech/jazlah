@@ -4,6 +4,8 @@
 
 // ignore_for_file: unused_element
 import 'package:jazla_api/src/model/story_vendor_response_dto.dart';
+import 'package:jazla_api/src/model/story_author_type.dart';
+import 'package:jazla_api/src/model/story_link_response_dto.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'public_story_response_dto.g.dart';
@@ -25,13 +27,23 @@ class PublicStoryResponseDto {
 
     required  this.mediaUrl,
 
+    required  this.durationMs,
+
+    required  this.authorType,
+
     required  this.authorName,
 
     required  this.caption,
 
+    required  this.link,
+
     required  this.vendor,
 
     required  this.createdAt,
+
+    required  this.publishedAt,
+
+    required  this.expiresAt,
   });
 
       /// The story’s id.
@@ -74,7 +86,34 @@ class PublicStoryResponseDto {
 
 
 
-      /// The first name of the customer who posted it.
+      /// A video’s length in milliseconds (at most 30,000); null for a photo.
+  @JsonKey(
+    
+    name: r'durationMs',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final int? durationMs;
+
+
+
+      /// `customer` (about an order), `vendor` (a store’s offers) or `platform` (Jazlah).
+  @JsonKey(
+    
+    name: r'authorType',
+    required: true,
+    includeIfNull: false,
+  unknownEnumValue: StoryAuthorType.unknownDefaultOpenApi,
+  )
+
+
+  final StoryAuthorType authorType;
+
+
+
+      /// Who posted it: the customer’s first name, or the store’s name (Jazlah’s for `platform`).
   @JsonKey(
     
     name: r'authorName',
@@ -87,7 +126,7 @@ class PublicStoryResponseDto {
 
 
 
-      /// The customer’s caption; null for none.
+      /// The caption; null for none.
   @JsonKey(
     
     name: r'caption',
@@ -100,7 +139,20 @@ class PublicStoryResponseDto {
 
 
 
-      /// The store the order came from; null only if the store no longer exists.
+      /// Where tapping the story leads; null for nowhere.
+  @JsonKey(
+    
+    name: r'link',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final StoryLinkResponseDto? link;
+
+
+
+      /// The store: the order’s for a customer’s story, the poster’s for a vendor’s, Jazlah’s for `platform`. Null only if the store no longer exists.
   @JsonKey(
     
     name: r'vendor',
@@ -113,7 +165,7 @@ class PublicStoryResponseDto {
 
 
 
-      /// When the customer posted it (UTC).
+      /// When it was posted (UTC).
   @JsonKey(
     
     name: r'createdAt',
@@ -126,6 +178,32 @@ class PublicStoryResponseDto {
 
 
 
+      /// When it was published (UTC); null until approved.
+  @JsonKey(
+    
+    name: r'publishedAt',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final DateTime? publishedAt;
+
+
+
+      /// When it leaves the feed (UTC): published + the visibility hours. Null exactly when `publishedAt` is.
+  @JsonKey(
+    
+    name: r'expiresAt',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final DateTime? expiresAt;
+
+
+
 
 
     @override
@@ -133,20 +211,30 @@ class PublicStoryResponseDto {
       other.id == id &&
       other.mediaKind == mediaKind &&
       other.mediaUrl == mediaUrl &&
+      other.durationMs == durationMs &&
+      other.authorType == authorType &&
       other.authorName == authorName &&
       other.caption == caption &&
+      other.link == link &&
       other.vendor == vendor &&
-      other.createdAt == createdAt;
+      other.createdAt == createdAt &&
+      other.publishedAt == publishedAt &&
+      other.expiresAt == expiresAt;
 
     @override
     int get hashCode =>
         id.hashCode +
         mediaKind.hashCode +
         (mediaUrl == null ? 0 : mediaUrl.hashCode) +
+        (durationMs == null ? 0 : durationMs.hashCode) +
+        authorType.hashCode +
         authorName.hashCode +
         (caption == null ? 0 : caption.hashCode) +
+        (link == null ? 0 : link.hashCode) +
         (vendor == null ? 0 : vendor.hashCode) +
-        createdAt.hashCode;
+        createdAt.hashCode +
+        (publishedAt == null ? 0 : publishedAt.hashCode) +
+        (expiresAt == null ? 0 : expiresAt.hashCode);
 
   factory PublicStoryResponseDto.fromJson(Map<String, dynamic> json) => _$PublicStoryResponseDtoFromJson(json);
 

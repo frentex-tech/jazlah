@@ -25,9 +25,7 @@ describe('UPLOAD_PURPOSES', () => {
       contentTypes: ['image/jpeg', 'image/png', 'image/webp'],
       maxSizeBytes: 5 * 1024 * 1024,
     });
-    expect('maxVideoDurationMs' in UPLOAD_PURPOSES['stories.media']).toBe(
-      false,
-    );
+    expect(UPLOAD_PURPOSES['stories.media'].maxVideoDurationMs).toBe(30_000);
   });
 
   it('accepts no 3GP type anywhere', () => {

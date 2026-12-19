@@ -14,6 +14,7 @@ import { AdjustPointsUseCase } from './application/adjust-points.use-case';
 import { ApplyOrderPointsUseCase } from './application/apply-order-points.use-case';
 import { GetLoyaltyTierMembersUseCase } from './application/get-loyalty-tier-members.use-case';
 import { AwardBonusPointsUseCase } from './application/award-bonus-points.use-case';
+import { SumBonusPointsUseCase } from './application/sum-bonus-points.use-case';
 import { ExpirePointsUseCase } from './application/expire-points.use-case';
 import { GetCustomerPointsUseCase } from './application/get-customer-points.use-case';
 import { GetLoyaltySettingsUseCase } from './application/get-loyalty-settings.use-case';
@@ -70,6 +71,7 @@ import { LoyaltyScheduler } from './loyalty.scheduler';
     GetLoyaltySummaryUseCase,
     ApplyOrderPointsUseCase,
     AwardBonusPointsUseCase,
+    SumBonusPointsUseCase,
     ProcessOrderPointsFeedUseCase,
     ExpirePointsUseCase,
     PricePointsRedemptionUseCase,
@@ -89,6 +91,7 @@ import { LoyaltyScheduler } from './loyalty.scheduler';
   exports: [
     GetLoyaltyTierMembersUseCase,
     AwardBonusPointsUseCase,
+    SumBonusPointsUseCase,
     PricePointsRedemptionUseCase,
     RedeemOrderPointsUseCase,
   ],

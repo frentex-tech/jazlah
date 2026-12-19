@@ -190,6 +190,8 @@ export enum ErrorCode {
   STORY_ALREADY_EXISTS = 'STORY_ALREADY_EXISTS',
   /** The story was already approved or rejected. Reload the queue. */
   STORY_ALREADY_REVIEWED = 'STORY_ALREADY_REVIEWED',
+  /** Only a published (approved) story can be hidden. Details: `{ status }`, the story's status now. Reload it. */
+  STORY_NOT_PUBLISHED = 'STORY_NOT_PUBLISHED',
   /** The feature is turned off by the platform (feature flags). Details: `{ feature }`. Hide its entry points. */
   FEATURE_DISABLED = 'FEATURE_DISABLED',
   /** Fewer shares remain than asked, or the sacrifice is no longer open. Details: `{ remainingShares }`. Reload the sacrifices. */
