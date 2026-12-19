@@ -5,7 +5,8 @@ export const cartCopy = {
     meta: { title: 'السلة | جزلة', description: 'مراجعة سلة التسوق.' },
     checkoutMeta: { title: 'إتمام الطلب | جزلة', description: 'إتمام الطلب.' },
     title: 'سلة التسوق',
-    badgeLabel: (n: string) => `السلة (${n})`,
+    cartWord: 'السلة',
+    itemsWord: (n: number) => n === 1 ? 'منتج' : n === 2 ? 'منتجان' : n % 100 >= 3 && n % 100 <= 10 ? 'منتجات' : 'منتجًا',
     empty: {
       title: 'سلتك فارغة',
       body: 'تصفّح منتجات تجارنا وأضف ما يناسبك إلى السلة.',
@@ -82,7 +83,8 @@ export const cartCopy = {
     meta: { title: 'Cart | Jazla', description: 'Review your shopping cart.' },
     checkoutMeta: { title: 'Checkout | Jazla', description: 'Complete your order.' },
     title: 'Shopping cart',
-    badgeLabel: (n: string) => `Cart (${n})`,
+    cartWord: 'Cart',
+    itemsWord: (n: number) => n === 1 ? 'item' : 'items',
     empty: {
       title: 'Your cart is empty',
       body: 'Browse our traders’ products and add what you need.',

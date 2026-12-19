@@ -1,15 +1,15 @@
 import type { Metadata } from 'next';
-import { cartCopy } from '@/content/cart';
+import { checkoutCopy } from '@/content/checkout';
 import { langOf, type LangParams } from '@/seo';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
-import { CheckoutPlaceholder } from '@/features/cart/CheckoutPlaceholder';
+import { CheckoutView } from '@/features/checkout/CheckoutView';
 
 export async function generateMetadata({ params }: LangParams): Promise<Metadata> {
   const lang = await langOf(params);
   return {
-    title: cartCopy[lang].checkoutMeta.title,
-    description: cartCopy[lang].checkoutMeta.description,
+    title: checkoutCopy[lang].meta.title,
+    description: checkoutCopy[lang].meta.description,
     robots: { index: false, follow: false },
   };
 }
@@ -20,7 +20,7 @@ export default async function CheckoutPage({ params }: LangParams) {
     <>
       <Header lang={lang} path="checkout/" />
       <main id="main">
-        <CheckoutPlaceholder lang={lang} />
+        <CheckoutView lang={lang} />
       </main>
       <Footer lang={lang} />
     </>

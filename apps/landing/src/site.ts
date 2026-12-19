@@ -15,7 +15,18 @@ export type Locale = (typeof LOCALES)[number];
 
 export const PAGES = ['', 'products/', 'privacy/', 'terms/', 'delete-account/', 'contact/'] as const;
 // The product page is one static file for every product (?id=…), so it is not in PAGES (the sitemap).
-export type PagePath = (typeof PAGES)[number] | 'products/item/' | 'account/' | 'login/' | 'account/addresses/' | 'cart/' | 'checkout/';
+export type PagePath =
+  | (typeof PAGES)[number]
+  | 'products/item/'
+  | 'account/'
+  | 'login/'
+  | 'account/addresses/'
+  | 'cart/'
+  | 'checkout/'
+  | 'checkout/result/'
+  | 'orders/'
+  | `orders/${string}/`
+  | `orders/${string}/placed/`;
 
 export const isLocale = (v: string): v is Locale => (LOCALES as readonly string[]).includes(v);
 export const url = (lang: Locale, path: PagePath = '') => `/${lang}/${path}`;

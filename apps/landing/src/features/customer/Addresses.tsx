@@ -157,14 +157,16 @@ export function Addresses({ lang }: { lang: Locale }) {
     </div>
   );
 }
-function AddressForm({
+export function AddressForm({
   address: a,
   t,
   close,
+  inSheet = false,
 }: {
   address: Address | null;
   t: Copy;
   close: (saved: boolean) => void;
+  inSheet?: boolean;
 }) {
   const request = useBff();
   const cities = useQuery({
@@ -280,7 +282,9 @@ function AddressForm({
   });
   return (
     <form className="grid gap-s16" onSubmit={submit} noValidate>
-      <h2 className="display text-web-2xl text-brand">{a ? t.edit : t.add}</h2>
+      {!inSheet && (
+        <h2 className="display text-web-2xl text-brand">{a ? t.edit : t.add}</h2>
+      )}
       <MapPicker t={t} point={selected} move={move} />
       <Button
         className="rounded-md border border-brand text-brand"
@@ -331,13 +335,15 @@ function AddressForm({
       >
         {t.save}
       </Button>
-      <Button
-        disabled={isSubmitting}
-        className="text-brand underline"
-        onClick={() => close(false)}
-      >
-        {t.cancel}
-      </Button>
+      {!inSheet && (
+        <Button
+          disabled={isSubmitting}
+          className="text-brand underline"
+          onClick={() => close(false)}
+        >
+          {t.cancel}
+        </Button>
+      )}
     </form>
   );
 }
