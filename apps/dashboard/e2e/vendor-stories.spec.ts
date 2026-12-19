@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { signInAs } from './helpers';
+import { follow, signInAs } from './helpers';
 import { pick } from './pickers';
 
 // «قصصي» (STY-MOB-1 #177) on the mocks (src/features/stories/backend.mock.ts, the vendor session is «مجازر الفلاح»):
@@ -25,7 +25,7 @@ test('the store posts a story; it waits for review, then shows as published', as
   let posted: string | undefined;
   try {
     await page.goto('/vendor');
-    await page.getByRole('navigation', { name: 'القائمة الرئيسية' }).getByRole('link', { name: 'قصصي' }).click();
+    await follow(page, page.getByRole('navigation', { name: 'القائمة الرئيسية' }).getByRole('link', { name: 'قصصي' }), /\/vendor\/stories$/);
     await expect(page.getByRole('heading', { level: 1, name: 'قصصي' })).toBeVisible();
     await expect(page.getByRole('listitem').filter({ hasText: 'خصم 15% على النعيمي' })).toContainText('842 مشاهدة');
 
