@@ -38,7 +38,8 @@
       "earnings": "Earnings",
       "store": "Store profile",
       "visits": "Visits & livestock",
-      "settings": "Settings"
+      "settings": "Settings",
+      "stories": "My stories"
     },
     "kitchen": {
       "orders": "Current orders"
@@ -298,9 +299,25 @@
       "targetInvalid": "That isn’t available. Choose another.",
       "created": "Jazlah’s story is published",
       "failed": "Couldn’t publish the story. Try again.",
-      "disabled": "Store stories are turned off in settings."
+      "disabled": "Store stories are turned off in settings.",
+      "vendorTitle": "New story",
+      "vendorBody": "A photo or video of your offers, shown to customers in the stories bar.",
+      "sentForReview": "Your story was sent for review and shows once approved",
+      "published": "Your story is published"
     },
-    "minutes": "{count, plural, one {# minute} other {# minutes}}"
+    "minutes": "{count, plural, one {# minute} other {# minutes}}",
+    "vendor": {
+      "title": "My stories",
+      "breadcrumb": "Store / My stories",
+      "empty": {
+        "title": "No stories yet",
+        "body": "Share a photo or video of your offers and products for customers to see in the app."
+      },
+      "denied": {
+        "title": "Stories are for the store owner",
+        "body": "Ask the store owner for access."
+      }
+    }
   },
   "table": {
     "filters": "Filters",
