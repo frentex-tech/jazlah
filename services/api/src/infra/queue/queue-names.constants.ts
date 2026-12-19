@@ -9,6 +9,8 @@ export const QUEUE_NAMES = {
   mediaCleanup: 'media-cleanup',
   /** Gives back the wallet part of unpaid orders past their payment window (orders module). */
   walletHoldRelease: 'wallet-hold-release',
+  /** Sends card refunds still waiting for the payment provider (refunds module). */
+  cardRefunds: 'card-refunds',
   notifications: 'notifications',
   notificationRetention: 'notification-retention',
   notificationMaintenance: 'notification-maintenance',

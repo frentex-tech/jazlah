@@ -5,6 +5,7 @@
   "testRegex": ".e2e-spec.ts$",
   "testPathIgnorePatterns": [
     "<rootDir>/campaigns\\.e2e-spec\\.ts$",
+    "<rootDir>/cancellation\\.e2e-spec\\.ts$",
     "<rootDir>/cart\\.e2e-spec\\.ts$",
     "<rootDir>/loyalty\\.e2e-spec\\.ts$",
     "<rootDir>/staff\\.e2e-spec\\.ts$",

@@ -43,4 +43,11 @@ export class OrderRefundResponseDto {
     description: 'When it was made (UTC).',
   })
   createdAt!: Date;
+
+  @ApiProperty({
+    example: false,
+    description:
+      'Admin dashboard: true for a card refund still `pending` more than 24 hours after it was made (the provider keeps refusing it); show it for follow-up.',
+  })
+  overdue!: boolean;
 }

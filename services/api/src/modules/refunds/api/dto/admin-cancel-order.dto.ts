@@ -9,7 +9,7 @@ import {
   Max,
   Min,
 } from 'class-validator';
-import { REFUND_CHOICES } from '../../domain/refund-choices.constants';
+import { REFUND_CHOICES } from '@modules/orders';
 import { trimText } from '@common/dto/trim-text';
 
 /** An admin cancelling an order at any stage before delivery, with a full or partial refund (audited). */
