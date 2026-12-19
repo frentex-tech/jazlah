@@ -24,7 +24,7 @@ export function CategoriesNav({
   if (!data?.items.length) return null;
   return (
     <nav
-      aria-label={tiles ? store[lang].categories : common[lang].nav.products}
+      aria-label={tiles ? store[lang].categories : store[lang].browse}
       className={
         tiles
           ? "grid grid-cols-2 gap-s16 md:grid-cols-4"

@@ -1,5 +1,6 @@
 export const store = {
   ar: {
+    browse: "تصفّح فئات المتجر",
     choose: "اختر موقع التوصيل",
     to: "التوصيل إلى",
     start: "ابدأ التسوق",
@@ -14,6 +15,7 @@ export const store = {
     empty: "لا توجد خيارات متاحة حاليًا",
   },
   en: {
+    browse: "Browse store categories",
     choose: "Choose delivery location",
     to: "Deliver to",
     start: "Start shopping",
