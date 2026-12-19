@@ -64,9 +64,11 @@ export default async function HomePage({ params }: LangParams) {
             <CategoriesNav lang={lang} tiles />
           </section>
         </div>
-        <FeaturedProducts lang={lang} />
         <div className="wrap">
-          <PartnerStores lang={lang} />
+          <div className="home-lists mt-s32 grid grid-cols-2 gap-x-s16 gap-y-s32 lg:grid-cols-4">
+            <FeaturedProducts lang={lang} />
+            <PartnerStores lang={lang} />
+          </div>
           <section className="my-s48">
             <h2 className="display mb-s20 text-web-3xl">{shared.nav.how}</h2>
             <ol className="grid gap-s16 md:grid-cols-3">

@@ -47,7 +47,7 @@ jobs:
       # Storefront redesign, including the mobile menu and local delivery preferences.
       - uses: actions/checkout@v4
         with:
-          ref: 2427fec42e1baf5de49ce3830df7a11977de28a3
+          ref: 545a1312dfc77bbcc792264cdf5856529f173947
           path: apps/landing/tests/reference
           sparse-checkout: /screens/
           sparse-checkout-cone-mode: false

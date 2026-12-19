@@ -125,13 +125,21 @@ for (const lang of ["ar", "en"] as const)
         });
         if (!path) {
           const columns = width >= 1024 ? 4 : 2;
-          const products = page.locator('section[aria-labelledby="featured-title"] ul');
-          const partners = page.locator('main a[href*="?vendor="]').first().locator("..");
-          for (const grid of [products, partners]) {
-            const tracks = await grid.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(" "));
-            expect(tracks).toHaveLength(columns);
+          const layout = await page.locator(".home-lists").evaluate(el => {
+            const style = getComputedStyle(el);
+            const cards = Array.from(el.querySelectorAll("section > :last-child > :first-child"));
+            return {
+              tracks: style.gridTemplateColumns.split(" "),
+              cards: cards.map(card => card.getBoundingClientRect().toJSON()),
+            };
+          });
+          expect(layout.tracks).toHaveLength(columns);
+          expect(layout.cards).toHaveLength(2);
+          for (const card of layout.cards) {
+            expect(Math.abs(card.width - parseFloat(layout.tracks[0]))).toBeLessThan(1);
           }
           if (width >= 1024) {
+            expect(layout.cards[0].top).toEqual(layout.cards[1].top);
             const search = await page.locator('header form[role="search"]').boundingBox();
             expect(search!.width).toBeLessThanOrEqual(560);
           }

@@ -78,3 +78,10 @@
 }
 
 .choice-row:has(:checked) { border-color: var(--jz-colors-primary); }
+
+/* Share the four desktop tracks when both lists fit in half a row. */
+@screen lg {
+  .home-lists:has(> section + section):not(:has(> section > :last-child > :nth-child(3))) > section {
+    grid-column: span 2;
+  }
+}

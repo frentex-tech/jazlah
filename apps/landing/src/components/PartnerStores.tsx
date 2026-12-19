@@ -9,9 +9,11 @@ export function PartnerStores({ lang }: { lang: Locale }) {
   const data = usePublicList<Vendors>("/vendors/?limit=50");
   if (!data?.items.length) return null;
   return (
-    <section>
-      <h2 className="display mb-s20 text-web-3xl">{store[lang].partners}</h2>
-      <div className="grid grid-cols-2 gap-s16 lg:grid-cols-4">
+    <section className="col-span-full grid grid-cols-subgrid content-start">
+      <h2 className="display col-span-full flex min-h-s56 items-center text-web-3xl">
+        {store[lang].partners}
+      </h2>
+      <div className="mt-s16 col-span-full grid grid-cols-subgrid gap-y-s16">
         {data.items.map((v) => (
           <Link
             key={v.id}
