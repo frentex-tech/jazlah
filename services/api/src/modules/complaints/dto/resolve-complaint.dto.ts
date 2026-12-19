@@ -8,6 +8,7 @@ import {
   Length,
   Max,
   Min,
+  ValidateIf,
 } from 'class-validator';
 import { REFUND_CHOICES } from '@modules/orders';
 import { trimText } from '@common/dto/trim-text';
@@ -33,7 +34,7 @@ export class ResolveComplaintDto {
     description:
       'Where the refund goes: `card` (the card that paid; otherwise the wallet) or `wallet`. Required when `refundHalalas` is above 0.',
   })
-  @IsOptional()
+  @ValidateIf((body: ResolveComplaintDto) => body.refundHalalas > 0)
   @IsIn(REFUND_CHOICES)
   destination?: (typeof REFUND_CHOICES)[number];
 

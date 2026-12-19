@@ -13,6 +13,7 @@ import type { PaymentAttempt } from '@modules/payments';
 import type { WalletMovement } from '@modules/wallet';
 import { InMemoryRefundRepository } from '../domain/fakes/in-memory-refund.repository.fake';
 import { CancelOrderUseCase } from './cancel-order.use-case';
+import { RefundOrderByChoiceUseCase } from './refund-order-by-choice.use-case';
 import { ListOrderRefundsUseCase } from './list-order-refunds.use-case';
 import { QuoteOrderCancellationUseCase } from './quote-order-cancellation.use-case';
 import { ReadRefundableUseCase } from './read-refundable.use-case';
@@ -144,6 +145,12 @@ export function refundsTestKit(
     wallet,
     audit,
   );
+  const refundByChoice = new RefundOrderByChoiceUseCase(
+    transactions,
+    lockOrder,
+    readRefundable,
+    refundOrder,
+  );
   return {
     orders,
     payments,
@@ -154,13 +161,13 @@ export function refundsTestKit(
     transitions,
     readRefundable,
     refundOrder,
+    refundByChoice,
     cancel: new CancelOrderUseCase(
       transactions,
       idempotency,
       lockOrder,
       transition,
-      readRefundable,
-      refundOrder,
+      refundByChoice,
       new ListOrderRefundsUseCase(
         refunds,
         new FixedClock(new Date('2026-12-20T09:00:00Z')),

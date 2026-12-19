@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ADMIN_ACCESS_READER } from '@common/auth/admin-access-reader.constants';
 import type { AdminAccessReader } from '@common/auth/admin-access-reader.interface';
 import { AppError } from '@common/errors/app-error';
+import { Money } from '@common/money/money';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import type { Language } from '@common/i18n/language.type';
 import { toNextCursor } from '@common/pagination/to-next-cursor';
@@ -19,6 +20,10 @@ import { OutboxWriter } from '@infra/database/outbox-writer';
 import { TransactionRunner } from '@infra/database/transaction-runner';
 import { CustomerProfilesService } from '@modules/customers';
 import { FindOrderUseCase, type REFUND_CHOICES } from '@modules/orders';
+import {
+  ReadRefundableUseCase,
+  RefundOrderByChoiceUseCase,
+} from '@modules/refunds';
 import { StaffMembersService } from '@modules/staff';
 import { UsersService } from '@modules/users';
 import { VendorDirectory } from '@modules/vendors';
@@ -57,6 +62,8 @@ export class AdminComplaintsService {
     private readonly users: UsersService,
     private readonly staff: StaffMembersService,
     private readonly photos: ComplaintPhotosService,
+    private readonly refunds: RefundOrderByChoiceUseCase,
+    private readonly refundable: ReadRefundableUseCase,
     @Inject(ADMIN_ACCESS_READER) private readonly access: AdminAccessReader,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
@@ -131,22 +138,17 @@ export class AdminComplaintsService {
     return (await this.toResponses([row], language))[0];
   }
 
-  /** Resolves it with a reply; COMPLAINT_NOT_OPEN once final. */
+  /**
+   * Resolves it with a reply and, with `refundHalalas` above 0, a refund to `destination`
+   * in the same transaction (`RefundOrderByChoiceUseCase`, once per complaint;
+   * REFUND_EXCEEDS_PAID above what can still be refunded). COMPLAINT_NOT_OPEN once final.
+   */
   async resolve(
     id: string,
     body: ResolveComplaintDto,
     actor: Actor,
     language: Language,
   ): Promise<AdminComplaintResponseDto> {
-    if (body.refundHalalas > 0) {
-      // shortcut: refunds arrive with the refunds module (CAN-API-1 on the wallet
-      // branch); until then a resolution cannot move money.
-      throw new AppError(ErrorCode.VALIDATION_FAILED, {
-        details: [
-          { field: 'refundHalalas', constraints: ['refundsNotAvailableYet'] },
-        ],
-      });
-    }
     await this.close(id, 'resolved', body, actor);
     return this.get(id, language);
   }
@@ -201,7 +203,12 @@ export class AdminComplaintsService {
   private async close(
     id: string,
     status: 'resolved' | 'rejected',
-    body: Readonly<{ replyToCustomer: string; note?: string }>,
+    body: Readonly<{
+      replyToCustomer: string;
+      note?: string;
+      refundHalalas?: number;
+      destination?: (typeof REFUND_CHOICES)[number];
+    }>,
     actor: Actor,
   ): Promise<void> {
     await this.transactions.run(async () => {
@@ -209,9 +216,31 @@ export class AdminComplaintsService {
       if (before.status !== 'pending') {
         throw new AppError(ErrorCode.COMPLAINT_NOT_OPEN);
       }
+      const refund =
+        body.refundHalalas !== undefined &&
+        body.refundHalalas > 0 &&
+        body.destination !== undefined
+          ? { amount: body.refundHalalas, destination: body.destination }
+          : null;
+      if (refund !== null) {
+        await this.refunds.execute({
+          orderId: before.orderId,
+          amount: Money.of(refund.amount),
+          choice: refund.destination,
+          reason: `C-${before.number}`,
+          actorId: actor.userId,
+          idempotencyKey: `complaint:${id}`,
+        });
+      }
       await this.db.client.complaint.update({
         where: { id },
         data: {
+          ...(refund === null
+            ? {}
+            : {
+                refundHalalas: refund.amount,
+                refundDestination: refund.destination,
+              }),
           status,
           replyToCustomer: body.replyToCustomer,
           note: body.note ?? null,
@@ -227,7 +256,11 @@ export class AdminComplaintsService {
         entityId: id,
         entityLabel: `C-${before.number}`,
         before: { status: before.status },
-        after: { status, replyToCustomer: body.replyToCustomer },
+        after: {
+          status,
+          replyToCustomer: body.replyToCustomer,
+          ...(refund === null ? {} : { refundHalalas: String(refund.amount) }),
+        },
         ip: actor.ip,
       });
       await this.outbox.write(
@@ -307,9 +340,7 @@ export class AdminComplaintsService {
     return Promise.all(
       rows.map(async (row, index) => {
         const order = await this.orders.execute(row.orderId);
-        // shortcut: no refunds exist yet, so all of the total can still be refunded;
-        // subtract the order's refunds once the refunds module lands.
-        const refundable = order.total.halalas;
+        const refundable = (await this.refundable.execute(order)).total.halalas;
         return {
           id: row.id,
           number: `C-${row.number}`,

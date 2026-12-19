@@ -32,9 +32,9 @@ const HOUR_MS = 3_600_000;
 /**
  * Complaints end to end (CAN-API-1): the `complaints` flag, a complaint with a private
  * photo inside the window and COMPLAINT_WINDOW_CLOSED outside it, the Idempotency-Key,
- * the customer's own list only, and the admin queue: assigning, rejecting a refund
- * until refunds land, resolving (final, audited, and the customer's notification in the
- * outbox). The flag is on the shared settings row, so the suite runs in the serial phase
+ * the customer's own list only, and the admin queue: assigning, resolving with a refund
+ * to the card (final, audited, REFUND_EXCEEDS_PAID above what was paid, and the
+ * customer's notification in the outbox). The flag is on the shared settings row, so the suite runs in the serial phase
  * and puts it back.
  */
 describe('Complaints (e2e)', () => {
@@ -86,6 +86,11 @@ describe('Complaints (e2e)', () => {
     });
     await prisma.auditLog.deleteMany({
       where: { action: { startsWith: 'complaints.' }, actorId: admin?.userId },
+    });
+    await prisma.orderRefund.deleteMany({ where: { order: { vendorId } } });
+    await prisma.payment.deleteMany({ where: { order: { vendorId } } });
+    await prisma.auditLog.deleteMany({
+      where: { action: { startsWith: 'refunds.' }, actorId: admin?.userId },
     });
     await prisma.order.deleteMany({ where: { vendorId } });
     await prisma.$executeRaw`
@@ -267,29 +272,52 @@ describe('Complaints (e2e)', () => {
       .expect(200);
     expect(mine.body).toMatchObject({ status: 'in_review' });
 
-    const refund = await http()
-      .post(`/v1/admin/complaints/${created.id}/resolve`)
-      .set('Authorization', as(admin))
-      .send({
-        refundHalalas: 5_000,
-        destination: 'wallet',
-        replyToCustomer: 'نعتذر منك',
-      })
-      .expect(400);
-    expect(refund.body).toMatchObject({
-      details: [
-        { field: 'refundHalalas', constraints: ['refundsNotAvailableYet'] },
-      ],
+    await prisma.payment.create({
+      data: {
+        orderId,
+        provider: 'fake',
+        method: 'mada',
+        amountHalalas: 100_000n,
+        status: 'captured',
+        providerRef: `complaints-${tag}-${orderId}`,
+        idempotencyKey: randomUUID(),
+      },
+    });
+    const resolve = (body: object) =>
+      http()
+        .post(`/v1/admin/complaints/${created.id}/resolve`)
+        .set('Authorization', as(admin))
+        .send({ replyToCustomer: 'نعتذر منك، رجعنا لك المبلغ', ...body });
+    const nowhere = await resolve({ refundHalalas: 5_000 }).expect(400);
+    expect(nowhere.body).toMatchObject({
+      details: [{ field: 'destination' }],
+    });
+    const tooMuch = await resolve({
+      refundHalalas: 100_001,
+      destination: 'card',
+    }).expect(422);
+    expect(tooMuch.body).toMatchObject({
+      code: 'REFUND_EXCEEDS_PAID',
+      details: { refundableHalalas: 100_000 },
     });
 
-    const resolved = await http()
-      .post(`/v1/admin/complaints/${created.id}/resolve`)
-      .set('Authorization', as(admin))
-      .send({
-        refundHalalas: 0,
-        replyToCustomer: 'نعتذر منك، بنتابع مع المتجر',
-      })
-      .expect(200);
+    const resolved = await resolve({
+      refundHalalas: 5_000,
+      destination: 'card',
+    }).expect(200);
+    expect(resolved.body).toMatchObject({
+      refundHalalas: 5_000,
+      refundDestination: 'card',
+      order: { refundableHalalas: 95_000 },
+    });
+    expect(
+      await prisma.orderRefund.findMany({
+        where: { orderId },
+        select: { amountHalalas: true, destination: true, status: true },
+      }),
+    ).toEqual([
+      { amountHalalas: 5_000n, destination: 'original', status: 'pending' },
+    ]);
     expect(resolved.body).toMatchObject({
       status: 'resolved',
       resolvedBy: { id: admin.userId },

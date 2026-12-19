@@ -14,6 +14,7 @@ import { CancelOrderUseCase } from './application/cancel-order.use-case';
 import { ListOrderRefundsUseCase } from './application/list-order-refunds.use-case';
 import { QuoteOrderCancellationUseCase } from './application/quote-order-cancellation.use-case';
 import { ReadRefundableUseCase } from './application/read-refundable.use-case';
+import { RefundOrderByChoiceUseCase } from './application/refund-order-by-choice.use-case';
 import { RefundOrderUseCase } from './application/refund-order.use-case';
 import { SendCardRefundsUseCase } from './application/send-card-refunds.use-case';
 import { SumRefundsUseCase } from './application/sum-refunds.use-case';
@@ -44,6 +45,7 @@ import { RefundsOrderCancellations } from './infrastructure/refunds-order-cancel
     { provide: REFUND_REPOSITORY, useExisting: PrismaRefundRepository },
     ReadRefundableUseCase,
     RefundOrderUseCase,
+    RefundOrderByChoiceUseCase,
     ListOrderRefundsUseCase,
     CancelOrderUseCase,
     QuoteOrderCancellationUseCase,
@@ -54,6 +56,12 @@ import { RefundsOrderCancellations } from './infrastructure/refunds-order-cancel
     { provide: ORDER_CANCELLATIONS, useExisting: RefundsOrderCancellations },
     { provide: CLOCK, useClass: SystemClock },
   ],
-  exports: [ORDER_CANCELLATIONS, RefundOrderUseCase, SumRefundsUseCase],
+  exports: [
+    ORDER_CANCELLATIONS,
+    RefundOrderUseCase,
+    RefundOrderByChoiceUseCase,
+    ReadRefundableUseCase,
+    SumRefundsUseCase,
+  ],
 })
 export class RefundsModule {}

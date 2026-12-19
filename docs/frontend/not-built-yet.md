@@ -68,8 +68,6 @@ These routes are in `openapi.json` with their final shapes and answer `501 NOT_I
 
 | Area | Routes | Task | Flag |
 |---|---|---|---|
-| Cancelling with a refund | `POST /v1/customer/orders/{id}/cancel`, `POST /v1/admin/orders/{id}/cancel` | CAN-API-1 (#92) | `cancellation` |
-| Complaints | `/v1/customer/orders/{id}/complaints`, `/v1/customer/complaints`, `/v1/admin/complaints` (list, detail, resolve, reject, assign, escalate) | CAN-API-1 (#92) | `complaints` |
 | Staff, roles, audit log | `/v1/admin/staff`, `/v1/admin/roles`, `/v1/admin/audit-log`; `GET /v1/admin/me` already answers `isOwner: true` and every area until roles exist | ADM-API-1 (#111) | `staffRoles` hides the pages only |
 
 ## Requested by the apps (dashboard)
