@@ -1,27 +1,18 @@
-// Admin push campaigns (NOT-DSH-1), as JAZ-API-2's contract shapes them. Type-only and pure: the unit tests run under plain node.
-// shortcut: written by hand from the agreed contract until JAZ-API-2's PR merges; then alias the generated Schemas['Campaign*'].
+// Admin push campaigns (NOT-DSH-1), as the generated client types them (#561). Type-only and pure: the unit tests run under plain node.
+import type { Schemas } from '../../api/client.ts';
 
-export const CAMPAIGN_STATUSES = ['draft', 'scheduled', 'sending', 'sent', 'cancelled'] as const;
+export const CAMPAIGN_STATUSES = ['draft', 'scheduled', 'sending', 'sent', 'cancelled'] as const satisfies readonly Campaign['status'][];
 export type CampaignStatus = (typeof CAMPAIGN_STATUSES)[number];
-export const SEGMENT_KINDS = ['all', 'ordered_within_days', 'never_ordered', 'loyalty_tier', 'city'] as const;
+export const SEGMENT_KINDS = ['all', 'ordered_within_days', 'never_ordered', 'loyalty_tier', 'city'] as const satisfies readonly Segment['kind'][];
 export type SegmentKind = (typeof SEGMENT_KINDS)[number];
 export const TIERS = ['silver', 'gold', 'platinum'] as const;
 export type Tier = (typeof TIERS)[number];
 export const LINK_KINDS = ['product', 'category'] as const;
 
 /** What is sent: the extra field only with its kind. */
-export type Segment = { kind: SegmentKind; days?: number; tier?: Tier; city?: string };
-export type CampaignLink = { kind: (typeof LINK_KINDS)[number]; id: string };
-export type CampaignInput = { titleAr: string; titleEn: string; bodyAr: string; bodyEn: string; segment: Segment; link: CampaignLink | null };
-export type Campaign = Omit<CampaignInput, 'segment'> & {
-  id: string;
-  segment: { kind: SegmentKind; days: number | null; tier: Tier | null; city: string | null };
-  status: CampaignStatus;
-  scheduledAt: string | null;
-  sentAt: string | null;
-  stats: { targeted: number; sent: number; failed: number; readCount: number };
-  createdAt: string;
-};
+export type Segment = Schemas['CampaignSegmentDto'];
+export type CampaignInput = Schemas['CreateCampaignDto'];
+export type Campaign = Schemas['CampaignResponseDto'];
 export type Page<T> = { items: T[]; nextCursor: string | null };
 
 export const TITLE_MAX = 60;

@@ -40,7 +40,7 @@ export const mockCampaigns: CampaignsBackend = {
   },
   async create(token, _l, body) {
     if (limited(token)) return denied;
-    const c: Campaign = { ...body, id: crypto.randomUUID(), segment: seg(body.segment), status: 'draft', scheduledAt: null, sentAt: null, stats: stats(), createdAt: new Date().toISOString() };
+    const c: Campaign = { ...body, link: body.link ?? null, id: crypto.randomUUID(), segment: seg(body.segment), status: 'draft', scheduledAt: null, sentAt: null, stats: stats(), createdAt: new Date().toISOString() };
     store().set(c.id, c);
     return ok(c);
   },

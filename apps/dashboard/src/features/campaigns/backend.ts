@@ -1,5 +1,6 @@
 // Admin push campaigns (NOT-DSH-1) behind one interface: the API (JAZ-API-2 `/v1/admin/campaigns*`), or the in-memory
 // mock with the same shapes (DASHBOARD_API_MOCK=1).
+import { apiCall as call, apiClient, apiHeaders as headers } from '@/api/client';
 import type { ApiResult } from '@/lib/auth/panel-session';
 import { mockBackends } from '@/lib/mock-backends';
 import type { Campaign, CampaignInput, Page, Segment } from './types';
@@ -21,10 +22,20 @@ export interface CampaignsBackend {
   preview(token: string, lang: string, segment: Segment): Promise<ApiResult<{ count: number }>>;
 }
 
-// shortcut: answers NOT_IMPLEMENTED («قريبًا») until JAZ-API-2's contract merges and the client is regenerated; then
-// call the generated client here like the other features.
-const soon = async () => ({ ok: false, code: 'NOT_IMPLEMENTED', status: 501 }) as const;
-const apiBackend = (): CampaignsBackend => ({ list: soon, get: soon, create: soon, update: soon, remove: soon, send: soon, cancel: soon, preview: soon });
+function apiBackend(): CampaignsBackend {
+  const api = apiClient();
+  const path = (id: string) => ({ path: { id } });
+  return {
+    list: (token, lang, query) => call(api.GET('/v1/admin/campaigns', { params: { query }, headers: headers(token, lang) })),
+    get: (token, lang, id) => call(api.GET('/v1/admin/campaigns/{id}', { params: path(id), headers: headers(token, lang) })),
+    create: (token, lang, body) => call(api.POST('/v1/admin/campaigns', { body, headers: headers(token, lang) })),
+    update: (token, lang, id, body) => call(api.PATCH('/v1/admin/campaigns/{id}', { params: path(id), body, headers: headers(token, lang) })),
+    remove: (token, lang, id) => call<null>(api.DELETE('/v1/admin/campaigns/{id}', { params: path(id), headers: headers(token, lang) }), true), // 204
+    send: (token, lang, id, body) => call(api.POST('/v1/admin/campaigns/{id}/send', { params: path(id), body, headers: headers(token, lang) })),
+    cancel: (token, lang, id) => call(api.POST('/v1/admin/campaigns/{id}/cancel', { params: path(id), headers: headers(token, lang) })),
+    preview: (token, lang, segment) => call(api.POST('/v1/admin/campaigns/audience-preview', { body: { segment }, headers: headers(token, lang) })),
+  };
+}
 
 export function campaignsBackend(): CampaignsBackend {
   return mockBackends()?.campaigns ?? apiBackend();
