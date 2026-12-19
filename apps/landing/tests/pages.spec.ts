@@ -162,6 +162,28 @@ for (const lang of ["ar", "en"] as const)
             v.nodes.map((n) => [n.target, n.failureSummary]),
           ]),
         ).toEqual([]);
+        if (!path && width < 1024) {
+          await page.getByTestId("menu-open").click();
+          await expect(page.getByRole("dialog")).toBeVisible();
+          await page.evaluate(() =>
+            Promise.all(Array.from(document.images, (img) => img.decode())),
+          );
+          const menu = name + "-menu.png";
+          const image = await page.screenshot({
+            path: "screens/" + menu,
+            animations: "disabled",
+          });
+          expect.soft(image).toMatchSnapshot([menu], { maxDiffPixels: 0 });
+          expect
+            .soft(
+              (await new AxeBuilder({ page }).analyze()).violations.map(
+                (v) => v.id,
+              ),
+            )
+            .toEqual([]);
+          await page.keyboard.press("Escape");
+          await expect(page.getByRole("dialog")).toHaveCount(0);
+        }
         if (path === "_gallery") await inspectExamples(page, name);
       });
     }
@@ -260,3 +282,70 @@ async function inspectExamples(page: Page, name: string) {
     await expect(trigger).toBeFocused();
   }
 }
+
+for (const lang of ["ar", "en"])
+  for (const width of [375, 768, 1024, 1440])
+    for (const signed of [false, true]) {
+      test(
+        "delivery " + lang + " " + width + " " + signed,
+        async ({ page }) => {
+          await page.setViewportSize({ width, height: 900 });
+          const city = lang === "ar" ? "مكة المكرمة" : "Makkah";
+          const district = lang === "ar" ? "العزيزية" : "Al Aziziyah";
+          const writes: string[] = [];
+          await page.route("**/bff/**", (route) => {
+            const req = route.request(),
+              path = new URL(req.url()).pathname;
+            if (req.method() !== "GET") writes.push(path);
+            if (path.endsWith("/session/"))
+              return route.fulfill({
+                json: { authenticated: signed, csrf: "fixture" },
+              });
+            if (path.endsWith("/me/"))
+              return route.fulfill(
+                signed
+                  ? { json: { userId: "fixture" } }
+                  : { status: 401, json: { code: "SESSION_EXPIRED" } },
+              );
+            if (path.endsWith("/addresses/"))
+              return route.fulfill({
+                json: { items: [{ id: "address", city, district }] },
+              });
+            if (path.endsWith("/cities/"))
+              return route.fulfill({ json: { cities: [city] } });
+            return route.abort();
+          });
+          await page.goto("/" + lang + "/_gallery/");
+          const trigger = page.getByTestId("delivery-location");
+          await expect(trigger).toBeVisible();
+          await page.evaluate(() => document.fonts.ready);
+          async function capture(state: string) {
+            const file = [lang, width, "delivery", state].join("-") + ".png";
+            const png = await page.screenshot({
+              path: "screens/" + file,
+              animations: "disabled",
+            });
+            expect.soft(png).toMatchSnapshot([file], { maxDiffPixels: 0 });
+            expect
+              .soft(
+                (await new AxeBuilder({ page }).analyze()).violations.map(
+                  (v) => v.id,
+                ),
+              )
+              .toEqual([]);
+          }
+          if (!signed) await capture("closed");
+          await trigger.click();
+          const option = page
+            .getByRole("dialog")
+            .getByRole("button", { name: new RegExp(city) });
+          await expect(option).toBeVisible();
+          await capture(signed ? "saved" : "guest");
+          await option.click();
+          await expect(trigger).toContainText(city);
+          await page.reload();
+          await expect(trigger).toContainText(city);
+          expect(writes).toEqual([]);
+        },
+      );
+    }

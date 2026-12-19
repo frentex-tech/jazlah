@@ -150,6 +150,7 @@ for (const lang of ["ar", "en"] as const)
           if (path === "me")
             return signed
               ? send({
+                  userId: id,
                   phone: "+966512345678",
                   fullName: t.nameExample,
                   email: "",
@@ -295,9 +296,13 @@ for (const lang of ["ar", "en"] as const)
           await expect(input).toHaveValue("123456");
           await button(t.verify).click();
           await expect(page.getByText(t.complete)).toBeVisible();
+          if (width < 1024) await page.getByTestId("menu-open").click();
           await expect(
-            page.locator("header summary").filter({ hasText: t.account }),
+            page
+              .locator("header summary:visible")
+              .filter({ hasText: t.account }),
           ).toBeVisible();
+          if (width < 1024) await page.keyboard.press("Escape");
           await shot("complete");
           await input.fill(t.nameExample);
           await button(t.save).click();
@@ -436,7 +441,10 @@ for (const lang of ["ar", "en"] as const)
           .getByRole("button", { name: t.logout })
           .click();
         await expect(page).toHaveURL(new RegExp(base + "login/$"));
-        await expect(page.locator("header").getByText(t.login)).toBeVisible();
+        if (width < 1024) await page.getByTestId("menu-open").click();
+        await expect(
+          page.locator("header").getByText(t.login).filter({ visible: true }),
+        ).toBeVisible();
         await page.goto(base + "account/");
         await expect(page).toHaveURL(/login\/\?next=/);
       });

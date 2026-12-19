@@ -125,7 +125,11 @@ export function Header({ lang, path }: { lang: Locale; path: PagePath }) {
       </Link>
       <div className="wrap flex h-header items-center gap-s8 lg:gap-s24">
         <div className="flex-1 lg:hidden">
-          <IconButton data-testid="menu-open" label={t.menu} onClick={() => setDrawer(true)}>
+          <IconButton
+            data-testid="menu-open"
+            label={t.menu}
+            onClick={() => setDrawer(true)}
+          >
             <ListIcon size={24} />
           </IconButton>
         </div>
@@ -137,7 +141,7 @@ export function Header({ lang, path }: { lang: Locale; path: PagePath }) {
           <StoreLogo aria-hidden className="h-s52 w-auto" />
         </Link>
         <div className="hidden min-w-0 flex-1 items-center gap-s24 lg:flex">
-          <div className="max-w-xs">
+          <div className="max-w-sm">
             <DeliveryLocation lang={lang} />
           </div>
           {field}
