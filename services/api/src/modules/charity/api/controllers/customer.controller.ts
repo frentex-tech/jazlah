@@ -55,7 +55,7 @@ export class CustomerCharityController {
     name: 'Idempotency-Key',
     required: true,
     description:
-      'A UUID the app makes once per attempt and sends again on a retry of the same attempt: the same key answers the first success again (the body is not compared); a refusal is not kept. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.',
+      'A UUID the app makes once per attempt and sends again on a retry of the same attempt: the same key and body answer the first success again, the same key with another body is IDEMPOTENCY_KEY_REUSED; a refusal is not kept. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.',
     schema: {
       type: 'string',
       format: 'uuid',

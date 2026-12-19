@@ -5996,7 +5996,7 @@
         ]
       },
       "post": {
-        "description": "Checks the cart and reserves the day. Cash on delivery follows the configured confirmation rule. Mada and card create a pending order and return a hosted payment action when available. Unpaid orders expire after 15 minutes, and a wallet part comes back when the online part fails or the order expires. `wallet` pays the whole total and confirms the order at once; `walletAmountHalalas` pays part beside another method. While the wallet is off, a wallet part is WALLET_INSUFFICIENT (balance 0) and `wallet` is PAYMENT_METHOD_NOT_AVAILABLE. Coupon discounts are included in the order total.",
+        "description": "Checks the cart and reserves the day. Cash on delivery follows the configured confirmation rule. Mada and card create a pending order and return a hosted payment action when available. Unpaid orders expire after 15 minutes, and a wallet part comes back when the online part fails or the order expires. `wallet` pays the whole total and confirms the order at once; `walletAmountHalalas` pays part beside another method. While the wallet is off, a wallet part is FEATURE_DISABLED (`details.feature` `wallet`) and `wallet` is PAYMENT_METHOD_NOT_AVAILABLE. Coupon discounts are included in the order total.",
         "operationId": "customerPlaceOrder",
         "parameters": [
           {
@@ -12208,7 +12208,7 @@
           {
             "name": "Idempotency-Key",
             "in": "header",
-            "description": "A UUID the dashboard makes once per attempt and sends again on a retry of the same attempt: the same key answers the first success again (the body is not compared); a refusal is not kept. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.",
+            "description": "A UUID the dashboard makes once per attempt and sends again on a retry of the same attempt: the same key and body answer the first success again, the same key with another body is IDEMPOTENCY_KEY_REUSED; a refusal is not kept. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.",
             "required": true,
             "schema": {
               "type": "string",
@@ -12280,6 +12280,16 @@
           },
           "409": {
             "description": "Error. code: POINTS_INSUFFICIENT, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error. code: IDEMPOTENCY_KEY_REUSED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18357,7 +18367,7 @@
           {
             "name": "Idempotency-Key",
             "in": "header",
-            "description": "A UUID the app makes once per attempt and sends again on a retry of the same attempt: the same key answers the first success again (the body is not compared); a refusal is not kept, so the same key may be sent again after fixing it. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.",
+            "description": "A UUID the app makes once per attempt and sends again on a retry of the same attempt: the same key and body answer the first success again, the same key with another body is IDEMPOTENCY_KEY_REUSED; a refusal is not kept, so the same key may be sent again after fixing it. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.",
             "required": true,
             "schema": {
               "type": "string",
@@ -18429,6 +18439,16 @@
           },
           "409": {
             "description": "Error. code: WALLET_INSUFFICIENT, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error. code: IDEMPOTENCY_KEY_REUSED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -26572,7 +26592,7 @@
           {
             "name": "Idempotency-Key",
             "in": "header",
-            "description": "A UUID the app makes once per attempt and sends again on a retry of the same attempt: the same key answers the first success again (the body is not compared); a refusal is not kept. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.",
+            "description": "A UUID the app makes once per attempt and sends again on a retry of the same attempt: the same key and body answer the first success again, the same key with another body is IDEMPOTENCY_KEY_REUSED; a refusal is not kept. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.",
             "required": true,
             "schema": {
               "type": "string",
@@ -27159,7 +27179,7 @@
     },
     "/v1/admin/charity/sacrifices/{id}/execute": {
       "post": {
-        "description": "Admin dashboard, «رفع توثيق الدفعة»: records the slaughter with its photos and videos and notifies every contributor (push and inbox, FR-CHR-02). Only a `full` sacrifice: CHARITY_SACRIFICE_NOT_FULL otherwise. Audited. NOT_FOUND for an unknown id.",
+        "description": "Admin dashboard, «رفع توثيق الدفعة»: records the slaughter with its photos and videos and notifies every contributor (push and inbox, FR-CHR-02). Only a `full` sacrifice: CHARITY_SACRIFICE_NOT_FULL while still open, CHARITY_SACRIFICE_ALREADY_EXECUTED once executed. Audited. NOT_FOUND for an unknown id.",
         "operationId": "adminExecuteCharitySacrifice",
         "parameters": [
           {
@@ -27236,7 +27256,7 @@
             }
           },
           "409": {
-            "description": "Error. code: CHARITY_SACRIFICE_NOT_FULL, TRANSACTION_CONFLICT.",
+            "description": "Error. code: CHARITY_SACRIFICE_NOT_FULL, CHARITY_SACRIFICE_ALREADY_EXECUTED, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -29337,6 +29357,7 @@
           "FEATURE_DISABLED",
           "CHARITY_SHARES_UNAVAILABLE",
           "CHARITY_SACRIFICE_NOT_FULL",
+          "CHARITY_SACRIFICE_ALREADY_EXECUTED",
           "POINTS_INSUFFICIENT",
           "CANCEL_NOT_ALLOWED",
           "COMPLAINT_WINDOW_CLOSED",
