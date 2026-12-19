@@ -191,6 +191,7 @@ export 'package:jazla_api/src/model/error_response_dto_details.dart';
 export 'package:jazla_api/src/model/execute_charity_sacrifice_dto.dart';
 export 'package:jazla_api/src/model/feature_flags_response_dto.dart';
 export 'package:jazla_api/src/model/field_error_dto.dart';
+export 'package:jazla_api/src/model/finance_export_response_dto.dart';
 export 'package:jazla_api/src/model/finance_settings_response_dto.dart';
 export 'package:jazla_api/src/model/finance_summary_response_dto.dart';
 export 'package:jazla_api/src/model/freshness_media_response_dto.dart';

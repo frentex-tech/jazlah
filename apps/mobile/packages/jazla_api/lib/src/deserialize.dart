@@ -114,6 +114,7 @@ import 'package:jazla_api/src/model/error_response_dto_details.dart';
 import 'package:jazla_api/src/model/execute_charity_sacrifice_dto.dart';
 import 'package:jazla_api/src/model/feature_flags_response_dto.dart';
 import 'package:jazla_api/src/model/field_error_dto.dart';
+import 'package:jazla_api/src/model/finance_export_response_dto.dart';
 import 'package:jazla_api/src/model/finance_settings_response_dto.dart';
 import 'package:jazla_api/src/model/finance_summary_response_dto.dart';
 import 'package:jazla_api/src/model/freshness_media_response_dto.dart';
@@ -565,6 +566,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return FeatureFlagsResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'FieldErrorDto':
           return FieldErrorDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'FinanceExportResponseDto':
+          return FinanceExportResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'FinanceSettingsResponseDto':
           return FinanceSettingsResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'FinanceSummaryResponseDto':
