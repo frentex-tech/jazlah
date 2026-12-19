@@ -9,15 +9,11 @@ import 'dart:convert';
 import 'package:jazla_api/src/deserialize.dart';
 import 'package:dio/dio.dart';
 
-import 'package:jazla_api/src/model/cod_report_response_dto.dart';
 import 'package:jazla_api/src/model/error_response_dto.dart';
+import 'package:jazla_api/src/model/finance_settings_response_dto.dart';
 import 'package:jazla_api/src/model/finance_summary_response_dto.dart';
 import 'package:jazla_api/src/model/ledger_entry_page_response_dto.dart';
-import 'package:jazla_api/src/model/mark_payout_paid_dto.dart';
-import 'package:jazla_api/src/model/payout_page_response_dto.dart';
-import 'package:jazla_api/src/model/payout_response_dto.dart';
-import 'package:jazla_api/src/model/sales_report_response_dto.dart';
-import 'package:jazla_api/src/model/vat_report_response_dto.dart';
+import 'package:jazla_api/src/model/update_finance_settings_dto.dart';
 import 'package:jazla_api/src/model/vendor_balance_page_response_dto.dart';
 
 class AdminFinanceApi {
@@ -26,12 +22,10 @@ class AdminFinanceApi {
 
   const AdminFinanceApi(this._dio);
 
-  /// Cash-on-delivery report
-  /// Admin dashboard, finance «التقارير المالية»: cash collected by couriers in the range and how much of it the delivery company has settled. FEATURE_DISABLED while &#x60;features.finance&#x60; is off. Until FIN-API-2 lands: NOT_IMPLEMENTED.
+  /// Finance settings
+  /// Admin dashboard, finance settings: the commission proposed for new stores and the payout day. Readable while the &#x60;finance&#x60; flag is off, so they can be set before launch.
   ///
   /// Parameters:
-  /// * [from] - The first day, Riyadh, `yyyy-MM-dd`.
-  /// * [to] - The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days after `from` (VALIDATION_FAILED `maxRange` on `to`).
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -39,11 +33,9 @@ class AdminFinanceApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [CodReportResponseDto] as data
+  /// Returns a [Future] containing a [Response] with a [FinanceSettingsResponseDto] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<CodReportResponseDto>> adminGetCodReport({ 
-    required DateTime from,
-    required DateTime to,
+  Future<Response<FinanceSettingsResponseDto>> adminGetFinanceSettings({ 
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -51,7 +43,7 @@ class AdminFinanceApi {
     ProgressCallback? onSendProgress,
     ProgressCallback? onReceiveProgress,
   }) async {
-    final _path = r'/v1/admin/reports/cod';
+    final _path = r'/v1/admin/finance/settings';
     final _options = Options(
       method: r'GET',
       headers: <String, dynamic>{
@@ -70,25 +62,19 @@ class AdminFinanceApi {
       validateStatus: validateStatus,
     );
 
-    final _queryParameters = <String, dynamic>{
-      r'from': from,
-      r'to': to,
-    };
-
     final _response = await _dio.request<Object>(
       _path,
       options: _options,
-      queryParameters: _queryParameters,
       cancelToken: cancelToken,
       onSendProgress: onSendProgress,
       onReceiveProgress: onReceiveProgress,
     );
 
-    CodReportResponseDto? _responseData;
+    FinanceSettingsResponseDto? _responseData;
 
     try {
 final rawData = _response.data;
-_responseData = rawData == null ? null : deserialize<CodReportResponseDto, CodReportResponseDto>(rawData, 'CodReportResponseDto', growable: true);
+_responseData = rawData == null ? null : deserialize<FinanceSettingsResponseDto, FinanceSettingsResponseDto>(rawData, 'FinanceSettingsResponseDto', growable: true);
     } catch (error, stackTrace) {
       throw DioException(
         requestOptions: _response.requestOptions,
@@ -99,7 +85,7 @@ _responseData = rawData == null ? null : deserialize<CodReportResponseDto, CodRe
       );
     }
 
-    return Response<CodReportResponseDto>(
+    return Response<FinanceSettingsResponseDto>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -112,7 +98,7 @@ _responseData = rawData == null ? null : deserialize<CodReportResponseDto, CodRe
   }
 
   /// Finance totals of a range of days
-  /// Admin dashboard, finance «الأرصدة» cards: the stores’ sales and Jazlah’s commission in the range against as many days before it, what is owed to active stores and what is on hold now. FEATURE_DISABLED while &#x60;features.finance&#x60; is off. Until FIN-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, finance «الأرصدة» cards: the stores’ sales and Jazlah’s commission in the range against as many days before it, what is owed to active stores and what is on hold now. FEATURE_DISABLED while &#x60;features.finance&#x60; is off.
   ///
   /// Parameters:
   /// * [from] - The first day, Riyadh, `yyyy-MM-dd`.
@@ -196,272 +182,8 @@ _responseData = rawData == null ? null : deserialize<FinanceSummaryResponseDto, 
     );
   }
 
-  /// Sales report
-  /// Admin dashboard, finance «التقارير المالية»: sales and commission of delivered or collected orders, per Riyadh day or per store. FEATURE_DISABLED while &#x60;features.finance&#x60; is off. Until FIN-API-2 lands: NOT_IMPLEMENTED.
-  ///
-  /// Parameters:
-  /// * [from] - The first day, Riyadh, `yyyy-MM-dd`.
-  /// * [to] - The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days after `from` (VALIDATION_FAILED `maxRange` on `to`).
-  /// * [groupBy] - One row per Riyadh day, or per store.
-  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
-  /// * [headers] - Can be used to add additional headers to the request
-  /// * [extras] - Can be used to add flags to the request
-  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
-  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
-  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
-  ///
-  /// Returns a [Future] containing a [Response] with a [SalesReportResponseDto] as data
-  /// Throws [DioException] if API call or serialization fails
-  Future<Response<SalesReportResponseDto>> adminGetSalesReport({ 
-    required DateTime from,
-    required DateTime to,
-    required String groupBy,
-    CancelToken? cancelToken,
-    Map<String, dynamic>? headers,
-    Map<String, dynamic>? extra,
-    ValidateStatus? validateStatus,
-    ProgressCallback? onSendProgress,
-    ProgressCallback? onReceiveProgress,
-  }) async {
-    final _path = r'/v1/admin/reports/sales';
-    final _options = Options(
-      method: r'GET',
-      headers: <String, dynamic>{
-        ...?headers,
-      },
-      extra: <String, dynamic>{
-        'secure': <Map<String, String>>[
-          {
-            'type': 'http',
-            'scheme': 'bearer',
-            'name': 'bearer',
-          },
-        ],
-        ...?extra,
-      },
-      validateStatus: validateStatus,
-    );
-
-    final _queryParameters = <String, dynamic>{
-      r'from': from,
-      r'to': to,
-      r'groupBy': groupBy,
-    };
-
-    final _response = await _dio.request<Object>(
-      _path,
-      options: _options,
-      queryParameters: _queryParameters,
-      cancelToken: cancelToken,
-      onSendProgress: onSendProgress,
-      onReceiveProgress: onReceiveProgress,
-    );
-
-    SalesReportResponseDto? _responseData;
-
-    try {
-final rawData = _response.data;
-_responseData = rawData == null ? null : deserialize<SalesReportResponseDto, SalesReportResponseDto>(rawData, 'SalesReportResponseDto', growable: true);
-    } catch (error, stackTrace) {
-      throw DioException(
-        requestOptions: _response.requestOptions,
-        response: _response,
-        type: DioExceptionType.unknown,
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
-
-    return Response<SalesReportResponseDto>(
-      data: _responseData,
-      headers: _response.headers,
-      isRedirect: _response.isRedirect,
-      requestOptions: _response.requestOptions,
-      redirects: _response.redirects,
-      statusCode: _response.statusCode,
-      statusMessage: _response.statusMessage,
-      extra: _response.extra,
-    );
-  }
-
-  /// Output VAT report
-  /// Admin dashboard, finance «التقارير المالية»: the output VAT of orders delivered or collected, per Riyadh day; the total is the sum of the orders’ VAT. FEATURE_DISABLED while &#x60;features.finance&#x60; is off. Until FIN-API-2 lands: NOT_IMPLEMENTED.
-  ///
-  /// Parameters:
-  /// * [from] - The first day, Riyadh, `yyyy-MM-dd`.
-  /// * [to] - The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days after `from` (VALIDATION_FAILED `maxRange` on `to`).
-  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
-  /// * [headers] - Can be used to add additional headers to the request
-  /// * [extras] - Can be used to add flags to the request
-  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
-  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
-  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
-  ///
-  /// Returns a [Future] containing a [Response] with a [VatReportResponseDto] as data
-  /// Throws [DioException] if API call or serialization fails
-  Future<Response<VatReportResponseDto>> adminGetVatReport({ 
-    required DateTime from,
-    required DateTime to,
-    CancelToken? cancelToken,
-    Map<String, dynamic>? headers,
-    Map<String, dynamic>? extra,
-    ValidateStatus? validateStatus,
-    ProgressCallback? onSendProgress,
-    ProgressCallback? onReceiveProgress,
-  }) async {
-    final _path = r'/v1/admin/reports/vat';
-    final _options = Options(
-      method: r'GET',
-      headers: <String, dynamic>{
-        ...?headers,
-      },
-      extra: <String, dynamic>{
-        'secure': <Map<String, String>>[
-          {
-            'type': 'http',
-            'scheme': 'bearer',
-            'name': 'bearer',
-          },
-        ],
-        ...?extra,
-      },
-      validateStatus: validateStatus,
-    );
-
-    final _queryParameters = <String, dynamic>{
-      r'from': from,
-      r'to': to,
-    };
-
-    final _response = await _dio.request<Object>(
-      _path,
-      options: _options,
-      queryParameters: _queryParameters,
-      cancelToken: cancelToken,
-      onSendProgress: onSendProgress,
-      onReceiveProgress: onReceiveProgress,
-    );
-
-    VatReportResponseDto? _responseData;
-
-    try {
-final rawData = _response.data;
-_responseData = rawData == null ? null : deserialize<VatReportResponseDto, VatReportResponseDto>(rawData, 'VatReportResponseDto', growable: true);
-    } catch (error, stackTrace) {
-      throw DioException(
-        requestOptions: _response.requestOptions,
-        response: _response,
-        type: DioExceptionType.unknown,
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
-
-    return Response<VatReportResponseDto>(
-      data: _responseData,
-      headers: _response.headers,
-      isRedirect: _response.isRedirect,
-      requestOptions: _response.requestOptions,
-      redirects: _response.redirects,
-      statusCode: _response.statusCode,
-      statusMessage: _response.statusMessage,
-      extra: _response.extra,
-    );
-  }
-
-  /// Weekly payouts
-  /// Admin dashboard, finance «الدفعات»: payouts newest first, by status or store. FEATURE_DISABLED while &#x60;features.finance&#x60; is off. Until FIN-API-2 lands: NOT_IMPLEMENTED.
-  ///
-  /// Parameters:
-  /// * [cursor] - The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.
-  /// * [limit] - How many items to return, 1 to 50.
-  /// * [status] - Only payouts in this status.
-  /// * [vendorId] - Only this store’s payouts (UUID).
-  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
-  /// * [headers] - Can be used to add additional headers to the request
-  /// * [extras] - Can be used to add flags to the request
-  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
-  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
-  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
-  ///
-  /// Returns a [Future] containing a [Response] with a [PayoutPageResponseDto] as data
-  /// Throws [DioException] if API call or serialization fails
-  Future<Response<PayoutPageResponseDto>> adminListPayouts({ 
-    String? cursor,
-    num? limit = 20,
-    String? status,
-    String? vendorId,
-    CancelToken? cancelToken,
-    Map<String, dynamic>? headers,
-    Map<String, dynamic>? extra,
-    ValidateStatus? validateStatus,
-    ProgressCallback? onSendProgress,
-    ProgressCallback? onReceiveProgress,
-  }) async {
-    final _path = r'/v1/admin/payouts';
-    final _options = Options(
-      method: r'GET',
-      headers: <String, dynamic>{
-        ...?headers,
-      },
-      extra: <String, dynamic>{
-        'secure': <Map<String, String>>[
-          {
-            'type': 'http',
-            'scheme': 'bearer',
-            'name': 'bearer',
-          },
-        ],
-        ...?extra,
-      },
-      validateStatus: validateStatus,
-    );
-
-    final _queryParameters = <String, dynamic>{
-      if (cursor != null) r'cursor': cursor,
-      if (limit != null) r'limit': limit,
-      if (status != null) r'status': status,
-      if (vendorId != null) r'vendorId': vendorId,
-    };
-
-    final _response = await _dio.request<Object>(
-      _path,
-      options: _options,
-      queryParameters: _queryParameters,
-      cancelToken: cancelToken,
-      onSendProgress: onSendProgress,
-      onReceiveProgress: onReceiveProgress,
-    );
-
-    PayoutPageResponseDto? _responseData;
-
-    try {
-final rawData = _response.data;
-_responseData = rawData == null ? null : deserialize<PayoutPageResponseDto, PayoutPageResponseDto>(rawData, 'PayoutPageResponseDto', growable: true);
-    } catch (error, stackTrace) {
-      throw DioException(
-        requestOptions: _response.requestOptions,
-        response: _response,
-        type: DioExceptionType.unknown,
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
-
-    return Response<PayoutPageResponseDto>(
-      data: _responseData,
-      headers: _response.headers,
-      isRedirect: _response.isRedirect,
-      requestOptions: _response.requestOptions,
-      redirects: _response.redirects,
-      statusCode: _response.statusCode,
-      statusMessage: _response.statusMessage,
-      extra: _response.extra,
-    );
-  }
-
   /// Every store’s balance
-  /// Admin dashboard, finance «الأرصدة» table: each store with a ledger, its sales and commission so far and its balance now, newest account first. FEATURE_DISABLED while &#x60;features.finance&#x60; is off. Until FIN-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, finance «الأرصدة» table: each store with a ledger, its sales and commission so far and its balance now, newest account first. FEATURE_DISABLED while &#x60;features.finance&#x60; is off.
   ///
   /// Parameters:
   /// * [cursor] - The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.
@@ -549,7 +271,7 @@ _responseData = rawData == null ? null : deserialize<VendorBalancePageResponseDt
   }
 
   /// A store’s ledger
-  /// Admin dashboard, a store’s ledger drill-down: its entries, newest first, optionally within Riyadh days. NOT_FOUND for an unknown store. FEATURE_DISABLED while &#x60;features.finance&#x60; is off. Until FIN-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, a store’s ledger drill-down: its entries, newest first, optionally within Riyadh days. NOT_FOUND for an unknown store. FEATURE_DISABLED while &#x60;features.finance&#x60; is off.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -641,12 +363,11 @@ _responseData = rawData == null ? null : deserialize<LedgerEntryPageResponseDto,
     );
   }
 
-  /// Mark a payout transferred
-  /// Admin dashboard, finance «الدفعات»: records the bank transfer of a scheduled payout and its entry in the store’s ledger, once (audited). PAYOUT_NOT_PAYABLE for a payout already paid or on hold; NOT_FOUND for an unknown payout. FEATURE_DISABLED while &#x60;features.finance&#x60; is off. Until FIN-API-2 lands: NOT_IMPLEMENTED.
+  /// Change the finance settings
+  /// Admin dashboard, finance settings: replaces both; recorded in the audit log. Stores already approved keep their commission. Allowed while the &#x60;finance&#x60; flag is off.
   ///
   /// Parameters:
-  /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
-  /// * [markPayoutPaidDto] 
+  /// * [updateFinanceSettingsDto] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -654,11 +375,10 @@ _responseData = rawData == null ? null : deserialize<LedgerEntryPageResponseDto,
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [PayoutResponseDto] as data
+  /// Returns a [Future] containing a [Response] with a [FinanceSettingsResponseDto] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<PayoutResponseDto>> adminMarkPayoutPaid({ 
-    required String id,
-    required MarkPayoutPaidDto markPayoutPaidDto,
+  Future<Response<FinanceSettingsResponseDto>> adminUpdateFinanceSettings({ 
+    required UpdateFinanceSettingsDto updateFinanceSettingsDto,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -666,9 +386,9 @@ _responseData = rawData == null ? null : deserialize<LedgerEntryPageResponseDto,
     ProgressCallback? onSendProgress,
     ProgressCallback? onReceiveProgress,
   }) async {
-    final _path = r'/v1/admin/payouts/{id}/mark-paid'.replaceAll('{' r'id' '}', id.toString());
+    final _path = r'/v1/admin/finance/settings';
     final _options = Options(
-      method: r'POST',
+      method: r'PUT',
       headers: <String, dynamic>{
         ...?headers,
       },
@@ -689,7 +409,7 @@ _responseData = rawData == null ? null : deserialize<LedgerEntryPageResponseDto,
     dynamic _bodyData;
 
     try {
-_bodyData=jsonEncode(markPayoutPaidDto);
+_bodyData=jsonEncode(updateFinanceSettingsDto);
     } catch(error, stackTrace) {
       throw DioException(
          requestOptions: _options.compose(
@@ -711,11 +431,11 @@ _bodyData=jsonEncode(markPayoutPaidDto);
       onReceiveProgress: onReceiveProgress,
     );
 
-    PayoutResponseDto? _responseData;
+    FinanceSettingsResponseDto? _responseData;
 
     try {
 final rawData = _response.data;
-_responseData = rawData == null ? null : deserialize<PayoutResponseDto, PayoutResponseDto>(rawData, 'PayoutResponseDto', growable: true);
+_responseData = rawData == null ? null : deserialize<FinanceSettingsResponseDto, FinanceSettingsResponseDto>(rawData, 'FinanceSettingsResponseDto', growable: true);
     } catch (error, stackTrace) {
       throw DioException(
         requestOptions: _response.requestOptions,
@@ -726,7 +446,7 @@ _responseData = rawData == null ? null : deserialize<PayoutResponseDto, PayoutRe
       );
     }
 
-    return Response<PayoutResponseDto>(
+    return Response<FinanceSettingsResponseDto>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

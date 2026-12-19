@@ -67,6 +67,17 @@ describe('RefundOrderUseCase', () => {
         entityId: 'order-1',
       }),
     ]);
+    expect(kit.outbox).toEqual([
+      {
+        key: `finance-refund:${result.refundId}`,
+        payload: {
+          refundId: result.refundId,
+          orderId: 'order-1',
+          amountHalalas: '5000',
+          reason: 'تأخر التوصيل',
+        },
+      },
+    ]);
   });
 
   it('records a card refund pending on the captured payment and moves no wallet', async () => {
@@ -87,6 +98,8 @@ describe('RefundOrderUseCase', () => {
     });
     expect(kit.movements).toEqual([]);
     expect(kit.audit.rows).toEqual([]);
+    // Finance hears of it once the card refund succeeds.
+    expect(kit.outbox).toEqual([]);
   });
 
   it('refuses more than can be refunded, to the card or in total', async () => {

@@ -6,33 +6,42 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import type { AuthenticatedUser } from '@common/auth/authenticated-user.type';
+import { organisationOf } from '@common/auth/organisation-of';
 import { ApiErrorResponses } from '@common/decorators/api-error-responses.decorator';
 import { BEARER_AUTH_SCHEME } from '@common/decorators/bearer-auth.constants';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
 import { VENDOR_AUTH_ERRORS } from '@common/decorators/vendor-auth-errors.constants';
-import { PageQueryDto } from '@common/dto/page-query.dto';
 import { ErrorCode } from '@common/errors/error-code.enum';
-import { notImplemented } from '@common/errors/not-implemented';
+import { toNextCursor } from '@common/pagination/to-next-cursor';
+import { toPageRequest } from '@common/pagination/to-page-request';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import { RequireFeature } from '@modules/settings';
+import { GetVendorEarningsUseCase } from '../../application/get-vendor-earnings.use-case';
+import { ListLedgerEntriesUseCase } from '../../application/list-ledger-entries.use-case';
 import { FinanceEntriesQueryDto } from '../dto/finance-entries-query.dto';
 import { FinanceRangeQueryDto } from '../dto/finance-range-query.dto';
 import { LedgerEntryPageResponseDto } from '../dto/ledger-entry-page-response.dto';
-import { PayoutPageResponseDto } from '../dto/payout-page-response.dto';
 import { VendorEarningsResponseDto } from '../dto/vendor-earnings-response.dto';
+import { toLedgerEntryResponse } from '../to-ledger-entry-response';
+import { toVendorEarningsResponse } from '../to-vendor-earnings-response';
 
-/** The vendor's earnings and payouts (FIN-API-1, FIN-API-2), behind the `finance` flag. */
+/** The vendor's earnings and ledger (FIN-API-1), behind the `finance` flag. */
+@ApiTags(API_TAGS.vendorEarnings.name)
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @RequireFeature('finance')
 @Controller('vendor')
 export class VendorFinanceController {
+  constructor(
+    private readonly getEarningsUseCase: GetVendorEarningsUseCase,
+    private readonly listEntriesUseCase: ListLedgerEntriesUseCase,
+  ) {}
+
   @Get('earnings')
-  @ApiTags(API_TAGS.vendorEarnings.name)
   @ApiOperation({
     operationId: 'vendorGetEarnings',
     summary: 'The store’s earnings',
     description:
-      'Vendor dashboard, «الأرباح» cards: the balance, the range’s sales and Jazlah’s commission against as many days before it, the next payout and where it goes. FEATURE_DISABLED while `features.finance` is off. Until FIN-API-1 lands: NOT_IMPLEMENTED.',
+      'Vendor dashboard, «الأرباح» cards: the balance, the range’s sales and Jazlah’s commission against as many days before it, the next payout and where it goes. FEATURE_DISABLED while `features.finance` is off.',
   })
   @ApiOkResponse({
     type: VendorEarningsResponseDto,
@@ -40,24 +49,30 @@ export class VendorFinanceController {
   })
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
+    ErrorCode.NOT_FOUND,
     ErrorCode.FEATURE_DISABLED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...VENDOR_AUTH_ERRORS,
   )
-  getEarnings(
+  async getEarnings(
     @CurrentUser() user: AuthenticatedUser,
     @Query() query: FinanceRangeQueryDto,
   ): Promise<VendorEarningsResponseDto> {
-    return notImplemented('FIN-API-1', user, query);
+    return toVendorEarningsResponse(
+      await this.getEarningsUseCase.execute(
+        organisationOf(user),
+        query.from,
+        query.to,
+      ),
+    );
   }
 
   @Get('earnings/entries')
-  @ApiTags(API_TAGS.vendorEarnings.name)
   @ApiOperation({
     operationId: 'vendorListEarningsEntries',
     summary: 'The store’s ledger entries',
     description:
-      'Vendor dashboard, «الأرباح» table: the store’s ledger, newest first, optionally within Riyadh days; `settled` once a paid payout covers it. FEATURE_DISABLED while `features.finance` is off. Until FIN-API-1 lands: NOT_IMPLEMENTED.',
+      'Vendor dashboard, «الأرباح» table: the store’s ledger, newest first, optionally within Riyadh days; `settled` once a paid payout covers it. FEATURE_DISABLED while `features.finance` is off.',
   })
   @ApiOkResponse({
     type: LedgerEntryPageResponseDto,
@@ -65,39 +80,26 @@ export class VendorFinanceController {
   })
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
+    ErrorCode.NOT_FOUND,
     ErrorCode.FEATURE_DISABLED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...VENDOR_AUTH_ERRORS,
   )
-  listEarningsEntries(
+  async listEarningsEntries(
     @CurrentUser() user: AuthenticatedUser,
     @Query() query: FinanceEntriesQueryDto,
   ): Promise<LedgerEntryPageResponseDto> {
-    return notImplemented('FIN-API-1', user, query);
-  }
-
-  @Get('payouts')
-  @ApiTags(API_TAGS.vendorEarnings.name)
-  @ApiOperation({
-    operationId: 'vendorListPayouts',
-    summary: 'The store’s payouts',
-    description:
-      'Vendor dashboard, «الدفعات»: the store’s weekly payouts, newest first. FEATURE_DISABLED while `features.finance` is off. Until FIN-API-2 lands: NOT_IMPLEMENTED.',
-  })
-  @ApiOkResponse({
-    type: PayoutPageResponseDto,
-    description: 'One page of payouts.',
-  })
-  @ApiErrorResponses(
-    ErrorCode.VALIDATION_FAILED,
-    ErrorCode.FEATURE_DISABLED,
-    ErrorCode.SERVICE_UNAVAILABLE,
-    ...VENDOR_AUTH_ERRORS,
-  )
-  listPayouts(
-    @CurrentUser() user: AuthenticatedUser,
-    @Query() query: PageQueryDto,
-  ): Promise<PayoutPageResponseDto> {
-    return notImplemented('FIN-API-2', user, query);
+    const page = await this.listEntriesUseCase.execute(
+      {
+        vendorId: organisationOf(user),
+        from: query.from ?? null,
+        to: query.to ?? null,
+      },
+      toPageRequest(query),
+    );
+    return {
+      items: page.items.map(toLedgerEntryResponse),
+      nextCursor: toNextCursor(page),
+    };
   }
 }

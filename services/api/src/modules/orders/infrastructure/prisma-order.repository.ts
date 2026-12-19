@@ -295,6 +295,17 @@ export class PrismaOrderRepository
         },
       );
     }
+    if (
+      order !== null &&
+      (change.to === 'delivered' || change.to === 'collected')
+    ) {
+      // Finance records the store's sale and Jazlah's commission (FIN-API-1).
+      await this.outbox.write(
+        `finance-sale:${history.id}`,
+        'finance.order-sales',
+        { orderId: order.id },
+      );
+    }
     if (order === null) {
       throw new AppError(ErrorCode.NOT_FOUND);
     }

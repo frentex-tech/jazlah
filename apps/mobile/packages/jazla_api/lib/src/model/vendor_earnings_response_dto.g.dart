@@ -46,7 +46,9 @@ VendorEarningsResponseDto _$VendorEarningsResponseDtoFromJson(
     ),
     payoutAccount: $checkedConvert(
       'payoutAccount',
-      (v) => PayoutAccountResponseDto.fromJson(v as Map<String, dynamic>),
+      (v) => v == null
+          ? null
+          : PayoutAccountResponseDto.fromJson(v as Map<String, dynamic>),
     ),
     payoutDay: $checkedConvert(
       'payoutDay',
@@ -69,7 +71,7 @@ Map<String, dynamic> _$VendorEarningsResponseDtoToJson(
   'current': instance.current.toJson(),
   'previous': instance.previous.toJson(),
   'nextPayout': instance.nextPayout?.toJson(),
-  'payoutAccount': instance.payoutAccount.toJson(),
+  'payoutAccount': instance.payoutAccount?.toJson(),
   'payoutDay':
       _$VendorEarningsResponseDtoPayoutDayEnumEnumMap[instance.payoutDay]!,
 };

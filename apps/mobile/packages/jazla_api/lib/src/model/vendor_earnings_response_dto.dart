@@ -101,16 +101,16 @@ class VendorEarningsResponseDto {
 
 
 
-      /// Where payouts go.
+      /// Where payouts go; null until the store gave bank details.
   @JsonKey(
     
     name: r'payoutAccount',
     required: true,
-    includeIfNull: false,
+    includeIfNull: true,
   )
 
 
-  final PayoutAccountResponseDto payoutAccount;
+  final PayoutAccountResponseDto? payoutAccount;
 
 
 
@@ -147,7 +147,7 @@ class VendorEarningsResponseDto {
         current.hashCode +
         previous.hashCode +
         (nextPayout == null ? 0 : nextPayout.hashCode) +
-        payoutAccount.hashCode +
+        (payoutAccount == null ? 0 : payoutAccount.hashCode) +
         payoutDay.hashCode;
 
   factory VendorEarningsResponseDto.fromJson(Map<String, dynamic> json) => _$VendorEarningsResponseDtoFromJson(json);

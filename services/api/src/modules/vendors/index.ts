@@ -7,3 +7,4 @@ export { VendorDirectory } from './application/vendor-directory.service';
 export { EraseApplicantDataUseCase } from './application/erase-applicant-data.use-case';
 export type { VendorStore } from './application/vendor-store.type';
 export type { VendorCard } from './application/vendor-card.type';
+export type { VendorPayoutFacts } from './application/vendor-payout-facts.type';

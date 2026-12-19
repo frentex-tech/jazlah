@@ -3528,7 +3528,7 @@ export interface paths {
         };
         /**
          * Finance totals of a range of days
-         * @description Admin dashboard, finance «الأرصدة» cards: the stores’ sales and Jazlah’s commission in the range against as many days before it, what is owed to active stores and what is on hold now. FEATURE_DISABLED while `features.finance` is off. Until FIN-API-1 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, finance «الأرصدة» cards: the stores’ sales and Jazlah’s commission in the range against as many days before it, what is owed to active stores and what is on hold now. FEATURE_DISABLED while `features.finance` is off.
          */
         get: operations["adminGetFinanceSummary"];
         put?: never;
@@ -3548,7 +3548,7 @@ export interface paths {
         };
         /**
          * Every store’s balance
-         * @description Admin dashboard, finance «الأرصدة» table: each store with a ledger, its sales and commission so far and its balance now, newest account first. FEATURE_DISABLED while `features.finance` is off. Until FIN-API-1 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, finance «الأرصدة» table: each store with a ledger, its sales and commission so far and its balance now, newest account first. FEATURE_DISABLED while `features.finance` is off.
          */
         get: operations["adminListVendorBalances"];
         put?: never;
@@ -3568,7 +3568,7 @@ export interface paths {
         };
         /**
          * A store’s ledger
-         * @description Admin dashboard, a store’s ledger drill-down: its entries, newest first, optionally within Riyadh days. NOT_FOUND for an unknown store. FEATURE_DISABLED while `features.finance` is off. Until FIN-API-1 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, a store’s ledger drill-down: its entries, newest first, optionally within Riyadh days. NOT_FOUND for an unknown store. FEATURE_DISABLED while `features.finance` is off.
          */
         get: operations["adminListVendorLedgerEntries"];
         put?: never;
@@ -3579,7 +3579,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/admin/payouts": {
+    "/v1/admin/finance/settings": {
         parameters: {
             query?: never;
             header?: never;
@@ -3587,91 +3587,15 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Weekly payouts
-         * @description Admin dashboard, finance «الدفعات»: payouts newest first, by status or store. FEATURE_DISABLED while `features.finance` is off. Until FIN-API-2 lands: NOT_IMPLEMENTED.
+         * Finance settings
+         * @description Admin dashboard, finance settings: the commission proposed for new stores and the payout day. Readable while the `finance` flag is off, so they can be set before launch.
          */
-        get: operations["adminListPayouts"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/payouts/{id}/mark-paid": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
+        get: operations["adminGetFinanceSettings"];
         /**
-         * Mark a payout transferred
-         * @description Admin dashboard, finance «الدفعات»: records the bank transfer of a scheduled payout and its entry in the store’s ledger, once (audited). PAYOUT_NOT_PAYABLE for a payout already paid or on hold; NOT_FOUND for an unknown payout. FEATURE_DISABLED while `features.finance` is off. Until FIN-API-2 lands: NOT_IMPLEMENTED.
+         * Change the finance settings
+         * @description Admin dashboard, finance settings: replaces both; recorded in the audit log. Stores already approved keep their commission. Allowed while the `finance` flag is off.
          */
-        post: operations["adminMarkPayoutPaid"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/reports/sales": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Sales report
-         * @description Admin dashboard, finance «التقارير المالية»: sales and commission of delivered or collected orders, per Riyadh day or per store. FEATURE_DISABLED while `features.finance` is off. Until FIN-API-2 lands: NOT_IMPLEMENTED.
-         */
-        get: operations["adminGetSalesReport"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/reports/vat": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Output VAT report
-         * @description Admin dashboard, finance «التقارير المالية»: the output VAT of orders delivered or collected, per Riyadh day; the total is the sum of the orders’ VAT. FEATURE_DISABLED while `features.finance` is off. Until FIN-API-2 lands: NOT_IMPLEMENTED.
-         */
-        get: operations["adminGetVatReport"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/reports/cod": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Cash-on-delivery report
-         * @description Admin dashboard, finance «التقارير المالية»: cash collected by couriers in the range and how much of it the delivery company has settled. FEATURE_DISABLED while `features.finance` is off. Until FIN-API-2 lands: NOT_IMPLEMENTED.
-         */
-        get: operations["adminGetCodReport"];
-        put?: never;
+        put: operations["adminUpdateFinanceSettings"];
         post?: never;
         delete?: never;
         options?: never;
@@ -3688,7 +3612,7 @@ export interface paths {
         };
         /**
          * The store’s earnings
-         * @description Vendor dashboard, «الأرباح» cards: the balance, the range’s sales and Jazlah’s commission against as many days before it, the next payout and where it goes. FEATURE_DISABLED while `features.finance` is off. Until FIN-API-1 lands: NOT_IMPLEMENTED.
+         * @description Vendor dashboard, «الأرباح» cards: the balance, the range’s sales and Jazlah’s commission against as many days before it, the next payout and where it goes. FEATURE_DISABLED while `features.finance` is off.
          */
         get: operations["vendorGetEarnings"];
         put?: never;
@@ -3708,29 +3632,9 @@ export interface paths {
         };
         /**
          * The store’s ledger entries
-         * @description Vendor dashboard, «الأرباح» table: the store’s ledger, newest first, optionally within Riyadh days; `settled` once a paid payout covers it. FEATURE_DISABLED while `features.finance` is off. Until FIN-API-1 lands: NOT_IMPLEMENTED.
+         * @description Vendor dashboard, «الأرباح» table: the store’s ledger, newest first, optionally within Riyadh days; `settled` once a paid payout covers it. FEATURE_DISABLED while `features.finance` is off.
          */
         get: operations["vendorListEarningsEntries"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/vendor/payouts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * The store’s payouts
-         * @description Vendor dashboard, «الدفعات»: the store’s weekly payouts, newest first. FEATURE_DISABLED while `features.finance` is off. Until FIN-API-2 lands: NOT_IMPLEMENTED.
-         */
-        get: operations["vendorListPayouts"];
         put?: never;
         post?: never;
         delete?: never;
@@ -10559,208 +10463,31 @@ export interface components {
              */
             nextCursor: string | null;
         };
-        PayoutActorResponseDto: {
+        FinanceSettingsResponseDto: {
             /**
-             * Format: uuid
-             * @description Their user id.
-             * @example 0b5c7d2e-0000-4000-8000-000000000003
+             * @description The commission proposed when approving a new store, in basis points (1200 = 12%); each store keeps its own rate, each order the rate it was placed with.
+             * @example 1200
              */
-            id: string;
+            defaultCommissionBasisPoints: number;
             /**
-             * @description Their name; empty when unknown.
-             * @example سارة
-             */
-            name: string;
-        };
-        PayoutResponseDto: {
-            /**
-             * Format: uuid
-             * @description The payout.
-             * @example 9a8b7c6d-0000-4000-8000-000000000004
-             */
-            id: string;
-            /**
-             * @description Its number, as shown.
-             * @example P-0318
-             */
-            number: string;
-            /**
-             * Format: uuid
-             * @description The store.
-             * @example 6b7c8d9e-0000-4000-8000-00000000000a
-             */
-            vendorId: string;
-            /** @description The store’s name. */
-            vendorName: components["schemas"]["LocalizedTextResponseDto"];
-            /**
-             * @description The last four digits of the IBAN it goes to; null when the store has none.
-             * @example 7519
-             */
-            ibanLast4: string | null;
-            /**
-             * @description The amount in halalas.
-             * @example 486000
-             */
-            amountHalalas: number;
-            /**
-             * @description `scheduled`: to transfer; `paid`: transferred; `on_hold`: the store is suspended.
-             * @example scheduled
+             * @description The Riyadh weekday stores are paid.
+             * @example sunday
              * @enum {string}
              */
-            status: "scheduled" | "paid" | "on_hold";
-            /**
-             * Format: date
-             * @description The first Riyadh day of the week it settles.
-             * @example 2026-12-06
-             */
-            periodStart: string;
-            /**
-             * Format: date
-             * @description The last Riyadh day of that week, included.
-             * @example 2026-12-12
-             */
-            periodEnd: string;
-            /**
-             * Format: date
-             * @description The Riyadh day it is due (the payout day).
-             * @example 2026-12-13
-             */
-            scheduledFor: string;
-            /**
-             * @description The bank transfer reference; null until paid.
-             * @example TRX-20261213-0091
-             */
-            transferRef: string | null;
-            /**
-             * Format: date-time
-             * @description When it was transferred (UTC); null until paid.
-             * @example 2026-12-13T09:30:00.000Z
-             */
-            paidAt: string | null;
-            /** @description Who marked it paid; null until paid. */
-            paidBy: components["schemas"]["PayoutActorResponseDto"] | null;
-            /**
-             * Format: date-time
-             * @description When it was created (UTC).
-             * @example 2026-12-13T00:05:00.000Z
-             */
-            createdAt: string;
+            payoutDay: "sunday" | "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday";
         };
-        PayoutPageResponseDto: {
-            /** @description The payouts on this page. */
-            items: components["schemas"]["PayoutResponseDto"][];
+        UpdateFinanceSettingsDto: {
             /**
-             * @description Send as `cursor` for the next page; null on the last.
-             * @example eyJjIjoiMjAyNi0xMS0yMlQwOTowMDowMC4wMDBaIn0
+             * @description The commission proposed for new stores, in basis points, 0 to 10000; stores already approved keep theirs.
+             * @example 1200
              */
-            nextCursor: string | null;
-        };
-        MarkPayoutPaidDto: {
+            defaultCommissionBasisPoints: number;
             /**
-             * @description The bank’s transfer reference, 3 to 100 characters; trimmed.
-             * @example TRX-20261213-0091
+             * @description The Riyadh weekday stores are paid.
+             * @example sunday
+             * @enum {string}
              */
-            transferRef: string;
-            /**
-             * Format: date-time
-             * @description When the transfer was made (UTC); not in the future.
-             * @example 2026-12-13T09:30:00.000Z
-             */
-            paidAt: string;
-        };
-        SalesReportRowResponseDto: {
-            /**
-             * @description The Riyadh day (`yyyy-MM-dd`), or the store’s id.
-             * @example 2026-12-11
-             */
-            key: string;
-            /** @description The store’s name for a store row; null for a day. */
-            vendorName: components["schemas"]["LocalizedTextResponseDto"] | null;
-            /**
-             * @description Orders delivered or collected.
-             * @example 42
-             */
-            orders: number;
-            /**
-             * @description Sales net of VAT, minus refunds after delivery.
-             * @example 4100000
-             */
-            salesHalalas: number;
-            /**
-             * @description Jazlah’s commission, net of reversals.
-             * @example 492000
-             */
-            commissionHalalas: number;
-        };
-        SalesReportResponseDto: {
-            /** @description The rows: every day of the range in order, or every store with sales, most first. */
-            rows: components["schemas"]["SalesReportRowResponseDto"][];
-            /** @description The whole range (`key` `total`, no store). */
-            total: components["schemas"]["SalesReportRowResponseDto"];
-        };
-        VatReportRowResponseDto: {
-            /**
-             * Format: date
-             * @description The Riyadh day the orders were delivered or collected.
-             * @example 2026-12-11
-             */
-            date: string;
-            /**
-             * @description Orders delivered or collected that day.
-             * @example 42
-             */
-            orders: number;
-            /**
-             * @description Their totals, VAT included.
-             * @example 4715000
-             */
-            totalHalalas: number;
-            /**
-             * @description Their output VAT (each order’s VAT as charged).
-             * @example 615000
-             */
-            vatHalalas: number;
-        };
-        VatReportResponseDto: {
-            /** @description Every day of the range, in order. */
-            rows: components["schemas"]["VatReportRowResponseDto"][];
-            /**
-             * @description Orders in the range.
-             * @example 42
-             */
-            orders: number;
-            /**
-             * @description Their totals, VAT included.
-             * @example 4715000
-             */
-            totalHalalas: number;
-            /**
-             * @description Their VAT.
-             * @example 615000
-             */
-            vatHalalas: number;
-        };
-        CodReportResponseDto: {
-            /**
-             * @description Cash-on-delivery shipments collected in the range.
-             * @example 37
-             */
-            shipments: number;
-            /**
-             * @description Cash collected by couriers in the range.
-             * @example 1248000
-             */
-            collectedHalalas: number;
-            /**
-             * @description The part of it in a settled COD settlement.
-             * @example 826500
-             */
-            settledHalalas: number;
-            /**
-             * @description The part not settled yet (collected minus settled).
-             * @example 421500
-             */
-            pendingHalalas: number;
+            payoutDay: "sunday" | "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday";
         };
         EarningsTotalsResponseDto: {
             /**
@@ -10826,8 +10553,8 @@ export interface components {
             previous: components["schemas"]["EarningsTotalsResponseDto"];
             /** @description The next payout; null with nothing to pay. */
             nextPayout: components["schemas"]["NextPayoutResponseDto"] | null;
-            /** @description Where payouts go. */
-            payoutAccount: components["schemas"]["PayoutAccountResponseDto"];
+            /** @description Where payouts go; null until the store gave bank details. */
+            payoutAccount: components["schemas"]["PayoutAccountResponseDto"] | null;
             /**
              * @description The day of the week payouts are made (an admin setting).
              * @example sunday
@@ -28610,40 +28337,22 @@ export interface operations {
             };
         };
     };
-    adminListPayouts: {
+    adminGetFinanceSettings: {
         parameters: {
-            query?: {
-                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
-                cursor?: string;
-                /** @description How many items to return, 1 to 50. */
-                limit?: number;
-                /** @description Only payouts in this status. */
-                status?: "scheduled" | "paid" | "on_hold";
-                /** @description Only this store’s payouts (UUID). */
-                vendorId?: string;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description One page of payouts. */
+            /** @description The settings. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PayoutPageResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
+                    "application/json": components["schemas"]["FinanceSettingsResponseDto"];
                 };
             };
             /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
@@ -28657,15 +28366,6 @@ export interface operations {
             };
             /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
             403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FEATURE_DISABLED. */
-            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -28702,29 +28402,26 @@ export interface operations {
             };
         };
     };
-    adminMarkPayoutPaid: {
+    adminUpdateFinanceSettings: {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
-                id: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["MarkPayoutPaidDto"];
+                "application/json": components["schemas"]["UpdateFinanceSettingsDto"];
             };
         };
         responses: {
-            /** @description The payout, paid. */
+            /** @description The settings as saved. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PayoutResponseDto"];
+                    "application/json": components["schemas"]["FinanceSettingsResponseDto"];
                 };
             };
             /** @description Error. code: VALIDATION_FAILED. */
@@ -28754,283 +28451,8 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: PAYOUT_NOT_PAYABLE, TRANSACTION_CONFLICT. */
+            /** @description Error. code: TRANSACTION_CONFLICT. */
             409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    adminGetSalesReport: {
-        parameters: {
-            query: {
-                /** @description The first day, Riyadh, `yyyy-MM-dd`. */
-                from: string;
-                /** @description The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days after `from` (VALIDATION_FAILED `maxRange` on `to`). */
-                to: string;
-                /** @description One row per Riyadh day, or per store. */
-                groupBy: "day" | "vendor";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The report. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SalesReportResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FEATURE_DISABLED. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    adminGetVatReport: {
-        parameters: {
-            query: {
-                /** @description The first day, Riyadh, `yyyy-MM-dd`. */
-                from: string;
-                /** @description The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days after `from` (VALIDATION_FAILED `maxRange` on `to`). */
-                to: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The report. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VatReportResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FEATURE_DISABLED. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    adminGetCodReport: {
-        parameters: {
-            query: {
-                /** @description The first day, Riyadh, `yyyy-MM-dd`. */
-                from: string;
-                /** @description The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days after `from` (VALIDATION_FAILED `maxRange` on `to`). */
-                to: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The report. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CodReportResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FEATURE_DISABLED. */
-            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -29117,7 +28539,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FEATURE_DISABLED. */
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -29209,95 +28631,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FEATURE_DISABLED. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    vendorListPayouts: {
-        parameters: {
-            query?: {
-                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
-                cursor?: string;
-                /** @description How many items to return, 1 to 50. */
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description One page of payouts. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PayoutPageResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN, VENDOR_SUSPENDED. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FEATURE_DISABLED. */
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
             404: {
                 headers: {
                     [name: string]: unknown;

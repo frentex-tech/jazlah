@@ -7,6 +7,7 @@ import { CreateCouponUseCase } from './application/create-coupon.use-case';
 import { GetCouponUsageUseCase } from './application/get-coupon-usage.use-case';
 import { GetCouponUseCase } from './application/get-coupon.use-case';
 import { ListCouponsUseCase } from './application/list-coupons.use-case';
+import { ReadCouponStoresUseCase } from './application/read-coupon-stores.use-case';
 import { RedeemCouponUseCase } from './application/redeem-coupon.use-case';
 import { UpdateCouponUseCase } from './application/update-coupon.use-case';
 import { ValidateCouponUseCase } from './application/validate-coupon.use-case';
@@ -30,9 +31,14 @@ import { PrismaCouponRepository } from './infrastructure/prisma-coupon.repositor
     UpdateCouponUseCase,
     ValidateCouponUseCase,
     RedeemCouponUseCase,
+    ReadCouponStoresUseCase,
     { provide: COUPON_REPOSITORY, useClass: PrismaCouponRepository },
     { provide: CLOCK, useClass: SystemClock },
   ],
-  exports: [ValidateCouponUseCase, RedeemCouponUseCase],
+  exports: [
+    ValidateCouponUseCase,
+    RedeemCouponUseCase,
+    ReadCouponStoresUseCase,
+  ],
 })
 export class CouponsModule {}

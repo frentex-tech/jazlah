@@ -44,9 +44,10 @@ export class VendorEarningsResponseDto {
 
   @ApiProperty({
     type: PayoutAccountResponseDto,
-    description: 'Where payouts go.',
+    nullable: true,
+    description: 'Where payouts go; null until the store gave bank details.',
   })
-  payoutAccount!: PayoutAccountResponseDto;
+  payoutAccount!: PayoutAccountResponseDto | null;
 
   @ApiProperty({
     enum: WEEKDAYS,
