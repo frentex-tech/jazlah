@@ -82,6 +82,11 @@ export const API_TAGS = {
     description:
       'The vendor own products: drafts, review, edits, prices, availability and fulfilment. Vendor dashboard.',
   },
+  vendorStories: {
+    name: 'Vendor stories',
+    description:
+      'A store’s stories about its offers, and its own stories with their review. Vendor dashboard. Behind `features.vendorStories`.',
+  },
   vendorCatalogLists: {
     name: 'Vendor catalog lists',
     description:
@@ -233,6 +238,16 @@ export const API_TAGS = {
     name: 'Admin wallets',
     description:
       'Customers’ wallet balances and audited credits or debits. Admin dashboard.',
+  },
+  adminFinance: {
+    name: 'Admin finance',
+    description:
+      'Vendor balances, the vendor ledger, weekly payouts (mark paid) and the finance reports: sales, VAT, cash on delivery. Admin dashboard.',
+  },
+  vendorEarnings: {
+    name: 'Vendor earnings',
+    description:
+      'The vendor’s earnings: sales, Jazlah’s commission, the balance, ledger entries and payouts. Vendor dashboard.',
   },
   webhooksPayments: {
     name: 'Webhooks payments',

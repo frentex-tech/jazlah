@@ -1,9 +1,11 @@
-import { Money } from '@common/money/money';
+import type { Money } from '@common/money/money';
+import { netSalesOf } from './net-sales-of';
 import type { OrderDayStatusCount } from './order-day-status-count.type';
 import type { OrderDeliveryDayCount } from './order-delivery-day-count.type';
 import { ORDER_OVERVIEW_STATUSES } from './order-overview-statuses.constants';
 import type { OrderOverview } from './order-overview.type';
 import type { OrderStatus } from './order-status.type';
+import type { OrderSalesTotals } from './order-sales-totals.type';
 import type { OrderStatusGroup } from './order-status-group.type';
 import { percentChange } from './percent-change';
 import type { VendorSales } from './vendor-sales.type';
@@ -18,12 +20,15 @@ const GROUPS = Object.entries(ORDER_OVERVIEW_STATUSES.groups) as [
 /**
  * The overview from the database's aggregates (OrderStatsRepository). `dates` are the
  * window's Riyadh days, oldest first, today last (at least two: yesterday is compared);
- * a row's `dayIndex` points into them. A hand-over is on time when its Riyadh day is on
- * or before the order's fulfilment day.
+ * a row's `dayIndex` points into them. Orders, sales and the average of today and
+ * yesterday are `sales` (the KPIs' rule, netSalesOf); the chart per day counts the same
+ * orders (not cancelled, returned or unpaid). A hand-over is on time when its Riyadh day
+ * is on or before the order's fulfilment day.
  */
 export function summarizeOrderOverview(
   input: Readonly<{
     dates: readonly string[];
+    sales: Readonly<{ today: OrderSalesTotals; yesterday: OrderSalesTotals }>;
     byDayAndStatus: readonly OrderDayStatusCount[];
     deliveries: readonly OrderDeliveryDayCount[];
     topVendors: readonly VendorSales[];
@@ -39,18 +44,17 @@ export function summarizeOrderOverview(
   const counted = input.byDayAndStatus.filter(
     (row) => !UNCOUNTED.includes(row.status),
   );
+  // The chart counts sales, as the KPIs do: cancelled and returned orders are not sales.
   const ordersOn = (day: number) =>
-    sumOf(counted.filter((row) => row.dayIndex === day).map((r) => r.orders));
-  const sales = (day: number) =>
-    counted.filter(
-      (row) => row.dayIndex === day && !NO_REVENUE.includes(row.status),
+    sumOf(
+      counted
+        .filter(
+          (row) => row.dayIndex === day && !NO_REVENUE.includes(row.status),
+        )
+        .map((r) => r.orders),
     );
-  const revenueOn = (day: number) =>
-    Money.sum(sales(day).map((row) => Money.of(row.totalHalalas)));
-  const averageOn = (day: number): Money | null => {
-    const orders = sumOf(sales(day).map((row) => row.orders));
-    return orders === 0 ? null : revenueOn(day).multiplyByFraction(1, orders);
-  };
+  const todayNet = netSalesOf(input.sales.today);
+  const yesterdayNet = netSalesOf(input.sales.yesterday);
   const onTimeOn = (day: number): number | null => {
     const handedOver = input.deliveries.filter((row) => row.dayIndex === day);
     const all = sumOf(handedOver.map((row) => row.orders));
@@ -62,15 +66,21 @@ export function summarizeOrderOverview(
     return all === 0 ? null : Math.round((onTime / all) * 1000) / 10;
   };
 
-  const revenue = { today: revenueOn(today), yesterday: revenueOn(yesterday) };
-  const average = { today: averageOn(today), yesterday: averageOn(yesterday) };
+  const orders = {
+    today: input.sales.today.orders,
+    yesterday: input.sales.yesterday.orders,
+  };
+  const revenue: { today: Money; yesterday: Money } = {
+    today: todayNet.net,
+    yesterday: yesterdayNet.net,
+  };
+  const average = { today: todayNet.average, yesterday: yesterdayNet.average };
   const onTime = { today: onTimeOn(today), yesterday: onTimeOn(yesterday) };
   const todayRows = counted.filter((row) => row.dayIndex === today);
   return {
     orders: {
-      today: ordersOn(today),
-      yesterday: ordersOn(yesterday),
-      change: percentChange(ordersOn(today), ordersOn(yesterday)),
+      ...orders,
+      change: percentChange(orders.today, orders.yesterday),
     },
     revenue: {
       ...revenue,

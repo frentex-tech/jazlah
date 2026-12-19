@@ -8,12 +8,16 @@ import { seedTime } from './seed-time';
 
 /**
  * The demo pickup stories (`SEED_STORIES`): each a design photo, a `stories.media` file
- * of the development customer (ensureSeedFile), and an approved story with no order
+ * of the development customer (ensureSeedFile), and an approved story with no order, published
+ * until 2099 so the demo feed never empties
  * (seeded stories link no order, not even the demo orders; `stories.order_id` is null only for these), inserted only
  * when its id is free (`createMany` with `skipDuplicates`): one an admin rejected stays
  * rejected. The first in the list is the newest. Call outside any transaction (it calls
  * the storage).
  */
+/** shortcut: demo stories stay in the feed for good (the real ones last the visibility hours); reseed if that ever matters. */
+const DEMO_EXPIRY = new Date('2099-01-01T00:00:00.000Z');
+
 export async function seedStories(
   context: SeedContext,
   vendorIds: ReadonlyMap<string, string>,
@@ -47,6 +51,8 @@ export async function seedStories(
           status: 'approved',
           reviewedBy: adminId,
           reviewedAt: createdAt,
+          publishedAt: createdAt,
+          expiresAt: DEMO_EXPIRY,
           createdAt,
         },
       ],

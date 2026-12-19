@@ -19,3 +19,4 @@ One line per building block: name, path, purpose; the detail is in that file's d
 - **GeoPointDto** — `src/common/dto/geo-point.dto.ts` — a `{ latitude, longitude }` point in degrees, request and response, numbers only (vendors, customers' addresses).
 - **TimeWindowDto** — `src/common/dto/time-window.dto.ts` — a Riyadh `HH:mm` to `HH:mm` window, request and response (delivery window, store hours, checkout days).
 - **IdempotencyKey** — `src/common/decorators/idempotency-key.decorator.ts` — `@IdempotencyKey()` parameter: the required `Idempotency-Key` header as a lower-case UUID, VALIDATION_FAILED on `Idempotency-Key` otherwise; the use case keeps the key per user with `IdempotencyRunner` and `hashRequestBody` (IDEMPOTENCY_KEY_REUSED for another body).
+- **toCsv**, **riyadhTime** — `src/common/text/to-csv.ts` — a CSV export file (BOM, CRLF, quoting, formula cells as text, numbers kept) and a Riyadh `yyyy-MM-dd HH:mm` cell; the orders and finance exports.

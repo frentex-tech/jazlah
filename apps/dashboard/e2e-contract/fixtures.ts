@@ -36,7 +36,7 @@ export const clientSettings = (paused: S['OrderingPauseResponseDto'] = { isPause
   codEnabled: true,
   codMaxOrderHalalas: 150000,
   paused,
-  features: { wallet: false, complaints: false, charity: false, loyalty: false, campaigns: false, staffRoles: false, vendorStories: false, cancellation: false, ...features },
+  features: { wallet: false, complaints: false, charity: false, loyalty: false, campaigns: false, staffRoles: false, vendorStories: false, cancellation: false, finance: false, ...features },
   support: { whatsapp: null, phone: null },
 });
 
@@ -210,8 +210,8 @@ export const story = (over: Partial<S['StoryResponseDto']> = {}): S['StoryRespon
   authorType: 'customer',
   authorName: 'خالد',
   caption: 'شوي الاستراحة',
-  vendor: { id: VENDOR_ID, name: { ar: 'مجازر الفلاح', en: 'Al Falah Butchery' }, logoUrl: null },
   link: null,
+  vendor: { id: VENDOR_ID, name: { ar: 'مجازر الفلاح', en: 'Al Falah Butchery' }, logoUrl: null },
   createdAt: '2026-11-30T09:15:00.000Z',
   publishedAt: null,
   expiresAt: null,

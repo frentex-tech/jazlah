@@ -7,6 +7,7 @@
     "<rootDir>/campaigns\\.e2e-spec\\.ts$",
     "<rootDir>/cancellation\\.e2e-spec\\.ts$",
     "<rootDir>/cart\\.e2e-spec\\.ts$",
+    "<rootDir>/finance\\.e2e-spec\\.ts$",
     "<rootDir>/loyalty\\.e2e-spec\\.ts$",
     "<rootDir>/staff\\.e2e-spec\\.ts$",
     "<rootDir>/complaints\\.e2e-spec\\.ts$",
@@ -14,6 +15,7 @@
     "<rootDir>/operations-settings\\.e2e-spec\\.ts$",
     "<rootDir>/place-order\\.e2e-spec\\.ts$",
     "<rootDir>/scheduling\\.e2e-spec\\.ts$",
+    "<rootDir>/stories\\.e2e-spec\\.ts$",
     "<rootDir>/wallet\\.e2e-spec\\.ts$",
     "<rootDir>/wallet-tender\\.e2e-spec\\.ts$"
   ],
