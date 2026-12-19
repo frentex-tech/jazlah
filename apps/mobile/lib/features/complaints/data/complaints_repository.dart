@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:jazla_api/jazla_api.dart';
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/features/checkout/data/order_repository.dart' show newIdempotencyKey;
@@ -27,9 +28,42 @@ const maxComplaintPhotos = 5;
 
 /// The customer complaints routes of CAN-API-1 (#516).
 class ApiComplaintsRepository implements ComplaintsRepository {
-  ApiComplaintsRepository(JazlaApi api) : _api = api.getCustomerComplaintsApi();
+  ApiComplaintsRepository(JazlaApi api)
+    : _api = api.getCustomerComplaintsApi(),
+      _media = api.getCustomerMediaApi(),
+      // The storage gets the file with its signed fields only: no API token goes there.
+      _storage = Dio()..httpClientAdapter = api.dio.httpClientAdapter;
 
   final CustomerComplaintsApi _api;
+  final CustomerMediaApi _media;
+  final Dio _storage;
+
+  /// Local file → confirmed media id, so a retry with the same key sends the same photos without uploading twice.
+  final Map<String, String> _uploaded = {};
+
+  /// `complaint.photo`: request a ticket, POST the file to the storage, confirm it.
+  Future<String> _upload(String path) async {
+    if (_uploaded[path] case final id?) return id;
+    final name = path.split('/').last;
+    final type = photoContentType(name);
+    final ticket = (await _media.customerRequestMediaUpload(
+      requestCustomerUploadDto: RequestCustomerUploadDto(
+        contentType: type,
+        fileName: name,
+        purpose: RequestCustomerUploadDtoPurposeEnum.complaintPeriodPhoto,
+      ),
+    )).data!;
+    await _storage.post<void>(
+      ticket.url,
+      data: FormData.fromMap({
+        ...ticket.fields,
+        // S3 reads every field before the file, so the file goes last.
+        'file': await MultipartFile.fromFile(path, filename: name, contentType: DioMediaType.parse(type)),
+      }),
+    );
+    await _media.customerConfirmMediaUpload(id: ticket.mediaId);
+    return _uploaded[path] = ticket.mediaId;
+  }
 
   Future<T> _call<T>(Future<T> Function() f) async {
     try {
@@ -65,6 +99,7 @@ class ApiComplaintsRepository implements ComplaintsRepository {
     required List<String> photos,
     String? idempotencyKey,
   }) => _call(() async {
+    final mediaIds = [for (final p in photos.take(maxComplaintPhotos)) await _upload(p)];
     final res = await _api.customerCreateComplaint(
       id: orderId,
       idempotencyKey: idempotencyKey ?? newIdempotencyKey(),
@@ -74,14 +109,21 @@ class ApiComplaintsRepository implements ComplaintsRepository {
           orElse: () => CreateComplaintDtoTypeEnum.other,
         ),
         description: description.trim(),
-        // shortcut: photos are not sent until the customer upload purpose `complaint.photo` is in openapi.json
-        // (asked of JAZ-API-1); then upload each with POST /v1/customer/media/uploads and send their ids.
-        mediaIds: const [],
+        mediaIds: mediaIds,
       ),
     );
     return complaintFrom(res.data!);
   });
 }
+
+/// The type `complaint.photo` takes for a picked file; the picker's re-encoded output is JPEG unless it kept the
+/// original's PNG, WebP or HEIC.
+String photoContentType(String name) => switch (name.split('.').last.toLowerCase()) {
+  'png' => 'image/png',
+  'webp' => 'image/webp',
+  'heic' || 'heif' => 'image/heic',
+  _ => 'image/jpeg',
+};
 
 Complaint complaintFrom(ComplaintResponseDto c) => Complaint(
   id: c.id,
