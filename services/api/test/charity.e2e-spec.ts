@@ -617,11 +617,13 @@ describe('Sahm Al-Khair (e2e)', () => {
 
   it('pays a contribution from the wallet in full only, behind the wallet flag', async () => {
     const sacrifice = await openSacrifice(3);
+    // The admin wallet routes need the flag too.
+    await setFlag('wallet', true);
     await http()
       .post(`/v1/admin/customers/${other.userId}/wallet/adjustments`)
       .set('Authorization', as(admin))
       .set('Idempotency-Key', randomUUID())
-      .send({ type: 'credit', amountHalalas: 300_000, reason: 'رصيد تجربة' })
+      .send({ type: 'credit', amountHalalas: 200_000, reason: 'رصيد تجربة' })
       .expect(201);
     const balance = async () =>
       (
@@ -645,14 +647,15 @@ describe('Sahm Al-Khair (e2e)', () => {
     expect(off.body).toMatchObject({ code: 'PAYMENT_METHOD_NOT_AVAILABLE' });
     await setFlag('wallet', true);
 
-    // 3 shares are 360,000: no split with a card, no overdraft, nothing held.
-    const short = await buy(sacrifice.id, 3, {
+    // 2 shares are 240,000 (the rules above cap a contribution at 2): no split
+    // with a card, no overdraft, nothing held.
+    const short = await buy(sacrifice.id, 2, {
       user: other,
       method: 'wallet',
     }).expect(409);
     expect(short.body).toMatchObject({
       code: 'WALLET_INSUFFICIENT',
-      details: { balanceHalalas: 300_000 },
+      details: { balanceHalalas: 200_000 },
     });
     expect(await countOf()).toBe(0);
     expect(await publicSacrifice(sacrifice.id)).toMatchObject({
@@ -661,34 +664,34 @@ describe('Sahm Al-Khair (e2e)', () => {
 
     const key = randomUUID();
     const paid = (
-      await buy(sacrifice.id, 2, { user: other, method: 'wallet', key }).expect(
+      await buy(sacrifice.id, 1, { user: other, method: 'wallet', key }).expect(
         201,
       )
     ).body as PurchaseBody;
     expect(paid.payment).toBeNull();
     expect(paid.contribution).toMatchObject({
       status: 'paid',
-      shares: 2,
-      amountHalalas: 240_000,
-      sacrifice: { remainingShares: 1 },
+      shares: 1,
+      amountHalalas: 120_000,
+      sacrifice: { remainingShares: 2 },
     });
     const again = (
-      await buy(sacrifice.id, 2, { user: other, method: 'wallet', key }).expect(
+      await buy(sacrifice.id, 1, { user: other, method: 'wallet', key }).expect(
         201,
       )
     ).body as PurchaseBody;
     expect(again.contribution.id).toBe(paid.contribution.id);
-    expect(await balance()).toBe(60_000);
+    expect(await balance()).toBe(80_000);
     expect(
       await prisma.walletTransaction.findMany({
         where: { wallet: { userId: other.userId }, kind: 'charity_payment' },
         select: { amountHalalas: true, referenceId: true },
       }),
-    ).toEqual([{ amountHalalas: -240_000, referenceId: paid.contribution.id }]);
+    ).toEqual([{ amountHalalas: -120_000, referenceId: paid.contribution.id }]);
     // Paid at once: no hold to end, so the shares stay sold.
     clock.advanceSeconds(16 * 60);
     expect(await publicSacrifice(sacrifice.id)).toMatchObject({
-      remainingShares: 1,
+      remainingShares: 2,
     });
   });
 });
