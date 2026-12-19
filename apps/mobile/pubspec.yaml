@@ -40,6 +40,8 @@ dev_dependencies:
     sdk: flutter
   integration_test:
     sdk: flutter
+  # A fake video player in widget tests (the version video_player resolves).
+  video_player_platform_interface: 6.9.0
   very_good_analysis: ^10.3.0
 
 flutter:

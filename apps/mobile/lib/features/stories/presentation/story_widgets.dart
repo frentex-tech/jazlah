@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
@@ -9,6 +8,7 @@ import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jazlah/features/stories/domain/story.dart';
 import 'package:jazlah/features/stories/presentation/stories_providers.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
+import 'package:video_player/video_player.dart';
 
 /// «قبل ساعتين»: how long ago a story was shared.
 String storyAgo(AppLocalizations l10n, DateTime at, {DateTime? now}) {
@@ -18,17 +18,25 @@ String storyAgo(AppLocalizations l10n, DateTime at, {DateTime? now}) {
   return l10n.storyAgoDays(d.inDays);
 }
 
-/// The story's photo; a video shows a play mark on the brand ground until the app plays MP4.
+/// The story's photo, or its [video] once it can play; otherwise a video shows a play mark on the brand ground.
 class StoryMedia extends StatelessWidget {
-  const StoryMedia(this.story, {super.key, this.fit = BoxFit.cover});
+  const StoryMedia(this.story, {super.key, this.fit = BoxFit.cover, this.video});
 
   final Story story;
   final BoxFit fit;
+  final VideoPlayerController? video;
 
   @override
   Widget build(BuildContext context) {
     if (story.isVideo) {
-      // shortcut: no video player in the app yet, so a video story shows its mark only; add one (#374).
+      final v = video;
+      if (v != null && v.value.isInitialized) {
+        return FittedBox(
+          fit: fit,
+          clipBehavior: Clip.hardEdge,
+          child: SizedBox(width: v.value.size.width, height: v.value.size.height, child: VideoPlayer(v)),
+        );
+      }
       return const ColoredBox(
         color: JColors.brandDeep,
         child: Center(child: Icon(Icons.play_circle_outline, size: 56, color: JColors.goldLight)),

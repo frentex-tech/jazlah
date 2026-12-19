@@ -2,21 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/features/stories/presentation/stories_screen.dart';
 import 'package:jazlah/features/stories/presentation/story_viewer_screen.dart';
 import 'package:jazlah/features/stories/presentation/story_widgets.dart';
 import 'package:jazlah/l10n/app_localizations_ar.dart';
 
 import '../../helpers/fake_api.dart';
+import '../../helpers/fake_video.dart';
 import '../../helpers/pump_screen.dart';
 
 /// Pickup stories (#374) on the real wiring: ApiStoriesRepository over GET /v1/public/stories
 /// (PublicStoryPageResponseDto).
 
-Map<String, Object?> _story(String id, String author, {String? caption, String kind = 'photo'}) => {
+Map<String, Object?> _story(String id, String author, {String? caption, String kind = 'photo', String? url}) => {
   'id': id,
   'mediaKind': kind,
-  'mediaUrl': null, // no network in tests: the sand placeholder shows
+  'mediaUrl': url, // none by default (no network in tests): the sand placeholder shows
   'authorName': author,
   'caption': caption,
   'vendor': {'id': 'v1', 'name': ar('ملحمة النخبة', 'Al Nokhba'), 'logoUrl': null},
@@ -39,7 +41,7 @@ final List<Map<String, Object?>> _three = [
 ];
 
 /// The viewer opened on [index], with the screen it came from under it.
-Future<void> _pumpViewer(WidgetTester t, FakeHttp http, {int index = 0}) async {
+Future<void> _pumpViewer(WidgetTester t, FakeHttp http, {int index = 0, Set<Feature> flags = const {}}) async {
   await t.pumpScreen(
     Builder(
       builder: (context) => TextButton(
@@ -54,6 +56,7 @@ Future<void> _pumpViewer(WidgetTester t, FakeHttp http, {int index = 0}) async {
         builder: (_, s) => StoryViewerScreen(initial: int.parse(s.pathParameters['index']!)),
       ),
     ],
+    flags: flags,
   );
   await t.tap(find.text('open'));
   await t.pump();
@@ -121,6 +124,56 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byType(StoryViewerScreen), findsNothing);
     expect(find.text('open'), findsOneWidget);
+  });
+
+  group('video (vendorStories on)', () {
+    const clip = 'https://media.test/s3.mp4';
+    final stories = [_story('s1', 'أم فهد'), _story('s2', 'سعد'), _story('s3', 'خالد', kind: 'video', url: clip)];
+
+    testWidgets('the next video loads ahead, then plays for its own length; holding pauses it', (t) async {
+      final video = installFakeVideo();
+      await _pumpViewer(t, _server(stories), index: 1, flags: {Feature.vendorStories});
+      expect(video.created, [clip], reason: 'loaded while the story before it shows');
+      await t.pump(StoryViewerScreen.duration + const Duration(milliseconds: 100));
+      await t.pump();
+      expect(video.created, hasLength(1), reason: 'the loaded player is the one that plays');
+      expect(video.calls, contains('play 0'));
+      expect(find.text('فيديو: يُعرض في التحديث القادم'), findsNothing);
+
+      final gesture = await t.startGesture(const Offset(200, 400));
+      await t.pump(const Duration(seconds: 1));
+      expect(video.calls.last, 'pause 0');
+      await t.pump(const Duration(seconds: 30));
+      expect(find.byType(StoryViewerScreen), findsOneWidget, reason: 'paused');
+      await gesture.up();
+      await t.pump(const Duration(seconds: 6));
+      expect(find.byType(StoryViewerScreen), findsOneWidget, reason: 'a 12 s video outlasts a photo story');
+      await t.pump(const Duration(seconds: 7));
+      await t.pumpAndSettle();
+      expect(find.byType(StoryViewerScreen), findsNothing);
+      // The player's own dispose finishes on real async work.
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      expect(video.calls, contains('dispose 0'));
+    });
+
+    testWidgets('a video that will not load shows its mark for the usual time', (t) async {
+      final video = installFakeVideo(failing: {clip});
+      await _pumpViewer(t, _server(stories), index: 2, flags: {Feature.vendorStories});
+      await t.pump();
+      expect(video.calls.where((c) => c.startsWith('play')), isEmpty);
+      await t.pump(StoryViewerScreen.duration + const Duration(milliseconds: 100));
+      await t.pumpAndSettle();
+      expect(find.byType(StoryViewerScreen), findsNothing);
+    });
+
+    testWidgets('with the flag off nothing plays (build 4)', (t) async {
+      final video = installFakeVideo();
+      await _pumpViewer(t, _server(stories), index: 1);
+      await t.pump(StoryViewerScreen.duration + const Duration(milliseconds: 100));
+      await t.pump();
+      expect(video.created, isEmpty);
+      expect(find.text('فيديو: يُعرض في التحديث القادم'), findsOneWidget);
+    });
   });
 
   testWidgets('a swipe down closes the viewer', (t) async {

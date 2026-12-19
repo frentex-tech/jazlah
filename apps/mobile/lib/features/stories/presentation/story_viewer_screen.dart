@@ -4,19 +4,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
+import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jazlah/features/stories/domain/story.dart';
 import 'package:jazlah/features/stories/presentation/stories_providers.dart';
 import 'package:jazlah/features/stories/presentation/story_widgets.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
+import 'package:video_player/video_player.dart';
 
 /// عرض القصة (Figma 352-33025): full screen, one bar per story filling over [StoryViewerScreen.duration].
 /// Tap the end side for the next story and the start side for the previous one; hold to pause;
-/// swipe down to close. The last story closes when it ends. Figma's product card is the store card
+/// swipe down to close. The last story closes when it ends. With `vendorStories` on, a video plays for its own
+/// length (at most 30 s) and the next video loads while the current story shows. Figma's product card is the store card
 /// here: a story names its store, not a product (and likes, share and report have no API).
 class StoryViewerScreen extends ConsumerStatefulWidget {
   const StoryViewerScreen({required this.initial, super.key});
@@ -38,24 +40,74 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen> with Sing
   List<Story> _stories = const [];
   double _drag = 0;
 
+  /// The story on screen's video, and the next story's, loaded ahead (`vendorStories` only).
+  VideoPlayerController? _video;
+  ({String id, VideoPlayerController c})? _ahead;
+
   @override
   void dispose() {
     _progress.dispose();
+    unawaited(_video?.dispose());
+    unawaited(_ahead?.c.dispose());
     super.dispose();
   }
+
+  bool get _plays => ref.read(featureOnProvider(Feature.vendorStories));
 
   void _show(int i) {
     if (i < 0) return _play(from: 0);
     if (i >= _stories.length) return _close();
     setState(() => _index = i);
-    _play(from: 0);
-    _precache(i + 1);
+    _start();
   }
+
+  /// Runs the story on screen from its start: a playable video waits for its file, then runs for its length.
+  void _start() {
+    final story = _stories[_index];
+    final old = _video;
+    _video = null;
+    unawaited(old?.dispose());
+    final url = story.mediaUrl;
+    if (!story.isVideo || !_plays || url == null || url.isEmpty) {
+      _progress.duration = StoryViewerScreen.duration;
+      _play(from: 0);
+    } else {
+      final ahead = _ahead;
+      final c = ahead != null && ahead.id == story.id ? ahead.c : VideoPlayerController.networkUrl(Uri.parse(url));
+      if (identical(c, ahead?.c)) _ahead = null;
+      _video = c;
+      _progress
+        ..stop()
+        ..value = 0;
+      unawaited(
+        (c.value.isInitialized ? Future<void>.value() : c.initialize()).then(
+          (_) {
+            if (!mounted || !identical(_video, c)) return;
+            final length = c.value.duration;
+            _progress.duration = length < const Duration(seconds: 1) || length > maxVideo ? maxVideo : length;
+            setState(() {});
+            _play(from: 0);
+          },
+          onError: (Object _) {
+            if (!mounted || !identical(_video, c)) return;
+            // A file that won't play shows the video mark for the usual time.
+            setState(() => _video = null);
+            unawaited(c.dispose());
+            _progress.duration = StoryViewerScreen.duration;
+            _play(from: 0);
+          },
+        ),
+      );
+    }
+    _precache(_index + 1);
+  }
+
+  static const maxVideo = Duration(seconds: 30);
 
   void _next() => _show(_index + 1);
 
   void _close() {
-    _progress.stop();
+    _pause();
     if (!mounted) return;
     // A deep link can open the viewer alone: closing then goes home instead of doing nothing.
     context.canPop() ? context.pop() : context.go(Routes.home);
@@ -65,13 +117,33 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen> with Sing
   bool get _still => MediaQuery.accessibleNavigationOf(context);
 
   void _play({double? from}) {
+    final video = _video;
+    if (video != null) {
+      // Waiting for the file: the bar starts once it can play.
+      if (!video.value.isInitialized) return;
+      if (from != null) unawaited(video.seekTo(Duration.zero));
+      if (!_still) unawaited(video.play());
+    }
     if (_still) return;
     unawaited(_progress.forward(from: from));
   }
 
+  void _pause() {
+    _progress.stop();
+    unawaited(_video?.pause());
+  }
+
   void _precache(int i) {
     final url = i < _stories.length ? _stories[i].mediaUrl : null;
-    if (url == null || url.isEmpty || _stories[i].isVideo) return;
+    if (url == null || url.isEmpty) return;
+    if (_stories[i].isVideo) {
+      if (!_plays || _ahead?.id == _stories[i].id) return;
+      unawaited(_ahead?.c.dispose());
+      final c = VideoPlayerController.networkUrl(Uri.parse(url));
+      _ahead = (id: _stories[i].id, c: c);
+      unawaited(c.initialize().catchError((Object _) {}));
+      return;
+    }
     final image = url.startsWith('assets/') ? AssetImage(url) as ImageProvider : NetworkImage(url);
     unawaited(precacheImage(image, context, onError: (_, _) {}));
   }
@@ -88,6 +160,8 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen> with Sing
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final stories = ref.watch(storiesProvider);
+    // Read here so the flags are loaded by the time a story starts (`_plays`).
+    ref.watch(featureOnProvider(Feature.vendorStories));
     final list = stories.value;
     if (list == null || list.isEmpty) {
       return Scaffold(
@@ -116,9 +190,7 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen> with Sing
       _index = kept >= 0 ? kept : _index.clamp(0, list.length - 1);
       if (!_progress.isAnimating && _progress.value == 0) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted) return;
-          _play(from: 0);
-          _precache(_index + 1);
+          if (mounted) _start();
         });
       }
     }
@@ -132,9 +204,9 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen> with Sing
         body: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTapUp: _tap,
-          onLongPressStart: (_) => _progress.stop(),
+          onLongPressStart: (_) => _pause(),
           onLongPressEnd: (_) => _play(),
-          onVerticalDragStart: (_) => _progress.stop(),
+          onVerticalDragStart: (_) => _pause(),
           onVerticalDragUpdate: (d) => setState(() => _drag = (_drag + d.delta.dy).clamp(0, 400)),
           onVerticalDragEnd: (d) {
             if (_drag > 120 || (d.primaryVelocity ?? 0) > 700) return _close();
@@ -152,7 +224,10 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen> with Sing
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    KeyedSubtree(key: ValueKey(story.id), child: StoryMedia(story)),
+                    KeyedSubtree(
+                      key: ValueKey(story.id),
+                      child: StoryMedia(story, video: _video),
+                    ),
                     const DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
@@ -183,7 +258,7 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen> with Sing
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          if (story.isVideo)
+                          if (story.isVideo && !_plays)
                             Text(l10n.storyVideoSoon, style: JText.caption.copyWith(color: JColors.goldLight)),
                           if (story.caption != null)
                             Text(story.caption!, style: JText.raw(16, FontWeight.w500, color: JColors.paper)),
@@ -272,7 +347,7 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen> with Sing
   Widget _storeCard(AppLocalizations l10n, Story story) {
     final name = story.vendorName!.of(context.lang);
     void open() {
-      _progress.stop();
+      _pause();
       unawaited(
         context.push(Routes.store(story.vendorId!), extra: name).then((_) {
           if (mounted) _play();
