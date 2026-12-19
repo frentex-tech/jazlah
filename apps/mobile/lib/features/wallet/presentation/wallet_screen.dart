@@ -192,7 +192,6 @@ String walletKindLabel(AppLocalizations l10n, WalletTransactionResponseDtoKindEn
   WalletTransactionResponseDtoKindEnum.orderPayment => l10n.walletKindOrderPayment,
   WalletTransactionResponseDtoKindEnum.paymentRestored => l10n.walletKindPaymentRestored,
   WalletTransactionResponseDtoKindEnum.orderRefund => l10n.walletKindOrderRefund,
-  // A charity contribution (API #charity wallet); its own label comes with the app's charity wallet work.
-  WalletTransactionResponseDtoKindEnum.charityPayment => l10n.walletKindOther,
+  WalletTransactionResponseDtoKindEnum.charityPayment => l10n.walletKindCharityPayment,
   WalletTransactionResponseDtoKindEnum.unknownDefaultOpenApi => l10n.walletKindOther,
 };

@@ -60,6 +60,26 @@ void main() {
     expect(find.text('route:/orders/o-1'), findsOneWidget);
   });
 
+  testWidgets('a Sahm Al-Khair contribution paid from the wallet has its own label and no order link', (tester) async {
+    await tester.pumpScreen(
+      const WalletScreen(),
+      overrides: [
+        apiOn(
+          walletApi(
+            page: (_) => {
+              'items': [tx('1', 'charity_payment', -120000)],
+              'nextCursor': null,
+            },
+          ),
+        ),
+      ],
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('سهم الخير'), findsOneWidget);
+    expect(find.text('− 1,200.00 ر.س'), findsOneWidget);
+    expect(find.text('عرض الطلب'), findsNothing);
+  });
+
   testWidgets('pages with the cursor', (tester) async {
     await tester.pumpScreen(
       const WalletScreen(),
