@@ -28,6 +28,7 @@ AdminComplaintResponseDto _$AdminComplaintResponseDtoFromJson(
       'refundDestination',
       'createdAt',
       'resolvedAt',
+      'resolvedBy',
     ],
   );
   final val = AdminComplaintResponseDto(
@@ -94,6 +95,12 @@ AdminComplaintResponseDto _$AdminComplaintResponseDtoFromJson(
       'resolvedAt',
       (v) => v == null ? null : DateTime.parse(v as String),
     ),
+    resolvedBy: $checkedConvert(
+      'resolvedBy',
+      (v) => v == null
+          ? null
+          : ComplaintAssigneeResponseDto.fromJson(v as Map<String, dynamic>),
+    ),
   );
   return val;
 });
@@ -120,6 +127,7 @@ Map<String, dynamic> _$AdminComplaintResponseDtoToJson(
           .refundDestination],
   'createdAt': instance.createdAt.toIso8601String(),
   'resolvedAt': instance.resolvedAt?.toIso8601String(),
+  'resolvedBy': instance.resolvedBy?.toJson(),
 };
 
 const _$AdminComplaintResponseDtoReasonEnumEnumMap = {

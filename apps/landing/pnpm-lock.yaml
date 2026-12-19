@@ -17,6 +17,9 @@ importers:
       '@jazlah/api-client':
         specifier: link:../../packages/api-client
         version: link:../../packages/api-client
+      '@jazlah/icons':
+        specifier: link:../../packages/icons
+        version: link:../../packages/icons
       '@jazlah/ui':
         specifier: link:../../packages/ui
         version: link:../../packages/ui

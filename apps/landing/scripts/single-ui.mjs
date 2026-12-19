@@ -13,8 +13,14 @@ export const uiExports = new Set(
   ),
 );
 
-const ALLOWED_SOURCES = new Set(["@jazlah/ui", "@jazlah/ui/format"]);
-const BANNED_SOURCE_RE = /(?:^|\/)(?:shared\/(?:ui|format)|packages\/ui(?:\/.*)?)$/;
+const ALLOWED_SOURCES = new Set([
+  "@jazlah/ui",
+  "@jazlah/ui/format",
+  "@jazlah/icons",
+]);
+const BANNED_SOURCE_RE =
+  /(?:^|\/)(?:shared\/(?:ui|format|icons)|packages\/(?:ui|icons)(?:\/.*)?)$/;
+const BANNED_ICON_SOURCE_RE = /^@phosphor-icons\//;
 
 export default {
   meta: {
@@ -32,10 +38,14 @@ export default {
         const source = node.source?.value;
         if (typeof source !== "string" || ALLOWED_SOURCES.has(source)) return;
 
-        if (BANNED_SOURCE_RE.test(source)) {
+        if (BANNED_SOURCE_RE.test(source) || BANNED_ICON_SOURCE_RE.test(source)) {
+          const isIcon =
+            BANNED_ICON_SOURCE_RE.test(source) || /(?:^|\/)(?:shared|packages)\/icons/.test(source);
           context.report({
             node: node.source,
-            message: `Import UI components and formatters from "@jazlah/ui" (or "@jazlah/ui/format") instead of "${source}".`,
+            message: isIcon
+              ? `Import icons from "@jazlah/icons" instead of "${source}".`
+              : `Import UI components and formatters from "@jazlah/ui" (or "@jazlah/ui/format") instead of "${source}".`,
           });
           return;
         }

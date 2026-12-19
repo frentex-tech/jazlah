@@ -2,6 +2,10 @@ import { test, expect, type Page } from "@playwright/test";
 import { theme, themes } from "../../../packages/config/themes";
 import AxeBuilder from "@axe-core/playwright";
 const category = { id: "1", name: { ar: "الأغنام", en: "Sheep" } };
+const vendor = {
+  id: "11111111-1111-4111-8111-111111111111",
+  name: { ar: "ملحمة نجد", en: "Najd Butchery" },
+};
 const product = {
   id: "demo",
   name: { ar: "خروف نعيمي", en: "Naimi lamb" },
@@ -43,12 +47,32 @@ for (const lang of ["ar", "en"] as const)
         await page.clock.setFixedTime(new Date("2026-12-17T08:00:00Z"));
         await page.route("**/bff/catalog/**", (route) => {
           const url = new URL(route.request().url());
+          if (url.pathname.endsWith("/categories/")) {
+            return route.fulfill({ json: { items: [category] } });
+          }
+          if (url.pathname.endsWith("/vendors/")) {
+            return route.fulfill({
+              json: { items: [vendor], nextCursor: null },
+            });
+          }
+          if (url.pathname.endsWith("/settings/")) {
+            return route.fulfill({
+              json: {
+                deliveryWindow: { start: "09:00", end: "21:00" },
+                bookingHorizonDays: 7,
+                minOrderHalalas: 200000,
+                deliveryFeeHalalas: 2500,
+                codEnabled: true,
+                codMaxOrderHalalas: 150000,
+                paused: { active: false, message: null },
+              },
+            });
+          }
+          if (url.pathname.endsWith("/demo/")) {
+            return route.fulfill({ json: product });
+          }
           return route.fulfill({
-            json: url.pathname.endsWith("/categories/")
-              ? { items: [category] }
-              : url.pathname.endsWith("/demo/")
-                ? product
-                : { items: [product], nextCursor: null },
+            json: { items: [product], nextCursor: null },
           });
         });
         const response = await page.goto(
@@ -66,7 +90,12 @@ for (const lang of ["ar", "en"] as const)
         await expect(page.locator("h1")).toBeVisible();
         if (!path || path.startsWith("products"))
           await expect(
-            page.getByText(product.name[lang], { exact: true }).first(),
+            page
+              .getByRole("heading", {
+                name: product.name[lang],
+                exact: true,
+              })
+              .first(),
           ).toBeVisible();
         await page.evaluate(async () => {
           await document.fonts.ready;

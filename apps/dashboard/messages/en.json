@@ -1638,6 +1638,38 @@
         "order": "The end day is before the start day",
         "maxRange": "The range is longer than {max} days"
       }
+    },
+    "board": {
+      "breadcrumb": "Orders / Live board",
+      "title": "Live orders",
+      "list": "List view",
+      "open": "Live board",
+      "lanes": {
+        "new": "New",
+        "preparing": "Preparing",
+        "ready": "Ready to hand over",
+        "courier": "With the courier"
+      },
+      "accept": "Accept order",
+      "setSlaughter": "Set slaughter time",
+      "freshness": "Upload freshness photos",
+      "markReady": "Ready to hand over",
+      "markCollected": "Collected",
+      "track": "Track delivery",
+      "view": "View order",
+      "fulfilment": {
+        "delivery": "Delivery",
+        "pickup": "Store pickup"
+      },
+      "alert": "{count, plural, =1 {New order {number} arrived. Accept it soon.} other {New order {number} arrived; # orders are waiting.}}",
+      "notification": {
+        "title": "New Jazlah order",
+        "body": "Order {number} arrived"
+      },
+      "empty": {
+        "title": "No orders for this day",
+        "body": "New orders show here as they arrive, with a sound alert."
+      }
     }
   },
   "orderDetail": {
@@ -2002,7 +2034,7 @@
       },
       "campaigns": {
         "name": "Campaigns",
-        "body": "Marketing notifications to customer segments, now or scheduled."
+        "body": "Marketing notifications to customer segments, now or scheduled. Turning it off pauses sending; scheduled campaigns wait until it is back on."
       },
       "staffRoles": {
         "name": "Staff & roles",
@@ -2463,7 +2495,10 @@
       "noContributions": "No contributions yet",
       "unnamed": "Unnamed customer",
       "video": "Proof video {n}",
-      "photo": "Proof photo {n}"
+      "photo": "Proof photo {n}",
+      "slaughteredAt": "Slaughtered: {date}",
+      "distributionArea": "Distributed in: {area}",
+      "familiesServed": "Families served: {count}"
     },
     "proof": {
       "breadcrumb": "Sahm Al-Khair / Batch {number} / Proof",
@@ -2485,7 +2520,20 @@
       "needOne": "Add at least one photo or video",
       "notFull": "This batch isn't awaiting slaughter, so its proof can't be uploaded.",
       "notReady": "One of the files didn't finish uploading. Remove it and upload it again.",
-      "failed": "Couldn't send the proof. Try again."
+      "failed": "Couldn't send the proof. Try again.",
+      "details": "Execution details",
+      "optional": "Optional",
+      "slaughteredAt": "Slaughter day",
+      "familiesServed": "Families served",
+      "areaAr": "Distribution area (Arabic)",
+      "areaEn": "Distribution area (English)",
+      "areaHint": "Optional; in Arabic and English together",
+      "errors": {
+        "notInFuture": "Choose a day no later than today",
+        "bothOrNone": "Enter the area in Arabic and English, or leave both empty",
+        "length": "{min} to {max} characters",
+        "range": "A number from {fmin} to {fmax}"
+      }
     },
     "settings": {
       "title": "Sahm Al-Khair rules",
@@ -2548,6 +2596,21 @@
     "error": {
       "title": "Couldn't load the points settings",
       "body": "Something went wrong while loading. Try again."
+    },
+    "tiers": {
+      "title": "Membership tiers",
+      "body": "The points a customer earns in the last 365 days to reach each tier.",
+      "goldTierPoints": "Gold tier points",
+      "goldTierPointsHint": "From 1 point",
+      "platinumTierPoints": "Platinum tier points",
+      "platinumTierPointsHint": "Above gold",
+      "aboveGold": "Must be above the gold tier points",
+      "required": "Enter a whole number",
+      "range": "{min} to {max}",
+      "save": "Save tiers",
+      "cancel": "Cancel",
+      "saved": "Membership tiers saved",
+      "failed": "Couldn't save the tiers, try again"
     }
   },
   "customers": {
@@ -2612,5 +2675,129 @@
         "action": "Back to customers"
       }
     }
+  },
+  "campaigns": {
+    "tabs": {
+      "label": "Marketing pages",
+      "coupons": "Coupons",
+      "campaigns": "Campaigns"
+    },
+    "breadcrumb": "Marketing / Campaigns",
+    "title": "Campaigns",
+    "new": "New campaign",
+    "newTitle": "New campaign",
+    "formBreadcrumb": "Campaigns / New campaign",
+    "back": "Back to campaigns",
+    "loading": "Loading the campaign",
+    "cols": {
+      "title": "Title",
+      "segment": "Audience",
+      "status": "Status",
+      "when": "When",
+      "stats": "Reach"
+    },
+    "statsText": "{sent} of {targeted} delivered · {read} read",
+    "statuses": {
+      "draft": "Draft",
+      "scheduled": "Scheduled",
+      "sending": "Sending",
+      "sent": "Sent",
+      "cancelled": "Cancelled"
+    },
+    "segmentKinds": {
+      "all": "All customers",
+      "ordered_within_days": "Ordered in the last days",
+      "never_ordered": "Never ordered",
+      "loyalty_tier": "Loyalty tier",
+      "city": "Customers in a city"
+    },
+    "segments": {
+      "all": "All customers",
+      "ordered_within_days": "Ordered in the last {days} days",
+      "never_ordered": "Never ordered",
+      "loyalty_tier": "{tier} tier",
+      "city": "Customers in {city}",
+      "tiers": {
+        "silver": "Silver",
+        "gold": "Gold",
+        "platinum": "Platinum"
+      }
+    },
+    "empty": {
+      "title": "No campaigns yet",
+      "body": "Create a campaign to send a notification to your customers."
+    },
+    "missing": {
+      "title": "Campaign not found",
+      "body": "The draft may have been deleted, or the link changed."
+    },
+    "details": "Campaign details",
+    "form": {
+      "titleAr": "Notification title (Arabic)",
+      "titleEn": "Notification title (English)",
+      "segment": "Audience",
+      "reach": "{count} customers",
+      "days": "Days",
+      "city": "City",
+      "tier": "Tier",
+      "bodyAr": "Message (Arabic)",
+      "bodyEn": "Message (English)",
+      "bodyHint": "Up to {max} characters",
+      "link": "Opens on tap",
+      "linkHint": "Optional: a product or category in the app",
+      "noLink": "Home",
+      "product": "Product",
+      "category": "Category",
+      "choose": "Choose",
+      "schedule": "Send time",
+      "scheduleHint": "Leave empty to send now; Riyadh time",
+      "time": "Time"
+    },
+    "preview": {
+      "title": "Notification preview",
+      "app": "Jazlah",
+      "titlePlaceholder": "Notification title",
+      "bodyPlaceholder": "The message shows here.",
+      "reach": "Reaches {count} customers who accepted marketing notifications."
+    },
+    "rules": "Only customers who accepted marketing messages get it, at most one campaign per customer a day. Sends between 23:00 and 09:00 wait until 09:00.",
+    "quietShift": "This time is in the quiet hours (23:00–09:00); the campaign goes out at 09:00.",
+    "saveDraft": "Save as draft",
+    "send": "Send campaign",
+    "schedule": "Schedule campaign",
+    "saved": "Draft saved",
+    "scheduledToast": "Campaign scheduled to {count} customers",
+    "sentToast": "Campaign sent to {count} customers",
+    "cancel": "Cancel schedule",
+    "cancelTitle": "Cancel this campaign?",
+    "cancelBody": "It will not be sent. This can't be undone.",
+    "keep": "Keep",
+    "cancelled": "Campaign cancelled",
+    "delete": "Delete draft",
+    "deleteTitle": "Delete this draft?",
+    "deleteBody": "The draft will be deleted for good.",
+    "deleted": "Draft deleted",
+    "sentAt": "Sent at",
+    "scheduledAt": "Send time",
+    "stats": {
+      "targeted": "Targeted",
+      "sent": "Delivered",
+      "failed": "Failed",
+      "readCount": "Read"
+    },
+    "invalid": "Check the fields marked in red.",
+    "failed": "Couldn't save the campaign, try again",
+    "changed": "The campaign changed; we refreshed the page",
+    "errors": {
+      "required": "This field is required",
+      "titleMax": "Up to 60 characters",
+      "bodyMax": "Up to 200 characters",
+      "days": "1 to 365 days",
+      "city": "Enter the city (at least 2 letters)",
+      "link": "Choose the product or category",
+      "inFuture": "Choose a time in the future",
+      "invalid": "Invalid value"
+    },
+    "flagNote": "Turning the campaigns feature off in the settings pauses sending; scheduled campaigns wait until it is back on."
   }
 }

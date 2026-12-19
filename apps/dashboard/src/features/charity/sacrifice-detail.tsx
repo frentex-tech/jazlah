@@ -63,6 +63,9 @@ export function BatchCard({ batch, rows }: { batch: Sacrifice; rows: Loaded<Cont
       <hr className="border-line" />
       <p className="text-body-m text-ink-2">{t('detail.opened', { date: at(batch.createdAt) })}</p>
       {batch.executedAt && <p className="text-body-m text-ink-2">{t('detail.executedAt', { date: at(batch.executedAt) })}</p>}
+      {batch.slaughteredAt && <p className="text-body-m text-ink-2">{t('detail.slaughteredAt', { date: dayOf(`${batch.slaughteredAt}T12:00:00Z`, locale) })}</p>}
+      {batch.distributionArea && <p className="text-body-m text-ink-2">{t('detail.distributionArea', { area: locale === 'en' ? batch.distributionArea.en : batch.distributionArea.ar })}</p>}
+      {batch.familiesServed != null && <p className="text-body-m text-ink-2">{t('detail.familiesServed', { count: batch.familiesServed })}</p>}
     </aside>
   );
 }

@@ -1,4 +1,4 @@
-import { BasketIcon, WarningCircleIcon } from '@/shared/icons';
+import { BasketIcon, WarningCircleIcon } from '@jazlah/icons';
 import { EmptyState, ErrorState } from '@jazlah/ui';
 import type { ReactNode } from 'react';
 

@@ -21,6 +21,7 @@ new RuleTester({
     'import { Button, TextField, Sheet } from "@jazlah/ui";',
     'import * as UI from "@jazlah/ui";',
     'import { sar, formatNumber, weight } from "@jazlah/ui/format";',
+    'import { BasketIcon, Logo } from "@jazlah/icons";',
     'export function MapPicker() { return null; }',
     'const CustomHeader = () => null;',
   ],
@@ -62,6 +63,19 @@ new RuleTester({
     {
       code: 'const Local = () => null; export { Local as Sheet };',
       errors: [{ message: /Sheet/ }],
+    },
+    // Importing icons from non-@jazlah/icons paths
+    {
+      code: 'import { BasketIcon } from "@/shared/icons";',
+      errors: [{ message: /@jazlah\/icons/ }],
+    },
+    {
+      code: 'import { Logo } from "../../packages/icons";',
+      errors: [{ message: /@jazlah\/icons/ }],
+    },
+    {
+      code: 'import { BasketIcon } from "@phosphor-icons/react/ssr";',
+      errors: [{ message: /@jazlah\/icons/ }],
     },
   ],
 });

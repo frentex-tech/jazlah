@@ -23,6 +23,7 @@ describe('GetPointsUseCase', () => {
     ).execute('u1');
     expect(view).toEqual({
       balance: { balancePoints: 800, expiringPoints: 300, expiringAt: soon },
+      tier: { current: 'silver', nextTier: 'gold', pointsToNext: 4_200 },
       settings: DEFAULT_LOYALTY_SETTINGS,
     });
   });
@@ -37,6 +38,49 @@ describe('GetPointsUseCase', () => {
       balancePoints: 0,
       expiringPoints: 0,
       expiringAt: null,
+    });
+  });
+
+  it('counts the points earned in the last 365 days for the tier', async () => {
+    let at = new Date('2025-12-17T10:00:00Z');
+    const ledger = new InMemoryPointsLedger(() => at);
+    const expiresAt = new Date('2027-12-01T21:00:00Z');
+    // A day more than 365 days before NOW: out of the window.
+    await ledger.append(earnEntry('u1', 9_000, expiresAt, 'earn:old'), 9_000);
+    at = new Date('2026-06-01T10:00:00Z');
+    await ledger.append(earnEntry('u1', 6_000, expiresAt, 'earn:a'), 15_000);
+    await ledger.append(
+      { ...earnEntry('u1', 100, expiresAt, 'bonus:a'), type: 'bonus' },
+      15_100,
+    );
+    // A returned order takes its earn back; giving redeemed points back is not earning.
+    await ledger.append(
+      {
+        ...earnEntry('u1', -1_000, expiresAt, 'reversal:earn:a'),
+        type: 'reversal',
+      },
+      14_100,
+    );
+    await ledger.append(
+      {
+        ...earnEntry('u1', 700, expiresAt, 'reversal:redeem:a'),
+        type: 'reversal',
+      },
+      14_800,
+    );
+    await ledger.append(
+      { ...earnEntry('u1', 400, expiresAt, 'admin:a'), type: 'admin_credit' },
+      15_200,
+    );
+    const view = await new GetPointsUseCase(
+      ledger,
+      new InMemoryLoyaltySettings(),
+      new FixedClock(NOW),
+    ).execute('u1');
+    expect(view.tier).toEqual({
+      current: 'gold',
+      nextTier: 'platinum',
+      pointsToNext: 9_900,
     });
   });
 });

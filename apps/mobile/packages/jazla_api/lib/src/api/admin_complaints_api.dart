@@ -24,7 +24,7 @@ class AdminComplaintsApi {
   const AdminComplaintsApi(this._dio);
 
   /// Assign a complaint
-  /// Admin dashboard: who handles it; null unassigns. NOT_FOUND for an unknown complaint or staff user. Until CAN-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard: who handles it; null unassigns. NOT_FOUND for an unknown complaint or staff user.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -121,7 +121,7 @@ _responseData = rawData == null ? null : deserialize<AdminComplaintResponseDto, 
   }
 
   /// A complaint
-  /// Admin dashboard, complaint detail. Until CAN-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, complaint detail.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -198,7 +198,7 @@ _responseData = rawData == null ? null : deserialize<AdminComplaintResponseDto, 
   }
 
   /// The complaints queue
-  /// Admin dashboard, complaints: newest first, filtered. Until CAN-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, complaints: newest first, filtered.
   ///
   /// Parameters:
   /// * [cursor] - The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.
@@ -301,7 +301,7 @@ _responseData = rawData == null ? null : deserialize<AdminComplaintPageResponseD
   }
 
   /// Reject a complaint
-  /// Admin dashboard: rejects with the reply (the customer is notified). Audited. COMPLAINT_NOT_OPEN once resolved or rejected. Until CAN-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard: rejects with the reply (the customer is notified). Audited. COMPLAINT_NOT_OPEN once resolved or rejected.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -398,7 +398,7 @@ _responseData = rawData == null ? null : deserialize<AdminComplaintResponseDto, 
   }
 
   /// Resolve a complaint
-  /// Admin dashboard: resolves with the reply (the customer is notified) and an optional refund, to the card or the wallet. Audited. COMPLAINT_NOT_OPEN once resolved or rejected; REFUND_EXCEEDS_PAID above what can still be refunded. Until CAN-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard: resolves with the reply (the customer is notified) and an optional refund, to the card or the wallet. Audited. COMPLAINT_NOT_OPEN once resolved or rejected; REFUND_EXCEEDS_PAID above what can still be refunded.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -495,7 +495,7 @@ _responseData = rawData == null ? null : deserialize<AdminComplaintResponseDto, 
   }
 
   /// Escalate a complaint
-  /// Admin dashboard, «تصعيد»: sets the priority. Until CAN-API-1 lands: NOT_IMPLEMENTED.
+  /// Admin dashboard, «تصعيد»: sets the priority.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.

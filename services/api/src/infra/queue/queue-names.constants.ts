@@ -15,4 +15,6 @@ export const QUEUE_NAMES = {
   loyaltyMaintenance: 'loyalty-maintenance',
   /** Ends Sahm Al-Khair share holds whose payment did not finish (charity module). */
   charityMaintenance: 'charity-maintenance',
+  /** Starts due marketing campaigns and sends their batches (notifications module). */
+  campaigns: 'campaigns',
 } as const satisfies Readonly<Record<string, string>>;

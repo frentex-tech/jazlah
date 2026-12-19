@@ -49,5 +49,7 @@ function toSettings(row: LoyaltySettings): LoyaltySettings {
     ratingPoints: row.ratingPoints,
     referralPoints: row.referralPoints,
     charityContributionPoints: row.charityContributionPoints,
+    goldTierPoints: row.goldTierPoints,
+    platinumTierPoints: row.platinumTierPoints,
   };
 }

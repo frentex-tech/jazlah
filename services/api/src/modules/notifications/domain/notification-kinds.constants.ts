@@ -12,4 +12,6 @@ export const NOTIFICATION_KINDS = [
   'payment_expired',
   'refund_completed',
   'charity_executed',
+  'complaint_resolved',
+  'complaint_rejected',
 ] as const;

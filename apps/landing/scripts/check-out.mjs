@@ -69,19 +69,14 @@ try {
       );
     }
     // One static product page per language (the product comes from ?id=), kept out of search results and the sitemap.
-    const item = await read(`${lang}/products/item/index.html`);
-    assert.match(
-      item,
-      /<meta name="robots" content="noindex/,
-      `${lang}/products/item/: noindex`,
-    );
-    // The site shows the catalog; ordering is in the app only.
-    for (const page of ["products/", "products/item/"])
-      assert.doesNotMatch(
-        await read(`${lang}/${page}index.html`),
-        /checkout|السلة|أضف إلى/i,
-        `${lang}/${page}: no cart`,
+    for (const privatePath of ["products/item/", "cart/", "checkout/"]) {
+      const pageHtml = await read(`${lang}/${privatePath}index.html`);
+      assert.match(
+        pageHtml,
+        /<meta name="robots" content="noindex/,
+        `${lang}/${privatePath}: noindex`,
       );
+    }
   }
   assert.match(
     await read("index.html"),

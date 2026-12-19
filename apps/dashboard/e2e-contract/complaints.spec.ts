@@ -12,7 +12,7 @@ const complaint = (over: Partial<Schemas['AdminComplaintResponseDto']> = {}): Sc
   id: ID, number: 'C-3021', reason: 'product_quality', priority: 'normal', status: 'pending', text: 'اللحم غير طازج', photoUrls: [],
   customer: { id: CUSTOMER, name: 'منيرة الشمري', phone: '+966*******78' },
   order: { id: '30303030-3333-4333-8333-000000000001', number: '10479', vendorId: '30303030-4444-4444-8444-000000000001', vendorName: 'أسواق الراعي', totalHalalas: 43000, refundableHalalas: 40000 },
-  assignee: null, replyToCustomer: null, note: null, refundHalalas: 0, refundDestination: null, createdAt: '2026-12-18T09:00:00.000Z', resolvedAt: null, ...over,
+  assignee: null, replyToCustomer: null, note: null, refundHalalas: 0, refundDestination: null, createdAt: '2026-12-18T09:00:00.000Z', resolvedAt: null, resolvedBy: null, ...over,
 });
 const staff = { id: '30303030-5555-4555-8555-000000000001', name: 'ليلى الغامدي', phone: '+966*******11', role: { id: '30303030-6666-4666-8666-000000000001', name: { ar: 'دعم', en: 'Support' } }, lastSignInAt: null, isActive: true };
 

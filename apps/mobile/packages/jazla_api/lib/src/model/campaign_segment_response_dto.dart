@@ -20,9 +20,11 @@ class CampaignSegmentResponseDto {
 
     required  this.kind,
 
-    required  this.city,
+    required  this.days,
 
-    required  this.lastOrderBefore,
+    required  this.tier,
+
+    required  this.city,
   });
 
       /// The kind of segment.
@@ -39,6 +41,33 @@ class CampaignSegmentResponseDto {
 
 
 
+      /// The days, with `ordered_within_days`; null otherwise.
+  @JsonKey(
+    
+    name: r'days',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final int? days;
+
+
+
+      /// The tier, with `loyalty_tier`; null otherwise.
+  @JsonKey(
+    
+    name: r'tier',
+    required: true,
+    includeIfNull: true,
+  unknownEnumValue: CampaignSegmentResponseDtoTierEnum.unknownDefaultOpenApi,
+  )
+
+
+  final CampaignSegmentResponseDtoTierEnum? tier;
+
+
+
       /// The city, with `city`; null otherwise.
   @JsonKey(
     
@@ -52,32 +81,21 @@ class CampaignSegmentResponseDto {
 
 
 
-      /// The day, with `last_order_before`; null otherwise.
-  @JsonKey(
-    
-    name: r'lastOrderBefore',
-    required: true,
-    includeIfNull: true,
-  )
-
-
-  final DateTime? lastOrderBefore;
-
-
-
 
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is CampaignSegmentResponseDto &&
       other.kind == kind &&
-      other.city == city &&
-      other.lastOrderBefore == lastOrderBefore;
+      other.days == days &&
+      other.tier == tier &&
+      other.city == city;
 
     @override
     int get hashCode =>
         kind.hashCode +
-        (city == null ? 0 : city.hashCode) +
-        (lastOrderBefore == null ? 0 : lastOrderBefore.hashCode);
+        (days == null ? 0 : days.hashCode) +
+        (tier == null ? 0 : tier.hashCode) +
+        (city == null ? 0 : city.hashCode);
 
   factory CampaignSegmentResponseDto.fromJson(Map<String, dynamic> json) => _$CampaignSegmentResponseDtoFromJson(json);
 
@@ -96,22 +114,46 @@ enum CampaignSegmentResponseDtoKindEnum {
 @JsonValue(r'all')
 all(r'all'),
     /// The kind of segment.
-@JsonValue(r'city')
-city(r'city'),
-    /// The kind of segment.
-@JsonValue(r'has_ordered')
-hasOrdered(r'has_ordered'),
+@JsonValue(r'ordered_within_days')
+orderedWithinDays(r'ordered_within_days'),
     /// The kind of segment.
 @JsonValue(r'never_ordered')
 neverOrdered(r'never_ordered'),
     /// The kind of segment.
-@JsonValue(r'last_order_before')
-lastOrderBefore(r'last_order_before'),
+@JsonValue(r'loyalty_tier')
+loyaltyTier(r'loyalty_tier'),
+    /// The kind of segment.
+@JsonValue(r'city')
+city(r'city'),
     /// The kind of segment.
 @JsonValue(r'unknown_default_open_api')
 unknownDefaultOpenApi(r'unknown_default_open_api');
 
 const CampaignSegmentResponseDtoKindEnum(this.value);
+
+final String value;
+
+@override
+String toString() => value;
+}
+
+
+/// The tier, with `loyalty_tier`; null otherwise.
+enum CampaignSegmentResponseDtoTierEnum {
+    /// The tier, with `loyalty_tier`; null otherwise.
+@JsonValue(r'silver')
+silver(r'silver'),
+    /// The tier, with `loyalty_tier`; null otherwise.
+@JsonValue(r'gold')
+gold(r'gold'),
+    /// The tier, with `loyalty_tier`; null otherwise.
+@JsonValue(r'platinum')
+platinum(r'platinum'),
+    /// The tier, with `loyalty_tier`; null otherwise.
+@JsonValue(r'unknown_default_open_api')
+unknownDefaultOpenApi(r'unknown_default_open_api');
+
+const CampaignSegmentResponseDtoTierEnum(this.value);
 
 final String value;
 

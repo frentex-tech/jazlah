@@ -7,6 +7,7 @@ import {
   Param,
   Post,
 } from '@nestjs/common';
+import { RequirePermission } from '@common/decorators/require-permission.decorator';
 import {
   ApiBearerAuth,
   ApiCreatedResponse,
@@ -40,6 +41,7 @@ import { CodOutstandingResponseDto } from '../dto/cod-outstanding-response.dto';
   ErrorCode.SERVICE_UNAVAILABLE,
 )
 @Controller('admin/cod')
+@RequirePermission('finance')
 export class AdminCodController {
   constructor(
     private readonly read: ReadCodOutstandingUseCase,

@@ -1,8 +1,8 @@
-/** Where a campaign stands. */
+/** Where a campaign stands: `draft` (editable), `scheduled`, `sending` (in batches), `sent`, `cancelled`. */
 export const CAMPAIGN_STATUSES = [
+  'draft',
   'scheduled',
   'sending',
   'sent',
   'cancelled',
-  'failed',
 ] as const;

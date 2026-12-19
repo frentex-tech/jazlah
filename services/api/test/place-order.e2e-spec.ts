@@ -930,6 +930,21 @@ describe('Place order (e2e)', () => {
           idempotencyKey: `redeem:${order.id}`,
         },
       ]);
+      const history = await catalog.http
+        .get('/v1/customer/points/transactions')
+        .set(...bearer(user))
+        .expect(200);
+      expect(
+        (history.body as { items: Record<string, unknown>[] }).items,
+      ).toMatchObject([
+        {
+          type: 'redeem',
+          orderId: order.id,
+          orderNumber: order.number,
+          orderAmountHalalas: order.totalHalalas,
+        },
+        { type: 'admin_credit', orderNumber: null, orderAmountHalalas: null },
+      ]);
     });
 
     it('refuses points below the minimum or beyond the balance, and places nothing', async () => {

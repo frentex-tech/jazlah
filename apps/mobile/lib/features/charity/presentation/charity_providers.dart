@@ -20,6 +20,12 @@ final FutureProvider<List<CharitySacrifice>> openSacrificesProvider =
       retry: (_, _) => null,
     );
 
+/// «أثركم هذا الشهر»; the section hides when it can't be read.
+final FutureProvider<CharityStats> charityStatsProvider = FutureProvider.autoDispose<CharityStats>(
+  (ref) => ref.watch(charityRepositoryProvider).stats(),
+  retry: (_, _) => null,
+);
+
 final FutureProvider<List<Contribution>> myContributionsProvider = FutureProvider.autoDispose<List<Contribution>>(
   (ref) => ref.watch(charityRepositoryProvider).mine(),
   retry: (_, _) => null,

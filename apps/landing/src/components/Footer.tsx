@@ -1,5 +1,5 @@
 import { Link } from '@jazlah/ui';
-import { Logo } from '@/shared/icons';
+import { Logo } from '@jazlah/icons';
 import { CONTACT_EMAIL, VENDOR_APPLY_URL, url, type Locale } from '@/site';
 import { common } from '@/content/common';
 import { StoreButtons } from './StoreButtons';

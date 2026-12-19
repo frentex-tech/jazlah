@@ -27,6 +27,15 @@ export interface PointsLedgerRepository {
   /** One page of the customer's entries, newest first. */
   list(userId: string, page: PageRequest): Promise<Page<PointsTransaction>>;
 
+  /** Points the customer earned since `since` (earn and bonus entries, less earn taken back); expired ones still count. */
+  earnedSince(userId: string, since: Date): Promise<number>;
+
+  /** `earnedSince` for each of `userIds`; a customer who earned nothing is left out. */
+  earnedSinceEach(
+    userIds: readonly string[],
+    since: Date,
+  ): Promise<ReadonlyMap<string, number>>;
+
   /** The expiry totals of one customer at `at`. */
   totalsAt(userId: string, at: Date): Promise<PointsLedgerTotals>;
 

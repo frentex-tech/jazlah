@@ -66,6 +66,10 @@ model LoyaltySettings {
   referralPoints            Int      @map("referral_points")
   /// Bonus for a paid Sahm Al-Khair contribution; the default fills rows saved before it.
   charityContributionPoints Int      @default(20) @map("charity_contribution_points")
+  /// Points earned in the last 12 months that reach gold; the default fills rows saved before it.
+  goldTierPoints            Int      @default(5000) @map("gold_tier_points")
+  /// Points earned in the last 12 months that reach platinum; above gold.
+  platinumTierPoints        Int      @default(15000) @map("platinum_tier_points")
   updatedAt                 DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@unique([singleton], map: "loyalty_settings_singleton_key")

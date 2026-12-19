@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { ADMIN_PERMISSIONS } from '@modules/staff';
+import { ADMIN_PERMISSIONS } from '@common/auth/admin-permissions.constants';
 import { PrincipalResponseDto } from './principal-response.dto';
 
 /** The signed-in admin, with what they may open. */

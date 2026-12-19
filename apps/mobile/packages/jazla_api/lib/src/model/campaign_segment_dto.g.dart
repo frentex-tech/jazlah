@@ -18,11 +18,16 @@ CampaignSegmentDto _$CampaignSegmentDtoFromJson(Map<String, dynamic> json) =>
             unknownValue: CampaignSegmentDtoKindEnum.unknownDefaultOpenApi,
           ),
         ),
-        city: $checkedConvert('city', (v) => v as String?),
-        lastOrderBefore: $checkedConvert(
-          'lastOrderBefore',
-          (v) => v == null ? null : DateTime.parse(v as String),
+        days: $checkedConvert('days', (v) => (v as num?)?.toInt()),
+        tier: $checkedConvert(
+          'tier',
+          (v) => $enumDecodeNullable(
+            _$CampaignSegmentDtoTierEnumEnumMap,
+            v,
+            unknownValue: CampaignSegmentDtoTierEnum.unknownDefaultOpenApi,
+          ),
         ),
+        city: $checkedConvert('city', (v) => v as String?),
       );
       return val;
     });
@@ -30,15 +35,23 @@ CampaignSegmentDto _$CampaignSegmentDtoFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$CampaignSegmentDtoToJson(CampaignSegmentDto instance) =>
     <String, dynamic>{
       'kind': _$CampaignSegmentDtoKindEnumEnumMap[instance.kind]!,
+      'days': ?instance.days,
+      'tier': ?_$CampaignSegmentDtoTierEnumEnumMap[instance.tier],
       'city': ?instance.city,
-      'lastOrderBefore': ?instance.lastOrderBefore?.toIso8601String(),
     };
 
 const _$CampaignSegmentDtoKindEnumEnumMap = {
   CampaignSegmentDtoKindEnum.all: 'all',
-  CampaignSegmentDtoKindEnum.city: 'city',
-  CampaignSegmentDtoKindEnum.hasOrdered: 'has_ordered',
+  CampaignSegmentDtoKindEnum.orderedWithinDays: 'ordered_within_days',
   CampaignSegmentDtoKindEnum.neverOrdered: 'never_ordered',
-  CampaignSegmentDtoKindEnum.lastOrderBefore: 'last_order_before',
+  CampaignSegmentDtoKindEnum.loyaltyTier: 'loyalty_tier',
+  CampaignSegmentDtoKindEnum.city: 'city',
   CampaignSegmentDtoKindEnum.unknownDefaultOpenApi: 'unknown_default_open_api',
+};
+
+const _$CampaignSegmentDtoTierEnumEnumMap = {
+  CampaignSegmentDtoTierEnum.silver: 'silver',
+  CampaignSegmentDtoTierEnum.gold: 'gold',
+  CampaignSegmentDtoTierEnum.platinum: 'platinum',
+  CampaignSegmentDtoTierEnum.unknownDefaultOpenApi: 'unknown_default_open_api',
 };

@@ -1,4 +1,5 @@
 import { Controller, Get, Query } from '@nestjs/common';
+import { RequirePermission } from '@common/decorators/require-permission.decorator';
 import {
   ApiBearerAuth,
   ApiOkResponse,
@@ -20,6 +21,7 @@ import { DashboardKpisQueryDto } from '../dto/dashboard-kpis-query.dto';
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @ApiTags(API_TAGS.adminDashboard.name)
 @Controller('admin/dashboard')
+@RequirePermission('overview')
 export class AdminDashboardController {
   constructor(private readonly dashboard: DashboardService) {}
 

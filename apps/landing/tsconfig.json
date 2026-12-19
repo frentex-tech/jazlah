@@ -17,7 +17,8 @@
     "paths": {
       "@/*": ["./src/*"],
       "@jazlah/ui": ["../../packages/ui/index.tsx"],
-      "@jazlah/ui/format": ["../../packages/ui/format.ts"]
+      "@jazlah/ui/format": ["../../packages/ui/format.ts"],
+      "@jazlah/icons": ["../../packages/icons/index.ts"]
     },
     "allowImportingTsExtensions": true
   },

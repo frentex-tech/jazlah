@@ -52,6 +52,8 @@ class AdminComplaintResponseDto {
     required  this.createdAt,
 
     required  this.resolvedAt,
+
+    required  this.resolvedBy,
   });
 
       /// The complaint (UUID).
@@ -266,6 +268,19 @@ class AdminComplaintResponseDto {
 
 
 
+      /// Who resolved or rejected it; null while pending.
+  @JsonKey(
+    
+    name: r'resolvedBy',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final ComplaintAssigneeResponseDto? resolvedBy;
+
+
+
 
 
     @override
@@ -285,7 +300,8 @@ class AdminComplaintResponseDto {
       other.refundHalalas == refundHalalas &&
       other.refundDestination == refundDestination &&
       other.createdAt == createdAt &&
-      other.resolvedAt == resolvedAt;
+      other.resolvedAt == resolvedAt &&
+      other.resolvedBy == resolvedBy;
 
     @override
     int get hashCode =>
@@ -304,7 +320,8 @@ class AdminComplaintResponseDto {
         refundHalalas.hashCode +
         (refundDestination == null ? 0 : refundDestination.hashCode) +
         createdAt.hashCode +
-        (resolvedAt == null ? 0 : resolvedAt.hashCode);
+        (resolvedAt == null ? 0 : resolvedAt.hashCode) +
+        (resolvedBy == null ? 0 : resolvedBy.hashCode);
 
   factory AdminComplaintResponseDto.fromJson(Map<String, dynamic> json) => _$AdminComplaintResponseDtoFromJson(json);
 

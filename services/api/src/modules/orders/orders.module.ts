@@ -22,6 +22,7 @@ import { GetOrderBoardUseCase } from './application/get-order-board.use-case';
 import { FindOrderCourierUseCase } from './application/find-order-courier.use-case';
 import { FindAdminOrderUseCase } from './application/find-admin-order.use-case';
 import { FindCustomerOrderUseCase } from './application/find-customer-order.use-case';
+import { FindOrderUseCase } from './application/find-order.use-case';
 import { FindVendorOrderUseCase } from './application/find-vendor-order.use-case';
 import { ListAdminOrdersUseCase } from './application/list-admin-orders.use-case';
 import { ListCustomerOrdersUseCase } from './application/list-customer-orders.use-case';
@@ -75,6 +76,7 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
   providers: [
     CreateOrderUseCase,
     FindCustomerOrderUseCase,
+    FindOrderUseCase,
     FindVendorOrderUseCase,
     FindAdminOrderUseCase,
     FindOrderCourierUseCase,
@@ -112,6 +114,7 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
     LockOrderUseCase,
     CreateOrderUseCase,
     FindCustomerOrderUseCase,
+    FindOrderUseCase,
     TransitionOrderUseCase,
     ReadExpiredCapacityUseCase,
     ExpireOrderUseCase,

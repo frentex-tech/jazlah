@@ -352,6 +352,22 @@ void main() {
       return repo;
     }
 
+    test('the inbox maps the API route charity (#549)', () async {
+      final http = FakeHttp(
+        (_) => {
+          'items': [
+            {
+              ...entry('n1'),
+              'data': {'route': 'charity', 'id': 's-118'},
+            },
+          ],
+          'nextCursor': null,
+        },
+      );
+      final n = (await repository(http).list()).items.single;
+      expect((n.route, n.targetId), ('charity', 's-118'));
+    });
+
     testWidgets('tapping it opens my charity', (tester) async {
       final repo = await pumpWith(tester, [item('n1', route: 'charity', target: 's-118')]);
       await tapVisible(tester, find.text('تم ذبح n1'));

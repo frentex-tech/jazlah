@@ -13,6 +13,7 @@ import { TransactionRunner } from '@infra/database/transaction-runner';
 import type { CustomerAccount } from './customer-account.type';
 import type { CustomerAccountFilter } from './customer-account-filter.type';
 import type { StaffAccess } from './staff-access.type';
+import type { StaffAccount } from './staff-account.type';
 import type { StaffAudience } from '@common/auth/staff-audience.type';
 import type { User } from './user.type';
 
@@ -227,6 +228,32 @@ export class UsersService {
     }
   }
 
+  /**
+   * Those of `ids` who are customers (as listCustomers) and neither blocked nor one of
+   * `excludedPhones` (the App Review accounts): the marketing campaigns' reach (NOT-API-1).
+   */
+  async reachableCustomerIds(
+    ids: readonly string[],
+    excludedPhones: readonly string[],
+  ): Promise<string[]> {
+    if (ids.length === 0) return [];
+    try {
+      const rows = await this.db.client.user.findMany({
+        where: {
+          id: { in: [...ids] },
+          deletedAt: null,
+          disabledAt: null,
+          access: { none: {} },
+          phone: { notIn: [...excludedPhones] },
+        },
+        select: { id: true },
+      });
+      return rows.map((row) => row.id);
+    } catch (error) {
+      mapPrismaError(error);
+    }
+  }
+
   /** The customer with this id; null when there is none, it was deleted or it is staff. */
   async findCustomer(id: string): Promise<CustomerAccount | null> {
     try {
@@ -307,6 +334,72 @@ export class UsersService {
       }
       return user;
     });
+  }
+
+  /**
+   * Turns the user's admin access off (signing in and refreshing refuse it) or back on.
+   * Database only, inside the caller's transaction; a user without admin access is left
+   * as is.
+   */
+  async setAdminAccessActive(
+    userId: string,
+    active: boolean,
+    at: Date,
+  ): Promise<void> {
+    try {
+      await this.db.client.userAccess.updateMany({
+        where: { userId, audience: 'admin' },
+        data: { deactivatedAt: active ? null : at },
+      });
+    } catch (error) {
+      mapPrismaError(error);
+    }
+  }
+
+  /** Records a sign-in to a staff audience, for the staff pages' "last sign-in". */
+  async recordSignIn(
+    userId: string,
+    audience: StaffAudience,
+    at: Date,
+  ): Promise<void> {
+    try {
+      await this.db.client.userAccess.updateMany({
+        where: { userId, audience },
+        data: { lastSignInAt: at },
+      });
+    } catch (error) {
+      mapPrismaError(error);
+    }
+  }
+
+  /** The phone and last admin sign-in of each of these users (deleted ones: no phone). */
+  async staffAccountsOf(
+    ids: readonly string[],
+  ): Promise<ReadonlyMap<string, StaffAccount>> {
+    try {
+      const rows = await this.db.client.user.findMany({
+        where: { id: { in: [...ids] } },
+        select: {
+          id: true,
+          phone: true,
+          access: {
+            where: { audience: 'admin' },
+            select: { lastSignInAt: true },
+          },
+        },
+      });
+      return new Map(
+        rows.map((row) => [
+          row.id,
+          {
+            phone: row.phone,
+            lastSignInAt: row.access[0]?.lastSignInAt ?? null,
+          },
+        ]),
+      );
+    } catch (error) {
+      mapPrismaError(error);
+    }
   }
 
   /**

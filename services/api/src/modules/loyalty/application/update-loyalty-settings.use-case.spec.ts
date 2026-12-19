@@ -49,6 +49,8 @@ describe('UpdateLoyaltySettingsUseCase', () => {
     expect(saved).toMatchObject({
       pointsPerRiyal: 2,
       charityContributionPoints: 35,
+      goldTierPoints: 5_000,
+      platinumTierPoints: 15_000,
     });
     expect(settings.settings.charityContributionPoints).toBe(35);
   });

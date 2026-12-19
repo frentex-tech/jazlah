@@ -1,9 +1,10 @@
 import { Link } from '@jazlah/ui';
-import { Logo, ListIcon, XIcon } from '@/shared/icons';
+import { Logo, ListIcon, XIcon } from '@jazlah/icons';
 import { url, type Locale, type PagePath } from '@/site';
 import { common } from '@/content/common';
 
-import {AccountMenu} from "@/features/customer/session";
+import { AccountMenu } from "@/features/customer/session";
+import { CartBadgeLink } from "@/features/cart/useCart";
 const SECTIONS = ['about', 'livestock', 'how', 'cutting', 'occasions'] as const;
 
 // The navigation remains usable before the account menu hydrates.
@@ -16,7 +17,7 @@ export function Header({ lang, path }: { lang: Locale; path: PagePath }) {
     { href: url(lang, 'contact/'), label: t.nav.contact },
   ];
   const switcher = (
-    <Link href={url(other, path)} data-lang-switch hrefLang={other} lang={other} title={t.switchLang} className="inline-flex items-center rounded-pill border border-gold/50 px-s16 py-s6 text-web-sm text-gold-light hover:border-gold-light hover:text-paper">
+    <Link href={url(other, path)} data-lang-switch hrefLang={other} lang={other} title={t.switchLang} className="inline-flex items-center rounded-pill border border-gold/50 px-s10 py-s6 text-web-sm text-gold-light hover:border-gold-light hover:text-paper sm:px-s16">
       {t.switchLabel}
     </Link>
   );
@@ -40,7 +41,8 @@ export function Header({ lang, path }: { lang: Locale; path: PagePath }) {
             ))}
           </ul>
         </nav>
-        <div className="ms-auto flex items-center gap-s12">
+        <div className="ms-auto flex items-center gap-s6 sm:gap-s12">
+          <CartBadgeLink lang={lang} />
           {switcher}<AccountMenu lang={lang}/>
           <details className="group relative lg:hidden">
             <summary className="flex h-touch w-touch cursor-pointer list-none items-center justify-center rounded-sm border border-gold/40">

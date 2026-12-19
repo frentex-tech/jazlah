@@ -11,6 +11,7 @@ import { TransactionRunner } from '@infra/database/transaction-runner';
 import { UsersService } from '@modules/users';
 import { assertNotificationUser } from './assert-notification-user';
 import { notificationTargetOf } from './domain/notification-target-of';
+import { toCampaignLink } from './infrastructure/campaign.mapper';
 import type { NotificationPageDto } from './dto/notification-page.dto';
 @Injectable()
 export class InboxService {
@@ -29,6 +30,7 @@ export class InboxService {
         where: { userId, ...keysetAfter(request.cursor) },
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         take: request.limit + 1,
+        include: { campaign: { select: { linkKind: true, linkId: true } } },
       })
       .catch(mapPrismaError);
     const page = toPage(rows, request.limit);
@@ -40,7 +42,13 @@ export class InboxService {
         titleEn: row.titleEn,
         bodyAr: row.bodyAr,
         bodyEn: row.bodyEn,
-        data: notificationTargetOf(row.orderId, row.charitySacrificeId),
+        data: notificationTargetOf(
+          row,
+          toCampaignLink(
+            row.campaign?.linkKind ?? null,
+            row.campaign?.linkId ?? null,
+          ),
+        ),
         readAt: row.readAt?.toISOString() ?? null,
         createdAt: row.createdAt.toISOString(),
       })),

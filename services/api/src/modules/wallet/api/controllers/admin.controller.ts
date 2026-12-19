@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
+import { RequirePermission } from '@common/decorators/require-permission.decorator';
 import {
   ApiBearerAuth,
   ApiCreatedResponse,
@@ -33,6 +34,7 @@ import { toWalletTransactionResponse } from '../to-wallet-transaction-response';
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @RequireFeature('wallet')
 @Controller('admin')
+@RequirePermission('customers')
 export class AdminWalletController {
   constructor(
     private readonly getWalletUseCase: GetWalletUseCase,

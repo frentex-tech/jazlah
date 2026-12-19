@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { LoyaltyTierResponseDto } from './loyalty-tier-response.dto';
 import { PointsBonusActionResponseDto } from './points-bonus-action-response.dto';
 
 /** The customer’s points and the rules that apply to them. */
@@ -35,6 +36,12 @@ export class PointsResponseDto {
       'When the earliest of `expiringPoints` expire (UTC); null when `expiringPoints` is 0.',
   })
   expiringAt!: string | null;
+
+  @ApiProperty({
+    type: LoyaltyTierResponseDto,
+    description: 'The tier and what the next one needs.',
+  })
+  tier!: LoyaltyTierResponseDto;
 
   @ApiProperty({
     type: 'integer',

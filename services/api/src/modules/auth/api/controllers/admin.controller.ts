@@ -14,9 +14,9 @@ import { CurrentUser } from '@common/decorators/current-user.decorator';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import { GetCurrentUserUseCase } from '../../application/get-current-user.use-case';
+import { GetAdminAccessUseCase } from '../../application/get-admin-access.use-case';
 import { LogoutAllUseCase } from '../../application/logout-all.use-case';
 import { toPrincipalResponse } from '../to-principal-response';
-import { ADMIN_PERMISSIONS } from '@modules/staff';
 import { AdminMeResponseDto } from '../dto/admin-me-response.dto';
 
 /** The session endpoints of an admin: who is signed in, and signing out everywhere. */
@@ -27,6 +27,7 @@ export class AdminAuthController {
   constructor(
     private readonly getCurrentUser: GetCurrentUserUseCase,
     private readonly logoutEverywhere: LogoutAllUseCase,
+    private readonly getAdminAccess: GetAdminAccessUseCase,
   ) {}
 
   @Get('me')
@@ -52,11 +53,12 @@ export class AdminAuthController {
   async me(
     @CurrentUser() user: AuthenticatedUser,
   ): Promise<AdminMeResponseDto> {
+    const profile = await this.getCurrentUser.execute(user);
+    const access = await this.getAdminAccess.execute(user.userId);
     return {
-      ...toPrincipalResponse(await this.getCurrentUser.execute(user)),
-      // shortcut: every admin is an owner until ADM-API-1 adds staff roles.
-      isOwner: true,
-      permissions: [...ADMIN_PERMISSIONS],
+      ...toPrincipalResponse(profile),
+      isOwner: access.isOwner,
+      permissions: [...access.permissions],
     };
   }
 

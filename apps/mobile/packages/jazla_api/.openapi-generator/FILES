@@ -93,10 +93,12 @@ lib/src/model/audit_log_entry_response_dto.dart
 lib/src/model/audit_log_page_response_dto.dart
 lib/src/model/auth_tokens_response_dto.dart
 lib/src/model/campaign_audience_response_dto.dart
+lib/src/model/campaign_link_dto.dart
 lib/src/model/campaign_page_response_dto.dart
 lib/src/model/campaign_response_dto.dart
 lib/src/model/campaign_segment_dto.dart
 lib/src/model/campaign_segment_response_dto.dart
+lib/src/model/campaign_stats_response_dto.dart
 lib/src/model/cancel_order_dto.dart
 lib/src/model/cancellation_quote_response_dto.dart
 lib/src/model/cart_coupon_response_dto.dart
@@ -120,6 +122,7 @@ lib/src/model/charity_sacrifice_page_response_dto.dart
 lib/src/model/charity_sacrifice_response_dto.dart
 lib/src/model/charity_sacrifice_status.dart
 lib/src/model/charity_settings_response_dto.dart
+lib/src/model/charity_stats_response_dto.dart
 lib/src/model/checkout_day_list_response_dto.dart
 lib/src/model/checkout_day_response_dto.dart
 lib/src/model/client_settings_response_dto.dart
@@ -194,6 +197,9 @@ lib/src/model/localized_name_dto.dart
 lib/src/model/localized_text_response_dto.dart
 lib/src/model/loyalty_settings_response_dto.dart
 lib/src/model/loyalty_summary_response_dto.dart
+lib/src/model/loyalty_tier.dart
+lib/src/model/loyalty_tier_response_dto.dart
+lib/src/model/loyalty_tiers_response_dto.dart
 lib/src/model/marketing_consent_response_dto.dart
 lib/src/model/media_file_response_dto.dart
 lib/src/model/merge_cart_dto.dart
@@ -201,6 +207,7 @@ lib/src/model/merge_cart_response_dto.dart
 lib/src/model/named_reference_list_response_dto.dart
 lib/src/model/named_reference_response_dto.dart
 lib/src/model/notification_data_dto.dart
+lib/src/model/notification_link_dto.dart
 lib/src/model/notification_page_dto.dart
 lib/src/model/notification_response_dto.dart
 lib/src/model/operations_settings_response_dto.dart
@@ -287,6 +294,7 @@ lib/src/model/review_queue_page_response_dto.dart
 lib/src/model/reviewed_submission_dto.dart
 lib/src/model/role_page_response_dto.dart
 lib/src/model/role_response_dto.dart
+lib/src/model/send_campaign_dto.dart
 lib/src/model/set_cart_fulfilment_dto.dart
 lib/src/model/set_marketing_consent_dto.dart
 lib/src/model/set_ordering_pause_dto.dart
@@ -314,6 +322,7 @@ lib/src/model/support_contacts_response_dto.dart
 lib/src/model/time_window_dto.dart
 lib/src/model/transition_order_dto.dart
 lib/src/model/unread_count_dto.dart
+lib/src/model/update_campaign_dto.dart
 lib/src/model/update_cart_item_dto.dart
 lib/src/model/update_charity_settings_dto.dart
 lib/src/model/update_complaint_dto.dart
@@ -323,6 +332,7 @@ lib/src/model/update_customer_address_dto.dart
 lib/src/model/update_customer_profile_dto.dart
 lib/src/model/update_feature_flags_dto.dart
 lib/src/model/update_loyalty_settings_dto.dart
+lib/src/model/update_loyalty_tiers_dto.dart
 lib/src/model/update_operations_settings_dto.dart
 lib/src/model/update_reference_item_dto.dart
 lib/src/model/update_role_dto.dart

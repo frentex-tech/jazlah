@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:jazla_api/src/model/points_bonus_action_response_dto.dart';
+import 'package:jazla_api/src/model/loyalty_tier_response_dto.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'points_response_dto.g.dart';
@@ -26,6 +27,8 @@ class PointsResponseDto {
     required  this.expiringPoints,
 
     required  this.expiringAt,
+
+    required  this.tier,
 
     required  this.pointsPerRiyal,
 
@@ -87,6 +90,19 @@ class PointsResponseDto {
 
 
   final DateTime? expiringAt;
+
+
+
+      /// The tier and what the next one needs.
+  @JsonKey(
+    
+    name: r'tier',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final LoyaltyTierResponseDto tier;
 
 
 
@@ -163,6 +179,7 @@ class PointsResponseDto {
       other.balanceValueHalalas == balanceValueHalalas &&
       other.expiringPoints == expiringPoints &&
       other.expiringAt == expiringAt &&
+      other.tier == tier &&
       other.pointsPerRiyal == pointsPerRiyal &&
       other.halalasPerPoint == halalasPerPoint &&
       other.minimumRedeemPoints == minimumRedeemPoints &&
@@ -175,6 +192,7 @@ class PointsResponseDto {
         balanceValueHalalas.hashCode +
         expiringPoints.hashCode +
         (expiringAt == null ? 0 : expiringAt.hashCode) +
+        tier.hashCode +
         pointsPerRiyal.hashCode +
         halalasPerPoint.hashCode +
         minimumRedeemPoints.hashCode +
