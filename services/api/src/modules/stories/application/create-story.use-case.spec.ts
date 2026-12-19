@@ -51,6 +51,7 @@ describe('CreateStoryUseCase', () => {
         purpose: 'stories.media',
         isReady: true,
         contentType: 'video/mp4',
+        durationMs: null,
       },
     ];
 
@@ -98,6 +99,7 @@ describe('CreateStoryUseCase', () => {
         purpose: 'stories.media',
         isReady: true,
         contentType: 'image/jpeg',
+        durationMs: null,
       },
     ];
 
@@ -128,5 +130,21 @@ describe('CreateStoryUseCase', () => {
       code: ErrorCode.STORY_ALREADY_EXISTS,
     });
     expect(kit.stories.rows).toHaveLength(1);
+  });
+
+  it('publishes at once and awards the bonus under post-moderation', async () => {
+    const kit = buildStoriesUseCases();
+    kit.settings.current = { moderation: 'post', visibilityHours: 24 };
+
+    const { story } = await kit.create.execute(POST);
+
+    expect(story).toMatchObject({
+      authorType: 'customer',
+      status: 'approved',
+      publishedAt: kit.clock.now(),
+    });
+    expect(kit.bonus.awarded).toEqual([
+      { userId: POST.userId, storyId: story.id },
+    ]);
   });
 });

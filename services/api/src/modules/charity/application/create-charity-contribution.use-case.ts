@@ -1,3 +1,4 @@
+import { hashRequestBody } from '@common/crypto/hash-request-body';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
@@ -161,6 +162,7 @@ export class CreateCharityContributionUseCase {
           }
           return { contributionId: contribution.id };
         },
+        hashRequestBody({ ...command, idempotencyKey: undefined }),
       ),
     );
     const now = this.clock.now();

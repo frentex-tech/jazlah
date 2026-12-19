@@ -39,8 +39,12 @@ export interface OrderStatsRepository {
   /** Open orders (not final, not uncounted) whose fulfilment day is before `today` (`yyyy-MM-dd`). */
   countLate(scope: OrderOverviewScope, today: string): Promise<number>;
 
-  /** Every store's orders placed in [from, to) that count as sales, the cash-on-delivery part and their ids. */
-  sumSales(from: Date, to: Date): Promise<CountedOrderSales>;
+  /** A scope's orders (every store by default) placed in [from, to) that count as sales, the cash-on-delivery part and their ids. */
+  sumSales(
+    from: Date,
+    to: Date,
+    scope?: OrderOverviewScope,
+  ): Promise<CountedOrderSales>;
 
   /** The `limit` products with the most line sales in those orders, biggest first, ties by id. */
   topProducts(from: Date, to: Date, limit: number): Promise<ProductSales[]>;

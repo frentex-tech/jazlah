@@ -179,6 +179,25 @@ describe('Wallet (e2e)', () => {
     });
   });
 
+  it('refuses the same Idempotency-Key with another body (IDEMPOTENCY_KEY_REUSED, 422), moving nothing', async () => {
+    const key = randomUUID();
+    const before = (await balanceOf()).balanceHalalas;
+    await adjust(
+      { type: 'credit', amountHalalas: 111, reason: 'تجربة' },
+      key,
+    ).expect(201);
+
+    const reused = await adjust(
+      { type: 'credit', amountHalalas: 999, reason: 'تجربة' },
+      key,
+    ).expect(422);
+
+    expect((reused.body as { code: string }).code).toBe(
+      'IDEMPOTENCY_KEY_REUSED',
+    );
+    expect(await balanceOf()).toEqual({ balanceHalalas: before + 111 });
+  });
+
   it('refuses an adjustment without a reason or Idempotency-Key with VALIDATION_FAILED', async () => {
     const noReason = await adjust({
       type: 'credit',

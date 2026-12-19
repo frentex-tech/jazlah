@@ -38,7 +38,8 @@
       "earnings": "Earnings",
       "store": "Store profile",
       "visits": "Visits & livestock",
-      "settings": "Settings"
+      "settings": "Settings",
+      "stories": "My stories"
     },
     "kitchen": {
       "orders": "Current orders"
@@ -149,7 +150,8 @@
     "tabs": {
       "pending": "Pending review",
       "approved": "Published",
-      "rejected": "Rejected"
+      "rejected": "Rejected",
+      "hidden": "Hidden"
     },
     "approve": "Publish",
     "reject": "Reject",
@@ -175,6 +177,10 @@
       "rejected": {
         "title": "No rejected stories",
         "body": "Stories you reject show here with their reason."
+      },
+      "hidden": {
+        "title": "No hidden stories",
+        "body": "Published stories you hide show here with their reason."
       }
     },
     "error": {
@@ -205,6 +211,112 @@
       "hint": "Shown to the customer as written",
       "required": "Write a reason",
       "tooLong": "500 characters at most"
+    },
+    "export": "Export",
+    "author": "Posted by",
+    "authorAll": "Everyone",
+    "authors": {
+      "customer": "Customer",
+      "vendor": "Store",
+      "platform": "Jazlah"
+    },
+    "linksTo": {
+      "product": "Opens a product",
+      "store": "Opens the store"
+    },
+    "kpi": {
+      "pending": "Awaiting review",
+      "thisWeek": "Published this week",
+      "points": "Points given",
+      "reviewTime": "Average review time"
+    },
+    "views": "{count, plural, =0 {No views} one {# view} other {# views}}",
+    "expires": "Ends {at}",
+    "expired": "Ended {at}",
+    "expiredBadge": "Ended",
+    "hide": "Hide",
+    "hideStory": "Hide {name}’s story",
+    "hidden": "{name}’s story was hidden; they will see the reason",
+    "hiddenReason": "Hidden because: {reason}",
+    "notPublished": "This story is no longer published. We refreshed the list.",
+    "noticePost": "Stories show as soon as they are posted. Hide any that breaks the rules, with a reason its author will see.",
+    "csv": {
+      "author": "Author",
+      "type": "Type",
+      "order": "Order",
+      "store": "Store",
+      "caption": "Caption",
+      "status": "Status",
+      "posted": "Posted",
+      "views": "Views",
+      "reason": "Reason"
+    },
+    "hideDialog": {
+      "title": "Hide {name}’s story",
+      "body": "The story leaves the app at once, and its author sees the reason.",
+      "confirm": "Hide story",
+      "label": "Reason for hiding"
+    },
+    "settings": {
+      "open": "Story settings",
+      "title": "Story settings",
+      "body": "These apply to new stories; published stories keep their end time.",
+      "moderation": "Review",
+      "modes": {
+        "pre": "Review before publishing",
+        "post": "Publish at once, hide if needed"
+      },
+      "hints": {
+        "pre": "Customers see a story only after you approve it.",
+        "post": "A story shows as soon as it is posted; you can hide it later."
+      },
+      "hours": "Shows for (hours)",
+      "hoursHint": "1 to 168 hours (7 days)",
+      "hoursRange": "Enter a number from {min} to {max}",
+      "save": "Save settings",
+      "saved": "Story settings saved",
+      "failed": "Couldn’t save the settings. Try again."
+    },
+    "new": {
+      "open": "New story",
+      "title": "New Jazlah story",
+      "body": "Published at once under Jazlah’s name, with no review.",
+      "publish": "Publish story",
+      "media": "Photo or video (30 seconds at most)",
+      "mediaRequired": "Upload a photo or video",
+      "mediaFailed": "Couldn’t use this file. Upload it again.",
+      "caption": "Caption (optional)",
+      "captionHint": "Up to {max} characters",
+      "captionMax": "{max} characters at most",
+      "link": "Tapping it opens",
+      "noLink": "Nothing",
+      "kinds": {
+        "product": "Product",
+        "store": "Store"
+      },
+      "pick": "Choose",
+      "targetRequired": "Choose where it leads",
+      "targetInvalid": "That isn’t available. Choose another.",
+      "created": "Jazlah’s story is published",
+      "failed": "Couldn’t publish the story. Try again.",
+      "disabled": "Store stories are turned off in settings.",
+      "vendorTitle": "New story",
+      "vendorBody": "A photo or video of your offers, shown to customers in the stories bar.",
+      "sentForReview": "Your story was sent for review and shows once approved",
+      "published": "Your story is published"
+    },
+    "minutes": "{count, plural, one {# minute} other {# minutes}}",
+    "vendor": {
+      "title": "My stories",
+      "breadcrumb": "Store / My stories",
+      "empty": {
+        "title": "No stories yet",
+        "body": "Share a photo or video of your offers and products for customers to see in the app."
+      },
+      "denied": {
+        "title": "Stories are for the store owner",
+        "body": "Ask the store owner for access."
+      }
     }
   },
   "table": {
@@ -2292,7 +2404,8 @@
     "denied": "You are not allowed to do this.",
     "failed": "Could not save. Try again.",
     "lastOwner": "The last owner cannot be deactivated or moved to another role.",
-    "notHeld": "You can only give access you have yourself."
+    "notHeld": "You can only give access you have yourself.",
+    "customerPhone": "This mobile number belongs to a customer. Use another number for the staff member."
   },
   "roles": {
     "breadcrumb": "Staff & roles / Permissions",

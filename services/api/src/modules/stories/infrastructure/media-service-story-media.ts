@@ -18,6 +18,7 @@ export class MediaServiceStoryMedia implements StoryMedia {
           purpose: file.purpose,
           isReady: file.status === 'ready',
           contentType: file.contentType,
+          durationMs: file.durationMs ?? null,
         };
   }
 
