@@ -12,10 +12,8 @@ import {
 } from '@modules/orders';
 import type { CancelOrderRequest } from '../domain/cancel-order-request.type';
 import type { RefundView } from '../domain/refund-view.type';
-import { splitRefund } from '../domain/split-refund';
 import { ListOrderRefundsUseCase } from './list-order-refunds.use-case';
-import { ReadRefundableUseCase } from './read-refundable.use-case';
-import { RefundOrderUseCase } from './refund-order.use-case';
+import { RefundOrderByChoiceUseCase } from './refund-order-by-choice.use-case';
 
 /**
  * Cancels an order with its refund (CAN-API-1): a customer their own before preparing
@@ -39,10 +37,11 @@ export class CancelOrderUseCase {
     private readonly lockOrder: Pick<LockOrderUseCase, 'execute'>,
     @Inject(TransitionOrderUseCase)
     private readonly transition: Pick<TransitionOrderUseCase, 'execute'>,
-    @Inject(ReadRefundableUseCase)
-    private readonly readRefundable: Pick<ReadRefundableUseCase, 'execute'>,
-    @Inject(RefundOrderUseCase)
-    private readonly refundOrder: Pick<RefundOrderUseCase, 'execute'>,
+    @Inject(RefundOrderByChoiceUseCase)
+    private readonly refundByChoice: Pick<
+      RefundOrderByChoiceUseCase,
+      'execute'
+    >,
     @Inject(ListOrderRefundsUseCase)
     private readonly refunds: Pick<ListOrderRefundsUseCase, 'execute'>,
   ) {}
@@ -89,28 +88,14 @@ export class CancelOrderUseCase {
             details: { from: order.status, to: 'cancelled' },
           });
     }
-    const refundable = await this.readRefundable.execute(order);
-    const amount = request.amount ?? refundable.total;
-    if (amount.isGreaterThan(refundable.total)) {
-      throw new AppError(ErrorCode.REFUND_EXCEEDS_PAID, {
-        details: { refundableHalalas: refundable.total.halalas },
-      });
-    }
-    const parts = splitRefund(amount, refundable, request.refundTo);
-    for (const [destination, part] of [
-      ['card', parts.card],
-      ['wallet', parts.wallet],
-    ] as const) {
-      if (part.halalas === 0) continue;
-      await this.refundOrder.execute({
-        orderId: order.id,
-        amount: part,
-        destination,
-        reason: request.note,
-        actorId: actor.type === 'admin' ? actor.id : null,
-        idempotencyKey: `cancel:${order.id}:${destination}`,
-      });
-    }
+    await this.refundByChoice.execute({
+      orderId: order.id,
+      amount: request.amount,
+      choice: request.refundTo,
+      reason: request.note,
+      actorId: actor.type === 'admin' ? actor.id : null,
+      idempotencyKey: `cancel:${order.id}`,
+    });
     await this.transition.execute(
       order.id,
       'cancelled',

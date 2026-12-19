@@ -17,7 +17,7 @@ import { CustomerComplaintsService } from './customer-complaints.service';
 
 /**
  * Complaints about received orders and their resolution (CAN-API-1), behind the
- * `complaints` flag. Refunds from a resolution come with the refunds module.
+ * `complaints` flag. A resolution refunds through the refunds module (`RefundOrderByChoiceUseCase`).
  */
 @Module({
   imports: [
