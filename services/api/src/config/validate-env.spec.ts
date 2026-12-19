@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { parse } from 'dotenv';
 import { EnvValidationError } from './env-validation.error';
 import { validateEnv } from './validate-env';
 
@@ -1233,5 +1236,12 @@ describe('web payment origin', () => {
       validateEnv({ ...VALID, WEB_PUBLIC_BASE_URL: 'https://shop.example' })
         .WEB_PUBLIC_BASE_URL,
     ).toBe('https://shop.example');
+  });
+
+  it('accepts .env.example as it is, so a fresh clone boots without edits', () => {
+    const example = parse(
+      readFileSync(join(__dirname, '..', '..', '.env.example')),
+    );
+    expect(() => validateEnv(example)).not.toThrow();
   });
 });

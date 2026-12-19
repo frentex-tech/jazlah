@@ -11,7 +11,9 @@
 //      moved to the test public bucket. Storage is not checked here: the suites that
 //      use MinIO say so themselves when it is down, and the others run without it.
 // 2. Fails fast, with one line, when either server does not answer.
-// 3. Applies the migrations to the test database (`prisma migrate deploy`).
+// 3. Applies the migrations to the test database (`prisma migrate deploy`), after naming
+//    any folder in prisma/migrations without a migration.sql (an editor or tool artifact,
+//    which Prisma refuses with P3015).
 // 4. Runs Jest with both URLs pointing at the test targets and no queue workers unless
 //    a suite turns one on. Extra arguments go to both phases. Most suites run in parallel;
 //    the suites that write the shared operations settings row run serially after those
@@ -22,6 +24,7 @@
 //      rate limit and queue keys, so a run never sees a previous run's keys.
 // 5. Deletes the run's Redis keys when Jest ends, passed or failed.
 import { spawnSync } from 'node:child_process';
+import { existsSync, readdirSync } from 'node:fs';
 import { createConnection } from 'node:net';
 import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
@@ -137,6 +140,14 @@ const env = {
   // (`workers` in test/support/create-http-app.ts and create-queue-probe-app.ts).
   QUEUE_WORKERS_ENABLED: 'false',
 };
+
+const migrationsDir = join(ROOT, 'prisma', 'migrations');
+const strays = readdirSync(migrationsDir, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory() && !existsSync(join(migrationsDir, entry.name, 'migration.sql')))
+  .map((entry) => entry.name);
+if (strays.length > 0) {
+  fail(`e2e: prisma/migrations holds folders that are not migrations (${strays.join(', ')}); move them out, then run again.`);
+}
 
 const migrate = spawnSync(
   process.execPath,
