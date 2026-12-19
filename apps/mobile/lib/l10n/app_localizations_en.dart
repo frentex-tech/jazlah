@@ -2178,6 +2178,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walletKindOrderRefund => 'Order refund';
 
   @override
+  String get walletKindCharityPayment => 'Sahm Al-Khair';
+
+  @override
   String get walletKindOther => 'Movement';
 
   @override

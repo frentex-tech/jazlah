@@ -3968,6 +3968,12 @@ abstract class AppLocalizations {
   /// **'استرداد طلب'**
   String get walletKindOrderRefund;
 
+  /// No description provided for @walletKindCharityPayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'سهم الخير'**
+  String get walletKindCharityPayment;
+
   /// No description provided for @walletKindOther.
   ///
   /// In ar, this message translates to:

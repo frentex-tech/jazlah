@@ -653,6 +653,7 @@
   "walletKindOrderPayment": "Order payment",
   "walletKindPaymentRestored": "Unfinished payment returned",
   "walletKindOrderRefund": "Order refund",
+  "walletKindCharityPayment": "Sahm Al-Khair",
   "walletKindOther": "Movement",
   "walletViewOrder": "View order",
   "walletEmpty": "No movements yet",

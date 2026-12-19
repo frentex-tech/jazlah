@@ -1257,6 +1257,7 @@
   "walletKindOrderPayment": "دفع طلب",
   "walletKindPaymentRestored": "إرجاع دفعة لم تكتمل",
   "walletKindOrderRefund": "استرداد طلب",
+  "walletKindCharityPayment": "سهم الخير",
   "walletKindOther": "حركة",
   "walletViewOrder": "عرض الطلب",
   "walletEmpty": "لا توجد حركات بعد",

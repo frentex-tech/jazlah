@@ -624,7 +624,8 @@ class _CharityIntentionScreenState extends ConsumerState<CharityIntentionScreen>
       final full = code == 'CHARITY_SHARES_UNAVAILABLE';
       final wallet = method == PaymentMethodCode.wallet;
       final short = wallet && code == 'WALLET_INSUFFICIENT';
-      final off = wallet && code == 'FEATURE_DISABLED';
+      // The wallet flag turned off meanwhile (422, details.method «wallet»).
+      final off = wallet && code == PaymentError.methodNotAvailable;
       showJToast(
         context,
         message: full
@@ -639,7 +640,11 @@ class _CharityIntentionScreenState extends ConsumerState<CharityIntentionScreen>
       if (full) ref.invalidate(openSacrificesProvider);
       // The fresh balance (or flag) turns the wallet row off; the customer picks another method.
       if (short) ref.invalidate(walletBalanceProvider);
-      if (off) ref.invalidate(clientSettingsJsonProvider);
+      if (off) {
+        ref
+          ..invalidate(clientSettingsJsonProvider)
+          ..invalidate(featureFlagsProvider);
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
