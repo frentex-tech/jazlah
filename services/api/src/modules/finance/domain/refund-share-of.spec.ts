@@ -43,4 +43,11 @@ describe('refundShareOf', () => {
     expect(left.sales.halalas).toBe(0);
     expect(left.commission.halalas).toBe(0);
   });
+
+  it('takes a refund of the delivery fee alone off the items: a refund carries no split', () => {
+    // 30.00 SAR delivery fee refunded on its own, the items untouched.
+    const share = refundShareOf(Money.of(3000), sale, 1200);
+    expect(share.sales.halalas).toBe(-2609);
+    expect(share.commission.halalas).toBe(313);
+  });
 });

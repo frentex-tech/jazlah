@@ -10,6 +10,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { DataTable } from '@/components/ui/data-table';
 import { Notice } from '@/components/ui/notice';
 import { StateCard } from '@/components/ui/state-card';
+import { RowLink } from '@/components/ui/row-link';
 import { Link, useRouter } from '@/i18n/navigation';
 import { dayOf, timeOf } from '@/lib/date';
 import { failedState, panelFetch } from '@/lib/panel-fetch';
@@ -54,7 +55,7 @@ export function CampaignsList() {
         id: 'title',
         header: t('cols.title'),
         meta: { width: 260, skeleton: 140 },
-        cell: ({ row: { original: c } }) => <Link href={`/admin/marketing/campaigns/${c.id}`} className="text-label-m text-ink">{locale === 'en' ? c.titleEn : c.titleAr}</Link>,
+        cell: ({ row: { original: c } }) => <RowLink href={`/admin/marketing/campaigns/${c.id}`} className="text-label-m text-ink">{locale === 'en' ? c.titleEn : c.titleAr}</RowLink>,
       },
       { id: 'segment', header: t('cols.segment'), meta: { width: 220, skeleton: 110 }, cell: ({ row }) => segmentText(row.original.segment) },
       { id: 'status', header: t('cols.status'), meta: { width: 130, skeleton: 80 }, cell: ({ row }) => <Badge type={STATUS_BADGE[row.original.status]}>{t(`statuses.${row.original.status}`)}</Badge> },

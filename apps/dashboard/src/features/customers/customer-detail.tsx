@@ -13,6 +13,7 @@ import { InputField } from '@/components/ui/form-field';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StateCard } from '@/components/ui/state-card';
 import { toast } from '@/components/ui/toast';
+import { RowLink } from '@/components/ui/row-link';
 import { useFeatures } from '@/features/flags/context';
 import { BADGE, nameOf } from '@/features/orders/format';
 import type { OrderSummary, Page } from '@/features/orders/types';
@@ -93,7 +94,7 @@ export function CustomerDetail({ id }: { id: string }) {
 
   const columns = useMemo<ColumnDef<OrderSummary, unknown>[]>(
     () => [
-      { id: 'number', header: to('cols.number'), meta: { width: 140, skeleton: 70 }, cell: ({ row: { original: o } }) => <Link href={`/admin/orders/${o.id}`} className="text-ember"><bdi dir="ltr">{o.number}</bdi></Link> },
+      { id: 'number', header: to('cols.number'), meta: { width: 140, skeleton: 70 }, cell: ({ row: { original: o } }) => <RowLink href={`/admin/orders/${o.id}`} className="text-ember"><bdi dir="ltr">{o.number}</bdi></RowLink> },
       { id: 'vendor', header: to('cols.vendor'), meta: { width: 180, skeleton: 100 }, cell: ({ row }) => nameOf(row.original.vendor.name, locale) },
       { id: 'status', header: to('cols.status'), meta: { width: 140, skeleton: 80 }, cell: ({ row }) => <Badge type={BADGE[row.original.status]}>{to(`statuses.${row.original.status}`)}</Badge> },
       { id: 'amount', header: to('cols.amount'), meta: { width: 130, skeleton: 70 }, cell: ({ row }) => sar(row.original.totalHalalas, locale) },

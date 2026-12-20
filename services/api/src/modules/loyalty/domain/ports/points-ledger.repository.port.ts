@@ -1,3 +1,4 @@
+import type { POINTS_BONUS_ACTIONS } from '../points-bonus-actions.constants';
 import type { Page } from '@common/pagination/page.type';
 import type { PageRequest } from '@common/pagination/page-request.type';
 import type { LoyaltySummary } from '../loyalty-summary.type';
@@ -52,6 +53,12 @@ export interface PointsLedgerRepository {
     afterUserId: string | null,
     limit: number,
   ): Promise<string[]>;
+
+  /** The points of every `action` bonus given since `since` (keys `bonus:<action>:…`). */
+  bonusPointsSince(
+    action: (typeof POINTS_BONUS_ACTIONS)[number],
+    since: Date,
+  ): Promise<number>;
 
   /** The programme's totals now. */
   summary(): Promise<LoyaltySummary>;

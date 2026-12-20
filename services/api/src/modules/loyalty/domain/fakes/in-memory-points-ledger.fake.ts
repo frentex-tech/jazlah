@@ -69,6 +69,19 @@ export class InMemoryPointsLedger implements PointsLedgerRepository {
     );
   }
 
+  bonusPointsSince(action: string, since: Date): Promise<number> {
+    return Promise.resolve(
+      this.rows
+        .filter(
+          (row) =>
+            row.type === 'bonus' &&
+            row.createdAt >= since &&
+            row.idempotencyKey.startsWith(`bonus:${action}:`),
+        )
+        .reduce((sum, row) => sum + row.points, 0),
+    );
+  }
+
   earnedSince(userId: string, since: Date): Promise<number> {
     return Promise.resolve(
       this.rows

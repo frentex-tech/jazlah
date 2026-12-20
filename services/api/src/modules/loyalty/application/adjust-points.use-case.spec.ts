@@ -63,6 +63,18 @@ describe('AdjustPointsUseCase', () => {
     expect(view.balance.balancePoints).toBe(200);
   });
 
+  it('refuses the same key with another amount or reason (IDEMPOTENCY_KEY_REUSED), moving nothing', async () => {
+    const { ledger, useCase } = setup();
+    await useCase.execute(credit);
+    await expect(
+      useCase.execute({ ...credit, points: 999 }),
+    ).rejects.toMatchObject({ code: ErrorCode.IDEMPOTENCY_KEY_REUSED });
+    await expect(
+      useCase.execute({ ...credit, reason: 'سبب آخر' }),
+    ).rejects.toMatchObject({ code: ErrorCode.IDEMPOTENCY_KEY_REUSED });
+    expect(ledger.rows).toHaveLength(1);
+  });
+
   it('debits, without an expiry', async () => {
     const { ledger, useCase } = setup();
     await useCase.execute(credit);

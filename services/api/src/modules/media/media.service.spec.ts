@@ -417,14 +417,19 @@ describe('MediaService', () => {
         ['qt  ', 'video/quicktime'],
         ['isom', 'video/mp4'],
       ] as const) {
-        const { mediaId } = await uploaded(context, file(ftyp(brand)), {
-          purpose: 'stories.media',
-          contentType,
-        });
+        const { mediaId } = await uploaded(
+          context,
+          isoBmffVideo(12_000, { brand }),
+          { purpose: 'stories.media', contentType },
+        );
 
         await expect(
           context.service.confirmUpload(mediaId),
-        ).resolves.toMatchObject({ status: 'ready', contentType });
+        ).resolves.toMatchObject({
+          status: 'ready',
+          contentType,
+          durationMs: 12_000,
+        });
       }
     });
 
@@ -1112,7 +1117,7 @@ describe('MediaService', () => {
         ).toEqual({ reason: 'DURATION_NOT_ALLOWED' });
       },
     );
-    it('rejects unknown duration and keeps the existing stories behavior unchanged', async () => {
+    it('rejects an unknown duration, for freshness proof as for stories', async () => {
       const context = setup();
       const bytes = file(ftyp('isom'));
       const freshness = await uploaded(context, bytes, {
@@ -1127,11 +1132,28 @@ describe('MediaService', () => {
         purpose: 'stories.media',
         contentType: 'video/mp4',
       });
-      expect(await context.service.confirmUpload(story.mediaId)).toMatchObject({
-        status: 'ready',
-        visibility: 'public',
-        durationMs: null,
+      expect(
+        (await errorOf(context.service.confirmUpload(story.mediaId))).details,
+      ).toEqual({ reason: 'DURATION_NOT_ALLOWED' });
+    });
+
+    it('accepts a story video of 30 s and refuses one longer', async () => {
+      const context = setup();
+      const ok = await uploaded(context, isoBmffVideo(30_000), {
+        purpose: 'stories.media',
+        contentType: 'video/mp4',
       });
+      expect(await context.service.confirmUpload(ok.mediaId)).toMatchObject({
+        status: 'ready',
+        durationMs: 30_000,
+      });
+      const long = await uploaded(context, isoBmffVideo(30_001), {
+        purpose: 'stories.media',
+        contentType: 'video/mp4',
+      });
+      expect(
+        (await errorOf(context.service.confirmUpload(long.mediaId))).details,
+      ).toEqual({ reason: 'DURATION_NOT_ALLOWED' });
     });
     it('enforces the 30MiB video limit both in the storage ticket and during confirmation', async () => {
       const context = setup();

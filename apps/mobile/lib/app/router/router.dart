@@ -42,6 +42,7 @@ import 'package:jazlah/features/search/presentation/search_screen.dart';
 import 'package:jazlah/features/store/presentation/category_screen.dart';
 import 'package:jazlah/features/store/presentation/store_screen.dart';
 import 'package:jazlah/features/stories/presentation/stories_screen.dart';
+import 'package:jazlah/features/stories/presentation/story_post_screens.dart';
 import 'package:jazlah/features/stories/presentation/story_viewer_screen.dart';
 import 'package:jazlah/features/support/presentation/support_screen.dart';
 import 'package:jazlah/features/wallet/presentation/wallet_screen.dart';
@@ -59,6 +60,8 @@ abstract final class Routes {
   static String store(String id) => '/home/store/$id';
   static const stories = '/stories';
   static String storyViewer(int index) => '/stories/view/$index';
+  static String postStory(String orderId) => '/orders/$orderId/story';
+  static const storyPosted = '/stories/posted';
   static String product(String id) => '/product/$id';
   static const search = '/search';
   static const notifications = '/notifications';
@@ -223,6 +226,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => NewComplaintScreen(orderId: state.pathParameters['id']!),
       ),
       GoRoute(path: Routes.complaints, builder: (_, _) => const ComplaintsScreen()),
+      // Posting a story (the `vendorStories` flag): from a received order's «شارك قصتك».
+      GoRoute(
+        path: '/orders/:id/story',
+        builder: (_, state) => StoryCaptureScreen(orderId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: Routes.storyPosted,
+        builder: (_, state) => StoryPostedScreen(posted: state.extra! as StoryPosted),
+      ),
       GoRoute(
         path: '/account/complaints/:id',
         builder: (_, state) => ComplaintScreen(id: state.pathParameters['id']!),

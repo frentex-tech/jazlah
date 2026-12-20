@@ -10,11 +10,11 @@ import {
   STORY_VENDORS,
   type StoryVendors,
 } from '../domain/ports/story-vendors.port';
-import type { StoryStatus } from '../domain/story-status.type';
+import type { StoryListFilter } from '../domain/story-list-filter.type';
 import type { StoryView } from '../domain/story-view.type';
 import { withLinks } from './with-links';
 
-/** One page of stories for admins, newest first, in one status or all: the review queue is `pending` (GET /v1/admin/stories). */
+/** One page of stories for admins, newest first, in one status (or all) and of some kinds of author (or all): the review queue is `pending` (GET /v1/admin/stories). */
 @Injectable()
 export class ListAdminStoriesUseCase {
   constructor(
@@ -24,10 +24,10 @@ export class ListAdminStoriesUseCase {
   ) {}
 
   async execute(
-    status: StoryStatus | undefined,
+    filter: Pick<StoryListFilter, 'status' | 'authorTypes'>,
     page: PageRequest,
   ): Promise<Page<StoryView>> {
-    const found = await this.stories.list({ status }, page);
+    const found = await this.stories.list(filter, page);
     return {
       items: await withLinks(found.items, this.media, this.vendors),
       nextCursor: found.nextCursor,

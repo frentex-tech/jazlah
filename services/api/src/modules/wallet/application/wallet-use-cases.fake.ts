@@ -56,6 +56,8 @@ export function buildWalletUseCases() {
     get: new GetWalletUseCase(wallets, customers),
     list: new ListWalletTransactionsUseCase(wallets, customers),
     record,
-    adjust: new AdjustWalletUseCase(customers, record, transactions, audit),
+    adjust: new AdjustWalletUseCase(customers, record, transactions, audit, {
+      runOnce: (_operation, _key, work) => work(),
+    }),
   };
 }

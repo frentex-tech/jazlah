@@ -12,7 +12,8 @@ import { DataTable } from '@/components/ui/data-table';
 import { FiltersBar } from '@/components/ui/filters-bar';
 import { Select } from '@/components/ui/select';
 import { StateCard } from '@/components/ui/state-card';
-import { Link, useRouter } from '@/i18n/navigation';
+import { RowLink } from '@/components/ui/row-link';
+import { useRouter } from '@/i18n/navigation';
 import { dayOf } from '@/lib/date';
 import { sar } from '@/lib/money';
 import { failedState, panelFetch } from '@/lib/panel-fetch';
@@ -57,7 +58,7 @@ export function CustomersList() {
 
   const columns = useMemo<ColumnDef<CustomerSummary, unknown>[]>(
     () => [
-      { id: 'name', header: t('cols.name'), meta: { width: 220, skeleton: 120 }, cell: ({ row: { original: c } }) => <Link href={`/admin/customers/${c.id}`} className="text-label-m text-ink">{c.name ?? t('unnamed')}</Link> },
+      { id: 'name', header: t('cols.name'), meta: { width: 220, skeleton: 120 }, cell: ({ row: { original: c } }) => <RowLink href={`/admin/customers/${c.id}`} className="text-label-m text-ink">{c.name ?? t('unnamed')}</RowLink> },
       { id: 'phone', header: t('cols.phone'), meta: { width: 170, skeleton: 100 }, cell: ({ row }) => <bdi dir="ltr">{row.original.phone}</bdi> },
       { id: 'orders', header: t('cols.orders'), meta: { width: 110, skeleton: 30 }, cell: ({ row }) => row.original.ordersCount },
       { id: 'spent', header: t('cols.spent'), meta: { width: 160, skeleton: 80 }, cell: ({ row }) => sar(row.original.totalSpentHalalas, locale) },
