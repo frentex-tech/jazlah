@@ -52,6 +52,7 @@ class ApiCatalogRepository implements CatalogRepository {
     isAvailable: d.isAvailable,
     minPriceHalalas: d.minPriceHalalas?.toInt(),
     coverUrl: d.coverUrl,
+    rating: (d.ratingCount ?? 0) > 0 ? d.ratingAvg?.toDouble() : null,
   );
 
   static Store _store(PublicVendorResponseDto d) => Store(
@@ -63,6 +64,8 @@ class ApiCatalogRepository implements CatalogRepository {
     logoUrl: d.logoUrl,
     coverUrl: d.coverUrl,
     city: d.city,
+    rating: (d.ratingCount ?? 0) > 0 ? d.ratingAvg?.toDouble() : null,
+    ratingCount: d.ratingCount,
   );
 
   // shortcut: no sort parameter on the public product list, API gap for CAT-API-5 #50 (not-built-yet.md); the control is hidden.

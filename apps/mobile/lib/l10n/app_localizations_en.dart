@@ -3003,4 +3003,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get charityMonthShares => 'Shares';
+
+  @override
+  String get ratingRateOrder => 'Rate your order';
+
+  @override
+  String get ratingSheetTitle => 'How was your order?';
+
+  @override
+  String get ratingOrder => 'Order';
+
+  @override
+  String get ratingVendor => 'Store';
+
+  @override
+  String get ratingDelivery => 'Delivery';
+
+  @override
+  String get ratingComment => 'Your comment (optional)';
+
+  @override
+  String get ratingCommentHint => 'Tell us about your order';
+
+  @override
+  String get ratingSend => 'Send rating';
+
+  @override
+  String ratingPoints(int points) {
+    return '+$points points for rating';
+  }
+
+  @override
+  String get ratingThanks => 'Thanks for your rating';
+
+  @override
+  String get ratingFailed => 'Couldn\'t send your rating. Try again.';
+
+  @override
+  String get ratingNotReceived => 'You can rate the order once you receive it.';
+
+  @override
+  String ratingStars(int stars) {
+    return '$stars of 5';
+  }
+
+  @override
+  String get reviewsTitle => 'Reviews';
+
+  @override
+  String get reviewsMore => 'Show more';
 }

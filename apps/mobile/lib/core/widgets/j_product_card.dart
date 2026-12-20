@@ -17,6 +17,7 @@ class JProductCard extends StatelessWidget {
     super.key,
     this.subtitle,
     this.badge,
+    this.rating,
     this.available = true,
     this.onTap,
     this.onAdd,
@@ -28,6 +29,9 @@ class JProductCard extends StatelessWidget {
   final String title;
   final String? subtitle;
   final Widget? badge;
+
+  /// The average stars («4.8») after the vendor; null hides them.
+  final String? rating;
   final String price;
   final String currency;
 
@@ -74,6 +78,12 @@ class JProductCard extends StatelessWidget {
                           style: JText.caption.copyWith(color: JColors.ink2),
                         ),
                       ),
+                      if (rating != null) ...[
+                        const SizedBox(width: JSpace.s8),
+                        const Icon(JIcons.starFill, size: 14, color: JColors.goldText),
+                        const SizedBox(width: JSpace.s4),
+                        Text(rating!, style: JText.caption.copyWith(color: JColors.ink2)),
+                      ],
                     ],
                   ),
                   const SizedBox(height: 6),
