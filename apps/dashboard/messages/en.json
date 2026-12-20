@@ -2717,6 +2717,11 @@
         "page": {
           "updated": "Page changed"
         }
+      },
+      "seed": {
+        "coverage-zone": {
+          "seeded": "Starter delivery zones added"
+        }
       }
     },
     "system": "System",
@@ -2755,7 +2760,8 @@
     "flag": {
       "on": "On",
       "off": "Off"
-    }
+    },
+    "otherAction": "Other action"
   },
   "charity": {
     "breadcrumb": "Sahm Al-Khair / Batches",

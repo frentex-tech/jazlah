@@ -17,7 +17,7 @@ import { StateCard } from '@/components/ui/state-card';
 import { toast } from '@/components/ui/toast';
 import { fieldErrors, loadAll } from '@/features/catalog/client';
 import { useFeatures } from '@/features/flags/context';
-import { downloadCsv } from '@/lib/csv';
+import { csvTime, downloadCsv } from '@/lib/csv';
 import { dayOf, timeOf } from '@/lib/date';
 import { ApiError, failedState, panelFetch } from '@/lib/panel-fetch';
 import { cn } from '@/lib/utils';
@@ -39,6 +39,7 @@ type Named = { id: string; name: { ar: string; en: string } };
  */
 export function StoriesReview() {
   const t = useTranslations('stories');
+  const locale = useLocale();
   const offers = useFeatures().vendorStories;
   const [status, setStatus] = useState<StoryStatus>('pending');
   const [author, setAuthor] = useState<AuthorType | ''>('');
@@ -107,7 +108,7 @@ export function StoriesReview() {
     try {
       const items = await loadAll<Story>('admin', `/api/admin/stories?${query}`);
       const rows = [[t('csv.author'), t('csv.type'), t('csv.order'), t('csv.store'), t('csv.caption'), t('csv.status'), t('csv.posted'), t('csv.views'), t('csv.reason')],
-        ...items.map((s) => [s.authorName, t(`authors.${s.authorType}`), s.orderNumber, s.vendor?.name.ar ?? null, s.caption, t(`tabs.${s.status}`), s.createdAt, s.viewCount, s.rejectionReason])];
+        ...items.map((s) => [s.authorName, t(`authors.${s.authorType}`), s.orderNumber, (locale === 'en' ? s.vendor?.name.en : s.vendor?.name.ar) ?? null, s.caption, t(`tabs.${s.status}`), csvTime(s.createdAt), s.viewCount, s.rejectionReason])];
       downloadCsv(`jazla-stories-${status}.csv`, rows);
     } catch {
       toast('error', t('failed'));
