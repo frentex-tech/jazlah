@@ -18240,7 +18240,7 @@
     },
     "/v1/admin/customers/{id}/wallet": {
       "get": {
-        "description": "Admin dashboard, customer screen. NOT_FOUND for an unknown customer. FEATURE_DISABLED while the wallet is switched off.",
+        "description": "Admin dashboard, customer screen. NOT_FOUND for an unknown customer, or an account with staff, vendor or kitchen access (an admin’s own included). FEATURE_DISABLED while the wallet is switched off.",
         "operationId": "adminGetCustomerWallet",
         "parameters": [
           {
@@ -18350,7 +18350,7 @@
     },
     "/v1/admin/customers/{id}/wallet/adjustments": {
       "post": {
-        "description": "Admin dashboard, customer screen (and staging demos). A retry with the same `Idempotency-Key` answers the first result and moves nothing. Recorded in the wallet ledger and the audit log with the reason. WALLET_INSUFFICIENT (`details.balanceHalalas`) for a debit beyond the balance; NOT_FOUND for an unknown customer. FEATURE_DISABLED while the wallet is switched off.",
+        "description": "Admin dashboard, customer screen (and staging demos). A retry with the same `Idempotency-Key` answers the first result and moves nothing. Recorded in the wallet ledger and the audit log with the reason. WALLET_INSUFFICIENT (`details.balanceHalalas`) for a debit beyond the balance; NOT_FOUND for an unknown customer, or an account with staff, vendor or kitchen access (an admin’s own included). FEATURE_DISABLED while the wallet is switched off.",
         "operationId": "adminAdjustCustomerWallet",
         "parameters": [
           {
@@ -18501,7 +18501,7 @@
     },
     "/v1/admin/customers/{id}/wallet/transactions": {
       "get": {
-        "description": "Admin dashboard, customer screen: newest first. NOT_FOUND for an unknown customer. FEATURE_DISABLED while the wallet is switched off.",
+        "description": "Admin dashboard, customer screen: newest first. NOT_FOUND for an unknown customer, or an account with staff, vendor or kitchen access (an admin’s own included). FEATURE_DISABLED while the wallet is switched off.",
         "operationId": "adminListCustomerWalletTransactions",
         "parameters": [
           {

@@ -274,6 +274,19 @@ describe('Wallet (e2e)', () => {
     expect(codeOf(adjusted.body)).toBe('NOT_FOUND');
   });
 
+  it('refuses an adjustment for someone who is not a customer, an admin themselves included', async () => {
+    const adjusted = await adjust(
+      { type: 'credit', amountHalalas: 100_000, reason: 'تجربة' },
+      randomUUID(),
+      admin.principal.userId,
+    ).expect(404);
+
+    expect(codeOf(adjusted.body)).toBe('NOT_FOUND');
+    expect(
+      await prisma.wallet.count({ where: { userId: admin.principal.userId } }),
+    ).toBe(0);
+  });
+
   it('keeps each side to its own audience', async () => {
     const unsigned = await http().get('/v1/customer/wallet').expect(401);
     const customerAsAdmin = await http()
