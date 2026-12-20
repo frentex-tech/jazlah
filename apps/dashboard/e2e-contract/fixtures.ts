@@ -216,6 +216,7 @@ export const story = (over: Partial<S['StoryResponseDto']> = {}): S['StoryRespon
   publishedAt: null,
   expiresAt: null,
   status: 'pending',
+  isExpired: false,
   orderId: null,
   orderNumber: null,
   rejectionReason: null,

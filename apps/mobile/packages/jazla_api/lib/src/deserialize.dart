@@ -891,6 +891,9 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return ReviewQueueItemResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ReviewQueuePageResponseDto':
           return ReviewQueuePageResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ReviewQueueStatus':
+          
+          
         case 'ReviewResponseDto':
           return ReviewResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ReviewedSubmissionDto':

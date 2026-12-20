@@ -612,6 +612,7 @@ Class | Method | HTTP request | Description
  - [ReviewPageResponseDto](doc/ReviewPageResponseDto.md)
  - [ReviewQueueItemResponseDto](doc/ReviewQueueItemResponseDto.md)
  - [ReviewQueuePageResponseDto](doc/ReviewQueuePageResponseDto.md)
+ - [ReviewQueueStatus](doc/ReviewQueueStatus.md)
  - [ReviewResponseDto](doc/ReviewResponseDto.md)
  - [ReviewedSubmissionDto](doc/ReviewedSubmissionDto.md)
  - [RolePageResponseDto](doc/RolePageResponseDto.md)

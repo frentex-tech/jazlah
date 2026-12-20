@@ -233,6 +233,9 @@ enum ErrorCode {
       @JsonValue(r'STORY_NOT_PUBLISHED')
       STORY_NOT_PUBLISHED(r'STORY_NOT_PUBLISHED'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'STORY_MEDIA_IN_USE')
+      STORY_MEDIA_IN_USE(r'STORY_MEDIA_IN_USE'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'FEATURE_DISABLED')
       FEATURE_DISABLED(r'FEATURE_DISABLED'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.

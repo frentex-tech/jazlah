@@ -2489,7 +2489,7 @@ export interface paths {
         };
         /**
          * The one review queue: new products and edits, newest first, with a count
-         * @description Admin dashboard, the product review queue and its side-nav badge. New products waiting for review (`kind: product`, `pending_review`) and pending edits of published products (`kind: change_request`) in one list, newest submission first, each with its vendor’s name and `submittedAt`; `count` is how many wait in all for the filter. Filter with `kind` and `vendorId`. Open an item with GET /v1/admin/products/{id} (and the request’s content in GET /v1/admin/product-change-requests); decide it with the approve and reject endpoints of its kind. Keyset paging: send `nextCursor` back as `cursor` until it is null.
+         * @description Admin dashboard, the product review queue and its side-nav badge. New products waiting for review (`kind: product`, `pending_review`) and pending edits of published products (`kind: change_request`) in one list, newest submission first, each with its vendor’s name and `submittedAt`; `count` is how many wait in all for the filter. Filter with `kind` and `vendorId`; `status=approved` or `rejected` lists the decided items instead, newest decision first (`reviewedAt`), with `count` their total. Open an item with GET /v1/admin/products/{id} (and the request’s content in GET /v1/admin/product-change-requests); decide it with the approve and reject endpoints of its kind. Keyset paging: send `nextCursor` back as `cursor` until it is null.
          */
         get: operations["adminListReviewQueue"];
         put?: never;
@@ -3367,7 +3367,7 @@ export interface paths {
         put?: never;
         /**
          * Post a story
-         * @description Vendor dashboard, «قصة جديدة»: a photo or a video (at most 30 s) uploaded first as `stories.media` (`POST /v1/vendor/media/uploads`, upload, confirm), shown under the store’s name, optionally leading to one of its products or its store. Under pre-moderation it is `pending` until an admin approves it; under post-moderation it shows at once (`GET /v1/public/stories/settings`). MEDIA_NOT_FOUND, MEDIA_NOT_READY for the file; VALIDATION_FAILED `link.id` for a product that is not its own and published.
+         * @description Vendor dashboard, «قصة جديدة»: a photo or a video (at most 30 s) uploaded first as `stories.media` (`POST /v1/vendor/media/uploads`, upload, confirm), shown under the store’s name, optionally leading to one of its products or its store. Under pre-moderation it is `pending` until an admin approves it; under post-moderation it shows at once (`GET /v1/public/stories/settings`). MEDIA_NOT_FOUND, MEDIA_NOT_READY for the file, STORY_MEDIA_IN_USE when it already backs one of the store’s pending or showing stories; VALIDATION_FAILED `link.id` for a product that is not its own and published.
          */
         post: operations["vendorCreateStory"];
         delete?: never;
@@ -4651,7 +4651,7 @@ export interface paths {
         put?: never;
         /**
          * Add a banner
-         * @description Admin dashboard: two confirmed `cms.image` uploads (Arabic and English), what it opens, and when it shows (UTC; the dashboard enters Riyadh time). VALIDATION_FAILED on `link.id`/`link.url` when they do not fit `link.kind`, on `endsAt` not after `startsAt`. Audited.
+         * @description Admin dashboard: two confirmed `cms.image` uploads (Arabic and English), what it opens, and when it shows (UTC; the dashboard enters Riyadh time). VALIDATION_FAILED on `link.id`/`link.url` when they do not fit `link.kind`, on `link.id` (`notFound`) for a product, category or store a customer cannot open, on `endsAt` not after `startsAt`. Audited.
          */
         post: operations["adminCreateCmsBanner"];
         delete?: never;
@@ -4863,7 +4863,7 @@ export interface paths {
         put?: never;
         /**
          * I saw a pop-up
-         * @description Customer app: after showing a pop-up. Repeating it the same Riyadh day changes nothing. NOT_FOUND for an unknown pop-up.
+         * @description Customer app: after showing a pop-up. Repeating it the same Riyadh day changes nothing. NOT_FOUND unless it is a pop-up offered to this customer (live and of their audience).
          */
         post: operations["customerMarkCmsPopupSeen"];
         delete?: never;
@@ -5049,7 +5049,7 @@ export interface components {
          * @description Stable error code. Clients branch on it; it is never renamed or reused.
          * @enum {string}
          */
-        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "STORY_NOT_PUBLISHED" | "FEATURE_DISABLED" | "CHARITY_SHARES_UNAVAILABLE" | "CHARITY_SACRIFICE_NOT_FULL" | "CHARITY_SACRIFICE_ALREADY_EXECUTED" | "POINTS_INSUFFICIENT" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_NOT_OPEN" | "REFUND_EXCEEDS_PAID" | "PAYMENT_NOT_REFUNDABLE" | "REFUND_NOT_REDIRECTABLE" | "STAFF_ALREADY_EXISTS" | "STAFF_PHONE_IS_CUSTOMER" | "ACCOUNT_IS_STAFF" | "STAFF_SELF_CHANGE" | "ROLE_LOCKED" | "ROLE_SELF_CHANGE" | "PERMISSION_NOT_HELD" | "CAMPAIGN_NOT_CANCELLABLE" | "CAMPAIGN_NOT_EDITABLE" | "POINTS_REDEMPTION_OUT_OF_RANGE" | "RATING_ORDER_NOT_RECEIVED" | "RATING_ALREADY_EXISTS" | "PAYOUT_NOT_PAYABLE";
+        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "STORY_NOT_PUBLISHED" | "STORY_MEDIA_IN_USE" | "FEATURE_DISABLED" | "CHARITY_SHARES_UNAVAILABLE" | "CHARITY_SACRIFICE_NOT_FULL" | "CHARITY_SACRIFICE_ALREADY_EXECUTED" | "POINTS_INSUFFICIENT" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_NOT_OPEN" | "REFUND_EXCEEDS_PAID" | "PAYMENT_NOT_REFUNDABLE" | "REFUND_NOT_REDIRECTABLE" | "STAFF_ALREADY_EXISTS" | "STAFF_PHONE_IS_CUSTOMER" | "ACCOUNT_IS_STAFF" | "STAFF_SELF_CHANGE" | "ROLE_LOCKED" | "ROLE_SELF_CHANGE" | "PERMISSION_NOT_HELD" | "CAMPAIGN_NOT_CANCELLABLE" | "CAMPAIGN_NOT_EDITABLE" | "POINTS_REDEMPTION_OUT_OF_RANGE" | "RATING_ORDER_NOT_RECEIVED" | "RATING_ALREADY_EXISTS" | "PAYOUT_NOT_PAYABLE";
         ErrorResponseDto: {
             /**
              * @description Stable error code. Clients branch on it; it is never renamed or reused.
@@ -9425,6 +9425,8 @@ export interface components {
              */
             reason: string;
         };
+        /** @enum {string} */
+        ReviewQueueStatus: "pending" | "approved" | "rejected";
         ReviewQueueItemResponseDto: {
             /**
              * @description `product`: a new product waiting for review (approve or reject it with its product id); `change_request`: an edit of a published product (approve or reject it with `changeRequestId`).
@@ -9454,6 +9456,17 @@ export interface components {
              * @example 2026-11-21T09:30:00.000Z
              */
             submittedAt: string;
+            /**
+             * @description `pending` while waiting; `approved` or `rejected` once an admin decided it (a product shows by its status now).
+             * @example pending
+             */
+            status: components["schemas"]["ReviewQueueStatus"];
+            /**
+             * Format: date-time
+             * @description When an admin approved or rejected it, UTC ISO 8601; null while pending.
+             * @example null
+             */
+            reviewedAt: string | null;
         };
         ReviewQueuePageResponseDto: {
             /** @description The items of this page, newest submission first; empty when none wait. */
@@ -9464,7 +9477,7 @@ export interface components {
              */
             nextCursor: string | null;
             /**
-             * @description How many items wait in all for this filter (every page, not this page): the side-nav badge.
+             * @description How many items match this filter in all (every page, not this page); with the default `status=pending`, the side-nav badge.
              * @example 7
              */
             count: number;
@@ -9587,6 +9600,16 @@ export interface components {
              * @example 95000
              */
             minPriceHalalas: number;
+            /**
+             * @description The average order stars of the ratings of orders holding it, one decimal (RAT-API-1), as on the cards; null before the first rating and while `features.ratings` is off.
+             * @example 4.6
+             */
+            ratingAvg?: number | null;
+            /**
+             * @description How many ratings `ratingAvg` averages; null while `features.ratings` is off (hide the stars).
+             * @example 38
+             */
+            ratingCount?: number | null;
         };
         CartVendorResponseDto: {
             /**
@@ -10782,6 +10805,11 @@ export interface components {
              */
             status: "pending" | "approved" | "rejected" | "hidden";
             /**
+             * @description True for an `approved` story past its `expiresAt`: it no longer shows in the feed (show it as expired).
+             * @example false
+             */
+            isExpired: boolean;
+            /**
              * Format: uuid
              * @description The order it was posted for; null for a vendor’s or Jazlah’s story, and for a demo story of the development seed.
              * @example 7f3a1c2e-1b2d-4c5e-8f90-1a2b3c4d5e6f
@@ -10853,10 +10881,15 @@ export interface components {
              */
             pending: number;
             /**
-             * @description Approved, live or expired.
+             * @description Approved and still showing.
              * @example 37
              */
             approved: number;
+            /**
+             * @description Approved and past their end (no longer showing).
+             * @example 120
+             */
+            expired: number;
             /**
              * @description Rejected.
              * @example 2
@@ -24899,6 +24932,8 @@ export interface operations {
                 cursor?: string;
                 /** @description How many items to return, 1 to 50. */
                 limit?: number;
+                /** @description `pending` (default): waiting, newest submission first; `approved` or `rejected`: decided by an admin, newest decision first. */
+                status?: components["schemas"]["ReviewQueueStatus"];
                 /** @description `product`: only new products waiting for review; `change_request`: only edits of published products. Left out: both. */
                 kind?: "product" | "change_request";
                 /** @description Only the items of this vendor (its id, a UUID). Left out: every vendor. */
@@ -28242,8 +28277,8 @@ export interface operations {
                 cursor?: string;
                 /** @description How many items to return, 1 to 50. */
                 limit?: number;
-                /** @description Only stories in this state; `pending` is the review queue. Left out: every story. */
-                status?: "pending" | "approved" | "rejected" | "hidden";
+                /** @description Only stories in this state; `pending` is the review queue, `approved` the ones showing now, `expired` the approved ones past their end. Left out: every story. */
+                status?: "pending" | "approved" | "rejected" | "hidden" | "expired";
                 /** @description Only stories of this kind of author. Left out: every author. */
                 authorType?: components["schemas"]["StoryAuthorType"];
             };
@@ -29291,7 +29326,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: MEDIA_NOT_READY. */
+            /** @description Error. code: MEDIA_NOT_READY, STORY_MEDIA_IN_USE. */
             409: {
                 headers: {
                     [name: string]: unknown;

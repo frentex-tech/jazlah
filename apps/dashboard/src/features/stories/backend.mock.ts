@@ -24,7 +24,7 @@ function seed() {
         id, mediaKind: 'photo', mediaUrl: i % 2 ? '/login/vendor.jpg' : '/login/admin.jpg', durationMs: null, authorType: 'customer', authorName, caption, link: null,
         vendor: { id: v.id, name: v.name, logoUrl: null }, createdAt: new Date(Date.now() - (i + 1) * HOUR).toISOString(), publishedAt: published,
         expiresAt: published && new Date(Date.parse(published) + 24 * HOUR).toISOString(),
-        status, orderId: i === 3 ? null : crypto.randomUUID(), orderNumber: i === 3 ? null : `JZ-261130-04${80 + i}`,
+        status, isExpired: false, orderId: i === 3 ? null : crypto.randomUUID(), orderNumber: i === 3 ? null : `JZ-261130-04${80 + i}`,
         rejectionReason: status === 'rejected' ? 'الصورة غير واضحة' : status === 'hidden' ? 'تعليق مسيء في النص' : null, viewCount: published ? 120 + i * 37 : 0,
         reviewedAt: status === 'pending' ? null : new Date().toISOString(),
       };
@@ -36,7 +36,7 @@ function seed() {
   stories.set('5a000000-0000-4000-8000-000000000099', {
     id: '5a000000-0000-4000-8000-000000000099', mediaKind: 'video', mediaUrl: '/login/vendor.jpg', durationMs: 18_000, authorType: 'vendor', authorName: falah.name.ar, caption: 'خصم 15% على النعيمي حتى الجمعة',
     link: { kind: 'store', id: falah.id }, vendor: { id: falah.id, name: falah.name, logoUrl: null }, createdAt: offer, publishedAt: offer, expiresAt: new Date(Date.parse(offer) + 24 * HOUR).toISOString(),
-    status: 'approved', orderId: null, orderNumber: null, rejectionReason: null, viewCount: 842, reviewedAt: null,
+    status: 'approved', isExpired: false, orderId: null, orderNumber: null, rejectionReason: null, viewCount: 842, reviewedAt: null,
   });
   return { stories, settings: { moderation: 'pre', visibilityHours: 24 } as StorySettings };
 }
@@ -73,7 +73,7 @@ export const mockStories: StoriesBackend = {
     const n = (s: Story['status']) => [...state.stories.values()].filter((x) => x.status === s).length;
     const week = Date.now() - 7 * 24 * HOUR;
     const published = [...state.stories.values()].filter((x) => x.publishedAt && Date.parse(x.publishedAt) >= week).length;
-    return ok({ pending: n('pending'), approved: n('approved'), rejected: n('rejected'), hidden: n('hidden'), publishedThisWeek: published, avgReviewMinutes: 18, pointsAwarded: 3200 });
+    return ok({ pending: n('pending'), approved: n('approved'), expired: 0, rejected: n('rejected'), hidden: n('hidden'), publishedThisWeek: published, avgReviewMinutes: 18, pointsAwarded: 3200 });
   },
   async create(token, _l, body) {
     if (limited(token)) return denied;
@@ -86,7 +86,7 @@ export const mockStories: StoriesBackend = {
     const video = media.contentType.startsWith('video/');
     const story: Story = {
       id, mediaKind: video ? 'video' : 'photo', mediaUrl: media.url, durationMs: video ? 15_000 : null, authorType: 'platform', authorName: 'جزلة', caption: body.caption?.trim() || null, link: body.link ?? null,
-      vendor: null, createdAt: new Date().toISOString(), ...published(), status: 'approved', orderId: null, orderNumber: null, rejectionReason: null, viewCount: 0, reviewedAt: null,
+      vendor: null, createdAt: new Date().toISOString(), ...published(), status: 'approved', isExpired: false, orderId: null, orderNumber: null, rejectionReason: null, viewCount: 0, reviewedAt: null,
     };
     state.stories.set(id, story);
     return ok(story);
@@ -133,7 +133,7 @@ export const mockVendorStories: VendorStoriesBackend = {
     const story: Story = {
       id: crypto.randomUUID(), mediaKind: video ? 'video' : 'photo', mediaUrl: media.url, durationMs: video ? 15_000 : null, authorType: 'vendor', authorName: v.name.ar,
       caption: body.caption?.trim() || null, link: body.link ?? null, vendor: { id: v.id, name: v.name, logoUrl: null }, createdAt: new Date().toISOString(),
-      ...(pre ? { publishedAt: null, expiresAt: null } : published()), status: pre ? 'pending' : 'approved', orderId: null, orderNumber: null, rejectionReason: null, viewCount: 0, reviewedAt: null,
+      ...(pre ? { publishedAt: null, expiresAt: null } : published()), status: pre ? 'pending' : 'approved', isExpired: false, orderId: null, orderNumber: null, rejectionReason: null, viewCount: 0, reviewedAt: null,
     };
     state.stories.set(story.id, story);
     return ok(story);

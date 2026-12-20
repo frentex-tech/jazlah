@@ -5,7 +5,7 @@ import { pick } from '../e2e/pickers';
 // «مراجعة القصص» (#371, STY-API-1 #585) on the real build: GET /v1/admin/stories (status, authorType), …/counts,
 // GET/PUT …/settings, POST …/{id}/approve, …/reject and …/hide. Jazlah's own story needs a real upload: e2e/stories.spec.ts.
 
-const COUNTS = { pending: 2, approved: 348, rejected: 21, hidden: 3, publishedThisWeek: 64, avgReviewMinutes: 18, pointsAwarded: 3200 };
+const COUNTS = { pending: 2, approved: 348, expired: 0, rejected: 21, hidden: 3, publishedThisWeek: 64, avgReviewMinutes: 18, pointsAwarded: 3200 };
 const LIVE = { status: 'approved' as const, publishedAt: '2026-12-19T06:00:00.000Z', expiresAt: '2099-01-01T06:00:00.000Z', viewCount: 842, reviewedAt: '2026-12-19T06:00:00.000Z' };
 
 test.beforeEach(async ({ context, api }) => {
