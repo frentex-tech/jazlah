@@ -33,6 +33,7 @@ import { RequestOtpUseCase } from './application/request-otp.use-case';
 import { VerifyOtpUseCase } from './application/verify-otp.use-case';
 import { ACCESS_TOKENS } from './domain/ports/access-tokens.port';
 import { APPLICANT_DATA } from './domain/ports/applicant-data.port';
+import { PLATFORM_VENDOR } from './domain/ports/platform-vendor.port';
 import { AUTH_SESSION_REPOSITORY } from './domain/ports/auth-session.repository.port';
 import { CLOCK } from './domain/ports/clock.port';
 import { CUSTOMER_DATA } from './domain/ports/customer-data.port';
@@ -61,6 +62,7 @@ import { SystemClock } from './infrastructure/system-clock';
 import { TrackedDetachedWork } from './infrastructure/tracked-detached-work';
 import { UsersServiceUserAccounts } from './infrastructure/users-service-user-accounts';
 import { VendorsApplicantData } from './infrastructure/vendors-applicant-data';
+import { VendorsPlatformVendor } from './infrastructure/vendors-platform-vendor';
 
 /**
  * Authentication: signing in with a phone number and a code sent by SMS, sessions,
@@ -139,6 +141,7 @@ import { VendorsApplicantData } from './infrastructure/vendors-applicant-data';
     { provide: CUSTOMER_PROFILES, useClass: CustomersServiceCustomerProfiles },
     { provide: CUSTOMER_DATA, useClass: CustomersServiceCustomerData },
     { provide: APPLICANT_DATA, useClass: VendorsApplicantData },
+    { provide: PLATFORM_VENDOR, useClass: VendorsPlatformVendor },
     { provide: CLOCK, useClass: SystemClock },
     { provide: DETACHED_WORK, useClass: TrackedDetachedWork },
     RouteAudienceCheck,
