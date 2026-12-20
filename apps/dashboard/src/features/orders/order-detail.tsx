@@ -19,7 +19,7 @@ import { toast } from '@/components/ui/toast';
 import { loadAll } from '@/features/catalog/client';
 import { Link } from '@/i18n/navigation';
 import { timeOf } from '@/lib/date';
-import { halalasOf, sar, sarInput } from '@/lib/money';
+import { halalasOf, sar, sarInput, weight } from '@/lib/money';
 import { ApiError, failedState, NOT_IMPLEMENTED, ORDER_TRANSITION_NOT_ALLOWED, panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
 import type { OrdersPanel } from './backend';
 import { code39 } from './barcode';
@@ -315,7 +315,7 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
                 </div>
                 {o.items.map((i) => {
                   const opts = [
-                    i.size.tag ? nameOf(i.size.tag, locale) : i.size.approxWeightGrams > 0 && t('items.grams', { value: i.size.approxWeightGrams }),
+                    i.size.tag ? nameOf(i.size.tag, locale) : i.size.approxWeightGrams > 0 && weight(i.size.approxWeightGrams, locale),
                     i.cutting && t('items.cut', { value: nameOf(i.cutting.name, locale) }),
                     i.packaging && i.packaging !== 'none' && t('items.packaging', { value: tc(`packaging.${i.packaging}`) }),
                     i.exclusions.length > 0 && t('items.without', { value: i.exclusions.map((x) => nameOf(x.name, locale)).join('، ') }),

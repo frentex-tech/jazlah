@@ -14,7 +14,7 @@ export function Shell({ panel, userName, features, topBarExtra, banner, children
     <div className="flex min-h-screen bg-bg">
       <SideNav panel={panel} features={features} className="max-lg:hidden" />
       <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar userName={userName} extra={topBarExtra} menu={<MobileNav><SideNav panel={panel} features={features} /></MobileNav>} />
+        <TopBar panel={panel} userName={userName} extra={topBarExtra} menu={<MobileNav><SideNav panel={panel} features={features} /></MobileNav>} />
         <main className="flex flex-1 flex-col gap-s16 p-s16 md:gap-s24 md:p-s24">
           {banner}
           {children}

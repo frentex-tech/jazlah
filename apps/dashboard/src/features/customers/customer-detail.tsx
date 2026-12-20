@@ -155,7 +155,7 @@ export function CustomerDetail({ id }: { id: string }) {
               <Row label={t('detail.joined')} value={dayOf(c.createdAt, locale)} />
               <Row label={t('cols.status')} value={<Badge type={blocked ? 'danger' : 'success'}>{t(`statuses.${c.status}`)}</Badge>} />
               {blocked && c.blockedReason && <Row label={t('detail.blockedReason')} value={c.blockedReason} />}
-              <Row label={t('detail.wallet')} value={sar(c.walletBalanceHalalas, locale)} />
+              {wallet && <Row label={t('detail.wallet')} value={sar(c.walletBalanceHalalas, locale)} />}
               <Row label={t('detail.marketing')} value={t(c.marketingConsent ? 'detail.yes' : 'detail.no')} />
             </dl>
             <div className="flex flex-wrap gap-s12">

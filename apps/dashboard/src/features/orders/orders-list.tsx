@@ -2,6 +2,7 @@
 
 import type { ColumnDef } from '@tanstack/react-table';
 import { useLocale, useTranslations } from 'next-intl';
+import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BackButton } from '@/components/shell/back-button';
 import { PageHeader } from '@/components/shell/page-header';
@@ -46,8 +47,10 @@ export function OrdersList({ panel, live }: { panel: OrdersPanel; live: boolean 
   const ts = useTranslations('state');
   const locale = useLocale();
   const router = useRouter();
-  const [search, setSearch] = useState('');
-  const [q, setQ] = useState('');
+  const asked = useSearchParams().get('q') ?? ''; // from the top bar's search (QA U-24)
+  const [search, setSearch] = useState(asked);
+  const [q, setQ] = useState(asked);
+  useEffect(() => setSearch(asked), [asked]);
   const [status, setStatus] = useState<OrderStatus | ''>('');
   const [method, setMethod] = useState<PaymentMethod | ''>('');
   const [vendorId, setVendorId] = useState('');
