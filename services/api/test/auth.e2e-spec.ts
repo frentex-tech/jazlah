@@ -620,9 +620,9 @@ describe('Authentication (e2e)', () => {
 
     it('refuses a customer token on admin routes for a user who also holds admin access', async () => {
       const number = phone();
-      await grant(number, 'admin');
-
+      // A customer made an admin later: their customer session ends at its next refresh (ACCOUNT_IS_STAFF).
       const customer = await client.signIn(number, 'customer');
+      await grant(number, 'admin');
       const asAdmin = await client
         .me('admin', customer.accessToken)
         .expect(403);
@@ -633,12 +633,8 @@ describe('Authentication (e2e)', () => {
       expect(admin.principal.userId).toBe(customer.principal.userId);
       await client.me('admin', admin.accessToken).expect(200);
       await client.me('customer', admin.accessToken).expect(403);
-      // Refreshing keeps the single audience.
-      const refreshed = (
-        await client.refresh(customer.refreshToken).expect(200)
-      ).body as SignedInBody;
-      await client.me('admin', refreshed.accessToken).expect(403);
-      await client.me('customer', refreshed.accessToken).expect(200);
+      await client.refresh(customer.refreshToken).expect(401);
+      await client.refresh(admin.refreshToken).expect(200);
     });
 
     it('ends a staff session at refresh once the access is deactivated', async () => {
@@ -762,11 +758,11 @@ describe('Authentication (e2e)', () => {
 
     it('logout-all ends every session of the audience, not those of another audience', async () => {
       const number = phone();
-      await grant(number, 'admin');
+      await grant(number, 'vendor');
       const first = await client.signIn(number);
       clock.advanceSeconds(61);
       const second = await client.signIn(number);
-      const admin = await client.signIn(number, 'admin');
+      const admin = await client.signIn(number, 'vendor');
 
       await client.logoutAll('customer', second.accessToken).expect(204);
 

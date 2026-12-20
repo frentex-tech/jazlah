@@ -272,6 +272,9 @@ enum ErrorCode {
       @JsonValue(r'STAFF_PHONE_IS_CUSTOMER')
       STAFF_PHONE_IS_CUSTOMER(r'STAFF_PHONE_IS_CUSTOMER'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'ACCOUNT_IS_STAFF')
+      ACCOUNT_IS_STAFF(r'ACCOUNT_IS_STAFF'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'STAFF_SELF_CHANGE')
       STAFF_SELF_CHANGE(r'STAFF_SELF_CHANGE'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.

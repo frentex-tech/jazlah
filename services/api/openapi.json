@@ -3,7 +3,7 @@
   "paths": {
     "/v1/public/auth/otp/request": {
       "post": {
-        "description": "Step 1 of signing in, from the phone number screen of every app: the customer app sends `audience: customer`, the vendor, kitchen and admin dashboards their own audience. The code arrives by SMS (in the language of `Accept-Language`, Arabic by default); the app then shows the code screen and calls `POST /v1/public/auth/otp/verify` with the same phone and audience.\n\nThe answer is the same whether or not the phone may sign in to a staff audience (vendor, kitchen, admin): a phone without that access gets the same 200 but no SMS, and any code it sends is then refused as OTP_INVALID. A new code replaces the previous one, which stops working. Phones set up for app-store review receive no SMS and sign in with the fixed code given to the reviewer.\n\nErrors:\n- RATE_LIMITED (429, `Retry-After` in seconds): asked again before `resendAfterSeconds` passed, too many codes for this phone and audience (3 per 10 minutes by default; customers also 10 per day), or too many requests from this network address. Show a countdown from `Retry-After`.\n- SERVICE_UNAVAILABLE (503): the SMS could not be sent, or the limits cannot be checked right now. No code was sent; the user may try again shortly.",
+        "description": "Step 1 of signing in, from the phone number screen of every app: the customer app sends `audience: customer`, the vendor, kitchen and admin dashboards their own audience. The code arrives by SMS (in the language of `Accept-Language`, Arabic by default); the app then shows the code screen and calls `POST /v1/public/auth/otp/verify` with the same phone and audience.\n\nThe answer is the same whether or not the phone may sign in to a staff audience (vendor, kitchen, admin): a phone without that access gets the same 200 but no SMS, and any code it sends is then refused as OTP_INVALID. A new code replaces the previous one, which stops working. Phones set up for app-store review receive no SMS and sign in with the fixed code given to the reviewer.\n\nErrors:\n- ACCOUNT_IS_STAFF (409): customer only; the phone is an admin dashboard staff member's and cannot order. Ask for another number.\n- RATE_LIMITED (429, `Retry-After` in seconds): asked again before `resendAfterSeconds` passed, too many codes for this phone and audience (3 per 10 minutes by default; customers also 10 per day), or too many requests from this network address. Show a countdown from `Retry-After`.\n- SERVICE_UNAVAILABLE (503): the SMS could not be sent, or the limits cannot be checked right now. No code was sent; the user may try again shortly.",
         "operationId": "publicRequestOtp",
         "parameters": [],
         "requestBody": {
@@ -29,6 +29,16 @@
           },
           "400": {
             "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: ACCOUNT_IS_STAFF.",
             "content": {
               "application/json": {
                 "schema": {
@@ -77,7 +87,7 @@
     },
     "/v1/public/auth/otp/verify": {
       "post": {
-        "description": "Step 2 of signing in, from the code screen of every app: exchanges the code sent by `POST /v1/public/auth/otp/request` for an access token and a refresh token of that one audience. Only the newest code of the phone and audience works, once, before it expires, and for a limited number of attempts (5 by default). A customer signing in for the first time gets a new account; staff need access granted by an admin.\n\nKeep the refresh token in secure storage and send the access token as `Authorization: Bearer <token>`. For a customer, `profileComplete` false means the app may show the profile completion screen (skippable).\n\nErrors:\n- OTP_INVALID (422): the code is wrong, or the phone has no access to this staff audience. The attempt is counted; let the user retype it.\n- OTP_EXPIRED (410): no code can be verified any more (none requested, expired, already used, or attempts used up). Ask for a new code.\n- ACCOUNT_DISABLED (403): the account is disabled; signing in again will not help (contact support).\n- VENDOR_SUSPENDED (403): vendor sign-in only; the store is suspended until an admin reinstates it.\n- TRANSACTION_CONFLICT (409): a rare clash with another change to the same account; send the same request again.\n- RATE_LIMITED (429): too many attempts from this network address; wait `Retry-After` seconds.\n- SERVICE_UNAVAILABLE (503): the limits cannot be checked or the database cannot be reached right now; retry shortly.",
+        "description": "Step 2 of signing in, from the code screen of every app: exchanges the code sent by `POST /v1/public/auth/otp/request` for an access token and a refresh token of that one audience. Only the newest code of the phone and audience works, once, before it expires, and for a limited number of attempts (5 by default). A customer signing in for the first time gets a new account; staff need access granted by an admin.\n\nKeep the refresh token in secure storage and send the access token as `Authorization: Bearer <token>`. For a customer, `profileComplete` false means the app may show the profile completion screen (skippable).\n\nErrors:\n- OTP_INVALID (422): the code is wrong, or the phone has no access to this staff audience. The attempt is counted; let the user retype it.\n- OTP_EXPIRED (410): no code can be verified any more (none requested, expired, already used, or attempts used up). Ask for a new code.\n- ACCOUNT_DISABLED (403): the account is disabled; signing in again will not help (contact support).\n- ACCOUNT_IS_STAFF (409): customer only; the phone is an admin dashboard staff member's and cannot order. Ask for another number.\n- VENDOR_SUSPENDED (403): vendor sign-in only; the store is suspended until an admin reinstates it.\n- TRANSACTION_CONFLICT (409): a rare clash with another change to the same account; send the same request again.\n- RATE_LIMITED (429): too many attempts from this network address; wait `Retry-After` seconds.\n- SERVICE_UNAVAILABLE (503): the limits cannot be checked or the database cannot be reached right now; retry shortly.",
         "operationId": "publicVerifyOtp",
         "parameters": [],
         "requestBody": {
@@ -122,7 +132,7 @@
             }
           },
           "409": {
-            "description": "Error. code: TRANSACTION_CONFLICT.",
+            "description": "Error. code: ACCOUNT_IS_STAFF, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -32182,6 +32192,7 @@
           "REFUND_NOT_REDIRECTABLE",
           "STAFF_ALREADY_EXISTS",
           "STAFF_PHONE_IS_CUSTOMER",
+          "ACCOUNT_IS_STAFF",
           "STAFF_SELF_CHANGE",
           "ROLE_LOCKED",
           "ROLE_SELF_CHANGE",
