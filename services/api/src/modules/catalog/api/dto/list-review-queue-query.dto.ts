@@ -14,6 +14,7 @@ export class ListReviewQueueQueryDto extends PageQueryDto {
     enum: REVIEW_QUEUE_STATUSES,
     enumName: 'ReviewQueueStatus',
     default: 'pending',
+    example: 'approved',
     description:
       '`pending` (default): waiting, newest submission first; `approved` or `rejected`: decided by an admin, newest decision first.',
   })

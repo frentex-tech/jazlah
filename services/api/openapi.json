@@ -15192,6 +15192,7 @@
             "description": "`pending` (default): waiting, newest submission first; `approved` or `rejected`: decided by an admin, newest decision first.",
             "schema": {
               "default": "pending",
+              "example": "approved",
               "allOf": [
                 {
                   "$ref": "#/components/schemas/ReviewQueueStatus"
