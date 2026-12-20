@@ -54,6 +54,13 @@ test('resolve sends ResolveComplaintDto up to the refundable amount; assign and 
   expect(api.callsTo('post', `/v1/admin/complaints/${ID}/resolve`).at(-1)?.body).toEqual({ refundHalalas: 40000, destination: 'wallet', replyToCustomer: 'نعتذر عن ذلك' });
 });
 
+test('nothing refundable: both refund buttons are disabled (QA U-2)', async ({ page, api }) => {
+  api.on('get', '/v1/admin/complaints/{id}', 200, complaint({ order: { ...complaint().order, refundableHalalas: 0 } }));
+  await page.goto(`/admin/complaints/${ID}`);
+  await expect(page.getByRole('button', { name: 'استرجاع المبلغ' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'استرجاع 0.00 ر.س' })).toBeDisabled();
+});
+
 test('the wallet reads balance and history, and an adjustment sends AdjustWalletDto', async ({ page, api }) => {
   api.on('get', '/v1/admin/customers/{id}/wallet', 200, { balanceHalalas: 5000 });
   api.on('get', '/v1/admin/customers/{id}/wallet/transactions', 200, {
