@@ -22,6 +22,8 @@ describe('story settings, views and counts', () => {
         actorId: ADMIN,
         action: 'stories.settings.updated',
         entityId: 'story-settings-1',
+        before: { moderation: 'pre', visibilityHours: '24' },
+        after: { moderation: 'post', visibilityHours: '48' },
       },
     ]);
   });

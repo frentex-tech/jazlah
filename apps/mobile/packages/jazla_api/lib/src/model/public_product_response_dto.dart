@@ -58,6 +58,10 @@ class PublicProductResponseDto {
     required  this.incompatiblePairs,
 
     required  this.minPriceHalalas,
+
+     this.ratingAvg,
+
+     this.ratingCount,
   });
 
       /// The product id (UUID).
@@ -269,6 +273,32 @@ class PublicProductResponseDto {
 
 
 
+      /// The average order stars of the ratings of orders holding it, one decimal (RAT-API-1), as on the cards; null before the first rating and while `features.ratings` is off.
+  @JsonKey(
+    
+    name: r'ratingAvg',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final num? ratingAvg;
+
+
+
+      /// How many ratings `ratingAvg` averages; null while `features.ratings` is off (hide the stars).
+  @JsonKey(
+    
+    name: r'ratingCount',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final int? ratingCount;
+
+
+
 
 
     @override
@@ -288,7 +318,9 @@ class PublicProductResponseDto {
       other.packagings == packagings &&
       other.exclusions == exclusions &&
       other.incompatiblePairs == incompatiblePairs &&
-      other.minPriceHalalas == minPriceHalalas;
+      other.minPriceHalalas == minPriceHalalas &&
+      other.ratingAvg == ratingAvg &&
+      other.ratingCount == ratingCount;
 
     @override
     int get hashCode =>
@@ -307,7 +339,9 @@ class PublicProductResponseDto {
         packagings.hashCode +
         exclusions.hashCode +
         incompatiblePairs.hashCode +
-        minPriceHalalas.hashCode;
+        minPriceHalalas.hashCode +
+        (ratingAvg == null ? 0 : ratingAvg.hashCode) +
+        (ratingCount == null ? 0 : ratingCount.hashCode);
 
   factory PublicProductResponseDto.fromJson(Map<String, dynamic> json) => _$PublicProductResponseDtoFromJson(json);
 

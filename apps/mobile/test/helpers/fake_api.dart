@@ -338,6 +338,8 @@ Map<String, Object?> orderJson(
   'canCancel': false,
   'canComplain': false,
   'courier': null,
+  'refundableHalalas': 0,
+  'refundableCardHalalas': 0,
 };
 
 /// openapi: PaymentResponseDto with a redirect next action.

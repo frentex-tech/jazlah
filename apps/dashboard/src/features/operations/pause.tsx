@@ -13,6 +13,7 @@ import { ApiError, NOT_IMPLEMENTED, panelFetch, PERMISSION_DENIED } from '@/lib/
 import { errorKey, PausedSchema, zodErrors, type FieldErrors } from './schema';
 import type { OperationsSettings, Paused, SetPause } from './types';
 import { fieldErrors } from '@/features/catalog/client';
+import { useCan } from '@/features/staff/me-context';
 
 type PauseState = { paused: Paused | null; sync: (p: Paused) => void; apply: (p: SetPause) => Promise<OperationsSettings> };
 const Ctx = createContext<PauseState>({ paused: null, sync: () => {}, apply: () => Promise.reject(new ApiError('NETWORK')) });
@@ -118,7 +119,8 @@ export function PauseSwitch() {
   const ts = useTranslations('state');
   const { paused, apply } = usePause();
   const [open, setOpen] = useState(false);
-  if (!paused) return null;
+  const settings = useCan('settings'); // the switch changes the settings; the banner shows to everyone
+  if (!paused || !settings) return null;
   return (
     <div className="flex items-center gap-s8 whitespace-nowrap md:gap-s12">
       {/* Below 640px the banner under the top bar says it. */}

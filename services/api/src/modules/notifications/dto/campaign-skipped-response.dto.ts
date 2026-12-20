@@ -17,4 +17,12 @@ export class CampaignSkippedResponseDto {
       'Customers who withdrew marketing consent after sending started.',
   })
   noConsent!: number;
+
+  @ApiProperty({
+    type: 'integer',
+    example: 1,
+    description:
+      'Customers no longer reachable when their batch went out: blocked, deleted, made staff, or an App Review account.',
+  })
+  unreachable!: number;
 }

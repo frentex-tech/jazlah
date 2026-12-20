@@ -1115,7 +1115,7 @@ abstract class AppLocalizations {
   /// No description provided for @menuPointsValue.
   ///
   /// In ar, this message translates to:
-  /// **'{points} نقطة'**
+  /// **'{points, plural, =1{نقطة واحدة} =2{نقطتين} few{{points} نقاط} other{{points} نقطة}}'**
   String menuPointsValue(int points);
 
   /// No description provided for @menuStories.
@@ -3815,7 +3815,7 @@ abstract class AppLocalizations {
   /// No description provided for @storyPointsOnPublish.
   ///
   /// In ar, this message translates to:
-  /// **'+{count} نقطة عند النشر'**
+  /// **'{count, plural, =1{+نقطة واحدة} =2{+نقطتين} few{+{count} نقاط} other{+{count} نقطة}} عند النشر'**
   String storyPointsOnPublish(int count);
 
   /// No description provided for @storyPostedTitle.
@@ -4547,7 +4547,7 @@ abstract class AppLocalizations {
   /// No description provided for @complaintReviewEta.
   ///
   /// In ar, this message translates to:
-  /// **'نرد خلال 24 ساعة'**
+  /// **'نراجع شكواك ونرد عليك في أقرب وقت'**
   String get complaintReviewEta;
 
   /// No description provided for @complaintReviewDone.
@@ -4709,7 +4709,7 @@ abstract class AppLocalizations {
   /// No description provided for @charitySharesOf.
   ///
   /// In ar, this message translates to:
-  /// **'{taken} من {total} أسهم'**
+  /// **'{taken} من {total, plural, =1{سهم واحد} =2{سهمين} few{{total} أسهم} other{{total} سهم}}'**
   String charitySharesOf(int taken, int total);
 
   /// No description provided for @charitySharesLeft.
@@ -4859,7 +4859,7 @@ abstract class AppLocalizations {
   /// No description provided for @charityForWhom.
   ///
   /// In ar, this message translates to:
-  /// **'عن من هذه الصدقة؟'**
+  /// **'عمّن هذه الصدقة؟'**
   String get charityForWhom;
 
   /// No description provided for @charityForParents.
@@ -5105,19 +5105,19 @@ abstract class AppLocalizations {
   /// No description provided for @pointsWorth.
   ///
   /// In ar, this message translates to:
-  /// **'تساوي {value} خصم'**
+  /// **'قيمتها {value}'**
   String pointsWorth(String value);
 
   /// No description provided for @pointsExpiring.
   ///
   /// In ar, this message translates to:
-  /// **'تنتهي {count} نقطة في {date}'**
+  /// **'تنتهي {count, plural, =1{نقطة واحدة} =2{نقطتين} few{{count} نقاط} other{{count} نقطة}} في {date}'**
   String pointsExpiring(int count, String date);
 
   /// No description provided for @pointsTierNext.
   ///
   /// In ar, this message translates to:
-  /// **'باقي {count} نقطة لـ{tier}'**
+  /// **'باقي {count, plural, =1{نقطة واحدة} =2{نقطتين} few{{count} نقاط} other{{count} نقطة}} {tier}'**
   String pointsTierNext(int count, String tier);
 
   /// No description provided for @pointsTierBronze.
@@ -5207,7 +5207,7 @@ abstract class AppLocalizations {
   /// No description provided for @pointsPlusUnit.
   ///
   /// In ar, this message translates to:
-  /// **'+{count} نقطة'**
+  /// **'{count, plural, =1{+نقطة واحدة} =2{+نقطتين} few{+{count} نقاط} other{+{count} نقطة}}'**
   String pointsPlusUnit(int count);
 
   /// No description provided for @pointsError.
@@ -5339,7 +5339,7 @@ abstract class AppLocalizations {
   /// No description provided for @charityEarned.
   ///
   /// In ar, this message translates to:
-  /// **'كسبت {count} نقطة'**
+  /// **'كسبت {count, plural, =1{نقطة واحدة} =2{نقطتين} few{{count} نقاط} other{{count} نقطة}}'**
   String charityEarned(int count);
 
   /// No description provided for @pointsCharity.
@@ -5351,7 +5351,7 @@ abstract class AppLocalizations {
   /// No description provided for @pointsCharityBody.
   ///
   /// In ar, this message translates to:
-  /// **'لكل سهم'**
+  /// **'لكل مساهمة'**
   String get pointsCharityBody;
 
   /// No description provided for @cartPointsDiscount.
@@ -5477,13 +5477,13 @@ abstract class AppLocalizations {
   /// No description provided for @ratingPoints.
   ///
   /// In ar, this message translates to:
-  /// **'+{points} نقطة عند التقييم'**
+  /// **'{points, plural, =1{+نقطة واحدة} =2{+نقطتين} few{+{points} نقاط} other{+{points} نقطة}} عند التقييم'**
   String ratingPoints(int points);
 
   /// No description provided for @ratingThanks.
   ///
   /// In ar, this message translates to:
-  /// **'شكراً لتقييمك'**
+  /// **'شكرًا لتقييمك'**
   String get ratingThanks;
 
   /// No description provided for @ratingFailed.
@@ -5515,6 +5515,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عرض المزيد'**
   String get reviewsMore;
+
+  /// No description provided for @complaintRefundedCard.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُعيد {amount} إلى بطاقتك، وقد يتأخر ظهوره في كشف حسابك حسب البنك.'**
+  String complaintRefundedCard(String amount);
+
+  /// No description provided for @complaintDecisionRejected.
+  ///
+  /// In ar, this message translates to:
+  /// **'قرار الشكوى'**
+  String get complaintDecisionRejected;
+
+  /// No description provided for @complaintDescriptionMin.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب 10 أحرف على الأقل'**
+  String get complaintDescriptionMin;
+
+  /// No description provided for @featureUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخدمة غير متاحة حاليًا'**
+  String get featureUnavailable;
+
+  /// No description provided for @complaintDescriptionRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب وصفًا من 10 إلى 1000 حرف'**
+  String get complaintDescriptionRange;
+
+  /// No description provided for @featureUnavailableBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتظهر لك هنا أول ما تتوفر من جديد.'**
+  String get featureUnavailableBody;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

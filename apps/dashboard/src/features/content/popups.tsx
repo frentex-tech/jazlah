@@ -17,7 +17,7 @@ import { MarketingTabs } from '@/features/campaigns/marketing-tabs';
 import { fieldErrors } from '@/features/catalog/client';
 import { ApiError, failedState, panelFetch } from '@/lib/panel-fetch';
 import { cn } from '@/lib/utils';
-import { ImageField, instantOrNull, LinkField, LinkText, localOrEmpty, StatusBadge, WindowFields, WindowText } from './parts';
+import { ImageField, instantOrNull, LinkField, LinkText, useLinkNames, localOrEmpty, StatusBadge, WindowFields, WindowText } from './parts';
 import { AUDIENCES, BODY_MAX, FREQUENCIES, linkDraftOf, linkError, linkOf, TITLE_MAX, windowOk, type LinkDraft, type Popup, type PopupList } from './types';
 
 /**
@@ -30,6 +30,7 @@ export function Popups() {
   const ts = useTranslations('state');
   const locale = useLocale();
   const [data, setData] = useState<Popup[] | 'loading' | 'error' | 'denied' | 'soon'>('loading');
+  const names = useLinkNames(Array.isArray(data) ? data.map((x) => x.link) : []);
   const [editing, setEditing] = useState<Popup | 'new' | null>(null);
   const [deleting, setDeleting] = useState<Popup | null>(null);
   const [busy, setBusy] = useState(false);
@@ -91,7 +92,7 @@ export function Popups() {
                   <span className="flex flex-wrap items-center gap-s8"><StatusBadge x={p} /><span className="text-label-l text-ink">{title}</span></span>
                   <span className="text-body-m text-ink-2">{locale === 'en' ? p.bodyEn : p.bodyAr}</span>
                   <span className="text-caption text-ink-2">
-                    {t(`frequency.${p.frequency}`)} · {t(`audience.${p.audience}`)} · <LinkText link={p.link} /> · <WindowText x={p} />
+                    {t(`frequency.${p.frequency}`)} · {t(`audience.${p.audience}`)} · <LinkText link={p.link} names={names} /> · <WindowText x={p} />
                   </span>
                 </div>
                 <Switch label={t('active')} hideLabel="mobile" checked={p.isActive} onChange={() => void toggle(p)} />

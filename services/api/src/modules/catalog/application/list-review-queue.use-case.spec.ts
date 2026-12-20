@@ -113,4 +113,34 @@ describe('ListReviewQueueUseCase', () => {
 
     expect(result).toMatchObject({ count: 0, page: { items: [] } });
   });
+
+  it('lists decided items by status, newest decision first, with their decision time', async () => {
+    const { kit, draftId, liveId, submittedAt } = await queueOfTwo();
+    await kit.approveProduct.execute({
+      reviewerId: 'admin',
+      productId: draftId,
+      reviewedSubmittedAt: submittedAt,
+    });
+
+    const approved = await kit.listReviewQueue.execute(
+      { status: 'approved', kind: 'product' },
+      page,
+    );
+    const rejected = await kit.listReviewQueue.execute(
+      { status: 'rejected' },
+      page,
+    );
+
+    expect(approved.count).toBe(2);
+    expect(approved.page.items.map((item) => item.productId)).toEqual(
+      expect.arrayContaining([draftId, liveId]),
+    );
+    expect(approved.page.items[0]).toMatchObject({
+      status: 'approved',
+      reviewedAt: expect.any(Date) as unknown,
+    });
+    const times = approved.page.items.map((item) => item.reviewedAt!.getTime());
+    expect(times).toEqual([...times].sort((a, b) => b - a));
+    expect(rejected.count).toBe(0);
+  });
 });

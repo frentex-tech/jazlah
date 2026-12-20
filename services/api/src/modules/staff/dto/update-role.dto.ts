@@ -1,7 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
-  ArrayMinSize,
   ArrayUnique,
   IsArray,
   IsIn,
@@ -27,11 +26,11 @@ export class UpdateRoleDto {
     enumName: 'AdminArea',
     isArray: true,
     example: ['orders', 'customers'],
-    description: 'The areas it allows; at least one, no repeats.',
+    description:
+      'The areas it allows, no repeats; empty allows nothing (the dashboard fills it in afterwards).',
   })
   @IsOptional()
   @IsArray()
-  @ArrayMinSize(1)
   @ArrayUnique()
   @IsIn(ADMIN_PERMISSIONS, { each: true })
   permissions?: (typeof ADMIN_PERMISSIONS)[number][];

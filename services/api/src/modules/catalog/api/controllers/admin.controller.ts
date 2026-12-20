@@ -464,7 +464,7 @@ export class AdminCatalogController {
     summary:
       'The one review queue: new products and edits, newest first, with a count',
     description:
-      'Admin dashboard, the product review queue and its side-nav badge. New products waiting for review (`kind: product`, `pending_review`) and pending edits of published products (`kind: change_request`) in one list, newest submission first, each with its vendor’s name and `submittedAt`; `count` is how many wait in all for the filter. Filter with `kind` and `vendorId`. Open an item with GET /v1/admin/products/{id} (and the request’s content in GET /v1/admin/product-change-requests); decide it with the approve and reject endpoints of its kind. Keyset paging: send `nextCursor` back as `cursor` until it is null.',
+      'Admin dashboard, the product review queue and its side-nav badge. New products waiting for review (`kind: product`, `pending_review`) and pending edits of published products (`kind: change_request`) in one list, newest submission first, each with its vendor’s name and `submittedAt`; `count` is how many wait in all for the filter. Filter with `kind` and `vendorId`; `status=approved` or `rejected` lists the decided items instead, newest decision first (`reviewedAt`), with `count` their total. Open an item with GET /v1/admin/products/{id} (and the request’s content in GET /v1/admin/product-change-requests); decide it with the approve and reject endpoints of its kind. Keyset paging: send `nextCursor` back as `cursor` until it is null.',
   })
   @ApiOkResponse({
     type: ReviewQueuePageResponseDto,
@@ -479,7 +479,7 @@ export class AdminCatalogController {
     @Query() query: ListReviewQueueQueryDto,
   ): Promise<ReviewQueuePageResponseDto> {
     const { page, count, vendorNames } = await this.listReviewQueue.execute(
-      { kind: query.kind, vendorId: query.vendorId },
+      { status: query.status, kind: query.kind, vendorId: query.vendorId },
       toPageRequest(query),
     );
     return {

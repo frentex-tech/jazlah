@@ -1,6 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { Money } from '@common/money/money';
 import { walletHeldOf, type Order } from '@modules/orders';
 import { PAYMENT_REPOSITORY, type PaymentRepository } from '@modules/payments';
+import { ReadCollectedCashUseCase } from '@modules/delivery';
 import { refundableOf } from '../domain/refundable-of';
 import type { Refundable } from '../domain/refundable.type';
 import {
@@ -8,7 +10,10 @@ import {
   type RefundRepository,
 } from '../domain/ports/refund.repository.port';
 
-/** What can still be refunded of an order (`Refundable`); under the caller's order lock when it decides a refund. */
+/**
+ * What can still be refunded of an order (`Refundable`); under the caller's order lock
+ * when it decides a refund. A COD order counts the cash it paid (to the wallet only).
+ */
 @Injectable()
 export class ReadRefundableUseCase {
   constructor(
@@ -16,6 +21,8 @@ export class ReadRefundableUseCase {
     private readonly payments: Pick<PaymentRepository, 'latest'>,
     @Inject(REFUND_REPOSITORY)
     private readonly refunds: Pick<RefundRepository, 'listOf'>,
+    @Inject(ReadCollectedCashUseCase)
+    private readonly collected: Pick<ReadCollectedCashUseCase, 'execute'>,
   ) {}
 
   async execute(order: Order): Promise<Refundable> {
@@ -23,6 +30,7 @@ export class ReadRefundableUseCase {
     const refunds = await this.refunds.listOf(order.id);
     return refundableOf({
       walletHeld: walletHeldOf(order),
+      cashCollected: await this.cashOf(order),
       payment:
         payment === null
           ? null
@@ -33,5 +41,14 @@ export class ReadRefundableUseCase {
             },
       refunds,
     });
+  }
+
+  /** Cash a COD order paid: a courier's collections, or at the pickup counter its total less the wallet part once collected. */
+  private async cashOf(order: Order): Promise<Money> {
+    if (order.paymentMethod !== 'cod') return Money.zero();
+    if (order.fulfilment === 'pickup' && order.status === 'collected') {
+      return order.total.subtract(walletHeldOf(order));
+    }
+    return this.collected.execute(order.id);
   }
 }

@@ -97,4 +97,19 @@ describe('refundableOf', () => {
       }),
     ).toEqual({ total: Money.zero(), card: Money.zero(), cardPaymentId: null });
   });
+
+  it('counts the cash a courier collected, to the wallet only, less refunds', () => {
+    expect(
+      refundableOf({
+        walletHeld: Money.of(1_500),
+        cashCollected: Money.of(6_134),
+        payment: null,
+        refunds: [refund({ amount: Money.of(634) })],
+      }),
+    ).toEqual({
+      total: Money.of(7_000),
+      card: Money.zero(),
+      cardPaymentId: null,
+    });
+  });
 });

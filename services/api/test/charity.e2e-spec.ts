@@ -67,6 +67,8 @@ describe('Sahm Al-Khair (e2e)', () => {
   let admin: TestUser;
   let customer: TestUser;
   let other: TestUser;
+  /** More buyers for the race: each customer keeps one unpaid hold (QA M-4). */
+  const racers: TestUser[] = [];
   let savedRules: unknown;
   let savedFeatures: unknown = {};
   let existingSacrificeIds: string[] = [];
@@ -114,9 +116,11 @@ describe('Sahm Al-Khair (e2e)', () => {
 
   afterAll(async () => {
     if (app === undefined) return;
-    const userIds = [customer?.userId, other?.userId].filter(
-      (id): id is string => id !== undefined,
-    );
+    const userIds = [
+      customer?.userId,
+      other?.userId,
+      ...racers.map((racer) => racer.userId),
+    ].filter((id): id is string => id !== undefined);
     const contributions = await prisma.charityContribution.findMany({
       where: { userId: { in: userIds } },
       select: { id: true },
@@ -293,6 +297,28 @@ describe('Sahm Al-Khair (e2e)', () => {
     );
   });
 
+  it('keeps one unpaid hold per customer, so nobody can block a batch (QA M-4)', async () => {
+    const sacrifice = await openSacrifice();
+    const held = [];
+    for (const shares of [2, 2, 3]) {
+      held.push(
+        ((await buy(sacrifice.id, shares).expect(201)).body as PurchaseBody)
+          .contribution,
+      );
+    }
+    // Only the last 3 shares are still held, so another customer can buy the other 4.
+    const bought = (await buy(sacrifice.id, 4, { user: other }).expect(201))
+      .body as PurchaseBody;
+    expect(bought.contribution.sacrifice).toMatchObject({ remainingShares: 0 });
+    const statuses = await prisma.charityContribution.findMany({
+      where: { id: { in: held.map((one) => one.id) } },
+      select: { id: true, status: true },
+    });
+    expect(
+      held.map((one) => statuses.find((row) => row.id === one.id)?.status),
+    ).toEqual(['failed', 'failed', 'pending_payment']);
+  });
+
   it('holds the shares while the customer pays, answers a retry the same, and marks them paid on the webhook', async () => {
     const sacrifice = await openSacrifice();
     const key = randomUUID();
@@ -308,6 +334,10 @@ describe('Sahm Al-Khair (e2e)', () => {
     expect(first.payment?.nextAction?.returnUrl).toContain(
       `/return/charity/${first.contribution.id}`,
     );
+    // The fake's return page answers on staging, where the fake is the provider (QA M-5).
+    await http()
+      .get(new URL(first.payment?.nextAction?.returnUrl ?? '').pathname)
+      .expect(200);
     const again = (await buy(sacrifice.id, 2, { key }).expect(201))
       .body as PurchaseBody;
     // The same key with another body is not a retry (QA 7).
@@ -355,10 +385,11 @@ describe('Sahm Al-Khair (e2e)', () => {
 
   it('never sells the last shares twice to concurrent buyers, and fills the batch', async () => {
     const sacrifice = await openSacrifice(3);
+    for (let i = racers.length; i < 3; i += 1)
+      racers.push(await journey.customer(`charity-racer-${i}`));
+    const buyers = [customer, other, ...racers];
     const results = await Promise.all(
-      Array.from({ length: 5 }, (_, i) =>
-        buy(sacrifice.id, 1, { user: i % 2 === 0 ? customer : other }),
-      ),
+      buyers.map((user) => buy(sacrifice.id, 1, { user })),
     );
     const sold = results.filter((res) => res.status === 201);
     const refused = results.filter((res) => res.status === 409);
@@ -384,7 +415,7 @@ describe('Sahm Al-Khair (e2e)', () => {
   it('gives the shares of an unpaid hold back once it ends', async () => {
     const sacrifice = await openSacrifice(2);
     await buy(sacrifice.id, 2).expect(201);
-    await buy(sacrifice.id, 1).expect(409);
+    await buy(sacrifice.id, 1, { user: other }).expect(409);
     clock.advanceSeconds(16 * 60);
     expect(await publicSacrifice(sacrifice.id)).toMatchObject({
       remainingShares: 2,

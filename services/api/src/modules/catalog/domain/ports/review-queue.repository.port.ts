@@ -8,15 +8,16 @@ export const REVIEW_QUEUE_REPOSITORY = Symbol('REVIEW_QUEUE_REPOSITORY');
 
 /**
  * The admins' one review queue: products `pending_review` and `pending` change requests
- * together. A page's cursor holds the submission time (its `createdAt`) and the item id.
+ * together, or those an admin approved or rejected. A page's cursor holds the item's sort
+ * time (its `createdAt`: the submission while pending, else the decision) and its id.
  */
 export interface ReviewQueueRepository {
-  /** Newest submission first, then id. */
+  /** Pending: newest submission first; decided: newest decision first; then id. */
   list(
     filter: ReviewQueueFilter,
     page: PageRequest,
   ): Promise<Page<ReviewQueueItem>>;
 
-  /** How many items wait, for the filter. */
+  /** How many items match the filter. */
   count(filter: ReviewQueueFilter): Promise<number>;
 }

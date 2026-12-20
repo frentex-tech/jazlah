@@ -455,7 +455,12 @@ describe('Operations settings (e2e)', () => {
     expect(client.body).toMatchObject({
       features: { wallet: true, complaints: false },
     });
-    expect(audit?.metadata).toEqual({ wallet: true });
+    // The changed flags only, as text, with where it came from.
+    expect(audit).toMatchObject({
+      before: { wallet: 'false' },
+      after: { wallet: 'true' },
+    });
+    expect(audit?.ip).not.toBeNull();
   });
 
   it('refuses a flag that is not a boolean, an unknown flag, and non-admins', async () => {

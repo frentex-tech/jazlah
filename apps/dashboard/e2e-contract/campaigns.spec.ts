@@ -10,7 +10,7 @@ const ID = 'ca000000-0000-4000-8000-000000000001';
 const campaign = (over: Partial<Schemas['CampaignResponseDto']> = {}): Schemas['CampaignResponseDto'] => ({
   id: ID, titleAr: 'عروض نهاية الأسبوع', titleEn: 'Weekend offers', bodyAr: 'خصم 10% هذا الأسبوع.', bodyEn: '10% off this week.',
   segment: { kind: 'all', days: null, tier: null, city: null }, link: null, status: 'draft', scheduledAt: null, sentAt: null,
-  stats: { targeted: 0, sent: 0, failed: 0, readCount: 0, skipped: { dailyCap: 0, noConsent: 0 } }, createdAt: '2026-12-19T07:00:00.000Z', ...over,
+  stats: { targeted: 0, sent: 0, failed: 0, readCount: 0, skipped: { dailyCap: 0, noConsent: 0, unreachable: 0 } }, createdAt: '2026-12-19T07:00:00.000Z', ...over,
 });
 
 test.beforeEach(async ({ context, api }) => {
@@ -23,7 +23,7 @@ test.beforeEach(async ({ context, api }) => {
 });
 
 test('the list reads the page and shows the counts of a sent campaign', async ({ page, api }) => {
-  api.on('get', '/v1/admin/campaigns', 200, { items: [campaign({ status: 'sent', sentAt: '2026-12-18T07:00:00.000Z', stats: { targeted: 1284, sent: 1270, failed: 14, readCount: 642, skipped: { dailyCap: 0, noConsent: 0 } } })], nextCursor: null });
+  api.on('get', '/v1/admin/campaigns', 200, { items: [campaign({ status: 'sent', sentAt: '2026-12-18T07:00:00.000Z', stats: { targeted: 1284, sent: 1270, failed: 14, readCount: 642, skipped: { dailyCap: 0, noConsent: 0, unreachable: 0 } } })], nextCursor: null });
   await page.goto('/admin/marketing/campaigns');
   await expect(page.getByRole('row').filter({ hasText: 'عروض نهاية الأسبوع' })).toContainText('وصلت 1270 من 1284 · قرأها 642');
   expect(api.callsTo('get', '/v1/admin/campaigns')[0]?.query.toString()).toBe('');
@@ -31,8 +31,8 @@ test('the list reads the page and shows the counts of a sent campaign', async ({
 
 test('a new campaign: CreateCampaignDto with only its segment field, the live count, then send now', async ({ page, api }) => {
   api.on('post', '/v1/admin/campaigns', 201, ({ body }) => campaign({ ...body, link: body.link ?? null, segment: { kind: body.segment.kind, days: body.segment.days ?? null, tier: null, city: null } }));
-  api.on('post', '/v1/admin/campaigns/{id}/send', 200, ({ body }) => campaign({ status: 'scheduled', scheduledAt: body.scheduledAt ?? null, stats: { targeted: 512, sent: 0, failed: 0, readCount: 0, skipped: { dailyCap: 0, noConsent: 0 } } }));
-  api.on('get', '/v1/admin/campaigns/{id}', 200, campaign({ status: 'scheduled', scheduledAt: '2027-01-05T07:00:00.000Z', stats: { targeted: 512, sent: 0, failed: 0, readCount: 0, skipped: { dailyCap: 0, noConsent: 0 } } }));
+  api.on('post', '/v1/admin/campaigns/{id}/send', 200, ({ body }) => campaign({ status: 'scheduled', scheduledAt: body.scheduledAt ?? null, stats: { targeted: 512, sent: 0, failed: 0, readCount: 0, skipped: { dailyCap: 0, noConsent: 0, unreachable: 0 } } }));
+  api.on('get', '/v1/admin/campaigns/{id}', 200, campaign({ status: 'scheduled', scheduledAt: '2027-01-05T07:00:00.000Z', stats: { targeted: 512, sent: 0, failed: 0, readCount: 0, skipped: { dailyCap: 0, noConsent: 0, unreachable: 0 } } }));
   await page.goto('/admin/marketing/campaigns/new');
   await page.getByLabel('عنوان الإشعار (عربي)').fill('عروض نهاية الأسبوع');
   await page.getByLabel('عنوان الإشعار (إنجليزي)').fill('Weekend offers');
@@ -40,7 +40,7 @@ test('a new campaign: CreateCampaignDto with only its segment field, the live co
   await page.getByLabel('نص الرسالة (إنجليزي)').fill('10% off this week.');
   await pick(page.getByLabel('الجمهور المستهدف'), 'ordered_within_days');
   await page.getByLabel('عدد الأيام').fill('90');
-  await expect(page.getByText('512 عميل', { exact: true })).toBeVisible();
+  await expect(page.getByText('512 عميلًا', { exact: true })).toBeVisible();
   expect(api.callsTo('post', '/v1/admin/campaigns/audience-preview').at(-1)?.body).toEqual({ segment: { kind: 'ordered_within_days', days: 90 } });
 
   await page.getByRole('button', { name: 'إرسال الحملة' }).click();
@@ -69,8 +69,25 @@ test('a draft: PATCH with link null, VALIDATION_FAILED on its field, DELETE', as
   expect(api.callsTo('delete', `/v1/admin/campaigns/${ID}`)).toHaveLength(1);
 });
 
+test('CAMPAIGN_CANCELLED and CAMPAIGN_ALREADY_SENT say where the campaign is, then reload it; unreachable is shown (#650)', async ({ page, api }) => {
+  const scheduled = campaign({ status: 'scheduled', scheduledAt: '2027-01-05T07:00:00.000Z', stats: { targeted: 512, sent: 0, failed: 0, readCount: 0, skipped: { dailyCap: 0, noConsent: 0, unreachable: 0 } } });
+  api.on('get', '/v1/admin/campaigns/{id}', 200, scheduled);
+  api.on('post', '/v1/admin/campaigns/{id}/cancel', 409, error('CAMPAIGN_CANCELLED'));
+  await page.goto(`/admin/marketing/campaigns/${ID}`);
+  await page.getByRole('button', { name: 'إلغاء الجدولة' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'إلغاء الجدولة' }).click();
+  await expect(page.getByRole('status').getByText('الحملة ملغاة، حدّثنا الصفحة').last()).toBeVisible();
+
+  api.on('post', '/v1/admin/campaigns/{id}/cancel', 409, error('CAMPAIGN_ALREADY_SENT'));
+  api.on('get', '/v1/admin/campaigns/{id}', 200, campaign({ status: 'sent', sentAt: '2026-12-20T07:00:00.000Z', stats: { targeted: 512, sent: 509, failed: 0, readCount: 0, skipped: { dailyCap: 0, noConsent: 0, unreachable: 3 } } }));
+  await page.getByRole('button', { name: 'إلغاء الجدولة' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'إلغاء الجدولة' }).click();
+  await expect(page.getByRole('status').getByText('أُرسلت الحملة بالفعل، حدّثنا الصفحة').last()).toBeVisible();
+  await expect(page.getByText(/^غير متاح للإرسال: 3 عملاء/)).toBeVisible();
+});
+
 test('a scheduled campaign is cancelled; CAMPAIGN_NOT_CANCELLABLE reloads it', async ({ page, api }) => {
-  api.on('get', '/v1/admin/campaigns/{id}', 200, campaign({ status: 'scheduled', scheduledAt: '2027-01-05T07:00:00.000Z', stats: { targeted: 512, sent: 0, failed: 0, readCount: 0, skipped: { dailyCap: 0, noConsent: 0 } } }));
+  api.on('get', '/v1/admin/campaigns/{id}', 200, campaign({ status: 'scheduled', scheduledAt: '2027-01-05T07:00:00.000Z', stats: { targeted: 512, sent: 0, failed: 0, readCount: 0, skipped: { dailyCap: 0, noConsent: 0, unreachable: 0 } } }));
   api.on('post', '/v1/admin/campaigns/{id}/cancel', 409, error('CAMPAIGN_NOT_CANCELLABLE'));
   await page.goto(`/admin/marketing/campaigns/${ID}`);
   await page.getByRole('button', { name: 'إلغاء الجدولة' }).click();

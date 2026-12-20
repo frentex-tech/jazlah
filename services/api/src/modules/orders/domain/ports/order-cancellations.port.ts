@@ -1,5 +1,6 @@
 import type { Order } from '../order.type';
 import type { OrderRefund } from '../order-refund.type';
+import type { OrderRefundable } from '../order-refundable.type';
 
 export const ORDER_CANCELLATIONS = Symbol('ORDER_CANCELLATIONS');
 
@@ -12,4 +13,6 @@ export interface OrderCancellations {
   canCancel(order: Order): Promise<boolean>;
   /** Its refunds, oldest first. */
   refundsOf(orderId: string): Promise<OrderRefund[]>;
+  /** What can still be refunded of it now. */
+  refundableOf(order: Order): Promise<OrderRefundable>;
 }

@@ -4,6 +4,7 @@ import type { PageRequest } from '@common/pagination/page-request.type';
 import type { ReviewQueueRepository } from '../ports/review-queue.repository.port';
 import type { ReviewQueueFilter } from '../review-queue-filter.type';
 import type { ReviewQueueItem } from '../review-queue-item.type';
+import type { ReviewQueueStatus } from '../review-queue-statuses.constants';
 import type { InMemoryProductChangeRequests } from './in-memory-product-change-requests.fake';
 import type { InMemoryProductRepository } from './in-memory-product.repository.fake';
 
@@ -22,7 +23,7 @@ export class InMemoryReviewQueue implements ReviewQueueRepository {
     const sorted = keysetPage(
       [...items.values()].map((item) => ({
         id: item.id,
-        createdAt: item.submittedAt,
+        createdAt: item.reviewedAt ?? item.submittedAt,
       })),
       page,
     );
@@ -41,8 +42,12 @@ export class InMemoryReviewQueue implements ReviewQueueRepository {
 
   private items(filter: ReviewQueueFilter): ReviewQueueItem[] {
     const live = new Map(this.products.rows.map((row) => [row.id, row]));
-    const products: ReviewQueueItem[] = this.products.rows.flatMap((row) =>
-      row.status === 'pending_review' && row.submittedAt !== null
+    const products: ReviewQueueItem[] = this.products.rows.flatMap((row) => {
+      const status = PRODUCT_QUEUE_STATUS[row.status];
+      const pending = status === 'pending';
+      return row.submittedAt !== null &&
+        status !== undefined &&
+        (pending || row.reviewedAt !== null)
         ? [
             {
               kind: 'product' as const,
@@ -52,14 +57,19 @@ export class InMemoryReviewQueue implements ReviewQueueRepository {
               vendorId: row.vendorId,
               name: row.content.name,
               submittedAt: row.submittedAt,
+              status,
+              reviewedAt: pending ? null : row.reviewedAt,
             },
           ]
-        : [],
-    );
+        : [];
+    });
     const requests: ReviewQueueItem[] = this.changeRequests.rows.flatMap(
       (request) => {
         const product = live.get(request.productId);
-        return request.status === 'pending' && product !== undefined
+        const { status } = request;
+        return status !== 'superseded' &&
+          product !== undefined &&
+          (status === 'pending' || request.reviewedAt !== null)
           ? [
               {
                 kind: 'change_request' as const,
@@ -69,6 +79,8 @@ export class InMemoryReviewQueue implements ReviewQueueRepository {
                 vendorId: product.vendorId,
                 name: product.content.name,
                 submittedAt: request.createdAt,
+                status,
+                reviewedAt: status === 'pending' ? null : request.reviewedAt,
               },
             ]
           : [];
@@ -76,8 +88,15 @@ export class InMemoryReviewQueue implements ReviewQueueRepository {
     );
     return [...products, ...requests].filter(
       (item) =>
+        item.status === (filter.status ?? 'pending') &&
         (filter.kind === undefined || item.kind === filter.kind) &&
         (filter.vendorId === undefined || item.vendorId === filter.vendorId),
     );
   }
 }
+
+const PRODUCT_QUEUE_STATUS: Partial<Record<string, ReviewQueueStatus>> = {
+  pending_review: 'pending',
+  published: 'approved',
+  rejected: 'rejected',
+};

@@ -528,7 +528,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String menuPointsValue(int points) {
-    return '$points نقطة';
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: '$points نقطة',
+      few: '$points نقاط',
+      two: 'نقطتين',
+      one: 'نقطة واحدة',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2073,7 +2081,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String storyPointsOnPublish(int count) {
-    return '+$count نقطة عند النشر';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count نقطة',
+      few: '+$count نقاط',
+      two: '+نقطتين',
+      one: '+نقطة واحدة',
+    );
+    return '$_temp0 عند النشر';
   }
 
   @override
@@ -2493,7 +2509,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get complaintReview => 'مراجعة فريق الدعم';
 
   @override
-  String get complaintReviewEta => 'نرد خلال 24 ساعة';
+  String get complaintReviewEta => 'نراجع شكواك ونرد عليك في أقرب وقت';
 
   @override
   String get complaintReviewDone => 'انتهت المراجعة';
@@ -2583,7 +2599,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String charitySharesOf(int taken, int total) {
-    return '$taken من $total أسهم';
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total سهم',
+      few: '$total أسهم',
+      two: 'سهمين',
+      one: 'سهم واحد',
+    );
+    return '$taken من $_temp0';
   }
 
   @override
@@ -2685,7 +2709,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get charityIntentionTitle => 'النيّة';
 
   @override
-  String get charityForWhom => 'عن من هذه الصدقة؟';
+  String get charityForWhom => 'عمّن هذه الصدقة؟';
 
   @override
   String get charityForParents => 'عن والديّ';
@@ -2841,17 +2865,33 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String pointsWorth(String value) {
-    return 'تساوي $value خصم';
+    return 'قيمتها $value';
   }
 
   @override
   String pointsExpiring(int count, String date) {
-    return 'تنتهي $count نقطة في $date';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نقطة',
+      few: '$count نقاط',
+      two: 'نقطتين',
+      one: 'نقطة واحدة',
+    );
+    return 'تنتهي $_temp0 في $date';
   }
 
   @override
   String pointsTierNext(int count, String tier) {
-    return 'باقي $count نقطة لـ$tier';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نقطة',
+      few: '$count نقاط',
+      two: 'نقطتين',
+      one: 'نقطة واحدة',
+    );
+    return 'باقي $_temp0 $tier';
   }
 
   @override
@@ -2898,7 +2938,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String pointsPlusUnit(int count) {
-    return '+$count نقطة';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count نقطة',
+      few: '+$count نقاط',
+      two: '+نقطتين',
+      one: '+نقطة واحدة',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2968,14 +3016,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String charityEarned(int count) {
-    return 'كسبت $count نقطة';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نقطة',
+      few: '$count نقاط',
+      two: 'نقطتين',
+      one: 'نقطة واحدة',
+    );
+    return 'كسبت $_temp0';
   }
 
   @override
   String get pointsCharity => 'ساهم في سهم الخير';
 
   @override
-  String get pointsCharityBody => 'لكل سهم';
+  String get pointsCharityBody => 'لكل مساهمة';
 
   @override
   String get cartPointsDiscount => 'خصم النقاط';
@@ -3055,11 +3111,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String ratingPoints(int points) {
-    return '+$points نقطة عند التقييم';
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: '+$points نقطة',
+      few: '+$points نقاط',
+      two: '+نقطتين',
+      one: '+نقطة واحدة',
+    );
+    return '$_temp0 عند التقييم';
   }
 
   @override
-  String get ratingThanks => 'شكراً لتقييمك';
+  String get ratingThanks => 'شكرًا لتقييمك';
 
   @override
   String get ratingFailed => 'تعذّر إرسال التقييم. حاول مرة أخرى.';
@@ -3077,4 +3141,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reviewsMore => 'عرض المزيد';
+
+  @override
+  String complaintRefundedCard(String amount) {
+    return 'أُعيد $amount إلى بطاقتك، وقد يتأخر ظهوره في كشف حسابك حسب البنك.';
+  }
+
+  @override
+  String get complaintDecisionRejected => 'قرار الشكوى';
+
+  @override
+  String get complaintDescriptionMin => 'اكتب 10 أحرف على الأقل';
+
+  @override
+  String get featureUnavailable => 'الخدمة غير متاحة حاليًا';
+
+  @override
+  String get complaintDescriptionRange => 'اكتب وصفًا من 10 إلى 1000 حرف';
+
+  @override
+  String get featureUnavailableBody => 'بتظهر لك هنا أول ما تتوفر من جديد.';
 }

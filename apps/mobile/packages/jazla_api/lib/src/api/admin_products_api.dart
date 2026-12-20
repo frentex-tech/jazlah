@@ -17,6 +17,7 @@ import 'package:jazla_api/src/model/product_content_dto.dart';
 import 'package:jazla_api/src/model/product_response_dto.dart';
 import 'package:jazla_api/src/model/reject_product_dto.dart';
 import 'package:jazla_api/src/model/review_queue_page_response_dto.dart';
+import 'package:jazla_api/src/model/review_queue_status.dart';
 import 'package:jazla_api/src/model/reviewed_submission_dto.dart';
 import 'package:jazla_api/src/model/set_product_availability_dto.dart';
 import 'package:jazla_api/src/model/set_product_fulfilment_dto.dart';
@@ -491,11 +492,12 @@ _responseData = rawData == null ? null : deserialize<ProductCardPageResponseDto,
   }
 
   /// The one review queue: new products and edits, newest first, with a count
-  /// Admin dashboard, the product review queue and its side-nav badge. New products waiting for review (&#x60;kind: product&#x60;, &#x60;pending_review&#x60;) and pending edits of published products (&#x60;kind: change_request&#x60;) in one list, newest submission first, each with its vendor’s name and &#x60;submittedAt&#x60;; &#x60;count&#x60; is how many wait in all for the filter. Filter with &#x60;kind&#x60; and &#x60;vendorId&#x60;. Open an item with GET /v1/admin/products/{id} (and the request’s content in GET /v1/admin/product-change-requests); decide it with the approve and reject endpoints of its kind. Keyset paging: send &#x60;nextCursor&#x60; back as &#x60;cursor&#x60; until it is null.
+  /// Admin dashboard, the product review queue and its side-nav badge. New products waiting for review (&#x60;kind: product&#x60;, &#x60;pending_review&#x60;) and pending edits of published products (&#x60;kind: change_request&#x60;) in one list, newest submission first, each with its vendor’s name and &#x60;submittedAt&#x60;; &#x60;count&#x60; is how many wait in all for the filter. Filter with &#x60;kind&#x60; and &#x60;vendorId&#x60;; &#x60;status&#x3D;approved&#x60; or &#x60;rejected&#x60; lists the decided items instead, newest decision first (&#x60;reviewedAt&#x60;), with &#x60;count&#x60; their total. Open an item with GET /v1/admin/products/{id} (and the request’s content in GET /v1/admin/product-change-requests); decide it with the approve and reject endpoints of its kind. Keyset paging: send &#x60;nextCursor&#x60; back as &#x60;cursor&#x60; until it is null.
   ///
   /// Parameters:
   /// * [cursor] - The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.
   /// * [limit] - How many items to return, 1 to 50.
+  /// * [status] - Left out: `pending`. `pending`: waiting, newest submission first; `approved` or `rejected`: decided by an admin, newest decision first.
   /// * [kind] - `product`: only new products waiting for review; `change_request`: only edits of published products. Left out: both.
   /// * [vendorId] - Only the items of this vendor (its id, a UUID). Left out: every vendor.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -510,6 +512,7 @@ _responseData = rawData == null ? null : deserialize<ProductCardPageResponseDto,
   Future<Response<ReviewQueuePageResponseDto>> adminListReviewQueue({ 
     String? cursor,
     num? limit = 20,
+    ReviewQueueStatus? status,
     String? kind,
     String? vendorId,
     CancelToken? cancelToken,
@@ -541,6 +544,7 @@ _responseData = rawData == null ? null : deserialize<ProductCardPageResponseDto,
     final _queryParameters = <String, dynamic>{
       if (cursor != null) r'cursor': cursor,
       if (limit != null) r'limit': limit,
+      if (status != null) r'status': status,
       if (kind != null) r'kind': kind,
       if (vendorId != null) r'vendorId': vendorId,
     };

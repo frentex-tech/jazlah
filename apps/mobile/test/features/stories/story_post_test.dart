@@ -35,6 +35,7 @@ Map<String, Object?> _storyJson(String id, {String status = 'pending', String? o
   'vendor': null,
   'createdAt': '2026-12-19T09:00:00Z',
   'status': status,
+  'isExpired': false,
   'orderId': orderId,
   'orderNumber': '10482',
   'rejectionReason': null,

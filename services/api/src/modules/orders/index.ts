@@ -67,4 +67,5 @@ export { ORDER_REFUND_TOTALS } from './domain/ports/order-refund-totals.port';
 export type { OrderRefundTotals } from './domain/ports/order-refund-totals.port';
 export type { OrderCancellations } from './domain/ports/order-cancellations.port';
 export type { OrderRefund } from './domain/order-refund.type';
+export type { OrderRefundable } from './domain/order-refundable.type';
 export { toOrderRefundResponse } from './api/to-order-refund-response';

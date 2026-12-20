@@ -156,6 +156,7 @@ Business refusals have their own code, never VALIDATION_FAILED. Until a route's 
 | `STORY_ORDER_NOT_DELIVERED` | 409 | You can post a story once your order has arrived. | Customer app: **show**; offer «انشر قصتك» only on a delivered or collected order. `details.status` is the order's status now. |
 | `STORY_ALREADY_EXISTS` | 409 | You have already posted a story for this order. | Customer app: **show**; hide the post button for that order. |
 | `STORY_ALREADY_REVIEWED` | 409 | This story has already been reviewed. | Admin dashboard: **reload** the review queue. |
+| `STORY_MEDIA_IN_USE` | 409 | This file is already used by another story. Upload a new one. | Vendor dashboard: **show**; ask for a new upload. `details.mediaId` is the file. |
 | `FEATURE_DISABLED` | 404 | This feature is not available right now. | **Hide** the feature: its flag (`details.feature`) is off. Refetch `GET /v1/public/settings/client` and hide every entry point whose `features.<name>` is false. Do not retry. |
 | `CANCEL_NOT_ALLOWED` | 409 | This order can no longer be cancelled from the app. Please contact customer service. | **Show**, with the customer-service contact; hide the cancel button. |
 | `COMPLAINT_WINDOW_CLOSED` | 409 | The time to send a complaint about this order has passed. | Customer app: **show**; hide «عندي مشكلة» for that order. |
@@ -163,13 +164,18 @@ Business refusals have their own code, never VALIDATION_FAILED. Until a route's 
 | `REFUND_EXCEEDS_PAID` | 422 | The refund is more than what can still be refunded. | Admin dashboard: **show** at the amount; `details.refundableHalalas` is the most allowed. |
 | `PAYMENT_NOT_REFUNDABLE` | 422 | The payment provider cannot refund this card payment. | Not answered by a route: the reason a card refund became `failed` (audit `refunds.card_refund.failed`). Offer «حوّل للمحفظة». |
 | `REFUND_NOT_REDIRECTABLE` | 409 | Only a failed or overdue card refund can go to the wallet instead. | Admin dashboard: **toast** and reload the order; `details.status` is the refund's status now. |
+| `ORDER_NOT_RETURNED` | 409 | Only a returned order is refunded here; cancel with a refund or resolve a complaint instead. | Admin dashboard: **toast** and reload the order; `details.status` is the order's status now. |
 | `STAFF_ALREADY_EXISTS` | 409 | This mobile number is already a staff member. | Admin dashboard: **show** at the mobile field. |
 | `STAFF_PHONE_IS_CUSTOMER` | 409 | This mobile number belongs to a customer. Use another number for the staff member. | Admin dashboard: **show** on the add-staff form. |
+| `ACCOUNT_IS_STAFF` | 409 | This mobile number belongs to a staff member. Use another number to order. | Customer app, sign-in: **show** on the phone or code screen and ask for another number. An existing customer session of that phone ends at its next refresh. |
 | `STAFF_SELF_CHANGE` | 409 | You cannot deactivate your own account. | Admin dashboard: **show**; another owner must do it. |
 | `ROLE_LOCKED` | 409 | The owner role cannot be changed this way. | Admin dashboard: **show**. |
 | `ROLE_SELF_CHANGE` | 409 | You cannot change the role you hold. Ask an owner. | Admin dashboard: **show**; another owner must do it. |
 | `PERMISSION_NOT_HELD` | 403 | You can only give access you have yourself. | Admin dashboard: **show** on the role or staff form. |
-| `CAMPAIGN_NOT_CANCELLABLE` | 409 | This campaign can no longer be cancelled. | Admin dashboard: **reload** the campaign. |
+| `CAMPAIGN_NOT_CANCELLABLE` | 409 | This campaign is a draft: there is no sending to cancel. | Admin dashboard: **reload** the campaign. |
+| `CAMPAIGN_NOT_EDITABLE` | 409 | This campaign is scheduled and can no longer be changed. | Admin dashboard: **show**; cancel it first. |
+| `CAMPAIGN_ALREADY_SENT` | 409 | This campaign has been sent and can no longer be changed. | Admin dashboard: **reload** the campaign. |
+| `CAMPAIGN_CANCELLED` | 409 | This campaign was cancelled. | Admin dashboard: **reload** the campaign. |
 
 ## Which codes an endpoint returns
 

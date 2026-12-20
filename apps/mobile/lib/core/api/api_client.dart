@@ -13,12 +13,21 @@ JazlaApi buildApi({
   required TokenStorage tokens,
   required String Function() languageCode,
   required void Function() onSessionEnded,
+  void Function()? onFeatureDisabled,
 }) {
   final dio = Dio(
     BaseOptions(
       baseUrl: baseUrl,
       connectTimeout: const Duration(seconds: 10),
       receiveTimeout: const Duration(seconds: 20),
+    ),
+  );
+  dio.interceptors.add(
+    InterceptorsWrapper(
+      onError: (e, handler) {
+        if (e.response?.data case {'code': 'FEATURE_DISABLED'}) onFeatureDisabled?.call();
+        handler.next(e);
+      },
     ),
   );
   dio.interceptors.add(

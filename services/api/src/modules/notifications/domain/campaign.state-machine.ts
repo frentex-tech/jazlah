@@ -9,9 +9,16 @@ import type { CampaignContent } from './campaign-content.type';
  * out (`sending`) it can no longer be cancelled.
  */
 export class CampaignStateMachine {
+  /** Each state answers with its own reason: cancelled, already sent (or sending), or scheduled. */
   static assertDraft(campaign: Campaign): void {
-    if (campaign.status !== 'draft')
-      throw new AppError(ErrorCode.CAMPAIGN_NOT_EDITABLE);
+    if (campaign.status === 'draft') return;
+    throw new AppError(
+      campaign.status === 'cancelled'
+        ? ErrorCode.CAMPAIGN_CANCELLED
+        : campaign.status === 'scheduled'
+          ? ErrorCode.CAMPAIGN_NOT_EDITABLE
+          : ErrorCode.CAMPAIGN_ALREADY_SENT,
+    );
   }
 
   static edit(campaign: Campaign, changes: Partial<CampaignContent>): Campaign {
@@ -25,8 +32,14 @@ export class CampaignStateMachine {
   }
 
   static cancel(campaign: Campaign): Campaign {
+    if (campaign.status === 'cancelled')
+      throw new AppError(ErrorCode.CAMPAIGN_CANCELLED);
     if (campaign.status !== 'scheduled')
-      throw new AppError(ErrorCode.CAMPAIGN_NOT_CANCELLABLE);
+      throw new AppError(
+        campaign.status === 'draft'
+          ? ErrorCode.CAMPAIGN_NOT_CANCELLABLE
+          : ErrorCode.CAMPAIGN_ALREADY_SENT,
+      );
     return { ...campaign, status: 'cancelled' };
   }
 

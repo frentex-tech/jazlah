@@ -332,11 +332,11 @@ export const mockAdminCatalog: AdminCatalogBackend = {
     const vendor = (id: string) => ({ id, name: mockVendors.get(id)?.name ?? null });
     const items: (ReviewItem & { createdAt: string })[] = [
       ...[...mock.products.values()].filter((p) => p.status === 'pending_review').map((p) => ({
-        kind: 'product' as const, productId: p.id, changeRequestId: null, vendor: vendor(p.vendorId), name: p.name, submittedAt: p.submittedAt ?? p.createdAt,
+        kind: 'product' as const, productId: p.id, changeRequestId: null, vendor: vendor(p.vendorId), name: p.name, submittedAt: p.submittedAt ?? p.createdAt, status: 'pending' as const, reviewedAt: null,
       })),
       ...mock.changeRequests.filter((c) => c.status === 'pending').map((c) => {
         const p = mock.products.get(c.productId)!;
-        return { kind: 'change_request' as const, productId: p.id, changeRequestId: c.id, vendor: vendor(p.vendorId), name: p.name, submittedAt: c.createdAt };
+        return { kind: 'change_request' as const, productId: p.id, changeRequestId: c.id, vendor: vendor(p.vendorId), name: p.name, submittedAt: c.createdAt, status: 'pending' as const, reviewedAt: null };
       }),
     ]
       .filter((x) => (!kind || x.kind === kind) && (!vendorId || x.vendor.id === vendorId))

@@ -192,6 +192,8 @@ export enum ErrorCode {
   STORY_ALREADY_REVIEWED = 'STORY_ALREADY_REVIEWED',
   /** Only a published (approved) story can be hidden. Details: `{ status }`, the story's status now. Reload it. */
   STORY_NOT_PUBLISHED = 'STORY_NOT_PUBLISHED',
+  /** The file already backs another of the store's stories, pending or showing. Details: `{ mediaId }`. Upload another file. */
+  STORY_MEDIA_IN_USE = 'STORY_MEDIA_IN_USE',
   /** The feature is turned off by the platform (feature flags). Details: `{ feature }`. Hide its entry points. */
   FEATURE_DISABLED = 'FEATURE_DISABLED',
   /** Fewer shares remain than asked, or the sacrifice is no longer open. Details: `{ remainingShares }`. Reload the sacrifices. */
@@ -214,10 +216,14 @@ export enum ErrorCode {
   PAYMENT_NOT_REFUNDABLE = 'PAYMENT_NOT_REFUNDABLE',
   /** Only a card refund that failed, or still waits a day after it was made, can go to the wallet instead. Details: `{ status }`. */
   REFUND_NOT_REDIRECTABLE = 'REFUND_NOT_REDIRECTABLE',
+  /** Only a returned order is refunded through POST /v1/admin/orders/{id}/refund (others: cancel with a refund, or a complaint). Details: `{ status }`. */
+  ORDER_NOT_RETURNED = 'ORDER_NOT_RETURNED',
   /** This mobile number already belongs to a staff member. */
   STAFF_ALREADY_EXISTS = 'STAFF_ALREADY_EXISTS',
   /** This mobile number belongs to a customer; a customer is never made staff. Use another number. */
   STAFF_PHONE_IS_CUSTOMER = 'STAFF_PHONE_IS_CUSTOMER',
+  /** This mobile number is an admin dashboard staff member's; it cannot sign in to the customer app. Use another number. */
+  ACCOUNT_IS_STAFF = 'ACCOUNT_IS_STAFF',
   /** A staff member cannot deactivate themselves. */
   STAFF_SELF_CHANGE = 'STAFF_SELF_CHANGE',
   /** The owner role cannot be changed or deleted, and the last active owner cannot be demoted or deactivated. */
@@ -228,6 +234,10 @@ export enum ErrorCode {
   PERMISSION_NOT_HELD = 'PERMISSION_NOT_HELD',
   /** The campaign has started sending or has finished; it cannot be cancelled. */
   CAMPAIGN_NOT_CANCELLABLE = 'CAMPAIGN_NOT_CANCELLABLE',
+  /** The campaign was cancelled: it cannot be changed, sent, deleted or cancelled again. */
+  CAMPAIGN_CANCELLED = 'CAMPAIGN_CANCELLED',
+  /** The campaign has started sending or was sent: it cannot be changed, deleted or cancelled. */
+  CAMPAIGN_ALREADY_SENT = 'CAMPAIGN_ALREADY_SENT',
   /** The campaign is no longer a draft: it cannot be edited, deleted or sent again. */
   CAMPAIGN_NOT_EDITABLE = 'CAMPAIGN_NOT_EDITABLE',
   /** The points asked are below the minimum or worth more than the cap allows on this order. Details: `{ minimumPoints, maximumPoints }`. */

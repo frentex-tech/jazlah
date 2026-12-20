@@ -162,19 +162,19 @@ class _AccountBody extends ConsumerWidget {
               label: l10n.menuPrivacy,
               onTap: () => openContentPage(context, ref, PageSlug.privacy),
             ),
-            // The FAQ and about pages exist only as managed content.
-            if (ref.watch(featureOnProvider(Feature.content))) ...[
+            // The FAQ and about pages exist only as managed content (the website has none): shown once written.
+            if (cmsPageWritten(ref, PageSlug.faq))
               _MenuItem(
                 icon: JIcons.chatCircleText,
                 label: l10n.cmsFaq,
                 onTap: () => openContentPage(context, ref, PageSlug.faq),
               ),
+            if (cmsPageWritten(ref, PageSlug.about))
               _MenuItem(
                 icon: JIcons.storefront,
                 label: l10n.cmsAbout,
                 onTap: () => openContentPage(context, ref, PageSlug.about),
               ),
-            ],
             // Deletion happens in Settings; the public delete-account page is for people without the app.
             _MenuItem(icon: JIcons.trash, label: l10n.menuDeleteAccountInfo, onTap: () => context.go(Routes.settings)),
           ],

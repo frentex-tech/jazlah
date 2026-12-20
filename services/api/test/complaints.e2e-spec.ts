@@ -89,6 +89,10 @@ describe('Complaints (e2e)', () => {
     });
     await prisma.orderRefund.deleteMany({ where: { order: { vendorId } } });
     await prisma.payment.deleteMany({ where: { order: { vendorId } } });
+    await prisma.walletTransaction.deleteMany({
+      where: { wallet: { userId: customer?.userId } },
+    });
+    await prisma.wallet.deleteMany({ where: { userId: customer?.userId } });
     await prisma.auditLog.deleteMany({
       where: { action: { startsWith: 'refunds.' }, actorId: admin?.userId },
     });
@@ -252,6 +256,100 @@ describe('Complaints (e2e)', () => {
       details: [{ field: 'mediaIds', constraints: ['isComplaintPhoto'] }],
     });
     await complain(orderId, [], randomUUID(), other).expect(404);
+  });
+
+  it('refunds a delivered COD order’s collected cash to the wallet, and says so on the complaint (QA M-12, M-15)', async () => {
+    // A COD order of 7,634 of which 1,500 came from the wallet; the courier collected 6,134.
+    const orderId = await order('delivered', 2);
+    await prisma.order.update({
+      where: { id: orderId },
+      data: {
+        paymentMethod: 'cod',
+        subtotalHalalas: 7_634n,
+        totalHalalas: 7_634n,
+        walletHalalas: 1_500,
+      },
+    });
+    const shipment = await prisma.shipment.create({
+      data: {
+        orderId,
+        vendorId,
+        provider: 'manual',
+        status: 'delivered',
+        pickupPoint: {},
+        deliveryAddress: {},
+        codAmountHalalas: 6_134n,
+      },
+    });
+    await prisma.shipmentCashCollection.create({
+      data: { shipmentId: shipment.id, amountHalalas: 6_134n },
+    });
+    const created = (await complain(orderId).expect(201)).body as ComplaintBody;
+    const resolve = (body: object) =>
+      http()
+        .post(`/v1/admin/complaints/${created.id}/resolve`)
+        .set('Authorization', as(admin))
+        .send({ replyToCustomer: 'رجعنا لك المبلغ في المحفظة', ...body });
+
+    const tooMuch = await resolve({
+      refundHalalas: 7_635,
+      destination: 'card',
+    }).expect(422);
+    expect(tooMuch.body).toMatchObject({
+      code: 'REFUND_EXCEEDS_PAID',
+      details: { refundableHalalas: 7_634 },
+    });
+    const resolved = await resolve({
+      refundHalalas: 7_634,
+      destination: 'card',
+    }).expect(200);
+
+    expect(resolved.body).toMatchObject({
+      refundHalalas: 7_634,
+      refundDestination: 'wallet',
+      order: { refundableHalalas: 0 },
+    });
+    expect(
+      await prisma.orderRefund.findMany({
+        where: { orderId },
+        select: { amountHalalas: true, destination: true, status: true },
+      }),
+    ).toEqual([
+      { amountHalalas: 7_634n, destination: 'wallet', status: 'succeeded' },
+    ]);
+    // The wallet flag is off in this suite, so the balance is read from its row.
+    const wallet = await prisma.wallet.findUnique({
+      where: { userId: customer.userId },
+    });
+    expect(Number(wallet?.balanceHalalas)).toBe(7_634);
+    const mine = await http()
+      .get(`/v1/customer/complaints/${created.id}`)
+      .set('Authorization', as(customer))
+      .expect(200);
+    expect(mine.body).toMatchObject({ refundDestination: 'wallet' });
+  });
+
+  it('refunds a collected pickup COD order’s counter cash to the wallet (QA M-15)', async () => {
+    const orderId = await order('collected', 1);
+    await prisma.order.update({
+      where: { id: orderId },
+      data: { paymentMethod: 'cod' },
+    });
+    const created = (await complain(orderId).expect(201)).body as ComplaintBody;
+    const resolved = await http()
+      .post(`/v1/admin/complaints/${created.id}/resolve`)
+      .set('Authorization', as(admin))
+      .send({
+        replyToCustomer: 'رجعنا لك المبلغ في المحفظة',
+        refundHalalas: 100_000,
+        destination: 'card',
+      })
+      .expect(200);
+    expect(resolved.body).toMatchObject({
+      refundHalalas: 100_000,
+      refundDestination: 'wallet',
+      order: { refundableHalalas: 0 },
+    });
   });
 
   it('lets an admin assign and resolve it once, notifying the customer', async () => {

@@ -28,6 +28,8 @@ export interface ShipmentRepository {
   claimDispatch(id: string): Promise<boolean>;
   recordDispatch(id: string, externalId: string | null): Promise<void>;
   outstanding(): Promise<CodOutstanding>;
+  /** The cash couriers collected for the order, over all its shipments, in halalas. */
+  collectedOf(orderId: string): Promise<number>;
   /** Cash collected in [from, to) and the part settled (finance's COD report). */
   codTotals(from: Date, to: Date): Promise<CodTotals>;
   createSettlement(input: NewCodSettlement): Promise<CodSettlement>;

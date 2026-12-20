@@ -450,7 +450,7 @@ _responseData = rawData == null ? null : deserialize<StoryResponseDto, StoryResp
   /// Parameters:
   /// * [cursor] - The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.
   /// * [limit] - How many items to return, 1 to 50.
-  /// * [status] - Only stories in this state; `pending` is the review queue. Left out: every story.
+  /// * [status] - Only stories in this state; `pending` is the review queue, `approved` the ones showing now, `expired` the approved ones past their end. Left out: every story.
   /// * [authorType] - Only stories of this kind of author. Left out: every author.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request

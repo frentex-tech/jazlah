@@ -1,3 +1,4 @@
+import type { CampaignScreen } from '../campaign-screen.type';
 import type { CampaignAudience } from '../ports/campaign-audience.port';
 
 type Customer = Readonly<{
@@ -12,6 +13,7 @@ type Customer = Readonly<{
 /** Customers described by hand; `reachable` stands for consent, active and not an App Review account. */
 export class InMemoryCampaignAudience implements CampaignAudience {
   private readonly withdrawn = new Set<string>();
+  private readonly unreached = new Set<string>();
 
   constructor(private readonly customers: readonly Customer[]) {}
 
@@ -20,11 +22,22 @@ export class InMemoryCampaignAudience implements CampaignAudience {
     this.withdrawn.add(userId);
   }
 
-  consenting(userIds: readonly string[]): Promise<readonly string[]> {
-    return this.keep(
-      userIds,
-      (row) => row.reachable && !this.withdrawn.has(row.id),
-    );
+  /** The customer is blocked, deleted or made staff (after a snapshot, say). */
+  unreach(userId: string): void {
+    this.unreached.add(userId);
+  }
+
+  async screen(userIds: readonly string[]): Promise<CampaignScreen> {
+    return {
+      reachable: await this.keep(
+        userIds,
+        (row) => row.reachable && !this.unreached.has(row.id),
+      ),
+      consenting: await this.keep(
+        userIds,
+        (row) => !this.withdrawn.has(row.id),
+      ),
+    };
   }
 
   reachable(): Promise<readonly string[]> {

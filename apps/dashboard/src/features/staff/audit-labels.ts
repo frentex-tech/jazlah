@@ -1,7 +1,7 @@
 /**
  * The audit log's action keys and entity types the API writes (`*-audit-actions.constants.ts` in each module), each
  * labelled under `audit.actions` and `audit.entities` in the messages; audit-labels.test.ts fails on a new one. An
- * unknown one still shows as received.
+ * unknown action reads «إجراء آخر»; an unknown entity type shows as received.
  */
 export const AUDIT_ACTIONS = [
   'auth.account.deleted',
@@ -23,6 +23,7 @@ export const AUDIT_ACTIONS = [
   'ratings.rating.hidden', 'ratings.rating.unhidden',
   'refunds.refund.created', 'refunds.card_refund.refused', 'refunds.card_refund.failed', 'refunds.card_refund.to_wallet',
   'scheduling.vendor_capacity.updated', 'scheduling.day_capacity.updated', 'scheduling.day_capacity.cleared',
+  'seed.coverage-zone.seeded',
   'settings.operations.updated', 'settings.features.updated', 'settings.ordering.paused', 'settings.ordering.resumed',
   'staff.member.added', 'staff.member.changed', 'staff.role.added', 'staff.role.changed',
   'stories.story.approved', 'stories.story.rejected', 'stories.story.hidden', 'stories.story.posted', 'stories.settings.updated',
@@ -39,5 +40,6 @@ export const AUDIT_ENTITIES = [
 ] as const;
 
 type Translate = { has: (k: string) => boolean; (k: string): string };
-export const actionLabel = (t: Translate, action: string) => (t.has(`actions.${action}`) ? t(`actions.${action}`) : action);
+/** An action the dashboard has no label for yet reads «إجراء آخر», not the raw key (QA U-5). */
+export const actionLabel = (t: Translate, action: string) => (t.has(`actions.${action}`) ? t(`actions.${action}`) : t('otherAction'));
 export const entityLabel = (t: Translate, type: string) => (t.has(`entities.${type}`) ? t(`entities.${type}`) : type);

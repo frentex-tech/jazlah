@@ -9,8 +9,8 @@ const WITH_ID: readonly string[] = ['product', 'category', 'store'];
 /**
  * The columns of a link sent by the dashboard; null opens nothing. VALIDATION_FAILED
  * (`link.id` or `link.url`, `requiredForKind` or `notAllowedForKind`) when the id or url
- * does not fit the kind. Whether the product, category or store exists is not checked:
- * the app shows its own not-found screen for one removed later.
+ * does not fit the kind. Whether the product, category or store exists is CmsLinkTargets'
+ * check; one removed later shows the app's own not-found screen.
  */
 export function toLinkColumns(link: CmsLinkDto | null): CmsLinkColumns {
   if (link === null) {

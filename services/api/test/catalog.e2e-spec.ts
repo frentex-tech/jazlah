@@ -781,6 +781,58 @@ describe('Catalog (e2e)', () => {
       expect(tiedSecond.nextCursor).toBeNull();
     });
 
+    it('lists decided items by status, newest decision first', async () => {
+      const { owner, admin, options, vendorId } = await setUp();
+      const approved = await catalog.published(owner, admin, options);
+      const toReject = await catalog.draft(owner, options);
+      const submitted = await catalog.http
+        .post(`/v1/vendor/products/${toReject}/submit`)
+        .set(...bearer(owner))
+        .expect(200);
+      await catalog.http
+        .post(`/v1/admin/products/${toReject}/reject`)
+        .set(...bearer(admin))
+        .send({
+          submittedAt: (submitted.body as ProductBody).submittedAt,
+          reason: 'الصورة غير واضحة',
+        })
+        .expect(200);
+      const tab = async (status: string) =>
+        (
+          await catalog.http
+            .get(`/v1/admin/review-queue?vendorId=${vendorId}&status=${status}`)
+            .set(...bearer(admin))
+            .expect(200)
+        ).body as {
+          items: {
+            productId: string;
+            status: string;
+            reviewedAt: string | null;
+          }[];
+          count: number;
+        };
+
+      const yes = await tab('approved');
+      const no = await tab('rejected');
+      const waiting = await tab('pending');
+      expect(yes).toMatchObject({
+        count: 1,
+        items: [{ productId: approved, status: 'approved' }],
+      });
+      expect(yes.items[0]?.reviewedAt).not.toBeNull();
+      expect(no).toMatchObject({
+        count: 1,
+        items: [
+          { productId: toReject, status: 'rejected', vendor: { id: vendorId } },
+        ],
+      });
+      expect(waiting).toMatchObject({ count: 0, items: [] });
+      await catalog.http
+        .get('/v1/admin/review-queue?status=draft')
+        .set(...bearer(admin))
+        .expect(400);
+    });
+
     it('queues a submitted product, then approves it (public) or rejects it with a reason', async () => {
       const { owner, admin, options, vendorId } = await setUp();
       const toApprove = await catalog.draft(owner, options);

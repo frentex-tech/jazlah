@@ -3,7 +3,10 @@ import { UsersModule } from '@modules/users';
 import { CustomersModule } from '@modules/customers';
 import { LoyaltyModule } from '@modules/loyalty';
 import { SettingsModule } from '@modules/settings';
+import { CatalogModule } from '@modules/catalog';
 import { OrderStatsModule } from '@modules/orders';
+import { CAMPAIGN_LINKS } from './domain/ports/campaign-links.port';
+import { CatalogCampaignLinks } from './infrastructure/catalog-campaign-links';
 import { AuditModule } from '@infra/audit/audit.module';
 import { CLOCK } from '@common/time/clock.port';
 import { SystemClock } from '@common/time/system-clock';
@@ -47,6 +50,7 @@ import { RunDueCampaignsUseCase } from './application/run-due-campaigns.use-case
     UsersModule,
     CustomersModule,
     OrderStatsModule,
+    CatalogModule,
     LoyaltyModule,
     SettingsModule,
     AuditModule,
@@ -74,6 +78,7 @@ import { RunDueCampaignsUseCase } from './application/run-due-campaigns.use-case
     { provide: CAMPAIGNS, useClass: PrismaCampaignRepository },
     { provide: CAMPAIGN_AUDIENCE, useClass: ModulesCampaignAudience },
     { provide: CAMPAIGN_FEATURE, useClass: SettingsCampaignFeature },
+    { provide: CAMPAIGN_LINKS, useClass: CatalogCampaignLinks },
     { provide: CLOCK, useClass: SystemClock },
     CreateCampaignUseCase,
     UpdateCampaignUseCase,
