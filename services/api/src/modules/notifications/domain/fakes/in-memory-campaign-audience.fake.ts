@@ -11,11 +11,27 @@ type Customer = Readonly<{
 
 /** Customers described by hand; `reachable` stands for consent, active and not an App Review account. */
 export class InMemoryCampaignAudience implements CampaignAudience {
+  private readonly withdrawn = new Set<string>();
+
   constructor(private readonly customers: readonly Customer[]) {}
+
+  /** The customer withdraws marketing consent (after a snapshot, say). */
+  withdraw(userId: string): void {
+    this.withdrawn.add(userId);
+  }
+
+  consenting(userIds: readonly string[]): Promise<readonly string[]> {
+    return this.keep(
+      userIds,
+      (row) => row.reachable && !this.withdrawn.has(row.id),
+    );
+  }
 
   reachable(): Promise<readonly string[]> {
     return Promise.resolve(
-      this.customers.filter((row) => row.reachable).map((row) => row.id),
+      this.customers
+        .filter((row) => row.reachable && !this.withdrawn.has(row.id))
+        .map((row) => row.id),
     );
   }
 

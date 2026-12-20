@@ -20,12 +20,14 @@ export interface CampaignRepository {
   addRecipients(id: string, userIds: readonly string[]): Promise<void>;
   /**
    * Takes up to `size` pending recipients: each one gets the campaign's notification and a
-   * pending push delivery per device, unless they already had a campaign on `riyadhDay`
-   * (then skipped). Returns the new delivery ids and whether any recipient is still pending.
+   * pending push delivery per device, unless `consenting` leaves them out (skipped,
+   * no_consent) or they already had a campaign on `riyadhDay` (skipped, daily_cap).
+   * Returns the new delivery ids and whether any recipient is still pending.
    */
   deliverBatch(
     campaign: Campaign,
     riyadhDay: string,
     size: number,
+    consenting: (userIds: readonly string[]) => Promise<readonly string[]>,
   ): Promise<Readonly<{ deliveryIds: readonly string[]; more: boolean }>>;
 }

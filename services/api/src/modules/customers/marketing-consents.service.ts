@@ -1,6 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DbContext } from '@infra/database/db-context';
-import type { ConsentRecord } from '@infra/database/generated/prisma/client';
+import {
+  Prisma,
+  type ConsentRecord,
+} from '@infra/database/generated/prisma/client';
 import { mapPrismaError } from '@infra/database/map-prisma-error';
 import { TransactionRunner } from '@infra/database/transaction-runner';
 import { UsersService } from '@modules/users';
@@ -31,13 +34,20 @@ export class MarketingConsentsService {
     return this.toConsent(await this.latestOf(userId));
   }
 
-  /** Every user whose current marketing consent is granted (the latest record of each). */
-  async grantedUserIds(): Promise<string[]> {
+  /**
+   * Every user whose current marketing consent is granted (the latest record of each);
+   * with `among`, only those of these users.
+   */
+  async grantedUserIds(among?: readonly string[]): Promise<string[]> {
+    const only =
+      among === undefined
+        ? Prisma.empty
+        : Prisma.sql`AND "user_id" = ANY(${[...among]}::uuid[])`;
     try {
       const rows = await this.db.client.$queryRaw<{ userId: string }[]>`
         SELECT "userId" FROM (
           SELECT DISTINCT ON ("user_id") "user_id"::text AS "userId", "granted"
-          FROM "consent_records" WHERE "kind" = 'marketing'
+          FROM "consent_records" WHERE "kind" = 'marketing' ${only}
           ORDER BY "user_id", "sequence" DESC
         ) latest WHERE "granted"`;
       return rows.map((row) => row.userId);
