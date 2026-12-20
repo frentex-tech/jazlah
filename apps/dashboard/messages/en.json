@@ -3170,7 +3170,10 @@
       "inFuture": "Choose a time in the future",
       "invalid": "Invalid value"
     },
-    "flagNote": "Turning the campaigns feature off in the settings pauses sending; scheduled campaigns wait until it is back on."
+    "flagNote": "Turning the campaigns feature off in the settings pauses sending; scheduled campaigns wait until it is back on.",
+    "isCancelled": "The campaign is cancelled; the page is updated",
+    "alreadySent": "The campaign was already sent; the page is updated",
+    "unreachable": "Not reachable: {count, plural, one {# customer} other {# customers}} (blocked, deleted or made staff)"
   },
   "content": {
     "imageHint": "A JPG, PNG or WebP image, up to 2 MB.",

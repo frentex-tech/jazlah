@@ -69,6 +69,23 @@ test('a draft: PATCH with link null, VALIDATION_FAILED on its field, DELETE', as
   expect(api.callsTo('delete', `/v1/admin/campaigns/${ID}`)).toHaveLength(1);
 });
 
+test('CAMPAIGN_CANCELLED and CAMPAIGN_ALREADY_SENT say where the campaign is, then reload it; unreachable is shown (#650)', async ({ page, api }) => {
+  const scheduled = campaign({ status: 'scheduled', scheduledAt: '2027-01-05T07:00:00.000Z', stats: { targeted: 512, sent: 0, failed: 0, readCount: 0, skipped: { dailyCap: 0, noConsent: 0, unreachable: 0 } } });
+  api.on('get', '/v1/admin/campaigns/{id}', 200, scheduled);
+  api.on('post', '/v1/admin/campaigns/{id}/cancel', 409, error('CAMPAIGN_CANCELLED'));
+  await page.goto(`/admin/marketing/campaigns/${ID}`);
+  await page.getByRole('button', { name: 'إلغاء الجدولة' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'إلغاء الجدولة' }).click();
+  await expect(page.getByRole('status').getByText('الحملة ملغاة، حدّثنا الصفحة').last()).toBeVisible();
+
+  api.on('post', '/v1/admin/campaigns/{id}/cancel', 409, error('CAMPAIGN_ALREADY_SENT'));
+  api.on('get', '/v1/admin/campaigns/{id}', 200, campaign({ status: 'sent', sentAt: '2026-12-20T07:00:00.000Z', stats: { targeted: 512, sent: 509, failed: 0, readCount: 0, skipped: { dailyCap: 0, noConsent: 0, unreachable: 3 } } }));
+  await page.getByRole('button', { name: 'إلغاء الجدولة' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'إلغاء الجدولة' }).click();
+  await expect(page.getByRole('status').getByText('أُرسلت الحملة بالفعل، حدّثنا الصفحة').last()).toBeVisible();
+  await expect(page.getByText(/^غير متاح للإرسال: 3 عملاء/)).toBeVisible();
+});
+
 test('a scheduled campaign is cancelled; CAMPAIGN_NOT_CANCELLABLE reloads it', async ({ page, api }) => {
   api.on('get', '/v1/admin/campaigns/{id}', 200, campaign({ status: 'scheduled', scheduledAt: '2027-01-05T07:00:00.000Z', stats: { targeted: 512, sent: 0, failed: 0, readCount: 0, skipped: { dailyCap: 0, noConsent: 0, unreachable: 0 } } }));
   api.on('post', '/v1/admin/campaigns/{id}/cancel', 409, error('CAMPAIGN_NOT_CANCELLABLE'));
