@@ -30,6 +30,7 @@ import { validateSlaughterTime } from './slaughter-time';
 import { awaitsCodReview, canReschedule } from './state-machine';
 import { useOrderEvents } from './use-order-events';
 import type { DayOption, Order, OrderAction, OrderStatus } from './types';
+import { useCan } from '@/features/staff/me-context';
 
 const PinMap = dynamic(() => import('@/features/vendor-onboarding/pin-map').then((m) => m.PinMap), { ssr: false });
 
@@ -70,11 +71,14 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
   const [slaughterError, setSlaughterError] = useState<string>();
   const [platformVendorId, setPlatformVendorId] = useState<string>();
 
+  // shortcut: JAZLA's store is found in the vendors list, which needs the vendors area; without it the courier and
+  // freshness actions stay hidden on JAZLA's orders (QA U-21) until the API names the platform store (asked of JAZ-API-2).
+  const stores = useCan('vendors');
   useEffect(() => {
-    if (panel !== 'admin') return;
+    if (panel !== 'admin' || !stores) return;
     void loadAll<{ id: string; isPlatform: boolean }>('admin', '/api/admin/vendors')
       .then((vendors) => setPlatformVendorId(vendors.find((vendor) => vendor.isPlatform)?.id), () => {});
-  }, [panel]);
+  }, [panel, stores]);
 
   const fetchOrder = useCallback(
     async (quiet = false) => {

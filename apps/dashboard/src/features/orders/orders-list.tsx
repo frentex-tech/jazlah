@@ -25,6 +25,7 @@ import { pollFeed, streamFeed } from './feed';
 import { BADGE, dateOf, nameOf } from './format';
 import { ExportDialog } from './orders-export';
 import { METHODS, STATUSES, type OrderStatus, type OrderSummary, type Page, type PaymentMethod } from './types';
+import { useCan } from '@/features/staff/me-context';
 
 /** The admin's saved views: Today's deliveries, cash on delivery to review, failed deliveries. */
 const VIEWS: { key: 'today' | 'codReview' | 'failed'; filters: (today: string) => { status?: OrderStatus; method?: PaymentMethod; date?: string } }[] = [
@@ -65,10 +66,11 @@ export function OrdersList({ panel, live }: { panel: OrdersPanel; live: boolean 
     return () => clearTimeout(id);
   }, [search]);
   // shortcut: the store filter offers the first page of active stores, API gap (no store names lookup for orders) (#83).
+  const canStores = useCan('vendors');
+  const stores = panel === 'admin' && canStores; // without vendors the store filter is hidden, not refused (QA U-22)
   useEffect(() => {
-    if (panel !== 'admin') return;
-    panelFetch<Page<Vendor>>('admin', '/api/admin/vendors?status=active').then((p) => setVendors(p.items), () => {});
-  }, [panel]);
+    if (stores) panelFetch<Page<Vendor>>('admin', '/api/admin/vendors?status=active').then((p) => setVendors(p.items), () => {});
+  }, [stores]);
 
   const key = `${status}|${method}|${vendorId}|${date}|${q}`;
   const cursors = paging.key === key ? paging.cursors : [undefined];
@@ -224,7 +226,7 @@ export function OrdersList({ panel, live }: { panel: OrdersPanel; live: boolean 
                 <option key={s} value={s}>{t(`statuses.${s}`)}</option>
               ))}
             </Select>
-            {panel === 'admin' && (
+            {stores && (
               <Select aria-label={t('vendor')} value={vendorId} onChange={(e) => setVendorId(e.target.value)} className="flex-1">
                 <option value="">{t('vendor')}</option>
                 {vendors.map((v) => (

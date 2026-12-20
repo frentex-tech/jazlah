@@ -7,7 +7,8 @@ import { useEffect, useState } from 'react';
 import { Link, usePathname } from '@/i18n/navigation';
 import type { Panel } from '@/lib/session';
 import { ALL_OFF, visible, type FeatureFlags } from '@/features/flags/types';
-import { allowed, type Me } from '@/features/staff/types';
+import { useMe } from '@/features/staff/me-context';
+import { allowed, can } from '@/features/staff/types';
 import { cn } from '@/lib/utils';
 import { activeKey, NAV } from './nav';
 
@@ -15,12 +16,13 @@ import { activeKey, NAV } from './nav';
 const itemClass = 'flex h-11 shrink-0 items-center gap-s12 px-s12 text-label-m';
 
 // Figma DS «Side nav» (16:1237), variants role=admin|vendor|kitchen.
-export function SideNav({ panel, features = ALL_OFF, me = null, badges: given = {}, className }: { panel: Panel; features?: FeatureFlags; me?: Me | null; badges?: Record<string, number | string>; className?: string }) {
+export function SideNav({ panel, features = ALL_OFF, badges: given = {}, className }: { panel: Panel; features?: FeatureFlags; badges?: Record<string, number | string>; className?: string }) {
   const t = useTranslations();
   const locale = useLocale();
   const pathname = usePathname();
   const current = activeKey(panel, pathname);
-  const review = useReviewCount(panel === 'admin');
+  const me = useMe(); // null outside the admin panel
+  const review = useReviewCount(panel === 'admin' && can(me, 'catalog'));
   const badges = review ? { products: review, ...given } : given;
   const store = useStore(panel === 'vendor', locale);
 

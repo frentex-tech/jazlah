@@ -19,6 +19,7 @@ import { dateOf, nameOf } from '@/features/orders/format';
 import { useRouter } from '@/i18n/navigation';
 import { failedState, panelFetch } from '@/lib/panel-fetch';
 import { COMPLAINT_STATUSES, type Complaint, type ComplaintPage, type ComplaintStatus, type Priority } from './types';
+import { useCan } from '@/features/staff/me-context';
 
 export const STATUS_BADGE: Record<ComplaintStatus, BadgeType> = { pending: 'warning', resolved: 'success', rejected: 'neutral' };
 export const PRIORITY_BADGE: Record<Priority, BadgeType> = { urgent: 'danger', normal: 'neutral' };
@@ -55,9 +56,10 @@ export function ComplaintsList() {
     const id = setTimeout(() => setQ(search.trim().slice(0, 64)), 300);
     return () => clearTimeout(id);
   }, [search]);
+  const stores = useCan('vendors'); // without it the store filter is hidden, not refused (QA U-22)
   useEffect(() => {
-    panelFetch<{ items: Vendor[] }>('admin', '/api/admin/vendors?status=active').then((p) => setVendors(p.items), () => {});
-  }, []);
+    if (stores) panelFetch<{ items: Vendor[] }>('admin', '/api/admin/vendors?status=active').then((p) => setVendors(p.items), () => {});
+  }, [stores]);
   const key = `${status}|${vendorId}|${from}|${q}`;
   const cursors = paging.key === key ? paging.cursors : [undefined];
   const setCursors = (next: (string | undefined)[]) => setPaging({ key, cursors: next });
@@ -131,12 +133,14 @@ export function ComplaintsList() {
                 <option key={s} value={s}>{t(`statuses.${s}`)}</option>
               ))}
             </Select>
-            <Select aria-label={t('vendor')} value={vendorId} onChange={(e) => setVendorId(e.target.value)} className="flex-1">
-              <option value="">{t('vendor')}</option>
-              {vendors.map((v) => (
-                <option key={v.id} value={v.id}>{nameOf(v.name, locale)}</option>
-              ))}
-            </Select>
+            {stores && (
+              <Select aria-label={t('vendor')} value={vendorId} onChange={(e) => setVendorId(e.target.value)} className="flex-1">
+                <option value="">{t('vendor')}</option>
+                {vendors.map((v) => (
+                  <option key={v.id} value={v.id}>{nameOf(v.name, locale)}</option>
+                ))}
+              </Select>
+            )}
             <DatePicker aria-label={t('from')} placeholder={t('from')} value={from} onChange={setFrom} className="shrink-0" />
           </FiltersBar>
           {empty ? (

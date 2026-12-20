@@ -25,6 +25,7 @@ import { loadAll } from './client';
 import { firstKeptPage } from './skip-pages';
 import { editedContent, liveContent } from './product-form/values';
 import type { Page, Product, ProductCard, ProductContentResponse, RefItem, ReviewItem, ReviewPage } from './types';
+import { useCan } from '@/features/staff/me-context';
 
 const BASE = '/api/admin/catalog';
 /** Tells the side nav to count the queue again (lib: components/shell/side-nav.tsx). */
@@ -91,10 +92,11 @@ export function ReviewQueue() {
   // The stores (the store filter, JAZLA's id for the decided tabs), read once; a failure is not kept, so a retry reads again.
   const [stores, setStores] = useState<Vendor[]>([]);
   const vendorList = useRef<Promise<Vendor[]> | null>(null);
-  const vendors = useCallback(() => (vendorList.current ??= loadAll<Vendor>('admin', '/api/admin/vendors').catch((e) => {
+  const canStores = useCan('vendors'); // without it: no store filter, and the decided tabs keep JAZLA's own (QA U-22)
+  const vendors = useCallback(() => (vendorList.current ??= (canStores ? loadAll<Vendor>('admin', '/api/admin/vendors') : Promise.resolve([])).catch((e) => {
     vendorList.current = null;
     throw e;
-  })), []);
+  })), [canStores]);
   useEffect(() => void vendors().then(setStores, () => {}), [vendors]);
 
   // The cursors of the pages seen, for «previous»; a new tab or filter starts again at the first page.
@@ -216,10 +218,12 @@ export function ReviewQueue() {
                 <option value="">{t('filters.allKinds')}</option>
                 {(Object.keys(KINDS) as ReviewItem['kind'][]).map((k) => <option key={k} value={k}>{t(`type.${KINDS[k]}`)}</option>)}
               </Select>
-              <Select aria-label={t('cols.vendor')} value={vendorId} onChange={(e) => setVendorId(e.target.value)}>
-                <option value="">{t('filters.allStores')}</option>
-                {stores.filter((v) => !v.isPlatform).map((v) => <option key={v.id} value={v.id}>{nameOf(v.name)}</option>)}
-              </Select>
+              {canStores && (
+                <Select aria-label={t('cols.vendor')} value={vendorId} onChange={(e) => setVendorId(e.target.value)}>
+                  <option value="">{t('filters.allStores')}</option>
+                  {stores.filter((v) => !v.isPlatform).map((v) => <option key={v.id} value={v.id}>{nameOf(v.name)}</option>)}
+                </Select>
+              )}
             </div>
           )}
           <div id="review-panel" role="tabpanel" aria-labelledby={`review-tab-${tab}`}>

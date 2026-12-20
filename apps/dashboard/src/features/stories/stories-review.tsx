@@ -21,6 +21,7 @@ import { csvTime, downloadCsv } from '@/lib/csv';
 import { dayOf, timeOf } from '@/lib/date';
 import { ApiError, failedState, panelFetch } from '@/lib/panel-fetch';
 import { cn } from '@/lib/utils';
+import { useCan } from '@/features/staff/me-context';
 import {
   AUTHOR_TYPES, CAPTION_MAX, HOURS, isLive, LINK_KINDS, MODERATIONS, STORY_MEDIA, STORY_STATUSES,
   type AuthorType, type OfferStory, type Story, type StoryCounts, type StoryPage, type StorySettings, type StoryStatus,
@@ -392,6 +393,8 @@ export function NewStoryDialog({ panel = 'admin', onClose, onCreated }: { panel?
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [options, setOptions] = useState<{ product: Named[]; store: Named[] }>({ product: [], store: [] });
+  const stores = useCan('vendors'); // an admin without vendors or catalog gets an empty list, not a refusal (QA U-22)
+  const products = useCan('catalog');
   useEffect(() => {
     // shortcut: the link picker lists every published product and active store (fine for this catalog); add a search when it grows.
     if (panel === 'vendor') {
@@ -399,9 +402,9 @@ export function NewStoryDialog({ panel = 'admin', onClose, onCreated }: { panel?
       panelFetch<Named>('vendor', '/api/vendor/profile').then((p) => setOptions((o) => ({ ...o, store: [p] })), () => {});
       return;
     }
-    loadAll<Named>('admin', '/api/admin/catalog/products?status=published').then((product) => setOptions((o) => ({ ...o, product })), () => {});
-    loadAll<Named>('admin', '/api/admin/vendors?status=active').then((store) => setOptions((o) => ({ ...o, store })), () => {});
-  }, [panel]);
+    if (products) loadAll<Named>('admin', '/api/admin/catalog/products?status=published').then((product) => setOptions((o) => ({ ...o, product })), () => {});
+    if (stores) loadAll<Named>('admin', '/api/admin/vendors?status=active').then((store) => setOptions((o) => ({ ...o, store })), () => {});
+  }, [panel, stores, products]);
 
   async function create() {
     const e: Record<string, string> = {};

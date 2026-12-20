@@ -19,6 +19,7 @@ import { ApiError, failedState, NOT_IMPLEMENTED, panelFetch, PERMISSION_DENIED }
 import { cn } from '@/lib/utils';
 import { PRIORITY_BADGE, STATUS_BADGE } from './complaints-list';
 import { DESTINATIONS, NOTE_MAX, resolveErrors, type Assignee, type Complaint, type Destination } from './types';
+import { useCan } from '@/features/staff/me-context';
 
 const card = 'flex w-full flex-col gap-s16 rounded-md border border-line bg-paper p-s20';
 type Dialog = { kind: 'refund'; amount: string; destination: Destination } | { kind: 'reply' } | { kind: 'reject' } | { kind: 'escalate' } | null;
@@ -50,9 +51,10 @@ export function ComplaintDetail({ id, wallet }: { id: string; wallet: boolean })
     }
   }, [url]);
   useEffect(() => void load(), [load]);
+  const people = useCan('staff'); // without it the assignee shows as text (QA U-22)
   useEffect(() => {
-    panelFetch<Assignee[]>('admin', '/api/admin/complaints/assignees').then(setAssignees, () => {});
-  }, []);
+    if (people) panelFetch<Assignee[]>('admin', '/api/admin/complaints/assignees').then(setAssignees, () => {});
+  }, [people]);
 
   async function act(path: string, init: RequestInit, done: string) {
     setBusy(true);
