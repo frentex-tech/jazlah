@@ -2698,6 +2698,21 @@
           "hidden": "إخفاء تعليق تقييم",
           "unhidden": "إظهار تعليق تقييم"
         }
+      },
+      "cms": {
+        "banner": {
+          "created": "إضافة بانر",
+          "updated": "تعديل بانر",
+          "deleted": "حذف بانر"
+        },
+        "popup": {
+          "created": "إضافة نافذة منبثقة",
+          "updated": "تعديل نافذة منبثقة",
+          "deleted": "حذف نافذة منبثقة"
+        },
+        "page": {
+          "updated": "تعديل صفحة"
+        }
       }
     },
     "system": "النظام",
@@ -2728,7 +2743,10 @@
       "vendor": "تاجر",
       "vendor_application": "طلب انضمام تاجر",
       "vendor_payout": "مستحقات تاجر",
-      "rating": "تقييم"
+      "rating": "تقييم",
+      "cms_banner": "بانر",
+      "cms_popup": "نافذة منبثقة",
+      "cms_page": "صفحة"
     }
   },
   "charity": {

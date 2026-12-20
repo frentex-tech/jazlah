@@ -20,6 +20,7 @@ UpdateFeatureFlagsDto _$UpdateFeatureFlagsDtoFromJson(
     cancellation: $checkedConvert('cancellation', (v) => v as bool?),
     ratings: $checkedConvert('ratings', (v) => v as bool?),
     finance: $checkedConvert('finance', (v) => v as bool?),
+    content: $checkedConvert('content', (v) => v as bool?),
   );
   return val;
 });
@@ -37,4 +38,5 @@ Map<String, dynamic> _$UpdateFeatureFlagsDtoToJson(
   'cancellation': ?instance.cancellation,
   'ratings': ?instance.ratings,
   'finance': ?instance.finance,
+  'content': ?instance.content,
 };

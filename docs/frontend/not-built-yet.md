@@ -26,7 +26,7 @@ The batch of API changes decided after the design comparison (issue #243) is bui
 
 ## Later (recorded, not scheduled)
 
-- Banners, Eid al-Adha campaigns. Stories ([stories.md](stories.md)) and ratings ([ratings.md](ratings.md)) are built.
+- Eid al-Adha campaigns. Stories ([stories.md](stories.md)), ratings ([ratings.md](ratings.md)) and banners ([cms.md](cms.md)) are built.
 - Store opening hours and an open or closed status, a minimum order, delivery time estimates.
 - Per product: preparation time and availability by weekday.
 - Itemised rejection feedback (per field), and re-uploading a single document of an application.
@@ -158,7 +158,7 @@ The app reads the public catalog through one repository. Categories, product lis
 
 | Gap | Screen waiting on it | The app today | Issue |
 |---|---|---|---|
-| A home feed (banners, best sellers, featured, partner stores in one call) | Home | Built from the category list and the first 3 stores; the best sellers section is hidden (no true list yet) and there are no banners | CAT-API-5 #50; banners CMS-API-1 #162 |
+| A home feed (banners, best sellers, featured, partner stores in one call) | Home | Built from the category list and the first 3 stores; the best sellers section is hidden (no true list yet) and banners come from GET /v1/public/cms/banners ([cms.md](cms.md)) | CAT-API-5 #50; banners CMS-API-1 #162 |
 | A "stores near you are paused" flag | Home: closed state | Never shown from the API; the mock can show it | SCH-API-1 #68 (the public paused setting) |
 | Filtering home and lists by the customer's location | Home: empty state ("no stores in your area") | Shown only when the catalog has no stores | CAT-API-5 #50 |
 | Sorting product lists (best selling, price up, price down) | Category page: sort chips | Chips hidden with the API; the mock sorts | CAT-API-5 #50 |

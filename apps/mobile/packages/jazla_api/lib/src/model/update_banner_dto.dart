@@ -1,0 +1,162 @@
+//
+// AUTO-GENERATED FILE, DO NOT MODIFY!
+//
+
+// ignore_for_file: unused_element
+import 'package:jazla_api/src/model/cms_link_dto.dart';
+import 'package:json_annotation/json_annotation.dart';
+
+part 'update_banner_dto.g.dart';
+
+
+@JsonSerializable(
+  checked: true,
+  createToJson: true,
+  disallowUnrecognizedKeys: false,
+  explicitToJson: true,
+)
+class UpdateBannerDto {
+  /// Returns a new [UpdateBannerDto] instance.
+  UpdateBannerDto({
+
+     this.imageArId,
+
+     this.imageEnId,
+
+     this.link,
+
+     this.startsAt,
+
+     this.endsAt,
+
+     this.sortOrder = 0,
+
+     this.isActive = true,
+  });
+
+      /// The Arabic image: a confirmed `cms.image` upload (`POST /v1/admin/media/uploads`, upload, confirm).
+  @JsonKey(
+    
+    name: r'imageArId',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? imageArId;
+
+
+
+      /// The English image: a confirmed `cms.image` upload.
+  @JsonKey(
+    
+    name: r'imageEnId',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? imageEnId;
+
+
+
+      /// What it opens; left out or null: nothing.
+  @JsonKey(
+    
+    name: r'link',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final CmsLinkDto? link;
+
+
+
+      /// When it starts showing (UTC; the dashboard enters Riyadh time). Null or left out: now.
+  @JsonKey(
+    
+    name: r'startsAt',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final DateTime? startsAt;
+
+
+
+      /// When it stops showing (UTC), after `startsAt`. Null or left out: until switched off.
+  @JsonKey(
+    
+    name: r'endsAt',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final DateTime? endsAt;
+
+
+
+      /// Position among the banners, lowest first.
+          // minimum: 0
+          // maximum: 1000
+  @JsonKey(
+    defaultValue: 0,
+    name: r'sortOrder',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final int? sortOrder;
+
+
+
+      /// Switched on; off hides it whatever the dates.
+  @JsonKey(
+    defaultValue: true,
+    name: r'isActive',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final bool? isActive;
+
+
+
+
+
+    @override
+    bool operator ==(Object other) => identical(this, other) || other is UpdateBannerDto &&
+      other.imageArId == imageArId &&
+      other.imageEnId == imageEnId &&
+      other.link == link &&
+      other.startsAt == startsAt &&
+      other.endsAt == endsAt &&
+      other.sortOrder == sortOrder &&
+      other.isActive == isActive;
+
+    @override
+    int get hashCode =>
+        imageArId.hashCode +
+        imageEnId.hashCode +
+        (link == null ? 0 : link.hashCode) +
+        (startsAt == null ? 0 : startsAt.hashCode) +
+        (endsAt == null ? 0 : endsAt.hashCode) +
+        sortOrder.hashCode +
+        isActive.hashCode;
+
+  factory UpdateBannerDto.fromJson(Map<String, dynamic> json) => _$UpdateBannerDtoFromJson(json);
+
+  Map<String, dynamic> toJson() => _$UpdateBannerDtoToJson(this);
+
+  @override
+  String toString() {
+    return toJson().toString();
+  }
+
+}
+

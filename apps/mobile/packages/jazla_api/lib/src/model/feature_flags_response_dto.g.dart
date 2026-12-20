@@ -22,6 +22,7 @@ FeatureFlagsResponseDto _$FeatureFlagsResponseDtoFromJson(
       'cancellation',
       'ratings',
       'finance',
+      'content',
     ],
   );
   final val = FeatureFlagsResponseDto(
@@ -35,6 +36,7 @@ FeatureFlagsResponseDto _$FeatureFlagsResponseDtoFromJson(
     cancellation: $checkedConvert('cancellation', (v) => v as bool),
     ratings: $checkedConvert('ratings', (v) => v as bool),
     finance: $checkedConvert('finance', (v) => v as bool),
+    content: $checkedConvert('content', (v) => v as bool),
   );
   return val;
 });
@@ -52,4 +54,5 @@ Map<String, dynamic> _$FeatureFlagsResponseDtoToJson(
   'cancellation': instance.cancellation,
   'ratings': instance.ratings,
   'finance': instance.finance,
+  'content': instance.content,
 };

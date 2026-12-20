@@ -45,6 +45,7 @@ const _$RequestAdminUploadDtoPurposeEnumEnumMap = {
   RequestAdminUploadDtoPurposeEnum.freshnessPeriodVetStamp:
       'freshness.vet-stamp',
   RequestAdminUploadDtoPurposeEnum.charityPeriodProof: 'charity.proof',
+  RequestAdminUploadDtoPurposeEnum.cmsPeriodImage: 'cms.image',
   RequestAdminUploadDtoPurposeEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
 };
