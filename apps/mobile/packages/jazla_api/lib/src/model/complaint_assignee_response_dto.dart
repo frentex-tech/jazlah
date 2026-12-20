@@ -36,7 +36,7 @@ class ComplaintAssigneeResponseDto {
 
 
 
-      /// Their name.
+      /// Their staff name, else their phone (an admin added outside the staff page); empty for a deleted account.
   @JsonKey(
     
     name: r'name',

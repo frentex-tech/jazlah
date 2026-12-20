@@ -75,15 +75,32 @@ export class StaffMembersService implements AdminAccessReader {
       : { isOwner: true, permissions: ADMIN_PERMISSIONS };
   }
 
-  /** The staff name of each of these users that is staff (complaints' assignee). */
+  /**
+   * The name to show for each of these users (complaints' assignee, the audit log's actor):
+   * their staff name, else their phone (an admin from `pnpm admin:create` or the seeds has
+   * no staff row). A user who is neither, or deleted, is left out.
+   */
   async namesOf(
     userIds: readonly string[],
   ): Promise<ReadonlyMap<string, string>> {
+    const ids = [...new Set(userIds)];
     const rows = await this.db.client.staffMember.findMany({
-      where: { userId: { in: [...new Set(userIds)] } },
+      where: { userId: { in: ids } },
       select: { userId: true, name: true },
     });
-    return new Map(rows.map((row) => [row.userId, row.name]));
+    const names = new Map(
+      rows.flatMap((row) =>
+        row.name.trim() === '' ? [] : [[row.userId, row.name] as const],
+      ),
+    );
+    const unnamed = ids.filter((id) => !names.has(id));
+    const users = await Promise.all(
+      unnamed.map((id) => this.users.findById(id)),
+    );
+    for (const user of users) {
+      if (user !== null) names.set(user.id, user.phone);
+    }
+    return names;
   }
 
   /** Newest first. */

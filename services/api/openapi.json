@@ -34651,7 +34651,7 @@
             "type": "string",
             "nullable": true,
             "example": "سارة",
-            "description": "Their name; null if not set."
+            "description": "Their staff name, else their phone (an admin added outside the staff page); null for a deleted account."
           }
         },
         "required": [
@@ -42768,7 +42768,7 @@
           "name": {
             "type": "string",
             "example": "سارة",
-            "description": "Their name."
+            "description": "Their staff name, else their phone (an admin added outside the staff page); empty for a deleted account."
           }
         },
         "required": [

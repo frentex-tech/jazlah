@@ -350,7 +350,8 @@ describe('Staff and roles (e2e)', () => {
       (item) => item.entity.id === role.id,
     );
     expect(entry).toMatchObject({
-      actor: { id: owner.userId },
+      // The owner from admin:create has no staff row: named by their phone.
+      actor: { id: owner.userId, name: owner.phone },
       entity: { type: 'staff_role', label: 'مشرف طلبات' },
     });
     expect(entry?.number).toMatch(/^A-\d+$/);

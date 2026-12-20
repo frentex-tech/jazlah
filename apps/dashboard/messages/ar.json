@@ -2506,16 +2506,217 @@
       "action": "العودة إلى السجل"
     },
     "actions": {
-      "refund": "استرجاع مبلغ",
-      "role_permissions": "تعديل صلاحيات",
-      "payout_approved": "اعتماد دفعة",
-      "settings_updated": "تعديل الإعدادات",
-      "staff_invited": "دعوة موظف",
-      "staff_role": "تغيير دور موظف",
-      "wallet_adjusted": "تعديل محفظة",
-      "complaint_resolved": "حل شكوى"
+      "auth": {
+        "account": {
+          "deleted": "حذف حساب"
+        }
+      },
+      "campaign": {
+        "created": "إنشاء حملة",
+        "updated": "تعديل حملة",
+        "scheduled": "جدولة حملة",
+        "cancelled": "إلغاء حملة",
+        "deleted": "حذف حملة"
+      },
+      "catalog": {
+        "product": {
+          "approved": "اعتماد منتج",
+          "rejected": "رفض منتج",
+          "published": "نشر منتج",
+          "updated": "تعديل منتج",
+          "price_changed": "تغيير سعر منتج"
+        },
+        "change_request": {
+          "approved": "اعتماد طلب تعديل",
+          "rejected": "رفض طلب تعديل"
+        }
+      },
+      "charity": {
+        "sacrifice": {
+          "created": "إنشاء ذبيحة سهم الخير",
+          "executed": "توثيق تنفيذ ذبيحة"
+        },
+        "settings": {
+          "updated": "تعديل إعدادات سهم الخير"
+        }
+      },
+      "complaints": {
+        "complaint": {
+          "assigned": "إسناد شكوى",
+          "prioritised": "تغيير أولوية شكوى",
+          "resolved": "حل شكوى",
+          "rejected": "رفض شكوى"
+        }
+      },
+      "coupons": {
+        "coupon": {
+          "created": "إنشاء كوبون",
+          "updated": "تعديل كوبون"
+        }
+      },
+      "coverage": {
+        "zone": {
+          "created": "إضافة منطقة توصيل",
+          "updated": "تعديل منطقة توصيل",
+          "deleted": "حذف منطقة توصيل"
+        }
+      },
+      "customers": {
+        "customer": {
+          "blocked": "حظر عميل",
+          "unblocked": "رفع الحظر عن عميل"
+        }
+      },
+      "delivery": {
+        "shipment": {
+          "assigned": "إسناد شحنة",
+          "status-changed": "تغيير حالة شحنة"
+        },
+        "order": {
+          "rescheduled": "إعادة جدولة توصيل"
+        },
+        "cod-settlement": {
+          "created": "إنشاء تسوية الدفع عند الاستلام",
+          "settled": "إقفال تسوية الدفع عند الاستلام"
+        }
+      },
+      "finance": {
+        "payout": {
+          "paid": "تحويل مستحقات تاجر"
+        },
+        "settings": {
+          "updated": "تعديل الإعدادات المالية"
+        }
+      },
+      "freshness": {
+        "record": {
+          "updated": "تعديل سجل الطزاجة"
+        }
+      },
+      "loyalty": {
+        "points": {
+          "adjusted": "تعديل نقاط عميل"
+        },
+        "settings": {
+          "updated": "تعديل إعدادات الولاء"
+        },
+        "tiers": {
+          "updated": "تعديل مستويات الولاء"
+        }
+      },
+      "orders": {
+        "status": {
+          "transitioned": "تغيير حالة طلب"
+        },
+        "order": {
+          "courier-requested": "طلب مندوب لطلب"
+        }
+      },
+      "payments": {
+        "payment": {
+          "late_captured": "تحصيل دفعة متأخرة"
+        }
+      },
+      "refunds": {
+        "refund": {
+          "created": "استرجاع مبلغ"
+        },
+        "card_refund": {
+          "refused": "رفض استرجاع للبطاقة",
+          "failed": "تعذّر استرجاع للبطاقة",
+          "to_wallet": "استرجاع البطاقة للمحفظة"
+        }
+      },
+      "scheduling": {
+        "vendor_capacity": {
+          "updated": "تعديل طاقة تاجر"
+        },
+        "day_capacity": {
+          "updated": "تعديل طاقة يوم",
+          "cleared": "إلغاء طاقة يوم"
+        }
+      },
+      "settings": {
+        "operations": {
+          "updated": "تعديل إعدادات التشغيل"
+        },
+        "features": {
+          "updated": "تشغيل أو إيقاف ميزات"
+        },
+        "ordering": {
+          "paused": "إيقاف استقبال الطلبات",
+          "resumed": "استئناف استقبال الطلبات"
+        }
+      },
+      "staff": {
+        "member": {
+          "added": "إضافة موظف",
+          "changed": "تعديل موظف"
+        },
+        "role": {
+          "added": "إضافة دور",
+          "changed": "تعديل صلاحيات دور"
+        }
+      },
+      "stories": {
+        "story": {
+          "approved": "اعتماد قصة",
+          "rejected": "رفض قصة",
+          "hidden": "إخفاء قصة",
+          "posted": "نشر قصة من جزلة"
+        },
+        "settings": {
+          "updated": "تعديل إعدادات القصص"
+        }
+      },
+      "vendors": {
+        "application": {
+          "approved": "قبول طلب تاجر",
+          "rejected": "رفض طلب تاجر"
+        },
+        "vendor": {
+          "created": "إضافة تاجر",
+          "profile_updated": "تعديل ملف تاجر",
+          "commission_changed": "تغيير عمولة تاجر",
+          "suspended": "إيقاف تاجر",
+          "reinstated": "إعادة تفعيل تاجر"
+        }
+      },
+      "wallet": {
+        "wallet": {
+          "adjusted": "تعديل محفظة"
+        }
+      }
     },
-    "system": "النظام"
+    "system": "النظام",
+    "entities": {
+      "campaign": "حملة",
+      "charity_sacrifice": "ذبيحة سهم الخير",
+      "charity_settings": "إعدادات سهم الخير",
+      "cod-settlement": "تسوية الدفع عند الاستلام",
+      "complaint": "شكوى",
+      "coupon": "كوبون",
+      "coverage_zone": "منطقة توصيل",
+      "customer": "عميل",
+      "finance_settings": "الإعدادات المالية",
+      "freshness-record": "سجل الطزاجة",
+      "loyalty_settings": "إعدادات الولاء",
+      "operations_settings": "إعدادات التشغيل",
+      "order": "طلب",
+      "payment": "دفعة",
+      "points_transaction": "حركة نقاط",
+      "product": "منتج",
+      "product_change_request": "طلب تعديل منتج",
+      "shipment": "شحنة",
+      "staff_member": "موظف",
+      "staff_role": "دور",
+      "story": "قصة",
+      "story_settings": "إعدادات القصص",
+      "user": "حساب",
+      "vendor": "تاجر",
+      "vendor_application": "طلب انضمام تاجر",
+      "vendor_payout": "مستحقات تاجر"
+    }
   },
   "charity": {
     "breadcrumb": "سهم الخير / الدفعات",
