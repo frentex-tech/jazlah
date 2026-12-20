@@ -137,7 +137,12 @@ export function refundsTestKit(
     [provider],
   );
   const clock = new FixedClock(new Date('2026-12-20T09:00:00Z'));
-  const readRefundable = new ReadRefundableUseCase(paymentReads, refunds);
+  /** Cash collected on delivery, per order id (COD). */
+  const collected = new Map<string, number>();
+  const readRefundable = new ReadRefundableUseCase(paymentReads, refunds, {
+    execute: (orderId: string) =>
+      Promise.resolve(Money.of(collected.get(orderId) ?? 0)),
+  });
   const refundOrder = new RefundOrderUseCase(
     transactions,
     idempotency,
@@ -157,6 +162,7 @@ export function refundsTestKit(
   return {
     orders,
     payments,
+    collected,
     refunds,
     audit,
     movements,

@@ -172,6 +172,16 @@ export class PrismaShipmentRepository implements ShipmentRepository {
         .halalas,
     };
   }
+  async collectedOf(orderId: string): Promise<number> {
+    const { _sum } = await this.query(() =>
+      this.db.client.shipmentCashCollection.aggregate({
+        where: { shipment: { orderId } },
+        _sum: { amountHalalas: true },
+      }),
+    );
+    return Money.of(Number(_sum.amountHalalas ?? 0n)).halalas;
+  }
+
   async codTotals(from: Date, to: Date): Promise<CodTotals> {
     const where = { createdAt: { gte: from, lt: to } };
     const collected = await this.query(() =>
