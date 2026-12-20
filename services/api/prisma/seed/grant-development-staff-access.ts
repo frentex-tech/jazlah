@@ -4,7 +4,8 @@ import type { SeedContext } from './seed-context.type';
 /**
  * Staff access of the admin and kitchen development accounts (the vendor account gets
  * its access with its vendor, seedVendors): admin as `pnpm admin:create` grants it
- * (UsersService.grantAdminAccess, which also reactivates it), kitchen for the platform
+ * (UsersService.grantAdminAccess, which also reactivates it) plus a named staff row
+ * with the owner role (an existing row is left as it is), kitchen for the platform
  * vendor, since a kitchen access points at a vendor until kitchens exist (DECISIONS.md,
  * Vendors). A kitchen access already there is left as it is, and named in the summary
  * when it is not the expected one.
@@ -26,6 +27,19 @@ export async function grantDevelopmentStaffAccess(
   });
   await context.users.grantAdminAccess(admin.phone);
   tally.one('staff access', hadAdmin === null);
+  // A staff row with the owner role names the admin in the audit log, complaints and the staff page.
+  const ownerRole = await db.client.staffRole.findFirst({
+    where: { isOwner: true },
+    select: { id: true },
+  });
+  if (ownerRole === null) {
+    throw new Error('The owner role is missing: run the migrations first');
+  }
+  const owner = await db.client.staffMember.createMany({
+    data: [{ userId: adminId, name: 'مالك جزلة', roleId: ownerRole.id }],
+    skipDuplicates: true,
+  });
+  tally.one('staff member', owner.count === 1);
 
   const kitchenId = pickId(users, 'dev-kitchen', 'user');
   const { count } = await db.client.userAccess.createMany({

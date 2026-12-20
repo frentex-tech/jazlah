@@ -2446,6 +2446,7 @@
       "kitchens": "Cooking tasks",
       "finance": "Finance",
       "stories": "Stories",
+      "ratings": "Ratings",
       "loyalty": "Loyalty & points",
       "charity": "Sahm Al-Khair",
       "marketing": "Marketing campaigns",
@@ -2506,16 +2507,224 @@
       "action": "Back to the log"
     },
     "actions": {
-      "refund": "Refund",
-      "role_permissions": "Permissions changed",
-      "payout_approved": "Payout approved",
-      "settings_updated": "Settings changed",
-      "staff_invited": "Staff invited",
-      "staff_role": "Staff role changed",
-      "wallet_adjusted": "Wallet adjusted",
-      "complaint_resolved": "Complaint resolved"
+      "auth": {
+        "account": {
+          "deleted": "Account deleted"
+        }
+      },
+      "campaign": {
+        "created": "Campaign created",
+        "updated": "Campaign changed",
+        "scheduled": "Campaign scheduled",
+        "cancelled": "Campaign cancelled",
+        "deleted": "Campaign deleted"
+      },
+      "catalog": {
+        "product": {
+          "approved": "Product approved",
+          "rejected": "Product rejected",
+          "published": "Product published",
+          "updated": "Product changed",
+          "price_changed": "Product price changed"
+        },
+        "change_request": {
+          "approved": "Change request approved",
+          "rejected": "Change request rejected"
+        }
+      },
+      "charity": {
+        "sacrifice": {
+          "created": "Charity sacrifice created",
+          "executed": "Charity sacrifice carried out"
+        },
+        "settings": {
+          "updated": "Charity settings changed"
+        }
+      },
+      "complaints": {
+        "complaint": {
+          "assigned": "Complaint assigned",
+          "prioritised": "Complaint priority changed",
+          "resolved": "Complaint resolved",
+          "rejected": "Complaint rejected"
+        }
+      },
+      "coupons": {
+        "coupon": {
+          "created": "Coupon created",
+          "updated": "Coupon changed"
+        }
+      },
+      "coverage": {
+        "zone": {
+          "created": "Delivery zone added",
+          "updated": "Delivery zone changed",
+          "deleted": "Delivery zone deleted"
+        }
+      },
+      "customers": {
+        "customer": {
+          "blocked": "Customer blocked",
+          "unblocked": "Customer unblocked"
+        }
+      },
+      "delivery": {
+        "shipment": {
+          "assigned": "Shipment assigned",
+          "status-changed": "Shipment status changed"
+        },
+        "order": {
+          "rescheduled": "Delivery rescheduled"
+        },
+        "cod-settlement": {
+          "created": "Cash-on-delivery settlement created",
+          "settled": "Cash-on-delivery settlement settled"
+        }
+      },
+      "finance": {
+        "payout": {
+          "paid": "Payout paid"
+        },
+        "settings": {
+          "updated": "Finance settings changed"
+        }
+      },
+      "freshness": {
+        "record": {
+          "updated": "Freshness record changed"
+        }
+      },
+      "loyalty": {
+        "points": {
+          "adjusted": "Points adjusted"
+        },
+        "settings": {
+          "updated": "Loyalty settings changed"
+        },
+        "tiers": {
+          "updated": "Loyalty tiers changed"
+        }
+      },
+      "orders": {
+        "status": {
+          "transitioned": "Order status changed"
+        },
+        "order": {
+          "courier-requested": "Courier requested"
+        }
+      },
+      "payments": {
+        "payment": {
+          "late_captured": "Late payment captured"
+        }
+      },
+      "refunds": {
+        "refund": {
+          "created": "Refund"
+        },
+        "card_refund": {
+          "refused": "Card refund refused",
+          "failed": "Card refund failed",
+          "to_wallet": "Card refund sent to wallet"
+        }
+      },
+      "scheduling": {
+        "vendor_capacity": {
+          "updated": "Vendor capacity changed"
+        },
+        "day_capacity": {
+          "updated": "Day capacity changed",
+          "cleared": "Day capacity cleared"
+        }
+      },
+      "settings": {
+        "operations": {
+          "updated": "Operations settings changed"
+        },
+        "features": {
+          "updated": "Features switched"
+        },
+        "ordering": {
+          "paused": "Ordering paused",
+          "resumed": "Ordering resumed"
+        }
+      },
+      "staff": {
+        "member": {
+          "added": "Staff member added",
+          "changed": "Staff member changed"
+        },
+        "role": {
+          "added": "Role added",
+          "changed": "Role permissions changed"
+        }
+      },
+      "stories": {
+        "story": {
+          "approved": "Story approved",
+          "rejected": "Story rejected",
+          "hidden": "Story hidden",
+          "posted": "Jazlah story posted"
+        },
+        "settings": {
+          "updated": "Stories settings updated"
+        }
+      },
+      "vendors": {
+        "application": {
+          "approved": "Vendor application approved",
+          "rejected": "Vendor application rejected"
+        },
+        "vendor": {
+          "created": "Vendor added",
+          "profile_updated": "Vendor profile changed",
+          "commission_changed": "Vendor commission changed",
+          "suspended": "Vendor suspended",
+          "reinstated": "Vendor reinstated"
+        }
+      },
+      "wallet": {
+        "wallet": {
+          "adjusted": "Wallet adjusted"
+        }
+      },
+      "ratings": {
+        "rating": {
+          "hidden": "Rating comment hidden",
+          "unhidden": "Rating comment shown"
+        }
+      }
     },
-    "system": "System"
+    "system": "System",
+    "entities": {
+      "campaign": "Campaign",
+      "charity_sacrifice": "Charity sacrifice",
+      "charity_settings": "Charity settings",
+      "cod-settlement": "Cash-on-delivery settlement",
+      "complaint": "Complaint",
+      "coupon": "Coupon",
+      "coverage_zone": "Delivery zone",
+      "customer": "Customer",
+      "finance_settings": "Finance settings",
+      "freshness-record": "Freshness record",
+      "loyalty_settings": "Loyalty settings",
+      "operations_settings": "Operations settings",
+      "order": "Order",
+      "payment": "Payment",
+      "points_transaction": "Points entry",
+      "product": "Product",
+      "product_change_request": "Product change request",
+      "shipment": "Shipment",
+      "staff_member": "Staff member",
+      "staff_role": "Role",
+      "story": "Story",
+      "story_settings": "Stories settings",
+      "user": "Account",
+      "vendor": "Vendor",
+      "vendor_application": "Vendor application",
+      "vendor_payout": "Vendor payout",
+      "rating": "Rating"
+    }
   },
   "charity": {
     "breadcrumb": "Sahm Al-Khair / Batches",

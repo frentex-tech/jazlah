@@ -16,5 +16,7 @@ export function toProductCardResponse(
     minPriceHalalas: summary.minPrice?.halalas ?? null,
     coverUrl: card.coverUrl,
     createdAt: summary.createdAt,
+    ratingAvg: card.rating?.avg ?? null,
+    ratingCount: card.rating?.count ?? null,
   };
 }

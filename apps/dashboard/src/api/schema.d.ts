@@ -4633,6 +4633,130 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/customer/orders/{id}/rating": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My rating of an order
+         * @description Customer app, order screen: the rating, or NOT_FOUND when the order is not rated yet (show «قيّم طلبك» for a delivered or collected order) or not the customer’s. FEATURE_DISABLED while `features.ratings` is off.
+         */
+        get: operations["customerGetOrderRating"];
+        put?: never;
+        /**
+         * Rate a received order
+         * @description Customer app, order screen and the rating request push: once per order, after it was delivered or collected (RATING_ORDER_NOT_RECEIVED before, with `details.status`; RATING_ALREADY_EXISTS for a second rating). `deliveryStars` is ignored for a pickup order. Earns the `rating` loyalty bonus (Loyalty settings `ratingPoints`) while loyalty is on. NOT_FOUND for an order that is not the customer’s. FEATURE_DISABLED while `features.ratings` is off.
+         */
+        post: operations["customerRateOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/vendors/{id}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A store’s reviews
+         * @description Customer app, store page; public. Newest first, with `summary` (average store stars, one decimal, and count). A comment an admin hid shows as null; its stars still count. An unknown store has no reviews. FEATURE_DISABLED while `features.ratings` is off: hide the stars and reviews.
+         */
+        get: operations["publicListVendorReviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/products/{id}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A product’s reviews
+         * @description Customer app, product page; public. The ratings of the orders the product was in (their order stars), newest first, with `summary`. A comment an admin hid shows as null; its stars still count. FEATURE_DISABLED while `features.ratings` is off.
+         */
+        get: operations["publicListProductReviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/ratings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ratings
+         * @description Admin dashboard, ratings: newest first, filtered by store, hidden or not, and low store stars (`maxStars`). Comments show also when hidden.
+         */
+        get: operations["adminListRatings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/ratings/{id}/hide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Hide a rating’s comment
+         * @description Admin dashboard: the comment no longer shows publicly; the stars still count in the averages. Audited with the reason. Hiding a hidden rating changes nothing.
+         */
+        post: operations["adminHideRating"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/ratings/{id}/unhide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Show a rating’s comment again
+         * @description Admin dashboard: the comment shows publicly again. Audited. Showing a visible rating changes nothing.
+         */
+        post: operations["adminUnhideRating"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4686,7 +4810,7 @@ export interface components {
          * @description Stable error code. Clients branch on it; it is never renamed or reused.
          * @enum {string}
          */
-        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "STORY_NOT_PUBLISHED" | "FEATURE_DISABLED" | "CHARITY_SHARES_UNAVAILABLE" | "CHARITY_SACRIFICE_NOT_FULL" | "CHARITY_SACRIFICE_ALREADY_EXECUTED" | "POINTS_INSUFFICIENT" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_NOT_OPEN" | "REFUND_EXCEEDS_PAID" | "PAYMENT_NOT_REFUNDABLE" | "REFUND_NOT_REDIRECTABLE" | "STAFF_ALREADY_EXISTS" | "STAFF_PHONE_IS_CUSTOMER" | "STAFF_SELF_CHANGE" | "ROLE_LOCKED" | "ROLE_SELF_CHANGE" | "PERMISSION_NOT_HELD" | "CAMPAIGN_NOT_CANCELLABLE" | "CAMPAIGN_NOT_EDITABLE" | "POINTS_REDEMPTION_OUT_OF_RANGE" | "PAYOUT_NOT_PAYABLE";
+        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "STORY_NOT_PUBLISHED" | "FEATURE_DISABLED" | "CHARITY_SHARES_UNAVAILABLE" | "CHARITY_SACRIFICE_NOT_FULL" | "CHARITY_SACRIFICE_ALREADY_EXECUTED" | "POINTS_INSUFFICIENT" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_NOT_OPEN" | "REFUND_EXCEEDS_PAID" | "PAYMENT_NOT_REFUNDABLE" | "REFUND_NOT_REDIRECTABLE" | "STAFF_ALREADY_EXISTS" | "STAFF_PHONE_IS_CUSTOMER" | "STAFF_SELF_CHANGE" | "ROLE_LOCKED" | "ROLE_SELF_CHANGE" | "PERMISSION_NOT_HELD" | "CAMPAIGN_NOT_CANCELLABLE" | "CAMPAIGN_NOT_EDITABLE" | "POINTS_REDEMPTION_OUT_OF_RANGE" | "RATING_ORDER_NOT_RECEIVED" | "RATING_ALREADY_EXISTS" | "PAYOUT_NOT_PAYABLE";
         ErrorResponseDto: {
             /**
              * @description Stable error code. Clients branch on it; it is never renamed or reused.
@@ -4907,7 +5031,7 @@ export interface components {
          * @description The areas they may open; every area for an owner. Hide the others; their routes answer PERMISSION_DENIED.
          * @enum {string}
          */
-        AdminArea: "overview" | "orders" | "vendors" | "catalog" | "customers" | "complaints" | "delivery" | "kitchens" | "finance" | "stories" | "loyalty" | "charity" | "marketing" | "staff" | "audit" | "settings";
+        AdminArea: "overview" | "orders" | "vendors" | "catalog" | "customers" | "complaints" | "delivery" | "kitchens" | "finance" | "stories" | "ratings" | "loyalty" | "charity" | "marketing" | "staff" | "audit" | "settings";
         AdminMeResponseDto: {
             /**
              * Format: uuid
@@ -5172,6 +5296,16 @@ export interface components {
              */
             city: string | null;
             /**
+             * @description The store’s average store stars, one decimal (RAT-API-1), for the store header and cards; null before the first rating and while `features.ratings` is off. Public store routes only.
+             * @example 4.6
+             */
+            ratingAvg?: number | null;
+            /**
+             * @description How many ratings `ratingAvg` averages; null while `features.ratings` is off (hide the stars). Public store routes only.
+             * @example 38
+             */
+            ratingCount?: number | null;
+            /**
              * @description The platform commission on future orders, in basis points (an integer, 0 to 10000): 1250 is 12.5%. Orders already placed keep the commission they were placed with.
              * @example 1250
              */
@@ -5390,6 +5524,16 @@ export interface components {
              */
             city: string | null;
             /**
+             * @description The store’s average store stars, one decimal (RAT-API-1), for the store header and cards; null before the first rating and while `features.ratings` is off. Public store routes only.
+             * @example 4.6
+             */
+            ratingAvg?: number | null;
+            /**
+             * @description How many ratings `ratingAvg` averages; null while `features.ratings` is off (hide the stars). Public store routes only.
+             * @example 38
+             */
+            ratingCount?: number | null;
+            /**
              * @description The platform commission on future orders, in basis points (an integer, 0 to 10000): 1250 is 12.5%. Orders already placed keep the commission they were placed with.
              * @example 1250
              */
@@ -5578,6 +5722,16 @@ export interface components {
              * @example الرياض
              */
             city: string | null;
+            /**
+             * @description The store’s average store stars, one decimal (RAT-API-1), for the store header and cards; null before the first rating and while `features.ratings` is off. Public store routes only.
+             * @example 4.6
+             */
+            ratingAvg?: number | null;
+            /**
+             * @description How many ratings `ratingAvg` averages; null while `features.ratings` is off (hide the stars). Public store routes only.
+             * @example 38
+             */
+            ratingCount?: number | null;
         };
         PublicVendorPageResponseDto: {
             /** @description The active vendors of this page, newest first. */
@@ -7232,6 +7386,11 @@ export interface components {
              */
             cancellation: boolean;
             /**
+             * @description Rating received orders and the store and product reviews (RAT-API-1).
+             * @example false
+             */
+            ratings: boolean;
+            /**
              * @description Vendor commissions, earnings, weekly payouts and the finance reports (FIN-API-1, FIN-API-2).
              * @example false
              */
@@ -7278,6 +7437,11 @@ export interface components {
              * @example true
              */
             cancellation?: boolean;
+            /**
+             * @description Rating received orders and the store and product reviews (RAT-API-1).
+             * @example true
+             */
+            ratings?: boolean;
             /**
              * @description Vendor commissions, earnings, weekly payouts and the finance reports (FIN-API-1, FIN-API-2).
              * @example true
@@ -7469,7 +7633,7 @@ export interface components {
              */
             id: string;
             /**
-             * @description Their name; null if not set.
+             * @description Their staff name, else their phone (an admin added outside the staff page); null for a deleted account.
              * @example سارة
              */
             name: string | null;
@@ -8717,6 +8881,16 @@ export interface components {
              * @example 2026-11-15T10:00:00.000Z
              */
             createdAt: string;
+            /**
+             * @description The average order stars of the ratings of orders holding it, one decimal (RAT-API-1); null before the first rating and while `features.ratings` is off.
+             * @example 4.6
+             */
+            ratingAvg?: number | null;
+            /**
+             * @description How many ratings `ratingAvg` averages; null while `features.ratings` is off (hide the stars).
+             * @example 38
+             */
+            ratingCount?: number | null;
         };
         ProductCardPageResponseDto: {
             /** @description The products of this page, newest first; empty when none match. */
@@ -11994,7 +12168,7 @@ export interface components {
              */
             id: string;
             /**
-             * @description Their name.
+             * @description Their staff name, else their phone (an admin added outside the staff page); empty for a deleted account.
              * @example سارة
              */
             name: string;
@@ -12142,6 +12316,214 @@ export interface components {
              * @enum {string}
              */
             priority: "normal" | "urgent";
+        };
+        CreateRatingDto: {
+            /**
+             * @description The order itself, 1 to 5: counts in the average of each product in it.
+             * @example 5
+             */
+            orderStars: number;
+            /**
+             * @description The store, 1 to 5: counts in the store’s average.
+             * @example 4
+             */
+            vendorStars: number;
+            /**
+             * @description The delivery, 1 to 5. Leave out for a pickup order.
+             * @example 5
+             */
+            deliveryStars?: number;
+            /**
+             * @description Optional comment, 1 to 500 characters after trimming; shown publicly unless an admin hides it.
+             * @example اللحم طازج والتوصيل بالوقت
+             */
+            comment?: string;
+        };
+        RatingResponseDto: {
+            /**
+             * Format: uuid
+             * @description The rating’s id.
+             * @example 7d1e2f3a-0000-4000-8000-000000000001
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @description The rated order.
+             * @example 3f11991c-0000-4000-8000-000000000002
+             */
+            orderId: string;
+            /**
+             * @description The order, 1 to 5.
+             * @example 5
+             */
+            orderStars: number;
+            /**
+             * @description The store, 1 to 5.
+             * @example 4
+             */
+            vendorStars: number;
+            /**
+             * @description The delivery, 1 to 5; null when not given (pickup).
+             * @example 5
+             */
+            deliveryStars: number | null;
+            /**
+             * @description The comment; null when none was written.
+             * @example اللحم طازج والتوصيل بالوقت
+             */
+            comment: string | null;
+            /**
+             * Format: date-time
+             * @description When it was rated.
+             * @example 2026-12-19T13:00:00.000Z
+             */
+            createdAt: string;
+        };
+        RatingSummaryResponseDto: {
+            /**
+             * @description The average stars, one decimal; null before the first rating.
+             * @example 4.6
+             */
+            ratingAvg: number | null;
+            /**
+             * @description How many ratings.
+             * @example 128
+             */
+            ratingCount: number;
+        };
+        ReviewResponseDto: {
+            /**
+             * Format: uuid
+             * @description The rating’s id.
+             * @example 7d1e2f3a-0000-4000-8000-000000000001
+             */
+            id: string;
+            /**
+             * @description The customer’s first name as on the order.
+             * @example محمد
+             */
+            authorName: string;
+            /**
+             * @description Stars, 1 to 5: for the store’s stars on a store’s reviews, the order’s stars on a product’s.
+             * @example 5
+             */
+            stars: number;
+            /**
+             * @description The comment; null when none was written or an admin hid it.
+             * @example اللحم طازج والتوصيل بالوقت
+             */
+            comment: string | null;
+            /**
+             * Format: date-time
+             * @description When it was rated.
+             * @example 2026-12-19T13:00:00.000Z
+             */
+            createdAt: string;
+        };
+        ReviewPageResponseDto: {
+            /** @description The average and count over every rating, hidden ones included. */
+            summary: components["schemas"]["RatingSummaryResponseDto"];
+            /** @description The items on this page. */
+            items: components["schemas"]["ReviewResponseDto"][];
+            /**
+             * @description Send as `cursor` for the next page; null on the last.
+             * @example eyJjIjoiMjAyNi0xMi0xOFQwOTowMDowMC4wMDBaIn0
+             */
+            nextCursor: string | null;
+        };
+        AdminRatingResponseDto: {
+            /**
+             * Format: uuid
+             * @description The rating’s id.
+             * @example 7d1e2f3a-0000-4000-8000-000000000001
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @description The rated order.
+             * @example 3f11991c-0000-4000-8000-000000000002
+             */
+            orderId: string;
+            /**
+             * @description The order’s number.
+             * @example JZ-10042
+             */
+            orderNumber: string;
+            /**
+             * Format: uuid
+             * @description The order’s store.
+             * @example 6b7c8d9e-0000-4000-8000-00000000000a
+             */
+            vendorId: string;
+            /**
+             * Format: uuid
+             * @description The customer who rated.
+             * @example 25a6dd28-0000-4000-8000-000000000003
+             */
+            customerId: string;
+            /**
+             * @description The name the public review shows.
+             * @example محمد
+             */
+            authorName: string;
+            /**
+             * @description The order, 1 to 5.
+             * @example 5
+             */
+            orderStars: number;
+            /**
+             * @description The store, 1 to 5.
+             * @example 4
+             */
+            vendorStars: number;
+            /**
+             * @description The delivery, 1 to 5; null when not given (pickup).
+             * @example 5
+             */
+            deliveryStars: number | null;
+            /**
+             * @description The comment, also when hidden; null when none was written.
+             * @example اللحم طازج والتوصيل بالوقت
+             */
+            comment: string | null;
+            /**
+             * @description Hidden: the comment no longer shows publicly; the stars still count.
+             * @example false
+             */
+            isHidden: boolean;
+            /**
+             * @description Why it was hidden; null unless hidden.
+             * @example ألفاظ غير لائقة
+             */
+            hiddenReason: string | null;
+            /**
+             * Format: date-time
+             * @description When it was hidden; null unless hidden.
+             * @example 2026-12-19T14:00:00.000Z
+             */
+            hiddenAt: string | null;
+            /**
+             * Format: date-time
+             * @description When it was rated.
+             * @example 2026-12-19T13:00:00.000Z
+             */
+            createdAt: string;
+        };
+        AdminRatingPageResponseDto: {
+            /** @description The items on this page. */
+            items: components["schemas"]["AdminRatingResponseDto"][];
+            /**
+             * @description Send as `cursor` for the next page; null on the last.
+             * @example eyJjIjoiMjAyNi0xMi0xOFQwOTowMDowMC4wMDBaIn0
+             */
+            nextCursor: string | null;
+        };
+        HideRatingDto: {
+            /**
+             * @description Why, 1 to 200 characters after trimming; kept on the rating and in the audit log.
+             * @example ألفاظ غير لائقة
+             */
+            reason: string;
         };
     };
     responses: never;
@@ -34284,6 +34666,625 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminComplaintResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerGetOrderRating: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The rating. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RatingResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerRateOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateRatingDto"];
+            };
+        };
+        responses: {
+            /** @description The rating. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RatingResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATING_ORDER_NOT_RECEIVED, RATING_ALREADY_EXISTS, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    publicListVendorReviews: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    publicListProductReviews: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminListRatings: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+                /** @description Only ratings of this store’s orders (UUID). */
+                vendorId?: string;
+                /** @description `true`: only hidden ratings; `false`: only visible ones. Left out: both. */
+                hidden?: "true" | "false";
+                /** @description Only ratings whose store stars are at most this (finds the low ones). */
+                maxStars?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminRatingPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminHideRating: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HideRatingDto"];
+            };
+        };
+        responses: {
+            /** @description The rating after it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminRatingResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminUnhideRating: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The rating after it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminRatingResponseDto"];
                 };
             };
             /** @description Error. code: VALIDATION_FAILED. */

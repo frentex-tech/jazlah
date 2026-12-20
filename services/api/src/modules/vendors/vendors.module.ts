@@ -1,3 +1,6 @@
+import { AddVendorRatingUseCase } from './application/add-vendor-rating.use-case';
+import { VENDOR_RATINGS } from './domain/ports/vendor-ratings.port';
+import { PrismaVendorRatings } from './infrastructure/prisma-vendor-ratings';
 import { Module, forwardRef } from '@nestjs/common';
 import { VENDOR_STATUS_CHECKER } from '@common/auth/vendor-status-checker.constants';
 import { AuditModule } from '@infra/audit/audit.module';
@@ -91,7 +94,14 @@ import { PlatformVendorModule } from './platform-vendor.module';
     { provide: VENDOR_ACCESS, useClass: UsersServiceVendorAccess },
     { provide: APPLICANT_ACCOUNTS, useClass: UsersServiceApplicantAccounts },
     { provide: VENDOR_STATUS_CHECKER, useClass: RepositoryVendorStatusChecker },
+    { provide: VENDOR_RATINGS, useClass: PrismaVendorRatings },
+    AddVendorRatingUseCase,
   ],
-  exports: [VENDOR_STATUS_CHECKER, VendorDirectory, EraseApplicantDataUseCase],
+  exports: [
+    VENDOR_STATUS_CHECKER,
+    VendorDirectory,
+    EraseApplicantDataUseCase,
+    AddVendorRatingUseCase,
+  ],
 })
 export class VendorsModule {}

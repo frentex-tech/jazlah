@@ -48,6 +48,8 @@ ProductCardResponseDto _$ProductCardResponseDtoFromJson(
     minPriceHalalas: $checkedConvert('minPriceHalalas', (v) => v as num?),
     coverUrl: $checkedConvert('coverUrl', (v) => v as String?),
     createdAt: $checkedConvert('createdAt', (v) => DateTime.parse(v as String)),
+    ratingAvg: $checkedConvert('ratingAvg', (v) => v as num?),
+    ratingCount: $checkedConvert('ratingCount', (v) => (v as num?)?.toInt()),
   );
   return val;
 });
@@ -65,6 +67,8 @@ Map<String, dynamic> _$ProductCardResponseDtoToJson(
   'minPriceHalalas': instance.minPriceHalalas,
   'coverUrl': instance.coverUrl,
   'createdAt': instance.createdAt.toIso8601String(),
+  'ratingAvg': ?instance.ratingAvg,
+  'ratingCount': ?instance.ratingCount,
 };
 
 const _$ProductCardResponseDtoStatusEnumEnumMap = {

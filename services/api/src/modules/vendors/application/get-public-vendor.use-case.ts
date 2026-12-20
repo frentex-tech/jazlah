@@ -9,7 +9,12 @@ import {
   VENDOR_REPOSITORY,
   type VendorRepository,
 } from '../domain/ports/vendor.repository.port';
-import type { VendorWithImages } from './vendor-with-images.type';
+import {
+  VENDOR_RATINGS,
+  type VendorRatings,
+} from '../domain/ports/vendor-ratings.port';
+import type { PublicVendorView } from './public-vendor-view.type';
+import { withRatings } from './with-ratings';
 import { withImageUrls } from './with-image-urls';
 
 /**
@@ -21,15 +26,17 @@ export class GetPublicVendorUseCase {
   constructor(
     @Inject(VENDOR_REPOSITORY) private readonly vendors: VendorRepository,
     @Inject(VENDOR_MEDIA) private readonly media: VendorMedia,
+    @Inject(VENDOR_RATINGS) private readonly ratings: VendorRatings,
   ) {}
 
-  async execute(vendorId: string): Promise<VendorWithImages> {
+  async execute(vendorId: string): Promise<PublicVendorView> {
     const vendor = await this.vendors.findActiveById(vendorId);
     const [found] =
       vendor === null ? [] : await withImageUrls(this.media, [vendor]);
     if (found === undefined) {
       throw new AppError(ErrorCode.NOT_FOUND);
     }
-    return found;
+    const [view] = await withRatings(this.ratings, [found]);
+    return view;
   }
 }

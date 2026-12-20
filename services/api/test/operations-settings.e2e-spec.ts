@@ -142,6 +142,7 @@ describe('Operations settings (e2e)', () => {
         staffRoles: false,
         vendorStories: false,
         cancellation: false,
+        ratings: false,
         finance: false,
       },
       support: { whatsapp: null, phone: null },

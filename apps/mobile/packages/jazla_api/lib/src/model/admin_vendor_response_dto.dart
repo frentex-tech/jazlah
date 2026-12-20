@@ -33,6 +33,10 @@ class AdminVendorResponseDto {
 
     required  this.city,
 
+     this.ratingAvg,
+
+     this.ratingCount,
+
     required  this.commissionBasisPoints,
 
     required  this.commercialRegistrationNumber,
@@ -137,6 +141,32 @@ class AdminVendorResponseDto {
 
 
   final String? city;
+
+
+
+      /// The store’s average store stars, one decimal (RAT-API-1), for the store header and cards; null before the first rating and while `features.ratings` is off. Public store routes only.
+  @JsonKey(
+    
+    name: r'ratingAvg',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final num? ratingAvg;
+
+
+
+      /// How many ratings `ratingAvg` averages; null while `features.ratings` is off (hide the stars). Public store routes only.
+  @JsonKey(
+    
+    name: r'ratingCount',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final int? ratingCount;
 
 
 
@@ -335,6 +365,8 @@ class AdminVendorResponseDto {
       other.logoUrl == logoUrl &&
       other.coverUrl == coverUrl &&
       other.city == city &&
+      other.ratingAvg == ratingAvg &&
+      other.ratingCount == ratingCount &&
       other.commissionBasisPoints == commissionBasisPoints &&
       other.commercialRegistrationNumber == commercialRegistrationNumber &&
       other.vatNumber == vatNumber &&
@@ -358,6 +390,8 @@ class AdminVendorResponseDto {
         (logoUrl == null ? 0 : logoUrl.hashCode) +
         (coverUrl == null ? 0 : coverUrl.hashCode) +
         (city == null ? 0 : city.hashCode) +
+        (ratingAvg == null ? 0 : ratingAvg.hashCode) +
+        (ratingCount == null ? 0 : ratingCount.hashCode) +
         commissionBasisPoints.hashCode +
         (commercialRegistrationNumber == null ? 0 : commercialRegistrationNumber.hashCode) +
         (vatNumber == null ? 0 : vatNumber.hashCode) +
