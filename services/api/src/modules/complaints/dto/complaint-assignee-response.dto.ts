@@ -9,6 +9,10 @@ export class ComplaintAssigneeResponseDto {
   })
   id!: string;
 
-  @ApiProperty({ example: 'سارة', description: 'Their name.' })
+  @ApiProperty({
+    example: 'سارة',
+    description:
+      'Their staff name, else their phone (an admin added outside the staff page); empty for a deleted account.',
+  })
   name!: string;
 }

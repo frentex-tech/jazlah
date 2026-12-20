@@ -5,7 +5,7 @@ import type { Schemas } from '../../api/client.ts';
 /** A permission is an area: having it means seeing and changing that area. Owners have every area. */
 export const AREAS = [
   'overview', 'orders', 'vendors', 'catalog', 'customers', 'complaints', 'delivery', 'kitchens',
-  'finance', 'stories', 'loyalty', 'charity', 'marketing', 'staff', 'audit', 'settings',
+  'finance', 'stories', 'ratings', 'loyalty', 'charity', 'marketing', 'staff', 'audit', 'settings',
 ] as const satisfies readonly Schemas['AdminArea'][];
 export type Area = Schemas['AdminArea'];
 
@@ -28,8 +28,8 @@ export type AuditQuery = { actorId?: string; action?: string; from?: string; to?
 /** The admin path's area (first segment after /admin), or null for pages every admin may open (the denied page). */
 const SEGMENT: Record<string, Area> = {
   '': 'overview', orders: 'orders', vendors: 'vendors', catalog: 'catalog', customers: 'customers', complaints: 'complaints',
-  delivery: 'delivery', kitchens: 'kitchens', finance: 'finance', stories: 'stories', loyalty: 'loyalty', charity: 'charity',
-  marketing: 'marketing', staff: 'staff', 'audit-log': 'audit', settings: 'settings',
+  delivery: 'delivery', kitchens: 'kitchens', finance: 'finance', stories: 'stories', ratings: 'ratings', loyalty: 'loyalty', charity: 'charity',
+  marketing: 'marketing', content: 'marketing', staff: 'staff', 'audit-log': 'audit', settings: 'settings',
 };
 export function areaOf(pathname: string): Area | null {
   const m = /^(?:\/en)?\/admin(?:\/([^/]*))?/.exec(pathname);

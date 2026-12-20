@@ -112,12 +112,13 @@ export class VendorJourney {
     return this.signIn(phone, 'admin');
   }
 
-  /** Uploads a file through an audience's media endpoints and confirms it. */
+  /** Uploads a file through an audience's media endpoints and confirms it: `content`, or 1 KiB starting with the kind's signature. */
   async uploadedFile(
     user: TestUser,
     audience: 'customer' | 'vendor' | 'admin',
     purpose: string,
     kind: keyof typeof FILE_STARTS,
+    content?: Uint8Array,
   ): Promise<string> {
     const contentType = FILE_TYPES[kind];
     const ticket = (
@@ -128,8 +129,8 @@ export class VendorJourney {
         .expect(201)
     ).body as Ticket;
     this.mediaIds.push(ticket.mediaId);
-    const bytes = new Uint8Array(1_024);
-    bytes.set(FILE_STARTS[kind]);
+    const bytes = content ?? new Uint8Array(1_024);
+    if (content === undefined) bytes.set(FILE_STARTS[kind]);
     this.storage.upload(
       {
         url: ticket.url,

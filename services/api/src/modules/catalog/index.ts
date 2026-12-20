@@ -1,5 +1,7 @@
 export { CatalogModule } from './catalog.module';
 export { PricingService } from './application/pricing.service';
+export { GetPublicProductUseCase } from './application/get-public-product.use-case';
+export { AddProductRatingUseCase } from './application/add-product-rating.use-case';
 export { PRICE_LINE_ERRORS } from './domain/price-line-errors.constants';
 export type { LineSelection } from './domain/line-selection.type';
 export type { PricedLine } from './domain/priced-line.type';

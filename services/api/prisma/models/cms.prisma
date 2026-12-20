@@ -1,0 +1,91 @@
+// Domain: cms. Owned by the cms module (src/modules/cms/): what the marketing team shows
+// in the app (banners, pop-ups) and the static pages (terms, privacy, FAQ, about), FR-ADM-09.
+
+/// A home banner: an image per language, what it opens, and when it shows. Live while
+/// active and now is within [startsAt, endsAt).
+model CmsBanner {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// The Arabic image: a ready `cms.image` upload.
+  imageArId  String    @map("image_ar_id") @db.Uuid
+  /// The English image: a ready `cms.image` upload.
+  imageEnId  String    @map("image_en_id") @db.Uuid
+  /// Nullable: null when it opens nothing. product, category, store, url, occasions, visits or feed.
+  linkKind   String?   @map("link_kind")
+  /// Nullable: set only for a product, category or store link.
+  linkId     String?   @map("link_id") @db.Uuid
+  /// Nullable: set only for a url link (https).
+  linkUrl    String?   @map("link_url")
+  /// Nullable: null shows it from now.
+  startsAt   DateTime? @map("starts_at") @db.Timestamptz(3)
+  /// Nullable: null shows it until it is switched off.
+  endsAt     DateTime? @map("ends_at") @db.Timestamptz(3)
+  sortOrder  Int       @default(0) @map("sort_order")
+  isActive   Boolean   @default(true) @map("is_active")
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([isActive, sortOrder])
+  @@map("cms_banners")
+}
+
+/// A pop-up shown when the app opens: text per language, an optional image and link,
+/// how often (once, daily, every open) and to whom (everyone, or customers yet to order).
+model CmsPopup {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  titleAr   String    @map("title_ar")
+  titleEn   String    @map("title_en")
+  bodyAr    String    @map("body_ar")
+  bodyEn    String    @map("body_en")
+  /// Nullable: null for a text-only pop-up; else a ready `cms.image` upload.
+  imageId   String?   @map("image_id") @db.Uuid
+  /// Nullable: null when it opens nothing. As a banner's.
+  linkKind  String?   @map("link_kind")
+  /// Nullable: set only for a product, category or store link.
+  linkId    String?   @map("link_id") @db.Uuid
+  /// Nullable: set only for a url link (https).
+  linkUrl   String?   @map("link_url")
+  /// once, daily or every_open.
+  frequency String    @default("once")
+  /// all, or new (customers who have not placed an order yet; guests too).
+  audience  String    @default("all")
+  /// Nullable: null shows it from now.
+  startsAt  DateTime? @map("starts_at") @db.Timestamptz(3)
+  /// Nullable: null shows it until it is switched off.
+  endsAt    DateTime? @map("ends_at") @db.Timestamptz(3)
+  isActive  Boolean   @default(true) @map("is_active")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  views     CmsPopupView[]
+
+  @@index([isActive])
+  @@map("cms_popups")
+}
+
+/// A signed-in customer saw a pop-up on a Riyadh day: a once pop-up never shows to them
+/// again, a daily one not again that day.
+model CmsPopupView {
+  popupId String   @map("popup_id") @db.Uuid
+  userId  String   @map("user_id") @db.Uuid
+  seenOn  DateTime @map("seen_on") @db.Date
+  popup   CmsPopup @relation(fields: [popupId], references: [id], onDelete: Cascade)
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([popupId, userId, seenOn], map: "cms_popup_views_pkey")
+  @@index([userId])
+  @@map("cms_popup_views")
+}
+
+/// A static page in Arabic and English markdown; `version` counts its saves.
+model CmsPage {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// terms, privacy, faq or about.
+  slug      String
+  contentAr String   @map("content_ar")
+  contentEn String   @map("content_en")
+  version   Int      @default(1)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([slug], map: "cms_pages_slug_key")
+  @@map("cms_pages")
+}

@@ -68,6 +68,16 @@ export class PrismaRefundRepository implements RefundRepository {
     return updated.count === 1;
   }
 
+  async markFailed(id: string): Promise<boolean> {
+    const updated = await this.query(() =>
+      this.db.client.orderRefund.updateMany({
+        where: { id, status: 'pending' },
+        data: { status: 'failed' },
+      }),
+    );
+    return updated.count === 1;
+  }
+
   async sumBetween(from: Date, to: Date): Promise<Money> {
     const sum = await this.query(() =>
       this.db.client.orderRefund.aggregate({

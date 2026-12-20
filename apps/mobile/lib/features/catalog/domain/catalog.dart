@@ -3,6 +3,8 @@
 /// repository leaves them null/false and the screens hide what they feed (docs/frontend/not-built-yet.md).
 library;
 
+import 'package:jazlah/features/cms/domain/cms.dart';
+
 class LocalizedText {
   const LocalizedText(this.ar, this.en);
 
@@ -33,6 +35,7 @@ class ProductCard {
     this.coverUrl,
     this.subtitle,
     this.freshToday = false,
+    this.rating,
   });
 
   final String id;
@@ -52,6 +55,9 @@ class ProductCard {
 
   /// API gap: the "slaughtered today" tag.
   final bool freshToday;
+
+  /// The average order stars (RAT-API-1); null before the first rating or while `ratings` is off.
+  final double? rating;
 }
 
 class Store {
@@ -80,10 +86,12 @@ class Store {
   final String? coverUrl;
   final String? city;
 
-  // API gap from here on: rating, opening hours (minutes after midnight, Riyadh), delivery time,
-  // minimum order and the pickup flag. Null = unknown, the screen hides it.
+  /// The average store stars and their count (RAT-API-1); null before the first rating or while `ratings` is off.
   final double? rating;
   final int? ratingCount;
+
+  // API gap from here on: opening hours (minutes after midnight, Riyadh), delivery time,
+  // minimum order and the pickup flag. Null = unknown, the screen hides it.
   final bool? isOpen;
   final int? closesAt;
   final int? opensAt;
@@ -95,12 +103,16 @@ class Store {
   bool get closed => isOpen == false;
 }
 
-/// API gap: home banners (CMS-API-1).
+/// A home banner: the brand's promos (text on a photo), or a managed one (CMS-MOB-1: the image only, and what a tap
+/// opens).
 class HomeBanner {
-  const HomeBanner({required this.id, required this.title, this.tag, this.body, this.imageUrl});
+  const HomeBanner({required this.id, this.title, this.tag, this.body, this.imageUrl, this.link});
 
   final String id;
-  final LocalizedText title;
+
+  /// Null: the image carries its own text (a managed banner).
+  final LocalizedText? title;
+  final CmsLink? link;
   final LocalizedText? tag;
   final LocalizedText? body;
   final String? imageUrl;

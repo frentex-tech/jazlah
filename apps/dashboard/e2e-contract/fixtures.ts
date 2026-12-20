@@ -36,7 +36,7 @@ export const clientSettings = (paused: S['OrderingPauseResponseDto'] = { isPause
   codEnabled: true,
   codMaxOrderHalalas: 150000,
   paused,
-  features: { wallet: false, complaints: false, charity: false, loyalty: false, campaigns: false, staffRoles: false, vendorStories: false, cancellation: false, finance: false, ...features },
+  features: { wallet: false, complaints: false, charity: false, loyalty: false, campaigns: false, staffRoles: false, vendorStories: false, cancellation: false, ratings: false, finance: false, content: false, ...features },
   support: { whatsapp: null, phone: null },
 });
 
@@ -206,14 +206,20 @@ export const story = (over: Partial<S['StoryResponseDto']> = {}): S['StoryRespon
   id: STORY_ID,
   mediaKind: 'photo',
   mediaUrl: null,
+  durationMs: null,
+  authorType: 'customer',
   authorName: 'خالد',
   caption: 'شوي الاستراحة',
+  link: null,
   vendor: { id: VENDOR_ID, name: { ar: 'مجازر الفلاح', en: 'Al Falah Butchery' }, logoUrl: null },
   createdAt: '2026-11-30T09:15:00.000Z',
+  publishedAt: null,
+  expiresAt: null,
   status: 'pending',
   orderId: null,
   orderNumber: null,
   rejectionReason: null,
+  viewCount: 0,
   reviewedAt: null,
   ...over,
 });
@@ -221,4 +227,48 @@ export const story = (over: Partial<S['StoryResponseDto']> = {}): S['StoryRespon
 /** GET /v1/admin/me: the owner by default (every admin screen asks it for the menu and the route guard). */
 export const adminMe = (over: Partial<components['schemas']['AdminMeResponseDto']> = {}): components['schemas']['AdminMeResponseDto'] => ({
   userId: '40404040-1111-4111-8111-000000000001', phone: '+966*******78', audience: 'admin', organisationId: null, sessionId: '40404040-2222-4222-8222-000000000001', isOwner: true, permissions: [], ...over,
+});
+
+// Content (CMS-DSH-1): a banner, a pop-up and a page of GET /v1/admin/cms/*.
+export const BANNER_ID = 'c1000000-0000-4000-8000-000000000001';
+export const POPUP_ID = 'c4000000-0000-4000-8000-000000000001';
+export const banner = (over: Partial<S['BannerResponseDto']> = {}): S['BannerResponseDto'] => ({
+  id: BANNER_ID, imageArId: 'c2000000-0000-4000-8000-000000000001', imageEnId: 'c3000000-0000-4000-8000-000000000001', imageArUrl: null, imageEnUrl: null,
+  link: { kind: 'occasions', id: null, url: null }, startsAt: null, endsAt: null, sortOrder: 0, isActive: true, isLive: true, createdAt: '2026-12-19T09:00:00.000Z', ...over,
+});
+export const popup = (over: Partial<S['PopupResponseDto']> = {}): S['PopupResponseDto'] => ({
+  id: POPUP_ID, titleAr: 'خصم الطلب الأول', titleEn: 'First order discount', bodyAr: 'خصم 10% على طلبك الأول.', bodyEn: '10% off your first order.', imageId: null, imageUrl: null,
+  link: null, frequency: 'once', audience: 'new', startsAt: null, endsAt: null, isActive: true, isLive: true, createdAt: '2026-12-19T09:00:00.000Z', ...over,
+});
+export const cmsPage = (over: Partial<S['PageResponseDto']> = {}): S['PageResponseDto'] => ({
+  slug: 'terms', contentAr: '# الشروط\n\nنص.', contentEn: '# Terms\n\nText.', version: 3, updatedAt: '2026-12-18T09:00:00.000Z', ...over,
+});
+// Ratings (RAT-DSH-1): one rating of GET /v1/admin/ratings.
+export const RATING_ID = '7a000000-0000-4000-8000-000000000001';
+export const rating = (over: Partial<S['AdminRatingResponseDto']> = {}): S['AdminRatingResponseDto'] => ({
+  id: RATING_ID, orderId: '7b000000-0000-4000-8000-000000000001', orderNumber: 'JZ-261218-0041', vendorId: VENDOR_ID, customerId: '7c000000-0000-4000-8000-000000000001',
+  authorName: 'سعد العتيبي', orderStars: 1, vendorStars: 1, deliveryStars: 2, comment: 'تعليق مسيء', isHidden: false, hiddenReason: null, hiddenAt: null,
+  createdAt: '2026-12-19T13:00:00.000Z', ...over,
+});
+// Finance (FIN-DSH-1): one store's balance, ledger line and payout, the summary and the store's earnings.
+export const FIN_VENDOR_ID = '6b7c8d9e-0000-4000-8000-00000000000a';
+export const PAYOUT_ID = '5e6f7a8b-0000-4000-8000-000000000318';
+export const financeSummary = (over: Partial<S['FinanceSummaryResponseDto']> = {}): S['FinanceSummaryResponseDto'] => ({
+  salesHalalas: 21264000, commissionHalalas: 2126400, previousSalesHalalas: 19508000, previousCommissionHalalas: 1950800, vendorDuesHalalas: 16831000, onHoldHalalas: 842000, ...over,
+});
+export const balance = (over: Partial<S['VendorBalanceResponseDto']> = {}): S['VendorBalanceResponseDto'] => ({
+  vendorId: FIN_VENDOR_ID, vendorName: { ar: 'مجازر الفلاح', en: 'Al Falah Butchery' }, salesHalalas: 7432000, commissionHalalas: 743200, balanceHalalas: 5288000, status: 'ready', ...over,
+});
+export const entry = (over: Partial<S['LedgerEntryResponseDto']> = {}): S['LedgerEntryResponseDto'] => ({
+  id: '1f2e3d4c-0000-4000-8000-000000000001', kind: 'sale', orderId: '7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b', orderNumber: 'JZ-261211-0042', reference: null,
+  salesHalalas: 64000, commissionHalalas: -7680, netHalalas: 56320, balanceAfterHalalas: 486000, settled: false, createdAt: '2026-12-11T09:00:00.000Z', ...over,
+});
+export const payout = (over: Partial<S['PayoutResponseDto']> = {}): S['PayoutResponseDto'] => ({
+  id: PAYOUT_ID, number: 'P-0318', vendorId: FIN_VENDOR_ID, vendorName: { ar: 'مجازر الفلاح', en: 'Al Falah Butchery' }, ibanLast4: '7741', amountHalalas: 486000, status: 'scheduled',
+  periodStart: '2026-12-06', periodEnd: '2026-12-12', scheduledFor: '2026-12-17', transferRef: null, paidAt: null, paidBy: null, createdAt: '2026-12-13T09:00:00.000Z', ...over,
+});
+const totals = (sales: number, orders: number): S['EarningsTotalsResponseDto'] => ({ salesHalalas: sales, commissionHalalas: sales * 0.12, netHalalas: sales * 0.88, completedOrders: orders });
+export const earnings = (over: Partial<S['VendorEarningsResponseDto']> = {}): S['VendorEarningsResponseDto'] => ({
+  balanceHalalas: 486000, commissionBasisPoints: 1200, current: totals(1842000, 142), previous: totals(1700000, 130),
+  nextPayout: { date: '2026-12-24', amountHalalas: 486000 }, payoutAccount: { accountName: 'مؤسسة النخبة للحوم', ibanLast4: '7741' }, payoutDay: 'thursday', ...over,
 });

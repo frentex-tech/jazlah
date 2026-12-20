@@ -13,6 +13,7 @@ abstract final class JIcons {
   static const gear = IconData(0xe270, fontFamily: _regular, fontPackage: _package);
   static const chatCircleText = IconData(0xe16e, fontFamily: _regular, fontPackage: _package);
   static const signOut = IconData(0xe42a, fontFamily: _regular, fontPackage: _package);
+  static const star = IconData(0xe46a, fontFamily: _regular, fontPackage: _package);
   static const starFill = IconData(0xe46a, fontFamily: _fill, fontPackage: _package);
   static const crosshair = IconData(0xe1d6, fontFamily: _regular, fontPackage: _package);
   static const mapTrifold = IconData(0xe31a, fontFamily: _regular, fontPackage: _package);
@@ -36,6 +37,8 @@ abstract final class JIcons {
   static const trash = IconData(0xe4a6, fontFamily: _regular, fontPackage: _package);
   static const bell = IconData(0xe0ce, fontFamily: _regular, fontPackage: _package);
   static const x = IconData(0xe4f6, fontFamily: _regular, fontPackage: _package);
+  static const image = IconData(0xe2ca, fontFamily: _regular, fontPackage: _package);
+  static const videoCamera = IconData(0xe4da, fontFamily: _regular, fontPackage: _package);
   static const slidersHorizontal = IconData(0xe434, fontFamily: _regular, fontPackage: _package);
   static const trendUp = IconData(0xe4ae, fontFamily: _regular, fontPackage: _package);
   static const house = IconData(0xe2c2, fontFamily: _regular, fontPackage: _package);

@@ -6,7 +6,7 @@ import { invalidBody, langOf } from '@/lib/route';
 
 const QuerySchema = z.object({
   actorId: z.uuid().optional(),
-  action: z.string().regex(/^[a-z_]{1,40}$/).optional(),
+  action: z.string().max(100).regex(/^[a-z_-]+(\.[a-z_-]+)*$/).optional(), // `domain.entity.action`, as the API caps it
   from: z.iso.date().optional(),
   to: z.iso.date().optional(),
   q: z.string().trim().max(64).optional(),

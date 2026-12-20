@@ -2,13 +2,13 @@ import { ApiProperty } from '@nestjs/swagger';
 import { STORY_STATUSES } from '../../domain/story-statuses.constants';
 import { PublicStoryResponseDto } from './public-story-response.dto';
 
-/** A story with its review, as its customer and admins see it. */
+/** A story with its review, as its author and admins see it. */
 export class StoryResponseDto extends PublicStoryResponseDto {
   @ApiProperty({
     enum: STORY_STATUSES,
     example: 'pending',
     description:
-      '`pending` until an admin reviews it; `approved` shows in the public feed; `rejected` never does.',
+      '`pending` until an admin reviews it (pre-moderation); `approved` shows in the public feed until `expiresAt`; `rejected` never does; `hidden` was approved, then taken down by an admin.',
   })
   status!: (typeof STORY_STATUSES)[number];
 
@@ -18,7 +18,7 @@ export class StoryResponseDto extends PublicStoryResponseDto {
     format: 'uuid',
     example: '7f3a1c2e-1b2d-4c5e-8f90-1a2b3c4d5e6f',
     description:
-      'The order it was posted for; null only for a demo story of the development seed.',
+      'The order it was posted for; null for a vendor’s or Jazlah’s story, and for a demo story of the development seed.',
   })
   orderId!: string | null;
 
@@ -35,16 +35,25 @@ export class StoryResponseDto extends PublicStoryResponseDto {
     nullable: true,
     example: 'الصورة غير واضحة',
     description:
-      'Why an admin rejected it, for the customer; null unless rejected.',
+      'Why an admin rejected or hid it, for its author; null unless `rejected` or `hidden`.',
   })
   rejectionReason!: string | null;
+
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    example: 128,
+    description: 'How often the feed opened it.',
+  })
+  viewCount!: number;
 
   @ApiProperty({
     type: String,
     nullable: true,
     format: 'date-time',
     example: '2026-11-30T10:00:00.000Z',
-    description: 'When it was approved or rejected (UTC); null while pending.',
+    description:
+      'When an admin last approved, rejected or hid it (UTC); null while pending, and for a story published at once without an admin.',
   })
   reviewedAt!: string | null;
 }

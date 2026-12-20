@@ -44,6 +44,14 @@ export const UPLOAD_PURPOSES = {
       'video/quicktime',
     ],
     maxSizeBytes: 30 * MEGABYTE,
+    // A story video plays at most 30 s (STY-API-1), read from the file when confirmed.
+    maxVideoDurationMs: 30_000,
+  },
+  // Home banners and pop-ups (CMS-API-1).
+  'cms.image': {
+    visibility: 'public',
+    contentTypes: ['image/jpeg', 'image/png', 'image/webp'],
+    maxSizeBytes: 2 * MEGABYTE,
   },
   'vendor.document': {
     visibility: 'private',

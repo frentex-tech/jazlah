@@ -11,6 +11,10 @@ Paths are relative to `services/api/`.
 - You make an architectural decision while working (a new shared building block, a new convention, a new dependency the user approved, a pattern the next module should copy): add a dated line under the right heading in the same change, update the rule file it affects, and update `.claude/ARCHITECTURE.md` if it changes the layout. A decision that lives only in a chat transcript will be made again, differently.
 - A decision listed here is changed only by the backend owner. If you think one is wrong, say so in your report.
 
+## Staff and roles: 100 per page (2026-12-19, manager, QA Part 1)
+
+`GET admin/staff` and `GET admin/roles` take `limit` up to **100** (`StaffPageQueryDto`), an exception to the lists' maximum of 50 (http.md, "Lists"). The dashboard reads every role and every staff member (the complaint assignee picker) in one page, as the v1.1 operating defaults say, and both lists stay small. They keep keyset paging, so a longer list still pages.
+
 ## Customer OTP via Twilio Verify (`AUTH_OTP_DELIVERY=twilio_verify`, 2026-12-16)
 
 - **Why:** Saudi mobile networks block Twilio Programmable Messaging numeric senders, and Twilio cannot register alphanumeric sender IDs for Saudi domestic brands. Twilio Verify uses pre-registered sender routes that deliver Arabic OTP SMS to Saudi numbers reliably.
@@ -768,6 +772,13 @@ GET and POST to the payment return with the extra `/web/{locale}` suffix send 30
 - **From other modules through the outbox:** orders writes `finance.order-sales` on delivered or collected, refunds writes `finance.order-refunds` when a refund succeeds (wallet at once, card when the provider confirms); a 30 s job records them. A refund of an order still on its way waits; of a cancelled or returned order records nothing.
 - **Open question 3 answered by the manager:** payouts are bank transfers an admin records (FIN-API-2). Question 2 (kitchens) stays open: kitchens are Part 3, and finance records stores only.
 - **Finance settings** (default commission, payout day) live in finance's own `finance_settings`, editable while the flag is off; the default commission is what the dashboard proposes on approval, so vendors keep no dependency on finance.
+- **Refunds come off the items first** (manager, 2026-12-19). A refund (`order_refunds`) records one amount. Nothing splits it between items and the delivery fee: cancellations and complaints refund an amount, not lines. So finance takes each refund off the store's sale first, without VAT and at most what is left, plus the commission on it (`refundShareOf`). What goes beyond the items (the delivery fee, points) is Jazlah's and takes nothing from the store. Consequence: a refund of the delivery fee alone, while items are still recorded, lowers the store's sales and Jazlah's commission. Pinned by `refund-share-of.spec.ts`. If refunds ever record the split, pass the items part to finance instead.
+
+## QA #10 — card refunds the provider will not make (2026-12-19)
+
+- **Retryable or not:** a provider error the payments port marks PAYMENT_NOT_REFUNDABLE (the provider does not know the payment, it was not captured, or the amount is above what is left), or a missing payment row, makes the card refund `failed` at once (audited `refunds.card_refund.failed`). Anything else stays `pending` and is retried every minute, as before. *Why: retrying a refusal that cannot change only fills the job's error log.*
+- **The way out is the wallet:** an admin sends a `failed` card refund, or one still `pending` and overdue (a day), to the wallet instead. The card refund becomes `failed` and a new wallet refund of the same amount is `succeeded` (and told to finance). Never a second card refund. Permission `orders`, no flag, because card refunds also come from complaints.
+- **The fake refunds like Geidea:** partial refunds add up to at most what was captured, and a repeat answers without refunding again. The Geidea provider keeps answering SERVICE_UNAVAILABLE when it finds no paid order; it does not map anything to PAYMENT_NOT_REFUNDABLE yet.
 
 ## FIN-API-2 — weekly payouts and the finance reports (2026-12-19, issue #117)
 

@@ -8,7 +8,7 @@ export { mockVendorCatalog as vendorCatalog } from './catalog/vendor-backend.moc
 export { mockOnboarding as onboarding, mockStorage as storage } from './vendor-onboarding/backend.mock';
 export { mockOrders as orders, mockPlaceOrder as placeOrder } from './orders/backend.mock';
 export { mockHome as home } from './home/backend.mock';
-export { mockStories as stories } from './stories/backend.mock';
+export { mockStories as stories, mockVendorStories as vendorStories } from './stories/backend.mock';
 export { mockFlags as flags } from './flags/backend.mock';
 export { mockWallet as wallet } from './wallet/backend.mock';
 export { mockComplaints as complaints } from './complaints/backend.mock';
@@ -17,3 +17,6 @@ export { mockCharity as charity } from './charity/backend.mock';
 export { mockLoyalty as loyalty } from './loyalty/backend.mock';
 export { mockCustomers as customers } from './customers/backend.mock';
 export { mockCampaigns as campaigns } from './campaigns/backend.mock';
+export { mockFinance as finance } from './finance/backend.mock';
+export { mockRatings as ratings } from './ratings/backend.mock';
+export { mockContent as content } from './content/backend.mock';

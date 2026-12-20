@@ -53,7 +53,7 @@ type Props<T> = {
   onRetry?: () => void;
   /** Shown when there are no rows. Defaults to the «orders» empty panel. */
   empty?: React.ReactNode;
-  /** Row actions menu trigger (the ⋯ cell). Omit to hide the column. */
+  /** Row actions menu trigger (the ⋯ cell). Omit to hide the column. A link here, as in a cell, is a RowLink (#620). */
   rowActions?: (row: T) => React.ReactNode;
   /** Page tables of the Sprint 2 frames (131:16744): 64px rows, 24px side padding. */
   tall?: boolean;

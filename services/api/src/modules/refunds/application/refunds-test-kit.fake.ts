@@ -18,6 +18,7 @@ import { ListOrderRefundsUseCase } from './list-order-refunds.use-case';
 import { QuoteOrderCancellationUseCase } from './quote-order-cancellation.use-case';
 import { ReadRefundableUseCase } from './read-refundable.use-case';
 import { RefundOrderUseCase } from './refund-order.use-case';
+import { SendCardRefundToWalletUseCase } from './send-card-refund-to-wallet.use-case';
 import { SendCardRefundsUseCase } from './send-card-refunds.use-case';
 
 /** A confirmed delivery order of 1000 SAR (unit tests: a partial double of `Order`). */
@@ -135,6 +136,7 @@ export function refundsTestKit(
     },
     [provider],
   );
+  const clock = new FixedClock(new Date('2026-12-20T09:00:00Z'));
   const readRefundable = new ReadRefundableUseCase(paymentReads, refunds);
   const refundOrder = new RefundOrderUseCase(
     transactions,
@@ -160,19 +162,27 @@ export function refundsTestKit(
     movements,
     outbox,
     transitions,
+    clock,
     readRefundable,
     refundOrder,
     refundByChoice,
+    toWallet: new SendCardRefundToWalletUseCase(
+      transactions,
+      idempotency,
+      lockOrder,
+      refunds,
+      wallet,
+      audit,
+      outboxWriter,
+      clock,
+    ),
     cancel: new CancelOrderUseCase(
       transactions,
       idempotency,
       lockOrder,
       transition,
       refundByChoice,
-      new ListOrderRefundsUseCase(
-        refunds,
-        new FixedClock(new Date('2026-12-20T09:00:00Z')),
-      ),
+      new ListOrderRefundsUseCase(refunds, clock),
     ),
     quote: new QuoteOrderCancellationUseCase(findOrder, readRefundable),
     send: new SendCardRefundsUseCase(

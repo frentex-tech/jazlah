@@ -308,6 +308,10 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     ar: 'القصة تمت مراجعتها من قبل، حدّث الصفحة',
     en: 'This story has already been reviewed.',
   },
+  [ErrorCode.STORY_NOT_PUBLISHED]: {
+    ar: 'القصة مو منشورة، حدّث الصفحة',
+    en: 'This story is not published.',
+  },
   [ErrorCode.FEATURE_DISABLED]: {
     ar: 'هالخدمة غير متاحة حاليًا',
     en: 'This feature is not available right now.',
@@ -319,6 +323,10 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
   [ErrorCode.CHARITY_SACRIFICE_NOT_FULL]: {
     ar: 'ما تقدر توثّق الدفعة قبل ما تكتمل أسهمها',
     en: 'Only a full sacrifice can be marked executed.',
+  },
+  [ErrorCode.CHARITY_SACRIFICE_ALREADY_EXECUTED]: {
+    ar: 'الدفعة منفّذة وموثّقة من قبل، حدّث الصفحة',
+    en: 'This batch has already been executed and documented.',
   },
   [ErrorCode.POINTS_INSUFFICIENT]: {
     ar: 'رصيد النقاط ما يكفي',
@@ -339,6 +347,14 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
   [ErrorCode.REFUND_EXCEEDS_PAID]: {
     ar: 'مبلغ الاسترداد أكبر من المبلغ المتاح للاسترداد',
     en: 'The refund is more than what can still be refunded.',
+  },
+  [ErrorCode.PAYMENT_NOT_REFUNDABLE]: {
+    ar: 'ما قدرنا نرجّع المبلغ للبطاقة، حوّله للمحفظة',
+    en: 'The payment provider cannot refund this card payment.',
+  },
+  [ErrorCode.REFUND_NOT_REDIRECTABLE]: {
+    ar: 'هالاسترداد ما ينفع يتحوّل للمحفظة، حدّث الصفحة وشيّك على حالته',
+    en: 'Only a failed or overdue card refund can go to the wallet instead.',
   },
   [ErrorCode.STAFF_ALREADY_EXISTS]: {
     ar: 'هالرقم مسجّل كموظف من قبل',
@@ -375,6 +391,14 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
   [ErrorCode.POINTS_REDEMPTION_OUT_OF_RANGE]: {
     ar: 'عدد النقاط ما يناسب هالطلب، اختر عدد ضمن المسموح',
     en: 'You cannot redeem this many points on this order.',
+  },
+  [ErrorCode.RATING_ORDER_NOT_RECEIVED]: {
+    ar: 'تقدر تقيّم الطلب بعد ما يوصلك',
+    en: 'You can rate your order once it has arrived.',
+  },
+  [ErrorCode.RATING_ALREADY_EXISTS]: {
+    ar: 'قيّمت هالطلب من قبل',
+    en: 'You have already rated this order.',
   },
   [ErrorCode.PAYOUT_NOT_PAYABLE]: {
     ar: 'هالدفعة ما يمديها تتسجّل كمحوّلة، حدّث الصفحة وشيّك على حالتها',

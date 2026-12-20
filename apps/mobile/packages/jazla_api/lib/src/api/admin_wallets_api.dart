@@ -21,11 +21,11 @@ class AdminWalletsApi {
   const AdminWalletsApi(this._dio);
 
   /// Credit or debit a customer’s wallet
-  /// Admin dashboard, customer screen (and staging demos). A retry with the same &#x60;Idempotency-Key&#x60; answers the first result and moves nothing. Recorded in the wallet ledger and the audit log with the reason. WALLET_INSUFFICIENT (&#x60;details.balanceHalalas&#x60;) for a debit beyond the balance; NOT_FOUND for an unknown customer. FEATURE_DISABLED while the wallet is switched off.
+  /// Admin dashboard, customer screen (and staging demos). A retry with the same &#x60;Idempotency-Key&#x60; answers the first result and moves nothing. Recorded in the wallet ledger and the audit log with the reason. WALLET_INSUFFICIENT (&#x60;details.balanceHalalas&#x60;) for a debit beyond the balance; NOT_FOUND for an unknown customer, or an account with staff, vendor or kitchen access (an admin’s own included). FEATURE_DISABLED while the wallet is switched off.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
-  /// * [idempotencyKey] - A UUID the app makes once per attempt and sends again on a retry of the same attempt: the same key answers the first success again (the body is not compared); a refusal is not kept, so the same key may be sent again after fixing it. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.
+  /// * [idempotencyKey] - A UUID the app makes once per attempt and sends again on a retry of the same attempt: the same key and body answer the first success again, the same key with another body is IDEMPOTENCY_KEY_REUSED; a refusal is not kept, so the same key may be sent again after fixing it. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.
   /// * [adjustWalletDto] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
@@ -121,7 +121,7 @@ _responseData = rawData == null ? null : deserialize<WalletResponseDto, WalletRe
   }
 
   /// A customer’s wallet balance
-  /// Admin dashboard, customer screen. NOT_FOUND for an unknown customer. FEATURE_DISABLED while the wallet is switched off.
+  /// Admin dashboard, customer screen. NOT_FOUND for an unknown customer, or an account with staff, vendor or kitchen access (an admin’s own included). FEATURE_DISABLED while the wallet is switched off.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -198,7 +198,7 @@ _responseData = rawData == null ? null : deserialize<WalletResponseDto, WalletRe
   }
 
   /// A customer’s wallet history
-  /// Admin dashboard, customer screen: newest first. NOT_FOUND for an unknown customer. FEATURE_DISABLED while the wallet is switched off.
+  /// Admin dashboard, customer screen: newest first. NOT_FOUND for an unknown customer, or an account with staff, vendor or kitchen access (an admin’s own included). FEATURE_DISABLED while the wallet is switched off.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.

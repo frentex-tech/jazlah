@@ -100,6 +100,16 @@ Class | Method | HTTP request | Description
 [*AdminComplaintsApi*](doc/AdminComplaintsApi.md) | [**adminRejectComplaint**](doc/AdminComplaintsApi.md#adminrejectcomplaint) | **POST** /v1/admin/complaints/{id}/reject | Reject a complaint
 [*AdminComplaintsApi*](doc/AdminComplaintsApi.md) | [**adminResolveComplaint**](doc/AdminComplaintsApi.md#adminresolvecomplaint) | **POST** /v1/admin/complaints/{id}/resolve | Resolve a complaint
 [*AdminComplaintsApi*](doc/AdminComplaintsApi.md) | [**adminUpdateComplaint**](doc/AdminComplaintsApi.md#adminupdatecomplaint) | **PATCH** /v1/admin/complaints/{id} | Escalate a complaint
+[*AdminContentApi*](doc/AdminContentApi.md) | [**adminCreateCmsBanner**](doc/AdminContentApi.md#admincreatecmsbanner) | **POST** /v1/admin/cms/banners | Add a banner
+[*AdminContentApi*](doc/AdminContentApi.md) | [**adminCreateCmsPopup**](doc/AdminContentApi.md#admincreatecmspopup) | **POST** /v1/admin/cms/popups | Add a pop-up
+[*AdminContentApi*](doc/AdminContentApi.md) | [**adminDeleteCmsBanner**](doc/AdminContentApi.md#admindeletecmsbanner) | **DELETE** /v1/admin/cms/banners/{id} | Delete a banner
+[*AdminContentApi*](doc/AdminContentApi.md) | [**adminDeleteCmsPopup**](doc/AdminContentApi.md#admindeletecmspopup) | **DELETE** /v1/admin/cms/popups/{id} | Delete a pop-up
+[*AdminContentApi*](doc/AdminContentApi.md) | [**adminListCmsBanners**](doc/AdminContentApi.md#adminlistcmsbanners) | **GET** /v1/admin/cms/banners | The banners
+[*AdminContentApi*](doc/AdminContentApi.md) | [**adminListCmsPages**](doc/AdminContentApi.md#adminlistcmspages) | **GET** /v1/admin/cms/pages | The static pages
+[*AdminContentApi*](doc/AdminContentApi.md) | [**adminListCmsPopups**](doc/AdminContentApi.md#adminlistcmspopups) | **GET** /v1/admin/cms/popups | The pop-ups
+[*AdminContentApi*](doc/AdminContentApi.md) | [**adminSaveCmsPage**](doc/AdminContentApi.md#adminsavecmspage) | **PUT** /v1/admin/cms/pages/{slug} | Save a static page
+[*AdminContentApi*](doc/AdminContentApi.md) | [**adminUpdateCmsBanner**](doc/AdminContentApi.md#adminupdatecmsbanner) | **PATCH** /v1/admin/cms/banners/{id} | Change a banner
+[*AdminContentApi*](doc/AdminContentApi.md) | [**adminUpdateCmsPopup**](doc/AdminContentApi.md#adminupdatecmspopup) | **PATCH** /v1/admin/cms/popups/{id} | Change a pop-up
 [*AdminCouponsApi*](doc/AdminCouponsApi.md) | [**adminCreateCoupon**](doc/AdminCouponsApi.md#admincreatecoupon) | **POST** /v1/admin/coupons | Create a coupon
 [*AdminCouponsApi*](doc/AdminCouponsApi.md) | [**adminGetCoupon**](doc/AdminCouponsApi.md#admingetcoupon) | **GET** /v1/admin/coupons/{id} | One coupon
 [*AdminCouponsApi*](doc/AdminCouponsApi.md) | [**adminGetCouponUsage**](doc/AdminCouponsApi.md#admingetcouponusage) | **GET** /v1/admin/coupons/{id}/usage | How a coupon was used
@@ -124,6 +134,9 @@ Class | Method | HTTP request | Description
 [*AdminDeliveryApi*](doc/AdminDeliveryApi.md) | [**adminListShipments**](doc/AdminDeliveryApi.md#adminlistshipments) | **GET** /v1/admin/shipments | List shipments
 [*AdminDeliveryApi*](doc/AdminDeliveryApi.md) | [**adminRescheduleDelivery**](doc/AdminDeliveryApi.md#adminrescheduledelivery) | **POST** /v1/admin/orders/{id}/reschedule | Reschedule an open delivery
 [*AdminDeliveryApi*](doc/AdminDeliveryApi.md) | [**adminSettleCodSettlement**](doc/AdminDeliveryApi.md#adminsettlecodsettlement) | **POST** /v1/admin/cod/settlements/{id}/settle | Confirm received courier cash
+[*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminExportPayouts**](doc/AdminFinanceApi.md#adminexportpayouts) | **GET** /v1/admin/payouts/export | Export payouts as CSV
+[*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminExportSalesReport**](doc/AdminFinanceApi.md#adminexportsalesreport) | **GET** /v1/admin/reports/sales/export | Export the sales report as CSV
+[*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminExportVatReport**](doc/AdminFinanceApi.md#adminexportvatreport) | **GET** /v1/admin/reports/vat/export | Export the output VAT report as CSV
 [*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminGetCodReport**](doc/AdminFinanceApi.md#admingetcodreport) | **GET** /v1/admin/reports/cod | Cash on delivery report
 [*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminGetFinanceSettings**](doc/AdminFinanceApi.md#admingetfinancesettings) | **GET** /v1/admin/finance/settings | Finance settings
 [*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminGetFinanceSummary**](doc/AdminFinanceApi.md#admingetfinancesummary) | **GET** /v1/admin/finance/summary | Finance totals of a range of days
@@ -159,6 +172,7 @@ Class | Method | HTTP request | Description
 [*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminMarkOrderReady**](doc/AdminOrdersApi.md#adminmarkorderready) | **POST** /v1/admin/orders/{id}/mark-ready | Mark prepared order ready
 [*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminPutOrderFreshness**](doc/AdminOrdersApi.md#adminputorderfreshness) | **PUT** /v1/admin/orders/{id}/freshness | Replace freshness proof
 [*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminRequestOrderCourier**](doc/AdminOrdersApi.md#adminrequestordercourier) | **POST** /v1/admin/orders/{id}/request-courier | Request courier assistance
+[*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminSendCardRefundToWallet**](doc/AdminOrdersApi.md#adminsendcardrefundtowallet) | **POST** /v1/admin/refunds/{id}/to-wallet | Send a stuck card refund to the wallet instead
 [*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminStartPreparingOrder**](doc/AdminOrdersApi.md#adminstartpreparingorder) | **POST** /v1/admin/orders/{id}/start-preparing | Start preparation
 [*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminTransitionOrder**](doc/AdminOrdersApi.md#admintransitionorder) | **POST** /v1/admin/orders/{id}/transition | Move an order to another status
 [*AdminProductChangeRequestsApi*](doc/AdminProductChangeRequestsApi.md) | [**adminApproveProductChangeRequest**](doc/AdminProductChangeRequestsApi.md#adminapproveproductchangerequest) | **POST** /v1/admin/product-change-requests/{id}/approve | Approve a change request: it becomes the live product
@@ -175,6 +189,9 @@ Class | Method | HTTP request | Description
 [*AdminProductsApi*](doc/AdminProductsApi.md) | [**adminSetPlatformProductAvailability**](doc/AdminProductsApi.md#adminsetplatformproductavailability) | **PATCH** /v1/admin/products/{id}/availability | Switch a JAZLA product on or off, at once
 [*AdminProductsApi*](doc/AdminProductsApi.md) | [**adminSetPlatformProductFulfilment**](doc/AdminProductsApi.md#adminsetplatformproductfulfilment) | **PATCH** /v1/admin/products/{id}/fulfilment | Set delivery, pickup or both on a JAZLA product, at once
 [*AdminProductsApi*](doc/AdminProductsApi.md) | [**adminUpdatePlatformProductContent**](doc/AdminProductsApi.md#adminupdateplatformproductcontent) | **PUT** /v1/admin/products/{id} | Replace a JAZLA product’s content
+[*AdminRatingsApi*](doc/AdminRatingsApi.md) | [**adminHideRating**](doc/AdminRatingsApi.md#adminhiderating) | **POST** /v1/admin/ratings/{id}/hide | Hide a rating’s comment
+[*AdminRatingsApi*](doc/AdminRatingsApi.md) | [**adminListRatings**](doc/AdminRatingsApi.md#adminlistratings) | **GET** /v1/admin/ratings | Ratings
+[*AdminRatingsApi*](doc/AdminRatingsApi.md) | [**adminUnhideRating**](doc/AdminRatingsApi.md#adminunhiderating) | **POST** /v1/admin/ratings/{id}/unhide | Show a rating’s comment again
 [*AdminStaffApi*](doc/AdminStaffApi.md) | [**adminCreateRole**](doc/AdminStaffApi.md#admincreaterole) | **POST** /v1/admin/roles | Add a role
 [*AdminStaffApi*](doc/AdminStaffApi.md) | [**adminCreateStaff**](doc/AdminStaffApi.md#admincreatestaff) | **POST** /v1/admin/staff | Add a staff member
 [*AdminStaffApi*](doc/AdminStaffApi.md) | [**adminListRoles**](doc/AdminStaffApi.md#adminlistroles) | **GET** /v1/admin/roles | Roles
@@ -182,8 +199,13 @@ Class | Method | HTTP request | Description
 [*AdminStaffApi*](doc/AdminStaffApi.md) | [**adminUpdateRole**](doc/AdminStaffApi.md#adminupdaterole) | **PATCH** /v1/admin/roles/{id} | Change a role
 [*AdminStaffApi*](doc/AdminStaffApi.md) | [**adminUpdateStaff**](doc/AdminStaffApi.md#adminupdatestaff) | **PATCH** /v1/admin/staff/{id} | Change a staff member
 [*AdminStoriesApi*](doc/AdminStoriesApi.md) | [**adminApproveStory**](doc/AdminStoriesApi.md#adminapprovestory) | **POST** /v1/admin/stories/{id}/approve | Approve a story
+[*AdminStoriesApi*](doc/AdminStoriesApi.md) | [**adminCountStories**](doc/AdminStoriesApi.md#admincountstories) | **GET** /v1/admin/stories/counts | Stories by state, and the review stats
+[*AdminStoriesApi*](doc/AdminStoriesApi.md) | [**adminCreateStory**](doc/AdminStoriesApi.md#admincreatestory) | **POST** /v1/admin/stories | Post a Jazlah story
+[*AdminStoriesApi*](doc/AdminStoriesApi.md) | [**adminGetStorySettings**](doc/AdminStoriesApi.md#admingetstorysettings) | **GET** /v1/admin/stories/settings | The stories rules
+[*AdminStoriesApi*](doc/AdminStoriesApi.md) | [**adminHideStory**](doc/AdminStoriesApi.md#adminhidestory) | **POST** /v1/admin/stories/{id}/hide | Hide a published story
 [*AdminStoriesApi*](doc/AdminStoriesApi.md) | [**adminListStories**](doc/AdminStoriesApi.md#adminliststories) | **GET** /v1/admin/stories | Stories
 [*AdminStoriesApi*](doc/AdminStoriesApi.md) | [**adminRejectStory**](doc/AdminStoriesApi.md#adminrejectstory) | **POST** /v1/admin/stories/{id}/reject | Reject a story
+[*AdminStoriesApi*](doc/AdminStoriesApi.md) | [**adminUpdateStorySettings**](doc/AdminStoriesApi.md#adminupdatestorysettings) | **PUT** /v1/admin/stories/settings | Save the stories rules
 [*AdminVendorApplicationsApi*](doc/AdminVendorApplicationsApi.md) | [**adminApproveVendorApplication**](doc/AdminVendorApplicationsApi.md#adminapprovevendorapplication) | **POST** /v1/admin/vendor-applications/{id}/approve | Approve a pending application with a commission
 [*AdminVendorApplicationsApi*](doc/AdminVendorApplicationsApi.md) | [**adminGetVendorApplication**](doc/AdminVendorApplicationsApi.md#admingetvendorapplication) | **GET** /v1/admin/vendor-applications/{id} | One vendor application, with a link to each document
 [*AdminVendorApplicationsApi*](doc/AdminVendorApplicationsApi.md) | [**adminListVendorApplications**](doc/AdminVendorApplicationsApi.md#adminlistvendorapplications) | **GET** /v1/admin/vendor-applications | Vendor applications, newest first
@@ -229,6 +251,8 @@ Class | Method | HTTP request | Description
 [*CustomerComplaintsApi*](doc/CustomerComplaintsApi.md) | [**customerCreateComplaint**](doc/CustomerComplaintsApi.md#customercreatecomplaint) | **POST** /v1/customer/orders/{id}/complaints | Complain about an order
 [*CustomerComplaintsApi*](doc/CustomerComplaintsApi.md) | [**customerGetComplaint**](doc/CustomerComplaintsApi.md#customergetcomplaint) | **GET** /v1/customer/complaints/{id} | One of my complaints
 [*CustomerComplaintsApi*](doc/CustomerComplaintsApi.md) | [**customerListComplaints**](doc/CustomerComplaintsApi.md#customerlistcomplaints) | **GET** /v1/customer/complaints | My complaints
+[*CustomerContentApi*](doc/CustomerContentApi.md) | [**customerListCmsPopups**](doc/CustomerContentApi.md#customerlistcmspopups) | **GET** /v1/customer/cms/popups | My pop-ups
+[*CustomerContentApi*](doc/CustomerContentApi.md) | [**customerMarkCmsPopupSeen**](doc/CustomerContentApi.md#customermarkcmspopupseen) | **POST** /v1/customer/cms/popups/{id}/seen | I saw a pop-up
 [*CustomerLoyaltyApi*](doc/CustomerLoyaltyApi.md) | [**customerGetPoints**](doc/CustomerLoyaltyApi.md#customergetpoints) | **GET** /v1/customer/points | My points
 [*CustomerLoyaltyApi*](doc/CustomerLoyaltyApi.md) | [**customerListPointsTransactions**](doc/CustomerLoyaltyApi.md#customerlistpointstransactions) | **GET** /v1/customer/points/transactions | My points history
 [*CustomerMediaApi*](doc/CustomerMediaApi.md) | [**customerConfirmMediaUpload**](doc/CustomerMediaApi.md#customerconfirmmediaupload) | **POST** /v1/customer/media/{id}/confirm | Confirm an uploaded file
@@ -245,6 +269,8 @@ Class | Method | HTTP request | Description
 [*CustomerOrdersApi*](doc/CustomerOrdersApi.md) | [**customerListOrders**](doc/CustomerOrdersApi.md#customerlistorders) | **GET** /v1/customer/orders | My orders
 [*CustomerProfileApi*](doc/CustomerProfileApi.md) | [**customerSetMarketingConsent**](doc/CustomerProfileApi.md#customersetmarketingconsent) | **PUT** /v1/customer/profile/marketing-consent | Grant or withdraw my marketing consent
 [*CustomerProfileApi*](doc/CustomerProfileApi.md) | [**customerUpdateProfile**](doc/CustomerProfileApi.md#customerupdateprofile) | **PATCH** /v1/customer/profile | Update my profile
+[*CustomerRatingsApi*](doc/CustomerRatingsApi.md) | [**customerGetOrderRating**](doc/CustomerRatingsApi.md#customergetorderrating) | **GET** /v1/customer/orders/{id}/rating | My rating of an order
+[*CustomerRatingsApi*](doc/CustomerRatingsApi.md) | [**customerRateOrder**](doc/CustomerRatingsApi.md#customerrateorder) | **POST** /v1/customer/orders/{id}/rating | Rate a received order
 [*CustomerSchedulingApi*](doc/CustomerSchedulingApi.md) | [**customerListCheckoutDays**](doc/CustomerSchedulingApi.md#customerlistcheckoutdays) | **GET** /v1/customer/checkout/days | Days I can choose
 [*CustomerStoriesApi*](doc/CustomerStoriesApi.md) | [**customerCreateStory**](doc/CustomerStoriesApi.md#customercreatestory) | **POST** /v1/customer/stories | Post a pickup story
 [*CustomerStoriesApi*](doc/CustomerStoriesApi.md) | [**customerListStories**](doc/CustomerStoriesApi.md#customerliststories) | **GET** /v1/customer/stories | My stories
@@ -266,10 +292,18 @@ Class | Method | HTTP request | Description
 [*PublicCharityApi*](doc/PublicCharityApi.md) | [**publicGetCharitySacrifice**](doc/PublicCharityApi.md#publicgetcharitysacrifice) | **GET** /v1/public/charity/sacrifices/{id} | A charity sacrifice
 [*PublicCharityApi*](doc/PublicCharityApi.md) | [**publicGetCharityStats**](doc/PublicCharityApi.md#publicgetcharitystats) | **GET** /v1/public/charity/stats | Sahm Al-Khair this month
 [*PublicCharityApi*](doc/PublicCharityApi.md) | [**publicListCharitySacrifices**](doc/PublicCharityApi.md#publiclistcharitysacrifices) | **GET** /v1/public/charity/sacrifices | Charity sacrifices
+[*PublicContentApi*](doc/PublicContentApi.md) | [**publicGetCmsPage**](doc/PublicContentApi.md#publicgetcmspage) | **GET** /v1/public/pages/{slug} | A static page
+[*PublicContentApi*](doc/PublicContentApi.md) | [**publicListCmsBanners**](doc/PublicContentApi.md#publiclistcmsbanners) | **GET** /v1/public/cms/banners | The home banners
+[*PublicContentApi*](doc/PublicContentApi.md) | [**publicListCmsPopups**](doc/PublicContentApi.md#publiclistcmspopups) | **GET** /v1/public/cms/popups | The pop-ups, for a guest
 [*PublicCoverageApi*](doc/PublicCoverageApi.md) | [**publicCheckCoverage**](doc/PublicCoverageApi.md#publiccheckcoverage) | **GET** /v1/public/coverage/check | Do we deliver to this point?
 [*PublicCoverageApi*](doc/PublicCoverageApi.md) | [**publicCoverageCities**](doc/PublicCoverageApi.md#publiccoveragecities) | **GET** /v1/public/coverage/cities | Which cities do we deliver to today?
+[*PublicReviewsApi*](doc/PublicReviewsApi.md) | [**publicListProductReviews**](doc/PublicReviewsApi.md#publiclistproductreviews) | **GET** /v1/public/products/{id}/reviews | A product’s reviews
+[*PublicReviewsApi*](doc/PublicReviewsApi.md) | [**publicListVendorReviews**](doc/PublicReviewsApi.md#publiclistvendorreviews) | **GET** /v1/public/vendors/{id}/reviews | A store’s reviews
 [*PublicSettingsApi*](doc/PublicSettingsApi.md) | [**publicGetClientSettings**](doc/PublicSettingsApi.md#publicgetclientsettings) | **GET** /v1/public/settings/client | Settings for the apps
+[*PublicStoriesApi*](doc/PublicStoriesApi.md) | [**publicGetStorySettings**](doc/PublicStoriesApi.md#publicgetstorysettings) | **GET** /v1/public/stories/settings | The stories rules
 [*PublicStoriesApi*](doc/PublicStoriesApi.md) | [**publicListStories**](doc/PublicStoriesApi.md#publicliststories) | **GET** /v1/public/stories | The stories feed
+[*PublicStoriesApi*](doc/PublicStoriesApi.md) | [**publicListStoryGroups**](doc/PublicStoriesApi.md#publicliststorygroups) | **GET** /v1/public/stories/groups | The stories bar
+[*PublicStoriesApi*](doc/PublicStoriesApi.md) | [**publicRecordStoryView**](doc/PublicStoriesApi.md#publicrecordstoryview) | **POST** /v1/public/stories/{id}/views | Count a view
 [*PublicVendorsApi*](doc/PublicVendorsApi.md) | [**publicGetVendor**](doc/PublicVendorsApi.md#publicgetvendor) | **GET** /v1/public/vendors/{id} | One active vendor
 [*PublicVendorsApi*](doc/PublicVendorsApi.md) | [**publicListVendors**](doc/PublicVendorsApi.md#publiclistvendors) | **GET** /v1/public/vendors | The active vendors, newest first
 [*VendorAccountApi*](doc/VendorAccountApi.md) | [**vendorGetMe**](doc/VendorAccountApi.md#vendorgetme) | **GET** /v1/vendor/me | Who is signed in
@@ -306,6 +340,8 @@ Class | Method | HTTP request | Description
 [*VendorProductsApi*](doc/VendorProductsApi.md) | [**vendorUpdateProductContent**](doc/VendorProductsApi.md#vendorupdateproductcontent) | **PUT** /v1/vendor/products/{id} | Replace a product’s content
 [*VendorProfileApi*](doc/VendorProfileApi.md) | [**vendorGetProfile**](doc/VendorProfileApi.md#vendorgetprofile) | **GET** /v1/vendor/profile | My store profile
 [*VendorProfileApi*](doc/VendorProfileApi.md) | [**vendorUpdateProfile**](doc/VendorProfileApi.md#vendorupdateprofile) | **PATCH** /v1/vendor/profile | Change my store profile
+[*VendorStoriesApi*](doc/VendorStoriesApi.md) | [**vendorCreateStory**](doc/VendorStoriesApi.md#vendorcreatestory) | **POST** /v1/vendor/stories | Post a story
+[*VendorStoriesApi*](doc/VendorStoriesApi.md) | [**vendorListStories**](doc/VendorStoriesApi.md#vendorliststories) | **GET** /v1/vendor/stories | The store’s stories
 [*WebhooksPaymentsApi*](doc/WebhooksPaymentsApi.md) | [**webhooksGetPaymentReturn**](doc/WebhooksPaymentsApi.md#webhooksgetpaymentreturn) | **GET** /v1/webhooks/payments/{provider}/return/{orderId}/web/{locale} | Return the browser to checkout
 [*WebhooksPaymentsApi*](doc/WebhooksPaymentsApi.md) | [**webhooksPostPaymentReturn**](doc/WebhooksPaymentsApi.md#webhookspostpaymentreturn) | **POST** /v1/webhooks/payments/{provider}/return/{orderId}/web/{locale} | Return the browser to checkout
 [*WebhooksPaymentsApi*](doc/WebhooksPaymentsApi.md) | [**webhooksReceivePaymentEvent**](doc/WebhooksPaymentsApi.md#webhooksreceivepaymentevent) | **POST** /v1/webhooks/payments/{provider} | A payment provider’s event
@@ -328,6 +364,8 @@ Class | Method | HTTP request | Description
  - [AdminDashboardKpisResponseDto](doc/AdminDashboardKpisResponseDto.md)
  - [AdminDashboardOverviewResponseDto](doc/AdminDashboardOverviewResponseDto.md)
  - [AdminMeResponseDto](doc/AdminMeResponseDto.md)
+ - [AdminRatingPageResponseDto](doc/AdminRatingPageResponseDto.md)
+ - [AdminRatingResponseDto](doc/AdminRatingResponseDto.md)
  - [AdminVendorPageResponseDto](doc/AdminVendorPageResponseDto.md)
  - [AdminVendorResponseDto](doc/AdminVendorResponseDto.md)
  - [ApplyCouponDto](doc/ApplyCouponDto.md)
@@ -340,6 +378,8 @@ Class | Method | HTTP request | Description
  - [AuditLogEntryResponseDto](doc/AuditLogEntryResponseDto.md)
  - [AuditLogPageResponseDto](doc/AuditLogPageResponseDto.md)
  - [AuthTokensResponseDto](doc/AuthTokensResponseDto.md)
+ - [BannerListResponseDto](doc/BannerListResponseDto.md)
+ - [BannerResponseDto](doc/BannerResponseDto.md)
  - [CampaignAudienceResponseDto](doc/CampaignAudienceResponseDto.md)
  - [CampaignLinkDto](doc/CampaignLinkDto.md)
  - [CampaignPageResponseDto](doc/CampaignPageResponseDto.md)
@@ -350,6 +390,7 @@ Class | Method | HTTP request | Description
  - [CampaignStatsResponseDto](doc/CampaignStatsResponseDto.md)
  - [CancelOrderDto](doc/CancelOrderDto.md)
  - [CancellationQuoteResponseDto](doc/CancellationQuoteResponseDto.md)
+ - [CardRefundToWalletResponseDto](doc/CardRefundToWalletResponseDto.md)
  - [CartCouponResponseDto](doc/CartCouponResponseDto.md)
  - [CartFulfilmentResponseDto](doc/CartFulfilmentResponseDto.md)
  - [CartIssueResponseDto](doc/CartIssueResponseDto.md)
@@ -376,6 +417,8 @@ Class | Method | HTTP request | Description
  - [CheckoutDayResponseDto](doc/CheckoutDayResponseDto.md)
  - [ClientSettingsResponseDto](doc/ClientSettingsResponseDto.md)
  - [ClosedDayDto](doc/ClosedDayDto.md)
+ - [CmsLinkDto](doc/CmsLinkDto.md)
+ - [CmsLinkResponseDto](doc/CmsLinkResponseDto.md)
  - [CodOutstandingItemResponseDto](doc/CodOutstandingItemResponseDto.md)
  - [CodOutstandingResponseDto](doc/CodOutstandingResponseDto.md)
  - [CodReportResponseDto](doc/CodReportResponseDto.md)
@@ -395,6 +438,7 @@ Class | Method | HTTP request | Description
  - [CoverageZonePageResponseDto](doc/CoverageZonePageResponseDto.md)
  - [CoverageZoneResponseDto](doc/CoverageZoneResponseDto.md)
  - [CoveringZoneResponseDto](doc/CoveringZoneResponseDto.md)
+ - [CreateBannerDto](doc/CreateBannerDto.md)
  - [CreateCampaignDto](doc/CreateCampaignDto.md)
  - [CreateCharityContributionDto](doc/CreateCharityContributionDto.md)
  - [CreateCharitySacrificeDto](doc/CreateCharitySacrificeDto.md)
@@ -404,8 +448,11 @@ Class | Method | HTTP request | Description
  - [CreateCoverageZoneDto](doc/CreateCoverageZoneDto.md)
  - [CreateCustomerAddressDto](doc/CreateCustomerAddressDto.md)
  - [CreateCuttingPackagingIncompatibilityDto](doc/CreateCuttingPackagingIncompatibilityDto.md)
+ - [CreateOfferStoryDto](doc/CreateOfferStoryDto.md)
  - [CreatePaymentDto](doc/CreatePaymentDto.md)
+ - [CreatePopupDto](doc/CreatePopupDto.md)
  - [CreateProductDto](doc/CreateProductDto.md)
+ - [CreateRatingDto](doc/CreateRatingDto.md)
  - [CreateReferenceItemDto](doc/CreateReferenceItemDto.md)
  - [CreateRoleDto](doc/CreateRoleDto.md)
  - [CreateStaffDto](doc/CreateStaffDto.md)
@@ -444,6 +491,7 @@ Class | Method | HTTP request | Description
  - [FulfilmentMethod](doc/FulfilmentMethod.md)
  - [GeoJsonPolygonDto](doc/GeoJsonPolygonDto.md)
  - [GeoPointDto](doc/GeoPointDto.md)
+ - [HideRatingDto](doc/HideRatingDto.md)
  - [IncompatiblePairResponseDto](doc/IncompatiblePairResponseDto.md)
  - [LedgerEntryPageResponseDto](doc/LedgerEntryPageResponseDto.md)
  - [LedgerEntryResponseDto](doc/LedgerEntryResponseDto.md)
@@ -492,6 +540,8 @@ Class | Method | HTTP request | Description
  - [OrderingPauseResponseDto](doc/OrderingPauseResponseDto.md)
  - [OtpRequestedResponseDto](doc/OtpRequestedResponseDto.md)
  - [PackagingPriceDto](doc/PackagingPriceDto.md)
+ - [PageListResponseDto](doc/PageListResponseDto.md)
+ - [PageResponseDto](doc/PageResponseDto.md)
  - [PaymentMethod](doc/PaymentMethod.md)
  - [PaymentMethodListResponseDto](doc/PaymentMethodListResponseDto.md)
  - [PaymentMethodOptionResponseDto](doc/PaymentMethodOptionResponseDto.md)
@@ -510,6 +560,8 @@ Class | Method | HTTP request | Description
  - [PointsTransactionPageResponseDto](doc/PointsTransactionPageResponseDto.md)
  - [PointsTransactionResponseDto](doc/PointsTransactionResponseDto.md)
  - [PointsTransactionType](doc/PointsTransactionType.md)
+ - [PopupListResponseDto](doc/PopupListResponseDto.md)
+ - [PopupResponseDto](doc/PopupResponseDto.md)
  - [PreviewCampaignAudienceDto](doc/PreviewCampaignAudienceDto.md)
  - [PrincipalResponseDto](doc/PrincipalResponseDto.md)
  - [ProductCardPageResponseDto](doc/ProductCardPageResponseDto.md)
@@ -527,7 +579,11 @@ Class | Method | HTTP request | Description
  - [ProductSizeDto](doc/ProductSizeDto.md)
  - [ProductSizeResponseDto](doc/ProductSizeResponseDto.md)
  - [ProductVendorResponseDto](doc/ProductVendorResponseDto.md)
+ - [PublicBannerListResponseDto](doc/PublicBannerListResponseDto.md)
+ - [PublicBannerResponseDto](doc/PublicBannerResponseDto.md)
  - [PublicCategoryListResponseDto](doc/PublicCategoryListResponseDto.md)
+ - [PublicPopupListResponseDto](doc/PublicPopupListResponseDto.md)
+ - [PublicPopupResponseDto](doc/PublicPopupResponseDto.md)
  - [PublicProductCuttingResponseDto](doc/PublicProductCuttingResponseDto.md)
  - [PublicProductResponseDto](doc/PublicProductResponseDto.md)
  - [PublicProductSizeResponseDto](doc/PublicProductSizeResponseDto.md)
@@ -536,6 +592,8 @@ Class | Method | HTTP request | Description
  - [PublicVendorPageResponseDto](doc/PublicVendorPageResponseDto.md)
  - [PublicVendorResponseDto](doc/PublicVendorResponseDto.md)
  - [PutFreshnessDto](doc/PutFreshnessDto.md)
+ - [RatingResponseDto](doc/RatingResponseDto.md)
+ - [RatingSummaryResponseDto](doc/RatingSummaryResponseDto.md)
  - [ReadinessChecksDto](doc/ReadinessChecksDto.md)
  - [ReadinessResponseDto](doc/ReadinessResponseDto.md)
  - [ReasonDto](doc/ReasonDto.md)
@@ -551,8 +609,10 @@ Class | Method | HTTP request | Description
  - [RequestVendorUploadDto](doc/RequestVendorUploadDto.md)
  - [RescheduleDeliveryDto](doc/RescheduleDeliveryDto.md)
  - [ResolveComplaintDto](doc/ResolveComplaintDto.md)
+ - [ReviewPageResponseDto](doc/ReviewPageResponseDto.md)
  - [ReviewQueueItemResponseDto](doc/ReviewQueueItemResponseDto.md)
  - [ReviewQueuePageResponseDto](doc/ReviewQueuePageResponseDto.md)
+ - [ReviewResponseDto](doc/ReviewResponseDto.md)
  - [ReviewedSubmissionDto](doc/ReviewedSubmissionDto.md)
  - [RolePageResponseDto](doc/RolePageResponseDto.md)
  - [RoleResponseDto](doc/RoleResponseDto.md)
@@ -577,8 +637,17 @@ Class | Method | HTTP request | Description
  - [StaffResponseDto](doc/StaffResponseDto.md)
  - [StaffRoleResponseDto](doc/StaffRoleResponseDto.md)
  - [StartPreparingOrderDto](doc/StartPreparingOrderDto.md)
+ - [StoryAuthorType](doc/StoryAuthorType.md)
+ - [StoryCountsResponseDto](doc/StoryCountsResponseDto.md)
+ - [StoryGroupResponseDto](doc/StoryGroupResponseDto.md)
+ - [StoryGroupsResponseDto](doc/StoryGroupsResponseDto.md)
+ - [StoryLinkDto](doc/StoryLinkDto.md)
+ - [StoryLinkKind](doc/StoryLinkKind.md)
+ - [StoryLinkResponseDto](doc/StoryLinkResponseDto.md)
+ - [StoryModeration](doc/StoryModeration.md)
  - [StoryPageResponseDto](doc/StoryPageResponseDto.md)
  - [StoryResponseDto](doc/StoryResponseDto.md)
+ - [StorySettingsResponseDto](doc/StorySettingsResponseDto.md)
  - [StoryVendorResponseDto](doc/StoryVendorResponseDto.md)
  - [SubmitVendorApplicationDto](doc/SubmitVendorApplicationDto.md)
  - [SupportContactsDto](doc/SupportContactsDto.md)
@@ -586,6 +655,7 @@ Class | Method | HTTP request | Description
  - [TimeWindowDto](doc/TimeWindowDto.md)
  - [TransitionOrderDto](doc/TransitionOrderDto.md)
  - [UnreadCountDto](doc/UnreadCountDto.md)
+ - [UpdateBannerDto](doc/UpdateBannerDto.md)
  - [UpdateCampaignDto](doc/UpdateCampaignDto.md)
  - [UpdateCartItemDto](doc/UpdateCartItemDto.md)
  - [UpdateCharitySettingsDto](doc/UpdateCharitySettingsDto.md)
@@ -599,9 +669,12 @@ Class | Method | HTTP request | Description
  - [UpdateLoyaltySettingsDto](doc/UpdateLoyaltySettingsDto.md)
  - [UpdateLoyaltyTiersDto](doc/UpdateLoyaltyTiersDto.md)
  - [UpdateOperationsSettingsDto](doc/UpdateOperationsSettingsDto.md)
+ - [UpdatePageDto](doc/UpdatePageDto.md)
+ - [UpdatePopupDto](doc/UpdatePopupDto.md)
  - [UpdateReferenceItemDto](doc/UpdateReferenceItemDto.md)
  - [UpdateRoleDto](doc/UpdateRoleDto.md)
  - [UpdateStaffDto](doc/UpdateStaffDto.md)
+ - [UpdateStorySettingsDto](doc/UpdateStorySettingsDto.md)
  - [UpdateVendorProfileAsAdminDto](doc/UpdateVendorProfileAsAdminDto.md)
  - [UpdateVendorProfileDto](doc/UpdateVendorProfileDto.md)
  - [UploadTicketResponseDto](doc/UploadTicketResponseDto.md)

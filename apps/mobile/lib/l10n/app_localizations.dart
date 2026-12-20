@@ -3716,11 +3716,155 @@ abstract class AppLocalizations {
   /// **'إغلاق'**
   String get storiesClose;
 
+  /// No description provided for @storyOrderLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب #{number}'**
+  String storyOrderLabel(String number);
+
+  /// No description provided for @storyChipFresh.
+  ///
+  /// In ar, this message translates to:
+  /// **'طازج من جزلة'**
+  String get storyChipFresh;
+
+  /// No description provided for @storyChipToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذُبح اليوم'**
+  String get storyChipToday;
+
+  /// No description provided for @storyChipFriday.
+  ///
+  /// In ar, this message translates to:
+  /// **'عزيمة الجمعة'**
+  String get storyChipFriday;
+
+  /// No description provided for @storyFromGallery.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر من المعرض'**
+  String get storyFromGallery;
+
+  /// No description provided for @storyTakePhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقط صورة'**
+  String get storyTakePhoto;
+
+  /// No description provided for @storyRecordVideo.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر فيديو حتى 30 ثانية'**
+  String get storyRecordVideo;
+
+  /// No description provided for @storyCaptureHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر طبقك أو طلبك كما وصلك'**
+  String get storyCaptureHint;
+
+  /// No description provided for @storyPublish.
+  ///
+  /// In ar, this message translates to:
+  /// **'انشر قصتك'**
+  String get storyPublish;
+
+  /// No description provided for @storyPickFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح الكاميرا أو المعرض.'**
+  String get storyPickFailed;
+
+  /// No description provided for @storyVideoTooLong.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفيديو أطول من 30 ثانية. اختر مقطعًا أقصر.'**
+  String get storyVideoTooLong;
+
+  /// No description provided for @storyVideoType.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع الفيديو غير مدعوم. اختر فيديو MP4 أو MOV.'**
+  String get storyVideoType;
+
+  /// No description provided for @storyFileTooBig.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم الملف أكبر من 30 ميجابايت.'**
+  String get storyFileTooBig;
+
+  /// No description provided for @storyAlreadyPosted.
+  ///
+  /// In ar, this message translates to:
+  /// **'شاركت قصة هذا الطلب من قبل.'**
+  String get storyAlreadyPosted;
+
+  /// No description provided for @storyOrderNotDelivered.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكنك مشاركة قصتك بعد استلام الطلب.'**
+  String get storyOrderNotDelivered;
+
+  /// No description provided for @storyPostFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر نشر القصة، حاول مرة أخرى.'**
+  String get storyPostFailed;
+
+  /// No description provided for @storyPointsOnPublish.
+  ///
+  /// In ar, this message translates to:
+  /// **'+{count} نقطة عند النشر'**
+  String storyPointsOnPublish(int count);
+
+  /// No description provided for @storyPostedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نُشرت قصتك!'**
+  String get storyPostedTitle;
+
+  /// No description provided for @storyPostedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تظهر الآن في قصص جزلة لكل العملاء'**
+  String get storyPostedBody;
+
+  /// No description provided for @storySentTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُرسلت قصتك!'**
+  String get storySentTitle;
+
+  /// No description provided for @storySentBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تظهر في قصص جزلة لكل العملاء بعد مراجعتها'**
+  String get storySentBody;
+
+  /// No description provided for @storySeeStories.
+  ///
+  /// In ar, this message translates to:
+  /// **'شاهد القصص'**
+  String get storySeeStories;
+
+  /// No description provided for @orderShareStory.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك قصتك'**
+  String get orderShareStory;
+
   /// No description provided for @storyVisitStore.
   ///
   /// In ar, this message translates to:
   /// **'زيارة المتجر'**
   String get storyVisitStore;
+
+  /// No description provided for @storyViewProduct.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض المنتج'**
+  String get storyViewProduct;
 
   /// No description provided for @storyVideoSoon.
   ///
@@ -5263,6 +5407,114 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'سهم'**
   String get charityMonthShares;
+
+  /// No description provided for @cmsPopupOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض'**
+  String get cmsPopupOpen;
+
+  /// No description provided for @cmsFaq.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسئلة الشائعة'**
+  String get cmsFaq;
+
+  /// No description provided for @cmsAbout.
+  ///
+  /// In ar, this message translates to:
+  /// **'عن جزلة'**
+  String get cmsAbout;
+
+  /// No description provided for @ratingRateOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيّم طلبك'**
+  String get ratingRateOrder;
+
+  /// No description provided for @ratingSheetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف كان طلبك؟'**
+  String get ratingSheetTitle;
+
+  /// No description provided for @ratingOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب'**
+  String get ratingOrder;
+
+  /// No description provided for @ratingVendor.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتجر'**
+  String get ratingVendor;
+
+  /// No description provided for @ratingDelivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوصيل'**
+  String get ratingDelivery;
+
+  /// No description provided for @ratingComment.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعليقك (اختياري)'**
+  String get ratingComment;
+
+  /// No description provided for @ratingCommentHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب رأيك في الطلب'**
+  String get ratingCommentHint;
+
+  /// No description provided for @ratingSend.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال التقييم'**
+  String get ratingSend;
+
+  /// No description provided for @ratingPoints.
+  ///
+  /// In ar, this message translates to:
+  /// **'+{points} نقطة عند التقييم'**
+  String ratingPoints(int points);
+
+  /// No description provided for @ratingThanks.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكراً لتقييمك'**
+  String get ratingThanks;
+
+  /// No description provided for @ratingFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر إرسال التقييم. حاول مرة أخرى.'**
+  String get ratingFailed;
+
+  /// No description provided for @ratingNotReceived.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدر تقيّم الطلب بعد استلامه.'**
+  String get ratingNotReceived;
+
+  /// No description provided for @ratingStars.
+  ///
+  /// In ar, this message translates to:
+  /// **'{stars} من 5'**
+  String ratingStars(int stars);
+
+  /// No description provided for @reviewsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقييمات'**
+  String get reviewsTitle;
+
+  /// No description provided for @reviewsMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض المزيد'**
+  String get reviewsMore;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

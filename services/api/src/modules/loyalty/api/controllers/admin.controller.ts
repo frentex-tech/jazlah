@@ -225,7 +225,7 @@ export class AdminLoyaltyController {
     name: 'Idempotency-Key',
     required: true,
     description:
-      'A UUID the dashboard makes once per attempt and sends again on a retry of the same attempt: the same key answers the first success again (the body is not compared); a refusal is not kept. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.',
+      'A UUID the dashboard makes once per attempt and sends again on a retry of the same attempt: the same key and body answer the first success again, the same key with another body is IDEMPOTENCY_KEY_REUSED; a refusal is not kept. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.',
     schema: {
       type: 'string',
       format: 'uuid',
@@ -240,6 +240,7 @@ export class AdminLoyaltyController {
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.POINTS_INSUFFICIENT,
+    ErrorCode.IDEMPOTENCY_KEY_REUSED,
     ErrorCode.TRANSACTION_CONFLICT,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,

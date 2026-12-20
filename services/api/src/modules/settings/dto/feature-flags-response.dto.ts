@@ -53,7 +53,21 @@ export class FeatureFlagsResponseDto {
   @ApiProperty({
     example: false,
     description:
+      'Rating received orders and the store and product reviews (RAT-API-1).',
+  })
+  ratings!: boolean;
+
+  @ApiProperty({
+    example: false,
+    description:
       'Vendor commissions, earnings, weekly payouts and the finance reports (FIN-API-1, FIN-API-2).',
   })
   finance!: boolean;
+
+  @ApiProperty({
+    example: false,
+    description:
+      'Home banners, pop-ups and the static pages (terms, privacy, FAQ, about) managed from the dashboard (CMS-API-1).',
+  })
+  content!: boolean;
 }

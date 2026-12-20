@@ -11,10 +11,13 @@
     "<rootDir>/loyalty\\.e2e-spec\\.ts$",
     "<rootDir>/staff\\.e2e-spec\\.ts$",
     "<rootDir>/complaints\\.e2e-spec\\.ts$",
+    "<rootDir>/ratings\\.e2e-spec\\.ts$",
     "<rootDir>/charity\\.e2e-spec\\.ts$",
     "<rootDir>/operations-settings\\.e2e-spec\\.ts$",
     "<rootDir>/place-order\\.e2e-spec\\.ts$",
     "<rootDir>/scheduling\\.e2e-spec\\.ts$",
+    "<rootDir>/stories\\.e2e-spec\\.ts$",
+    "<rootDir>/cms\\.e2e-spec\\.ts$",
     "<rootDir>/wallet\\.e2e-spec\\.ts$",
     "<rootDir>/wallet-tender\\.e2e-spec\\.ts$"
   ],

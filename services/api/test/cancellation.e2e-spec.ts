@@ -4,6 +4,7 @@ import type { App } from 'supertest/types';
 import type { PaymentsConfig } from '@config/payments-config.type';
 import { paymentsConfig } from '@config/payments.config';
 import { PrismaService } from '@infra/database/prisma.service';
+import { SendCardRefundsUseCase } from '@modules/refunds/application/send-card-refunds.use-case';
 import {
   FAKE_PAYMENT_SESSIONS,
   FakePaymentProvider,
@@ -285,6 +286,78 @@ describe('Cancellation (e2e)', () => {
 
     expect(detail.body).toMatchObject({
       refunds: [{ destination: 'original', status: 'pending', overdue: true }],
+    });
+
+    // The way out: the same amount to the wallet, once; the card refund is failed.
+    const [card] = (detail.body as { refunds: { id: string }[] }).refunds;
+    const toWallet = () =>
+      catalog.http
+        .post(`/v1/admin/refunds/${card.id}/to-wallet`)
+        .set('Authorization', bearer(admin));
+    const moved = await toWallet().expect(200);
+    const again = await toWallet().expect(200);
+    expect(again.body).toEqual(moved.body);
+    const after = await catalog.http
+      .get(`/v1/admin/orders/${orderId}`)
+      .set('Authorization', bearer(admin))
+      .expect(200);
+    const { refunds } = after.body as {
+      refunds: { id: string; destination: string; status: string }[];
+    };
+    expect(refunds).toHaveLength(2);
+    expect(refunds).toContainEqual(
+      expect.objectContaining({ id: card.id, status: 'failed' }),
+    );
+    expect(refunds).toContainEqual(
+      expect.objectContaining({
+        id: (moved.body as { refundId: string }).refundId,
+        destination: 'wallet',
+        status: 'succeeded',
+      }),
+    );
+    expect(
+      await prisma.auditLog.count({
+        where: {
+          action: 'refunds.card_refund.to_wallet',
+          actorId: admin.userId,
+        },
+      }),
+    ).toBe(1);
+  });
+
+  it('refunds part of a card payment through the fake, and refuses to move a fresh card refund', async () => {
+    const { customer, orderId } = await paidOrder('cancel-card-partial');
+    const res = await catalog.http
+      .post(`/v1/admin/orders/${orderId}/cancel`)
+      .set('Authorization', bearer(admin))
+      .send({ reason: 'قطعة ناقصة', refundTo: 'card', refundHalalas: 1_234 })
+      .expect(200);
+    const [card] = (res.body as { refunds: { id: string }[] }).refunds;
+    const early = await catalog.http
+      .post(`/v1/admin/refunds/${card.id}/to-wallet`)
+      .set('Authorization', bearer(admin))
+      .expect(409);
+    expect(early.body).toMatchObject({
+      code: 'REFUND_NOT_REDIRECTABLE',
+      details: { status: 'pending' },
+    });
+    await catalog.http
+      .post(`/v1/admin/refunds/${card.id}/to-wallet`)
+      .set('Authorization', bearer(customer))
+      .expect(403);
+    await catalog.http
+      .post(`/v1/admin/refunds/${randomUUID()}/to-wallet`)
+      .set('Authorization', bearer(admin))
+      .expect(404);
+
+    await app.get(SendCardRefundsUseCase).execute(50);
+
+    const refund = await prisma.orderRefund.findUnique({
+      where: { id: card.id },
+    });
+    expect(refund).toMatchObject({
+      status: 'succeeded',
+      amountHalalas: 1_234n,
     });
   });
 

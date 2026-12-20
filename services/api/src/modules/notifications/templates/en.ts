@@ -58,4 +58,8 @@ export const EN_TEMPLATES = {
     title: 'Your complaint was answered',
     body: 'We reviewed your complaint. See our reply in the app.',
   },
+  rating_request: {
+    title: 'How was your order?',
+    body: 'Rate your order and the store. Your opinion helps others choose.',
+  },
 } as const satisfies Record<NotificationKind, NotificationCopy>;

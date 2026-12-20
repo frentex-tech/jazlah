@@ -11,7 +11,7 @@ import { Link } from '@/i18n/navigation';
 import { dayOf, timeOf } from '@/lib/date';
 import { ApiError, failedState, panelFetch } from '@/lib/panel-fetch';
 import { cn } from '@/lib/utils';
-import { actionLabel } from './audit-log';
+import { actionLabel, entityLabel } from './audit-labels';
 import { changedKeys, type AuditDetail, type Snapshot } from './types';
 
 const card = 'flex w-full flex-col gap-s16 rounded-md border border-line bg-paper p-s20';
@@ -67,7 +67,7 @@ export function AuditDiff({ id }: { id: string }) {
         <dl className="flex flex-col gap-s16">
           <Row label={t('cols.actor')} value={e.actor?.name ?? t('system')} />
           <Row label={t('at')} value={`${dayOf(e.at, locale)} · ${timeOf(e.at, locale)}`} />
-          <Row label={t('cols.entity')} value={e.entity.label ?? e.entity.type} />
+          <Row label={t('cols.entity')} value={e.entity.label ?? entityLabel(t, e.entity.type)} />
           <Row label={t('cols.ip')} value={<bdi dir="ltr">{e.ip ?? '—'}</bdi>} />
         </dl>
       </section>

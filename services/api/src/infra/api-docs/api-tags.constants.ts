@@ -82,6 +82,11 @@ export const API_TAGS = {
     description:
       'The vendor own products: drafts, review, edits, prices, availability and fulfilment. Vendor dashboard.',
   },
+  vendorStories: {
+    name: 'Vendor stories',
+    description:
+      'A store’s stories about its offers, and its own stories with their review. Vendor dashboard. Behind `features.vendorStories`.',
+  },
   vendorCatalogLists: {
     name: 'Vendor catalog lists',
     description:
@@ -273,6 +278,21 @@ export const API_TAGS = {
     description:
       'The complaints queue: assign, escalate, resolve with a refund, reject. Admin dashboard.',
   },
+  customerRatings: {
+    name: 'Customer ratings',
+    description:
+      'Rating a received order: the order, the store and the delivery. Customer app.',
+  },
+  publicReviews: {
+    name: 'Public reviews',
+    description:
+      'A store’s and a product’s reviews and average stars. Customer app.',
+  },
+  adminRatings: {
+    name: 'Admin ratings',
+    description:
+      'Ratings moderation: hide or show an offensive comment. Admin dashboard.',
+  },
   adminStaff: {
     name: 'Admin staff',
     description: 'Staff accounts and roles with permissions. Admin dashboard.',
@@ -290,6 +310,21 @@ export const API_TAGS = {
     name: 'Admin campaigns',
     description:
       'Marketing push campaigns to customer segments. Admin dashboard.',
+  },
+  adminCms: {
+    name: 'Admin content',
+    description:
+      'Home banners, pop-ups and the static pages, scheduled in Riyadh time. Admin dashboard.',
+  },
+  customerCms: {
+    name: 'Customer content',
+    description:
+      'The pop-ups due for the signed-in customer and reporting one seen. Customer app.',
+  },
+  publicCms: {
+    name: 'Public content',
+    description:
+      'The banners and pop-ups showing now, and the static pages. Customer app.',
   },
 } as const satisfies Record<
   string,

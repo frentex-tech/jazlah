@@ -38,6 +38,9 @@ enum AdminArea {
       @JsonValue(r'stories')
       stories(r'stories'),
           /// The areas they may open; every area for an owner. Hide the others; their routes answer PERMISSION_DENIED.
+      @JsonValue(r'ratings')
+      ratings(r'ratings'),
+          /// The areas they may open; every area for an owner. Hide the others; their routes answer PERMISSION_DENIED.
       @JsonValue(r'loyalty')
       loyalty(r'loyalty'),
           /// The areas they may open; every area for an owner. Hide the others; their routes answer PERMISSION_DENIED.

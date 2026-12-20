@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import type { Schemas } from '../src/api/client';
 import { adminMe, clientSettings } from './fixtures';
@@ -16,7 +17,7 @@ const nav = (page: Page) => page.getByRole('navigation', { name: 'القائمة
 
 test.beforeEach(async ({ context, api }) => {
   await signInAs(context, ['admin']);
-  api.on('get', '/v1/public/settings/client', 200, clientSettings(undefined, { staffRoles: true }));
+  api.on('get', '/v1/public/settings/client', 200, clientSettings(undefined, { staffRoles: true, finance: true }));
   api.on('get', '/v1/admin/review-queue', 200, { items: [], nextCursor: null, count: 0 });
   api.on('get', '/v1/admin/roles', 200, { items: [role(OWNER, 'المالك', [], true), role(SUPPORT, 'دعم العملاء', ['orders'])], nextCursor: null });
 });
@@ -49,17 +50,33 @@ test('invite sends CreateStaffDto; the matrix sends UpdateRoleDto for the change
   expect(api.callsTo('patch', `/v1/admin/roles/${OWNER}`)).toHaveLength(0);
 });
 
-test('the audit log filters with the contract query, and an entry without a snapshot says so', async ({ page, api }) => {
+// Run from apps/dashboard, as every Playwright config here. The roles matrix and the complaint assignee picker read a whole list in one page of 100; the contract must allow it.
+test('reads roles 100 at a time, within the contract’s maximum', async ({ page, api }) => {
+  api.on('get', '/v1/admin/me', 200, me());
+  await page.goto('/admin/staff/roles');
+  await expect.poll(() => api.callsTo('get', '/v1/admin/roles').at(-1)?.query.toString()).toBe('limit=100');
+  const contract = JSON.parse(readFileSync('../../services/api/openapi.json', 'utf8')) as {
+    paths: Record<string, { get: { parameters: { name: string; schema: { maximum?: number } }[] } }>;
+  };
+  for (const path of ['/v1/admin/roles', '/v1/admin/staff']) {
+    expect(contract.paths[path]?.get.parameters.find((p) => p.name === 'limit')?.schema.maximum).toBeGreaterThanOrEqual(100);
+  }
+});
+
+test('the audit log names actions and entities, filters with the contract query, and an entry without a snapshot says so', async ({ page, api }) => {
   api.on('get', '/v1/admin/me', 200, me());
   api.on('get', '/v1/admin/staff', 200, { items: [], nextCursor: null });
-  const entry = { id: ENTRY, number: 'A-9119', actor: null, action: 'payout_approved', entity: { type: 'payout', id: ENTRY, label: null }, ip: null, at: '2026-12-18T09:00:00.000Z' };
+  const entry = { id: ENTRY, number: 'A-9119', actor: null, action: 'finance.payout.paid', entity: { type: 'vendor_payout', id: ENTRY, label: null }, ip: null, at: '2026-12-18T09:00:00.000Z' };
   api.on('get', '/v1/admin/audit-log', 200, { items: [entry], nextCursor: null });
   api.on('get', '/v1/admin/audit-log/{id}', 200, { ...entry, before: null, after: null });
   await page.goto('/admin/audit-log');
-  const row = page.getByRole('row').filter({ hasText: 'اعتماد دفعة' });
+  const row = page.getByRole('row').filter({ hasText: 'تحويل مستحقات تاجر' });
   await expect(row).toContainText('النظام');
-  await pick(page.getByRole('combobox', { name: 'الإجراء' }), 'payout_approved');
-  await expect.poll(() => api.callsTo('get', '/v1/admin/audit-log').at(-1)?.query.toString()).toBe('action=payout_approved');
-  await row.getByRole('link', { name: 'اعتماد دفعة' }).click();
+  await expect(row).toContainText('مستحقات تاجر');
+  await expect(row).not.toContainText('vendor_payout');
+  await pick(page.getByRole('combobox', { name: 'الإجراء' }), 'finance.payout.paid');
+  await expect.poll(() => api.callsTo('get', '/v1/admin/audit-log').at(-1)?.query.toString()).toBe('action=finance.payout.paid');
+  await row.getByRole('link', { name: 'تحويل مستحقات تاجر' }).click();
+  await expect(page).toHaveURL(new RegExp(`${ENTRY}$`));
   await expect(page.getByText('لا توجد تفاصيل')).toBeVisible();
 });

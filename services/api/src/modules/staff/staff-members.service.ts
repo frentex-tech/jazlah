@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ADMIN_PERMISSIONS } from '@common/auth/admin-permissions.constants';
 import type { AdminAccess } from '@common/auth/admin-access.type';
 import type { AdminAccessReader } from '@common/auth/admin-access-reader.interface';
-import type { PageQueryDto } from '@common/dto/page-query.dto';
+import type { StaffPageQueryDto } from './dto/staff-page-query.dto';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { toNextCursor } from '@common/pagination/to-next-cursor';
@@ -75,19 +75,36 @@ export class StaffMembersService implements AdminAccessReader {
       : { isOwner: true, permissions: ADMIN_PERMISSIONS };
   }
 
-  /** The staff name of each of these users that is staff (complaints' assignee). */
+  /**
+   * The name to show for each of these users (complaints' assignee, the audit log's actor):
+   * their staff name, else their phone (an admin from `pnpm admin:create` or the seeds has
+   * no staff row). A user who is neither, or deleted, is left out.
+   */
   async namesOf(
     userIds: readonly string[],
   ): Promise<ReadonlyMap<string, string>> {
+    const ids = [...new Set(userIds)];
     const rows = await this.db.client.staffMember.findMany({
-      where: { userId: { in: [...new Set(userIds)] } },
+      where: { userId: { in: ids } },
       select: { userId: true, name: true },
     });
-    return new Map(rows.map((row) => [row.userId, row.name]));
+    const names = new Map(
+      rows.flatMap((row) =>
+        row.name.trim() === '' ? [] : [[row.userId, row.name] as const],
+      ),
+    );
+    const unnamed = ids.filter((id) => !names.has(id));
+    const users = await Promise.all(
+      unnamed.map((id) => this.users.findById(id)),
+    );
+    for (const user of users) {
+      if (user !== null) names.set(user.id, user.phone);
+    }
+    return names;
   }
 
   /** Newest first. */
-  async list(query: PageQueryDto): Promise<StaffPageResponseDto> {
+  async list(query: StaffPageQueryDto): Promise<StaffPageResponseDto> {
     const page = toPageRequest(query);
     const rows = await this.db.client.staffMember.findMany({
       where: keysetAfter(page.cursor),
