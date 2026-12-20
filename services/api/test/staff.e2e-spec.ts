@@ -351,6 +351,8 @@ describe('Staff and roles (e2e)', () => {
 
     await http().get('/v1/admin/me').set('Authorization', as(user)).expect(401);
     await journey.refresh(user.refreshToken).expect(401);
+    // Past the resend wait of the first code: drop it rather than wait a minute.
+    await prisma.otpChallenge.deleteMany({ where: { phone: user.phone } });
     const again = await journey.signIn(user.phone, 'admin');
     await http()
       .get('/v1/admin/orders')
