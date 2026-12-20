@@ -3,9 +3,24 @@ import { IsIn, IsOptional, IsUUID } from 'class-validator';
 import { PageQueryDto } from '@common/dto/page-query.dto';
 import { REVIEW_QUEUE_KINDS } from '../../domain/review-queue-kinds.constants';
 import type { ReviewQueueKind } from '../../domain/review-queue-kind.type';
+import {
+  REVIEW_QUEUE_STATUSES,
+  type ReviewQueueStatus,
+} from '../../domain/review-queue-statuses.constants';
 
 /** The admins' review queue: a page, optionally of one kind and one vendor. */
 export class ListReviewQueueQueryDto extends PageQueryDto {
+  @ApiPropertyOptional({
+    enum: REVIEW_QUEUE_STATUSES,
+    enumName: 'ReviewQueueStatus',
+    default: 'pending',
+    description:
+      '`pending` (default): waiting, newest submission first; `approved` or `rejected`: decided by an admin, newest decision first.',
+  })
+  @IsOptional()
+  @IsIn(REVIEW_QUEUE_STATUSES)
+  status?: ReviewQueueStatus;
+
   @ApiPropertyOptional({
     enum: REVIEW_QUEUE_KINDS,
     example: 'product',

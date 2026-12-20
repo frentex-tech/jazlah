@@ -15149,7 +15149,7 @@
     },
     "/v1/admin/review-queue": {
       "get": {
-        "description": "Admin dashboard, the product review queue and its side-nav badge. New products waiting for review (`kind: product`, `pending_review`) and pending edits of published products (`kind: change_request`) in one list, newest submission first, each with its vendor’s name and `submittedAt`; `count` is how many wait in all for the filter. Filter with `kind` and `vendorId`. Open an item with GET /v1/admin/products/{id} (and the request’s content in GET /v1/admin/product-change-requests); decide it with the approve and reject endpoints of its kind. Keyset paging: send `nextCursor` back as `cursor` until it is null.",
+        "description": "Admin dashboard, the product review queue and its side-nav badge. New products waiting for review (`kind: product`, `pending_review`) and pending edits of published products (`kind: change_request`) in one list, newest submission first, each with its vendor’s name and `submittedAt`; `count` is how many wait in all for the filter. Filter with `kind` and `vendorId`; `status=approved` or `rejected` lists the decided items instead, newest decision first (`reviewedAt`), with `count` their total. Open an item with GET /v1/admin/products/{id} (and the request’s content in GET /v1/admin/product-change-requests); decide it with the approve and reject endpoints of its kind. Keyset paging: send `nextCursor` back as `cursor` until it is null.",
         "operationId": "adminListReviewQueue",
         "parameters": [
           {
@@ -15173,6 +15173,20 @@
               "default": 20,
               "example": 20,
               "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "`pending` (default): waiting, newest submission first; `approved` or `rejected`: decided by an admin, newest decision first.",
+            "schema": {
+              "default": "pending",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ReviewQueueStatus"
+                }
+              ]
             }
           },
           {
@@ -39998,6 +40012,14 @@
           "reason"
         ]
       },
+      "ReviewQueueStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "approved",
+          "rejected"
+        ]
+      },
       "ReviewQueueItemResponseDto": {
         "type": "object",
         "properties": {
@@ -40044,6 +40066,22 @@
             "type": "string",
             "example": "2026-11-21T09:30:00.000Z",
             "description": "When it entered the queue, UTC ISO 8601: the product’s submission, or the vendor’s edit that opened the request."
+          },
+          "status": {
+            "example": "pending",
+            "description": "`pending` while waiting; `approved` or `rejected` once an admin decided it (a product shows by its status now).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReviewQueueStatus"
+              }
+            ]
+          },
+          "reviewedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "When an admin approved or rejected it, UTC ISO 8601; null while pending."
           }
         },
         "required": [
@@ -40052,7 +40090,9 @@
           "changeRequestId",
           "vendor",
           "name",
-          "submittedAt"
+          "submittedAt",
+          "status",
+          "reviewedAt"
         ]
       },
       "ReviewQueuePageResponseDto": {
@@ -40074,7 +40114,7 @@
           "count": {
             "type": "integer",
             "example": 7,
-            "description": "How many items wait in all for this filter (every page, not this page): the side-nav badge."
+            "description": "How many items match this filter in all (every page, not this page); with the default `status=pending`, the side-nav badge."
           }
         },
         "required": [
