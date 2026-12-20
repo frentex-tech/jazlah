@@ -389,12 +389,20 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     en: 'You can only give access you have yourself.',
   },
   [ErrorCode.CAMPAIGN_NOT_CANCELLABLE]: {
-    ar: 'الحملة بدأ إرسالها، ما تقدر تلغيها',
-    en: 'This campaign can no longer be cancelled.',
+    ar: 'الحملة لسه مسودة، ما فيه إرسال تلغيه',
+    en: 'This campaign is a draft: there is no sending to cancel.',
+  },
+  [ErrorCode.CAMPAIGN_CANCELLED]: {
+    ar: 'الحملة ملغاة',
+    en: 'This campaign was cancelled.',
+  },
+  [ErrorCode.CAMPAIGN_ALREADY_SENT]: {
+    ar: 'الحملة انرسلت، ما تقدر تغيّر فيها',
+    en: 'This campaign has been sent and can no longer be changed.',
   },
   [ErrorCode.CAMPAIGN_NOT_EDITABLE]: {
-    ar: 'الحملة انرسلت أو انجدولت، ما تقدر تعدلها',
-    en: 'This campaign has been sent or scheduled and can no longer be changed.',
+    ar: 'الحملة مجدولة، ما تقدر تعدلها',
+    en: 'This campaign is scheduled and can no longer be changed.',
   },
   [ErrorCode.POINTS_REDEMPTION_OUT_OF_RANGE]: {
     ar: 'عدد النقاط ما يناسب هالطلب، اختر عدد ضمن المسموح',

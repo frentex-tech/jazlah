@@ -34,6 +34,7 @@ export class CancelCampaignUseCase {
         action: CAMPAIGN_AUDIT_ACTIONS.cancelled,
         entity: 'campaign',
         entityId: id,
+        entityLabel: saved.titleAr,
       });
       return saved;
     });

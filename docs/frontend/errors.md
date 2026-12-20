@@ -171,7 +171,10 @@ Business refusals have their own code, never VALIDATION_FAILED. Until a route's 
 | `ROLE_LOCKED` | 409 | The owner role cannot be changed this way. | Admin dashboard: **show**. |
 | `ROLE_SELF_CHANGE` | 409 | You cannot change the role you hold. Ask an owner. | Admin dashboard: **show**; another owner must do it. |
 | `PERMISSION_NOT_HELD` | 403 | You can only give access you have yourself. | Admin dashboard: **show** on the role or staff form. |
-| `CAMPAIGN_NOT_CANCELLABLE` | 409 | This campaign can no longer be cancelled. | Admin dashboard: **reload** the campaign. |
+| `CAMPAIGN_NOT_CANCELLABLE` | 409 | This campaign is a draft: there is no sending to cancel. | Admin dashboard: **reload** the campaign. |
+| `CAMPAIGN_NOT_EDITABLE` | 409 | This campaign is scheduled and can no longer be changed. | Admin dashboard: **show**; cancel it first. |
+| `CAMPAIGN_ALREADY_SENT` | 409 | This campaign has been sent and can no longer be changed. | Admin dashboard: **reload** the campaign. |
+| `CAMPAIGN_CANCELLED` | 409 | This campaign was cancelled. | Admin dashboard: **reload** the campaign. |
 
 ## Which codes an endpoint returns
 

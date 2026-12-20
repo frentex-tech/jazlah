@@ -53,6 +53,17 @@ describe('SendCampaignUseCase', () => {
     expect(campaign.scheduledAt).toEqual(new Date('2026-12-20T06:00:00Z'));
   });
 
+  it('moves a time with seconds in the quiet hours to exactly 09:00:00', async () => {
+    const { draft, useCase } = await setup();
+    // 08:59:59.500 Riyadh on the 20th → 09:00:00.000, not 09:00:59.
+    const campaign = await useCase.execute(
+      'admin-1',
+      draft.id,
+      new Date('2026-12-20T05:59:59.500Z'),
+    );
+    expect(campaign.scheduledAt).toEqual(new Date('2026-12-20T06:00:00Z'));
+  });
+
   it('moves "now" at 02:00 Riyadh to 09:00', async () => {
     const { draft, useCase } = await setup(new Date('2026-12-18T23:00:00Z'));
     expect(
@@ -71,7 +82,7 @@ describe('SendCampaignUseCase', () => {
     await expect(
       useCase.execute('admin-1', 'nope', null),
     ).rejects.toMatchObject({ code: 'NOT_FOUND' });
-    await campaigns.save({ ...draft, status: 'sent' });
+    await campaigns.save({ ...draft, status: 'scheduled' });
     await expect(
       useCase.execute('admin-1', draft.id, null),
     ).rejects.toMatchObject({ code: 'CAMPAIGN_NOT_EDITABLE' });

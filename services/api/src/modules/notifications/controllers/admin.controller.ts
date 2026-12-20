@@ -169,7 +169,7 @@ export class AdminCampaignsController {
     operationId: 'adminUpdateCampaign',
     summary: 'Change a draft',
     description:
-      'Admin dashboard: only the fields sent change. CAMPAIGN_NOT_EDITABLE once sent or scheduled. Audited.',
+      'Admin dashboard: only the fields sent change. CAMPAIGN_NOT_EDITABLE once scheduled, CAMPAIGN_ALREADY_SENT once sending or sent, CAMPAIGN_CANCELLED once cancelled. Audited.',
   })
   @ApiOkResponse({
     type: CampaignResponseDto,
@@ -179,6 +179,8 @@ export class AdminCampaignsController {
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.CAMPAIGN_NOT_EDITABLE,
+    ErrorCode.CAMPAIGN_ALREADY_SENT,
+    ErrorCode.CAMPAIGN_CANCELLED,
     ErrorCode.TRANSACTION_CONFLICT,
     ...CAMPAIGN_ERRORS,
   )
@@ -201,13 +203,15 @@ export class AdminCampaignsController {
     operationId: 'adminDeleteCampaign',
     summary: 'Delete a draft',
     description:
-      'Admin dashboard. CAMPAIGN_NOT_EDITABLE once sent or scheduled (cancel it instead). Audited.',
+      'Admin dashboard. CAMPAIGN_NOT_EDITABLE once scheduled (cancel it instead), CAMPAIGN_ALREADY_SENT once sending or sent, CAMPAIGN_CANCELLED once cancelled. Audited.',
   })
   @ApiNoContentResponse({ description: 'Deleted.' })
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.CAMPAIGN_NOT_EDITABLE,
+    ErrorCode.CAMPAIGN_ALREADY_SENT,
+    ErrorCode.CAMPAIGN_CANCELLED,
     ErrorCode.TRANSACTION_CONFLICT,
     ...CAMPAIGN_ERRORS,
   )
@@ -224,7 +228,7 @@ export class AdminCampaignsController {
     operationId: 'adminSendCampaign',
     summary: 'Send or schedule a draft',
     description:
-      'Admin dashboard: now or at `scheduledAt`, moved out of the quiet hours (23:00–09:00 Riyadh) to 09:00. The audience is taken when sending starts. VALIDATION_FAILED on `scheduledAt` (`inFuture`); CAMPAIGN_NOT_EDITABLE unless a draft. Audited.',
+      'Admin dashboard: now or at `scheduledAt`, moved out of the quiet hours (23:00–09:00 Riyadh) to 09:00:00. The audience is taken when sending starts. VALIDATION_FAILED on `scheduledAt` (`inFuture`); unless a draft: CAMPAIGN_NOT_EDITABLE (scheduled), CAMPAIGN_ALREADY_SENT (sending or sent), CAMPAIGN_CANCELLED. Audited.',
   })
   @ApiOkResponse({
     type: CampaignResponseDto,
@@ -234,6 +238,8 @@ export class AdminCampaignsController {
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.CAMPAIGN_NOT_EDITABLE,
+    ErrorCode.CAMPAIGN_ALREADY_SENT,
+    ErrorCode.CAMPAIGN_CANCELLED,
     ErrorCode.TRANSACTION_CONFLICT,
     ...CAMPAIGN_ERRORS,
   )
@@ -256,7 +262,7 @@ export class AdminCampaignsController {
     operationId: 'adminCancelCampaign',
     summary: 'Cancel a scheduled campaign',
     description:
-      'Admin dashboard. CAMPAIGN_NOT_CANCELLABLE unless scheduled (once sending has started, or a draft: delete it). Audited.',
+      'Admin dashboard. Only a scheduled campaign: CAMPAIGN_NOT_CANCELLABLE for a draft (delete it), CAMPAIGN_ALREADY_SENT once sending or sent, CAMPAIGN_CANCELLED when already cancelled. Audited.',
   })
   @ApiOkResponse({
     type: CampaignResponseDto,
@@ -266,6 +272,8 @@ export class AdminCampaignsController {
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.CAMPAIGN_NOT_CANCELLABLE,
+    ErrorCode.CAMPAIGN_ALREADY_SENT,
+    ErrorCode.CAMPAIGN_CANCELLED,
     ErrorCode.TRANSACTION_CONFLICT,
     ...CAMPAIGN_ERRORS,
   )

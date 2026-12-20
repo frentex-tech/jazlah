@@ -4,7 +4,7 @@ import type { CampaignsBackend } from './backend';
 import { sendTimeOf, type Campaign, type Segment } from './types';
 
 const AUDIENCE = { all: 1284, ordered_within_days: 512, never_ordered: 341, loyalty_tier: 96, city: 730 } as const;
-const stats = (targeted = 0, sent = 0, failed = 0, readCount = 0) => ({ targeted, sent, failed, readCount, skipped: { dailyCap: 0, noConsent: 0 } });
+const stats = (targeted = 0, sent = 0, failed = 0, readCount = 0) => ({ targeted, sent, failed, readCount, skipped: { dailyCap: 0, noConsent: 0, unreachable: 0 } });
 /** How many consenting customers a segment reaches (the preview and the send agree). */
 const reach = (s: { kind: Segment['kind']; days?: number | null }) => (s.kind === 'ordered_within_days' ? Math.min(AUDIENCE.all, 120 + (s.days ?? 0) * 4) : AUDIENCE[s.kind]);
 const seg = (s: Segment): Campaign['segment'] => ({ kind: s.kind, days: s.days ?? null, tier: s.tier ?? null, city: s.city ?? null });

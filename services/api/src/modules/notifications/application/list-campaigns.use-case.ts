@@ -28,7 +28,7 @@ export class ListCampaignsUseCase {
           sent: 0,
           failed: 0,
           readCount: 0,
-          skipped: { dailyCap: 0, noConsent: 0 },
+          skipped: { dailyCap: 0, noConsent: 0, unreachable: 0 },
         },
       })),
     };

@@ -25,7 +25,7 @@ class AdminCampaignsApi {
   const AdminCampaignsApi(this._dio);
 
   /// Cancel a scheduled campaign
-  /// Admin dashboard. CAMPAIGN_NOT_CANCELLABLE unless scheduled (once sending has started, or a draft: delete it). Audited.
+  /// Admin dashboard. Only a scheduled campaign: CAMPAIGN_NOT_CANCELLABLE for a draft (delete it), CAMPAIGN_ALREADY_SENT once sending or sent, CAMPAIGN_CANCELLED when already cancelled. Audited.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -197,7 +197,7 @@ _responseData = rawData == null ? null : deserialize<CampaignResponseDto, Campai
   }
 
   /// Delete a draft
-  /// Admin dashboard. CAMPAIGN_NOT_EDITABLE once sent or scheduled (cancel it instead). Audited.
+  /// Admin dashboard. CAMPAIGN_NOT_EDITABLE once scheduled (cancel it instead), CAMPAIGN_ALREADY_SENT once sending or sent, CAMPAIGN_CANCELLED once cancelled. Audited.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -507,7 +507,7 @@ _responseData = rawData == null ? null : deserialize<CampaignAudienceResponseDto
   }
 
   /// Send or schedule a draft
-  /// Admin dashboard: now or at &#x60;scheduledAt&#x60;, moved out of the quiet hours (23:00–09:00 Riyadh) to 09:00. The audience is taken when sending starts. VALIDATION_FAILED on &#x60;scheduledAt&#x60; (&#x60;inFuture&#x60;); CAMPAIGN_NOT_EDITABLE unless a draft. Audited.
+  /// Admin dashboard: now or at &#x60;scheduledAt&#x60;, moved out of the quiet hours (23:00–09:00 Riyadh) to 09:00:00. The audience is taken when sending starts. VALIDATION_FAILED on &#x60;scheduledAt&#x60; (&#x60;inFuture&#x60;); unless a draft: CAMPAIGN_NOT_EDITABLE (scheduled), CAMPAIGN_ALREADY_SENT (sending or sent), CAMPAIGN_CANCELLED. Audited.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -604,7 +604,7 @@ _responseData = rawData == null ? null : deserialize<CampaignResponseDto, Campai
   }
 
   /// Change a draft
-  /// Admin dashboard: only the fields sent change. CAMPAIGN_NOT_EDITABLE once sent or scheduled. Audited.
+  /// Admin dashboard: only the fields sent change. CAMPAIGN_NOT_EDITABLE once scheduled, CAMPAIGN_ALREADY_SENT once sending or sent, CAMPAIGN_CANCELLED once cancelled. Audited.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
