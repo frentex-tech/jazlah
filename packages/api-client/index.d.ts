@@ -3673,6 +3673,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/refunds/{id}/to-wallet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a stuck card refund to the wallet instead
+         * @description Admin dashboard, order refunds «حوّل للمحفظة»: for a card refund that `failed`, or is still pending and `overdue` (a day after it was made). The card refund becomes `failed` and the same amount is credited to the customer’s wallet as a new refund. Once per card refund: a repeat answers the first result. NOT_FOUND for an unknown refund; REFUND_NOT_REDIRECTABLE for any other refund (`details.status`). Audited.
+         */
+        post: operations["adminSendCardRefundToWallet"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/finance/summary": {
         parameters: {
             query?: never;
@@ -4376,7 +4396,7 @@ export interface paths {
         put?: never;
         /**
          * Mark a batch executed, with proof
-         * @description Admin dashboard, «رفع توثيق الدفعة»: records the slaughter with its photos and videos and notifies every contributor (push and inbox, FR-CHR-02). Only a `full` sacrifice: CHARITY_SACRIFICE_NOT_FULL otherwise. Audited. NOT_FOUND for an unknown id.
+         * @description Admin dashboard, «رفع توثيق الدفعة»: records the slaughter with its photos and videos and notifies every contributor (push and inbox, FR-CHR-02). Only a `full` sacrifice: CHARITY_SACRIFICE_NOT_FULL while still open, CHARITY_SACRIFICE_ALREADY_EXECUTED once executed. Audited. NOT_FOUND for an unknown id.
          */
         post: operations["adminExecuteCharitySacrifice"];
         delete?: never;
@@ -4666,7 +4686,7 @@ export interface components {
          * @description Stable error code. Clients branch on it; it is never renamed or reused.
          * @enum {string}
          */
-        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "STORY_NOT_PUBLISHED" | "FEATURE_DISABLED" | "CHARITY_SHARES_UNAVAILABLE" | "CHARITY_SACRIFICE_NOT_FULL" | "POINTS_INSUFFICIENT" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_NOT_OPEN" | "REFUND_EXCEEDS_PAID" | "STAFF_ALREADY_EXISTS" | "STAFF_PHONE_IS_CUSTOMER" | "STAFF_SELF_CHANGE" | "ROLE_LOCKED" | "ROLE_SELF_CHANGE" | "PERMISSION_NOT_HELD" | "CAMPAIGN_NOT_CANCELLABLE" | "CAMPAIGN_NOT_EDITABLE" | "POINTS_REDEMPTION_OUT_OF_RANGE" | "PAYOUT_NOT_PAYABLE";
+        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "STORY_NOT_PUBLISHED" | "FEATURE_DISABLED" | "CHARITY_SHARES_UNAVAILABLE" | "CHARITY_SACRIFICE_NOT_FULL" | "CHARITY_SACRIFICE_ALREADY_EXECUTED" | "POINTS_INSUFFICIENT" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_NOT_OPEN" | "REFUND_EXCEEDS_PAID" | "PAYMENT_NOT_REFUNDABLE" | "REFUND_NOT_REDIRECTABLE" | "STAFF_ALREADY_EXISTS" | "STAFF_PHONE_IS_CUSTOMER" | "STAFF_SELF_CHANGE" | "ROLE_LOCKED" | "ROLE_SELF_CHANGE" | "PERMISSION_NOT_HELD" | "CAMPAIGN_NOT_CANCELLABLE" | "CAMPAIGN_NOT_EDITABLE" | "POINTS_REDEMPTION_OUT_OF_RANGE" | "PAYOUT_NOT_PAYABLE";
         ErrorResponseDto: {
             /**
              * @description Stable error code. Clients branch on it; it is never renamed or reused.
@@ -10871,6 +10891,19 @@ export interface components {
              * @example 5000
              */
             refundHalalas?: number;
+        };
+        CardRefundToWalletResponseDto: {
+            /**
+             * Format: uuid
+             * @description The new refund to the wallet (UUID), `succeeded`; the card refund is now `failed`.
+             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            refundId: string;
+            /**
+             * @description How much went to the wallet, in halalas: the card refund’s amount.
+             * @example 12345
+             */
+            amountHalalas: number;
         };
         FinanceSummaryResponseDto: {
             /**
@@ -18732,7 +18765,7 @@ export interface operations {
             query?: {
                 /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
                 cursor?: string;
-                /** @description How many items to return, 1 to 50. */
+                /** @description How many items to return, 1 to 100. */
                 limit?: number;
             };
             header?: never;
@@ -19015,7 +19048,7 @@ export interface operations {
             query?: {
                 /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
                 cursor?: string;
-                /** @description How many items to return, 1 to 50. */
+                /** @description How many items to return, 1 to 100. */
                 limit?: number;
             };
             header?: never;
@@ -29607,6 +29640,101 @@ export interface operations {
             };
         };
     };
+    adminSendCardRefundToWallet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The refund to the wallet. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardRefundToWalletResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: REFUND_NOT_REDIRECTABLE, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     adminGetFinanceSummary: {
         parameters: {
             query: {
@@ -33005,7 +33133,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: CHARITY_SACRIFICE_NOT_FULL, TRANSACTION_CONFLICT. */
+            /** @description Error. code: CHARITY_SACRIFICE_NOT_FULL, CHARITY_SACRIFICE_ALREADY_EXECUTED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;

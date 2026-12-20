@@ -111,6 +111,9 @@ export const mockMedia = {
   },
 };
 
+/** The signed-in store's profile id (the vendor session), shared with the stories mock. */
+export const mockProfileId = () => state.profile.id;
+
 /** The applications of this mock, shared with the admin review mock (features/admin-vendors/backend.ts). */
 export const mockApplications = state.applications;
 

@@ -8664,12 +8664,12 @@
             "name": "limit",
             "required": false,
             "in": "query",
-            "description": "How many items to return, 1 to 50.",
+            "description": "How many items to return, 1 to 100.",
             "schema": {
               "minimum": 1,
-              "maximum": 50,
+              "maximum": 100,
               "default": 20,
-              "example": 20,
+              "example": 100,
               "type": "number"
             }
           }
@@ -9032,12 +9032,12 @@
             "name": "limit",
             "required": false,
             "in": "query",
-            "description": "How many items to return, 1 to 50.",
+            "description": "How many items to return, 1 to 100.",
             "schema": {
               "minimum": 1,
-              "maximum": 50,
+              "maximum": 100,
               "default": 20,
-              "example": 20,
+              "example": 100,
               "type": "number"
             }
           }
@@ -22921,6 +22921,126 @@
         ]
       }
     },
+    "/v1/admin/refunds/{id}/to-wallet": {
+      "post": {
+        "description": "Admin dashboard, order refunds «حوّل للمحفظة»: for a card refund that `failed`, or is still pending and `overdue` (a day after it was made). The card refund becomes `failed` and the same amount is credited to the customer’s wallet as a new refund. Once per card refund: a repeat answers the first result. NOT_FOUND for an unknown refund; REFUND_NOT_REDIRECTABLE for any other refund (`details.status`). Audited.",
+        "operationId": "adminSendCardRefundToWallet",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The refund to the wallet.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardRefundToWalletResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: REFUND_NOT_REDIRECTABLE, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send a stuck card refund to the wallet instead",
+        "tags": [
+          "Admin orders"
+        ]
+      }
+    },
     "/v1/admin/finance/summary": {
       "get": {
         "description": "Admin dashboard, finance «الأرصدة» cards: the stores’ sales and Jazlah’s commission in the range against as many days before it, what is owed to active stores and what is on hold now. FEATURE_DISABLED while `features.finance` is off.",
@@ -27462,7 +27582,7 @@
     },
     "/v1/admin/charity/sacrifices/{id}/execute": {
       "post": {
-        "description": "Admin dashboard, «رفع توثيق الدفعة»: records the slaughter with its photos and videos and notifies every contributor (push and inbox, FR-CHR-02). Only a `full` sacrifice: CHARITY_SACRIFICE_NOT_FULL otherwise. Audited. NOT_FOUND for an unknown id.",
+        "description": "Admin dashboard, «رفع توثيق الدفعة»: records the slaughter with its photos and videos and notifies every contributor (push and inbox, FR-CHR-02). Only a `full` sacrifice: CHARITY_SACRIFICE_NOT_FULL while still open, CHARITY_SACRIFICE_ALREADY_EXECUTED once executed. Audited. NOT_FOUND for an unknown id.",
         "operationId": "adminExecuteCharitySacrifice",
         "parameters": [
           {
@@ -27539,7 +27659,7 @@
             }
           },
           "409": {
-            "description": "Error. code: CHARITY_SACRIFICE_NOT_FULL, TRANSACTION_CONFLICT.",
+            "description": "Error. code: CHARITY_SACRIFICE_NOT_FULL, CHARITY_SACRIFICE_ALREADY_EXECUTED, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -29640,11 +29760,14 @@
           "FEATURE_DISABLED",
           "CHARITY_SHARES_UNAVAILABLE",
           "CHARITY_SACRIFICE_NOT_FULL",
+          "CHARITY_SACRIFICE_ALREADY_EXECUTED",
           "POINTS_INSUFFICIENT",
           "CANCEL_NOT_ALLOWED",
           "COMPLAINT_WINDOW_CLOSED",
           "COMPLAINT_NOT_OPEN",
           "REFUND_EXCEEDS_PAID",
+          "PAYMENT_NOT_REFUNDABLE",
+          "REFUND_NOT_REDIRECTABLE",
           "STAFF_ALREADY_EXISTS",
           "STAFF_PHONE_IS_CUSTOMER",
           "STAFF_SELF_CHANGE",
@@ -40790,6 +40913,26 @@
         "required": [
           "reason",
           "refundTo"
+        ]
+      },
+      "CardRefundToWalletResponseDto": {
+        "type": "object",
+        "properties": {
+          "refundId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+            "description": "The new refund to the wallet (UUID), `succeeded`; the card refund is now `failed`."
+          },
+          "amountHalalas": {
+            "type": "integer",
+            "example": 12345,
+            "description": "How much went to the wallet, in halalas: the card refund’s amount."
+          }
+        },
+        "required": [
+          "refundId",
+          "amountHalalas"
         ]
       },
       "FinanceSummaryResponseDto": {

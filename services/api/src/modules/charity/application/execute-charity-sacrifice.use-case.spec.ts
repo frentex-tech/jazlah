@@ -175,17 +175,18 @@ describe('ExecuteCharitySacrificeUseCase', () => {
     });
   });
 
-  it.each(['open', 'executed'] as const)(
-    'refuses a sacrifice that is %s, changing nothing',
-    async (status) => {
+  it.each([
+    ['open', ErrorCode.CHARITY_SACRIFICE_NOT_FULL],
+    ['executed', ErrorCode.CHARITY_SACRIFICE_ALREADY_EXECUTED],
+  ] as const)(
+    'refuses a sacrifice that is %s (%s), changing nothing',
+    async (status, code) => {
       const kit = setup();
       const { id } = kit.charity.seedSacrifice({ status });
       await contribute(kit, id, 'user-1', true);
       const error = await thrown(kit.useCase.execute('admin-1', id, command()));
       expect(error).toBeInstanceOf(AppError);
-      expect((error as AppError).code).toBe(
-        ErrorCode.CHARITY_SACRIFICE_NOT_FULL,
-      );
+      expect((error as AppError).code).toBe(code);
       expect(kit.charity.sacrifices[0]?.status).toBe(status);
       expect(kit.facts).toEqual([]);
       expect(kit.audit.rows).toEqual([]);

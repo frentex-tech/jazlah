@@ -3,6 +3,8 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { Money } from '@common/money/money';
+import { CLOCK } from '@common/time/clock.port';
+import { RiyadhCalendar } from '@common/time/riyadh-calendar';
 import { PrismaService } from '@infra/database/prisma.service';
 import { SMS_PORTS } from '@integrations/sms';
 import { FakeSmsProvider } from '@integrations/sms/testing';
@@ -10,8 +12,10 @@ import { STORAGE_PORT } from '@integrations/storage';
 import { FakeStorageProvider } from '@integrations/storage/testing';
 import { ProcessFinanceFeedUseCase } from '@modules/finance/application/process-finance-feed.use-case';
 import { SchedulePayoutsUseCase } from '@modules/finance/application/schedule-payouts.use-case';
+import { WEEKDAYS } from '@modules/finance/domain/weekdays.constants';
 import { RefundOrderUseCase } from '@modules/refunds';
 import { createHttpApp } from './support/create-http-app';
+import { TestClock } from './support/test-clock';
 import { VendorJourney, type TestUser } from './support/vendor-journey';
 
 type EntryBody = {
@@ -44,6 +48,7 @@ describe('Finance (e2e)', () => {
   let orderId: string;
   let savedFeatures: unknown = {};
   let savedSettings: unknown;
+  const clock = new TestClock();
   const tag = randomUUID().slice(0, 8);
 
   beforeAll(async () => {
@@ -51,6 +56,7 @@ describe('Finance (e2e)', () => {
     const storage = new FakeStorageProvider();
     app = await createHttpApp({
       overrides: [
+        { provide: CLOCK, useValue: clock },
         { provide: SMS_PORTS, useValue: [sms] },
         { provide: STORAGE_PORT, useValue: storage },
       ],
@@ -329,20 +335,24 @@ describe('Finance (e2e)', () => {
   });
 
   it('schedules a payout on the payout day; marking it paid settles the entries', async () => {
-    // Today in Riyadh is the payout day, so the hourly run schedules this store's balance.
-    const today = new Intl.DateTimeFormat('en-US', {
-      timeZone: 'Asia/Riyadh',
-      weekday: 'long',
-    })
-      .format(new Date())
-      .toLowerCase() as 'sunday';
+    // The run at 00:05 Riyadh (21:05 UTC, still the day before in UTC) on the payout
+    // day schedules this store's balance for that Riyadh day.
+    const day = RiyadhCalendar.dateOf(clock.now());
     await prisma.financeSettings.upsert({
       where: { singleton: true },
-      create: { defaultCommissionBasisPoints: 1200, payoutDay: today },
-      update: { payoutDay: today },
+      create: {
+        defaultCommissionBasisPoints: 1200,
+        payoutDay: WEEKDAYS[RiyadhCalendar.dayOfWeek(day)],
+      },
+      update: { payoutDay: WEEKDAYS[RiyadhCalendar.dayOfWeek(day)] },
     });
-    await app.get(SchedulePayoutsUseCase).execute();
-    await app.get(SchedulePayoutsUseCase).execute();
+    clock.set(new Date(`${day}T00:05:00+03:00`));
+    try {
+      await app.get(SchedulePayoutsUseCase).execute();
+      await app.get(SchedulePayoutsUseCase).execute();
+    } finally {
+      clock.set(new Date());
+    }
 
     const listed = await http()
       .get('/v1/admin/payouts')
@@ -355,6 +365,8 @@ describe('Finance (e2e)', () => {
         vendorId,
         amountHalalas: 47_250,
         status: 'scheduled',
+        scheduledFor: day,
+        periodEnd: RiyadhCalendar.addDays(day, -1),
         transferRef: null,
         paidBy: null,
       }),

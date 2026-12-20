@@ -198,6 +198,8 @@ export enum ErrorCode {
   CHARITY_SHARES_UNAVAILABLE = 'CHARITY_SHARES_UNAVAILABLE',
   /** Only a full sacrifice can be executed. */
   CHARITY_SACRIFICE_NOT_FULL = 'CHARITY_SACRIFICE_NOT_FULL',
+  /** The sacrifice was already executed and documented. Reload it. */
+  CHARITY_SACRIFICE_ALREADY_EXECUTED = 'CHARITY_SACRIFICE_ALREADY_EXECUTED',
   /** The points balance does not cover the points asked. Details: `{ balancePoints }`. */
   POINTS_INSUFFICIENT = 'POINTS_INSUFFICIENT',
   /** The order can no longer be cancelled from the app: the store has started preparing it. Contact customer service. */
@@ -208,6 +210,10 @@ export enum ErrorCode {
   COMPLAINT_NOT_OPEN = 'COMPLAINT_NOT_OPEN',
   /** The refund is more than what can still be refunded for the order. Details: `{ refundableHalalas }`. */
   REFUND_EXCEEDS_PAID = 'REFUND_EXCEEDS_PAID',
+  /** The payment provider will never refund this payment: it does not know it, or it was not captured, or the amount is above what is left. Not retryable. */
+  PAYMENT_NOT_REFUNDABLE = 'PAYMENT_NOT_REFUNDABLE',
+  /** Only a card refund that failed, or still waits a day after it was made, can go to the wallet instead. Details: `{ status }`. */
+  REFUND_NOT_REDIRECTABLE = 'REFUND_NOT_REDIRECTABLE',
   /** This mobile number already belongs to a staff member. */
   STAFF_ALREADY_EXISTS = 'STAFF_ALREADY_EXISTS',
   /** This mobile number belongs to a customer; a customer is never made staff. Use another number. */
