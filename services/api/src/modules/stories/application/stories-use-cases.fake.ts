@@ -163,7 +163,7 @@ export function buildStoriesUseCases() {
     ),
     listMine: new ListCustomerStoriesUseCase(stories, media, vendors),
     listVendor: new ListVendorStoriesUseCase(stories, media, vendors),
-    listAdmin: new ListAdminStoriesUseCase(stories, media, vendors),
+    listAdmin: new ListAdminStoriesUseCase(stories, media, vendors, clock),
     listPublic: new ListPublicStoriesUseCase(
       stories,
       media,

@@ -15,6 +15,7 @@ import { VendorJourney, type TestUser } from './support/vendor-journey';
 type StoryBody = {
   id: string;
   status: string;
+  isExpired?: boolean;
   mediaKind: string;
   mediaUrl: string | null;
   authorName: string;
@@ -668,9 +669,10 @@ describe('Stories (e2e)', () => {
         200,
       )
     ).body as StoryPage;
-    expect(listed.items.find((item) => item.id === story.id)?.viewCount).toBe(
-      2,
-    );
+    expect(listed.items.find((item) => item.id === story.id)).toMatchObject({
+      viewCount: 2,
+      isExpired: false,
+    });
 
     const header = (
       await asAdmin('get', '/v1/admin/stories/counts').expect(200)
@@ -678,6 +680,7 @@ describe('Stories (e2e)', () => {
     expect(Object.keys(header).sort()).toEqual([
       'approved',
       'avgReviewMinutes',
+      'expired',
       'hidden',
       'pending',
       'pointsAwarded',
@@ -697,6 +700,26 @@ describe('Stories (e2e)', () => {
     });
     expect(await publicIds()).not.toContain(story.id);
     await catalog.http.post(`/v1/public/stories/${story.id}/views`).expect(404);
+
+    // Expired: out of the approved tab and its count, in the expired one, marked so.
+    const tab = async (status: string) =>
+      (
+        (
+          await asAdmin(
+            'get',
+            `/v1/admin/stories?status=${status}&limit=50`,
+          ).expect(200)
+        ).body as StoryPage
+      ).items.find((item) => item.id === story.id);
+    expect(await tab('approved')).toBeUndefined();
+    expect(await tab('expired')).toMatchObject({
+      status: 'approved',
+      isExpired: true,
+    });
+    const after = (await asAdmin('get', '/v1/admin/stories/counts').expect(200))
+      .body as Record<string, number>;
+    expect(after['approved']).toBe(header['approved']! - 1);
+    expect(after['expired']).toBe(header['expired']! + 1);
   });
 
   it('keeps each route to its audience: 401 without a token, 403 with another audience’s', async () => {

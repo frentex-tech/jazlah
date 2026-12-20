@@ -5,7 +5,7 @@ import type { StoryListFilter } from '../story-list-filter.type';
 import type { StoryReview } from '../story-review.type';
 import type { Story } from '../story.type';
 import type { StoryAuthorType } from '../story-author-type.type';
-import type { StoryStatus } from '../story-status.type';
+import type { StoryCounts } from '../story-counts.type';
 
 export const STORY_REPOSITORY = Symbol('STORY_REPOSITORY');
 
@@ -38,8 +38,8 @@ export interface StoryRepository {
   /** Counts one more view of a live story; false when it is not live (or missing). */
   addView(id: string, now: Date): Promise<boolean>;
 
-  /** How many stories are in each state. */
-  counts(): Promise<Record<StoryStatus, number>>;
+  /** How many stories are in each state, `approved` live at `now` only and `expired` the approved ones past their end. */
+  counts(now: Date): Promise<StoryCounts>;
 
   /** How many stories were published at or after `since`. */
   publishedSince(since: Date): Promise<number>;

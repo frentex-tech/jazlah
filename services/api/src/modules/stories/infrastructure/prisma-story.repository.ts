@@ -14,6 +14,7 @@ import type { StoryListFilter } from '../domain/story-list-filter.type';
 import type { StoryReview } from '../domain/story-review.type';
 import type { Story } from '../domain/story.type';
 import type { StoryAuthorType } from '../domain/story-author-type.type';
+import type { StoryCounts } from '../domain/story-counts.type';
 import type { StoryStatus } from '../domain/story-status.type';
 import { STORY_STATUSES } from '../domain/story-statuses.constants';
 import { toStory, toStoryColumns } from './story.mapper';
@@ -44,6 +45,9 @@ export class PrismaStoryRepository implements StoryRepository {
             filter.liveAt === undefined
               ? {}
               : { status: 'approved', expiresAt: { gt: filter.liveAt } },
+            filter.expiredAt === undefined
+              ? {}
+              : { status: 'approved', expiresAt: { lte: filter.expiredAt } },
           ],
         },
         orderBy: [...KEYSET_ORDER],
@@ -121,15 +125,23 @@ export class PrismaStoryRepository implements StoryRepository {
     return count === 1;
   }
 
-  async counts(): Promise<Record<StoryStatus, number>> {
-    const rows = await this.query(() =>
-      this.db.client.story.groupBy({ by: ['status'], _count: { _all: true } }),
+  async counts(now: Date): Promise<StoryCounts> {
+    const [rows, expired] = await this.query(() =>
+      Promise.all([
+        this.db.client.story.groupBy({
+          by: ['status'],
+          _count: { _all: true },
+        }),
+        this.db.client.story.count({
+          where: { status: 'approved', expiresAt: { lte: now } },
+        }),
+      ]),
     );
     const counts = Object.fromEntries(
       STORY_STATUSES.map((status) => [status, 0]),
     ) as Record<StoryStatus, number>;
     for (const row of rows) counts[row.status] = row._count._all;
-    return counts;
+    return { ...counts, approved: counts.approved - expired, expired };
   }
 
   publishedSince(since: Date): Promise<number> {

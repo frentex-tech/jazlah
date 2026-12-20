@@ -13,6 +13,13 @@ export class StoryResponseDto extends PublicStoryResponseDto {
   status!: (typeof STORY_STATUSES)[number];
 
   @ApiProperty({
+    example: false,
+    description:
+      'True for an `approved` story past its `expiresAt`: it no longer shows in the feed (show it as expired).',
+  })
+  isExpired!: boolean;
+
+  @ApiProperty({
     type: String,
     nullable: true,
     format: 'uuid',

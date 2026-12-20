@@ -50,12 +50,12 @@ A customer posts a photo or a short video of an order they received. An admin re
 
 | Call | Does |
 |---|---|
-| `GET /v1/admin/stories?status=pending` | The review queue, newest first, paged. Leave out `status` for every story, or use `approved` or `rejected`. Each story also has `orderId`, `orderNumber`, `status`, `rejectionReason` and `reviewedAt`. |
+| `GET /v1/admin/stories?status=pending` | The review queue, newest first, paged. Leave out `status` for every story, or use `approved` (showing now), `expired` (approved, past its end), `rejected` or `hidden`. Each story also has `orderId`, `orderNumber`, `status`, `isExpired` (approved but past its end: show it as expired), `rejectionReason` and `reviewedAt`. |
 | `POST /v1/admin/stories/{id}/approve` | Publishes the story to the feed. |
 | `POST /v1/admin/stories/{id}/reject` | `{ reason }`, 1 to 500 characters, shown to the customer. The story never shows. |
 | `POST /v1/admin/stories/{id}/hide` | `{ reason }`. Takes a published story out of the feed (status `hidden`). A story that isn't published is `STORY_NOT_PUBLISHED`. |
 | `POST /v1/admin/stories` | `{ mediaId, caption?, link? }`: a Jazlah story, live at once (`features.vendorStories` must be on). The file is the admin's own `stories.media` upload. |
-| `GET /v1/admin/stories/counts` | `{ pending, approved, rejected, hidden }` for the tabs, and the stats row: `publishedThisWeek` (since Sunday 00:00 Riyadh), `avgReviewMinutes` (posting to approve or reject, last 30 days, null for none) and `pointsAwarded` (story points given, last 30 days). |
+| `GET /v1/admin/stories/counts` | `{ pending, approved, expired, rejected, hidden }` for the tabs (`approved` counts the stories showing now, `expired` the approved ones past their end), and the stats row: `publishedThisWeek` (since Sunday 00:00 Riyadh), `avgReviewMinutes` (posting to approve or reject, last 30 days, null for none) and `pointsAwarded` (story points given, last 30 days). |
 | `GET` / `PUT /v1/admin/stories/settings` | Read or set `{ moderation, visibilityHours }`. Audited. |
 
 The list also filters by `authorType` (repeatable) and has `status=hidden`; each story has `viewCount`. Approving publishes the story for `visibilityHours` and gives a customer author the `story_published` loyalty bonus (amount from the loyalty settings, only while `features.loyalty` is on); a post-moderation customer story gets it on posting.

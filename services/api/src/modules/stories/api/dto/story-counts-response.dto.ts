@@ -12,9 +12,16 @@ export class StoryCountsResponseDto {
   @ApiProperty({
     type: 'integer',
     example: 37,
-    description: 'Approved, live or expired.',
+    description: 'Approved and still showing.',
   })
   approved!: number;
+
+  @ApiProperty({
+    type: 'integer',
+    example: 120,
+    description: 'Approved and past their end (no longer showing).',
+  })
+  expired!: number;
 
   @ApiProperty({ type: 'integer', example: 2, description: 'Rejected.' })
   rejected!: number;

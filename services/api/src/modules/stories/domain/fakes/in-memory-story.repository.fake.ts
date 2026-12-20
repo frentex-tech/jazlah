@@ -9,7 +9,7 @@ import type { StoryListFilter } from '../story-list-filter.type';
 import type { StoryReview } from '../story-review.type';
 import type { Story } from '../story.type';
 import type { StoryAuthorType } from '../story-author-type.type';
-import type { StoryStatus } from '../story-status.type';
+import type { StoryCounts } from '../story-counts.type';
 
 /**
  * StoryRepository in memory (unit tests only): ids are counters, one story per order
@@ -35,7 +35,9 @@ export class InMemoryStoryRepository implements StoryRepository {
             (filter.status === undefined || story.status === filter.status) &&
             (filter.authorTypes === undefined ||
               filter.authorTypes.includes(story.authorType)) &&
-            (filter.liveAt === undefined || isLive(story, filter.liveAt)),
+            (filter.liveAt === undefined || isLive(story, filter.liveAt)) &&
+            (filter.expiredAt === undefined ||
+              isExpired(story, filter.expiredAt)),
         ),
         page,
       ),
@@ -109,9 +111,17 @@ export class InMemoryStoryRepository implements StoryRepository {
     return Promise.resolve(true);
   }
 
-  counts(): Promise<Record<StoryStatus, number>> {
-    const counts = { pending: 0, approved: 0, rejected: 0, hidden: 0 };
-    for (const row of this.rows) counts[row.status] += 1;
+  counts(now: Date): Promise<StoryCounts> {
+    const counts = {
+      pending: 0,
+      approved: 0,
+      rejected: 0,
+      hidden: 0,
+      expired: 0,
+    };
+    for (const row of this.rows) {
+      counts[isExpired(row, now) ? 'expired' : row.status] += 1;
+    }
     return Promise.resolve(counts);
   }
 
@@ -148,5 +158,13 @@ function isLive(story: Story, now: Date): boolean {
     story.status === 'approved' &&
     story.expiresAt !== null &&
     story.expiresAt > now
+  );
+}
+
+function isExpired(story: Story, now: Date): boolean {
+  return (
+    story.status === 'approved' &&
+    story.expiresAt !== null &&
+    story.expiresAt <= now
   );
 }
