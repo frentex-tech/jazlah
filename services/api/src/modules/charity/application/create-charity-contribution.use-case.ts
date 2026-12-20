@@ -31,6 +31,7 @@ import {
   CHARITY_WALLET,
   type CharityWallet,
 } from '../domain/ports/charity-wallet.port';
+import { cancelOpenCharityPayment } from './cancel-open-charity-payment';
 import { closeSacrificeIfFull } from './close-sacrifice-if-full';
 import type { CharityContributionView } from './charity-contribution-view.type';
 import type { CharityPaymentView } from './charity-payment-view.type';
@@ -50,6 +51,8 @@ const OPERATION = 'charity-contribution';
  *   CHARITY_SHARES_UNAVAILABLE (`details.remainingShares`) unless it is open with that
  *   many shares neither paid nor held. Two buyers of the last shares queue on the lock,
  *   so the second sees them taken: the last shares are never sold twice.
+ * - First, the customer's earlier unpaid contributions let go of their shares: one hold
+ *   per customer (QA M-4).
  * - The contribution holds its shares for `CHARITY_HOLD_MS`; its payment attempt is
  *   created for shares x price. After the commit, the provider's page is opened.
  * - `wallet` pays shares x price in full in the same transaction (WALLET_INSUFFICIENT
@@ -69,7 +72,7 @@ export class CreateCharityContributionUseCase {
     @Inject(PAYMENT_REPOSITORY)
     private readonly payments: Pick<
       PaymentRepository,
-      'create' | 'latestOfCharityContribution'
+      'create' | 'latestOfCharityContribution' | 'lockForWrite' | 'move'
     >,
     @Inject(PaymentProviderService)
     private readonly providers: Pick<PaymentProviderService, 'activeProvider'>,
@@ -120,6 +123,7 @@ export class CreateCharityContributionUseCase {
         `${command.userId}:${command.idempotencyKey}`,
         async () => {
           const now = this.clock.now();
+          await this.releaseHolds(command.userId, now);
           const sacrifice = await this.sacrifices.lockSacrifice(
             command.sacrificeId,
             now,
@@ -191,5 +195,21 @@ export class CreateCharityContributionUseCase {
                   : null,
             },
     };
+  }
+
+  /**
+   * Lets go of the customer's earlier unpaid contributions (QA M-4: one hold per
+   * customer), each under its sacrifice's then its own lock, as expiry does: its payment
+   * attempt cancelled, its shares back. A capture arriving later is applied as for an
+   * expired hold.
+   */
+  private async releaseHolds(userId: string, now: Date): Promise<void> {
+    for (const held of await this.contributions.heldOfUser(userId, now)) {
+      await this.sacrifices.lockSacrifice(held.sacrificeId, now);
+      const locked = await this.contributions.lockContribution(held.id);
+      if (locked?.status !== 'pending_payment') continue;
+      await cancelOpenCharityPayment(this.payments, held.id);
+      await this.contributions.markFailed(held.id);
+    }
   }
 }

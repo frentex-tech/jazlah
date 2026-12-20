@@ -201,6 +201,18 @@ export class InMemoryCharity
     return Promise.resolve();
   }
 
+  heldOfUser(userId: string, now: Date): Promise<CharityContribution[]> {
+    return Promise.resolve(
+      this.contributions.filter(
+        (row) =>
+          row.userId === userId &&
+          row.status === 'pending_payment' &&
+          row.expiresAt !== null &&
+          row.expiresAt > now,
+      ),
+    );
+  }
+
   expiredHolds(now: Date, limit: number): Promise<CharityContribution[]> {
     return Promise.resolve(
       this.contributions
