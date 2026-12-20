@@ -3,7 +3,7 @@
   "paths": {
     "/v1/public/auth/otp/request": {
       "post": {
-        "description": "Step 1 of signing in, from the phone number screen of every app: the customer app sends `audience: customer`, the vendor, kitchen and admin dashboards their own audience. The code arrives by SMS (in the language of `Accept-Language`, Arabic by default); the app then shows the code screen and calls `POST /v1/public/auth/otp/verify` with the same phone and audience.\n\nThe answer is the same whether or not the phone may sign in to a staff audience (vendor, kitchen, admin): a phone without that access gets the same 200 but no SMS, and any code it sends is then refused as OTP_INVALID. A new code replaces the previous one, which stops working. Phones set up for app-store review receive no SMS and sign in with the fixed code given to the reviewer.\n\nErrors:\n- RATE_LIMITED (429, `Retry-After` in seconds): asked again before `resendAfterSeconds` passed, too many codes for this phone and audience (3 per 10 minutes by default; customers also 10 per day), or too many requests from this network address. Show a countdown from `Retry-After`.\n- SERVICE_UNAVAILABLE (503): the SMS could not be sent, or the limits cannot be checked right now. No code was sent; the user may try again shortly.",
+        "description": "Step 1 of signing in, from the phone number screen of every app: the customer app sends `audience: customer`, the vendor, kitchen and admin dashboards their own audience. The code arrives by SMS (in the language of `Accept-Language`, Arabic by default); the app then shows the code screen and calls `POST /v1/public/auth/otp/verify` with the same phone and audience.\n\nThe answer is the same whether or not the phone may sign in to a staff audience (vendor, kitchen, admin): a phone without that access gets the same 200 but no SMS, and any code it sends is then refused as OTP_INVALID. A new code replaces the previous one, which stops working. Phones set up for app-store review receive no SMS and sign in with the fixed code given to the reviewer.\n\nErrors:\n- ACCOUNT_IS_STAFF (409): customer only; the phone is an admin dashboard staff member's and cannot order. Ask for another number.\n- RATE_LIMITED (429, `Retry-After` in seconds): asked again before `resendAfterSeconds` passed, too many codes for this phone and audience (3 per 10 minutes by default; customers also 10 per day), or too many requests from this network address. Show a countdown from `Retry-After`.\n- SERVICE_UNAVAILABLE (503): the SMS could not be sent, or the limits cannot be checked right now. No code was sent; the user may try again shortly.",
         "operationId": "publicRequestOtp",
         "parameters": [],
         "requestBody": {
@@ -29,6 +29,16 @@
           },
           "400": {
             "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: ACCOUNT_IS_STAFF.",
             "content": {
               "application/json": {
                 "schema": {
@@ -77,7 +87,7 @@
     },
     "/v1/public/auth/otp/verify": {
       "post": {
-        "description": "Step 2 of signing in, from the code screen of every app: exchanges the code sent by `POST /v1/public/auth/otp/request` for an access token and a refresh token of that one audience. Only the newest code of the phone and audience works, once, before it expires, and for a limited number of attempts (5 by default). A customer signing in for the first time gets a new account; staff need access granted by an admin.\n\nKeep the refresh token in secure storage and send the access token as `Authorization: Bearer <token>`. For a customer, `profileComplete` false means the app may show the profile completion screen (skippable).\n\nErrors:\n- OTP_INVALID (422): the code is wrong, or the phone has no access to this staff audience. The attempt is counted; let the user retype it.\n- OTP_EXPIRED (410): no code can be verified any more (none requested, expired, already used, or attempts used up). Ask for a new code.\n- ACCOUNT_DISABLED (403): the account is disabled; signing in again will not help (contact support).\n- VENDOR_SUSPENDED (403): vendor sign-in only; the store is suspended until an admin reinstates it.\n- TRANSACTION_CONFLICT (409): a rare clash with another change to the same account; send the same request again.\n- RATE_LIMITED (429): too many attempts from this network address; wait `Retry-After` seconds.\n- SERVICE_UNAVAILABLE (503): the limits cannot be checked or the database cannot be reached right now; retry shortly.",
+        "description": "Step 2 of signing in, from the code screen of every app: exchanges the code sent by `POST /v1/public/auth/otp/request` for an access token and a refresh token of that one audience. Only the newest code of the phone and audience works, once, before it expires, and for a limited number of attempts (5 by default). A customer signing in for the first time gets a new account; staff need access granted by an admin.\n\nKeep the refresh token in secure storage and send the access token as `Authorization: Bearer <token>`. For a customer, `profileComplete` false means the app may show the profile completion screen (skippable).\n\nErrors:\n- OTP_INVALID (422): the code is wrong, or the phone has no access to this staff audience. The attempt is counted; let the user retype it.\n- OTP_EXPIRED (410): no code can be verified any more (none requested, expired, already used, or attempts used up). Ask for a new code.\n- ACCOUNT_DISABLED (403): the account is disabled; signing in again will not help (contact support).\n- ACCOUNT_IS_STAFF (409): customer only; the phone is an admin dashboard staff member's and cannot order. Ask for another number.\n- VENDOR_SUSPENDED (403): vendor sign-in only; the store is suspended until an admin reinstates it.\n- TRANSACTION_CONFLICT (409): a rare clash with another change to the same account; send the same request again.\n- RATE_LIMITED (429): too many attempts from this network address; wait `Retry-After` seconds.\n- SERVICE_UNAVAILABLE (503): the limits cannot be checked or the database cannot be reached right now; retry shortly.",
         "operationId": "publicVerifyOtp",
         "parameters": [],
         "requestBody": {
@@ -122,7 +132,7 @@
             }
           },
           "409": {
-            "description": "Error. code: TRANSACTION_CONFLICT.",
+            "description": "Error. code: ACCOUNT_IS_STAFF, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8767,7 +8777,7 @@
         ]
       },
       "post": {
-        "description": "Admin dashboard, staff page: they sign in to the dashboard with their mobile and a code, as today. STAFF_ALREADY_EXISTS for a mobile that is already staff; STAFF_PHONE_IS_CUSTOMER for a customer’s mobile; NOT_FOUND for an unknown role. Audited. Area `staff`. PERMISSION_NOT_HELD when someone who is not an owner gives a role with an area they lack, or the owner role.",
+        "description": "Admin dashboard, staff page: they sign in to the dashboard with their mobile and a code, as today. STAFF_ALREADY_EXISTS for a mobile that is already staff or an admin; ROLE_LOCKED when someone who is not an owner adds the mobile of an owner; STAFF_PHONE_IS_CUSTOMER for a customer’s mobile; NOT_FOUND for an unknown role. Audited. Area `staff`. PERMISSION_NOT_HELD when someone who is not an owner gives a role with an area they lack, or the owner role.",
         "operationId": "adminCreateStaff",
         "parameters": [],
         "requestBody": {
@@ -8832,7 +8842,7 @@
             }
           },
           "409": {
-            "description": "Error. code: STAFF_PHONE_IS_CUSTOMER, STAFF_ALREADY_EXISTS, TRANSACTION_CONFLICT.",
+            "description": "Error. code: STAFF_PHONE_IS_CUSTOMER, STAFF_ALREADY_EXISTS, ROLE_LOCKED, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -23041,6 +23051,157 @@
         ]
       }
     },
+    "/v1/admin/orders/{id}/refund": {
+      "post": {
+        "description": "Admin dashboard, returned order «استرداد»: after a failed delivery was returned, the money still held is its captured card payment (the wallet part came back with the return). A full or partial refund (`refundHalalas`, left out: all of `refundableHalalas`): `refundTo: card` back to the card that paid as far as it takes it (one card refund per payment), the rest to the wallet; `wallet` credits the wallet at once. ORDER_NOT_RETURNED for any other status (`details.status`): cancel with a refund or resolve a complaint instead; REFUND_EXCEEDS_PAID above what can still be refunded (`details.refundableHalalas`), also when two arrive at once. Audited and recorded in finance like every refund.",
+        "operationId": "adminRefundReturnedOrder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A UUID the dashboard makes once per attempt and sends again on a retry of the same attempt: the same key and body answer the first success again, the same key with another body is IDEMPOTENCY_KEY_REUSED; a refusal is not kept. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "3c1f8e2a-5b7d-4c9e-a1f0-6d2b8c4e7a90"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminRefundReturnedOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The order after it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: ORDER_NOT_RETURNED, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error. code: REFUND_EXCEEDS_PAID, IDEMPOTENCY_KEY_REUSED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Refund a returned order",
+        "tags": [
+          "Admin orders"
+        ]
+      }
+    },
     "/v1/admin/finance/summary": {
       "get": {
         "description": "Admin dashboard, finance «الأرصدة» cards: the stores’ sales and Jazlah’s commission in the range against as many days before it, what is owed to active stores and what is on hold now. FEATURE_DISABLED while `features.finance` is off.",
@@ -23640,7 +23801,7 @@
     },
     "/v1/admin/payouts": {
       "get": {
-        "description": "Admin dashboard, finance «التحويلات» table: payouts newest first, optionally by status, store, or the Riyadh days their period ends in. Scheduled on the payout day for each store with a positive balance; on hold while the store is suspended. FEATURE_DISABLED while `features.finance` is off.",
+        "description": "Admin dashboard, finance «التحويلات» table: payouts newest first, optionally by status, store, or the Riyadh days their period ends in. Scheduled on the payout day for each store with a positive balance as at the end of the week before (entries from the payout day on wait for next week); on hold while the store is suspended. A payout not paid yet follows the balance: when a refund leaves less than it, the hourly run lowers it (or removes it when nothing is left), audited as `finance.payout.capped`. FEATURE_DISABLED while `features.finance` is off.",
         "operationId": "adminListPayouts",
         "parameters": [
           {
@@ -23935,7 +24096,7 @@
     },
     "/v1/admin/payouts/{id}/mark-paid": {
       "post": {
-        "description": "Admin dashboard, «تأكيد التحويل»: records the transfer reference and time, writes the payout to the store’s ledger (its entries up to then become settled) and the audit log. PAYOUT_NOT_PAYABLE unless the payout is scheduled (paid or on hold; `details.status`). NOT_FOUND for an unknown payout. FEATURE_DISABLED while `features.finance` is off.",
+        "description": "Admin dashboard, «تأكيد التحويل»: records the transfer reference and time, writes the payout to the store’s ledger (its entries up to then become settled) and the audit log. The amount paid is the payout capped to the store’s balance now (oldest unpaid payout first; audited as `finance.payout.capped` when lowered). PAYOUT_NOT_PAYABLE unless the payout is scheduled (paid or on hold; `details.status`), or when the balance no longer covers any of it (`details.reason: balance`). NOT_FOUND for an unknown payout. FEATURE_DISABLED while `features.finance` is off.",
         "operationId": "adminMarkPayoutPaid",
         "parameters": [
           {
@@ -32180,8 +32341,10 @@
           "REFUND_EXCEEDS_PAID",
           "PAYMENT_NOT_REFUNDABLE",
           "REFUND_NOT_REDIRECTABLE",
+          "ORDER_NOT_RETURNED",
           "STAFF_ALREADY_EXISTS",
           "STAFF_PHONE_IS_CUSTOMER",
+          "ACCOUNT_IS_STAFF",
           "STAFF_SELF_CHANGE",
           "ROLE_LOCKED",
           "ROLE_SELF_CHANGE",
@@ -35883,6 +36046,16 @@
               "$ref": "#/components/schemas/OrderRefundResponseDto"
             }
           },
+          "refundableHalalas": {
+            "type": "integer",
+            "example": 0,
+            "description": "Admin order detail: what can still be refunded, in halalas (the captured card payment and the wallet part still held, less refunds not failed). 0 in the customer app and in action responses: read the detail again."
+          },
+          "refundableCardHalalas": {
+            "type": "integer",
+            "example": 0,
+            "description": "Admin order detail: the part of `refundableHalalas` that can still go back to the card that paid (0 without a captured card payment, or once a card refund was made on it). 0 in the customer app and in action responses."
+          },
           "history": {
             "description": "Every move of the order, oldest first.",
             "type": "array",
@@ -35949,6 +36122,8 @@
           "expiresAt",
           "payment",
           "refunds",
+          "refundableHalalas",
+          "refundableCardHalalas",
           "history",
           "allowedTransitions",
           "canCancel",
@@ -37079,7 +37254,7 @@
               "orders",
               "customers"
             ],
-            "description": "The areas it allows; at least one, no repeats.",
+            "description": "The areas it allows, no repeats; empty allows nothing (the dashboard fills it in afterwards).",
             "items": {
               "$ref": "#/components/schemas/AdminArea"
             }
@@ -37107,7 +37282,7 @@
               "orders",
               "customers"
             ],
-            "description": "The areas it allows; at least one, no repeats.",
+            "description": "The areas it allows, no repeats; empty allows nothing (the dashboard fills it in afterwards).",
             "items": {
               "$ref": "#/components/schemas/AdminArea"
             }
@@ -43455,6 +43630,38 @@
         "required": [
           "refundId",
           "amountHalalas"
+        ]
+      },
+      "AdminRefundReturnedOrderDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500,
+            "example": "رجع الطلب بعد تعذّر التوصيل",
+            "description": "Why, 3 to 500 characters; trimmed. Kept on the refund and in the audit log."
+          },
+          "refundTo": {
+            "type": "string",
+            "enum": [
+              "card",
+              "wallet"
+            ],
+            "example": "card",
+            "description": "Where the money goes: `card` (back to the card that paid, as far as it takes it; the rest to the wallet) or `wallet`."
+          },
+          "refundHalalas": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000000,
+            "example": 5000,
+            "description": "How much to refund, in halalas, 1 to what can still be refunded (`refundableHalalas` of the order); left out: all of it. More: REFUND_EXCEEDS_PAID."
+          }
+        },
+        "required": [
+          "reason",
+          "refundTo"
         ]
       },
       "FinanceSummaryResponseDto": {

@@ -231,7 +231,7 @@ export function CampaignPage({ id }: { id?: string }) {
             {text('titleEn', t('form.titleEn'), 'ltr')}
           </div>
           <div className="grid grid-cols-2 gap-s16 max-md:grid-cols-1">
-            <FormField label={t('form.segment')} hint={t('form.reach', { count: reach })}>
+            <FormField label={t('form.segment')} hint={count === null ? '—' : t('form.reach', { count, n: reach })}>
               {({ id: fid, describedBy }) => (
                 <Select id={fid} field aria-describedby={describedBy} value={d.segment.kind} onChange={(e) => edit('segment.kind', e.target.value)}>
                   {SEGMENT_KINDS.map((k) => <option key={k} value={k}>{t(`segmentKinds.${k}`)}</option>)}
@@ -291,7 +291,7 @@ export function CampaignPage({ id }: { id?: string }) {
             <p className="text-label-m text-ink">{d.titleAr || t('preview.titlePlaceholder')}</p>
             <p className="text-body-m text-ink-2">{d.bodyAr || t('preview.bodyPlaceholder')}</p>
           </div>
-          <p className="text-body-m text-ink-2">{t('preview.reach', { count: reach })}</p>
+          <p className="text-body-m text-ink-2">{count === null ? '—' : t('preview.reach', { count, n: reach })}</p>
           <Notice tone="info" icon={Info} text={t('rules')} />
         </aside>
       </div>

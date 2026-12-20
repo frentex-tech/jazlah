@@ -8,6 +8,10 @@ import type { AuthenticatedUser } from '@common/auth/authenticated-user.type';
 import { authConfig } from '@config/auth.config';
 import type { AuthConfig } from '@config/auth-config.type';
 import type { AccessTokens } from '../domain/ports/access-tokens.port';
+import {
+  AUTH_SESSION_REPOSITORY,
+  type AuthSessionRepository,
+} from '../domain/ports/auth-session.repository.port';
 import { CLOCK, type Clock } from '../domain/ports/clock.port';
 import {
   ACCESS_TOKEN_ALGORITHM,
@@ -39,7 +43,8 @@ const headerSchema = z.object({
  *   rotated without signing anyone out. A token naming any other key is invalid.
  * - Verification pins the algorithm and the issuer, and reads the time from the Clock.
  *   A token that is ours but past its `exp` is `expired`; anything else that fails is
- *   `invalid`. It never throws.
+ *   `invalid`. It throws only when an admin token's session cannot be read (the database
+ *   is down: SERVICE_UNAVAILABLE).
  */
 @Injectable()
 export class JwtAccessTokens implements AccessTokens, AccessTokenVerifier {
@@ -51,6 +56,8 @@ export class JwtAccessTokens implements AccessTokens, AccessTokenVerifier {
       AuthConfig,
       'accessTokenKey' | 'previousAccessTokenKey' | 'accessTokenTtlSeconds'
     >,
+    @Inject(AUTH_SESSION_REPOSITORY)
+    private readonly sessions: Pick<AuthSessionRepository, 'findById'>,
   ) {}
 
   sign(user: AuthenticatedUser, now: Date): Promise<string> {
@@ -95,6 +102,14 @@ export class JwtAccessTokens implements AccessTokens, AccessTokenVerifier {
     }
     const claims = claimsSchema.safeParse(payload);
     if (!claims.success) {
+      return { status: 'invalid' };
+    }
+    // An admin token dies with its session (a deactivation ends them), so reactivating
+    // the staff member does not bring it back. One primary-key read, admin requests only.
+    if (
+      claims.data.aud === 'admin' &&
+      (await this.sessions.findById(claims.data.sid))?.isActive !== true
+    ) {
       return { status: 'invalid' };
     }
     return {

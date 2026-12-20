@@ -13,8 +13,8 @@ test('a vendor session cannot open the admin panel', async ({ page, context }) =
 });
 
 for (const [panel, title, items] of [
-  ['admin', 'لوحة المعلومات', 10], // loyalty, charity and finance are hidden while their flags are off (feature-flags.spec.ts)
-  ['vendor', 'لوحة متجرك', 6], // earnings is hidden while finance is off
+  ['admin', 'لوحة المعلومات', 8], // loyalty, charity and finance are hidden while their flags are off (feature-flags.spec.ts)
+  ['vendor', 'لوحة متجرك', 4], // earnings is hidden while finance is off
   ['kitchen', 'لوحة المطبخ · اليوم', 1],
 ] as const) {
   test(`${panel} shell renders its side nav, top bar and header`, async ({ page, context }) => {
@@ -25,7 +25,8 @@ for (const [panel, title, items] of [
     const nav = page.getByRole('navigation', { name: 'القائمة الرئيسية' });
     await expect(nav.getByRole('link')).toHaveCount(items);
     await expect(nav.locator('[aria-current=page]')).toHaveCount(1);
-    await expect(page.getByRole('searchbox', { name: 'ابحث برقم الطلب أو العميل' })).toBeVisible();
+    // The kitchen has no orders list for the search to open (QA U-24).
+    await expect(page.getByRole('searchbox', { name: 'ابحث برقم الطلب أو العميل' })).toHaveCount(panel === 'kitchen' ? 0 : 1);
   });
 }
 

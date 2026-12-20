@@ -15,3 +15,8 @@ export function halalasOf(input: string): number | null {
 
 /** Halalas → the SAR text an input shows («4500» → «45.00»). */
 export const sarInput = (halalas: number) => (halalas / 100).toFixed(2);
+
+/** Grams as people read a weight (QA U-18): «12.5 كجم» / «12.5 kg» from 1,000 g, «750 جم» / «750 g» below, Latin digits. */
+const kilos = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+export const weight = (grams: number, locale: string) =>
+  grams >= 1000 ? `${kilos.format(grams / 1000)} ${locale === 'en' ? 'kg' : 'كجم'}` : `${kilos.format(grams)} ${locale === 'en' ? 'g' : 'جم'}`;

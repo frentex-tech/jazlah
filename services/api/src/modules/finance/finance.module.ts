@@ -23,6 +23,7 @@ import { GetVendorEarningsUseCase } from './application/get-vendor-earnings.use-
 import { ListLedgerEntriesUseCase } from './application/list-ledger-entries.use-case';
 import { ListPayoutsUseCase } from './application/list-payouts.use-case';
 import { ListVendorBalancesUseCase } from './application/list-vendor-balances.use-case';
+import { CapUnpaidPayoutsUseCase } from './application/cap-unpaid-payouts.use-case';
 import { MarkPayoutPaidUseCase } from './application/mark-payout-paid.use-case';
 import { ProcessFinanceFeedUseCase } from './application/process-finance-feed.use-case';
 import { ReadLedgerEntriesUseCase } from './application/read-ledger-entries.use-case';
@@ -82,6 +83,7 @@ import { VendorsFinanceVendors } from './infrastructure/vendors-finance-vendors'
     GetVendorEarningsUseCase,
     GetFinanceSettingsUseCase,
     UpdateFinanceSettingsUseCase,
+    CapUnpaidPayoutsUseCase,
     SchedulePayoutsUseCase,
     ListPayoutsUseCase,
     ReadPayoutsUseCase,

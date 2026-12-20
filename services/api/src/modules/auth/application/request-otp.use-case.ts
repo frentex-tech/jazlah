@@ -93,6 +93,9 @@ export class RequestOtpUseCase {
       throw new AppError(ErrorCode.RATE_LIMITED, { retryAfterSeconds: wait });
     }
     await this.limit.consume(phone, audience);
+    if (audience === 'customer' && (await this.isAdmin(phone))) {
+      throw new AppError(ErrorCode.ACCOUNT_IS_STAFF);
+    }
 
     const verifiable =
       audience === 'customer' || (await this.hasStaffAccess(phone, audience));
@@ -151,6 +154,15 @@ export class RequestOtpUseCase {
       resendAfterSeconds: this.config.otpResendWaitSeconds,
       ...(devCode !== undefined ? { devCode } : {}),
     };
+  }
+
+  /** An admin's phone never signs in to the customer app (ACCOUNT_IS_STAFF). */
+  private async isAdmin(phone: string): Promise<boolean> {
+    const user = await this.users.findByPhone(phone);
+    return (
+      user !== null &&
+      (await this.users.findStaffOrganisation(user.id, 'admin')) !== undefined
+    );
   }
 
   private async hasStaffAccess(

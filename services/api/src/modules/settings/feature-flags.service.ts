@@ -43,10 +43,11 @@ export class FeatureFlagsService {
     }
   }
 
-  /** Sets the flags present in `changes`; the rest stay. Audited with what changed. */
+  /** Sets the flags present in `changes`; the rest stay. Audited with the flags that changed, before and after. */
   async update(
     changes: Partial<FeatureFlags>,
     actorId: string,
+    ip?: string,
   ): Promise<FeatureFlags> {
     return this.transactions.run(async () => {
       await this.query(
@@ -56,15 +57,17 @@ export class FeatureFlagsService {
       const row = await this.readRow();
       const before = this.toFlags(row.features);
       const after: FeatureFlags = { ...before };
-      const changed: Record<string, boolean> = {};
+      const was: Record<string, string> = {};
+      const now: Record<string, string> = {};
       for (const flag of FEATURE_FLAGS) {
         const value = changes[flag];
         if (value !== undefined && value !== before[flag]) {
           (after as Record<FeatureFlag, boolean>)[flag] = value;
-          changed[flag] = value;
+          was[flag] = String(before[flag]);
+          now[flag] = String(value);
         }
       }
-      if (Object.keys(changed).length === 0) {
+      if (Object.keys(now).length === 0) {
         return after;
       }
       await this.query(() =>
@@ -77,7 +80,9 @@ export class FeatureFlagsService {
         actorId,
         ...SETTINGS_AUDIT.featuresUpdated,
         entityId: row.id,
-        metadata: changed,
+        before: was,
+        after: now,
+        ip,
       });
       return after;
     });

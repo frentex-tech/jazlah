@@ -112,7 +112,7 @@ void main() {
           'items': [complaintJson('c1')],
           'nextCursor': null,
         },
-        '/v1/customer/complaints/c1' => complaintJson('c1'),
+        '/v1/customer/complaints/c1' => {...complaintJson('c1'), 'refundDestination': 'card'},
         '/v1/customer/orders/o1/complaints' => HttpAnswer(201, complaintJson('c2', status: 'open')),
         _ => null,
       },
@@ -125,7 +125,10 @@ void main() {
     expect(c.photos, ['https://media.test/c1.jpg']);
     expect(c.resolution, 'أعدنا قيمة الصنف إلى محفظتك.');
     expect(c.refundHalalas, 4500);
-    expect((await repo.get('c1')).number, 'C-2031');
+    expect(c.refundToCard, isFalse);
+    final one = await repo.get('c1');
+    expect(one.number, 'C-2031');
+    expect(one.refundToCard, isTrue);
 
     final filed = await repo.create(
       orderId: 'o1',

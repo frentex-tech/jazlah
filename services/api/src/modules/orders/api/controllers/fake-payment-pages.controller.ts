@@ -64,6 +64,13 @@ export class FakePaymentPagesController {
     if (this.sessions === null) throw new AppError(ErrorCode.NOT_FOUND);
   }
 
+  /** Where the fake sends the customer back after paying for charity shares (QA M-5). */
+  @Get('return/charity/:id')
+  @Header('Cache-Control', 'no-store')
+  returnedFromCharity(): void {
+    this.returned();
+  }
+
   private async complete(id: string, decision: 'captured' | 'failed') {
     const callback = this.sessions?.resolve(id, decision);
     if (!callback) throw new AppError(ErrorCode.NOT_FOUND);

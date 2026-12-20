@@ -379,6 +379,7 @@ export function Reports() {
 /** A store's ledger (the drill-down of «الأرصدة»): its balance and every entry, the same lines the store sees. */
 export function VendorLedger({ id }: { id: string }) {
   const t = useTranslations('finance');
+  const te = useTranslations('finance.entries'); // the CSV headers and kinds (QA U-14)
   const locale = useLocale();
   const [balance, setBalance] = useState<Balance | null | 'denied'>(null);
   useEffect(() => {
@@ -393,7 +394,7 @@ export function VendorLedger({ id }: { id: string }) {
       <PageHeader
         breadcrumb={t('ledger.breadcrumb', { name })}
         title={name ? t('ledger.title', { name }) : t('ledger.titlePlain')}
-        actions={balance !== 'denied' && <Button variant="secondary" onClick={() => void exportEntries('admin', url, `jazla-ledger-${id.slice(0, 8)}.csv`, t as unknown as (k: string) => string).catch(() => toast('error', t('exportFailed')))}>{t('export')}</Button>}
+        actions={balance !== 'denied' && <Button variant="secondary" onClick={() => void exportEntries('admin', url, `jazla-ledger-${id.slice(0, 8)}.csv`, te as unknown as (k: string) => string).catch(() => toast('error', t('exportFailed')))}>{t('export')}</Button>}
       />
       {balance === 'denied' ? (
         <Denied />

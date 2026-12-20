@@ -189,7 +189,7 @@ void main() {
 
       expect(ratings.rated['o-1'], (order: 5, vendor: 4, delivery: 3, comment: 'ممتاز'));
       expect(find.text(_title), findsNothing);
-      expect(find.text('شكراً لتقييمك'), findsOneWidget);
+      expect(find.text('شكرًا لتقييمك'), findsOneWidget);
       expect(find.text(_button), findsNothing);
     });
 

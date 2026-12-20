@@ -60,6 +60,9 @@ export interface VendorLedgerRepository {
     page: PageRequest,
   ): Promise<Page<VendorBalance>>;
 
+  /** The net of the store's entries other than payouts recorded at or after `since`: what arrived after a payout's period. */
+  netSince(vendorId: string, since: Date): Promise<Money>;
+
   /** Each store whose balance is above zero now, with that balance. */
   positiveBalances(): Promise<ReadonlyMap<string, Money>>;
 

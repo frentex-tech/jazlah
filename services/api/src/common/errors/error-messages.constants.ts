@@ -356,6 +356,10 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     ar: 'هالاسترداد ما ينفع يتحوّل للمحفظة، حدّث الصفحة وشيّك على حالته',
     en: 'Only a failed or overdue card refund can go to the wallet instead.',
   },
+  [ErrorCode.ORDER_NOT_RETURNED]: {
+    ar: 'هالاسترداد بس للطلبات المرتجعة، استخدم «إلغاء واسترداد» أو الشكوى',
+    en: 'Only a returned order is refunded here; cancel with a refund or resolve a complaint instead.',
+  },
   [ErrorCode.STAFF_ALREADY_EXISTS]: {
     ar: 'هالرقم مسجّل كموظف من قبل',
     en: 'This mobile number is already a staff member.',
@@ -363,6 +367,10 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
   [ErrorCode.STAFF_PHONE_IS_CUSTOMER]: {
     ar: 'هالرقم لعميل في التطبيق، استخدم رقم ثاني للموظف',
     en: 'This mobile number belongs to a customer. Use another number for the staff member.',
+  },
+  [ErrorCode.ACCOUNT_IS_STAFF]: {
+    ar: 'الرقم مسجّل كموظف، استخدم رقم ثاني للطلب',
+    en: 'This mobile number belongs to a staff member. Use another number to order.',
   },
   [ErrorCode.STAFF_SELF_CHANGE]: {
     ar: 'ما تقدر توقف حسابك بنفسك',
@@ -410,6 +418,6 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
   },
   [ErrorCode.PAYOUT_NOT_PAYABLE]: {
     ar: 'هالدفعة ما يمديها تتسجّل كمحوّلة، حدّث الصفحة وشيّك على حالتها',
-    en: 'This payout cannot be marked paid: it is already paid or on hold.',
+    en: 'This payout cannot be marked paid: it is already paid, on hold, or no longer covered by the balance.',
   },
 };

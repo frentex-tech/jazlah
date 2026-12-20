@@ -19,12 +19,13 @@ import { toast } from '@/components/ui/toast';
 import type { Vendor } from '@/features/admin-vendors/types';
 import { Link } from '@/i18n/navigation';
 import { dayOf } from '@/lib/date';
-import { sar } from '@/lib/money';
+import { sar, weight } from '@/lib/money';
 import { PERMISSION_DENIED, PRODUCT_NOT_SUBMITTABLE, ApiError, panelFetch } from '@/lib/panel-fetch';
 import { loadAll } from './client';
 import { firstKeptPage } from './skip-pages';
 import { editedContent, liveContent } from './product-form/values';
 import type { Page, Product, ProductCard, ProductContentResponse, RefItem, ReviewItem, ReviewPage } from './types';
+import { useCan } from '@/features/staff/me-context';
 
 const BASE = '/api/admin/catalog';
 /** Tells the side nav to count the queue again (lib: components/shell/side-nav.tsx). */
@@ -91,10 +92,11 @@ export function ReviewQueue() {
   // The stores (the store filter, JAZLA's id for the decided tabs), read once; a failure is not kept, so a retry reads again.
   const [stores, setStores] = useState<Vendor[]>([]);
   const vendorList = useRef<Promise<Vendor[]> | null>(null);
-  const vendors = useCallback(() => (vendorList.current ??= loadAll<Vendor>('admin', '/api/admin/vendors').catch((e) => {
+  const canStores = useCan('vendors'); // without it: no store filter, and the decided tabs keep JAZLA's own (QA U-22)
+  const vendors = useCallback(() => (vendorList.current ??= (canStores ? loadAll<Vendor>('admin', '/api/admin/vendors') : Promise.resolve([])).catch((e) => {
     vendorList.current = null;
     throw e;
-  })), []);
+  })), [canStores]);
   useEffect(() => void vendors().then(setStores, () => {}), [vendors]);
 
   // The cursors of the pages seen, for «previous»; a new tab or filter starts again at the first page.
@@ -216,10 +218,12 @@ export function ReviewQueue() {
                 <option value="">{t('filters.allKinds')}</option>
                 {(Object.keys(KINDS) as ReviewItem['kind'][]).map((k) => <option key={k} value={k}>{t(`type.${KINDS[k]}`)}</option>)}
               </Select>
-              <Select aria-label={t('cols.vendor')} value={vendorId} onChange={(e) => setVendorId(e.target.value)}>
-                <option value="">{t('filters.allStores')}</option>
-                {stores.filter((v) => !v.isPlatform).map((v) => <option key={v.id} value={v.id}>{nameOf(v.name)}</option>)}
-              </Select>
+              {canStores && (
+                <Select aria-label={t('cols.vendor')} value={vendorId} onChange={(e) => setVendorId(e.target.value)}>
+                  <option value="">{t('filters.allStores')}</option>
+                  {stores.filter((v) => !v.isPlatform).map((v) => <option key={v.id} value={v.id}>{nameOf(v.name)}</option>)}
+                </Select>
+              )}
             </div>
           )}
           <div id="review-panel" role="tabpanel" aria-labelledby={`review-tab-${tab}`}>
@@ -333,7 +337,7 @@ function ReviewDialog({ item, pending, lists, onClose, onDecided, onStale, onDen
               <Row label={t('vendor')} value={nameOf(item?.vendor)} />
               <Row label={t('category')} value={nameOf(category)} />
               <Row label={t('price')} value={min === null ? '—' : sar(min, locale)} />
-              <Row label={t('sizes')} value={list(content?.sizes.map((s) => (s.tag ? nameOf(s.tag) : t('grams', { n: s.approxWeightGrams }))) ?? [])} />
+              <Row label={t('sizes')} value={list(content?.sizes.map((s) => (s.tag ? nameOf(s.tag) : weight(s.approxWeightGrams, locale))) ?? [])} />
               <Row label={t('cuts')} value={list(content?.cuttings.map((c) => nameOf(c.name ?? cutName(c.cuttingStyleId))) ?? [])} />
               <Row label={t('packs')} value={list(content?.packagings.map((k) => tf(`packaging.${k.packaging}`)) ?? [])} />
               {item?.changeRequestId && <Row label={t('changes')} value={list(changes.map((c) => t(`part.${c}`)))} />}
