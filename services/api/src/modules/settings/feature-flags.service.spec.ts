@@ -48,6 +48,7 @@ describe('FeatureFlagsService', () => {
       cancellation: false,
       ratings: false,
       finance: false,
+      content: false,
     });
   });
 

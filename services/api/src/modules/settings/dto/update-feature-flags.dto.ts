@@ -84,4 +84,13 @@ export class UpdateFeatureFlagsDto {
   @IsOptional()
   @IsBoolean()
   finance?: boolean;
+
+  @ApiPropertyOptional({
+    example: true,
+    description:
+      'Home banners, pop-ups and the static pages (terms, privacy, FAQ, about) managed from the dashboard (CMS-API-1).',
+  })
+  @IsOptional()
+  @IsBoolean()
+  content?: boolean;
 }

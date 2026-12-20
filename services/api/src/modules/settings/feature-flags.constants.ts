@@ -15,4 +15,5 @@ export const FEATURE_FLAGS = [
   'cancellation',
   'ratings',
   'finance',
+  'content',
 ] as const;

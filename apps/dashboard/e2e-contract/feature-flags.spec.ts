@@ -5,7 +5,7 @@ import { expect, signInAs, test } from './stub';
 // The feature flags (#501) on the real build: GET/PATCH /v1/admin/settings/features, and the side nav reading `features`
 // from GET /v1/public/settings/client.
 
-const off: Schemas['FeatureFlagsResponseDto'] = { wallet: false, complaints: false, charity: false, loyalty: false, campaigns: false, staffRoles: false, vendorStories: false, cancellation: false, ratings: false, finance: false };
+const off: Schemas['FeatureFlagsResponseDto'] = { wallet: false, complaints: false, charity: false, loyalty: false, campaigns: false, staffRoles: false, vendorStories: false, cancellation: false, ratings: false, finance: false, content: false };
 const nav = (page: import('@playwright/test').Page) => page.getByRole('navigation', { name: 'القائمة الرئيسية' }).first();
 
 test.beforeEach(async ({ context, api }) => {

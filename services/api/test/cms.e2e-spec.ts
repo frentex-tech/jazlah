@@ -1,0 +1,310 @@
+import type { INestApplication } from '@nestjs/common';
+import request from 'supertest';
+import type { App } from 'supertest/types';
+import { CLOCK } from '@common/time/clock.port';
+import { FixedClock } from '@common/time/fixed-clock.fake';
+import { PrismaService } from '@infra/database/prisma.service';
+import { SMS_PORTS } from '@integrations/sms';
+import { FakeSmsProvider } from '@integrations/sms/testing';
+import { STORAGE_PORT } from '@integrations/storage';
+import { FakeStorageProvider } from '@integrations/storage/testing';
+import { createHttpApp } from './support/create-http-app';
+import { VendorJourney, type TestUser } from './support/vendor-journey';
+
+type Item = { id: string };
+type Popup = Item & { frequency: string };
+
+const HOUR_MS = 3_600_000;
+// 23:00 in Riyadh on 2026-12-20 (UTC+3).
+const LATE_EVENING = new Date('2026-12-20T20:00:00.000Z');
+
+/**
+ * Content end to end (CMS-API-1): the `content` flag, a scheduled banner appearing and
+ * disappearing on its time, the admin's banner, pop-up and page routes (validation,
+ * audit), the customer's pop-ups per frequency across a Riyadh midnight and audience,
+ * and the public pages. Writes the `content` flag on the shared settings row: serial phase.
+ */
+describe('Content (e2e)', () => {
+  let app: INestApplication<App>;
+  let prisma: PrismaService;
+  let journey: VendorJourney;
+  let admin: TestUser;
+  let customer: TestUser;
+  let imageId: string;
+  let savedFeatures: unknown = {};
+  const clock = new FixedClock(LATE_EVENING);
+  const bannerIds: string[] = [];
+  const popupIds: string[] = [];
+
+  beforeAll(async () => {
+    const sms = new FakeSmsProvider();
+    const storage = new FakeStorageProvider();
+    app = await createHttpApp({
+      overrides: [
+        { provide: SMS_PORTS, useValue: [sms] },
+        { provide: STORAGE_PORT, useValue: storage },
+        { provide: CLOCK, useValue: clock },
+      ],
+    });
+    prisma = app.get(PrismaService);
+    journey = new VendorJourney(app, sms, storage);
+    const settings = await prisma.operationsSettings.findFirst({
+      where: { singleton: true },
+      select: { features: true },
+    });
+    savedFeatures = settings?.features ?? {};
+    await setFlag(true);
+    admin = await journey.admin();
+    customer = await journey.customer('cms');
+    imageId = await journey.uploadedFile(admin, 'admin', 'cms.image', 'png');
+  });
+
+  afterAll(async () => {
+    if (app === undefined) return;
+    await prisma.auditLog.deleteMany({
+      where: { entityId: { in: [...bannerIds, ...popupIds] } },
+    });
+    await prisma.cmsBanner.deleteMany({ where: { id: { in: bannerIds } } });
+    await prisma.cmsPopup.deleteMany({ where: { id: { in: popupIds } } });
+    await prisma.$executeRaw`
+      UPDATE "operations_settings"
+      SET "features" = ${JSON.stringify(savedFeatures)}::jsonb
+      WHERE "singleton"`;
+    await journey.cleanUp();
+    await app.close();
+  });
+
+  const http = () => request(app.getHttpServer());
+  const as = (user: TestUser) => `Bearer ${user.accessToken}`;
+  const setFlag = (on: boolean) =>
+    prisma.$executeRaw`
+      UPDATE "operations_settings"
+      SET "features" = jsonb_set("features", '{content}', ${on ? 'true' : 'false'}::jsonb)
+      WHERE "singleton"`;
+  const at = (offsetMs: number) => new Date(LATE_EVENING.getTime() + offsetMs);
+
+  async function liveBannerIds(): Promise<string[]> {
+    const res = await http().get('/v1/public/cms/banners').expect(200);
+    return (res.body as { items: Item[] }).items
+      .map((item) => item.id)
+      .filter((id) => bannerIds.includes(id));
+  }
+
+  async function customerPopupIds(): Promise<string[]> {
+    const res = await http()
+      .get('/v1/customer/cms/popups')
+      .set('Authorization', as(customer))
+      .expect(200);
+    return (res.body as { items: Popup[] }).items
+      .map((item) => item.id)
+      .filter((id) => popupIds.includes(id));
+  }
+
+  async function popup(body: Record<string, unknown>): Promise<string> {
+    const res = await http()
+      .post('/v1/admin/cms/popups')
+      .set('Authorization', as(admin))
+      .send({
+        titleAr: 'عرض',
+        titleEn: 'Offer',
+        bodyAr: 'خصم على الذبائح',
+        bodyEn: 'Whole animals off',
+        ...body,
+      })
+      .expect(201);
+    const id = (res.body as Item).id;
+    popupIds.push(id);
+    return id;
+  }
+
+  it('shows a scheduled banner from its start to its end, and audits it', async () => {
+    clock.set(LATE_EVENING);
+    const created = await http()
+      .post('/v1/admin/cms/banners')
+      .set('Authorization', as(admin))
+      .send({
+        imageArId: imageId,
+        imageEnId: imageId,
+        link: { kind: 'url', url: 'https://jazla-sa.com/eid' },
+        startsAt: at(HOUR_MS).toISOString(),
+        endsAt: at(2 * HOUR_MS).toISOString(),
+        sortOrder: 3,
+      })
+      .expect(201);
+    const banner = created.body as Item & {
+      isLive: boolean;
+      imageArUrl: string | null;
+    };
+    bannerIds.push(banner.id);
+    expect(banner.isLive).toBe(false);
+    expect(banner.imageArUrl).toEqual(expect.any(String));
+    expect(await liveBannerIds()).toEqual([]);
+
+    clock.set(at(HOUR_MS));
+    expect(await liveBannerIds()).toEqual([banner.id]);
+    const live = await http().get('/v1/public/cms/banners').expect(200);
+    expect(
+      (live.body as { items: (Item & { link: unknown })[] }).items.find(
+        (item) => item.id === banner.id,
+      )?.link,
+    ).toEqual({ kind: 'url', id: null, url: 'https://jazla-sa.com/eid' });
+
+    clock.set(at(2 * HOUR_MS));
+    expect(await liveBannerIds()).toEqual([]);
+
+    await http()
+      .patch(`/v1/admin/cms/banners/${banner.id}`)
+      .set('Authorization', as(admin))
+      .send({ endsAt: null })
+      .expect(200);
+    expect(await liveBannerIds()).toEqual([banner.id]);
+    await http()
+      .patch(`/v1/admin/cms/banners/${banner.id}`)
+      .set('Authorization', as(admin))
+      .send({ isActive: false })
+      .expect(200);
+    expect(await liveBannerIds()).toEqual([]);
+
+    const audit = await prisma.auditLog.findMany({
+      where: { entityId: banner.id },
+      select: { action: true },
+    });
+    expect(audit.map((row) => row.action).sort()).toEqual([
+      'cms.banner.created',
+      'cms.banner.updated',
+      'cms.banner.updated',
+    ]);
+
+    await http()
+      .delete(`/v1/admin/cms/banners/${banner.id}`)
+      .set('Authorization', as(admin))
+      .expect(204);
+    await http()
+      .delete(`/v1/admin/cms/banners/${banner.id}`)
+      .set('Authorization', as(admin))
+      .expect(404);
+  });
+
+  it('refuses a link, window or image that does not fit', async () => {
+    const send = (body: Record<string, unknown>) =>
+      http()
+        .post('/v1/admin/cms/banners')
+        .set('Authorization', as(admin))
+        .send({ imageArId: imageId, imageEnId: imageId, ...body });
+    const store = await send({ link: { kind: 'store' } }).expect(400);
+    expect(store.body).toMatchObject({
+      code: 'VALIDATION_FAILED',
+      details: [{ field: 'link.id', constraints: ['requiredForKind'] }],
+    });
+    const window = await send({
+      startsAt: at(HOUR_MS).toISOString(),
+      endsAt: at(HOUR_MS).toISOString(),
+    }).expect(400);
+    expect(window.body).toMatchObject({
+      details: [{ field: 'endsAt', constraints: ['afterStartsAt'] }],
+    });
+    const other = await journey.uploadedFile(
+      admin,
+      'admin',
+      'catalog.category-image',
+      'png',
+    );
+    const wrong = await send({ imageArId: other }).expect(404);
+    expect(wrong.body).toMatchObject({
+      code: 'MEDIA_NOT_FOUND',
+      details: { mediaId: other },
+    });
+    await http()
+      .post('/v1/admin/cms/banners')
+      .set('Authorization', as(customer))
+      .send({ imageArId: imageId, imageEnId: imageId })
+      .expect(403);
+  });
+
+  it('shows a once pop-up until seen, a daily one again after Riyadh midnight', async () => {
+    clock.set(LATE_EVENING);
+    const once = await popup({ frequency: 'once', audience: 'new' });
+    const daily = await popup({ frequency: 'daily', imageId });
+    const always = await popup({ frequency: 'every_open' });
+    expect((await customerPopupIds()).sort()).toEqual(
+      [once, daily, always].sort(),
+    );
+
+    for (const id of [once, daily, always]) {
+      await http()
+        .post(`/v1/customer/cms/popups/${id}/seen`)
+        .set('Authorization', as(customer))
+        .expect(204);
+    }
+    await http()
+      .post(`/v1/customer/cms/popups/${daily}/seen`)
+      .set('Authorization', as(customer))
+      .expect(204);
+    expect(await customerPopupIds()).toEqual([always]);
+
+    // 00:30 in Riyadh: a new day for the daily one, still seen for the once one.
+    clock.set(at(1.5 * HOUR_MS));
+    expect((await customerPopupIds()).sort()).toEqual([daily, always].sort());
+
+    const guest = await http().get('/v1/public/cms/popups').expect(200);
+    const guestIds = (guest.body as { items: Popup[] }).items.map(
+      (item) => item.id,
+    );
+    expect(guestIds).toEqual(expect.arrayContaining([once, daily, always]));
+
+    await http()
+      .post('/v1/customer/cms/popups/00000000-0000-4000-8000-000000000000/seen')
+      .set('Authorization', as(customer))
+      .expect(404);
+  });
+
+  it('saves a static page with a growing version and serves it', async () => {
+    const slug = 'about';
+    const before = await prisma.cmsPage.findUnique({ where: { slug } });
+    const save = (contentAr: string) =>
+      http()
+        .put(`/v1/admin/cms/pages/${slug}`)
+        .set('Authorization', as(admin))
+        .send({ contentAr, contentEn: '# About' })
+        .expect(200);
+    const first = (await save('# عن جزلة')).body as { version: number };
+    const second = (await save('# عن جزلة\n\nنص')).body as { version: number };
+    expect(second.version).toBe(first.version + 1);
+    const page = await http().get(`/v1/public/pages/${slug}`).expect(200);
+    expect(page.body).toMatchObject({
+      slug,
+      contentAr: '# عن جزلة\n\nنص',
+      contentEn: '# About',
+      version: second.version,
+    });
+    await http().get('/v1/public/pages/careers').expect(400);
+    const saved = await prisma.cmsPage.findUniqueOrThrow({ where: { slug } });
+    await prisma.auditLog.deleteMany({ where: { entityId: saved.id } });
+    if (before === null) {
+      await prisma.cmsPage.delete({ where: { slug } });
+    } else {
+      await prisma.cmsPage.update({
+        where: { slug },
+        data: {
+          contentAr: before.contentAr,
+          contentEn: before.contentEn,
+          version: before.version,
+        },
+      });
+    }
+  });
+
+  it('answers FEATURE_DISABLED while the flag is off', async () => {
+    await setFlag(false);
+    try {
+      const res = await http().get('/v1/public/cms/banners').expect(404);
+      expect((res.body as { code: string }).code).toBe('FEATURE_DISABLED');
+      await http()
+        .get('/v1/admin/cms/banners')
+        .set('Authorization', as(admin))
+        .expect(404);
+    } finally {
+      await setFlag(true);
+    }
+  });
+});
