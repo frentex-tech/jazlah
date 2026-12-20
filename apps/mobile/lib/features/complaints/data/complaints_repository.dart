@@ -101,6 +101,7 @@ Complaint complaintFrom(ComplaintResponseDto c) => Complaint(
   createdAt: c.createdAt.toUtc(),
   resolution: c.adminReply,
   refundHalalas: c.refundHalalas > 0 ? c.refundHalalas : null,
+  refundToCard: c.refundDestination == ComplaintResponseDtoRefundDestinationEnum.card,
 );
 
 /// Complaints in memory (USE_MOCKS and tests): one resolved complaint seeded, new ones start in review.

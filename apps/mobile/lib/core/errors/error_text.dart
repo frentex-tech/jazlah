@@ -8,7 +8,8 @@ String errorText(BuildContext context, Object error) {
   final l10n = AppLocalizations.of(context);
   final e = ApiError.from(error);
   if (e.code == ApiError.network) return l10n.errorNetwork;
-  if (e.isNotImplemented) return l10n.comingSoonTitle; // «قريبًا»: the one place a 501 reads
+  if (e.isNotImplemented) return l10n.comingSoonTitle;
+  if (e.code == 'FEATURE_DISABLED') return l10n.featureUnavailable; // «قريبًا»: the one place a 501 reads
   // ORDERING_PAUSED carries the admin's message (`details.messageAr` / `messageEn`, errors.md).
   if (e.code == 'ORDERING_PAUSED' && e.details is Map) {
     final d = e.details! as Map;

@@ -223,14 +223,14 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                   ]
                   case final actions when actions.isNotEmpty)
                 _Footer(
-                  child: Row(
-                    children: [
-                      for (final (i, a) in actions.indexed) ...[
-                        if (i > 0) const SizedBox(width: JSpace.s12),
-                        Expanded(child: a),
-                      ],
-                    ],
-                  ),
+                  // Three don't fit one row on a 360dp phone, nor two of them a half row: one per row.
+                  child: actions.length > 2
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: JSpace.s12,
+                          children: actions,
+                        )
+                      : _row(actions),
                 ),
           ],
         ),
@@ -238,6 +238,15 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
     );
   }
 }
+
+Widget _row(Iterable<Widget> buttons) => Row(
+  children: [
+    for (final (i, b) in buttons.indexed) ...[
+      if (i > 0) const SizedBox(width: JSpace.s12),
+      Expanded(child: b),
+    ],
+  ],
+);
 
 /// A received order can have one story.
 const Set<String> _storyStatuses = {OrderStatus.delivered, OrderStatus.collected};

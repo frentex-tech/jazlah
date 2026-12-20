@@ -54,12 +54,11 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
                   physics: const AlwaysScrollableScrollPhysics(),
                   children: [
                     if (balance.hasError && !balance.hasValue)
-                      JEmptyState(
-                        kind: JEmptyStateKind.error,
+                      CatalogErrorPanel(
+                        error: balance.error!,
                         title: l10n.walletError,
                         body: l10n.ordersErrorBody,
-                        actionLabel: l10n.retry,
-                        onAction: _refresh,
+                        onRetry: _refresh,
                       )
                     else
                       _BalanceCard(halalas: balance.value),
@@ -70,12 +69,11 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
                       if (page.isLoading && !page.hasValue)
                         const JSkeletonRow()
                       else if (page.hasError)
-                        JEmptyState(
-                          kind: JEmptyStateKind.error,
+                        CatalogErrorPanel(
+                          error: page.error!,
                           title: l10n.walletError,
                           body: l10n.ordersErrorBody,
-                          actionLabel: l10n.retry,
-                          onAction: () => ref.invalidate(walletPageProvider(_cursors[p])),
+                          onRetry: () => ref.invalidate(walletPageProvider(_cursors[p])),
                         )
                       else if (p == 0 && page.value!.items.isEmpty)
                         JEmptyState(kind: JEmptyStateKind.orders, title: l10n.walletEmpty, body: l10n.walletEmptyBody)

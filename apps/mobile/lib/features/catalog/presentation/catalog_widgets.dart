@@ -430,6 +430,17 @@ class CatalogErrorPanel extends StatelessWidget {
     if (e.isNotImplemented) {
       return JEmptyState(kind: JEmptyStateKind.search, title: l10n.comingSoonTitle, body: l10n.comingSoonBody);
     }
+    // The admin turned the feature off (the flags refresh on their own, so its entry goes): say so and go back,
+    // never a retry that can only fail again.
+    if (e.code == 'FEATURE_DISABLED') {
+      return JEmptyState(
+        kind: JEmptyStateKind.denied,
+        title: l10n.featureUnavailable,
+        body: l10n.featureUnavailableBody,
+        actionLabel: l10n.back,
+        onAction: () => popOrHome(context),
+      );
+    }
     final offline = e.code == ApiError.network;
     return JEmptyState(
       kind: offline ? JEmptyStateKind.offline : JEmptyStateKind.error,
