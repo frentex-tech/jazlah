@@ -1583,7 +1583,7 @@ export interface paths {
         put?: never;
         /**
          * Add a staff member
-         * @description Admin dashboard, staff page: they sign in to the dashboard with their mobile and a code, as today. STAFF_ALREADY_EXISTS for a mobile that is already staff; STAFF_PHONE_IS_CUSTOMER for a customer’s mobile; NOT_FOUND for an unknown role. Audited. Area `staff`. PERMISSION_NOT_HELD when someone who is not an owner gives a role with an area they lack, or the owner role.
+         * @description Admin dashboard, staff page: they sign in to the dashboard with their mobile and a code, as today. STAFF_ALREADY_EXISTS for a mobile that is already staff or an admin; ROLE_LOCKED when someone who is not an owner adds the mobile of an owner; STAFF_PHONE_IS_CUSTOMER for a customer’s mobile; NOT_FOUND for an unknown role. Audited. Area `staff`. PERMISSION_NOT_HELD when someone who is not an owner gives a role with an area they lack, or the owner role.
          */
         post: operations["adminCreateStaff"];
         delete?: never;
@@ -20075,7 +20075,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: STAFF_PHONE_IS_CUSTOMER, STAFF_ALREADY_EXISTS, TRANSACTION_CONFLICT. */
+            /** @description Error. code: STAFF_PHONE_IS_CUSTOMER, STAFF_ALREADY_EXISTS, ROLE_LOCKED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
