@@ -108,8 +108,10 @@ export function CampaignPage({ id }: { id?: string }) {
       return toast('error', t('invalid'));
     }
     if (code === PERMISSION_DENIED) return setState('denied');
-    if (code === 'CAMPAIGN_NOT_EDITABLE' || code === 'CAMPAIGN_NOT_CANCELLABLE') {
-      toast('error', t('changed'));
+    // The campaign moved on in another tab or by the sender: say where it is, then show it as it now stands.
+    const moved = { CAMPAIGN_CANCELLED: 'isCancelled', CAMPAIGN_ALREADY_SENT: 'alreadySent', CAMPAIGN_NOT_EDITABLE: 'changed', CAMPAIGN_NOT_CANCELLABLE: 'changed' } as const;
+    if (code in moved) {
+      toast('error', t(moved[code as keyof typeof moved]));
       return void load();
     }
     toast('error', code === NOT_IMPLEMENTED ? ts('soon.toast') : t('failed'));
@@ -195,6 +197,9 @@ export function CampaignPage({ id }: { id?: string }) {
             </section>
           ))}
         </div>
+        {c.stats.skipped.unreachable > 0 && (
+          <p className="text-body-m text-ink-2">{t('unreachable', { count: c.stats.skipped.unreachable })}</p>
+        )}
         <ConfirmDialog open={confirm === 'cancel'} onOpenChange={(o) => !o && setConfirm(null)} title={t('cancelTitle')} body={t('cancelBody')} confirmLabel={t('cancel')} cancelLabel={t('keep')} destructive loading={busy === 'cancel'} onConfirm={() => void act('cancel')} />
       </>
     );
