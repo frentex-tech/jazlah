@@ -1455,7 +1455,7 @@
       "reject": "Reject with reason",
       "close": "Close",
       "approved": "{name} approved and published",
-      "rejected": "{name} rejected; the reason was sent to the vendor",
+      "rejected": "{name} was rejected, and the reason was sent to the vendor",
       "notSubmittable": "The product is incomplete: add an image and at least one size",
       "failed": "Couldn't save the decision. Try again."
     }

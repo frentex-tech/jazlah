@@ -91,7 +91,7 @@ test('review cycle: submit, rejected with a reason, notes, resubmit, approved', 
   await dialog.getByRole('button', { name: 'صورة غير واضحة' }).click();
   await expect(dialog.getByLabel('سبب الرفض (يظهر للبائع)')).toHaveValue('صورة المنتج غير واضحة، التقط صورة بإضاءة أفضل');
   await dialog.getByRole('button', { name: 'رفض مع السبب' }).click();
-  await toast(page, `رُفض فخذ عجل طازج ${RUN} وأُرسل السبب للبائع`);
+  await toast(page, `تم رفض فخذ عجل طازج ${RUN} وأُرسل السبب للبائع`);
   await expect(queue(page).getByText(`فخذ عجل طازج ${RUN}`)).toHaveCount(0);
   await expect(badge(page)).toContainText(String(before));
 
