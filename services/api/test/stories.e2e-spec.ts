@@ -584,11 +584,15 @@ describe('Stories (e2e)', () => {
           new Date(story.publishedAt!).getTime(),
       ).toBe(48 * 3_600_000);
       expect(await publicIds()).toContain(story.id);
-      expect(
-        await prisma.auditLog.count({
-          where: { action: 'stories.settings.updated', actorId: admin.userId },
-        }),
-      ).toBe(1);
+      const audits = await prisma.auditLog.findMany({
+        where: { action: 'stories.settings.updated', actorId: admin.userId },
+      });
+      expect(audits).toMatchObject([
+        {
+          before: { moderation: 'pre', visibilityHours: '24' },
+          after: { moderation: 'post', visibilityHours: '48' },
+        },
+      ]);
     } finally {
       await asAdmin('put', '/v1/admin/stories/settings')
         .send({ moderation: 'pre', visibilityHours: 24 })

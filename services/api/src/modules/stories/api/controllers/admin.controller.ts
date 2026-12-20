@@ -5,6 +5,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  Ip,
   Post,
   Put,
   Query,
@@ -144,10 +145,12 @@ export class AdminStoriesController {
   updateSettings(
     @CurrentUser() user: AuthenticatedUser,
     @Body() body: UpdateStorySettingsDto,
+    @Ip() ip: string,
   ): Promise<StorySettingsResponseDto> {
     return this.updateStorySettingsUseCase.execute(
       { moderation: body.moderation, visibilityHours: body.visibilityHours },
       user.userId,
+      ip,
     );
   }
 

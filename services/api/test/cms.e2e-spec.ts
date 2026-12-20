@@ -318,6 +318,15 @@ describe('Content (e2e)', () => {
     const first = (await save('# عن جزلة')).body as { version: number };
     const second = (await save('# عن جزلة\n\nنص')).body as { version: number };
     expect(second.version).toBe(first.version + 1);
+    const audit = await prisma.auditLog.findFirstOrThrow({
+      where: { action: 'cms.page.updated', entityLabel: slug },
+      orderBy: { number: 'desc' },
+    });
+    expect(audit).toMatchObject({
+      entityLabel: slug,
+      before: { version: String(first.version) },
+      after: { version: String(second.version), languages: 'ar' },
+    });
     const page = await http().get(`/v1/public/pages/${slug}`).expect(200);
     expect(page.body).toMatchObject({
       slug,
