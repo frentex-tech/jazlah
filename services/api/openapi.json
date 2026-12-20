@@ -14064,9 +14064,8 @@
             "name": "status",
             "required": false,
             "in": "query",
-            "description": "`pending` (default): waiting, newest submission first; `approved` or `rejected`: decided by an admin, newest decision first.",
+            "description": "Left out: `pending`. `pending`: waiting, newest submission first; `approved` or `rejected`: decided by an admin, newest decision first.",
             "schema": {
-              "default": "pending",
               "example": "approved",
               "allOf": [
                 {

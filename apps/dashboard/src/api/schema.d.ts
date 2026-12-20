@@ -24099,7 +24099,7 @@ export interface operations {
                 cursor?: string;
                 /** @description How many items to return, 1 to 50. */
                 limit?: number;
-                /** @description `pending` (default): waiting, newest submission first; `approved` or `rejected`: decided by an admin, newest decision first. */
+                /** @description Left out: `pending`. `pending`: waiting, newest submission first; `approved` or `rejected`: decided by an admin, newest decision first. */
                 status?: components["schemas"]["ReviewQueueStatus"];
                 /** @description `product`: only new products waiting for review; `change_request`: only edits of published products. Left out: both. */
                 kind?: "product" | "change_request";

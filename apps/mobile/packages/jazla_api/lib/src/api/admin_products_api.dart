@@ -497,7 +497,7 @@ _responseData = rawData == null ? null : deserialize<ProductCardPageResponseDto,
   /// Parameters:
   /// * [cursor] - The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.
   /// * [limit] - How many items to return, 1 to 50.
-  /// * [status] - `pending` (default): waiting, newest submission first; `approved` or `rejected`: decided by an admin, newest decision first.
+  /// * [status] - Left out: `pending`. `pending`: waiting, newest submission first; `approved` or `rejected`: decided by an admin, newest decision first.
   /// * [kind] - `product`: only new products waiting for review; `change_request`: only edits of published products. Left out: both.
   /// * [vendorId] - Only the items of this vendor (its id, a UUID). Left out: every vendor.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -512,7 +512,7 @@ _responseData = rawData == null ? null : deserialize<ProductCardPageResponseDto,
   Future<Response<ReviewQueuePageResponseDto>> adminListReviewQueue({ 
     String? cursor,
     num? limit = 20,
-    ReviewQueueStatus? status = pending,
+    ReviewQueueStatus? status,
     String? kind,
     String? vendorId,
     CancelToken? cancelToken,

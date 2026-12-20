@@ -13,10 +13,9 @@ export class ListReviewQueueQueryDto extends PageQueryDto {
   @ApiPropertyOptional({
     enum: REVIEW_QUEUE_STATUSES,
     enumName: 'ReviewQueueStatus',
-    default: 'pending',
     example: 'approved',
     description:
-      '`pending` (default): waiting, newest submission first; `approved` or `rejected`: decided by an admin, newest decision first.',
+      'Left out: `pending`. `pending`: waiting, newest submission first; `approved` or `rejected`: decided by an admin, newest decision first.',
   })
   @IsOptional()
   @IsIn(REVIEW_QUEUE_STATUSES)
