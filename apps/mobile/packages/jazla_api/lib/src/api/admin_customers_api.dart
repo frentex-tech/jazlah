@@ -21,7 +21,7 @@ class AdminCustomersApi {
   const AdminCustomersApi(this._dio);
 
   /// Block a customer
-  /// Admin dashboard: refuses their sign-in, token refresh and new orders; an access token already issued works until it expires (at most an hour). Orders already placed carry on. Audited with the reason. Blocking a blocked customer changes nothing.
+  /// Admin dashboard: from the next request every customer route answers them 403 ACCOUNT_DISABLED, an access token already issued included, and sign-in and token refresh are refused. Orders already placed carry on. Audited with the reason. Blocking a blocked customer changes nothing.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.

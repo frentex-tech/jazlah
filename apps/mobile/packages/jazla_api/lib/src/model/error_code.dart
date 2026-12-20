@@ -257,6 +257,9 @@ enum ErrorCode {
       @JsonValue(r'COMPLAINT_NOT_OPEN')
       COMPLAINT_NOT_OPEN(r'COMPLAINT_NOT_OPEN'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'COMPLAINT_ALREADY_OPEN')
+      COMPLAINT_ALREADY_OPEN(r'COMPLAINT_ALREADY_OPEN'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'REFUND_EXCEEDS_PAID')
       REFUND_EXCEEDS_PAID(r'REFUND_EXCEEDS_PAID'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.

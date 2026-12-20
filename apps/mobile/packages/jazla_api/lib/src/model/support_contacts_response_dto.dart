@@ -36,7 +36,7 @@ class SupportContactsResponseDto {
 
 
 
-      /// The number to call, E.164; null when not offered.
+      /// The number to call: E.164 (a mobile or landline) or a unified number as its 9 digits (`920XXXXXX`); call it as given. Null when not offered.
   @JsonKey(
     
     name: r'phone',

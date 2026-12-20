@@ -301,7 +301,7 @@ _responseData = rawData == null ? null : deserialize<RolePageResponseDto, RolePa
   }
 
   /// Staff
-  /// Admin dashboard, staff page: newest first. Area &#x60;staff&#x60;.
+  /// Admin dashboard, staff page: newest first. Area &#x60;staff&#x60;. Works whatever the &#x60;staffRoles&#x60; flag.
   ///
   /// Parameters:
   /// * [cursor] - The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.
@@ -483,7 +483,7 @@ _responseData = rawData == null ? null : deserialize<RoleResponseDto, RoleRespon
   }
 
   /// Change a staff member
-  /// Admin dashboard: role, or deactivate (signs them out everywhere). STAFF_SELF_CHANGE for deactivating yourself; ROLE_LOCKED for demoting or deactivating the last active owner. Audited. Area &#x60;staff&#x60;. PERMISSION_NOT_HELD when someone who is not an owner gives a role with an area they lack, or changes an owner.
+  /// Admin dashboard: role, or deactivate (signs them out everywhere). FEATURE_DISABLED for a role change while &#x60;staffRoles&#x60; is off; deactivating works whatever the flag. STAFF_SELF_CHANGE for deactivating yourself; ROLE_LOCKED for demoting or deactivating the last active owner. Audited. Area &#x60;staff&#x60;. PERMISSION_NOT_HELD when someone who is not an owner gives a role with an area they lack, or changes an owner.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
