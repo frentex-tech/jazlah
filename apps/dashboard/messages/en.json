@@ -2751,6 +2751,10 @@
       "cms_banner": "Banner",
       "cms_popup": "Pop-up",
       "cms_page": "Page"
+    },
+    "flag": {
+      "on": "On",
+      "off": "Off"
     }
   },
   "charity": {

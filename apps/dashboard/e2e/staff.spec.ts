@@ -84,8 +84,17 @@ test('roles: the matrix saves a changed role and the audit log shows the diff', 
   await expect(page.getByRole('heading', { level: 1, name: 'سجل التدقيق' })).toBeVisible();
   await page.getByRole('row').filter({ hasText: 'مشرف توصيل' }).getByRole('link', { name: 'تعديل صلاحيات دور' }).click();
   await expect(page.getByRole('heading', { level: 1, name: /^تعديل صلاحيات دور #A-/ })).toBeVisible();
-  await expect(page.getByRole('region').or(page.locator('section')).filter({ hasText: 'قبل التعديل' })).toContainText('غير مسموح');
-  await expect(page.locator('section').filter({ hasText: 'بعد التعديل' }).locator('div').filter({ hasText: 'الشكاوى' }).last()).toContainText('مسموح');
+  // The areas show by their names, not the API's keys (QA A-6).
+  const areas = (side: string) => page.locator('section').filter({ hasText: side }).locator('div').filter({ hasText: 'الصلاحيات' }).last();
+  await expect(areas('قبل التعديل')).toHaveText(/الطلبات، التوصيل/);
+  await expect(areas('بعد التعديل')).toContainText('الشكاوى');
+  await expect(page.locator('main')).not.toContainText(/orders|delivery|complaints/);
+
+  // A feature flag change shows the feature's name and on/off.
+  await page.goto('/admin/audit-log');
+  await page.getByRole('link', { name: 'تشغيل أو إيقاف ميزات' }).click();
+  await expect(page.locator('section').filter({ hasText: 'قبل التعديل' })).toContainText(/المحفظة\s*متوقفة/);
+  await expect(page.locator('section').filter({ hasText: 'بعد التعديل' })).toContainText(/المحفظة\s*مفعّلة/);
 
   // An entry with no snapshot.
   await page.goto('/admin/audit-log');
