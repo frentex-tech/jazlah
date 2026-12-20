@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jazlah/core/features/feature_flags.dart';
+import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/checkout/domain/order.dart';
 import 'package:jazlah/features/orders/presentation/order_detail_screen.dart';
 import 'package:jazlah/features/ratings/data/ratings_repository.dart';
@@ -51,7 +52,8 @@ void main() {
         final order = lang == 'ar' ? 'الطلب' : 'Order';
         await t.tap(find.bySemanticsLabel('$order ${lang == 'ar' ? '4 من 5' : '4 of 5'}'));
         await t.pumpAndSettle();
-        await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/rating_sheet_$lang.png'));
+        // The sheet alone: the page under the 55% scrim blends a few edge pixels differently on arm64 and amd64.
+        await expectLater(find.byType(JBottomSheet), matchesGoldenFile('goldens/rating_sheet_$lang.png'));
       },
     );
 
