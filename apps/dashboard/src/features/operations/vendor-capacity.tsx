@@ -20,6 +20,7 @@ import { dayOf, riyadhToday } from '@/lib/date';
 import { ApiError, failedState, NOT_IMPLEMENTED, panelFetch, PERMISSION_DENIED, TRANSACTION_CONFLICT } from '@/lib/panel-fetch';
 import { DayLimitSchema, errorKey, intOf, isDate, VendorDefaultSchema, zodErrors, type FieldErrors } from './schema';
 import type { DayCapacity, OperationsSettings, VendorCapacity } from './types';
+import { useCan } from '@/features/staff/me-context';
 
 /** Empty → null (use the default), else a whole number (NaN when it is not one, refused by the schema). */
 const limitOf = (s: string) => (s.trim() === '' ? null : intOf(s));
@@ -47,6 +48,7 @@ export function VendorCapacityTab({ vendorId }: { vendorId: string }) {
     setCap(c);
     setForm({ ordersPerDay: text(c.ordersPerDay), carcassesPerDay: text(c.carcassesPerDay) });
   }, []);
+  const settings = useCan('settings'); // the platform default is a hint: without settings it is not read (QA U-22)
   const load = useCallback(async () => {
     setCap('loading');
     try {
@@ -55,8 +57,9 @@ export function VendorCapacityTab({ vendorId }: { vendorId: string }) {
       setCap(failedState(e));
     }
     // The platform default is only a hint here: without it the hint is generic.
-    panelFetch<OperationsSettings>('admin', '/api/admin/settings/operations').then((s) => setPlatform(s.defaultCapacity), () => setPlatform(null));
-  }, [url, show]);
+    if (settings) panelFetch<OperationsSettings>('admin', '/api/admin/settings/operations').then((s) => setPlatform(s.defaultCapacity), () => setPlatform(null));
+    else setPlatform(null);
+  }, [url, show, settings]);
   useEffect(() => void load(), [load]);
 
   const failed = useCallback((e: unknown) => {

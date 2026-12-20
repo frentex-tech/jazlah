@@ -2,6 +2,7 @@
 
 import type { ColumnDef } from '@tanstack/react-table';
 import { useLocale, useTranslations } from 'next-intl';
+import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BackButton } from '@/components/shell/back-button';
 import { PageHeader } from '@/components/shell/page-header';
@@ -25,6 +26,7 @@ import { pollFeed, streamFeed } from './feed';
 import { BADGE, dateOf, nameOf } from './format';
 import { ExportDialog } from './orders-export';
 import { METHODS, STATUSES, type OrderStatus, type OrderSummary, type Page, type PaymentMethod } from './types';
+import { useCan } from '@/features/staff/me-context';
 
 /** The admin's saved views: Today's deliveries, cash on delivery to review, failed deliveries. */
 const VIEWS: { key: 'today' | 'codReview' | 'failed'; filters: (today: string) => { status?: OrderStatus; method?: PaymentMethod; date?: string } }[] = [
@@ -45,8 +47,10 @@ export function OrdersList({ panel, live }: { panel: OrdersPanel; live: boolean 
   const ts = useTranslations('state');
   const locale = useLocale();
   const router = useRouter();
-  const [search, setSearch] = useState('');
-  const [q, setQ] = useState('');
+  const asked = useSearchParams().get('q') ?? ''; // from the top bar's search (QA U-24)
+  const [search, setSearch] = useState(asked);
+  const [q, setQ] = useState(asked);
+  useEffect(() => setSearch(asked), [asked]);
   const [status, setStatus] = useState<OrderStatus | ''>('');
   const [method, setMethod] = useState<PaymentMethod | ''>('');
   const [vendorId, setVendorId] = useState('');
@@ -65,10 +69,11 @@ export function OrdersList({ panel, live }: { panel: OrdersPanel; live: boolean 
     return () => clearTimeout(id);
   }, [search]);
   // shortcut: the store filter offers the first page of active stores, API gap (no store names lookup for orders) (#83).
+  const canStores = useCan('vendors');
+  const stores = panel === 'admin' && canStores; // without vendors the store filter is hidden, not refused (QA U-22)
   useEffect(() => {
-    if (panel !== 'admin') return;
-    panelFetch<Page<Vendor>>('admin', '/api/admin/vendors?status=active').then((p) => setVendors(p.items), () => {});
-  }, [panel]);
+    if (stores) panelFetch<Page<Vendor>>('admin', '/api/admin/vendors?status=active').then((p) => setVendors(p.items), () => {});
+  }, [stores]);
 
   const key = `${status}|${method}|${vendorId}|${date}|${q}`;
   const cursors = paging.key === key ? paging.cursors : [undefined];
@@ -224,7 +229,7 @@ export function OrdersList({ panel, live }: { panel: OrdersPanel; live: boolean 
                 <option key={s} value={s}>{t(`statuses.${s}`)}</option>
               ))}
             </Select>
-            {panel === 'admin' && (
+            {stores && (
               <Select aria-label={t('vendor')} value={vendorId} onChange={(e) => setVendorId(e.target.value)} className="flex-1">
                 <option value="">{t('vendor')}</option>
                 {vendors.map((v) => (

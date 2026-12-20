@@ -40,7 +40,7 @@ test('a new campaign: CreateCampaignDto with only its segment field, the live co
   await page.getByLabel('نص الرسالة (إنجليزي)').fill('10% off this week.');
   await pick(page.getByLabel('الجمهور المستهدف'), 'ordered_within_days');
   await page.getByLabel('عدد الأيام').fill('90');
-  await expect(page.getByText('512 عميل', { exact: true })).toBeVisible();
+  await expect(page.getByText('512 عميلًا', { exact: true })).toBeVisible();
   expect(api.callsTo('post', '/v1/admin/campaigns/audience-preview').at(-1)?.body).toEqual({ segment: { kind: 'ordered_within_days', days: 90 } });
 
   await page.getByRole('button', { name: 'إرسال الحملة' }).click();

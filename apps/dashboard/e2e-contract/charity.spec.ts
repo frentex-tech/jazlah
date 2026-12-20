@@ -58,7 +58,7 @@ test('a batch reads the public batch and its contributions', async ({ page, api 
   await page.goto(`/admin/charity/${ID}`);
   await expect(page.getByRole('heading', { level: 1, name: 'الدفعة 124' })).toBeVisible();
   await expect(page.getByRole('table', { name: 'المساهمات' })).toContainText('عن والدتي');
-  await expect(page.getByText('حاشي · 7 أسهم · 1 مساهمين')).toBeVisible();
+  await expect(page.getByText('حاشي · 7 أسهم · مساهم واحد')).toBeVisible();
   await expect(page.getByRole('img', { name: 'صورة التوثيق 1' })).toBeVisible();
   expect(api.callsTo('get', `/v1/admin/charity/sacrifices/${ID}/contributions`)[0]?.query.toString()).toBe('limit=50');
 

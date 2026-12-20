@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { halalasOf, sar, sarInput } from './money.ts';
+import { halalasOf, sar, sarInput, weight } from './money.ts';
 
 assert.equal(sar(8900, 'ar'), '89.00 ر.س');
 assert.equal(sar(150, 'en'), 'SAR 1.50');
@@ -17,3 +17,8 @@ assert.equal(halalasOf(''), null);
 assert.equal(halalasOf('abc'), null);
 assert.equal(sarInput(17000), '170.00');
 console.log('money: ok');
+
+assert.equal(weight(12500, 'ar'), '12.5 كجم');
+assert.equal(weight(1000, 'en'), '1 kg');
+assert.equal(weight(750, 'ar'), '750 جم');
+assert.equal(weight(13333, 'en'), '13.33 kg');

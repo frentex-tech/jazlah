@@ -11,7 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { DataTable } from '@/components/ui/data-table';
-import { InputField } from '@/components/ui/form-field';
+import { FormField, InputField } from '@/components/ui/form-field';
 import { PhoneInput } from '@/components/ui/phone-input';
 import { Select } from '@/components/ui/select';
 import { StateCard } from '@/components/ui/state-card';
@@ -184,15 +184,17 @@ export function StaffList() {
 
 function RoleSelect({ label, roles, value, error, onChange }: { label: string; roles: Role[]; value: string; error?: string; onChange: (id: string) => void }) {
   const locale = useLocale();
+  // A visible label and the dialog's full width, as the other fields (QA U-26).
   return (
-    <div className="flex flex-col gap-s8">
-      <Select aria-label={label} value={value} invalid={!!error} onChange={(e) => onChange(e.target.value)}>
-        <option value="">{label}</option>
-        {roles.map((r) => (
-          <option key={r.id} value={r.id}>{nameOf(r.name, locale)}</option>
-        ))}
-      </Select>
-      {error && <p role="alert" className="text-body-m text-danger">{error}</p>}
-    </div>
+    <FormField label={label} error={error}>
+      {({ id, describedBy, invalid }) => (
+        <Select id={id} field aria-describedby={describedBy} value={value} invalid={invalid} onChange={(e) => onChange(e.target.value)} className="w-full">
+          <option value="">{label}</option>
+          {roles.map((r) => (
+            <option key={r.id} value={r.id}>{nameOf(r.name, locale)}</option>
+          ))}
+        </Select>
+      )}
+    </FormField>
   );
 }
