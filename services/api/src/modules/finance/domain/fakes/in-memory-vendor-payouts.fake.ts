@@ -54,6 +54,50 @@ export class InMemoryVendorPayouts implements VendorPayoutsRepository {
     );
   }
 
+  unpaid(vendorId: string): Promise<Payout[]> {
+    return Promise.resolve(
+      this.rows
+        .filter((row) => row.vendorId === vendorId && row.status !== 'paid')
+        .sort((a, b) => a.scheduledFor.localeCompare(b.scheduledFor)),
+    );
+  }
+
+  unpaidVendorIds(): Promise<string[]> {
+    return Promise.resolve([
+      ...new Set(
+        this.rows
+          .filter((row) => row.status !== 'paid')
+          .map((row) => row.vendorId),
+      ),
+    ]);
+  }
+
+  lowerAmount(id: string, amount: Money): Promise<boolean> {
+    const row = this.rows.find((r) => r.id === id);
+    if (row === undefined || row.status === 'paid' || amount.halalas <= 0) {
+      return Promise.resolve(false);
+    }
+    this.rows = this.rows.map((r) => (r.id === id ? { ...r, amount } : r));
+    return Promise.resolve(true);
+  }
+
+  removeUnpaid(id: string): Promise<boolean> {
+    const row = this.rows.find((r) => r.id === id);
+    if (row === undefined || row.status === 'paid') {
+      return Promise.resolve(false);
+    }
+    this.rows = this.rows.filter((r) => r.id !== id);
+    return Promise.resolve(true);
+  }
+
+  existsOn(vendorId: string, scheduledFor: string): Promise<boolean> {
+    return Promise.resolve(
+      this.rows.some(
+        (row) => row.vendorId === vendorId && row.scheduledFor === scheduledFor,
+      ),
+    );
+  }
+
   nextScheduled(vendorId: string): Promise<Payout | null> {
     return Promise.resolve(
       this.rows

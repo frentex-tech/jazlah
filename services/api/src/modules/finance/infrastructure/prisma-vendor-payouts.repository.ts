@@ -44,11 +44,60 @@ export class PrismaVendorPayoutsRepository implements VendorPayoutsRepository {
   async unpaidTotal(vendorId: string): Promise<Money> {
     const sum = await this.query(() =>
       this.db.client.vendorPayout.aggregate({
-        where: { vendorId, status: { in: ['scheduled', 'on_hold'] } },
+        where: { vendorId, status: { in: UNPAID } },
         _sum: { amountHalalas: true },
       }),
     );
     return Money.of(Number(sum._sum.amountHalalas ?? 0n));
+  }
+
+  async unpaid(vendorId: string): Promise<Payout[]> {
+    const rows = await this.query(() =>
+      this.db.client.vendorPayout.findMany({
+        where: { vendorId, status: { in: UNPAID } },
+        orderBy: [{ scheduledFor: 'asc' }, { createdAt: 'asc' }],
+      }),
+    );
+    return rows.map(toPayout);
+  }
+
+  async unpaidVendorIds(): Promise<string[]> {
+    const rows = await this.query(() =>
+      this.db.client.vendorPayout.findMany({
+        where: { status: { in: UNPAID } },
+        distinct: ['vendorId'],
+        select: { vendorId: true },
+      }),
+    );
+    return rows.map((row) => row.vendorId);
+  }
+
+  async lowerAmount(id: string, amount: Money): Promise<boolean> {
+    const updated = await this.query(() =>
+      this.db.client.vendorPayout.updateMany({
+        where: { id, status: { in: UNPAID } },
+        data: { amountHalalas: BigInt(amount.halalas) },
+      }),
+    );
+    return updated.count === 1;
+  }
+
+  async removeUnpaid(id: string): Promise<boolean> {
+    const removed = await this.query(() =>
+      this.db.client.vendorPayout.deleteMany({
+        where: { id, status: { in: UNPAID } },
+      }),
+    );
+    return removed.count === 1;
+  }
+
+  async existsOn(vendorId: string, scheduledFor: string): Promise<boolean> {
+    const count = await this.query(() =>
+      this.db.client.vendorPayout.count({
+        where: { vendorId, scheduledFor: dateColumn(scheduledFor) },
+      }),
+    );
+    return count > 0;
   }
 
   async nextScheduled(vendorId: string): Promise<Payout | null> {
@@ -132,6 +181,9 @@ export class PrismaVendorPayoutsRepository implements VendorPayoutsRepository {
     }
   }
 }
+
+/** A payout not paid yet. */
+const UNPAID: ('scheduled' | 'on_hold')[] = ['scheduled', 'on_hold'];
 
 /** The `where` of a payout filter. */
 function whereOf(filter: PayoutFilter) {

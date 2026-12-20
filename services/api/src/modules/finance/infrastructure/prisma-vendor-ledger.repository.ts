@@ -238,6 +238,20 @@ export class PrismaVendorLedgerRepository implements VendorLedgerRepository {
     };
   }
 
+  async netSince(vendorId: string, since: Date): Promise<Money> {
+    const sum = await this.query(() =>
+      this.db.client.vendorLedgerEntry.aggregate({
+        where: {
+          account: { vendorId },
+          kind: { not: 'payout' },
+          createdAt: { gte: since },
+        },
+        _sum: { netHalalas: true },
+      }),
+    );
+    return Money.of(Number(sum._sum.netHalalas ?? 0n));
+  }
+
   async positiveBalances(): Promise<ReadonlyMap<string, Money>> {
     const rows = await this.query(() =>
       this.db.client.vendorAccount.findMany({

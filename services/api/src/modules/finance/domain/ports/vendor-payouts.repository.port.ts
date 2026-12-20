@@ -16,6 +16,21 @@ export interface VendorPayoutsRepository {
   /** The store's scheduled and held payouts summed. */
   unpaidTotal(vendorId: string): Promise<Money>;
 
+  /** The store's scheduled and held payouts, oldest payout day first. */
+  unpaid(vendorId: string): Promise<Payout[]>;
+
+  /** Every store with a scheduled or held payout. */
+  unpaidVendorIds(): Promise<string[]>;
+
+  /** Lowers an unpaid payout to `amount` (above zero); false when it is paid or gone. */
+  lowerAmount(id: string, amount: Money): Promise<boolean>;
+
+  /** Removes an unpaid payout the balance no longer covers at all; false when it is paid or gone. */
+  removeUnpaid(id: string): Promise<boolean>;
+
+  /** Whether the store has a payout (in any status) made on that Riyadh payout day. */
+  existsOn(vendorId: string, scheduledFor: string): Promise<boolean>;
+
   /** The store's earliest scheduled payout; null for none. */
   nextScheduled(vendorId: string): Promise<Payout | null>;
 

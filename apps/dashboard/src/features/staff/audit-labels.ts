@@ -15,7 +15,7 @@ export const AUDIT_ACTIONS = [
   'coverage.zone.created', 'coverage.zone.updated', 'coverage.zone.deleted',
   'customers.customer.blocked', 'customers.customer.unblocked',
   'delivery.shipment.assigned', 'delivery.shipment.status-changed', 'delivery.order.rescheduled', 'delivery.cod-settlement.created', 'delivery.cod-settlement.settled',
-  'finance.payout.paid', 'finance.settings.updated',
+  'finance.payout.paid', 'finance.payout.capped', 'finance.settings.updated',
   'freshness.record.updated',
   'loyalty.points.adjusted', 'loyalty.settings.updated', 'loyalty.tiers.updated',
   'orders.status.transitioned', 'orders.order.courier-requested',
