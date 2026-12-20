@@ -89,7 +89,7 @@ sequenceDiagram
    - You may also refresh shortly before `accessTokenExpiresInSeconds` runs out, to save a round trip.
 6. **One refresh at a time.** Each refresh token works **once**. Presenting a used one ends the whole session, for safety: it means two parties hold the token. So when several requests fail with `ACCESS_TOKEN_EXPIRED` together, run a single refresh and make the others wait for its result. Never refresh in parallel, and never retry a refresh whose answer you lost; sign in again instead.
 7. **The session has ended** when refresh answers `REFRESH_TOKEN_INVALID`. This happens after a sign-out, after 30 days, after the account was deleted, or after a refresh token was reused. Clear the tokens and show the sign-in screen.
-   - `ACCOUNT_DISABLED` on refresh or sign-in: show the "account disabled" message.
+   - `ACCOUNT_DISABLED` on refresh, sign-in or any customer route (an admin blocked the account): show the "account disabled" message and clear the tokens.
    - `VENDOR_SUSPENDED` (vendor dashboard only): show the suspended screen.
 8. **Sign out:** `POST /v1/public/auth/logout` with the refresh token. It always answers 204, so clear the tokens whatever happens.
    - Sign out on every device: `POST /v1/customer/auth/logout-all` (or `/v1/vendor/auth/logout-all`, `/v1/kitchen/auth/logout-all`, `/v1/admin/auth/logout-all`) with the access token.

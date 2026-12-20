@@ -575,7 +575,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1120,7 +1120,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1218,7 +1218,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3116,7 +3116,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3226,7 +3226,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4902,7 +4902,7 @@
     },
     "/v1/admin/customers/{id}/block": {
       "post": {
-        "description": "Admin dashboard: refuses their sign-in, token refresh and new orders; an access token already issued works until it expires (at most an hour). Orders already placed carry on. Audited with the reason. Blocking a blocked customer changes nothing.",
+        "description": "Admin dashboard: from the next request every customer route answers them 403 ACCOUNT_DISABLED, an access token already issued included, and sign-in and token refresh are refused. Orders already placed carry on. Audited with the reason. Blocking a blocked customer changes nothing.",
         "operationId": "adminBlockCustomer",
         "parameters": [
           {
@@ -5955,7 +5955,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6193,7 +6193,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11317,7 +11317,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11439,7 +11439,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16473,7 +16473,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16549,7 +16549,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16657,7 +16657,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16787,7 +16787,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16905,7 +16905,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17023,7 +17023,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17141,7 +17141,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17237,7 +17237,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17345,7 +17345,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18045,7 +18045,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18167,7 +18167,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18674,7 +18674,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18794,7 +18794,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18935,7 +18935,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -19384,7 +19384,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -19514,7 +19514,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -22549,7 +22549,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -22690,7 +22690,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -27036,7 +27036,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -27176,7 +27176,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -27286,7 +27286,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -28188,7 +28188,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -28330,7 +28330,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -28440,7 +28440,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -30694,7 +30694,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -30797,7 +30797,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -30917,7 +30917,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -31035,7 +31035,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN.",
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {

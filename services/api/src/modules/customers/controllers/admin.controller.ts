@@ -88,7 +88,7 @@ export class AdminCustomersController {
     operationId: 'adminBlockCustomer',
     summary: 'Block a customer',
     description:
-      'Admin dashboard: refuses their sign-in, token refresh and new orders; an access token already issued works until it expires (at most an hour). Orders already placed carry on. Audited with the reason. Blocking a blocked customer changes nothing.',
+      'Admin dashboard: from the next request every customer route answers them 403 ACCOUNT_DISABLED, an access token already issued included, and sign-in and token refresh are refused. Orders already placed carry on. Audited with the reason. Blocking a blocked customer changes nothing.',
   })
   @ApiOkResponse({
     type: AdminCustomerResponseDto,

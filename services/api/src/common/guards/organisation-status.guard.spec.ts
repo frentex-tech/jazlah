@@ -1,6 +1,7 @@
 import { Controller, Get, Logger, type ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { AuthenticatedUser } from '../auth/authenticated-user.type';
+import type { CustomerStatusChecker } from '../auth/customer-status-checker.interface';
 import type { VendorStatusChecker } from '../auth/vendor-status-checker.interface';
 import { Public } from '../decorators/public.decorator';
 import { ErrorCode } from '../errors/error-code.enum';
@@ -56,13 +57,18 @@ async function run(
   method: string,
   user: AuthenticatedUser | undefined,
   vendors: VendorStatusChecker | undefined,
+  customers?: CustomerStatusChecker,
 ): Promise<{ allowed: boolean } | { code: unknown }> {
   const context = {
     getHandler: () => (controller.prototype as Record<string, unknown>)[method],
     getClass: () => controller,
     switchToHttp: () => ({ getRequest: () => ({ user }) }),
   } as unknown as ExecutionContext;
-  const guard = new OrganisationStatusGuard(new Reflector(), vendors);
+  const guard = new OrganisationStatusGuard(
+    new Reflector(),
+    vendors,
+    customers,
+  );
   return guard.canActivate(context).then(
     (allowed) => ({ allowed }),
     (error: unknown) => ({
@@ -132,5 +138,24 @@ describe('OrganisationStatusGuard', () => {
     await expect(
       run(VendorController, 'read', CUSTOMER, checker()),
     ).resolves.toEqual({ code: ErrorCode.FORBIDDEN });
+  });
+
+  it('refuses a blocked customer on a customer route, and lets an active one through', async () => {
+    const blocked: CustomerStatusChecker = {
+      isBlocked: (userId) => Promise.resolve(userId === CUSTOMER.userId),
+    };
+    const active: CustomerStatusChecker = {
+      isBlocked: () => Promise.resolve(false),
+    };
+
+    expect(
+      await run(CustomerController, 'list', CUSTOMER, checker(), blocked),
+    ).toEqual({ code: ErrorCode.ACCOUNT_DISABLED });
+    expect(
+      await run(CustomerController, 'list', CUSTOMER, checker(), active),
+    ).toEqual({ allowed: true });
+    expect(
+      await run(CustomerController, 'list', undefined, checker(), blocked),
+    ).toEqual({ allowed: true });
   });
 });

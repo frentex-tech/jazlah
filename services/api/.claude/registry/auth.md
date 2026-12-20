@@ -12,7 +12,8 @@ One line per building block: name, path, purpose; the detail is in that file's d
 - **AuthModule** — `src/modules/auth/index.ts` — nothing to call: use `@CurrentUser()` and the audience prefixes.
 - **DeleteCustomerAccountUseCase** — `src/modules/auth/application/delete-customer-account.use-case.ts` — locks the user's row and refuses deletion while the orders module reports a non-final order (`ACCOUNT_HAS_ACTIVE_ORDERS`).
 - **VendorStatusChecker** — `src/common/auth/vendor-status-checker.interface.ts` — whether a vendor is suspended; token `src/common/auth/vendor-status-checker.constants.ts`; bound by vendors.
-- **OrganisationStatusGuard** — `src/common/guards/organisation-status.guard.ts` — the second global guard: VENDOR_SUSPENDED on every vendor route, no skip.
+- **CustomerStatusChecker** — `src/common/auth/customer-status-checker.interface.ts` — whether an admin blocked a customer; token `src/common/auth/customer-status-checker.constants.ts`; bound by auth.
+- **OrganisationStatusGuard** — `src/common/guards/organisation-status.guard.ts` — the second global guard: VENDOR_SUSPENDED on every vendor route, ACCOUNT_DISABLED on every customer route for a blocked customer, no skip.
 - **VendorRouteCheck** — `src/common/guards/vendor-route.check.ts` — startup fails on a public vendor route or no checker (`src/common/guards/vendor-route-misconfigured.error.ts`).
 - **organisationOf** — `src/common/auth/organisation-of.ts` — the vendor id of a vendor-audience user (from the token), for vendor-side calls.
 - **ADMIN_PERMISSIONS** — `src/common/auth/admin-permissions.constants.ts` — the 16 admin dashboard areas (`AdminArea` in the document); `src/common/auth/admin-permission.type.ts`, `src/common/auth/admin-access.type.ts`.

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { INestApplication } from '@nestjs/common';
 import type { App } from 'supertest/types';
 import type { ErrorResponseBody } from '@common/filters/error-response-body.interface';
@@ -329,6 +331,29 @@ describe('Admin customers (e2e)', () => {
 
     const refused = await journey.refresh(bob.refreshToken).expect(403);
     expect(codeOf(refused.body)).toBe('ACCOUNT_DISABLED');
+
+    // Every customer route refuses the access token Bob already holds (A-24).
+    const document = JSON.parse(
+      readFileSync(join(__dirname, '..', 'openapi.json'), 'utf8'),
+    ) as { paths: Record<string, Record<string, unknown>> };
+    const answers: string[] = [];
+    for (const [path, operations] of Object.entries(document.paths)) {
+      if (!path.startsWith('/v1/customer/')) continue;
+      const url = path.replace(
+        /\{\w+\}/gu,
+        '00000000-0000-4000-8000-000000000000',
+      );
+      for (const method of Object.keys(operations)) {
+        const res = await journey.http[method as 'get'](url)
+          .set('Authorization', `Bearer ${bob.accessToken}`)
+          .send({});
+        answers.push(`${method} ${path} ${res.status} ${codeOf(res.body)}`);
+      }
+    }
+    expect(answers.length).toBeGreaterThan(40);
+    expect(
+      answers.filter((answer) => !answer.endsWith(' 403 ACCOUNT_DISABLED')),
+    ).toEqual([]);
 
     const onlyBlocked = await list({ q: tag, status: 'blocked' });
     expect(onlyBlocked.items.map((item) => item.id)).toEqual([bob.userId]);
