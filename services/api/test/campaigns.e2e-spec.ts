@@ -16,6 +16,7 @@ import {
   CAMPAIGNS,
   RunDueCampaignsUseCase,
 } from '@modules/notifications';
+import { CatalogJourney } from './support/catalog-journey';
 import { createHttpApp } from './support/create-http-app';
 import { testPhone } from './support/test-phone';
 import { VendorJourney, type TestUser } from './support/vendor-journey';
@@ -58,7 +59,9 @@ describe('Campaigns (e2e)', () => {
   const city = `e2e-${randomUUID().slice(0, 8)}`;
   const reviewPhone = testPhone(`campaign-review-${randomUUID()}`);
   const otherUserIds: string[] = [];
-  const productId = randomUUID();
+  let catalog: CatalogJourney;
+  let productId: string;
+  let categoryId: string;
   // 13:00 in Riyadh, after every scheduled time this suite sets.
   const midday = new Date('2030-01-15T10:00:00Z');
   const enqueued: unknown[] = [];
@@ -87,7 +90,13 @@ describe('Campaigns (e2e)', () => {
     });
     savedFeatures = settings?.features ?? {};
     await setFlag(true);
-    admin = await journey.admin();
+    // A published product and an active category to link to (A-7).
+    const vendor = await journey.approvedVendor('campaign-vendor');
+    admin = vendor.admin;
+    catalog = new CatalogJourney(app, journey);
+    const options = await catalog.options(admin);
+    productId = await catalog.published(vendor.owner, admin, options);
+    categoryId = options.categoryId;
     customer = await journey.customer('campaign');
     await reachable(customer.userId);
     // An App Review account, otherwise eligible: never in an audience.
@@ -113,6 +122,7 @@ describe('Campaigns (e2e)', () => {
       UPDATE "operations_settings"
       SET "features" = ${JSON.stringify(savedFeatures)}::jsonb
       WHERE "singleton"`;
+    await catalog?.cleanUp();
     await journey.cleanUp();
     await app.close();
   });
@@ -279,7 +289,69 @@ describe('Campaigns (e2e)', () => {
       .post(`/v1/admin/campaigns/${other.id}/cancel`)
       .set('Authorization', as(admin))
       .expect(409);
-    expect(again.body).toMatchObject({ code: 'CAMPAIGN_NOT_CANCELLABLE' });
+    // Cancelled: each call says so, never "already sending" or "sent or scheduled" (A-9).
+    expect(again.body).toMatchObject({
+      code: 'CAMPAIGN_CANCELLED',
+      message: 'الحملة ملغاة',
+    });
+    for (const call of [
+      http().patch(`/v1/admin/campaigns/${other.id}`).send({ titleEn: 'x' }),
+      http().delete(`/v1/admin/campaigns/${other.id}`),
+      http().post(`/v1/admin/campaigns/${other.id}/send`).send({}),
+    ]) {
+      const res = await call.set('Authorization', as(admin)).expect(409);
+      expect(res.body).toMatchObject({ code: 'CAMPAIGN_CANCELLED' });
+    }
+    // Every campaign.* entry names the campaign.
+    const entries = await prisma.auditLog.findMany({
+      where: { entityId: { in: [created.id, other.id] } },
+      select: { action: true, entityLabel: true },
+    });
+    expect(entries.length).toBeGreaterThanOrEqual(5);
+    expect(new Set(entries.map((entry) => entry.entityLabel))).toEqual(
+      new Set(['عرض']),
+    );
+  });
+
+  it('refuses a link to a product or category that does not exist, and accepts real ones (A-7)', async () => {
+    for (const link of [
+      { kind: 'product', id: randomUUID() },
+      { kind: 'category', id: randomUUID() },
+    ]) {
+      const res = await draft({ link }).expect(400);
+      expect(res.body).toMatchObject({
+        code: 'VALIDATION_FAILED',
+        details: [{ field: 'link.id', constraints: ['notFound'] }],
+      });
+    }
+    const made = (
+      await draft({ link: { kind: 'category', id: categoryId } }).expect(201)
+    ).body as CampaignBody;
+    const res = await http()
+      .patch(`/v1/admin/campaigns/${made.id}`)
+      .set('Authorization', as(admin))
+      .send({ link: { kind: 'product', id: randomUUID() } })
+      .expect(400);
+    expect(res.body).toMatchObject({ code: 'VALIDATION_FAILED' });
+    await http()
+      .patch(`/v1/admin/campaigns/${made.id}`)
+      .set('Authorization', as(admin))
+      .send({ link: { kind: 'product', id: productId } })
+      .expect(200);
+  });
+
+  it('moves a time with seconds in the quiet hours to exactly 09:00:00 Riyadh (A-8)', async () => {
+    const made = (await draft().expect(201)).body as CampaignBody;
+    const res = await http()
+      .post(`/v1/admin/campaigns/${made.id}/send`)
+      .set('Authorization', as(admin))
+      .send({ scheduledAt: '2031-03-02T05:59:59.000Z' })
+      .expect(200);
+    expect(res.body).toMatchObject({ scheduledAt: '2031-03-02T06:00:00.000Z' });
+    await http()
+      .post(`/v1/admin/campaigns/${made.id}/cancel`)
+      .set('Authorization', as(admin))
+      .expect(200);
   });
 
   it('sends a campaign to the inbox and a push delivery, never to the App Review account, once a day', async () => {
@@ -417,6 +489,35 @@ describe('Campaigns (e2e)', () => {
         where: { entityId: first.id, action: 'campaign.scheduled' },
       }),
     ).toBe(1);
+  });
+
+  it('skips a customer blocked after the snapshot, by the same rule as the snapshot (A-10)', async () => {
+    const blocked = await journey.customer('campaign-blocked');
+    await reachable(blocked.userId);
+    const campaign = (await draft().expect(201)).body as CampaignBody;
+    await prisma.campaign.update({
+      where: { id: campaign.id },
+      data: { status: 'sending', scheduledAt: midday },
+    });
+    await prisma.campaignRecipient.create({
+      data: { campaignId: campaign.id, userId: blocked.userId },
+    });
+    await prisma.user.update({
+      where: { id: blocked.userId },
+      data: { disabledAt: new Date() },
+    });
+    const before = enqueued.length;
+    await runDue();
+    expect(
+      await prisma.campaignRecipient.findMany({
+        where: { campaignId: campaign.id },
+        select: { status: true, skipReason: true },
+      }),
+    ).toEqual([{ status: 'skipped', skipReason: 'no_consent' }]);
+    expect(enqueued).toHaveLength(before);
+    expect(
+      await prisma.notification.count({ where: { campaignId: campaign.id } }),
+    ).toBe(0);
   });
 
   it('skips a customer who withdrew marketing consent after the snapshot', async () => {

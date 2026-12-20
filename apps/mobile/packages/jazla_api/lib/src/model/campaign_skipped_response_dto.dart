@@ -36,7 +36,7 @@ class CampaignSkippedResponseDto {
 
 
 
-      /// Customers who withdrew marketing consent after sending started.
+      /// Customers who withdrew marketing consent, or stopped being reachable (deleted, blocked, made staff), after sending started.
   @JsonKey(
     
     name: r'noConsent',

@@ -1874,14 +1874,14 @@ export interface paths {
         post?: never;
         /**
          * Delete a draft
-         * @description Admin dashboard. CAMPAIGN_NOT_EDITABLE once sent or scheduled (cancel it instead). Audited.
+         * @description Admin dashboard. CAMPAIGN_NOT_EDITABLE once scheduled (cancel it instead), CAMPAIGN_ALREADY_SENT once sending or sent, CAMPAIGN_CANCELLED once cancelled. Audited.
          */
         delete: operations["adminDeleteCampaign"];
         options?: never;
         head?: never;
         /**
          * Change a draft
-         * @description Admin dashboard: only the fields sent change. CAMPAIGN_NOT_EDITABLE once sent or scheduled. Audited.
+         * @description Admin dashboard: only the fields sent change. CAMPAIGN_NOT_EDITABLE once scheduled, CAMPAIGN_ALREADY_SENT once sending or sent, CAMPAIGN_CANCELLED once cancelled. Audited.
          */
         patch: operations["adminUpdateCampaign"];
         trace?: never;
@@ -1897,7 +1897,7 @@ export interface paths {
         put?: never;
         /**
          * Send or schedule a draft
-         * @description Admin dashboard: now or at `scheduledAt`, moved out of the quiet hours (23:00–09:00 Riyadh) to 09:00. The audience is taken when sending starts. VALIDATION_FAILED on `scheduledAt` (`inFuture`); CAMPAIGN_NOT_EDITABLE unless a draft. Audited.
+         * @description Admin dashboard: now or at `scheduledAt`, moved out of the quiet hours (23:00–09:00 Riyadh) to 09:00:00. The audience is taken when sending starts. VALIDATION_FAILED on `scheduledAt` (`inFuture`); unless a draft: CAMPAIGN_NOT_EDITABLE (scheduled), CAMPAIGN_ALREADY_SENT (sending or sent), CAMPAIGN_CANCELLED. Audited.
          */
         post: operations["adminSendCampaign"];
         delete?: never;
@@ -1917,217 +1917,9 @@ export interface paths {
         put?: never;
         /**
          * Cancel a scheduled campaign
-         * @description Admin dashboard. CAMPAIGN_NOT_CANCELLABLE unless scheduled (once sending has started, or a draft: delete it). Audited.
+         * @description Admin dashboard. Only a scheduled campaign: CAMPAIGN_NOT_CANCELLABLE for a draft (delete it), CAMPAIGN_ALREADY_SENT once sending or sent, CAMPAIGN_CANCELLED when already cancelled. Audited.
          */
         post: operations["adminCancelCampaign"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/customer/points": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * My points
-         * @description Customer app, «نقاطي» and «المكافآت», and the payment step (how many points may be redeemed). Refused with FEATURE_DISABLED while the `loyalty` flag is off.
-         */
-        get: operations["customerGetPoints"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/customer/points/transactions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * My points history
-         * @description Customer app, «سجل النقاط»: earned, redeemed, expired and adjusted points, newest first (FR-LOY-03). Refused with FEATURE_DISABLED while the `loyalty` flag is off.
-         */
-        get: operations["customerListPointsTransactions"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/loyalty/settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Loyalty rules
-         * @description Admin dashboard, «النقاط والمكافآت» settings. Readable while the `loyalty` flag is off, so the rules can be set before launch.
-         */
-        get: operations["adminGetLoyaltySettings"];
-        /**
-         * Change the loyalty rules
-         * @description Admin dashboard, «النقاط والمكافآت» settings. Applies from now on; recorded in the audit log. Allowed while the `loyalty` flag is off.
-         */
-        put: operations["adminUpdateLoyaltySettings"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/loyalty/tiers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Loyalty tier thresholds
-         * @description Admin dashboard: the points earned in the last 12 months that reach gold and platinum (silver needs none). Readable while the `loyalty` flag is off.
-         */
-        get: operations["adminGetLoyaltyTiers"];
-        /**
-         * Change the loyalty tier thresholds
-         * @description Admin dashboard: platinum above gold (VALIDATION_FAILED `aboveGold` otherwise). Every customer’s tier follows from the next read; recorded in the audit log. Allowed while the `loyalty` flag is off.
-         */
-        put: operations["adminUpdateLoyaltyTiers"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/loyalty/summary": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Loyalty programme at a glance
-         * @description Admin dashboard, «النقاط والمكافآت»: points issued, redeemed, expired and outstanding.
-         */
-        get: operations["adminGetLoyaltySummary"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/customers/{id}/points": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * A customer’s points
-         * @description Admin dashboard, customer screen. NOT_FOUND for an unknown customer.
-         */
-        get: operations["adminGetCustomerPoints"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/customers/{id}/points/transactions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * A customer’s points history
-         * @description Admin dashboard, customer screen: newest first. NOT_FOUND for an unknown customer.
-         */
-        get: operations["adminListCustomerPointsTransactions"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/customers/{id}/points/adjustments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Credit or debit a customer’s points
-         * @description Admin dashboard, customer screen. A retry with the same `Idempotency-Key` answers the first result and moves nothing. Recorded in the points ledger and the audit log with the reason. POINTS_INSUFFICIENT (`details.balancePoints`) for a debit beyond the balance; NOT_FOUND for an unknown customer.
-         */
-        post: operations["adminAdjustCustomerPoints"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/health": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Liveness
-         * @description Answers 200 while the process runs; checks no dependency. Called by the load balancer and the container runtime, never by the apps. Public, not rate limited.
-         */
-        get: operations["healthCheckLiveness"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/health/ready": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Readiness
-         * @description Checks the database and Redis: 200 when both answer, 503 with the same body naming the one that is down, or while the instance shuts down. Called by the load balancer and monitoring, never by the apps. Public, not rate limited.
-         */
-        get: operations["healthCheckReadiness"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2690,6 +2482,214 @@ export interface paths {
          * @description Customer app and web, product page; public, no sign-in needed. The product with what a customer chooses from: sizes (approximate weight, price, availability, the default one), cutting styles (extra price), packagings, "without" items, the cutting and packaging pairs that may not be chosen together, and how it is fulfilled (delivery, pickup or both). Prices are integer halalas, VAT included. A product switched off (out of stock) is returned with `isAvailable` false: show it out of stock. NOT_FOUND for an unknown id and also for a product not published, of a suspended vendor or in an inactive category: show it as no longer available.
          */
         get: operations["publicGetProduct"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/points": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My points
+         * @description Customer app, «نقاطي» and «المكافآت», and the payment step (how many points may be redeemed). Refused with FEATURE_DISABLED while the `loyalty` flag is off.
+         */
+        get: operations["customerGetPoints"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/points/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My points history
+         * @description Customer app, «سجل النقاط»: earned, redeemed, expired and adjusted points, newest first (FR-LOY-03). Refused with FEATURE_DISABLED while the `loyalty` flag is off.
+         */
+        get: operations["customerListPointsTransactions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/loyalty/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Loyalty rules
+         * @description Admin dashboard, «النقاط والمكافآت» settings. Readable while the `loyalty` flag is off, so the rules can be set before launch.
+         */
+        get: operations["adminGetLoyaltySettings"];
+        /**
+         * Change the loyalty rules
+         * @description Admin dashboard, «النقاط والمكافآت» settings. Applies from now on; recorded in the audit log. Allowed while the `loyalty` flag is off.
+         */
+        put: operations["adminUpdateLoyaltySettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/loyalty/tiers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Loyalty tier thresholds
+         * @description Admin dashboard: the points earned in the last 12 months that reach gold and platinum (silver needs none). Readable while the `loyalty` flag is off.
+         */
+        get: operations["adminGetLoyaltyTiers"];
+        /**
+         * Change the loyalty tier thresholds
+         * @description Admin dashboard: platinum above gold (VALIDATION_FAILED `aboveGold` otherwise). Every customer’s tier follows from the next read; recorded in the audit log. Allowed while the `loyalty` flag is off.
+         */
+        put: operations["adminUpdateLoyaltyTiers"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/loyalty/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Loyalty programme at a glance
+         * @description Admin dashboard, «النقاط والمكافآت»: points issued, redeemed, expired and outstanding.
+         */
+        get: operations["adminGetLoyaltySummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/customers/{id}/points": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A customer’s points
+         * @description Admin dashboard, customer screen. NOT_FOUND for an unknown customer.
+         */
+        get: operations["adminGetCustomerPoints"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/customers/{id}/points/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A customer’s points history
+         * @description Admin dashboard, customer screen: newest first. NOT_FOUND for an unknown customer.
+         */
+        get: operations["adminListCustomerPointsTransactions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/customers/{id}/points/adjustments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Credit or debit a customer’s points
+         * @description Admin dashboard, customer screen. A retry with the same `Idempotency-Key` answers the first result and moves nothing. Recorded in the points ledger and the audit log with the reason. POINTS_INSUFFICIENT (`details.balancePoints`) for a debit beyond the balance; NOT_FOUND for an unknown customer.
+         */
+        post: operations["adminAdjustCustomerPoints"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Liveness
+         * @description Answers 200 while the process runs; checks no dependency. Called by the load balancer and the container runtime, never by the apps. Public, not rate limited.
+         */
+        get: operations["healthCheckLiveness"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/health/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Readiness
+         * @description Checks the database and Redis: 200 when both answer, 503 with the same body naming the one that is down, or while the instance shuts down. Called by the load balancer and monitoring, never by the apps. Public, not rate limited.
+         */
+        get: operations["healthCheckReadiness"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5047,7 +5047,7 @@ export interface components {
          * @description Stable error code. Clients branch on it; it is never renamed or reused.
          * @enum {string}
          */
-        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "STORY_NOT_PUBLISHED" | "FEATURE_DISABLED" | "CHARITY_SHARES_UNAVAILABLE" | "CHARITY_SACRIFICE_NOT_FULL" | "CHARITY_SACRIFICE_ALREADY_EXECUTED" | "POINTS_INSUFFICIENT" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_NOT_OPEN" | "REFUND_EXCEEDS_PAID" | "PAYMENT_NOT_REFUNDABLE" | "REFUND_NOT_REDIRECTABLE" | "STAFF_ALREADY_EXISTS" | "STAFF_PHONE_IS_CUSTOMER" | "STAFF_SELF_CHANGE" | "ROLE_LOCKED" | "ROLE_SELF_CHANGE" | "PERMISSION_NOT_HELD" | "CAMPAIGN_NOT_CANCELLABLE" | "CAMPAIGN_NOT_EDITABLE" | "POINTS_REDEMPTION_OUT_OF_RANGE" | "RATING_ORDER_NOT_RECEIVED" | "RATING_ALREADY_EXISTS" | "PAYOUT_NOT_PAYABLE";
+        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "STORY_NOT_PUBLISHED" | "FEATURE_DISABLED" | "CHARITY_SHARES_UNAVAILABLE" | "CHARITY_SACRIFICE_NOT_FULL" | "CHARITY_SACRIFICE_ALREADY_EXECUTED" | "POINTS_INSUFFICIENT" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_NOT_OPEN" | "REFUND_EXCEEDS_PAID" | "PAYMENT_NOT_REFUNDABLE" | "REFUND_NOT_REDIRECTABLE" | "STAFF_ALREADY_EXISTS" | "STAFF_PHONE_IS_CUSTOMER" | "STAFF_SELF_CHANGE" | "ROLE_LOCKED" | "ROLE_SELF_CHANGE" | "PERMISSION_NOT_HELD" | "CAMPAIGN_NOT_CANCELLABLE" | "CAMPAIGN_CANCELLED" | "CAMPAIGN_ALREADY_SENT" | "CAMPAIGN_NOT_EDITABLE" | "POINTS_REDEMPTION_OUT_OF_RANGE" | "RATING_ORDER_NOT_RECEIVED" | "RATING_ALREADY_EXISTS" | "PAYOUT_NOT_PAYABLE";
         ErrorResponseDto: {
             /**
              * @description Stable error code. Clients branch on it; it is never renamed or reused.
@@ -8167,7 +8167,7 @@ export interface components {
              */
             dailyCap: number;
             /**
-             * @description Customers who withdrew marketing consent after sending started.
+             * @description Customers who withdrew marketing consent, or stopped being reachable (deleted, blocked, made staff), after sending started.
              * @example 3
              */
             noConsent: number;
@@ -8371,364 +8371,6 @@ export interface components {
              * @example 2026-12-19T15:00:00.000Z
              */
             scheduledAt?: string;
-        };
-        /**
-         * @description The tier now: `silver` from 0, `gold` and `platinum` from the admin’s thresholds, on points earned in the last 12 months (expired ones count, points taken back with a returned order do not).
-         * @enum {string}
-         */
-        LoyaltyTier: "silver" | "gold" | "platinum";
-        LoyaltyTierResponseDto: {
-            /**
-             * @description The tier now: `silver` from 0, `gold` and `platinum` from the admin’s thresholds, on points earned in the last 12 months (expired ones count, points taken back with a returned order do not).
-             * @example gold
-             */
-            current: components["schemas"]["LoyaltyTier"];
-            /**
-             * @description The tier above; null at `platinum`.
-             * @example platinum
-             */
-            nextTier: components["schemas"]["LoyaltyTier"] | null;
-            /**
-             * @description Points still to earn for `nextTier`, within the 12 months; null at `platinum`.
-             * @example 3200
-             */
-            pointsToNext: number | null;
-        };
-        PointsBonusActionResponseDto: {
-            /**
-             * @description The action.
-             * @example story_published
-             * @enum {string}
-             */
-            action: "story_published" | "rating" | "referral" | "charity_contribution";
-            /**
-             * @description The points it earns; 0 when the admin turned it off.
-             * @example 50
-             */
-            points: number;
-        };
-        PointsResponseDto: {
-            /**
-             * @description The points balance; never below 0. Expired points are already out of it.
-             * @example 1250
-             */
-            balancePoints: number;
-            /**
-             * @description What the balance is worth at checkout now, in halalas (`balancePoints × halalasPerPoint`).
-             * @example 1250
-             */
-            balanceValueHalalas: number;
-            /**
-             * @description Points that expire within the next 30 days; 0 for none.
-             * @example 300
-             */
-            expiringPoints: number;
-            /**
-             * Format: date-time
-             * @description When the earliest of `expiringPoints` expire (UTC); null when `expiringPoints` is 0.
-             * @example 2027-01-15T21:00:00.000Z
-             */
-            expiringAt: string | null;
-            /** @description The tier and what the next one needs. */
-            tier: components["schemas"]["LoyaltyTierResponseDto"];
-            /**
-             * @description Points earned per whole riyal of a delivered order’s total.
-             * @example 1
-             */
-            pointsPerRiyal: number;
-            /**
-             * @description What one point is worth at checkout, in halalas.
-             * @example 1
-             */
-            halalasPerPoint: number;
-            /**
-             * @description The fewest points one order may redeem.
-             * @example 500
-             */
-            minimumRedeemPoints: number;
-            /**
-             * @description The most of an order’s total that points may pay, in percent (1 to 100).
-             * @example 50
-             */
-            maxRedeemPercent: number;
-            /** @description The actions that earn bonus points (the rewards screen). */
-            bonusActions: components["schemas"]["PointsBonusActionResponseDto"][];
-        };
-        /**
-         * @description Why it moved.
-         * @enum {string}
-         */
-        PointsTransactionType: "earn" | "bonus" | "redeem" | "expire" | "reversal" | "admin_credit" | "admin_debit";
-        PointsTransactionResponseDto: {
-            /**
-             * Format: uuid
-             * @description The movement (UUID).
-             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
-             */
-            id: string;
-            /**
-             * @description Why it moved.
-             * @example earn
-             */
-            type: components["schemas"]["PointsTransactionType"];
-            /**
-             * @description How many points: positive added, negative taken.
-             * @example 191
-             */
-            points: number;
-            /**
-             * @description The balance after it.
-             * @example 1250
-             */
-            balanceAfterPoints: number;
-            /**
-             * Format: uuid
-             * @description The order it is about (earn, redeem, reversal); null otherwise.
-             * @example 2b1c0d9e-8f7a-4b6c-9d5e-4f3a2b1c0d9e
-             */
-            orderId: string | null;
-            /**
-             * @description The number of the order it is about, as the customer sees it; null when it is about no order.
-             * @example JZ-261218-0042
-             */
-            orderNumber: string | null;
-            /**
-             * @description That order’s total, VAT included, in halalas; null when it is about no order.
-             * @example 19150
-             */
-            orderAmountHalalas: number | null;
-            /**
-             * @description The admin’s reason for an adjustment; null otherwise.
-             * @example تعويض عن تأخير
-             */
-            note: string | null;
-            /**
-             * Format: date-time
-             * @description When these points expire (UTC), for points added; null for points taken.
-             * @example 2027-12-18T21:00:00.000Z
-             */
-            expiresAt: string | null;
-            /**
-             * Format: date-time
-             * @description When (UTC).
-             * @example 2026-12-18T09:00:00.000Z
-             */
-            createdAt: string;
-        };
-        PointsTransactionPageResponseDto: {
-            /** @description The movements on this page. */
-            items: components["schemas"]["PointsTransactionResponseDto"][];
-            /**
-             * @description Send as `cursor` for the next page; null on the last.
-             * @example eyJjIjoiMjAyNi0xMS0yMlQwOTowMDowMC4wMDBaIn0
-             */
-            nextCursor: string | null;
-        };
-        LoyaltySettingsResponseDto: {
-            /**
-             * @description Points earned per whole riyal of a delivered order’s total.
-             * @example 1
-             */
-            pointsPerRiyal: number;
-            /**
-             * @description What one point is worth at checkout, in halalas.
-             * @example 1
-             */
-            halalasPerPoint: number;
-            /**
-             * @description The fewest points one order may redeem.
-             * @example 500
-             */
-            minimumRedeemPoints: number;
-            /**
-             * @description The most of an order’s total that points may pay, in percent.
-             * @example 50
-             */
-            maxRedeemPercent: number;
-            /**
-             * @description How many days points live after they are added.
-             * @example 365
-             */
-            expiryDays: number;
-            /**
-             * @description Bonus points for a published pickup story; 0 turns it off.
-             * @example 50
-             */
-            storyPublishedPoints: number;
-            /**
-             * @description Bonus points for rating a delivered order; 0 turns it off.
-             * @example 20
-             */
-            ratingPoints: number;
-            /**
-             * @description Bonus points to the inviter when a referred friend’s first order is delivered; 0 turns it off.
-             * @example 100
-             */
-            referralPoints: number;
-            /**
-             * @description Bonus points for each paid Sahm Al-Khair contribution; 0 turns it off.
-             * @example 20
-             */
-            charityContributionPoints: number;
-        };
-        UpdateLoyaltySettingsDto: {
-            /**
-             * @description Points per whole riyal, 0 to 100; 0 stops earning on orders.
-             * @example 1
-             */
-            pointsPerRiyal: number;
-            /**
-             * @description Halalas one point is worth, 1 to 100.
-             * @example 1
-             */
-            halalasPerPoint: number;
-            /**
-             * @description The fewest points per redemption, 1 to 1000000.
-             * @example 500
-             */
-            minimumRedeemPoints: number;
-            /**
-             * @description The most of an order’s total points may pay, 1 to 100 percent.
-             * @example 50
-             */
-            maxRedeemPercent: number;
-            /**
-             * @description Days points live, 30 to 3650. Points already added keep their date.
-             * @example 365
-             */
-            expiryDays: number;
-            /**
-             * @description Bonus for a published story, 0 to 100000.
-             * @example 50
-             */
-            storyPublishedPoints: number;
-            /**
-             * @description Bonus for a rating, 0 to 100000.
-             * @example 20
-             */
-            ratingPoints: number;
-            /**
-             * @description Bonus for a referral, 0 to 100000.
-             * @example 100
-             */
-            referralPoints: number;
-            /**
-             * @description Bonus for a paid Sahm Al-Khair contribution, 0 to 100000. Left out: unchanged.
-             * @example 20
-             */
-            charityContributionPoints?: number;
-        };
-        LoyaltyTiersResponseDto: {
-            /**
-             * @description Points earned in the last 12 months that reach gold.
-             * @example 5000
-             */
-            goldTierPoints: number;
-            /**
-             * @description Points earned in the last 12 months that reach platinum; above `goldTierPoints`.
-             * @example 15000
-             */
-            platinumTierPoints: number;
-        };
-        UpdateLoyaltyTiersDto: {
-            /**
-             * @description Points earned in the last 12 months that reach gold, 1 to 10000000.
-             * @example 5000
-             */
-            goldTierPoints: number;
-            /**
-             * @description Points earned in the last 12 months that reach platinum, above gold (VALIDATION_FAILED `aboveGold` otherwise), up to 10000000.
-             * @example 15000
-             */
-            platinumTierPoints: number;
-        };
-        LoyaltySummaryResponseDto: {
-            /**
-             * @description Points added ever (earn, bonus, admin credit).
-             * @example 1250000
-             */
-            issuedPoints: number;
-            /**
-             * @description Points redeemed ever, net of reversals.
-             * @example 400000
-             */
-            redeemedPoints: number;
-            /**
-             * @description Points expired ever.
-             * @example 50000
-             */
-            expiredPoints: number;
-            /**
-             * @description Points customers hold now.
-             * @example 800000
-             */
-            outstandingPoints: number;
-            /**
-             * @description What the outstanding points are worth at today’s rate, in halalas (the platform’s liability).
-             * @example 800000
-             */
-            outstandingValueHalalas: number;
-            /**
-             * @description Customers holding at least one point.
-             * @example 3200
-             */
-            membersCount: number;
-        };
-        AdjustPointsDto: {
-            /**
-             * @description `credit` adds, `debit` takes (POINTS_INSUFFICIENT beyond the balance).
-             * @example credit
-             * @enum {string}
-             */
-            type: "credit" | "debit";
-            /**
-             * @description How many points, 1 to 1000000.
-             * @example 200
-             */
-            points: number;
-            /**
-             * @description Why, kept in the audit log and shown in the history; 3 to 500 characters.
-             * @example تعويض عن تأخير
-             */
-            reason: string;
-        };
-        LivenessResponseDto: {
-            /**
-             * @description Always ok: the process answers.
-             * @example ok
-             * @enum {string}
-             */
-            status: "ok";
-        };
-        ReadinessChecksDto: {
-            /**
-             * @description Whether PostgreSQL answered.
-             * @example up
-             * @enum {string}
-             */
-            database: "up" | "down";
-            /**
-             * @description Whether Redis answered.
-             * @example up
-             * @enum {string}
-             */
-            redis: "up" | "down";
-        };
-        ReadinessResponseDto: {
-            /**
-             * @description ok (HTTP 200) when every dependency is up; unavailable (HTTP 503) when one is down or the instance is shutting down.
-             * @example ok
-             * @enum {string}
-             */
-            status: "ok" | "unavailable";
-            /** @description The answer of each dependency. */
-            checks: components["schemas"]["ReadinessChecksDto"];
-            /**
-             * @description Present, true, while the instance shuts down: status is then unavailable (HTTP 503) whatever the checks say.
-             * @example true
-             * @enum {boolean}
-             */
-            draining?: true;
         };
         NamedReferenceResponseDto: {
             /**
@@ -9585,6 +9227,364 @@ export interface components {
              * @example 95000
              */
             minPriceHalalas: number;
+        };
+        /**
+         * @description The tier now: `silver` from 0, `gold` and `platinum` from the admin’s thresholds, on points earned in the last 12 months (expired ones count, points taken back with a returned order do not).
+         * @enum {string}
+         */
+        LoyaltyTier: "silver" | "gold" | "platinum";
+        LoyaltyTierResponseDto: {
+            /**
+             * @description The tier now: `silver` from 0, `gold` and `platinum` from the admin’s thresholds, on points earned in the last 12 months (expired ones count, points taken back with a returned order do not).
+             * @example gold
+             */
+            current: components["schemas"]["LoyaltyTier"];
+            /**
+             * @description The tier above; null at `platinum`.
+             * @example platinum
+             */
+            nextTier: components["schemas"]["LoyaltyTier"] | null;
+            /**
+             * @description Points still to earn for `nextTier`, within the 12 months; null at `platinum`.
+             * @example 3200
+             */
+            pointsToNext: number | null;
+        };
+        PointsBonusActionResponseDto: {
+            /**
+             * @description The action.
+             * @example story_published
+             * @enum {string}
+             */
+            action: "story_published" | "rating" | "referral" | "charity_contribution";
+            /**
+             * @description The points it earns; 0 when the admin turned it off.
+             * @example 50
+             */
+            points: number;
+        };
+        PointsResponseDto: {
+            /**
+             * @description The points balance; never below 0. Expired points are already out of it.
+             * @example 1250
+             */
+            balancePoints: number;
+            /**
+             * @description What the balance is worth at checkout now, in halalas (`balancePoints × halalasPerPoint`).
+             * @example 1250
+             */
+            balanceValueHalalas: number;
+            /**
+             * @description Points that expire within the next 30 days; 0 for none.
+             * @example 300
+             */
+            expiringPoints: number;
+            /**
+             * Format: date-time
+             * @description When the earliest of `expiringPoints` expire (UTC); null when `expiringPoints` is 0.
+             * @example 2027-01-15T21:00:00.000Z
+             */
+            expiringAt: string | null;
+            /** @description The tier and what the next one needs. */
+            tier: components["schemas"]["LoyaltyTierResponseDto"];
+            /**
+             * @description Points earned per whole riyal of a delivered order’s total.
+             * @example 1
+             */
+            pointsPerRiyal: number;
+            /**
+             * @description What one point is worth at checkout, in halalas.
+             * @example 1
+             */
+            halalasPerPoint: number;
+            /**
+             * @description The fewest points one order may redeem.
+             * @example 500
+             */
+            minimumRedeemPoints: number;
+            /**
+             * @description The most of an order’s total that points may pay, in percent (1 to 100).
+             * @example 50
+             */
+            maxRedeemPercent: number;
+            /** @description The actions that earn bonus points (the rewards screen). */
+            bonusActions: components["schemas"]["PointsBonusActionResponseDto"][];
+        };
+        /**
+         * @description Why it moved.
+         * @enum {string}
+         */
+        PointsTransactionType: "earn" | "bonus" | "redeem" | "expire" | "reversal" | "admin_credit" | "admin_debit";
+        PointsTransactionResponseDto: {
+            /**
+             * Format: uuid
+             * @description The movement (UUID).
+             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            id: string;
+            /**
+             * @description Why it moved.
+             * @example earn
+             */
+            type: components["schemas"]["PointsTransactionType"];
+            /**
+             * @description How many points: positive added, negative taken.
+             * @example 191
+             */
+            points: number;
+            /**
+             * @description The balance after it.
+             * @example 1250
+             */
+            balanceAfterPoints: number;
+            /**
+             * Format: uuid
+             * @description The order it is about (earn, redeem, reversal); null otherwise.
+             * @example 2b1c0d9e-8f7a-4b6c-9d5e-4f3a2b1c0d9e
+             */
+            orderId: string | null;
+            /**
+             * @description The number of the order it is about, as the customer sees it; null when it is about no order.
+             * @example JZ-261218-0042
+             */
+            orderNumber: string | null;
+            /**
+             * @description That order’s total, VAT included, in halalas; null when it is about no order.
+             * @example 19150
+             */
+            orderAmountHalalas: number | null;
+            /**
+             * @description The admin’s reason for an adjustment; null otherwise.
+             * @example تعويض عن تأخير
+             */
+            note: string | null;
+            /**
+             * Format: date-time
+             * @description When these points expire (UTC), for points added; null for points taken.
+             * @example 2027-12-18T21:00:00.000Z
+             */
+            expiresAt: string | null;
+            /**
+             * Format: date-time
+             * @description When (UTC).
+             * @example 2026-12-18T09:00:00.000Z
+             */
+            createdAt: string;
+        };
+        PointsTransactionPageResponseDto: {
+            /** @description The movements on this page. */
+            items: components["schemas"]["PointsTransactionResponseDto"][];
+            /**
+             * @description Send as `cursor` for the next page; null on the last.
+             * @example eyJjIjoiMjAyNi0xMS0yMlQwOTowMDowMC4wMDBaIn0
+             */
+            nextCursor: string | null;
+        };
+        LoyaltySettingsResponseDto: {
+            /**
+             * @description Points earned per whole riyal of a delivered order’s total.
+             * @example 1
+             */
+            pointsPerRiyal: number;
+            /**
+             * @description What one point is worth at checkout, in halalas.
+             * @example 1
+             */
+            halalasPerPoint: number;
+            /**
+             * @description The fewest points one order may redeem.
+             * @example 500
+             */
+            minimumRedeemPoints: number;
+            /**
+             * @description The most of an order’s total that points may pay, in percent.
+             * @example 50
+             */
+            maxRedeemPercent: number;
+            /**
+             * @description How many days points live after they are added.
+             * @example 365
+             */
+            expiryDays: number;
+            /**
+             * @description Bonus points for a published pickup story; 0 turns it off.
+             * @example 50
+             */
+            storyPublishedPoints: number;
+            /**
+             * @description Bonus points for rating a delivered order; 0 turns it off.
+             * @example 20
+             */
+            ratingPoints: number;
+            /**
+             * @description Bonus points to the inviter when a referred friend’s first order is delivered; 0 turns it off.
+             * @example 100
+             */
+            referralPoints: number;
+            /**
+             * @description Bonus points for each paid Sahm Al-Khair contribution; 0 turns it off.
+             * @example 20
+             */
+            charityContributionPoints: number;
+        };
+        UpdateLoyaltySettingsDto: {
+            /**
+             * @description Points per whole riyal, 0 to 100; 0 stops earning on orders.
+             * @example 1
+             */
+            pointsPerRiyal: number;
+            /**
+             * @description Halalas one point is worth, 1 to 100.
+             * @example 1
+             */
+            halalasPerPoint: number;
+            /**
+             * @description The fewest points per redemption, 1 to 1000000.
+             * @example 500
+             */
+            minimumRedeemPoints: number;
+            /**
+             * @description The most of an order’s total points may pay, 1 to 100 percent.
+             * @example 50
+             */
+            maxRedeemPercent: number;
+            /**
+             * @description Days points live, 30 to 3650. Points already added keep their date.
+             * @example 365
+             */
+            expiryDays: number;
+            /**
+             * @description Bonus for a published story, 0 to 100000.
+             * @example 50
+             */
+            storyPublishedPoints: number;
+            /**
+             * @description Bonus for a rating, 0 to 100000.
+             * @example 20
+             */
+            ratingPoints: number;
+            /**
+             * @description Bonus for a referral, 0 to 100000.
+             * @example 100
+             */
+            referralPoints: number;
+            /**
+             * @description Bonus for a paid Sahm Al-Khair contribution, 0 to 100000. Left out: unchanged.
+             * @example 20
+             */
+            charityContributionPoints?: number;
+        };
+        LoyaltyTiersResponseDto: {
+            /**
+             * @description Points earned in the last 12 months that reach gold.
+             * @example 5000
+             */
+            goldTierPoints: number;
+            /**
+             * @description Points earned in the last 12 months that reach platinum; above `goldTierPoints`.
+             * @example 15000
+             */
+            platinumTierPoints: number;
+        };
+        UpdateLoyaltyTiersDto: {
+            /**
+             * @description Points earned in the last 12 months that reach gold, 1 to 10000000.
+             * @example 5000
+             */
+            goldTierPoints: number;
+            /**
+             * @description Points earned in the last 12 months that reach platinum, above gold (VALIDATION_FAILED `aboveGold` otherwise), up to 10000000.
+             * @example 15000
+             */
+            platinumTierPoints: number;
+        };
+        LoyaltySummaryResponseDto: {
+            /**
+             * @description Points added ever (earn, bonus, admin credit).
+             * @example 1250000
+             */
+            issuedPoints: number;
+            /**
+             * @description Points redeemed ever, net of reversals.
+             * @example 400000
+             */
+            redeemedPoints: number;
+            /**
+             * @description Points expired ever.
+             * @example 50000
+             */
+            expiredPoints: number;
+            /**
+             * @description Points customers hold now.
+             * @example 800000
+             */
+            outstandingPoints: number;
+            /**
+             * @description What the outstanding points are worth at today’s rate, in halalas (the platform’s liability).
+             * @example 800000
+             */
+            outstandingValueHalalas: number;
+            /**
+             * @description Customers holding at least one point.
+             * @example 3200
+             */
+            membersCount: number;
+        };
+        AdjustPointsDto: {
+            /**
+             * @description `credit` adds, `debit` takes (POINTS_INSUFFICIENT beyond the balance).
+             * @example credit
+             * @enum {string}
+             */
+            type: "credit" | "debit";
+            /**
+             * @description How many points, 1 to 1000000.
+             * @example 200
+             */
+            points: number;
+            /**
+             * @description Why, kept in the audit log and shown in the history; 3 to 500 characters.
+             * @example تعويض عن تأخير
+             */
+            reason: string;
+        };
+        LivenessResponseDto: {
+            /**
+             * @description Always ok: the process answers.
+             * @example ok
+             * @enum {string}
+             */
+            status: "ok";
+        };
+        ReadinessChecksDto: {
+            /**
+             * @description Whether PostgreSQL answered.
+             * @example up
+             * @enum {string}
+             */
+            database: "up" | "down";
+            /**
+             * @description Whether Redis answered.
+             * @example up
+             * @enum {string}
+             */
+            redis: "up" | "down";
+        };
+        ReadinessResponseDto: {
+            /**
+             * @description ok (HTTP 200) when every dependency is up; unavailable (HTTP 503) when one is down or the instance is shutting down.
+             * @example ok
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
+            /** @description The answer of each dependency. */
+            checks: components["schemas"]["ReadinessChecksDto"];
+            /**
+             * @description Present, true, while the instance shuts down: status is then unavailable (HTTP 503) whatever the checks say.
+             * @example true
+             * @enum {boolean}
+             */
+            draining?: true;
         };
         CartVendorResponseDto: {
             /**
@@ -21641,7 +21641,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: CAMPAIGN_NOT_EDITABLE, TRANSACTION_CONFLICT. */
+            /** @description Error. code: CAMPAIGN_NOT_EDITABLE, CAMPAIGN_ALREADY_SENT, CAMPAIGN_CANCELLED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -21740,7 +21740,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: CAMPAIGN_NOT_EDITABLE, TRANSACTION_CONFLICT. */
+            /** @description Error. code: CAMPAIGN_NOT_EDITABLE, CAMPAIGN_ALREADY_SENT, CAMPAIGN_CANCELLED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -21839,7 +21839,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: CAMPAIGN_NOT_EDITABLE, TRANSACTION_CONFLICT. */
+            /** @description Error. code: CAMPAIGN_NOT_EDITABLE, CAMPAIGN_ALREADY_SENT, CAMPAIGN_CANCELLED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -21934,7 +21934,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: CAMPAIGN_NOT_CANCELLABLE, TRANSACTION_CONFLICT. */
+            /** @description Error. code: CAMPAIGN_NOT_CANCELLABLE, CAMPAIGN_ALREADY_SENT, CAMPAIGN_CANCELLED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -21968,892 +21968,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    customerGetPoints: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The balance and the rules. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PointsResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FEATURE_DISABLED. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    customerListPointsTransactions: {
-        parameters: {
-            query?: {
-                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
-                cursor?: string;
-                /** @description How many items to return, 1 to 50. */
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description One page of movements. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PointsTransactionPageResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FEATURE_DISABLED. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    adminGetLoyaltySettings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The rules. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LoyaltySettingsResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    adminUpdateLoyaltySettings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateLoyaltySettingsDto"];
-            };
-        };
-        responses: {
-            /** @description The rules as saved. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LoyaltySettingsResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    adminGetLoyaltyTiers: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The thresholds. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LoyaltyTiersResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    adminUpdateLoyaltyTiers: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateLoyaltyTiersDto"];
-            };
-        };
-        responses: {
-            /** @description The thresholds as saved. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LoyaltyTiersResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: TRANSACTION_CONFLICT. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    adminGetLoyaltySummary: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The totals. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LoyaltySummaryResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    adminGetCustomerPoints: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The balance and the rules. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PointsResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_FOUND. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    adminListCustomerPointsTransactions: {
-        parameters: {
-            query?: {
-                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
-                cursor?: string;
-                /** @description How many items to return, 1 to 50. */
-                limit?: number;
-            };
-            header?: never;
-            path: {
-                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description One page of movements. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PointsTransactionPageResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_FOUND. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    adminAdjustCustomerPoints: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description A UUID the dashboard makes once per attempt and sends again on a retry of the same attempt: the same key and body answer the first success again, the same key with another body is IDEMPOTENCY_KEY_REUSED; a refusal is not kept. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`. */
-                "Idempotency-Key": string;
-            };
-            path: {
-                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AdjustPointsDto"];
-            };
-        };
-        responses: {
-            /** @description The balance after it. */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PointsResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_FOUND. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: POINTS_INSUFFICIENT, TRANSACTION_CONFLICT. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: IDEMPOTENCY_KEY_REUSED. */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    healthCheckLiveness: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The process answers. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LivenessResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    healthCheckReadiness: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Every dependency answered. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReadinessResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description A dependency did not answer: status is unavailable and checks names it. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "status": "unavailable",
-                     *       "checks": {
-                     *         "database": "up",
-                     *         "redis": "down"
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ReadinessResponseDto"];
                 };
             };
         };
@@ -25820,6 +24934,892 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerGetPoints: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The balance and the rules. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PointsResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerListPointsTransactions: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of movements. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PointsTransactionPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminGetLoyaltySettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The rules. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltySettingsResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminUpdateLoyaltySettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateLoyaltySettingsDto"];
+            };
+        };
+        responses: {
+            /** @description The rules as saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltySettingsResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminGetLoyaltyTiers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The thresholds. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltyTiersResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminUpdateLoyaltyTiers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateLoyaltyTiersDto"];
+            };
+        };
+        responses: {
+            /** @description The thresholds as saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltyTiersResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminGetLoyaltySummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The totals. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltySummaryResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminGetCustomerPoints: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The balance and the rules. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PointsResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminListCustomerPointsTransactions: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of movements. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PointsTransactionPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminAdjustCustomerPoints: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID the dashboard makes once per attempt and sends again on a retry of the same attempt: the same key and body answer the first success again, the same key with another body is IDEMPOTENCY_KEY_REUSED; a refusal is not kept. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdjustPointsDto"];
+            };
+        };
+        responses: {
+            /** @description The balance after it. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PointsResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: POINTS_INSUFFICIENT, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: IDEMPOTENCY_KEY_REUSED. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    healthCheckLiveness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The process answers. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LivenessResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    healthCheckReadiness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every dependency answered. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadinessResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description A dependency did not answer: status is unavailable and checks names it. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": "unavailable",
+                     *       "checks": {
+                     *         "database": "up",
+                     *         "redis": "down"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ReadinessResponseDto"];
                 };
             };
         };

@@ -228,6 +228,10 @@ export enum ErrorCode {
   PERMISSION_NOT_HELD = 'PERMISSION_NOT_HELD',
   /** The campaign has started sending or has finished; it cannot be cancelled. */
   CAMPAIGN_NOT_CANCELLABLE = 'CAMPAIGN_NOT_CANCELLABLE',
+  /** The campaign was cancelled: it cannot be changed, sent, deleted or cancelled again. */
+  CAMPAIGN_CANCELLED = 'CAMPAIGN_CANCELLED',
+  /** The campaign has started sending or was sent: it cannot be changed, deleted or cancelled. */
+  CAMPAIGN_ALREADY_SENT = 'CAMPAIGN_ALREADY_SENT',
   /** The campaign is no longer a draft: it cannot be edited, deleted or sent again. */
   CAMPAIGN_NOT_EDITABLE = 'CAMPAIGN_NOT_EDITABLE',
   /** The points asked are below the minimum or worth more than the cap allows on this order. Details: `{ minimumPoints, maximumPoints }`. */

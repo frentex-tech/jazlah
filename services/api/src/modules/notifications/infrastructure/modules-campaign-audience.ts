@@ -39,10 +39,14 @@ export class ModulesCampaignAudience implements CampaignAudience {
     );
   }
 
-  consenting(userIds: readonly string[]): Promise<readonly string[]> {
+  /** The same rule as `reachable`, for one batch: consent, and still a reachable customer. */
+  async consenting(userIds: readonly string[]): Promise<readonly string[]> {
     return userIds.length === 0
-      ? Promise.resolve([])
-      : this.consents.grantedUserIds(userIds);
+      ? []
+      : this.users.reachableCustomerIds(
+          await this.consents.grantedUserIds(userIds),
+          this.auth.reviewAccounts.map((account) => account.phone),
+        );
   }
 
   async withDevices(userIds: readonly string[]): Promise<readonly string[]> {

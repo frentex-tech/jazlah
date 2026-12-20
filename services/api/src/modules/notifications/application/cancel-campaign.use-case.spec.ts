@@ -29,7 +29,7 @@ describe('CancelCampaignUseCase', () => {
     const { campaigns, draft, useCase } = await setup();
     await campaigns.save({ ...draft, status: 'sending' });
     await expect(useCase.execute('admin-1', draft.id)).rejects.toMatchObject({
-      code: 'CAMPAIGN_NOT_CANCELLABLE',
+      code: 'CAMPAIGN_ALREADY_SENT',
     });
     await expect(useCase.execute('admin-1', 'nope')).rejects.toMatchObject({
       code: 'NOT_FOUND',

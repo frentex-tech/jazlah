@@ -287,6 +287,12 @@ enum ErrorCode {
       @JsonValue(r'CAMPAIGN_NOT_CANCELLABLE')
       CAMPAIGN_NOT_CANCELLABLE(r'CAMPAIGN_NOT_CANCELLABLE'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'CAMPAIGN_CANCELLED')
+      CAMPAIGN_CANCELLED(r'CAMPAIGN_CANCELLED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'CAMPAIGN_ALREADY_SENT')
+      CAMPAIGN_ALREADY_SENT(r'CAMPAIGN_ALREADY_SENT'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'CAMPAIGN_NOT_EDITABLE')
       CAMPAIGN_NOT_EDITABLE(r'CAMPAIGN_NOT_EDITABLE'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.

@@ -4,7 +4,7 @@ export const CAMPAIGN_AUDIENCE = Symbol('CAMPAIGN_AUDIENCE');
 export interface CampaignAudience {
   /** Customers whose current marketing consent is granted, who are neither disabled, deleted, staff nor an App Review account. */
   reachable(): Promise<readonly string[]>;
-  /** Those of `userIds` whose current marketing consent is granted (re-checked at send time). */
+  /** Those of `userIds` still reachable, by the same rule as `reachable` (re-checked for each batch at send time). */
   consenting(userIds: readonly string[]): Promise<readonly string[]>;
   /** Those of `userIds` with at least one registered device. */
   withDevices(userIds: readonly string[]): Promise<readonly string[]>;
