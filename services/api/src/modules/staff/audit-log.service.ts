@@ -16,6 +16,7 @@ import type { AuditLogEntryDetailResponseDto } from './dto/audit-log-entry-detai
 import type { AuditLogEntryResponseDto } from './dto/audit-log-entry-response.dto';
 import type { AuditLogPageResponseDto } from './dto/audit-log-page-response.dto';
 import type { ListAuditLogQueryDto } from './dto/list-audit-log-query.dto';
+import { StaffMembersService } from './staff-members.service';
 
 type EntryRow = Readonly<{
   id: string;
@@ -36,12 +37,15 @@ const ENTRY_NUMBER = /^a?-?(\d{1,9})$/i;
 
 /**
  * The audit log as the admin dashboard reads it (ADM-API-1): every entry any module
- * wrote through AuditLogWriter, newest first, filtered; actors named by their staff name.
- * The only reader of `audit_logs`.
+ * wrote through AuditLogWriter, newest first, filtered; actors named as
+ * `StaffMembersService.namesOf` names them (staff name, else phone). The only reader of `audit_logs`.
  */
 @Injectable()
 export class AuditLogService {
-  constructor(private readonly db: DbContext) {}
+  constructor(
+    private readonly db: DbContext,
+    private readonly staff: StaffMembersService,
+  ) {}
 
   async list(query: ListAuditLogQueryDto): Promise<AuditLogPageResponseDto> {
     const page = toPageRequest(query);
@@ -122,19 +126,12 @@ export class AuditLogService {
     };
   }
 
-  private async actorNames(
+  private actorNames(
     rows: readonly EntryRow[],
   ): Promise<ReadonlyMap<string, string>> {
-    const ids = [
-      ...new Set(
-        rows.flatMap((row) => (row.actorId === null ? [] : [row.actorId])),
-      ),
-    ];
-    const members = await this.db.client.staffMember.findMany({
-      where: { userId: { in: ids } },
-      select: { userId: true, name: true },
-    });
-    return new Map(members.map((member) => [member.userId, member.name]));
+    return this.staff.namesOf(
+      rows.flatMap((row) => (row.actorId === null ? [] : [row.actorId])),
+    );
   }
 
   private toResponse(

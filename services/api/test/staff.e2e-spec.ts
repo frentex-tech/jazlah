@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types';
+import { ADMIN_PERMISSIONS } from '@common/auth/admin-permissions.constants';
 import { PrismaService } from '@infra/database/prisma.service';
 import { SMS_PORTS } from '@integrations/sms';
 import { FakeSmsProvider } from '@integrations/sms/testing';
@@ -143,7 +144,10 @@ describe('Staff and roles (e2e)', () => {
       .expect(200);
     const [first] = (response.body as { items: RoleBody[] }).items;
     expect(first).toMatchObject({ isOwner: true });
-    expect(first?.permissions).toHaveLength(16);
+    // Every area, whatever areas are added later.
+    expect([...(first?.permissions ?? [])].sort()).toEqual(
+      [...ADMIN_PERMISSIONS].sort(),
+    );
 
     const locked = await http()
       .patch(`/v1/admin/roles/${first?.id}`)
@@ -350,7 +354,8 @@ describe('Staff and roles (e2e)', () => {
       (item) => item.entity.id === role.id,
     );
     expect(entry).toMatchObject({
-      actor: { id: owner.userId },
+      // The owner from admin:create has no staff row: named by their phone.
+      actor: { id: owner.userId, name: owner.phone },
       entity: { type: 'staff_role', label: 'مشرف طلبات' },
     });
     expect(entry?.number).toMatch(/^A-\d+$/);
