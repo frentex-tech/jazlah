@@ -18,6 +18,8 @@ export interface RefundRepository {
   markFailed(id: string): Promise<boolean>;
   /** The refunds not failed made in [from, to). */
   sumBetween(from: Date, to: Date): Promise<Money>;
+  /** The refunds not failed made in [from, to), oldest first (the VAT report, QA M-8). */
+  listBetween(from: Date, to: Date): Promise<RefundRecord[]>;
   /** The succeeded refunds of each of these orders; an order without one is left out. */
   sumSucceededByOrder(orderIds: readonly string[]): Promise<Map<string, Money>>;
 }

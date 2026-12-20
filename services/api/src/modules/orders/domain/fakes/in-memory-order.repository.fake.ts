@@ -8,6 +8,7 @@ import { PAST_ORDER_STATUSES } from '../past-order-statuses.constants';
 import { FINAL_ORDER_STATUSES } from '../final-order-statuses.constants';
 import type { Order } from '../order.type';
 import type { OrderDraft } from '../order-draft.type';
+import type { OrderExportRow } from '../order-export-row.type';
 import type { OrderListFilter } from '../order-list-filter.type';
 import type { OrderSummary } from '../order-summary.type';
 import { ORDER_SUMMARY_ITEM_NAMES } from '../order-summary-item-names.constants';
@@ -266,6 +267,22 @@ export class InMemoryOrderRepository
         )
         .map((order) => this.toSummary(order)),
     );
+  }
+
+  async listForExport(filter: OrderListFilter): Promise<OrderExportRow[]> {
+    const ids = new Map(this.saved.map((order) => [order.id, order]));
+    return (await this.listOldestFirst(filter)).map((summary) => {
+      const order = ids.get(summary.id)!;
+      return {
+        ...summary,
+        subtotal: order.subtotal,
+        discount: order.discount,
+        pointsDiscount: order.pointsDiscount,
+        deliveryFee: order.deliveryFee,
+        vat: order.vat,
+        walletPaid: order.wallet.subtract(order.walletRestored),
+      };
+    });
   }
 
   private matching(filter: OrderListFilter): Order[] {

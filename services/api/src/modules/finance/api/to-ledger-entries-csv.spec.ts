@@ -2,7 +2,7 @@ import type { LedgerEntryResponseDto } from './dto/ledger-entry-response.dto';
 import { toLedgerEntriesCsv } from './to-ledger-entries-csv';
 
 describe('toLedgerEntriesCsv', () => {
-  it('writes a row per entry, negative amounts as numbers, Riyadh times', () => {
+  it('writes a row per entry in Arabic by default, SAR amounts, negatives as numbers, Riyadh times', () => {
     const entry: LedgerEntryResponseDto = {
       id: '1f2e3d4c-0000-4000-8000-000000000001',
       kind: 'sale',
@@ -18,8 +18,12 @@ describe('toLedgerEntriesCsv', () => {
     };
 
     expect(toLedgerEntriesCsv([entry])).toBe(
-      '\uFEFFcreatedAt,kind,orderNumber,reference,salesHalalas,commissionHalalas,netHalalas,balanceAfterHalalas,settled\r\n' +
-        '2026-12-11 12:00,sale,JZ-261211-0042,,64000,-7680,56320,486000,false\r\n',
+      '\uFEFFالوقت,النوع,رقم الطلب,المرجع,المبيعات (ر.س),العمولة (ر.س),الصافي (ر.س),الرصيد بعدها (ر.س),مسوّاة\r\n' +
+        '2026-12-11 12:00,بيع,JZ-261211-0042,,640.00,-76.80,563.20,4860.00,لا\r\n',
+    );
+    expect(toLedgerEntriesCsv([{ ...entry, settled: true }], 'en')).toBe(
+      '\uFEFFTime,Kind,Order number,Reference,Sales (SAR),Commission (SAR),Net (SAR),Balance after (SAR),Settled\r\n' +
+        '2026-12-11 12:00,Sale,JZ-261211-0042,,640.00,-76.80,563.20,4860.00,Yes\r\n',
     );
   });
 });

@@ -4,6 +4,18 @@ const halalas = (amounts: readonly Money[]) =>
   amounts.map((amount) => amount.halalas);
 
 describe('Money', () => {
+  describe('signed SAR text', () => {
+    it.each([
+      [0, '0.00'],
+      [1, '0.01'],
+      [-1, '-0.01'],
+      [-8750, '-87.50'],
+      [73600, '736.00'],
+    ])('writes %i halalas as %s', (amount, text) => {
+      expect(Money.of(amount).toSignedSarText()).toBe(text);
+    });
+  });
+
   describe('provider SAR decimals', () => {
     it.each([
       [0, '0.00'],

@@ -73,6 +73,17 @@ export class InMemoryRefundRepository implements RefundRepository {
     );
   }
 
+  listBetween(from: Date, to: Date): Promise<RefundRecord[]> {
+    return Promise.resolve(
+      this.rows.filter(
+        (row) =>
+          row.status !== 'failed' &&
+          row.createdAt >= from &&
+          row.createdAt < to,
+      ),
+    );
+  }
+
   sumSucceededByOrder(
     orderIds: readonly string[],
   ): Promise<Map<string, Money>> {

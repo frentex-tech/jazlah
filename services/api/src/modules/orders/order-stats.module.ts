@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { CLOCK } from '@common/time/clock.port';
 import { SystemClock } from '@common/time/system-clock';
 import { GetCustomerOrderSummariesUseCase } from './application/get-customer-order-summaries.use-case';
+import { FilterHandedOverOrdersUseCase } from './application/filter-handed-over-orders.use-case';
 import { GetHandedOverVatUseCase } from './application/get-handed-over-vat.use-case';
 import { GetOrderKpisUseCase } from './application/get-order-kpis.use-case';
 import { GetOrderOverviewUseCase } from './application/get-order-overview.use-case';
@@ -13,7 +14,7 @@ import { PrismaOrderStatsRepository } from './infrastructure/prisma-order-stats.
  * The orders' aggregates for the dashboard overview (issue #365), read-only and apart
  * from OrdersModule (as PlatformVendorModule beside VendorsModule): the dashboard module
  * imports it for `GetOrderOverviewUseCase` and `GetOrderKpisUseCase`, the customers module for
- * `GetCustomerOrderSummariesUseCase`, loyalty for `GetOrderReferencesUseCase`, finance for `GetHandedOverVatUseCase`, and it needs nothing but the database.
+ * `GetCustomerOrderSummariesUseCase`, loyalty for `GetOrderReferencesUseCase`, finance for `GetHandedOverVatUseCase` and `FilterHandedOverOrdersUseCase`, and it needs nothing but the database.
  */
 @Module({
   providers: [
@@ -22,6 +23,7 @@ import { PrismaOrderStatsRepository } from './infrastructure/prisma-order-stats.
     GetCustomerOrderSummariesUseCase,
     GetOrderReferencesUseCase,
     GetHandedOverVatUseCase,
+    FilterHandedOverOrdersUseCase,
     PrismaOrderStatsRepository,
     {
       provide: ORDER_STATS_REPOSITORY,
@@ -35,6 +37,7 @@ import { PrismaOrderStatsRepository } from './infrastructure/prisma-order-stats.
     GetCustomerOrderSummariesUseCase,
     GetOrderReferencesUseCase,
     GetHandedOverVatUseCase,
+    FilterHandedOverOrdersUseCase,
   ],
 })
 export class OrderStatsModule {}

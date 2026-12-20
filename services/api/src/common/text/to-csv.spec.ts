@@ -1,4 +1,4 @@
-import { riyadhTime, toCsv } from './to-csv';
+import { riyadhTime, sarText, toCsv } from './to-csv';
 
 describe('toCsv', () => {
   it('writes a BOM, the header, one CRLF row each', () => {
@@ -12,8 +12,8 @@ describe('toCsv', () => {
   });
 
   it('leaves a negative amount a number', () => {
-    expect(toCsv(['x'], [['-7680'], ['-1+1']])).toBe(
-      "\uFEFFx\r\n-7680\r\n'-1+1\r\n",
+    expect(toCsv(['x'], [['-7680'], ['-76.80'], ['-1+1'], ['-1.']])).toBe(
+      "\uFEFFx\r\n-7680\r\n-76.80\r\n'-1+1\r\n'-1.\r\n",
     );
   });
 });
@@ -26,5 +26,16 @@ describe('riyadhTime', () => {
     expect(riyadhTime(new Date('2026-12-01T21:00:00.000Z'))).toBe(
       '2026-12-02 00:00',
     );
+  });
+});
+
+describe('sarText', () => {
+  it('is SAR with 2 decimals, signed', () => {
+    expect([0, 5, 73_600, -8_750].map(sarText)).toEqual([
+      '0.00',
+      '0.05',
+      '736.00',
+      '-87.50',
+    ]);
   });
 });

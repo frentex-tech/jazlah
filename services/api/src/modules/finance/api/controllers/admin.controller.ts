@@ -268,7 +268,7 @@ export class AdminFinanceController {
     operationId: 'adminExportPayouts',
     summary: 'Export payouts as CSV',
     description:
-      "Admin dashboard, finance «التحويلات» «تصدير»: the payouts whose period ends in the Riyadh days (at most 31), optionally by status or store, oldest period first, with the store’s Arabic name and Riyadh times, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row, CRLF line ends; a cell starting with `=`, `+`, `-` or `@` is prefixed with `'` unless it is a plain number. FEATURE_DISABLED while `features.finance` is off.",
+      "Admin dashboard, finance «التحويلات» «تصدير»: the payouts whose period ends in the Riyadh days (at most 31, both included), optionally by status or store, oldest period first, with the store’s name in `lang` and Riyadh times, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row and words in `lang` (Arabic by default), amounts in SAR with 2 decimals, CRLF line ends; a cell starting with `=`, `+`, `-` or `@` is prefixed with `'` unless it is a plain number. FEATURE_DISABLED while `features.finance` is off.",
   })
   @ApiOkResponse({ type: FinanceExportResponseDto, description: 'The file.' })
   @ApiErrorResponses(
@@ -288,7 +288,7 @@ export class AdminFinanceController {
     });
     return {
       fileName: `jazlah-payouts-${query.from}-${query.to}.csv`,
-      content: toPayoutsCsv(payouts.map(toPayoutResponse)),
+      content: toPayoutsCsv(payouts.map(toPayoutResponse), query.lang),
     };
   }
 
@@ -361,7 +361,7 @@ export class AdminFinanceController {
     operationId: 'adminGetVatReport',
     summary: 'Output VAT summary',
     description:
-      'Admin dashboard, «التقارير» VAT: orders delivered or collected each Riyadh day of the range, their totals with VAT and the VAT in them, and the range’s totals. A summary only: no e-invoices. FEATURE_DISABLED while `features.finance` is off.',
+      'Admin dashboard, «التقارير» VAT: orders delivered or collected each Riyadh day of the range, their totals with VAT and the VAT in them, the refunds made that day of orders delivered or collected with the VAT they give back, the net VAT, and the range’s totals. A summary only: no e-invoices. FEATURE_DISABLED while `features.finance` is off.',
   })
   @ApiOkResponse({ type: VatReportResponseDto, description: 'The report.' })
   @ApiErrorResponses(
@@ -384,7 +384,7 @@ export class AdminFinanceController {
     operationId: 'adminExportSalesReport',
     summary: 'Export the sales report as CSV',
     description:
-      "Admin dashboard, «التقارير» sales «تصدير»: the sales report of the Riyadh days (at most 31) as `GET reports/sales` gives it, a row per day or store, then the `total` row, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row, CRLF line ends; a cell starting with `=`, `+`, `-` or `@` is prefixed with `'` unless it is a plain number. FEATURE_DISABLED while `features.finance` is off.",
+      "Admin dashboard, «التقارير» sales «تصدير»: the sales report of the Riyadh days (at most 31, both included) as `GET reports/sales` gives it, a row per day or store, then the total row, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row and words in `lang` (Arabic by default), amounts in SAR with 2 decimals, CRLF line ends; a cell starting with `=`, `+`, `-` or `@` is prefixed with `'` unless it is a plain number. FEATURE_DISABLED while `features.finance` is off.",
   })
   @ApiOkResponse({ type: FinanceExportResponseDto, description: 'The file.' })
   @ApiErrorResponses(
@@ -403,7 +403,7 @@ export class AdminFinanceController {
     );
     return {
       fileName: `jazlah-sales-${query.groupBy}-${query.from}-${query.to}.csv`,
-      content: toSalesReportCsv(toSalesReportResponse(report)),
+      content: toSalesReportCsv(toSalesReportResponse(report), query.lang),
     };
   }
 
@@ -413,7 +413,7 @@ export class AdminFinanceController {
     operationId: 'adminExportVatReport',
     summary: 'Export the output VAT report as CSV',
     description:
-      "Admin dashboard, «التقارير» VAT «تصدير»: the output VAT of the Riyadh days (at most 31) as `GET reports/vat` gives it, a row per day, then the `total` row, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row, CRLF line ends; a cell starting with `=`, `+`, `-` or `@` is prefixed with `'` unless it is a plain number. FEATURE_DISABLED while `features.finance` is off.",
+      "Admin dashboard, «التقارير» VAT «تصدير»: the output VAT of the Riyadh days (at most 31, both included) as `GET reports/vat` gives it (refunds and net VAT included), a row per day, then the total row, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row and words in `lang` (Arabic by default), amounts in SAR with 2 decimals, CRLF line ends; a cell starting with `=`, `+`, `-` or `@` is prefixed with `'` unless it is a plain number. FEATURE_DISABLED while `features.finance` is off.",
   })
   @ApiOkResponse({ type: FinanceExportResponseDto, description: 'The file.' })
   @ApiErrorResponses(
@@ -428,7 +428,7 @@ export class AdminFinanceController {
     const report = await this.vatReportUseCase.execute(query.from, query.to);
     return {
       fileName: `jazlah-vat-${query.from}-${query.to}.csv`,
-      content: toVatReportCsv(toVatReportResponse(report)),
+      content: toVatReportCsv(toVatReportResponse(report), query.lang),
     };
   }
 

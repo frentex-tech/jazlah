@@ -31,6 +31,7 @@ export class InMemoryOrderStatsRepository implements OrderStatsRepository {
   customers: CustomerOrderTotals[] = [];
   references: OrderReference[] = [];
   vatDays: HandedOverDayVat[] = [];
+  handedOver: string[] = [];
   readonly askedReferences: (readonly string[])[] = [];
   readonly askedCustomers: (readonly string[])[] = [];
   readonly askedRanges: { from: Date; to: Date; limit?: number }[] = [];
@@ -95,6 +96,12 @@ export class InMemoryOrderStatsRepository implements OrderStatsRepository {
     this.askedReferences.push(orderIds);
     return Promise.resolve(
       this.references.filter((row) => orderIds.includes(row.id)),
+    );
+  }
+
+  handedOverAmong(orderIds: readonly string[]): Promise<string[]> {
+    return Promise.resolve(
+      this.handedOver.filter((id) => orderIds.includes(id)),
     );
   }
 

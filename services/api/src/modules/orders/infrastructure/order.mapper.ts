@@ -2,6 +2,7 @@ import { Money } from '@common/money/money';
 import type { Prisma } from '@infra/database/generated/prisma/client';
 import { ProductPackaging } from '@infra/database/generated/prisma/enums';
 import type { Order } from '../domain/order.type';
+import type { OrderExportRow } from '../domain/order-export-row.type';
 import type { OrderSummary } from '../domain/order-summary.type';
 import type { OrderDraft } from '../domain/order-draft.type';
 import type { NewOrderLine } from '../domain/new-order-line.type';
@@ -106,6 +107,21 @@ export const OrderMapper = {
       ),
       firstItemImageUrl: row.items[0]?.imageUrl ?? null,
       createdAt: row.createdAt,
+    };
+  },
+
+  /** A list row with the order's money, for the CSV export. */
+  toExportRow(row: OrderSummaryRow): OrderExportRow {
+    return {
+      ...OrderMapper.toSummary(row),
+      subtotal: Money.of(Number(row.subtotalHalalas)),
+      discount: Money.of(Number(row.discountHalalas)),
+      pointsDiscount: Money.of(Number(row.pointsDiscountHalalas)),
+      deliveryFee: Money.of(row.deliveryFeeHalalas),
+      vat: Money.of(Number(row.vatHalalas)),
+      walletPaid: Money.of(row.walletHalalas).subtract(
+        Money.of(row.walletRestoredHalalas),
+      ),
     };
   },
 

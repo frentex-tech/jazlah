@@ -188,6 +188,19 @@ export class PrismaOrderStatsRepository implements OrderStatsRepository {
     }));
   }
 
+  /** One array parameter, as refunds' sumSucceededByOrder: a month of refunds may be many. */
+  async handedOverAmong(orderIds: readonly string[]): Promise<string[]> {
+    if (orderIds.length === 0) return [];
+    const rows = await this.query(
+      () => this.db.client.$queryRaw<{ orderId: string }[]>`
+        SELECT DISTINCT h."order_id"::text AS "orderId"
+        FROM "order_status_history" h
+        WHERE h."order_id" = ANY(${[...orderIds]}::uuid[])
+          AND h."to_status" = ANY(${HANDED_OVER}::"order_status"[])`,
+    );
+    return rows.map((row) => row.orderId);
+  }
+
   /**
    * With the ids of each customer's sales, as sumSales: their refunds are the refunds
    * module's. Served by the orders' user index; a page of customers is at most 50 ids.

@@ -23,6 +23,7 @@ import { RefundOrderUseCase } from './application/refund-order.use-case';
 import { SendCardRefundToWalletUseCase } from './application/send-card-refund-to-wallet.use-case';
 import { SendCardRefundsUseCase } from './application/send-card-refunds.use-case';
 import { SumRefundsForOrdersUseCase } from './application/sum-refunds-for-orders.use-case';
+import { ListRefundsBetweenUseCase } from './application/list-refunds-between.use-case';
 import { SumRefundsUseCase } from './application/sum-refunds.use-case';
 import { CardRefundsProcessor } from './card-refunds.processor';
 import { CardRefundsScheduler } from './card-refunds.scheduler';
@@ -59,6 +60,7 @@ import { RefundsOrderRefundTotals } from './infrastructure/refunds-order-refund-
     SendCardRefundToWalletUseCase,
     SendCardRefundsUseCase,
     SumRefundsUseCase,
+    ListRefundsBetweenUseCase,
     SumRefundsForOrdersUseCase,
     ...provideWorkers(CardRefundsProcessor, CardRefundsScheduler),
     RefundsOrderCancellations,
@@ -74,6 +76,7 @@ import { RefundsOrderRefundTotals } from './infrastructure/refunds-order-refund-
     RefundOrderByChoiceUseCase,
     ReadRefundableUseCase,
     SumRefundsUseCase,
+    ListRefundsBetweenUseCase,
     SumRefundsForOrdersUseCase,
   ],
 })

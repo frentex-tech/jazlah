@@ -118,7 +118,7 @@ export class VendorFinanceController {
     operationId: 'vendorExportEarningsEntries',
     summary: 'Export the store’s ledger entries as CSV',
     description:
-      "Vendor dashboard, «الأرباح» «تصدير»: the store’s ledger entries of the Riyadh days (at most 31), oldest first, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row, CRLF line ends; a cell starting with `=`, `+`, `-` or `@` is prefixed with `'` unless it is a plain number. FEATURE_DISABLED while `features.finance` is off.",
+      "Vendor dashboard, «الأرباح» «تصدير»: the store’s ledger entries of the Riyadh days (at most 31, both included), oldest first, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row and words in `lang` (Arabic by default), amounts in SAR with 2 decimals, CRLF line ends; a cell starting with `=`, `+`, `-` or `@` is prefixed with `'` unless it is a plain number. FEATURE_DISABLED while `features.finance` is off.",
   })
   @ApiOkResponse({ type: FinanceExportResponseDto, description: 'The file.' })
   @ApiErrorResponses(
@@ -139,7 +139,10 @@ export class VendorFinanceController {
     });
     return {
       fileName: `jazlah-earnings-${query.from}-${query.to}.csv`,
-      content: toLedgerEntriesCsv(entries.map(toLedgerEntryResponse)),
+      content: toLedgerEntriesCsv(
+        entries.map(toLedgerEntryResponse),
+        query.lang,
+      ),
     };
   }
 
