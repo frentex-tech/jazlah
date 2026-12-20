@@ -11,6 +11,7 @@ import { GetLoyaltyTierMembersUseCase } from '@modules/loyalty';
 import { GetCustomerOrderSummariesUseCase } from '@modules/orders';
 import { UsersService } from '@modules/users';
 import type { CampaignAudience } from '../domain/ports/campaign-audience.port';
+import type { CampaignScreen } from '../domain/campaign-screen.type';
 import type { CampaignSegment } from '../domain/campaign-segment.type';
 
 /**
@@ -39,14 +40,15 @@ export class ModulesCampaignAudience implements CampaignAudience {
     );
   }
 
-  /** The same rule as `reachable`, for one batch: consent, and still a reachable customer. */
-  async consenting(userIds: readonly string[]): Promise<readonly string[]> {
-    return userIds.length === 0
-      ? []
-      : this.users.reachableCustomerIds(
-          await this.consents.grantedUserIds(userIds),
-          this.auth.reviewAccounts.map((account) => account.phone),
-        );
+  async screen(userIds: readonly string[]): Promise<CampaignScreen> {
+    if (userIds.length === 0) return { reachable: [], consenting: [] };
+    return {
+      reachable: await this.users.reachableCustomerIds(
+        userIds,
+        this.auth.reviewAccounts.map((account) => account.phone),
+      ),
+      consenting: await this.consents.grantedUserIds(userIds),
+    };
   }
 
   async withDevices(userIds: readonly string[]): Promise<readonly string[]> {

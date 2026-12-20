@@ -21,6 +21,8 @@ class CampaignSkippedResponseDto {
     required  this.dailyCap,
 
     required  this.noConsent,
+
+    required  this.unreachable,
   });
 
       /// Customers who already had a campaign that Riyadh day (one campaign a day each).
@@ -36,7 +38,7 @@ class CampaignSkippedResponseDto {
 
 
 
-      /// Customers who withdrew marketing consent, or stopped being reachable (deleted, blocked, made staff), after sending started.
+      /// Customers who withdrew marketing consent after sending started.
   @JsonKey(
     
     name: r'noConsent',
@@ -49,17 +51,32 @@ class CampaignSkippedResponseDto {
 
 
 
+      /// Customers no longer reachable when their batch went out: blocked, deleted, made staff, or an App Review account.
+  @JsonKey(
+    
+    name: r'unreachable',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int unreachable;
+
+
+
 
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is CampaignSkippedResponseDto &&
       other.dailyCap == dailyCap &&
-      other.noConsent == noConsent;
+      other.noConsent == noConsent &&
+      other.unreachable == unreachable;
 
     @override
     int get hashCode =>
         dailyCap.hashCode +
-        noConsent.hashCode;
+        noConsent.hashCode +
+        unreachable.hashCode;
 
   factory CampaignSkippedResponseDto.fromJson(Map<String, dynamic> json) => _$CampaignSkippedResponseDtoFromJson(json);
 

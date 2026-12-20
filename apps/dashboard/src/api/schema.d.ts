@@ -8167,10 +8167,15 @@ export interface components {
              */
             dailyCap: number;
             /**
-             * @description Customers who withdrew marketing consent, or stopped being reachable (deleted, blocked, made staff), after sending started.
+             * @description Customers who withdrew marketing consent after sending started.
              * @example 3
              */
             noConsent: number;
+            /**
+             * @description Customers no longer reachable when their batch went out: blocked, deleted, made staff, or an App Review account.
+             * @example 1
+             */
+            unreachable: number;
         };
         CampaignStatsResponseDto: {
             /**

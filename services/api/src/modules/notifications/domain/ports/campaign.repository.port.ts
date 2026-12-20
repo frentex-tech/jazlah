@@ -1,3 +1,4 @@
+import type { CampaignScreen } from '../campaign-screen.type';
 import type { Page } from '@common/pagination/page.type';
 import type { PageRequest } from '@common/pagination/page-request.type';
 import type { Campaign } from '../campaign.type';
@@ -20,14 +21,15 @@ export interface CampaignRepository {
   addRecipients(id: string, userIds: readonly string[]): Promise<void>;
   /**
    * Takes up to `size` pending recipients: each one gets the campaign's notification and a
-   * pending push delivery per device, unless `consenting` leaves them out (skipped,
-   * no_consent) or they already had a campaign on `riyadhDay` (skipped, daily_cap).
+   * pending push delivery per device, unless `screen` leaves them out (skipped,
+   * unreachable or no_consent) or they already had a campaign on `riyadhDay` (skipped,
+   * daily_cap).
    * Returns the new delivery ids and whether any recipient is still pending.
    */
   deliverBatch(
     campaign: Campaign,
     riyadhDay: string,
     size: number,
-    consenting: (userIds: readonly string[]) => Promise<readonly string[]>,
+    screen: (userIds: readonly string[]) => Promise<CampaignScreen>,
   ): Promise<Readonly<{ deliveryIds: readonly string[]; more: boolean }>>;
 }

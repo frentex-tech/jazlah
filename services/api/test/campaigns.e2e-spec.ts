@@ -394,7 +394,7 @@ describe('Campaigns (e2e)', () => {
         sent: 0,
         failed: 0,
         readCount: 0,
-        skipped: { dailyCap: 0, noConsent: 0 },
+        skipped: { dailyCap: 0, noConsent: 0, unreachable: 0 },
       },
     });
     // The preview counts exactly who the campaign then reached.
@@ -470,7 +470,7 @@ describe('Campaigns (e2e)', () => {
       targeted: 1,
       sent: 0,
       failed: 0,
-      skipped: { dailyCap: 1, noConsent: 0 },
+      skipped: { dailyCap: 1, noConsent: 0, unreachable: 0 },
     });
     expect(
       await prisma.notification.count({ where: { campaignId: second.id } }),
@@ -513,8 +513,17 @@ describe('Campaigns (e2e)', () => {
         where: { campaignId: campaign.id },
         select: { status: true, skipReason: true },
       }),
-    ).toEqual([{ status: 'skipped', skipReason: 'no_consent' }]);
+    ).toEqual([{ status: 'skipped', skipReason: 'unreachable' }]);
     expect(enqueued).toHaveLength(before);
+    const stats = (
+      await http()
+        .get(`/v1/admin/campaigns/${campaign.id}`)
+        .set('Authorization', as(admin))
+        .expect(200)
+    ).body as CampaignBody;
+    expect(stats).toMatchObject({
+      stats: { skipped: { dailyCap: 0, noConsent: 0, unreachable: 1 } },
+    });
     expect(
       await prisma.notification.count({ where: { campaignId: campaign.id } }),
     ).toBe(0);
@@ -554,7 +563,11 @@ describe('Campaigns (e2e)', () => {
     ).body as CampaignBody;
     expect(sent).toMatchObject({
       status: 'sent',
-      stats: { targeted: 1, sent: 0, skipped: { dailyCap: 0, noConsent: 1 } },
+      stats: {
+        targeted: 1,
+        sent: 0,
+        skipped: { dailyCap: 0, noConsent: 1, unreachable: 0 },
+      },
     });
   });
 });

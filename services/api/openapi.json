@@ -37630,12 +37630,18 @@
           "noConsent": {
             "type": "integer",
             "example": 3,
-            "description": "Customers who withdrew marketing consent, or stopped being reachable (deleted, blocked, made staff), after sending started."
+            "description": "Customers who withdrew marketing consent after sending started."
+          },
+          "unreachable": {
+            "type": "integer",
+            "example": 1,
+            "description": "Customers no longer reachable when their batch went out: blocked, deleted, made staff, or an App Review account."
           }
         },
         "required": [
           "dailyCap",
-          "noConsent"
+          "noConsent",
+          "unreachable"
         ]
       },
       "CampaignStatsResponseDto": {

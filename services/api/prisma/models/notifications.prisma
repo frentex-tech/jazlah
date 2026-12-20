@@ -101,8 +101,9 @@ model CampaignRecipient {
   status String @default("pending")
   /// Null until notified: the Riyadh day, unique per customer, so at most one campaign a day.
   notifiedOn DateTime? @map("notified_on") @db.Date
-  /// Nullable: set only when skipped. daily_cap (already had a campaign that Riyadh day) or
-  /// no_consent (withdrew marketing consent after the audience snapshot).
+  /// Nullable: set only when skipped. daily_cap (already had a campaign that Riyadh day),
+  /// no_consent (withdrew marketing consent after the audience snapshot) or unreachable
+  /// (blocked, deleted, made staff or an App Review account when the batch went out).
   skipReason String? @map("skip_reason")
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
