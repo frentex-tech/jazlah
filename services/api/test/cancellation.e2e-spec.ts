@@ -3,7 +3,11 @@ import type { INestApplication } from '@nestjs/common';
 import type { App } from 'supertest/types';
 import type { PaymentsConfig } from '@config/payments-config.type';
 import { paymentsConfig } from '@config/payments.config';
+import { OutboxStore } from '@infra/database/outbox-store';
 import { PrismaService } from '@infra/database/prisma.service';
+import { ApplyOrderPointsUseCase } from '@modules/loyalty/application/apply-order-points.use-case';
+import { ProcessOrderPointsFeedUseCase } from '@modules/loyalty/application/process-order-points-feed.use-case';
+import { OutboxOrderPointsFeed } from '@modules/loyalty/infrastructure/outbox-order-points-feed';
 import { SendCardRefundsUseCase } from '@modules/refunds/application/send-card-refunds.use-case';
 import {
   FAKE_PAYMENT_SESSIONS,
@@ -47,6 +51,7 @@ describe('Cancellation (e2e)', () => {
   let catalog: CatalogJourney;
   let checkout: CheckoutSteps;
   let admin: TestUser;
+  let owner: TestUser;
   let options: CatalogOptions;
   let productId: string;
   let vendorId: string;
@@ -83,6 +88,7 @@ describe('Cancellation (e2e)', () => {
     const vendor = await vendors.approvedVendor('cancellation-vendor');
     vendorId = vendor.vendorId;
     admin = vendor.admin;
+    owner = vendor.owner;
     options = await catalog.options(admin);
     productId = await catalog.published(vendor.owner, admin, options);
     const settings = await prisma.operationsSettings.findUnique({
@@ -92,6 +98,7 @@ describe('Cancellation (e2e)', () => {
     savedFeatures = JSON.stringify(settings?.features ?? {});
     await setFlag('wallet', true);
     await setFlag('cancellation', true);
+    await setFlag('loyalty', true);
   });
 
   afterAll(async () => {
@@ -104,6 +111,15 @@ describe('Cancellation (e2e)', () => {
       where: { wallet: { userId: { in: customerIds } } },
     });
     await prisma.wallet.deleteMany({ where: { userId: { in: customerIds } } });
+    await prisma.pointsTransaction.deleteMany({
+      where: { userId: { in: customerIds } },
+    });
+    await prisma.pointsAccount.deleteMany({
+      where: { userId: { in: customerIds } },
+    });
+    await prisma.auditLog.deleteMany({
+      where: { entityId: { in: customerIds } },
+    });
     await prisma.auditLog.deleteMany({
       where: { entity: 'order', actorId: admin.userId },
     });
@@ -358,6 +374,191 @@ describe('Cancellation (e2e)', () => {
     expect(refund).toMatchObject({
       status: 'succeeded',
       amountHalalas: 1_234n,
+    });
+  });
+
+  describe('rejecting an order through the plain transition (QA M-2)', () => {
+    const WALLET = 1_500;
+    const POINTS = 600;
+
+    /** A confirmed-by-nobody COD order paying WALLET from the wallet and POINTS in points. */
+    async function codOrder(label: string) {
+      const customer = await checkout.namedCustomer(label);
+      customerIds.push(customer.userId);
+      await catalog.http
+        .post(`/v1/admin/customers/${customer.userId}/wallet/adjustments`)
+        .set('Authorization', bearer(admin))
+        .set('Idempotency-Key', randomUUID())
+        .send({ type: 'credit', amountHalalas: WALLET, reason: 'رصيد تجربة' })
+        .expect(201);
+      await catalog.http
+        .post(`/v1/admin/customers/${customer.userId}/points/adjustments`)
+        .set('Authorization', bearer(admin))
+        .set('Idempotency-Key', randomUUID())
+        .send({ type: 'credit', points: POINTS, reason: 'نقاط تجربة' })
+        .expect(201);
+      await checkout.addToCart(customer, productId, options, 1);
+      await checkout.choosePickupDay(customer);
+      const placed = await checkout
+        .place(customer, randomUUID(), {
+          paymentMethod: 'cod',
+          walletAmountHalalas: WALLET,
+          pointsToRedeem: POINTS,
+        })
+        .expect(201);
+      const { order } = placed.body as PlacedOrderBody;
+      expect(order.status).toBe('new');
+      expect(await balanceOf(customer)).toBe(0);
+      expect(await pointsOf(customer)).toBe(0);
+      return { customer, orderId: order.id };
+    }
+
+    async function pointsOf(customer: TestUser): Promise<number> {
+      const res = await catalog.http
+        .get('/v1/customer/points')
+        .set('Authorization', bearer(customer))
+        .expect(200);
+      return (res.body as { balancePoints: number }).balancePoints;
+    }
+
+    /** Loyalty's feed, as its job runs it, over this order only. */
+    function runPointsFeed(orderId: string) {
+      const store = app.get(OutboxStore);
+      const ours = {
+        pending: async () =>
+          (await store.pending('loyalty.order-points')).filter(
+            (row) => (row.payload as { orderId?: string }).orderId === orderId,
+          ),
+        complete: (id: string) => store.complete(id),
+      } as unknown as OutboxStore;
+      return new ProcessOrderPointsFeedUseCase(
+        new OutboxOrderPointsFeed(ours),
+        app.get(ApplyOrderPointsUseCase),
+      ).execute();
+    }
+
+    const reject = (
+      orderId: string,
+      by: 'vendor' | 'admin' = 'vendor',
+    ): Promise<{ status: number }> =>
+      catalog.http
+        .post(`/v1/${by}/orders/${orderId}/transition`)
+        .set('Authorization', bearer(by === 'vendor' ? owner : admin))
+        .send({ to: 'cancelled', note: 'نفد المنتج عند المتجر' })
+        .then((res) => res);
+
+    async function walletKinds(customer: TestUser) {
+      const rows = await prisma.walletTransaction.findMany({
+        where: { wallet: { userId: customer.userId } },
+        orderBy: { createdAt: 'asc' },
+        select: { kind: true, amountHalalas: true },
+      });
+      return rows.map((row) => [row.kind, Number(row.amountHalalas)]);
+    }
+
+    it('gives the wallet part and the points back when the store rejects a COD order, once', async () => {
+      const { customer, orderId } = await codOrder('reject-cod-wallet');
+
+      expect((await reject(orderId)).status).toBe(200);
+      expect((await reject(orderId)).status).toBe(409);
+      await runPointsFeed(orderId);
+      await runPointsFeed(orderId);
+
+      expect(await balanceOf(customer)).toBe(WALLET);
+      expect(await pointsOf(customer)).toBe(POINTS);
+      expect(await walletKinds(customer)).toEqual([
+        ['admin_credit', WALLET],
+        ['order_payment', -WALLET],
+        ['payment_restored', WALLET],
+      ]);
+      const detail = await catalog.http
+        .get(`/v1/admin/orders/${orderId}`)
+        .set('Authorization', bearer(admin))
+        .expect(200);
+      expect(detail.body).toMatchObject({
+        status: 'cancelled',
+        payment: { walletHalalas: WALLET, walletRestoredHalalas: WALLET },
+        refunds: [],
+      });
+      // Never sold, so nothing for the store's ledger.
+      expect(await prisma.vendorLedgerEntry.count({ where: { orderId } })).toBe(
+        0,
+      );
+    });
+
+    it('gives it back once when the store and an admin reject at the same time', async () => {
+      const { customer, orderId } = await codOrder('reject-race');
+
+      const statuses = (
+        await Promise.all([reject(orderId), reject(orderId, 'admin')])
+      )
+        .map((res) => res.status)
+        .sort();
+
+      expect(statuses).toEqual([200, 409]);
+      expect(await balanceOf(customer)).toBe(WALLET);
+      expect(await walletKinds(customer)).toEqual([
+        ['admin_credit', WALLET],
+        ['order_payment', -WALLET],
+        ['payment_restored', WALLET],
+      ]);
+    });
+
+    it('cancels a paid card + wallet order only with a refund, which gives the wallet part back once', async () => {
+      const customer = await checkout.namedCustomer('reject-card-wallet');
+      customerIds.push(customer.userId);
+      await catalog.http
+        .post(`/v1/admin/customers/${customer.userId}/wallet/adjustments`)
+        .set('Authorization', bearer(admin))
+        .set('Idempotency-Key', randomUUID())
+        .send({ type: 'credit', amountHalalas: WALLET, reason: 'رصيد تجربة' })
+        .expect(201);
+      await checkout.addToCart(customer, productId, options, 1);
+      await checkout.choosePickupDay(customer);
+      const placed = await checkout
+        .place(customer, randomUUID(), {
+          paymentMethod: 'card',
+          walletAmountHalalas: WALLET,
+        })
+        .expect(201);
+      const { order, payment } = placed.body as PaidOrderBody;
+      if (payment === null) throw new Error('Missing card payment');
+      const captured = fake.resolve(payment.id, 'captured');
+      if (captured === null) throw new Error('Missing fake session');
+      await catalog.http
+        .post('/v1/webhooks/payments/fake')
+        .set('Content-Type', 'application/json')
+        .set(
+          'x-fake-payment-signature',
+          captured.headers['x-fake-payment-signature'],
+        )
+        .send(captured.rawBody.toString('utf8'))
+        .expect(200);
+
+      // Paid orders are confirmed: the plain transition cannot cancel them.
+      expect((await reject(order.id)).status).toBe(409);
+      expect((await reject(order.id, 'admin')).status).toBe(409);
+      const res = await catalog.http
+        .post(`/v1/admin/orders/${order.id}/cancel`)
+        .set('Authorization', bearer(admin))
+        .send({ reason: 'نفد المنتج عند المتجر', refundTo: 'card' })
+        .expect(200);
+
+      expect(res.body).toMatchObject({
+        status: 'cancelled',
+        payment: { walletHalalas: WALLET, walletRestoredHalalas: 0 },
+      });
+      const { refunds } = res.body as OrderBody;
+      expect(
+        refunds.map((refund) => [refund.destination, refund.amountHalalas]),
+      ).toEqual(
+        expect.arrayContaining([
+          ['original', payment.amountHalalas],
+          ['wallet', WALLET],
+        ]),
+      );
+      expect(refunds).toHaveLength(2);
+      expect(await balanceOf(customer)).toBe(WALLET);
     });
   });
 
