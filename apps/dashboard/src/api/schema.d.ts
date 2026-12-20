@@ -267,7 +267,7 @@ export interface paths {
         };
         /**
          * Who is signed in
-         * @description Admin dashboard, at start-up and in the account menu: the signed-in user of this session, with the phone number masked, whether they are an owner, and the areas they may open (`permissions`: hide the rest). `organisationId` is null for admins.
+         * @description Admin dashboard, at start-up and in the account menu: the signed-in user of this session, with the phone number masked, whether they are an owner, and the areas they may open (`permissions`: hide the rest). `organisationId` is null for admins. `platformVendorId` is Jazlah’s own store, for every staff member.
          *
          *     Errors:
          *     - UNAUTHORIZED (401): also when the user no longer exists; go to the sign-in screen.
@@ -5334,6 +5334,12 @@ export interface components {
              *     ]
              */
             permissions: components["schemas"]["AdminArea"][];
+            /**
+             * Format: uuid
+             * @description Jazlah’s own store (the platform vendor), whatever the areas: open its products and stories with it. Null before it is created.
+             * @example 7d2c4b1e-3f6a-4e8b-9c0d-1a2b3c4d5e6f
+             */
+            platformVendorId: string | null;
         };
         LocalizedNameDto: {
             /**
@@ -9309,6 +9315,16 @@ export interface components {
              * @example 3200
              */
             pointsToNext: number | null;
+            /**
+             * @description Points earned in the last 12 months, which the tier is computed from, never below 0 (for the progress bar: `earnedPoints12m / nextThreshold`).
+             * @example 1800
+             */
+            earnedPoints12m: number;
+            /**
+             * @description The 12-month points `nextTier` starts at (the admin’s threshold); null at `platinum`.
+             * @example 5000
+             */
+            nextThreshold: number | null;
         };
         PointsBonusActionResponseDto: {
             /**
