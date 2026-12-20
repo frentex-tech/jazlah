@@ -21,7 +21,13 @@ Map<String, Object?> pointsJson({int balance = 240, int expiring = 60, int ratin
   'balanceValueHalalas': balance * 10,
   'expiringPoints': expiring,
   'expiringAt': expiring > 0 ? '2026-12-31T20:59:00Z' : null,
-  'tier': {'current': 'silver', 'nextTier': 'gold', 'pointsToNext': 4760},
+  'tier': {
+    'current': 'silver',
+    'nextTier': 'gold',
+    'pointsToNext': 4760,
+    'earnedPoints12m': 240,
+    'nextThreshold': 5000,
+  },
   'pointsPerRiyal': 1,
   'halalasPerPoint': 10,
   'minimumRedeemPoints': 500,
@@ -266,14 +272,26 @@ void main() {
   test('the top tier has no next level; an unknown level hides the tier', () async {
     final top = {
       ...pointsJson(),
-      'tier': {'current': 'platinum', 'nextTier': null, 'pointsToNext': null},
+      'tier': {
+        'current': 'platinum',
+        'nextTier': null,
+        'pointsToNext': null,
+        'earnedPoints12m': 15000,
+        'nextThreshold': null,
+      },
     };
     final p = await ApiLoyaltyRepository(_api(pointsApi(points: top))).summary();
     expect(p.tier!.current, 'platinum');
     expect(p.tier!.next, isNull);
     final odd = {
       ...pointsJson(),
-      'tier': {'current': 'diamond', 'nextTier': null, 'pointsToNext': null},
+      'tier': {
+        'current': 'diamond',
+        'nextTier': null,
+        'pointsToNext': null,
+        'earnedPoints12m': 15000,
+        'nextThreshold': null,
+      },
     };
     expect((await ApiLoyaltyRepository(_api(pointsApi(points: odd))).summary()).tier, isNull);
   });

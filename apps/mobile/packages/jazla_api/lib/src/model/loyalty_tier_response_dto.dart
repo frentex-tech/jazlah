@@ -24,6 +24,10 @@ class LoyaltyTierResponseDto {
     required  this.nextTier,
 
     required  this.pointsToNext,
+
+    required  this.earnedPoints12m,
+
+    required  this.nextThreshold,
   });
 
       /// The tier now: `silver` from 0, `gold` and `platinum` from the admin’s thresholds, on points earned in the last 12 months (expired ones count, points taken back with a returned order do not).
@@ -67,19 +71,49 @@ class LoyaltyTierResponseDto {
 
 
 
+      /// Points earned in the last 12 months, which the tier is computed from, never below 0 (for the progress bar: `earnedPoints12m / nextThreshold`).
+  @JsonKey(
+    
+    name: r'earnedPoints12m',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int earnedPoints12m;
+
+
+
+      /// The 12-month points `nextTier` starts at (the admin’s threshold); null at `platinum`.
+  @JsonKey(
+    
+    name: r'nextThreshold',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final int? nextThreshold;
+
+
+
 
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is LoyaltyTierResponseDto &&
       other.current == current &&
       other.nextTier == nextTier &&
-      other.pointsToNext == pointsToNext;
+      other.pointsToNext == pointsToNext &&
+      other.earnedPoints12m == earnedPoints12m &&
+      other.nextThreshold == nextThreshold;
 
     @override
     int get hashCode =>
         current.hashCode +
         (nextTier == null ? 0 : nextTier.hashCode) +
-        (pointsToNext == null ? 0 : pointsToNext.hashCode);
+        (pointsToNext == null ? 0 : pointsToNext.hashCode) +
+        earnedPoints12m.hashCode +
+        (nextThreshold == null ? 0 : nextThreshold.hashCode);
 
   factory LoyaltyTierResponseDto.fromJson(Map<String, dynamic> json) => _$LoyaltyTierResponseDtoFromJson(json);
 

@@ -122,7 +122,13 @@ describe('Loyalty (e2e)', () => {
       balanceValueHalalas: 0,
       expiringPoints: 0,
       expiringAt: null,
-      tier: { current: 'silver', nextTier: 'gold', pointsToNext: 5_000 },
+      tier: {
+        current: 'silver',
+        nextTier: 'gold',
+        pointsToNext: 5_000,
+        earnedPoints12m: 0,
+        nextThreshold: 5_000,
+      },
       pointsPerRiyal: 1,
       halalasPerPoint: 1,
     });

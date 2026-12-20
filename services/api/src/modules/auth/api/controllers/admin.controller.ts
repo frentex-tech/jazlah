@@ -35,7 +35,7 @@ export class AdminAuthController {
     operationId: 'adminGetMe',
     summary: 'Who is signed in',
     description:
-      'Admin dashboard, at start-up and in the account menu: the signed-in user of this session, with the phone number masked, whether they are an owner, and the areas they may open (`permissions`: hide the rest). `organisationId` is null for admins.\n\n' +
+      'Admin dashboard, at start-up and in the account menu: the signed-in user of this session, with the phone number masked, whether they are an owner, and the areas they may open (`permissions`: hide the rest). `organisationId` is null for admins. `platformVendorId` is Jazlah’s own store, for every staff member.\n\n' +
       'Errors:\n' +
       '- UNAUTHORIZED (401): also when the user no longer exists; go to the sign-in screen.\n' +
       '- ACCOUNT_DISABLED (403): the account is disabled; show the support message.',
@@ -59,6 +59,7 @@ export class AdminAuthController {
       ...toPrincipalResponse(profile),
       isOwner: access.isOwner,
       permissions: [...access.permissions],
+      platformVendorId: access.platformVendorId,
     };
   }
 

@@ -18,6 +18,7 @@ AdminMeResponseDto _$AdminMeResponseDtoFromJson(Map<String, dynamic> json) =>
           'sessionId',
           'isOwner',
           'permissions',
+          'platformVendorId',
         ],
       );
       final val = AdminMeResponseDto(
@@ -40,6 +41,10 @@ AdminMeResponseDto _$AdminMeResponseDtoFromJson(Map<String, dynamic> json) =>
               .map((e) => $enumDecode(_$AdminAreaEnumMap, e))
               .toList(),
         ),
+        platformVendorId: $checkedConvert(
+          'platformVendorId',
+          (v) => v as String?,
+        ),
       );
       return val;
     });
@@ -55,6 +60,7 @@ Map<String, dynamic> _$AdminMeResponseDtoToJson(AdminMeResponseDto instance) =>
       'permissions': instance.permissions
           .map((e) => _$AdminAreaEnumMap[e]!)
           .toList(),
+      'platformVendorId': instance.platformVendorId,
     };
 
 const _$AdminMeResponseDtoAudienceEnumEnumMap = {
