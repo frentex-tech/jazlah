@@ -14,7 +14,7 @@ import { RefundOrderByChoiceUseCase } from './refund-order-by-choice.use-case';
  * An admin refunding a returned order (QA M-3): its wallet part came back with the return,
  * so what is left is a captured card payment. Under the order's lock, ORDER_NOT_RETURNED
  * (`details.status`) for any other status, then the refund by choice: REFUND_EXCEEDS_PAID
- * above what can still be refunded, the card as far as it takes it and the rest to the
+ * above what can still be refunded (also when nothing is left), the card as far as it takes it and the rest to the
  * wallet, audited and told to finance as every refund. A retry with the same key and
  * body answers the first result; another body is IDEMPOTENCY_KEY_REUSED.
  */
@@ -56,7 +56,7 @@ export class RefundReturnedOrderUseCase {
               details: { status: locked.status },
             });
           }
-          await this.refundByChoice.execute({
+          const made = await this.refundByChoice.execute({
             orderId,
             amount: request.amount,
             choice: request.refundTo,
@@ -64,6 +64,12 @@ export class RefundReturnedOrderUseCase {
             actorId: request.actorId,
             idempotencyKey: `returned:${orderId}:${idempotencyKey}`,
           });
+          // All of nothing (left out `refundHalalas` with nothing left) refunds nothing.
+          if (made.length === 0) {
+            throw new AppError(ErrorCode.REFUND_EXCEEDS_PAID, {
+              details: { refundableHalalas: 0 },
+            });
+          }
           return { bodyHash };
         },
       );

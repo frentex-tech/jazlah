@@ -96,6 +96,17 @@ describe('RefundReturnedOrderUseCase', () => {
     });
   });
 
+  it('refuses all of nothing once everything was refunded', async () => {
+    const kit = setUp();
+    await kit.refundReturned.execute(request);
+    await expect(
+      kit.refundReturned.execute({ ...request, idempotencyKey: 'key-2' }),
+    ).rejects.toMatchObject({
+      code: ErrorCode.REFUND_EXCEEDS_PAID,
+      details: { refundableHalalas: 0 },
+    });
+  });
+
   it('answers a retry with the first result and refunds once; another body is IDEMPOTENCY_KEY_REUSED', async () => {
     const kit = setUp();
     await kit.refundReturned.execute(request);

@@ -5,6 +5,7 @@ import type { PaymentsConfig } from '@config/payments-config.type';
 import { paymentsConfig } from '@config/payments.config';
 import { OutboxStore } from '@infra/database/outbox-store';
 import { PrismaService } from '@infra/database/prisma.service';
+import { Prisma } from '@infra/database/generated/prisma/client';
 import { ApplyOrderPointsUseCase } from '@modules/loyalty/application/apply-order-points.use-case';
 import { ProcessOrderPointsFeedUseCase } from '@modules/loyalty/application/process-order-points-feed.use-case';
 import { OutboxOrderPointsFeed } from '@modules/loyalty/infrastructure/outbox-order-points-feed';
@@ -127,6 +128,7 @@ describe('Cancellation (e2e)', () => {
     await prisma.paymentLedgerEntry.deleteMany({ where: { payment } });
     await prisma.paymentEvent.deleteMany({ where: { payment } });
     await prisma.payment.deleteMany({ where: payment });
+    await prisma.shipment.deleteMany({ where: { vendorId } });
     await prisma.order.deleteMany({ where: { vendorId } });
     await prisma.dayCapacity.deleteMany({ where: { vendorId } });
     await catalog.cleanUp();
@@ -502,6 +504,159 @@ describe('Cancellation (e2e)', () => {
         ['order_payment', -WALLET],
         ['payment_restored', WALLET],
       ]);
+    });
+
+    it('gives a returned card + wallet order its wallet part back, and lets an admin refund the card, never more than was paid', async () => {
+      const customer = await checkout.namedCustomer('returned-card-wallet');
+      customerIds.push(customer.userId);
+      await catalog.http
+        .post(`/v1/admin/customers/${customer.userId}/wallet/adjustments`)
+        .set('Authorization', bearer(admin))
+        .set('Idempotency-Key', randomUUID())
+        .send({ type: 'credit', amountHalalas: WALLET, reason: 'رصيد تجربة' })
+        .expect(201);
+      await checkout.addToCart(customer, productId, options, 1);
+      await checkout.choosePickupDay(customer);
+      const placed = await checkout
+        .place(customer, randomUUID(), {
+          paymentMethod: 'card',
+          walletAmountHalalas: WALLET,
+        })
+        .expect(201);
+      const { order, payment } = placed.body as PaidOrderBody;
+      if (payment === null) throw new Error('Missing card payment');
+      const captured = fake.resolve(payment.id, 'captured');
+      if (captured === null) throw new Error('Missing fake session');
+      await catalog.http
+        .post('/v1/webhooks/payments/fake')
+        .set('Content-Type', 'application/json')
+        .set(
+          'x-fake-payment-signature',
+          captured.headers['x-fake-payment-signature'],
+        )
+        .send(captured.rawBody.toString('utf8'))
+        .expect(200);
+      // A failed delivery: only the courier path reaches it, so the row is set directly.
+      await prisma.order.update({
+        where: { id: order.id },
+        data: {
+          status: 'delivery_failed',
+          fulfilmentMethod: 'delivery',
+          pickupSnapshot: Prisma.DbNull,
+          addressSnapshot: {
+            label: 'البيت',
+            location: { latitude: 24.7136, longitude: 46.6753 },
+            city: 'الرياض',
+            district: null,
+            street: null,
+            building: null,
+            shortNationalAddress: null,
+            driverInstructions: null,
+          },
+          windowStart: '16:00',
+          windowEnd: '20:00',
+        },
+      });
+      await prisma.shipment.create({
+        data: {
+          orderId: order.id,
+          vendorId,
+          provider: 'manual',
+          status: 'failed',
+          pickupPoint: {
+            kind: 'vendor',
+            id: vendorId,
+            name: 'المتجر',
+            phone: null,
+            latitude: null,
+            longitude: null,
+            address: null,
+          },
+          deliveryAddress: {
+            name: 'العميل',
+            phone: customer.phone,
+            latitude: 24.7136,
+            longitude: 46.6753,
+            city: 'الرياض',
+            district: null,
+            street: null,
+            building: null,
+            instructions: null,
+          },
+          codAmountHalalas: 0n,
+        },
+      });
+      const refund = (body: object, key = randomUUID()) =>
+        catalog.http
+          .post(`/v1/admin/orders/${order.id}/refund`)
+          .set('Authorization', bearer(admin))
+          .set('Idempotency-Key', key)
+          .send({ reason: 'رجع الطلب بعد تعذّر التوصيل', ...body });
+
+      const early = await refund({ refundTo: 'card' }).expect(409);
+      expect(early.body).toMatchObject({
+        code: 'ORDER_NOT_RETURNED',
+        details: { status: 'delivery_failed' },
+      });
+      await catalog.http
+        .post(`/v1/admin/orders/${order.id}/transition`)
+        .set('Authorization', bearer(admin))
+        .send({ to: 'returned' })
+        .expect(200);
+      expect(await balanceOf(customer)).toBe(WALLET);
+      const detail = await catalog.http
+        .get(`/v1/admin/orders/${order.id}`)
+        .set('Authorization', bearer(admin))
+        .expect(200);
+      expect(detail.body).toMatchObject({
+        status: 'returned',
+        payment: { walletHalalas: WALLET, walletRestoredHalalas: WALLET },
+        refundableHalalas: payment.amountHalalas,
+        refundableCardHalalas: payment.amountHalalas,
+      });
+
+      const tooMuch = await refund({
+        refundTo: 'card',
+        refundHalalas: payment.amountHalalas + 1,
+      }).expect(422);
+      expect(tooMuch.body).toMatchObject({
+        code: 'REFUND_EXCEEDS_PAID',
+        details: { refundableHalalas: payment.amountHalalas },
+      });
+      // Two at once: the order lock lets one through, the other finds nothing left.
+      const keys = [randomUUID(), randomUUID()];
+      const [first, second] = await Promise.all(
+        keys.map((one) => refund({ refundTo: 'card' }, one)),
+      );
+      expect([first.status, second.status].sort()).toEqual([200, 422]);
+      const key = first.status === 200 ? keys[0] : keys[1];
+      const retry = await refund({ refundTo: 'card' }, key).expect(200);
+      expect((retry.body as OrderBody).refunds).toEqual([
+        expect.objectContaining({
+          destination: 'original',
+          amountHalalas: payment.amountHalalas,
+          status: 'pending',
+        }),
+      ]);
+      await refund({ refundTo: 'wallet' }, key).expect(422);
+      const after = await catalog.http
+        .get(`/v1/admin/orders/${order.id}`)
+        .set('Authorization', bearer(admin))
+        .expect(200);
+      expect(after.body).toMatchObject({
+        refundableHalalas: 0,
+        refundableCardHalalas: 0,
+      });
+      expect(await balanceOf(customer)).toBe(WALLET);
+      expect(
+        await prisma.auditLog.count({
+          where: {
+            action: 'refunds.refund.created',
+            entityId: order.id,
+            actorId: admin.userId,
+          },
+        }),
+      ).toBe(1);
     });
 
     it('cancels a paid card + wallet order only with a refund, which gives the wallet part back once', async () => {
