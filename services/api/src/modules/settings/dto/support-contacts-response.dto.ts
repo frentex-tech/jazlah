@@ -14,7 +14,8 @@ export class SupportContactsResponseDto {
     type: String,
     nullable: true,
     example: '+966500000005',
-    description: 'The number to call, E.164; null when not offered.',
+    description:
+      'The number to call: E.164 (a mobile or landline) or a unified number as its 9 digits (`920XXXXXX`); call it as given. Null when not offered.',
   })
   phone!: string | null;
 }

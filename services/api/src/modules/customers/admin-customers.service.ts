@@ -94,13 +94,18 @@ export class AdminCustomersService {
     id: string,
     reason: string,
     actorId: string,
+    ip?: string,
   ): Promise<AdminCustomerResponseDto> {
-    return this.change(id, actorId, true, reason);
+    return this.change(id, actorId, true, reason, ip);
   }
 
   /** Unblocks the customer, audited. */
-  unblock(id: string, actorId: string): Promise<AdminCustomerResponseDto> {
-    return this.change(id, actorId, false, null);
+  unblock(
+    id: string,
+    actorId: string,
+    ip?: string,
+  ): Promise<AdminCustomerResponseDto> {
+    return this.change(id, actorId, false, null, ip);
   }
 
   private async change(
@@ -108,6 +113,7 @@ export class AdminCustomersService {
     actorId: string,
     blocked: boolean,
     reason: string | null,
+    ip?: string,
   ): Promise<AdminCustomerResponseDto> {
     const account = await this.transactions.run(async () => {
       const locked = await this.users.lockForWrite(id);
@@ -125,11 +131,16 @@ export class AdminCustomersService {
       if (after === null) {
         throw new AppError(ErrorCode.NOT_FOUND);
       }
+      const name = (await this.profiles.profilesOf([id])).get(id)?.fullName;
       await this.audit.write({
         actorId,
         ...(blocked ? CUSTOMERS_AUDIT.blocked : CUSTOMERS_AUDIT.unblocked),
         entityId: id,
+        entityLabel: name ?? before.phone,
         metadata: reason === null ? {} : { reason },
+        before: blockSnapshot(before),
+        after: blockSnapshot(after),
+        ip,
       });
       return after;
     });
@@ -170,4 +181,14 @@ export class AdminCustomersService {
     }
     return summary;
   }
+}
+
+/** The audited fields of a block or unblock: the status, and the reason while blocked. */
+function blockSnapshot(
+  account: CustomerAccount,
+): Record<string, string | null> {
+  return {
+    status: account.disabledAt === null ? 'active' : 'blocked',
+    blockedReason: account.disabledReason,
+  };
 }

@@ -8657,7 +8657,7 @@
     },
     "/v1/admin/staff": {
       "get": {
-        "description": "Admin dashboard, staff page: newest first. Area `staff`.",
+        "description": "Admin dashboard, staff page: newest first. Area `staff`. Works whatever the `staffRoles` flag.",
         "operationId": "adminListStaff",
         "parameters": [
           {
@@ -8717,16 +8717,6 @@
           },
           "403": {
             "description": "Error. code: PERMISSION_DENIED, FORBIDDEN.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Error. code: FEATURE_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8895,7 +8885,7 @@
     },
     "/v1/admin/staff/{id}": {
       "patch": {
-        "description": "Admin dashboard: role, or deactivate (signs them out everywhere). STAFF_SELF_CHANGE for deactivating yourself; ROLE_LOCKED for demoting or deactivating the last active owner. Audited. Area `staff`. PERMISSION_NOT_HELD when someone who is not an owner gives a role with an area they lack, or changes an owner.",
+        "description": "Admin dashboard: role, or deactivate (signs them out everywhere). FEATURE_DISABLED for a role change while `staffRoles` is off; deactivating works whatever the flag. STAFF_SELF_CHANGE for deactivating yourself; ROLE_LOCKED for demoting or deactivating the last active owner. Audited. Area `staff`. PERMISSION_NOT_HELD when someone who is not an owner gives a role with an area they lack, or changes an owner.",
         "operationId": "adminUpdateStaff",
         "parameters": [
           {
@@ -9518,16 +9508,6 @@
               }
             }
           },
-          "404": {
-            "description": "Error. code: FEATURE_DISABLED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "429": {
             "description": "Error. code: RATE_LIMITED.",
             "content": {
@@ -9629,7 +9609,7 @@
             }
           },
           "404": {
-            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "description": "Error. code: NOT_FOUND.",
             "content": {
               "application/json": {
                 "schema": {
@@ -36424,7 +36404,7 @@
             "type": "string",
             "nullable": true,
             "example": "+966500000005",
-            "description": "The number to call, E.164; null when not offered."
+            "description": "The number to call: E.164 (a mobile or landline) or a unified number as its 9 digits (`920XXXXXX`); call it as given. Null when not offered."
           }
         },
         "required": [
@@ -36544,8 +36524,8 @@
           "phone": {
             "type": "string",
             "nullable": true,
-            "example": "+966500000005",
-            "description": "The number to call: a Saudi mobile in any usual form, saved as E.164 (`+9665XXXXXXXX`); null: not offered."
+            "example": "920000000",
+            "description": "The number to call: a Saudi mobile or landline in any usual form, saved as E.164 (`+9665XXXXXXXX`, `+9661XXXXXXXX`), or a unified number saved as its 9 digits (`920XXXXXX`); null: not offered. VALIDATION_FAILED (`isSaudiPhoneNumber`) otherwise."
           }
         },
         "required": [

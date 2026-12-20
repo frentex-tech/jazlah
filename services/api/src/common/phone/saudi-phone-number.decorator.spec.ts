@@ -7,6 +7,11 @@ class ContactDto {
   phone!: string;
 }
 
+class SupportDto {
+  @SaudiPhoneNumber({ unified: true })
+  phone!: string;
+}
+
 async function check(phone: unknown) {
   const dto = plainToInstance(ContactDto, { phone });
   return { dto, errors: await validate(dto) };
@@ -35,5 +40,15 @@ describe('SaudiPhoneNumber', () => {
 
     expect(errors).toHaveLength(1);
     expect(errors[0]?.constraints).toHaveProperty('isSaudiPhoneNumber');
+  });
+
+  it('takes a unified number only when asked, as its 9 digits', async () => {
+    const support = plainToInstance(SupportDto, { phone: '٩٢٠ ٠٠٠ ١٢٣' });
+    expect(await validate(support)).toEqual([]);
+    expect(support.phone).toBe('920000123');
+    expect(
+      await validate(plainToInstance(SupportDto, { phone: '0112345678' })),
+    ).toEqual([]);
+    expect((await check('920000123')).errors).toHaveLength(1);
   });
 });

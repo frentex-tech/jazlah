@@ -18,6 +18,7 @@ import type { OperationsSettingsChanges } from './operations-settings-changes.ty
 import { OPERATIONS_SETTINGS_ROW_SCHEMA } from './operations-settings-row.schema';
 import type { OrderingPause } from './ordering-pause.type';
 import { SETTINGS_AUDIT } from './settings-audit-actions.constants';
+import { changedSettingsFields } from './settings-audit-snapshot';
 
 /**
  * The operations settings (table `operations_settings`, SCH-API-1): one row, made by
@@ -53,6 +54,7 @@ export class OperationsSettingsService {
   async update(
     changes: OperationsSettingsChanges,
     actorId: string,
+    ip?: string,
   ): Promise<OperationsSettings> {
     const window = changes.deliveryWindow;
     if (
@@ -77,17 +79,17 @@ export class OperationsSettingsService {
           data: this.toData({ ...changes, closedDays }),
         }),
       );
+      const keys = Object.entries(changes)
+        .filter(([, value]) => value !== undefined)
+        .map(([key]) => key)
+        .sort();
       await this.audit.write({
         actorId,
         ...SETTINGS_AUDIT.operationsUpdated,
         entityId: updated.id,
-        metadata: {
-          keys: Object.entries(changes)
-            .filter(([, value]) => value !== undefined)
-            .map(([key]) => key)
-            .sort()
-            .join(','),
-        },
+        metadata: { keys: keys.join(',') },
+        ...changedSettingsFields(keys, saved, this.toSettings(updated)),
+        ip,
       });
       return updated;
     });

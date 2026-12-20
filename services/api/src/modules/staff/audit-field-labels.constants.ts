@@ -2,6 +2,90 @@ import type { LocalizedText } from '@common/i18n/localized-text.type';
 
 /** The names to show for the snapshot fields audit entries record; a field not listed shows its key. */
 export const AUDIT_FIELD_LABELS: Readonly<Record<string, LocalizedText>> = {
+  status: { ar: 'الحالة', en: 'Status' },
+  blockedReason: { ar: 'سبب الحظر', en: 'Block reason' },
+  'deliveryWindow.start': {
+    ar: 'بداية نافذة التوصيل',
+    en: 'Delivery window start',
+  },
+  'deliveryWindow.end': {
+    ar: 'نهاية نافذة التوصيل',
+    en: 'Delivery window end',
+  },
+  'cutoffs.readyMeat.time': {
+    ar: 'وقت الإغلاق: اللحم الجاهز',
+    en: 'Ready meat cut-off time',
+  },
+  'cutoffs.readyMeat.leadDays': {
+    ar: 'أيام التجهيز: اللحم الجاهز',
+    en: 'Ready meat lead days',
+  },
+  'cutoffs.carcass.time': {
+    ar: 'وقت الإغلاق: الذبائح',
+    en: 'Carcasses cut-off time',
+  },
+  'cutoffs.carcass.leadDays': {
+    ar: 'أيام التجهيز: الذبائح',
+    en: 'Carcasses lead days',
+  },
+  'cutoffs.cooked.time': {
+    ar: 'وقت الإغلاق: المطبوخ',
+    en: 'Cooked cut-off time',
+  },
+  'cutoffs.cooked.leadDays': {
+    ar: 'أيام التجهيز: المطبوخ',
+    en: 'Cooked lead days',
+  },
+  'cutoffs.occasion.time': {
+    ar: 'وقت الإغلاق: المناسبات',
+    en: 'Occasions cut-off time',
+  },
+  'cutoffs.occasion.leadDays': {
+    ar: 'أيام التجهيز: المناسبات',
+    en: 'Occasions lead days',
+  },
+  'cutoffs.adha.time': { ar: 'وقت الإغلاق: الأضاحي', en: 'Adha cut-off time' },
+  'cutoffs.adha.leadDays': {
+    ar: 'أيام التجهيز: الأضاحي',
+    en: 'Adha lead days',
+  },
+  'defaultCapacity.ordersPerDay': {
+    ar: 'الطلبات في اليوم',
+    en: 'Orders per day',
+  },
+  'defaultCapacity.carcassesPerDay': {
+    ar: 'الذبائح في اليوم',
+    en: 'Carcasses per day',
+  },
+  'cod.enabled': { ar: 'الدفع عند الاستلام', en: 'Cash on delivery' },
+  'cod.maxOrderHalalas': {
+    ar: 'حد الدفع عند الاستلام (هللة)',
+    en: 'Cash on delivery cap (halalas)',
+  },
+  'cod.allowedOrderTypes': {
+    ar: 'أنواع الطلبات المسموحة بالدفع عند الاستلام',
+    en: 'Cash on delivery order types',
+  },
+  'cod.confirmation': {
+    ar: 'تأكيد الدفع عند الاستلام',
+    en: 'Cash on delivery confirmation',
+  },
+  bookingHorizonDays: { ar: 'أيام الحجز المسبق', en: 'Booking horizon (days)' },
+  minOrderHalalas: {
+    ar: 'الحد الأدنى للطلب (هللة)',
+    en: 'Minimum order (halalas)',
+  },
+  deliveryFeeHalalas: {
+    ar: 'رسوم التوصيل (هللة)',
+    en: 'Delivery fee (halalas)',
+  },
+  complaintWindowHours: {
+    ar: 'مهلة الشكوى (ساعات)',
+    en: 'Complaint window (hours)',
+  },
+  closedDays: { ar: 'أيام الإغلاق', en: 'Closed days' },
+  'support.phone': { ar: 'رقم الدعم', en: 'Support phone' },
+  'support.whatsapp': { ar: 'واتساب الدعم', en: 'Support WhatsApp' },
   name: { ar: 'الاسم', en: 'Name' },
   nameAr: { ar: 'الاسم بالعربي', en: 'Arabic name' },
   nameEn: { ar: 'الاسم بالإنجليزي', en: 'English name' },

@@ -137,6 +137,45 @@ describe('Staff and roles (e2e)', () => {
     }
   });
 
+  it('still lists staff, deactivates them and shows the audit log while the flag is off (A-21)', async () => {
+    const role = await addRole(['orders']);
+    const { staff } = await addStaff(role.id);
+    await setFlag(false);
+    try {
+      await http()
+        .get('/v1/admin/staff')
+        .set('Authorization', as(owner))
+        .expect(200);
+      await http()
+        .patch(`/v1/admin/staff/${staff.id}`)
+        .set('Authorization', as(owner))
+        .send({ isActive: false })
+        .expect(200);
+      const roleChange = await http()
+        .patch(`/v1/admin/staff/${staff.id}`)
+        .set('Authorization', as(owner))
+        .send({ roleId: role.id })
+        .expect(404);
+      expect(roleChange.body).toMatchObject({ code: 'FEATURE_DISABLED' });
+      const log = await http()
+        .get('/v1/admin/audit-log')
+        .set('Authorization', as(owner))
+        .expect(200);
+      const [entry] = (log.body as { items: { id: string }[] }).items;
+      await http()
+        .get(`/v1/admin/audit-log/${entry.id}`)
+        .set('Authorization', as(owner))
+        .expect(200);
+      await http()
+        .post('/v1/admin/staff')
+        .set('Authorization', as(owner))
+        .send({ name: 'سارة', phone: journey.phone('staff'), roleId: role.id })
+        .expect(404);
+    } finally {
+      await setFlag(true);
+    }
+  });
+
   it('lists the owner role first, with every area, and refuses to change it', async () => {
     const response = await http()
       .get('/v1/admin/roles')

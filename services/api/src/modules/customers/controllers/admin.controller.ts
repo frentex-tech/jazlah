@@ -4,6 +4,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Ip,
   Param,
   Post,
   Query,
@@ -104,8 +105,9 @@ export class AdminCustomersController {
     @Param() params: IdParamDto,
     @Body() body: ReasonDto,
     @CurrentUser() user: AuthenticatedUser,
+    @Ip() ip: string,
   ): Promise<AdminCustomerResponseDto> {
-    return this.customers.block(params.id, body.reason, user.userId);
+    return this.customers.block(params.id, body.reason, user.userId, ip);
   }
 
   @Post('customers/:id/unblock')
@@ -131,7 +133,8 @@ export class AdminCustomersController {
   unblockCustomer(
     @Param() params: IdParamDto,
     @CurrentUser() user: AuthenticatedUser,
+    @Ip() ip: string,
   ): Promise<AdminCustomerResponseDto> {
-    return this.customers.unblock(params.id, user.userId);
+    return this.customers.unblock(params.id, user.userId, ip);
   }
 }

@@ -263,6 +263,13 @@ describe('Admin customers (e2e)', () => {
     const local = `0${alice.phone.slice(4)}`;
     const page = await list({ q: local });
     expect(page.items.map((item) => item.id)).toEqual([alice.userId]);
+    // The same digits typed on an Arabic keyboard (A-19).
+    const arabic = local.replace(
+      /\d/gu,
+      (digit) => '٠١٢٣٤٥٦٧٨٩'[Number(digit)],
+    );
+    const typed = await list({ q: arabic });
+    expect(typed.items.map((item) => item.id)).toEqual([alice.userId]);
   });
 
   it('leaves staff out of the list and the detail', async () => {
@@ -343,23 +350,30 @@ describe('Admin customers (e2e)', () => {
       orderBy: { createdAt: 'asc' },
     });
     expect(
-      entries.map(({ action, actorId, metadata }) => ({
+      entries.map(({ action, actorId, metadata, before, after }) => ({
         action,
         actorId,
         metadata,
+        before,
+        after,
       })),
     ).toEqual([
       {
         action: 'customers.customer.blocked',
         actorId: admin.userId,
         metadata: { reason: 'إساءة استخدام' },
+        before: { status: 'active', blockedReason: null },
+        after: { status: 'blocked', blockedReason: 'إساءة استخدام' },
       },
       {
         action: 'customers.customer.unblocked',
         actorId: admin.userId,
         metadata: {},
+        before: { status: 'blocked', blockedReason: 'إساءة استخدام' },
+        after: { status: 'active', blockedReason: null },
       },
     ]);
+    expect(entries.every((entry) => entry.entityLabel !== null)).toBe(true);
   });
 
   it('refuses a block without a reason, and an unknown or malformed id', async () => {

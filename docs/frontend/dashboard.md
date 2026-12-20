@@ -70,6 +70,11 @@ Admin only. A customer is an account never granted staff access (vendor, kitchen
 - **Unblock:** `POST /v1/admin/customers/{id}/unblock`. Unblocking an active customer changes nothing.
 - Both answer the customer after the change, and each real change is written to the audit log with the admin and reason.
 
+## Feature flags on admin routes
+
+- **Setup before launch:** the admin setup routes of loyalty, charity and stories (their settings, tiers and the like) work whatever the flag, so the admin can prepare before switching a feature on. Only the customer-facing routes answer `FEATURE_DISABLED` while the flag is off.
+- **`staffRoles` off:** `GET /v1/admin/staff`, deactivating or reactivating someone (`PATCH /v1/admin/staff/{id}` with `isActive`) and the audit log still work, so an owner can always cut someone off and read the trail. Adding staff, changing a role (`roleId`) and the roles routes answer `FEATURE_DISABLED`.
+
 ## Demo data on staging
 
 The development and staging seed adds about 200 demo orders over the last 14 days (10 to 18 a day, mostly delivered, some cancelled, today's still on their way) on the seeded stores and customers, so the home screen has something to show. Each start adds only the days not seeded yet. They are ordinary orders: they appear in the order lists too.
