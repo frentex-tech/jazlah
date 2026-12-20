@@ -25,7 +25,8 @@ for (const [panel, title, items] of [
     const nav = page.getByRole('navigation', { name: 'القائمة الرئيسية' });
     await expect(nav.getByRole('link')).toHaveCount(items);
     await expect(nav.locator('[aria-current=page]')).toHaveCount(1);
-    await expect(page.getByRole('searchbox', { name: 'ابحث برقم الطلب أو العميل' })).toBeVisible();
+    // The kitchen has no orders list for the search to open (QA U-24).
+    await expect(page.getByRole('searchbox', { name: 'ابحث برقم الطلب أو العميل' })).toHaveCount(panel === 'kitchen' ? 0 : 1);
   });
 }
 
