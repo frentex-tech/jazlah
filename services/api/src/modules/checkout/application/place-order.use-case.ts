@@ -86,7 +86,7 @@ import { toOrderLine } from './to-order-line';
  *   otherwise PAYMENT_METHOD_NOT_AVAILABLE (`details.method`). The wallet pays the
  *   whole total (`wallet`, the order confirmed at once) or a part beside another method
  *   (`walletAmountHalalas`, less than the total: VALIDATION_FAILED `lessThanTotal`),
- *   taken in this transaction (`TakeOrderWalletPartUseCase`: WALLET_INSUFFICIENT beyond
+ *   taken in this transaction (FEATURE_DISABLED while the wallet is off; `TakeOrderWalletPartUseCase`: WALLET_INSUFFICIENT beyond
  *   the balance, with balance 0 while the wallet is off); the online payment is the rest.
  * - **The coupon** (CRT-API-3), checked when the cart was priced under its lock: one
  *   that stopped applying is its refusal (COUPON_*), after the minimum order. Its
@@ -214,6 +214,15 @@ export class PlaceOrderUseCase {
     const { paymentMethod } = request;
     const provider = this.providers.activeProvider;
     const walletPart = Money.of(request.walletAmountHalalas ?? 0);
+    // A wallet part while the wallet is off is the feature being off, not a balance of 0 (QA-8).
+    if (
+      walletPart.halalas > 0 &&
+      (await this.wallet.balanceOf(userId)) === null
+    ) {
+      throw new AppError(ErrorCode.FEATURE_DISABLED, {
+        details: { feature: 'wallet' },
+      });
+    }
     if (paymentMethod === 'wallet') {
       if ((await this.wallet.balanceOf(userId)) === null) {
         throw new AppError(ErrorCode.PAYMENT_METHOD_NOT_AVAILABLE, {

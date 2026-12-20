@@ -179,6 +179,25 @@ describe('Wallet (e2e)', () => {
     });
   });
 
+  it('refuses the same Idempotency-Key with another body (IDEMPOTENCY_KEY_REUSED, 422), moving nothing', async () => {
+    const key = randomUUID();
+    const before = (await balanceOf()).balanceHalalas;
+    await adjust(
+      { type: 'credit', amountHalalas: 111, reason: 'تجربة' },
+      key,
+    ).expect(201);
+
+    const reused = await adjust(
+      { type: 'credit', amountHalalas: 999, reason: 'تجربة' },
+      key,
+    ).expect(422);
+
+    expect((reused.body as { code: string }).code).toBe(
+      'IDEMPOTENCY_KEY_REUSED',
+    );
+    expect(await balanceOf()).toEqual({ balanceHalalas: before + 111 });
+  });
+
   it('refuses an adjustment without a reason or Idempotency-Key with VALIDATION_FAILED', async () => {
     const noReason = await adjust({
       type: 'credit',
@@ -253,6 +272,19 @@ describe('Wallet (e2e)', () => {
 
     expect(codeOf(wallet.body)).toBe('NOT_FOUND');
     expect(codeOf(adjusted.body)).toBe('NOT_FOUND');
+  });
+
+  it('refuses an adjustment for someone who is not a customer, an admin themselves included', async () => {
+    const adjusted = await adjust(
+      { type: 'credit', amountHalalas: 100_000, reason: 'تجربة' },
+      randomUUID(),
+      admin.principal.userId,
+    ).expect(404);
+
+    expect(codeOf(adjusted.body)).toBe('NOT_FOUND');
+    expect(
+      await prisma.wallet.count({ where: { userId: admin.principal.userId } }),
+    ).toBe(0);
   });
 
   it('keeps each side to its own audience', async () => {

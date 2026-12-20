@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
@@ -9,6 +8,7 @@ import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jazlah/features/stories/domain/story.dart';
 import 'package:jazlah/features/stories/presentation/stories_providers.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
+import 'package:video_player/video_player.dart';
 
 /// «قبل ساعتين»: how long ago a story was shared.
 String storyAgo(AppLocalizations l10n, DateTime at, {DateTime? now}) {
@@ -18,17 +18,25 @@ String storyAgo(AppLocalizations l10n, DateTime at, {DateTime? now}) {
   return l10n.storyAgoDays(d.inDays);
 }
 
-/// The story's photo; a video shows a play mark on the brand ground until the app plays MP4.
+/// The story's photo, or its [video] once it can play; otherwise a video shows a play mark on the brand ground.
 class StoryMedia extends StatelessWidget {
-  const StoryMedia(this.story, {super.key, this.fit = BoxFit.cover});
+  const StoryMedia(this.story, {super.key, this.fit = BoxFit.cover, this.video});
 
   final Story story;
   final BoxFit fit;
+  final VideoPlayerController? video;
 
   @override
   Widget build(BuildContext context) {
     if (story.isVideo) {
-      // shortcut: no video player in the app yet, so a video story shows its mark only; add one (#374).
+      final v = video;
+      if (v != null && v.value.isInitialized) {
+        return FittedBox(
+          fit: fit,
+          clipBehavior: Clip.hardEdge,
+          child: SizedBox(width: v.value.size.width, height: v.value.size.height, child: VideoPlayer(v)),
+        );
+      }
       return const ColoredBox(
         color: JColors.brandDeep,
         child: Center(child: Icon(Icons.play_circle_outline, size: 56, color: JColors.goldLight)),
@@ -50,6 +58,19 @@ class StoryRow extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final stories = ref.watch(storiesProvider).value ?? const <Story>[];
     if (stories.isEmpty) return const SizedBox.shrink();
+    // One circle per author (`vendorStories`), showing its newest story and opening its first; build 4: one per story.
+    final starts = [
+      for (var i = 0; i < stories.length; i++)
+        if (stories[i].group == null || i == 0 || stories[i - 1].group != stories[i].group) i,
+    ];
+    int newest(int start) {
+      var i = start;
+      while (stories[i].group != null && i + 1 < stories.length && stories[i + 1].group == stories[i].group) {
+        i++;
+      }
+      return i;
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -66,11 +87,11 @@ class StoryRow extends ConsumerWidget {
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: JSpace.s16),
-              itemCount: stories.length,
+              itemCount: starts.length,
               separatorBuilder: (_, _) => const SizedBox(width: JSpace.s12),
               itemBuilder: (_, i) => _StoryBubble(
-                story: stories[i],
-                onTap: () => context.push(Routes.storyViewer(i)),
+                story: stories[newest(starts[i])],
+                onTap: () => context.push(Routes.storyViewer(starts[i])),
               ),
             ),
           ),

@@ -136,6 +136,7 @@ describe('API documentation (e2e)', () => {
         'CampaignStatsResponseDto',
         'CancelOrderDto',
         'CancellationQuoteResponseDto',
+        'CardRefundToWalletResponseDto',
         'CartCouponResponseDto',
         'CartFulfilmentResponseDto',
         'CartIssueResponseDto',

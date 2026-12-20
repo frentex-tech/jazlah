@@ -1,4 +1,6 @@
 import { Injectable } from '@nestjs/common';
+import { AppError } from '@common/errors/app-error';
+import { ErrorCode } from '@common/errors/error-code.enum';
 import { DbContext } from './db-context';
 import type { Prisma } from './generated/prisma/client';
 import { IdempotencyOutsideTransactionError } from './idempotency-outside-transaction.error';
@@ -18,7 +20,9 @@ import { transactionScopeStorage } from './transaction-scope.storage';
  * - **First run:** claims `(operation, key)` in `idempotency_keys`, runs `work`, stores
  *   its result, and returns it. All of it commits with the transaction.
  * - **Repeat** (the key is committed): `work` is not called; the stored result is
- *   returned, as JSON gives it back (store ids and plain values).
+ *   returned, as JSON gives it back (store ids and plain values). With a `fingerprint`
+ *   (`hashRequestBody` of the request), a repeat whose fingerprint differs is
+ *   IDEMPOTENCY_KEY_REUSED: the same key sent with another request.
  * - **Concurrent run** with the same key: its claim waits on the unique index until the
  *   first transaction ends; if that one committed, it returns the stored result without
  *   running `work`; if it rolled back, it claims the key and runs `work` itself.
@@ -38,6 +42,7 @@ export class IdempotencyRunner {
     operation: string,
     key: string,
     work: () => Promise<T>,
+    fingerprint?: string,
   ): Promise<T> {
     const scope = transactionScopeStorage.getStore();
     if (scope?.state !== 'open') {
@@ -59,6 +64,14 @@ export class IdempotencyRunner {
       if (outcome === null || outcome === undefined) {
         throw new MissingOutcomeError(operation);
       }
+      // A key stored without one (before fingerprints) answers as it always did.
+      if (
+        fingerprint !== undefined &&
+        outcome.fingerprint !== undefined &&
+        outcome.fingerprint !== fingerprint
+      ) {
+        throw new AppError(ErrorCode.IDEMPOTENCY_KEY_REUSED);
+      }
       return outcome.value as T;
     }
 
@@ -72,7 +85,10 @@ export class IdempotencyRunner {
       }
       throw error;
     }
-    const stored: Prisma.InputJsonObject = { value: result };
+    const stored: Prisma.InputJsonObject =
+      fingerprint === undefined
+        ? { value: result }
+        : { value: result, fingerprint };
     await this.db.client.idempotencyKey.update({
       where,
       data: { outcome: stored },

@@ -25,18 +25,27 @@ import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import { OrderResponseDto } from '@modules/orders';
 import { RequireFeature } from '@modules/settings';
 import { CancelOrderUseCase } from '../../application/cancel-order.use-case';
+import { SendCardRefundToWalletUseCase } from '../../application/send-card-refund-to-wallet.use-case';
 import { AdminCancelOrderDto } from '../dto/admin-cancel-order.dto';
+import { CardRefundToWalletResponseDto } from '../dto/card-refund-to-wallet-response.dto';
 import { toCancelledOrderResponse } from '../to-cancelled-order-response';
 
-/** An admin cancelling an order with a full or partial refund (CAN-API-1), behind the `cancellation` flag. */
+/**
+ * An admin cancelling an order with a full or partial refund (CAN-API-1), behind the
+ * `cancellation` flag; and sending a card refund the provider will not make to the wallet
+ * instead, whatever the flag (card refunds also come from complaints).
+ */
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
-@RequireFeature('cancellation')
 @Controller('admin')
 @RequirePermission('orders')
 export class AdminRefundsController {
-  constructor(private readonly cancel: CancelOrderUseCase) {}
+  constructor(
+    private readonly cancel: CancelOrderUseCase,
+    private readonly toWallet: SendCardRefundToWalletUseCase,
+  ) {}
 
   @Post('orders/:id/cancel')
+  @RequireFeature('cancellation')
   @HttpCode(HttpStatus.OK)
   @ApiTags(API_TAGS.adminOrders.name)
   @ApiOperation({
@@ -71,5 +80,34 @@ export class AdminRefundsController {
       idempotencyKey: null,
     });
     return toCancelledOrderResponse(order, refunds, 'admin');
+  }
+
+  @Post('refunds/:id/to-wallet')
+  @HttpCode(HttpStatus.OK)
+  @ApiTags(API_TAGS.adminOrders.name)
+  @ApiOperation({
+    operationId: 'adminSendCardRefundToWallet',
+    summary: 'Send a stuck card refund to the wallet instead',
+    description:
+      'Admin dashboard, order refunds «حوّل للمحفظة»: for a card refund that `failed`, or is still pending and `overdue` (a day after it was made). The card refund becomes `failed` and the same amount is credited to the customer’s wallet as a new refund. Once per card refund: a repeat answers the first result. NOT_FOUND for an unknown refund; REFUND_NOT_REDIRECTABLE for any other refund (`details.status`). Audited.',
+  })
+  @ApiOkResponse({
+    type: CardRefundToWalletResponseDto,
+    description: 'The refund to the wallet.',
+  })
+  @ApiErrorResponses(
+    ErrorCode.VALIDATION_FAILED,
+    ErrorCode.NOT_FOUND,
+    ErrorCode.REFUND_NOT_REDIRECTABLE,
+    ErrorCode.TRANSACTION_CONFLICT,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...ADMIN_AUTH_ERRORS,
+  )
+  async sendCardRefundToWallet(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param() params: IdParamDto,
+  ): Promise<CardRefundToWalletResponseDto> {
+    const result = await this.toWallet.execute(params.id, user.userId);
+    return { refundId: result.refundId, amountHalalas: result.amountHalalas };
   }
 }

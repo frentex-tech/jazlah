@@ -20,6 +20,7 @@ import { QuoteOrderCancellationUseCase } from './application/quote-order-cancell
 import { ReadRefundableUseCase } from './application/read-refundable.use-case';
 import { RefundOrderByChoiceUseCase } from './application/refund-order-by-choice.use-case';
 import { RefundOrderUseCase } from './application/refund-order.use-case';
+import { SendCardRefundToWalletUseCase } from './application/send-card-refund-to-wallet.use-case';
 import { SendCardRefundsUseCase } from './application/send-card-refunds.use-case';
 import { SumRefundsForOrdersUseCase } from './application/sum-refunds-for-orders.use-case';
 import { SumRefundsUseCase } from './application/sum-refunds.use-case';
@@ -55,6 +56,7 @@ import { RefundsOrderRefundTotals } from './infrastructure/refunds-order-refund-
     ListOrderRefundsUseCase,
     CancelOrderUseCase,
     QuoteOrderCancellationUseCase,
+    SendCardRefundToWalletUseCase,
     SendCardRefundsUseCase,
     SumRefundsUseCase,
     SumRefundsForOrdersUseCase,

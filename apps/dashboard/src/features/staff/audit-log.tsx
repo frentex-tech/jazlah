@@ -12,8 +12,9 @@ import { DatePicker } from '@/components/ui/date-picker';
 import { FiltersBar } from '@/components/ui/filters-bar';
 import { Select } from '@/components/ui/select';
 import { StateCard } from '@/components/ui/state-card';
+import { RowLink } from '@/components/ui/row-link';
 import { dateOf } from '@/features/orders/format';
-import { Link, useRouter } from '@/i18n/navigation';
+import { useRouter } from '@/i18n/navigation';
 import { dayOf, timeOf } from '@/lib/date';
 import { failedState, panelFetch } from '@/lib/panel-fetch';
 import type { AuditEntry, AuditPage, StaffPage } from './types';
@@ -74,7 +75,7 @@ export function AuditLog() {
         id: 'action',
         header: t('cols.action'),
         meta: { width: 220, skeleton: 110 },
-        cell: ({ row: { original: e } }) => <Link href={`/admin/audit-log/${e.id}`} className="text-body-m text-ember">{actionLabel(t, e.action)}</Link>,
+        cell: ({ row: { original: e } }) => <RowLink href={`/admin/audit-log/${e.id}`} className="text-body-m text-ember">{actionLabel(t, e.action)}</RowLink>,
       },
       { id: 'entity', header: t('cols.entity'), meta: { width: 240, skeleton: 110 }, cell: ({ row }) => row.original.entity.label ?? row.original.entity.type },
       { id: 'ip', header: t('cols.ip'), meta: { width: 240, skeleton: 90 }, cell: ({ row }) => <bdi dir="ltr">{row.original.ip ?? '—'}</bdi> },

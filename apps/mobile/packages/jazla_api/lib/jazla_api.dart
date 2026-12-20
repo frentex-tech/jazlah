@@ -110,6 +110,7 @@ export 'package:jazla_api/src/model/campaign_segment_response_dto.dart';
 export 'package:jazla_api/src/model/campaign_stats_response_dto.dart';
 export 'package:jazla_api/src/model/cancel_order_dto.dart';
 export 'package:jazla_api/src/model/cancellation_quote_response_dto.dart';
+export 'package:jazla_api/src/model/card_refund_to_wallet_response_dto.dart';
 export 'package:jazla_api/src/model/cart_coupon_response_dto.dart';
 export 'package:jazla_api/src/model/cart_fulfilment_response_dto.dart';
 export 'package:jazla_api/src/model/cart_issue_response_dto.dart';

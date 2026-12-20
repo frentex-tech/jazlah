@@ -48,7 +48,7 @@ export class AdminWalletController {
     operationId: 'adminGetCustomerWallet',
     summary: 'A customer’s wallet balance',
     description:
-      'Admin dashboard, customer screen. NOT_FOUND for an unknown customer. FEATURE_DISABLED while the wallet is switched off.',
+      'Admin dashboard, customer screen. NOT_FOUND for an unknown customer, or an account with staff, vendor or kitchen access (an admin’s own included). FEATURE_DISABLED while the wallet is switched off.',
   })
   @ApiOkResponse({
     type: WalletResponseDto,
@@ -74,13 +74,13 @@ export class AdminWalletController {
     operationId: 'adminAdjustCustomerWallet',
     summary: 'Credit or debit a customer’s wallet',
     description:
-      'Admin dashboard, customer screen (and staging demos). A retry with the same `Idempotency-Key` answers the first result and moves nothing. Recorded in the wallet ledger and the audit log with the reason. WALLET_INSUFFICIENT (`details.balanceHalalas`) for a debit beyond the balance; NOT_FOUND for an unknown customer. FEATURE_DISABLED while the wallet is switched off.',
+      'Admin dashboard, customer screen (and staging demos). A retry with the same `Idempotency-Key` answers the first result and moves nothing. Recorded in the wallet ledger and the audit log with the reason. WALLET_INSUFFICIENT (`details.balanceHalalas`) for a debit beyond the balance; NOT_FOUND for an unknown customer, or an account with staff, vendor or kitchen access (an admin’s own included). FEATURE_DISABLED while the wallet is switched off.',
   })
   @ApiHeader({
     name: 'Idempotency-Key',
     required: true,
     description:
-      'A UUID the app makes once per attempt and sends again on a retry of the same attempt: the same key answers the first success again (the body is not compared); a refusal is not kept, so the same key may be sent again after fixing it. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.',
+      'A UUID the app makes once per attempt and sends again on a retry of the same attempt: the same key and body answer the first success again, the same key with another body is IDEMPOTENCY_KEY_REUSED; a refusal is not kept, so the same key may be sent again after fixing it. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.',
     schema: {
       type: 'string',
       format: 'uuid',
@@ -95,6 +95,7 @@ export class AdminWalletController {
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.WALLET_INSUFFICIENT,
+    ErrorCode.IDEMPOTENCY_KEY_REUSED,
     ErrorCode.TRANSACTION_CONFLICT,
     ErrorCode.FEATURE_DISABLED,
     ErrorCode.SERVICE_UNAVAILABLE,
@@ -125,7 +126,7 @@ export class AdminWalletController {
     operationId: 'adminListCustomerWalletTransactions',
     summary: 'A customer’s wallet history',
     description:
-      'Admin dashboard, customer screen: newest first. NOT_FOUND for an unknown customer. FEATURE_DISABLED while the wallet is switched off.',
+      'Admin dashboard, customer screen: newest first. NOT_FOUND for an unknown customer, or an account with staff, vendor or kitchen access (an admin’s own included). FEATURE_DISABLED while the wallet is switched off.',
   })
   @ApiOkResponse({
     type: WalletTransactionPageResponseDto,
