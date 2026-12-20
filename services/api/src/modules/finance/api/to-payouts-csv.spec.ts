@@ -1,0 +1,49 @@
+import type { PayoutResponseDto } from './dto/payout-response.dto';
+import { toPayoutsCsv } from './to-payouts-csv';
+
+const PAYOUT: PayoutResponseDto = {
+  id: '9a8b7c6d-0000-4000-8000-000000000004',
+  number: 'P-0318',
+  vendorId: '6b7c8d9e-0000-4000-8000-00000000000a',
+  vendorName: { ar: 'ملحمة الريان', en: 'Al Rayan' },
+  ibanLast4: '7519',
+  amountHalalas: 486000,
+  status: 'paid',
+  periodStart: '2026-12-06',
+  periodEnd: '2026-12-12',
+  scheduledFor: '2026-12-13',
+  transferRef: 'TRX-1',
+  // 00:30 on 2026-12-14 in Riyadh, still the 13th in UTC.
+  paidAt: new Date('2026-12-13T21:30:00.000Z'),
+  paidBy: { id: '0b5c7d2e-0000-4000-8000-000000000003', name: 'سارة' },
+  createdAt: new Date('2026-12-13T00:05:00.000Z'),
+};
+
+describe('toPayoutsCsv', () => {
+  it('writes a row per payout, the Arabic store name and a Riyadh paid time', () => {
+    const [header, row, end] = toPayoutsCsv([PAYOUT]).split('\r\n');
+
+    expect(header).toBe(
+      '\uFEFFnumber,vendor,vendorId,periodStart,periodEnd,scheduledFor,amountHalalas,status,ibanLast4,transferRef,paidAt,paidBy',
+    );
+    expect(row).toBe(
+      'P-0318,ملحمة الريان,6b7c8d9e-0000-4000-8000-00000000000a,2026-12-06,2026-12-12,2026-12-13,486000,paid,7519,TRX-1,2026-12-14 00:30,سارة',
+    );
+    expect(end).toBe('');
+  });
+
+  it('leaves the cells of a payout not paid yet empty', () => {
+    const row = toPayoutsCsv([
+      {
+        ...PAYOUT,
+        status: 'scheduled',
+        ibanLast4: null,
+        transferRef: null,
+        paidAt: null,
+        paidBy: null,
+      },
+    ]).split('\r\n')[1];
+
+    expect(row?.endsWith(',486000,scheduled,,,,')).toBe(true);
+  });
+});

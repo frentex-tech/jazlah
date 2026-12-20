@@ -28,6 +28,8 @@ export const CACHED_PRODUCT_CARD_PAGE = z.object({
       minPriceHalalas: z.number().nullable(),
       coverUrl: z.string().nullable(),
       createdAt: z.coerce.date(),
+      ratingAvg: z.number().nullable().optional(),
+      ratingCount: z.number().nullable().optional(),
     }),
   ),
   nextCursor: z.string().nullable(),

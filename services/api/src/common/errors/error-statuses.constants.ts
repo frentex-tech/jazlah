@@ -91,6 +91,8 @@ export const ERROR_STATUSES: Readonly<Record<ErrorCode, number>> = {
   [ErrorCode.COMPLAINT_WINDOW_CLOSED]: 409,
   [ErrorCode.COMPLAINT_NOT_OPEN]: 409,
   [ErrorCode.REFUND_EXCEEDS_PAID]: 422,
+  [ErrorCode.PAYMENT_NOT_REFUNDABLE]: 422,
+  [ErrorCode.REFUND_NOT_REDIRECTABLE]: 409,
   [ErrorCode.STAFF_ALREADY_EXISTS]: 409,
   [ErrorCode.STAFF_SELF_CHANGE]: 409,
   [ErrorCode.STAFF_PHONE_IS_CUSTOMER]: 409,
@@ -100,5 +102,7 @@ export const ERROR_STATUSES: Readonly<Record<ErrorCode, number>> = {
   [ErrorCode.CAMPAIGN_NOT_CANCELLABLE]: 409,
   [ErrorCode.CAMPAIGN_NOT_EDITABLE]: 409,
   [ErrorCode.POINTS_REDEMPTION_OUT_OF_RANGE]: 422,
+  [ErrorCode.RATING_ORDER_NOT_RECEIVED]: 409,
+  [ErrorCode.RATING_ALREADY_EXISTS]: 409,
   [ErrorCode.PAYOUT_NOT_PAYABLE]: 409,
 };

@@ -210,6 +210,10 @@ export enum ErrorCode {
   COMPLAINT_NOT_OPEN = 'COMPLAINT_NOT_OPEN',
   /** The refund is more than what can still be refunded for the order. Details: `{ refundableHalalas }`. */
   REFUND_EXCEEDS_PAID = 'REFUND_EXCEEDS_PAID',
+  /** The payment provider will never refund this payment: it does not know it, or it was not captured, or the amount is above what is left. Not retryable. */
+  PAYMENT_NOT_REFUNDABLE = 'PAYMENT_NOT_REFUNDABLE',
+  /** Only a card refund that failed, or still waits a day after it was made, can go to the wallet instead. Details: `{ status }`. */
+  REFUND_NOT_REDIRECTABLE = 'REFUND_NOT_REDIRECTABLE',
   /** This mobile number already belongs to a staff member. */
   STAFF_ALREADY_EXISTS = 'STAFF_ALREADY_EXISTS',
   /** This mobile number belongs to a customer; a customer is never made staff. Use another number. */
@@ -228,6 +232,10 @@ export enum ErrorCode {
   CAMPAIGN_NOT_EDITABLE = 'CAMPAIGN_NOT_EDITABLE',
   /** The points asked are below the minimum or worth more than the cap allows on this order. Details: `{ minimumPoints, maximumPoints }`. */
   POINTS_REDEMPTION_OUT_OF_RANGE = 'POINTS_REDEMPTION_OUT_OF_RANGE',
+  /** An order can be rated only once the customer has received it (delivered or collected). Details: `{ status }`, the order's status now. */
+  RATING_ORDER_NOT_RECEIVED = 'RATING_ORDER_NOT_RECEIVED',
+  /** This order is already rated: one rating per order. */
+  RATING_ALREADY_EXISTS = 'RATING_ALREADY_EXISTS',
   /** The payout is already paid, or on hold while its store is suspended: it cannot be marked paid. Details: `{ status }`. */
   PAYOUT_NOT_PAYABLE = 'PAYOUT_NOT_PAYABLE',
 }

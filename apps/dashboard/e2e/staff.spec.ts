@@ -3,11 +3,11 @@ import { signInAs } from './helpers';
 import { pick } from './pickers';
 
 // Mock (src/features/staff/backend.mock.ts): «mock-at-admin» is the owner, «…-finance» a finance-only admin. One mock
-// store for the run: the flag is turned on here and off again after each test.
+// store for the run: the flags (staff and finance) are turned on here and off again after each test.
 
 async function flag(page: Page, on: boolean) {
   if (!page.url().includes('/admin')) await page.goto('/admin');
-  await page.evaluate(async (v) => fetch('/api/admin/settings/features', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ staffRoles: v }) }), on);
+  await page.evaluate(async (v) => fetch('/api/admin/settings/features', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ staffRoles: v, finance: v }) }), on);
   await page.reload(); // the layout reads the flags
 }
 const nav = (page: Page) => page.getByRole('navigation', { name: 'القائمة الرئيسية' }).first();
@@ -21,6 +21,7 @@ test.afterEach(async ({ page }) => {
 
 test('a finance-only admin sees only finance, and every other page is denied', async ({ page, context }) => {
   await signInAs(context, ['admin']);
+  await flag(page, true); // as the owner: the finance pages are behind their flag
   await asFinance(context);
   await page.goto('/admin/finance');
   await expect(nav(page).getByRole('link')).toHaveText(['المالية']);
@@ -29,6 +30,7 @@ test('a finance-only admin sees only finance, and every other page is denied', a
   await expect(page.getByRole('table')).toHaveCount(0);
   await page.goto('/admin');
   await expect(page.getByText('ليست لديك صلاحية')).toBeVisible();
+  await signInAs(context, ['admin']); // back to the owner, who turns the flags off
 });
 
 test('staff: invite, change role and deactivate', async ({ page, context }) => {
@@ -80,13 +82,13 @@ test('roles: the matrix saves a changed role and the audit log shows the diff', 
 
   await nav(page).getByRole('link', { name: 'سجل التدقيق' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'سجل التدقيق' })).toBeVisible();
-  await page.getByRole('row').filter({ hasText: 'مشرف توصيل' }).getByRole('link', { name: 'تعديل صلاحيات' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: /^تعديل صلاحيات #A-/ })).toBeVisible();
+  await page.getByRole('row').filter({ hasText: 'مشرف توصيل' }).getByRole('link', { name: 'تعديل صلاحيات دور' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: /^تعديل صلاحيات دور #A-/ })).toBeVisible();
   await expect(page.getByRole('region').or(page.locator('section')).filter({ hasText: 'قبل التعديل' })).toContainText('غير مسموح');
   await expect(page.locator('section').filter({ hasText: 'بعد التعديل' }).locator('div').filter({ hasText: 'الشكاوى' }).last()).toContainText('مسموح');
 
   // An entry with no snapshot.
   await page.goto('/admin/audit-log');
-  await page.getByRole('link', { name: 'اعتماد دفعة' }).click();
+  await page.getByRole('link', { name: 'تحويل مستحقات تاجر' }).click();
   await expect(page.getByText('لا توجد تفاصيل')).toBeVisible();
 });

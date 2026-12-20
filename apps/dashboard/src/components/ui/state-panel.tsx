@@ -1,4 +1,4 @@
-import { Hourglass, LockSimple, MagnifyingGlass, Receipt, ShoppingBag, WarningCircle, WifiSlash } from '@phosphor-icons/react/dist/ssr';
+import { Bank, Hourglass, LockSimple, MagnifyingGlass, Receipt, ShoppingBag, WarningCircle, WifiSlash } from '@phosphor-icons/react/dist/ssr';
 import type { Icon } from '@phosphor-icons/react';
 import { cn } from '@/lib/utils';
 
@@ -11,6 +11,8 @@ const kinds = {
   error: { icon: WarningCircle, circle: 'bg-danger-bg', color: 'text-danger' },
   offline: { icon: WifiSlash, circle: 'bg-warning-bg', color: 'text-warning' },
   denied: { icon: LockSimple, circle: 'bg-sand', color: 'text-ink-2' },
+  /** The payouts' empty state (73 «لا توجد دفعات بعد»). */
+  payouts: { icon: Bank, circle: 'bg-sand', color: 'text-ink-2' },
   soon: { icon: Hourglass, circle: 'bg-info-bg', color: 'text-info' },
 } satisfies Record<string, { icon: Icon; circle: string; color: string }>;
 

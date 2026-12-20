@@ -27,7 +27,7 @@ test('the list reads the ratings and filters with the contract query', async ({ 
   await pick(page.getByRole('combobox', { name: 'المتجر', exact: true }), VENDOR_ID);
   await pick(page.getByRole('combobox', { name: 'تقييم المتجر', exact: true }), '2');
   await pick(page.getByRole('combobox', { name: 'الظهور', exact: true }), 'false');
-  await expect.poll(() => api.callsTo('get', '/v1/admin/ratings').at(-1)?.query.toString()).toBe(`vendorId=${VENDOR_ID}&maxStars=2&hidden=false`);
+  await expect.poll(() => Object.fromEntries(api.callsTo('get', '/v1/admin/ratings').at(-1)?.query ?? [])).toEqual({ vendorId: VENDOR_ID, maxStars: '2', hidden: 'false' });
 });
 
 test('hide sends HideRatingDto (trimmed), unhide sends no body', async ({ page, api }) => {

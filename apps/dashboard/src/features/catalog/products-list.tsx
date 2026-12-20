@@ -16,6 +16,7 @@ import { StateCard } from '@/components/ui/state-card';
 import { StatePanel } from '@/components/ui/state-panel';
 import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
+import { RowLink } from '@/components/ui/row-link';
 import { Link, useRouter } from '@/i18n/navigation';
 import { sar } from '@/lib/money';
 import { PERMISSION_DENIED, ApiError, panelFetch } from '@/lib/panel-fetch';
@@ -124,7 +125,7 @@ export function ProductsList() {
           );
           // JAZLA's own products open in the form; other vendors' are reviewed (CAT-DSH-2).
           return ownProduct(p) ? (
-            <Link href={`/admin/catalog/products/${p.id}`} className="flex min-w-0 items-center gap-s12 text-label-m text-ink">{inner}</Link>
+            <RowLink href={`/admin/catalog/products/${p.id}`} className="flex min-w-0 items-center gap-s12 text-label-m text-ink">{inner}</RowLink>
           ) : (
             <span className="flex min-w-0 items-center gap-s12 text-label-m text-ink">{inner}</span>
           );
@@ -239,9 +240,9 @@ export function ProductsList() {
           onRowClick={(p) => router.push(`/admin/catalog/products/${p.id}`)}
           rowActions={(p) =>
             ownProduct(p) ? (
-              <Link href={`/admin/catalog/products/${p.id}`} aria-label={t('open', { name: nameOf(p.name) })} className="-m-s8 flex size-10 shrink-0 items-center justify-center rounded-sm text-ink-2">
+              <RowLink href={`/admin/catalog/products/${p.id}`} aria-label={t('open', { name: nameOf(p.name) })} className="-m-s8 flex size-10 shrink-0 items-center justify-center rounded-sm text-ink-2">
                 <DotsThree size={22} aria-hidden />
-              </Link>
+              </RowLink>
             ) : null
           }
         />

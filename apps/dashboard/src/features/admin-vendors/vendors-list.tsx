@@ -12,6 +12,7 @@ import { FiltersBar } from '@/components/ui/filters-bar';
 import { Select } from '@/components/ui/select';
 import { StateCard } from '@/components/ui/state-card';
 import { Tabs } from '@/components/ui/tabs';
+import { RowLink } from '@/components/ui/row-link';
 import { Link, useRouter } from '@/i18n/navigation';
 import { dayOf } from '@/lib/date';
 import { PERMISSION_DENIED, ApiError, panelFetch } from '@/lib/panel-fetch';
@@ -86,7 +87,7 @@ export function VendorsList() {
         header: t('cols.store'),
         meta: { width: 300, skeleton: 70 },
         cell: ({ row: { original: r } }) => (
-          <Link href={`/admin/vendors/${r.id}`} className="flex items-center gap-s12 text-label-m text-ink">
+          <RowLink href={`/admin/vendors/${r.id}`} className="flex items-center gap-s12 text-label-m text-ink">
             {r.logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element -- the API's public CDN URL, shown as is
               <img src={r.logoUrl} alt="" className="size-11 rounded-pill object-cover" />
@@ -94,7 +95,7 @@ export function VendorsList() {
               <span aria-hidden className="flex size-11 items-center justify-center rounded-pill bg-brand text-[20px] text-gold-light">{monogram(r.name)}</span>
             )}
             {r.name}
-          </Link>
+          </RowLink>
         ),
       },
       { id: 'city', header: t('cols.city'), meta: { width: 130, skeleton: 70 }, cell: ({ row }) => (row.original.city ? cityName(row.original.city, locale) : t('unknown')) },
@@ -202,9 +203,9 @@ export function VendorsList() {
                 onNext={() => data !== 'loading' && data.next && setCursors([...cursors, data.next])}
                 onRowClick={(r) => router.push(`/admin/vendors/${r.id}`)}
                 rowActions={(r) => (
-                  <Link href={`/admin/vendors/${r.id}`} aria-label={t('open', { name: r.name })} className="-m-s8 flex size-10 shrink-0 items-center justify-center rounded-sm text-ink-2">
+                  <RowLink href={`/admin/vendors/${r.id}`} aria-label={t('open', { name: r.name })} className="-m-s8 flex size-10 shrink-0 items-center justify-center rounded-sm text-ink-2">
                     <DotsThree size={22} aria-hidden />
-                  </Link>
+                  </RowLink>
                 )}
               />
             )}

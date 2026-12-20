@@ -12,15 +12,14 @@ import { DatePicker } from '@/components/ui/date-picker';
 import { FiltersBar } from '@/components/ui/filters-bar';
 import { Select } from '@/components/ui/select';
 import { StateCard } from '@/components/ui/state-card';
+import { RowLink } from '@/components/ui/row-link';
 import { dateOf } from '@/features/orders/format';
-import { Link, useRouter } from '@/i18n/navigation';
+import { useRouter } from '@/i18n/navigation';
 import { dayOf, timeOf } from '@/lib/date';
 import { failedState, panelFetch } from '@/lib/panel-fetch';
+import { AUDIT_ACTIONS, actionLabel, entityLabel } from './audit-labels';
 import type { AuditEntry, AuditPage, StaffPage } from './types';
 
-/** The actions the filter offers (the API keeps any action name; unknown ones show as received). */
-export const ACTIONS = ['refund', 'role_permissions', 'payout_approved', 'settings_updated', 'staff_invited', 'staff_role', 'wallet_adjusted', 'complaint_resolved'] as const;
-export const actionLabel = (t: { has: (k: string) => boolean; (k: string): string }, action: string) => (t.has(`actions.${action}`) ? t(`actions.${action}`) : action);
 
 /**
  * ADM-DSH-1: «سجل التدقيق» (135:61502 and its states 135:61660 loading, 135:61822 empty, 135:62029 error, 135:62196 not
@@ -74,9 +73,9 @@ export function AuditLog() {
         id: 'action',
         header: t('cols.action'),
         meta: { width: 220, skeleton: 110 },
-        cell: ({ row: { original: e } }) => <Link href={`/admin/audit-log/${e.id}`} className="text-body-m text-ember">{actionLabel(t, e.action)}</Link>,
+        cell: ({ row: { original: e } }) => <RowLink href={`/admin/audit-log/${e.id}`} className="text-body-m text-ember">{actionLabel(t, e.action)}</RowLink>,
       },
-      { id: 'entity', header: t('cols.entity'), meta: { width: 240, skeleton: 110 }, cell: ({ row }) => row.original.entity.label ?? row.original.entity.type },
+      { id: 'entity', header: t('cols.entity'), meta: { width: 240, skeleton: 110 }, cell: ({ row }) => row.original.entity.label ?? entityLabel(t, row.original.entity.type) },
       { id: 'ip', header: t('cols.ip'), meta: { width: 240, skeleton: 90 }, cell: ({ row }) => <bdi dir="ltr">{row.original.ip ?? '—'}</bdi> },
     ],
     [t, locale],
@@ -119,8 +118,8 @@ export function AuditLog() {
             </Select>
             <Select aria-label={t('action')} value={action} onChange={(e) => setAction(e.target.value)} className="flex-1">
               <option value="">{t('action')}</option>
-              {ACTIONS.map((a) => (
-                <option key={a} value={a}>{t(`actions.${a}`)}</option>
+              {AUDIT_ACTIONS.map((a) => (
+                <option key={a} value={a}>{actionLabel(t, a)}</option>
               ))}
             </Select>
             <DatePicker aria-label={t('from')} placeholder={t('from')} value={from} onChange={setFrom} className="shrink-0" />

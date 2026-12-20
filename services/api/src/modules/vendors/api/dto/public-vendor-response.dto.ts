@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { LocalizedTextResponseDto } from '@common/dto/localized-text-response.dto';
 import { OptionalLocalizedTextResponseDto } from '@common/dto/optional-localized-text-response.dto';
 
@@ -53,4 +53,22 @@ export class PublicVendorResponseDto {
     example: 'الرياض',
   })
   city!: string | null;
+
+  @ApiPropertyOptional({
+    type: Number,
+    nullable: true,
+    example: 4.6,
+    description:
+      'The store’s average store stars, one decimal (RAT-API-1), for the store header and cards; null before the first rating and while `features.ratings` is off. Public store routes only.',
+  })
+  ratingAvg?: number | null;
+
+  @ApiPropertyOptional({
+    type: 'integer',
+    nullable: true,
+    example: 38,
+    description:
+      'How many ratings `ratingAvg` averages; null while `features.ratings` is off (hide the stars). Public store routes only.',
+  })
+  ratingCount?: number | null;
 }

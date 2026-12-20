@@ -1,3 +1,4 @@
 "NSLocationWhenInUseUsageDescription" = "نستخدم موقعك لتحديد عنوان التوصيل والتأكد أنه داخل منطقة الخدمة.";
-"NSCameraUsageDescription" = "نستخدم الكاميرا لتصوير المشكلة في طلبك عند تقديم شكوى.";
-"NSPhotoLibraryUsageDescription" = "لاختيار صور توضح المشكلة في طلبك عند تقديم شكوى.";
+"NSCameraUsageDescription" = "نستخدم الكاميرا لتصوير المشكلة في طلبك عند تقديم شكوى، أو لتصوير طلبك ومشاركته كقصة.";
+"NSPhotoLibraryUsageDescription" = "لاختيار صور توضح المشكلة في طلبك عند تقديم شكوى، أو صورة أو فيديو لطلبك تشاركه كقصة.";
+"NSMicrophoneUsageDescription" = "نستخدم الميكروفون لتسجيل الصوت مع فيديو طلبك الذي تشاركه كقصة.";

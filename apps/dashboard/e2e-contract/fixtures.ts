@@ -215,11 +215,11 @@ export const story = (over: Partial<S['StoryResponseDto']> = {}): S['StoryRespon
   createdAt: '2026-11-30T09:15:00.000Z',
   publishedAt: null,
   expiresAt: null,
-  viewCount: 0,
   status: 'pending',
   orderId: null,
   orderNumber: null,
   rejectionReason: null,
+  viewCount: 0,
   reviewedAt: null,
   ...over,
 });
@@ -235,4 +235,26 @@ export const rating = (over: Partial<S['AdminRatingResponseDto']> = {}): S['Admi
   id: RATING_ID, orderId: '7b000000-0000-4000-8000-000000000001', orderNumber: 'JZ-261218-0041', vendorId: VENDOR_ID, customerId: '7c000000-0000-4000-8000-000000000001',
   authorName: 'سعد العتيبي', orderStars: 1, vendorStars: 1, deliveryStars: 2, comment: 'تعليق مسيء', isHidden: false, hiddenReason: null, hiddenAt: null,
   createdAt: '2026-12-19T13:00:00.000Z', ...over,
+});
+// Finance (FIN-DSH-1): one store's balance, ledger line and payout, the summary and the store's earnings.
+export const FIN_VENDOR_ID = '6b7c8d9e-0000-4000-8000-00000000000a';
+export const PAYOUT_ID = '5e6f7a8b-0000-4000-8000-000000000318';
+export const financeSummary = (over: Partial<S['FinanceSummaryResponseDto']> = {}): S['FinanceSummaryResponseDto'] => ({
+  salesHalalas: 21264000, commissionHalalas: 2126400, previousSalesHalalas: 19508000, previousCommissionHalalas: 1950800, vendorDuesHalalas: 16831000, onHoldHalalas: 842000, ...over,
+});
+export const balance = (over: Partial<S['VendorBalanceResponseDto']> = {}): S['VendorBalanceResponseDto'] => ({
+  vendorId: FIN_VENDOR_ID, vendorName: { ar: 'مجازر الفلاح', en: 'Al Falah Butchery' }, salesHalalas: 7432000, commissionHalalas: 743200, balanceHalalas: 5288000, status: 'ready', ...over,
+});
+export const entry = (over: Partial<S['LedgerEntryResponseDto']> = {}): S['LedgerEntryResponseDto'] => ({
+  id: '1f2e3d4c-0000-4000-8000-000000000001', kind: 'sale', orderId: '7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b', orderNumber: 'JZ-261211-0042', reference: null,
+  salesHalalas: 64000, commissionHalalas: -7680, netHalalas: 56320, balanceAfterHalalas: 486000, settled: false, createdAt: '2026-12-11T09:00:00.000Z', ...over,
+});
+export const payout = (over: Partial<S['PayoutResponseDto']> = {}): S['PayoutResponseDto'] => ({
+  id: PAYOUT_ID, number: 'P-0318', vendorId: FIN_VENDOR_ID, vendorName: { ar: 'مجازر الفلاح', en: 'Al Falah Butchery' }, ibanLast4: '7741', amountHalalas: 486000, status: 'scheduled',
+  periodStart: '2026-12-06', periodEnd: '2026-12-12', scheduledFor: '2026-12-17', transferRef: null, paidAt: null, paidBy: null, createdAt: '2026-12-13T09:00:00.000Z', ...over,
+});
+const totals = (sales: number, orders: number): S['EarningsTotalsResponseDto'] => ({ salesHalalas: sales, commissionHalalas: sales * 0.12, netHalalas: sales * 0.88, completedOrders: orders });
+export const earnings = (over: Partial<S['VendorEarningsResponseDto']> = {}): S['VendorEarningsResponseDto'] => ({
+  balanceHalalas: 486000, commissionBasisPoints: 1200, current: totals(1842000, 142), previous: totals(1700000, 130),
+  nextPayout: { date: '2026-12-24', amountHalalas: 486000 }, payoutAccount: { accountName: 'مؤسسة النخبة للحوم', ibanLast4: '7741' }, payoutDay: 'thursday', ...over,
 });

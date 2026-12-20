@@ -1,4 +1,5 @@
 import type { LocalizedText } from '@common/i18n/localized-text.type';
+import type { ProductRating } from '../domain/product-rating.type';
 import type { ProductSummary } from '../domain/product-summary.type';
 
 /** A product in a list, with its cover image's URL and its vendor's name. */
@@ -8,4 +9,6 @@ export type ProductCard = Readonly<{
   coverUrl: string | null;
   /** Null only if the vendor could not be found. */
   vendorName: LocalizedText | null;
+  /** Null while the `ratings` flag is off. */
+  rating: ProductRating | null;
 }>;
