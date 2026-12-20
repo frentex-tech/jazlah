@@ -11,3 +11,4 @@ One line per building block: name, path, purpose; the detail is in that file's d
 - **VendorDirectory.commissionBasisPointsOf** — `src/modules/vendors/application/vendor-directory.service.ts` — a vendor's commission now, copied onto each order when placed.
 
 - **PlatformVendorIdentity** — `src/modules/vendors/application/platform-vendor-identity.service.ts` — reads the platform vendor ID without loading vendor media.
+- **AddVendorRatingUseCase** — `src/modules/vendors/application/add-vendor-rating.use-case.ts` — exported: the ratings module adds a rating's store stars to the vendor's counters (port `domain/ports/vendor-ratings.port.ts`, `infrastructure/prisma-vendor-ratings.ts`); public store routes show them through `application/with-ratings.ts` (`PublicVendorView`), null while `ratings` is off.

@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -23,6 +24,7 @@ import 'package:jazlah/features/payment/presentation/payment_widgets.dart';
 import 'package:jazlah/features/product/domain/product.dart';
 import 'package:jazlah/features/ratings/presentation/rating_sheet.dart';
 import 'package:jazlah/features/ratings/presentation/ratings_providers.dart';
+import 'package:jazlah/features/stories/presentation/stories_providers.dart';
 import 'package:jazlah/features/support/presentation/support.dart';
 import 'package:jazlah/features/support/presentation/support_screen.dart';
 import 'package:jazlah/features/tracking/presentation/tracking_cards.dart';
@@ -209,6 +211,15 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                         expand: true,
                         onPressed: () => context.push(Routes.newComplaint(widget.id)),
                       ),
+                    if (_storyStatuses.contains(d.order.status) &&
+                        ref.watch(featureOnProvider(Feature.vendorStories)) &&
+                        ref.watch(postedStoryOrdersProvider).value?.contains(widget.id) == false)
+                      JButton(
+                        label: l10n.orderShareStory,
+                        variant: JButtonVariant.secondary,
+                        expand: true,
+                        onPressed: () => context.push(Routes.postStory(widget.id)),
+                      ),
                   ]
                   case final actions when actions.isNotEmpty)
                 _Footer(
@@ -227,6 +238,9 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
     );
   }
 }
+
+/// A received order can have one story.
+const Set<String> _storyStatuses = {OrderStatus.delivered, OrderStatus.collected};
 
 /// After preparing started and before the order is done: cancelling goes through customer service.
 const Set<String> _supportStatuses = {

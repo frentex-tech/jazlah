@@ -7,6 +7,8 @@ import { SMS_PORTS } from '@integrations/sms';
 import { FakeSmsProvider } from '@integrations/sms/testing';
 import { STORAGE_PORT } from '@integrations/storage';
 import { FakeStorageProvider } from '@integrations/storage/testing';
+import { Money } from '@common/money/money';
+import { RecordWalletMovementUseCase } from '@modules/wallet';
 import { createHttpApp } from './support/create-http-app';
 import { VendorJourney, type TestUser } from './support/vendor-journey';
 
@@ -100,6 +102,12 @@ describe('Admin customers (e2e)', () => {
     }
     await prisma.orderRefund.deleteMany({ where: { order: { vendorId } } });
     await prisma.order.deleteMany({ where: { vendorId } });
+    await prisma.walletTransaction.deleteMany({
+      where: { wallet: { userId: { in: [alice.userId, bob.userId] } } },
+    });
+    await prisma.wallet.deleteMany({
+      where: { userId: { in: [alice.userId, bob.userId] } },
+    });
     await prisma.customerProfile.deleteMany({
       where: { userId: { in: [alice.userId, bob.userId] } },
     });
@@ -268,13 +276,23 @@ describe('Admin customers (e2e)', () => {
   });
 
   it('shows one customer with their email, consent and wallet', async () => {
+    await app.get(RecordWalletMovementUseCase).execute({
+      userId: alice.userId,
+      kind: 'admin_credit',
+      amount: Money.of(12_345),
+      referenceType: 'e2e',
+      referenceId: `admin-customers-${alice.userId}`,
+      orderId: null,
+      actorId: null,
+      note: null,
+    });
     const res = await get(`/v1/admin/customers/${alice.userId}`, admin).expect(
       200,
     );
     expect(res.body).toMatchObject({
       id: alice.userId,
       email: 'alice@example.com',
-      walletBalanceHalalas: 0,
+      walletBalanceHalalas: 12_345,
       marketingConsent: false,
       blockedReason: null,
       blockedAt: null,

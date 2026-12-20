@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { LocalizedTextResponseDto } from '@common/dto/localized-text-response.dto';
 import { PRODUCT_STATUSES } from '../../domain/product-statuses.constants';
 import type { ProductStatus } from '../../domain/product-status.type';
@@ -82,4 +82,22 @@ export class ProductCardResponseDto {
     example: '2026-11-15T10:00:00.000Z',
   })
   createdAt!: Date;
+
+  @ApiPropertyOptional({
+    type: Number,
+    nullable: true,
+    example: 4.6,
+    description:
+      'The average order stars of the ratings of orders holding it, one decimal (RAT-API-1); null before the first rating and while `features.ratings` is off.',
+  })
+  ratingAvg?: number | null;
+
+  @ApiPropertyOptional({
+    type: 'integer',
+    nullable: true,
+    example: 38,
+    description:
+      'How many ratings `ratingAvg` averages; null while `features.ratings` is off (hide the stars).',
+  })
+  ratingCount?: number | null;
 }

@@ -11,6 +11,7 @@ import {
   type CustomerOrderSummary,
 } from '@modules/orders';
 import { UsersService, type CustomerAccount } from '@modules/users';
+import { GetWalletUseCase } from '@modules/wallet';
 import { CustomerProfilesService } from './customer-profiles.service';
 import { CUSTOMERS_AUDIT } from './customers-audit-actions.constants';
 import type { AdminCustomerPageResponseDto } from './dto/admin-customer-page-response.dto';
@@ -38,6 +39,7 @@ export class AdminCustomersService {
     private readonly profiles: CustomerProfilesService,
     private readonly consents: MarketingConsentsService,
     private readonly orders: GetCustomerOrderSummariesUseCase,
+    private readonly wallets: GetWalletUseCase,
     private readonly audit: AuditLogWriter,
     private readonly transactions: TransactionRunner,
     @Inject(CLOCK) private readonly clock: Clock,
@@ -137,10 +139,11 @@ export class AdminCustomersService {
   private async toResponse(
     account: CustomerAccount,
   ): Promise<AdminCustomerResponseDto> {
-    const [profile, consent, orders] = await Promise.all([
+    const [profile, consent, orders, balance] = await Promise.all([
       this.profiles.profileOf(account.id),
       this.consents.currentOf(account.id),
       this.orders.execute([account.id]),
+      this.wallets.execute(account.id),
     ]);
     return {
       ...toAdminCustomerSummary(
@@ -149,9 +152,7 @@ export class AdminCustomersService {
         this.ordersOf(orders, account.id),
       ),
       email: profile.email,
-      // shortcut: no wallet exists yet (WAL-API-1 is a stub), so every balance is 0; read
-      // the wallet module's balance when it lands.
-      walletBalanceHalalas: 0,
+      walletBalanceHalalas: balance.halalas,
       marketingConsent: consent.granted,
       blockedReason: account.disabledReason,
       blockedAt: account.disabledAt,

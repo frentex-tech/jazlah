@@ -14,7 +14,7 @@ import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StateCard } from '@/components/ui/state-card';
 import { toast } from '@/components/ui/toast';
-import { Link } from '@/i18n/navigation';
+import { RowLink } from '@/components/ui/row-link';
 import { dayOf, timeOf } from '@/lib/date';
 import { halalasOf, sar } from '@/lib/money';
 import { ApiError, failedState, NOT_IMPLEMENTED, panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
@@ -90,7 +90,7 @@ export function CustomerWallet({ customerId }: { customerId: string }) {
         meta: { width: 320, skeleton: 160 },
         cell: ({ row: { original: r } }) =>
           r.orderId ? (
-            <Link href={`/admin/orders/${r.orderId}`} className="text-label-m text-ember">{t('order')}</Link>
+            <RowLink href={`/admin/orders/${r.orderId}`} className="text-label-m text-ember">{t('order')}</RowLink>
           ) : (
             <span className="text-body-m text-ink-2">{r.note ?? '—'}</span>
           ),

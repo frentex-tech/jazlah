@@ -37,6 +37,8 @@ abstract final class JIcons {
   static const trash = IconData(0xe4a6, fontFamily: _regular, fontPackage: _package);
   static const bell = IconData(0xe0ce, fontFamily: _regular, fontPackage: _package);
   static const x = IconData(0xe4f6, fontFamily: _regular, fontPackage: _package);
+  static const image = IconData(0xe2ca, fontFamily: _regular, fontPackage: _package);
+  static const videoCamera = IconData(0xe4da, fontFamily: _regular, fontPackage: _package);
   static const slidersHorizontal = IconData(0xe434, fontFamily: _regular, fontPackage: _package);
   static const trendUp = IconData(0xe4ae, fontFamily: _regular, fontPackage: _package);
   static const house = IconData(0xe2c2, fontFamily: _regular, fontPackage: _package);

@@ -204,7 +204,7 @@ _responseData = rawData == null ? null : deserialize<PaymentMethodListResponseDt
   }
 
   /// Place my order
-  /// Checks the cart and reserves the day. Cash on delivery follows the configured confirmation rule. Mada and card create a pending order and return a hosted payment action when available. Unpaid orders expire after 15 minutes, and a wallet part comes back when the online part fails or the order expires. &#x60;wallet&#x60; pays the whole total and confirms the order at once; &#x60;walletAmountHalalas&#x60; pays part beside another method. While the wallet is off, a wallet part is WALLET_INSUFFICIENT (balance 0) and &#x60;wallet&#x60; is PAYMENT_METHOD_NOT_AVAILABLE. Coupon discounts are included in the order total.
+  /// Checks the cart and reserves the day. Cash on delivery follows the configured confirmation rule. Mada and card create a pending order and return a hosted payment action when available. Unpaid orders expire after 15 minutes, and a wallet part comes back when the online part fails or the order expires. &#x60;wallet&#x60; pays the whole total and confirms the order at once; &#x60;walletAmountHalalas&#x60; pays part beside another method. While the wallet is off, a wallet part is FEATURE_DISABLED (&#x60;details.feature&#x60; &#x60;wallet&#x60;) and &#x60;wallet&#x60; is PAYMENT_METHOD_NOT_AVAILABLE. Coupon discounts are included in the order total.
   ///
   /// Parameters:
   /// * [idempotencyKey] - Reuse this UUID with the same body to resume an attempt. A different body gives IDEMPOTENCY_KEY_REUSED. Missing or invalid UUID gives VALIDATION_FAILED.

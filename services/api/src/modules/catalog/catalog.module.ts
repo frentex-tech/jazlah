@@ -1,3 +1,6 @@
+import { AddProductRatingUseCase } from './application/add-product-rating.use-case';
+import { PRODUCT_RATINGS } from './domain/ports/product-ratings.port';
+import { PrismaProductRatings } from './infrastructure/prisma-product-ratings';
 import { Module } from '@nestjs/common';
 import { AuditModule } from '@infra/audit/audit.module';
 import { MediaModule } from '@modules/media';
@@ -146,7 +149,9 @@ import { VendorDirectoryCatalogVendors } from './infrastructure/vendor-directory
     },
     { provide: CATALOG_MEDIA, useClass: MediaServiceCatalogMedia },
     { provide: CATALOG_VENDORS, useClass: VendorDirectoryCatalogVendors },
+    { provide: PRODUCT_RATINGS, useClass: PrismaProductRatings },
+    AddProductRatingUseCase,
   ],
-  exports: [PricingService, GetPublicProductUseCase],
+  exports: [PricingService, GetPublicProductUseCase, AddProductRatingUseCase],
 })
 export class CatalogModule {}

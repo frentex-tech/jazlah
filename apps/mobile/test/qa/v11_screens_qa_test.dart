@@ -18,6 +18,9 @@ import 'package:jazlah/features/orders/presentation/order_detail_screen.dart';
 import 'package:jazlah/features/ratings/data/ratings_repository.dart';
 import 'package:jazlah/features/ratings/presentation/ratings_providers.dart';
 import 'package:jazlah/features/ratings/presentation/reviews_section.dart';
+import 'package:jazlah/features/stories/data/stories_repository.dart';
+import 'package:jazlah/features/stories/presentation/stories_providers.dart';
+import 'package:jazlah/features/stories/presentation/story_post_screens.dart';
 import 'package:jazlah/features/support/presentation/support_screen.dart';
 import 'package:jazlah/features/wallet/presentation/wallet_screen.dart';
 
@@ -30,6 +33,7 @@ const Set<Feature> _all = {
   Feature.charity,
   Feature.loyalty,
   Feature.ratings,
+  Feature.vendorStories,
 };
 
 const Map<String, dynamic> _support = {
@@ -68,6 +72,13 @@ final List<_Case> _cases = [
     status: OrderStatus.confirmed,
   ),
   (name: 'my charity', screen: (_) => const MyCharityScreen(), status: OrderStatus.confirmed),
+  (name: 'story capture', screen: (_) => const StoryCaptureScreen(orderId: 'o-1'), status: OrderStatus.delivered),
+  (
+    name: 'story posted',
+    screen: (_) =>
+        const StoryPostedScreen(posted: (path: '/nowhere/a.jpg', isVideo: false, published: false, points: 50)),
+    status: OrderStatus.delivered,
+  ),
   (name: 'points', screen: (_) => const PointsScreen(), status: OrderStatus.confirmed),
   (name: 'points history', screen: (_) => const PointsHistoryScreen(), status: OrderStatus.confirmed),
   (
@@ -108,6 +119,7 @@ void main() {
               overrides: [
                 charityRepositoryProvider.overrideWithValue(charity),
                 ratingsRepositoryProvider.overrideWithValue(MockRatingsRepository(delay: Duration.zero)),
+                storiesRepositoryProvider.overrideWithValue(MockStoriesRepository()),
               ],
             );
             await t.pumpAndSettle();
