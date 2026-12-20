@@ -630,7 +630,7 @@ describe('Online payments (e2e)', () => {
         paymentMethod: 'cod',
         walletAmountHalalas: 1,
       })
-      .expect(409);
+      .expect(404);
     expect((await checkout.place(customer).expect(201)).body).toMatchObject({
       payment: null,
     });

@@ -230,6 +230,9 @@ enum ErrorCode {
       @JsonValue(r'STORY_ALREADY_REVIEWED')
       STORY_ALREADY_REVIEWED(r'STORY_ALREADY_REVIEWED'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'STORY_NOT_PUBLISHED')
+      STORY_NOT_PUBLISHED(r'STORY_NOT_PUBLISHED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'FEATURE_DISABLED')
       FEATURE_DISABLED(r'FEATURE_DISABLED'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
@@ -238,6 +241,9 @@ enum ErrorCode {
           /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'CHARITY_SACRIFICE_NOT_FULL')
       CHARITY_SACRIFICE_NOT_FULL(r'CHARITY_SACRIFICE_NOT_FULL'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'CHARITY_SACRIFICE_ALREADY_EXECUTED')
+      CHARITY_SACRIFICE_ALREADY_EXECUTED(r'CHARITY_SACRIFICE_ALREADY_EXECUTED'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'POINTS_INSUFFICIENT')
       POINTS_INSUFFICIENT(r'POINTS_INSUFFICIENT'),
@@ -254,8 +260,17 @@ enum ErrorCode {
       @JsonValue(r'REFUND_EXCEEDS_PAID')
       REFUND_EXCEEDS_PAID(r'REFUND_EXCEEDS_PAID'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'PAYMENT_NOT_REFUNDABLE')
+      PAYMENT_NOT_REFUNDABLE(r'PAYMENT_NOT_REFUNDABLE'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'REFUND_NOT_REDIRECTABLE')
+      REFUND_NOT_REDIRECTABLE(r'REFUND_NOT_REDIRECTABLE'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'STAFF_ALREADY_EXISTS')
       STAFF_ALREADY_EXISTS(r'STAFF_ALREADY_EXISTS'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'STAFF_PHONE_IS_CUSTOMER')
+      STAFF_PHONE_IS_CUSTOMER(r'STAFF_PHONE_IS_CUSTOMER'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'STAFF_SELF_CHANGE')
       STAFF_SELF_CHANGE(r'STAFF_SELF_CHANGE'),

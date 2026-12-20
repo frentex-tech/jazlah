@@ -121,7 +121,7 @@ _responseData = rawData == null ? null : deserialize<RoleResponseDto, RoleRespon
   }
 
   /// Add a staff member
-  /// Admin dashboard, staff page: they sign in to the dashboard with their mobile and a code, as today. STAFF_ALREADY_EXISTS for a mobile that is already staff; NOT_FOUND for an unknown role. Audited. Area &#x60;staff&#x60;. PERMISSION_NOT_HELD when someone who is not an owner gives a role with an area they lack, or the owner role.
+  /// Admin dashboard, staff page: they sign in to the dashboard with their mobile and a code, as today. STAFF_ALREADY_EXISTS for a mobile that is already staff; STAFF_PHONE_IS_CUSTOMER for a customer’s mobile; NOT_FOUND for an unknown role. Audited. Area &#x60;staff&#x60;. PERMISSION_NOT_HELD when someone who is not an owner gives a role with an area they lack, or the owner role.
   ///
   /// Parameters:
   /// * [createStaffDto] 
@@ -220,7 +220,7 @@ _responseData = rawData == null ? null : deserialize<StaffResponseDto, StaffResp
   ///
   /// Parameters:
   /// * [cursor] - The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.
-  /// * [limit] - How many items to return, 1 to 50.
+  /// * [limit] - How many items to return, 1 to 100.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -305,7 +305,7 @@ _responseData = rawData == null ? null : deserialize<RolePageResponseDto, RolePa
   ///
   /// Parameters:
   /// * [cursor] - The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.
-  /// * [limit] - How many items to return, 1 to 50.
+  /// * [limit] - How many items to return, 1 to 100.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request

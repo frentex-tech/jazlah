@@ -10,7 +10,10 @@ import type {
   ProviderStatus,
 } from '../payment.types';
 import type { PaymentProvider } from '../payment.port';
-import { paymentProviderUnavailable } from '../payment.errors';
+import {
+  paymentNotRefundable,
+  paymentProviderUnavailable,
+} from '../payment.errors';
 
 const callback = z
   .object({
@@ -29,13 +32,19 @@ const callback = z
   })
   .strict();
 
-/** In-memory fake for development and staging. Session and refund keys are payment IDs. */
+/**
+ * In-memory fake for development and staging. Session and refund keys are payment IDs.
+ * Refunds behave as Geidea's: partial refunds add up to at most the amount captured, and
+ * a refund no larger than what was already refunded answers `refunded` without refunding
+ * again. A payment it does not know (sessions are lost on restart), not captured, or a
+ * refund above what is left is refused for good (PAYMENT_NOT_REFUNDABLE).
+ */
 export class HostedFakePaymentProvider implements PaymentProvider {
   readonly name = 'fake';
   private readonly signingKey = randomBytes(32);
   private readonly sessions = new Map<
     string,
-    CreatePaymentIntent & ProviderStatus
+    CreatePaymentIntent & ProviderStatus & { refunded: Money }
   >();
 
   createIntent(request: CreatePaymentIntent): Promise<PaymentIntent> {
@@ -50,6 +59,7 @@ export class HostedFakePaymentProvider implements PaymentProvider {
         providerRef: request.paymentId,
         redirectUrl,
         status: 'initiated',
+        refunded: Money.zero(),
       });
     }
     return Promise.resolve({ providerRef: request.paymentId, redirectUrl });
@@ -63,13 +73,7 @@ export class HostedFakePaymentProvider implements PaymentProvider {
         ? reference.providerRef
         : reference.merchantReferenceId;
     const session = this.sessions.get(paymentId);
-    return Promise.resolve(
-      session === undefined
-        ? null
-        : {
-            ...session,
-          },
-    );
+    return Promise.resolve(session === undefined ? null : { ...session });
   }
 
   refund(
@@ -81,12 +85,19 @@ export class HostedFakePaymentProvider implements PaymentProvider {
     if (
       session === undefined ||
       paymentId !== session.paymentId ||
-      !amount.equals(session.amount) ||
       (session.status !== 'captured' && session.status !== 'refunded')
     ) {
-      return Promise.reject(paymentProviderUnavailable());
+      return Promise.reject(paymentNotRefundable());
     }
-    session.status = 'refunded';
+    if (!session.refunded.isLessThan(amount)) {
+      return Promise.resolve({ providerRef: paymentId, status: 'refunded' });
+    }
+    const refunded = session.refunded.add(amount);
+    if (refunded.isGreaterThan(session.amount)) {
+      return Promise.reject(paymentNotRefundable());
+    }
+    session.refunded = refunded;
+    if (refunded.equals(session.amount)) session.status = 'refunded';
     return Promise.resolve({ providerRef: paymentId, status: 'refunded' });
   }
 

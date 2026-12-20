@@ -36,6 +36,17 @@ export class InMemoryRefundRepository implements RefundRepository {
     );
   }
 
+  markFailed(id: string): Promise<boolean> {
+    const row = this.rows.find(
+      (candidate) => candidate.id === id && candidate.status === 'pending',
+    );
+    if (row === undefined) return Promise.resolve(false);
+    this.rows = this.rows.map((candidate) =>
+      candidate === row ? { ...row, status: 'failed' } : candidate,
+    );
+    return Promise.resolve(true);
+  }
+
   markSucceeded(id: string): Promise<boolean> {
     const row = this.rows.find(
       (candidate) => candidate.id === id && candidate.status === 'pending',

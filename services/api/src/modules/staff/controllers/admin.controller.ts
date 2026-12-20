@@ -32,8 +32,8 @@ import { CreateRoleDto } from '../dto/create-role.dto';
 import { CreateStaffDto } from '../dto/create-staff.dto';
 import { IdParamDto } from '@common/dto/id-param.dto';
 import { ListAuditLogQueryDto } from '../dto/list-audit-log-query.dto';
-import { PageQueryDto } from '@common/dto/page-query.dto';
 import { RolePageResponseDto } from '../dto/role-page-response.dto';
+import { StaffPageQueryDto } from '../dto/staff-page-query.dto';
 import { RoleResponseDto } from '../dto/role-response.dto';
 import { StaffPageResponseDto } from '../dto/staff-page-response.dto';
 import { StaffResponseDto } from '../dto/staff-response.dto';
@@ -74,7 +74,7 @@ export class AdminStaffController {
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
-  listStaff(@Query() query: PageQueryDto): Promise<StaffPageResponseDto> {
+  listStaff(@Query() query: StaffPageQueryDto): Promise<StaffPageResponseDto> {
     return this.staff.list(query);
   }
 
@@ -84,7 +84,7 @@ export class AdminStaffController {
     operationId: 'adminCreateStaff',
     summary: 'Add a staff member',
     description:
-      'Admin dashboard, staff page: they sign in to the dashboard with their mobile and a code, as today. STAFF_ALREADY_EXISTS for a mobile that is already staff; NOT_FOUND for an unknown role. Audited. Area `staff`. PERMISSION_NOT_HELD when someone who is not an owner gives a role with an area they lack, or the owner role.',
+      'Admin dashboard, staff page: they sign in to the dashboard with their mobile and a code, as today. STAFF_ALREADY_EXISTS for a mobile that is already staff; STAFF_PHONE_IS_CUSTOMER for a customer’s mobile; NOT_FOUND for an unknown role. Audited. Area `staff`. PERMISSION_NOT_HELD when someone who is not an owner gives a role with an area they lack, or the owner role.',
   })
   @ApiCreatedResponse({
     type: StaffResponseDto,
@@ -93,6 +93,7 @@ export class AdminStaffController {
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
+    ErrorCode.STAFF_PHONE_IS_CUSTOMER,
     ErrorCode.STAFF_ALREADY_EXISTS,
     ErrorCode.PERMISSION_NOT_HELD,
     ErrorCode.PERMISSION_DENIED,
@@ -158,7 +159,7 @@ export class AdminStaffController {
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
-  listRoles(@Query() query: PageQueryDto): Promise<RolePageResponseDto> {
+  listRoles(@Query() query: StaffPageQueryDto): Promise<RolePageResponseDto> {
     return this.roles.list(query);
   }
 

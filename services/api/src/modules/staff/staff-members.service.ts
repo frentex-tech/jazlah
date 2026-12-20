@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ADMIN_PERMISSIONS } from '@common/auth/admin-permissions.constants';
 import type { AdminAccess } from '@common/auth/admin-access.type';
 import type { AdminAccessReader } from '@common/auth/admin-access-reader.interface';
-import type { PageQueryDto } from '@common/dto/page-query.dto';
+import type { StaffPageQueryDto } from './dto/staff-page-query.dto';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { toNextCursor } from '@common/pagination/to-next-cursor';
@@ -87,7 +87,7 @@ export class StaffMembersService implements AdminAccessReader {
   }
 
   /** Newest first. */
-  async list(query: PageQueryDto): Promise<StaffPageResponseDto> {
+  async list(query: StaffPageQueryDto): Promise<StaffPageResponseDto> {
     const page = toPageRequest(query);
     const rows = await this.db.client.staffMember.findMany({
       where: keysetAfter(page.cursor),
@@ -111,6 +111,10 @@ export class StaffMembersService implements AdminAccessReader {
     const member = await this.transactions.run(async () => {
       const role = await this.findRole(body.roleId);
       assertCanGrant(access, role);
+      // Staff access would hide a customer from the admin's customers: never convert one.
+      if (await this.users.isCustomerPhone(body.phone)) {
+        throw new AppError(ErrorCode.STAFF_PHONE_IS_CUSTOMER);
+      }
       const user = await this.users.grantAdminAccess(body.phone);
       const { count } = await this.db.client.staffMember.createMany({
         data: [{ userId: user.id, name: body.name, roleId: role.id }],

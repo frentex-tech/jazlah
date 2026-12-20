@@ -15,10 +15,15 @@ PublicStoryResponseDto _$PublicStoryResponseDtoFromJson(
       'id',
       'mediaKind',
       'mediaUrl',
+      'durationMs',
+      'authorType',
       'authorName',
       'caption',
+      'link',
       'vendor',
       'createdAt',
+      'publishedAt',
+      'expiresAt',
     ],
   );
   final val = PublicStoryResponseDto(
@@ -32,8 +37,23 @@ PublicStoryResponseDto _$PublicStoryResponseDtoFromJson(
       ),
     ),
     mediaUrl: $checkedConvert('mediaUrl', (v) => v as String?),
+    durationMs: $checkedConvert('durationMs', (v) => (v as num?)?.toInt()),
+    authorType: $checkedConvert(
+      'authorType',
+      (v) => $enumDecode(
+        _$StoryAuthorTypeEnumMap,
+        v,
+        unknownValue: StoryAuthorType.unknownDefaultOpenApi,
+      ),
+    ),
     authorName: $checkedConvert('authorName', (v) => v as String),
     caption: $checkedConvert('caption', (v) => v as String?),
+    link: $checkedConvert(
+      'link',
+      (v) => v == null
+          ? null
+          : StoryLinkResponseDto.fromJson(v as Map<String, dynamic>),
+    ),
     vendor: $checkedConvert(
       'vendor',
       (v) => v == null
@@ -41,6 +61,14 @@ PublicStoryResponseDto _$PublicStoryResponseDtoFromJson(
           : StoryVendorResponseDto.fromJson(v as Map<String, dynamic>),
     ),
     createdAt: $checkedConvert('createdAt', (v) => DateTime.parse(v as String)),
+    publishedAt: $checkedConvert(
+      'publishedAt',
+      (v) => v == null ? null : DateTime.parse(v as String),
+    ),
+    expiresAt: $checkedConvert(
+      'expiresAt',
+      (v) => v == null ? null : DateTime.parse(v as String),
+    ),
   );
   return val;
 });
@@ -52,10 +80,15 @@ Map<String, dynamic> _$PublicStoryResponseDtoToJson(
   'mediaKind':
       _$PublicStoryResponseDtoMediaKindEnumEnumMap[instance.mediaKind]!,
   'mediaUrl': instance.mediaUrl,
+  'durationMs': instance.durationMs,
+  'authorType': _$StoryAuthorTypeEnumMap[instance.authorType]!,
   'authorName': instance.authorName,
   'caption': instance.caption,
+  'link': instance.link?.toJson(),
   'vendor': instance.vendor?.toJson(),
   'createdAt': instance.createdAt.toIso8601String(),
+  'publishedAt': instance.publishedAt?.toIso8601String(),
+  'expiresAt': instance.expiresAt?.toIso8601String(),
 };
 
 const _$PublicStoryResponseDtoMediaKindEnumEnumMap = {
@@ -63,4 +96,11 @@ const _$PublicStoryResponseDtoMediaKindEnumEnumMap = {
   PublicStoryResponseDtoMediaKindEnum.video: 'video',
   PublicStoryResponseDtoMediaKindEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
+};
+
+const _$StoryAuthorTypeEnumMap = {
+  StoryAuthorType.customer: 'customer',
+  StoryAuthorType.vendor: 'vendor',
+  StoryAuthorType.platform: 'platform',
+  StoryAuthorType.unknownDefaultOpenApi: 'unknown_default_open_api',
 };

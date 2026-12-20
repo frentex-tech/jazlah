@@ -310,6 +310,11 @@ describe('Sahm Al-Khair (e2e)', () => {
     );
     const again = (await buy(sacrifice.id, 2, { key }).expect(201))
       .body as PurchaseBody;
+    // The same key with another body is not a retry (QA 7).
+    const reused = await buy(sacrifice.id, 3, { key }).expect(422);
+    expect((reused.body as { code: string }).code).toBe(
+      'IDEMPOTENCY_KEY_REUSED',
+    );
     expect(again.contribution.id).toBe(first.contribution.id);
 
     await setFlag('loyalty', true);
@@ -454,21 +459,43 @@ describe('Sahm Al-Khair (e2e)', () => {
     await buy(sacrifice.id, 3).expect(400);
   });
 
-  it('reports the paid contributions of a period', async () => {
-    const today = new Date(clock.now().getTime() + 3 * 3_600_000)
-      .toISOString()
-      .slice(0, 10);
-    const res = await http()
-      .get(`/v1/admin/charity/report?from=${today}&to=${today}`)
-      .set('Authorization', as(admin))
-      .expect(200);
-    expect(res.body).toMatchObject({
-      contributionsCount: expect.any(Number) as unknown,
-      amountHalalas: expect.any(Number) as unknown,
-    });
-    const body = res.body as { sharesSold: number; amountHalalas: number };
-    expect(body.sharesSold).toBeGreaterThanOrEqual(5);
-    expect(body.amountHalalas).toBe(body.sharesSold * 120_000);
+  it('reports the paid contributions of each Riyadh day, either side of midnight', async () => {
+    type Report = { sharesSold: number; amountHalalas: number };
+    const report = async (date: string) =>
+      (
+        await http()
+          .get(`/v1/admin/charity/report?from=${date}&to=${date}`)
+          .set('Authorization', as(admin))
+          .expect(200)
+      ).body as Report;
+    const payShare = async (sacrificeId: string) => {
+      const purchase = (await buy(sacrificeId, 1).expect(201))
+        .body as PurchaseBody;
+      await capture(purchase.payment!.id).expect(200);
+    };
+    // One share paid at 23:55 Riyadh (20:55 UTC) and one at 00:05 the next Riyadh day
+    // (21:05 UTC, still the first day in UTC): each counts on its Riyadh day.
+    const day = RiyadhCalendar.dateOf(clock.now());
+    const next = RiyadhCalendar.addDays(day, 1);
+    const offset = clock.now().getTime() - Date.now();
+    const sacrifice = await openSacrifice(2);
+    const before = [await report(day), await report(next)];
+    try {
+      clock.set(new Date(`${day}T23:55:00+03:00`));
+      await payShare(sacrifice.id);
+      clock.set(new Date(`${next}T00:05:00+03:00`));
+      await payShare(sacrifice.id);
+    } finally {
+      clock.set(new Date(Date.now() + offset));
+    }
+    const after = [await report(day), await report(next)];
+
+    expect(
+      after.map((totals, i) => totals.sharesSold - before[i].sharesSold),
+    ).toEqual([1, 1]);
+    expect(
+      after.map((totals, i) => totals.amountHalalas - before[i].amountHalalas),
+    ).toEqual([120_000, 120_000]);
     await http()
       .get('/v1/admin/charity/report?from=2026-12-02&to=2026-12-01')
       .set('Authorization', as(admin))
@@ -569,7 +596,9 @@ describe('Sahm Al-Khair (e2e)', () => {
     ).toBe(1);
 
     const again = await execute(sacrifice.id, body).expect(409);
-    expect(again.body).toMatchObject({ code: 'CHARITY_SACRIFICE_NOT_FULL' });
+    expect(again.body).toMatchObject({
+      code: 'CHARITY_SACRIFICE_ALREADY_EXECUTED',
+    });
   });
 
   it('counts this month’s paid shares, executed batches and families served', async () => {

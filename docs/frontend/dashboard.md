@@ -29,11 +29,11 @@ The home screen of the admin dashboard (لوحة المعلومات) and of the 
 
 - **Days are Riyadh days** (UTC+3), midnight to midnight. "Today" is today so far; "yesterday" is all of yesterday.
 - **Which orders count.** An order counts on the day it was **placed**. An unpaid `pending_payment` order is an open checkout, not an order: it is never counted anywhere.
-- **Sales** (`revenue`, `averageOrderValue`, `topVendors`) are the order totals (VAT and delivery included, after any coupon) of orders that are not `cancelled` or `returned`. A status is read as it is now: an order cancelled today leaves yesterday's sales.
-- **Average order value**: sales divided by the orders they come from, half a halala up; `null` on a day without sales.
+- **Orders and sales** (`orders`, `revenue`, `averageOrderValue`, `ordersPerDay`) count as the KPIs below do: orders not `cancelled`, `returned` or unpaid, and `revenue` is their totals (VAT and delivery included, after any coupon) **net of their succeeded refunds**, the KPIs' `netSalesHalalas` for that day. A status is read as it is now: an order cancelled today leaves yesterday's figures. `topVendors` is gross over the window. `todayByStatus` still shows today's cancelled orders.
+- **Average order value**: net sales divided by the orders they come from, rounded down, never below zero; `null` on a day without sales.
 - **On-time delivery**: of the orders handed over that day (moved to `delivered` or `collected`), the percent handed over on or before their fulfilment day (Riyadh). `null` on a day without hand-overs. `changePoints` is today minus yesterday in percentage points.
 - **`changePercent`** is (today − yesterday) / yesterday × 100, one decimal, negative when down; `null` when yesterday is 0 or null. Show it with a dash, not as 0%.
-- **`ordersPerDay`**: orders placed each day of the window, zero-filled, oldest first, today last. The design's "week total" is their sum.
+- **`ordersPerDay`**: orders placed each day of the window that count as sales, zero-filled, oldest first, today last. The design's "week total" is their sum.
 - **`todayByStatus`**: today's orders by group; the four add up to `orders.today`.
 
 | Group | Statuses |
@@ -65,7 +65,7 @@ Admin only. A customer is an account never granted staff access (vendor, kitchen
 
 - **List:** `GET /v1/admin/customers` (`adminListCustomers`), newest first, keyset pages (`cursor`, `limit`). `q` (1 to 100 characters) matches part of the saved name, case-insensitively, or part of the mobile: digits typed in the local form (`0500…`) also match the stored `+966500…`, and Arabic digits work. `status=active|blocked` filters.
 - **Orders in each row:** `ordersCount` counts orders placed (paid or cash on delivery, cancelled ones included; never-paid ones not). `totalSpentHalalas` is what their sales came to (not cancelled or returned) less the completed refunds of those orders. `lastOrderAt` is their last placed order, or null.
-- **Detail:** `GET /v1/admin/customers/{id}` adds `email`, `marketingConsent`, `blockedReason`, `blockedAt`, and `walletBalanceHalalas` (always 0 until the wallet is built). `NOT_FOUND` for staff, deleted or unknown accounts.
+- **Detail:** `GET /v1/admin/customers/{id}` adds `email`, `marketingConsent`, `blockedReason`, `blockedAt`, and `walletBalanceHalalas` (the wallet balance now, whatever the `wallet` flag). `NOT_FOUND` for staff, deleted or unknown accounts.
 - **Block:** `POST /v1/admin/customers/{id}/block` with `{ reason }` (1 to 500 characters). Sign-in, token refresh and new orders then answer `ACCOUNT_DISABLED`; an access token already issued keeps working until it expires (at most an hour). Orders already placed carry on. Blocking a blocked customer changes nothing (the first reason stays).
 - **Unblock:** `POST /v1/admin/customers/{id}/unblock`. Unblocking an active customer changes nothing.
 - Both answer the customer after the change, and each real change is written to the audit log with the admin and reason.
