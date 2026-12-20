@@ -38,6 +38,25 @@ describe('CreateVendorStoryUseCase', () => {
     expect(kit.bonus.awarded).toEqual([]);
   });
 
+  it('refuses a file already behind a pending or showing story of the store, not an expired one', async () => {
+    const kit = buildStoriesUseCases();
+    await kit.createVendor.execute(VENDOR, VENDOR_POST);
+
+    await expect(
+      kit.createVendor.execute(VENDOR, VENDOR_POST),
+    ).rejects.toMatchObject({
+      code: ErrorCode.STORY_MEDIA_IN_USE,
+      details: { mediaId: VENDOR_POST.mediaId },
+    });
+
+    kit.stories.rows = kit.stories.rows.map((row) => ({
+      ...row,
+      status: 'approved',
+      expiresAt: STORIES_NOW,
+    }));
+    await kit.createVendor.execute(VENDOR, VENDOR_POST);
+  });
+
   it('publishes at once under post-moderation, for the visibility hours', async () => {
     const kit = buildStoriesUseCases();
     kit.settings.current = { moderation: 'post', visibilityHours: 24 };

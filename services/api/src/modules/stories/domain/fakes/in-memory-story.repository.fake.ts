@@ -44,6 +44,17 @@ export class InMemoryStoryRepository implements StoryRepository {
     );
   }
 
+  hasActiveVendorStoryOn(mediaId: string, now: Date): Promise<boolean> {
+    return Promise.resolve(
+      this.rows.some(
+        (row) =>
+          row.mediaId === mediaId &&
+          row.authorType === 'vendor' &&
+          (row.status === 'pending' || isLive(row, now)),
+      ),
+    );
+  }
+
   findById(id: string): Promise<Story | null> {
     return Promise.resolve(this.rows.find((row) => row.id === id) ?? null);
   }

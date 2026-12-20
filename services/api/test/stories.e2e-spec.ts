@@ -507,6 +507,15 @@ describe('Stories (e2e)', () => {
         })
         .expect(400);
       expect(codeOf(notMine.body)).toBe('VALIDATION_FAILED');
+      const again = await catalog.http
+        .post('/v1/vendor/stories')
+        .set(...bearer(vendorOwner))
+        .send({ mediaId: vendorFile })
+        .expect(409);
+      expect(again.body).toMatchObject({
+        code: 'STORY_MEDIA_IN_USE',
+        details: { mediaId: vendorFile },
+      });
       const mine = (
         await catalog.http
           .get('/v1/vendor/stories')

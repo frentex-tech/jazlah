@@ -58,6 +58,22 @@ export class PrismaStoryRepository implements StoryRepository {
     return { items: found.items.map(toStory), nextCursor: found.nextCursor };
   }
 
+  async hasActiveVendorStoryOn(mediaId: string, now: Date): Promise<boolean> {
+    const count = await this.query(() =>
+      this.db.client.story.count({
+        where: {
+          mediaId,
+          authorType: 'vendor',
+          OR: [
+            { status: 'pending' },
+            { status: 'approved', expiresAt: { gt: now } },
+          ],
+        },
+      }),
+    );
+    return count > 0;
+  }
+
   async findById(id: string): Promise<Story | null> {
     const row = await this.query(() =>
       this.db.client.story.findUnique({ where: { id } }),

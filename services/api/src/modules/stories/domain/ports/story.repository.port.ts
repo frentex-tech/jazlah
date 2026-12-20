@@ -22,6 +22,9 @@ export interface StoryRepository {
   /** The story with its row locked for the rest of the transaction (`SELECT … FOR UPDATE`); null for none. */
   lockById(id: string): Promise<Story | null>;
 
+  /** Whether a store's story on this file is pending or showing at `now`. */
+  hasActiveVendorStoryOn(mediaId: string, now: Date): Promise<boolean>;
+
   /** Saves a new story; STORY_ALREADY_EXISTS when its order has one. */
   create(story: NewStory): Promise<Story>;
 

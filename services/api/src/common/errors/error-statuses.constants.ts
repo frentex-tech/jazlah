@@ -82,6 +82,7 @@ export const ERROR_STATUSES: Readonly<Record<ErrorCode, number>> = {
   [ErrorCode.STORY_ALREADY_EXISTS]: 409,
   [ErrorCode.STORY_ALREADY_REVIEWED]: 409,
   [ErrorCode.STORY_NOT_PUBLISHED]: 409,
+  [ErrorCode.STORY_MEDIA_IN_USE]: 409,
   [ErrorCode.FEATURE_DISABLED]: 404,
   [ErrorCode.CHARITY_SHARES_UNAVAILABLE]: 409,
   [ErrorCode.CHARITY_SACRIFICE_NOT_FULL]: 409,

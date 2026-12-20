@@ -312,6 +312,10 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     ar: 'القصة مو منشورة، حدّث الصفحة',
     en: 'This story is not published.',
   },
+  [ErrorCode.STORY_MEDIA_IN_USE]: {
+    ar: 'هالملف مستخدم في قصة ثانية، ارفع ملف جديد',
+    en: 'This file is already used by another story. Upload a new one.',
+  },
   [ErrorCode.FEATURE_DISABLED]: {
     ar: 'هالخدمة غير متاحة حاليًا',
     en: 'This feature is not available right now.',
