@@ -12398,7 +12398,7 @@ export interface components {
              */
             refundHalalas: number;
             /**
-             * @description Where the refund went; null with no refund.
+             * @description Where the refund went: `card` when any of it went back to the card that paid (the rest beyond what the card takes goes to the wallet), otherwise `wallet`, also when `card` was asked of an order paid without a card. Null with no refund.
              * @example wallet
              * @enum {string|null}
              */
@@ -12554,7 +12554,7 @@ export interface components {
              */
             refundHalalas: number;
             /**
-             * @description Where the refund went; null with no refund.
+             * @description Where the refund went: `card` when any of it went back to the card that paid (the rest beyond what the card takes goes to the wallet), otherwise `wallet`, also when `card` was asked of an order paid without a card. Null with no refund.
              * @example wallet
              * @enum {string|null}
              */

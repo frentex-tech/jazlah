@@ -228,7 +228,7 @@ class AdminComplaintResponseDto {
 
 
 
-      /// Where the refund went; null with no refund.
+      /// Where the refund went: `card` when any of it went back to the card that paid (the rest beyond what the card takes goes to the wallet), otherwise `wallet`, also when `card` was asked of an order paid without a card. Null with no refund.
   @JsonKey(
     
     name: r'refundDestination',
@@ -406,15 +406,15 @@ String toString() => value;
 }
 
 
-/// Where the refund went; null with no refund.
+/// Where the refund went: `card` when any of it went back to the card that paid (the rest beyond what the card takes goes to the wallet), otherwise `wallet`, also when `card` was asked of an order paid without a card. Null with no refund.
 enum AdminComplaintResponseDtoRefundDestinationEnum {
-    /// Where the refund went; null with no refund.
+    /// Where the refund went: `card` when any of it went back to the card that paid (the rest beyond what the card takes goes to the wallet), otherwise `wallet`, also when `card` was asked of an order paid without a card. Null with no refund.
 @JsonValue(r'card')
 card(r'card'),
-    /// Where the refund went; null with no refund.
+    /// Where the refund went: `card` when any of it went back to the card that paid (the rest beyond what the card takes goes to the wallet), otherwise `wallet`, also when `card` was asked of an order paid without a card. Null with no refund.
 @JsonValue(r'wallet')
 wallet(r'wallet'),
-    /// Where the refund went; null with no refund.
+    /// Where the refund went: `card` when any of it went back to the card that paid (the rest beyond what the card takes goes to the wallet), otherwise `wallet`, also when `card` was asked of an order paid without a card. Null with no refund.
 @JsonValue(r'unknown_default_open_api')
 unknownDefaultOpenApi(r'unknown_default_open_api');
 

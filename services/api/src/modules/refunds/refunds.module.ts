@@ -5,6 +5,7 @@ import { AuditModule } from '@infra/audit/audit.module';
 import { provideWorkers } from '@infra/queue/provide-workers';
 import { QueueRegistrationModule } from '@infra/queue/queue-registration.module';
 import { QUEUE_NAMES } from '@infra/queue/queue-names.constants';
+import { DeliveryModule } from '@modules/delivery';
 import {
   ORDER_CANCELLATIONS,
   ORDER_REFUND_TOTALS,
@@ -43,6 +44,7 @@ import { RefundsOrderRefundTotals } from './infrastructure/refunds-order-refund-
   imports: [
     AuditModule,
     OrdersModule,
+    DeliveryModule,
     PaymentsModule,
     SettingsModule,
     QueueRegistrationModule.register({ name: QUEUE_NAMES.cardRefunds }),
