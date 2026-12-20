@@ -712,7 +712,7 @@ _responseData = rawData == null ? null : deserialize<VatReportResponseDto, VatRe
   }
 
   /// Weekly payouts
-  /// Admin dashboard, finance «التحويلات» table: payouts newest first, optionally by status, store, or the Riyadh days their period ends in. Scheduled on the payout day for each store with a positive balance; on hold while the store is suspended. FEATURE_DISABLED while &#x60;features.finance&#x60; is off.
+  /// Admin dashboard, finance «التحويلات» table: payouts newest first, optionally by status, store, or the Riyadh days their period ends in. Scheduled on the payout day for each store with a positive balance as at the end of the week before (entries from the payout day on wait for next week); on hold while the store is suspended. A payout not paid yet follows the balance: when a refund leaves less than it, the hourly run lowers it (or removes it when nothing is left), audited as &#x60;finance.payout.capped&#x60;. FEATURE_DISABLED while &#x60;features.finance&#x60; is off.
   ///
   /// Parameters:
   /// * [cursor] - The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.
@@ -984,7 +984,7 @@ _responseData = rawData == null ? null : deserialize<LedgerEntryPageResponseDto,
   }
 
   /// Record a payout’s bank transfer
-  /// Admin dashboard, «تأكيد التحويل»: records the transfer reference and time, writes the payout to the store’s ledger (its entries up to then become settled) and the audit log. PAYOUT_NOT_PAYABLE unless the payout is scheduled (paid or on hold; &#x60;details.status&#x60;). NOT_FOUND for an unknown payout. FEATURE_DISABLED while &#x60;features.finance&#x60; is off.
+  /// Admin dashboard, «تأكيد التحويل»: records the transfer reference and time, writes the payout to the store’s ledger (its entries up to then become settled) and the audit log. The amount paid is the payout capped to the store’s balance now (oldest unpaid payout first; audited as &#x60;finance.payout.capped&#x60; when lowered). PAYOUT_NOT_PAYABLE unless the payout is scheduled (paid or on hold; &#x60;details.status&#x60;), or when the balance no longer covers any of it (&#x60;details.reason: balance&#x60;). NOT_FOUND for an unknown payout. FEATURE_DISABLED while &#x60;features.finance&#x60; is off.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
