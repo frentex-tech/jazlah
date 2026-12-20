@@ -55,13 +55,13 @@ describe('LogoutAllUseCase', () => {
 
   it('leaves the same user’s sessions of another audience alone', async () => {
     const kit = buildAuthUseCases();
-    kit.users.grant(PHONE, 'admin', null);
-    const admin = await signIn(kit, PHONE, 'admin');
+    kit.users.grant(PHONE, 'vendor', '11111111-1111-4111-8111-111111111111');
+    const vendor = await signIn(kit, PHONE, 'vendor');
     const customer = await signIn(kit, PHONE, 'customer');
 
     await kit.logoutAll.execute(customer);
 
-    expect(kit.sessions.byId(admin.sessionId)?.isActive).toBe(true);
+    expect(kit.sessions.byId(vendor.sessionId)?.isActive).toBe(true);
     expect(kit.sessions.byId(customer.sessionId)?.isActive).toBe(false);
   });
 

@@ -43,6 +43,9 @@ export interface CharityContributionRepository {
   /** A locked contribution becomes failed: its shares go back. */
   markFailed(id: string): Promise<void>;
 
+  /** The customer's pending contributions still holding shares at `now` (their hold not ended). */
+  heldOfUser(userId: string, now: Date): Promise<CharityContribution[]>;
+
   /** Up to `limit` pending contributions whose hold ended at or before `now`, oldest first. */
   expiredHolds(now: Date, limit: number): Promise<CharityContribution[]>;
 }

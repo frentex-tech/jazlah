@@ -144,8 +144,9 @@ export class StaffRolesService {
       const name: LocalizedText = body.name ?? before.name;
       const permissions: readonly AdminPermission[] =
         body.permissions ?? before.permissions;
-      // The areas kept count too: a manager cannot rename a role above them either.
+      // The areas kept and the areas taken away count too: a manager cannot rename or cut down a role above them.
       assertCanGrant(access, { isOwner: false, permissions });
+      assertCanGrant(access, before);
       const after = toStaffRole(
         await this.db.client.staffRole.update({
           where: { id },

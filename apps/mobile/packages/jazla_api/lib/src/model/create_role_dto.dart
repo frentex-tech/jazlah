@@ -38,7 +38,7 @@ class CreateRoleDto {
 
 
 
-      /// The areas it allows; at least one, no repeats.
+      /// The areas it allows, no repeats; empty allows nothing (the dashboard fills it in afterwards).
   @JsonKey(
     
     name: r'permissions',

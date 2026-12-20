@@ -578,4 +578,17 @@ describe('RequestOtpUseCase', () => {
       expect(kit.sender.sent).toEqual([]);
     });
   });
+
+  it("refuses a customer code for an admin's phone with ACCOUNT_IS_STAFF, and stores nothing", async () => {
+    const kit = buildAuthUseCases();
+    kit.users.grant(STAFF_PHONE, 'admin', null);
+
+    const error = await kit.requestOtp
+      .execute({ phone: STAFF_PHONE, audience: 'customer', language: 'ar' })
+      .catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(AppError);
+    expect((error as AppError).code).toBe(ErrorCode.ACCOUNT_IS_STAFF);
+    expect(await kit.challenges.findNewest(STAFF_PHONE, 'customer')).toBeNull();
+  });
 });

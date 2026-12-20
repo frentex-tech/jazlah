@@ -6,6 +6,7 @@ import { ACCESS_TOKEN_VERIFIER } from '@common/auth/access-token-verifier.consta
 import { AuthenticationGuard } from '@common/guards/authentication.guard';
 import { AdminPermissionGuard } from '@common/guards/admin-permission.guard';
 import { OrganisationStatusGuard } from '@common/guards/organisation-status.guard';
+import { StaffSessionsModule } from './infrastructure/staff-sessions.module';
 import { RouteAudienceCheck } from '@common/guards/route-audience.check';
 import { VendorRouteCheck } from '@common/guards/vendor-route.check';
 import { AuditModule } from '@infra/audit/audit.module';
@@ -98,6 +99,7 @@ import { VendorsApplicantData } from './infrastructure/vendors-applicant-data';
     StaffModule,
     // Append new dependencies: Swagger preserves Nest module discovery order.
     NotificationsModule,
+    StaffSessionsModule,
   ],
   controllers: [
     PublicAuthController,

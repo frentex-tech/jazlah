@@ -6,6 +6,6 @@ import type { AccessTokenVerification } from './access-token-verification.type';
  * provides the implementation under ACCESS_TOKEN_VERIFIER.
  */
 export interface AccessTokenVerifier {
-  /** Never throws: a token that cannot be trusted is `invalid`. */
+  /** A token that cannot be trusted is `invalid`; throws only when the store behind it is down. */
   verify(token: string): Promise<AccessTokenVerification>;
 }

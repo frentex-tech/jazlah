@@ -197,16 +197,65 @@ describe('CreateCharityContributionUseCase', () => {
     ).rejects.toMatchObject({ code: 'NOT_FOUND' });
   });
 
-  it('never sells shares already paid or held', async () => {
+  it('never sells shares another customer paid or holds', async () => {
     const { useCase, command, payments } = setUp();
     await useCase.execute({ ...command, shares: 5 }, 'ar');
     await expect(
-      useCase.execute({ ...command, idempotencyKey: 'key-2' }, 'ar'),
+      useCase.execute(
+        { ...command, userId: 'user-2', idempotencyKey: 'key-2' },
+        'ar',
+      ),
     ).rejects.toMatchObject({
       code: 'CHARITY_SHARES_UNAVAILABLE',
       details: { remainingShares: 2 },
     });
     expect(payments.attempts).toHaveLength(1);
+  });
+
+  it('lets go of the customer’s earlier unpaid holds when they start another: one hold per customer', async () => {
+    const { useCase, command, charity, payments } = setUp();
+    const first = await useCase.execute({ ...command, shares: 2 }, 'ar');
+    const second = await useCase.execute(
+      { ...command, shares: 2, idempotencyKey: 'key-2' },
+      'ar',
+    );
+    const third = await useCase.execute(
+      { ...command, shares: 3, idempotencyKey: 'key-3' },
+      'ar',
+    );
+
+    expect(charity.contributions.map((row) => [row.id, row.status])).toEqual([
+      [first.contribution.id, 'failed'],
+      [second.contribution.id, 'failed'],
+      [third.contribution.id, 'pending_payment'],
+    ]);
+    expect(third.sacrifice).toMatchObject({ takenShares: 3 });
+    expect(payments.moves).toEqual([
+      { id: first.payment?.attempt.id, to: 'cancelled' },
+      { id: second.payment?.attempt.id, to: 'cancelled' },
+    ]);
+    // Another customer can now buy the 4 shares the first two held.
+    await expect(
+      useCase.execute(
+        { ...command, userId: 'user-2', shares: 4, idempotencyKey: 'key-4' },
+        'ar',
+      ),
+    ).resolves.toMatchObject({ sacrifice: { takenShares: 7 } });
+  });
+
+  it('keeps the hold on a repeat of the same key, and another customer’s holds always', async () => {
+    const { useCase, command, charity } = setUp();
+    await useCase.execute(
+      { ...command, userId: 'user-2', shares: 2, idempotencyKey: 'other' },
+      'ar',
+    );
+    await useCase.execute(command, 'ar');
+    await useCase.execute(command, 'ar');
+
+    expect(charity.contributions.map((row) => row.status)).toEqual([
+      'pending_payment',
+      'pending_payment',
+    ]);
   });
 
   it('sells the shares again once a hold has ended', async () => {

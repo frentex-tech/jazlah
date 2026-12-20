@@ -193,6 +193,10 @@ test('not allowed: a suspended store, and an admin without the review permission
   await page.goto('/vendor/products');
   await expect(page.getByText('متجرك موقوف مؤقتًا')).toBeVisible();
   await expect(page.getByRole('link', { name: 'تسجيل الدخول' })).toHaveAttribute('href', /\/login\?panel=vendor&reason=suspended$/);
+  // The suspended store's refused reads end its session and clear the session cookies; one still in flight would
+  // clear the admin's too. Let them finish, and leave the page, before signing in as the admin.
+  await page.waitForLoadState('networkidle');
+  await page.goto('about:blank');
 
   await signInAs(context, ['admin']);
   await context.addCookies([{ url: BASE_URL, httpOnly: true, name: 'jz_at_admin', value: 'mock-at-admin-limited' }]);

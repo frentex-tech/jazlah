@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Patch, Put } from '@nestjs/common';
+import { Body, Controller, Get, Ip, Patch, Put } from '@nestjs/common';
 import { RequirePermission } from '@common/decorators/require-permission.decorator';
 import {
   ApiBearerAuth,
@@ -148,7 +148,8 @@ export class AdminSettingsController {
   updateFeatureFlags(
     @CurrentUser() user: AuthenticatedUser,
     @Body() body: UpdateFeatureFlagsDto,
+    @Ip() ip: string | undefined,
   ): Promise<FeatureFlagsResponseDto> {
-    return this.features.update(body, user.userId);
+    return this.features.update(body, user.userId, ip);
   }
 }
