@@ -132,6 +132,7 @@ What a built dashboard screen needs and the API does not give yet. Until it land
 | A store member asking the owner for the finance permission | Store earnings denied «طلب الصلاحية» (73) | «العودة للرئيسية» instead; the owner grants it | none open yet |
 | A date range on the store's payouts | Store payouts period chips (73) | Every payout is loaded and filtered by the week it ends (one a week) | none open yet |
 | XLSX exports | Finance and orders «تصدير» | CSV only (UTF-8 with a BOM, opens in Excel) | none open yet (left out of #584) |
+| A «has comment» filter and the store's name on admin ratings | Ratings moderation (RAT-DSH-1, no Figma frame) | No «has comment» filter (rows without a comment say «بدون تعليق» and cannot be hidden); the store name comes from the admin stores list by `vendorId` | none open yet |
 
 The code length in the code request answer is asked for in the mobile section below; the dashboard needs it too (a dashboard setting today).
 
