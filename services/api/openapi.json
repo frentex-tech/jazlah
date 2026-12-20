@@ -37088,7 +37088,7 @@
               "orders",
               "customers"
             ],
-            "description": "The areas it allows; at least one, no repeats.",
+            "description": "The areas it allows, no repeats; empty allows nothing (the dashboard fills it in afterwards).",
             "items": {
               "$ref": "#/components/schemas/AdminArea"
             }
@@ -37116,7 +37116,7 @@
               "orders",
               "customers"
             ],
-            "description": "The areas it allows; at least one, no repeats.",
+            "description": "The areas it allows, no repeats; empty allows nothing (the dashboard fills it in afterwards).",
             "items": {
               "$ref": "#/components/schemas/AdminArea"
             }

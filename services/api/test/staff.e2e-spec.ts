@@ -200,6 +200,25 @@ describe('Staff and roles (e2e)', () => {
       .expect(200);
   });
 
+  it('adds a role with no areas, which allows nothing until areas are given (U-20)', async () => {
+    const empty = await addRole([]);
+    expect(empty).toMatchObject({ permissions: [], isOwner: false });
+    const { user } = await addStaff(empty.id);
+    await http()
+      .get('/v1/admin/orders')
+      .set('Authorization', as(user))
+      .expect(403);
+    await http()
+      .patch(`/v1/admin/roles/${empty.id}`)
+      .set('Authorization', as(owner))
+      .send({ permissions: ['orders'] })
+      .expect(200);
+    await http()
+      .get('/v1/admin/orders')
+      .set('Authorization', as(user))
+      .expect(200);
+  });
+
   it('refuses a second staff member on the same mobile', async () => {
     const role = await addRole(['orders']);
     const phone = journey.phone('twice');

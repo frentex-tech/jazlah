@@ -7855,7 +7855,7 @@ export interface components {
             /** @description Its name in both languages. */
             name: components["schemas"]["LocalizedNameDto"];
             /**
-             * @description The areas it allows; at least one, no repeats.
+             * @description The areas it allows, no repeats; empty allows nothing (the dashboard fills it in afterwards).
              * @example [
              *       "orders",
              *       "customers"
@@ -7867,7 +7867,7 @@ export interface components {
             /** @description Its name in both languages. */
             name?: components["schemas"]["LocalizedNameDto"];
             /**
-             * @description The areas it allows; at least one, no repeats.
+             * @description The areas it allows, no repeats; empty allows nothing (the dashboard fills it in afterwards).
              * @example [
              *       "orders",
              *       "customers"
