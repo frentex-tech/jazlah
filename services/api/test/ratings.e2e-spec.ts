@@ -70,7 +70,11 @@ describe('Ratings (e2e)', () => {
     const vendor = await journey.approvedVendor('ratings');
     admin = vendor.admin;
     vendorId = vendor.vendorId;
-    productId = await catalog.draft(vendor.owner, await catalog.options(admin));
+    productId = await catalog.published(
+      vendor.owner,
+      admin,
+      await catalog.options(admin),
+    );
     customer = await journey.customer('ratings');
     other = await journey.customer('ratings-other');
   });
@@ -286,6 +290,9 @@ describe('Ratings (e2e)', () => {
       await http().get(`/v1/public/products/${productId}/reviews`).expect(200)
     ).body as ReviewPage;
     expect(product.summary).toEqual({ ratingAvg: 3, ratingCount: 2 });
+    expect(
+      (await http().get(`/v1/public/products/${productId}`).expect(200)).body,
+    ).toMatchObject({ ratingAvg: 3, ratingCount: 2 });
     // The counters on the store header and the product card agree with the reviews.
     expect(
       (await http().get(`/v1/public/vendors/${vendorId}`).expect(200)).body,

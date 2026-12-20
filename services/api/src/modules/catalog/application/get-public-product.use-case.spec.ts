@@ -27,6 +27,21 @@ describe('GetPublicProductUseCase', () => {
     expect(view.incompatiblePairs).toEqual([]);
   });
 
+  it('carries its rating, none while the ratings flag is off', async () => {
+    const kit = buildCatalogUseCases();
+    seedCatalog(kit);
+    const live = await publishedVendorProduct(kit);
+    await kit.ratings.add([live.product.id], 4);
+    await kit.ratings.add([live.product.id], 5);
+
+    const view = await kit.getPublicProduct.execute(live.product.id);
+    expect(view.rating).toEqual({ avg: 4.5, count: 2 });
+
+    kit.ratings.shown = false;
+    const off = await kit.getPublicProduct.execute(live.product.id);
+    expect(off.rating).toBeNull();
+  });
+
   it('lists the rules among the cutting styles and packagings it offers, only those', async () => {
     const kit = buildCatalogUseCases();
     seedCatalog(kit);

@@ -36,7 +36,7 @@ Both are public, newest first, and paged by cursor:
 
 - `summary.ratingAvg` has one decimal and is `null` before the first rating; show the stars only when `ratingCount` > 0. The summary counts every rating, hidden ones included.
 
-**Stars on cards and the store header (no extra call).** Product cards (`GET /v1/public/products` and the other product lists) and the store (`GET /v1/public/vendors`, `GET /v1/public/vendors/{id}`) carry `ratingAvg` (one decimal, null before the first rating) and `ratingCount`, the same figures as the reviews' `summary`. Both are null while `features.ratings` is off: hide the stars. The product list is cached briefly, so a new rating can take a short while to show on cards.
+**Stars on cards and the store header (no extra call).** Product cards (`GET /v1/public/products` and the other product lists), the product page (`GET /v1/public/products/{id}`) and the store (`GET /v1/public/vendors`, `GET /v1/public/vendors/{id}`) carry `ratingAvg` (one decimal, null before the first rating) and `ratingCount`, the same figures as the reviews' `summary`. Both are null while `features.ratings` is off: hide the stars. The product list is cached briefly, so a new rating can take a short while to show on cards.
 - `comment` is `null` when the customer wrote none or an admin hid it: show the stars without a comment.
 - `authorName` is the customer's first name as it was on the order.
 
