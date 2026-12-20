@@ -3003,4 +3003,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get charityMonthShares => 'Shares';
+
+  @override
+  String get cmsPopupOpen => 'View';
+
+  @override
+  String get cmsFaq => 'FAQ';
+
+  @override
+  String get cmsAbout => 'About Jazlah';
 }

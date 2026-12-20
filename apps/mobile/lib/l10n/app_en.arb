@@ -929,5 +929,8 @@
   "charityMonthTitle": "Your impact this month",
   "charityMonthSacrifices": "Sacrifices",
   "charityMonthFamilies": "Families",
-  "charityMonthShares": "Shares"
+  "charityMonthShares": "Shares",
+  "cmsPopupOpen": "View",
+  "cmsFaq": "FAQ",
+  "cmsAbout": "About Jazlah"
 }

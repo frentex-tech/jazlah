@@ -5407,6 +5407,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'سهم'**
   String get charityMonthShares;
+
+  /// No description provided for @cmsPopupOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض'**
+  String get cmsPopupOpen;
+
+  /// No description provided for @cmsFaq.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسئلة الشائعة'**
+  String get cmsFaq;
+
+  /// No description provided for @cmsAbout.
+  ///
+  /// In ar, this message translates to:
+  /// **'عن جزلة'**
+  String get cmsAbout;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

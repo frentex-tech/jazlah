@@ -10,6 +10,10 @@ import 'package:jazlah/features/charity/domain/charity.dart';
 import 'package:jazlah/features/charity/presentation/charity_providers.dart';
 import 'package:jazlah/features/charity/presentation/charity_screens.dart';
 import 'package:jazlah/features/checkout/domain/order.dart';
+import 'package:jazlah/features/cms/data/cms_repository.dart';
+import 'package:jazlah/features/cms/domain/cms.dart';
+import 'package:jazlah/features/cms/presentation/cms_providers.dart';
+import 'package:jazlah/features/cms/presentation/content_page_screen.dart';
 import 'package:jazlah/features/complaints/presentation/complaints_screen.dart';
 import 'package:jazlah/features/complaints/presentation/new_complaint_screen.dart';
 import 'package:jazlah/features/loyalty/presentation/points_screens.dart';
@@ -29,6 +33,7 @@ const Set<Feature> _all = {
   Feature.complaints,
   Feature.charity,
   Feature.loyalty,
+  Feature.content,
   Feature.vendorStories,
 };
 
@@ -76,6 +81,7 @@ final List<_Case> _cases = [
   ),
   (name: 'points', screen: (_) => const PointsScreen(), status: OrderStatus.confirmed),
   (name: 'points history', screen: (_) => const PointsHistoryScreen(), status: OrderStatus.confirmed),
+  (name: 'faq page', screen: (_) => const ContentPageScreen(slug: PageSlug.faq), status: OrderStatus.confirmed),
 ];
 
 void main() {
@@ -98,6 +104,7 @@ void main() {
               locale: locale,
               overrides: [
                 charityRepositoryProvider.overrideWithValue(charity),
+                cmsRepositoryProvider.overrideWithValue(MockCmsRepository(delay: Duration.zero)),
                 storiesRepositoryProvider.overrideWithValue(MockStoriesRepository()),
               ],
             );

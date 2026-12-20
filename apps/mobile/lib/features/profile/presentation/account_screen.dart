@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
-import 'package:jazlah/core/config/site_links.dart';
 import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/addresses/presentation/address_providers.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jazlah/features/checkout/domain/order.dart';
+import 'package:jazlah/features/cms/domain/cms.dart';
+import 'package:jazlah/features/cms/presentation/content_page_screen.dart';
 import 'package:jazlah/features/loyalty/presentation/loyalty_providers.dart';
 import 'package:jazlah/features/orders/presentation/orders_providers.dart';
 import 'package:jazlah/features/profile/domain/customer_profile.dart';
@@ -80,8 +80,6 @@ class _AccountBody extends ConsumerWidget {
 
   Widget _content(BuildContext context, WidgetRef ref, AppLocalizations l10n, CustomerProfile p) {
     final language = Localizations.localeOf(context).languageCode == 'ar' ? 'العربية' : 'English';
-    final open = ref.read(urlLauncherProvider);
-    void openPage(String page) => open(sitePage(page, l10n.localeName));
     return ListView(
       padding: const EdgeInsets.all(JSpace.s16),
       children: [
@@ -154,8 +152,29 @@ class _AccountBody extends ConsumerWidget {
         const SizedBox(height: JSpace.s16),
         _MenuGroup(
           items: [
-            _MenuItem(icon: JIcons.info, label: l10n.menuTerms, onTap: () => openPage('terms')),
-            _MenuItem(icon: JIcons.lockSimple, label: l10n.menuPrivacy, onTap: () => openPage('privacy')),
+            _MenuItem(
+              icon: JIcons.info,
+              label: l10n.menuTerms,
+              onTap: () => openContentPage(context, ref, PageSlug.terms),
+            ),
+            _MenuItem(
+              icon: JIcons.lockSimple,
+              label: l10n.menuPrivacy,
+              onTap: () => openContentPage(context, ref, PageSlug.privacy),
+            ),
+            // The FAQ and about pages exist only as managed content.
+            if (ref.watch(featureOnProvider(Feature.content))) ...[
+              _MenuItem(
+                icon: JIcons.chatCircleText,
+                label: l10n.cmsFaq,
+                onTap: () => openContentPage(context, ref, PageSlug.faq),
+              ),
+              _MenuItem(
+                icon: JIcons.storefront,
+                label: l10n.cmsAbout,
+                onTap: () => openContentPage(context, ref, PageSlug.about),
+              ),
+            ],
             // Deletion happens in Settings; the public delete-account page is for people without the app.
             _MenuItem(icon: JIcons.trash, label: l10n.menuDeleteAccountInfo, onTap: () => context.go(Routes.settings)),
           ],

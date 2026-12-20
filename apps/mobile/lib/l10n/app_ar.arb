@@ -1533,5 +1533,8 @@
   "charityMonthTitle": "أثركم هذا الشهر",
   "charityMonthSacrifices": "ذبيحة",
   "charityMonthFamilies": "أسرة",
-  "charityMonthShares": "سهم"
+  "charityMonthShares": "سهم",
+  "cmsPopupOpen": "عرض",
+  "cmsFaq": "الأسئلة الشائعة",
+  "cmsAbout": "عن جزلة"
 }

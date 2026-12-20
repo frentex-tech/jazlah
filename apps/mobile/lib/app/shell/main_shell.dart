@@ -6,6 +6,7 @@ import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/charity/presentation/charity_screens.dart';
+import 'package:jazlah/features/cms/presentation/cms_popup.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 
 enum MainTab { home, services, orders, account }
@@ -25,7 +26,8 @@ class MainShell extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final active = _paths.lastIndexWhere(location.startsWith).clamp(0, _paths.length - 1);
     return Scaffold(
-      body: child,
+      // Managed pop-ups (CMS-MOB-1), once per app run, behind `content`.
+      body: CmsPopupGate(child: child),
       bottomNavigationBar: JBottomTabBar(
         activeIndex: active,
         onTap: (i) => context.go(_paths[i]),
