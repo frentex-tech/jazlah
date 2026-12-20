@@ -37,6 +37,8 @@ class FeatureFlagsResponseDto {
     required  this.ratings,
 
     required  this.finance,
+
+    required  this.content,
   });
 
       /// The customer wallet: balance, history, paying with it (WAL-API-1).
@@ -169,6 +171,19 @@ class FeatureFlagsResponseDto {
 
 
 
+      /// Home banners, pop-ups and the static pages (terms, privacy, FAQ, about) managed from the dashboard (CMS-API-1).
+  @JsonKey(
+    
+    name: r'content',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final bool content;
+
+
+
 
 
     @override
@@ -182,7 +197,8 @@ class FeatureFlagsResponseDto {
       other.vendorStories == vendorStories &&
       other.cancellation == cancellation &&
       other.ratings == ratings &&
-      other.finance == finance;
+      other.finance == finance &&
+      other.content == content;
 
     @override
     int get hashCode =>
@@ -195,7 +211,8 @@ class FeatureFlagsResponseDto {
         vendorStories.hashCode +
         cancellation.hashCode +
         ratings.hashCode +
-        finance.hashCode;
+        finance.hashCode +
+        content.hashCode;
 
   factory FeatureFlagsResponseDto.fromJson(Map<String, dynamic> json) => _$FeatureFlagsResponseDtoFromJson(json);
 

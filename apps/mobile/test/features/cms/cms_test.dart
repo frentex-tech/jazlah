@@ -1,6 +1,8 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jazla_api/jazla_api.dart' show JazlaApi;
 import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/shell/main_shell.dart';
@@ -16,6 +18,7 @@ import 'package:jazlah/features/cms/presentation/markdown_text.dart';
 import 'package:jazlah/features/home/presentation/home_screen.dart';
 
 import '../../helpers/catalog_fakes.dart';
+import '../../helpers/fake_api.dart';
 import '../../helpers/pump_screen.dart';
 
 const Set<Feature> _on = {Feature.content};
@@ -189,11 +192,88 @@ void main() {
       expect(opened, [Uri.parse('https://jazla-sa.com/ar/terms/')]);
       expect(find.text('root'), findsOneWidget);
     });
+  });
 
-    test('the unavailable wiring answers like the flag off', () async {
+  group('ApiCmsRepository', () {
+    late FakeHttp http;
+    ApiCmsRepository repo(Object? Function(RequestOptions) answer) {
+      http = FakeHttp(answer);
+      return ApiCmsRepository(JazlaApi(dio: Dio(BaseOptions(baseUrl: 'http://api.test'))..httpClientAdapter = http));
+    }
+
+    Map<String, Object?> popupJson(String id, String frequency, {Object? link}) => {
+      'id': id,
+      'titleAr': 'عنوان',
+      'titleEn': 'Title',
+      'bodyAr': 'نص',
+      'bodyEn': 'Body',
+      'imageUrl': null,
+      'link': link,
+      'frequency': frequency,
+    };
+
+    test('banners: images per language and links; an unknown link kind opens nothing', () async {
+      final b = await repo(
+        (_) => {
+          'items': [
+            {
+              'id': 'b1',
+              'imageArUrl': 'https://cdn/ar.jpg',
+              'imageEnUrl': 'https://cdn/en.jpg',
+              'link': {'kind': 'store', 'id': 'v1', 'url': null},
+            },
+            {
+              'id': 'b2',
+              'imageArUrl': 'https://cdn/ar2.jpg',
+              'imageEnUrl': 'https://cdn/en2.jpg',
+              'link': {'kind': 'lottery', 'id': null, 'url': null},
+            },
+          ],
+        },
+      ).banners();
+      expect(b.first, (
+        id: 'b1',
+        imageArUrl: 'https://cdn/ar.jpg',
+        imageEnUrl: 'https://cdn/en.jpg',
+        link: (kind: CmsLinkKind.store, id: 'v1', url: null),
+      ));
+      expect(b.last.link, isNull);
+      expect(http.to('/v1/public/cms/banners'), hasLength(1));
+    });
+
+    test('pop-ups: the customer route when signed in, the public one for a guest; seen', () async {
+      final api = repo(
+        (r) => r.path.endsWith('/seen')
+            ? const HttpAnswer(204, '')
+            : {
+                'items': [popupJson('p1', 'every_open')],
+              },
+      );
+      final mine = await api.popups(signedIn: true);
+      expect(mine.single.frequency, PopupFrequency.everyOpen);
+      expect(mine.single.title.en, 'Title');
+      await api.popups(signedIn: false);
+      await api.seen('p1');
+      expect(http.to('/v1/customer/cms/popups'), hasLength(1));
+      expect(http.to('/v1/public/cms/popups'), hasLength(1));
+      expect(http.to('/v1/customer/cms/popups/p1/seen').single.method, 'POST');
+    });
+
+    test('a page; NOT_FOUND until written', () async {
+      final page = await repo(
+        (_) => {
+          'slug': 'faq',
+          'contentAr': '## سؤال',
+          'contentEn': '## Question',
+          'version': 4,
+          'updatedAt': '2026-12-20T09:00:00.000Z',
+        },
+      ).page(PageSlug.faq);
+      expect((page.content.en, page.version), ('## Question', 4));
+      expect(http.to('/v1/public/pages/faq'), hasLength(1));
       await expectLater(
-        const UnavailableCmsRepository().page(PageSlug.faq),
-        throwsA(isA<ApiError>().having((e) => e.code, 'code', 'FEATURE_DISABLED')),
+        repo((_) => apiError(404, 'NOT_FOUND')).page(PageSlug.terms),
+        throwsA(isA<ApiError>().having((e) => e.code, 'code', 'NOT_FOUND')),
       );
     });
   });

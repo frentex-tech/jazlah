@@ -932,5 +932,22 @@
   "charityMonthShares": "Shares",
   "cmsPopupOpen": "View",
   "cmsFaq": "FAQ",
-  "cmsAbout": "About Jazlah"
+  "cmsAbout": "About Jazlah",
+  "ratingRateOrder": "Rate your order",
+  "ratingSheetTitle": "How was your order?",
+  "ratingOrder": "Order",
+  "ratingVendor": "Store",
+  "ratingDelivery": "Delivery",
+  "ratingComment": "Your comment (optional)",
+  "ratingCommentHint": "Tell us about your order",
+  "ratingSend": "Send rating",
+  "ratingPoints": "+{points} points for rating",
+  "@ratingPoints": { "placeholders": { "points": { "type": "int" } } },
+  "ratingThanks": "Thanks for your rating",
+  "ratingFailed": "Couldn't send your rating. Try again.",
+  "ratingNotReceived": "You can rate the order once you receive it.",
+  "ratingStars": "{stars} of 5",
+  "@ratingStars": { "placeholders": { "stars": { "type": "int" } } },
+  "reviewsTitle": "Reviews",
+  "reviewsMore": "Show more"
 }

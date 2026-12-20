@@ -1,3 +1,4 @@
+import 'package:jazla_api/jazla_api.dart';
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/features/catalog/domain/catalog.dart';
 import 'package:jazlah/features/cms/domain/cms.dart';
@@ -16,24 +17,64 @@ abstract interface class CmsRepository {
   Future<CmsPage> page(PageSlug slug);
 }
 
-/// shortcut: the generated client has no CMS routes until #624 (CMS-API-1) merges; until then the real wiring
-/// answers like the flag being off (no banners, no pop-ups, the website pages). Replace with ApiCmsRepository then.
-class UnavailableCmsRepository implements CmsRepository {
-  const UnavailableCmsRepository();
+class ApiCmsRepository implements CmsRepository {
+  ApiCmsRepository(JazlaApi api) : _public = api.getPublicContentApi(), _customer = api.getCustomerContentApi();
 
-  static const _off = ApiError(code: 'FEATURE_DISABLED');
+  final PublicContentApi _public;
+  final CustomerContentApi _customer;
+
+  Future<T> _call<T>(Future<T> Function() f) async {
+    try {
+      return await f();
+    } on Object catch (e) {
+      throw ApiError.from(e);
+    }
+  }
+
+  /// Null for a kind this app version doesn't know: the banner or button then opens nothing.
+  static CmsLink? _link(CmsLinkResponseDto? d) {
+    if (d == null) return null;
+    final kind = CmsLinkKind.values.asNameMap()[d.kind.value];
+    return kind == null ? null : (kind: kind, id: d.id, url: d.url);
+  }
 
   @override
-  Future<List<CmsBanner>> banners() async => throw _off;
+  Future<List<CmsBanner>> banners() => _call(() async {
+    final items = (await _public.publicListCmsBanners()).data!.items;
+    return [
+      for (final b in items) (id: b.id, imageArUrl: b.imageArUrl, imageEnUrl: b.imageEnUrl, link: _link(b.link)),
+    ];
+  });
 
   @override
-  Future<List<CmsPopup>> popups({required bool signedIn}) async => throw _off;
+  Future<List<CmsPopup>> popups({required bool signedIn}) => _call(() async {
+    final items = (await (signedIn ? _customer.customerListCmsPopups() : _public.publicListCmsPopups())).data!.items;
+    return [
+      for (final p in items)
+        CmsPopup(
+          id: p.id,
+          title: LocalizedText(p.titleAr, p.titleEn),
+          body: LocalizedText(p.bodyAr, p.bodyEn),
+          // An unknown frequency is shown once, the safest.
+          frequency: switch (p.frequency) {
+            PublicPopupResponseDtoFrequencyEnum.daily => PopupFrequency.daily,
+            PublicPopupResponseDtoFrequencyEnum.everyOpen => PopupFrequency.everyOpen,
+            _ => PopupFrequency.once,
+          },
+          imageUrl: p.imageUrl,
+          link: _link(p.link),
+        ),
+    ];
+  });
 
   @override
-  Future<void> seen(String popupId) async => throw _off;
+  Future<void> seen(String popupId) => _call(() => _customer.customerMarkCmsPopupSeen(id: popupId));
 
   @override
-  Future<CmsPage> page(PageSlug slug) async => throw _off;
+  Future<CmsPage> page(PageSlug slug) => _call(() async {
+    final d = (await _public.publicGetCmsPage(slug: slug.name)).data!;
+    return (content: LocalizedText(d.contentAr, d.contentEn), version: d.version);
+  });
 }
 
 /// USE_MOCKS and tests: two banners, one `once` pop-up, the FAQ and about pages (terms and privacy not written yet).

@@ -22,6 +22,8 @@ import 'package:jazlah/features/orders/presentation/orders_providers.dart';
 import 'package:jazlah/features/payment/domain/payment_method.dart';
 import 'package:jazlah/features/payment/presentation/payment_widgets.dart';
 import 'package:jazlah/features/product/domain/product.dart';
+import 'package:jazlah/features/ratings/presentation/rating_sheet.dart';
+import 'package:jazlah/features/ratings/presentation/ratings_providers.dart';
 import 'package:jazlah/features/stories/presentation/stories_providers.dart';
 import 'package:jazlah/features/support/presentation/support.dart';
 import 'package:jazlah/features/support/presentation/support_screen.dart';
@@ -51,6 +53,12 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
   late final AppLifecycleListener _life;
 
   void _refresh() => ref.invalidate(orderDetailProvider(widget.id));
+
+  /// The rating sheet opened by itself once on this visit (RAT-MOB-1), until it was closed twice for the order.
+  bool _prompted = false;
+
+  Future<void> _rate(Order o) =>
+      showRatingSheet(context, ref, orderId: widget.id, delivery: o.fulfilment == Fulfilment.delivery);
 
   /// Set once the order turned out not to be readable: no more polling.
   bool _gone = false;
@@ -144,6 +152,21 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
     }
 
     final pay = d?.order.status == OrderStatus.pendingPayment;
+    // «قيّم طلبك» once the order was received and while it has no rating, behind `ratings`.
+    final unrated =
+        d != null &&
+        (d.order.status == OrderStatus.delivered || d.order.status == OrderStatus.collected) &&
+        ref.watch(featureOnProvider(Feature.ratings)) &&
+        switch (ref.watch(orderRatingProvider(widget.id))) {
+          AsyncData(value: null) => true,
+          _ => false,
+        };
+    if (unrated && !_prompted && ratingDismissals(ref.read(prefsProvider), widget.id) < maxRatingDismissals) {
+      _prompted = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_rate(d.order));
+      });
+    }
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -164,6 +187,8 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
               )
             else if (d != null)
               if ([
+                    if (unrated)
+                      JButton(label: l10n.ratingRateOrder, expand: true, onPressed: () => unawaited(_rate(d.order))),
                     if (ref.watch(featureOnProvider(Feature.cancellation)))
                       if (d.canCancel)
                         JButton(

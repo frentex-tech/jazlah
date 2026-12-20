@@ -9,6 +9,7 @@ export const AUDIT_ACTIONS = [
   'catalog.product.approved', 'catalog.product.rejected', 'catalog.product.published', 'catalog.product.updated', 'catalog.product.price_changed',
   'catalog.change_request.approved', 'catalog.change_request.rejected',
   'charity.sacrifice.created', 'charity.sacrifice.executed', 'charity.settings.updated',
+  'cms.banner.created', 'cms.banner.updated', 'cms.banner.deleted', 'cms.popup.created', 'cms.popup.updated', 'cms.popup.deleted', 'cms.page.updated',
   'complaints.complaint.assigned', 'complaints.complaint.prioritised', 'complaints.complaint.resolved', 'complaints.complaint.rejected',
   'coupons.coupon.created', 'coupons.coupon.updated',
   'coverage.zone.created', 'coverage.zone.updated', 'coverage.zone.deleted',
@@ -31,7 +32,7 @@ export const AUDIT_ACTIONS = [
 ] as const;
 
 export const AUDIT_ENTITIES = [
-  'campaign', 'charity_sacrifice', 'charity_settings', 'cod-settlement', 'complaint', 'coupon', 'coverage_zone', 'customer',
+  'campaign', 'charity_sacrifice', 'charity_settings', 'cms_banner', 'cms_page', 'cms_popup', 'cod-settlement', 'complaint', 'coupon', 'coverage_zone', 'customer',
   'finance_settings', 'freshness-record', 'loyalty_settings', 'operations_settings', 'order', 'payment', 'points_transaction',
   'product', 'product_change_request', 'rating', 'shipment', 'staff_member', 'staff_role', 'story', 'story_settings', 'user', 'vendor', 'vendor_application',
   'vendor_payout',

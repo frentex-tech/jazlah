@@ -1536,5 +1536,22 @@
   "charityMonthShares": "سهم",
   "cmsPopupOpen": "عرض",
   "cmsFaq": "الأسئلة الشائعة",
-  "cmsAbout": "عن جزلة"
+  "cmsAbout": "عن جزلة",
+  "ratingRateOrder": "قيّم طلبك",
+  "ratingSheetTitle": "كيف كان طلبك؟",
+  "ratingOrder": "الطلب",
+  "ratingVendor": "المتجر",
+  "ratingDelivery": "التوصيل",
+  "ratingComment": "تعليقك (اختياري)",
+  "ratingCommentHint": "اكتب رأيك في الطلب",
+  "ratingSend": "إرسال التقييم",
+  "ratingPoints": "+{points} نقطة عند التقييم",
+  "@ratingPoints": { "placeholders": { "points": { "type": "int" } } },
+  "ratingThanks": "شكراً لتقييمك",
+  "ratingFailed": "تعذّر إرسال التقييم. حاول مرة أخرى.",
+  "ratingNotReceived": "تقدر تقيّم الطلب بعد استلامه.",
+  "ratingStars": "{stars} من 5",
+  "@ratingStars": { "placeholders": { "stars": { "type": "int" } } },
+  "reviewsTitle": "التقييمات",
+  "reviewsMore": "عرض المزيد"
 }

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
+import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/core/config/env.dart';
 import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/features/cms/data/cms_repository.dart';
@@ -7,7 +8,7 @@ import 'package:jazlah/features/cms/domain/cms.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 final cmsRepositoryProvider = Provider<CmsRepository>(
-  (ref) => Env.useMocks ? MockCmsRepository() : const UnavailableCmsRepository(),
+  (ref) => Env.useMocks ? MockCmsRepository() : ApiCmsRepository(ref.watch(apiProvider)),
 );
 
 /// The home banners; null while `content` is off, loading or failed (the home shows the brand promos then).

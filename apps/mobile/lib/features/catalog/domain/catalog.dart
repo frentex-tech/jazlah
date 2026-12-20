@@ -35,6 +35,7 @@ class ProductCard {
     this.coverUrl,
     this.subtitle,
     this.freshToday = false,
+    this.rating,
   });
 
   final String id;
@@ -54,6 +55,9 @@ class ProductCard {
 
   /// API gap: the "slaughtered today" tag.
   final bool freshToday;
+
+  /// The average order stars (RAT-API-1); null before the first rating or while `ratings` is off.
+  final double? rating;
 }
 
 class Store {
@@ -82,10 +86,12 @@ class Store {
   final String? coverUrl;
   final String? city;
 
-  // API gap from here on: rating, opening hours (minutes after midnight, Riyadh), delivery time,
-  // minimum order and the pickup flag. Null = unknown, the screen hides it.
+  /// The average store stars and their count (RAT-API-1); null before the first rating or while `ratings` is off.
   final double? rating;
   final int? ratingCount;
+
+  // API gap from here on: opening hours (minutes after midnight, Riyadh), delivery time,
+  // minimum order and the pickup flag. Null = unknown, the screen hides it.
   final bool? isOpen;
   final int? closesAt;
   final int? opensAt;

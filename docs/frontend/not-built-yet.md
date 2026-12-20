@@ -26,7 +26,7 @@ The batch of API changes decided after the design comparison (issue #243) is bui
 
 ## Later (recorded, not scheduled)
 
-- Banners, Eid al-Adha campaigns. Stories ([stories.md](stories.md)) and ratings ([ratings.md](ratings.md)) are built.
+- Eid al-Adha campaigns. Stories ([stories.md](stories.md)), ratings ([ratings.md](ratings.md)) and banners ([cms.md](cms.md)) are built.
 - Store opening hours and an open or closed status, a minimum order, delivery time estimates.
 - Per product: preparation time and availability by weekday.
 - Itemised rejection feedback (per field), and re-uploading a single document of an application.
@@ -132,6 +132,7 @@ What a built dashboard screen needs and the API does not give yet. Until it land
 | A store member asking the owner for the finance permission | Store earnings denied «طلب الصلاحية» (73) | «العودة للرئيسية» instead; the owner grants it | none open yet |
 | A date range on the store's payouts | Store payouts period chips (73) | Every payout is loaded and filtered by the week it ends (one a week) | none open yet |
 | XLSX exports | Finance and orders «تصدير» | CSV only (UTF-8 with a BOM, opens in Excel) | none open yet (left out of #584) |
+| A «has comment» filter and the store's name on admin ratings | Ratings moderation (RAT-DSH-1, no Figma frame) | No «has comment» filter (rows without a comment say «بدون تعليق» and cannot be hidden); the store name comes from the admin stores list by `vendorId` | none open yet |
 
 The code length in the code request answer is asked for in the mobile section below; the dashboard needs it too (a dashboard setting today).
 
@@ -157,7 +158,7 @@ The app reads the public catalog through one repository. Categories, product lis
 
 | Gap | Screen waiting on it | The app today | Issue |
 |---|---|---|---|
-| A home feed (banners, best sellers, featured, partner stores in one call) | Home | Built from the category list and the first 3 stores; the best sellers section is hidden (no true list yet) and there are no banners | CAT-API-5 #50; banners CMS-API-1 #162 |
+| A home feed (banners, best sellers, featured, partner stores in one call) | Home | Built from the category list and the first 3 stores; the best sellers section is hidden (no true list yet) and banners come from GET /v1/public/cms/banners ([cms.md](cms.md)) | CAT-API-5 #50; banners CMS-API-1 #162 |
 | A "stores near you are paused" flag | Home: closed state | Never shown from the API; the mock can show it | SCH-API-1 #68 (the public paused setting) |
 | Filtering home and lists by the customer's location | Home: empty state ("no stores in your area") | Shown only when the catalog has no stores | CAT-API-5 #50 |
 | Sorting product lists (best selling, price up, price down) | Category page: sort chips | Chips hidden with the API; the mock sorts | CAT-API-5 #50 |

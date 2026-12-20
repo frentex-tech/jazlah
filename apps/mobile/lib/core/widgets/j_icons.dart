@@ -13,6 +13,7 @@ abstract final class JIcons {
   static const gear = IconData(0xe270, fontFamily: _regular, fontPackage: _package);
   static const chatCircleText = IconData(0xe16e, fontFamily: _regular, fontPackage: _package);
   static const signOut = IconData(0xe42a, fontFamily: _regular, fontPackage: _package);
+  static const star = IconData(0xe46a, fontFamily: _regular, fontPackage: _package);
   static const starFill = IconData(0xe46a, fontFamily: _fill, fontPackage: _package);
   static const crosshair = IconData(0xe1d6, fontFamily: _regular, fontPackage: _package);
   static const mapTrifold = IconData(0xe31a, fontFamily: _regular, fontPackage: _package);
