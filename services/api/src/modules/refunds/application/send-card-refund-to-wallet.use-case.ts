@@ -16,7 +16,7 @@ import {
   REFUND_REPOSITORY,
   type RefundRepository,
 } from '../domain/ports/refund.repository.port';
-import { writeFinanceRefund } from './write-finance-refund';
+import { writeRefundSucceeded } from './write-refund-succeeded';
 
 /**
  * An admin's way out of a card refund the provider will not make: a `failed` one, or one
@@ -102,7 +102,7 @@ export class SendCardRefundToWalletUseCase {
       actorId,
       note: refund.reason,
     });
-    await writeFinanceRefund(this.outbox, toWallet);
+    await writeRefundSucceeded(this.outbox, toWallet);
     await this.audit.write({
       actorId,
       ...REFUND_AUDIT.cardRefundToWallet,

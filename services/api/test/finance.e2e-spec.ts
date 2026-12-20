@@ -14,6 +14,10 @@ import { ProcessFinanceFeedUseCase } from '@modules/finance/application/process-
 import { SchedulePayoutsUseCase } from '@modules/finance/application/schedule-payouts.use-case';
 import { WEEKDAYS } from '@modules/finance/domain/weekdays.constants';
 import { RefundOrderUseCase } from '@modules/refunds';
+import { ApplyOrderPointsUseCase } from '@modules/loyalty/application/apply-order-points.use-case';
+import { ProcessOrderPointsFeedUseCase } from '@modules/loyalty/application/process-order-points-feed.use-case';
+import { OutboxOrderPointsFeed } from '@modules/loyalty/infrastructure/outbox-order-points-feed';
+import { OutboxStore } from '@infra/database/outbox-store';
 import { createHttpApp } from './support/create-http-app';
 import { TestClock } from './support/test-clock';
 import { VendorJourney, type TestUser } from './support/vendor-journey';
@@ -90,6 +94,12 @@ describe('Finance (e2e)', () => {
     await prisma.walletTransaction.deleteMany({
       where: { wallet: { userId: customer?.userId } },
     });
+    await prisma.pointsTransaction.deleteMany({
+      where: { userId: customer?.userId },
+    });
+    await prisma.pointsAccount.deleteMany({
+      where: { userId: customer?.userId },
+    });
     await prisma.wallet.deleteMany({ where: { userId: customer?.userId } });
     await prisma.orderRefund.deleteMany({ where: { order: { vendorId } } });
     await prisma.payment.deleteMany({ where: { order: { vendorId } } });
@@ -129,6 +139,21 @@ describe('Finance (e2e)', () => {
     WHERE "singleton"`;
   const as = (user: TestUser) => `Bearer ${user.accessToken}`;
   const runFeed = () => app.get(ProcessFinanceFeedUseCase).execute();
+  /** Loyalty's feed, as its job runs it, over this suite's order only (entries other suites left stay theirs). */
+  const runPointsFeed = () => {
+    const store = app.get(OutboxStore);
+    const ours = {
+      pending: async () =>
+        (await store.pending('loyalty.order-points')).filter(
+          (row) => (row.payload as { orderId?: string }).orderId === orderId,
+        ),
+      complete: (id: string) => store.complete(id),
+    } as unknown as OutboxStore;
+    return new ProcessOrderPointsFeedUseCase(
+      new OutboxOrderPointsFeed(ours),
+      app.get(ApplyOrderPointsUseCase),
+    ).execute();
+  };
   const entries = async () =>
     (
       (
@@ -237,6 +262,28 @@ describe('Finance (e2e)', () => {
       netHalalas: -8_750,
       balanceAfterHalalas: 47_250,
     });
+  });
+
+  it('takes back the points the refund reaches of what the collected order earned, once', async () => {
+    await prisma.$executeRaw`
+      UPDATE "operations_settings"
+      SET "features" = jsonb_set("features", '{loyalty}', 'true'::jsonb)
+      WHERE "singleton"`;
+    await runPointsFeed();
+    await runPointsFeed();
+
+    const rows = await prisma.pointsTransaction.findMany({
+      where: { orderId },
+      orderBy: { createdAt: 'asc' },
+    });
+    const earned = rows[0]?.points ?? 0;
+    expect(earned).toBeGreaterThan(0);
+    // 11,500 of the 73,600 of items refunded, rounded down.
+    expect(rows.map((row) => [row.type, row.points])).toEqual([
+      ['earn', earned],
+      ['reversal', -Math.floor((11_500 * earned) / 73_600)],
+    ]);
+    expect(rows[1]?.idempotencyKey).toMatch(/^reversal:refund:/);
   });
 
   it('answers the store’s earnings and the admin’s totals and balances', async () => {

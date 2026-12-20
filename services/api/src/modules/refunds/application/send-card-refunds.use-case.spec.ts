@@ -75,6 +75,15 @@ describe('SendCardRefundsUseCase', () => {
           reason: 'changed_mind',
         },
       },
+      {
+        key: `loyalty-refund:${kit.refunds.rows[0]?.id}`,
+        payload: {
+          userId: 'user-1',
+          orderId: 'order-1',
+          status: 'refunded',
+          refundId: kit.refunds.rows[0]?.id,
+        },
+      },
     ]);
   });
 

@@ -1,4 +1,5 @@
 import { FixedClock } from '@common/time/fixed-clock.fake';
+import { FixedPointsOrderRefunds } from '../domain/fakes/fixed-points-order-refunds.fake';
 import { FixedLoyaltyFeature } from '../domain/fakes/fixed-loyalty-feature.fake';
 import { InMemoryLoyaltySettings } from '../domain/fakes/in-memory-loyalty-settings.fake';
 import { InMemoryOrderPointsFeed } from '../domain/fakes/in-memory-order-points-feed.fake';
@@ -31,6 +32,7 @@ describe('ProcessOrderPointsFeedUseCase', () => {
       new InMemoryLoyaltySettings(),
       new FixedLoyaltyFeature(),
       feed,
+      new FixedPointsOrderRefunds(),
       { run: (work) => work() },
       new FixedClock(now),
     );

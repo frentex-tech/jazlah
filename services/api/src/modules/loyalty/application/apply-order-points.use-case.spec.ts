@@ -1,5 +1,6 @@
 import { FixedClock } from '@common/time/fixed-clock.fake';
 import { FixedLoyaltyFeature } from '../domain/fakes/fixed-loyalty-feature.fake';
+import { FixedPointsOrderRefunds } from '../domain/fakes/fixed-points-order-refunds.fake';
 import { InMemoryLoyaltySettings } from '../domain/fakes/in-memory-loyalty-settings.fake';
 import { InMemoryOrderPointsFeed } from '../domain/fakes/in-memory-order-points-feed.fake';
 import { InMemoryPointsLedger } from '../domain/fakes/in-memory-points-ledger.fake';
@@ -15,22 +16,50 @@ function setup(enabled = true, balance = 0) {
   if (balance > 0) ledger.balances.set(USER, balance);
   const feed = new InMemoryOrderPointsFeed();
   const feature = new FixedLoyaltyFeature(enabled);
+  const refunds = new FixedPointsOrderRefunds();
   const useCase = new ApplyOrderPointsUseCase(
     ledger,
     new InMemoryLoyaltySettings(),
     feature,
     feed,
+    refunds,
     { run: (work) => work() },
     new FixedClock(NOW),
   );
-  return { ledger, feed, useCase };
+  return { ledger, feed, feature, refunds, useCase };
 }
 
 function event(
-  status: OrderPointsEvent['status'],
+  status: Exclude<OrderPointsEvent['status'], 'refunded'>,
   id = `feed-${status}`,
+  baseHalalas = 19_999,
 ): OrderPointsEvent {
-  return { id, userId: USER, orderId: 'order-1', status, baseHalalas: 19_999 };
+  return { id, userId: USER, orderId: 'order-1', status, baseHalalas };
+}
+
+/** Items 6,400 earn 64 points; the delivery fee is 1,234 (QA finding M-1). */
+const ITEMS = 6_400;
+
+/** Refund `refundId` succeeded, the order's refunds then adding up to `refundedHalalas`. */
+async function refund(
+  { refunds, useCase }: ReturnType<typeof setup>,
+  refundId: string,
+  refundedHalalas: number,
+): Promise<void> {
+  refunds.share = { baseHalalas: ITEMS, refundedHalalas };
+  await useCase.execute({
+    id: `feed-${refundId}`,
+    userId: USER,
+    orderId: 'order-1',
+    status: 'refunded',
+    refundId,
+  });
+}
+
+function reversals(ledger: InMemoryPointsLedger): [string, number][] {
+  return ledger.rows
+    .filter((row) => row.type === 'reversal')
+    .map((row) => [row.idempotencyKey, row.points]);
 }
 
 describe('ApplyOrderPointsUseCase', () => {
@@ -122,5 +151,100 @@ describe('ApplyOrderPointsUseCase', () => {
       ['reversal:earn:order-1', -199],
     ]);
     expect(ledger.balances.get(USER)).toBe(600);
+  });
+
+  describe('a refund of a delivered order', () => {
+    async function delivered(enabled = true) {
+      const kit = setup(enabled);
+      kit.feature.enabled = true;
+      await kit.useCase.execute(event('delivered', 'feed-delivered', ITEMS));
+      kit.feature.enabled = enabled;
+      return kit;
+    }
+
+    it('takes back everything it earned when the whole order is refunded, and completes the entry', async () => {
+      const kit = await delivered();
+      await refund(kit, 'refund-1', ITEMS + 1_234);
+      expect(reversals(kit.ledger)).toEqual([
+        ['reversal:refund:refund-1', -64],
+      ]);
+      expect(kit.ledger.balances.get(USER)).toBe(0);
+      expect(kit.feed.completed).toEqual(['feed-delivered', 'feed-refund-1']);
+    });
+
+    it('takes back the share of the items a partial refund reaches, rounded down', async () => {
+      const kit = await delivered();
+      await refund(kit, 'refund-1', 3_250);
+      expect(reversals(kit.ledger)).toEqual([
+        ['reversal:refund:refund-1', -32],
+      ]);
+      expect(kit.ledger.balances.get(USER)).toBe(32);
+    });
+
+    it('takes back all of it over two partial refunds that add up to the whole order', async () => {
+      const kit = await delivered();
+      await refund(kit, 'refund-1', 3_250);
+      await refund(kit, 'refund-2', ITEMS + 1_234);
+      expect(reversals(kit.ledger)).toEqual([
+        ['reversal:refund:refund-1', -32],
+        ['reversal:refund:refund-2', -32],
+      ]);
+      expect(kit.ledger.balances.get(USER)).toBe(0);
+    });
+
+    it('takes back once per refund, however often it is applied', async () => {
+      const kit = await delivered();
+      await refund(kit, 'refund-1', 3_200);
+      await refund(kit, 'refund-1', 3_200);
+      expect(reversals(kit.ledger)).toEqual([
+        ['reversal:refund:refund-1', -32],
+      ]);
+    });
+
+    it('takes back nothing for the delivery fee once the items are refunded', async () => {
+      const kit = await delivered();
+      await refund(kit, 'refund-1', ITEMS);
+      await refund(kit, 'refund-2', ITEMS + 1_234);
+      expect(reversals(kit.ledger)).toEqual([
+        ['reversal:refund:refund-1', -64],
+      ]);
+    });
+
+    it('still takes back while the flag is off', async () => {
+      const kit = await delivered(false);
+      await refund(kit, 'refund-1', 3_200);
+      expect(reversals(kit.ledger)).toEqual([
+        ['reversal:refund:refund-1', -32],
+      ]);
+    });
+
+    it('takes back nothing from an order that earned nothing', async () => {
+      const kit = setup();
+      await refund(kit, 'refund-1', ITEMS);
+      expect(kit.ledger.rows).toEqual([]);
+      expect(kit.feed.completed).toEqual(['feed-refund-1']);
+    });
+
+    it('takes back at most the balance when points were spent', async () => {
+      const kit = await delivered();
+      kit.ledger.balances.set(USER, 10);
+      await refund(kit, 'refund-1', 3_200);
+      expect(reversals(kit.ledger)).toEqual([
+        ['reversal:refund:refund-1', -10],
+      ]);
+      expect(kit.ledger.balances.get(USER)).toBe(0);
+    });
+
+    it('leaves a return only what the refunds did not take, and a refund after it nothing', async () => {
+      const kit = await delivered();
+      await refund(kit, 'refund-1', 3_200);
+      await kit.useCase.execute(event('returned', 'feed-returned', ITEMS));
+      await refund(kit, 'refund-2', ITEMS);
+      expect(reversals(kit.ledger)).toEqual([
+        ['reversal:refund:refund-1', -32],
+        ['reversal:earn:order-1', -32],
+      ]);
+      expect(kit.ledger.balances.get(USER)).toBe(0);
+    });
   });
 });

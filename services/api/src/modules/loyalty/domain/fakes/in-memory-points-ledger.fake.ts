@@ -82,6 +82,19 @@ export class InMemoryPointsLedger implements PointsLedgerRepository {
     );
   }
 
+  earnTakenBack(orderId: string): Promise<number> {
+    return Promise.resolve(
+      -this.rows
+        .filter(
+          (row) =>
+            row.orderId === orderId &&
+            row.type === 'reversal' &&
+            row.points < 0,
+        )
+        .reduce((total, row) => total + row.points, 0),
+    );
+  }
+
   earnedSince(userId: string, since: Date): Promise<number> {
     return Promise.resolve(
       this.rows

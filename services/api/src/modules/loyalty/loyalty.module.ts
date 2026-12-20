@@ -5,7 +5,7 @@ import { AuditModule } from '@infra/audit/audit.module';
 import { provideWorkers } from '@infra/queue/provide-workers';
 import { QueueRegistrationModule } from '@infra/queue/queue-registration.module';
 import { QUEUE_NAMES } from '@infra/queue/queue-names.constants';
-import { OrderStatsModule } from '@modules/orders';
+import { OrderStatsModule, OrdersModule } from '@modules/orders';
 import { SettingsModule } from '@modules/settings';
 import { UsersModule } from '@modules/users';
 import { AdminLoyaltyController } from './api/controllers/admin.controller';
@@ -30,6 +30,8 @@ import { UpdateLoyaltyTiersUseCase } from './application/update-loyalty-tiers.us
 import { CUSTOMER_LOOKUP } from './domain/ports/customer-lookup.port';
 import { POINTS_ORDER_REFERENCES } from './domain/ports/points-order-references.port';
 import { OrdersPointsOrderReferences } from './infrastructure/orders-points-order-references';
+import { POINTS_ORDER_REFUNDS } from './domain/ports/points-order-refunds.port';
+import { OrdersPointsOrderRefunds } from './infrastructure/orders-points-order-refunds';
 import { LOYALTY_FEATURE } from './domain/ports/loyalty-feature.port';
 import { LOYALTY_SETTINGS } from './domain/ports/loyalty-settings.repository.port';
 import { ORDER_POINTS_FEED } from './domain/ports/order-points-feed.port';
@@ -52,6 +54,7 @@ import { LoyaltyScheduler } from './loyalty.scheduler';
 @Module({
   imports: [
     OrderStatsModule,
+    OrdersModule,
     AuditModule,
     SettingsModule,
     UsersModule,
@@ -84,6 +87,7 @@ import { LoyaltyScheduler } from './loyalty.scheduler';
       provide: POINTS_ORDER_REFERENCES,
       useClass: OrdersPointsOrderReferences,
     },
+    { provide: POINTS_ORDER_REFUNDS, useClass: OrdersPointsOrderRefunds },
     { provide: LOYALTY_FEATURE, useClass: SettingsLoyaltyFeature },
     { provide: CLOCK, useClass: SystemClock },
     ...provideWorkers(LoyaltyMaintenanceProcessor, LoyaltyScheduler),
