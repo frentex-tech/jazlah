@@ -30,13 +30,15 @@ Widget _page(BuildContext context, String title, Widget body) {
   );
 }
 
-Widget _error(AppLocalizations l10n, VoidCallback retry) => JEmptyState(
-  kind: JEmptyStateKind.error,
-  title: l10n.pointsError,
-  body: l10n.ordersErrorBody,
-  actionLabel: l10n.retry,
-  onAction: retry,
-);
+Widget _error(AppLocalizations l10n, Object error, VoidCallback retry) =>
+    CatalogErrorPanel(error: error, title: l10n.pointsError, body: l10n.ordersErrorBody, onRetry: retry);
+
+/// «للمستوى الذهبي» / «to Gold»: the Arabic preposition joins the article (ل + ال → لل).
+String _toTier(AppLocalizations l10n, String tier) => l10n.localeName != 'ar'
+    ? 'to $tier'
+    : tier.startsWith('ال')
+    ? 'ل${tier.substring(1)}'
+    : 'لـ$tier';
 
 String tierLabel(AppLocalizations l10n, String code) => switch (code) {
   'bronze' => l10n.pointsTierBronze,
@@ -57,7 +59,7 @@ class PointsScreen extends ConsumerWidget {
     final points = ref.watch(pointsProvider);
     final Widget body;
     if (points.hasError && !points.hasValue) {
-      body = Center(child: _error(l10n, () => ref.invalidate(pointsProvider)));
+      body = Center(child: _error(l10n, points.error!, () => ref.invalidate(pointsProvider)));
     } else if (points.value case final p?) {
       body = RefreshIndicator(
         onRefresh: () => ref.refresh(pointsProvider.future),
@@ -131,15 +133,13 @@ class _BalanceCard extends StatelessWidget {
               Text(l10n.pointsUnit, style: JText.h3.copyWith(color: JColors.paper)),
             ],
           ),
-          if (tier != null && tier.next != null) ...[
-            const SizedBox(height: JSpace.s12),
-            _TierBar(filled: p.balance / (p.balance + tier.pointsToNext)),
-          ],
+          // shortcut: no tier bar; its fill needs the points earned in the last 12 months (not the spendable balance),
+          // which the customer points route doesn't give yet. Bring it back when it does (QA U-13, #644).
           const SizedBox(height: JSpace.s12),
           Text(
             [
               if (tier?.next case final next? when tier!.pointsToNext > 0)
-                l10n.pointsTierNext(tier.pointsToNext, tierLabel(l10n, next)),
+                l10n.pointsTierNext(tier.pointsToNext, _toTier(l10n, tierLabel(l10n, next))),
               l10n.pointsWorth(l10n.productPrice(formatHalalas(p.valueHalalas))),
             ].join(' · '),
             style: JText.caption.copyWith(color: JColors.paper),
@@ -153,36 +153,6 @@ class _BalanceCard extends StatelessWidget {
           ],
         ],
       ),
-    );
-  }
-}
-
-/// Seven segments, the share of the way to the next level in gold.
-class _TierBar extends StatelessWidget {
-  const _TierBar({required this.filled});
-
-  final double filled;
-
-  @override
-  Widget build(BuildContext context) {
-    const segments = 7;
-    final gold = (filled.clamp(0, 1) * segments).round();
-    return Row(
-      children: [
-        for (var i = 0; i < segments; i++) ...[
-          if (i > 0) const SizedBox(width: 6),
-          Expanded(
-            child: Container(
-              height: 6,
-              decoration: BoxDecoration(
-                // In RTL the bar fills from the start, the right.
-                color: i < gold ? JColors.gold : JColors.paper,
-                borderRadius: BorderRadius.circular(JRadius.pill),
-              ),
-            ),
-          ),
-        ],
-      ],
     );
   }
 }
@@ -302,7 +272,7 @@ class _PointsHistoryScreenState extends ConsumerState<PointsHistoryScreen> {
     }
     final Widget body;
     if (first.hasError && !first.hasValue) {
-      body = Center(child: _error(l10n, _refresh));
+      body = Center(child: _error(l10n, first.error!, _refresh));
     } else if (!first.hasValue) {
       body = ListView(
         padding: const EdgeInsets.all(JSpace.s16),
@@ -370,7 +340,7 @@ class _PointsHistoryScreenState extends ConsumerState<PointsHistoryScreen> {
               if (page.isLoading && !page.hasValue)
                 const JSkeletonRow()
               else if (page.hasError)
-                _error(l10n, () => ref.invalidate(pointsPageProvider(_cursors[p]))),
+                _error(l10n, page.error!, () => ref.invalidate(pointsPageProvider(_cursors[p]))),
             if (pages.last.value?.nextCursor case final cursor?)
               JButton(
                 label: l10n.pointsMore,
