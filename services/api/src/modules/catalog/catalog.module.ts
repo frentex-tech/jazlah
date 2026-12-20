@@ -152,6 +152,11 @@ import { VendorDirectoryCatalogVendors } from './infrastructure/vendor-directory
     { provide: PRODUCT_RATINGS, useClass: PrismaProductRatings },
     AddProductRatingUseCase,
   ],
-  exports: [PricingService, GetPublicProductUseCase, AddProductRatingUseCase],
+  exports: [
+    PricingService,
+    GetPublicProductUseCase,
+    ListPublicCategoriesUseCase,
+    AddProductRatingUseCase,
+  ],
 })
 export class CatalogModule {}

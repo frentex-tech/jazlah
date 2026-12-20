@@ -80,7 +80,7 @@ export class AdminCmsController {
     operationId: 'adminCreateCmsBanner',
     summary: 'Add a banner',
     description:
-      'Admin dashboard: two confirmed `cms.image` uploads (Arabic and English), what it opens, and when it shows (UTC; the dashboard enters Riyadh time). VALIDATION_FAILED on `link.id`/`link.url` when they do not fit `link.kind`, on `endsAt` not after `startsAt`. Audited.',
+      'Admin dashboard: two confirmed `cms.image` uploads (Arabic and English), what it opens, and when it shows (UTC; the dashboard enters Riyadh time). VALIDATION_FAILED on `link.id`/`link.url` when they do not fit `link.kind`, on `link.id` (`notFound`) for a product, category or store a customer cannot open, on `endsAt` not after `startsAt`. Audited.',
   })
   @ApiCreatedResponse({ type: BannerResponseDto, description: 'The banner.' })
   @ApiErrorResponses(

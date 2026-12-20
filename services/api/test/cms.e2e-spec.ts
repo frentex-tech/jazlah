@@ -221,6 +221,46 @@ describe('Content (e2e)', () => {
       .expect(403);
   });
 
+  it('refuses a link to a product, category or store that does not exist', async () => {
+    const missing = '00000000-0000-4000-8000-000000000000';
+    for (const kind of ['product', 'category', 'store']) {
+      const res = await http()
+        .post('/v1/admin/cms/banners')
+        .set('Authorization', as(admin))
+        .send({
+          imageArId: imageId,
+          imageEnId: imageId,
+          link: { kind, id: missing },
+        })
+        .expect(400);
+      expect(res.body).toMatchObject({
+        code: 'VALIDATION_FAILED',
+        details: [{ field: 'link.id', constraints: ['notFound'] }],
+      });
+    }
+    const { vendorId } = await journey.approvedVendor('cms-link');
+    const store = await http()
+      .post('/v1/admin/cms/banners')
+      .set('Authorization', as(admin))
+      .send({
+        imageArId: imageId,
+        imageEnId: imageId,
+        link: { kind: 'store', id: vendorId },
+      })
+      .expect(201);
+    bannerIds.push((store.body as Item).id);
+
+    const id = await popup({ frequency: 'every_open', isActive: false });
+    const patched = await http()
+      .patch(`/v1/admin/cms/popups/${id}`)
+      .set('Authorization', as(admin))
+      .send({ link: { kind: 'product', id: missing } })
+      .expect(400);
+    expect(patched.body).toMatchObject({
+      details: [{ field: 'link.id', constraints: ['notFound'] }],
+    });
+  });
+
   it('shows a once pop-up until seen, a daily one again after Riyadh midnight', async () => {
     clock.set(LATE_EVENING);
     const once = await popup({ frequency: 'once', audience: 'new' });
@@ -258,6 +298,14 @@ describe('Content (e2e)', () => {
       .expect(404);
   });
 
+  it('answers NOT_FOUND when a pop-up not offered to the customer is marked seen', async () => {
+    const off = await popup({ frequency: 'every_open', isActive: false });
+    await http()
+      .post(`/v1/customer/cms/popups/${off}/seen`)
+      .set('Authorization', as(customer))
+      .expect(404);
+  });
+
   it('saves a static page with a growing version and serves it', async () => {
     const slug = 'about';
     const before = await prisma.cmsPage.findUnique({ where: { slug } });
@@ -278,6 +326,24 @@ describe('Content (e2e)', () => {
       version: second.version,
     });
     await http().get('/v1/public/pages/careers').expect(400);
+
+    // A long page fits (Arabic text is 2 bytes a character); other routes keep the 100 KB limit.
+    const long = 'ج'.repeat(50_000);
+    await http()
+      .put(`/v1/admin/cms/pages/${slug}`)
+      .set('Authorization', as(admin))
+      .send({ contentAr: long, contentEn: long })
+      .expect(200);
+    await http()
+      .post('/v1/admin/cms/popups')
+      .set('Authorization', as(admin))
+      .send({
+        titleAr: 'عرض',
+        titleEn: 'Offer',
+        bodyAr: long + long,
+        bodyEn: 'x',
+      })
+      .expect(413);
     const saved = await prisma.cmsPage.findUniqueOrThrow({ where: { slug } });
     await prisma.auditLog.deleteMany({ where: { entityId: saved.id } });
     if (before === null) {

@@ -17,6 +17,7 @@ import type { BannerResponseDto } from './dto/banner-response.dto';
 import type { CreateBannerDto } from './dto/create-banner.dto';
 import type { UpdateBannerDto } from './dto/update-banner.dto';
 import { isLive } from './is-live';
+import { CmsLinkTargets } from './cms-link-targets.service';
 import { toLinkColumns } from './to-link-columns';
 import { toLinkResponse } from './to-link-response';
 
@@ -27,6 +28,7 @@ import { toLinkResponse } from './to-link-response';
 @Injectable()
 export class AdminBannersService {
   constructor(
+    private readonly linkTargets: CmsLinkTargets,
     private readonly db: DbContext,
     private readonly transactions: TransactionRunner,
     private readonly audit: AuditLogWriter,
@@ -49,6 +51,7 @@ export class AdminBannersService {
     const endsAt = body.endsAt == null ? null : new Date(body.endsAt);
     assertCmsWindow(startsAt, endsAt);
     const link = toLinkColumns(body.link ?? null);
+    await this.linkTargets.assert(link);
     await assertCmsImages(this.media, [body.imageArId, body.imageEnId]);
     const row = await this.transactions.run(async () => {
       const created = await this.db.client.cmsBanner.create({
@@ -87,6 +90,7 @@ export class AdminBannersService {
     );
     await assertCmsImages(this.media, images);
     const link = body.link === undefined ? {} : toLinkColumns(body.link);
+    await this.linkTargets.assert(link);
     const row = await this.transactions.run(async () => {
       const before = await this.lock(id);
       const startsAt =
