@@ -19,6 +19,7 @@ import { StatePanel } from '@/components/ui/state-panel';
 import { toast } from '@/components/ui/toast';
 import { fieldErrors, loadAll } from '@/features/catalog/client';
 import { instantOf } from '@/features/coupons/schema';
+import { RowLink } from '@/components/ui/row-link';
 import { Link, useRouter } from '@/i18n/navigation';
 import { addDays, dayOf, riyadhToday } from '@/lib/date';
 import { sar } from '@/lib/money';
@@ -71,7 +72,7 @@ export function Balances() {
 
   const columns = useMemo<ColumnDef<Balance, unknown>[]>(
     () => [
-      { id: 'vendor', header: t('balances.cols.vendor'), meta: { width: 260, skeleton: 120 }, cell: ({ row }) => <Link href={`/admin/finance/vendors/${row.original.vendorId}`} className="text-ink">{nameOf(row.original.vendorName, locale)}</Link> },
+      { id: 'vendor', header: t('balances.cols.vendor'), meta: { width: 260, skeleton: 120 }, cell: ({ row }) => <RowLink href={`/admin/finance/vendors/${row.original.vendorId}`} className="text-ink">{nameOf(row.original.vendorName, locale)}</RowLink> },
       { id: 'sales', header: t('balances.cols.sales'), meta: { width: 180, skeleton: 90 }, cell: ({ row }) => <Money halalas={row.original.salesHalalas} /> },
       { id: 'commission', header: t('balances.cols.commission'), meta: { width: 160, skeleton: 80 }, cell: ({ row }) => <Money halalas={row.original.commissionHalalas} /> },
       { id: 'balance', header: t('balances.cols.balance'), meta: { width: 190, skeleton: 90 }, cell: ({ row }) => <Money halalas={row.original.balanceHalalas} /> },

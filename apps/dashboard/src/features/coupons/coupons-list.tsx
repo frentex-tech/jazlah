@@ -11,6 +11,7 @@ import { DataTable } from '@/components/ui/data-table';
 import { FiltersBar } from '@/components/ui/filters-bar';
 import { Select } from '@/components/ui/select';
 import { StateCard } from '@/components/ui/state-card';
+import { RowLink } from '@/components/ui/row-link';
 import { MarketingTabs } from '@/features/campaigns/marketing-tabs';
 import { Link, useRouter } from '@/i18n/navigation';
 import { dayOf } from '@/lib/date';
@@ -66,9 +67,9 @@ export function CouponsList() {
         header: t('cols.code'),
         meta: { width: 200, skeleton: 90 },
         cell: ({ row: { original: c } }) => (
-          <Link href={`/admin/marketing/coupons/${c.id}`} dir="ltr" className="text-label-m text-ink">
+          <RowLink href={`/admin/marketing/coupons/${c.id}`} dir="ltr" className="text-label-m text-ink">
             {c.code}
-          </Link>
+          </RowLink>
         ),
       },
       {
@@ -162,9 +163,9 @@ export function CouponsList() {
           onNext={() => data !== 'loading' && data.next && setCursors([...cursors, data.next])}
           onRowClick={(c) => router.push(`/admin/marketing/coupons/${c.id}`)}
           rowActions={(c) => (
-            <Link href={`/admin/marketing/coupons/${c.id}`} aria-label={t('open', { code: c.code })} className="-m-s8 flex size-10 shrink-0 items-center justify-center rounded-sm text-ink-2">
+            <RowLink href={`/admin/marketing/coupons/${c.id}`} aria-label={t('open', { code: c.code })} className="-m-s8 flex size-10 shrink-0 items-center justify-center rounded-sm text-ink-2">
               <DotsThree size={22} aria-hidden />
-            </Link>
+            </RowLink>
           )}
         />
       )}
