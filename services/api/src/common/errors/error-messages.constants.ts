@@ -348,6 +348,14 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     ar: 'مبلغ الاسترداد أكبر من المبلغ المتاح للاسترداد',
     en: 'The refund is more than what can still be refunded.',
   },
+  [ErrorCode.PAYMENT_NOT_REFUNDABLE]: {
+    ar: 'ما قدرنا نرجّع المبلغ للبطاقة، حوّله للمحفظة',
+    en: 'The payment provider cannot refund this card payment.',
+  },
+  [ErrorCode.REFUND_NOT_REDIRECTABLE]: {
+    ar: 'هالاسترداد ما ينفع يتحوّل للمحفظة، حدّث الصفحة وشيّك على حالته',
+    en: 'Only a failed or overdue card refund can go to the wallet instead.',
+  },
   [ErrorCode.STAFF_ALREADY_EXISTS]: {
     ar: 'هالرقم مسجّل كموظف من قبل',
     en: 'This mobile number is already a staff member.',

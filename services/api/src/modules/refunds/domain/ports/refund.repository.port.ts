@@ -14,6 +14,8 @@ export interface RefundRepository {
   pendingCard(limit: number): Promise<RefundRecord[]>;
   /** Moves a pending refund to succeeded; false when it was no longer pending. */
   markSucceeded(id: string): Promise<boolean>;
+  /** A pending refund as `failed`, once: false when it was no longer pending. */
+  markFailed(id: string): Promise<boolean>;
   /** The refunds not failed made in [from, to). */
   sumBetween(from: Date, to: Date): Promise<Money>;
   /** The succeeded refunds of each of these orders; an order without one is left out. */
