@@ -50,6 +50,12 @@ export class AuditLogService {
   async list(query: ListAuditLogQueryDto): Promise<AuditLogPageResponseDto> {
     const page = toPageRequest(query);
     const { actorId, action, from, to, q } = query;
+    // Both are `yyyy-MM-dd`, so the text order is the date order.
+    if (from !== undefined && to !== undefined && from > to) {
+      throw new AppError(ErrorCode.VALIDATION_FAILED, {
+        details: [{ field: 'to', constraints: ['afterFrom'] }],
+      });
+    }
     const number = q === undefined ? null : ENTRY_NUMBER.exec(q)?.[1];
     const actorsNamed =
       q === undefined

@@ -542,6 +542,22 @@ describe('Staff and roles (e2e)', () => {
     expect(
       (byNumber.body as { items: AuditBody[] }).items.map((item) => item.id),
     ).toEqual([entry?.id]);
+
+    // A range that ends before it starts (A-25).
+    const backwards = await http()
+      .get('/v1/admin/audit-log')
+      .query({ from: '2026-12-10', to: '2026-12-01' })
+      .set('Authorization', as(owner))
+      .expect(400);
+    expect(backwards.body).toMatchObject({
+      code: 'VALIDATION_FAILED',
+      details: [{ field: 'to', constraints: ['afterFrom'] }],
+    });
+    await http()
+      .get('/v1/admin/audit-log')
+      .query({ from: '2026-12-01', to: '2026-12-01' })
+      .set('Authorization', as(owner))
+      .expect(200);
   });
 
   it('refuses the last active owner being deactivated or demoted', async () => {

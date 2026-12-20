@@ -65,6 +65,18 @@ export class CustomerComplaintsService {
             this.clock.now(),
           );
           await this.photos.assertUsable(body.mediaIds, userId);
+          // The order row lock makes two complaints sent at once wait for each other.
+          await this.db.client
+            .$executeRaw`SELECT 1 FROM "orders" WHERE "id" = ${orderId}::uuid FOR UPDATE`;
+          const open = await this.db.client.complaint.findFirst({
+            where: { orderId, status: 'pending' },
+            select: { id: true },
+          });
+          if (open !== null) {
+            throw new AppError(ErrorCode.COMPLAINT_ALREADY_OPEN, {
+              details: { complaintId: open.id },
+            });
+          }
           const created = await this.db.client.complaint.create({
             data: {
               userId,

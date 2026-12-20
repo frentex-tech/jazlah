@@ -9447,7 +9447,7 @@
             "name": "to",
             "required": false,
             "in": "query",
-            "description": "To this Riyadh day, included, `yyyy-MM-dd`.",
+            "description": "To this Riyadh day, included, `yyyy-MM-dd`. VALIDATION_FAILED on `to` (`afterFrom`) when it is before `from`.",
             "schema": {
               "format": "date",
               "example": "2026-12-31",
@@ -28120,7 +28120,7 @@
     },
     "/v1/customer/orders/{id}/complaints": {
       "post": {
-        "description": "Customer app, order screen «عندي مشكلة»: within the complaint window after the order was delivered or collected (COMPLAINT_WINDOW_CLOSED after it, or before delivery). NOT_FOUND for an order that is not the customer’s. FEATURE_DISABLED while `features.complaints` is off.",
+        "description": "Customer app, order screen «عندي مشكلة»: within the complaint window after the order was delivered or collected (COMPLAINT_WINDOW_CLOSED after it, or before delivery). NOT_FOUND for an order that is not the customer’s. COMPLAINT_ALREADY_OPEN (`details.complaintId`) while the order has a pending complaint; a new one is possible once it is resolved or rejected. FEATURE_DISABLED while `features.complaints` is off.",
         "operationId": "customerCreateComplaint",
         "parameters": [
           {
@@ -28208,7 +28208,7 @@
             }
           },
           "409": {
-            "description": "Error. code: COMPLAINT_WINDOW_CLOSED, MEDIA_NOT_READY.",
+            "description": "Error. code: COMPLAINT_WINDOW_CLOSED, COMPLAINT_ALREADY_OPEN, MEDIA_NOT_READY.",
             "content": {
               "application/json": {
                 "schema": {
@@ -32167,6 +32167,7 @@
           "CANCEL_NOT_ALLOWED",
           "COMPLAINT_WINDOW_CLOSED",
           "COMPLAINT_NOT_OPEN",
+          "COMPLAINT_ALREADY_OPEN",
           "REFUND_EXCEEDS_PAID",
           "PAYMENT_NOT_REFUNDABLE",
           "REFUND_NOT_REDIRECTABLE",

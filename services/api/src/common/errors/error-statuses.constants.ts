@@ -90,6 +90,7 @@ export const ERROR_STATUSES: Readonly<Record<ErrorCode, number>> = {
   [ErrorCode.CANCEL_NOT_ALLOWED]: 409,
   [ErrorCode.COMPLAINT_WINDOW_CLOSED]: 409,
   [ErrorCode.COMPLAINT_NOT_OPEN]: 409,
+  [ErrorCode.COMPLAINT_ALREADY_OPEN]: 409,
   [ErrorCode.REFUND_EXCEEDS_PAID]: 422,
   [ErrorCode.PAYMENT_NOT_REFUNDABLE]: 422,
   [ErrorCode.REFUND_NOT_REDIRECTABLE]: 409,

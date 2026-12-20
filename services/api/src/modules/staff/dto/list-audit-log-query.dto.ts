@@ -48,7 +48,8 @@ export class ListAuditLogQueryDto extends PageQueryDto {
   @ApiPropertyOptional({
     format: 'date',
     example: '2026-12-31',
-    description: 'To this Riyadh day, included, `yyyy-MM-dd`.',
+    description:
+      'To this Riyadh day, included, `yyyy-MM-dd`. VALIDATION_FAILED on `to` (`afterFrom`) when it is before `from`.',
   })
   @IsOptional()
   @IsString()

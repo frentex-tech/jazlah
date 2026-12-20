@@ -36,7 +36,7 @@ export class CustomerComplaintsController {
     operationId: 'customerCreateComplaint',
     summary: 'Complain about an order',
     description:
-      'Customer app, order screen «عندي مشكلة»: within the complaint window after the order was delivered or collected (COMPLAINT_WINDOW_CLOSED after it, or before delivery). NOT_FOUND for an order that is not the customer’s. FEATURE_DISABLED while `features.complaints` is off.',
+      'Customer app, order screen «عندي مشكلة»: within the complaint window after the order was delivered or collected (COMPLAINT_WINDOW_CLOSED after it, or before delivery). NOT_FOUND for an order that is not the customer’s. COMPLAINT_ALREADY_OPEN (`details.complaintId`) while the order has a pending complaint; a new one is possible once it is resolved or rejected. FEATURE_DISABLED while `features.complaints` is off.',
   })
   @ApiHeader({
     name: 'Idempotency-Key',
@@ -57,6 +57,7 @@ export class CustomerComplaintsController {
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.COMPLAINT_WINDOW_CLOSED,
+    ErrorCode.COMPLAINT_ALREADY_OPEN,
     ErrorCode.IDEMPOTENCY_KEY_REUSED,
     ErrorCode.MEDIA_NOT_FOUND,
     ErrorCode.MEDIA_NOT_READY,
