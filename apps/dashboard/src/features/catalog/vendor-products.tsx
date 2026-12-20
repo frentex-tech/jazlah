@@ -13,6 +13,7 @@ import { Notice } from '@/components/ui/notice';
 import { Select } from '@/components/ui/select';
 import { StateCard } from '@/components/ui/state-card';
 import { toast } from '@/components/ui/toast';
+import { RowLink } from '@/components/ui/row-link';
 import { Link, useRouter } from '@/i18n/navigation';
 import { dayOf } from '@/lib/date';
 import { sar } from '@/lib/money';
@@ -105,7 +106,7 @@ export function VendorProducts() {
         header: tp('cols.product'),
         meta: { width: 300, skeleton: 150 },
         cell: ({ row: { original: p } }) => (
-          <Link href={openHref(p)} className="flex min-w-0 items-center gap-s12 text-label-m text-ink">
+          <RowLink href={openHref(p)} className="flex min-w-0 items-center gap-s12 text-label-m text-ink">
             {p.coverUrl ? (
               // eslint-disable-next-line @next/next/no-img-element -- the API's public CDN URL, shown as is
               <img src={p.coverUrl} alt="" className="size-11 shrink-0 rounded-sm object-cover" />
@@ -113,7 +114,7 @@ export function VendorProducts() {
               <span aria-hidden className="size-11 shrink-0 rounded-sm bg-sand" />
             )}
             <span className="truncate">{nameOf(p.name)}</span>
-          </Link>
+          </RowLink>
         ),
       },
       { id: 'category', header: tp('cols.category'), meta: { width: 110, skeleton: 60 }, cell: ({ row }) => categoryName(row.original.categoryId) },

@@ -2,6 +2,7 @@
 export { PlatformVendorModule } from './platform-vendor.module';
 export { PlatformVendorIdentity } from './application/platform-vendor-identity.service';
 export { VendorsModule } from './vendors.module';
+export { AddVendorRatingUseCase } from './application/add-vendor-rating.use-case';
 export { CreatePlatformVendorUseCase } from './application/create-platform-vendor.use-case';
 export { VendorDirectory } from './application/vendor-directory.service';
 export { EraseApplicantDataUseCase } from './application/erase-applicant-data.use-case';

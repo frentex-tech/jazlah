@@ -22,6 +22,7 @@ lib/src/api/admin_operations_settings_api.dart
 lib/src/api/admin_orders_api.dart
 lib/src/api/admin_product_change_requests_api.dart
 lib/src/api/admin_products_api.dart
+lib/src/api/admin_ratings_api.dart
 lib/src/api/admin_staff_api.dart
 lib/src/api/admin_stories_api.dart
 lib/src/api/admin_vendor_applications_api.dart
@@ -40,6 +41,7 @@ lib/src/api/customer_media_api.dart
 lib/src/api/customer_notifications_api.dart
 lib/src/api/customer_orders_api.dart
 lib/src/api/customer_profile_api.dart
+lib/src/api/customer_ratings_api.dart
 lib/src/api/customer_scheduling_api.dart
 lib/src/api/customer_stories_api.dart
 lib/src/api/customer_vendor_applications_api.dart
@@ -51,6 +53,7 @@ lib/src/api/public_catalog_api.dart
 lib/src/api/public_charity_api.dart
 lib/src/api/public_content_api.dart
 lib/src/api/public_coverage_api.dart
+lib/src/api/public_reviews_api.dart
 lib/src/api/public_settings_api.dart
 lib/src/api/public_stories_api.dart
 lib/src/api/public_vendors_api.dart
@@ -86,6 +89,8 @@ lib/src/model/admin_customer_summary_response_dto.dart
 lib/src/model/admin_dashboard_kpis_response_dto.dart
 lib/src/model/admin_dashboard_overview_response_dto.dart
 lib/src/model/admin_me_response_dto.dart
+lib/src/model/admin_rating_page_response_dto.dart
+lib/src/model/admin_rating_response_dto.dart
 lib/src/model/admin_vendor_page_response_dto.dart
 lib/src/model/admin_vendor_response_dto.dart
 lib/src/model/apply_coupon_dto.dart
@@ -109,6 +114,7 @@ lib/src/model/campaign_segment_response_dto.dart
 lib/src/model/campaign_stats_response_dto.dart
 lib/src/model/cancel_order_dto.dart
 lib/src/model/cancellation_quote_response_dto.dart
+lib/src/model/card_refund_to_wallet_response_dto.dart
 lib/src/model/cart_coupon_response_dto.dart
 lib/src/model/cart_fulfilment_response_dto.dart
 lib/src/model/cart_issue_response_dto.dart
@@ -170,6 +176,7 @@ lib/src/model/create_offer_story_dto.dart
 lib/src/model/create_payment_dto.dart
 lib/src/model/create_popup_dto.dart
 lib/src/model/create_product_dto.dart
+lib/src/model/create_rating_dto.dart
 lib/src/model/create_reference_item_dto.dart
 lib/src/model/create_role_dto.dart
 lib/src/model/create_staff_dto.dart
@@ -208,6 +215,7 @@ lib/src/model/freshness_response_dto.dart
 lib/src/model/fulfilment_method.dart
 lib/src/model/geo_json_polygon_dto.dart
 lib/src/model/geo_point_dto.dart
+lib/src/model/hide_rating_dto.dart
 lib/src/model/incompatible_pair_response_dto.dart
 lib/src/model/ledger_entry_page_response_dto.dart
 lib/src/model/ledger_entry_response_dto.dart
@@ -308,6 +316,8 @@ lib/src/model/public_story_response_dto.dart
 lib/src/model/public_vendor_page_response_dto.dart
 lib/src/model/public_vendor_response_dto.dart
 lib/src/model/put_freshness_dto.dart
+lib/src/model/rating_response_dto.dart
+lib/src/model/rating_summary_response_dto.dart
 lib/src/model/readiness_checks_dto.dart
 lib/src/model/readiness_response_dto.dart
 lib/src/model/reason_dto.dart
@@ -323,8 +333,10 @@ lib/src/model/request_otp_dto.dart
 lib/src/model/request_vendor_upload_dto.dart
 lib/src/model/reschedule_delivery_dto.dart
 lib/src/model/resolve_complaint_dto.dart
+lib/src/model/review_page_response_dto.dart
 lib/src/model/review_queue_item_response_dto.dart
 lib/src/model/review_queue_page_response_dto.dart
+lib/src/model/review_response_dto.dart
 lib/src/model/reviewed_submission_dto.dart
 lib/src/model/role_page_response_dto.dart
 lib/src/model/role_response_dto.dart

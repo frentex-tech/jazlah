@@ -39,6 +39,7 @@ test('resolve sends ResolveComplaintDto up to the refundable amount; assign and 
   await page.goto(`/admin/complaints/${ID}`);
   await pick(page.getByRole('combobox', { name: 'المسؤول' }), { label: 'ليلى الغامدي' });
   await expect.poll(() => api.callsTo('post', `/v1/admin/complaints/${ID}/assign`).at(-1)?.body).toEqual({ staffUserId: staff.id });
+  expect(api.callsTo('get', '/v1/admin/staff').at(-1)?.query.toString()).toBe('limit=100');
   await page.getByRole('button', { name: 'تصعيد' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'تصعيد' }).click();
   await expect.poll(() => api.callsTo('patch', `/v1/admin/complaints/${ID}`).at(-1)?.body).toEqual({ priority: 'urgent' });

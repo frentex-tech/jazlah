@@ -278,6 +278,21 @@ export const API_TAGS = {
     description:
       'The complaints queue: assign, escalate, resolve with a refund, reject. Admin dashboard.',
   },
+  customerRatings: {
+    name: 'Customer ratings',
+    description:
+      'Rating a received order: the order, the store and the delivery. Customer app.',
+  },
+  publicReviews: {
+    name: 'Public reviews',
+    description:
+      'A store’s and a product’s reviews and average stars. Customer app.',
+  },
+  adminRatings: {
+    name: 'Admin ratings',
+    description:
+      'Ratings moderation: hide or show an offensive comment. Admin dashboard.',
+  },
   adminStaff: {
     name: 'Admin staff',
     description: 'Staff accounts and roles with permissions. Admin dashboard.',

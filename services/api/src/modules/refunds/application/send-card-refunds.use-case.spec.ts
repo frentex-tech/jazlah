@@ -20,7 +20,10 @@ function replaying() {
   };
 }
 
-async function setUp(idempotency?: ReturnType<typeof replaying>) {
+async function setUp(
+  idempotency?: ReturnType<typeof replaying>,
+  refundHalalas = 100_000,
+) {
   const provider = new FakePaymentProvider();
   await provider.createIntent({
     paymentId: 'payment-1',
@@ -36,7 +39,7 @@ async function setUp(idempotency?: ReturnType<typeof replaying>) {
   kit.payments.set('payment-1', testPayment());
   await kit.refundOrder.execute({
     orderId: 'order-1',
-    amount: Money.of(100_000),
+    amount: Money.of(refundHalalas),
     destination: 'card',
     reason: 'changed_mind',
     actorId: null,
@@ -95,5 +98,37 @@ describe('SendCardRefundsUseCase', () => {
     provider.failRefund = false;
     expect(await kit.send.execute(50)).toBe(1);
     expect(kit.refunds.rows[0]?.status).toBe('succeeded');
+  });
+
+  it('refunds part of a payment, as Geidea does', async () => {
+    const { kit } = await setUp(undefined, 12_345);
+    expect(await kit.send.execute(50)).toBe(1);
+    expect(kit.refunds.rows[0]?.status).toBe('succeeded');
+    expect(kit.outbox[1]?.payload).toMatchObject({ amountHalalas: '12345' });
+  });
+
+  it('marks a refund failed for good when the provider no longer knows the payment, without failing the pass', async () => {
+    const { kit } = await setUp(replaying());
+    // A restart lost the fake's sessions: the provider the kit uses knows no payment.
+    const restarted = refundsTestKit(new FakePaymentProvider(), replaying());
+    restarted.orders.set('order-1', testOrder());
+    restarted.payments.set('payment-1', testPayment());
+    restarted.refunds.rows = kit.refunds.rows;
+
+    expect(await restarted.send.execute(50)).toBe(1);
+    expect(await restarted.send.execute(50)).toBe(0);
+    expect(restarted.refunds.rows[0]?.status).toBe('failed');
+    expect(restarted.outbox).toEqual([]);
+    expect(restarted.audit.rows).toEqual([
+      expect.objectContaining({
+        action: 'refunds.card_refund.failed',
+        entityId: 'order-1',
+        metadata: {
+          refundId: restarted.refunds.rows[0]?.id,
+          amountHalalas: 100_000,
+          code: 'PAYMENT_NOT_REFUNDABLE',
+        },
+      }),
+    ]);
   });
 });

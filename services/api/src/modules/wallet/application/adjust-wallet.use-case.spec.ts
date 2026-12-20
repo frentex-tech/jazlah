@@ -113,4 +113,16 @@ describe('AdjustWalletUseCase', () => {
     expect((error as AppError).code).toBe(ErrorCode.NOT_FOUND);
     expect(wallets.wallets).toHaveLength(0);
   });
+
+  it('refuses an account that is not a customer’s with NOT_FOUND, moving nothing', async () => {
+    const { adjust, wallets, customers } = buildWalletUseCases();
+    customers.staff.add(WALLET_CUSTOMER_ID);
+
+    const error = await adjust
+      .execute(adjustment('credit', 5000), ADMIN_ID, KEY)
+      .catch((e: unknown) => e);
+
+    expect(error).toEqual(new AppError(ErrorCode.NOT_FOUND));
+    expect(wallets.wallets).toHaveLength(0);
+  });
 });

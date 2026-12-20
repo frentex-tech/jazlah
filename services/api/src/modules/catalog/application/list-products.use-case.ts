@@ -10,6 +10,10 @@ import {
   type CatalogVendors,
 } from '../domain/ports/catalog-vendors.port';
 import {
+  PRODUCT_RATINGS,
+  type ProductRatings,
+} from '../domain/ports/product-ratings.port';
+import {
   PRODUCT_REPOSITORY,
   type ProductRepository,
 } from '../domain/ports/product.repository.port';
@@ -30,6 +34,7 @@ export class ListProductsUseCase {
     @Inject(PRODUCT_REPOSITORY) private readonly products: ProductRepository,
     @Inject(CATALOG_MEDIA) private readonly media: CatalogMedia,
     @Inject(CATALOG_VENDORS) private readonly vendors: CatalogVendors,
+    @Inject(PRODUCT_RATINGS) private readonly ratings: ProductRatings,
   ) {}
 
   async execute(
@@ -48,6 +53,7 @@ export class ListProductsUseCase {
       await this.products.list(scoped, page),
       this.media,
       this.vendors,
+      this.ratings,
     );
   }
 }

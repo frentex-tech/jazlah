@@ -58,6 +58,8 @@ model User {
   refundsMade          OrderRefund[]         @relation("OrderRefundActor")
   stories              Story[]               @relation("StoryAuthor")
   reviewedStories      Story[]               @relation("StoryReviewer")
+  ratings              Rating[]              @relation("RatingAuthor")
+  hiddenRatings        Rating[]              @relation("RatingHider")
   pointsAccount        PointsAccount?
   staffMember          StaffMember?
   complaints           Complaint[]           @relation("ComplaintAuthor")

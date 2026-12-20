@@ -22,7 +22,7 @@ type ComplaintBody = {
 type AdminComplaintBody = {
   id: string;
   status: string;
-  assignee: { id: string } | null;
+  assignee: { id: string; name: string } | null;
   resolvedBy: { id: string } | null;
   order: { id: string; vendorId: string; totalHalalas: number };
 };
@@ -263,8 +263,10 @@ describe('Complaints (e2e)', () => {
       .set('Authorization', as(admin))
       .send({ staffUserId: admin.userId })
       .expect(200);
-    expect((assigned.body as AdminComplaintBody).assignee).toMatchObject({
+    // An admin without a staff row (admin:create, the seeds) is named by their phone.
+    expect((assigned.body as AdminComplaintBody).assignee).toEqual({
       id: admin.userId,
+      name: admin.phone,
     });
     const mine = await http()
       .get(`/v1/customer/complaints/${created.id}`)

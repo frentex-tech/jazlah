@@ -50,4 +50,8 @@ export const AR_TEMPLATES = {
     title: 'رد على شكواك',
     body: 'راجعنا شكواك، تقدر تشوف الرد في التطبيق.',
   },
+  rating_request: {
+    title: 'كيف كان طلبك؟',
+    body: 'قيّم طلبك والمتجر، رأيك يهمنا ويساعد غيرك يختار.',
+  },
 } as const satisfies Record<NotificationKind, NotificationCopy>;

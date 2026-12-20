@@ -20,6 +20,7 @@ FeatureFlagsResponseDto _$FeatureFlagsResponseDtoFromJson(
       'staffRoles',
       'vendorStories',
       'cancellation',
+      'ratings',
       'finance',
       'content',
     ],
@@ -33,6 +34,7 @@ FeatureFlagsResponseDto _$FeatureFlagsResponseDtoFromJson(
     staffRoles: $checkedConvert('staffRoles', (v) => v as bool),
     vendorStories: $checkedConvert('vendorStories', (v) => v as bool),
     cancellation: $checkedConvert('cancellation', (v) => v as bool),
+    ratings: $checkedConvert('ratings', (v) => v as bool),
     finance: $checkedConvert('finance', (v) => v as bool),
     content: $checkedConvert('content', (v) => v as bool),
   );
@@ -50,6 +52,7 @@ Map<String, dynamic> _$FeatureFlagsResponseDtoToJson(
   'staffRoles': instance.staffRoles,
   'vendorStories': instance.vendorStories,
   'cancellation': instance.cancellation,
+  'ratings': instance.ratings,
   'finance': instance.finance,
   'content': instance.content,
 };

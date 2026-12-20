@@ -26,7 +26,7 @@ The batch of API changes decided after the design comparison (issue #243) is bui
 
 ## Later (recorded, not scheduled)
 
-- Ratings and reviews, Eid al-Adha campaigns. Stories are built ([stories.md](stories.md)), and banners ([cms.md](cms.md)).
+- Eid al-Adha campaigns. Stories ([stories.md](stories.md)), ratings ([ratings.md](ratings.md)) and banners ([cms.md](cms.md)) are built.
 - Store opening hours and an open or closed status, a minimum order, delivery time estimates.
 - Per product: preparation time and availability by weekday.
 - Itemised rejection feedback (per field), and re-uploading a single document of an application.
@@ -53,7 +53,7 @@ The Sprint 3 contract (cart, checkout, payments, orders, settings, coupons, wall
 | **Payments** | Card payment (Geidea), Apple Pay, cash on delivery, BNPL (instalments) | not built |
 | **Delivery and scheduling** | Slots and capacity, Eid days, driver tracking (coverage zones are built) | not built |
 | **Refunds and wallet** | Refunds, partial refunds, weight adjustments, wallet balance | not built |
-| **Finance** | Vendor statements, payouts, commission reports | Built behind the `finance` flag (FIN-API-1, #116): the vendor ledger and commission, `GET /v1/admin/finance/summary`, `GET /v1/admin/finance/balances`, `GET /v1/admin/finance/vendors/{id}/entries`, `GET /v1/vendor/earnings`, `GET /v1/vendor/earnings/entries`, `GET /v1/vendor/earnings/export` (CSV, at most 31 days), and `GET`/`PUT /v1/admin/finance/settings` (readable while the flag is off); payouts and reports (FIN-API-2, #117): `GET /v1/admin/payouts`, `POST /v1/admin/payouts/{id}/mark-paid`, `GET /v1/vendor/payouts`, `GET /v1/admin/reports/sales`, `/vat`, `/cod`. VAT is a summary only: no e-invoices (ZATCA). Not built: the admin's payouts and reports CSV exports (JAZ-OPS, stacked on #117). Kitchens have no ledger yet (Part 3): finance records sales of stores only. |
+| **Finance** | Vendor statements, payouts, commission reports | Built behind the `finance` flag (FIN-API-1, #116): the vendor ledger and commission, `GET /v1/admin/finance/summary`, `GET /v1/admin/finance/balances`, `GET /v1/admin/finance/vendors/{id}/entries`, `GET /v1/vendor/earnings`, `GET /v1/vendor/earnings/entries`, `GET /v1/vendor/earnings/export` (CSV, at most 31 days), and `GET`/`PUT /v1/admin/finance/settings` (readable while the flag is off); payouts and reports (FIN-API-2, #117): `GET /v1/admin/payouts`, `POST /v1/admin/payouts/{id}/mark-paid`, `GET /v1/vendor/payouts`, `GET /v1/admin/reports/sales`, `/vat`, `/cod`. VAT is a summary only: no e-invoices (ZATCA). CSV exports of at most 31 days, `{ fileName, content }` as the orders export: `GET /v1/admin/payouts/export` (`from`, `to` on the period's last day, optional `status`, `vendorId`), `GET /v1/admin/reports/sales/export` (with `groupBy`) and `GET /v1/admin/reports/vat/export`, each report's CSV ending with its `total` row. Kitchens have no ledger yet (Part 3): finance records sales of stores only. The dashboard (FIN-DSH-1, #118): admin balances, payouts (record a transfer), reports and a store's ledger; the store's earnings and payouts, with CSV exports written in the browser. |
 | **Refund portion** | A refund portion (items vs delivery) selector, so a delivery-only refund doesn't hit the store's sales | not built (#598): a refund records one amount and comes off the store's items first (DECISIONS.md). |
 | **Invoices** | VAT invoices (ZATCA e-invoicing) | not built |
 | **Notifications** | Push notifications, notification list, notification settings; SMS other than the sign-in code | not built |
@@ -122,11 +122,17 @@ What a built dashboard screen needs and the API does not give yet. Until it land
 | Admin permissions (orders): the order routes list only FORBIDDEN for 403 | Not-allowed states of the orders board and detail (135:48887, 135:50278) | The pages show it on PERMISSION_DENIED; only the mock answers it | #111 (ADM-API-1) |
 | Admin permissions (marketing): the coupon routes list only FORBIDDEN for 403 | Not-allowed state of the coupons pages | The pages show it on PERMISSION_DENIED; only the mock answers it | #111 (ADM-API-1) |
 | First-order-only coupons (`firstOrderOnly`, not in the contract) | Coupon form switch «للطلب الأول فقط» | Shown disabled with «غير متاح حاليًا», never sent | by design (decision 25) |
-| A «reported» state (customers reporting a story) | Stories review tabs (352-34228) | No «مُبلَّغ عنها» tab | deferred (manager decision 2026-12-19) |
-| Story export | Stories review «تصدير» (352-34228) | Not shown | none open yet |
+| A «reported» story state (customers reporting a story) and points on publishing | Stories review «مُبلَّغ عنها» tab and «نشر +50 نقطة» (352-34228) | No «مُبلَّغ عنها» tab (a «مخفية» tab for hidden stories takes its place); «نشر» without points | Reporting: postponed (needs customer reporting); points per story: loyalty |
 | Open complaints and vendor payouts awaiting approval (`attention.openComplaints`, `attention.payoutsAwaitingApproval` are always null) | Admin home «تحتاج انتباهك» (135:46622) | Those rows are left out; only late shipments show | complaints and payouts are not built yet |
-| A CSV export of the COD report | Finance reports «تصدير» on the COD card | Not offered; the report is 4 totals, shown on screen | none open yet (left out of #584) |
+| A CSV export of the COD report from the API | Finance reports «تصدير» on the COD card | The dashboard writes the 4 totals as a CSV in the browser | none open yet (left out of #584) |
+| Approving several payouts at once | Finance payouts «اعتماد الدفعات المحددة» (76) | One payout at a time: «تسجيل التحويل» with the bank reference and day (`POST /v1/admin/payouts/{id}/mark-paid`) | none open yet |
+| Scheduled reports | Finance reports «جدولة التقرير» (76) | Button left out; reports are exported on demand | none open yet |
+| A payout «قيد التحويل» (in transfer) status, and «أُعيد تحويلها» on the store's side | Finance payouts badges (76, 73) | The API has `scheduled` / `paid` / `on_hold`: admin «بانتظار الاعتماد» / «تم التحويل» / «معلّقة», store «مجدولة» / «تم التحويل» / «معلّقة» | none open yet |
+| The bank's name on the payout account | Store payouts «مصرف الراجحي · SA•• … 7741» (73) | The account holder's name and the IBAN's last 4 | none open yet |
+| A store member asking the owner for the finance permission | Store earnings denied «طلب الصلاحية» (73) | «العودة للرئيسية» instead; the owner grants it | none open yet |
+| A date range on the store's payouts | Store payouts period chips (73) | Every payout is loaded and filtered by the week it ends (one a week) | none open yet |
 | XLSX exports | Finance and orders «تصدير» | CSV only (UTF-8 with a BOM, opens in Excel) | none open yet (left out of #584) |
+| A «has comment» filter and the store's name on admin ratings | Ratings moderation (RAT-DSH-1, no Figma frame) | No «has comment» filter (rows without a comment say «بدون تعليق» and cannot be hidden); the store name comes from the admin stores list by `vendorId` | none open yet |
 
 The code length in the code request answer is asked for in the mobile section below; the dashboard needs it too (a dashboard setting today).
 
@@ -156,7 +162,7 @@ The app reads the public catalog through one repository. Categories, product lis
 | A "stores near you are paused" flag | Home: closed state | Never shown from the API; the mock can show it | SCH-API-1 #68 (the public paused setting) |
 | Filtering home and lists by the customer's location | Home: empty state ("no stores in your area") | Shown only when the catalog has no stores | CAT-API-5 #50 |
 | Sorting product lists (best selling, price up, price down) | Category page: sort chips | Chips hidden with the API; the mock sorts | CAT-API-5 #50 |
-| Store rating and rating count | Home store cards, store page | Hidden | RAT-API-1 #158 |
+| Store rating and rating count on home store cards | Home store cards | Hidden; the store page can show them from the reviews summary ([ratings.md](ratings.md)) | Not in a store card yet: RAT-MOB-1 #159 |
 | Store opening hours and open/closed now | Store page: open/closed badge, closed notice, info sheet; products shown unavailable while closed | Hidden; a store is treated as open | VND-API-2 #44 (working hours in the public store) |
 | Store delivery time and minimum order | Store page badges and minimum order line | Hidden | SCH-API-1 #68 (minimum order); delivery time: CAT-API-5 #50 |
 | Store pickup flag | Store info sheet | Hidden | VND-API-2 #44 |
@@ -170,7 +176,7 @@ The product page reads one public product (images, sizes with their availability
 | Gap | Screen waiting on it | The app today | Issue |
 |---|---|---|---|
 | Slaughter time and chilled delivery window | Product: freshness card | Hidden | VOP-API-1 #108, DLV-MOB-1 #101 |
-| Store rating in the product | Product: rating next to the store name | Hidden | RAT-API-1 #158 |
+| Store rating in the product | Product: rating next to the store name | Hidden; available from the store's reviews summary ([ratings.md](ratings.md)) | RAT-MOB-1 #159 |
 | A gift box packaging | Product: packaging list (the design shows one) | The API knows trays, bags, vacuum and none; only the mock offers a gift box | No task yet: an API decision on the packaging list (raised in CAT-API-1 #48) |
 | Server price for a product line | Product: total and price details | Computed on the device by the same function, errors in the fixture's and price-line.ts's order, proven on the shared cases; no route prices a single line: the cart returns the server's prices | CRT-API-1 #61 |
 | A design for the fulfilment badge (delivery, pickup or both) | Product: the badge the task Output asks for | The value is read from the product and kept, nothing is drawn until the badge is designed | Design gap |
@@ -232,6 +238,7 @@ Real builds use the contract routes (#314, [orders.md](orders.md)) through the g
 | Complaints | Order detail: «الإبلاغ عن مشكلة» | Hidden | CMP (Sprint 5) |
 | Tracking (driver, ETA, map) and the freshness certificate | Order detail: «تتبع التوصيل», «شهادة الطزاجة»; tracking screen | The frame's own not started states before shipping; nothing after; no tracking screen | DLV-MOB-1 #101 |
 | Invoice and rating | Order detail | Not shown | INV-MOB-1 #32, RAT-MOB-1 #159 |
+| Sharing a story outside the app (Snapchat, Instagram, WhatsApp): deferred by the owner, no package for it yet | «تم نشر القصة» (352-33202): «شاركها خارج التطبيق» | Hidden; only «شاهد القصص» | STY-MOB-1 #177 |
 
 ### Search and filters (STF-MOB-4 #57)
 

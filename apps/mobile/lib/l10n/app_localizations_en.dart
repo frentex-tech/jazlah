@@ -2019,7 +2019,83 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storiesClose => 'Close';
 
   @override
+  String storyOrderLabel(String number) {
+    return 'Order #$number';
+  }
+
+  @override
+  String get storyChipFresh => 'Fresh from JAZLA';
+
+  @override
+  String get storyChipToday => 'Slaughtered today';
+
+  @override
+  String get storyChipFriday => 'Friday feast';
+
+  @override
+  String get storyFromGallery => 'Choose from the gallery';
+
+  @override
+  String get storyTakePhoto => 'Take a photo';
+
+  @override
+  String get storyRecordVideo => 'Record a video up to 30 seconds';
+
+  @override
+  String get storyCaptureHint => 'Shoot your dish or order as it arrived';
+
+  @override
+  String get storyPublish => 'Post your story';
+
+  @override
+  String get storyPickFailed => 'Couldn\'t open the camera or the gallery.';
+
+  @override
+  String get storyVideoTooLong => 'The video is longer than 30 seconds. Choose a shorter one.';
+
+  @override
+  String get storyVideoType => 'This video type isn\'t supported. Choose an MP4 or MOV video.';
+
+  @override
+  String get storyFileTooBig => 'The file is larger than 30 MB.';
+
+  @override
+  String get storyAlreadyPosted => 'You\'ve already shared a story of this order.';
+
+  @override
+  String get storyOrderNotDelivered => 'You can share a story once you\'ve received the order.';
+
+  @override
+  String get storyPostFailed => 'Couldn\'t post the story. Try again.';
+
+  @override
+  String storyPointsOnPublish(int count) {
+    return '+$count pts once it\'s live';
+  }
+
+  @override
+  String get storyPostedTitle => 'Your story is live!';
+
+  @override
+  String get storyPostedBody => 'It now shows in JAZLA stories for every customer';
+
+  @override
+  String get storySentTitle => 'Your story is sent!';
+
+  @override
+  String get storySentBody => 'It shows in JAZLA stories for every customer once it\'s reviewed';
+
+  @override
+  String get storySeeStories => 'See stories';
+
+  @override
+  String get orderShareStory => 'Share your story';
+
+  @override
   String get storyVisitStore => 'Visit store';
+
+  @override
+  String get storyViewProduct => 'View product';
 
   @override
   String get storyVideoSoon => 'Video: playing in the next update';
@@ -2927,4 +3003,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get charityMonthShares => 'Shares';
+
+  @override
+  String get ratingRateOrder => 'Rate your order';
+
+  @override
+  String get ratingSheetTitle => 'How was your order?';
+
+  @override
+  String get ratingOrder => 'Order';
+
+  @override
+  String get ratingVendor => 'Store';
+
+  @override
+  String get ratingDelivery => 'Delivery';
+
+  @override
+  String get ratingComment => 'Your comment (optional)';
+
+  @override
+  String get ratingCommentHint => 'Tell us about your order';
+
+  @override
+  String get ratingSend => 'Send rating';
+
+  @override
+  String ratingPoints(int points) {
+    return '+$points points for rating';
+  }
+
+  @override
+  String get ratingThanks => 'Thanks for your rating';
+
+  @override
+  String get ratingFailed => 'Couldn\'t send your rating. Try again.';
+
+  @override
+  String get ratingNotReceived => 'You can rate the order once you receive it.';
+
+  @override
+  String ratingStars(int stars) {
+    return '$stars of 5';
+  }
+
+  @override
+  String get reviewsTitle => 'Reviews';
+
+  @override
+  String get reviewsMore => 'Show more';
 }

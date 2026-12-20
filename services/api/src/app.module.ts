@@ -38,6 +38,7 @@ import { CharityModule } from '@modules/charity';
 import { LoyaltyModule } from '@modules/loyalty';
 import { ComplaintsModule } from '@modules/complaints';
 import { CmsModule } from '@modules/cms';
+import { RatingsModule } from '@modules/ratings';
 import { StaffModule } from '@modules/staff';
 
 @Module({
@@ -80,6 +81,7 @@ import { StaffModule } from '@modules/staff';
     LoyaltyModule,
     ComplaintsModule,
     CmsModule,
+    RatingsModule,
     StaffModule,
   ],
   providers: [

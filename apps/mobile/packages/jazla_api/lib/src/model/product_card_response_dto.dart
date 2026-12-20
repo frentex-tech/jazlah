@@ -39,6 +39,10 @@ class ProductCardResponseDto {
     required  this.coverUrl,
 
     required  this.createdAt,
+
+     this.ratingAvg,
+
+     this.ratingCount,
   });
 
       /// The product id (UUID).
@@ -172,6 +176,32 @@ class ProductCardResponseDto {
 
 
 
+      /// The average order stars of the ratings of orders holding it, one decimal (RAT-API-1); null before the first rating and while `features.ratings` is off.
+  @JsonKey(
+    
+    name: r'ratingAvg',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final num? ratingAvg;
+
+
+
+      /// How many ratings `ratingAvg` averages; null while `features.ratings` is off (hide the stars).
+  @JsonKey(
+    
+    name: r'ratingCount',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final int? ratingCount;
+
+
+
 
 
     @override
@@ -185,7 +215,9 @@ class ProductCardResponseDto {
       other.isAvailable == isAvailable &&
       other.minPriceHalalas == minPriceHalalas &&
       other.coverUrl == coverUrl &&
-      other.createdAt == createdAt;
+      other.createdAt == createdAt &&
+      other.ratingAvg == ratingAvg &&
+      other.ratingCount == ratingCount;
 
     @override
     int get hashCode =>
@@ -198,7 +230,9 @@ class ProductCardResponseDto {
         isAvailable.hashCode +
         (minPriceHalalas == null ? 0 : minPriceHalalas.hashCode) +
         (coverUrl == null ? 0 : coverUrl.hashCode) +
-        createdAt.hashCode;
+        createdAt.hashCode +
+        (ratingAvg == null ? 0 : ratingAvg.hashCode) +
+        (ratingCount == null ? 0 : ratingCount.hashCode);
 
   factory ProductCardResponseDto.fromJson(Map<String, dynamic> json) => _$ProductCardResponseDtoFromJson(json);
 

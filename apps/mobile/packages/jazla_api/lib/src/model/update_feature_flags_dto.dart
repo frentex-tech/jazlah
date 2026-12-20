@@ -34,6 +34,8 @@ class UpdateFeatureFlagsDto {
 
      this.cancellation,
 
+     this.ratings,
+
      this.finance,
 
      this.content,
@@ -143,6 +145,19 @@ class UpdateFeatureFlagsDto {
 
 
 
+      /// Rating received orders and the store and product reviews (RAT-API-1).
+  @JsonKey(
+    
+    name: r'ratings',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final bool? ratings;
+
+
+
       /// Vendor commissions, earnings, weekly payouts and the finance reports (FIN-API-1, FIN-API-2).
   @JsonKey(
     
@@ -181,6 +196,7 @@ class UpdateFeatureFlagsDto {
       other.staffRoles == staffRoles &&
       other.vendorStories == vendorStories &&
       other.cancellation == cancellation &&
+      other.ratings == ratings &&
       other.finance == finance &&
       other.content == content;
 
@@ -194,6 +210,7 @@ class UpdateFeatureFlagsDto {
         staffRoles.hashCode +
         vendorStories.hashCode +
         cancellation.hashCode +
+        ratings.hashCode +
         finance.hashCode +
         content.hashCode;
 

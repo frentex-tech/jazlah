@@ -2022,7 +2022,83 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storiesClose => 'إغلاق';
 
   @override
+  String storyOrderLabel(String number) {
+    return 'طلب #$number';
+  }
+
+  @override
+  String get storyChipFresh => 'طازج من جزلة';
+
+  @override
+  String get storyChipToday => 'ذُبح اليوم';
+
+  @override
+  String get storyChipFriday => 'عزيمة الجمعة';
+
+  @override
+  String get storyFromGallery => 'اختر من المعرض';
+
+  @override
+  String get storyTakePhoto => 'التقط صورة';
+
+  @override
+  String get storyRecordVideo => 'صوّر فيديو حتى 30 ثانية';
+
+  @override
+  String get storyCaptureHint => 'صوّر طبقك أو طلبك كما وصلك';
+
+  @override
+  String get storyPublish => 'انشر قصتك';
+
+  @override
+  String get storyPickFailed => 'تعذّر فتح الكاميرا أو المعرض.';
+
+  @override
+  String get storyVideoTooLong => 'الفيديو أطول من 30 ثانية. اختر مقطعًا أقصر.';
+
+  @override
+  String get storyVideoType => 'نوع الفيديو غير مدعوم. اختر فيديو MP4 أو MOV.';
+
+  @override
+  String get storyFileTooBig => 'حجم الملف أكبر من 30 ميجابايت.';
+
+  @override
+  String get storyAlreadyPosted => 'شاركت قصة هذا الطلب من قبل.';
+
+  @override
+  String get storyOrderNotDelivered => 'يمكنك مشاركة قصتك بعد استلام الطلب.';
+
+  @override
+  String get storyPostFailed => 'تعذّر نشر القصة، حاول مرة أخرى.';
+
+  @override
+  String storyPointsOnPublish(int count) {
+    return '+$count نقطة عند النشر';
+  }
+
+  @override
+  String get storyPostedTitle => 'نُشرت قصتك!';
+
+  @override
+  String get storyPostedBody => 'تظهر الآن في قصص جزلة لكل العملاء';
+
+  @override
+  String get storySentTitle => 'أُرسلت قصتك!';
+
+  @override
+  String get storySentBody => 'تظهر في قصص جزلة لكل العملاء بعد مراجعتها';
+
+  @override
+  String get storySeeStories => 'شاهد القصص';
+
+  @override
+  String get orderShareStory => 'شارك قصتك';
+
+  @override
   String get storyVisitStore => 'زيارة المتجر';
+
+  @override
+  String get storyViewProduct => 'عرض المنتج';
 
   @override
   String get storyVideoSoon => 'فيديو: يُعرض في التحديث القادم';
@@ -2943,4 +3019,53 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get charityMonthShares => 'سهم';
+
+  @override
+  String get ratingRateOrder => 'قيّم طلبك';
+
+  @override
+  String get ratingSheetTitle => 'كيف كان طلبك؟';
+
+  @override
+  String get ratingOrder => 'الطلب';
+
+  @override
+  String get ratingVendor => 'المتجر';
+
+  @override
+  String get ratingDelivery => 'التوصيل';
+
+  @override
+  String get ratingComment => 'تعليقك (اختياري)';
+
+  @override
+  String get ratingCommentHint => 'اكتب رأيك في الطلب';
+
+  @override
+  String get ratingSend => 'إرسال التقييم';
+
+  @override
+  String ratingPoints(int points) {
+    return '+$points نقطة عند التقييم';
+  }
+
+  @override
+  String get ratingThanks => 'شكراً لتقييمك';
+
+  @override
+  String get ratingFailed => 'تعذّر إرسال التقييم. حاول مرة أخرى.';
+
+  @override
+  String get ratingNotReceived => 'تقدر تقيّم الطلب بعد استلامه.';
+
+  @override
+  String ratingStars(int stars) {
+    return '$stars من 5';
+  }
+
+  @override
+  String get reviewsTitle => 'التقييمات';
+
+  @override
+  String get reviewsMore => 'عرض المزيد';
 }

@@ -8,17 +8,18 @@ import { Button } from './button';
 
 // Figma DS «Filters bar» (16:1645): search, filters, «clear all»; applied filters as chips (state=active).
 export function FiltersBar({
-  search,
+  search = '',
   onSearch,
-  searchLabel,
+  searchLabel = '',
   searchPlaceholder,
   clearLabel,
   children,
   applied = [],
 }: {
-  search: string;
-  onSearch: (v: string) => void;
-  searchLabel: string;
+  /** Leave out `onSearch` for a list the API cannot search: no search field. */
+  search?: string;
+  onSearch?: (v: string) => void;
+  searchLabel?: string;
   /** A shorter text in the field when the label does not fit it; the label stays the accessible name. */
   searchPlaceholder?: string;
   clearLabel: string;
@@ -33,23 +34,25 @@ export function FiltersBar({
   return (
     <div className="flex w-full flex-col gap-s12 rounded-md border border-line bg-paper p-s16">
       <div className="flex flex-wrap items-center gap-s12">
-        <label className="flex h-11 w-[200px] items-center max-md:min-w-0 max-md:flex-1 gap-s8 rounded-sm border border-line bg-bg px-s12">
-          <MagnifyingGlass size={18} className="shrink-0 text-ink-2" aria-hidden />
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => onSearch(e.target.value)}
-            placeholder={searchPlaceholder ?? searchLabel}
-            aria-label={searchLabel}
-            className="min-w-0 flex-1 bg-transparent text-body-m text-ink outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:appearance-none"
-          />
-          {/* The DS «x» instead of the browser's own search clear button. */}
-          {search !== '' && (
-            <button type="button" onClick={() => onSearch('')} aria-label={`${clearLabel}: ${searchLabel}`} className="shrink-0 text-ink-2">
-              <X size={16} aria-hidden />
-            </button>
-          )}
-        </label>
+        {onSearch && (
+          <label className="flex h-11 w-[200px] items-center max-md:min-w-0 max-md:flex-1 gap-s8 rounded-sm border border-line bg-bg px-s12">
+            <MagnifyingGlass size={18} className="shrink-0 text-ink-2" aria-hidden />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => onSearch(e.target.value)}
+              placeholder={searchPlaceholder ?? searchLabel}
+              aria-label={searchLabel}
+              className="min-w-0 flex-1 bg-transparent text-body-m text-ink outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:appearance-none"
+            />
+            {/* The DS «x» instead of the browser's own search clear button. */}
+            {search !== '' && (
+              <button type="button" onClick={() => onSearch('')} aria-label={`${clearLabel}: ${searchLabel}`} className="shrink-0 text-ink-2">
+                <X size={16} aria-hidden />
+              </button>
+            )}
+          </label>
+        )}
         {children && (
           <Button variant="secondary" size="S" className="h-11 md:hidden" aria-expanded={open} aria-controls={filtersId} onClick={() => setOpen(!open)}>
             <Funnel size={18} aria-hidden />
@@ -65,7 +68,7 @@ export function FiltersBar({
           className={cn(!open && 'max-md:hidden')}
           disabled={!active}
           onClick={() => {
-            onSearch('');
+            onSearch?.('');
             applied.forEach((a) => a.onRemove());
           }}
         >
