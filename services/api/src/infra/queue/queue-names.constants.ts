@@ -21,4 +21,6 @@ export const QUEUE_NAMES = {
   charityMaintenance: 'charity-maintenance',
   /** Starts due marketing campaigns and sends their batches (notifications module). */
   campaigns: 'campaigns',
+  /** Asks for a rating 2 hours after an order is received (ratings module). */
+  ratingRequests: 'rating-requests',
 } as const satisfies Readonly<Record<string, string>>;

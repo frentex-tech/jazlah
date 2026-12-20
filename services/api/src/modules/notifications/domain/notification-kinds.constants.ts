@@ -14,4 +14,5 @@ export const NOTIFICATION_KINDS = [
   'charity_executed',
   'complaint_resolved',
   'complaint_rejected',
+  'rating_request',
 ] as const;

@@ -2446,6 +2446,7 @@
       "kitchens": "مهام الطبخ",
       "finance": "المالية",
       "stories": "القصص",
+      "ratings": "التقييمات",
       "loyalty": "الولاء والنقاط",
       "charity": "سهم الخير",
       "marketing": "الحملات التسويقية",
@@ -2686,6 +2687,12 @@
         "wallet": {
           "adjusted": "تعديل محفظة"
         }
+      },
+      "ratings": {
+        "rating": {
+          "hidden": "إخفاء تعليق تقييم",
+          "unhidden": "إظهار تعليق تقييم"
+        }
       }
     },
     "system": "النظام",
@@ -2715,7 +2722,8 @@
       "user": "حساب",
       "vendor": "تاجر",
       "vendor_application": "طلب انضمام تاجر",
-      "vendor_payout": "مستحقات تاجر"
+      "vendor_payout": "مستحقات تاجر",
+      "rating": "تقييم"
     }
   },
   "charity": {

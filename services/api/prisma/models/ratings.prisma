@@ -1,0 +1,62 @@
+// Domain: ratings. Owned by the ratings module (src/modules/ratings/): a customer's
+// stars and comment for an order they received (FR-RAT-01), the averages shown on the
+// store and product pages, and the admin hiding an offensive comment (FR-RAT-02).
+
+/// A customer's rating of an order they received: one per order, never edited or
+/// deleted by the API. A hidden rating's comment never shows publicly; its stars still
+/// count in the averages.
+model Rating {
+  id            String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId       String          @map("order_id") @db.Uuid
+  userId        String          @map("user_id") @db.Uuid
+  vendorId      String          @map("vendor_id") @db.Uuid
+  /// The order's number, for the admin list.
+  orderNumber   String          @map("order_number")
+  /// The customer's first name as on the order when rated: what the reviews show.
+  authorName    String          @map("author_name")
+  /// 1 to 5 (`ratings_stars_check`): the order itself; the products' average.
+  orderStars    Int             @map("order_stars")
+  /// 1 to 5: the store; the store's average.
+  vendorStars   Int             @map("vendor_stars")
+  /// Nullable: null for a pickup order, or when the customer gave none. 1 to 5.
+  deliveryStars Int?            @map("delivery_stars")
+  /// Nullable: null when the customer wrote none; else 1 to 500 characters (`ratings_comment_length_check`).
+  comment       String?
+  isHidden      Boolean         @default(false) @map("is_hidden")
+  /// Nullable: null unless hidden (`ratings_hidden_check`).
+  hiddenReason  String?         @map("hidden_reason")
+  /// Nullable: null unless hidden, and when the hiding admin's account is gone.
+  hiddenBy      String?         @map("hidden_by") @db.Uuid
+  /// Nullable: null unless hidden.
+  hiddenAt      DateTime?       @map("hidden_at") @db.Timestamptz(3)
+  createdAt     DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  order         Order           @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  user          User            @relation("RatingAuthor", fields: [userId], references: [id], onDelete: Restrict)
+  vendor        Vendor          @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  hider         User?           @relation("RatingHider", fields: [hiddenBy], references: [id], onDelete: SetNull)
+  products      RatingProduct[]
+
+  /// One rating per order.
+  @@unique([orderId], map: "ratings_order_id_key")
+  /// The keyset order of a store's reviews, and its average.
+  @@index([vendorId, createdAt(sort: Desc), id(sort: Desc)], map: "ratings_vendor_id_created_at_id_idx")
+  /// The keyset order of the admin list.
+  @@index([createdAt(sort: Desc), id(sort: Desc)], map: "ratings_created_at_id_idx")
+  @@index([userId])
+  @@index([hiddenBy])
+  @@map("ratings")
+}
+
+/// The products of a rated order: a product's reviews and average are the ratings of
+/// the orders it was in.
+model RatingProduct {
+  ratingId  String  @map("rating_id") @db.Uuid
+  productId String  @map("product_id") @db.Uuid
+  rating    Rating  @relation(fields: [ratingId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([ratingId, productId], map: "rating_products_pkey")
+  @@index([productId], map: "rating_products_product_id_idx")
+  @@map("rating_products")
+}

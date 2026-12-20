@@ -232,6 +232,10 @@ export enum ErrorCode {
   CAMPAIGN_NOT_EDITABLE = 'CAMPAIGN_NOT_EDITABLE',
   /** The points asked are below the minimum or worth more than the cap allows on this order. Details: `{ minimumPoints, maximumPoints }`. */
   POINTS_REDEMPTION_OUT_OF_RANGE = 'POINTS_REDEMPTION_OUT_OF_RANGE',
+  /** An order can be rated only once the customer has received it (delivered or collected). Details: `{ status }`, the order's status now. */
+  RATING_ORDER_NOT_RECEIVED = 'RATING_ORDER_NOT_RECEIVED',
+  /** This order is already rated: one rating per order. */
+  RATING_ALREADY_EXISTS = 'RATING_ALREADY_EXISTS',
   /** The payout is already paid, or on hold while its store is suspended: it cannot be marked paid. Details: `{ status }`. */
   PAYOUT_NOT_PAYABLE = 'PAYOUT_NOT_PAYABLE',
 }

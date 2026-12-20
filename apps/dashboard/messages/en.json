@@ -2446,6 +2446,7 @@
       "kitchens": "Cooking tasks",
       "finance": "Finance",
       "stories": "Stories",
+      "ratings": "Ratings",
       "loyalty": "Loyalty & points",
       "charity": "Sahm Al-Khair",
       "marketing": "Marketing campaigns",
@@ -2686,6 +2687,12 @@
         "wallet": {
           "adjusted": "Wallet adjusted"
         }
+      },
+      "ratings": {
+        "rating": {
+          "hidden": "Rating comment hidden",
+          "unhidden": "Rating comment shown"
+        }
       }
     },
     "system": "System",
@@ -2715,7 +2722,8 @@
       "user": "Account",
       "vendor": "Vendor",
       "vendor_application": "Vendor application",
-      "vendor_payout": "Vendor payout"
+      "vendor_payout": "Vendor payout",
+      "rating": "Rating"
     }
   },
   "charity": {

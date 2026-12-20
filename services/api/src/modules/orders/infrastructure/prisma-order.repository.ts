@@ -299,6 +299,12 @@ export class PrismaOrderRepository
       order !== null &&
       (change.to === 'delivered' || change.to === 'collected')
     ) {
+      // The ratings module asks for a rating 2 hours after it (RAT-API-1).
+      await this.outbox.write(
+        `rating-request:${history.id}`,
+        'ratings.rating-request',
+        { userId: order.userId, orderId: order.id },
+      );
       // Finance records the store's sale and Jazlah's commission (FIN-API-1).
       await this.outbox.write(
         `finance-sale:${history.id}`,

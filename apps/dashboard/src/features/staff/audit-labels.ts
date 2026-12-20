@@ -19,6 +19,7 @@ export const AUDIT_ACTIONS = [
   'loyalty.points.adjusted', 'loyalty.settings.updated', 'loyalty.tiers.updated',
   'orders.status.transitioned', 'orders.order.courier-requested',
   'payments.payment.late_captured',
+  'ratings.rating.hidden', 'ratings.rating.unhidden',
   'refunds.refund.created', 'refunds.card_refund.refused', 'refunds.card_refund.failed', 'refunds.card_refund.to_wallet',
   'scheduling.vendor_capacity.updated', 'scheduling.day_capacity.updated', 'scheduling.day_capacity.cleared',
   'settings.operations.updated', 'settings.features.updated', 'settings.ordering.paused', 'settings.ordering.resumed',
@@ -32,7 +33,7 @@ export const AUDIT_ACTIONS = [
 export const AUDIT_ENTITIES = [
   'campaign', 'charity_sacrifice', 'charity_settings', 'cod-settlement', 'complaint', 'coupon', 'coverage_zone', 'customer',
   'finance_settings', 'freshness-record', 'loyalty_settings', 'operations_settings', 'order', 'payment', 'points_transaction',
-  'product', 'product_change_request', 'shipment', 'staff_member', 'staff_role', 'story', 'story_settings', 'user', 'vendor', 'vendor_application',
+  'product', 'product_change_request', 'rating', 'shipment', 'staff_member', 'staff_role', 'story', 'story_settings', 'user', 'vendor', 'vendor_application',
   'vendor_payout',
 ] as const;
 
