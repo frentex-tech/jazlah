@@ -15,6 +15,7 @@ import { SettingsModule } from '@modules/settings';
 import { AdminRefundsController } from './api/controllers/admin.controller';
 import { CustomerRefundsController } from './api/controllers/customer.controller';
 import { CancelOrderUseCase } from './application/cancel-order.use-case';
+import { RefundReturnedOrderUseCase } from './application/refund-returned-order.use-case';
 import { ListOrderRefundsUseCase } from './application/list-order-refunds.use-case';
 import { QuoteOrderCancellationUseCase } from './application/quote-order-cancellation.use-case';
 import { ReadRefundableUseCase } from './application/read-refundable.use-case';
@@ -55,6 +56,7 @@ import { RefundsOrderRefundTotals } from './infrastructure/refunds-order-refund-
     RefundOrderByChoiceUseCase,
     ListOrderRefundsUseCase,
     CancelOrderUseCase,
+    RefundReturnedOrderUseCase,
     QuoteOrderCancellationUseCase,
     SendCardRefundToWalletUseCase,
     SendCardRefundsUseCase,

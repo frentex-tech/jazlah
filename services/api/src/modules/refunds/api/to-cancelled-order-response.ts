@@ -6,7 +6,7 @@ import {
 } from '@modules/orders';
 import type { RefundView } from '../domain/refund-view.type';
 
-/** The order after cancelling it, with its refunds. */
+/** The order after cancelling or refunding it, with its refunds. */
 export function toCancelledOrderResponse(
   order: Order,
   refunds: readonly RefundView[],

@@ -356,6 +356,10 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     ar: 'هالاسترداد ما ينفع يتحوّل للمحفظة، حدّث الصفحة وشيّك على حالته',
     en: 'Only a failed or overdue card refund can go to the wallet instead.',
   },
+  [ErrorCode.ORDER_NOT_RETURNED]: {
+    ar: 'هالاسترداد بس للطلبات المرتجعة، استخدم «إلغاء واسترداد» أو الشكوى',
+    en: 'Only a returned order is refunded here; cancel with a refund or resolve a complaint instead.',
+  },
   [ErrorCode.STAFF_ALREADY_EXISTS]: {
     ar: 'هالرقم مسجّل كموظف من قبل',
     en: 'This mobile number is already a staff member.',

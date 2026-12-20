@@ -66,6 +66,9 @@ export function toOrderResponse(
       cardLast4: null,
     },
     refunds: [],
+    // shortcut: only the admin detail reads what is refundable; other responses answer 0.
+    refundableHalalas: 0,
+    refundableCardHalalas: 0,
     history: order.history.map((entry) => ({
       from: entry.from,
       to: entry.to,

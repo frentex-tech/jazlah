@@ -214,6 +214,8 @@ export enum ErrorCode {
   PAYMENT_NOT_REFUNDABLE = 'PAYMENT_NOT_REFUNDABLE',
   /** Only a card refund that failed, or still waits a day after it was made, can go to the wallet instead. Details: `{ status }`. */
   REFUND_NOT_REDIRECTABLE = 'REFUND_NOT_REDIRECTABLE',
+  /** Only a returned order is refunded through POST /v1/admin/orders/{id}/refund (others: cancel with a refund, or a complaint). Details: `{ status }`. */
+  ORDER_NOT_RETURNED = 'ORDER_NOT_RETURNED',
   /** This mobile number already belongs to a staff member. */
   STAFF_ALREADY_EXISTS = 'STAFF_ALREADY_EXISTS',
   /** This mobile number belongs to a customer; a customer is never made staff. Use another number. */
