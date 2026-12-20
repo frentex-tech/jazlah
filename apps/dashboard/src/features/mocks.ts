@@ -19,3 +19,4 @@ export { mockCustomers as customers } from './customers/backend.mock';
 export { mockCampaigns as campaigns } from './campaigns/backend.mock';
 export { mockFinance as finance } from './finance/backend.mock';
 export { mockRatings as ratings } from './ratings/backend.mock';
+export { mockContent as content } from './content/backend.mock';
