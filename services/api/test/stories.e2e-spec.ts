@@ -2,6 +2,7 @@ import type { INestApplication } from '@nestjs/common';
 import type { App } from 'supertest/types';
 import type { ErrorResponseBody } from '@common/filters/error-response-body.interface';
 import { PrismaService } from '@infra/database/prisma.service';
+import { isoBmffVideo } from '@modules/media/iso-bmff-video.fake';
 import { SMS_PORTS } from '@integrations/sms';
 import { FakeSmsProvider } from '@integrations/sms/testing';
 import { STORAGE_PORT } from '@integrations/storage';
@@ -24,6 +25,15 @@ type StoryBody = {
   reviewedAt: string | null;
   vendor: { id: string; name: { ar: string; en: string } } | null;
   createdAt: string;
+  authorType: string;
+  durationMs: number | null;
+  link: { kind: string; id: string } | null;
+  publishedAt: string | null;
+  expiresAt: string | null;
+  viewCount: number;
+};
+type GroupsBody = {
+  items: { key: string; authorType: string; stories: { id: string }[] }[];
 };
 type StoryPage = { items: StoryBody[]; nextCursor: string | null };
 
@@ -34,7 +44,10 @@ const UNKNOWN_ID = '7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b';
  * posts it for a collected order, the refusals (an order not received, a second story,
  * another's order or file), the admin review queue, approve and reject (audited), the
  * public feed of approved stories only, and the audiences of each route. Orders are
- * real: placed for pickup, then moved by the admin to `collected`.
+ * real: placed for pickup, then moved by the admin to `collected`. v1.1 (STY-API-1): vendor
+ * and Jazlah stories behind `vendorStories`, the review mode and visibility, hide, the
+ * stories bar, views, expiry, the review header, the 30 s video cap and the one-time
+ * `story_published` bonus. It writes the feature flags, so it runs serially.
  */
 describe('Stories (e2e)', () => {
   let app: INestApplication<App>;
@@ -47,6 +60,8 @@ describe('Stories (e2e)', () => {
   let vendorId: string;
   let options: CatalogOptions;
   let productId: string;
+  let platformVendorId: string;
+  let savedFeatures: unknown;
 
   beforeAll(async () => {
     const sms = new FakeSmsProvider();
@@ -67,18 +82,53 @@ describe('Stories (e2e)', () => {
     vendorId = vendor.vendorId;
     options = await catalog.options(admin);
     productId = await catalog.published(vendor.owner, admin, options);
+    const settings = await prisma.operationsSettings.findFirst({
+      where: { singleton: true },
+      select: { features: true },
+    });
+    savedFeatures = settings?.features ?? {};
+    // Jazlah's store: the seeded one, or a store made platform for this suite.
+    const platform = await prisma.vendor.findFirst({
+      where: { isPlatform: true },
+      select: { id: true },
+    });
+    platformVendorId =
+      platform?.id ?? (await vendors.approvedVendor('stories-jazlah')).vendorId;
+    if (platform === null)
+      await prisma.vendor.update({
+        where: { id: platformVendorId },
+        data: { isPlatform: true },
+      });
   });
 
   afterAll(async () => {
     if (app === undefined) {
       return;
     }
-    // Stories restrict their order, customer, store and file.
-    const stories = await prisma.story.findMany({
-      where: { vendorId },
+    await prisma.$executeRaw`
+      UPDATE "operations_settings"
+      SET "features" = ${JSON.stringify(savedFeatures)}::jsonb
+      WHERE "singleton"`;
+    const storySettings = await prisma.storySettings.findMany({
       select: { id: true },
     });
+    await prisma.auditLog.deleteMany({
+      where: { entityId: { in: storySettings.map((row) => row.id) } },
+    });
+    await prisma.storySettings.deleteMany({});
+    // Stories restrict their order, customer, store and file.
+    const stories = await prisma.story.findMany({
+      where: { vendorId: { in: [vendorId, platformVendorId] } },
+      select: { id: true, userId: true },
+    });
     const storyIds = stories.map((story) => story.id);
+    const authorIds = stories.map((story) => story.userId);
+    await prisma.pointsTransaction.deleteMany({
+      where: { userId: { in: authorIds } },
+    });
+    await prisma.pointsAccount.deleteMany({
+      where: { userId: { in: authorIds } },
+    });
     await prisma.auditLog.deleteMany({ where: { entityId: { in: storyIds } } });
     await prisma.story.deleteMany({ where: { id: { in: storyIds } } });
     const orders = await prisma.order.findMany({
@@ -178,13 +228,14 @@ describe('Stories (e2e)', () => {
     expect(await publicIds()).not.toContain(story.id);
   });
 
-  it('posts an MP4 video as a video story, without a caption', async () => {
+  it('posts an MP4 video as a video story with its length, without a caption; a video over 30 s is refused at upload', async () => {
     const { user, orderId } = await orderOf('stories-video');
     const mediaId = await vendors.uploadedFile(
       user,
       'customer',
       'stories.media',
       'mp4',
+      isoBmffVideo(12_000),
     );
 
     const res = await post(user, { orderId, mediaId, caption: ' ' }).expect(
@@ -193,8 +244,20 @@ describe('Stories (e2e)', () => {
 
     expect(res.body as StoryBody).toMatchObject({
       mediaKind: 'video',
+      durationMs: 12_000,
       caption: null,
+      authorType: 'customer',
+      link: null,
     });
+    await expect(
+      vendors.uploadedFile(
+        user,
+        'customer',
+        'stories.media',
+        'mp4',
+        isoBmffVideo(30_001),
+      ),
+    ).rejects.toThrow();
   });
 
   it('refuses an order not received yet (STORY_ORDER_NOT_DELIVERED) and a second story of the order (STORY_ALREADY_EXISTS)', async () => {
@@ -329,19 +392,307 @@ describe('Stories (e2e)', () => {
       (await catalog.http.get('/v1/public/stories?limit=50').expect(200))
         .body as { items: Record<string, unknown>[] }
     ).items.find((item) => item['id'] === approved.id);
+    // Build 4's fields are all still there; v1.1 only adds.
     expect(Object.keys(publicStory ?? {}).sort()).toEqual([
       'authorName',
+      'authorType',
       'caption',
       'createdAt',
+      'durationMs',
+      'expiresAt',
       'id',
+      'link',
       'mediaKind',
       'mediaUrl',
+      'publishedAt',
       'vendor',
     ]);
     const mine = (
       await catalog.http.get('/v1/customer/stories').set(...bearer(b.user))
     ).body as StoryPage;
     expect(mine.items[0]?.rejectionReason).toBe('الصورة غير واضحة');
+  });
+
+  const setFlag = (flag: 'vendorStories' | 'loyalty', on: boolean) =>
+    prisma.$executeRaw`
+      UPDATE "operations_settings"
+      SET "features" = jsonb_set("features", ARRAY[${flag}]::text[], ${on ? 'true' : 'false'}::jsonb)
+      WHERE "singleton"`;
+
+  const asAdmin = (method: 'get' | 'post' | 'put', path: string) =>
+    catalog.http[method](path).set(...bearer(admin));
+
+  /** A customer's approved story, ready in the feed. */
+  async function approvedStory(label: string) {
+    const { user, orderId } = await orderOf(label);
+    const story = (
+      await post(user, { orderId, mediaId: await photoOf(user) }).expect(201)
+    ).body as StoryBody;
+    return {
+      user,
+      story: (await review(story.id, 'approve').expect(200)).body as StoryBody,
+    };
+  }
+
+  async function groupKeys(): Promise<string[]> {
+    const body = (
+      await catalog.http.get('/v1/public/stories/groups').expect(200)
+    ).body as GroupsBody;
+    return body.items.map((group) => group.key);
+  }
+
+  it('keeps vendor and Jazlah stories behind vendorStories: FEATURE_DISABLED while off', async () => {
+    await setFlag('vendorStories', false);
+    const file = await vendors.uploadedFile(
+      vendorOwner,
+      'vendor',
+      'stories.media',
+      'png',
+    );
+
+    const vendorPost = await catalog.http
+      .post('/v1/vendor/stories')
+      .set(...bearer(vendorOwner))
+      .send({ mediaId: file })
+      .expect(404);
+    expect(codeOf(vendorPost.body)).toBe('FEATURE_DISABLED');
+    const adminPost = await asAdmin('post', '/v1/admin/stories')
+      .send({ mediaId: file })
+      .expect(404);
+    expect(codeOf(adminPost.body)).toBe('FEATURE_DISABLED');
+    await catalog.http
+      .get('/v1/vendor/stories')
+      .set(...bearer(vendorOwner))
+      .expect(404);
+  });
+
+  it('lets a vendor post an offer story linked to its product, reviewed like a customer’s; Jazlah’s is live at once; the bar groups them, Jazlah first', async () => {
+    await setFlag('vendorStories', true);
+    try {
+      const vendorFile = await vendors.uploadedFile(
+        vendorOwner,
+        'vendor',
+        'stories.media',
+        'mp4',
+        isoBmffVideo(8_000),
+      );
+      const offer = (
+        await catalog.http
+          .post('/v1/vendor/stories')
+          .set(...bearer(vendorOwner))
+          .send({
+            mediaId: vendorFile,
+            caption: 'عرض الويكند',
+            link: { kind: 'product', id: productId },
+          })
+          .expect(201)
+      ).body as StoryBody;
+      expect(offer).toMatchObject({
+        authorType: 'vendor',
+        status: 'pending',
+        mediaKind: 'video',
+        durationMs: 8_000,
+        orderId: null,
+        link: { kind: 'product', id: productId },
+        vendor: { id: vendorId },
+        publishedAt: null,
+      });
+      const notMine = await catalog.http
+        .post('/v1/vendor/stories')
+        .set(...bearer(vendorOwner))
+        .send({
+          mediaId: vendorFile,
+          link: { kind: 'store', id: platformVendorId },
+        })
+        .expect(400);
+      expect(codeOf(notMine.body)).toBe('VALIDATION_FAILED');
+      const mine = (
+        await catalog.http
+          .get('/v1/vendor/stories')
+          .set(...bearer(vendorOwner))
+          .expect(200)
+      ).body as StoryPage;
+      expect(mine.items.map((item) => item.id)).toContain(offer.id);
+      await review(offer.id, 'approve').expect(200);
+
+      const adminFile = await vendors.uploadedFile(
+        admin,
+        'admin',
+        'stories.media',
+        'png',
+      );
+      const jazlah = (
+        await asAdmin('post', '/v1/admin/stories')
+          .send({ mediaId: adminFile, link: { kind: 'store', id: vendorId } })
+          .expect(201)
+      ).body as StoryBody;
+      expect(jazlah).toMatchObject({
+        authorType: 'platform',
+        status: 'approved',
+        vendor: { id: platformVendorId },
+      });
+      expect(jazlah.publishedAt).not.toBeNull();
+      const customer = await approvedStory('stories-groups');
+
+      const keys = await groupKeys();
+      expect(keys[0]).toBe('platform');
+      expect(keys).toEqual(
+        expect.arrayContaining([
+          `vendor:${vendorId}`,
+          expect.stringMatching(/^customer:[0-9a-f]{16}$/),
+        ]),
+      );
+      expect(await publicIds()).toEqual(
+        expect.arrayContaining([offer.id, jazlah.id, customer.story.id]),
+      );
+
+      // Off again: customers' stories stay, vendors' and Jazlah's leave the feed.
+      await setFlag('vendorStories', false);
+      const feed = await publicIds();
+      expect(feed).toContain(customer.story.id);
+      expect(feed).not.toContain(offer.id);
+      expect(feed).not.toContain(jazlah.id);
+      expect(await groupKeys()).not.toContain('platform');
+    } finally {
+      await setFlag('vendorStories', false);
+    }
+  });
+
+  it('reads and sets the review mode and visibility (audited); post-moderation publishes at once for the visibility hours', async () => {
+    expect(
+      (await catalog.http.get('/v1/public/stories/settings').expect(200)).body,
+    ).toEqual({ moderation: 'pre', visibilityHours: 24 });
+    const invalid = await asAdmin('put', '/v1/admin/stories/settings')
+      .send({ moderation: 'later', visibilityHours: 0 })
+      .expect(400);
+    expect(codeOf(invalid.body)).toBe('VALIDATION_FAILED');
+
+    await asAdmin('put', '/v1/admin/stories/settings')
+      .send({ moderation: 'post', visibilityHours: 48 })
+      .expect(200);
+    try {
+      expect(
+        (await asAdmin('get', '/v1/admin/stories/settings').expect(200)).body,
+      ).toEqual({ moderation: 'post', visibilityHours: 48 });
+      const { user, orderId } = await orderOf('stories-post-moderation');
+      const story = (
+        await post(user, { orderId, mediaId: await photoOf(user) }).expect(201)
+      ).body as StoryBody;
+      expect(story.status).toBe('approved');
+      expect(
+        new Date(story.expiresAt!).getTime() -
+          new Date(story.publishedAt!).getTime(),
+      ).toBe(48 * 3_600_000);
+      expect(await publicIds()).toContain(story.id);
+      expect(
+        await prisma.auditLog.count({
+          where: { action: 'stories.settings.updated', actorId: admin.userId },
+        }),
+      ).toBe(1);
+    } finally {
+      await asAdmin('put', '/v1/admin/stories/settings')
+        .send({ moderation: 'pre', visibilityHours: 24 })
+        .expect(200);
+    }
+  });
+
+  it('hides a published story (audited, STORY_NOT_PUBLISHED otherwise); a pre-review story earns story_published once, even after hide and a second approve', async () => {
+    await setFlag('loyalty', true);
+    try {
+      const { user, story } = await approvedStory('stories-hide');
+      const hidden = (
+        await asAdmin('post', `/v1/admin/stories/${story.id}/hide`)
+          .send({ reason: 'مخالفة للسياسة' })
+          .expect(200)
+      ).body as StoryBody;
+      expect(hidden).toMatchObject({
+        status: 'hidden',
+        rejectionReason: 'مخالفة للسياسة',
+      });
+      expect(await publicIds()).not.toContain(story.id);
+      expect(codeOf((await review(story.id, 'approve').expect(409)).body)).toBe(
+        'STORY_ALREADY_REVIEWED',
+      );
+      expect(
+        codeOf(
+          (
+            await asAdmin('post', `/v1/admin/stories/${story.id}/hide`)
+              .send({ reason: 'مرة ثانية' })
+              .expect(409)
+          ).body,
+        ),
+      ).toBe('STORY_NOT_PUBLISHED');
+      expect(
+        await prisma.pointsTransaction.findMany({
+          where: { userId: user.userId, type: 'bonus' },
+          select: { idempotencyKey: true },
+        }),
+      ).toEqual([{ idempotencyKey: `bonus:story_published:${story.id}` }]);
+      expect(
+        await prisma.auditLog.count({
+          where: { entityId: story.id, action: 'stories.story.hidden' },
+        }),
+      ).toBe(1);
+      const hiddenList = (
+        await asAdmin('get', '/v1/admin/stories?status=hidden&limit=50').expect(
+          200,
+        )
+      ).body as StoryPage;
+      expect(hiddenList.items.map((item) => item.id)).toContain(story.id);
+    } finally {
+      await setFlag('loyalty', false);
+    }
+  });
+
+  it('counts views of live stories only, drops a story at its expiry, and gives the review header', async () => {
+    const { story } = await approvedStory('stories-views');
+    const pending = await orderOf('stories-views-pending');
+    const waiting = (
+      await post(pending.user, {
+        orderId: pending.orderId,
+        mediaId: await photoOf(pending.user),
+      }).expect(201)
+    ).body as StoryBody;
+
+    await catalog.http.post(`/v1/public/stories/${story.id}/views`).expect(204);
+    await catalog.http.post(`/v1/public/stories/${story.id}/views`).expect(204);
+    await catalog.http
+      .post(`/v1/public/stories/${waiting.id}/views`)
+      .expect(404);
+    const listed = (
+      await asAdmin('get', '/v1/admin/stories?status=approved&limit=50').expect(
+        200,
+      )
+    ).body as StoryPage;
+    expect(listed.items.find((item) => item.id === story.id)?.viewCount).toBe(
+      2,
+    );
+
+    const header = (
+      await asAdmin('get', '/v1/admin/stories/counts').expect(200)
+    ).body as Record<string, number | null>;
+    expect(Object.keys(header).sort()).toEqual([
+      'approved',
+      'avgReviewMinutes',
+      'hidden',
+      'pending',
+      'pointsAwarded',
+      'publishedThisWeek',
+      'rejected',
+    ]);
+    expect(header['pending']).toBeGreaterThanOrEqual(1);
+    expect(header['publishedThisWeek']).toBeGreaterThanOrEqual(1);
+    expect(header['avgReviewMinutes']).not.toBeNull();
+
+    await prisma.story.update({
+      where: { id: story.id },
+      data: {
+        publishedAt: new Date(Date.now() - 25 * 3_600_000),
+        expiresAt: new Date(Date.now() - 3_600_000),
+      },
+    });
+    expect(await publicIds()).not.toContain(story.id);
+    await catalog.http.post(`/v1/public/stories/${story.id}/views`).expect(404);
   });
 
   it('keeps each route to its audience: 401 without a token, 403 with another audience’s', async () => {
