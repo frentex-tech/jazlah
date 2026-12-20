@@ -24,7 +24,7 @@ class AdminDashboardApi {
   ///
   /// Parameters:
   /// * [from] - The first day, Riyadh, `yyyy-MM-dd`.
-  /// * [to] - The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days after `from` (VALIDATION_FAILED `maxRange` on `to`).
+  /// * [to] - The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days counting `from` and `to` (VALIDATION_FAILED `maxRange` on `to`).
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request

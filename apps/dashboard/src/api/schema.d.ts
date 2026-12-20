@@ -1355,7 +1355,7 @@ export interface paths {
         };
         /**
          * Export orders as CSV
-         * @description Admin dashboard, orders «تصدير»: the orders placed in the Riyadh days (at most 31), oldest first, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row, CRLF line ends; a cell starting with `=`, `+`, `-` or `@` is prefixed with `'`.
+         * @description Admin dashboard, orders «تصدير»: the orders placed in the Riyadh days (at most 31, both included), oldest first, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row in `lang` (Arabic by default), CRLF line ends. Each row: number, Riyadh time, status, store, customer, phone, order type, fulfilment, its date, payment method, items, then SAR amounts with 2 decimals that reconcile: subtotal + delivery fee − coupon discount − points discount = total = paid from wallet (taken less given back) + paid by card or cash; VAT in the total; refunded (succeeded refunds). A cell starting with `=`, `+`, `-` or `@` is prefixed with `'` (not a negative amount).
          */
         get: operations["adminExportOrders"];
         put?: never;
@@ -3807,7 +3807,7 @@ export interface paths {
         };
         /**
          * Export payouts as CSV
-         * @description Admin dashboard, finance «التحويلات» «تصدير»: the payouts whose period ends in the Riyadh days (at most 31), optionally by status or store, oldest period first, with the store’s Arabic name and Riyadh times, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row, CRLF line ends; a cell starting with `=`, `+`, `-` or `@` is prefixed with `'` unless it is a plain number. FEATURE_DISABLED while `features.finance` is off.
+         * @description Admin dashboard, finance «التحويلات» «تصدير»: the payouts whose period ends in the Riyadh days (at most 31, both included), optionally by status or store, oldest period first, with the store’s name in `lang` and Riyadh times, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row and words in `lang` (Arabic by default), amounts in SAR with 2 decimals, CRLF line ends; a cell starting with `=`, `+`, `-` or `@` is prefixed with `'` unless it is a plain number. FEATURE_DISABLED while `features.finance` is off.
          */
         get: operations["adminExportPayouts"];
         put?: never;
@@ -3867,7 +3867,7 @@ export interface paths {
         };
         /**
          * Output VAT summary
-         * @description Admin dashboard, «التقارير» VAT: orders delivered or collected each Riyadh day of the range, their totals with VAT and the VAT in them, and the range’s totals. A summary only: no e-invoices. FEATURE_DISABLED while `features.finance` is off.
+         * @description Admin dashboard, «التقارير» VAT: orders delivered or collected each Riyadh day of the range, their totals with VAT and the VAT in them, the refunds made that day of orders delivered or collected with the VAT they give back, the net VAT, and the range’s totals. A summary only: no e-invoices. FEATURE_DISABLED while `features.finance` is off.
          */
         get: operations["adminGetVatReport"];
         put?: never;
@@ -3887,7 +3887,7 @@ export interface paths {
         };
         /**
          * Export the sales report as CSV
-         * @description Admin dashboard, «التقارير» sales «تصدير»: the sales report of the Riyadh days (at most 31) as `GET reports/sales` gives it, a row per day or store, then the `total` row, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row, CRLF line ends; a cell starting with `=`, `+`, `-` or `@` is prefixed with `'` unless it is a plain number. FEATURE_DISABLED while `features.finance` is off.
+         * @description Admin dashboard, «التقارير» sales «تصدير»: the sales report of the Riyadh days (at most 31, both included) as `GET reports/sales` gives it, a row per day or store, then the total row, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row and words in `lang` (Arabic by default), amounts in SAR with 2 decimals, CRLF line ends; a cell starting with `=`, `+`, `-` or `@` is prefixed with `'` unless it is a plain number. FEATURE_DISABLED while `features.finance` is off.
          */
         get: operations["adminExportSalesReport"];
         put?: never;
@@ -3907,7 +3907,7 @@ export interface paths {
         };
         /**
          * Export the output VAT report as CSV
-         * @description Admin dashboard, «التقارير» VAT «تصدير»: the output VAT of the Riyadh days (at most 31) as `GET reports/vat` gives it, a row per day, then the `total` row, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row, CRLF line ends; a cell starting with `=`, `+`, `-` or `@` is prefixed with `'` unless it is a plain number. FEATURE_DISABLED while `features.finance` is off.
+         * @description Admin dashboard, «التقارير» VAT «تصدير»: the output VAT of the Riyadh days (at most 31, both included) as `GET reports/vat` gives it (refunds and net VAT included), a row per day, then the total row, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row and words in `lang` (Arabic by default), amounts in SAR with 2 decimals, CRLF line ends; a cell starting with `=`, `+`, `-` or `@` is prefixed with `'` unless it is a plain number. FEATURE_DISABLED while `features.finance` is off.
          */
         get: operations["adminExportVatReport"];
         put?: never;
@@ -3987,7 +3987,7 @@ export interface paths {
         };
         /**
          * Export the store’s ledger entries as CSV
-         * @description Vendor dashboard, «الأرباح» «تصدير»: the store’s ledger entries of the Riyadh days (at most 31), oldest first, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row, CRLF line ends; a cell starting with `=`, `+`, `-` or `@` is prefixed with `'` unless it is a plain number. FEATURE_DISABLED while `features.finance` is off.
+         * @description Vendor dashboard, «الأرباح» «تصدير»: the store’s ledger entries of the Riyadh days (at most 31, both included), oldest first, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row and words in `lang` (Arabic by default), amounts in SAR with 2 decimals, CRLF line ends; a cell starting with `=`, `+`, `-` or `@` is prefixed with `'` unless it is a plain number. FEATURE_DISABLED while `features.finance` is off.
          */
         get: operations["vendorExportEarningsEntries"];
         put?: never;
@@ -11683,6 +11683,21 @@ export interface components {
              * @example 615000
              */
             vatHalalas: number;
+            /**
+             * @description The day’s refunds made (pending or done, not failed) of orders delivered or collected, VAT included (QA M-8).
+             * @example 23000
+             */
+            refundedHalalas: number;
+            /**
+             * @description The VAT those refunds give back: each refund round-half-up(amount × 15 / 115).
+             * @example 3000
+             */
+            refundedVatHalalas: number;
+            /**
+             * @description Output VAT less the refunds’ VAT (`vatHalalas − refundedVatHalalas`); below 0 on a day of refunds only.
+             * @example 612000
+             */
+            netVatHalalas: number;
         };
         VatReportResponseDto: {
             /** @description Every day of the range, in order. */
@@ -11702,6 +11717,21 @@ export interface components {
              * @example 615000
              */
             vatHalalas: number;
+            /**
+             * @description The range’s refunds made (pending or done, not failed) of orders delivered or collected, VAT included (QA M-8).
+             * @example 23000
+             */
+            refundedHalalas: number;
+            /**
+             * @description The VAT those refunds give back: each refund round-half-up(amount × 15 / 115).
+             * @example 3000
+             */
+            refundedVatHalalas: number;
+            /**
+             * @description Output VAT less the refunds’ VAT (`vatHalalas − refundedVatHalalas`); below 0 on a day of refunds only.
+             * @example 612000
+             */
+            netVatHalalas: number;
         };
         CodReportResponseDto: {
             /**
@@ -18708,12 +18738,14 @@ export interface operations {
             query: {
                 /** @description The first day, Riyadh, `yyyy-MM-dd`. */
                 from: string;
-                /** @description The last day, included, Riyadh, `yyyy-MM-dd`; `from` or later (`minRange`) and at most 31 days after it (`maxRange`), both VALIDATION_FAILED on `to`. */
+                /** @description The last day, included, Riyadh, `yyyy-MM-dd`; `from` or later (`minRange`) and the range at most 31 days, both included (`maxRange`: 1 to 31 December passes, 1 December to 1 January fails), both VALIDATION_FAILED on `to`. */
                 to: string;
                 /** @description Only orders in this status. */
                 status?: "pending_payment" | "new" | "confirmed" | "preparing" | "ready" | "picked_up" | "out_for_delivery" | "delivered" | "collected" | "cancelled" | "delivery_failed" | "returned";
                 /** @description Only this vendor’s orders (UUID). */
                 vendorId?: string;
+                /** @description The language of the headers, statuses, methods and store names (QA U-16); `ar` when absent. Amounts are SAR with 2 decimals, times Riyadh. */
+                lang?: "ar" | "en";
             };
             header?: never;
             path?: never;
@@ -27898,7 +27930,7 @@ export interface operations {
             query: {
                 /** @description The first day, Riyadh, `yyyy-MM-dd`. */
                 from: string;
-                /** @description The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days after `from` (VALIDATION_FAILED `maxRange` on `to`). */
+                /** @description The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days counting `from` and `to` (VALIDATION_FAILED `maxRange` on `to`). */
                 to: string;
             };
             header?: never;
@@ -30898,7 +30930,7 @@ export interface operations {
             query: {
                 /** @description The first day, Riyadh, `yyyy-MM-dd`. */
                 from: string;
-                /** @description The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days after `from` (VALIDATION_FAILED `maxRange` on `to`). */
+                /** @description The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days counting `from` and `to` (VALIDATION_FAILED `maxRange` on `to`). */
                 to: string;
             };
             header?: never;
@@ -31415,8 +31447,10 @@ export interface operations {
             query: {
                 /** @description The first day, Riyadh, `yyyy-MM-dd`. */
                 from: string;
-                /** @description The last day, included, Riyadh, `yyyy-MM-dd`; `from` or later (`minRange`) and at most 31 days after it (`maxRange`), both VALIDATION_FAILED on `to`. */
+                /** @description The last day, included, Riyadh, `yyyy-MM-dd`; `from` or later (`minRange`) and the range at most 31 days, both included (`maxRange`: 1 to 31 December passes, 1 December to 1 January fails), both VALIDATION_FAILED on `to`. */
                 to: string;
+                /** @description The language of the headers, statuses, methods and store names (QA U-16); `ar` when absent. Amounts are SAR with 2 decimals, times Riyadh. */
+                lang?: "ar" | "en";
                 /** @description Only payouts in this status. */
                 status?: "scheduled" | "paid" | "on_hold";
                 /** @description Only this store’s payouts (UUID). */
@@ -31606,7 +31640,7 @@ export interface operations {
             query: {
                 /** @description The first day, Riyadh, `yyyy-MM-dd`. */
                 from: string;
-                /** @description The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days after `from` (VALIDATION_FAILED `maxRange` on `to`). */
+                /** @description The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days counting `from` and `to` (VALIDATION_FAILED `maxRange` on `to`). */
                 to: string;
                 /** @description One row per Riyadh day, or per store. */
                 groupBy: "day" | "vendor";
@@ -31696,7 +31730,7 @@ export interface operations {
             query: {
                 /** @description The first day, Riyadh, `yyyy-MM-dd`. */
                 from: string;
-                /** @description The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days after `from` (VALIDATION_FAILED `maxRange` on `to`). */
+                /** @description The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days counting `from` and `to` (VALIDATION_FAILED `maxRange` on `to`). */
                 to: string;
             };
             header?: never;
@@ -31784,8 +31818,10 @@ export interface operations {
             query: {
                 /** @description The first day, Riyadh, `yyyy-MM-dd`. */
                 from: string;
-                /** @description The last day, included, Riyadh, `yyyy-MM-dd`; `from` or later (`minRange`) and at most 31 days after it (`maxRange`), both VALIDATION_FAILED on `to`. */
+                /** @description The last day, included, Riyadh, `yyyy-MM-dd`; `from` or later (`minRange`) and the range at most 31 days, both included (`maxRange`: 1 to 31 December passes, 1 December to 1 January fails), both VALIDATION_FAILED on `to`. */
                 to: string;
+                /** @description The language of the headers, statuses, methods and store names (QA U-16); `ar` when absent. Amounts are SAR with 2 decimals, times Riyadh. */
+                lang?: "ar" | "en";
                 /** @description One row per Riyadh day, or per store. */
                 groupBy: "day" | "vendor";
             };
@@ -31874,8 +31910,10 @@ export interface operations {
             query: {
                 /** @description The first day, Riyadh, `yyyy-MM-dd`. */
                 from: string;
-                /** @description The last day, included, Riyadh, `yyyy-MM-dd`; `from` or later (`minRange`) and at most 31 days after it (`maxRange`), both VALIDATION_FAILED on `to`. */
+                /** @description The last day, included, Riyadh, `yyyy-MM-dd`; `from` or later (`minRange`) and the range at most 31 days, both included (`maxRange`: 1 to 31 December passes, 1 December to 1 January fails), both VALIDATION_FAILED on `to`. */
                 to: string;
+                /** @description The language of the headers, statuses, methods and store names (QA U-16); `ar` when absent. Amounts are SAR with 2 decimals, times Riyadh. */
+                lang?: "ar" | "en";
             };
             header?: never;
             path?: never;
@@ -31962,7 +32000,7 @@ export interface operations {
             query: {
                 /** @description The first day, Riyadh, `yyyy-MM-dd`. */
                 from: string;
-                /** @description The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days after `from` (VALIDATION_FAILED `maxRange` on `to`). */
+                /** @description The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days counting `from` and `to` (VALIDATION_FAILED `maxRange` on `to`). */
                 to: string;
             };
             header?: never;
@@ -32050,7 +32088,7 @@ export interface operations {
             query: {
                 /** @description The first day, Riyadh, `yyyy-MM-dd`. */
                 from: string;
-                /** @description The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days after `from` (VALIDATION_FAILED `maxRange` on `to`). */
+                /** @description The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days counting `from` and `to` (VALIDATION_FAILED `maxRange` on `to`). */
                 to: string;
             };
             header?: never;
@@ -32230,8 +32268,10 @@ export interface operations {
             query: {
                 /** @description The first day, Riyadh, `yyyy-MM-dd`. */
                 from: string;
-                /** @description The last day, included, Riyadh, `yyyy-MM-dd`; `from` or later (`minRange`) and at most 31 days after it (`maxRange`), both VALIDATION_FAILED on `to`. */
+                /** @description The last day, included, Riyadh, `yyyy-MM-dd`; `from` or later (`minRange`) and the range at most 31 days, both included (`maxRange`: 1 to 31 December passes, 1 December to 1 January fails), both VALIDATION_FAILED on `to`. */
                 to: string;
+                /** @description The language of the headers, statuses, methods and store names (QA U-16); `ar` when absent. Amounts are SAR with 2 decimals, times Riyadh. */
+                lang?: "ar" | "en";
             };
             header?: never;
             path?: never;

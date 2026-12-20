@@ -3,6 +3,7 @@ import type { App } from 'supertest/types';
 import type { ErrorResponseBody } from '@common/filters/error-response-body.interface';
 import { PrismaService } from '@infra/database/prisma.service';
 import type { OrderStatus } from '@infra/database/generated/prisma/enums';
+import type { Prisma } from '@infra/database/generated/prisma/client';
 import { SMS_PORTS } from '@integrations/sms';
 import { FakeSmsProvider } from '@integrations/sms/testing';
 import { STORAGE_PORT } from '@integrations/storage';
@@ -99,6 +100,7 @@ describe('Admin order operations (e2e)', () => {
       return;
     }
     await prisma.shipment.deleteMany({ where: { vendorId } });
+    await prisma.orderRefund.deleteMany({ where: { order: { vendorId } } });
     await prisma.order.deleteMany({ where: { vendorId } });
     await journey.cleanUp();
     await app.close();
@@ -110,7 +112,10 @@ describe('Admin order operations (e2e)', () => {
     status: OrderStatus,
     placed: string,
     fulfilmentDate: string,
-    overrides: { customerName?: string } = {},
+    overrides: {
+      customerName?: string;
+      data?: Partial<Prisma.OrderUncheckedCreateInput>;
+    } = {},
   ): Promise<string> {
     const order = await prisma.order.create({
       data: {
@@ -143,6 +148,7 @@ describe('Admin order operations (e2e)', () => {
           hours: null,
         },
         createdAt: riyadh(placed),
+        ...overrides.data,
       },
     });
     return order.id;
@@ -199,14 +205,84 @@ describe('Admin order operations (e2e)', () => {
       expect(body.fileName).toBe('jazlah-orders-2025-05-19-2025-05-19.csv');
       const lines = body.content.split('\r\n');
       expect(lines[0]).toBe(
-        '\uFEFFnumber,placedAt,status,vendor,customerName,customerPhone,orderType,fulfilment,fulfilmentDate,paymentMethod,items,totalHalalas',
+        '\uFEFFرقم الطلب,وقت الطلب,الحالة,المتجر,العميل,جوال العميل,نوع الطلب,طريقة الاستلام,تاريخ الاستلام,طريقة الدفع,عدد المنتجات,' +
+          'المجموع الفرعي (ر.س),رسوم التوصيل (ر.س),خصم الكوبون (ر.س),خصم النقاط (ر.س),الإجمالي (ر.س),ضريبة القيمة المضافة (ر.س),المدفوع من المحفظة (ر.س),المدفوع بالبطاقة أو نقدًا (ر.س),المسترد (ر.س)',
       );
+      const money = '250.00,0.00,0.00,0.00,250.00,0.00,0.00,250.00,0.00';
+      const rest = `'${customer.phone},لحوم جاهزة,استلام من المتجر,2025-05-20,عند الاستلام,0,${money}`;
       expect(lines.slice(1)).toEqual([
-        `${number('1')},2025-05-19 08:00,new,متجر,"'=HYPERLINK(""x"")",'${customer.phone},ready_meat,pickup,2025-05-20,cod,0,25000`,
-        `${number('2')},2025-05-19 09:00,new,متجر,"عبدالله, الحربي",'${customer.phone},ready_meat,pickup,2025-05-20,cod,0,25000`,
-        `${number('3')},2025-05-19 10:00,confirmed,متجر,"عبدالله, الحربي",'${customer.phone},ready_meat,pickup,2025-05-20,cod,0,25000`,
+        `${number('1')},2025-05-19 08:00,بانتظار التأكيد,متجر,"'=HYPERLINK(""x"")",${rest}`,
+        `${number('2')},2025-05-19 09:00,بانتظار التأكيد,متجر,"عبدالله, الحربي",${rest}`,
+        `${number('3')},2025-05-19 10:00,جديد,متجر,"عبدالله, الحربي",${rest}`,
         '',
       ]);
+    });
+
+    it('reconciles an order’s money to the halala, in English with lang=en (QA M-13, U-16)', async () => {
+      // 970.00 + 25.00 delivery − 50.00 coupon − 15.00 points = 930.00; 300.00 taken from
+      // the wallet, 50.00 given back: 250.00 kept, 680.00 by card.
+      const id = await save(
+        '5',
+        'delivered',
+        '2025-05-21T10:00',
+        '2025-05-22',
+        {
+          data: {
+            paymentMethod: 'mada',
+            subtotalHalalas: 97_000n,
+            deliveryFeeHalalas: 2_500,
+            discountHalalas: 5_000n,
+            pointsDiscountHalalas: 1_500n,
+            totalHalalas: 93_000n,
+            vatHalalas: 12_130n,
+            walletHalalas: 30_000,
+            walletRestoredHalalas: 5_000,
+          },
+        },
+      );
+      const refund = (amountHalalas: bigint, status: 'succeeded' | 'failed') =>
+        prisma.orderRefund.create({
+          data: {
+            orderId: id,
+            userId: customer.userId,
+            amountHalalas,
+            destination: 'wallet',
+            status,
+            reason: 'e2e',
+          },
+        });
+      await refund(12_000n, 'succeeded');
+      await refund(5_000n, 'failed');
+
+      const res = await get('/v1/admin/orders/export', admin, {
+        from: '2025-05-21',
+        to: '2025-05-21',
+        vendorId,
+        lang: 'en',
+      }).expect(200);
+      const [header, row] = (res.body as { content: string }).content.split(
+        '\r\n',
+      );
+
+      expect(header).toBe(
+        '\uFEFFOrder number,Placed at,Status,Store,Customer,Customer phone,Order type,Fulfilment,Fulfilment date,Payment method,Items,' +
+          'Subtotal (SAR),Delivery fee (SAR),Coupon discount (SAR),Points discount (SAR),Total (SAR),VAT (SAR),Paid from wallet (SAR),Paid by card or cash (SAR),Refunded (SAR)',
+      );
+      expect(row).toBe(
+        `${number('5')},2025-05-21 10:00,Delivered,Store,"عبدالله, الحربي",'${customer.phone},Ready meat,Store pickup,2025-05-22,mada card,0,` +
+          '970.00,25.00,50.00,15.00,930.00,121.30,250.00,680.00,120.00',
+      );
+    });
+
+    it('refuses an unknown lang', async () => {
+      const res = await get('/v1/admin/orders/export', admin, {
+        from: '2025-05-21',
+        to: '2025-05-21',
+        lang: 'fr',
+      }).expect(400);
+      expect(res.body).toMatchObject({
+        details: [{ field: 'lang', constraints: ['isIn'] }],
+      });
     });
 
     it('narrows by status', async () => {
@@ -222,7 +298,12 @@ describe('Admin order operations (e2e)', () => {
       expect(rows.map((row) => row.split(',')[0])).toEqual([number('3')]);
     });
 
-    it('refuses more than 31 days or a backwards range', async () => {
+    it('takes 31 days with both included and refuses 32 or a backwards range (QA M-14)', async () => {
+      await get('/v1/admin/orders/export', admin, {
+        from: '2025-05-01',
+        to: '2025-05-31',
+        vendorId,
+      }).expect(200);
       const long = await get('/v1/admin/orders/export', admin, {
         from: '2025-05-01',
         to: '2025-06-01', // 32 days with both included; 2025-05-31 (31 days) is allowed

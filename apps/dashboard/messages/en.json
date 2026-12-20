@@ -2593,7 +2593,7 @@
       "finance": {
         "payout": {
           "paid": "Payout paid",
-          "capped": "Payout lowered to the balance"
+          "capped": "Payout reduced to match balance"
         },
         "settings": {
           "updated": "Finance settings changed"
