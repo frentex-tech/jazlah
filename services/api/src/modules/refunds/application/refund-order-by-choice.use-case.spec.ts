@@ -99,4 +99,87 @@ describe('RefundOrderByChoiceUseCase', () => {
 
     expect(kit.movements).toHaveLength(1);
   });
+
+  it('refunds a delivered COD order’s collected cash to the wallet, even when the card is asked, at most what was paid', async () => {
+    const kit = refundsTestKit(new FakePaymentProvider(), replaying());
+    kit.orders.set(
+      'order-1',
+      testOrder({
+        status: 'delivered',
+        paymentMethod: 'cod',
+        wallet: Money.of(1_500),
+        total: Money.of(7_634),
+      }),
+    );
+    kit.collected.set('order-1', 6_134);
+
+    await expect(
+      kit.refundByChoice.execute({
+        ...request,
+        amount: Money.of(7_635),
+        choice: 'card',
+      }),
+    ).rejects.toMatchObject({
+      code: ErrorCode.REFUND_EXCEEDS_PAID,
+      details: { refundableHalalas: 7_634 },
+    });
+    const made = await kit.refundByChoice.execute({
+      ...request,
+      amount: null,
+      choice: 'card',
+    });
+
+    expect(made.map((r) => [r.destination, r.amountHalalas])).toEqual([
+      ['wallet', 7_634],
+    ]);
+  });
+
+  it('counts a collected pickup COD order’s total less the wallet part as paid, to the wallet', async () => {
+    const kit = refundsTestKit(new FakePaymentProvider(), replaying());
+    kit.orders.set(
+      'order-1',
+      testOrder({
+        status: 'collected',
+        fulfilment: 'pickup',
+        paymentMethod: 'cod',
+        wallet: Money.of(1_500),
+        total: Money.of(7_634),
+      }),
+    );
+
+    const made = await kit.refundByChoice.execute({
+      ...request,
+      amount: null,
+      choice: 'card',
+    });
+
+    // 6,134 in cash at the counter and 1,500 from the wallet.
+    expect(made.map((r) => [r.destination, r.amountHalalas])).toEqual([
+      ['wallet', 7_634],
+    ]);
+  });
+
+  it('counts no cash for a pickup COD order not yet collected', async () => {
+    const kit = refundsTestKit(new FakePaymentProvider(), replaying());
+    kit.orders.set(
+      'order-1',
+      testOrder({
+        status: 'ready',
+        fulfilment: 'pickup',
+        paymentMethod: 'cod',
+        wallet: Money.of(1_500),
+        total: Money.of(7_634),
+      }),
+    );
+    await expect(
+      kit.refundByChoice.execute({
+        ...request,
+        amount: Money.of(1_501),
+        choice: 'wallet',
+      }),
+    ).rejects.toMatchObject({
+      code: ErrorCode.REFUND_EXCEEDS_PAID,
+      details: { refundableHalalas: 1_500 },
+    });
+  });
 });

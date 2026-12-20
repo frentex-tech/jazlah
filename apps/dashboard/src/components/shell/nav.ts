@@ -1,5 +1,5 @@
 import {
-  Bank, ChatCircleText, ClipboardText, IdentificationBadge, Camera, ChartLineUp, CookingPot, Gear, ListChecks, Package, PawPrint, Receipt, Star, Storefront, Ticket, Truck, Users, Wallet,
+  Bank, ChatCircleText, ClipboardText, IdentificationBadge, Camera, ChartLineUp, CookingPot, Gear, ListChecks, Package, PawPrint, Receipt, Star, Storefront, Ticket, Users, Wallet,
 } from '@phosphor-icons/react/dist/ssr';
 import type { Icon, IconWeight } from '@phosphor-icons/react';
 import type { FeatureName } from '@/features/flags/types';
@@ -17,6 +17,8 @@ export type NavItem = {
 };
 
 // Items, order and icons from the shells: admin 135:46622, vendor 135:39184, kitchen 131:79506.
+// shortcut: admin «التوصيل» (/admin/delivery, Truck) and «مهام الطبخ» (/admin/kitchens, Package), vendor «الزيارات»
+// (/vendor/visits, PawPrint) and «الإعدادات» (/vendor/settings, Gear) are left out until their pages are built (QA U-5b).
 export const NAV: Record<Panel, NavItem[]> = {
   admin: [
     { key: 'overview', href: '/admin', icon: ChartLineUp, activeWeight: 'regular' },
@@ -26,8 +28,6 @@ export const NAV: Record<Panel, NavItem[]> = {
     { key: 'customers', href: '/admin/customers', icon: Users },
     // No complaints item in the shell frame (135:46622; the queue 135:52918 marks «العملاء»): added so the queue can be reached.
     { key: 'complaints', href: '/admin/complaints', icon: ChatCircleText, flag: 'complaints' },
-    { key: 'delivery', href: '/admin/delivery', icon: Truck },
-    { key: 'cooking', href: '/admin/kitchens', icon: Package },
     { key: 'finance', href: '/admin/finance', icon: Bank, flag: 'finance' },
     { key: 'stories', href: '/admin/stories', icon: Camera },
     // No ratings item in the shell frame (135:46622): added for the ratings moderation (RAT-DSH-1).
@@ -50,8 +50,6 @@ export const NAV: Record<Panel, NavItem[]> = {
     // No stories item in the vendor shell frame (135:39184): added with the store's stories (STY-MOB-1 #177).
     { key: 'stories', href: '/vendor/stories', icon: Camera, flag: 'vendorStories' },
     { key: 'store', href: '/vendor/store', icon: Storefront },
-    { key: 'visits', href: '/vendor/visits', icon: PawPrint },
-    { key: 'settings', href: '/vendor/settings', icon: Gear },
   ],
   kitchen: [{ key: 'orders', href: '/kitchen', icon: CookingPot }],
 };

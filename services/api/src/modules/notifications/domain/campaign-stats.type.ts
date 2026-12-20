@@ -5,5 +5,9 @@ export type CampaignStats = Readonly<{
   failed: number;
   readCount: number;
   /** Recipients not sent to, by reason: the one-campaign-a-day cap, or consent withdrawn after the snapshot. */
-  skipped: Readonly<{ dailyCap: number; noConsent: number }>;
+  skipped: Readonly<{
+    dailyCap: number;
+    noConsent: number;
+    unreachable: number;
+  }>;
 }>;

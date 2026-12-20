@@ -45,10 +45,14 @@ export class SendCampaignUseCase {
       throw new AppError(ErrorCode.VALIDATION_FAILED, { details });
     }
     const wanted = scheduledAt ?? now;
-    const at = new Date(
-      wanted.getTime() +
-        campaignQuietWaitMinutes(RiyadhCalendar.minuteOfDay(wanted)) * 60_000,
-    );
+    const wait = campaignQuietWaitMinutes(RiyadhCalendar.minuteOfDay(wanted));
+    // Moved out of the quiet hours: exactly 09:00:00, not 09:00 plus the seconds of `wanted`.
+    const at =
+      wait === 0
+        ? wanted
+        : new Date(
+            Math.floor(wanted.getTime() / 60_000) * 60_000 + wait * 60_000,
+          );
     return this.transactions.run(async () => {
       const campaign = await this.campaigns.lockForWrite(id);
       if (campaign === null) throw new AppError(ErrorCode.NOT_FOUND);
@@ -60,6 +64,7 @@ export class SendCampaignUseCase {
         action: CAMPAIGN_AUDIT_ACTIONS.scheduled,
         entity: 'campaign',
         entityId: id,
+        entityLabel: saved.titleAr,
         metadata: { scheduledAt: at.toISOString() },
       });
       return saved;

@@ -208,6 +208,19 @@ export class InMemoryShipmentRepository implements ShipmentRepository {
     });
   }
 
+  collectedOf(orderId: string): Promise<number> {
+    const ids = this.saved
+      .filter((row) => row.orderId === orderId)
+      .map((row) => row.id);
+    return Promise.resolve(
+      Money.sum(
+        this.collections
+          .filter((row) => ids.includes(row.shipmentId))
+          .map((row) => Money.of(row.amountHalalas)),
+      ).halalas,
+    );
+  }
+
   codTotals(from: Date, to: Date): Promise<CodTotals> {
     const inRange = this.collections.filter(
       (row) => row.createdAt >= from && row.createdAt < to,

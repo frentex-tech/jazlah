@@ -92,6 +92,7 @@ export 'package:jazla_api/src/model/admin_dashboard_overview_response_dto.dart';
 export 'package:jazla_api/src/model/admin_me_response_dto.dart';
 export 'package:jazla_api/src/model/admin_rating_page_response_dto.dart';
 export 'package:jazla_api/src/model/admin_rating_response_dto.dart';
+export 'package:jazla_api/src/model/admin_refund_returned_order_dto.dart';
 export 'package:jazla_api/src/model/admin_vendor_page_response_dto.dart';
 export 'package:jazla_api/src/model/admin_vendor_response_dto.dart';
 export 'package:jazla_api/src/model/apply_coupon_dto.dart';

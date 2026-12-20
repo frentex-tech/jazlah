@@ -115,6 +115,7 @@ describe('API documentation (e2e)', () => {
         'AdminMeResponseDto',
         'AdminRatingPageResponseDto',
         'AdminRatingResponseDto',
+        'AdminRefundReturnedOrderDto',
         'AdminVendorPageResponseDto',
         'AdminVendorResponseDto',
         'ApplyCouponDto',

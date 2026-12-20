@@ -42,6 +42,20 @@ export function LinkText({ link, names }: { link: { kind: string; id: string | n
   return <>{t(`kinds.${link.kind}`)}{target ? <>: {target}</> : null}</>;
 }
 
+/** The names of the products, categories and stores the links point to, by id, in the page's language: one list read per kind used. */
+export function useLinkNames(links: ({ kind: string; id: string | null } | null)[]) {
+  const locale = useLocale();
+  const [names, setNames] = useState<Record<string, string>>({});
+  const kinds = [...new Set(links.flatMap((l) => (l?.id && (TARGET_KINDS as readonly string[]).includes(l.kind) ? [l.kind as (typeof TARGET_KINDS)[number]] : [])))].sort().join(',');
+  useEffect(() => {
+    if (!kinds) return;
+    Promise.all(kinds.split(',').map((k) => loadAll<Named>('admin', LISTS[k as (typeof TARGET_KINDS)[number]]).catch(() => [] as Named[]))).then((lists) =>
+      setNames(Object.fromEntries(lists.flat().map((n) => [n.id, locale === 'en' ? n.name.en : n.name.ar]))),
+    );
+  }, [kinds, locale]);
+  return names;
+}
+
 /** The link picker: a kind, then the product, category or store, or an https address. */
 export function LinkField({ value, onChange, error }: { value: LinkDraft; onChange: (v: LinkDraft) => void; error?: string }) {
   const t = useTranslations('content.link');

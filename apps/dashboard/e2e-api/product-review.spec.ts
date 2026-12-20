@@ -89,7 +89,7 @@ test('the vendor switches it off and on, then edits it; the admin rejects the ed
   const dialog = page.getByRole('dialog', { name: `مراجعة: ${EDITED}` });
   await dialog.getByRole('button', { name: 'صورة غير واضحة' }).click();
   await dialog.getByRole('button', { name: 'رفض مع السبب' }).click();
-  await toast(page, `رُفض ${EDITED} وأُرسل السبب للبائع`);
+  await toast(page, `تم رفض ${EDITED} وأُرسل السبب للبائع`);
   await expect(rowOf(page, queue, NAME)).toHaveCount(0);
   expect(await publicCard(NAME_EN)).toMatchObject({ name: { en: NAME_EN } });
 });

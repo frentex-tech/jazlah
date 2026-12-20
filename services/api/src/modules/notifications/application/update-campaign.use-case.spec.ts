@@ -2,6 +2,7 @@ import { AppError } from '@common/errors/app-error';
 import { InMemoryAuditLog } from '@infra/audit/in-memory-audit-log.fake';
 import { InMemoryCampaignRepository } from '../domain/fakes/in-memory-campaign.repository.fake';
 import { CAMPAIGN_TEST_CONTENT } from './campaign-test-content.fake';
+import { InMemoryCampaignLinks } from '../domain/fakes/in-memory-campaign-links.fake';
 import { UpdateCampaignUseCase } from './update-campaign.use-case';
 
 async function setup() {
@@ -12,6 +13,7 @@ async function setup() {
     campaigns,
     { run: (work) => work() },
     audit,
+    new InMemoryCampaignLinks(),
   );
   return { campaigns, audit, draft, useCase };
 }

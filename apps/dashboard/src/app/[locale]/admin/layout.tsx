@@ -5,6 +5,7 @@ import { FeaturesProvider } from '@/features/flags/context';
 import { operationsBackend } from '@/features/operations/backend';
 import { PauseBanner, PauseProvider, PauseSwitch } from '@/features/operations/pause';
 import { adminMe } from '@/features/staff/me';
+import { MeProvider } from '@/features/staff/me-context';
 import { PermissionGate } from '@/features/staff/permission-gate';
 import { getStaffName } from '@/lib/staff';
 
@@ -26,12 +27,14 @@ export default async function Layout({ children, params }: { children: React.Rea
   const lang = await getLocale();
   const [paused, features, me] = await Promise.all([pauseState(), serverFlags(lang), adminMe(lang)]);
   return (
-    <PauseProvider initial={paused}>
-      <Shell panel="admin" userName={await getStaffName('admin')} features={features} me={me} topBarExtra={<PauseSwitch />} banner={<PauseBanner />}>
-        <FeaturesProvider value={features}>
-          <PermissionGate me={me}>{children}</PermissionGate>
-        </FeaturesProvider>
-      </Shell>
-    </PauseProvider>
+    <MeProvider initial={me}>
+      <PauseProvider initial={paused}>
+        <Shell panel="admin" userName={await getStaffName('admin')} features={features} topBarExtra={<PauseSwitch />} banner={<PauseBanner />}>
+          <FeaturesProvider value={features}>
+            <PermissionGate>{children}</PermissionGate>
+          </FeaturesProvider>
+        </Shell>
+      </PauseProvider>
+    </MeProvider>
   );
 }

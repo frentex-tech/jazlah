@@ -13,6 +13,7 @@ import type { PaymentAttempt } from '@modules/payments';
 import type { WalletMovement } from '@modules/wallet';
 import { InMemoryRefundRepository } from '../domain/fakes/in-memory-refund.repository.fake';
 import { CancelOrderUseCase } from './cancel-order.use-case';
+import { RefundReturnedOrderUseCase } from './refund-returned-order.use-case';
 import { RefundOrderByChoiceUseCase } from './refund-order-by-choice.use-case';
 import { ListOrderRefundsUseCase } from './list-order-refunds.use-case';
 import { QuoteOrderCancellationUseCase } from './quote-order-cancellation.use-case';
@@ -137,7 +138,12 @@ export function refundsTestKit(
     [provider],
   );
   const clock = new FixedClock(new Date('2026-12-20T09:00:00Z'));
-  const readRefundable = new ReadRefundableUseCase(paymentReads, refunds);
+  /** Cash collected on delivery, per order id (COD). */
+  const collected = new Map<string, number>();
+  const readRefundable = new ReadRefundableUseCase(paymentReads, refunds, {
+    execute: (orderId: string) =>
+      Promise.resolve(Money.of(collected.get(orderId) ?? 0)),
+  });
   const refundOrder = new RefundOrderUseCase(
     transactions,
     idempotency,
@@ -157,6 +163,7 @@ export function refundsTestKit(
   return {
     orders,
     payments,
+    collected,
     refunds,
     audit,
     movements,
@@ -181,6 +188,13 @@ export function refundsTestKit(
       idempotency,
       lockOrder,
       transition,
+      refundByChoice,
+      new ListOrderRefundsUseCase(refunds, clock),
+    ),
+    refundReturned: new RefundReturnedOrderUseCase(
+      transactions,
+      idempotency,
+      lockOrder,
       refundByChoice,
       new ListOrderRefundsUseCase(refunds, clock),
     ),

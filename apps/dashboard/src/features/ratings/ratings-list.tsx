@@ -21,6 +21,7 @@ import { nameOf } from '@/features/orders/format';
 import { dayOf } from '@/lib/date';
 import { failedState, panelFetch } from '@/lib/panel-fetch';
 import { REASON_MAX, type Rating, type RatingPage } from './types';
+import { useCan } from '@/features/staff/me-context';
 
 /** «★ 4»: the stars of one part, read out as «4 من 5». */
 function Stars({ value, label }: { value: number; label: string }) {
@@ -50,9 +51,10 @@ export function RatingsList() {
   const [hiding, setHiding] = useState<Rating | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
+  const stores = useCan('vendors'); // without it the store filter is hidden, not refused (QA U-22)
   useEffect(() => {
-    panelFetch<{ items: Vendor[] }>('admin', '/api/admin/vendors').then((p) => setVendors(p.items), () => {});
-  }, []);
+    if (stores) panelFetch<{ items: Vendor[] }>('admin', '/api/admin/vendors').then((p) => setVendors(p.items), () => {});
+  }, [stores]);
   const key = `${vendorId}|${maxStars}|${hidden}`;
   const cursors = paging.key === key ? paging.cursors : [undefined];
   const setCursors = (next: (string | undefined)[]) => setPaging({ key, cursors: next });
@@ -150,12 +152,14 @@ export function RatingsList() {
       ) : (
         <>
           <FiltersBar clearLabel={t('clear')} applied={applied}>
-            <Select aria-label={t('vendor')} value={vendorId} onChange={(e) => setVendorId(e.target.value)} className="flex-1">
-              <option value="">{t('vendor')}</option>
-              {vendors.map((v) => (
-                <option key={v.id} value={v.id}>{nameOf(v.name, locale)}</option>
-              ))}
-            </Select>
+            {stores && (
+              <Select aria-label={t('vendor')} value={vendorId} onChange={(e) => setVendorId(e.target.value)} className="flex-1">
+                <option value="">{t('vendor')}</option>
+                {vendors.map((v) => (
+                  <option key={v.id} value={v.id}>{nameOf(v.name, locale)}</option>
+                ))}
+              </Select>
+            )}
             <Select aria-label={t('stars.label')} value={maxStars} onChange={(e) => setMaxStars(e.target.value)} className="flex-1">
               <option value="">{t('stars.label')}</option>
               {[1, 2, 3, 4].map((n) => (

@@ -51,8 +51,7 @@
     "aria": "اللغة: English"
   },
   "topBar": {
-    "search": "ابحث برقم الطلب أو العميل",
-    "notifications": "الإشعارات"
+    "search": "ابحث برقم الطلب أو العميل"
   },
   "pages": {
     "admin": {
@@ -109,7 +108,7 @@
     "down": "انخفاض",
     "perDay": "الطلبات خلال آخر {n} أيام",
     "total": "{count, plural, zero {الإجمالي: لا طلبات} one {الإجمالي: طلب واحد} two {الإجمالي: طلبان} few {الإجمالي: # طلبات} many {الإجمالي: # طلبًا} other {الإجمالي: # طلب}}",
-    "dayOrders": "{day}: {count} طلب",
+    "dayOrders": "{day}: {count, plural, zero {لا طلبات} one {طلب واحد} two {طلبان} few {{count} طلبات} many {{count} طلبًا} other {{count} طلب}}",
     "byStatus": "حالات الطلبات اليوم",
     "status": {
       "delivered": "تم التسليم",
@@ -1426,7 +1425,6 @@
       "packs": "التغليف",
       "changes": "التعديلات",
       "reasonShown": "سبب الرفض",
-      "grams": "{n} جم",
       "part": {
         "details": "الاسم والوصف",
         "category": "التصنيف",
@@ -1455,7 +1453,7 @@
       "reject": "رفض مع السبب",
       "close": "إغلاق",
       "approved": "اعتُمد {name} ونُشر",
-      "rejected": "رُفض {name} وأُرسل السبب للبائع",
+      "rejected": "تم رفض {name} وأُرسل السبب للبائع",
       "notSubmittable": "المنتج ناقص: أضف صورة وحجم واحد على الأقل",
       "failed": "تعذّر حفظ القرار. حاول مرة أخرى."
     }
@@ -1820,7 +1818,6 @@
       "product": "المنتج",
       "qty": "الكمية",
       "price": "السعر",
-      "grams": "{value} جم",
       "cut": "تقطيع: {value}",
       "packaging": "تغليف: {value}",
       "without": "بدون: {value}"
@@ -2718,6 +2715,11 @@
         "page": {
           "updated": "تعديل صفحة"
         }
+      },
+      "seed": {
+        "coverage-zone": {
+          "seeded": "إضافة مناطق التوصيل الأولية"
+        }
       }
     },
     "system": "النظام",
@@ -2756,7 +2758,8 @@
     "flag": {
       "on": "مفعّلة",
       "off": "متوقفة"
-    }
+    },
+    "otherAction": "إجراء آخر"
   },
   "charity": {
     "breadcrumb": "سهم الخير / الدفعات",
@@ -2836,7 +2839,7 @@
     },
     "detail": {
       "breadcrumb": "سهم الخير / الدفعات / الدفعة {number}",
-      "summary": "{animal} · {shares} أسهم · {contributors} مساهمين",
+      "summary": "{animal} · {shares, plural, zero {لا أسهم} one {سهم واحد} two {سهمان} few {{shares} أسهم} many {{shares} سهمًا} other {{shares} سهم}} · {contributors, plural, zero {لا مساهمين} one {مساهم واحد} two {مساهمان} few {{contributors} مساهمين} many {{contributors} مساهمًا} other {{contributors} مساهم}}",
       "opened": "فُتحت {date}",
       "executedAt": "ذُبحت {date}",
       "price": "سعر السهم: {price}",
@@ -3105,7 +3108,7 @@
       "titleAr": "عنوان الإشعار (عربي)",
       "titleEn": "عنوان الإشعار (إنجليزي)",
       "segment": "الجمهور المستهدف",
-      "reach": "{count} عميل",
+      "reach": "{count, plural, zero {لا أحد من العملاء} one {عميل واحد} two {عميلَين} few {{n} عملاء} many {{n} عميلًا} other {{n} عميل}}",
       "days": "عدد الأيام",
       "city": "المدينة",
       "tier": "الفئة",
@@ -3127,7 +3130,7 @@
       "app": "جزلة",
       "titlePlaceholder": "عنوان الإشعار",
       "bodyPlaceholder": "نص الرسالة يظهر هنا.",
-      "reach": "سيصل إلى {count} عميلًا وافقوا على الإشعارات التسويقية."
+      "reach": "سيصل إلى {count, plural, zero {لا أحد من العملاء} one {عميل واحد} two {عميلَين} few {{n} عملاء} many {{n} عميلًا} other {{n} عميل}} وافقوا على الإشعارات التسويقية."
     },
     "rules": "يصل الإعلان فقط لمن وافقوا على الرسائل التسويقية، وبحد إعلان واحد للعميل في اليوم. الإرسال بين 23:00 و09:00 يتأجل إلى 09:00 صباحًا.",
     "quietShift": "هذا الموعد في ساعات الهدوء (23:00–09:00)، وسيُرسل الإعلان الساعة 09:00 صباحًا.",
@@ -3135,8 +3138,8 @@
     "send": "إرسال الحملة",
     "schedule": "جدولة الحملة",
     "saved": "حُفظت المسودة",
-    "scheduledToast": "تمت جدولة الحملة إلى {count} عميلًا",
-    "sentToast": "أُرسلت الحملة إلى {count} عميلًا",
+    "scheduledToast": "تمت جدولة الحملة إلى {count, plural, zero {لا أحد من العملاء} one {عميل واحد} two {عميلَين} few {{count} عملاء} many {{count} عميلًا} other {{count} عميل}}",
+    "sentToast": "أُرسلت الحملة إلى {count, plural, zero {لا أحد من العملاء} one {عميل واحد} two {عميلَين} few {{count} عملاء} many {{count} عميلًا} other {{count} عميل}}",
     "cancel": "إلغاء الجدولة",
     "cancelTitle": "إلغاء جدولة الحملة؟",
     "cancelBody": "لن تُرسل الحملة، ولا يمكن التراجع عن ذلك.",
@@ -3167,7 +3170,10 @@
       "inFuture": "اختر موعدًا قادمًا",
       "invalid": "قيمة غير صالحة"
     },
-    "flagNote": "إيقاف ميزة الحملات من الإعدادات يوقف الإرسال، والحملات المجدولة تنتظر حتى تعاد الميزة."
+    "flagNote": "إيقاف ميزة الحملات من الإعدادات يوقف الإرسال، والحملات المجدولة تنتظر حتى تعاد الميزة.",
+    "isCancelled": "الحملة ملغاة، حدّثنا الصفحة",
+    "alreadySent": "أُرسلت الحملة بالفعل، حدّثنا الصفحة",
+    "unreachable": "غير متاح للإرسال: {count, plural, one {عميل واحد} two {عميلان} few {# عملاء} many {# عميلًا} other {# عميل}} (محظور أو محذوف أو أصبح موظفًا)"
   },
   "content": {
     "imageHint": "صورة JPG أو PNG أو WebP حتى 2 ميجابايت.",

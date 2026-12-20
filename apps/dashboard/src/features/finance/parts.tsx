@@ -9,7 +9,7 @@ import { DataTable } from '@/components/ui/data-table';
 import { Skeleton } from '@/components/ui/skeleton';
 import { loadAll } from '@/features/catalog/client';
 import { Link } from '@/i18n/navigation';
-import { dayOf } from '@/lib/date';
+import { dayOf, riyadhToday } from '@/lib/date';
 import { sar } from '@/lib/money';
 import { failedState, panelFetch } from '@/lib/panel-fetch';
 import { cn } from '@/lib/utils';
@@ -138,7 +138,7 @@ export async function exportEntries(panel: 'admin' | 'vendor', url: string, name
   const items = await loadAll<Entry>(panel, url);
   download(name, [
     [t('cols.ref'), t('cols.date'), t('cols.kind'), t('cols.sales'), t('cols.commissionPlain'), t('cols.net')],
-    ...items.map((e) => [entryRef(e), e.createdAt.slice(0, 10), t(`kinds.${entryBadge(e).key}`), csvMoney(e.salesHalalas), csvMoney(e.commissionHalalas), csvMoney(e.netHalalas)]),
+    ...items.map((e) => [entryRef(e), riyadhToday(new Date(e.createdAt)), t(`kinds.${entryBadge(e).key}`), csvMoney(e.salesHalalas), csvMoney(e.commissionHalalas), csvMoney(e.netHalalas)]),
   ]);
 }
 
