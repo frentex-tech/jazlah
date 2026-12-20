@@ -42,6 +42,6 @@ it('sends a pending card refund once when the job runs twice', async () => {
   expect(provider.calls).toEqual([
     { operation: 'refund', paymentId: 'payment-1' },
   ]);
-  // The customer's notice and finance's entry, once.
-  expect(kit.outbox).toHaveLength(2);
+  // The customer's notice, finance's entry and loyalty's, once.
+  expect(kit.outbox).toHaveLength(3);
 });

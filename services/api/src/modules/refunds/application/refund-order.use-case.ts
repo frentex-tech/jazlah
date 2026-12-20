@@ -16,7 +16,7 @@ import {
   type RefundRepository,
 } from '../domain/ports/refund.repository.port';
 import { ReadRefundableUseCase } from './read-refundable.use-case';
-import { writeFinanceRefund } from './write-finance-refund';
+import { writeRefundSucceeded } from './write-refund-succeeded';
 
 /**
  * Refunds part or all of an order to one destination, once per `idempotencyKey` (a
@@ -24,7 +24,7 @@ import { writeFinanceRefund } from './write-finance-refund';
  * (`details.refundableHalalas`) above what can still be refunded there. To the wallet:
  * credited now, in this transaction (`succeeded`). To the card: recorded `pending`, sent
  * by the card-refunds job (`SendCardRefundsUseCase`). Audited when an admin makes it.
- * A refund that succeeds is told to finance through the outbox (`writeFinanceRefund`).
+ * A refund that succeeds is told to finance and loyalty through the outbox (`writeRefundSucceeded`).
  */
 @Injectable()
 export class RefundOrderUseCase {
@@ -91,7 +91,7 @@ export class RefundOrderUseCase {
         actorId,
         note: reason,
       });
-      await writeFinanceRefund(this.outbox, refund);
+      await writeRefundSucceeded(this.outbox, refund);
     }
     if (actorId !== null) {
       await this.audit.write({

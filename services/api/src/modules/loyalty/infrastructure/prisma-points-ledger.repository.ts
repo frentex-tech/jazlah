@@ -94,6 +94,16 @@ export class PrismaPointsLedgerRepository implements PointsLedgerRepository {
     };
   }
 
+  async earnTakenBack(orderId: string): Promise<number> {
+    const { _sum } = await this.query(() =>
+      this.db.client.pointsTransaction.aggregate({
+        where: { orderId, type: 'reversal', points: { lt: 0 } },
+        _sum: { points: true },
+      }),
+    );
+    return -(_sum.points ?? 0);
+  }
+
   async earnedSince(userId: string, since: Date): Promise<number> {
     const { _sum } = await this.query(() =>
       this.db.client.pointsTransaction.aggregate({

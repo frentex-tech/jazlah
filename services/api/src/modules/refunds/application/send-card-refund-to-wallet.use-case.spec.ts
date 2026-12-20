@@ -65,6 +65,7 @@ describe('SendCardRefundToWalletUseCase', () => {
     ]);
     expect(kit.outbox).toEqual([
       expect.objectContaining({ key: `finance-refund:${first.refundId}` }),
+      expect.objectContaining({ key: `loyalty-refund:${first.refundId}` }),
     ]);
     expect(kit.audit.rows).toEqual([
       expect.objectContaining({

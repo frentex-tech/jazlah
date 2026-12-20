@@ -77,6 +77,15 @@ describe('RefundOrderUseCase', () => {
           reason: 'تأخر التوصيل',
         },
       },
+      {
+        key: `loyalty-refund:${result.refundId}`,
+        payload: {
+          userId: 'user-1',
+          orderId: 'order-1',
+          status: 'refunded',
+          refundId: result.refundId,
+        },
+      },
     ]);
   });
 

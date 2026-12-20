@@ -14,7 +14,7 @@ import {
   type RefundRepository,
 } from '../domain/ports/refund.repository.port';
 
-import { writeFinanceRefund } from './write-finance-refund';
+import { writeRefundSucceeded } from './write-refund-succeeded';
 /**
  * Sends card refunds still pending to the provider that took the payment, oldest first,
  * up to `limit` (the card-refunds job, every minute). Safe to repeat: the provider
@@ -137,7 +137,7 @@ export class SendCardRefundsUseCase {
           kind: 'refund_completed',
         },
       );
-      await writeFinanceRefund(this.outbox, refund);
+      await writeRefundSucceeded(this.outbox, refund);
     });
   }
 }
