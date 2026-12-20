@@ -329,6 +329,29 @@ describe('Complaints (e2e)', () => {
     expect(mine.body).toMatchObject({ refundDestination: 'wallet' });
   });
 
+  it('refunds a collected pickup COD order’s counter cash to the wallet (QA M-15)', async () => {
+    const orderId = await order('collected', 1);
+    await prisma.order.update({
+      where: { id: orderId },
+      data: { paymentMethod: 'cod' },
+    });
+    const created = (await complain(orderId).expect(201)).body as ComplaintBody;
+    const resolved = await http()
+      .post(`/v1/admin/complaints/${created.id}/resolve`)
+      .set('Authorization', as(admin))
+      .send({
+        replyToCustomer: 'رجعنا لك المبلغ في المحفظة',
+        refundHalalas: 100_000,
+        destination: 'card',
+      })
+      .expect(200);
+    expect(resolved.body).toMatchObject({
+      refundHalalas: 100_000,
+      refundDestination: 'wallet',
+      order: { refundableHalalas: 0 },
+    });
+  });
+
   it('lets an admin assign and resolve it once, notifying the customer', async () => {
     const orderId = await order('delivered', 2);
     const created = (await complain(orderId).expect(201)).body as ComplaintBody;
