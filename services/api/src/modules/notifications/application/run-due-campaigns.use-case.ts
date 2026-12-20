@@ -34,7 +34,8 @@ const BATCHES_PER_RUN = 20;
  * campaign (audience snapshot into `campaign_recipients`, under its row lock) and sends
  * batches of CAMPAIGN_BATCH_SIZE recipients, each one transaction, until none is pending
  * (then `sent`). Consent is checked again per batch: a customer who withdrew it after the
- * snapshot is skipped (no_consent), as is one who already had a campaign that Riyadh day
+ * snapshot is skipped (no_consent), one no longer reachable (blocked, deleted, staff) too
+ * (unreachable), as is one who already had a campaign that Riyadh day
  * (daily_cap); neither fails the job. A run stopped by the quiet hours, a shutdown or BATCHES_PER_RUN
  * resumes on a later scan. Safe beside a retry of itself: the row lock and the status
  * decide, and each recipient is taken once. Deliveries are enqueued after their commit;
@@ -106,7 +107,7 @@ export class RunDueCampaignsUseCase {
         campaign,
         RiyadhCalendar.dateOf(now),
         CAMPAIGN_BATCH_SIZE,
-        (userIds) => this.audience.consenting(userIds),
+        (userIds) => this.audience.screen(userIds),
       );
       const finished = batch.more
         ? null

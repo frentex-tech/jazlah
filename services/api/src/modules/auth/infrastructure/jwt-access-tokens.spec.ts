@@ -2,6 +2,7 @@ import { createHmac } from 'node:crypto';
 import { JwtService } from '@nestjs/jwt';
 import type { AuthenticatedUser } from '@common/auth/authenticated-user.type';
 import type { AuthConfig } from '@config/auth-config.type';
+import type { AuthSession } from '../domain/auth-session.entity';
 import { FixedClock } from '../domain/fakes/fixed-clock.fake';
 import { JwtAccessTokens } from './jwt-access-tokens';
 
@@ -18,13 +19,27 @@ const USER: AuthenticatedUser = {
 
 type Keys = Pick<AuthConfig, 'accessTokenKey' | 'previousAccessTokenKey'>;
 
-function build(keys: Keys, clock = new FixedClock('2026-11-14T09:00:00.000Z')) {
+function build(
+  keys: Keys,
+  clock = new FixedClock('2026-11-14T09:00:00.000Z'),
+  revoked: boolean | null = null,
+) {
   return {
     clock,
-    tokens: new JwtAccessTokens(new JwtService({}), clock, {
-      ...keys,
-      accessTokenTtlSeconds: 900,
-    }),
+    tokens: new JwtAccessTokens(
+      new JwtService({}),
+      clock,
+      {
+        ...keys,
+        accessTokenTtlSeconds: 900,
+      },
+      {
+        findById: () =>
+          Promise.resolve(
+            revoked === null ? null : ({ isActive: !revoked } as AuthSession),
+          ),
+      },
+    ),
   };
 }
 
@@ -250,6 +265,34 @@ describe('JwtAccessTokens', () => {
       ).toString('base64url');
 
       expect(await tokens.verify(`${header}.${payload}.${signature}`)).toEqual({
+        status: 'invalid',
+      });
+    });
+  });
+
+  describe('an admin token', () => {
+    const ADMIN: AuthenticatedUser = {
+      ...USER,
+      audience: 'admin',
+      organisationId: null,
+    };
+
+    it('is valid while its session is active', async () => {
+      const { tokens, clock } = build(ONLY_KEY_1, undefined, false);
+
+      const verification = await tokens.verify(
+        await tokens.sign(ADMIN, clock.now()),
+      );
+
+      expect(verification.status).toBe('valid');
+    });
+
+    it('is invalid once its session is revoked, as a deactivation does', async () => {
+      const { tokens, clock } = build(ONLY_KEY_1, undefined, true);
+
+      expect(
+        await tokens.verify(await tokens.sign(ADMIN, clock.now())),
+      ).toEqual({
         status: 'invalid',
       });
     });

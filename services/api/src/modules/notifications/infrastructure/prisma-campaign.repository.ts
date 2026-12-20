@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { CampaignScreen } from '../domain/campaign-screen.type';
 import type { Page } from '@common/pagination/page.type';
 import type { PageRequest } from '@common/pagination/page-request.type';
 import { toPage } from '@common/pagination/to-page';
@@ -132,6 +133,7 @@ export class PrismaCampaignRepository implements CampaignRepository {
             skipped: {
               dailyCap: skippedOf(id, 'daily_cap'),
               noConsent: skippedOf(id, 'no_consent'),
+              unreachable: skippedOf(id, 'unreachable'),
             },
           },
         ];
@@ -177,7 +179,7 @@ export class PrismaCampaignRepository implements CampaignRepository {
     campaign: Campaign,
     riyadhDay: string,
     size: number,
-    consenting: (userIds: readonly string[]) => Promise<readonly string[]>,
+    screen: (userIds: readonly string[]) => Promise<CampaignScreen>,
   ): Promise<Readonly<{ deliveryIds: readonly string[]; more: boolean }>> {
     const db = this.db.client;
     const run = <T>(query: Promise<T>): Promise<T> =>
@@ -193,11 +195,17 @@ export class PrismaCampaignRepository implements CampaignRepository {
     );
     const batchIds = batch.map((row) => row.id);
     if (batchIds.length > 0) {
-      const allowed = await consenting(batch.map((row) => row.userId));
+      const { reachable, consenting } = await screen(
+        batch.map((row) => row.userId),
+      );
+      await run(db.$executeRaw`
+        UPDATE "campaign_recipients" SET "status" = 'skipped', "skip_reason" = 'unreachable'
+        WHERE "id" = ANY(${batchIds}::uuid[])
+          AND "user_id" <> ALL(${[...reachable]}::uuid[])`);
       await run(db.$executeRaw`
         UPDATE "campaign_recipients" SET "status" = 'skipped', "skip_reason" = 'no_consent'
-        WHERE "id" = ANY(${batchIds}::uuid[])
-          AND "user_id" <> ALL(${[...allowed]}::uuid[])`);
+        WHERE "id" = ANY(${batchIds}::uuid[]) AND "status" = 'pending'
+          AND "user_id" <> ALL(${[...consenting]}::uuid[])`);
       await run(db.$executeRaw`
         UPDATE "campaign_recipients" r SET "status" = 'skipped', "skip_reason" = 'daily_cap'
         WHERE r."id" = ANY(${batchIds}::uuid[]) AND r."status" = 'pending' AND EXISTS (

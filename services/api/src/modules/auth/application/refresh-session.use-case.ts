@@ -145,9 +145,14 @@ export class RefreshSessionUseCase {
       return { kind: user === null ? 'invalid' : 'disabled' };
     }
     if (
-      session.audience !== 'customer' &&
-      (await this.users.findStaffOrganisation(user.id, session.audience)) !==
-        session.organisationId
+      session.audience === 'customer'
+        ? // An admin's phone does not order (ACCOUNT_IS_STAFF at sign-in).
+          (await this.users.findStaffOrganisation(user.id, 'admin')) !==
+          undefined
+        : (await this.users.findStaffOrganisation(
+            user.id,
+            session.audience,
+          )) !== session.organisationId
     ) {
       await this.sessions.revoke(session.id, 'access_lost', now);
       return { kind: 'invalid' };

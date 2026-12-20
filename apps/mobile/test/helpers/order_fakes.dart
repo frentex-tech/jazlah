@@ -4,6 +4,7 @@ import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/core/geo/geo_point.dart';
 import 'package:jazlah/core/storage/token_storage.dart';
+import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/addresses/data/address_repository.dart';
 import 'package:jazlah/features/addresses/domain/address.dart';
 import 'package:jazlah/features/addresses/presentation/address_providers.dart';
@@ -16,11 +17,16 @@ import 'package:jazlah/features/checkout/data/checkout_repository.dart';
 import 'package:jazlah/features/checkout/data/order_repository.dart';
 import 'package:jazlah/features/checkout/domain/order.dart';
 import 'package:jazlah/features/checkout/presentation/checkout_providers.dart';
+import 'package:jazlah/features/orders/presentation/order_detail_screen.dart';
 import 'package:jazlah/features/orders/presentation/orders_providers.dart';
 import 'package:jazlah/features/payment/domain/payment_method.dart';
 import 'package:jazlah/features/product/data/mock_product_repository.dart';
 import 'package:jazlah/features/product/domain/product.dart';
 import 'package:jazlah/features/product/presentation/product_providers.dart';
+import 'package:jazlah/features/ratings/data/ratings_repository.dart';
+import 'package:jazlah/features/ratings/presentation/ratings_providers.dart';
+import 'package:jazlah/features/stories/data/stories_repository.dart';
+import 'package:jazlah/features/stories/presentation/stories_providers.dart';
 
 import 'cart_fakes.dart';
 import 'fakes.dart';
@@ -72,4 +78,27 @@ Future<MockOrderRepository> pumpOrderScreen(
     await t.pump(const Duration(milliseconds: 250));
   }
   return orders;
+}
+
+/// A delivered order `o-1` on a 360dp phone with rating, complaints and stories on, so its footer has three buttons;
+/// the rating sheet that opens by itself is closed.
+Future<void> deliveredAt360(WidgetTester t, {String locale = 'ar'}) async {
+  await pumpOrderScreen(
+    t,
+    const OrderDetailScreen(id: 'o-1'),
+    status: OrderStatus.delivered,
+    flags: const {Feature.ratings, Feature.complaints, Feature.vendorStories},
+    overrides: [
+      ratingsRepositoryProvider.overrideWithValue(MockRatingsRepository(delay: Duration.zero)),
+      storiesRepositoryProvider.overrideWithValue(MockStoriesRepository()),
+    ],
+    locale: locale,
+  );
+  await t.pumpAndSettle();
+  if (find.byType(JBottomSheet).evaluate().isNotEmpty) {
+    Navigator.of(t.element(find.byType(JBottomSheet))).pop();
+    await t.pumpAndSettle();
+  }
+  t.view.physicalSize = const Size(360, 780);
+  await t.pumpAndSettle();
 }

@@ -50,6 +50,21 @@ test('invite sends CreateStaffDto; the matrix sends UpdateRoleDto for the change
   expect(api.callsTo('patch', `/v1/admin/roles/${OWNER}`)).toHaveLength(0);
 });
 
+test('a new role is created with no areas and shows in the matrix (QA U-20)', async ({ page, api }) => {
+  api.on('get', '/v1/admin/me', 200, me());
+  const NEW = '40404040-3333-4333-8333-000000000009';
+  api.on('post', '/v1/admin/roles', 201, role(NEW, 'مراجع', []));
+  await page.goto('/admin/staff/roles');
+  await page.getByRole('button', { name: 'دور جديد' }).click();
+  const d = page.getByRole('dialog', { name: 'دور جديد' });
+  await d.getByLabel('اسم الدور بالعربية').fill('مراجع');
+  await d.getByLabel('اسم الدور بالإنجليزية').fill('Reviewer');
+  api.on('get', '/v1/admin/roles', 200, { items: [role(OWNER, 'المالك', [], true), role(SUPPORT, 'دعم العملاء', ['orders']), role(NEW, 'مراجع', [])], nextCursor: null });
+  await d.getByRole('button', { name: 'إضافة' }).click();
+  await expect.poll(() => api.callsTo('post', '/v1/admin/roles').at(-1)?.body).toEqual({ name: { ar: 'مراجع', en: 'Reviewer' }, permissions: [] });
+  await expect(page.getByRole('checkbox', { name: 'مراجع: الطلبات' })).not.toBeChecked();
+});
+
 // Run from apps/dashboard, as every Playwright config here. The roles matrix and the complaint assignee picker read a whole list in one page of 100; the contract must allow it.
 test('reads roles 100 at a time, within the contract’s maximum', async ({ page, api }) => {
   api.on('get', '/v1/admin/me', 200, me());

@@ -54,6 +54,7 @@ export class PublicAuthController {
       'Step 1 of signing in, from the phone number screen of every app: the customer app sends `audience: customer`, the vendor, kitchen and admin dashboards their own audience. The code arrives by SMS (in the language of `Accept-Language`, Arabic by default); the app then shows the code screen and calls `POST /v1/public/auth/otp/verify` with the same phone and audience.\n\n' +
       'The answer is the same whether or not the phone may sign in to a staff audience (vendor, kitchen, admin): a phone without that access gets the same 200 but no SMS, and any code it sends is then refused as OTP_INVALID. A new code replaces the previous one, which stops working. Phones set up for app-store review receive no SMS and sign in with the fixed code given to the reviewer.\n\n' +
       'Errors:\n' +
+      "- ACCOUNT_IS_STAFF (409): customer only; the phone is an admin dashboard staff member's and cannot order. Ask for another number.\n" +
       '- RATE_LIMITED (429, `Retry-After` in seconds): asked again before `resendAfterSeconds` passed, too many codes for this phone and audience (3 per 10 minutes by default; customers also 10 per day), or too many requests from this network address. Show a countdown from `Retry-After`.\n' +
       '- SERVICE_UNAVAILABLE (503): the SMS could not be sent, or the limits cannot be checked right now. No code was sent; the user may try again shortly.',
   })
@@ -64,6 +65,7 @@ export class PublicAuthController {
   })
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
+    ErrorCode.ACCOUNT_IS_STAFF,
     ErrorCode.RATE_LIMITED,
     ErrorCode.SERVICE_UNAVAILABLE,
   )
@@ -95,6 +97,7 @@ export class PublicAuthController {
       '- OTP_INVALID (422): the code is wrong, or the phone has no access to this staff audience. The attempt is counted; let the user retype it.\n' +
       '- OTP_EXPIRED (410): no code can be verified any more (none requested, expired, already used, or attempts used up). Ask for a new code.\n' +
       '- ACCOUNT_DISABLED (403): the account is disabled; signing in again will not help (contact support).\n' +
+      "- ACCOUNT_IS_STAFF (409): customer only; the phone is an admin dashboard staff member's and cannot order. Ask for another number.\n" +
       '- VENDOR_SUSPENDED (403): vendor sign-in only; the store is suspended until an admin reinstates it.\n' +
       '- TRANSACTION_CONFLICT (409): a rare clash with another change to the same account; send the same request again.\n' +
       '- RATE_LIMITED (429): too many attempts from this network address; wait `Retry-After` seconds.\n' +
@@ -109,6 +112,7 @@ export class PublicAuthController {
     ErrorCode.OTP_INVALID,
     ErrorCode.OTP_EXPIRED,
     ErrorCode.ACCOUNT_DISABLED,
+    ErrorCode.ACCOUNT_IS_STAFF,
     ErrorCode.VENDOR_SUSPENDED,
     ErrorCode.TRANSACTION_CONFLICT,
     ErrorCode.RATE_LIMITED,

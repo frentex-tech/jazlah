@@ -137,6 +137,8 @@ export const order = (over: Partial<S['OrderResponseDto']> = {}): S['OrderRespon
   canCancel: false,
   canComplain: false,
   courier: null,
+  refundableHalalas: 0,
+  refundableCardHalalas: 0,
   ...over,
 });
 

@@ -57,6 +57,18 @@ void main() {
       },
     );
 
+    testWidgets("a delivered order's three footer buttons on a 360dp phone ($lang)", skip: !Platform.isLinux, (
+      t,
+    ) async {
+      await deliveredAt360(t, locale: lang);
+      // Captures the whole page (its repaint boundary); it has no photos.
+      final footer = find.ancestor(
+        of: find.widgetWithText(JButton, lang == 'ar' ? 'قيّم طلبك' : 'Rate your order'),
+        matching: find.byWidgetPredicate((w) => w.runtimeType.toString() == '_Footer'),
+      );
+      await expectLater(footer, matchesGoldenFile('goldens/order_footer_360_$lang.png'));
+    });
+
     testWidgets('reviews ($lang)', skip: !Platform.isLinux, (t) async {
       await t.pumpScreen(
         const Scaffold(

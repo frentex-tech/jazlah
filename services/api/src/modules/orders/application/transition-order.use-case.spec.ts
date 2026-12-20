@@ -4,10 +4,13 @@ import { FixedClock } from '@common/time/fixed-clock.fake';
 import type { EventPublisher } from '@infra/event-bus/event-publisher';
 import type { CapacityRequest } from '@modules/scheduling';
 import { OrderStatusChangedEvent } from '../domain/events/order-status-changed.event';
+import { Money } from '@common/money/money';
+import { InMemoryOrderWallet } from '../domain/fakes/in-memory-order-wallet.fake';
 import { InMemoryOrderRepository } from '../domain/fakes/in-memory-order.repository.fake';
 import { placeTestOrder } from '../domain/fakes/place-test-order.fake';
 import type { Order } from '../domain/order.type';
 import type { OrderRepository } from '../domain/ports/order.repository.port';
+import { RestoreOrderWalletPartUseCase } from './restore-order-wallet-part.use-case';
 import { TransitionOrderUseCase } from './transition-order.use-case';
 
 const ORDER_ID = 'order-1';
@@ -74,6 +77,7 @@ function build(
       published.push({ eventClass, event });
     },
   };
+  const wallet = new InMemoryOrderWallet();
   const useCase = new TransitionOrderUseCase(
     repository,
     capacityService,
@@ -86,6 +90,7 @@ function build(
         return Promise.resolve();
       },
     },
+    new RestoreOrderWalletPartUseCase(orders, wallet, transaction),
     {
       apply: (order) => {
         effectContexts.push(transactionOpen);
@@ -99,7 +104,14 @@ function build(
 
   return {
     orders,
+    wallet,
     useCase,
+    /** The placed order took `halalas` from the customer's wallet. */
+    holdWallet(halalas: number) {
+      const [order] = orders.saved;
+      if (order !== undefined)
+        orders.saved[0] = { ...order, wallet: Money.of(halalas) };
+    },
     released,
     published,
     auditRows,
@@ -423,5 +435,89 @@ describe('TransitionOrderUseCase', () => {
     ).rejects.toBe(failure);
     expect(kit.orders.saved[0]).toEqual(before);
     expect(kit.orders.saved[0].slaughteredAt).toBeNull();
+  });
+
+  describe('the wallet part', () => {
+    const vendor = {
+      type: 'vendor',
+      id: 'vendor-user',
+      vendorId: 'vendor-1',
+    } as const;
+
+    it('comes back when a store rejects the order, once, recorded on it', async () => {
+      const kit = build();
+      await kit.place();
+      kit.holdWallet(1_500);
+
+      const order = await kit.useCase.execute(
+        ORDER_ID,
+        'cancelled',
+        vendor,
+        'نفد المنتج',
+      );
+
+      expect(order.walletRestored.halalas).toBe(1_500);
+      expect(kit.wallet.balanceOf('user-1').halalas).toBe(1_500);
+      await expect(
+        kit.useCase.execute(ORDER_ID, 'cancelled', vendor, 'نفد المنتج'),
+      ).rejects.toMatchObject({ code: ErrorCode.ORDER_TRANSITION_NOT_ALLOWED });
+      expect(kit.wallet.balanceOf('user-1').halalas).toBe(1_500);
+    });
+
+    it('stays held when cancelling with a refund, which refunds it instead', async () => {
+      const kit = build();
+      await kit.place();
+      kit.holdWallet(1_500);
+
+      const order = await kit.useCase.execute(
+        ORDER_ID,
+        'cancelled',
+        { type: 'admin', id: 'admin-1' },
+        'طلب العميل',
+        undefined,
+        true,
+      );
+
+      expect(order.walletRestored.halalas).toBe(0);
+      expect(kit.wallet.balanceOf('user-1').halalas).toBe(0);
+    });
+
+    it('comes back when a failed delivery is returned', async () => {
+      const kit = build();
+      await kit.place('out_for_delivery');
+      kit.holdWallet(1_500);
+      const [placed] = kit.orders.saved;
+      if (placed !== undefined)
+        kit.orders.saved[0] = { ...placed, fulfilment: 'delivery' };
+      const admin = { type: 'admin', id: 'admin-1' } as const;
+      await kit.useCase.execute(ORDER_ID, 'delivery_failed', admin);
+
+      const order = await kit.useCase.execute(ORDER_ID, 'returned', admin);
+
+      expect(order.walletRestored.halalas).toBe(1_500);
+      expect(kit.wallet.balanceOf('user-1').halalas).toBe(1_500);
+    });
+
+    it('stays held on any other move', async () => {
+      const kit = build();
+      await kit.place();
+      kit.holdWallet(1_500);
+
+      await kit.useCase.execute(ORDER_ID, 'confirmed', vendor);
+
+      expect(kit.wallet.balanceOf('user-1').halalas).toBe(0);
+    });
+
+    it('is not given back when the move fails', async () => {
+      const kit = build({ transitionFailure: new Error('boom') });
+      await kit.place();
+      kit.holdWallet(1_500);
+
+      await expect(
+        kit.useCase.execute(ORDER_ID, 'cancelled', vendor, 'نفد المنتج'),
+      ).rejects.toThrow('boom');
+
+      expect(kit.orders.saved[0]?.walletRestored.halalas).toBe(0);
+    });
   });
 });

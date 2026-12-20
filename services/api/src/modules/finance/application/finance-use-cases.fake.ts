@@ -23,6 +23,7 @@ import { GetVendorEarningsUseCase } from './get-vendor-earnings.use-case';
 import { ListLedgerEntriesUseCase } from './list-ledger-entries.use-case';
 import { ListPayoutsUseCase } from './list-payouts.use-case';
 import { ListVendorBalancesUseCase } from './list-vendor-balances.use-case';
+import { CapUnpaidPayoutsUseCase } from './cap-unpaid-payouts.use-case';
 import { MarkPayoutPaidUseCase } from './mark-payout-paid.use-case';
 import { ProcessFinanceFeedUseCase } from './process-finance-feed.use-case';
 import { ReadLedgerEntriesUseCase } from './read-ledger-entries.use-case';
@@ -72,6 +73,8 @@ export function orderSale(changes: Partial<OrderSale> = {}): OrderSale {
  */
 export function buildFinanceUseCases() {
   const ledger = new InMemoryVendorLedger();
+  // Entries are recorded in the week the Sunday payout settles (QA M-7: later ones wait).
+  ledger.now = new Date('2026-12-19T09:00:00.000Z');
   const vendors = new InMemoryFinanceVendors();
   vendors.vendors.set(FINANCE_VENDOR_ID, financeVendor());
   const orders = new InMemoryOrderSales();
@@ -111,6 +114,7 @@ export function buildFinanceUseCases() {
     },
   };
   const record = new RecordLedgerEntryUseCase(ledger, transactions);
+  const cap = new CapUnpaidPayoutsUseCase(ledger, payouts, audit);
   const accrue = new AccrueOrderSaleUseCase(orders, vendors, record);
   const reverse = new ReverseOrderRefundUseCase(
     orders,
@@ -153,6 +157,7 @@ export function buildFinanceUseCases() {
       settings,
       transactions,
       clock,
+      cap,
     ),
     listPayouts: new ListPayoutsUseCase(payouts, vendors, staff),
     readPayouts: new ReadPayoutsUseCase(payouts, vendors, staff),
@@ -164,6 +169,7 @@ export function buildFinanceUseCases() {
       transactions,
       audit,
       clock,
+      cap,
     ),
     salesReport: new GetSalesReportUseCase(ledger, vendors),
     vatReport: new GetVatReportUseCase(reports),

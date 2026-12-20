@@ -19,6 +19,7 @@ import { dayOf, timeOf } from '@/lib/date';
 import { failedState, panelFetch } from '@/lib/panel-fetch';
 import { AUDIT_ACTIONS, actionLabel, entityLabel } from './audit-labels';
 import type { AuditEntry, AuditPage, StaffPage } from './types';
+import { useCan } from '@/features/staff/me-context';
 
 
 /**
@@ -37,6 +38,7 @@ export function AuditLog() {
   const [action, setAction] = useState('');
   const [from, setFrom] = useState('');
   const [staff, setStaff] = useState<StaffPage['items']>([]);
+  const people = useCan('staff'); // without it the staff filter is hidden, not refused (QA U-22)
   const [paging, setPaging] = useState<{ key: string; cursors: (string | undefined)[] }>({ key: '', cursors: [undefined] });
   const [data, setData] = useState<AuditPage | 'loading' | 'error' | 'denied' | 'soon'>('loading');
 
@@ -45,8 +47,8 @@ export function AuditLog() {
     return () => clearTimeout(id);
   }, [search]);
   useEffect(() => {
-    panelFetch<StaffPage>('admin', '/api/admin/staff').then((p) => setStaff(p.items), () => {});
-  }, []);
+    if (people) panelFetch<StaffPage>('admin', '/api/admin/staff').then((p) => setStaff(p.items), () => {});
+  }, [people]);
   const key = `${actorId}|${action}|${from}|${q}`;
   const cursors = paging.key === key ? paging.cursors : [undefined];
   const setCursors = (next: (string | undefined)[]) => setPaging({ key, cursors: next });
@@ -110,12 +112,14 @@ export function AuditLog() {
       ) : (
         <>
           <FiltersBar search={search} onSearch={setSearch} searchLabel={t('search')} clearLabel={t('clear')} applied={applied}>
-            <Select aria-label={t('actor')} value={actorId} onChange={(e) => setActorId(e.target.value)} className="flex-1">
-              <option value="">{t('actor')}</option>
-              {staff.map((s) => (
-                <option key={s.id} value={s.id}>{s.name}</option>
-              ))}
-            </Select>
+            {people && (
+              <Select aria-label={t('actor')} value={actorId} onChange={(e) => setActorId(e.target.value)} className="flex-1">
+                <option value="">{t('actor')}</option>
+                {staff.map((s) => (
+                  <option key={s.id} value={s.id}>{s.name}</option>
+                ))}
+              </Select>
+            )}
             <Select aria-label={t('action')} value={action} onChange={(e) => setAction(e.target.value)} className="flex-1">
               <option value="">{t('action')}</option>
               {AUDIT_ACTIONS.map((a) => (

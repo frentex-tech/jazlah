@@ -68,6 +68,18 @@ test('the admin list filters by status, store, method and date, and shows the em
   await expect(table(page).getByText('منيرة الشمري')).toBeVisible();
 });
 
+test('the top-bar search opens the orders list filtered by the number (QA U-24)', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  await page.goto('/admin');
+  const search = page.getByRole('search').getByRole('searchbox');
+  await search.fill('0482');
+  await search.press('Enter');
+  await expect(page).toHaveURL(/\/admin\/orders\?q=0482$/);
+  await expect(table(page).getByText('JZ-261110-0482')).toBeVisible();
+  await expect(table(page).getByText('JZ-261110-0481')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'الإشعارات' })).toHaveCount(0);
+});
+
 test('a row opens the order from anywhere on it; the number link keeps its own path', async ({ page, context }) => {
   await signInAs(context, ['admin']);
   await page.goto('/admin/orders');
