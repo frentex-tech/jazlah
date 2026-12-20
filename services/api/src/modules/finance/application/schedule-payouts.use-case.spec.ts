@@ -8,8 +8,9 @@ import {
 const SUNDAY = new Date('2026-12-20T09:00:00.000Z');
 const HELD = '44444444-4444-4444-8444-444444444444';
 
-async function withSale() {
+async function withSale(recordedAt = '2026-12-19T09:00:00.000Z') {
   const kit = buildFinanceUseCases();
+  kit.ledger.now = new Date(recordedAt);
   kit.orders.sales.set('a', orderSale({ orderId: 'a' }));
   await kit.accrue.execute('a');
   return kit;
@@ -81,11 +82,32 @@ describe('SchedulePayoutsUseCase', () => {
   });
 
   it('follows the payout day setting', async () => {
-    const kit = await withSale();
+    // Friday: the Saturday payout settles the week up to Friday.
+    const kit = await withSale('2026-12-18T09:00:00.000Z');
     kit.settings.settings = { ...kit.settings.settings, payoutDay: 'saturday' };
 
     await kit.schedule.execute();
 
     expect(kit.payouts.rows).toHaveLength(1);
+  });
+
+  it('pays only the entries up to the end of the week; later ones wait for next week (QA M-7)', async () => {
+    const kit = await withSale();
+    // Sunday 01:00 Riyadh, after the week the payout settles.
+    kit.ledger.now = new Date('2026-12-19T22:00:00.000Z');
+    kit.orders.sales.set('b', orderSale({ orderId: 'b' }));
+    await kit.accrue.execute('b');
+    kit.clock.set(SUNDAY);
+
+    await kit.schedule.execute();
+    kit.clock.set(new Date('2026-12-27T09:00:00.000Z'));
+    await kit.schedule.execute();
+
+    expect(
+      kit.payouts.rows.map((row) => [row.periodEnd, row.amount.halalas]),
+    ).toEqual([
+      ['2026-12-19', 56320],
+      ['2026-12-26', 56320],
+    ]);
   });
 });

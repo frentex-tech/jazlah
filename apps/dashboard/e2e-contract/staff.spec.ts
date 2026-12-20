@@ -80,3 +80,20 @@ test('the audit log names actions and entities, filters with the contract query,
   await expect(page).toHaveURL(new RegExp(`${ENTRY}$`));
   await expect(page.getByText('لا توجد تفاصيل')).toBeVisible();
 });
+
+test('a role change shows its areas by name, and a feature change its flag by name (QA A-6)', async ({ page, api }) => {
+  api.on('get', '/v1/admin/me', 200, me());
+  const at = '2026-12-18T09:00:00.000Z';
+  const roleEntry = { id: ENTRY, number: 'A-9120', actor: null, action: 'staff.role.changed', entity: { type: 'staff_role', id: SUPPORT, label: 'دعم' }, ip: null, at };
+  const areas = (value: string): Schemas['AuditChangeResponseDto'] => ({ key: 'permissions', label: 'الصلاحيات', value });
+  api.on('get', '/v1/admin/audit-log/{id}', 200, { ...roleEntry, before: [areas('orders, customers')], after: [areas('orders, customers, audit, newArea')] });
+  await page.goto(`/admin/audit-log/${ENTRY}`);
+  await expect(page.locator('section').filter({ hasText: 'قبل التعديل' })).toContainText('الطلبات، العملاء');
+  await expect(page.locator('section').filter({ hasText: 'بعد التعديل' })).toContainText('الطلبات، العملاء، سجل التدقيق، newArea');
+
+  const flag = (value: string): Schemas['AuditChangeResponseDto'] => ({ key: 'wallet', label: 'wallet', value });
+  api.on('get', '/v1/admin/audit-log/{id}', 200, { ...roleEntry, action: 'settings.features.updated', entity: { type: 'operations_settings', id: SUPPORT, label: null }, before: [flag('false')], after: [flag('true')] });
+  await page.reload();
+  await expect(page.locator('section').filter({ hasText: 'قبل التعديل' })).toContainText(/المحفظة\s*متوقفة/);
+  await expect(page.locator('section').filter({ hasText: 'بعد التعديل' })).toContainText(/المحفظة\s*مفعّلة/);
+});

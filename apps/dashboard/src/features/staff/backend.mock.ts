@@ -5,7 +5,10 @@ import type { ApiResult } from '@/lib/auth/panel-session';
 import type { StaffBackend } from './backend';
 import { AREAS, type Area, type AuditDetail, type Role, type StaffMember } from './types';
 
-const AREA_AR: Record<Area, string> = {"overview": "لوحة المعلومات", "orders": "الطلبات", "vendors": "المتاجر", "catalog": "المنتجات", "customers": "العملاء", "complaints": "الشكاوى", "delivery": "التوصيل", "kitchens": "مهام الطبخ", "finance": "المالية", "stories": "القصص", "ratings": "التقييمات", "loyalty": "الولاء والنقاط", "charity": "سهم الخير", "marketing": "الحملات التسويقية", "staff": "الموظفون والصلاحيات", "audit": "سجل التدقيق", "settings": "الإعدادات"};
+// A role's snapshot as the API records it (staff-roles.service snapshotOf) and labels it (AUDIT_FIELD_LABELS).
+const roleRows = (ar: string, en: string, permissions: readonly Area[]) => [
+  { key: 'nameAr', label: 'الاسم بالعربي', value: ar }, { key: 'nameEn', label: 'الاسم بالإنجليزي', value: en }, { key: 'permissions', label: 'الصلاحيات', value: permissions.join(', ') },
+];
 const uid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 type State = { roles: Role[]; staff: StaffMember[]; audit: AuditDetail[] };
 
@@ -32,10 +35,11 @@ function seed(): State {
   const audit: AuditDetail[] = [
     { id: uid(7001), number: 'A-9121', actor: actor(1), action: 'refunds.refund.created', entity: { type: 'order', id: uid(1), label: 'الطلب #10479' }, ip: '185.93.12.40', at: ago(2), before: [row('refund', 'المسترد', '0.00 ر.س')], after: [row('refund', 'المسترد', '430.00 ر.س')] },
     { id: uid(7002), number: 'A-9120', actor: actor(2), action: 'staff.role.changed', entity: { type: 'staff_role', id: roles[3]!.id, label: 'دور المالية' }, ip: '185.93.12.18', at: ago(4),
-      before: [row('orders', 'الطلبات', 'غير مسموح'), row('finance', 'المالية', 'مسموح'), row('marketing', 'الحملات التسويقية', 'غير مسموح'), row('audit', 'سجل التدقيق', 'غير مسموح')],
-      after: [row('orders', 'الطلبات', 'غير مسموح'), row('finance', 'المالية', 'مسموح'), row('marketing', 'الحملات التسويقية', 'مسموح'), row('audit', 'سجل التدقيق', 'مسموح')] },
+      before: roleRows('المالية', 'Finance', ['finance']), after: roleRows('المالية', 'Finance', ['finance', 'marketing', 'audit']) },
     { id: uid(7003), number: 'A-9119', actor: actor(3), action: 'finance.payout.paid', entity: { type: 'vendor_payout', id: uid(2), label: 'الدفعة #P-0403' }, ip: '94.99.201.7', at: ago(30), before: null, after: null },
     { id: uid(7004), number: 'A-9118', actor: actor(2), action: 'settings.operations.updated', entity: { type: 'operations_settings', id: uid(3), label: 'إعدادات التوصيل' }, ip: '185.93.12.18', at: ago(40), before: [row('fee', 'رسوم التوصيل', '15.00 ر.س')], after: [row('fee', 'رسوم التوصيل', '20.00 ر.س')] },
+    { id: uid(7005), number: 'A-9117', actor: actor(1), action: 'settings.features.updated', entity: { type: 'operations_settings', id: uid(3), label: null }, ip: '185.93.12.40', at: ago(50),
+      before: [row('wallet', 'wallet', 'false')], after: [row('wallet', 'wallet', 'true')] },
   ];
   return { roles, staff, audit };
 }
@@ -106,8 +110,7 @@ export const mockStaff: StaffBackend = {
     if (!r) return missing;
     if (r.isOwner) return { ok: false, code: 'ROLE_LOCKED', status: 409 };
     if (patch.permissions) {
-      const show = (p: Area[]) => AREAS.map((a) => ({ key: a, label: AREA_AR[a], value: p.includes(a) ? 'مسموح' : 'غير مسموح' }));
-      log('staff.role.changed', { type: 'staff_role', id, label: r.name.ar }, show(r.permissions), show(patch.permissions));
+      log('staff.role.changed', { type: 'staff_role', id, label: r.name.ar }, roleRows(r.name.ar, r.name.en, r.permissions), roleRows(r.name.ar, r.name.en, patch.permissions));
     }
     Object.assign(r, patch);
     return ok(r);

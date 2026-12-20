@@ -14,6 +14,8 @@ import { cn } from '@/lib/utils';
 import { actionLabel, entityLabel } from './audit-labels';
 import { changedKeys, type AuditDetail, type Snapshot } from './types';
 
+type Field = Snapshot[number];
+
 const card = 'flex w-full flex-col gap-s16 rounded-md border border-line bg-paper p-s20';
 
 /**
@@ -24,6 +26,8 @@ const card = 'flex w-full flex-col gap-s16 rounded-md border border-line bg-pape
 export function AuditDiff({ id }: { id: string }) {
   const t = useTranslations('audit');
   const ts = useTranslations('state');
+  const tr = useTranslations('roles.areas');
+  const tf = useTranslations('features.list');
   const locale = useLocale();
   const [e, setE] = useState<AuditDetail | 'loading' | 'error' | 'denied' | 'soon' | 'missing'>('loading');
 
@@ -58,6 +62,17 @@ export function AuditDiff({ id }: { id: string }) {
   }
 
   const changed = changedKeys(e.before, e.after);
+  // The API records role areas and feature flags by key (QA A-6): show them by their names on the roles and features
+  // screens. An unknown key shows as received.
+  const shown = (r: Field): Field => {
+    if (r.key === 'permissions' && r.value) {
+      return { ...r, value: r.value.split(', ').map((a) => (tr.has(a) ? tr(a) : a)).join(locale === 'ar' ? '، ' : ', ') };
+    }
+    if (e.action === 'settings.features.updated' && tf.has(`${r.key}.name`)) {
+      return { ...r, label: tf(`${r.key}.name`), value: r.value === 'true' ? t('flag.on') : r.value === 'false' ? t('flag.off') : r.value };
+    }
+    return r;
+  };
   const none = !e.before && !e.after;
   return (
     <>
@@ -75,8 +90,8 @@ export function AuditDiff({ id }: { id: string }) {
         <StateCard kind="search" className="h-[220px]" title={t('noDetails.title')} body={t('noDetails.body')} />
       ) : (
         <div className="grid w-full grid-cols-2 gap-s24 max-md:grid-cols-1">
-          <Side title={t('before')} rows={e.before} changed={changed} tint="bg-danger-bg" empty={t('noBefore')} />
-          <Side title={t('after')} rows={e.after} changed={changed} tint="bg-sand" empty={t('noAfter')} />
+          <Side title={t('before')} rows={e.before?.map(shown) ?? null} changed={changed} tint="bg-danger-bg" empty={t('noBefore')} />
+          <Side title={t('after')} rows={e.after?.map(shown) ?? null} changed={changed} tint="bg-sand" empty={t('noAfter')} />
         </div>
       )}
     </>

@@ -3,6 +3,7 @@ import { CLOCK, type Clock } from '@common/time/clock.port';
 import { TransactionRunner } from '@infra/database/transaction-runner';
 import { PAYMENT_REPOSITORY, type PaymentRepository } from '@modules/payments';
 import { CHARITY_HOLD_BATCH } from '../domain/charity-hold.constants';
+import { cancelOpenCharityPayment } from './cancel-open-charity-payment';
 import {
   CHARITY_CONTRIBUTIONS,
   type CharityContributionRepository,
@@ -60,12 +61,7 @@ export class ExpireCharityHoldsUseCase {
           contribution.expiresAt > now
         )
           return false;
-        const latest = await this.payments.latestOfCharityContribution(id);
-        if (latest?.status === 'initiated') {
-          const locked = await this.payments.lockForWrite(latest.id);
-          if (locked?.status === 'initiated')
-            await this.payments.move(locked, 'cancelled');
-        }
+        await cancelOpenCharityPayment(this.payments, id);
         await this.contributions.markFailed(id);
         return true;
       });

@@ -406,6 +406,6 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
   },
   [ErrorCode.PAYOUT_NOT_PAYABLE]: {
     ar: 'هالدفعة ما يمديها تتسجّل كمحوّلة، حدّث الصفحة وشيّك على حالتها',
-    en: 'This payout cannot be marked paid: it is already paid or on hold.',
+    en: 'This payout cannot be marked paid: it is already paid, on hold, or no longer covered by the balance.',
   },
 };

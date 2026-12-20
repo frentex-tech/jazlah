@@ -40,6 +40,7 @@ class Complaint {
     required this.createdAt,
     this.resolution,
     this.refundHalalas,
+    this.refundToCard = false,
   });
 
   final String id;
@@ -63,4 +64,7 @@ class Complaint {
 
   /// What came back to the customer, when the decision refunds.
   final int? refundHalalas;
+
+  /// The refund went back to the card; otherwise to the wallet.
+  final bool refundToCard;
 }

@@ -430,7 +430,7 @@ void main() {
       ),
     );
 
-    testWidgets('intention: the points the shares earn', (t) async {
+    testWidgets('intention: the contribution bonus once, whatever the shares (U-7)', (t) async {
       final o = overrides();
       final open = (await repo.openSacrifices()).first;
       await t.pumpScreen(
@@ -440,7 +440,7 @@ void main() {
       );
       await t.pumpAndSettle();
       expect(find.text('نقاط تكسبها'), findsOneWidget);
-      expect(find.text('+20 نقطة'), findsOneWidget);
+      expect(find.text('+10 نقاط'), findsOneWidget, reason: '2 shares still earn the bonus once');
     });
 
     testWidgets('done: what was earned; nothing with no charity bonus or loyalty off', (t) async {
@@ -452,7 +452,7 @@ void main() {
         flags: {..._on, Feature.loyalty},
       );
       await t.pumpAndSettle();
-      expect(find.text('كسبت 10 نقطة'), findsOneWidget);
+      expect(find.text('كسبت 10 نقاط'), findsOneWidget);
 
       await t.pumpScreen(
         CharityDoneScreen(contribution: c),

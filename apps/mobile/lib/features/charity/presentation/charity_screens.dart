@@ -24,9 +24,10 @@ import 'package:jazlah/features/payment/presentation/payment_widgets.dart';
 import 'package:jazlah/features/wallet/presentation/wallet_providers.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 
-/// Points a contribution earns, from the `charity_contribution` bonus per share; 0 with `loyalty` off or unread.
-int _pointsFor(WidgetRef ref, int shares) => ref.watch(featureOnProvider(Feature.loyalty))
-    ? (ref.watch(pointsProvider).value?.bonuses['charity_contribution'] ?? 0) * shares
+/// Points a contribution earns: the `charity_contribution` bonus, paid once per contribution whatever the shares;
+/// 0 with `loyalty` off or unread.
+int _pointsFor(WidgetRef ref) => ref.watch(featureOnProvider(Feature.loyalty))
+    ? ref.watch(pointsProvider).value?.bonuses['charity_contribution'] ?? 0
     : 0;
 
 /// The choice carried from «اختيار السهم» to «النيّة».
@@ -87,14 +88,8 @@ Widget _loading() => ListView(
   ],
 );
 
-Widget _error(AppLocalizations l10n, VoidCallback retry) => Center(
-  child: JEmptyState(
-    kind: JEmptyStateKind.error,
-    title: l10n.charityError,
-    body: l10n.ordersErrorBody,
-    actionLabel: l10n.retry,
-    onAction: retry,
-  ),
+Widget _error(AppLocalizations l10n, Object error, VoidCallback retry) => Center(
+  child: CatalogErrorPanel(error: error, title: l10n.charityError, body: l10n.ordersErrorBody, onRetry: retry),
 );
 
 /// The rounded photo used across the flow (an API URL or a bundled asset); sand while missing.
@@ -187,7 +182,7 @@ class CharityScreen extends ConsumerWidget {
     final sacrifices = ref.watch(openSacrificesProvider);
     final Widget body;
     if (sacrifices.hasError && !sacrifices.hasValue) {
-      body = _error(l10n, () => ref.invalidate(openSacrificesProvider));
+      body = _error(l10n, sacrifices.error!, () => ref.invalidate(openSacrificesProvider));
     } else if (sacrifices.value case final list?) {
       final featured = list.where((s) => s.available).firstOrNull;
       body = ListView(
@@ -419,7 +414,9 @@ class _CharityChooseScreenState extends ConsumerState<CharityChooseScreen> {
       return _scaffold(
         context,
         l10n.charityChooseTitle,
-        sacrifices.hasError ? _error(l10n, () => ref.invalidate(openSacrificesProvider)) : _loading(),
+        sacrifices.hasError
+            ? _error(l10n, sacrifices.error!, () => ref.invalidate(openSacrificesProvider))
+            : _loading(),
       );
     }
     final available = list.where((s) => s.available).toList();
@@ -739,7 +736,7 @@ class _CharityIntentionScreenState extends ConsumerState<CharityIntentionScreen>
                   Text(_price(l10n, c.total), style: JText.labelM),
                 ],
               ),
-              if (_pointsFor(ref, c.shares) case final n when n > 0) ...[
+              if (_pointsFor(ref) case final n when n > 0) ...[
                 const Divider(height: 1, color: JColors.line),
                 Row(
                   children: [
@@ -833,7 +830,7 @@ class CharityDoneScreen extends ConsumerWidget {
                 row(l10n.charityAmount, _price(l10n, c.amountHalalas)),
               ],
             ),
-            if (_pointsFor(ref, c.shares) case final n when n > 0) ...[
+            if (_pointsFor(ref) case final n when n > 0) ...[
               const SizedBox(height: JSpace.s12),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -879,7 +876,7 @@ class MyCharityScreen extends ConsumerWidget {
     final open = ref.read(urlLauncherProvider);
     final Widget body;
     if (mine.hasError && !mine.hasValue) {
-      body = _error(l10n, () => ref.invalidate(myContributionsProvider));
+      body = _error(l10n, mine.error!, () => ref.invalidate(myContributionsProvider));
     } else if (mine.value case final items?) {
       final paid = items.where((c) => c.status == ContributionStatus.paid);
       body = items.isEmpty

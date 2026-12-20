@@ -28,6 +28,9 @@ export interface PointsLedgerRepository {
   /** One page of the customer's entries, newest first. */
   list(userId: string, page: PageRequest): Promise<Page<PointsTransaction>>;
 
+  /** The points taken back so far from what the order earned (its negative reversal entries), as a positive number. */
+  earnTakenBack(orderId: string): Promise<number>;
+
   /** Points the customer earned since `since` (earn and bonus entries, less earn taken back); expired ones still count. */
   earnedSince(userId: string, since: Date): Promise<number>;
 

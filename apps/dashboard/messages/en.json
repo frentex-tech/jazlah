@@ -2592,7 +2592,8 @@
       },
       "finance": {
         "payout": {
-          "paid": "Payout paid"
+          "paid": "Payout paid",
+          "capped": "Payout lowered to the balance"
         },
         "settings": {
           "updated": "Finance settings changed"
@@ -2751,6 +2752,10 @@
       "cms_banner": "Banner",
       "cms_popup": "Pop-up",
       "cms_page": "Page"
+    },
+    "flag": {
+      "on": "On",
+      "off": "Off"
     }
   },
   "charity": {

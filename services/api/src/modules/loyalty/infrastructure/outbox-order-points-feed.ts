@@ -5,14 +5,17 @@ import type { OrderPointsEvent } from '../domain/order-points-event.type';
 import type { OrderPointsFeed } from '../domain/ports/order-points-feed.port';
 import { ORDER_POINTS_TOPIC } from './order-points-topic.constants';
 
-const PAYLOAD = z.object({
-  userId: z.uuid(),
-  orderId: z.uuid(),
-  status: z.enum(['delivered', 'collected', 'cancelled', 'returned']),
-  baseHalalas: z.string().regex(/^\d+$/),
-});
+const ENTRY = { userId: z.uuid(), orderId: z.uuid() };
+const PAYLOAD = z.discriminatedUnion('status', [
+  z.object({
+    ...ENTRY,
+    status: z.enum(['delivered', 'collected', 'cancelled', 'returned']),
+    baseHalalas: z.string().regex(/^\d+$/).transform(Number),
+  }),
+  z.object({ ...ENTRY, status: z.literal('refunded'), refundId: z.uuid() }),
+]);
 
-/** `OrderPointsFeed` on the outbox (topic ORDER_POINTS_TOPIC, written by orders with the status). A malformed entry is logged and completed, never retried forever. */
+/** `OrderPointsFeed` on the outbox (topic ORDER_POINTS_TOPIC, written by orders with the status and by refunds when one succeeds). A malformed entry is logged and completed, never retried forever. */
 @Injectable()
 export class OutboxOrderPointsFeed implements OrderPointsFeed {
   private readonly logger = new Logger(OutboxOrderPointsFeed.name);
@@ -28,11 +31,7 @@ export class OutboxOrderPointsFeed implements OrderPointsFeed {
         await this.outbox.complete(row.id);
         continue;
       }
-      events.push({
-        id: row.id,
-        ...parsed.data,
-        baseHalalas: Number(parsed.data.baseHalalas),
-      });
+      events.push({ id: row.id, ...parsed.data });
     }
     return events;
   }

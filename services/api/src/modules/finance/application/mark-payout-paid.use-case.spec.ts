@@ -1,3 +1,4 @@
+import { Money } from '@common/money/money';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import {
@@ -114,5 +115,55 @@ describe('MarkPayoutPaidUseCase', () => {
 
     expect((error as AppError).code).toBe(ErrorCode.VALIDATION_FAILED);
     expect(kit.payouts.rows[0]?.status).toBe('scheduled');
+  });
+
+  it('pays what the balance still covers after a refund, audited as capped (QA M-6)', async () => {
+    const kit = await scheduled();
+    kit.ledger.now = new Date('2026-12-20T10:00:00.000Z');
+    await kit.reverse.execute({
+      id: 'outbox-r',
+      refundId: 'r',
+      orderId: 'a',
+      amount: Money.of(11500),
+      reason: 'Missing item',
+    });
+    const balance = await kit.ledger.balanceOf(FINANCE_VENDOR_ID);
+
+    const paid = await kit.markPaid.execute('payout-1', transfer);
+
+    expect(paid.amount.halalas).toBe(balance.halalas);
+    expect((await kit.ledger.balanceOf(FINANCE_VENDOR_ID)).halalas).toBe(0);
+    expect(kit.audit.rows).toContainEqual(
+      expect.objectContaining({
+        actorId: ADMIN_ID,
+        action: 'finance.payout.capped',
+        before: { amountHalalas: '56320' },
+        after: { amountHalalas: String(balance.halalas) },
+      }),
+    );
+  });
+
+  it('refuses a payout the balance no longer covers at all, changing nothing', async () => {
+    const kit = await scheduled();
+    await kit.reverse.execute({
+      id: 'outbox-r',
+      refundId: 'r',
+      orderId: 'a',
+      amount: Money.of(73600),
+      reason: 'Missing item',
+    });
+    const entries = kit.ledger.entries.length;
+
+    const error = await kit.markPaid
+      .execute('payout-1', transfer)
+      .catch((e: unknown) => e);
+
+    expect((error as AppError).code).toBe(ErrorCode.PAYOUT_NOT_PAYABLE);
+    expect((error as AppError).details).toEqual({
+      status: 'scheduled',
+      reason: 'balance',
+    });
+    expect(kit.payouts.rows).toHaveLength(1);
+    expect(kit.ledger.entries).toHaveLength(entries);
   });
 });

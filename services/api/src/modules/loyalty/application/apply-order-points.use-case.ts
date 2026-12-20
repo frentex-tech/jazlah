@@ -6,6 +6,7 @@ import { TransactionRunner } from '@infra/database/transaction-runner';
 import { balanceAfter } from '../domain/balance-after';
 import type { OrderPointsEvent } from '../domain/order-points-event.type';
 import { pointsForAmount } from '../domain/points-for-amount';
+import { refundedPoints } from '../domain/refunded-points';
 import {
   LOYALTY_FEATURE,
   type LoyaltyFeature,
@@ -19,6 +20,10 @@ import {
   type OrderPointsFeed,
 } from '../domain/ports/order-points-feed.port';
 import {
+  POINTS_ORDER_REFUNDS,
+  type PointsOrderRefunds,
+} from '../domain/ports/points-order-refunds.port';
+import {
   POINTS_LEDGER,
   type PointsLedgerRepository,
 } from '../domain/ports/points-ledger.repository.port';
@@ -31,10 +36,16 @@ import {
  *   the points expire `expiryDays` after today (Riyadh).
  * - cancelled or returned: gives back the points redeemed on it, once
  *   (`reversal:redeem:<orderId>`, expiring as newly earned points do), then takes back
- *   what it earned, once (`reversal:earn:<orderId>`); whatever the flag.
+ *   what it earned and is not yet taken back, once (`reversal:earn:<orderId>`); whatever
+ *   the flag.
+ * - refunded (a refund of it succeeded, to the card or the wallet): takes back the share
+ *   of what it earned that its refunds so far reach (`refundedPoints`), less what is
+ *   already taken back, once per refund (`reversal:refund:<refundId>`); whatever the flag.
+ *   Points redeemed on it stay spent.
  *
  * shortcut: a reversal takes at most the current balance (points already spent stay
- * spent); if fraud shows up, record the shortfall and net it against later earnings.
+ * spent, though a later refund of the order takes the shortfall again); if fraud shows
+ * up, record the shortfall and net it against later earnings.
  */
 @Injectable()
 export class ApplyOrderPointsUseCase {
@@ -44,6 +55,7 @@ export class ApplyOrderPointsUseCase {
     private readonly settings: LoyaltySettingsRepository,
     @Inject(LOYALTY_FEATURE) private readonly feature: LoyaltyFeature,
     @Inject(ORDER_POINTS_FEED) private readonly feed: OrderPointsFeed,
+    @Inject(POINTS_ORDER_REFUNDS) private readonly refunds: PointsOrderRefunds,
     @Inject(TransactionRunner)
     private readonly transactions: Pick<TransactionRunner, 'run'>,
     @Inject(CLOCK) private readonly clock: Clock,
@@ -52,7 +64,9 @@ export class ApplyOrderPointsUseCase {
   async execute(event: OrderPointsEvent): Promise<void> {
     const enabled = await this.feature.isEnabled();
     await this.transactions.run(async () => {
-      if (event.status === 'delivered' || event.status === 'collected') {
+      if (event.status === 'refunded') {
+        await this.takeBackRefunded(event);
+      } else if (event.status === 'delivered' || event.status === 'collected') {
         if (enabled) await this.earn(event);
       } else {
         await this.reverse(event);
@@ -61,7 +75,9 @@ export class ApplyOrderPointsUseCase {
     });
   }
 
-  private async earn(event: OrderPointsEvent): Promise<void> {
+  private async earn(
+    event: Extract<OrderPointsEvent, { baseHalalas: number }>,
+  ): Promise<void> {
     const key = `earn:${event.orderId}`;
     const { pointsPerRiyal } = await this.settings.get();
     const points = pointsForAmount(Money.of(event.baseHalalas), pointsPerRiyal);
@@ -87,10 +103,41 @@ export class ApplyOrderPointsUseCase {
       event,
       await this.ledger.lockAccount(event.userId),
     );
-    const key = `reversal:earn:${event.orderId}`;
     const earned = await this.ledger.findByKey(`earn:${event.orderId}`);
-    if (earned === null || (await this.ledger.findByKey(key)) !== null) return;
-    const taken = Math.min(earned.points, balance);
+    if (earned === null) return;
+    await this.takeBack(
+      event,
+      `reversal:earn:${event.orderId}`,
+      earned.points,
+      balance,
+    );
+  }
+
+  private async takeBackRefunded(
+    event: Extract<OrderPointsEvent, { status: 'refunded' }>,
+  ): Promise<void> {
+    const balance = await this.ledger.lockAccount(event.userId);
+    const earned = await this.ledger.findByKey(`earn:${event.orderId}`);
+    if (earned === null) return;
+    const share = await this.refunds.shareOf(event.orderId);
+    await this.takeBack(
+      event,
+      `reversal:refund:${event.refundId}`,
+      refundedPoints(earned.points, share),
+      balance,
+    );
+  }
+
+  /** Takes back what is left of `due` (points of the order's earning) once per `key`, at most the balance. */
+  private async takeBack(
+    event: OrderPointsEvent,
+    key: string,
+    due: number,
+    balance: number,
+  ): Promise<void> {
+    if ((await this.ledger.findByKey(key)) !== null) return;
+    const left = due - (await this.ledger.earnTakenBack(event.orderId));
+    const taken = Math.min(left, balance);
     if (taken <= 0) return;
     await this.ledger.append(
       {

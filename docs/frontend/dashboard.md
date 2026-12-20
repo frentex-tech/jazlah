@@ -17,7 +17,7 @@ The home screen of the admin dashboard (لوحة المعلومات) and of the 
   "averageOrderValue": { "todayHalalas": 37773, "yesterdayHalalas": 36695, "changePercent": 2.9 },
   "onTimeDelivery": { "todayPercent": 94, "yesterdayPercent": 92, "changePoints": 2 },
   "ordersPerDay": [{ "date": "2026-11-24", "orders": 101 }, "… 7 entries, oldest first, today last"],
-  "todayByStatus": { "delivered": 79, "preparing": 28, "onTheWay": 15, "cancelled": 6 },
+  "todayByStatus": { "delivered": 85, "preparing": 28, "onTheWay": 15, "cancelled": 6 },
   "topVendors": [{ "vendorId": "…", "name": { "ar": "مجازر الفلاح", "en": "Al Falah" }, "salesHalalas": 1842000, "orders": 41 }],
   "attention": { "openComplaints": null, "lateShipments": 3, "payoutsAwaitingApproval": null }
 }
@@ -29,12 +29,12 @@ The home screen of the admin dashboard (لوحة المعلومات) and of the 
 
 - **Days are Riyadh days** (UTC+3), midnight to midnight. "Today" is today so far; "yesterday" is all of yesterday.
 - **Which orders count.** An order counts on the day it was **placed**. An unpaid `pending_payment` order is an open checkout, not an order: it is never counted anywhere.
-- **Orders and sales** (`orders`, `revenue`, `averageOrderValue`, `ordersPerDay`) count as the KPIs below do: orders not `cancelled`, `returned` or unpaid, and `revenue` is their totals (VAT and delivery included, after any coupon) **net of their succeeded refunds**, the KPIs' `netSalesHalalas` for that day. A status is read as it is now: an order cancelled today leaves yesterday's figures. `topVendors` is gross over the window. `todayByStatus` still shows today's cancelled orders.
+- **Orders and sales** (`orders`, `revenue`, `averageOrderValue`, `ordersPerDay`) count as the KPIs below do: orders not `cancelled`, `returned` or unpaid, and `revenue` is their totals (VAT and delivery included, after any coupon) **net of their succeeded refunds**, the KPIs' `netSalesHalalas` for that day. A status is read as it is now: an order cancelled today leaves yesterday's figures. `topVendors` is gross over the window. `todayByStatus` also shows today's cancelled and returned orders, in its own `cancelled` group outside `orders.today`.
 - **Average order value**: net sales divided by the orders they come from, rounded down, never below zero; `null` on a day without sales.
 - **On-time delivery**: of the orders handed over that day (moved to `delivered` or `collected`), the percent handed over on or before their fulfilment day (Riyadh). `null` on a day without hand-overs. `changePoints` is today minus yesterday in percentage points.
 - **`changePercent`** is (today − yesterday) / yesterday × 100, one decimal, negative when down; `null` when yesterday is 0 or null. Show it with a dash, not as 0%.
 - **`ordersPerDay`**: orders placed each day of the window that count as sales, zero-filled, oldest first, today last. The design's "week total" is their sum.
-- **`todayByStatus`**: today's orders by group; the four add up to `orders.today`.
+- **`todayByStatus`**: today's orders by group. The three active groups (`delivered`, `preparing`, `onTheWay`) add up to `orders.today`; `cancelled` is shown beside them, not counted in it, so never sum all four. The dashboard draws each group's bar as its share of `orders.today` (capped at 100%).
 
 | Group | Statuses |
 |---|---|

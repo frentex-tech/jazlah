@@ -86,6 +86,10 @@ class _RatingFormState extends ConsumerState<RatingForm> {
         case 'RATING_ORDER_NOT_RECEIVED':
           ref.invalidate(orderDetailProvider(widget.orderId));
           Navigator.of(context).pop(false);
+        // Ratings turned off meanwhile (the flags refresh, so the button goes): say so and close.
+        case 'FEATURE_DISABLED':
+          showJToast(context, message: l10n.featureUnavailable, kind: JToastKind.error);
+          Navigator.of(context).pop();
         default:
           setState(() => _busy = false);
           showJToast(context, message: l10n.ratingFailed, kind: JToastKind.error);

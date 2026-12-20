@@ -112,6 +112,21 @@ export class InMemoryVendorLedger implements VendorLedgerRepository {
     });
   }
 
+  netSince(vendorId: string, since: Date): Promise<Money> {
+    return Promise.resolve(
+      Money.sum(
+        this.entries
+          .filter(
+            (entry) =>
+              entry.vendorId === vendorId &&
+              entry.kind !== 'payout' &&
+              entry.createdAt >= since,
+          )
+          .map((entry) => entry.net),
+      ),
+    );
+  }
+
   balanceOf(vendorId: string): Promise<Money> {
     return Promise.resolve(
       this.accounts.find((row) => row.vendorId === vendorId)?.balance ??

@@ -3807,7 +3807,7 @@ export interface paths {
         };
         /**
          * Weekly payouts
-         * @description Admin dashboard, finance «التحويلات» table: payouts newest first, optionally by status, store, or the Riyadh days their period ends in. Scheduled on the payout day for each store with a positive balance; on hold while the store is suspended. FEATURE_DISABLED while `features.finance` is off.
+         * @description Admin dashboard, finance «التحويلات» table: payouts newest first, optionally by status, store, or the Riyadh days their period ends in. Scheduled on the payout day for each store with a positive balance as at the end of the week before (entries from the payout day on wait for next week); on hold while the store is suspended. A payout not paid yet follows the balance: when a refund leaves less than it, the hourly run lowers it (or removes it when nothing is left), audited as `finance.payout.capped`. FEATURE_DISABLED while `features.finance` is off.
          */
         get: operations["adminListPayouts"];
         put?: never;
@@ -3849,7 +3849,7 @@ export interface paths {
         put?: never;
         /**
          * Record a payout’s bank transfer
-         * @description Admin dashboard, «تأكيد التحويل»: records the transfer reference and time, writes the payout to the store’s ledger (its entries up to then become settled) and the audit log. PAYOUT_NOT_PAYABLE unless the payout is scheduled (paid or on hold; `details.status`). NOT_FOUND for an unknown payout. FEATURE_DISABLED while `features.finance` is off.
+         * @description Admin dashboard, «تأكيد التحويل»: records the transfer reference and time, writes the payout to the store’s ledger (its entries up to then become settled) and the audit log. The amount paid is the payout capped to the store’s balance now (oldest unpaid payout first; audited as `finance.payout.capped` when lowered). PAYOUT_NOT_PAYABLE unless the payout is scheduled (paid or on hold; `details.status`), or when the balance no longer covers any of it (`details.reason: balance`). NOT_FOUND for an unknown payout. FEATURE_DISABLED while `features.finance` is off.
          */
         post: operations["adminMarkPayoutPaid"];
         delete?: never;

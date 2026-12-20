@@ -103,4 +103,31 @@ describe('GetVendorEarningsUseCase', () => {
     expect(result.nextPayout?.date).toBe('2026-12-20');
     expect(result.nextPayout?.amount.halalas).toBe(56320);
   });
+
+  it('moves what is due to next week once today’s payout is made (QA M-16)', async () => {
+    const kit = buildFinanceUseCases();
+    kit.orders.sales.set('a', orderSale({ orderId: 'a' }));
+    await kit.accrue.execute('a');
+    kit.clock.set(new Date('2026-12-20T09:00:00.000Z'));
+    await kit.schedule.execute();
+    await kit.markPaid.execute('payout-1', {
+      transferRef: 'TRX-1',
+      paidAt: new Date('2026-12-20T08:00:00.000Z'),
+      paidById: '66666666-6666-4666-8666-666666666666',
+    });
+    kit.ledger.now = new Date('2026-12-20T10:00:00.000Z');
+    kit.orders.sales.set('b', orderSale({ orderId: 'b' }));
+    await kit.accrue.execute('b');
+
+    const result = await kit.earnings.execute(
+      FINANCE_VENDOR_ID,
+      '2026-12-20',
+      '2026-12-20',
+    );
+
+    expect(result.nextPayout).toEqual({
+      date: '2026-12-27',
+      amount: expect.objectContaining({ halalas: 56320 }) as unknown,
+    });
+  });
 });

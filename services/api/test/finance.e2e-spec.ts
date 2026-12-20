@@ -14,6 +14,10 @@ import { ProcessFinanceFeedUseCase } from '@modules/finance/application/process-
 import { SchedulePayoutsUseCase } from '@modules/finance/application/schedule-payouts.use-case';
 import { WEEKDAYS } from '@modules/finance/domain/weekdays.constants';
 import { RefundOrderUseCase } from '@modules/refunds';
+import { ApplyOrderPointsUseCase } from '@modules/loyalty/application/apply-order-points.use-case';
+import { ProcessOrderPointsFeedUseCase } from '@modules/loyalty/application/process-order-points-feed.use-case';
+import { OutboxOrderPointsFeed } from '@modules/loyalty/infrastructure/outbox-order-points-feed';
+import { OutboxStore } from '@infra/database/outbox-store';
 import { createHttpApp } from './support/create-http-app';
 import { TestClock } from './support/test-clock';
 import { VendorJourney, type TestUser } from './support/vendor-journey';
@@ -46,6 +50,7 @@ describe('Finance (e2e)', () => {
   let customer: TestUser;
   let vendorId: string;
   let orderId: string;
+  const laterOrderIds: string[] = [];
   let savedFeatures: unknown = {};
   let savedSettings: unknown;
   const clock = new TestClock();
@@ -90,11 +95,26 @@ describe('Finance (e2e)', () => {
     await prisma.walletTransaction.deleteMany({
       where: { wallet: { userId: customer?.userId } },
     });
+    await prisma.pointsTransaction.deleteMany({
+      where: { userId: customer?.userId },
+    });
+    await prisma.pointsAccount.deleteMany({
+      where: { userId: customer?.userId },
+    });
     await prisma.wallet.deleteMany({ where: { userId: customer?.userId } });
     await prisma.orderRefund.deleteMany({ where: { order: { vendorId } } });
     await prisma.payment.deleteMany({ where: { order: { vendorId } } });
-    await prisma.outboxEvent.deleteMany({
-      where: { payload: { path: ['orderId'], equals: orderId ?? '' } },
+    for (const id of [orderId, ...laterOrderIds]) {
+      await prisma.outboxEvent.deleteMany({
+        where: { payload: { path: ['orderId'], equals: id ?? '' } },
+      });
+    }
+    // The hourly run caps payouts as the system (no actor).
+    await prisma.auditLog.deleteMany({
+      where: {
+        action: 'finance.payout.capped',
+        metadata: { path: ['vendorId'], equals: vendorId ?? '' },
+      },
     });
     await prisma.auditLog.deleteMany({
       where: {
@@ -129,6 +149,21 @@ describe('Finance (e2e)', () => {
     WHERE "singleton"`;
   const as = (user: TestUser) => `Bearer ${user.accessToken}`;
   const runFeed = () => app.get(ProcessFinanceFeedUseCase).execute();
+  /** Loyalty's feed, as its job runs it, over this suite's order only (entries other suites left stay theirs). */
+  const runPointsFeed = () => {
+    const store = app.get(OutboxStore);
+    const ours = {
+      pending: async () =>
+        (await store.pending('loyalty.order-points')).filter(
+          (row) => (row.payload as { orderId?: string }).orderId === orderId,
+        ),
+      complete: (id: string) => store.complete(id),
+    } as unknown as OutboxStore;
+    return new ProcessOrderPointsFeedUseCase(
+      new OutboxOrderPointsFeed(ours),
+      app.get(ApplyOrderPointsUseCase),
+    ).execute();
+  };
   const entries = async () =>
     (
       (
@@ -140,10 +175,10 @@ describe('Finance (e2e)', () => {
     ).items;
 
   /** A pickup order of the customer, ready: 736.00 SAR of items (640.00 without VAT), 12.5%. */
-  async function readyOrder(): Promise<string> {
+  async function readyOrder(suffix = ''): Promise<string> {
     const saved = await prisma.order.create({
       data: {
-        number: `JZ-FIN-${tag}`,
+        number: `JZ-FIN-${tag}${suffix}`,
         userId: customer.userId,
         vendorId,
         status: 'ready',
@@ -181,7 +216,7 @@ describe('Finance (e2e)', () => {
         method: 'mada',
         amountHalalas: 73_600n,
         status: 'captured',
-        providerRef: `finance-${tag}`,
+        providerRef: `finance-${tag}${suffix}`,
         idempotencyKey: randomUUID(),
       },
     });
@@ -237,6 +272,28 @@ describe('Finance (e2e)', () => {
       netHalalas: -8_750,
       balanceAfterHalalas: 47_250,
     });
+  });
+
+  it('takes back the points the refund reaches of what the collected order earned, once', async () => {
+    await prisma.$executeRaw`
+      UPDATE "operations_settings"
+      SET "features" = jsonb_set("features", '{loyalty}', 'true'::jsonb)
+      WHERE "singleton"`;
+    await runPointsFeed();
+    await runPointsFeed();
+
+    const rows = await prisma.pointsTransaction.findMany({
+      where: { orderId },
+      orderBy: { createdAt: 'asc' },
+    });
+    const earned = rows[0]?.points ?? 0;
+    expect(earned).toBeGreaterThan(0);
+    // 11,500 of the 73,600 of items refunded, rounded down.
+    expect(rows.map((row) => [row.type, row.points])).toEqual([
+      ['earn', earned],
+      ['reversal', -Math.floor((11_500 * earned) / 73_600)],
+    ]);
+    expect(rows[1]?.idempotencyKey).toMatch(/^reversal:refund:/);
   });
 
   it('answers the store’s earnings and the admin’s totals and balances', async () => {
@@ -336,8 +393,9 @@ describe('Finance (e2e)', () => {
 
   it('schedules a payout on the payout day; marking it paid settles the entries', async () => {
     // The run at 00:05 Riyadh (21:05 UTC, still the day before in UTC) on the payout
-    // day schedules this store's balance for that Riyadh day.
-    const day = RiyadhCalendar.dateOf(clock.now());
+    // day schedules this store's balance for that Riyadh day. The entries were recorded
+    // today, so the payout day is tomorrow: a payout settles the week up to its day (M-7).
+    const day = RiyadhCalendar.addDays(RiyadhCalendar.dateOf(clock.now()), 1);
     await prisma.financeSettings.upsert({
       where: { singleton: true },
       create: {
@@ -674,5 +732,139 @@ describe('Finance (e2e)', () => {
         where: { action: 'finance.settings.updated', actorId: admin.userId },
       }),
     ).toBe(1);
+  });
+
+  it('leaves the run day’s entries to next week, and keeps unpaid payouts within the balance (QA M-7, M-6, M-16)', async () => {
+    await setFlag(true);
+    const today = RiyadhCalendar.dateOf(clock.now());
+    const setPayoutDay = (day: string) =>
+      prisma.financeSettings.update({
+        where: { singleton: true },
+        data: { payoutDay: WEEKDAYS[RiyadhCalendar.dayOfWeek(day)] },
+      });
+    const runAt = async (instant: Date) => {
+      clock.set(instant);
+      try {
+        await app.get(SchedulePayoutsUseCase).execute();
+      } finally {
+        clock.set(new Date());
+      }
+    };
+    const refund = async (id: string, halalas: number, key: string) => {
+      await app.get(RefundOrderUseCase).execute({
+        orderId: id,
+        amount: Money.of(halalas),
+        destination: 'wallet',
+        reason: 'قطعة ناقصة',
+        actorId: null,
+        idempotencyKey: `finance-${tag}-${key}`,
+      });
+      await runFeed();
+    };
+    const scheduledPayouts = async () =>
+      (
+        (
+          await http()
+            .get('/v1/admin/payouts')
+            .query({ vendorId, status: 'scheduled' })
+            .set('Authorization', as(admin))
+            .expect(200)
+        ).body as { items: { id: string; amountHalalas: number }[] }
+      ).items;
+
+    const second = await readyOrder('-2');
+    laterOrderIds.push(second);
+    await http()
+      .post(`/v1/admin/orders/${second}/transition`)
+      .set('Authorization', as(admin))
+      .send({ to: 'collected' })
+      .expect(200);
+    await runFeed();
+    // 56000 after the first payout settled everything before.
+    expect((await entries())[0]?.balanceAfterHalalas).toBe(56_000);
+
+    // M-7: a payout day of today settles up to last night; the sale is today's.
+    await setPayoutDay(today);
+    await runAt(new Date(`${today}T00:05:00+03:00`));
+    expect(await scheduledPayouts()).toEqual([]);
+
+    // Two days on, the week holds the sale: 56000.
+    const later = RiyadhCalendar.addDays(today, 2);
+    await setPayoutDay(later);
+    await runAt(new Date(`${later}T00:05:00+03:00`));
+    const [payout] = await scheduledPayouts();
+    expect(payout?.amountHalalas).toBe(56_000);
+
+    // M-6: a refund of 115.00 (−8750 net) drops the balance to 47250; the next hourly run caps the payout.
+    await refund(second, 11_500, 'cap-1');
+    await runAt(new Date());
+    expect((await scheduledPayouts())[0]?.amountHalalas).toBe(47_250);
+    const capped = await prisma.auditLog.findFirst({
+      where: { action: 'finance.payout.capped', entityId: payout?.id },
+    });
+    expect(capped).toMatchObject({
+      actorId: null,
+      before: { amountHalalas: '56000' },
+      after: { amountHalalas: '47250' },
+    });
+
+    // Another 57.50 (−4375 net) before the transfer: mark-paid pays the 42875 left, to the halala.
+    await refund(second, 5_750, 'cap-2');
+    const paid = await http()
+      .post(`/v1/admin/payouts/${payout?.id}/mark-paid`)
+      .set('Authorization', as(admin))
+      .send({ transferRef: 'TRX-FIN-CAP', paidAt: new Date().toISOString() })
+      .expect(200);
+    expect(paid.body).toMatchObject({ amountHalalas: 42_875, status: 'paid' });
+    const [payoutEntry] = await entries();
+    expect(payoutEntry).toMatchObject({
+      kind: 'payout',
+      netHalalas: -42_875,
+      balanceAfterHalalas: 0,
+    });
+    expect(
+      await prisma.auditLog.count({
+        where: {
+          action: 'finance.payout.capped',
+          entityId: payout?.id,
+          actorId: admin.userId,
+        },
+      }),
+    ).toBe(1);
+
+    // M-16: today's payout made, what is due now shows next week's payout day.
+    await setPayoutDay(today);
+    await prisma.vendorPayout.create({
+      data: {
+        vendorId,
+        amountHalalas: 1n,
+        status: 'paid',
+        periodStart: new Date(`${RiyadhCalendar.addDays(today, -7)}T00:00:00Z`),
+        periodEnd: new Date(`${RiyadhCalendar.addDays(today, -1)}T00:00:00Z`),
+        scheduledFor: new Date(`${today}T00:00:00Z`),
+        transferRef: 'TRX-FIN-TODAY',
+        paidAt: new Date(),
+        paidById: admin.userId,
+      },
+    });
+    const third = await readyOrder('-3');
+    laterOrderIds.push(third);
+    await http()
+      .post(`/v1/admin/orders/${third}/transition`)
+      .set('Authorization', as(admin))
+      .send({ to: 'collected' })
+      .expect(200);
+    await runFeed();
+    const earnings = await http()
+      .get('/v1/vendor/earnings')
+      .query({ from: today, to: today })
+      .set('Authorization', as(owner))
+      .expect(200);
+    expect((earnings.body as { nextPayout: unknown }).nextPayout).toMatchObject(
+      {
+        date: RiyadhCalendar.addDays(today, 7),
+        amountHalalas: 56_000,
+      },
+    );
   });
 });

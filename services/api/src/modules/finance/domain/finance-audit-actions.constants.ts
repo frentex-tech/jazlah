@@ -2,4 +2,5 @@
 export const FINANCE_AUDIT_ACTIONS = {
   settingsUpdated: 'finance.settings.updated',
   payoutPaid: 'finance.payout.paid',
+  payoutCapped: 'finance.payout.capped',
 } as const;

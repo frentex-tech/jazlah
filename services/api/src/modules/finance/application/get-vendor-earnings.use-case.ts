@@ -27,8 +27,8 @@ import type { VendorEarnings } from './vendor-earnings.type';
 /**
  * The store's earnings in Riyadh days `from` to `to` against the days before, its
  * balance now and the next payout: its earliest scheduled payout, else what is not yet
- * in a payout, if positive, on the next payout day (today included); none while the
- * store is suspended.
+ * in a payout, if positive, on the next payout day (today unless today's payout is
+ * already made); none while the store is suspended.
  */
 @Injectable()
 export class GetVendorEarningsUseCase {
@@ -40,7 +40,7 @@ export class GetVendorEarningsUseCase {
     @Inject(VENDOR_PAYOUTS)
     private readonly payouts: Pick<
       VendorPayoutsRepository,
-      'nextScheduled' | 'unpaidTotal'
+      'nextScheduled' | 'unpaidTotal' | 'existsOn'
     >,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
@@ -56,8 +56,13 @@ export class GetVendorEarningsUseCase {
     const today = RiyadhCalendar.dateOf(this.clock.now());
     const scheduled = await this.payouts.nextScheduled(vendorId);
     const due = balance.subtract(await this.payouts.unpaidTotal(vendorId));
-    const daysUntil =
+    const daysToPayoutDay =
       (WEEKDAYS.indexOf(payoutDay) - RiyadhCalendar.dayOfWeek(today) + 7) % 7;
+    // Today's payout already made: what is due now waits for next week (QA M-16).
+    const daysUntil =
+      daysToPayoutDay === 0 && (await this.payouts.existsOn(vendorId, today))
+        ? 7
+        : daysToPayoutDay;
     return {
       balance,
       commissionBasisPoints: vendor.commissionBasisPoints,

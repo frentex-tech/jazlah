@@ -21,6 +21,7 @@ import {
   VENDOR_PAYOUTS,
   type VendorPayoutsRepository,
 } from '../domain/ports/vendor-payouts.repository.port';
+import { CapUnpaidPayoutsUseCase } from './cap-unpaid-payouts.use-case';
 import type { PayoutView } from './payout-view.type';
 import { RecordLedgerEntryUseCase } from './record-ledger-entry.use-case';
 import { viewPayouts } from './view-payouts';
@@ -28,8 +29,11 @@ import { viewPayouts } from './view-payouts';
 /**
  * An admin records the bank transfer of a scheduled payout (FIN-API-2), once: the payout
  * becomes paid and its amount leaves the store's balance as a `payout` ledger entry, in
- * one transaction, audited. NOT_FOUND for an unknown payout; PAYOUT_NOT_PAYABLE
- * (`details.status`) for one paid or on hold; VALIDATION_FAILED for a transfer in the future.
+ * one transaction, audited. First the store's unpaid payouts are kept within its balance
+ * (QA M-6), so a refund since the payout was made lowers what is paid. NOT_FOUND for an
+ * unknown payout; PAYOUT_NOT_PAYABLE (`details.status`) for one paid or on hold, and
+ * (`details.reason: 'balance'`) for one the balance no longer covers at all;
+ * VALIDATION_FAILED for a transfer in the future.
  */
 @Injectable()
 export class MarkPayoutPaidUseCase {
@@ -43,6 +47,7 @@ export class MarkPayoutPaidUseCase {
     @Inject(AuditLogWriter)
     private readonly audit: Pick<AuditLogWriter, 'write'>,
     @Inject(CLOCK) private readonly clock: Clock,
+    private readonly cap: CapUnpaidPayoutsUseCase,
   ) {}
 
   async execute(id: string, transfer: PayoutTransfer): Promise<PayoutView> {
@@ -53,12 +58,17 @@ export class MarkPayoutPaidUseCase {
       throw new AppError(ErrorCode.VALIDATION_FAILED, { details });
     }
     const paid = await this.transactions.run(async () => {
+      const before = await this.payouts.find(id);
+      if (before === null) throw new AppError(ErrorCode.NOT_FOUND);
+      await this.cap.execute(before.vendorId, transfer.paidById);
       const payout = await this.payouts.markPaid(id, transfer);
       if (payout === null) {
         const found = await this.payouts.find(id);
-        if (found === null) throw new AppError(ErrorCode.NOT_FOUND);
         throw new AppError(ErrorCode.PAYOUT_NOT_PAYABLE, {
-          details: { status: found.status },
+          details:
+            found === null
+              ? { status: before.status, reason: 'balance' }
+              : { status: found.status },
         });
       }
       await this.record.execute({
