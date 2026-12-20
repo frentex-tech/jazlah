@@ -38,5 +38,7 @@ export function toPublicProductResponse(
     exclusions: [...product.exclusions],
     incompatiblePairs: [...view.incompatiblePairs],
     minPriceHalalas: product.minPrice.halalas,
+    ratingAvg: view.rating?.avg ?? null,
+    ratingCount: view.rating?.count ?? null,
   };
 }

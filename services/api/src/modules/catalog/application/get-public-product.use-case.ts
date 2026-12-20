@@ -14,6 +14,10 @@ import {
   type CuttingPackagingIncompatibilityRepository,
 } from '../domain/ports/cutting-packaging-incompatibility.repository.port';
 import {
+  PRODUCT_RATINGS,
+  type ProductRatings,
+} from '../domain/ports/product-ratings.port';
+import {
   PRODUCT_REPOSITORY,
   type ProductRepository,
 } from '../domain/ports/product.repository.port';
@@ -34,6 +38,7 @@ export class GetPublicProductUseCase {
     @Inject(CATALOG_VENDORS) private readonly vendors: CatalogVendors,
     @Inject(CUTTING_PACKAGING_INCOMPATIBILITY_REPOSITORY)
     private readonly rules: CuttingPackagingIncompatibilityRepository,
+    @Inject(PRODUCT_RATINGS) private readonly ratings: ProductRatings,
   ) {}
 
   async execute(productId: string): Promise<PublicProductView> {
@@ -41,12 +46,13 @@ export class GetPublicProductUseCase {
     if (product === null) {
       throw new AppError(ErrorCode.NOT_FOUND);
     }
-    const [imageUrls, names, rules] = await Promise.all([
+    const [imageUrls, names, rules, stars] = await Promise.all([
       this.media.publicUrls(product.imageMediaIds),
       this.vendors.namesOf([product.vendorId]),
       this.rules.findForCuttingStyles(
         product.cuttings.map((cutting) => cutting.cuttingStyleId),
       ),
+      this.ratings.shownOf([product.id]),
     ]);
     const packagings = new Set(
       product.packagings.map((option) => option.packaging),
@@ -55,6 +61,10 @@ export class GetPublicProductUseCase {
       product,
       imageUrls,
       vendorName: names.get(product.vendorId) ?? null,
+      rating:
+        stars === null
+          ? null
+          : (stars.get(product.id) ?? { avg: null, count: 0 }),
       incompatiblePairs: rules
         .filter((rule) => packagings.has(rule.packaging))
         .map((rule) => ({

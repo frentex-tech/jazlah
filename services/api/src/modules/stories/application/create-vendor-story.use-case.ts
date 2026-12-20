@@ -27,7 +27,8 @@ import { withLinks } from './with-links';
 /**
  * A vendor posts a story about its offers (POST /v1/vendor/stories, FR-STR-02), under the
  * store's name: pending under pre-moderation, published at once under post-moderation.
- * MEDIA_NOT_FOUND / MEDIA_NOT_READY as for customers; a link only to its own published
+ * MEDIA_NOT_FOUND / MEDIA_NOT_READY as for customers; STORY_MEDIA_IN_USE when the file
+ * backs one of its pending or showing stories; a link only to its own published
  * product or its own store (VALIDATION_FAILED `link.id` `notFound`). The route needs
  * `features.vendorStories`.
  */
@@ -48,6 +49,13 @@ export class CreateVendorStoryUseCase {
   ): Promise<StoryView> {
     const file = await findStoryMedia(this.media, input.mediaId, input.userId);
     await assertStoryLink(input.link, this.links, this.vendors, vendorId);
+    const now = this.clock.now();
+    // shortcut: check then insert, so two posts at the same instant could both pass; a unique index would need a migration.
+    if (await this.stories.hasActiveVendorStoryOn(file.id, now)) {
+      throw new AppError(ErrorCode.STORY_MEDIA_IN_USE, {
+        details: { mediaId: file.id },
+      });
+    }
     const card = (await this.vendors.cardsOf([vendorId])).get(vendorId);
     if (card === undefined) throw new AppError(ErrorCode.NOT_FOUND);
     const story = await this.stories.create({
@@ -64,7 +72,7 @@ export class CreateVendorStoryUseCase {
       link: input.link,
       reviewedBy: null,
       reviewedAt: null,
-      ...publicationOf(await this.settings.get(), this.clock.now()),
+      ...publicationOf(await this.settings.get(), now),
     });
     const [view] = await withLinks([story], this.media, this.vendors);
     return view ?? { story, mediaUrl: null, vendor: null };

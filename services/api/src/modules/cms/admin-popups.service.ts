@@ -17,6 +17,7 @@ import type { UpdatePopupDto } from './dto/update-popup.dto';
 import { isLive } from './is-live';
 import type { PopupRow } from './popup-row.type';
 import { popupSnapshot } from './popup-snapshot';
+import { CmsLinkTargets } from './cms-link-targets.service';
 import { toLinkColumns } from './to-link-columns';
 import { toLinkResponse } from './to-link-response';
 
@@ -27,6 +28,7 @@ import { toLinkResponse } from './to-link-response';
 @Injectable()
 export class AdminPopupsService {
   constructor(
+    private readonly linkTargets: CmsLinkTargets,
     private readonly db: DbContext,
     private readonly transactions: TransactionRunner,
     private readonly audit: AuditLogWriter,
@@ -49,6 +51,7 @@ export class AdminPopupsService {
     const endsAt = body.endsAt == null ? null : new Date(body.endsAt);
     assertCmsWindow(startsAt, endsAt);
     const link = toLinkColumns(body.link ?? null);
+    await this.linkTargets.assert(link);
     await assertCmsImages(
       this.media,
       body.imageId == null ? [] : [body.imageId],
@@ -93,6 +96,7 @@ export class AdminPopupsService {
       body.imageId == null ? [] : [body.imageId],
     );
     const link = body.link === undefined ? {} : toLinkColumns(body.link);
+    await this.linkTargets.assert(link);
     const row = await this.transactions.run(async () => {
       const before = await this.lock(id);
       const startsAt =

@@ -8,6 +8,11 @@ export function toStoryResponse(view: StoryView): StoryResponseDto {
   return {
     ...toPublicStoryResponse(view),
     status: story.status,
+    // Wall time, as the feed's own expiry: a mapper has no clock.
+    isExpired:
+      story.status === 'approved' &&
+      story.expiresAt !== null &&
+      story.expiresAt <= new Date(),
     orderId: story.orderId,
     orderNumber: story.orderNumber,
     rejectionReason: story.rejectionReason,

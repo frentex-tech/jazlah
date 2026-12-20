@@ -339,6 +339,7 @@ export 'package:jazla_api/src/model/resolve_complaint_dto.dart';
 export 'package:jazla_api/src/model/review_page_response_dto.dart';
 export 'package:jazla_api/src/model/review_queue_item_response_dto.dart';
 export 'package:jazla_api/src/model/review_queue_page_response_dto.dart';
+export 'package:jazla_api/src/model/review_queue_status.dart';
 export 'package:jazla_api/src/model/review_response_dto.dart';
 export 'package:jazla_api/src/model/reviewed_submission_dto.dart';
 export 'package:jazla_api/src/model/role_page_response_dto.dart';

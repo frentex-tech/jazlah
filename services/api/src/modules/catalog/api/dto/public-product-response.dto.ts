@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { LocalizedTextResponseDto } from '@common/dto/localized-text-response.dto';
 import { OptionalLocalizedTextResponseDto } from '@common/dto/optional-localized-text-response.dto';
 import { PRODUCT_FULFILMENTS } from '../../domain/product-fulfilments.constants';
@@ -125,4 +125,22 @@ export class PublicProductResponseDto {
       'The lowest size price in halalas, VAT included (`95000` is 950.00 SAR): the "from" price.',
   })
   minPriceHalalas!: number;
+
+  @ApiPropertyOptional({
+    type: Number,
+    nullable: true,
+    example: 4.6,
+    description:
+      'The average order stars of the ratings of orders holding it, one decimal (RAT-API-1), as on the cards; null before the first rating and while `features.ratings` is off.',
+  })
+  ratingAvg?: number | null;
+
+  @ApiPropertyOptional({
+    type: 'integer',
+    nullable: true,
+    example: 38,
+    description:
+      'How many ratings `ratingAvg` averages; null while `features.ratings` is off (hide the stars).',
+  })
+  ratingCount?: number | null;
 }

@@ -361,6 +361,7 @@ describe('API documentation (e2e)', () => {
         'ReviewPageResponseDto',
         'ReviewQueueItemResponseDto',
         'ReviewQueuePageResponseDto',
+        'ReviewQueueStatus',
         'ReviewResponseDto',
         'ReviewedSubmissionDto',
         'RolePageResponseDto',

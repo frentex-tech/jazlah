@@ -1,3 +1,6 @@
+import { CatalogModule } from '@modules/catalog';
+import { VendorsModule } from '@modules/vendors';
+import { CmsLinkTargets } from './cms-link-targets.service';
 import { Module } from '@nestjs/common';
 import { CLOCK } from '@common/time/clock.port';
 import { SystemClock } from '@common/time/system-clock';
@@ -19,10 +22,18 @@ import { PublicCmsController } from './controllers/public.controller';
  * and the static pages in Arabic and English markdown.
  */
 @Module({
-  imports: [AuditModule, MediaModule, OrderStatsModule, SettingsModule],
+  imports: [
+    AuditModule,
+    MediaModule,
+    OrderStatsModule,
+    SettingsModule,
+    CatalogModule,
+    VendorsModule,
+  ],
   controllers: [AdminCmsController, PublicCmsController, CustomerCmsController],
   providers: [
     AdminBannersService,
+    CmsLinkTargets,
     AdminPopupsService,
     AdminPagesService,
     CmsFeedService,

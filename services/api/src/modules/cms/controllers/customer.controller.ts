@@ -61,7 +61,7 @@ export class CustomerCmsController {
     operationId: 'customerMarkCmsPopupSeen',
     summary: 'I saw a pop-up',
     description:
-      'Customer app: after showing a pop-up. Repeating it the same Riyadh day changes nothing. NOT_FOUND for an unknown pop-up.',
+      'Customer app: after showing a pop-up. Repeating it the same Riyadh day changes nothing. NOT_FOUND unless it is a pop-up offered to this customer (live and of their audience).',
   })
   @ApiNoContentResponse({ description: 'Recorded.' })
   @ApiErrorResponses(

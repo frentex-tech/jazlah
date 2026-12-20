@@ -59,27 +59,21 @@ export class CmsFeedService {
 
   /** For a customer: the live pop-ups of their audience not yet seen as often as their frequency allows. */
   async customerPopups(userId: string): Promise<PublicPopupListResponseDto> {
-    const summaries = await this.orderSummaries.execute([userId]);
-    const isNew = (summaries.get(userId)?.ordersCount ?? 0) === 0;
-    const today = this.today();
     const rows = await this.db.client.cmsPopup.findMany({
-      where: {
-        ...this.liveWhere(),
-        audience: isNew ? { in: ['all', 'new'] } : 'all',
-        NOT: [
-          { frequency: 'once', views: { some: { userId } } },
-          { frequency: 'daily', views: { some: { userId, seenOn: today } } },
-        ],
-      },
+      where: await this.offeredTo(userId),
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     });
     return this.toPopups(rows);
   }
 
-  /** Records that the customer saw the pop-up today (Riyadh); again the same day changes nothing. NOT_FOUND for none. */
+  /**
+   * Records that the customer saw the pop-up today (Riyadh); again the same day changes
+   * nothing. NOT_FOUND unless it is one offered to them: live, of their audience and due
+   * (a once pop-up seen before, or a daily one seen today, counts as already recorded).
+   */
   async markSeen(userId: string, popupId: string): Promise<void> {
-    const popup = await this.db.client.cmsPopup.findUnique({
-      where: { id: popupId },
+    const popup = await this.db.client.cmsPopup.findFirst({
+      where: { ...(await this.offeredTo(userId, false)), id: popupId },
       select: { id: true },
     });
     if (popup === null) {
@@ -98,6 +92,23 @@ export class CmsFeedService {
       throw new AppError(ErrorCode.NOT_FOUND);
     }
     return toPageResponse(row);
+  }
+
+  /** The pop-ups offered to this customer now: live, of their audience, and (`due`) not yet seen as often as their frequency allows. */
+  private async offeredTo(userId: string, due = true) {
+    const summaries = await this.orderSummaries.execute([userId]);
+    const isNew = (summaries.get(userId)?.ordersCount ?? 0) === 0;
+    const today = this.today();
+    return {
+      ...this.liveWhere(),
+      audience: isNew ? { in: ['all', 'new'] } : 'all',
+      ...(due && {
+        NOT: [
+          { frequency: 'once', views: { some: { userId } } },
+          { frequency: 'daily', views: { some: { userId, seenOn: today } } },
+        ],
+      }),
+    };
   }
 
   private liveWhere() {

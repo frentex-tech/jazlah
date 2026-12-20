@@ -37,6 +37,9 @@ import { requireJsonBody } from './require-json-body';
  * all of this: a future authentication guard can never run before the pre-routing
  * limit (.claude/rules/http.md, "Guard order").
  */
+/** The body limit of PUT /v1/admin/cms/pages/:slug (A-12). */
+const CMS_PAGE_BODY_LIMIT = '512kb';
+
 export function configureHttpApp(app: NestExpressApplication): void {
   const config = app.get<HttpConfig>(httpConfig.KEY);
 
@@ -62,6 +65,17 @@ export function configureHttpApp(app: NestExpressApplication): void {
     type: (request) =>
       request.method === 'POST' &&
       /^\/v1\/webhooks\/payments\/[^/]+\/?$/iu.test(
+        request.url?.split('?')[0] ?? '',
+      ),
+  });
+  // A static page holds up to 50,000 characters in each language, 2 bytes each in Arabic:
+  // more than the default limit, so its one route gets its own, and only it (requireJsonBody
+  // has already refused any body that is not JSON).
+  app.useBodyParser('json', {
+    limit: CMS_PAGE_BODY_LIMIT,
+    type: (request) =>
+      request.method === 'PUT' &&
+      /^\/v1\/admin\/cms\/pages\/[^/]+\/?$/iu.test(
         request.url?.split('?')[0] ?? '',
       ),
   });

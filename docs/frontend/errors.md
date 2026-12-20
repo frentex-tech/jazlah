@@ -156,6 +156,7 @@ Business refusals have their own code, never VALIDATION_FAILED. Until a route's 
 | `STORY_ORDER_NOT_DELIVERED` | 409 | You can post a story once your order has arrived. | Customer app: **show**; offer «انشر قصتك» only on a delivered or collected order. `details.status` is the order's status now. |
 | `STORY_ALREADY_EXISTS` | 409 | You have already posted a story for this order. | Customer app: **show**; hide the post button for that order. |
 | `STORY_ALREADY_REVIEWED` | 409 | This story has already been reviewed. | Admin dashboard: **reload** the review queue. |
+| `STORY_MEDIA_IN_USE` | 409 | This file is already used by another story. Upload a new one. | Vendor dashboard: **show**; ask for a new upload. `details.mediaId` is the file. |
 | `FEATURE_DISABLED` | 404 | This feature is not available right now. | **Hide** the feature: its flag (`details.feature`) is off. Refetch `GET /v1/public/settings/client` and hide every entry point whose `features.<name>` is false. Do not retry. |
 | `CANCEL_NOT_ALLOWED` | 409 | This order can no longer be cancelled from the app. Please contact customer service. | **Show**, with the customer-service contact; hide the cancel button. |
 | `COMPLAINT_WINDOW_CLOSED` | 409 | The time to send a complaint about this order has passed. | Customer app: **show**; hide «عندي مشكلة» for that order. |

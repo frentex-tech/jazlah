@@ -14,5 +14,7 @@ export function toReviewQueueItemResponse(
     vendor: { id: item.vendorId, name: vendorNames.get(item.vendorId) ?? null },
     name: item.name,
     submittedAt: item.submittedAt,
+    status: item.status,
+    reviewedAt: item.reviewedAt,
   };
 }

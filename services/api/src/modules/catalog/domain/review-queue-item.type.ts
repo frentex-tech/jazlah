@@ -1,5 +1,6 @@
 import type { LocalizedText } from '@common/i18n/localized-text.type';
 import type { ReviewQueueKind } from './review-queue-kind.type';
+import type { ReviewQueueStatus } from './review-queue-statuses.constants';
 
 /** One item waiting for an admin: a product under review or a pending change request. */
 export type ReviewQueueItem = Readonly<{
@@ -14,4 +15,7 @@ export type ReviewQueueItem = Readonly<{
   name: LocalizedText;
   /** When it entered the queue: the submission, or the edit that opened the request. */
   submittedAt: Date;
+  status: ReviewQueueStatus;
+  /** When an admin approved or rejected it; null while pending. */
+  reviewedAt: Date | null;
 }>;

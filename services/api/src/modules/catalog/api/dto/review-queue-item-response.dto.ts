@@ -2,9 +2,13 @@ import { ApiProperty } from '@nestjs/swagger';
 import { LocalizedTextResponseDto } from '@common/dto/localized-text-response.dto';
 import { REVIEW_QUEUE_KINDS } from '../../domain/review-queue-kinds.constants';
 import type { ReviewQueueKind } from '../../domain/review-queue-kind.type';
+import {
+  REVIEW_QUEUE_STATUSES,
+  type ReviewQueueStatus,
+} from '../../domain/review-queue-statuses.constants';
 import { ProductVendorResponseDto } from './product-vendor-response.dto';
 
-/** One item waiting for an admin's review. */
+/** One item of the review queue: waiting for an admin, or decided. */
 export class ReviewQueueItemResponseDto {
   @ApiProperty({
     enum: REVIEW_QUEUE_KINDS,
@@ -51,4 +55,22 @@ export class ReviewQueueItemResponseDto {
       'When it entered the queue, UTC ISO 8601: the product’s submission, or the vendor’s edit that opened the request.',
   })
   submittedAt!: Date;
+
+  @ApiProperty({
+    enum: REVIEW_QUEUE_STATUSES,
+    enumName: 'ReviewQueueStatus',
+    example: 'pending',
+    description:
+      '`pending` while waiting; `approved` or `rejected` once an admin decided it (a product shows by its status now).',
+  })
+  status!: ReviewQueueStatus;
+
+  @ApiProperty({
+    type: Date,
+    nullable: true,
+    example: null,
+    description:
+      'When an admin approved or rejected it, UTC ISO 8601; null while pending.',
+  })
+  reviewedAt!: Date | null;
 }

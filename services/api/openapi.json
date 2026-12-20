@@ -14034,7 +14034,7 @@
     },
     "/v1/admin/review-queue": {
       "get": {
-        "description": "Admin dashboard, the product review queue and its side-nav badge. New products waiting for review (`kind: product`, `pending_review`) and pending edits of published products (`kind: change_request`) in one list, newest submission first, each with its vendor’s name and `submittedAt`; `count` is how many wait in all for the filter. Filter with `kind` and `vendorId`. Open an item with GET /v1/admin/products/{id} (and the request’s content in GET /v1/admin/product-change-requests); decide it with the approve and reject endpoints of its kind. Keyset paging: send `nextCursor` back as `cursor` until it is null.",
+        "description": "Admin dashboard, the product review queue and its side-nav badge. New products waiting for review (`kind: product`, `pending_review`) and pending edits of published products (`kind: change_request`) in one list, newest submission first, each with its vendor’s name and `submittedAt`; `count` is how many wait in all for the filter. Filter with `kind` and `vendorId`; `status=approved` or `rejected` lists the decided items instead, newest decision first (`reviewedAt`), with `count` their total. Open an item with GET /v1/admin/products/{id} (and the request’s content in GET /v1/admin/product-change-requests); decide it with the approve and reject endpoints of its kind. Keyset paging: send `nextCursor` back as `cursor` until it is null.",
         "operationId": "adminListReviewQueue",
         "parameters": [
           {
@@ -14058,6 +14058,20 @@
               "default": 20,
               "example": 20,
               "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Left out: `pending`. `pending`: waiting, newest submission first; `approved` or `rejected`: decided by an admin, newest decision first.",
+            "schema": {
+              "example": "approved",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ReviewQueueStatus"
+                }
+              ]
             }
           },
           {
@@ -19733,7 +19747,7 @@
             "name": "status",
             "required": false,
             "in": "query",
-            "description": "Only stories in this state; `pending` is the review queue. Left out: every story.",
+            "description": "Only stories in this state; `pending` is the review queue, `approved` the ones showing now, `expired` the approved ones past their end. Left out: every story.",
             "schema": {
               "example": "pending",
               "type": "string",
@@ -19741,7 +19755,8 @@
                 "pending",
                 "approved",
                 "rejected",
-                "hidden"
+                "hidden",
+                "expired"
               ]
             }
           },
@@ -20762,7 +20777,7 @@
     },
     "/v1/vendor/stories": {
       "post": {
-        "description": "Vendor dashboard, «قصة جديدة»: a photo or a video (at most 30 s) uploaded first as `stories.media` (`POST /v1/vendor/media/uploads`, upload, confirm), shown under the store’s name, optionally leading to one of its products or its store. Under pre-moderation it is `pending` until an admin approves it; under post-moderation it shows at once (`GET /v1/public/stories/settings`). MEDIA_NOT_FOUND, MEDIA_NOT_READY for the file; VALIDATION_FAILED `link.id` for a product that is not its own and published.",
+        "description": "Vendor dashboard, «قصة جديدة»: a photo or a video (at most 30 s) uploaded first as `stories.media` (`POST /v1/vendor/media/uploads`, upload, confirm), shown under the store’s name, optionally leading to one of its products or its store. Under pre-moderation it is `pending` until an admin approves it; under post-moderation it shows at once (`GET /v1/public/stories/settings`). MEDIA_NOT_FOUND, MEDIA_NOT_READY for the file, STORY_MEDIA_IN_USE when it already backs one of the store’s pending or showing stories; VALIDATION_FAILED `link.id` for a product that is not its own and published.",
         "operationId": "vendorCreateStory",
         "parameters": [],
         "requestBody": {
@@ -20827,7 +20842,7 @@
             }
           },
           "409": {
-            "description": "Error. code: MEDIA_NOT_READY.",
+            "description": "Error. code: MEDIA_NOT_READY, STORY_MEDIA_IN_USE.",
             "content": {
               "application/json": {
                 "schema": {
@@ -29594,7 +29609,7 @@
         ]
       },
       "post": {
-        "description": "Admin dashboard: two confirmed `cms.image` uploads (Arabic and English), what it opens, and when it shows (UTC; the dashboard enters Riyadh time). VALIDATION_FAILED on `link.id`/`link.url` when they do not fit `link.kind`, on `endsAt` not after `startsAt`. Audited.",
+        "description": "Admin dashboard: two confirmed `cms.image` uploads (Arabic and English), what it opens, and when it shows (UTC; the dashboard enters Riyadh time). VALIDATION_FAILED on `link.id`/`link.url` when they do not fit `link.kind`, on `link.id` (`notFound`) for a product, category or store a customer cannot open, on `endsAt` not after `startsAt`. Audited.",
         "operationId": "adminCreateCmsBanner",
         "parameters": [],
         "requestBody": {
@@ -30928,7 +30943,7 @@
     },
     "/v1/customer/cms/popups/{id}/seen": {
       "post": {
-        "description": "Customer app: after showing a pop-up. Repeating it the same Riyadh day changes nothing. NOT_FOUND for an unknown pop-up.",
+        "description": "Customer app: after showing a pop-up. Repeating it the same Riyadh day changes nothing. NOT_FOUND unless it is a pop-up offered to this customer (live and of their audience).",
         "operationId": "customerMarkCmsPopupSeen",
         "parameters": [
           {
@@ -32330,6 +32345,7 @@
           "STORY_ALREADY_EXISTS",
           "STORY_ALREADY_REVIEWED",
           "STORY_NOT_PUBLISHED",
+          "STORY_MEDIA_IN_USE",
           "FEATURE_DISABLED",
           "CHARITY_SHARES_UNAVAILABLE",
           "CHARITY_SACRIFICE_NOT_FULL",
@@ -39589,6 +39605,14 @@
           "reason"
         ]
       },
+      "ReviewQueueStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "approved",
+          "rejected"
+        ]
+      },
       "ReviewQueueItemResponseDto": {
         "type": "object",
         "properties": {
@@ -39635,6 +39659,22 @@
             "type": "string",
             "example": "2026-11-21T09:30:00.000Z",
             "description": "When it entered the queue, UTC ISO 8601: the product’s submission, or the vendor’s edit that opened the request."
+          },
+          "status": {
+            "example": "pending",
+            "description": "`pending` while waiting; `approved` or `rejected` once an admin decided it (a product shows by its status now).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReviewQueueStatus"
+              }
+            ]
+          },
+          "reviewedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "When an admin approved or rejected it, UTC ISO 8601; null while pending."
           }
         },
         "required": [
@@ -39643,7 +39683,9 @@
           "changeRequestId",
           "vendor",
           "name",
-          "submittedAt"
+          "submittedAt",
+          "status",
+          "reviewedAt"
         ]
       },
       "ReviewQueuePageResponseDto": {
@@ -39665,7 +39707,7 @@
           "count": {
             "type": "integer",
             "example": 7,
-            "description": "How many items wait in all for this filter (every page, not this page): the side-nav badge."
+            "description": "How many items match this filter in all (every page, not this page); with the default `status=pending`, the side-nav badge."
           }
         },
         "required": [
@@ -39928,6 +39970,18 @@
             "type": "number",
             "example": 95000,
             "description": "The lowest size price in halalas, VAT included (`95000` is 950.00 SAR): the \"from\" price."
+          },
+          "ratingAvg": {
+            "type": "number",
+            "nullable": true,
+            "example": 4.6,
+            "description": "The average order stars of the ratings of orders holding it, one decimal (RAT-API-1), as on the cards; null before the first rating and while `features.ratings` is off."
+          },
+          "ratingCount": {
+            "type": "integer",
+            "nullable": true,
+            "example": 38,
+            "description": "How many ratings `ratingAvg` averages; null while `features.ratings` is off (hide the stars)."
           }
         },
         "required": [
@@ -42647,6 +42701,11 @@
             "example": "pending",
             "description": "`pending` until an admin reviews it (pre-moderation); `approved` shows in the public feed until `expiresAt`; `rejected` never does; `hidden` was approved, then taken down by an admin."
           },
+          "isExpired": {
+            "type": "boolean",
+            "example": false,
+            "description": "True for an `approved` story past its `expiresAt`: it no longer shows in the feed (show it as expired)."
+          },
           "orderId": {
             "type": "string",
             "nullable": true,
@@ -42694,6 +42753,7 @@
           "publishedAt",
           "expiresAt",
           "status",
+          "isExpired",
           "orderId",
           "orderNumber",
           "rejectionReason",
@@ -42790,7 +42850,12 @@
           "approved": {
             "type": "integer",
             "example": 37,
-            "description": "Approved, live or expired."
+            "description": "Approved and still showing."
+          },
+          "expired": {
+            "type": "integer",
+            "example": 120,
+            "description": "Approved and past their end (no longer showing)."
           },
           "rejected": {
             "type": "integer",
@@ -42822,6 +42887,7 @@
         "required": [
           "pending",
           "approved",
+          "expired",
           "rejected",
           "hidden",
           "publishedThisWeek",

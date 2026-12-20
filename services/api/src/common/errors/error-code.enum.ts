@@ -192,6 +192,8 @@ export enum ErrorCode {
   STORY_ALREADY_REVIEWED = 'STORY_ALREADY_REVIEWED',
   /** Only a published (approved) story can be hidden. Details: `{ status }`, the story's status now. Reload it. */
   STORY_NOT_PUBLISHED = 'STORY_NOT_PUBLISHED',
+  /** The file already backs another of the store's stories, pending or showing. Details: `{ mediaId }`. Upload another file. */
+  STORY_MEDIA_IN_USE = 'STORY_MEDIA_IN_USE',
   /** The feature is turned off by the platform (feature flags). Details: `{ feature }`. Hide its entry points. */
   FEATURE_DISABLED = 'FEATURE_DISABLED',
   /** Fewer shares remain than asked, or the sacrifice is no longer open. Details: `{ remainingShares }`. Reload the sacrifices. */

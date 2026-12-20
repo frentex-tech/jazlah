@@ -47,6 +47,8 @@ class StoryResponseDto {
 
     required  this.status,
 
+    required  this.isExpired,
+
     required  this.orderId,
 
     required  this.orderNumber,
@@ -230,6 +232,19 @@ class StoryResponseDto {
 
 
 
+      /// True for an `approved` story past its `expiresAt`: it no longer shows in the feed (show it as expired).
+  @JsonKey(
+    
+    name: r'isExpired',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final bool isExpired;
+
+
+
       /// The order it was posted for; null for a vendor’s or Jazlah’s story, and for a demo story of the development seed.
   @JsonKey(
     
@@ -313,6 +328,7 @@ class StoryResponseDto {
       other.publishedAt == publishedAt &&
       other.expiresAt == expiresAt &&
       other.status == status &&
+      other.isExpired == isExpired &&
       other.orderId == orderId &&
       other.orderNumber == orderNumber &&
       other.rejectionReason == rejectionReason &&
@@ -334,6 +350,7 @@ class StoryResponseDto {
         (publishedAt == null ? 0 : publishedAt.hashCode) +
         (expiresAt == null ? 0 : expiresAt.hashCode) +
         status.hashCode +
+        isExpired.hashCode +
         (orderId == null ? 0 : orderId.hashCode) +
         (orderNumber == null ? 0 : orderNumber.hashCode) +
         (rejectionReason == null ? 0 : rejectionReason.hashCode) +
