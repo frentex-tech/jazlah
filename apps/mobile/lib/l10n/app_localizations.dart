@@ -5408,6 +5408,24 @@ abstract class AppLocalizations {
   /// **'سهم'**
   String get charityMonthShares;
 
+  /// No description provided for @cmsPopupOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض'**
+  String get cmsPopupOpen;
+
+  /// No description provided for @cmsFaq.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسئلة الشائعة'**
+  String get cmsFaq;
+
+  /// No description provided for @cmsAbout.
+  ///
+  /// In ar, this message translates to:
+  /// **'عن جزلة'**
+  String get cmsAbout;
+
   /// No description provided for @ratingRateOrder.
   ///
   /// In ar, this message translates to:

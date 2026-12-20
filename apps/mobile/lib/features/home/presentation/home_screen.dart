@@ -11,6 +11,9 @@ import 'package:jazlah/features/cart/presentation/cart_providers.dart';
 import 'package:jazlah/features/catalog/domain/catalog.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_providers.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
+import 'package:jazlah/features/cms/domain/cms.dart';
+import 'package:jazlah/features/cms/presentation/cms_link.dart';
+import 'package:jazlah/features/cms/presentation/cms_providers.dart';
 import 'package:jazlah/features/location/presentation/choose_location.dart';
 import 'package:jazlah/features/location/presentation/location_providers.dart';
 import 'package:jazlah/features/location/presentation/map_picker_screen.dart';
@@ -184,8 +187,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
     final l10n = AppLocalizations.of(context);
     final cards = f.bestSellers;
     return [
-      // The API has no banners until CMS-API-1; the brand promos fill the slot meanwhile.
-      _Banners(f.banners.isNotEmpty ? f.banners : _promos(l10n)),
+      // Managed banners while `content` is on (none live: no row); else the brand promos, as before CMS-MOB-1.
+      if (switch (ref.watch(cmsBannersProvider).value) {
+            null => f.banners.isNotEmpty ? f.banners : _promos(l10n),
+            final managed => [
+              for (final b in managed)
+                HomeBanner(id: b.id, imageUrl: context.lang == 'en' ? b.imageEnUrl : b.imageArUrl, link: b.link),
+            ],
+          }
+          case final banners when banners.isNotEmpty)
+        _Banners(banners, onOpen: (link) => openCmsLink(context, ref, link)),
       if (f.categories.isNotEmpty) ...[
         JSectionHeader(
           title: l10n.homeCategories,
@@ -307,11 +318,12 @@ class _CategoryPhoto extends StatelessWidget {
   }
 }
 
-/// Banners carousel with page dots (the mock's banners; none from the API until CMS-API-1).
+/// Banners carousel with page dots.
 class _Banners extends StatefulWidget {
-  const _Banners(this.banners);
+  const _Banners(this.banners, {required this.onOpen});
 
   final List<HomeBanner> banners;
+  final ValueChanged<CmsLink> onOpen;
 
   @override
   State<_Banners> createState() => _BannersState();
@@ -351,6 +363,14 @@ class _BannersState extends State<_Banners> {
     });
   }
 
+  /// A managed banner opens its link; the brand's promos open nothing.
+  Widget _tappable(HomeBanner b, Widget page) => b.link == null
+      ? page
+      : Semantics(
+          button: true,
+          child: GestureDetector(onTap: () => widget.onOpen(b.link!), child: page),
+        );
+
   @override
   void dispose() {
     _auto?.cancel();
@@ -375,71 +395,76 @@ class _BannersState extends State<_Banners> {
               onPageChanged: (i) => setState(() => _index = i),
               children: [
                 for (final b in widget.banners)
-                  Container(
-                    clipBehavior: Clip.antiAlias,
-                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(22)),
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        CatalogImage(b.imageUrl),
-                        const DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: AlignmentDirectional.topStart,
-                              end: AlignmentDirectional.bottomEnd,
-                              colors: [Color(0x8C240809), Color(0xEB240809)],
-                            ),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: JSpace.s20, vertical: 18),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              if (b.tag != null) ...[
-                                Container(
-                                  height: 22,
-                                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                                  decoration: BoxDecoration(
-                                    color: JColors.goldLight,
-                                    borderRadius: BorderRadius.circular(JRadius.pill),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const Icon(JIcons.starFill, size: 12, color: JColors.brandDeep),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        b.tag!.of(lang),
-                                        style: JText.raw(11, FontWeight.w700, color: JColors.brandDeep),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                              ],
-                              Text(
-                                b.title.of(lang),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: JText.raw(22, FontWeight.w700, color: JColors.paper).copyWith(
-                                  fontFamily: JText.displayFamily,
+                  _tappable(
+                    b,
+                    Container(
+                      clipBehavior: Clip.antiAlias,
+                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(22)),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          CatalogImage(b.imageUrl),
+                          if (b.title != null) ...[
+                            const DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: AlignmentDirectional.topStart,
+                                  end: AlignmentDirectional.bottomEnd,
+                                  colors: [Color(0x8C240809), Color(0xEB240809)],
                                 ),
                               ),
-                              if (b.body != null) ...[
-                                const SizedBox(height: 6),
-                                Text(
-                                  b.body!.of(lang),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: JText.raw(12, FontWeight.w400, color: JColors.paper),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ],
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: JSpace.s20, vertical: 18),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  if (b.tag != null) ...[
+                                    Container(
+                                      height: 22,
+                                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                                      decoration: BoxDecoration(
+                                        color: JColors.goldLight,
+                                        borderRadius: BorderRadius.circular(JRadius.pill),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          const Icon(JIcons.starFill, size: 12, color: JColors.brandDeep),
+                                          const SizedBox(width: 6),
+                                          Text(
+                                            b.tag!.of(lang),
+                                            style: JText.raw(11, FontWeight.w700, color: JColors.brandDeep),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                  ],
+                                  Text(
+                                    b.title!.of(lang),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: JText.raw(22, FontWeight.w700, color: JColors.paper).copyWith(
+                                      fontFamily: JText.displayFamily,
+                                    ),
+                                  ),
+                                  if (b.body != null) ...[
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      b.body!.of(lang),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: JText.raw(12, FontWeight.w400, color: JColors.paper),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
                   ),
               ],

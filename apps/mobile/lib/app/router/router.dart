@@ -22,6 +22,8 @@ import 'package:jazlah/features/checkout/domain/order.dart';
 import 'package:jazlah/features/checkout/presentation/checkout_screen.dart';
 import 'package:jazlah/features/checkout/presentation/order_placed_screen.dart';
 import 'package:jazlah/features/checkout/presentation/review_screen.dart';
+import 'package:jazlah/features/cms/domain/cms.dart';
+import 'package:jazlah/features/cms/presentation/content_page_screen.dart';
 import 'package:jazlah/features/complaints/presentation/complaints_screen.dart';
 import 'package:jazlah/features/complaints/presentation/new_complaint_screen.dart';
 import 'package:jazlah/features/home/presentation/categories_screen.dart';
@@ -99,6 +101,9 @@ abstract final class Routes {
   static const pickLocation = '/location';
   static const outOfCoverage = '/location/outside';
   static const gallery = '/gallery';
+
+  /// A static page (`terms`, `privacy`, `faq`, `about`), behind `content`.
+  static String page(String slug) => '/pages/$slug';
 }
 
 /// Routes. Deep links `jazlah://<path>` open the same paths (Info.plist URL type, Android intent filter).
@@ -253,6 +258,12 @@ final routerProvider = Provider<GoRouter>((ref) {
           child: StoryViewerScreen(initial: int.tryParse(state.pathParameters['index']!) ?? 0),
           transitionsBuilder: (_, animation, _, child) => FadeTransition(opacity: animation, child: child),
         ),
+      ),
+      GoRoute(
+        path: '/pages/:slug',
+        redirect: (_, state) =>
+            PageSlug.values.asNameMap().containsKey(state.pathParameters['slug']) ? null : Routes.home,
+        builder: (_, state) => ContentPageScreen(slug: PageSlug.values.byName(state.pathParameters['slug']!)),
       ),
       // Full screen like Figma (no tab bar).
       GoRoute(path: Routes.search, builder: (_, _) => const SearchScreen()),
