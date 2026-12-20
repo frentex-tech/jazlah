@@ -84,7 +84,7 @@ export function ComplaintDetail({ id, wallet }: { id: string; wallet: boolean })
         o?.status === 'pending' && (
           <>
             {o.priority !== 'urgent' && <Button variant="secondary" onClick={() => setDialog({ kind: 'escalate' })}>{t('escalate')}</Button>}
-            <Button onClick={() => open({ kind: 'refund', amount: sarInput(o.order.refundableHalalas), destination: 'card' })}>{t('refund')}</Button>
+            <Button disabled={o.order.refundableHalalas === 0} onClick={() => open({ kind: 'refund', amount: sarInput(o.order.refundableHalalas), destination: 'card' })}>{t('refund')}</Button>
           </>
         )
       }

@@ -10,9 +10,10 @@ import type { CharitySettingsRepository } from '../domain/ports/charity-settings
 export class PrismaCharitySettingsRepository implements CharitySettingsRepository {
   constructor(private readonly db: DbContext) {}
 
+  // findFirst, not findUnique: batched findUnique reads fail on the Boolean key (#338).
   async get(): Promise<CharitySettings> {
     const row = await this.query(() =>
-      this.db.client.charitySettings.findUnique({
+      this.db.client.charitySettings.findFirst({
         where: { singleton: true },
       }),
     );

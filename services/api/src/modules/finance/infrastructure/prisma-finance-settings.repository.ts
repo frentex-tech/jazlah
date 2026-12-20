@@ -10,9 +10,10 @@ import type { FinanceSettingsRepository } from '../domain/ports/finance-settings
 export class PrismaFinanceSettingsRepository implements FinanceSettingsRepository {
   constructor(private readonly db: DbContext) {}
 
+  // findFirst, not findUnique: batched findUnique reads fail on the Boolean key (#338).
   async get(): Promise<FinanceSettings> {
     const row = await this.query(() =>
-      this.db.client.financeSettings.findUnique({ where: { singleton: true } }),
+      this.db.client.financeSettings.findFirst({ where: { singleton: true } }),
     );
     return row === null
       ? DEFAULT_FINANCE_SETTINGS

@@ -10,9 +10,10 @@ import type { LoyaltySettingsRepository } from '../domain/ports/loyalty-settings
 export class PrismaLoyaltySettingsRepository implements LoyaltySettingsRepository {
   constructor(private readonly db: DbContext) {}
 
+  // findFirst, not findUnique: batched findUnique reads fail on the Boolean key (#338).
   async get(): Promise<LoyaltySettings> {
     const row = await this.query(() =>
-      this.db.client.loyaltySettings.findUnique({ where: { singleton: true } }),
+      this.db.client.loyaltySettings.findFirst({ where: { singleton: true } }),
     );
     return row === null ? DEFAULT_LOYALTY_SETTINGS : toSettings(row);
   }

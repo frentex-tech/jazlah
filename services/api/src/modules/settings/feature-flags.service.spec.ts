@@ -92,7 +92,8 @@ describe('FeatureFlagsService', () => {
         actorId: ADMIN,
         action: 'settings.features.updated',
         entityId: ROW_ID,
-        metadata: { wallet: true },
+        before: { wallet: 'false' },
+        after: { wallet: 'true' },
       }),
     ]);
   });

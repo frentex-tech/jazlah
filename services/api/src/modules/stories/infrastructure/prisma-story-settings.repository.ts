@@ -10,9 +10,10 @@ import type { StorySettings } from '../domain/story-settings.type';
 export class PrismaStorySettingsRepository implements StorySettingsRepository {
   constructor(private readonly db: DbContext) {}
 
+  // findFirst, not findUnique: batched findUnique reads fail on the Boolean key (#338).
   async get(): Promise<StorySettings> {
     const row = await this.query(() =>
-      this.db.client.storySettings.findUnique({ where: { singleton: true } }),
+      this.db.client.storySettings.findFirst({ where: { singleton: true } }),
     );
     return row === null
       ? DEFAULT_STORY_SETTINGS
