@@ -89,6 +89,10 @@ class OrderResponseDto {
 
     required  this.refunds,
 
+    required  this.refundableHalalas,
+
+    required  this.refundableCardHalalas,
+
     required  this.history,
 
     required  this.allowedTransitions,
@@ -468,6 +472,32 @@ class OrderResponseDto {
 
 
 
+      /// Admin order detail: what can still be refunded, in halalas (the captured card payment and the wallet part still held, less refunds not failed). 0 in the customer app and in action responses: read the detail again.
+  @JsonKey(
+    
+    name: r'refundableHalalas',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int refundableHalalas;
+
+
+
+      /// Admin order detail: the part of `refundableHalalas` that can still go back to the card that paid (0 without a captured card payment, or once a card refund was made on it). 0 in the customer app and in action responses.
+  @JsonKey(
+    
+    name: r'refundableCardHalalas',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int refundableCardHalalas;
+
+
+
       /// Every move of the order, oldest first.
   @JsonKey(
     
@@ -565,6 +595,8 @@ class OrderResponseDto {
       other.expiresAt == expiresAt &&
       other.payment == payment &&
       other.refunds == refunds &&
+      other.refundableHalalas == refundableHalalas &&
+      other.refundableCardHalalas == refundableCardHalalas &&
       other.history == history &&
       other.allowedTransitions == allowedTransitions &&
       other.canCancel == canCancel &&
@@ -601,6 +633,8 @@ class OrderResponseDto {
         (expiresAt == null ? 0 : expiresAt.hashCode) +
         payment.hashCode +
         refunds.hashCode +
+        refundableHalalas.hashCode +
+        refundableCardHalalas.hashCode +
         history.hashCode +
         allowedTransitions.hashCode +
         canCancel.hashCode +

@@ -171,6 +171,7 @@ Class | Method | HTTP request | Description
 [*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminMarkOrderCollected**](doc/AdminOrdersApi.md#adminmarkordercollected) | **POST** /v1/admin/orders/{id}/mark-collected | Confirm pickup collection
 [*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminMarkOrderReady**](doc/AdminOrdersApi.md#adminmarkorderready) | **POST** /v1/admin/orders/{id}/mark-ready | Mark prepared order ready
 [*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminPutOrderFreshness**](doc/AdminOrdersApi.md#adminputorderfreshness) | **PUT** /v1/admin/orders/{id}/freshness | Replace freshness proof
+[*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminRefundReturnedOrder**](doc/AdminOrdersApi.md#adminrefundreturnedorder) | **POST** /v1/admin/orders/{id}/refund | Refund a returned order
 [*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminRequestOrderCourier**](doc/AdminOrdersApi.md#adminrequestordercourier) | **POST** /v1/admin/orders/{id}/request-courier | Request courier assistance
 [*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminSendCardRefundToWallet**](doc/AdminOrdersApi.md#adminsendcardrefundtowallet) | **POST** /v1/admin/refunds/{id}/to-wallet | Send a stuck card refund to the wallet instead
 [*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminStartPreparingOrder**](doc/AdminOrdersApi.md#adminstartpreparingorder) | **POST** /v1/admin/orders/{id}/start-preparing | Start preparation
@@ -366,6 +367,7 @@ Class | Method | HTTP request | Description
  - [AdminMeResponseDto](doc/AdminMeResponseDto.md)
  - [AdminRatingPageResponseDto](doc/AdminRatingPageResponseDto.md)
  - [AdminRatingResponseDto](doc/AdminRatingResponseDto.md)
+ - [AdminRefundReturnedOrderDto](doc/AdminRefundReturnedOrderDto.md)
  - [AdminVendorPageResponseDto](doc/AdminVendorPageResponseDto.md)
  - [AdminVendorResponseDto](doc/AdminVendorResponseDto.md)
  - [ApplyCouponDto](doc/ApplyCouponDto.md)

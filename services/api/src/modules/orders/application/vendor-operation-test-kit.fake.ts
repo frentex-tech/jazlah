@@ -89,6 +89,7 @@ export async function vendorOperationTestKit(
     transactions,
     publisher,
     audit,
+    { execute: () => Promise.resolve(null) },
   );
   return {
     orders,

@@ -95,6 +95,8 @@ function build(s: Seed): Stored {
     },
     refunds: s.status === 'cancelled' ? [{ id: crypto.randomUUID(), amountHalalas: s.total, destination: 'original', status: 'succeeded', reason: 'طلب العميل الإلغاء', createdAt: s.at, overdue: false }] : [],
     history: historyOf(s.status, s.at, s.method, pickup),
+    refundableHalalas: 0,
+    refundableCardHalalas: 0,
   };
 }
 

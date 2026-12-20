@@ -266,6 +266,9 @@ enum ErrorCode {
       @JsonValue(r'REFUND_NOT_REDIRECTABLE')
       REFUND_NOT_REDIRECTABLE(r'REFUND_NOT_REDIRECTABLE'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'ORDER_NOT_RETURNED')
+      ORDER_NOT_RETURNED(r'ORDER_NOT_RETURNED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'STAFF_ALREADY_EXISTS')
       STAFF_ALREADY_EXISTS(r'STAFF_ALREADY_EXISTS'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.

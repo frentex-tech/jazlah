@@ -93,6 +93,7 @@ export const ERROR_STATUSES: Readonly<Record<ErrorCode, number>> = {
   [ErrorCode.REFUND_EXCEEDS_PAID]: 422,
   [ErrorCode.PAYMENT_NOT_REFUNDABLE]: 422,
   [ErrorCode.REFUND_NOT_REDIRECTABLE]: 409,
+  [ErrorCode.ORDER_NOT_RETURNED]: 409,
   [ErrorCode.STAFF_ALREADY_EXISTS]: 409,
   [ErrorCode.STAFF_SELF_CHANGE]: 409,
   [ErrorCode.STAFF_PHONE_IS_CUSTOMER]: 409,

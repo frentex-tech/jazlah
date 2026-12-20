@@ -23051,6 +23051,157 @@
         ]
       }
     },
+    "/v1/admin/orders/{id}/refund": {
+      "post": {
+        "description": "Admin dashboard, returned order «استرداد»: after a failed delivery was returned, the money still held is its captured card payment (the wallet part came back with the return). A full or partial refund (`refundHalalas`, left out: all of `refundableHalalas`): `refundTo: card` back to the card that paid as far as it takes it (one card refund per payment), the rest to the wallet; `wallet` credits the wallet at once. ORDER_NOT_RETURNED for any other status (`details.status`): cancel with a refund or resolve a complaint instead; REFUND_EXCEEDS_PAID above what can still be refunded (`details.refundableHalalas`), also when two arrive at once. Audited and recorded in finance like every refund.",
+        "operationId": "adminRefundReturnedOrder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A UUID the dashboard makes once per attempt and sends again on a retry of the same attempt: the same key and body answer the first success again, the same key with another body is IDEMPOTENCY_KEY_REUSED; a refusal is not kept. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "3c1f8e2a-5b7d-4c9e-a1f0-6d2b8c4e7a90"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminRefundReturnedOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The order after it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: ORDER_NOT_RETURNED, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error. code: REFUND_EXCEEDS_PAID, IDEMPOTENCY_KEY_REUSED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Refund a returned order",
+        "tags": [
+          "Admin orders"
+        ]
+      }
+    },
     "/v1/admin/finance/summary": {
       "get": {
         "description": "Admin dashboard, finance «الأرصدة» cards: the stores’ sales and Jazlah’s commission in the range against as many days before it, what is owed to active stores and what is on hold now. FEATURE_DISABLED while `features.finance` is off.",
@@ -32190,6 +32341,7 @@
           "REFUND_EXCEEDS_PAID",
           "PAYMENT_NOT_REFUNDABLE",
           "REFUND_NOT_REDIRECTABLE",
+          "ORDER_NOT_RETURNED",
           "STAFF_ALREADY_EXISTS",
           "STAFF_PHONE_IS_CUSTOMER",
           "ACCOUNT_IS_STAFF",
@@ -35892,6 +36044,16 @@
               "$ref": "#/components/schemas/OrderRefundResponseDto"
             }
           },
+          "refundableHalalas": {
+            "type": "integer",
+            "example": 0,
+            "description": "Admin order detail: what can still be refunded, in halalas (the captured card payment and the wallet part still held, less refunds not failed). 0 in the customer app and in action responses: read the detail again."
+          },
+          "refundableCardHalalas": {
+            "type": "integer",
+            "example": 0,
+            "description": "Admin order detail: the part of `refundableHalalas` that can still go back to the card that paid (0 without a captured card payment, or once a card refund was made on it). 0 in the customer app and in action responses."
+          },
           "history": {
             "description": "Every move of the order, oldest first.",
             "type": "array",
@@ -35958,6 +36120,8 @@
           "expiresAt",
           "payment",
           "refunds",
+          "refundableHalalas",
+          "refundableCardHalalas",
           "history",
           "allowedTransitions",
           "canCancel",
@@ -43458,6 +43622,38 @@
         "required": [
           "refundId",
           "amountHalalas"
+        ]
+      },
+      "AdminRefundReturnedOrderDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500,
+            "example": "رجع الطلب بعد تعذّر التوصيل",
+            "description": "Why, 3 to 500 characters; trimmed. Kept on the refund and in the audit log."
+          },
+          "refundTo": {
+            "type": "string",
+            "enum": [
+              "card",
+              "wallet"
+            ],
+            "example": "card",
+            "description": "Where the money goes: `card` (back to the card that paid, as far as it takes it; the rest to the wallet) or `wallet`."
+          },
+          "refundHalalas": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000000,
+            "example": 5000,
+            "description": "How much to refund, in halalas, 1 to what can still be refunded (`refundableHalalas` of the order); left out: all of it. More: REFUND_EXCEEDS_PAID."
+          }
+        },
+        "required": [
+          "reason",
+          "refundTo"
         ]
       },
       "FinanceSummaryResponseDto": {

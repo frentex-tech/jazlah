@@ -224,6 +224,22 @@ export class OrderResponseDto {
   refunds!: OrderRefundResponseDto[];
 
   @ApiProperty({
+    type: 'integer',
+    example: 0,
+    description:
+      'Admin order detail: what can still be refunded, in halalas (the captured card payment and the wallet part still held, less refunds not failed). 0 in the customer app and in action responses: read the detail again.',
+  })
+  refundableHalalas!: number;
+
+  @ApiProperty({
+    type: 'integer',
+    example: 0,
+    description:
+      'Admin order detail: the part of `refundableHalalas` that can still go back to the card that paid (0 without a captured card payment, or once a card refund was made on it). 0 in the customer app and in action responses.',
+  })
+  refundableCardHalalas!: number;
+
+  @ApiProperty({
     type: [OrderHistoryEntryResponseDto],
     description: 'Every move of the order, oldest first.',
   })
