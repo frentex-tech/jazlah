@@ -70,9 +70,27 @@ export class UpdateFeatureFlagsDto {
   @ApiPropertyOptional({
     example: true,
     description:
+      'Rating received orders and the store and product reviews (RAT-API-1).',
+  })
+  @IsOptional()
+  @IsBoolean()
+  ratings?: boolean;
+
+  @ApiPropertyOptional({
+    example: true,
+    description:
       'Vendor commissions, earnings, weekly payouts and the finance reports (FIN-API-1, FIN-API-2).',
   })
   @IsOptional()
   @IsBoolean()
   finance?: boolean;
+
+  @ApiPropertyOptional({
+    example: true,
+    description:
+      'Home banners, pop-ups and the static pages (terms, privacy, FAQ, about) managed from the dashboard (CMS-API-1).',
+  })
+  @IsOptional()
+  @IsBoolean()
+  content?: boolean;
 }

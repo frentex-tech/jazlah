@@ -16,6 +16,8 @@ import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jazlah/features/product/domain/price.dart';
 import 'package:jazlah/features/product/domain/product.dart';
 import 'package:jazlah/features/product/presentation/product_providers.dart';
+import 'package:jazlah/features/ratings/data/ratings_repository.dart';
+import 'package:jazlah/features/ratings/presentation/reviews_section.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 
 /// Product detail and customisation (Figma 118-8735; scrolled 118-8897, price details 118-9059,
@@ -298,6 +300,7 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
               ],
             ),
           ),
+          ReviewsSection(of: ReviewsOf.product, id: p.id, top: JSpace.s24),
         ],
       ),
     );

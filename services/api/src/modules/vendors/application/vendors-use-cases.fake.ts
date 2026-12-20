@@ -6,6 +6,7 @@ import { InMemoryVendorAccess } from '../domain/fakes/in-memory-vendor-access.fa
 import { InMemoryVendorApplicationRepository } from '../domain/fakes/in-memory-vendor-application.repository.fake';
 import { InMemoryVendorCommissionHistory } from '../domain/fakes/in-memory-vendor-commission-history.fake';
 import { InMemoryVendorMedia } from '../domain/fakes/in-memory-vendor-media.fake';
+import { InMemoryVendorRatings } from '../domain/fakes/in-memory-vendor-ratings.fake';
 import { InMemoryVendorRepository } from '../domain/fakes/in-memory-vendor.repository.fake';
 import { ApproveVendorApplicationUseCase } from './approve-vendor-application.use-case';
 import { ChangeVendorCommissionUseCase } from './change-vendor-commission.use-case';
@@ -38,6 +39,7 @@ export function buildVendorsUseCases() {
   const history = new InMemoryVendorCommissionHistory();
   const cipher = new InMemoryIbanCipher();
   const media = new InMemoryVendorMedia();
+  const ratings = new InMemoryVendorRatings();
   const access = new InMemoryVendorAccess();
   const accounts = new InMemoryApplicantAccounts();
   const audit = new InMemoryAuditLog();
@@ -70,6 +72,7 @@ export function buildVendorsUseCases() {
     history,
     cipher,
     media,
+    ratings,
     access,
     accounts,
     audit,
@@ -131,8 +134,8 @@ export function buildVendorsUseCases() {
       audit,
       transactions,
     ),
-    listPublicVendors: new ListPublicVendorsUseCase(vendors, media),
-    getPublicVendor: new GetPublicVendorUseCase(vendors, media),
+    listPublicVendors: new ListPublicVendorsUseCase(vendors, media, ratings),
+    getPublicVendor: new GetPublicVendorUseCase(vendors, media, ratings),
     createPlatformVendor: new CreatePlatformVendorUseCase(
       vendors,
       history,

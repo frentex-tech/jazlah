@@ -3019,4 +3019,53 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get charityMonthShares => 'سهم';
+
+  @override
+  String get ratingRateOrder => 'قيّم طلبك';
+
+  @override
+  String get ratingSheetTitle => 'كيف كان طلبك؟';
+
+  @override
+  String get ratingOrder => 'الطلب';
+
+  @override
+  String get ratingVendor => 'المتجر';
+
+  @override
+  String get ratingDelivery => 'التوصيل';
+
+  @override
+  String get ratingComment => 'تعليقك (اختياري)';
+
+  @override
+  String get ratingCommentHint => 'اكتب رأيك في الطلب';
+
+  @override
+  String get ratingSend => 'إرسال التقييم';
+
+  @override
+  String ratingPoints(int points) {
+    return '+$points نقطة عند التقييم';
+  }
+
+  @override
+  String get ratingThanks => 'شكراً لتقييمك';
+
+  @override
+  String get ratingFailed => 'تعذّر إرسال التقييم. حاول مرة أخرى.';
+
+  @override
+  String get ratingNotReceived => 'تقدر تقيّم الطلب بعد استلامه.';
+
+  @override
+  String ratingStars(int stars) {
+    return '$stars من 5';
+  }
+
+  @override
+  String get reviewsTitle => 'التقييمات';
+
+  @override
+  String get reviewsMore => 'عرض المزيد';
 }

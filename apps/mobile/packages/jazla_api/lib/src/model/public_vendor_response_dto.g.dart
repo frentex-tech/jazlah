@@ -34,6 +34,8 @@ PublicVendorResponseDto _$PublicVendorResponseDtoFromJson(
     logoUrl: $checkedConvert('logoUrl', (v) => v as String?),
     coverUrl: $checkedConvert('coverUrl', (v) => v as String?),
     city: $checkedConvert('city', (v) => v as String?),
+    ratingAvg: $checkedConvert('ratingAvg', (v) => v as num?),
+    ratingCount: $checkedConvert('ratingCount', (v) => (v as num?)?.toInt()),
   );
   return val;
 });
@@ -47,4 +49,6 @@ Map<String, dynamic> _$PublicVendorResponseDtoToJson(
   'logoUrl': instance.logoUrl,
   'coverUrl': instance.coverUrl,
   'city': instance.city,
+  'ratingAvg': ?instance.ratingAvg,
+  'ratingCount': ?instance.ratingCount,
 };

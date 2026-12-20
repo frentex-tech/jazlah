@@ -112,6 +112,7 @@ class ProductTile extends StatelessWidget {
       vendor: p.vendorName?.of(context.lang) ?? '',
       title: p.name.of(context.lang),
       subtitle: p.subtitle?.of(context.lang),
+      rating: p.rating?.toStringAsFixed(1),
       badge: !available
           ? JBadge(label: l10n.unavailableNow, type: JBadgeType.warning, size: JBadgeSize.s)
           : p.freshToday

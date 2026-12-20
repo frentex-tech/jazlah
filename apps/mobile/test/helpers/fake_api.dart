@@ -237,7 +237,9 @@ Map<String, Object?> clientSettingsJson({bool paused = false}) => {
     'staffRoles': false,
     'vendorStories': false,
     'cancellation': false,
+    'ratings': false,
     'finance': false,
+    'content': false,
   },
   'support': {'whatsapp': null, 'phone': null},
 };

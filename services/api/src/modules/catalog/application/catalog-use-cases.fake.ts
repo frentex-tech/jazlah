@@ -7,6 +7,7 @@ import { InMemoryCatalogVendors } from '../domain/fakes/in-memory-catalog-vendor
 import { InMemoryCuttingPackagingIncompatibilities } from '../domain/fakes/in-memory-cutting-packaging-incompatibilities.fake';
 import { InMemoryProductChangeRequests } from '../domain/fakes/in-memory-product-change-requests.fake';
 import { InMemoryProductLocks } from '../domain/fakes/in-memory-product-locks.fake';
+import { InMemoryProductRatings } from '../domain/fakes/in-memory-product-ratings.fake';
 import { InMemoryProductRepository } from '../domain/fakes/in-memory-product.repository.fake';
 import { InMemoryReferenceLists } from '../domain/fakes/in-memory-reference-lists.fake';
 import { ApproveProductChangeRequestUseCase } from './approve-product-change-request.use-case';
@@ -50,6 +51,7 @@ export function buildCatalogUseCases() {
   const media = new InMemoryCatalogMedia();
   const vendors = new InMemoryCatalogVendors();
   const audit = new InMemoryAuditLog();
+  const ratings = new InMemoryProductRatings();
 
   const transactions: Pick<TransactionRunner, 'run'> = {
     async run<T>(work: () => Promise<T>): Promise<T> {
@@ -80,6 +82,7 @@ export function buildCatalogUseCases() {
     media,
     vendors,
     audit,
+    ratings,
     createReferenceItem: new CreateReferenceItemUseCase(lists, media),
     updateReferenceItem: new UpdateReferenceItemUseCase(lists, media),
     listReferenceItems: new ListReferenceItemsUseCase(lists, media),
@@ -143,7 +146,7 @@ export function buildCatalogUseCases() {
       transactions,
     ),
     getProduct: new GetProductUseCase(products, changeRequests, media),
-    listProducts: new ListProductsUseCase(products, media, vendors),
+    listProducts: new ListProductsUseCase(products, media, vendors, ratings),
     approveProduct: new ApproveProductUseCase(
       products,
       media,
@@ -173,7 +176,12 @@ export function buildCatalogUseCases() {
       audit,
       transactions,
     ),
-    listPublicProducts: new ListPublicProductsUseCase(products, media, vendors),
+    listPublicProducts: new ListPublicProductsUseCase(
+      products,
+      media,
+      vendors,
+      ratings,
+    ),
     listReviewQueue: new ListReviewQueueUseCase(
       new InMemoryReviewQueue(products, changeRequests),
       vendors,

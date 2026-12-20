@@ -1195,6 +1195,9 @@ describe('Vendors (e2e)', () => {
         logoUrl: (updated.body as VendorBody).logoUrl,
         coverUrl: null,
         city: 'الرياض',
+        // The ratings flag is off by default: no stars.
+        ratingAvg: null,
+        ratingCount: null,
       });
     });
 
@@ -1241,6 +1244,8 @@ describe('Vendors (e2e)', () => {
         'id',
         'logoUrl',
         'name',
+        'ratingAvg',
+        'ratingCount',
       ]);
 
       const cleared = await journey.http

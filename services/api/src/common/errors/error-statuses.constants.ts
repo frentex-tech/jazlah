@@ -102,5 +102,7 @@ export const ERROR_STATUSES: Readonly<Record<ErrorCode, number>> = {
   [ErrorCode.CAMPAIGN_NOT_CANCELLABLE]: 409,
   [ErrorCode.CAMPAIGN_NOT_EDITABLE]: 409,
   [ErrorCode.POINTS_REDEMPTION_OUT_OF_RANGE]: 422,
+  [ErrorCode.RATING_ORDER_NOT_RECEIVED]: 409,
+  [ErrorCode.RATING_ALREADY_EXISTS]: 409,
   [ErrorCode.PAYOUT_NOT_PAYABLE]: 409,
 };

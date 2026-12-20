@@ -13,6 +13,7 @@ import { DatePicker } from '@/components/ui/date-picker';
 import { FiltersBar } from '@/components/ui/filters-bar';
 import { Select } from '@/components/ui/select';
 import { StateCard } from '@/components/ui/state-card';
+import { RowLink } from '@/components/ui/row-link';
 import type { Vendor } from '@/features/admin-vendors/types';
 import { Link, useRouter } from '@/i18n/navigation';
 import { riyadhToday } from '@/lib/date';
@@ -139,9 +140,9 @@ export function OrdersList({ panel, live }: { panel: OrdersPanel; live: boolean 
         header: t('cols.number'),
         meta: { width: 154, skeleton: 80 },
         cell: ({ row: { original: o } }) => (
-          <Link href={`/${panel}/orders/${o.id}`} aria-label={t('open', { number: o.number })} className="text-ember">
+          <RowLink href={`/${panel}/orders/${o.id}`} aria-label={t('open', { number: o.number })} className="text-ember">
             <bdi dir="ltr">{o.number}</bdi>
-          </Link>
+          </RowLink>
         ),
       },
       { id: 'customer', header: t('cols.customer'), meta: { width: 200, skeleton: 110 }, cell: ({ row }) => row.original.customer.name ?? '—' },

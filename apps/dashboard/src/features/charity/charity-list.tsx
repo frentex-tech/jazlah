@@ -14,7 +14,8 @@ import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StateCard } from '@/components/ui/state-card';
 import { toast } from '@/components/ui/toast';
-import { Link, useRouter } from '@/i18n/navigation';
+import { RowLink } from '@/components/ui/row-link';
+import { useRouter } from '@/i18n/navigation';
 import { dayOf, riyadhToday } from '@/lib/date';
 import { halalasOf, sar } from '@/lib/money';
 import { ApiError, failedState, panelFetch } from '@/lib/panel-fetch';
@@ -97,7 +98,7 @@ export function CharityList() {
         id: 'batch',
         header: t('cols.batch'),
         meta: { width: 140, skeleton: 70 },
-        cell: ({ row: { original: s } }) => <Link href={`/admin/charity/${s.id}`} className="text-label-m text-ink">{t('batch', { number: s.number })}</Link>,
+        cell: ({ row: { original: s } }) => <RowLink href={`/admin/charity/${s.id}`} className="text-label-m text-ink">{t('batch', { number: s.number })}</RowLink>,
       },
       { id: 'animal', header: t('cols.animal'), meta: { width: 120, skeleton: 50 }, cell: ({ row }) => t(`animals.${row.original.animal}`) },
       { id: 'shares', header: t('cols.shares'), meta: { width: 170, skeleton: 90 }, cell: ({ row }) => <SharesMeter s={row.original} /> },
@@ -112,7 +113,7 @@ export function CharityList() {
           s.status === 'full' ? (
             <Button size="S" onClick={(e) => { e.stopPropagation(); router.push(`/admin/charity/${s.id}/proof`); }}>{t('upload')}</Button>
           ) : (
-            <Link href={`/admin/charity/${s.id}`} onClick={(e) => e.stopPropagation()} className="text-label-m text-ember">{t('view')}</Link>
+            <RowLink href={`/admin/charity/${s.id}`} onClick={(e) => e.stopPropagation()} className="text-label-m text-ember">{t('view')}</RowLink>
           ),
       },
     ],

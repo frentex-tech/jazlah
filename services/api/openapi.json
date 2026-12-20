@@ -3537,7 +3537,7 @@
     },
     "/v1/admin/media/uploads": {
       "post": {
-        "description": "Called by the admin dashboard to upload a vendor logo, product images (the platform vendor own products, and product edits made by an admin) and category images. The confirmed ids go in the vendor `logoMediaId`, a product `imageMediaIds` and a category `imageMediaId`.\n\nStep 1 of 3 of a file upload. The file never passes through this API: this returns a ticket for a direct upload to storage.\n\n1. Call this with the purpose, the file Content-Type and, optionally, its name. Nothing is uploaded yet.\n2. Before `expiresAt` (5 minutes after the request by default), send `POST` to `url` as `multipart/form-data`: first one text part for every entry of `fields`, name and value exactly as given (add none, change none), then the file itself as the **last** part, named `file`. Send no Authorization header to the storage. The storage answers 204 with no body when it stored the file. It refuses an empty file, a file larger than the purpose allows, a changed field or an expired ticket with an error status (4xx) and an XML body of its own, not this API error format. Until `expiresAt` the same ticket can be used again (after a network failure): the last upload replaces the earlier one.\n3. Only after the storage answered 204, and before `confirmBy` (1 hour after the request by default), confirm the file: `POST .../media/{mediaId}/confirm`. Only a confirmed file can be used, and only by the user who uploaded it.\n\nRead both times from the response: they are server settings and may change.\n\nLimits: 30 ticket requests a minute per client address and 100 an hour per user; over them, 429 RATE_LIMITED with Retry-After.\n\nErrors:\n- MEDIA_CONTENT_TYPE_NOT_ALLOWED (415): the purpose does not accept this `contentType`; `details.allowed` lists the types it accepts. Nothing was created.\n- VALIDATION_FAILED (400): a purpose this app may not upload, or a missing or too long `contentType` or `fileName`.\n- SERVICE_UNAVAILABLE (503): the storage or the database cannot be reached, or the upload limits cannot be counted right now (uploads are then refused). Nothing was created; try again shortly.\n\nPurposes accepted here (accepted types; size; who can read the file):\n- `stories.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).\n- `vendor.logo`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).\n- `vendor.cover`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).\n- `catalog.product-image`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); public (anyone can read it at a stable URL).\n- `catalog.category-image`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).\n- `freshness.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); private (read only through a short-lived link from the API).\n- `freshness.vet-stamp`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); private (read only through a short-lived link from the API).\n- `charity.proof`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).",
+        "description": "Called by the admin dashboard to upload a vendor logo, product images (the platform vendor own products, and product edits made by an admin) and category images. The confirmed ids go in the vendor `logoMediaId`, a product `imageMediaIds` and a category `imageMediaId`.\n\nStep 1 of 3 of a file upload. The file never passes through this API: this returns a ticket for a direct upload to storage.\n\n1. Call this with the purpose, the file Content-Type and, optionally, its name. Nothing is uploaded yet.\n2. Before `expiresAt` (5 minutes after the request by default), send `POST` to `url` as `multipart/form-data`: first one text part for every entry of `fields`, name and value exactly as given (add none, change none), then the file itself as the **last** part, named `file`. Send no Authorization header to the storage. The storage answers 204 with no body when it stored the file. It refuses an empty file, a file larger than the purpose allows, a changed field or an expired ticket with an error status (4xx) and an XML body of its own, not this API error format. Until `expiresAt` the same ticket can be used again (after a network failure): the last upload replaces the earlier one.\n3. Only after the storage answered 204, and before `confirmBy` (1 hour after the request by default), confirm the file: `POST .../media/{mediaId}/confirm`. Only a confirmed file can be used, and only by the user who uploaded it.\n\nRead both times from the response: they are server settings and may change.\n\nLimits: 30 ticket requests a minute per client address and 100 an hour per user; over them, 429 RATE_LIMITED with Retry-After.\n\nErrors:\n- MEDIA_CONTENT_TYPE_NOT_ALLOWED (415): the purpose does not accept this `contentType`; `details.allowed` lists the types it accepts. Nothing was created.\n- VALIDATION_FAILED (400): a purpose this app may not upload, or a missing or too long `contentType` or `fileName`.\n- SERVICE_UNAVAILABLE (503): the storage or the database cannot be reached, or the upload limits cannot be counted right now (uploads are then refused). Nothing was created; try again shortly.\n\nPurposes accepted here (accepted types; size; who can read the file):\n- `stories.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).\n- `vendor.logo`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).\n- `vendor.cover`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).\n- `catalog.product-image`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); public (anyone can read it at a stable URL).\n- `catalog.category-image`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).\n- `freshness.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); private (read only through a short-lived link from the API).\n- `freshness.vet-stamp`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); private (read only through a short-lived link from the API).\n- `charity.proof`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).\n- `cms.image`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).",
         "operationId": "adminRequestMediaUpload",
         "parameters": [],
         "requestBody": {
@@ -8664,12 +8664,12 @@
             "name": "limit",
             "required": false,
             "in": "query",
-            "description": "How many items to return, 1 to 50.",
+            "description": "How many items to return, 1 to 100.",
             "schema": {
               "minimum": 1,
-              "maximum": 50,
+              "maximum": 100,
               "default": 20,
-              "example": 20,
+              "example": 100,
               "type": "number"
             }
           }
@@ -9032,12 +9032,12 @@
             "name": "limit",
             "required": false,
             "in": "query",
-            "description": "How many items to return, 1 to 50.",
+            "description": "How many items to return, 1 to 100.",
             "schema": {
               "minimum": 1,
-              "maximum": 50,
+              "maximum": 100,
               "default": 20,
-              "example": 20,
+              "example": 100,
               "type": "number"
             }
           }
@@ -18240,7 +18240,7 @@
     },
     "/v1/admin/customers/{id}/wallet": {
       "get": {
-        "description": "Admin dashboard, customer screen. NOT_FOUND for an unknown customer. FEATURE_DISABLED while the wallet is switched off.",
+        "description": "Admin dashboard, customer screen. NOT_FOUND for an unknown customer, or an account with staff, vendor or kitchen access (an admin’s own included). FEATURE_DISABLED while the wallet is switched off.",
         "operationId": "adminGetCustomerWallet",
         "parameters": [
           {
@@ -18350,7 +18350,7 @@
     },
     "/v1/admin/customers/{id}/wallet/adjustments": {
       "post": {
-        "description": "Admin dashboard, customer screen (and staging demos). A retry with the same `Idempotency-Key` answers the first result and moves nothing. Recorded in the wallet ledger and the audit log with the reason. WALLET_INSUFFICIENT (`details.balanceHalalas`) for a debit beyond the balance; NOT_FOUND for an unknown customer. FEATURE_DISABLED while the wallet is switched off.",
+        "description": "Admin dashboard, customer screen (and staging demos). A retry with the same `Idempotency-Key` answers the first result and moves nothing. Recorded in the wallet ledger and the audit log with the reason. WALLET_INSUFFICIENT (`details.balanceHalalas`) for a debit beyond the balance; NOT_FOUND for an unknown customer, or an account with staff, vendor or kitchen access (an admin’s own included). FEATURE_DISABLED while the wallet is switched off.",
         "operationId": "adminAdjustCustomerWallet",
         "parameters": [
           {
@@ -18501,7 +18501,7 @@
     },
     "/v1/admin/customers/{id}/wallet/transactions": {
       "get": {
-        "description": "Admin dashboard, customer screen: newest first. NOT_FOUND for an unknown customer. FEATURE_DISABLED while the wallet is switched off.",
+        "description": "Admin dashboard, customer screen: newest first. NOT_FOUND for an unknown customer, or an account with staff, vendor or kitchen access (an admin’s own included). FEATURE_DISABLED while the wallet is switched off.",
         "operationId": "adminListCustomerWalletTransactions",
         "parameters": [
           {
@@ -23786,6 +23786,153 @@
         ]
       }
     },
+    "/v1/admin/payouts/export": {
+      "get": {
+        "description": "Admin dashboard, finance «التحويلات» «تصدير»: the payouts whose period ends in the Riyadh days (at most 31), optionally by status or store, oldest period first, with the store’s Arabic name and Riyadh times, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row, CRLF line ends; a cell starting with `=`, `+`, `-` or `@` is prefixed with `'` unless it is a plain number. FEATURE_DISABLED while `features.finance` is off.",
+        "operationId": "adminExportPayouts",
+        "parameters": [
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "description": "The first day, Riyadh, `yyyy-MM-dd`.",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "description": "The last day, included, Riyadh, `yyyy-MM-dd`; `from` or later (`minRange`) and at most 31 days after it (`maxRange`), both VALIDATION_FAILED on `to`.",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Only payouts in this status.",
+            "schema": {
+              "example": "paid",
+              "type": "string",
+              "enum": [
+                "scheduled",
+                "paid",
+                "on_hold"
+              ]
+            }
+          },
+          {
+            "name": "vendorId",
+            "required": false,
+            "in": "query",
+            "description": "Only this store’s payouts (UUID).",
+            "schema": {
+              "format": "uuid",
+              "example": "6b7c8d9e-0000-4000-8000-00000000000a",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinanceExportResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Export payouts as CSV",
+        "tags": [
+          "Admin finance"
+        ]
+      }
+    },
     "/v1/admin/payouts/{id}/mark-paid": {
       "post": {
         "description": "Admin dashboard, «تأكيد التحويل»: records the transfer reference and time, writes the payout to the store’s ledger (its entries up to then become settled) and the audit log. PAYOUT_NOT_PAYABLE unless the payout is scheduled (paid or on hold; `details.status`). NOT_FOUND for an unknown payout. FEATURE_DISABLED while `features.finance` is off.",
@@ -24167,6 +24314,262 @@
           }
         ],
         "summary": "Output VAT summary",
+        "tags": [
+          "Admin finance"
+        ]
+      }
+    },
+    "/v1/admin/reports/sales/export": {
+      "get": {
+        "description": "Admin dashboard, «التقارير» sales «تصدير»: the sales report of the Riyadh days (at most 31) as `GET reports/sales` gives it, a row per day or store, then the `total` row, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row, CRLF line ends; a cell starting with `=`, `+`, `-` or `@` is prefixed with `'` unless it is a plain number. FEATURE_DISABLED while `features.finance` is off.",
+        "operationId": "adminExportSalesReport",
+        "parameters": [
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "description": "The first day, Riyadh, `yyyy-MM-dd`.",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "description": "The last day, included, Riyadh, `yyyy-MM-dd`; `from` or later (`minRange`) and at most 31 days after it (`maxRange`), both VALIDATION_FAILED on `to`.",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "groupBy",
+            "required": true,
+            "in": "query",
+            "description": "One row per Riyadh day, or per store.",
+            "schema": {
+              "example": "day",
+              "type": "string",
+              "enum": [
+                "day",
+                "vendor"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinanceExportResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Export the sales report as CSV",
+        "tags": [
+          "Admin finance"
+        ]
+      }
+    },
+    "/v1/admin/reports/vat/export": {
+      "get": {
+        "description": "Admin dashboard, «التقارير» VAT «تصدير»: the output VAT of the Riyadh days (at most 31) as `GET reports/vat` gives it, a row per day, then the `total` row, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row, CRLF line ends; a cell starting with `=`, `+`, `-` or `@` is prefixed with `'` unless it is a plain number. FEATURE_DISABLED while `features.finance` is off.",
+        "operationId": "adminExportVatReport",
+        "parameters": [
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "description": "The first day, Riyadh, `yyyy-MM-dd`.",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "description": "The last day, included, Riyadh, `yyyy-MM-dd`; `from` or later (`minRange`) and at most 31 days after it (`maxRange`), both VALIDATION_FAILED on `to`.",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinanceExportResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Export the output VAT report as CSV",
         "tags": [
           "Admin finance"
         ]
@@ -28941,6 +29344,2394 @@
           "Admin complaints"
         ]
       }
+    },
+    "/v1/admin/cms/banners": {
+      "get": {
+        "description": "Admin dashboard, content › banners: every banner, lowest `sortOrder` first, with `isLive` (showing now). Times are UTC; show them in Riyadh time.",
+        "operationId": "adminListCmsBanners",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Every banner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BannerListResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The banners",
+        "tags": [
+          "Admin content"
+        ]
+      },
+      "post": {
+        "description": "Admin dashboard: two confirmed `cms.image` uploads (Arabic and English), what it opens, and when it shows (UTC; the dashboard enters Riyadh time). VALIDATION_FAILED on `link.id`/`link.url` when they do not fit `link.kind`, on `endsAt` not after `startsAt`. Audited.",
+        "operationId": "adminCreateCmsBanner",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBannerDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The banner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BannerResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: MEDIA_NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: MEDIA_NOT_READY, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a banner",
+        "tags": [
+          "Admin content"
+        ]
+      }
+    },
+    "/v1/admin/cms/banners/{id}": {
+      "patch": {
+        "description": "Admin dashboard: only the fields sent change; null clears `link`, `startsAt` or `endsAt`. Errors as adding one, and NOT_FOUND. Audited.",
+        "operationId": "adminUpdateCmsBanner",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBannerDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The banner after it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BannerResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, MEDIA_NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: MEDIA_NOT_READY, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change a banner",
+        "tags": [
+          "Admin content"
+        ]
+      },
+      "delete": {
+        "description": "Admin dashboard: removes it at once. Audited.",
+        "operationId": "adminDeleteCmsBanner",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted."
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a banner",
+        "tags": [
+          "Admin content"
+        ]
+      }
+    },
+    "/v1/admin/cms/popups": {
+      "get": {
+        "description": "Admin dashboard, content › pop-ups: every pop-up, newest first, with `isLive`.",
+        "operationId": "adminListCmsPopups",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Every pop-up.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PopupListResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The pop-ups",
+        "tags": [
+          "Admin content"
+        ]
+      },
+      "post": {
+        "description": "Admin dashboard: text in both languages, an optional `cms.image` upload and link, how often and to whom, and when it shows. VALIDATION_FAILED as for banners. Audited.",
+        "operationId": "adminCreateCmsPopup",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePopupDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The pop-up.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PopupResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: MEDIA_NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: MEDIA_NOT_READY, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a pop-up",
+        "tags": [
+          "Admin content"
+        ]
+      }
+    },
+    "/v1/admin/cms/popups/{id}": {
+      "patch": {
+        "description": "Admin dashboard: only the fields sent change; null clears `imageId`, `link`, `startsAt` or `endsAt`. Errors as adding one, and NOT_FOUND. Audited.",
+        "operationId": "adminUpdateCmsPopup",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePopupDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The pop-up after it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PopupResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, MEDIA_NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: MEDIA_NOT_READY, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change a pop-up",
+        "tags": [
+          "Admin content"
+        ]
+      },
+      "delete": {
+        "description": "Admin dashboard: removes it and who saw it. Audited.",
+        "operationId": "adminDeleteCmsPopup",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted."
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a pop-up",
+        "tags": [
+          "Admin content"
+        ]
+      }
+    },
+    "/v1/admin/cms/pages": {
+      "get": {
+        "description": "Admin dashboard, content › pages: the pages written so far (terms, privacy, faq, about), with their markdown and version.",
+        "operationId": "adminListCmsPages",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The pages.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageListResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The static pages",
+        "tags": [
+          "Admin content"
+        ]
+      }
+    },
+    "/v1/admin/cms/pages/{slug}": {
+      "put": {
+        "description": "Admin dashboard: replaces both languages; the first save is version 1, each later one adds 1. Audited.",
+        "operationId": "adminSaveCmsPage",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "description": "Which page.",
+            "schema": {
+              "example": "terms",
+              "type": "string",
+              "enum": [
+                "terms",
+                "privacy",
+                "faq",
+                "about"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The page after it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save a static page",
+        "tags": [
+          "Admin content"
+        ]
+      }
+    },
+    "/v1/public/cms/banners": {
+      "get": {
+        "description": "Customer app, home screen: the banners showing now (switched on and within their dates), in order; show `imageArUrl` or `imageEnUrl` by language. A scheduled banner appears and disappears on its time; nothing is cached. No sign-in needed. FEATURE_DISABLED while `features.content` is off: hide the banner row.",
+        "operationId": "publicListCmsBanners",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The live banners.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicBannerListResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The home banners",
+        "tags": [
+          "Public content"
+        ],
+        "security": []
+      }
+    },
+    "/v1/public/cms/popups": {
+      "get": {
+        "description": "Customer app, on opening, signed out: every live pop-up, newest first (a guest counts as a new customer). The app keeps on the device which it showed and when, per `frequency`. Signed in: GET /v1/customer/cms/popups. FEATURE_DISABLED while `features.content` is off.",
+        "operationId": "publicListCmsPopups",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The live pop-ups.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicPopupListResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The pop-ups, for a guest",
+        "tags": [
+          "Public content"
+        ],
+        "security": []
+      }
+    },
+    "/v1/public/pages/{slug}": {
+      "get": {
+        "description": "Customer app, settings › terms, privacy, FAQ, about: the page’s markdown in both languages. NOT_FOUND until the admin writes it, and FEATURE_DISABLED while `features.content` is off: open the website page as today.",
+        "operationId": "publicGetCmsPage",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "description": "Which page.",
+            "schema": {
+              "example": "terms",
+              "type": "string",
+              "enum": [
+                "terms",
+                "privacy",
+                "faq",
+                "about"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "A static page",
+        "tags": [
+          "Public content"
+        ],
+        "security": []
+      }
+    },
+    "/v1/customer/cms/popups": {
+      "get": {
+        "description": "Customer app, on opening, signed in: the live pop-ups for this customer, newest first: `audience` new only before their first order; a `once` pop-up they saw is left out for good, a `daily` one for the rest of the Riyadh day. Show the first, then report it with POST …/seen. FEATURE_DISABLED while `features.content` is off.",
+        "operationId": "customerListCmsPopups",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The pop-ups due.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicPopupListResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "My pop-ups",
+        "tags": [
+          "Customer content"
+        ]
+      }
+    },
+    "/v1/customer/cms/popups/{id}/seen": {
+      "post": {
+        "description": "Customer app: after showing a pop-up. Repeating it the same Riyadh day changes nothing. NOT_FOUND for an unknown pop-up.",
+        "operationId": "customerMarkCmsPopupSeen",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Recorded."
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "I saw a pop-up",
+        "tags": [
+          "Customer content"
+        ]
+      }
+    },
+    "/v1/customer/orders/{id}/rating": {
+      "post": {
+        "description": "Customer app, order screen and the rating request push: once per order, after it was delivered or collected (RATING_ORDER_NOT_RECEIVED before, with `details.status`; RATING_ALREADY_EXISTS for a second rating). `deliveryStars` is ignored for a pickup order. Earns the `rating` loyalty bonus (Loyalty settings `ratingPoints`) while loyalty is on. NOT_FOUND for an order that is not the customer’s. FEATURE_DISABLED while `features.ratings` is off.",
+        "operationId": "customerRateOrder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRatingDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The rating.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RatingResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: RATING_ORDER_NOT_RECEIVED, RATING_ALREADY_EXISTS, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rate a received order",
+        "tags": [
+          "Customer ratings"
+        ]
+      },
+      "get": {
+        "description": "Customer app, order screen: the rating, or NOT_FOUND when the order is not rated yet (show «قيّم طلبك» for a delivered or collected order) or not the customer’s. FEATURE_DISABLED while `features.ratings` is off.",
+        "operationId": "customerGetOrderRating",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The rating.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RatingResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "My rating of an order",
+        "tags": [
+          "Customer ratings"
+        ]
+      }
+    },
+    "/v1/public/vendors/{id}/reviews": {
+      "get": {
+        "description": "Customer app, store page; public. Newest first, with `summary` (average store stars, one decimal, and count). A comment an admin hid shows as null; its stars still count. An unknown store has no reviews. FEATURE_DISABLED while `features.ratings` is off: hide the stars and reviews.",
+        "operationId": "publicListVendorReviews",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.",
+            "schema": {
+              "example": "WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "How many items to return, 1 to 50.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewPageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "A store’s reviews",
+        "tags": [
+          "Public reviews"
+        ],
+        "security": []
+      }
+    },
+    "/v1/public/products/{id}/reviews": {
+      "get": {
+        "description": "Customer app, product page; public. The ratings of the orders the product was in (their order stars), newest first, with `summary`. A comment an admin hid shows as null; its stars still count. FEATURE_DISABLED while `features.ratings` is off.",
+        "operationId": "publicListProductReviews",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.",
+            "schema": {
+              "example": "WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "How many items to return, 1 to 50.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewPageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "A product’s reviews",
+        "tags": [
+          "Public reviews"
+        ],
+        "security": []
+      }
+    },
+    "/v1/admin/ratings": {
+      "get": {
+        "description": "Admin dashboard, ratings: newest first, filtered by store, hidden or not, and low store stars (`maxStars`). Comments show also when hidden.",
+        "operationId": "adminListRatings",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.",
+            "schema": {
+              "example": "WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "How many items to return, 1 to 50.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "vendorId",
+            "required": false,
+            "in": "query",
+            "description": "Only ratings of this store’s orders (UUID).",
+            "schema": {
+              "format": "uuid",
+              "example": "6b7c8d9e-0000-4000-8000-00000000000a",
+              "type": "string"
+            }
+          },
+          {
+            "name": "hidden",
+            "required": false,
+            "in": "query",
+            "description": "`true`: only hidden ratings; `false`: only visible ones. Left out: both.",
+            "schema": {
+              "example": "true",
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          },
+          {
+            "name": "maxStars",
+            "required": false,
+            "in": "query",
+            "description": "Only ratings whose store stars are at most this (finds the low ones).",
+            "schema": {
+              "minimum": 1,
+              "maximum": 5,
+              "example": 2,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminRatingPageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ratings",
+        "tags": [
+          "Admin ratings"
+        ]
+      }
+    },
+    "/v1/admin/ratings/{id}/hide": {
+      "post": {
+        "description": "Admin dashboard: the comment no longer shows publicly; the stars still count in the averages. Audited with the reason. Hiding a hidden rating changes nothing.",
+        "operationId": "adminHideRating",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HideRatingDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The rating after it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminRatingResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Hide a rating’s comment",
+        "tags": [
+          "Admin ratings"
+        ]
+      }
+    },
+    "/v1/admin/ratings/{id}/unhide": {
+      "post": {
+        "description": "Admin dashboard: the comment shows publicly again. Audited. Showing a visible rating changes nothing.",
+        "operationId": "adminUnhideRating",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The rating after it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminRatingResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Show a rating’s comment again",
+        "tags": [
+          "Admin ratings"
+        ]
+      }
     }
   },
   "info": {
@@ -29171,6 +31962,18 @@
       "description": "The complaints queue: assign, escalate, resolve with a refund, reject. Admin dashboard."
     },
     {
+      "name": "Customer ratings",
+      "description": "Rating a received order: the order, the store and the delivery. Customer app."
+    },
+    {
+      "name": "Public reviews",
+      "description": "A store’s and a product’s reviews and average stars. Customer app."
+    },
+    {
+      "name": "Admin ratings",
+      "description": "Ratings moderation: hide or show an offensive comment. Admin dashboard."
+    },
+    {
       "name": "Admin staff",
       "description": "Staff accounts and roles with permissions. Admin dashboard."
     },
@@ -29185,6 +31988,18 @@
     {
       "name": "Admin campaigns",
       "description": "Marketing push campaigns to customer segments. Admin dashboard."
+    },
+    {
+      "name": "Admin content",
+      "description": "Home banners, pop-ups and the static pages, scheduled in Riyadh time. Admin dashboard."
+    },
+    {
+      "name": "Customer content",
+      "description": "The pop-ups due for the signed-in customer and reporting one seen. Customer app."
+    },
+    {
+      "name": "Public content",
+      "description": "The banners and pop-ups showing now, and the static pages. Customer app."
     }
   ],
   "servers": [],
@@ -29374,6 +32189,8 @@
           "CAMPAIGN_NOT_CANCELLABLE",
           "CAMPAIGN_NOT_EDITABLE",
           "POINTS_REDEMPTION_OUT_OF_RANGE",
+          "RATING_ORDER_NOT_RECEIVED",
+          "RATING_ALREADY_EXISTS",
           "PAYOUT_NOT_PAYABLE"
         ],
         "description": "Stable error code. Clients branch on it; it is never renamed or reused."
@@ -29744,6 +32561,7 @@
           "kitchens",
           "finance",
           "stories",
+          "ratings",
           "loyalty",
           "charity",
           "marketing",
@@ -30217,6 +33035,18 @@
             "description": "The city the store is in, as written (usually Arabic); null for stores approved before the city was asked and for the platform vendor.",
             "example": "الرياض"
           },
+          "ratingAvg": {
+            "type": "number",
+            "nullable": true,
+            "example": 4.6,
+            "description": "The store’s average store stars, one decimal (RAT-API-1), for the store header and cards; null before the first rating and while `features.ratings` is off. Public store routes only."
+          },
+          "ratingCount": {
+            "type": "integer",
+            "nullable": true,
+            "example": 38,
+            "description": "How many ratings `ratingAvg` averages; null while `features.ratings` is off (hide the stars). Public store routes only."
+          },
           "commissionBasisPoints": {
             "type": "number",
             "minimum": 0,
@@ -30591,6 +33421,18 @@
             "description": "The city the store is in, as written (usually Arabic); null for stores approved before the city was asked and for the platform vendor.",
             "example": "الرياض"
           },
+          "ratingAvg": {
+            "type": "number",
+            "nullable": true,
+            "example": 4.6,
+            "description": "The store’s average store stars, one decimal (RAT-API-1), for the store header and cards; null before the first rating and while `features.ratings` is off. Public store routes only."
+          },
+          "ratingCount": {
+            "type": "integer",
+            "nullable": true,
+            "example": 38,
+            "description": "How many ratings `ratingAvg` averages; null while `features.ratings` is off (hide the stars). Public store routes only."
+          },
           "commissionBasisPoints": {
             "type": "number",
             "minimum": 0,
@@ -30904,6 +33746,18 @@
             "nullable": true,
             "description": "The city the store is in, as written (usually Arabic); null for stores approved before the city was asked and for the platform vendor.",
             "example": "الرياض"
+          },
+          "ratingAvg": {
+            "type": "number",
+            "nullable": true,
+            "example": 4.6,
+            "description": "The store’s average store stars, one decimal (RAT-API-1), for the store header and cards; null before the first rating and while `features.ratings` is off. Public store routes only."
+          },
+          "ratingCount": {
+            "type": "integer",
+            "nullable": true,
+            "example": 38,
+            "description": "How many ratings `ratingAvg` averages; null while `features.ratings` is off (hide the stars). Public store routes only."
           }
         },
         "required": [
@@ -31148,10 +34002,11 @@
               "catalog.category-image",
               "freshness.media",
               "freshness.vet-stamp",
-              "charity.proof"
+              "charity.proof",
+              "cms.image"
             ],
             "example": "stories.media",
-            "description": "Why the file is uploaded: decides the accepted types, the size limit and who can read the file. Accepted here:\n\n- `stories.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).\n- `vendor.logo`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).\n- `vendor.cover`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).\n- `catalog.product-image`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); public (anyone can read it at a stable URL).\n- `catalog.category-image`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).\n- `freshness.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); private (read only through a short-lived link from the API).\n- `freshness.vet-stamp`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); private (read only through a short-lived link from the API).\n- `charity.proof`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL)."
+            "description": "Why the file is uploaded: decides the accepted types, the size limit and who can read the file. Accepted here:\n\n- `stories.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).\n- `vendor.logo`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).\n- `vendor.cover`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).\n- `catalog.product-image`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); public (anyone can read it at a stable URL).\n- `catalog.category-image`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL).\n- `freshness.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); private (read only through a short-lived link from the API).\n- `freshness.vet-stamp`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); private (read only through a short-lived link from the API).\n- `charity.proof`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).\n- `cms.image`: image/jpeg, image/png, image/webp; 1 byte to 2 MiB (2097152 bytes); public (anyone can read it at a stable URL)."
           }
         },
         "required": [
@@ -33834,10 +36689,20 @@
             "example": false,
             "description": "Cancelling an order from the app with a refund (CAN-API-1)."
           },
+          "ratings": {
+            "type": "boolean",
+            "example": false,
+            "description": "Rating received orders and the store and product reviews (RAT-API-1)."
+          },
           "finance": {
             "type": "boolean",
             "example": false,
             "description": "Vendor commissions, earnings, weekly payouts and the finance reports (FIN-API-1, FIN-API-2)."
+          },
+          "content": {
+            "type": "boolean",
+            "example": false,
+            "description": "Home banners, pop-ups and the static pages (terms, privacy, FAQ, about) managed from the dashboard (CMS-API-1)."
           }
         },
         "required": [
@@ -33849,7 +36714,9 @@
           "staffRoles",
           "vendorStories",
           "cancellation",
-          "finance"
+          "ratings",
+          "finance",
+          "content"
         ]
       },
       "UpdateFeatureFlagsDto": {
@@ -33895,10 +36762,20 @@
             "example": true,
             "description": "Cancelling an order from the app with a refund (CAN-API-1)."
           },
+          "ratings": {
+            "type": "boolean",
+            "example": true,
+            "description": "Rating received orders and the store and product reviews (RAT-API-1)."
+          },
           "finance": {
             "type": "boolean",
             "example": true,
             "description": "Vendor commissions, earnings, weekly payouts and the finance reports (FIN-API-1, FIN-API-2)."
+          },
+          "content": {
+            "type": "boolean",
+            "example": true,
+            "description": "Home banners, pop-ups and the static pages (terms, privacy, FAQ, about) managed from the dashboard (CMS-API-1)."
           }
         }
       },
@@ -34248,7 +37125,7 @@
             "type": "string",
             "nullable": true,
             "example": "سارة",
-            "description": "Their name; null if not set."
+            "description": "Their staff name, else their phone (an admin added outside the staff page); null for a deleted account."
           }
         },
         "required": [
@@ -36536,6 +39413,18 @@
             "type": "string",
             "description": "When the product was created, UTC ISO 8601; lists are ordered by it, newest first.",
             "example": "2026-11-15T10:00:00.000Z"
+          },
+          "ratingAvg": {
+            "type": "number",
+            "nullable": true,
+            "example": 4.6,
+            "description": "The average order stars of the ratings of orders holding it, one decimal (RAT-API-1); null before the first rating and while `features.ratings` is off."
+          },
+          "ratingCount": {
+            "type": "integer",
+            "nullable": true,
+            "example": 38,
+            "description": "How many ratings `ratingAvg` averages; null while `features.ratings` is off (hide the stars)."
           }
         },
         "required": [
@@ -40970,6 +43859,25 @@
           "nextCursor"
         ]
       },
+      "FinanceExportResponseDto": {
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string",
+            "example": "jazlah-earnings-2026-12-01-2026-12-31.csv",
+            "description": "A file name to save it under."
+          },
+          "content": {
+            "type": "string",
+            "example": "createdAt,kind,orderNumber,netHalalas\r\n2026-12-11 12:00,sale,JZ-261211-0042,56320\r\n",
+            "description": "The CSV text: UTF-8 with a BOM (Excel shows Arabic), a header row, CRLF line ends; amounts in halalas, times in Riyadh; a cell starting with `=`, `+`, `-` or `@` is prefixed with `'`."
+          }
+        },
+        "required": [
+          "fileName",
+          "content"
+        ]
+      },
       "MarkPayoutPaidDto": {
         "type": "object",
         "properties": {
@@ -41296,25 +44204,6 @@
           "nextPayout",
           "payoutAccount",
           "payoutDay"
-        ]
-      },
-      "FinanceExportResponseDto": {
-        "type": "object",
-        "properties": {
-          "fileName": {
-            "type": "string",
-            "example": "jazlah-earnings-2026-12-01-2026-12-31.csv",
-            "description": "A file name to save it under."
-          },
-          "content": {
-            "type": "string",
-            "example": "createdAt,kind,orderNumber,netHalalas\r\n2026-12-11 12:00,sale,JZ-261211-0042,56320\r\n",
-            "description": "The CSV text: UTF-8 with a BOM (Excel shows Arabic), a header row, CRLF line ends; amounts in halalas, times in Riyadh; a cell starting with `=`, `+`, `-` or `@` is prefixed with `'`."
-          }
-        },
-        "required": [
-          "fileName",
-          "content"
         ]
       },
       "StartPreparingOrderDto": {
@@ -42365,7 +45254,7 @@
           "name": {
             "type": "string",
             "example": "سارة",
-            "description": "Their name."
+            "description": "Their staff name, else their phone (an admin added outside the staff page); empty for a deleted account."
           }
         },
         "required": [
@@ -42642,6 +45531,1155 @@
         },
         "required": [
           "priority"
+        ]
+      },
+      "CmsLinkResponseDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "product",
+              "category",
+              "store",
+              "url",
+              "occasions",
+              "visits",
+              "feed"
+            ],
+            "example": "product",
+            "description": "Open the product, category or store `id`, the web page `url`, or the app’s occasions, visits or feed screen."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "example": "3f2a1b4c-0000-4000-8000-000000000001",
+            "description": "The product, category or store; null for other kinds."
+          },
+          "url": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "The https web page; null for other kinds."
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "url"
+        ]
+      },
+      "BannerResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "5c6d7e8f-0000-4000-8000-000000000001",
+            "description": "The banner’s id."
+          },
+          "imageArId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0b9e6a1d-0000-4000-8000-000000000001",
+            "description": "The Arabic image upload."
+          },
+          "imageEnId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0b9e6a1d-0000-4000-8000-000000000002",
+            "description": "The English image upload."
+          },
+          "imageArUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://cdn.example.com/cms/image/2026/12/ar.webp",
+            "description": "The Arabic image’s public URL; null if the file is gone."
+          },
+          "imageEnUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://cdn.example.com/cms/image/2026/12/en.webp",
+            "description": "The English image’s public URL; null if the file is gone."
+          },
+          "link": {
+            "nullable": true,
+            "description": "What it opens; null: nothing.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CmsLinkResponseDto"
+              }
+            ]
+          },
+          "startsAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-20T06:00:00.000Z",
+            "description": "When it starts showing; null: at once."
+          },
+          "endsAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-27T21:00:00.000Z",
+            "description": "When it stops showing; null: never."
+          },
+          "sortOrder": {
+            "type": "integer",
+            "example": 1,
+            "description": "Position, lowest first."
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true,
+            "description": "Switched on."
+          },
+          "isLive": {
+            "type": "boolean",
+            "example": true,
+            "description": "Showing in the app now: switched on and within its dates."
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-12-19T13:00:00.000Z",
+            "description": "When it was created."
+          }
+        },
+        "required": [
+          "id",
+          "imageArId",
+          "imageEnId",
+          "imageArUrl",
+          "imageEnUrl",
+          "link",
+          "startsAt",
+          "endsAt",
+          "sortOrder",
+          "isActive",
+          "isLive",
+          "createdAt"
+        ]
+      },
+      "BannerListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "The banners, lowest `sortOrder` first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BannerResponseDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "CmsLinkDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "product",
+              "category",
+              "store",
+              "url",
+              "occasions",
+              "visits",
+              "feed"
+            ],
+            "example": "product",
+            "description": "product, category or store (send `id`); url (send `url`); occasions, visits or feed (the app’s own screens, nothing else)."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "3f2a1b4c-0000-4000-8000-000000000001",
+            "description": "The product, category or store (UUID). Only with those kinds."
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2000,
+            "example": "https://jazla-sa.com/eid",
+            "description": "An https web page. Only with kind `url`."
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "CreateBannerDto": {
+        "type": "object",
+        "properties": {
+          "imageArId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0b9e6a1d-0000-4000-8000-000000000001",
+            "description": "The Arabic image: a confirmed `cms.image` upload (`POST /v1/admin/media/uploads`, upload, confirm)."
+          },
+          "imageEnId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0b9e6a1d-0000-4000-8000-000000000002",
+            "description": "The English image: a confirmed `cms.image` upload."
+          },
+          "link": {
+            "nullable": true,
+            "description": "What it opens; left out or null: nothing.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CmsLinkDto"
+              }
+            ]
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2026-12-20T06:00:00.000Z",
+            "description": "When it starts showing (UTC; the dashboard enters Riyadh time). Null or left out: now."
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2026-12-27T21:00:00.000Z",
+            "description": "When it stops showing (UTC), after `startsAt`. Null or left out: until switched off."
+          },
+          "sortOrder": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000,
+            "default": 0,
+            "example": 1,
+            "description": "Position among the banners, lowest first."
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true,
+            "example": true,
+            "description": "Switched on; off hides it whatever the dates."
+          }
+        },
+        "required": [
+          "imageArId",
+          "imageEnId"
+        ]
+      },
+      "UpdateBannerDto": {
+        "type": "object",
+        "properties": {
+          "imageArId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0b9e6a1d-0000-4000-8000-000000000001",
+            "description": "The Arabic image: a confirmed `cms.image` upload (`POST /v1/admin/media/uploads`, upload, confirm)."
+          },
+          "imageEnId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0b9e6a1d-0000-4000-8000-000000000002",
+            "description": "The English image: a confirmed `cms.image` upload."
+          },
+          "link": {
+            "nullable": true,
+            "description": "What it opens; left out or null: nothing.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CmsLinkDto"
+              }
+            ]
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2026-12-20T06:00:00.000Z",
+            "description": "When it starts showing (UTC; the dashboard enters Riyadh time). Null or left out: now."
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2026-12-27T21:00:00.000Z",
+            "description": "When it stops showing (UTC), after `startsAt`. Null or left out: until switched off."
+          },
+          "sortOrder": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000,
+            "default": 0,
+            "example": 1,
+            "description": "Position among the banners, lowest first."
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true,
+            "example": true,
+            "description": "Switched on; off hides it whatever the dates."
+          }
+        }
+      },
+      "PopupResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "6d7e8f90-0000-4000-8000-000000000001",
+            "description": "The pop-up’s id."
+          },
+          "titleAr": {
+            "type": "string",
+            "example": "عرض العيد",
+            "description": "Arabic title."
+          },
+          "titleEn": {
+            "type": "string",
+            "example": "Eid offer",
+            "description": "English title."
+          },
+          "bodyAr": {
+            "type": "string",
+            "example": "خصم ١٠٪ على الذبائح حتى نهاية الأسبوع",
+            "description": "Arabic text."
+          },
+          "bodyEn": {
+            "type": "string",
+            "example": "10% off whole animals until the weekend",
+            "description": "English text."
+          },
+          "imageId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "example": "0b9e6a1d-0000-4000-8000-000000000003",
+            "description": "The image upload; null: text only."
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://cdn.example.com/cms/image/2026/12/popup.webp",
+            "description": "The image’s public URL; null without one."
+          },
+          "link": {
+            "nullable": true,
+            "description": "What its button opens; null: it only closes.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CmsLinkResponseDto"
+              }
+            ]
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "once",
+              "daily",
+              "every_open"
+            ],
+            "example": "once",
+            "description": "How often one customer sees it."
+          },
+          "audience": {
+            "type": "string",
+            "enum": [
+              "all",
+              "new"
+            ],
+            "example": "all",
+            "description": "Who sees it."
+          },
+          "startsAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-20T06:00:00.000Z",
+            "description": "When it starts showing; null: at once."
+          },
+          "endsAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-27T21:00:00.000Z",
+            "description": "When it stops showing; null: never."
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true,
+            "description": "Switched on."
+          },
+          "isLive": {
+            "type": "boolean",
+            "example": true,
+            "description": "Showing in the app now: switched on and within its dates."
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-12-19T13:00:00.000Z",
+            "description": "When it was created."
+          }
+        },
+        "required": [
+          "id",
+          "titleAr",
+          "titleEn",
+          "bodyAr",
+          "bodyEn",
+          "imageId",
+          "imageUrl",
+          "link",
+          "frequency",
+          "audience",
+          "startsAt",
+          "endsAt",
+          "isActive",
+          "isLive",
+          "createdAt"
+        ]
+      },
+      "PopupListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "The pop-ups, newest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PopupResponseDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "CreatePopupDto": {
+        "type": "object",
+        "properties": {
+          "titleAr": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "example": "عرض العيد",
+            "description": "Arabic title, 1 to 80 characters after trimming."
+          },
+          "titleEn": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "example": "Eid offer",
+            "description": "English title, 1 to 80 characters after trimming."
+          },
+          "bodyAr": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "example": "خصم ١٠٪ على الذبائح حتى نهاية الأسبوع",
+            "description": "Arabic text, 1 to 500 characters after trimming."
+          },
+          "bodyEn": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "example": "10% off whole animals until the weekend",
+            "description": "English text, 1 to 500 characters after trimming."
+          },
+          "imageId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "example": "0b9e6a1d-0000-4000-8000-000000000003",
+            "description": "An image: a confirmed `cms.image` upload. Null or left out: text only."
+          },
+          "link": {
+            "nullable": true,
+            "description": "What its button opens; left out or null: it only closes.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CmsLinkDto"
+              }
+            ]
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "once",
+              "daily",
+              "every_open"
+            ],
+            "example": "once",
+            "description": "Left out: once. once: one time per customer; daily: once a Riyadh day; every_open: each time the app opens."
+          },
+          "audience": {
+            "type": "string",
+            "enum": [
+              "all",
+              "new"
+            ],
+            "example": "all",
+            "description": "Left out: all. all, or new: customers who have not placed an order yet (and guests)."
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2026-12-20T06:00:00.000Z",
+            "description": "When it starts showing (UTC). Null or left out: now."
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2026-12-27T21:00:00.000Z",
+            "description": "When it stops showing (UTC), after `startsAt`. Null or left out: until switched off."
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true,
+            "example": true,
+            "description": "Switched on; off hides it whatever the dates."
+          }
+        },
+        "required": [
+          "titleAr",
+          "titleEn",
+          "bodyAr",
+          "bodyEn"
+        ]
+      },
+      "UpdatePopupDto": {
+        "type": "object",
+        "properties": {
+          "titleAr": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "example": "عرض العيد",
+            "description": "Arabic title, 1 to 80 characters after trimming."
+          },
+          "titleEn": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "example": "Eid offer",
+            "description": "English title, 1 to 80 characters after trimming."
+          },
+          "bodyAr": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "example": "خصم ١٠٪ على الذبائح حتى نهاية الأسبوع",
+            "description": "Arabic text, 1 to 500 characters after trimming."
+          },
+          "bodyEn": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "example": "10% off whole animals until the weekend",
+            "description": "English text, 1 to 500 characters after trimming."
+          },
+          "imageId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "example": "0b9e6a1d-0000-4000-8000-000000000003",
+            "description": "An image: a confirmed `cms.image` upload. Null or left out: text only."
+          },
+          "link": {
+            "nullable": true,
+            "description": "What its button opens; left out or null: it only closes.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CmsLinkDto"
+              }
+            ]
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "once",
+              "daily",
+              "every_open"
+            ],
+            "example": "once",
+            "description": "Left out: once. once: one time per customer; daily: once a Riyadh day; every_open: each time the app opens."
+          },
+          "audience": {
+            "type": "string",
+            "enum": [
+              "all",
+              "new"
+            ],
+            "example": "all",
+            "description": "Left out: all. all, or new: customers who have not placed an order yet (and guests)."
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2026-12-20T06:00:00.000Z",
+            "description": "When it starts showing (UTC). Null or left out: now."
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2026-12-27T21:00:00.000Z",
+            "description": "When it stops showing (UTC), after `startsAt`. Null or left out: until switched off."
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true,
+            "example": true,
+            "description": "Switched on; off hides it whatever the dates."
+          }
+        }
+      },
+      "PageResponseDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "enum": [
+              "terms",
+              "privacy",
+              "faq",
+              "about"
+            ],
+            "example": "terms",
+            "description": "Which page."
+          },
+          "contentAr": {
+            "type": "string",
+            "example": "# الشروط والأحكام\n\nباستخدامك تطبيق جزلة…",
+            "description": "Arabic markdown."
+          },
+          "contentEn": {
+            "type": "string",
+            "example": "# Terms of use\n\nBy using the Jazlah app…",
+            "description": "English markdown."
+          },
+          "version": {
+            "type": "integer",
+            "example": 3,
+            "description": "Counts the saves, from 1: a new version means the text changed."
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-12-19T13:00:00.000Z",
+            "description": "When it was last saved."
+          }
+        },
+        "required": [
+          "slug",
+          "contentAr",
+          "contentEn",
+          "version",
+          "updatedAt"
+        ]
+      },
+      "PageListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "The pages that exist; a slug missing here has not been written.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PageResponseDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "UpdatePageDto": {
+        "type": "object",
+        "properties": {
+          "contentAr": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50000,
+            "example": "# الشروط والأحكام\n\nباستخدامك تطبيق جزلة…",
+            "description": "Arabic markdown, 1 to 50000 characters after trimming."
+          },
+          "contentEn": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50000,
+            "example": "# Terms of use\n\nBy using the Jazlah app…",
+            "description": "English markdown, 1 to 50000 characters after trimming."
+          }
+        },
+        "required": [
+          "contentAr",
+          "contentEn"
+        ]
+      },
+      "PublicBannerResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "5c6d7e8f-0000-4000-8000-000000000001",
+            "description": "The banner’s id."
+          },
+          "imageArUrl": {
+            "type": "string",
+            "example": "https://cdn.example.com/cms/image/2026/12/ar.webp",
+            "description": "The image for Arabic; stable public URL."
+          },
+          "imageEnUrl": {
+            "type": "string",
+            "example": "https://cdn.example.com/cms/image/2026/12/en.webp",
+            "description": "The image for English; stable public URL."
+          },
+          "link": {
+            "nullable": true,
+            "description": "What a tap opens; null: nothing.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CmsLinkResponseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "imageArUrl",
+          "imageEnUrl",
+          "link"
+        ]
+      },
+      "PublicBannerListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "In display order; empty: hide the banner row.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicBannerResponseDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "PublicPopupResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "6d7e8f90-0000-4000-8000-000000000001",
+            "description": "The pop-up’s id: report it seen with it."
+          },
+          "titleAr": {
+            "type": "string",
+            "example": "عرض العيد",
+            "description": "Arabic title."
+          },
+          "titleEn": {
+            "type": "string",
+            "example": "Eid offer",
+            "description": "English title."
+          },
+          "bodyAr": {
+            "type": "string",
+            "example": "خصم ١٠٪ على الذبائح حتى نهاية الأسبوع",
+            "description": "Arabic text."
+          },
+          "bodyEn": {
+            "type": "string",
+            "example": "10% off whole animals until the weekend",
+            "description": "English text."
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://cdn.example.com/cms/image/2026/12/popup.webp",
+            "description": "The image’s public URL; null: text only."
+          },
+          "link": {
+            "nullable": true,
+            "description": "What its button opens; null: it only closes.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CmsLinkResponseDto"
+              }
+            ]
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "once",
+              "daily",
+              "every_open"
+            ],
+            "example": "once",
+            "description": "For a guest, the app keeps what was seen on the device: once, once a Riyadh day, or every open."
+          }
+        },
+        "required": [
+          "id",
+          "titleAr",
+          "titleEn",
+          "bodyAr",
+          "bodyEn",
+          "imageUrl",
+          "link",
+          "frequency"
+        ]
+      },
+      "PublicPopupListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Show the first; empty: none.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicPopupResponseDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "CreateRatingDto": {
+        "type": "object",
+        "properties": {
+          "orderStars": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "example": 5,
+            "description": "The order itself, 1 to 5: counts in the average of each product in it."
+          },
+          "vendorStars": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "example": 4,
+            "description": "The store, 1 to 5: counts in the store’s average."
+          },
+          "deliveryStars": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "example": 5,
+            "description": "The delivery, 1 to 5. Leave out for a pickup order."
+          },
+          "comment": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "example": "اللحم طازج والتوصيل بالوقت",
+            "description": "Optional comment, 1 to 500 characters after trimming; shown publicly unless an admin hides it."
+          }
+        },
+        "required": [
+          "orderStars",
+          "vendorStars"
+        ]
+      },
+      "RatingResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "7d1e2f3a-0000-4000-8000-000000000001",
+            "description": "The rating’s id."
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "3f11991c-0000-4000-8000-000000000002",
+            "description": "The rated order."
+          },
+          "orderStars": {
+            "type": "integer",
+            "example": 5,
+            "description": "The order, 1 to 5."
+          },
+          "vendorStars": {
+            "type": "integer",
+            "example": 4,
+            "description": "The store, 1 to 5."
+          },
+          "deliveryStars": {
+            "type": "integer",
+            "nullable": true,
+            "example": 5,
+            "description": "The delivery, 1 to 5; null when not given (pickup)."
+          },
+          "comment": {
+            "type": "string",
+            "nullable": true,
+            "example": "اللحم طازج والتوصيل بالوقت",
+            "description": "The comment; null when none was written."
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-12-19T13:00:00.000Z",
+            "description": "When it was rated."
+          }
+        },
+        "required": [
+          "id",
+          "orderId",
+          "orderStars",
+          "vendorStars",
+          "deliveryStars",
+          "comment",
+          "createdAt"
+        ]
+      },
+      "RatingSummaryResponseDto": {
+        "type": "object",
+        "properties": {
+          "ratingAvg": {
+            "type": "number",
+            "nullable": true,
+            "example": 4.6,
+            "description": "The average stars, one decimal; null before the first rating."
+          },
+          "ratingCount": {
+            "type": "integer",
+            "example": 128,
+            "description": "How many ratings."
+          }
+        },
+        "required": [
+          "ratingAvg",
+          "ratingCount"
+        ]
+      },
+      "ReviewResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "7d1e2f3a-0000-4000-8000-000000000001",
+            "description": "The rating’s id."
+          },
+          "authorName": {
+            "type": "string",
+            "example": "محمد",
+            "description": "The customer’s first name as on the order."
+          },
+          "stars": {
+            "type": "integer",
+            "example": 5,
+            "description": "Stars, 1 to 5: for the store’s stars on a store’s reviews, the order’s stars on a product’s."
+          },
+          "comment": {
+            "type": "string",
+            "nullable": true,
+            "example": "اللحم طازج والتوصيل بالوقت",
+            "description": "The comment; null when none was written or an admin hid it."
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-12-19T13:00:00.000Z",
+            "description": "When it was rated."
+          }
+        },
+        "required": [
+          "id",
+          "authorName",
+          "stars",
+          "comment",
+          "createdAt"
+        ]
+      },
+      "ReviewPageResponseDto": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "description": "The average and count over every rating, hidden ones included.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RatingSummaryResponseDto"
+              }
+            ]
+          },
+          "items": {
+            "description": "The items on this page.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewResponseDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "example": "eyJjIjoiMjAyNi0xMi0xOFQwOTowMDowMC4wMDBaIn0",
+            "description": "Send as `cursor` for the next page; null on the last."
+          }
+        },
+        "required": [
+          "summary",
+          "items",
+          "nextCursor"
+        ]
+      },
+      "AdminRatingResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "7d1e2f3a-0000-4000-8000-000000000001",
+            "description": "The rating’s id."
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "3f11991c-0000-4000-8000-000000000002",
+            "description": "The rated order."
+          },
+          "orderNumber": {
+            "type": "string",
+            "example": "JZ-10042",
+            "description": "The order’s number."
+          },
+          "vendorId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "6b7c8d9e-0000-4000-8000-00000000000a",
+            "description": "The order’s store."
+          },
+          "customerId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "25a6dd28-0000-4000-8000-000000000003",
+            "description": "The customer who rated."
+          },
+          "authorName": {
+            "type": "string",
+            "example": "محمد",
+            "description": "The name the public review shows."
+          },
+          "orderStars": {
+            "type": "integer",
+            "example": 5,
+            "description": "The order, 1 to 5."
+          },
+          "vendorStars": {
+            "type": "integer",
+            "example": 4,
+            "description": "The store, 1 to 5."
+          },
+          "deliveryStars": {
+            "type": "integer",
+            "nullable": true,
+            "example": 5,
+            "description": "The delivery, 1 to 5; null when not given (pickup)."
+          },
+          "comment": {
+            "type": "string",
+            "nullable": true,
+            "example": "اللحم طازج والتوصيل بالوقت",
+            "description": "The comment, also when hidden; null when none was written."
+          },
+          "isHidden": {
+            "type": "boolean",
+            "example": false,
+            "description": "Hidden: the comment no longer shows publicly; the stars still count."
+          },
+          "hiddenReason": {
+            "type": "string",
+            "nullable": true,
+            "example": "ألفاظ غير لائقة",
+            "description": "Why it was hidden; null unless hidden."
+          },
+          "hiddenAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-19T14:00:00.000Z",
+            "description": "When it was hidden; null unless hidden."
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-12-19T13:00:00.000Z",
+            "description": "When it was rated."
+          }
+        },
+        "required": [
+          "id",
+          "orderId",
+          "orderNumber",
+          "vendorId",
+          "customerId",
+          "authorName",
+          "orderStars",
+          "vendorStars",
+          "deliveryStars",
+          "comment",
+          "isHidden",
+          "hiddenReason",
+          "hiddenAt",
+          "createdAt"
+        ]
+      },
+      "AdminRatingPageResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "The items on this page.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminRatingResponseDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "example": "eyJjIjoiMjAyNi0xMi0xOFQwOTowMDowMC4wMDBaIn0",
+            "description": "Send as `cursor` for the next page; null on the last."
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "HideRatingDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "example": "ألفاظ غير لائقة",
+            "description": "Why, 1 to 200 characters after trimming; kept on the rating and in the audit log."
+          }
+        },
+        "required": [
+          "reason"
         ]
       }
     }
