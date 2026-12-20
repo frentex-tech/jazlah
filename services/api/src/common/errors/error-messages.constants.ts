@@ -364,6 +364,10 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     ar: 'هالرقم لعميل في التطبيق، استخدم رقم ثاني للموظف',
     en: 'This mobile number belongs to a customer. Use another number for the staff member.',
   },
+  [ErrorCode.ACCOUNT_IS_STAFF]: {
+    ar: 'الرقم مسجّل كموظف، استخدم رقم ثاني للطلب',
+    en: 'This mobile number belongs to a staff member. Use another number to order.',
+  },
   [ErrorCode.STAFF_SELF_CHANGE]: {
     ar: 'ما تقدر توقف حسابك بنفسك',
     en: 'You cannot deactivate your own account.',

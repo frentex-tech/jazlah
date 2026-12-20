@@ -24,6 +24,7 @@ import type { UpdateStaffDto } from './dto/update-staff.dto';
 import { removesAnOwner } from './removes-an-owner';
 import { assertCanGrant } from './assert-can-grant';
 import { STAFF_AUDIT } from './staff-audit-actions.constants';
+import { STAFF_SESSIONS, type StaffSessions } from './staff-sessions.port';
 import type { StaffActor } from './staff-actor.type';
 import type { StaffRole } from './staff-role.type';
 import { toStaffRole } from './to-staff-role';
@@ -54,6 +55,7 @@ export class StaffMembersService implements AdminAccessReader {
     private readonly users: UsersService,
     private readonly audit: AuditLogWriter,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(STAFF_SESSIONS) private readonly sessions: StaffSessions,
   ) {}
 
   async accessOf(userId: string): Promise<AdminAccess | null> {
@@ -128,6 +130,22 @@ export class StaffMembersService implements AdminAccessReader {
     const member = await this.transactions.run(async () => {
       const role = await this.findRole(body.roleId);
       assertCanGrant(access, role);
+      // Already an admin: an owner from `pnpm admin:create` has no staff row, and a row would
+      // make a non-owner's role theirs (ROLE_LOCKED); anyone else is already staff.
+      const existing = await this.users.findByPhone(body.phone);
+      if (
+        existing !== null &&
+        (await this.users.findActiveAccess(existing.id, 'admin')) !== null
+      ) {
+        const listed = await this.db.client.staffMember.count({
+          where: { userId: existing.id },
+        });
+        throw new AppError(
+          listed === 0 && access?.isOwner !== true
+            ? ErrorCode.ROLE_LOCKED
+            : ErrorCode.STAFF_ALREADY_EXISTS,
+        );
+      }
       // Staff access would hide a customer from the admin's customers: never convert one.
       if (await this.users.isCustomerPhone(body.phone)) {
         throw new AppError(ErrorCode.STAFF_PHONE_IS_CUSTOMER);
@@ -177,11 +195,9 @@ export class StaffMembersService implements AdminAccessReader {
         body.roleId === undefined
           ? toStaffRole(before.role)
           : await this.findRole(body.roleId);
-      // Raising someone above you, or turning off someone above you, is giving out more than you hold.
-      assertCanGrant(
-        access,
-        before.role.isOwner ? toStaffRole(before.role) : role,
-      );
+      // Raising someone above you, or changing or turning off someone above you, is giving out more than you hold.
+      assertCanGrant(access, toStaffRole(before.role));
+      assertCanGrant(access, role);
       const active = body.isActive ?? before.deactivatedAt === null;
       if (
         removesAnOwner(
@@ -205,6 +221,8 @@ export class StaffMembersService implements AdminAccessReader {
       });
       if (active !== (before.deactivatedAt === null)) {
         await this.users.setAdminAccessActive(userId, active, now);
+        // For good: reactivating them later does not bring these sessions back.
+        if (!active) await this.sessions.endAll(userId, now);
       }
       const after = await this.findMember(userId);
       await this.audit.write({

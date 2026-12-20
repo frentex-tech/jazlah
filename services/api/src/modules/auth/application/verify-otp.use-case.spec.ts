@@ -288,24 +288,24 @@ describe('VerifyOtpUseCase', () => {
   describe('audience scoping', () => {
     it('does not accept a customer code for another audience', async () => {
       const kit = buildAuthUseCases();
-      kit.users.grant(PHONE, 'admin', null);
+      kit.users.grant(PHONE, 'vendor', '11111111-1111-4111-8111-111111111111');
       await request(kit, PHONE, 'customer');
 
       expect(
-        await codeOf(kit.verifyOtp.execute(input({ audience: 'admin' }))),
+        await codeOf(kit.verifyOtp.execute(input({ audience: 'vendor' }))),
       ).toBe(ErrorCode.OTP_EXPIRED);
     });
 
-    it('gives an admin who signs in as a customer a customer session, with no admin power in it', async () => {
+    it('refuses an admin signing in as a customer with ACCOUNT_IS_STAFF, and opens no session', async () => {
       const kit = buildAuthUseCases();
-      kit.users.grant(PHONE, 'admin', null);
       await request(kit, PHONE, 'customer');
+      // Made an admin after asking for the code.
+      kit.users.grant(PHONE, 'admin', null);
 
-      const result = await kit.verifyOtp.execute(input());
-
-      expect(result.principal.audience).toBe('customer');
-      expect(kit.sessions.rows[0]?.audience).toBe('customer');
-      expect(kit.accessTokens.signed[0]?.user.audience).toBe('customer');
+      expect(await codeOf(kit.verifyOtp.execute(input()))).toBe(
+        ErrorCode.ACCOUNT_IS_STAFF,
+      );
+      expect(kit.sessions.rows).toEqual([]);
     });
 
     it('signs staff in with the organisation of their access', async () => {

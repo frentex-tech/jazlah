@@ -200,6 +200,25 @@ describe('Staff and roles (e2e)', () => {
       .expect(200);
   });
 
+  it('adds a role with no areas, which allows nothing until areas are given (U-20)', async () => {
+    const empty = await addRole([]);
+    expect(empty).toMatchObject({ permissions: [], isOwner: false });
+    const { user } = await addStaff(empty.id);
+    await http()
+      .get('/v1/admin/orders')
+      .set('Authorization', as(user))
+      .expect(403);
+    await http()
+      .patch(`/v1/admin/roles/${empty.id}`)
+      .set('Authorization', as(owner))
+      .send({ permissions: ['orders'] })
+      .expect(200);
+    await http()
+      .get('/v1/admin/orders')
+      .set('Authorization', as(user))
+      .expect(200);
+  });
+
   it('refuses a second staff member on the same mobile', async () => {
     const role = await addRole(['orders']);
     const phone = journey.phone('twice');
@@ -266,11 +285,109 @@ describe('Staff and roles (e2e)', () => {
       ['orders'],
     ]);
     // Within what they hold, they still manage roles.
+    const mine = await addRole(['staff']);
     await http()
-      .patch(`/v1/admin/roles/${other.id}`)
+      .patch(`/v1/admin/roles/${mine.id}`)
+      .set('Authorization', as(manager))
+      .send({ name: { ar: 'إدارة الموظفين', en: 'Staff desk' } })
+      .expect(200);
+  });
+
+  it('refuses a manager adding an owner without a staff row as staff, and the owner stays one (A-1)', async () => {
+    const own = await addRole(['staff', 'orders']);
+    const orders = await addRole(['orders']);
+    const { user: manager } = await addStaff(own.id);
+
+    const byManager = await http()
+      .post('/v1/admin/staff')
+      .set('Authorization', as(manager))
+      .send({ name: 'مالك', phone: owner.phone, roleId: orders.id })
+      .expect(409);
+    expect(byManager.body).toMatchObject({ code: 'ROLE_LOCKED' });
+    const byOwner = await http()
+      .post('/v1/admin/staff')
+      .set('Authorization', as(owner))
+      .send({ name: 'مالك', phone: owner.phone, roleId: orders.id })
+      .expect(409);
+    expect(byOwner.body).toMatchObject({ code: 'STAFF_ALREADY_EXISTS' });
+
+    expect(
+      await prisma.staffMember.count({ where: { userId: owner.userId } }),
+    ).toBe(0);
+    const me = await http()
+      .get('/v1/admin/me')
+      .set('Authorization', as(owner))
+      .expect(200);
+    expect(me.body).toMatchObject({ isOwner: true });
+  });
+
+  it('refuses a manager changing the role of staff above them, or cutting down a role above them (A-2, A-3)', async () => {
+    const own = await addRole(['staff', 'orders']);
+    const above = await addRole(['staff', 'finance']);
+    const orders = await addRole(['orders']);
+    const { user: manager } = await addStaff(own.id);
+    const { staff: senior } = await addStaff(above.id);
+
+    const demote = await http()
+      .patch(`/v1/admin/staff/${senior.id}`)
+      .set('Authorization', as(manager))
+      .send({ roleId: orders.id })
+      .expect(403);
+    expect(demote.body).toMatchObject({ code: 'PERMISSION_NOT_HELD' });
+    const cut = await http()
+      .patch(`/v1/admin/roles/${above.id}`)
       .set('Authorization', as(manager))
       .send({ permissions: ['staff'] })
+      .expect(403);
+    expect(cut.body).toMatchObject({ code: 'PERMISSION_NOT_HELD' });
+
+    expect(
+      await prisma.staffMember.findUnique({
+        where: { userId: senior.id },
+        select: { roleId: true },
+      }),
+    ).toEqual({ roleId: above.id });
+    expect(
+      (
+        await prisma.staffRole.findUnique({
+          where: { id: above.id },
+          select: { permissions: true },
+        })
+      )?.permissions,
+    ).toEqual(['staff', 'finance']);
+  });
+
+  it('keeps old tokens dead after a deactivated staff member is reactivated (A-5)', async () => {
+    const role = await addRole(['orders']);
+    const { staff, user } = await addStaff(role.id);
+    for (const isActive of [false, true]) {
+      await http()
+        .patch(`/v1/admin/staff/${staff.id}`)
+        .set('Authorization', as(owner))
+        .send({ isActive })
+        .expect(200);
+    }
+
+    await http().get('/v1/admin/me').set('Authorization', as(user)).expect(401);
+    await journey.refresh(user.refreshToken).expect(401);
+    // Past the resend wait of the first code: drop it rather than wait a minute.
+    await prisma.otpChallenge.deleteMany({ where: { phone: user.phone } });
+    const again = await journey.signIn(user.phone, 'admin');
+    await http()
+      .get('/v1/admin/orders')
+      .set('Authorization', as(again))
       .expect(200);
+  });
+
+  it('refuses a customer sign-in for a staff mobile with ACCOUNT_IS_STAFF (A-11)', async () => {
+    const response = await http()
+      .post('/v1/public/auth/otp/request')
+      .send({ phone: owner.phone, audience: 'customer' })
+      .expect(409);
+    expect(response.body).toMatchObject({
+      code: 'ACCOUNT_IS_STAFF',
+      message: 'الرقم مسجّل كموظف، استخدم رقم ثاني للطلب',
+    });
   });
 
   it('pages staff and roles 100 at a time, as the dashboard asks, and no more', async () => {
@@ -329,11 +446,12 @@ describe('Staff and roles (e2e)', () => {
       .expect(200);
     expect(changed.body).toMatchObject({ isActive: false });
 
-    await http().get('/v1/admin/me').set('Authorization', as(user)).expect(403);
+    // Their session ended with the deactivation, so the token is no longer accepted.
+    await http().get('/v1/admin/me').set('Authorization', as(user)).expect(401);
     await http()
       .get('/v1/admin/orders')
       .set('Authorization', as(user))
-      .expect(403);
+      .expect(401);
     await journey.refresh(user.refreshToken).expect(401);
   });
 
