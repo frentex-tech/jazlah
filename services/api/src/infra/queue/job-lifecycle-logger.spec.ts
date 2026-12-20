@@ -83,6 +83,25 @@ describe('JobLifecycleLogger', () => {
     ]);
   });
 
+  it('logs how long a failed run took, when BullMQ recorded it', () => {
+    const { lines, logger } = recordingLogger();
+    const error = new Error('timeout exceeded when trying to connect');
+    logger.failed(job(1, 5, { processedOn: 1_000, finishedOn: 15_000 }), error);
+    expect(lines).toEqual([
+      {
+        level: 'warn',
+        fields: {
+          ...CONTEXT,
+          attempt: 1,
+          maxAttempts: 5,
+          durationMs: 14_000,
+          err: error,
+        },
+        message: 'Job failed; it will be retried',
+      },
+    ]);
+  });
+
   it('logs the failure of the last attempt at error, with the error', () => {
     const { lines, logger } = recordingLogger();
     const error = new Error('provider timed out');

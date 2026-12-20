@@ -15,7 +15,13 @@ describe('ListCampaignsUseCase', () => {
       items: [
         {
           campaign,
-          stats: { targeted: 2, sent: 0, failed: 0, readCount: 0 },
+          stats: {
+            targeted: 2,
+            sent: 0,
+            failed: 0,
+            readCount: 0,
+            skipped: { dailyCap: 0, noConsent: 0 },
+          },
         },
       ],
       nextCursor: null,

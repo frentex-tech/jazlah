@@ -37617,6 +37617,25 @@
           "city"
         ]
       },
+      "CampaignSkippedResponseDto": {
+        "type": "object",
+        "properties": {
+          "dailyCap": {
+            "type": "integer",
+            "example": 40,
+            "description": "Customers who already had a campaign that Riyadh day (one campaign a day each)."
+          },
+          "noConsent": {
+            "type": "integer",
+            "example": 3,
+            "description": "Customers who withdrew marketing consent after sending started."
+          }
+        },
+        "required": [
+          "dailyCap",
+          "noConsent"
+        ]
+      },
       "CampaignStatsResponseDto": {
         "type": "object",
         "properties": {
@@ -37639,13 +37658,22 @@
             "type": "integer",
             "example": 430,
             "description": "Customers who opened it in the inbox."
+          },
+          "skipped": {
+            "description": "Customers in the audience who were not sent to, by reason. targeted = sent + failed + skipped + those still pending.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CampaignSkippedResponseDto"
+              }
+            ]
           }
         },
         "required": [
           "targeted",
           "sent",
           "failed",
-          "readCount"
+          "readCount",
+          "skipped"
         ]
       },
       "CampaignResponseDto": {

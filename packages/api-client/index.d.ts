@@ -8160,6 +8160,18 @@ export interface components {
              */
             city: string | null;
         };
+        CampaignSkippedResponseDto: {
+            /**
+             * @description Customers who already had a campaign that Riyadh day (one campaign a day each).
+             * @example 40
+             */
+            dailyCap: number;
+            /**
+             * @description Customers who withdrew marketing consent after sending started.
+             * @example 3
+             */
+            noConsent: number;
+        };
         CampaignStatsResponseDto: {
             /**
              * @description Customers in the audience when sending started; 0 before.
@@ -8181,6 +8193,8 @@ export interface components {
              * @example 430
              */
             readCount: number;
+            /** @description Customers in the audience who were not sent to, by reason. targeted = sent + failed + skipped + those still pending. */
+            skipped: components["schemas"]["CampaignSkippedResponseDto"];
         };
         CampaignResponseDto: {
             /**

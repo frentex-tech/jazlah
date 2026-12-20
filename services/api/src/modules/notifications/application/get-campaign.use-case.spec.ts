@@ -9,7 +9,13 @@ describe('GetCampaignUseCase', () => {
     const useCase = new GetCampaignUseCase(campaigns);
     expect(await useCase.execute(campaign.id)).toEqual({
       campaign,
-      stats: { targeted: 0, sent: 0, failed: 0, readCount: 0 },
+      stats: {
+        targeted: 0,
+        sent: 0,
+        failed: 0,
+        readCount: 0,
+        skipped: { dailyCap: 0, noConsent: 0 },
+      },
     });
     await expect(useCase.execute('nope')).rejects.toMatchObject({
       code: 'NOT_FOUND',

@@ -17,7 +17,7 @@ assert.ok(!CampaignSchema.safeParse(fromDraft({ ...draft, segment: { ...draft.se
 // Schedule: Riyadh text → instant; empty: send now.
 assert.deepEqual(sendBodyOf({ ...draft, scheduledAt: '2026-12-21T10:00' }), { scheduledAt: '2026-12-21T07:00:00.000Z' });
 assert.deepEqual(sendBodyOf(draft), {});
-const c: Campaign = { id: 'x', titleAr: 'a', titleEn: 'b', bodyAr: 'c', bodyEn: 'd', segment: { kind: 'loyalty_tier', days: null, tier: 'platinum', city: null }, link: null, status: 'scheduled', scheduledAt: '2026-12-21T07:00:00.000Z', sentAt: null, stats: { targeted: 0, sent: 0, failed: 0, readCount: 0 }, createdAt: '2026-12-19T07:00:00.000Z' };
+const c: Campaign = { id: 'x', titleAr: 'a', titleEn: 'b', bodyAr: 'c', bodyEn: 'd', segment: { kind: 'loyalty_tier', days: null, tier: 'platinum', city: null }, link: null, status: 'scheduled', scheduledAt: '2026-12-21T07:00:00.000Z', sentAt: null, stats: { targeted: 0, sent: 0, failed: 0, readCount: 0, skipped: { dailyCap: 0, noConsent: 0 } }, createdAt: '2026-12-19T07:00:00.000Z' };
 assert.equal(toDraft(c).scheduledAt, '2026-12-21T10:00');
 assert.deepEqual(fromDraft(toDraft(c)).segment, { kind: 'loyalty_tier', tier: 'platinum' });
 console.log('campaigns schema: ok');

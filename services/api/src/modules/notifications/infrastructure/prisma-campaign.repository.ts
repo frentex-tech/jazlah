@@ -108,6 +108,16 @@ export class PrismaCampaignRepository implements CampaignRepository {
     const targetedOf = new Map(
       targeted.map((row) => [row.campaignId, row._count._all]),
     );
+    const skipped = await this.db.client.campaignRecipient
+      .groupBy({
+        by: ['campaignId', 'skipReason'],
+        where: { campaignId: { in: [...ids] }, status: 'skipped' },
+        _count: { _all: true },
+      })
+      .catch(mapPrismaError);
+    const skippedOf = (id: string, reason: string): number =>
+      skipped.find((row) => row.campaignId === id && row.skipReason === reason)
+        ?._count._all ?? 0;
     const reachedOf = new Map(reached.map((row) => [row.campaignId, row]));
     return new Map(
       ids.map((id) => {
@@ -119,6 +129,10 @@ export class PrismaCampaignRepository implements CampaignRepository {
             sent: row?.sent ?? 0,
             failed: row?.failed ?? 0,
             readCount: row?.read ?? 0,
+            skipped: {
+              dailyCap: skippedOf(id, 'daily_cap'),
+              noConsent: skippedOf(id, 'no_consent'),
+            },
           },
         ];
       }),
@@ -163,6 +177,7 @@ export class PrismaCampaignRepository implements CampaignRepository {
     campaign: Campaign,
     riyadhDay: string,
     size: number,
+    consenting: (userIds: readonly string[]) => Promise<readonly string[]>,
   ): Promise<Readonly<{ deliveryIds: readonly string[]; more: boolean }>> {
     const db = this.db.client;
     const run = <T>(query: Promise<T>): Promise<T> =>
@@ -171,16 +186,21 @@ export class PrismaCampaignRepository implements CampaignRepository {
       db.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('campaign-delivery'))`,
     );
     const batch = await run(
-      db.$queryRaw<{ id: string }[]>`
-        SELECT "id"::text AS "id" FROM "campaign_recipients"
+      db.$queryRaw<{ id: string; userId: string }[]>`
+        SELECT "id"::text AS "id", "user_id"::text AS "userId" FROM "campaign_recipients"
         WHERE "campaign_id" = ${campaign.id}::uuid AND "status" = 'pending'
         ORDER BY "id" LIMIT ${size} FOR UPDATE`,
     );
     const batchIds = batch.map((row) => row.id);
     if (batchIds.length > 0) {
+      const allowed = await consenting(batch.map((row) => row.userId));
       await run(db.$executeRaw`
-        UPDATE "campaign_recipients" r SET "status" = 'skipped'
-        WHERE r."id" = ANY(${batchIds}::uuid[]) AND EXISTS (
+        UPDATE "campaign_recipients" SET "status" = 'skipped', "skip_reason" = 'no_consent'
+        WHERE "id" = ANY(${batchIds}::uuid[])
+          AND "user_id" <> ALL(${[...allowed]}::uuid[])`);
+      await run(db.$executeRaw`
+        UPDATE "campaign_recipients" r SET "status" = 'skipped', "skip_reason" = 'daily_cap'
+        WHERE r."id" = ANY(${batchIds}::uuid[]) AND r."status" = 'pending' AND EXISTS (
           SELECT 1 FROM "campaign_recipients" o
           WHERE o."user_id" = r."user_id" AND o."notified_on" = ${riyadhDay}::date)`);
       const notified = await run(
