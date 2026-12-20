@@ -38,6 +38,12 @@ function seed() {
     link: { kind: 'store', id: falah.id }, vendor: { id: falah.id, name: falah.name, logoUrl: null }, createdAt: offer, publishedAt: offer, expiresAt: new Date(Date.parse(offer) + 24 * HOUR).toISOString(),
     status: 'approved', isExpired: false, orderId: null, orderNumber: null, rejectionReason: null, viewCount: 842, reviewedAt: null,
   });
+  // An offer published two days ago: past its 24 hours, so «منتهية» (A-16).
+  const old = new Date(Date.now() - 48 * HOUR).toISOString();
+  stories.set('5a000000-0000-4000-8000-000000000098', {
+    ...stories.get('5a000000-0000-4000-8000-000000000099')!, id: '5a000000-0000-4000-8000-000000000098', caption: 'عرض نهاية الأسبوع على الحاشي',
+    createdAt: old, publishedAt: old, expiresAt: new Date(Date.parse(old) + 24 * HOUR).toISOString(), viewCount: 1310,
+  });
   return { stories, settings: { moderation: 'pre', visibilityHours: 24 } as StorySettings };
 }
 
@@ -61,19 +67,25 @@ const published = () => {
   return { publishedAt: new Date(now).toISOString(), expiresAt: new Date(now + state.settings.visibilityHours * HOUR).toISOString() };
 };
 
+// As the API (A-16): an approved story past its time is «expired», out of «approved» and its count.
+const ended = (s: Story) => !!s.expiresAt && Date.parse(s.expiresAt) <= Date.now();
+
 export const mockStories: StoriesBackend = {
   async list(token, _l, { status, authorType, cursor }) {
     if (limited(token)) return denied;
-    const all = [...state.stories.values()].filter((s) => s.status === status && (!authorType || s.authorType === authorType)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const shown = (s: Story) => (status === 'expired' ? s.status === 'approved' && ended(s) : s.status === status && !(status === 'approved' && ended(s)));
+    const all = [...state.stories.values()].filter((s) => shown(s) && (!authorType || s.authorType === authorType)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     const start = Number(cursor ?? 0);
-    return ok({ items: all.slice(start, start + PAGE), nextCursor: start + PAGE < all.length ? String(start + PAGE) : null });
+    const items = all.slice(start, start + PAGE).map((s) => ({ ...s, isExpired: s.status === 'approved' && ended(s) }));
+    return ok({ items, nextCursor: start + PAGE < all.length ? String(start + PAGE) : null });
   },
   async counts(token) {
     if (limited(token)) return denied;
-    const n = (s: Story['status']) => [...state.stories.values()].filter((x) => x.status === s).length;
+    const n = (s: Story['status']) => [...state.stories.values()].filter((x) => x.status === s && !(s === 'approved' && ended(x))).length;
+    const expired = [...state.stories.values()].filter((x) => x.status === 'approved' && ended(x)).length;
     const week = Date.now() - 7 * 24 * HOUR;
     const published = [...state.stories.values()].filter((x) => x.publishedAt && Date.parse(x.publishedAt) >= week).length;
-    return ok({ pending: n('pending'), approved: n('approved'), expired: 0, rejected: n('rejected'), hidden: n('hidden'), publishedThisWeek: published, avgReviewMinutes: 18, pointsAwarded: 3200 });
+    return ok({ pending: n('pending'), approved: n('approved'), expired, rejected: n('rejected'), hidden: n('hidden'), publishedThisWeek: published, avgReviewMinutes: 18, pointsAwarded: 3200 });
   },
   async create(token, _l, body) {
     if (limited(token)) return denied;
