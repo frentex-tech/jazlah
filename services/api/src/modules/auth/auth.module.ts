@@ -1,8 +1,10 @@
 import { NotificationsModule } from '@modules/notifications';
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
 import { APP_GUARD, DiscoveryModule } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { ACCESS_TOKEN_VERIFIER } from '@common/auth/access-token-verifier.constants';
+import { STAFF_SESSIONS } from '@modules/staff';
+import { RevokingStaffSessions } from './infrastructure/revoking-staff-sessions';
 import { AuthenticationGuard } from '@common/guards/authentication.guard';
 import { AdminPermissionGuard } from '@common/guards/admin-permission.guard';
 import { OrganisationStatusGuard } from '@common/guards/organisation-status.guard';
@@ -83,6 +85,7 @@ import { VendorsApplicantData } from './infrastructure/vendors-applicant-data';
  * account deletion also erases what VendorsModule and CustomersModule keep about the
  * customer, and sign-in and `me` read the customer's profile from CustomersModule.
  */
+@Global()
 @Module({
   imports: [
     DiscoveryModule,
@@ -139,6 +142,7 @@ import { VendorsApplicantData } from './infrastructure/vendors-applicant-data';
     { provide: APPLICANT_DATA, useClass: VendorsApplicantData },
     { provide: CLOCK, useClass: SystemClock },
     { provide: DETACHED_WORK, useClass: TrackedDetachedWork },
+    { provide: STAFF_SESSIONS, useClass: RevokingStaffSessions },
     RouteAudienceCheck,
     VendorRouteCheck,
     // In this order: Nest runs global guards in registration order.
@@ -149,6 +153,7 @@ import { VendorsApplicantData } from './infrastructure/vendors-applicant-data';
   // The realtime gateway's handshake verifies with the same binding, so the token is
   // exported: AppModule wires the gateway where this binding is visible (R3 keeps
   // infra from importing modules, and the gateway lives in infra).
-  exports: [ACCESS_TOKEN_VERIFIER],
+  // STAFF_SESSIONS: global so the staff module (which this one imports) ends sessions without a cycle.
+  exports: [ACCESS_TOKEN_VERIFIER, STAFF_SESSIONS],
 })
 export class AuthModule {}
