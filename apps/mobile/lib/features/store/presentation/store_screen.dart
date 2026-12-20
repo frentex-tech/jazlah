@@ -11,6 +11,8 @@ import 'package:jazlah/features/cart/presentation/cart_providers.dart';
 import 'package:jazlah/features/catalog/domain/catalog.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_providers.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
+import 'package:jazlah/features/ratings/data/ratings_repository.dart';
+import 'package:jazlah/features/ratings/presentation/reviews_section.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 
 /// A store (Figma 118-8184; scrolled 118-8326, loading 118-8612, empty 118-8653, closed 118-8468,
@@ -107,7 +109,14 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
         height: 140,
         child: ClipRRect(borderRadius: BorderRadius.circular(JRadius.lg), child: CatalogImage(s.coverUrl)),
       ),
-      _VendorRow(s),
+      // The reviews line brings its own gap so the header is unchanged without it.
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _VendorRow(s),
+          ReviewsLink(of: ReviewsOf.vendor, id: s.id),
+        ],
+      ),
       if ((s.isOpen ?? false) && s.closesAt != null || s.closed || s.deliveryMinutes != null || (s.pickup ?? false))
         Wrap(
           spacing: JSpace.s8,

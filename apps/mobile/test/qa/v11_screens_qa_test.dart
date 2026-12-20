@@ -15,6 +15,9 @@ import 'package:jazlah/features/complaints/presentation/new_complaint_screen.dar
 import 'package:jazlah/features/loyalty/presentation/points_screens.dart';
 import 'package:jazlah/features/orders/presentation/cancel_order_screen.dart';
 import 'package:jazlah/features/orders/presentation/order_detail_screen.dart';
+import 'package:jazlah/features/ratings/data/ratings_repository.dart';
+import 'package:jazlah/features/ratings/presentation/ratings_providers.dart';
+import 'package:jazlah/features/ratings/presentation/reviews_section.dart';
 import 'package:jazlah/features/support/presentation/support_screen.dart';
 import 'package:jazlah/features/wallet/presentation/wallet_screen.dart';
 
@@ -26,6 +29,7 @@ const Set<Feature> _all = {
   Feature.complaints,
   Feature.charity,
   Feature.loyalty,
+  Feature.ratings,
 };
 
 const Map<String, dynamic> _support = {
@@ -37,6 +41,7 @@ typedef _Case = ({String name, FutureOr<Widget> Function(MockCharityRepository) 
 final List<_Case> _cases = [
   (name: 'wallet', screen: (_) => const WalletScreen(), status: OrderStatus.confirmed),
   (name: 'order detail', screen: (_) => const OrderDetailScreen(id: 'o-1'), status: OrderStatus.confirmed),
+  // Opens the rating sheet by itself (ratings on, not rated yet).
   (name: 'order detail delivered', screen: (_) => const OrderDetailScreen(id: 'o-1'), status: OrderStatus.delivered),
   (name: 'cancel', screen: (_) => const CancelOrderScreen(id: 'o-1'), status: OrderStatus.confirmed),
   (name: 'new complaint', screen: (_) => const NewComplaintScreen(orderId: 'o-1'), status: OrderStatus.delivered),
@@ -65,6 +70,21 @@ final List<_Case> _cases = [
   (name: 'my charity', screen: (_) => const MyCharityScreen(), status: OrderStatus.confirmed),
   (name: 'points', screen: (_) => const PointsScreen(), status: OrderStatus.confirmed),
   (name: 'points history', screen: (_) => const PointsHistoryScreen(), status: OrderStatus.confirmed),
+  (
+    name: 'reviews',
+    screen: (_) => const Scaffold(
+      body: SingleChildScrollView(
+        padding: EdgeInsets.all(16),
+        child: Column(
+          children: [
+            ReviewsLink(of: ReviewsOf.vendor, id: 'v1'),
+            ReviewsSection(of: ReviewsOf.product, id: 'p1', top: 24),
+          ],
+        ),
+      ),
+    ),
+    status: OrderStatus.confirmed,
+  ),
 ];
 
 void main() {
@@ -85,7 +105,10 @@ void main() {
               flags: _all,
               clientSettings: _support,
               locale: locale,
-              overrides: [charityRepositoryProvider.overrideWithValue(charity)],
+              overrides: [
+                charityRepositoryProvider.overrideWithValue(charity),
+                ratingsRepositoryProvider.overrideWithValue(MockRatingsRepository(delay: Duration.zero)),
+              ],
             );
             await t.pumpAndSettle();
             await expectLater(t, meetsGuideline(labeledTapTargetGuideline));

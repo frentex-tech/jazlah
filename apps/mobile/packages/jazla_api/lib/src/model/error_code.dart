@@ -242,9 +242,6 @@ enum ErrorCode {
       @JsonValue(r'CHARITY_SACRIFICE_NOT_FULL')
       CHARITY_SACRIFICE_NOT_FULL(r'CHARITY_SACRIFICE_NOT_FULL'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
-      @JsonValue(r'CHARITY_SACRIFICE_ALREADY_EXECUTED')
-      CHARITY_SACRIFICE_ALREADY_EXECUTED(r'CHARITY_SACRIFICE_ALREADY_EXECUTED'),
-          /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'POINTS_INSUFFICIENT')
       POINTS_INSUFFICIENT(r'POINTS_INSUFFICIENT'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
@@ -259,12 +256,6 @@ enum ErrorCode {
           /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'REFUND_EXCEEDS_PAID')
       REFUND_EXCEEDS_PAID(r'REFUND_EXCEEDS_PAID'),
-          /// Stable error code. Clients branch on it; it is never renamed or reused.
-      @JsonValue(r'PAYMENT_NOT_REFUNDABLE')
-      PAYMENT_NOT_REFUNDABLE(r'PAYMENT_NOT_REFUNDABLE'),
-          /// Stable error code. Clients branch on it; it is never renamed or reused.
-      @JsonValue(r'REFUND_NOT_REDIRECTABLE')
-      REFUND_NOT_REDIRECTABLE(r'REFUND_NOT_REDIRECTABLE'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'STAFF_ALREADY_EXISTS')
       STAFF_ALREADY_EXISTS(r'STAFF_ALREADY_EXISTS'),
@@ -292,6 +283,12 @@ enum ErrorCode {
           /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'POINTS_REDEMPTION_OUT_OF_RANGE')
       POINTS_REDEMPTION_OUT_OF_RANGE(r'POINTS_REDEMPTION_OUT_OF_RANGE'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'RATING_ORDER_NOT_RECEIVED')
+      RATING_ORDER_NOT_RECEIVED(r'RATING_ORDER_NOT_RECEIVED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'RATING_ALREADY_EXISTS')
+      RATING_ALREADY_EXISTS(r'RATING_ALREADY_EXISTS'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'PAYOUT_NOT_PAYABLE')
       PAYOUT_NOT_PAYABLE(r'PAYOUT_NOT_PAYABLE'),

@@ -5263,6 +5263,96 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'سهم'**
   String get charityMonthShares;
+
+  /// No description provided for @ratingRateOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيّم طلبك'**
+  String get ratingRateOrder;
+
+  /// No description provided for @ratingSheetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف كان طلبك؟'**
+  String get ratingSheetTitle;
+
+  /// No description provided for @ratingOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب'**
+  String get ratingOrder;
+
+  /// No description provided for @ratingVendor.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتجر'**
+  String get ratingVendor;
+
+  /// No description provided for @ratingDelivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوصيل'**
+  String get ratingDelivery;
+
+  /// No description provided for @ratingComment.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعليقك (اختياري)'**
+  String get ratingComment;
+
+  /// No description provided for @ratingCommentHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب رأيك في الطلب'**
+  String get ratingCommentHint;
+
+  /// No description provided for @ratingSend.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال التقييم'**
+  String get ratingSend;
+
+  /// No description provided for @ratingPoints.
+  ///
+  /// In ar, this message translates to:
+  /// **'+{points} نقطة عند التقييم'**
+  String ratingPoints(int points);
+
+  /// No description provided for @ratingThanks.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكراً لتقييمك'**
+  String get ratingThanks;
+
+  /// No description provided for @ratingFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر إرسال التقييم. حاول مرة أخرى.'**
+  String get ratingFailed;
+
+  /// No description provided for @ratingNotReceived.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدر تقيّم الطلب بعد استلامه.'**
+  String get ratingNotReceived;
+
+  /// No description provided for @ratingStars.
+  ///
+  /// In ar, this message translates to:
+  /// **'{stars} من 5'**
+  String ratingStars(int stars);
+
+  /// No description provided for @reviewsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقييمات'**
+  String get reviewsTitle;
+
+  /// No description provided for @reviewsMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض المزيد'**
+  String get reviewsMore;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

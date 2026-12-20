@@ -6,6 +6,7 @@ import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/shell/main_shell.dart';
 import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/config/env.dart';
+import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/core/storage/prefs.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
 import 'package:jazlah/features/home/presentation/categories_screen.dart';
@@ -33,6 +34,8 @@ void main() {
         envProvider.overrideWithValue(const Env(Flavor.dev)),
         prefsProvider.overrideWithValue(await Prefs.load()),
         sessionProvider.overrideWith(_Guest.new),
+        // The v1.1 flags off (build 4): the store and product pages read them.
+        featureFlagsProvider.overrideWith((_) async => const {}),
         ...catalogOverrides(FakeCatalog()).cast(),
       ],
     );

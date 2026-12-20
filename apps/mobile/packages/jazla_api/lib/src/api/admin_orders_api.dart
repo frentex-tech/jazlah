@@ -10,7 +10,6 @@ import 'package:jazla_api/src/deserialize.dart';
 import 'package:dio/dio.dart';
 
 import 'package:jazla_api/src/model/admin_cancel_order_dto.dart';
-import 'package:jazla_api/src/model/card_refund_to_wallet_response_dto.dart';
 import 'package:jazla_api/src/model/error_response_dto.dart';
 import 'package:jazla_api/src/model/freshness_response_dto.dart';
 import 'package:jazla_api/src/model/order_board_response_dto.dart';
@@ -873,83 +872,6 @@ _responseData = rawData == null ? null : deserialize<OrderResponseDto, OrderResp
     }
 
     return Response<OrderResponseDto>(
-      data: _responseData,
-      headers: _response.headers,
-      isRedirect: _response.isRedirect,
-      requestOptions: _response.requestOptions,
-      redirects: _response.redirects,
-      statusCode: _response.statusCode,
-      statusMessage: _response.statusMessage,
-      extra: _response.extra,
-    );
-  }
-
-  /// Send a stuck card refund to the wallet instead
-  /// Admin dashboard, order refunds «حوّل للمحفظة»: for a card refund that &#x60;failed&#x60;, or is still pending and &#x60;overdue&#x60; (a day after it was made). The card refund becomes &#x60;failed&#x60; and the same amount is credited to the customer’s wallet as a new refund. Once per card refund: a repeat answers the first result. NOT_FOUND for an unknown refund; REFUND_NOT_REDIRECTABLE for any other refund (&#x60;details.status&#x60;). Audited.
-  ///
-  /// Parameters:
-  /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
-  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
-  /// * [headers] - Can be used to add additional headers to the request
-  /// * [extras] - Can be used to add flags to the request
-  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
-  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
-  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
-  ///
-  /// Returns a [Future] containing a [Response] with a [CardRefundToWalletResponseDto] as data
-  /// Throws [DioException] if API call or serialization fails
-  Future<Response<CardRefundToWalletResponseDto>> adminSendCardRefundToWallet({ 
-    required String id,
-    CancelToken? cancelToken,
-    Map<String, dynamic>? headers,
-    Map<String, dynamic>? extra,
-    ValidateStatus? validateStatus,
-    ProgressCallback? onSendProgress,
-    ProgressCallback? onReceiveProgress,
-  }) async {
-    final _path = r'/v1/admin/refunds/{id}/to-wallet'.replaceAll('{' r'id' '}', id.toString());
-    final _options = Options(
-      method: r'POST',
-      headers: <String, dynamic>{
-        ...?headers,
-      },
-      extra: <String, dynamic>{
-        'secure': <Map<String, String>>[
-          {
-            'type': 'http',
-            'scheme': 'bearer',
-            'name': 'bearer',
-          },
-        ],
-        ...?extra,
-      },
-      validateStatus: validateStatus,
-    );
-
-    final _response = await _dio.request<Object>(
-      _path,
-      options: _options,
-      cancelToken: cancelToken,
-      onSendProgress: onSendProgress,
-      onReceiveProgress: onReceiveProgress,
-    );
-
-    CardRefundToWalletResponseDto? _responseData;
-
-    try {
-final rawData = _response.data;
-_responseData = rawData == null ? null : deserialize<CardRefundToWalletResponseDto, CardRefundToWalletResponseDto>(rawData, 'CardRefundToWalletResponseDto', growable: true);
-    } catch (error, stackTrace) {
-      throw DioException(
-        requestOptions: _response.requestOptions,
-        response: _response,
-        type: DioExceptionType.unknown,
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
-
-    return Response<CardRefundToWalletResponseDto>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
