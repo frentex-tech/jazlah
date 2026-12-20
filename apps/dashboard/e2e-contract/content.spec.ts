@@ -1,0 +1,84 @@
+import type { Page } from '@playwright/test';
+import { banner, BANNER_ID, clientSettings, cmsPage, popup, POPUP_ID } from './fixtures';
+import { error, expect, signInAs, test } from './stub';
+import { pick } from '../e2e/pickers';
+
+// CMS-DSH-1 (#163) on the real build: GET /v1/admin/cms/banners, PATCH/DELETE …/banners/{id}, GET/PATCH/DELETE …/popups,
+// POST …/popups, GET …/pages, PUT …/pages/{slug}. Behind features.content. A new banner needs real uploads: e2e/content.spec.ts.
+
+const second = 'c1000000-0000-4000-8000-000000000002';
+const list = (page: Page) => page.getByRole('list', { name: 'البانرات' });
+
+test.beforeEach(async ({ context, api }) => {
+  await signInAs(context, ['admin']);
+  api.on('get', '/v1/public/settings/client', 200, clientSettings(undefined, { content: true }));
+  api.on('get', '/v1/admin/review-queue', 200, { items: [], nextCursor: null, count: 0 }); // the side nav badge
+});
+
+test('banners: reordering patches only the moved ones; switching off and deleting', async ({ page, api }) => {
+  api.on('get', '/v1/admin/cms/banners', 200, { items: [banner(), banner({ id: second, sortOrder: 1, startsAt: '2027-01-01T09:00:00.000Z', isLive: false, link: { kind: 'url', id: null, url: 'https://jazla-sa.com/eid' } })] });
+  api.on('patch', '/v1/admin/cms/banners/{id}', 200, ({ path, body }) => banner({ id: path.split('/').at(-1)!, ...body, link: null }));
+  api.on('delete', '/v1/admin/cms/banners/{id}', 204, null as never);
+  await page.goto('/admin/marketing/banners');
+  await expect(list(page).getByRole('listitem', { name: 'البانر 2' })).toContainText('مجدول');
+  await expect(list(page).getByRole('listitem', { name: 'البانر 2' })).toContainText('صفحة ويب: https://jazla-sa.com/eid');
+
+  await page.getByRole('button', { name: 'رفع البانر 2' }).click();
+  await expect(page.getByRole('status').getByText('حُفظ الترتيب.')).toBeVisible();
+  expect(api.callsTo('patch', `/v1/admin/cms/banners/${second}`)[0]!.body).toEqual({ sortOrder: 0, isActive: true });
+  expect(api.callsTo('patch', `/v1/admin/cms/banners/${BANNER_ID}`)[0]!.body).toEqual({ sortOrder: 1, isActive: true });
+
+  await page.getByRole('button', { name: 'حذف البانر 1' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'حذف' }).click();
+  await expect.poll(() => api.callsTo('delete', `/v1/admin/cms/banners/${second}`).length).toBe(1);
+});
+
+test('pop-ups: create sends CreatePopupDto; a link that does not fit its kind lands on the link', async ({ page, api }) => {
+  api.on('get', '/v1/admin/cms/popups', 200, { items: [popup()] });
+  api.on('post', '/v1/admin/cms/popups', 400, error('VALIDATION_FAILED', [{ field: 'link.id', constraints: ['requiredForKind'] }]));
+  api.on('get', '/v1/admin/vendors', 200, { items: [], nextCursor: null });
+  await page.goto('/admin/marketing/popups');
+  await expect(page.getByRole('listitem', { name: 'خصم الطلب الأول' })).toContainText('مرة واحدة لكل عميل');
+  await page.getByRole('button', { name: 'نافذة جديدة' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('العنوان بالعربية').fill(' عروض العيد ');
+  await dialog.getByLabel('العنوان بالإنجليزية').fill('Eid offers');
+  await dialog.getByLabel('النص بالعربية').fill('ذبائح العيد');
+  await dialog.getByLabel('النص بالإنجليزية').fill('Eid sacrifices');
+  await pick(dialog.getByRole('combobox', { name: 'تظهر لـ' }), 'new');
+  await pick(dialog.getByRole('combobox', { name: 'يفتح عند الضغط' }), 'feed');
+  await dialog.getByRole('button', { name: 'إضافة النافذة' }).click();
+  await expect(dialog.getByText('هذا الرابط غير صالح لنوعه.')).toBeVisible();
+  expect(api.callsTo('post', '/v1/admin/cms/popups')[0]!.body).toEqual({
+    titleAr: 'عروض العيد', titleEn: 'Eid offers', bodyAr: 'ذبائح العيد', bodyEn: 'Eid sacrifices', imageId: null, link: { kind: 'feed' },
+    frequency: 'once', audience: 'new', startsAt: null, endsAt: null, isActive: true,
+  });
+});
+
+test('pop-ups: switching off sends isActive alone', async ({ page, api }) => {
+  api.on('get', '/v1/admin/cms/popups', 200, { items: [popup()] });
+  api.on('patch', '/v1/admin/cms/popups/{id}', 200, popup({ isActive: false, isLive: false }));
+  await page.goto('/admin/marketing/popups');
+  await page.getByRole('listitem', { name: 'خصم الطلب الأول' }).getByRole('switch').click();
+  await expect(page.getByRole('listitem', { name: 'خصم الطلب الأول' })).toContainText('متوقف');
+  expect(api.callsTo('patch', `/v1/admin/cms/popups/${POPUP_ID}`)[0]!.body).toEqual({ isActive: false });
+});
+
+test('pages: PUT sends UpdatePageDto and shows the new version', async ({ page, api }) => {
+  api.on('get', '/v1/admin/cms/pages', 200, { items: [cmsPage()] });
+  api.on('put', '/v1/admin/cms/pages/{slug}', 200, ({ body }) => cmsPage({ slug: 'privacy', ...body, version: 1 }));
+  await page.goto('/admin/content/pages');
+  await page.getByRole('navigation', { name: 'الصفحات الثابتة' }).getByRole('button', { name: /سياسة الخصوصية/ }).click();
+  await page.getByLabel('النص بالعربية (Markdown)').fill('# الخصوصية');
+  await page.getByRole('button', { name: 'الإنجليزية' }).click();
+  await page.getByLabel('النص بالإنجليزية (Markdown)').fill('# Privacy');
+  await page.getByRole('button', { name: 'حفظ الصفحة' }).click();
+  await expect(page.getByRole('status').getByText('حُفظت الصفحة، الإصدار 1.')).toBeVisible();
+  expect(api.callsTo('put', '/v1/admin/cms/pages/privacy')[0]!.body).toEqual({ contentAr: '# الخصوصية', contentEn: '# Privacy' });
+});
+
+test('PERMISSION_DENIED shows the denied state', async ({ page, api }) => {
+  api.on('get', '/v1/admin/cms/banners', 403, error('PERMISSION_DENIED'));
+  await page.goto('/admin/marketing/banners');
+  await expect(page.getByText('ليست لديك صلاحية')).toBeVisible();
+});

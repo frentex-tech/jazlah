@@ -3021,6 +3021,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get charityMonthShares => 'سهم';
 
   @override
+  String get cmsPopupOpen => 'عرض';
+
+  @override
+  String get cmsFaq => 'الأسئلة الشائعة';
+
+  @override
+  String get cmsAbout => 'عن جزلة';
+
+  @override
   String get ratingRateOrder => 'قيّم طلبك';
 
   @override
