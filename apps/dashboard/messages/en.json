@@ -2698,6 +2698,21 @@
           "hidden": "Rating comment hidden",
           "unhidden": "Rating comment shown"
         }
+      },
+      "cms": {
+        "banner": {
+          "created": "Banner added",
+          "updated": "Banner changed",
+          "deleted": "Banner deleted"
+        },
+        "popup": {
+          "created": "Pop-up added",
+          "updated": "Pop-up changed",
+          "deleted": "Pop-up deleted"
+        },
+        "page": {
+          "updated": "Page changed"
+        }
       }
     },
     "system": "System",
@@ -2728,7 +2743,10 @@
       "vendor": "Vendor",
       "vendor_application": "Vendor application",
       "vendor_payout": "Vendor payout",
-      "rating": "Rating"
+      "rating": "Rating",
+      "cms_banner": "Banner",
+      "cms_popup": "Pop-up",
+      "cms_page": "Page"
     }
   },
   "charity": {
