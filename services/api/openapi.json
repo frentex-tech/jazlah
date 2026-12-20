@@ -916,7 +916,7 @@
     },
     "/v1/admin/me": {
       "get": {
-        "description": "Admin dashboard, at start-up and in the account menu: the signed-in user of this session, with the phone number masked, whether they are an owner, and the areas they may open (`permissions`: hide the rest). `organisationId` is null for admins.\n\nErrors:\n- UNAUTHORIZED (401): also when the user no longer exists; go to the sign-in screen.\n- ACCOUNT_DISABLED (403): the account is disabled; show the support message.",
+        "description": "Admin dashboard, at start-up and in the account menu: the signed-in user of this session, with the phone number masked, whether they are an owner, and the areas they may open (`permissions`: hide the rest). `organisationId` is null for admins. `platformVendorId` is Jazlah’s own store, for every staff member.\n\nErrors:\n- UNAUTHORIZED (401): also when the user no longer exists; go to the sign-in screen.\n- ACCOUNT_DISABLED (403): the account is disabled; show the support message.",
         "operationId": "adminGetMe",
         "parameters": [],
         "responses": {
@@ -32624,6 +32624,13 @@
             "items": {
               "$ref": "#/components/schemas/AdminArea"
             }
+          },
+          "platformVendorId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "example": "7d2c4b1e-3f6a-4e8b-9c0d-1a2b3c4d5e6f",
+            "description": "Jazlah’s own store (the platform vendor), whatever the areas: open its products and stories with it. Null before it is created."
           }
         },
         "required": [
@@ -32633,7 +32640,8 @@
           "organisationId",
           "sessionId",
           "isOwner",
-          "permissions"
+          "permissions",
+          "platformVendorId"
         ]
       },
       "LocalizedNameDto": {
@@ -38054,12 +38062,25 @@
             "nullable": true,
             "example": 3200,
             "description": "Points still to earn for `nextTier`, within the 12 months; null at `platinum`."
+          },
+          "earnedPoints12m": {
+            "type": "integer",
+            "example": 1800,
+            "description": "Points earned in the last 12 months, which the tier is computed from, never below 0 (for the progress bar: `earnedPoints12m / nextThreshold`)."
+          },
+          "nextThreshold": {
+            "type": "integer",
+            "nullable": true,
+            "example": 5000,
+            "description": "The 12-month points `nextTier` starts at (the admin’s threshold); null at `platinum`."
           }
         },
         "required": [
           "current",
           "nextTier",
-          "pointsToNext"
+          "pointsToNext",
+          "earnedPoints12m",
+          "nextThreshold"
         ]
       },
       "PointsBonusActionResponseDto": {
