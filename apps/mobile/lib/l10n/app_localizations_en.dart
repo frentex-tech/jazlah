@@ -530,7 +530,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String menuPointsValue(int points) {
-    return '$points points';
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: '$points points',
+      one: '1 point',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2070,7 +2076,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String storyPointsOnPublish(int count) {
-    return '+$count pts once it\'s live';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count pts',
+      one: '+1 pt',
+    );
+    return '$_temp0 once it\'s live';
   }
 
   @override
@@ -2485,7 +2497,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get complaintReview => 'Support team review';
 
   @override
-  String get complaintReviewEta => 'We reply within 24 hours';
+  String get complaintReviewEta => 'We\'ll review your complaint and reply as soon as we can';
 
   @override
   String get complaintReviewDone => 'Review finished';
@@ -2575,7 +2587,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String charitySharesOf(int taken, int total) {
-    return '$taken of $total shares';
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total shares',
+      one: '1 share',
+    );
+    return '$taken of $_temp0';
   }
 
   @override
@@ -2832,12 +2850,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String pointsExpiring(int count, String date) {
-    return '$count points expire on $date';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count points',
+      one: '1 point',
+    );
+    return '$_temp0 expire on $date';
   }
 
   @override
   String pointsTierNext(int count, String tier) {
-    return '$count points to $tier';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count points',
+      one: '1 point',
+    );
+    return '$_temp0 $tier';
   }
 
   @override
@@ -2884,7 +2914,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String pointsPlusUnit(int count) {
-    return '+$count pts';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count pts',
+      one: '+1 pt',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2954,14 +2990,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String charityEarned(int count) {
-    return 'You earned $count points';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count points',
+      one: '1 point',
+    );
+    return 'You earned $_temp0';
   }
 
   @override
   String get pointsCharity => 'Give to Sahm Al-Khair';
 
   @override
-  String get pointsCharityBody => 'Per share';
+  String get pointsCharityBody => 'Per contribution';
 
   @override
   String get cartPointsDiscount => 'Points discount';
@@ -3039,7 +3081,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String ratingPoints(int points) {
-    return '+$points points for rating';
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: '+$points points',
+      one: '+1 point',
+    );
+    return '$_temp0 for rating';
   }
 
   @override
@@ -3061,4 +3109,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reviewsMore => 'Show more';
+
+  @override
+  String complaintRefundedCard(String amount) {
+    return '$amount went back to your card. Your bank may take a few days to show it.';
+  }
+
+  @override
+  String get complaintDecisionRejected => 'Decision';
+
+  @override
+  String get complaintDescriptionMin => 'Write at least 10 characters';
+
+  @override
+  String get featureUnavailable => 'This service isn\'t available right now';
+
+  @override
+  String get complaintDescriptionRange => 'Write 10 to 1,000 characters';
+
+  @override
+  String get featureUnavailableBody => 'It\'ll show up here again once it\'s back on.';
 }

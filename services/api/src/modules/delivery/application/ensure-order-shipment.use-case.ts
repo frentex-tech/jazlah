@@ -4,7 +4,11 @@ import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { runAfterCommit } from '@infra/database/run-after-commit';
 import { DeliveryProviderService } from '@integrations/delivery';
-import type { Order, OrderTransitionEffect } from '@modules/orders';
+import {
+  walletHeldOf,
+  type Order,
+  type OrderTransitionEffect,
+} from '@modules/orders';
 import {
   SHIPMENT_REPOSITORY,
   type ShipmentRepository,
@@ -53,7 +57,11 @@ export class EnsureOrderShipmentUseCase implements OrderTransitionEffect {
       orderId: order.id,
       vendorId: order.vendorId,
       provider: this.providers.activeProvider,
-      codAmountHalalas: order.paymentMethod === 'cod' ? order.total.halalas : 0,
+      // The cash to collect: what the wallet part still held has not paid already.
+      codAmountHalalas:
+        order.paymentMethod === 'cod'
+          ? order.total.subtract(walletHeldOf(order)).halalas
+          : 0,
       attempts: (await this.shipments.countOfOrder(order.id)) + 1,
       pickupPoint: {
         kind: 'vendor',

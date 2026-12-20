@@ -4,6 +4,11 @@ import { ErrorCode } from '@common/errors/error-code.enum';
 import { AuditLogWriter } from '@infra/audit/audit-log-writer';
 import { TransactionRunner } from '@infra/database/transaction-runner';
 import { CAMPAIGN_AUDIT_ACTIONS } from '../domain/campaign-audit-actions.constants';
+import {
+  CAMPAIGN_LINKS,
+  type CampaignLinks,
+} from '../domain/ports/campaign-links.port';
+import { assertCampaignLink } from './assert-campaign-link';
 import { CampaignStateMachine } from '../domain/campaign.state-machine';
 import type { Campaign } from '../domain/campaign.type';
 import type { CampaignContent } from '../domain/campaign-content.type';
@@ -21,13 +26,15 @@ export class UpdateCampaignUseCase {
     private readonly transactions: Pick<TransactionRunner, 'run'>,
     @Inject(AuditLogWriter)
     private readonly audit: Pick<AuditLogWriter, 'write'>,
+    @Inject(CAMPAIGN_LINKS) private readonly links: CampaignLinks,
   ) {}
 
-  execute(
+  async execute(
     actorId: string,
     id: string,
     changes: Partial<CampaignContent>,
   ): Promise<Campaign> {
+    await assertCampaignLink(changes.link, this.links);
     return this.transactions.run(async () => {
       const campaign = await this.campaigns.lockForWrite(id);
       if (campaign === null) throw new AppError(ErrorCode.NOT_FOUND);
@@ -39,6 +46,7 @@ export class UpdateCampaignUseCase {
         action: CAMPAIGN_AUDIT_ACTIONS.updated,
         entity: 'campaign',
         entityId: id,
+        entityLabel: saved.titleAr,
       });
       return saved;
     });

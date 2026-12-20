@@ -137,6 +137,8 @@ export const order = (over: Partial<S['OrderResponseDto']> = {}): S['OrderRespon
   canCancel: false,
   canComplain: false,
   courier: null,
+  refundableHalalas: 0,
+  refundableCardHalalas: 0,
   ...over,
 });
 
@@ -216,6 +218,7 @@ export const story = (over: Partial<S['StoryResponseDto']> = {}): S['StoryRespon
   publishedAt: null,
   expiresAt: null,
   status: 'pending',
+  isExpired: false,
   orderId: null,
   orderNumber: null,
   rejectionReason: null,
@@ -226,7 +229,7 @@ export const story = (over: Partial<S['StoryResponseDto']> = {}): S['StoryRespon
 
 /** GET /v1/admin/me: the owner by default (every admin screen asks it for the menu and the route guard). */
 export const adminMe = (over: Partial<components['schemas']['AdminMeResponseDto']> = {}): components['schemas']['AdminMeResponseDto'] => ({
-  userId: '40404040-1111-4111-8111-000000000001', phone: '+966*******78', audience: 'admin', organisationId: null, sessionId: '40404040-2222-4222-8222-000000000001', isOwner: true, permissions: [], ...over,
+  userId: '40404040-1111-4111-8111-000000000001', phone: '+966*******78', audience: 'admin', organisationId: null, sessionId: '40404040-2222-4222-8222-000000000001', isOwner: true, permissions: [], platformVendorId: null, ...over,
 });
 
 // Content (CMS-DSH-1): a banner, a pop-up and a page of GET /v1/admin/cms/*.

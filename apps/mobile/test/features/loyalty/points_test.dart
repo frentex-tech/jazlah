@@ -21,7 +21,13 @@ Map<String, Object?> pointsJson({int balance = 240, int expiring = 60, int ratin
   'balanceValueHalalas': balance * 10,
   'expiringPoints': expiring,
   'expiringAt': expiring > 0 ? '2026-12-31T20:59:00Z' : null,
-  'tier': {'current': 'silver', 'nextTier': 'gold', 'pointsToNext': 4760},
+  'tier': {
+    'current': 'silver',
+    'nextTier': 'gold',
+    'pointsToNext': 4760,
+    'earnedPoints12m': 240,
+    'nextThreshold': 5000,
+  },
   'pointsPerRiyal': 1,
   'halalasPerPoint': 10,
   'minimumRedeemPoints': 500,
@@ -63,9 +69,9 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text('240'), findsOneWidget);
       expect(find.text('المستوى الفضي'), findsOneWidget, reason: 'the tier from the API (#557)');
-      expect(find.text('باقي 4760 نقطة لـالمستوى الذهبي · تساوي 24.00 ر.س خصم'), findsOneWidget);
+      expect(find.text('باقي 4760 نقطة للمستوى الذهبي · قيمتها 24.00 ر.س'), findsOneWidget);
       expect(find.text('تنتهي 60 نقطة في 31 ديسمبر'), findsOneWidget);
-      expect(find.text('+1 نقطة'), findsOneWidget);
+      expect(find.text('+نقطة واحدة'), findsOneWidget);
       expect(find.text('انشر قصة استلام'), findsOneWidget);
       expect(find.text('+50'), findsOneWidget);
       expect(find.text('+20'), findsOneWidget);
@@ -95,11 +101,11 @@ void main() {
       );
       await t.pumpAndSettle();
       expect(find.text('المستوى الفضي'), findsOneWidget);
-      expect(find.text('باقي 260 نقطة لـالمستوى الذهبي · تساوي 24.00 ر.س خصم'), findsOneWidget);
+      expect(find.text('باقي 260 نقطة للمستوى الذهبي · قيمتها 24.00 ر.س'), findsOneWidget);
       expect(find.textContaining('تنتهي'), findsNothing);
     });
 
-    testWidgets('Sahm Al-Khair shares earn points per share', (t) async {
+    testWidgets('Sahm Al-Khair earns points per contribution', (t) async {
       await t.pumpScreen(
         const PointsScreen(),
         overrides: [
@@ -117,7 +123,7 @@ void main() {
       );
       await t.pumpAndSettle();
       expect(find.text('ساهم في سهم الخير'), findsOneWidget);
-      expect(find.text('لكل سهم'), findsOneWidget);
+      expect(find.text('لكل مساهمة'), findsOneWidget);
       expect(find.text('+10'), findsOneWidget);
     });
 
@@ -266,14 +272,26 @@ void main() {
   test('the top tier has no next level; an unknown level hides the tier', () async {
     final top = {
       ...pointsJson(),
-      'tier': {'current': 'platinum', 'nextTier': null, 'pointsToNext': null},
+      'tier': {
+        'current': 'platinum',
+        'nextTier': null,
+        'pointsToNext': null,
+        'earnedPoints12m': 15000,
+        'nextThreshold': null,
+      },
     };
     final p = await ApiLoyaltyRepository(_api(pointsApi(points: top))).summary();
     expect(p.tier!.current, 'platinum');
     expect(p.tier!.next, isNull);
     final odd = {
       ...pointsJson(),
-      'tier': {'current': 'diamond', 'nextTier': null, 'pointsToNext': null},
+      'tier': {
+        'current': 'diamond',
+        'nextTier': null,
+        'pointsToNext': null,
+        'earnedPoints12m': 15000,
+        'nextThreshold': null,
+      },
     };
     expect((await ApiLoyaltyRepository(_api(pointsApi(points: odd))).summary()).tier, isNull);
   });

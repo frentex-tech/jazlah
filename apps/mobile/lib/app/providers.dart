@@ -25,6 +25,10 @@ final tokenStorageProvider = Provider<TokenStorage>((ref) => TokenStorage());
 /// Fired when the API ends the session (refresh refused, account disabled or deleted elsewhere).
 final sessionEndedProvider = NotifierProvider<SessionEnded, int>(SessionEnded.new);
 
+/// Bumped to read the client settings (the feature flags) again: on app resume and on any FEATURE_DISABLED answer,
+/// so a feature the admin turned off disappears without a restart.
+final settingsRefreshProvider = NotifierProvider<SessionEnded, int>(SessionEnded.new);
+
 class SessionEnded extends Notifier<int> {
   @override
   int build() => 0;
@@ -49,6 +53,7 @@ final apiProvider = Provider<JazlaApi>((ref) {
     tokens: ref.watch(tokenStorageProvider),
     languageCode: () => effectiveLanguage(ref.read(localeProvider)),
     onSessionEnded: () => ref.read(sessionEndedProvider.notifier).fire(),
+    onFeatureDisabled: () => ref.read(settingsRefreshProvider.notifier).fire(),
   );
   if (ref.watch(apiAdapterProvider) case final adapter?) api.dio.httpClientAdapter = adapter;
   return api;

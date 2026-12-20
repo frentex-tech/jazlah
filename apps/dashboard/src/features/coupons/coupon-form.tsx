@@ -24,6 +24,7 @@ import { ApiError, COUPON_CODE_TAKEN, failedState, panelFetch, PERMISSION_DENIED
 import { STATUS_BADGE } from './coupons-list';
 import { CouponSchema, emptyDraft, errorKey, fromDraft, localOf, toDraft, zodErrors, type Draft, type FieldErrors } from './schema';
 import { COUPON_TYPES, type Coupon, type CouponUsage } from './types';
+import { useCan } from '@/features/staff/me-context';
 
 const BASE = '/api/admin/coupons';
 const LIST = '/admin/marketing/coupons';
@@ -61,10 +62,11 @@ export function CouponPage({ id }: { id?: string }) {
   }, [id]);
   useEffect(() => void load(), [load]);
   // The multi-selects' options: every vendor (JAZLA included; suspended ones shown only when selected) and categories; a failure leaves a list empty.
+  const stores = useCan('vendors'); // without it the store list stays empty, not refused (QA U-22)
   useEffect(() => {
-    loadAll<Vendor>('admin', '/api/admin/vendors').then((vendors) => setOptions((o) => ({ ...o, vendors })), () => {});
+    if (stores) loadAll<Vendor>('admin', '/api/admin/vendors').then((vendors) => setOptions((o) => ({ ...o, vendors })), () => {});
     loadAll<RefItem>('admin', '/api/admin/catalog/lists/categories').then((c) => setOptions((o) => ({ ...o, categories: c.sort(bySortOrder) })), () => {});
-  }, []);
+  }, [stores]);
 
   const coupon = typeof state === 'object' ? state.coupon : null;
   const header = (actions?: React.ReactNode) => <PageHeader breadcrumb={t('formBreadcrumb')} title={coupon?.code ?? t(id ? 'editTitle' : 'newTitle')} actions={actions} />;

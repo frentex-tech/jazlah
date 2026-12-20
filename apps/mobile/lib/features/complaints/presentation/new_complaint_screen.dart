@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jazlah/app/router/router.dart';
@@ -42,7 +43,7 @@ class _NewComplaintScreenState extends ConsumerState<NewComplaintScreen> {
   @override
   void initState() {
     super.initState();
-    _description.addListener(() => setState(() {}));
+    _description.addListener(() => setState(() => _invalid = const {}));
   }
 
   @override
@@ -51,7 +52,16 @@ class _NewComplaintScreenState extends ConsumerState<NewComplaintScreen> {
     super.dispose();
   }
 
-  bool get _ready => _type != null && _description.text.trim().isNotEmpty && !_busy;
+  /// The description length the API takes (CreateComplaintDto).
+  static const minDescription = 10;
+  static const maxDescription = 1000;
+
+  /// The API refused a field (VALIDATION_FAILED `details[].field`); cleared on the next edit.
+  Set<String> _invalid = const {};
+
+  int get _length => _description.text.trim().length;
+
+  bool get _ready => _type != null && _length >= minDescription && !_busy;
 
   Future<void> _addPhotos() async {
     final l10n = AppLocalizations.of(context);
@@ -106,8 +116,14 @@ class _NewComplaintScreenState extends ConsumerState<NewComplaintScreen> {
     } on Object catch (e) {
       if (!mounted) return;
       // The window closed meanwhile: the order re-reads without canComplain and the screen says it is not allowed.
-      if (ApiError.from(e).code == 'COMPLAINT_WINDOW_CLOSED') {
+      final error = ApiError.from(e);
+      if (error.code == 'COMPLAINT_WINDOW_CLOSED') {
         ref.invalidate(orderDetailProvider(widget.orderId));
+      } else if (error.code == 'FEATURE_DISABLED') {
+        showJToast(context, message: AppLocalizations.of(context).featureUnavailable, kind: JToastKind.error);
+        popOrHome(context);
+      } else if (error.code == 'VALIDATION_FAILED' && error.invalidFields.isNotEmpty) {
+        setState(() => _invalid = error.invalidFields);
       } else {
         showJToast(context, message: AppLocalizations.of(context).complaintSendFailed, kind: JToastKind.error);
       }
@@ -178,6 +194,12 @@ class _NewComplaintScreenState extends ConsumerState<NewComplaintScreen> {
             placeholder: l10n.complaintDescriptionHint,
             maxLines: 4,
             enabled: !_busy,
+            inputFormatters: [LengthLimitingTextInputFormatter(maxDescription)],
+            helperText: [
+              if (_length < minDescription) l10n.complaintDescriptionMin,
+              '$_length/$maxDescription',
+            ].join(' · '),
+            errorText: _invalid.contains('description') ? l10n.complaintDescriptionRange : null,
           ),
           const SizedBox(height: JSpace.s16),
           Text(l10n.complaintPhotos(maxComplaintPhotos), style: JText.labelM),

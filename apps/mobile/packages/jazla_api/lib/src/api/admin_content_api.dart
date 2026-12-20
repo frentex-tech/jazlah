@@ -29,7 +29,7 @@ class AdminContentApi {
   const AdminContentApi(this._dio);
 
   /// Add a banner
-  /// Admin dashboard: two confirmed &#x60;cms.image&#x60; uploads (Arabic and English), what it opens, and when it shows (UTC; the dashboard enters Riyadh time). VALIDATION_FAILED on &#x60;link.id&#x60;/&#x60;link.url&#x60; when they do not fit &#x60;link.kind&#x60;, on &#x60;endsAt&#x60; not after &#x60;startsAt&#x60;. Audited.
+  /// Admin dashboard: two confirmed &#x60;cms.image&#x60; uploads (Arabic and English), what it opens, and when it shows (UTC; the dashboard enters Riyadh time). VALIDATION_FAILED on &#x60;link.id&#x60;/&#x60;link.url&#x60; when they do not fit &#x60;link.kind&#x60;, on &#x60;link.id&#x60; (&#x60;notFound&#x60;) for a product, category or store a customer cannot open, on &#x60;endsAt&#x60; not after &#x60;startsAt&#x60;. Audited.
   ///
   /// Parameters:
   /// * [createBannerDto] 

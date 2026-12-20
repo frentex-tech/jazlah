@@ -53,7 +53,7 @@ test('compose with a live count, schedule, then cancel the schedule', async ({ p
   await page.getByRole('button', { name: 'إرسال الحملة' }).click();
   await expect(page.getByText('من 1 إلى 365 يومًا')).toBeVisible();
   await page.getByLabel('عدد الأيام').fill('90');
-  await expect(page.getByText('480 عميل', { exact: true })).toBeVisible(); // the live count
+  await expect(page.getByText('480 عميلًا', { exact: true })).toBeVisible(); // the live count
   await expect(page.getByRole('complementary', { name: 'معاينة الإشعار' })).toContainText('عروض نهاية الأسبوع');
 
   await pickDate(page.getByLabel('موعد الإرسال'), tomorrow());

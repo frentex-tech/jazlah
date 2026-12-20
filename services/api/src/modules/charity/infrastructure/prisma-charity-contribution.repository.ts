@@ -108,6 +108,16 @@ export class PrismaCharityContributionRepository implements CharityContributionR
     );
   }
 
+  async heldOfUser(userId: string, now: Date): Promise<CharityContribution[]> {
+    const rows = await this.query(() =>
+      this.db.client.charityContribution.findMany({
+        where: { userId, status: 'pending_payment', expiresAt: { gt: now } },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      }),
+    );
+    return rows.map(toCharityContribution);
+  }
+
   async expiredHolds(now: Date, limit: number): Promise<CharityContribution[]> {
     const rows = await this.query(() =>
       this.db.client.charityContribution.findMany({

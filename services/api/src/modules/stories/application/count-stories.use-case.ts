@@ -28,7 +28,7 @@ export class CountStoriesUseCase {
     const since = new Date(now.getTime() - STATS_DAYS * 86_400_000);
     const [counts, publishedThisWeek, avgReviewMinutes, pointsAwarded] =
       await Promise.all([
-        this.stories.counts(),
+        this.stories.counts(now),
         this.stories.publishedSince(weekStart),
         this.stories.averageReviewMinutesSince(since),
         this.bonus.pointsSince(since),

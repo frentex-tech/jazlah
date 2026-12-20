@@ -18,6 +18,8 @@ ReviewQueueItemResponseDto _$ReviewQueueItemResponseDtoFromJson(
       'vendor',
       'name',
       'submittedAt',
+      'status',
+      'reviewedAt',
     ],
   );
   final val = ReviewQueueItemResponseDto(
@@ -43,6 +45,18 @@ ReviewQueueItemResponseDto _$ReviewQueueItemResponseDtoFromJson(
       'submittedAt',
       (v) => DateTime.parse(v as String),
     ),
+    status: $checkedConvert(
+      'status',
+      (v) => $enumDecode(
+        _$ReviewQueueStatusEnumMap,
+        v,
+        unknownValue: ReviewQueueStatus.unknownDefaultOpenApi,
+      ),
+    ),
+    reviewedAt: $checkedConvert(
+      'reviewedAt',
+      (v) => v == null ? null : DateTime.parse(v as String),
+    ),
   );
   return val;
 });
@@ -56,6 +70,8 @@ Map<String, dynamic> _$ReviewQueueItemResponseDtoToJson(
   'vendor': instance.vendor.toJson(),
   'name': instance.name.toJson(),
   'submittedAt': instance.submittedAt.toIso8601String(),
+  'status': _$ReviewQueueStatusEnumMap[instance.status]!,
+  'reviewedAt': instance.reviewedAt?.toIso8601String(),
 };
 
 const _$ReviewQueueItemResponseDtoKindEnumEnumMap = {
@@ -63,4 +79,11 @@ const _$ReviewQueueItemResponseDtoKindEnumEnumMap = {
   ReviewQueueItemResponseDtoKindEnum.changeRequest: 'change_request',
   ReviewQueueItemResponseDtoKindEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
+};
+
+const _$ReviewQueueStatusEnumMap = {
+  ReviewQueueStatus.pending: 'pending',
+  ReviewQueueStatus.approved: 'approved',
+  ReviewQueueStatus.rejected: 'rejected',
+  ReviewQueueStatus.unknownDefaultOpenApi: 'unknown_default_open_api',
 };

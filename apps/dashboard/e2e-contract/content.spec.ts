@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { banner, BANNER_ID, clientSettings, cmsPage, popup, POPUP_ID } from './fixtures';
+import { banner, BANNER_ID, clientSettings, cmsPage, popup, POPUP_ID, vendor, VENDOR_ID } from './fixtures';
 import { error, expect, signInAs, test } from './stub';
 import { pick } from '../e2e/pickers';
 
@@ -31,6 +31,13 @@ test('banners: reordering patches only the moved ones; switching off and deletin
   await page.getByRole('button', { name: 'حذف البانر 1' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'حذف' }).click();
   await expect.poll(() => api.callsTo('delete', `/v1/admin/cms/banners/${second}`).length).toBe(1);
+});
+
+test('the lists name what a link points to: «متجر: مجازر الفلاح» (QA U-3)', async ({ page, api }) => {
+  api.on('get', '/v1/admin/cms/banners', 200, { items: [banner({ link: { kind: 'store', id: VENDOR_ID, url: null } })] });
+  api.on('get', '/v1/admin/vendors', 200, { items: [vendor()], nextCursor: null });
+  await page.goto('/admin/marketing/banners');
+  await expect(list(page).getByRole('listitem', { name: 'البانر 1' })).toContainText('متجر: مجازر الفلاح');
 });
 
 test('pop-ups: create sends CreatePopupDto; a link that does not fit its kind lands on the link', async ({ page, api }) => {

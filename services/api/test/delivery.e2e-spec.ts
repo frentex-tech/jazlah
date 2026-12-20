@@ -608,6 +608,39 @@ describe('Delivery and COD reconciliation (e2e)', () => {
     );
   });
 
+  it('collects in cash only what the wallet part has not paid, to the halala, through outstanding and settlement (QA M-10)', async () => {
+    const { order } = await placed('cod-wallet');
+    // A wallet part of 15.00 (placing one needs the wallet flag, which this parallel suite leaves alone).
+    await prisma.order.update({
+      where: { id: order.id },
+      data: { walletHalalas: 1_500 },
+    });
+    for (const status of ['confirmed', 'preparing', 'ready']) {
+      await moveOrder(order.id, status).expect(200);
+    }
+    const shipment = await shipmentOf(order.id);
+    const cash = Money.of(order.totalHalalas).subtract(Money.of(1_500));
+    expect(shipment.codAmountHalalas).toBe(cash.halalas);
+    await assign(shipment.id).expect(200);
+    for (const status of ['picked_up', 'in_transit', 'delivered']) {
+      await moveShipment(shipment.id, status).expect(200);
+    }
+
+    expect((await outstanding()).items).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          shipmentId: shipment.id,
+          amountHalalas: cash.halalas,
+        }),
+      ]),
+    );
+    const created = await createSettlement([shipment.id], 'cod-wallet').expect(
+      201,
+    );
+    settlementIds.push((created.body as SettlementBody).id);
+    expect(created.body).toMatchObject({ totalHalalas: cash.halalas });
+  });
+
   it('serializes competing settlement batches so cash cannot be reconciled twice', async () => {
     const shipment = await delivered('settlement-race');
     const lock = await holdRowLock(prisma, 'shipments', shipment.id);

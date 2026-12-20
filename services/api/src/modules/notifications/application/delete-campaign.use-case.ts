@@ -32,6 +32,7 @@ export class DeleteCampaignUseCase {
         action: CAMPAIGN_AUDIT_ACTIONS.deleted,
         entity: 'campaign',
         entityId: id,
+        entityLabel: campaign.titleAr,
       });
     });
   }

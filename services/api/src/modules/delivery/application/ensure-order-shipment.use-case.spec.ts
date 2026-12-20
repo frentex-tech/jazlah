@@ -17,6 +17,8 @@ function order(overrides: Partial<Order> = {}): Order {
     fulfilment: 'delivery',
     paymentMethod: 'cod',
     total: Money.of(12_345),
+    wallet: Money.zero(),
+    walletRestored: Money.zero(),
     vendor: {
       name: { ar: 'المتجر', en: 'Store' },
       phone: null,
@@ -83,6 +85,26 @@ describe('EnsureOrderShipmentUseCase', () => {
     expect(deferred).toHaveLength(1);
     await deferred[0]();
     expect(execute).toHaveBeenCalledWith(shipments.saved[0].id);
+  });
+
+  it('collects in cash only what the wallet part has not paid', async () => {
+    const { shipments, useCase } = build();
+    await useCase.apply(
+      order({ total: Money.of(7_634), wallet: Money.of(1_500) }),
+    );
+    expect(shipments.saved[0]?.codAmountHalalas).toBe(6_134);
+  });
+
+  it('collects the whole total when the wallet part was given back', async () => {
+    const { shipments, useCase } = build();
+    await useCase.apply(
+      order({
+        total: Money.of(7_634),
+        wallet: Money.of(1_500),
+        walletRestored: Money.of(1_500),
+      }),
+    );
+    expect(shipments.saved[0]?.codAmountHalalas).toBe(7_634);
   });
 
   it.each(['pending_payment', 'new', 'confirmed', 'preparing'] as const)(

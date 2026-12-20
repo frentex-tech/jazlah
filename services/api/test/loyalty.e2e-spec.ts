@@ -99,6 +99,19 @@ describe('Loyalty (e2e)', () => {
       .set('Idempotency-Key', key)
       .send(body);
 
+  it('answers parallel settings reads with no settings row (QA U-1, #338)', async () => {
+    await prisma.loyaltySettings.deleteMany({});
+    const statuses = await Promise.all(
+      Array.from({ length: 5 }, () =>
+        http()
+          .get('/v1/admin/loyalty/settings')
+          .set('Authorization', as(admin))
+          .then(({ status }) => status),
+      ),
+    );
+    expect(statuses).toEqual([200, 200, 200, 200, 200]);
+  });
+
   it('answers a new customer zero points and the default rules', async () => {
     const res = await http()
       .get('/v1/customer/points')
@@ -109,7 +122,13 @@ describe('Loyalty (e2e)', () => {
       balanceValueHalalas: 0,
       expiringPoints: 0,
       expiringAt: null,
-      tier: { current: 'silver', nextTier: 'gold', pointsToNext: 5_000 },
+      tier: {
+        current: 'silver',
+        nextTier: 'gold',
+        pointsToNext: 5_000,
+        earnedPoints12m: 0,
+        nextThreshold: 5_000,
+      },
       pointsPerRiyal: 1,
       halalasPerPoint: 1,
     });

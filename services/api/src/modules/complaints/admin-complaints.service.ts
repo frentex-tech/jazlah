@@ -222,8 +222,10 @@ export class AdminComplaintsService {
         body.destination !== undefined
           ? { amount: body.refundHalalas, destination: body.destination }
           : null;
+      // Where the money really went: the wallet when the card took none of it (QA M-12).
+      let destination = refund?.destination ?? null;
       if (refund !== null) {
-        await this.refunds.execute({
+        const made = await this.refunds.execute({
           orderId: before.orderId,
           amount: Money.of(refund.amount),
           choice: refund.destination,
@@ -231,6 +233,9 @@ export class AdminComplaintsService {
           actorId: actor.userId,
           idempotencyKey: `complaint:${id}`,
         });
+        destination = made.some((part) => part.destination === 'original')
+          ? 'card'
+          : 'wallet';
       }
       await this.db.client.complaint.update({
         where: { id },
@@ -239,7 +244,7 @@ export class AdminComplaintsService {
             ? {}
             : {
                 refundHalalas: refund.amount,
-                refundDestination: refund.destination,
+                refundDestination: destination,
               }),
           status,
           replyToCustomer: body.replyToCustomer,

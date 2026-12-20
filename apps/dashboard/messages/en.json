@@ -51,8 +51,7 @@
     "aria": "Language: العربية"
   },
   "topBar": {
-    "search": "Search by order number or customer",
-    "notifications": "Notifications"
+    "search": "Search by order number or customer"
   },
   "pages": {
     "admin": {
@@ -109,7 +108,7 @@
     "down": "down",
     "perDay": "Orders over the last {n} days",
     "total": "{count, plural, one {Total: # order} other {Total: # orders}}",
-    "dayOrders": "{day}: {count} orders",
+    "dayOrders": "{day}: {count, plural, one {{count} order} other {{count} orders}}",
     "byStatus": "Today's orders by status",
     "status": {
       "delivered": "Delivered",
@@ -1426,7 +1425,6 @@
       "packs": "Packaging",
       "changes": "Changes",
       "reasonShown": "Rejection reason",
-      "grams": "{n} g",
       "part": {
         "details": "Name and description",
         "category": "Category",
@@ -1455,7 +1453,7 @@
       "reject": "Reject with reason",
       "close": "Close",
       "approved": "{name} approved and published",
-      "rejected": "{name} rejected; the reason was sent to the vendor",
+      "rejected": "{name} was rejected, and the reason was sent to the vendor",
       "notSubmittable": "The product is incomplete: add an image and at least one size",
       "failed": "Couldn't save the decision. Try again."
     }
@@ -1820,7 +1818,6 @@
       "product": "Product",
       "qty": "Qty",
       "price": "Price",
-      "grams": "{value} g",
       "cut": "Cut: {value}",
       "packaging": "Packaging: {value}",
       "without": "Without: {value}"
@@ -2718,6 +2715,11 @@
         "page": {
           "updated": "Page changed"
         }
+      },
+      "seed": {
+        "coverage-zone": {
+          "seeded": "Starter delivery zones added"
+        }
       }
     },
     "system": "System",
@@ -2756,7 +2758,8 @@
     "flag": {
       "on": "On",
       "off": "Off"
-    }
+    },
+    "otherAction": "Other action"
   },
   "charity": {
     "breadcrumb": "Sahm Al-Khair / Batches",
@@ -2836,7 +2839,7 @@
     },
     "detail": {
       "breadcrumb": "Sahm Al-Khair / Batches / Batch {number}",
-      "summary": "{animal} · {shares} shares · {contributors} contributors",
+      "summary": "{animal} · {shares, plural, one {{shares} share} other {{shares} shares}} · {contributors, plural, one {{contributors} contributor} other {{contributors} contributors}}",
       "opened": "Opened {date}",
       "executedAt": "Slaughtered {date}",
       "price": "Share price: {price}",
@@ -3105,7 +3108,7 @@
       "titleAr": "Notification title (Arabic)",
       "titleEn": "Notification title (English)",
       "segment": "Audience",
-      "reach": "{count} customers",
+      "reach": "{count, plural, one {{n} customer} other {{n} customers}}",
       "days": "Days",
       "city": "City",
       "tier": "Tier",
@@ -3127,7 +3130,7 @@
       "app": "Jazlah",
       "titlePlaceholder": "Notification title",
       "bodyPlaceholder": "The message shows here.",
-      "reach": "Reaches {count} customers who accepted marketing notifications."
+      "reach": "Reaches {count, plural, one {{n} customer} other {{n} customers}} who accepted marketing notifications."
     },
     "rules": "Only customers who accepted marketing messages get it, at most one campaign per customer a day. Sends between 23:00 and 09:00 wait until 09:00.",
     "quietShift": "This time is in the quiet hours (23:00–09:00); the campaign goes out at 09:00.",
@@ -3135,8 +3138,8 @@
     "send": "Send campaign",
     "schedule": "Schedule campaign",
     "saved": "Draft saved",
-    "scheduledToast": "Campaign scheduled to {count} customers",
-    "sentToast": "Campaign sent to {count} customers",
+    "scheduledToast": "Campaign scheduled to {count, plural, one {{count} customer} other {{count} customers}}",
+    "sentToast": "Campaign sent to {count, plural, one {{count} customer} other {{count} customers}}",
     "cancel": "Cancel schedule",
     "cancelTitle": "Cancel this campaign?",
     "cancelBody": "It will not be sent. This can't be undone.",
@@ -3167,7 +3170,10 @@
       "inFuture": "Choose a time in the future",
       "invalid": "Invalid value"
     },
-    "flagNote": "Turning the campaigns feature off in the settings pauses sending; scheduled campaigns wait until it is back on."
+    "flagNote": "Turning the campaigns feature off in the settings pauses sending; scheduled campaigns wait until it is back on.",
+    "isCancelled": "The campaign is cancelled; the page is updated",
+    "alreadySent": "The campaign was already sent; the page is updated",
+    "unreachable": "Not reachable: {count, plural, one {# customer} other {# customers}} (blocked, deleted or made staff)"
   },
   "content": {
     "imageHint": "A JPG, PNG or WebP image, up to 2 MB.",

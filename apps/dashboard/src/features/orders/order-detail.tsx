@@ -19,7 +19,7 @@ import { toast } from '@/components/ui/toast';
 import { loadAll } from '@/features/catalog/client';
 import { Link } from '@/i18n/navigation';
 import { timeOf } from '@/lib/date';
-import { halalasOf, sar, sarInput } from '@/lib/money';
+import { halalasOf, sar, sarInput, weight } from '@/lib/money';
 import { ApiError, failedState, NOT_IMPLEMENTED, ORDER_TRANSITION_NOT_ALLOWED, panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
 import type { OrdersPanel } from './backend';
 import { code39 } from './barcode';
@@ -30,6 +30,7 @@ import { validateSlaughterTime } from './slaughter-time';
 import { awaitsCodReview, canReschedule } from './state-machine';
 import { useOrderEvents } from './use-order-events';
 import type { DayOption, Order, OrderAction, OrderStatus } from './types';
+import { useCan } from '@/features/staff/me-context';
 
 const PinMap = dynamic(() => import('@/features/vendor-onboarding/pin-map').then((m) => m.PinMap), { ssr: false });
 
@@ -72,11 +73,14 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
   const [slaughterError, setSlaughterError] = useState<string>();
   const [platformVendorId, setPlatformVendorId] = useState<string>();
 
+  // shortcut: JAZLA's store is found in the vendors list, which needs the vendors area; without it the courier and
+  // freshness actions stay hidden on JAZLA's orders (QA U-21) until the API names the platform store (asked of JAZ-API-2).
+  const stores = useCan('vendors');
   useEffect(() => {
-    if (panel !== 'admin') return;
+    if (panel !== 'admin' || !stores) return;
     void loadAll<{ id: string; isPlatform: boolean }>('admin', '/api/admin/vendors')
       .then((vendors) => setPlatformVendorId(vendors.find((vendor) => vendor.isPlatform)?.id), () => {});
-  }, [panel]);
+  }, [panel, stores]);
 
   const fetchOrder = useCallback(
     async (quiet = false) => {
@@ -313,7 +317,7 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
                 </div>
                 {o.items.map((i) => {
                   const opts = [
-                    i.size.tag ? nameOf(i.size.tag, locale) : i.size.approxWeightGrams > 0 && t('items.grams', { value: i.size.approxWeightGrams }),
+                    i.size.tag ? nameOf(i.size.tag, locale) : i.size.approxWeightGrams > 0 && weight(i.size.approxWeightGrams, locale),
                     i.cutting && t('items.cut', { value: nameOf(i.cutting.name, locale) }),
                     i.packaging && i.packaging !== 'none' && t('items.packaging', { value: tc(`packaging.${i.packaging}`) }),
                     i.exclusions.length > 0 && t('items.without', { value: i.exclusions.map((x) => nameOf(x.name, locale)).join('، ') }),

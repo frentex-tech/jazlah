@@ -25,12 +25,11 @@ class ComplaintsScreen extends ConsumerWidget {
     final Widget body;
     if (list.hasError && !list.hasValue) {
       body = Center(
-        child: JEmptyState(
-          kind: JEmptyStateKind.error,
+        child: CatalogErrorPanel(
+          error: list.error!,
           title: l10n.complaintsError,
           body: l10n.ordersErrorBody,
-          actionLabel: l10n.retry,
-          onAction: () => ref.invalidate(complaintsProvider),
+          onRetry: () => ref.invalidate(complaintsProvider),
         ),
       );
     } else if (list.value case final items?) {
@@ -119,13 +118,20 @@ class ComplaintScreen extends ConsumerWidget {
     if (complaint.hasError && !complaint.hasValue) {
       final missing = ApiError.from(complaint.error!).code == 'NOT_FOUND';
       body = Center(
-        child: JEmptyState(
-          kind: missing ? JEmptyStateKind.denied : JEmptyStateKind.error,
-          title: missing ? l10n.complaintNotFound : l10n.complaintsError,
-          body: missing ? l10n.complaintNotFoundBody : l10n.ordersErrorBody,
-          actionLabel: missing ? l10n.back : l10n.retry,
-          onAction: missing ? () => popOrHome(context) : () => ref.invalidate(complaintProvider(id)),
-        ),
+        child: !missing
+            ? CatalogErrorPanel(
+                error: complaint.error!,
+                title: l10n.complaintsError,
+                body: l10n.ordersErrorBody,
+                onRetry: () => ref.invalidate(complaintProvider(id)),
+              )
+            : JEmptyState(
+                kind: missing ? JEmptyStateKind.denied : JEmptyStateKind.error,
+                title: missing ? l10n.complaintNotFound : l10n.complaintsError,
+                body: missing ? l10n.complaintNotFoundBody : l10n.ordersErrorBody,
+                actionLabel: missing ? l10n.back : l10n.retry,
+                onAction: missing ? () => popOrHome(context) : () => ref.invalidate(complaintProvider(id)),
+              ),
       );
     } else if (complaint.value case final c?) {
       Widget step(String title, String body) => Column(
@@ -141,11 +147,14 @@ class ComplaintScreen extends ConsumerWidget {
           status: ComplaintStatus.resolved || ComplaintStatus.rejected,
           :final resolution,
           :final refundHalalas,
+          :final refundToCard,
         ) =>
           [
             if (resolution != null && resolution.isNotEmpty) resolution,
             if (refundHalalas != null && refundHalalas > 0)
-              l10n.complaintRefunded(l10n.productPrice(formatHalalas(refundHalalas))),
+              (refundToCard ? l10n.complaintRefundedCard : l10n.complaintRefunded)(
+                l10n.productPrice(formatHalalas(refundHalalas)),
+              ),
           ].join('\n'),
         _ => l10n.complaintDecisionPending,
       };
@@ -179,7 +188,10 @@ class ComplaintScreen extends ConsumerWidget {
             children: [
               step(l10n.complaintReceived, complaintWhen(context, c.createdAt, now)),
               step(l10n.complaintReview, c.status.done ? l10n.complaintReviewDone : l10n.complaintReviewEta),
-              step(l10n.complaintDecision, decision.isEmpty ? l10n.complaintReviewDone : decision),
+              step(
+                c.status == ComplaintStatus.rejected ? l10n.complaintDecisionRejected : l10n.complaintDecision,
+                decision.isEmpty ? l10n.complaintReviewDone : decision,
+              ),
             ],
           ),
           if (c.photos.isNotEmpty) ...[

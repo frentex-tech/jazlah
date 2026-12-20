@@ -23,6 +23,7 @@ import { pollFeed, streamFeed } from './feed';
 import { BADGE, nameOf } from './format';
 import { LANES, toLanes, type Lane, type OrderAction, type OrderSummary, type Page } from './types';
 import { useAlarm } from './use-alarm';
+import { useCan } from '@/features/staff/me-context';
 
 type Data = OrderSummary[] | 'loading' | 'error' | 'denied' | 'soon';
 
@@ -46,10 +47,11 @@ export function OrdersBoard({ panel, live }: { panel: OrdersPanel; live: boolean
   const [busy, setBusy] = useState<string | null>(null);
   const { ringing, ring, ack } = useAlarm((o) => ({ title: tb('notification.title'), body: tb('notification.body', { number: `\u2066${o.number}\u2069` }) }));
 
+  const canStores = useCan('vendors');
+  const stores = panel === 'admin' && canStores; // without vendors the store filter is hidden, not refused (QA U-22)
   useEffect(() => {
-    if (panel !== 'admin') return;
-    panelFetch<Page<Vendor>>('admin', '/api/admin/vendors?status=active').then((p) => setVendors(p.items), () => {});
-  }, [panel]);
+    if (stores) panelFetch<Page<Vendor>>('admin', '/api/admin/vendors?status=active').then((p) => setVendors(p.items), () => {});
+  }, [stores]);
 
   const latest = useRef(0);
   const load = useCallback(
@@ -141,7 +143,7 @@ export function OrdersBoard({ panel, live }: { panel: OrdersPanel; live: boolean
       />
       <div className="flex flex-wrap items-center gap-s12">
         <DatePicker aria-label={t('date')} placeholder={t('date')} value={date} onChange={(d) => setDate(d || riyadhToday())} className="shrink-0" />
-        {panel === 'admin' && (
+        {stores && (
           <Select aria-label={t('vendor')} value={vendorId} onChange={(e) => setVendorId(e.target.value)} className="min-w-[200px]">
             <option value="">{t('vendor')}</option>
             {vendors.map((v) => (

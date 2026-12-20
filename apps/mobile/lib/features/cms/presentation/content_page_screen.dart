@@ -17,6 +17,13 @@ import 'package:jazlah/features/cms/presentation/cms_providers.dart';
 import 'package:jazlah/features/cms/presentation/markdown_text.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 
+/// Whether `content` is on and the admin has written [slug] (loads it; false while loading or on any error).
+bool cmsPageWritten(WidgetRef ref, PageSlug slug) =>
+    ref.watch(featureOnProvider(Feature.content)) && ref.watch(cmsPageProvider(slug)).hasValue;
+
+/// The pages the website also has; FAQ and about exist only as managed content.
+const Set<PageSlug> _onWebsite = {PageSlug.terms, PageSlug.privacy};
+
 /// Terms, privacy, FAQ or about: in the app while `content` is on, else on the website as before.
 void openContentPage(BuildContext context, WidgetRef ref, PageSlug slug) {
   if (ref.read(featureOnProvider(Feature.content))) {
@@ -27,7 +34,7 @@ void openContentPage(BuildContext context, WidgetRef ref, PageSlug slug) {
 }
 
 /// A static page's markdown in the app's language. A page the admin has not written yet (NOT_FOUND), or `content`
-/// turned off meanwhile, opens the website page instead.
+/// turned off meanwhile, goes back (terms and privacy open the website page instead).
 class ContentPageScreen extends ConsumerWidget {
   const ContentPageScreen({required this.slug, super.key});
 
@@ -39,7 +46,7 @@ class ContentPageScreen extends ConsumerWidget {
     ref.listen(cmsPageProvider(slug), (_, next) {
       final code = next.hasError ? ApiError.from(next.error!).code : null;
       if (code == 'NOT_FOUND' || code == 'FEATURE_DISABLED') {
-        unawaited(ref.read(urlLauncherProvider)(sitePage(slug.name, l10n.localeName)));
+        if (_onWebsite.contains(slug)) unawaited(ref.read(urlLauncherProvider)(sitePage(slug.name, l10n.localeName)));
         popOrHome(context);
       }
     });

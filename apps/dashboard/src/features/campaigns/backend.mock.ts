@@ -4,7 +4,7 @@ import type { CampaignsBackend } from './backend';
 import { sendTimeOf, type Campaign, type Segment } from './types';
 
 const AUDIENCE = { all: 1284, ordered_within_days: 512, never_ordered: 341, loyalty_tier: 96, city: 730 } as const;
-const stats = (targeted = 0, sent = 0, failed = 0, readCount = 0) => ({ targeted, sent, failed, readCount, skipped: { dailyCap: 0, noConsent: 0 } });
+const stats = (targeted = 0, sent = 0, failed = 0, readCount = 0) => ({ targeted, sent, failed, readCount, skipped: { dailyCap: 0, noConsent: 0, unreachable: 0 } });
 /** How many consenting customers a segment reaches (the preview and the send agree). */
 const reach = (s: { kind: Segment['kind']; days?: number | null }) => (s.kind === 'ordered_within_days' ? Math.min(AUDIENCE.all, 120 + (s.days ?? 0) * 4) : AUDIENCE[s.kind]);
 const seg = (s: Segment): Campaign['segment'] => ({ kind: s.kind, days: s.days ?? null, tier: s.tier ?? null, city: s.city ?? null });
@@ -19,11 +19,14 @@ const denied = { ok: false, code: 'PERMISSION_DENIED', status: 403 } as const;
 const missing = { ok: false, code: 'NOT_FOUND', status: 404 } as const;
 const limited = (token: string) => token.endsWith('-limited');
 const ok = <T>(data: T) => ({ ok: true as const, data: structuredClone(data) });
+// As the API (#650): a sent or cancelled campaign says so; otherwise the action's own refusal.
+const moved = (status: string, otherwise: string) =>
+  ({ ok: false, code: status === 'cancelled' ? 'CAMPAIGN_CANCELLED' : status === 'sending' || status === 'sent' ? 'CAMPAIGN_ALREADY_SENT' : otherwise, status: 409 }) as const;
 function draftOf(token: string, id: string) {
   if (limited(token)) return denied;
   const c = store().get(id);
   if (!c) return missing;
-  return c.status === 'draft' ? { ok: true as const, data: c } : ({ ok: false, code: 'CAMPAIGN_NOT_EDITABLE', status: 409 } as const);
+  return c.status === 'draft' ? { ok: true as const, data: c } : moved(c.status, 'CAMPAIGN_NOT_EDITABLE');
 }
 
 export const mockCampaigns: CampaignsBackend = {
@@ -71,7 +74,7 @@ export const mockCampaigns: CampaignsBackend = {
     if (limited(token)) return denied;
     const c = store().get(id);
     if (!c) return missing;
-    if (c.status !== 'scheduled') return { ok: false, code: 'CAMPAIGN_NOT_CANCELLABLE', status: 409 };
+    if (c.status !== 'scheduled') return moved(c.status, 'CAMPAIGN_NOT_CANCELLABLE');
     c.status = 'cancelled';
     return ok(c);
   },

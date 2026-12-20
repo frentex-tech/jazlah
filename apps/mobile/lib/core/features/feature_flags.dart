@@ -14,6 +14,7 @@ final featureMocksProvider = Provider<bool>((ref) => Env.useMocks);
 final FutureProvider<Map<String, dynamic>> clientSettingsJsonProvider = FutureProvider<Map<String, dynamic>>((
   ref,
 ) async {
+  ref.watch(settingsRefreshProvider);
   try {
     return (await ref.watch(apiProvider).getPublicSettingsApi().publicGetClientSettings()).data!.toJson();
   } on Object {

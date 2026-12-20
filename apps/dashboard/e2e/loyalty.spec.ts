@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { signInAs } from './helpers';
+import { follow, signInAs } from './helpers';
 import { pick } from './pickers';
 
 // Mocks (src/features/loyalty/backend.mock.ts, src/features/charity/backend.mock.ts). One mock store for the run: the
@@ -60,7 +60,8 @@ test('the Sahm Al-Khair rules are a settings tab while charity is on', async ({ 
   await signInAs(context, ['admin']);
   expect(await flags(page, true)).toBe(true);
   await page.goto('/admin/settings/operations');
-  await page.getByRole('navigation', { name: 'صفحات الإعدادات' }).getByRole('link', { name: 'سهم الخير' }).click();
+  // follow(): the first client navigation from a fresh page can fail to commit on a loaded runner (helpers.ts).
+  await follow(page, page.getByRole('navigation', { name: 'صفحات الإعدادات' }).getByRole('link', { name: 'سهم الخير' }), /\/admin\/settings\/charity$/);
   await expect(page.getByRole('heading', { level: 1, name: 'قواعد سهم الخير' })).toBeVisible();
   await expect(page.getByLabel('سعر السهم في الدفعة التالية (ر.س)')).toHaveValue('850.00');
   await page.getByRole('switch', { name: 'فتح الدفعة التالية تلقائيًا عند اكتمال الحالية' }).click();

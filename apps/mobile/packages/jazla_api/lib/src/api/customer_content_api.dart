@@ -94,7 +94,7 @@ _responseData = rawData == null ? null : deserialize<PublicPopupListResponseDto,
   }
 
   /// I saw a pop-up
-  /// Customer app: after showing a pop-up. Repeating it the same Riyadh day changes nothing. NOT_FOUND for an unknown pop-up.
+  /// Customer app: after showing a pop-up. Repeating it the same Riyadh day changes nothing. NOT_FOUND unless it is a pop-up offered to this customer (live and of their audience).
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.

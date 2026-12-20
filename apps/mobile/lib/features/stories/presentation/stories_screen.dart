@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
+import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jazlah/features/stories/domain/story.dart';
 import 'package:jazlah/features/stories/presentation/stories_providers.dart';
 import 'package:jazlah/features/stories/presentation/story_widgets.dart';
@@ -32,13 +33,12 @@ class StoriesScreen extends ConsumerWidget {
                 onRefresh: () => ref.refresh(storiesProvider.future).then((_) {}, onError: (Object _) {}),
                 child: stories.when(
                   loading: () => _wall(context, null),
-                  error: (_, _) => _centered(
-                    JEmptyState(
-                      kind: JEmptyStateKind.error,
+                  error: (error, _) => _centered(
+                    CatalogErrorPanel(
+                      error: error,
                       title: l10n.storiesErrorTitle,
                       body: l10n.storiesErrorBody,
-                      actionLabel: l10n.retry,
-                      onAction: () => ref.invalidate(storiesProvider),
+                      onRetry: () => ref.invalidate(storiesProvider),
                     ),
                   ),
                   data: (list) => list.isEmpty

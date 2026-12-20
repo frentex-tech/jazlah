@@ -95,7 +95,8 @@ export function Overview({ panel }: { panel: 'admin' | 'vendor' }) {
                   key={k}
                   label={t(`status.${k}`)}
                   value={ready && String(ready.todayByStatus[k])}
-                  share={ready ? ready.todayByStatus[k] / Math.max(1, ready.orders.today) : 0}
+                  // orders.today leaves cancelled out (QA M-9): cancelled is its share of all placed today, outside that total.
+                  share={ready ? ready.todayByStatus[k] / Math.max(1, ready.orders.today + (k === 'cancelled' ? ready.todayByStatus.cancelled : 0)) : 0}
                   color={{ delivered: 'bg-success', preparing: 'bg-brand', onTheWay: 'bg-info', cancelled: 'bg-danger' }[k]}
                 />
               ))}

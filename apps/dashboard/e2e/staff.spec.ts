@@ -33,6 +33,20 @@ test('a finance-only admin sees only finance, and every other page is denied', a
   await signInAs(context, ['admin']); // back to the owner, who turns the flags off
 });
 
+test('a finance-only admin causes no refused reads, and sees no pause switch (QA U-22)', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  await flag(page, true);
+  await asFinance(context);
+  const refused: string[] = [];
+  page.on('response', (r) => r.status() === 403 && refused.push(r.url()));
+  await page.goto('/admin/finance');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByRole('switch', { name: 'إيقاف كل الطلبات' })).toHaveCount(0);
+  await page.waitForLoadState('networkidle');
+  expect(refused).toEqual([]);
+  await signInAs(context, ['admin']);
+});
+
 test('staff: invite, change role and deactivate', async ({ page, context }) => {
   await signInAs(context, ['admin']);
   await flag(page, true);

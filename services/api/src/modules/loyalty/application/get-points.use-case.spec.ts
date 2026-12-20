@@ -23,7 +23,13 @@ describe('GetPointsUseCase', () => {
     ).execute('u1');
     expect(view).toEqual({
       balance: { balancePoints: 800, expiringPoints: 300, expiringAt: soon },
-      tier: { current: 'silver', nextTier: 'gold', pointsToNext: 4_200 },
+      tier: {
+        current: 'silver',
+        nextTier: 'gold',
+        pointsToNext: 4_200,
+        earnedPoints12m: 800,
+        nextThreshold: 5_000,
+      },
       settings: DEFAULT_LOYALTY_SETTINGS,
     });
   });
@@ -81,6 +87,8 @@ describe('GetPointsUseCase', () => {
       current: 'gold',
       nextTier: 'platinum',
       pointsToNext: 9_900,
+      earnedPoints12m: 5_100,
+      nextThreshold: 15_000,
     });
   });
 });

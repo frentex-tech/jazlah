@@ -32,6 +32,8 @@ class AdminMeResponseDto {
     required  this.isOwner,
 
     required  this.permissions,
+
+    required  this.platformVendorId,
   });
 
       /// The user (UUID). The same person has one user id in every app.
@@ -126,6 +128,19 @@ class AdminMeResponseDto {
 
 
 
+      /// Jazlah’s own store (the platform vendor), whatever the areas: open its products and stories with it. Null before it is created.
+  @JsonKey(
+    
+    name: r'platformVendorId',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? platformVendorId;
+
+
+
 
 
     @override
@@ -136,7 +151,8 @@ class AdminMeResponseDto {
       other.organisationId == organisationId &&
       other.sessionId == sessionId &&
       other.isOwner == isOwner &&
-      other.permissions == permissions;
+      other.permissions == permissions &&
+      other.platformVendorId == platformVendorId;
 
     @override
     int get hashCode =>
@@ -146,7 +162,8 @@ class AdminMeResponseDto {
         (organisationId == null ? 0 : organisationId.hashCode) +
         sessionId.hashCode +
         isOwner.hashCode +
-        permissions.hashCode;
+        permissions.hashCode +
+        (platformVendorId == null ? 0 : platformVendorId.hashCode);
 
   factory AdminMeResponseDto.fromJson(Map<String, dynamic> json) => _$AdminMeResponseDtoFromJson(json);
 

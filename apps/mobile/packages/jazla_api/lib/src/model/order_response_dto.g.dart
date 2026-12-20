@@ -38,6 +38,8 @@ OrderResponseDto _$OrderResponseDtoFromJson(
       'expiresAt',
       'payment',
       'refunds',
+      'refundableHalalas',
+      'refundableCardHalalas',
       'history',
       'allowedTransitions',
       'canCancel',
@@ -160,6 +162,14 @@ OrderResponseDto _$OrderResponseDtoFromJson(
           )
           .toList(),
     ),
+    refundableHalalas: $checkedConvert(
+      'refundableHalalas',
+      (v) => (v as num).toInt(),
+    ),
+    refundableCardHalalas: $checkedConvert(
+      'refundableCardHalalas',
+      (v) => (v as num).toInt(),
+    ),
     history: $checkedConvert(
       'history',
       (v) => (v as List<dynamic>)
@@ -218,6 +228,8 @@ Map<String, dynamic> _$OrderResponseDtoToJson(OrderResponseDto instance) =>
       'expiresAt': instance.expiresAt?.toIso8601String(),
       'payment': instance.payment.toJson(),
       'refunds': instance.refunds.map((e) => e.toJson()).toList(),
+      'refundableHalalas': instance.refundableHalalas,
+      'refundableCardHalalas': instance.refundableCardHalalas,
       'history': instance.history.map((e) => e.toJson()).toList(),
       'allowedTransitions': instance.allowedTransitions
           .map((e) => _$OrderStatusEnumMap[e]!)

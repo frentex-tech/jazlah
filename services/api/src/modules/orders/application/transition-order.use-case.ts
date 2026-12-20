@@ -17,6 +17,7 @@ import type { OrderTransitionActor } from '../domain/order-transition-actor.type
 import { slaughterTimeFor } from '../domain/slaughter-time-for';
 import { ORDER_AUDIT } from '../domain/order-audit-actions.constants';
 import { orderTransitionRuleFor } from '../domain/order-state-machine';
+import { RestoreOrderWalletPartUseCase } from './restore-order-wallet-part.use-case';
 import {
   ORDER_REPOSITORY,
   type OrderRepository,
@@ -25,7 +26,11 @@ import {
 /**
  * Moves an order under its row lock. Capacity release, the status update, and its one
  * history row share a transaction; the status event is published inside that
- * transaction and delivered only after the commit.
+ * transaction and delivered only after the commit. Cancelling without a refund (a store
+ * or admin rejecting the order, expiry, a failed payment) and a return give back what the
+ * order holds from the wallet, once (`RestoreOrderWalletPartUseCase`); cancelling with a
+ * refund (`CancelOrderUseCase`) refunds the wallet part instead. A captured card payment
+ * of a returned order is refunded by an admin (`RefundReturnedOrderUseCase`).
  */
 @Injectable()
 export class TransitionOrderUseCase {
@@ -47,6 +52,11 @@ export class TransitionOrderUseCase {
     private readonly events: Pick<EventPublisher, 'publish'>,
     @Inject(AuditLogWriter)
     private readonly audit: Pick<AuditLogWriter, 'write'>,
+    @Inject(RestoreOrderWalletPartUseCase)
+    private readonly restoreWallet: Pick<
+      RestoreOrderWalletPartUseCase,
+      'execute'
+    >,
     @Optional()
     @Inject(ORDER_TRANSITION_EFFECT)
     private readonly effects?: OrderTransitionEffect,
@@ -111,6 +121,9 @@ export class TransitionOrderUseCase {
           date: order.fulfilmentDate,
           carcasses: order.carcasses,
         });
+      }
+      if ((to === 'cancelled' && !refunding) || to === 'returned') {
+        await this.restoreWallet.execute(order.id);
       }
       const updated = await this.orders.transition({
         orderId: order.id,

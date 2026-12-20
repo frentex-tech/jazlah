@@ -91,7 +91,7 @@ test('review cycle: submit, rejected with a reason, notes, resubmit, approved', 
   await dialog.getByRole('button', { name: 'صورة غير واضحة' }).click();
   await expect(dialog.getByLabel('سبب الرفض (يظهر للبائع)')).toHaveValue('صورة المنتج غير واضحة، التقط صورة بإضاءة أفضل');
   await dialog.getByRole('button', { name: 'رفض مع السبب' }).click();
-  await toast(page, `رُفض فخذ عجل طازج ${RUN} وأُرسل السبب للبائع`);
+  await toast(page, `تم رفض فخذ عجل طازج ${RUN} وأُرسل السبب للبائع`);
   await expect(queue(page).getByText(`فخذ عجل طازج ${RUN}`)).toHaveCount(0);
   await expect(badge(page)).toContainText(String(before));
 
@@ -193,6 +193,10 @@ test('not allowed: a suspended store, and an admin without the review permission
   await page.goto('/vendor/products');
   await expect(page.getByText('متجرك موقوف مؤقتًا')).toBeVisible();
   await expect(page.getByRole('link', { name: 'تسجيل الدخول' })).toHaveAttribute('href', /\/login\?panel=vendor&reason=suspended$/);
+  // The suspended store's refused reads end its session and clear the session cookies; one still in flight would
+  // clear the admin's too. Let them finish, and leave the page, before signing in as the admin.
+  await page.waitForLoadState('networkidle');
+  await page.goto('about:blank');
 
   await signInAs(context, ['admin']);
   await context.addCookies([{ url: BASE_URL, httpOnly: true, name: 'jz_at_admin', value: 'mock-at-admin-limited' }]);

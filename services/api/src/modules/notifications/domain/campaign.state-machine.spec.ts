@@ -36,18 +36,19 @@ describe('CampaignStateMachine', () => {
       status: 'scheduled',
       scheduledAt: AT,
     });
-    for (const status of [
-      'scheduled',
-      'sending',
-      'sent',
-      'cancelled',
+    // Each state says why: scheduled, already sent (or sending), or cancelled.
+    for (const [status, code] of [
+      ['scheduled', ErrorCode.CAMPAIGN_NOT_EDITABLE],
+      ['sending', ErrorCode.CAMPAIGN_ALREADY_SENT],
+      ['sent', ErrorCode.CAMPAIGN_ALREADY_SENT],
+      ['cancelled', ErrorCode.CAMPAIGN_CANCELLED],
     ] as const) {
       expect(
         codeOf(() => CampaignStateMachine.edit(campaign(status), {})),
-      ).toBe(ErrorCode.CAMPAIGN_NOT_EDITABLE);
+      ).toBe(code);
       expect(
         codeOf(() => CampaignStateMachine.schedule(campaign(status), AT)),
-      ).toBe(ErrorCode.CAMPAIGN_NOT_EDITABLE);
+      ).toBe(code);
     }
   });
 
@@ -55,9 +56,14 @@ describe('CampaignStateMachine', () => {
     expect(CampaignStateMachine.cancel(campaign('scheduled')).status).toBe(
       'cancelled',
     );
-    for (const status of ['draft', 'sending', 'sent', 'cancelled'] as const) {
+    for (const [status, code] of [
+      ['draft', ErrorCode.CAMPAIGN_NOT_CANCELLABLE],
+      ['sending', ErrorCode.CAMPAIGN_ALREADY_SENT],
+      ['sent', ErrorCode.CAMPAIGN_ALREADY_SENT],
+      ['cancelled', ErrorCode.CAMPAIGN_CANCELLED],
+    ] as const) {
       expect(codeOf(() => CampaignStateMachine.cancel(campaign(status)))).toBe(
-        ErrorCode.CAMPAIGN_NOT_CANCELLABLE,
+        code,
       );
     }
   });

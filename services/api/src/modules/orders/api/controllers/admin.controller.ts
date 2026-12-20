@@ -178,7 +178,7 @@ export class AdminOrdersController {
     const { order, payment } = await this.readPayment.execute(
       await this.findOrder.execute(params.id),
     );
-    const { refunds } = await this.cancellation.execute(order);
+    const { refunds, refundable } = await this.cancellation.execute(order);
     return {
       ...toOrderResponse(
         order,
@@ -187,6 +187,8 @@ export class AdminOrdersController {
         await this.findCourier.execute(order.id),
       ),
       refunds: refunds.map(toOrderRefundResponse),
+      refundableHalalas: refundable.total.halalas,
+      refundableCardHalalas: refundable.card.halalas,
     };
   }
 

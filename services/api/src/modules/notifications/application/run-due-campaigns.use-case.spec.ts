@@ -86,7 +86,11 @@ describe('RunDueCampaignsUseCase', () => {
       useCase.execute(new AbortController().signal),
     ).resolves.toBeUndefined();
     expect((await campaigns.statsOf([second.id])).get(second.id)).toMatchObject(
-      { targeted: 500, sent: 0, skipped: { dailyCap: 500, noConsent: 0 } },
+      {
+        targeted: 500,
+        sent: 0,
+        skipped: { dailyCap: 500, noConsent: 0, unreachable: 0 },
+      },
     );
   });
 
@@ -102,9 +106,22 @@ describe('RunDueCampaignsUseCase', () => {
     expect((await campaigns.statsOf([draft.id])).get(draft.id)).toMatchObject({
       targeted: 2,
       sent: 1,
-      skipped: { dailyCap: 0, noConsent: 1 },
+      skipped: { dailyCap: 0, noConsent: 1, unreachable: 0 },
     });
     expect((await campaigns.find(draft.id))?.status).toBe('sent');
+  });
+
+  it('skips a customer no longer reachable after the snapshot, apart from consent (unreachable)', async () => {
+    const { campaigns, added, audience, useCase } = setup();
+    const draft = await scheduled(campaigns);
+    await campaigns.save({ ...draft, status: 'sending' });
+    await campaigns.addRecipients(draft.id, ['u1', 'u2']);
+    audience.unreach('u1');
+    await useCase.execute(new AbortController().signal);
+    expect(added).toEqual([JSON.stringify({ id: `${draft.id}:u2` })]);
+    expect((await campaigns.statsOf([draft.id])).get(draft.id)).toMatchObject({
+      skipped: { dailyCap: 0, noConsent: 0, unreachable: 1 },
+    });
   });
 
   it('waits for 09:00 in the quiet hours and leaves a cancelled or future campaign alone', async () => {

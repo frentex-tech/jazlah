@@ -16,7 +16,7 @@ What the marketing team shows in the app without a release (CMS-API-1, #162): th
 
 **Pop-ups.** On opening the app:
 
-- **Signed in:** `GET /v1/customer/cms/popups` gives the pop-ups due for this customer, newest first. Show the first one, then `POST /v1/customer/cms/popups/{id}/seen` (204). The API applies `frequency` and `audience`: a `once` pop-up the customer saw never comes back, a `daily` one not again the same Riyadh day, an `every_open` one comes every time; `audience: new` pop-ups go only to customers who have not placed an order yet.
+- **Signed in:** `GET /v1/customer/cms/popups` gives the pop-ups due for this customer, newest first. Show the first one, then `POST /v1/customer/cms/popups/{id}/seen` (204; `NOT_FOUND` for a pop-up not offered to this customer). The API applies `frequency` and `audience`: a `once` pop-up the customer saw never comes back, a `daily` one not again the same Riyadh day, an `every_open` one comes every time; `audience: new` pop-ups go only to customers who have not placed an order yet.
 - **Signed out:** `GET /v1/public/cms/popups` gives every live pop-up (a guest counts as new). Keep on the device which pop-up you showed and when, and apply its `frequency` the same way.
 
 Each item: `{ id, titleAr, titleEn, bodyAr, bodyEn, imageUrl, link, frequency }` (`imageUrl` null: text only; `link` as for banners: the button; null: the button only closes).
@@ -33,4 +33,4 @@ All under the admin content routes (`/v1/admin/cms/banners`, `/v1/admin/cms/popu
 
 **Scheduling.** `startsAt` and `endsAt` are UTC instants; the dashboard enters and shows them in Riyadh time (UTC+3). Null `startsAt`: from now; null `endsAt`: until switched off. `isActive: false` hides one whatever its dates.
 
-**Errors.** `VALIDATION_FAILED` with `details[].field`: `link.id` or `link.url` (`requiredForKind` / `notAllowedForKind`) when they do not fit `link.kind`, and `endsAt` (`afterStartsAt`) when it is not after `startsAt`. `MEDIA_NOT_FOUND` for an image that is not a `cms.image` upload, `MEDIA_NOT_READY` for one not confirmed (both with `details.mediaId`). `NOT_FOUND` for an unknown banner or pop-up.
+**Errors.** `VALIDATION_FAILED` with `details[].field`: `link.id` or `link.url` (`requiredForKind` / `notAllowedForKind`) when they do not fit `link.kind`, `link.id` (`notFound`) when the product, category or store does not exist or a customer cannot open it, and `endsAt` (`afterStartsAt`) when it is not after `startsAt`. `MEDIA_NOT_FOUND` for an image that is not a `cms.image` upload, `MEDIA_NOT_READY` for one not confirmed (both with `details.mediaId`). `NOT_FOUND` for an unknown banner or pop-up.

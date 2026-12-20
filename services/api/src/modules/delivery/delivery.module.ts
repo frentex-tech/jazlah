@@ -8,6 +8,7 @@ import {
   ORDER_TRANSITION_EFFECT,
 } from '@modules/orders';
 import { SHIPMENT_REPOSITORY } from './domain/ports/shipment.repository.port';
+import { ReadCollectedCashUseCase } from './application/read-collected-cash.use-case';
 import { PrismaShipmentRepository } from './infrastructure/prisma-shipment.repository';
 import { EnsureOrderShipmentUseCase } from './application/ensure-order-shipment.use-case';
 import { DispatchShipmentUseCase } from './application/dispatch-shipment.use-case';
@@ -39,6 +40,7 @@ import { AdminRescheduleController } from './api/controllers/admin-reschedule.co
     PrismaShipmentRepository,
     { provide: SHIPMENT_REPOSITORY, useExisting: PrismaShipmentRepository },
     EnsureOrderShipmentUseCase,
+    ReadCollectedCashUseCase,
     {
       provide: ORDER_TRANSITION_EFFECT,
       useExisting: EnsureOrderShipmentUseCase,
@@ -61,6 +63,7 @@ import { AdminRescheduleController } from './api/controllers/admin-reschedule.co
     ORDER_COURIER_READER,
     EnsureOrderShipmentUseCase,
     ReadCodTotalsUseCase,
+    ReadCollectedCashUseCase,
   ],
 })
 export class DeliveryModule {}

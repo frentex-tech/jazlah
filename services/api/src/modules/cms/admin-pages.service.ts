@@ -12,7 +12,8 @@ import { toPageResponse } from './to-page-response';
 
 /**
  * The static pages as the admin writes them (CMS-API-1): the first save creates a page
- * at version 1, each later save adds one. Audited with the versions (not the text).
+ * at version 1, each later save adds one. Audited with the versions and
+ * which languages' text changed (`ar`, `en`; not the text).
  */
 @Injectable()
 export class AdminPagesService {
@@ -35,6 +36,13 @@ export class AdminPagesService {
     actor: CmsActor,
   ): Promise<PageResponseDto> {
     const row = await this.transactions.run(async () => {
+      const previous = await this.db.client.cmsPage.findUnique({
+        where: { slug },
+      });
+      const languages = [
+        previous?.contentAr === body.contentAr ? null : 'ar',
+        previous?.contentEn === body.contentEn ? null : 'en',
+      ].filter((language) => language !== null);
       const saved = await this.db.client.cmsPage.upsert({
         where: { slug },
         create: { slug, contentAr: body.contentAr, contentEn: body.contentEn },
@@ -50,8 +58,11 @@ export class AdminPagesService {
         entityId: saved.id,
         entityLabel: slug,
         before:
-          saved.version === 1 ? null : { version: String(saved.version - 1) },
-        after: { version: String(saved.version) },
+          previous === null ? null : { version: String(previous.version) },
+        after: {
+          version: String(saved.version),
+          languages: languages.join(', ') || '-',
+        },
         ip: actor.ip,
       });
       return saved;
