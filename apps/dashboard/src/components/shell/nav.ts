@@ -28,7 +28,7 @@ export const NAV: Record<Panel, NavItem[]> = {
     { key: 'complaints', href: '/admin/complaints', icon: ChatCircleText, flag: 'complaints' },
     { key: 'delivery', href: '/admin/delivery', icon: Truck },
     { key: 'cooking', href: '/admin/kitchens', icon: Package },
-    { key: 'finance', href: '/admin/finance', icon: Bank },
+    { key: 'finance', href: '/admin/finance', icon: Bank, flag: 'finance' },
     { key: 'stories', href: '/admin/stories', icon: Camera },
     { key: 'loyalty', href: '/admin/loyalty', icon: Star, weight: 'fill', flag: 'loyalty' },
     { key: 'charity', href: '/admin/charity', icon: PawPrint, flag: 'charity' },
@@ -44,7 +44,7 @@ export const NAV: Record<Panel, NavItem[]> = {
     { key: 'home', href: '/vendor', icon: ChartLineUp, activeWeight: 'regular' },
     { key: 'orders', href: '/vendor/orders', icon: ListChecks },
     { key: 'products', href: '/vendor/products', icon: Package, weight: 'fill' },
-    { key: 'earnings', href: '/vendor/earnings', icon: Wallet },
+    { key: 'earnings', href: '/vendor/earnings', icon: Wallet, flag: 'finance' },
     // No stories item in the vendor shell frame (135:39184): added with the store's stories (STY-MOB-1 #177).
     { key: 'stories', href: '/vendor/stories', icon: Camera, flag: 'vendorStories' },
     { key: 'store', href: '/vendor/store', icon: Storefront },

@@ -2160,6 +2160,10 @@
       "vendorStories": {
         "name": "Store stories",
         "body": "Stories that vendors and Jazlah publish to customers in the app."
+      },
+      "finance": {
+        "name": "Finance and earnings",
+        "body": "Vendor balances, payouts and financial reports, and the store earnings page."
       }
     }
   },
@@ -2920,5 +2924,231 @@
       "invalid": "Invalid value"
     },
     "flagNote": "Turning the campaigns feature off in the settings pauses sending; scheduled campaigns wait until it is back on."
+  },
+  "finance": {
+    "noChange": "No comparison",
+    "change": "{value}% {vs}",
+    "up": "up",
+    "down": "down",
+    "denied": "Finance pages are available to the finance role and senior management only.",
+    "vs": "vs {period}",
+    "export": "Export",
+    "exportFailed": "Couldn't export. Try again.",
+    "all": "All",
+    "errorBody": "Something went wrong. Try again.",
+    "retry": "Try again",
+    "tabs": {
+      "label": "Finance pages",
+      "balances": "Balances",
+      "payouts": "Payouts",
+      "reports": "Reports",
+      "earnings": "Earnings"
+    },
+    "periods": {
+      "label": "Period",
+      "month": "This month",
+      "week": "Last 7 days",
+      "lastMonth": "Last month"
+    },
+    "entries": {
+      "label": "Balance entries",
+      "cols": {
+        "ref": "Order",
+        "date": "Date",
+        "kind": "Type",
+        "sales": "Sales",
+        "commission": "Commission ({rate}%)",
+        "commissionPlain": "Commission",
+        "net": "Net to store"
+      },
+      "kinds": {
+        "settled": "Settled",
+        "pending": "Pending",
+        "complaintRefund": "Complaint refund",
+        "refund": "Refund",
+        "payout": "Payout",
+        "adjustment": "Adjustment"
+      }
+    },
+    "csv": {
+      "now": "Period",
+      "before": "Previous period",
+      "day": "Day",
+      "vendor": "Vendor",
+      "orders": "Orders",
+      "sales": "Sales (SAR)",
+      "commission": "Commission (SAR)",
+      "total": "Total",
+      "withVat": "Total incl. VAT (SAR)",
+      "vat": "VAT (SAR)",
+      "shipments": "Shipments",
+      "collected": "Collected (SAR)",
+      "settled": "Settled (SAR)",
+      "pending": "Pending (SAR)"
+    },
+    "balances": {
+      "breadcrumb": "Finance / Balances",
+      "title": "Balances",
+      "export": "Export balances",
+      "filter": "Balance status",
+      "cols": {
+        "vendor": "Vendor",
+        "sales": "Sales",
+        "commission": "Commission",
+        "balance": "Balance due",
+        "status": "Status"
+      },
+      "status": {
+        "ready": "Ready to pay",
+        "on_hold": "On hold",
+        "nothing_due": "Nothing due"
+      },
+      "kpi": {
+        "sales": "Total sales ({month})",
+        "commission": "Platform commission",
+        "dues": "Vendor dues",
+        "held": "Held amounts"
+      },
+      "empty": {
+        "title": "No balances",
+        "body": "Vendor balances appear here after the first completed order."
+      }
+    },
+    "payouts": {
+      "breadcrumb": "Finance / Payouts",
+      "title": "Payouts",
+      "filter": "Payout status",
+      "cols": {
+        "number": "Payout",
+        "vendor": "Vendor",
+        "iban": "IBAN",
+        "amount": "Amount",
+        "status": "Status",
+        "date": "Date",
+        "period": "Period",
+        "ref": "Transfer reference"
+      },
+      "status": {
+        "scheduled": "Awaiting approval",
+        "paid": "Transferred",
+        "on_hold": "On hold"
+      },
+      "empty": {
+        "title": "No payouts",
+        "body": "Vendor payouts appear here after the first settlement cycle.",
+        "action": "View balances"
+      },
+      "none": {
+        "title": "No payouts with this status",
+        "body": "Pick another status to see its payouts."
+      },
+      "mark": "Record transfer",
+      "markFor": "Record the transfer of payout {number}",
+      "dialog": {
+        "title": "Record the transfer of payout {number}",
+        "body": "Transferred {amount} to {vendor} on account {iban}? Record the bank transfer reference and its day.",
+        "confirm": "Record transfer",
+        "ref": "Transfer reference",
+        "refHint": "As on the bank statement, 3 to 100 characters.",
+        "day": "Transfer day",
+        "refLength": "Enter a transfer reference of 3 to 100 characters.",
+        "dayFuture": "The transfer day can't be in the future.",
+        "done": "Payout {number} recorded as transferred.",
+        "notPayable": "This payout is no longer awaiting approval.",
+        "failed": "Couldn't record the transfer. Try again."
+      }
+    },
+    "reports": {
+      "breadcrumb": "Finance / Reports",
+      "title": "Financial reports",
+      "week": "Weekly sales (thousand SAR)",
+      "day": "{day}: {amount}",
+      "export": "Export a report",
+      "period": "Period",
+      "from": "From day",
+      "to": "to",
+      "toLabel": "To day",
+      "badRange": "The start day is after the end day.",
+      "kinds": {
+        "sales": "Sales report",
+        "commission": "Commission report",
+        "vat": "VAT report",
+        "cod": "Cash on delivery report"
+      }
+    },
+    "ledger": {
+      "breadcrumb": "Finance / Balances / {name}",
+      "title": "{name} balance",
+      "titlePlain": "Store balance",
+      "empty": {
+        "title": "No entries",
+        "body": "The store's sales and payouts appear here."
+      }
+    },
+    "vendor": {
+      "denied": {
+        "earnings": "Earnings are available to the store owner only",
+        "payouts": "Payouts are available to the store owner only",
+        "body": "Ask the store owner to give you the finance permission.",
+        "action": "Back to home"
+      },
+      "vs": {
+        "month": "vs last month",
+        "week": "vs the 7 days before",
+        "lastMonth": "vs the month before"
+      },
+      "earnings": {
+        "breadcrumb": "Finance / Earnings",
+        "title": "Earnings",
+        "error": "Couldn't load earnings",
+        "kpi": {
+          "balance": "Withdrawable balance",
+          "sales": "{month} sales",
+          "salesWeek": "Last 7 days sales",
+          "commission": "Jazlah commission ({rate}%)",
+          "commissionPlain": "Jazlah commission",
+          "orders": "Completed orders"
+        },
+        "next": "Next payout",
+        "nextBody": "Next payout {day}: {amount} to the account ending in {last4}.",
+        "nextNoAccount": "Next payout {day}: {amount}. Add a bank account in the store profile to receive it.",
+        "viewPayouts": "View payouts",
+        "export": "Export CSV",
+        "empty": {
+          "title": "No entries in this period",
+          "body": "Pick another period to see its entries."
+        }
+      },
+      "payouts": {
+        "breadcrumb": "Finance / Payouts",
+        "title": "Payouts",
+        "error": "Couldn't load payouts",
+        "empty": {
+          "title": "No payouts yet",
+          "body": "Your earnings are transferred weekly after the first completed order."
+        },
+        "none": {
+          "title": "No payouts in this period",
+          "body": "Pick another period to see its payouts."
+        },
+        "account": "Payout account",
+        "noAccount": "No bank account added yet",
+        "accountBody": "The store account that receives payouts, transferred weekly.",
+        "editAccount": "Edit account",
+        "export": "Export statement",
+        "cols": {
+          "number": "Payout",
+          "period": "Period",
+          "date": "Transfer date",
+          "amount": "Amount",
+          "status": "Status"
+        },
+        "status": {
+          "scheduled": "Scheduled",
+          "paid": "Transferred",
+          "on_hold": "On hold"
+        }
+      }
+    }
   }
 }
