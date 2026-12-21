@@ -151,7 +151,7 @@ function OrderStatus({ lang, id }: Props) {
   return (
     <Card>
       <div role="status">
-        <h2 className="display text-web-2xl text-brand">{state.title}</h2>
+        <h2 className="display text-web-2xl text-ink">{state.title}</h2>
         <p className="my-s16">{state.body}</p>
       </div>
       {done ? (
@@ -229,7 +229,7 @@ function Retry({
   return (
     <Card>
       <div className="grid gap-s16">
-        <h2 className="display text-web-2xl text-brand">{t.failed.title}</h2>
+        <h2 className="display text-web-2xl text-ink">{t.failed.title}</h2>
         <p>{cancelled ? t.failed.cancelled : t.failed.body}</p>
         {methods.isPending ? (
           <Skeleton />

@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { cartCopy } from "../src/content/cart";
 import { sar } from "../../../packages/ui/format";
 import {
   initialSelection,
@@ -278,6 +279,10 @@ for (const lang of ["ar", "en"] as const) {
   for (const width of [375, 1440]) {
     test(`phase5 catalog, product configurator, and cart (${lang} ${width})`, async ({ page }) => {
       test.setTimeout(180000);
+      const compareShot = async (file:string, options:Parameters<Page["screenshot"]>[0])=>{
+        const png = await page.screenshot({...options,path:"screens/"+file});
+        expect.soft(png).toMatchSnapshot([file],{maxDiffPixels:0});
+      };
       await page.setViewportSize({ width, height: 900 });
       await page.clock.setFixedTime(new Date("2026-12-17T08:00:00Z"));
 
@@ -351,8 +356,7 @@ for (const lang of ["ar", "en"] as const) {
       await page.goto(`/${lang}/products/`);
       await expect(page.getByText(SAMPLE_PRODUCT.name[lang]).first()).toBeVisible();
       await waitForVisualReady(page);
-      await page.screenshot({
-        path: `screens/phase5-catalog-list-${lang}-${width}.png`,
+      await compareShot(`phase5-catalog-list-${lang}-${width}.png`, {
         fullPage: true,
         animations: "disabled",
       });
@@ -362,15 +366,13 @@ for (const lang of ["ar", "en"] as const) {
       await page.goto(`/${lang}/products/item/?id=${SAMPLE_PRODUCT.id}`);
       await expect(page.locator("h1")).toContainText(SAMPLE_PRODUCT.name[lang]);
       await waitForVisualReady(page);
-      await page.screenshot({
-        path: `screens/phase5-product-partial-${lang}-${width}.png`,
+      await compareShot(`phase5-product-partial-${lang}-${width}.png`, {
         fullPage: true,
         animations: "disabled",
         style: HIDE_STICKY_STYLE,
       });
       if (width === 375) {
-        await page.screenshot({
-          path: `screens/phase5-sticky-partial-${lang}-375.png`,
+        await compareShot(`phase5-sticky-partial-${lang}-375.png`, {
           fullPage: false,
           animations: "disabled",
         });
@@ -380,8 +382,7 @@ for (const lang of ["ar", "en"] as const) {
       // 3. Product page — conflict state (Mufattah disables vacuum)
       await page.getByLabel(new RegExp(SAMPLE_PRODUCT.cuttings[1].name[lang])).check();
       await waitForVisualReady(page);
-      await page.screenshot({
-        path: `screens/phase5-product-conflict-${lang}-${width}.png`,
+      await compareShot(`phase5-product-conflict-${lang}-${width}.png`, {
         fullPage: true,
         animations: "disabled",
         style: HIDE_STICKY_STYLE,
@@ -390,29 +391,51 @@ for (const lang of ["ar", "en"] as const) {
       // 4. Product page — fully chosen & add to cart
       await page.getByLabel(new RegExp(SAMPLE_PRODUCT.cuttings[0].name[lang])).check();
       await waitForVisualReady(page);
-      await page.screenshot({
-        path: `screens/phase5-product-ready-${lang}-${width}.png`,
+      await compareShot(`phase5-product-ready-${lang}-${width}.png`, {
         fullPage: true,
         animations: "disabled",
         style: HIDE_STICKY_STYLE,
       });
       if (width === 375) {
-        await page.screenshot({
-          path: `screens/phase5-sticky-ready-${lang}-375.png`,
+        await compareShot(`phase5-sticky-ready-${lang}-375.png`, {
           fullPage: false,
           animations: "disabled",
         });
       }
       const addBtn = page.getByRole("button", { name: lang === "ar" ? "أضف للسلة" : "Add to cart" }).first();
       await addBtn.click();
-      await expect(page.getByTestId("header-cart-count")).toHaveText("1");
+      const checkCart = async (link: ReturnType<Page["locator"]>) => {
+        const badge = link.getByTestId("header-cart-count");
+        await expect(badge).toHaveText("1");
+        await expect(badge).toBeVisible();
+        await expect(link).not.toHaveAttribute("aria-label");
+        const copy = cartCopy[lang];
+        await expect(link).toHaveAccessibleName(new RegExp(copy.cartWord + ".*1.*" + copy.itemsWord(1)));
+        await expect(link.locator("svg")).toHaveCSS("width", "22px");
+        await expect(link).toHaveCSS("height", "44px");
+        await expect(link).toHaveCSS("width", "44px");
+      };
+      await checkCart(page.locator('header a[href$="/cart/"]'));
+      if (width === 375) {
+        await page.getByTestId("menu-open").click();
+        const menu = page.getByRole("dialog");
+        await checkCart(menu.locator('a[href$="/cart/"]'));
+        await expect(menu.locator('a[href$="/products/?category=all"]')).toBeVisible();
+        await expect(menu.locator('a[data-category]')).toHaveCount(1);
+        await waitForVisualReady(page);
+        await page.screenshot({
+          path: `screens/menu-filled-${lang}-375.png`,
+          animations: "disabled",
+        });
+        await page.keyboard.press("Escape");
+        await expect(menu).toBeHidden();
+      }
 
       // 5. Product page — unavailable
       await page.goto(`/${lang}/products/item/?id=${UNAVAILABLE_PRODUCT.id}`);
       await expect(page.locator("h1")).toContainText(UNAVAILABLE_PRODUCT.name[lang]);
       await waitForVisualReady(page);
-      await page.screenshot({
-        path: `screens/phase5-product-unavailable-${lang}-${width}.png`,
+      await compareShot(`phase5-product-unavailable-${lang}-${width}.png`, {
         fullPage: true,
         animations: "disabled",
         style: HIDE_STICKY_STYLE,
@@ -424,8 +447,7 @@ for (const lang of ["ar", "en"] as const) {
       await page.getByRole("button", { name: lang === "ar" ? "أضف للسلة" : "Add to cart" }).first().click();
       await expect(page.locator("dialog[open]")).toBeVisible();
       await waitForVisualReady(page, false);
-      await page.screenshot({
-        path: `screens/phase5-store-replace-${lang}-${width}.png`,
+      await compareShot(`phase5-store-replace-${lang}-${width}.png`, {
         fullPage: false,
         animations: "disabled",
       });
@@ -434,8 +456,7 @@ for (const lang of ["ar", "en"] as const) {
       await page.goto(`/${lang}/cart/`);
       await expect(page.getByText(SAMPLE_PRODUCT.name[lang])).toBeVisible();
       await waitForVisualReady(page);
-      await page.screenshot({
-        path: `screens/phase5-cart-guest-${lang}-${width}.png`,
+      await compareShot(`phase5-cart-guest-${lang}-${width}.png`, {
         fullPage: true,
         animations: "disabled",
       });
@@ -445,8 +466,7 @@ for (const lang of ["ar", "en"] as const) {
       await page.getByRole("button", { name: lang === "ar" ? "حذف" : "Remove" }).click();
       await expect(page.getByRole("button", { name: lang === "ar" ? "تراجع" : "Undo" })).toBeVisible();
       await waitForVisualReady(page);
-      await page.screenshot({
-        path: `screens/phase5-cart-undo-${lang}-${width}.png`,
+      await compareShot(`phase5-cart-undo-${lang}-${width}.png`, {
         fullPage: true,
         animations: "disabled",
       });
@@ -455,8 +475,7 @@ for (const lang of ["ar", "en"] as const) {
       await page.evaluate((k) => localStorage.removeItem(k), GUEST_CART_STORAGE_KEY);
       await page.reload();
       await waitForVisualReady(page);
-      await page.screenshot({
-        path: `screens/phase5-cart-empty-${lang}-${width}.png`,
+      await compareShot(`phase5-cart-empty-${lang}-${width}.png`, {
         fullPage: true,
         animations: "disabled",
       });

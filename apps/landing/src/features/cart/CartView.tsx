@@ -66,7 +66,7 @@ export function CartView({ lang }: { lang: Locale }) {
   if (cartLoading) {
     return (
       <div className="wrap py-s40 md:py-s64" aria-busy="true">
-        <h1 className="display text-web-4xl text-brand">{t.title}</h1>
+        <h1 className="display text-web-4xl text-ink">{t.title}</h1>
         <div className="mt-s24 grid gap-s24 lg:grid-cols-detail">
           <div className="space-y-s16">
             <Skeleton />
@@ -217,7 +217,7 @@ export function CartView({ lang }: { lang: Locale }) {
     <div className="wrap py-s40 md:py-s64">
       <div className="flex flex-wrap items-center justify-between gap-s16">
         <div>
-          <h1 className="display text-web-4xl text-brand">{t.title}</h1>
+          <h1 className="display text-web-4xl text-ink">{t.title}</h1>
           {vendorName && <p className="mt-s6 text-ink-2">{vendorName}</p>}
         </div>
         {linesCount > 0 && (
@@ -233,7 +233,7 @@ export function CartView({ lang }: { lang: Locale }) {
 
       {/* Merge error banner (keeps guest cart intact) */}
       {mergeError ? (
-        <div role="alert" className="mt-s20 flex flex-wrap items-center justify-between gap-s12 rounded-md border border-danger bg-paper p-s16">
+        <div role="alert" className="mt-s20 flex flex-wrap items-center justify-between gap-s12 rounded-card border border-danger bg-white p-s16">
           <p className="text-danger">{t.merge.failed}</p>
           <Button type="button" loading={mergePending} className={BUTTON} onClick={() => void retryMerge()}>
             {t.merge.retry}
@@ -243,7 +243,7 @@ export function CartView({ lang }: { lang: Locale }) {
 
       {/* Merge reconciliation notice */}
       {mergeNotice && (
-        <div role="status" className="mt-s20 flex flex-wrap items-center justify-between gap-s12 rounded-md border border-line bg-sand p-s16">
+        <div role="status" className="mt-s20 flex flex-wrap items-center justify-between gap-s12 rounded-card border border-border bg-surface-muted p-s16">
           <div className="space-y-s4 text-ink">
             {mergeNotice.replacedPreviousCart && <p>{t.merge.replaced}</p>}
             {mergeNotice.skippedCount > 0 && <p>{t.merge.skipped(formatNumber(mergeNotice.skippedCount))}</p>}
@@ -262,7 +262,7 @@ export function CartView({ lang }: { lang: Locale }) {
               <span>{t.removed}</span>
               <Button
                 type="button"
-                className="rounded-sm bg-paper px-s12 py-s4 text-web-sm font-medium text-brand"
+                className="rounded-control bg-white px-s12 py-s4 text-web-sm font-medium text-ink"
                 onClick={() => void handleUndo()}
               >
                 {t.undo}
@@ -290,7 +290,7 @@ export function CartView({ lang }: { lang: Locale }) {
           {/* Lines list */}
           <div className="space-y-s16">
             {!isAuthenticated && (
-              <p className="rounded-md bg-sand px-s16 py-s12 text-web-sm text-ink-2">{t.guestNotice}</p>
+              <p className="rounded-card bg-surface-muted px-s16 py-s12 text-web-sm text-ink-2">{t.guestNotice}</p>
             )}
 
             <ul className="space-y-s16">
@@ -313,7 +313,7 @@ export function CartView({ lang }: { lang: Locale }) {
                       <li key={line.id}>
                         <Card>
                           <div className="flex gap-s16">
-                            <div className="h-s80 w-s80 shrink-0 overflow-hidden rounded-sm bg-sand">
+                            <div className="h-s80 w-s80 shrink-0 overflow-hidden rounded-control bg-surface-muted">
                               <ProductImage src={line.imageUrl} alt={name} className={unavailable ? 'opacity-50 grayscale' : ''} />
                             </div>
                             <div className="min-w-0 flex-1 space-y-s6">
@@ -340,7 +340,7 @@ export function CartView({ lang }: { lang: Locale }) {
                                 </p>
                               )}
                               {priceChanged && lineIssue.oldUnitPriceHalalas !== null && lineIssue.newUnitPriceHalalas !== null && (
-                                <p role="status" className="text-web-xs font-medium text-ember">
+                                <p role="status" className="text-web-xs font-medium text-primary">
                                   {t.priceChanged(
                                     sar(lineIssue.oldUnitPriceHalalas, lang),
                                     sar(lineIssue.newUnitPriceHalalas, lang),
@@ -348,7 +348,7 @@ export function CartView({ lang }: { lang: Locale }) {
                                 </p>
                               )}
                               <div className="flex flex-wrap items-center justify-between gap-s12 pt-s8">
-                                <p className="display text-web-xl text-brand">
+                                <p className="display text-web-xl text-ink">
                                   <PriceTag halalas={line.totalHalalas} lang={lang} />
                                 </p>
                                 <div className="flex items-center gap-s12">
@@ -367,7 +367,7 @@ export function CartView({ lang }: { lang: Locale }) {
                                   <Button
                                     type="button"
                                     disabled={busyLineId === line.id}
-                                    className="inline-flex items-center gap-s4 rounded-sm border border-line px-s12 py-s8 text-web-sm text-danger hover:border-danger"
+                                    className="inline-flex items-center gap-s4 rounded-control border border-border px-s12 py-s8 text-web-sm text-danger hover:border-danger"
                                     onClick={() => void handleRemove(line.id, line)}
                                   >
                                     <TrashIcon aria-hidden />
@@ -406,7 +406,7 @@ export function CartView({ lang }: { lang: Locale }) {
                       <li key={line.id}>
                         <Card>
                           <div className="flex gap-s16">
-                            <div className="h-s80 w-s80 shrink-0 overflow-hidden rounded-sm bg-sand">
+                            <div className="h-s80 w-s80 shrink-0 overflow-hidden rounded-control bg-surface-muted">
                               <ProductImage
                                 src={p?.images[0]?.url ?? null}
                                 alt={name}
@@ -439,7 +439,7 @@ export function CartView({ lang }: { lang: Locale }) {
                               {lineIssue?.code === 'PRICE_CHANGED' &&
                                 lineIssue.oldUnitPriceHalalas !== null &&
                                 lineIssue.newUnitPriceHalalas !== null && (
-                                  <p role="status" className="text-web-xs font-medium text-ember">
+                                  <p role="status" className="text-web-xs font-medium text-primary">
                                     {t.priceChanged(
                                       sar(lineIssue.oldUnitPriceHalalas, lang),
                                       sar(lineIssue.newUnitPriceHalalas, lang),
@@ -447,7 +447,7 @@ export function CartView({ lang }: { lang: Locale }) {
                                   </p>
                                 )}
                               <div className="flex flex-wrap items-center justify-between gap-s12 pt-s8">
-                                <p className="display text-web-xl text-brand">
+                                <p className="display text-web-xl text-ink">
                                   {line.available ? (
                                     <PriceTag halalas={line.totalHalalas} lang={lang} />
                                   ) : (
@@ -470,7 +470,7 @@ export function CartView({ lang }: { lang: Locale }) {
                                   <Button
                                     type="button"
                                     disabled={busyLineId === line.id}
-                                    className="inline-flex items-center gap-s4 rounded-sm border border-line px-s12 py-s8 text-web-sm text-danger hover:border-danger"
+                                    className="inline-flex items-center gap-s4 rounded-control border border-border px-s12 py-s8 text-web-sm text-danger hover:border-danger"
                                     onClick={() => void handleRemove(line.id)}
                                   >
                                     <TrashIcon aria-hidden />
@@ -490,7 +490,7 @@ export function CartView({ lang }: { lang: Locale }) {
           {/* Sidebar: Coupon + Summary */}
           <div className="space-y-s20">
             <Card>
-              <h2 className="display flex items-center gap-s8 text-web-xl text-brand">
+              <h2 className="display flex items-center gap-s8 text-web-xl text-ink">
                 <TagIcon aria-hidden />
                 <span>{t.coupon.title}</span>
               </h2>
@@ -511,7 +511,7 @@ export function CartView({ lang }: { lang: Locale }) {
                   <Button
                     type="button"
                     loading={couponBusy}
-                    className="rounded-sm border border-line px-s12 py-s6 text-web-sm text-danger"
+                    className="rounded-control border border-border px-s12 py-s6 text-web-sm text-danger"
                     onClick={() => void handleRemoveCoupon()}
                   >
                     {t.coupon.remove}
@@ -534,7 +534,7 @@ export function CartView({ lang }: { lang: Locale }) {
             </Card>
 
             <Card>
-              <h2 className="display text-web-xl text-brand">{t.summary.title}</h2>
+              <h2 className="display text-web-xl text-ink">{t.summary.title}</h2>
               <dl className="mt-s16 space-y-s10 text-web-sm">
                 <div className="flex items-center justify-between gap-s12">
                   <dt className="text-ink-2">{t.summary.subtotal}</dt>
@@ -543,7 +543,7 @@ export function CartView({ lang }: { lang: Locale }) {
                   </dd>
                 </div>
                 {discountHalalas > 0 && (
-                  <div className="flex items-center justify-between gap-s12 text-brand">
+                  <div className="flex items-center justify-between gap-s12 text-ink">
                     <dt>{t.summary.discount}</dt>
                     <dd className="font-medium">
                       − <PriceTag halalas={discountHalalas} lang={lang} />
@@ -558,9 +558,9 @@ export function CartView({ lang }: { lang: Locale }) {
                     </dd>
                   </div>
                 )}
-                <div className="flex items-baseline justify-between gap-s12 border-t border-line pt-s12">
+                <div className="flex items-baseline justify-between gap-s12 border-t border-border pt-s12">
                   <dt className="font-bold text-ink">{t.summary.total}</dt>
-                  <dd className="display text-web-2xl text-brand" data-testid="cart-total">
+                  <dd className="display text-web-2xl text-ink" data-testid="cart-total">
                     <PriceTag halalas={totalHalalas} lang={lang} />
                   </dd>
                 </div>
@@ -568,7 +568,7 @@ export function CartView({ lang }: { lang: Locale }) {
               <p className="mt-s8 text-web-xs text-ink-2">{t.summary.vatNote}</p>
 
               {minOrderRemainingHalalas > 0 && (
-                <p role="status" className="mt-s12 rounded-sm bg-sand p-s12 text-web-sm font-medium text-ink">
+                <p role="status" className="mt-s12 rounded-control bg-surface-muted p-s12 text-web-sm font-medium text-ink">
                   {t.summary.minShortfall(sar(minOrderRemainingHalalas, lang))}
                 </p>
               )}

@@ -1,7 +1,11 @@
 import { test, expect, type Page } from "@playwright/test";
-import { theme, themes } from "../../../packages/config/themes";
+
 import AxeBuilder from "@axe-core/playwright";
-const category = { id: "1", name: { ar: "الأغنام", en: "Sheep" } };
+const category = {
+  id: "1",
+  imageUrl: "/images/lamb-raw.jpg",
+  name: { ar: "الأغنام", en: "Sheep" },
+};
 const vendor = {
   id: "11111111-1111-4111-8111-111111111111",
   name: { ar: "ملحمة نجد", en: "Najd Butchery" },
@@ -36,6 +40,7 @@ for (const lang of ["ar", "en"] as const)
       "",
       "products",
       "products/item",
+      "about",
       "privacy",
       "terms",
       "delete-account",
@@ -48,7 +53,24 @@ for (const lang of ["ar", "en"] as const)
         await page.route("**/bff/catalog/**", (route) => {
           const url = new URL(route.request().url());
           if (url.pathname.endsWith("/categories/")) {
-            return route.fulfill({ json: { items: [category] } });
+            return route.fulfill({
+              json: {
+                items: [
+                  category,
+                  {
+                    id: "2",
+                    imageUrl: "/images/cuts.jpg",
+                    name: { ar: "اللحوم", en: "Cuts" },
+                  },
+                  {
+                    id: "3",
+                    imageUrl: "/images/steaks-dark.jpg",
+                    name: { ar: "شرائح اللحم", en: "Steaks" },
+                  },
+                  { id: "4", name: { ar: "المفروم", en: "Mince" } },
+                ],
+              },
+            });
           }
           if (url.pathname.endsWith("/vendors/")) {
             return route.fulfill({
@@ -88,6 +110,21 @@ for (const lang of ["ar", "en"] as const)
           lang === "ar" ? "rtl" : "ltr",
         );
         await expect(page.locator("h1")).toBeVisible();
+        if (path !== "_gallery")
+          await expect(page.locator("header nav a[data-category]")).toHaveCount(
+            4,
+          );
+        if (!path) {
+          await expect(
+            page.locator("main nav a[data-category] img"),
+          ).toHaveCount(3);
+          await expect(page.locator("main nav a[data-category]")).toHaveCount(
+            4,
+          );
+          await expect(
+            page.getByText(vendor.name[lang], { exact: true }),
+          ).toBeVisible();
+        }
         if (!path || path.startsWith("products"))
           await expect(
             page
@@ -106,6 +143,31 @@ for (const lang of ["ar", "en"] as const)
             }),
           );
         });
+        if (!path) {
+          const productCard = page.locator("main .product-link");
+          const storeCard = page.locator("#stores .profile");
+          await expect(productCard).toHaveCount(1);
+          await expect(storeCard).toHaveCount(1);
+          const productBox = (await productCard.boundingBox())!;
+          const storeBox = (await storeCard.boundingBox())!;
+          expect(storeBox.y).toBeGreaterThan(productBox.y + productBox.height);
+          expect(productBox.width).toBeLessThanOrEqual(Math.min(width, 672));
+          expect(storeBox.width).toBeLessThanOrEqual(Math.min(width, 448));
+          await expect(productCard).toHaveAttribute(
+            "href",
+            "/" + lang + "/products/item/?id=demo",
+          );
+          await expect(storeCard).toHaveAttribute(
+            "href",
+            "/" + lang + "/products/?vendor=" + vendor.id,
+          );
+          if (width >= 1024) {
+            const search = await page
+              .locator('header form[role="search"]')
+              .boundingBox();
+            expect(search!.width).toBeLessThanOrEqual(560);
+          }
+        }
         if (path === "_gallery") {
           await expect(
             page.locator("[data-provider=preview] .leaflet-marker-icon"),
@@ -121,7 +183,7 @@ for (const lang of ["ar", "en"] as const)
           await page.locator("[data-focus=yes]").focus();
           await page.evaluate(() => window.scrollTo(0, 0));
         }
-        if (theme.displayFont === themes.owner.displayFont) {
+        {
           const unexpected = await page
             .locator("h1,h2,h3,h4,h5,h6,.display")
             .evaluateAll((nodes) => {
@@ -161,6 +223,28 @@ for (const lang of ["ar", "en"] as const)
             v.nodes.map((n) => [n.target, n.failureSummary]),
           ]),
         ).toEqual([]);
+        if (!path && width < 1024) {
+          await page.getByTestId("menu-open").click();
+          await expect(page.getByRole("dialog")).toBeVisible();
+          await page.evaluate(() =>
+            Promise.all(Array.from(document.images, (img) => img.decode())),
+          );
+          const menu = name + "-menu.png";
+          const image = await page.screenshot({
+            path: "screens/" + menu,
+            animations: "disabled",
+          });
+          expect.soft(image).toMatchSnapshot([menu], { maxDiffPixels: 0 });
+          expect
+            .soft(
+              (await new AxeBuilder({ page }).analyze()).violations.map(
+                (v) => v.id,
+              ),
+            )
+            .toEqual([]);
+          await page.keyboard.press("Escape");
+          await expect(page.getByRole("dialog")).toHaveCount(0);
+        }
         if (path === "_gallery") await inspectExamples(page, name);
       });
     }
@@ -215,9 +299,12 @@ async function inspectExamples(page: Page, name: string) {
     expect.soft(gap).toBeGreaterThanOrEqual(6);
   }
   await state(4).locator("input[type=tel]").focus();
-  await page
+  const picker = await page
     .locator('[data-example="picker"]')
     .screenshot({ path: "screens/" + name + "-picker.png" });
+  expect
+    .soft(picker)
+    .toMatchSnapshot([name + "-picker.png"], { maxDiffPixels: 0 });
   const targets = state(0).locator(
     'input[type="checkbox"]:visible,input[type="radio"]:visible',
   );
@@ -237,10 +324,13 @@ async function inspectExamples(page: Page, name: string) {
     ["feedback", page.locator('[data-example="feedback"]')],
     ["summary", page.locator('[data-example="summary"]')],
   ] as const) {
-    await area.screenshot({
+    const crop = await area.screenshot({
       path: "screens/" + name + "-" + key + ".png",
       animations: "disabled",
     });
+    expect
+      .soft(crop)
+      .toMatchSnapshot([name + "-" + key + ".png"], { maxDiffPixels: 0 });
   }
   for (const [i, key] of ["dialog", "sheet"].entries()) {
     await state(0).evaluate((el) => el.scrollIntoView());
@@ -248,10 +338,13 @@ async function inspectExamples(page: Page, name: string) {
     await trigger.click();
     const overlay = page.getByRole("dialog");
     await expect(overlay).toBeVisible();
-    await page.screenshot({
+    const crop = await page.screenshot({
       path: "screens/" + name + "-" + key + ".png",
       animations: "disabled",
     });
+    expect
+      .soft(crop)
+      .toMatchSnapshot([name + "-" + key + ".png"], { maxDiffPixels: 0 });
     const result = await new AxeBuilder({ page }).analyze();
     expect.soft(result.violations.map((v) => v.id)).toEqual([]);
     await page.keyboard.press("Escape");
@@ -259,3 +352,73 @@ async function inspectExamples(page: Page, name: string) {
     await expect(trigger).toBeFocused();
   }
 }
+
+for (const lang of ["ar", "en"])
+  for (const width of [375, 768, 1024, 1440])
+    for (const signed of [false, true]) {
+      test(
+        "delivery " + lang + " " + width + " " + signed,
+        async ({ page }) => {
+          await page.setViewportSize({ width, height: 900 });
+          const city = lang === "ar" ? "مكة المكرمة" : "Makkah";
+          const district = lang === "ar" ? "العزيزية" : "Al Aziziyah";
+          const errors: string[] = [];
+          page.on("pageerror", (error) => errors.push(error.message));
+          const writes: string[] = [];
+          await page.route("**/bff/**", (route) => {
+            const req = route.request(),
+              path = new URL(req.url()).pathname;
+            if (req.method() !== "GET") writes.push(path);
+            if (path.endsWith("/session/"))
+              return route.fulfill({
+                json: { authenticated: signed, csrf: "fixture" },
+              });
+            if (path.endsWith("/me/"))
+              return route.fulfill(
+                signed
+                  ? { json: { userId: "fixture" } }
+                  : { status: 401, json: { code: "SESSION_EXPIRED" } },
+              );
+            if (path.endsWith("/addresses/"))
+              return route.fulfill({
+                json: { items: [{ id: "address", city, district }] },
+              });
+            if (path.endsWith("/cities/"))
+              return route.fulfill({ json: { cities: [city] } });
+            return route.abort();
+          });
+          await page.goto("/" + lang + "/_gallery/");
+          const trigger = page.getByTestId("delivery-location");
+          await expect(trigger).toBeVisible();
+          await page.evaluate(() => document.fonts.ready);
+          async function capture(state: string) {
+            const file = [lang, width, "delivery", state].join("-") + ".png";
+            const png = await page.screenshot({
+              path: "screens/" + file,
+              animations: "disabled",
+            });
+            expect.soft(png).toMatchSnapshot([file], { maxDiffPixels: 0 });
+            expect
+              .soft(
+                (await new AxeBuilder({ page }).analyze()).violations.map(
+                  (v) => v.id,
+                ),
+              )
+              .toEqual([]);
+          }
+          if (!signed) await capture("closed");
+          await trigger.click();
+          const option = page
+            .getByRole("dialog")
+            .getByRole("button", { name: new RegExp(city) });
+          await expect(option).toBeVisible();
+          await capture(signed ? "saved" : "guest");
+          await option.click();
+          await expect(trigger).toContainText(city);
+          await page.reload();
+          await expect(trigger).toContainText(city);
+          expect(writes).toEqual([]);
+          expect(errors).toEqual([]);
+        },
+      );
+    }

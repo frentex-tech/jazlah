@@ -27,6 +27,7 @@ try {
   assert.equal((await get("health/")).status, 200);
   const pages = [
     "",
+    "about/",
     "products/",
     "privacy/",
     "terms/",

@@ -1,7 +1,7 @@
 {
   "spacing": {
     "touch": "44px",
-    "anchor": "96px",
+    "anchor": "144px",
     "hair": "3px",
     "art": "46rem",
     "s30": "30px",
@@ -21,11 +21,14 @@
     "header": "4.5rem",
     "s52": "52px",
     "s256": "256px",
-    "s10": "10px"
+    "s10": "10px",
+    "icon": "22px",
+    "device": "15rem",
+    "section": "clamp(2rem, 3.5vw, 3.5rem)"
   },
   "fontSize": {
-    "reading": "1.0625rem",
-    "hero": "clamp(2.4rem,5.2vw,4rem)",
+    "reading": "1rem",
+    "hero": "clamp(1.875rem, 4.25vw, 4rem)",
     "quote": "1.75rem",
     "caption-web": "0.95rem",
     "city": "clamp(2.75rem,7vw,5.5rem)",
@@ -37,10 +40,16 @@
     "web-2xl": "24px",
     "web-3xl": "30px",
     "web-xs": "12px",
-    "web-base": "16px"
+    "web-base": "16px",
+    "section": "clamp(1.5rem, 2.5vw, 2.125rem)"
   },
   "borderRadius": {
-    "focus": "6px"
+    "control": "8px",
+    "card": "14px",
+    "image": "10px",
+    "badge": "4px",
+    "focus": "6px",
+    "device": "2rem"
   },
   "opacity": {
     "faint": "0.06",
@@ -53,26 +62,28 @@
     "steps": "1fr 1.3fr",
     "cutting": "1.6fr 1fr",
     "detail": "1fr 1.15fr",
-    "footer": "1.4fr 2fr"
+    "footer": "1fr 3fr"
   },
   "lineHeight": {
     "hero": "1.2",
-    "heading": "1.25", "reading": "1.75"
+    "heading": "1.25",
+    "reading": "1.75"
   },
   "aspectRatio": {
     "portrait": "4/5",
-    "arch": "3/4",
-    "landscape": "4/3"
+    "landscape": "4/3",
+    "tile": "3/2"
   },
   "maxWidth": {
     "s62ch": "62ch",
     "s60ch": "60ch",
     "s70ch": "70ch",
-    "s52ch": "52ch"
-  },
-  "dropShadow": {
-    "slip": "0 24px 32px rgba(36,7,9,0.45)",
-    "sizes": "0 12px 20px rgba(42,18,21,0.12)"
+    "s52ch": "52ch",
+    "store": "1264px",
+    "article": "720px",
+    "search": "560px",
+    "feature": "42rem",
+    "profile": "28rem"
   },
   "minHeight": {
     "page": "60vh",
@@ -80,5 +91,14 @@
   },
   "scale": {
     "zoom": "1.04"
+  },
+  "boxShadow": {
+    "header": "0 2px 8px rgb(0 0 0 / 0.14)",
+    "bar": "0 -2px 12px rgba(0,0,0,0.07)",
+    "device": "0 1rem 3rem rgb(0 0 0 / 0.25)"
+  },
+  "transitionDuration": {
+    "control": "150ms",
+    "drawer": "220ms"
   }
 }

@@ -23,10 +23,3 @@ export const isAbort = (e: unknown) => e instanceof DOMException && e.name === '
 
 /** The text in the page's language; the Arabic one when the other is missing. */
 export const text = (t: Product['description'] | null | undefined, lang: Locale) => (t ? t[lang] || t.ar || '' : '');
-
-/** The language link of the header keeps ?id=, ?category= and ?q=, so switching language stays on the same product. */
-export function keepQueryOnLangSwitch() {
-  document.querySelectorAll<HTMLAnchorElement>('a[data-lang-switch]').forEach((a) => {
-    a.search = window.location.search;
-  });
-}

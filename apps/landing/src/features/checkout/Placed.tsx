@@ -66,10 +66,10 @@ function Receipt({ lang, id }: Props) {
   return (
     <div className="grid gap-s16">
       <Card>
-        <h2 className="display text-web-2xl text-brand">{t.title}</h2>
+        <h2 className="display text-web-2xl text-ink">{t.title}</h2>
         <p className="mt-s8 font-bold">{t.number(o.number)}</p>
         <p>{o.status === "new" ? t.codReview : t.confirmed}</p>
-        <div className="mt-s16 grid gap-s12 border-t border-gold/40 pt-s16 sm:grid-cols-2">
+        <div className="mt-s16 grid gap-s12 border-t border-border/40 pt-s16 sm:grid-cols-2">
           <div>
             <h3 className="font-bold">
               {o.fulfilment === "pickup" ? t.pickup : t.delivery}
@@ -93,11 +93,11 @@ function Receipt({ lang, id }: Props) {
         </div>
       </Card>
       <Card>
-        <h2 className="display text-web-xl text-brand">{t.itemsTitle}</h2>
+        <h2 className="display text-web-xl text-ink">{t.itemsTitle}</h2>
         {o.items.map((i) => (
           <div
             key={i.id}
-            className="flex flex-wrap justify-between gap-s8 border-b border-gold/40 py-s12"
+            className="flex flex-wrap justify-between gap-s8 border-b border-border/40 py-s12"
           >
             <span>
               {text(i.name, lang)} × {i.quantity}
@@ -115,7 +115,7 @@ function Receipt({ lang, id }: Props) {
       </Card>
       <p>
         {t.supportHint}{" "}
-        <Link className="text-brand underline" href={"mailto:" + CONTACT_EMAIL}>
+        <Link className="text-ink underline" href={"mailto:" + CONTACT_EMAIL}>
           {CONTACT_EMAIL}
         </Link>
       </p>

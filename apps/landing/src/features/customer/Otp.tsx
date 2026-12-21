@@ -125,7 +125,7 @@ export function Otp({
         {phone && (
           <div className="flex flex-wrap items-center justify-between gap-s8 text-web-sm">
             <Button
-              className="font-medium text-brand underline"
+              className="font-medium text-ink underline"
               disabled={!!(seconds || blocked || isSubmitting)}
               onClick={handleSubmitResend}
             >
@@ -134,7 +134,7 @@ export function Otp({
             </Button>
             {!lockedPhone && (
               <Button
-                className="text-brand underline"
+                className="text-ink underline"
                 disabled={isSubmitting || resending}
                 onClick={() => {
                   reset({ value: phone });
@@ -152,7 +152,7 @@ export function Otp({
           <div className="grid gap-s16 text-center">
             <strong
               dir="ltr"
-              className="rounded-md bg-sand p-s16 text-web-3xl tracking-widest text-brand"
+              className="rounded-card bg-surface-muted p-s16 text-web-3xl tracking-widest text-ink"
             >
               {dev}
             </strong>
@@ -165,7 +165,7 @@ export function Otp({
               {t.use}
             </Button>
             <Button
-              className="text-brand underline"
+              className="text-ink underline"
               onClick={async () => {
                 try {
                   await navigator.clipboard.writeText(dev);

@@ -1,55 +1,70 @@
-'use client';
-import { Link } from '@jazlah/ui';
+"use client";
+import { Link } from "@jazlah/ui";
+import { products } from "@/content/products";
+import { store } from "@/content/store";
+import { url, type Locale } from "@/site";
+import type { CardPage, Categories } from "@/catalog";
+import { usePublicList } from "./usePublicList";
+import { CardSkeletons, ProductCard, GRID } from "./ProductCard";
+import { SectionHeader, Forward } from "../SectionHeader";
+import { CollectionState } from "./CollectionState";
 
-import { useEffect, useState } from 'react';
-import { url, type Locale } from '@/site';
-import { products } from '@/content/products';
-import { catalog, type Card, type CardPage, type Categories } from '@/catalog';
-import { CardSkeletons, GRID, ProductCard } from './ProductCard';
-import { BUTTON_QUIET } from './StatePanel';
-
-// The home page's taste of the catalog, from the first category in display order (the carcasses). If the catalog
-// does not answer, the section leaves the page: the home never shows an error.
-// shortcut: "the 8 dearest of its newest 20" stands in for a choice (whole animals, not offal), replace with the
-// catalog's "featured" mark when it has one.
 export function FeaturedProducts({ lang }: { lang: Locale }) {
-  const t = products[lang].featured;
-  const [items, setItems] = useState<Card[] | 'loading' | 'none'>('loading');
-  useEffect(() => {
-    catalog<Categories>('/categories/')
-      .then((c) => catalog<CardPage>(`/products/?limit=20${c.items[0] ? `&categoryId=${c.items[0].id}` : ''}`))
-      .then(
-        (p) => {
-          const dearest = [...p.items].sort((a, b) => (b.minPriceHalalas ?? 0) - (a.minPriceHalalas ?? 0)).slice(0, 8);
-          setItems(dearest.length ? dearest : 'none');
-        },
-        () => setItems('none'),
-      );
-  }, []);
-  if (items === 'none') return null;
+  const categories = usePublicList<Categories>("/categories/");
+  const first = categories.data?.items[0];
+  const list = usePublicList<CardPage>(
+    categories.isPending
+      ? null
+      : "/products/?limit=20" +
+          (first ? "&categoryId=" + encodeURIComponent(first.id) : ""),
+  );
+  // Preserve the existing first-category selection without claiming a sales rank.
+  const items = list.data?.items
+    .slice()
+    .sort((a, b) => (b.minPriceHalalas ?? 0) - (a.minPriceHalalas ?? 0))
+    .slice(0, 8);
+  const t = products[lang];
   return (
-    <section aria-labelledby="featured-title" className="py-s80 md:py-s112">
-      <div className="wrap">
-        <div className="flex flex-wrap items-end justify-between gap-s24">
-          <div>
-            <h2 id="featured-title" className="display text-web-4xl text-brand md:text-web-5xl">{t.title}</h2>
-            <p className="mt-s20 max-w-s60ch text-web-lg text-ink-2">{t.lead}</p>
-          </div>
-          <Link href={url(lang, 'products/')} className={BUTTON_QUIET}>
-            {t.all}
+    <section
+      className="wrap catalog-frame py-section"
+      aria-labelledby="featured-title"
+    >
+      <div
+        className={
+          items?.length && items.length <= 2 ? "mx-auto max-w-feature" : ""
+        }
+      >
+        <SectionHeader title={t.title} id="featured-title">
+          <Link
+            className="action-link"
+            href={url(lang, "products/") + "?category=all"}
+          >
+            {store[lang].viewAll}
+            <Forward />
           </Link>
-        </div>
-        <ul className={`mt-s56 ${GRID}`} aria-busy={items === 'loading'}>
-          {items === 'loading' ? (
-            <CardSkeletons count={8} />
-          ) : (
-            items.map((p) => (
-              <li key={p.id}>
-                <ProductCard lang={lang} product={p} />
-              </li>
-            ))
-          )}
-        </ul>
+        </SectionHeader>
+        {list.isError ? (
+          <CollectionState lang={lang} loading={false} retry={list.refetch} />
+        ) : items?.length === 0 ? (
+          <p
+            role="status"
+            className="rounded-card bg-surface-muted p-s24 text-center"
+          >
+            {t.none.title}
+          </p>
+        ) : (
+          <ul dir={lang === "ar" ? "rtl" : "ltr"} className={GRID} data-count={items?.length} aria-busy={!items}>
+            {items ? (
+              items.map((product) => (
+                <li key={product.id}>
+                  <ProductCard lang={lang} product={product} />
+                </li>
+              ))
+            ) : (
+              <CardSkeletons count={4} />
+            )}
+          </ul>
+        )}
       </div>
     </section>
   );

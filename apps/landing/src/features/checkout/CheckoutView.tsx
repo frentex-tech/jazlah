@@ -495,7 +495,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
               size={40}
               className="mx-auto text-danger"
             />
-            <h2 className="display mt-s12 text-web-2xl text-brand">
+            <h2 className="display mt-s12 text-web-2xl text-ink">
               {errorText(lang, cartError || settingsQuery.error)}
             </h2>
 
@@ -554,7 +554,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
           {paused && (
             <div
               role="alert"
-              className="flex items-start gap-s12 rounded-md border-s-4 border-brand bg-sand p-s16 text-ink"
+              className="flex items-start gap-s12 rounded-card border-s-4 border-primary bg-surface-muted p-s16 text-ink"
             >
               <WarningCircleIcon
                 aria-hidden
@@ -569,7 +569,8 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
           )}
 
           <Card>
-            <h2 className="display text-web-2xl text-brand">
+            <h2 className="display text-web-2xl text-ink">
+              <span aria-hidden="true" className="me-s8 text-primary">1.</span>
               {t.fulfilment.title}
             </h2>
             {offered.length === 0 ? (
@@ -624,7 +625,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
             )}
 
             {method === "delivery" && offered.length > 0 && (
-              <div className="mt-s20 border-t border-line pt-s16">
+              <div className="mt-s20 border-t border-border pt-s16">
                 <div className="flex flex-wrap items-center justify-between gap-s8">
                   <h3 className="font-bold text-ink">
                     {t.fulfilment.addressTitle}
@@ -645,7 +646,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
                 ) : addressesQuery.error ? (
                   <div
                     role="alert"
-                    className="mt-s12 rounded-md border border-danger bg-danger-bg p-s12 text-danger"
+                    className="mt-s12 rounded-card border border-danger bg-danger-bg p-s12 text-danger"
                   >
                     <p className="font-medium">
                       {t.fulfilment.addressErrorTitle}
@@ -664,12 +665,12 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
                 ) : addresses.length === 0 ? (
                   <div
                     role="status"
-                    className="mt-s12 rounded-md bg-sand p-s16 text-center"
+                    className="mt-s12 rounded-card bg-surface-muted p-s16 text-center"
                   >
                     <StorefrontIcon
                       aria-hidden
                       size={32}
-                      className="mx-auto text-brand"
+                      className="mx-auto text-ink"
                     />
                     <p className="mt-s8 font-medium text-ink">
                       {t.fulfilment.emptyTitle}
@@ -683,7 +684,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
                     {covered.length === 0 && (
                       <p
                         role="alert"
-                        className="mt-s12 rounded-md border border-danger bg-danger-bg p-s12 text-web-sm text-danger"
+                        className="mt-s12 rounded-card border border-danger bg-danger-bg p-s12 text-web-sm text-danger"
                       >
                         {t.fulfilment.noCoveredTitle}.{" "}
                         {t.fulfilment.noCoveredBody}
@@ -716,7 +717,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
             )}
 
             {method === "pickup" && offered.length > 0 && (
-              <div className="mt-s20 border-t border-line pt-s16">
+              <div className="mt-s20 border-t border-border pt-s16">
                 <h3 className="font-bold text-ink">
                   {t.fulfilment.pickupTitle}
                 </h3>
@@ -751,7 +752,8 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
           </Card>
 
           <Card>
-            <h2 className="display text-web-2xl text-brand">
+            <h2 className="display text-web-2xl text-ink">
+              <span aria-hidden="true" className="me-s8 text-primary">2.</span>
               {method === "pickup" ? t.day.pickupTitle : t.day.deliveryTitle}
             </h2>
             {method === "delivery" && !selectedAddress && (
@@ -768,7 +770,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
             ) : activeDaysQuery.error ? (
               <div
                 role="alert"
-                className="mt-s12 rounded-md border border-danger bg-danger-bg p-s12 text-danger"
+                className="mt-s12 rounded-card border border-danger bg-danger-bg p-s12 text-danger"
               >
                 {errorCode(activeDaysQuery.error) === "ORDERING_PAUSED" ? (
                   <p className="text-web-sm">{t.day.paused}</p>
@@ -846,7 +848,8 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
           </Card>
 
           <Card>
-            <h2 className="display text-web-2xl text-brand">
+            <h2 className="display text-web-2xl text-ink">
+              <span aria-hidden="true" className="me-s8 text-primary">3.</span>
               {t.payment.title}
             </h2>
             {paymentMethodsQuery.isPending && !paymentMethodsQuery.error ? (
@@ -857,7 +860,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
             ) : paymentMethodsQuery.error ? (
               <div
                 role="alert"
-                className="mt-s12 rounded-md border border-danger bg-danger-bg p-s12 text-danger"
+                className="mt-s12 rounded-card border border-danger bg-danger-bg p-s12 text-danger"
               >
                 <p className="font-medium">{t.payment.errorTitle}</p>
                 <p className="mt-s4 text-web-sm">
@@ -901,7 +904,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
                   </div>
                 </RadioGroup>
                 {tender !== null && (
-                  <div className="mt-s12 rounded-md bg-sand p-s12">
+                  <div className="mt-s12 rounded-card bg-surface-muted p-s12">
                     <Switch
                       label={t.payment.useWallet(formatMoney(tender, lang))}
                       hint={t.payment.walletHint}
@@ -930,10 +933,11 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
 
         <div className="grid gap-s16 lg:sticky lg:top-s112">
           <Card>
-            <h2 className="display text-web-2xl text-brand">
+            <h2 className="display text-web-2xl text-ink">
+              <span aria-hidden="true" className="me-s8 text-primary">4.</span>
               {t.review.title}
             </h2>
-            <ul className="mt-s12 grid gap-s12 border-b border-line pb-s16">
+            <ul className="mt-s12 grid gap-s12 border-b border-border pb-s16">
               {cart.lines.map((line) => {
                 const name = text(line.name, lang);
                 const sizeText = [
@@ -955,7 +959,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
                   .join(lang === "ar" ? "، " : ", ");
                 return (
                   <li key={line.id} className="flex gap-s12">
-                    <div className="h-s64 w-s64 shrink-0 overflow-hidden rounded-sm bg-sand">
+                    <div className="h-s64 w-s64 shrink-0 overflow-hidden rounded-control bg-surface-muted">
                       <ProductImage src={line.imageUrl} alt={name} />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -966,7 +970,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
                             × {line.quantity}
                           </span>
                         </p>
-                        <p className="shrink-0 text-web-sm font-medium text-brand">
+                        <p className="shrink-0 text-web-sm font-medium text-ink">
                           <PriceTag halalas={line.totalHalalas} lang={lang} />
                         </p>
                       </div>
@@ -1003,7 +1007,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
                 </dd>
               </div>
               {cart.discountHalalas > 0 && (
-                <div className="flex items-center justify-between gap-s12 text-brand">
+                <div className="flex items-center justify-between gap-s12 text-ink">
                   <dt className="flex items-center gap-s8">
                     {t.review.discount}
                     {cart.coupon && <Badge>{cart.coupon.code}</Badge>}
@@ -1028,7 +1032,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
                 <>
                   <div className="flex items-center justify-between gap-s12">
                     <dt className="text-ink-2">{t.review.walletLine}</dt>
-                    <dd className="font-medium text-brand">
+                    <dd className="font-medium text-ink">
                       − {formatMoney(tender, lang)}
                     </dd>
                   </div>
@@ -1040,10 +1044,10 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
                   </div>
                 </>
               )}
-              <div className="flex items-baseline justify-between gap-s12 border-t border-line pt-s12">
+              <div className="flex items-baseline justify-between gap-s12 border-t border-border pt-s12">
                 <dt className="font-bold text-ink">{t.review.total}</dt>
                 <dd
-                  className="display text-web-2xl text-brand"
+                  className="display text-web-2xl text-ink"
                   data-testid="checkout-total"
                 >
                   <PriceTag halalas={cart.totalHalalas} lang={lang} />
@@ -1056,7 +1060,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
             {minShortfall > 0 && (
               <p
                 role="status"
-                className="mt-s12 rounded-sm bg-sand p-s12 text-web-sm font-medium text-ink"
+                className="mt-s12 rounded-control bg-surface-muted p-s12 text-web-sm font-medium text-ink"
               >
                 {t.review.minShortfall(formatMoney(minShortfall, lang))}
               </p>
@@ -1072,7 +1076,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
             {placeError && (
               <p
                 role="alert"
-                className="mt-s12 rounded-md border border-danger bg-danger-bg p-s12 text-web-sm text-danger"
+                className="mt-s12 rounded-card border border-danger bg-danger-bg p-s12 text-web-sm text-danger"
               >
                 {placeError}
               </p>
@@ -1109,7 +1113,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
             <div className="min-w-0">
               <p className="text-web-xs text-ink-2">{t.action.total}</p>
               <p
-                className="display text-web-xl text-brand"
+                className="display text-web-xl text-ink"
                 data-testid="checkout-sticky-total"
               >
                 <PriceTag halalas={cart.totalHalalas} lang={lang} />
@@ -1175,10 +1179,10 @@ function CheckoutHeading({
   return (
     <div className="mb-s24 flex flex-wrap items-end justify-between gap-s12">
       <div>
-        <h1 className="display text-web-4xl text-brand">{t.title}</h1>
+        <h1 className="display text-web-4xl text-ink">{t.title}</h1>
         <p className="mt-s8 text-ink-2">{t.subtitle}</p>
         {vendorName && (
-          <p className="mt-s4 text-web-sm font-medium text-gold-text">
+          <p className="mt-s4 text-web-sm font-medium text-ink-2">
             {t.vendor(vendorName)}
           </p>
         )}

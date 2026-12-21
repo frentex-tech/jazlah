@@ -81,7 +81,7 @@ export const products = {
     title: 'Our products',
     lead: 'What our traders offer today, with prices and sizes. Pick and configure your order.',
     search: 'Search for a product',
-    searchPlaceholder: 'Search by breed, cut or name',
+    searchPlaceholder: 'Search meat or cuts',
     vendorFilter: 'Vendor',
     allVendors: 'All vendors',
     categories: 'Categories',

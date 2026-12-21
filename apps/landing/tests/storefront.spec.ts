@@ -1,0 +1,211 @@
+import { test, expect } from "@playwright/test";
+const id = "11111111-1111-4111-8111-111111111111";
+const name = { ar: "ملحمة الاختبار", en: "Test butcher" };
+for (const lang of ["ar", "en"]) {
+  const other = lang === "ar" ? "en" : "ar";
+  test("Storefront locale continuity " + lang, async ({ page }) => {
+    await page.route("**/bff/catalog/**", (r) =>
+      r
+        .request()
+        .url()
+        .includes("/products/" + id + "/")
+        ? r.fulfill({
+            json: {
+              id,
+              name,
+              category: { id, name },
+              vendor: { id, name },
+              images: [],
+              sizes: [],
+              cuttings: [],
+              packagings: [],
+              exclusions: [],
+              incompatiblePairs: [],
+              isAvailable: false,
+            },
+          })
+        : r.fulfill({ json: { items: [], nextCursor: null } }),
+    );
+    for (const [path, query] of [
+      ["products/item/", "id=" + id],
+      [
+        "products/",
+        "category=" +
+          id +
+          "&vendor=" +
+          id +
+          "&q=" +
+          encodeURIComponent("لحم & lamb").replaceAll("%20", "+"),
+      ],
+    ]) {
+      for (const width of [1440, 375]) {
+        await page.setViewportSize({ width, height: 520 });
+        await page.goto(
+          "/" + lang + "/" + path + "?" + query + "&redirect=untrusted",
+        );
+        if (width === 375) await page.getByTestId("menu-open").click();
+        const link = page.locator(
+          width === 375
+            ? "dialog [data-lang-switch]"
+            : "header [data-lang-switch]",
+        );
+        await expect(link).toHaveAttribute(
+          "href",
+          "/" + other + "/" + path + "?" + query,
+        );
+        await expect(page.locator("footer [data-lang-switch]")).toHaveAttribute(
+          "href",
+          "/" + other + "/" + path + "?" + query,
+        );
+        await link.click();
+        await expect(page).toHaveURL(
+          "http://127.0.0.1:3002/" + other + "/" + path + "?" + query,
+        );
+      }
+    }
+  });
+  test("Storefront collection states " + lang, async ({ page }) => {
+    test.setTimeout(180000);
+    let count = 1,
+      failed = false,
+      pending = false,
+      categoryRequests = 0;
+    const list = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({
+        id: id.slice(0, -2) + String(i).padStart(2, "0"),
+        name: { en: name.en + " " + i, ar: name.ar + " " + i },
+        vendor: { name },
+        minPriceHalalas: i ? 9800 : 12500000,
+        coverUrl: i % 2 ? "/images/cuts.jpg" : null,
+        isAvailable: true,
+      }));
+    await page.route("**/bff/**", async (r) => {
+      const path = new URL(r.request().url()).pathname;
+      if (path.endsWith("/session/"))
+        return r.fulfill({ json: { authenticated: true, csrf: "fixture" } });
+      if (path.endsWith("/me/"))
+        return r.fulfill({ json: { userId: "fixture" } });
+      if (!path.includes("/catalog/")) return r.abort();
+      if (pending) await new Promise((resolve) => setTimeout(resolve, 1200));
+      if (failed) return r.fulfill({ status: 503, json: {} });
+      const category = path.endsWith("/categories/");
+      if (category) categoryRequests++;
+      const items = list(category ? 16 : count);
+      if (!category && count >= 4) {
+        items[1].name = {
+          ar: "قطع لحم الضأن بالعظم للطبخ البطيء والمناسبات العائلية",
+          en: "Bone-in lamb cuts for family gatherings and slow cooking",
+        };
+      }
+      if (category)
+        items[0].name = {
+          ar: "أصناف اللحوم المخصصة للولائم والمناسبات العائلية الكبيرة",
+          en: "Special cuts for large gatherings and family celebrations",
+        };
+      return r.fulfill({ json: { items, nextCursor: null } });
+    });
+    for (count of [0, 1, 2, 3, 4, 8, 12, 24]) {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      categoryRequests = 0;
+      await page.goto("/" + lang + "/");
+      await expect(page.locator("#featured-title")).toBeVisible();
+      await expect(
+        page.locator("main .collection[aria-busy=true]"),
+      ).toHaveCount(0);
+      await expect(page.locator(".product-link")).toHaveCount(
+        Math.min(count, 8),
+      );
+      await expect(page.locator("#stores .profile")).toHaveCount(
+        Math.min(count, 6),
+      );
+      expect(categoryRequests).toBe(1);
+      if (count === 3) {
+        await page.setViewportSize({ width: 375, height: 800 });
+        const [first, second, last] = await page.locator(".product-link").evaluateAll(
+          cards => cards.map(card => card.getBoundingClientRect().x),
+        );
+        expect(last).toBe(first);
+        expect(lang === "ar" ? first > second : first < second).toBe(true);
+        await page.screenshot({ path: "screens/" + lang + "-375-odd.png", fullPage: true });
+      }
+      if (count > 6) {
+        await page.locator("#stores button").click();
+        await expect(page.locator("#stores .profile")).toHaveCount(count);
+      }
+      if ([0, 1, 2, 4, 8, 12, 24].includes(count))
+        await page.screenshot({
+          path: "screens/" + lang + "-home-count-" + count + ".png",
+          fullPage: true,
+        });
+      await page.goto("/" + lang + "/products/?category=all");
+      if (!count) await expect(page.locator("main h2").first()).toBeVisible();
+      await expect(page.locator(".product-link")).toHaveCount(count);
+      if (count === 12 || count === 24)
+        await page.screenshot({
+          path: "screens/" + lang + "-listing-" + count + ".png",
+          fullPage: true,
+        });
+    }
+    count = 8;
+    await page.goto("/" + lang + "/");
+    await expect(page.locator(".product-link")).toHaveCount(8);
+    for (const width of [
+      320, 350, 375, 390, 430, 620, 767, 768, 900, 1023, 1024, 1100, 1280, 1440,
+      1920,
+    ]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+        .toBeLessThanOrEqual(width);
+      const boxes = await page
+        .locator(".product-link")
+        .evaluateAll((nodes) =>
+          nodes.map((n) => n.getBoundingClientRect().width),
+        );
+      expect(Math.max(...boxes) - Math.min(...boxes)).toBeLessThan(1);
+      if ([320, 375, 390, 430, 768, 1024, 1280, 1440, 1920].includes(width))
+        await page.screenshot({
+          path: "screens/" + lang + "-responsive-" + width + ".png",
+          fullPage: true,
+        });
+    }
+    await page.setViewportSize({ width: 320, height: 520 });
+    const trigger = page.getByTestId("menu-open");
+    await trigger.click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.locator("a[data-category]:visible")).toHaveCount(4);
+    await expect(dialog.locator('a[href$="/orders/"]')).toBeVisible();
+    await expect(
+      dialog
+        .locator("summary")
+        .filter({ hasText: lang === "ar" ? "حسابي" : "My account" }),
+    ).toBeVisible();
+    await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
+    await page.screenshot({ path: "screens/" + lang + "-member.png" });
+    await dialog.locator("nav summary").click();
+    await expect(dialog.locator("a[data-category]:visible")).toHaveCount(16);
+    await dialog.locator('a[href$="/orders/"]').scrollIntoViewIfNeeded();
+    await expect(dialog.locator('a[href$="/orders/"]')).toBeInViewport();
+    await page.screenshot({ path: "screens/" + lang + "-member-end.png" });
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
+    failed = true;
+    await page.goto("/" + lang + "/");
+    await expect(page.locator("main [role=alert]").first()).toBeVisible();
+    await page.screenshot({
+      path: "screens/" + lang + "-error.png",
+      fullPage: true,
+    });
+    failed = false;
+    pending = true;
+    await page.reload();
+    await expect(page.locator("main [aria-busy=true]").first()).toBeVisible();
+    await page.screenshot({
+      path: "screens/" + lang + "-loading.png",
+      fullPage: true,
+    });
+    await expect(page.locator(".product-link")).toHaveCount(8);
+  });
+}

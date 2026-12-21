@@ -2,6 +2,7 @@
 import { useEffect, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { BffError, useBff } from "@/client";
+import { UserIcon } from "@jazlah/icons";
 import { Button, Link, Skeleton } from "@jazlah/ui";
 import type { Locale } from "@/site";
 import type { components } from "@jazlah/api-client";
@@ -26,7 +27,7 @@ export function message(e: unknown, t: Copy) {
     ).get(e.code) ?? t.error
   );
 }
-function useMe() {
+export function useMe() {
   const request = useBff();
   return useQuery({
     queryKey: ["me"],
@@ -73,23 +74,28 @@ export function AccountMenu({ lang }: { lang: Locale }) {
     t = customer[lang],
     href = "/" + lang + "/account/";
   return (
-    <div className="relative whitespace-nowrap text-center text-web-sm text-paper sm:w-s96">
+    <div className="relative whitespace-nowrap text-center text-web-sm">
       {data ? (
         <details>
-          <summary className="cursor-pointer">{t.account}</summary>
-          <div className="absolute end-0 top-s36 grid w-s160 gap-s16 rounded-md bg-brand-deep p-s16 text-start shadow-card">
+          <summary className="flex min-h-touch cursor-pointer items-center gap-s6 leading-normal">
+            <UserIcon aria-hidden size={22} />
+            {t.account}
+          </summary>
+          <div className="absolute start-0 top-touch z-10 grid w-s160 lg:start-auto lg:end-0 gap-s16 rounded-card border border-border on-light bg-white p-s16 text-start text-ink">
             <Link href={href}>{t.account}</Link>
             <Link href={href + "addresses/"}>{t.addresses}</Link>
           </div>
         </details>
       ) : (
         <Link
+          className="inline-flex items-center justify-center"
           href={loginUrl(lang, "/" + lang + "/")}
           onClick={(e) => {
             e.preventDefault();
             requireLogin(lang);
           }}
         >
+          <UserIcon aria-hidden size={22} className="me-s6" />
           {t.login}
         </Link>
       )}

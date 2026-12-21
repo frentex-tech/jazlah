@@ -1,3 +1,4 @@
+import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { Customer } from "@/features/customer/Customer";
 import { langOf, type LangParams } from "@/seo";
@@ -15,6 +16,7 @@ export default async function Page({ params }: LangParams) {
     <>
       <Header lang={lang} path="login/" />
       <Customer page={page} lang={lang} />
+      <Footer lang={lang}/>
     </>
   );
 }
