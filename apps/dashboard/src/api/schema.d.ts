@@ -8964,6 +8964,11 @@ export interface components {
              * @example 38
              */
             ratingCount?: number | null;
+            /**
+             * @description The loyalty points an order earns on its from-price (`minPriceHalalas`) under today’s earn rule (LOY-API-1): `pointsPerRiyal` per whole riyal, rounded down, as earned once delivered or collected. Null while `features.loyalty` is off (hide it), and always in the admin and vendor product lists. A guide: an order earns on what it actually costs after discounts.
+             * @example 950
+             */
+            pointsToEarn?: number | null;
         };
         ProductCardPageResponseDto: {
             /** @description The products of this page, newest first; empty when none match. */
@@ -9419,6 +9424,11 @@ export interface components {
              * @example 38
              */
             ratingCount?: number | null;
+            /**
+             * @description The loyalty points an order earns on its from-price (`minPriceHalalas`) under today’s earn rule (LOY-API-1): `pointsPerRiyal` per whole riyal, rounded down, as earned once delivered or collected. Null while `features.loyalty` is off (hide it). A guide: an order earns on what it actually costs after discounts.
+             * @example 950
+             */
+            pointsToEarn?: number | null;
         };
         /**
          * @description The tier now: `silver` from 0, `gold` and `platinum` from the admin’s thresholds, on points earned in the last 12 months (expired ones count, points taken back with a returned order do not).

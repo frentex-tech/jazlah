@@ -1,5 +1,5 @@
 import {
-  Bank, ChatCircleText, ClipboardText, IdentificationBadge, Camera, ChartLineUp, CookingPot, Gear, ListChecks, Package, PawPrint, Receipt, Star, Storefront, Ticket, Users, Wallet,
+  Bank, ChatCircleText, ClipboardText, IdentificationBadge, Camera, ChartLineUp, CookingPot, Gear, ListChecks, Package, PawPrint, Receipt, Star, Storefront, Ticket, Truck, Users, Wallet,
 } from '@phosphor-icons/react/dist/ssr';
 import type { Icon, IconWeight } from '@phosphor-icons/react';
 import type { FeatureName } from '@/features/flags/types';
@@ -17,7 +17,7 @@ export type NavItem = {
 };
 
 // Items, order and icons from the shells: admin 135:46622, vendor 135:39184, kitchen 131:79506.
-// shortcut: admin «التوصيل» (/admin/delivery, Truck) and «مهام الطبخ» (/admin/kitchens, Package), vendor «الزيارات»
+// shortcut: admin «مهام الطبخ» (/admin/kitchens, Package), vendor «الزيارات»
 // (/vendor/visits, PawPrint) and «الإعدادات» (/vendor/settings, Gear) are left out until their pages are built (QA U-5b).
 export const NAV: Record<Panel, NavItem[]> = {
   admin: [
@@ -26,6 +26,7 @@ export const NAV: Record<Panel, NavItem[]> = {
     { key: 'stores', href: '/admin/vendors', icon: Storefront },
     { key: 'products', href: '/admin/catalog', icon: Package },
     { key: 'customers', href: '/admin/customers', icon: Users },
+    { key: 'delivery', href: '/admin/delivery', icon: Truck },
     // No complaints item in the shell frame (135:46622; the queue 135:52918 marks «العملاء»): added so the queue can be reached.
     { key: 'complaints', href: '/admin/complaints', icon: ChatCircleText, flag: 'complaints' },
     { key: 'finance', href: '/admin/finance', icon: Bank, flag: 'finance' },

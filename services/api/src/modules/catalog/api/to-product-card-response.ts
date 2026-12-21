@@ -18,5 +18,6 @@ export function toProductCardResponse(
     createdAt: summary.createdAt,
     ratingAvg: card.rating?.avg ?? null,
     ratingCount: card.rating?.count ?? null,
+    pointsToEarn: card.pointsToEarn,
   };
 }

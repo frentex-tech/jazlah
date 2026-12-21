@@ -30,6 +30,7 @@ export const CACHED_PRODUCT_CARD_PAGE = z.object({
       createdAt: z.coerce.date(),
       ratingAvg: z.number().nullable().optional(),
       ratingCount: z.number().nullable().optional(),
+      pointsToEarn: z.number().nullable().optional(),
     }),
   ),
   nextCursor: z.string().nullable(),
@@ -75,4 +76,5 @@ export const CACHED_PUBLIC_PRODUCT = z.object({
   minPriceHalalas: z.number(),
   ratingAvg: z.number().nullable().optional(),
   ratingCount: z.number().nullable().optional(),
+  pointsToEarn: z.number().nullable().optional(),
 }) satisfies z.ZodType<PublicProductResponseDto>;

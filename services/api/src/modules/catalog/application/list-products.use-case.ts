@@ -54,6 +54,7 @@ export class ListProductsUseCase {
       this.media,
       this.vendors,
       this.ratings,
+      null,
     );
   }
 }

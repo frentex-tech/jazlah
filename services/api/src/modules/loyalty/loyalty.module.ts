@@ -1,4 +1,5 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
+import { PRODUCT_POINTS } from '@modules/catalog';
 import { CLOCK } from '@common/time/clock.port';
 import { SystemClock } from '@common/time/system-clock';
 import { AuditModule } from '@infra/audit/audit.module';
@@ -15,6 +16,7 @@ import { ApplyOrderPointsUseCase } from './application/apply-order-points.use-ca
 import { GetLoyaltyTierMembersUseCase } from './application/get-loyalty-tier-members.use-case';
 import { AwardBonusPointsUseCase } from './application/award-bonus-points.use-case';
 import { SumBonusPointsUseCase } from './application/sum-bonus-points.use-case';
+import { ReadPointsToEarnUseCase } from './application/read-points-to-earn.use-case';
 import { ExpirePointsUseCase } from './application/expire-points.use-case';
 import { GetCustomerPointsUseCase } from './application/get-customer-points.use-case';
 import { GetLoyaltySettingsUseCase } from './application/get-loyalty-settings.use-case';
@@ -49,8 +51,10 @@ import { LoyaltyScheduler } from './loyalty.scheduler';
  * four-layer"): an insert-only points ledger with a locked per-customer balance, earning
  * and reversal from the orders outbox, hourly expiry, the admin rules and audited
  * adjustments, and redeeming points at checkout. Earning and redeeming wait for the
- * `loyalty` feature flag.
+ * `loyalty` feature flag. Global only to bind the catalog's PRODUCT_POINTS (a product's
+ * `pointsToEarn`) without a circular module import, as DeliveryModule binds the orders' ports.
  */
+@Global()
 @Module({
   imports: [
     OrderStatsModule,
@@ -75,6 +79,8 @@ import { LoyaltyScheduler } from './loyalty.scheduler';
     ApplyOrderPointsUseCase,
     AwardBonusPointsUseCase,
     SumBonusPointsUseCase,
+    ReadPointsToEarnUseCase,
+    { provide: PRODUCT_POINTS, useExisting: ReadPointsToEarnUseCase },
     ProcessOrderPointsFeedUseCase,
     ExpirePointsUseCase,
     PricePointsRedemptionUseCase,
@@ -96,6 +102,8 @@ import { LoyaltyScheduler } from './loyalty.scheduler';
     GetLoyaltyTierMembersUseCase,
     AwardBonusPointsUseCase,
     SumBonusPointsUseCase,
+    ReadPointsToEarnUseCase,
+    PRODUCT_POINTS,
     PricePointsRedemptionUseCase,
     RedeemOrderPointsUseCase,
   ],

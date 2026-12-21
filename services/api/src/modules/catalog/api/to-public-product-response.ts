@@ -40,5 +40,6 @@ export function toPublicProductResponse(
     minPriceHalalas: product.minPrice.halalas,
     ratingAvg: view.rating?.avg ?? null,
     ratingCount: view.rating?.count ?? null,
+    pointsToEarn: view.pointsToEarn,
   };
 }

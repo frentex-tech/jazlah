@@ -50,6 +50,7 @@ ProductCardResponseDto _$ProductCardResponseDtoFromJson(
     createdAt: $checkedConvert('createdAt', (v) => DateTime.parse(v as String)),
     ratingAvg: $checkedConvert('ratingAvg', (v) => v as num?),
     ratingCount: $checkedConvert('ratingCount', (v) => (v as num?)?.toInt()),
+    pointsToEarn: $checkedConvert('pointsToEarn', (v) => (v as num?)?.toInt()),
   );
   return val;
 });
@@ -69,6 +70,7 @@ Map<String, dynamic> _$ProductCardResponseDtoToJson(
   'createdAt': instance.createdAt.toIso8601String(),
   'ratingAvg': ?instance.ratingAvg,
   'ratingCount': ?instance.ratingCount,
+  'pointsToEarn': ?instance.pointsToEarn,
 };
 
 const _$ProductCardResponseDtoStatusEnumEnumMap = {

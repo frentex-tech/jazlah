@@ -7,6 +7,7 @@ import { SMS_PORTS } from '@integrations/sms';
 import { FakeSmsProvider } from '@integrations/sms/testing';
 import { STORAGE_PORT } from '@integrations/storage';
 import { FakeStorageProvider } from '@integrations/storage/testing';
+import { CatalogJourney } from './support/catalog-journey';
 import { createHttpApp } from './support/create-http-app';
 import { VendorJourney, type TestUser } from './support/vendor-journey';
 
@@ -25,6 +26,7 @@ describe('Loyalty (e2e)', () => {
   let journey: VendorJourney;
   let admin: TestUser;
   let customer: TestUser;
+  let catalog: CatalogJourney;
   let savedRules: unknown;
   let savedFeatures: unknown = {};
 
@@ -39,6 +41,7 @@ describe('Loyalty (e2e)', () => {
     });
     prisma = app.get(PrismaService);
     journey = new VendorJourney(app, sms, storage);
+    catalog = new CatalogJourney(app, journey);
     savedRules = await prisma.loyaltySettings.findUnique({
       where: { singleton: true },
     });
@@ -78,6 +81,7 @@ describe('Loyalty (e2e)', () => {
       UPDATE "operations_settings"
       SET "features" = ${JSON.stringify(savedFeatures)}::jsonb
       WHERE "singleton"`;
+    await catalog.cleanUp();
     await journey.cleanUp();
     await app.close();
   });
@@ -211,6 +215,57 @@ describe('Loyalty (e2e)', () => {
       .send({ ...older, ratingPoints: 6 })
       .expect(200);
     expect(again.body).toEqual({ ...rules, ratingPoints: 6 });
+  });
+
+  it('shows the points a product’s from-price earns at today’s rate, none while the flag is off (LOY-API-1)', async () => {
+    const options = await catalog.options(admin);
+    const { owner, vendorId } = await journey.approvedVendor('loyalty-points');
+    // Each from 950.00 SAR (the journey's one size); two, as the detail is cached a while.
+    const [shown, hidden] = [
+      await catalog.published(owner, admin, options),
+      await catalog.published(owner, admin, options),
+    ];
+    await http()
+      .put('/v1/admin/loyalty/settings')
+      .set('Authorization', as(admin))
+      .send({
+        pointsPerRiyal: 2,
+        halalasPerPoint: 5,
+        minimumRedeemPoints: 100,
+        maxRedeemPercent: 40,
+        expiryDays: 180,
+        storyPublishedPoints: 10,
+        ratingPoints: 5,
+        referralPoints: 50,
+        charityContributionPoints: 5,
+      })
+      .expect(200);
+    const product = async (id: string) =>
+      (await http().get(`/v1/public/products/${id}`).expect(200)).body as {
+        minPriceHalalas: number;
+        pointsToEarn: number | null;
+      };
+
+    expect(await product(shown)).toMatchObject({
+      minPriceHalalas: 95_000,
+      pointsToEarn: 1900,
+    });
+    const cards = await http()
+      .get('/v1/public/products')
+      .query({ vendorId })
+      .expect(200);
+    expect(
+      (cards.body as { items: { pointsToEarn: number | null }[] }).items.map(
+        (card) => card.pointsToEarn,
+      ),
+    ).toEqual([1900, 1900]);
+
+    await setLoyaltyFlag(false);
+    try {
+      expect((await product(hidden)).pointsToEarn).toBeNull();
+    } finally {
+      await setLoyaltyFlag(true);
+    }
   });
 
   it('sets the tier thresholds apart from the rules, and the customer’s tier follows', async () => {

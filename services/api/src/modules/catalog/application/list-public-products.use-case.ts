@@ -10,6 +10,10 @@ import {
   type CatalogVendors,
 } from '../domain/ports/catalog-vendors.port';
 import {
+  PRODUCT_POINTS,
+  type ProductPoints,
+} from '../domain/ports/product-points.port';
+import {
   PRODUCT_RATINGS,
   type ProductRatings,
 } from '../domain/ports/product-ratings.port';
@@ -25,7 +29,7 @@ import { toProductCards } from './to-product-cards';
  * The public product list (FR-CAT-03), for anyone: published, available products of
  * active vendors in active categories, newest first, filtered by category, vendor, meat
  * type, lowest price and a text in the name, each with its vendor's name and cover
- * image.
+ * image, and the points its from-price earns (LOY-API-1).
  */
 @Injectable()
 export class ListPublicProductsUseCase {
@@ -34,6 +38,7 @@ export class ListPublicProductsUseCase {
     @Inject(CATALOG_MEDIA) private readonly media: CatalogMedia,
     @Inject(CATALOG_VENDORS) private readonly vendors: CatalogVendors,
     @Inject(PRODUCT_RATINGS) private readonly ratings: ProductRatings,
+    @Inject(PRODUCT_POINTS) private readonly points: ProductPoints,
   ) {}
 
   async execute(
@@ -45,6 +50,7 @@ export class ListPublicProductsUseCase {
       this.media,
       this.vendors,
       this.ratings,
+      this.points,
     );
   }
 }

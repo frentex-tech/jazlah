@@ -124,6 +124,7 @@ PublicProductResponseDto _$PublicProductResponseDtoFromJson(
     minPriceHalalas: $checkedConvert('minPriceHalalas', (v) => v as num),
     ratingAvg: $checkedConvert('ratingAvg', (v) => v as num?),
     ratingCount: $checkedConvert('ratingCount', (v) => (v as num?)?.toInt()),
+    pointsToEarn: $checkedConvert('pointsToEarn', (v) => (v as num?)?.toInt()),
   );
   return val;
 });
@@ -152,6 +153,7 @@ Map<String, dynamic> _$PublicProductResponseDtoToJson(
   'minPriceHalalas': instance.minPriceHalalas,
   'ratingAvg': ?instance.ratingAvg,
   'ratingCount': ?instance.ratingCount,
+  'pointsToEarn': ?instance.pointsToEarn,
 };
 
 const _$PublicProductResponseDtoFulfilmentEnumEnumMap = {
