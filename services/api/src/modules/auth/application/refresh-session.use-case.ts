@@ -146,9 +146,8 @@ export class RefreshSessionUseCase {
     }
     if (
       session.audience === 'customer'
-        ? // An admin's phone does not order (ACCOUNT_IS_STAFF at sign-in).
-          (await this.users.findStaffOrganisation(user.id, 'admin')) !==
-          undefined
+        ? // An admin's phone does not order, deactivated or not (ACCOUNT_IS_STAFF at sign-in).
+          await this.users.isAdminStaff(user.id)
         : (await this.users.findStaffOrganisation(
             user.id,
             session.audience,

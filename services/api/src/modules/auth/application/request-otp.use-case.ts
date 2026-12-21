@@ -46,6 +46,8 @@ import type { RequestOtpInput } from './request-otp-input.type';
  *      no SMS. The answer, the resend wait and the attempts are those of a real
  *      request, so nobody can learn which phones are staff;
  *    - a review account: the hash of its fixed code, and no SMS;
+ *    - a customer request from a staff phone: like any other (ACCOUNT_IS_STAFF comes at
+ *      verify, after a correct code), so the request reveals no staff phone;
  *    - otherwise: the hash of a new random code, and an SMS.
  * 4. The SMS goes out after the row is stored, never inside a transaction.
  *    - Customer: the request waits for it. If it fails the row is deleted, so the
@@ -93,9 +95,6 @@ export class RequestOtpUseCase {
       throw new AppError(ErrorCode.RATE_LIMITED, { retryAfterSeconds: wait });
     }
     await this.limit.consume(phone, audience);
-    if (audience === 'customer' && (await this.isAdmin(phone))) {
-      throw new AppError(ErrorCode.ACCOUNT_IS_STAFF);
-    }
 
     const verifiable =
       audience === 'customer' || (await this.hasStaffAccess(phone, audience));
@@ -154,15 +153,6 @@ export class RequestOtpUseCase {
       resendAfterSeconds: this.config.otpResendWaitSeconds,
       ...(devCode !== undefined ? { devCode } : {}),
     };
-  }
-
-  /** An admin's phone never signs in to the customer app (ACCOUNT_IS_STAFF). */
-  private async isAdmin(phone: string): Promise<boolean> {
-    const user = await this.users.findByPhone(phone);
-    return (
-      user !== null &&
-      (await this.users.findStaffOrganisation(user.id, 'admin')) !== undefined
-    );
   }
 
   private async hasStaffAccess(

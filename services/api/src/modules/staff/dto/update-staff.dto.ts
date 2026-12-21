@@ -1,7 +1,7 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsBoolean, IsOptional, IsUUID } from 'class-validator';
 
-/** Changes to a staff member; the keys not sent stay. Deactivating yourself: STAFF_SELF_CHANGE; demoting or deactivating the last active owner: ROLE_LOCKED. */
+/** Changes to a staff member; the keys not sent stay. Deactivating yourself: STAFF_SELF_CHANGE; changing your own role: STAFF_SELF_ROLE_CHANGE; demoting or deactivating the last active owner: ROLE_LOCKED. */
 export class UpdateStaffDto {
   @ApiPropertyOptional({
     format: 'uuid',

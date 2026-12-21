@@ -56,6 +56,18 @@ export class PrismaAuthSessionRepository implements AuthSessionRepository {
     }
   }
 
+  async existsFor(userId: string, audience: Audience): Promise<boolean> {
+    try {
+      return (
+        (await this.db.client.authSession.count({
+          where: { userId, audience },
+        })) > 0
+      );
+    } catch (error) {
+      mapPrismaError(error);
+    }
+  }
+
   async findById(id: string): Promise<AuthSession | null> {
     try {
       const row = await this.db.client.authSession.findUnique({

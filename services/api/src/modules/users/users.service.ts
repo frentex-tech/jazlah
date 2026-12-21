@@ -150,6 +150,19 @@ export class UsersService {
     }
   }
 
+  /** Whether the user is admin staff, active or deactivated: such a phone never orders. */
+  async hasAdminAccess(userId: string): Promise<boolean> {
+    try {
+      return (
+        (await this.db.client.userAccess.count({
+          where: { userId, audience: 'admin' },
+        })) > 0
+      );
+    } catch (error) {
+      mapPrismaError(error);
+    }
+  }
+
   /** Whether the user holds any active staff access: vendor, kitchen or admin. */
   async hasActiveStaffAccess(userId: string): Promise<boolean> {
     try {

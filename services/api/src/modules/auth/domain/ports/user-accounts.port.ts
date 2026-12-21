@@ -26,6 +26,9 @@ export interface UserAccounts {
    */
   lockForSignIn(id: string): Promise<UserAccount | null>;
 
+  /** Whether the user is admin staff, active or deactivated (never a customer). */
+  isAdminStaff(id: string): Promise<boolean>;
+
   /** Whether the user holds any active vendor, kitchen or admin access. */
   hasActiveStaffAccess(id: string): Promise<boolean>;
 
