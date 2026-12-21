@@ -2234,7 +2234,8 @@
       "admin_debit": "Admin debit",
       "order_payment": "Order payment",
       "payment_restored": "Payment restored",
-      "order_refund": "Order refund"
+      "order_refund": "Order refund",
+      "charity_payment": "Sahm Al-Khair contribution"
     },
     "empty": {
       "title": "No movements yet",

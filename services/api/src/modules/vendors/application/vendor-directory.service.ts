@@ -81,6 +81,26 @@ export class VendorDirectory {
     );
   }
 
+  /** Whether the vendor exists and is active (a store a customer can open). */
+  async isActive(id: string): Promise<boolean> {
+    return (await this.vendors.findActiveById(id)) !== null;
+  }
+
+  /**
+   * The names of up to `limit` active vendors, newest first, narrowed by `q` as the admin
+   * vendor list is (the CMS link picker).
+   */
+  async activeNames(
+    q: string | null,
+    limit: number,
+  ): Promise<ReadonlyMap<string, LocalizedText>> {
+    const page = await this.vendors.list(
+      q === null ? { status: 'active' } : { status: 'active', q },
+      { cursor: null, limit },
+    );
+    return new Map(page.items.map((vendor) => [vendor.id, vendor.name]));
+  }
+
   /** The ids of the suspended vendors (finance holds their payouts). */
   suspendedIds(): Promise<string[]> {
     return this.vendors.suspendedIds();

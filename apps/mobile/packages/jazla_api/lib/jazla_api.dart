@@ -222,6 +222,8 @@ export 'package:jazla_api/src/model/hide_rating_dto.dart';
 export 'package:jazla_api/src/model/incompatible_pair_response_dto.dart';
 export 'package:jazla_api/src/model/ledger_entry_page_response_dto.dart';
 export 'package:jazla_api/src/model/ledger_entry_response_dto.dart';
+export 'package:jazla_api/src/model/link_target_list_response_dto.dart';
+export 'package:jazla_api/src/model/link_target_response_dto.dart';
 export 'package:jazla_api/src/model/liveness_response_dto.dart';
 export 'package:jazla_api/src/model/localized_description_dto.dart';
 export 'package:jazla_api/src/model/localized_name_dto.dart';

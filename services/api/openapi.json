@@ -29667,6 +29667,132 @@
         ]
       }
     },
+    "/v1/admin/cms/link-targets": {
+      "get": {
+        "description": "Admin dashboard, the banner and pop-up link picker (QA F-3): up to 20 products, categories or stores a customer can open, whose name contains `q`. Only what adding a banner or pop-up accepts as `link.id`, by the same rule: published, available products of active stores in active categories (newest first), active categories (in display order), active stores (newest first).",
+        "operationId": "adminListCmsLinkTargets",
+        "parameters": [
+          {
+            "name": "type",
+            "required": true,
+            "in": "query",
+            "description": "What to list: the `link.kind` the picker fills.",
+            "schema": {
+              "example": "product",
+              "type": "string",
+              "enum": [
+                "product",
+                "category",
+                "store"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Text the name must contain (Arabic or English; surrounding spaces removed, then 1 to 100 characters). Products match as the public product search does, stores as the admin store list does. Left out: the first ones.",
+            "schema": {
+              "minLength": 1,
+              "maxLength": 100,
+              "example": "نعيمي",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The targets; empty for no match.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkTargetListResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "What a link can open",
+        "tags": [
+          "Admin content"
+        ]
+      }
+    },
     "/v1/admin/cms/banners": {
       "get": {
         "description": "Admin dashboard, content › banners: every banner, lowest `sortOrder` first, with `isLive` (showing now). Times are UTC; show them in Riyadh time.",
@@ -46065,6 +46191,55 @@
         },
         "required": [
           "priority"
+        ]
+      },
+      "LinkTargetResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "3f2a1b4c-0000-4000-8000-000000000001",
+            "description": "Send it as `link.id`."
+          },
+          "name": {
+            "description": "The product’s, category’s or store’s name.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          },
+          "vendorName": {
+            "nullable": true,
+            "description": "A product’s store; null for a category or a store.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "vendorName"
+        ]
+      },
+      "LinkTargetListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Newest first for products and stores, display order for categories.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LinkTargetResponseDto"
+            }
+          }
+        },
+        "required": [
+          "items"
         ]
       },
       "CmsLinkResponseDto": {

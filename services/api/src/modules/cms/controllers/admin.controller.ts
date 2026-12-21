@@ -10,6 +10,7 @@ import {
   Patch,
   Post,
   Put,
+  Query,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -32,6 +33,9 @@ import { RequireFeature } from '@modules/settings';
 import { AdminBannersService } from '../admin-banners.service';
 import { AdminPagesService } from '../admin-pages.service';
 import { AdminPopupsService } from '../admin-popups.service';
+import { CmsLinkTargets } from '../cms-link-targets.service';
+import { LinkTargetListResponseDto } from '../dto/link-target-list-response.dto';
+import { LinkTargetsQueryDto } from '../dto/link-targets-query.dto';
 import { BannerListResponseDto } from '../dto/banner-list-response.dto';
 import { BannerResponseDto } from '../dto/banner-response.dto';
 import { CreateBannerDto } from '../dto/create-banner.dto';
@@ -56,7 +60,33 @@ export class AdminCmsController {
     private readonly banners: AdminBannersService,
     private readonly popups: AdminPopupsService,
     private readonly pages: AdminPagesService,
+    private readonly linkTargets: CmsLinkTargets,
   ) {}
+
+  @Get('link-targets')
+  @ApiOperation({
+    operationId: 'adminListCmsLinkTargets',
+    summary: 'What a link can open',
+    description:
+      'Admin dashboard, the banner and pop-up link picker (QA F-3): up to 20 products, categories or stores a customer can open, whose name contains `q`. Only what adding a banner or pop-up accepts as `link.id`, by the same rule: published, available products of active stores in active categories (newest first), active categories (in display order), active stores (newest first).',
+  })
+  @ApiOkResponse({
+    type: LinkTargetListResponseDto,
+    description: 'The targets; empty for no match.',
+  })
+  @ApiErrorResponses(
+    ErrorCode.VALIDATION_FAILED,
+    ErrorCode.FEATURE_DISABLED,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...ADMIN_AUTH_ERRORS,
+  )
+  async listLinkTargets(
+    @Query() query: LinkTargetsQueryDto,
+  ): Promise<LinkTargetListResponseDto> {
+    return {
+      items: await this.linkTargets.search(query.type, query.q ?? null),
+    };
+  }
 
   @Get('banners')
   @ApiOperation({

@@ -14,6 +14,7 @@ import 'package:jazla_api/src/model/banner_response_dto.dart';
 import 'package:jazla_api/src/model/create_banner_dto.dart';
 import 'package:jazla_api/src/model/create_popup_dto.dart';
 import 'package:jazla_api/src/model/error_response_dto.dart';
+import 'package:jazla_api/src/model/link_target_list_response_dto.dart';
 import 'package:jazla_api/src/model/page_list_response_dto.dart';
 import 'package:jazla_api/src/model/page_response_dto.dart';
 import 'package:jazla_api/src/model/popup_list_response_dto.dart';
@@ -388,6 +389,91 @@ _responseData = rawData == null ? null : deserialize<BannerListResponseDto, Bann
     }
 
     return Response<BannerListResponseDto>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// What a link can open
+  /// Admin dashboard, the banner and pop-up link picker (QA F-3): up to 20 products, categories or stores a customer can open, whose name contains &#x60;q&#x60;. Only what adding a banner or pop-up accepts as &#x60;link.id&#x60;, by the same rule: published, available products of active stores in active categories (newest first), active categories (in display order), active stores (newest first).
+  ///
+  /// Parameters:
+  /// * [type] - What to list: the `link.kind` the picker fills.
+  /// * [q] - Text the name must contain (Arabic or English; surrounding spaces removed, then 1 to 100 characters). Products match as the public product search does, stores as the admin store list does. Left out: the first ones.
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [LinkTargetListResponseDto] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<LinkTargetListResponseDto>> adminListCmsLinkTargets({ 
+    required String type,
+    String? q,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/admin/cms/link-targets';
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearer',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _queryParameters = <String, dynamic>{
+      r'type': type,
+      if (q != null) r'q': q,
+    };
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      queryParameters: _queryParameters,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    LinkTargetListResponseDto? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<LinkTargetListResponseDto, LinkTargetListResponseDto>(rawData, 'LinkTargetListResponseDto', growable: true);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<LinkTargetListResponseDto>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

@@ -2234,7 +2234,8 @@
       "admin_debit": "خصم من الإدارة",
       "order_payment": "دفع طلب",
       "payment_restored": "إرجاع دفعة",
-      "order_refund": "استرداد طلب"
+      "order_refund": "استرداد طلب",
+      "charity_payment": "مساهمة سهم الخير"
     },
     "empty": {
       "title": "لا توجد حركات بعد",

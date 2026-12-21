@@ -128,4 +128,33 @@ describe('VendorDirectory', () => {
     ]);
     expect(await directory.suspendedIds()).toEqual([vendor.id]);
   });
+
+  it('answers active vendors only, by id and by name (the CMS link picker)', async () => {
+    const kit = buildVendorsUseCases();
+    const directory = new VendorDirectory(kit.vendors, kit.media);
+    const application = await submitted(kit);
+    const vendor = await kit.approveApplication.execute({
+      applicationId: application.id,
+      reviewerId: ADMIN,
+      commissionBasisPoints: 1000,
+    });
+
+    expect(await directory.isActive(vendor.id)).toBe(true);
+    expect([...(await directory.activeNames(null, 20))]).toEqual([
+      [vendor.id, vendor.name],
+    ]);
+    expect((await directory.activeNames('no such store', 20)).size).toBe(0);
+    expect(
+      await directory.isActive('00000000-0000-4000-8000-0000000000ff'),
+    ).toBe(false);
+
+    await kit.suspendVendor.execute({
+      vendorId: vendor.id,
+      actorId: ADMIN,
+      reason: 'r',
+    });
+
+    expect(await directory.isActive(vendor.id)).toBe(false);
+    expect((await directory.activeNames(null, 20)).size).toBe(0);
+  });
 });

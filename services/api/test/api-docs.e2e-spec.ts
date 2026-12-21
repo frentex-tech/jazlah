@@ -244,6 +244,8 @@ describe('API documentation (e2e)', () => {
         'IncompatiblePairResponseDto',
         'LedgerEntryPageResponseDto',
         'LedgerEntryResponseDto',
+        'LinkTargetListResponseDto',
+        'LinkTargetResponseDto',
         'LivenessResponseDto',
         'LocalizedDescriptionDto',
         'LocalizedNameDto',
