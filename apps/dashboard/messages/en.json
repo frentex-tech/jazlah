@@ -1988,6 +1988,7 @@
     },
     "why": {
       "cancel": "Cancelling is possible until the order is delivered, not after delivery, a return or a cancellation.",
+      "cancelOff": "Cancelling is switched off in the settings.",
       "reschedule": "Rescheduling is possible once the order is ready or its delivery failed.",
       "reschedulePickup": "Only deliveries can be rescheduled.",
       "cancelled": "The order is cancelled.",
