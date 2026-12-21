@@ -4675,6 +4675,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/cms/link-targets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What a link can open
+         * @description Admin dashboard, the banner and pop-up link picker (QA F-3): up to 20 products, categories or stores a customer can open, whose name contains `q`. Only what adding a banner or pop-up accepts as `link.id`, by the same rule: published, available products of active stores in active categories (newest first), active categories (in display order), active stores (newest first).
+         */
+        get: operations["adminListCmsLinkTargets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/cms/banners": {
         parameters: {
             query?: never;
@@ -12746,6 +12766,22 @@ export interface components {
              * @enum {string}
              */
             priority: "normal" | "urgent";
+        };
+        LinkTargetResponseDto: {
+            /**
+             * Format: uuid
+             * @description Send it as `link.id`.
+             * @example 3f2a1b4c-0000-4000-8000-000000000001
+             */
+            id: string;
+            /** @description The product’s, category’s or store’s name. */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+            /** @description A product’s store; null for a category or a store. */
+            vendorName: components["schemas"]["LocalizedTextResponseDto"] | null;
+        };
+        LinkTargetListResponseDto: {
+            /** @description Newest first for products and stores, display order for categories. */
+            items: components["schemas"]["LinkTargetResponseDto"][];
         };
         CmsLinkResponseDto: {
             /**
@@ -35838,6 +35874,94 @@ export interface operations {
             };
             /** @description Error. code: COMPLAINT_ASSIGNEE_NOT_ALLOWED. */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminListCmsLinkTargets: {
+        parameters: {
+            query: {
+                /** @description What to list: the `link.kind` the picker fills. */
+                type: "product" | "category" | "store";
+                /** @description Text the name must contain (Arabic or English; surrounding spaces removed, then 1 to 100 characters). Products match as the public product search does, stores as the admin store list does. Left out: the first ones. */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The targets; empty for no match. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkTargetListResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

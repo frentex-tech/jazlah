@@ -138,6 +138,8 @@ import 'package:jazla_api/src/model/hide_rating_dto.dart';
 import 'package:jazla_api/src/model/incompatible_pair_response_dto.dart';
 import 'package:jazla_api/src/model/ledger_entry_page_response_dto.dart';
 import 'package:jazla_api/src/model/ledger_entry_response_dto.dart';
+import 'package:jazla_api/src/model/link_target_list_response_dto.dart';
+import 'package:jazla_api/src/model/link_target_response_dto.dart';
 import 'package:jazla_api/src/model/liveness_response_dto.dart';
 import 'package:jazla_api/src/model/localized_description_dto.dart';
 import 'package:jazla_api/src/model/localized_name_dto.dart';
@@ -654,6 +656,10 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return LedgerEntryPageResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'LedgerEntryResponseDto':
           return LedgerEntryResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'LinkTargetListResponseDto':
+          return LinkTargetListResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'LinkTargetResponseDto':
+          return LinkTargetResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'LivenessResponseDto':
           return LivenessResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'LocalizedDescriptionDto':

@@ -29,6 +29,7 @@ All under the admin content routes (`/v1/admin/cms/banners`, `/v1/admin/cms/popu
 
 - **Banners:** `GET banners` (every banner, lowest `sortOrder` first, with `isLive`), `POST banners`, `PATCH banners/{id}` (only the fields sent; null clears `link`, `startsAt`, `endsAt`), `DELETE banners/{id}` (204). Upload each image first as purpose `cms.image` (jpeg, png or webp, up to 2 MiB; [uploads.md](uploads.md)): one Arabic, one English.
 - **Pop-ups:** `GET popups` (newest first, with `isLive`), `POST popups`, `PATCH popups/{id}` (null also clears `imageId`), `DELETE popups/{id}`. `frequency` `once` (default), `daily` or `every_open`; `audience` `all` (default) or `new`.
+- **Link picker:** `GET link-targets?type=product|category|store&q=` gives `{ items: [{ id, name: { ar, en }, vendorName }] }`, at most 20, not paged: what a customer can open, whose name contains `q` (`vendorName` is a product's store, null otherwise). It answers by the same rule as the `link.id` check, so a picked item is always accepted; use it instead of the catalog and vendor admin routes, which a `marketing`-only role cannot read. `type` is the `link.kind` you send.
 - **Pages:** `GET pages` (the ones written so far), `PUT pages/{slug}` with `{ contentAr, contentEn }` (markdown, up to 50,000 characters each).
 
 **Scheduling.** `startsAt` and `endsAt` are UTC instants; the dashboard enters and shows them in Riyadh time (UTC+3). Null `startsAt`: from now; null `endsAt`: until switched off. `isActive: false` hides one whatever its dates.

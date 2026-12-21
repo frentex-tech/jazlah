@@ -106,6 +106,7 @@ Class | Method | HTTP request | Description
 [*AdminContentApi*](doc/AdminContentApi.md) | [**adminDeleteCmsBanner**](doc/AdminContentApi.md#admindeletecmsbanner) | **DELETE** /v1/admin/cms/banners/{id} | Delete a banner
 [*AdminContentApi*](doc/AdminContentApi.md) | [**adminDeleteCmsPopup**](doc/AdminContentApi.md#admindeletecmspopup) | **DELETE** /v1/admin/cms/popups/{id} | Delete a pop-up
 [*AdminContentApi*](doc/AdminContentApi.md) | [**adminListCmsBanners**](doc/AdminContentApi.md#adminlistcmsbanners) | **GET** /v1/admin/cms/banners | The banners
+[*AdminContentApi*](doc/AdminContentApi.md) | [**adminListCmsLinkTargets**](doc/AdminContentApi.md#adminlistcmslinktargets) | **GET** /v1/admin/cms/link-targets | What a link can open
 [*AdminContentApi*](doc/AdminContentApi.md) | [**adminListCmsPages**](doc/AdminContentApi.md#adminlistcmspages) | **GET** /v1/admin/cms/pages | The static pages
 [*AdminContentApi*](doc/AdminContentApi.md) | [**adminListCmsPopups**](doc/AdminContentApi.md#adminlistcmspopups) | **GET** /v1/admin/cms/popups | The pop-ups
 [*AdminContentApi*](doc/AdminContentApi.md) | [**adminSaveCmsPage**](doc/AdminContentApi.md#adminsavecmspage) | **PUT** /v1/admin/cms/pages/{slug} | Save a static page
@@ -498,6 +499,8 @@ Class | Method | HTTP request | Description
  - [IncompatiblePairResponseDto](doc/IncompatiblePairResponseDto.md)
  - [LedgerEntryPageResponseDto](doc/LedgerEntryPageResponseDto.md)
  - [LedgerEntryResponseDto](doc/LedgerEntryResponseDto.md)
+ - [LinkTargetListResponseDto](doc/LinkTargetListResponseDto.md)
+ - [LinkTargetResponseDto](doc/LinkTargetResponseDto.md)
  - [LivenessResponseDto](doc/LivenessResponseDto.md)
  - [LocalizedDescriptionDto](doc/LocalizedDescriptionDto.md)
  - [LocalizedNameDto](doc/LocalizedNameDto.md)

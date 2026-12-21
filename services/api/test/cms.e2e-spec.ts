@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types';
@@ -8,6 +9,7 @@ import { SMS_PORTS } from '@integrations/sms';
 import { FakeSmsProvider } from '@integrations/sms/testing';
 import { STORAGE_PORT } from '@integrations/storage';
 import { FakeStorageProvider } from '@integrations/storage/testing';
+import { CatalogJourney } from './support/catalog-journey';
 import { createHttpApp } from './support/create-http-app';
 import { VendorJourney, type TestUser } from './support/vendor-journey';
 
@@ -28,6 +30,7 @@ describe('Content (e2e)', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
   let journey: VendorJourney;
+  let catalog: CatalogJourney;
   let admin: TestUser;
   let customer: TestUser;
   let imageId: string;
@@ -48,6 +51,7 @@ describe('Content (e2e)', () => {
     });
     prisma = app.get(PrismaService);
     journey = new VendorJourney(app, sms, storage);
+    catalog = new CatalogJourney(app, journey);
     const settings = await prisma.operationsSettings.findFirst({
       where: { singleton: true },
       select: { features: true },
@@ -70,6 +74,7 @@ describe('Content (e2e)', () => {
       UPDATE "operations_settings"
       SET "features" = ${JSON.stringify(savedFeatures)}::jsonb
       WHERE "singleton"`;
+    await catalog.cleanUp();
     await journey.cleanUp();
     await app.close();
   });
@@ -264,6 +269,149 @@ describe('Content (e2e)', () => {
     expect(patched.body).toMatchObject({
       details: [{ field: 'link.id', constraints: ['notFound'] }],
     });
+  });
+
+  it('lists what a link can open to a marketing-only role, as the link check decides (QA F-3)', async () => {
+    const tag = randomUUID().slice(0, 8);
+    const options = await catalog.options(admin);
+    const shown = await journey.approvedVendor('cms-target');
+    const suspended = await journey.approvedVendor('cms-target-held');
+    const name = (label: string) => ({
+      ar: `${label} ${tag}`,
+      en: `${label} ${tag}`,
+    });
+    const product = await catalog.published(shown.owner, admin, options, {
+      name: name('ذبيحة'),
+    });
+    const held = await catalog.published(suspended.owner, admin, options, {
+      name: name('ذبيحة موقوفة'),
+    });
+    const [active, inactive] = await Promise.all(
+      ['قسم', 'قسم مخفي'].map(async (label) => {
+        const res = await http()
+          .post('/v1/admin/lists/categories')
+          .set('Authorization', as(admin))
+          .send({ name: name(label) })
+          .expect(201);
+        return (res.body as Item).id;
+      }),
+    );
+    // Not the catalog journey's: deleted below.
+    await prisma.category.update({
+      where: { id: inactive },
+      data: { isActive: false },
+    });
+    await http()
+      .post(`/v1/admin/vendors/${suspended.vendorId}/suspend`)
+      .set('Authorization', as(admin))
+      .send({ reason: 'شكاوى متكررة' })
+      .expect(200);
+    await prisma.vendor.updateMany({
+      where: { id: { in: [shown.vendorId, suspended.vendorId] } },
+      data: { nameAr: name('متجر').ar, nameEn: name('Store').en },
+    });
+    const roles = await Promise.all(
+      [['marketing'], ['orders']].map((permissions, i) =>
+        prisma.staffRole.create({
+          data: { nameAr: `دور ${tag} ${i}`, nameEn: `Role ${i}`, permissions },
+        }),
+      ),
+    );
+    const member = async (label: string, roleId: string) => {
+      const phone = journey.phone(`cms-${label}`);
+      const user = await journey.signIn(phone, 'customer');
+      await prisma.userAccess.create({
+        data: { userId: user.userId, audience: 'admin' },
+      });
+      await prisma.staffMember.create({
+        data: { userId: user.userId, name: `${label} ${tag}`, roleId },
+      });
+      return journey.signIn(phone, 'admin');
+    };
+    const targets = async (user: TestUser, type: string) =>
+      (
+        (
+          await http()
+            .get('/v1/admin/cms/link-targets')
+            .query({ type, q: tag })
+            .set('Authorization', as(user))
+            .expect(200)
+        ).body as { items: unknown[] }
+      ).items;
+    try {
+      const marketing = await member('marketing', roles[0].id);
+      const ordersDesk = await member('orders', roles[1].id);
+
+      // The admin catalog is closed to the role, the picker is not.
+      await http()
+        .get('/v1/admin/vendors')
+        .set('Authorization', as(marketing))
+        .expect(403);
+      expect(await targets(marketing, 'product')).toEqual([
+        {
+          id: product,
+          name: name('ذبيحة'),
+          vendorName: { ar: name('متجر').ar, en: name('Store').en },
+        },
+      ]);
+      expect(await targets(marketing, 'category')).toEqual([
+        { id: active, name: name('قسم'), vendorName: null },
+      ]);
+      expect(await targets(marketing, 'store')).toEqual([
+        {
+          id: shown.vendorId,
+          name: { ar: name('متجر').ar, en: name('Store').en },
+          vendorName: null,
+        },
+      ]);
+
+      // What the picker leaves out, a link refuses.
+      for (const [kind, id] of [
+        ['product', held],
+        ['category', inactive],
+        ['store', suspended.vendorId],
+      ]) {
+        const res = await http()
+          .post('/v1/admin/cms/banners')
+          .set('Authorization', as(admin))
+          .send({ imageArId: imageId, imageEnId: imageId, link: { kind, id } })
+          .expect(400);
+        expect(res.body).toMatchObject({
+          details: [{ field: 'link.id', constraints: ['notFound'] }],
+        });
+      }
+
+      const refused = await http()
+        .get('/v1/admin/cms/link-targets')
+        .query({ type: 'product' })
+        .set('Authorization', as(ordersDesk))
+        .expect(403);
+      expect(refused.body).toMatchObject({ code: 'PERMISSION_DENIED' });
+      await http()
+        .get('/v1/admin/cms/link-targets')
+        .query({ type: 'vendor' })
+        .set('Authorization', as(marketing))
+        .expect(400);
+      await http()
+        .get('/v1/admin/cms/link-targets')
+        .query({ type: 'product' })
+        .set('Authorization', as(customer))
+        .expect(403);
+      await http()
+        .get('/v1/admin/cms/link-targets')
+        .query({ type: 'product' })
+        .expect(401);
+    } finally {
+      await prisma.staffMember.deleteMany({
+        where: { name: { endsWith: tag } },
+      });
+      await prisma.staffRole.deleteMany({
+        where: { id: { in: roles.map((role) => role.id) } },
+      });
+      await prisma.category.deleteMany({
+        where: { id: { in: [active, inactive] } },
+      });
+    }
   });
 
   it('shows a once pop-up until seen, a daily one again after Riyadh midnight', async () => {

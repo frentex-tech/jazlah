@@ -156,6 +156,7 @@ import { VendorDirectoryCatalogVendors } from './infrastructure/vendor-directory
     PricingService,
     GetPublicProductUseCase,
     ListPublicCategoriesUseCase,
+    ListPublicProductsUseCase,
     AddProductRatingUseCase,
   ],
 })
