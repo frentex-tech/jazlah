@@ -31,6 +31,7 @@ describe('RescheduleDeliveryUseCase', () => {
     );
     const order = {
       id: previous.orderId,
+      userId: 'customer-1',
       vendorId: previous.vendorId,
       status: 'ready',
       fulfilment: 'delivery',
@@ -71,6 +72,13 @@ describe('RescheduleDeliveryUseCase', () => {
       dispatch,
     );
     const audit = new InMemoryAuditLog();
+    const facts: { key: string; payload: Record<string, string> }[] = [];
+    const outbox = {
+      write: (key: string, _topic: string, payload: Record<string, string>) => {
+        facts.push({ key, payload });
+        return Promise.resolve();
+      },
+    };
     const useCase = new RescheduleDeliveryUseCase(
       repository,
       transactions,
@@ -79,6 +87,7 @@ describe('RescheduleDeliveryUseCase', () => {
       ensure,
       providers,
       audit as unknown as AuditLogWriter,
+      outbox,
     );
     const replacement = await useCase.execute(order.id, '2026-12-09', {
       type: 'admin',
@@ -99,5 +108,16 @@ describe('RescheduleDeliveryUseCase', () => {
     for (const callback of deferred) await callback();
     expect(provider.cancellations).toEqual([previous.id]);
     expect(audit.rows).toHaveLength(1);
+    expect(facts).toEqual([
+      {
+        key: `order:${order.id}:rescheduled:${replacement?.id}`,
+        payload: {
+          userId: 'customer-1',
+          orderId: order.id,
+          kind: 'delivery_rescheduled',
+          date: '2026-12-09',
+        },
+      },
+    ]);
   });
 });

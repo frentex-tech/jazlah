@@ -20,28 +20,47 @@ function build(status: Order['status'] = 'ready') {
     lockForWrite: (_id, vendorId) =>
       Promise.resolve(
         vendorId === undefined || vendorId === 'vendor-1'
-          ? ({ id: 'order-1', status } as Order)
+          ? ({ id: 'order-1', userId: 'customer-1', status } as Order)
           : null,
       ),
   });
+  const facts: { key: string; payload: Record<string, string> }[] = [];
+  const outbox = {
+    write: (key: string, _topic: string, payload: Record<string, string>) => {
+      facts.push({ key, payload });
+      return Promise.resolve();
+    },
+  };
   const useCase = new AssignShipmentUseCase(
     shipments,
     transactions,
     lockOrder,
     audit as unknown as AuditLogWriter,
+    outbox,
   );
-  return { shipments, audit, useCase };
+  return { shipments, audit, useCase, facts };
 }
 
 describe('AssignShipmentUseCase', () => {
-  it('assigns an own ready shipment once and audits the assignment', async () => {
-    const { shipments, audit, useCase } = build();
+  it('assigns an own ready shipment once, audits it and tells the customer who is coming', async () => {
+    const { shipments, audit, useCase, facts } = build();
     const shipment = await shipments.seed();
     const assigned = await useCase.execute(shipment.id, COURIER, ACTOR);
     expect(assigned).toMatchObject({ status: 'assigned', ...COURIER });
     const repeated = await useCase.execute(shipment.id, COURIER, ACTOR);
     expect(repeated.history).toHaveLength(2);
     expect(audit.rows).toHaveLength(1);
+    expect(facts).toEqual([
+      {
+        key: `shipment:${shipment.id}:assigned:2`,
+        payload: {
+          userId: 'customer-1',
+          orderId: 'order-1',
+          kind: 'courier_assigned',
+          courierName: 'Courier',
+        },
+      },
+    ]);
   });
 
   it('refuses foreign and unknown shipments without writing an audit row', async () => {

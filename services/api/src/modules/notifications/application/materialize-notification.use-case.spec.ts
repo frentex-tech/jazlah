@@ -78,3 +78,21 @@ it('drops an event that names neither an order nor a sacrifice', async () => {
   expect(kit.save).not.toHaveBeenCalled();
   expect(kit.outbox.complete).toHaveBeenCalledWith('event');
 });
+it('names the courier and the new delivery date, opening the order, without SMS (DLV-DSH-1)', async () => {
+  const assigned = setup('courier_assigned', { orderId, courierName: 'سالم' });
+  await assigned.service.execute('event');
+  expect(assigned.save.mock.calls[0]?.[0]).toMatchObject({
+    target: { route: 'order', id: orderId },
+    sms: false,
+    ar: { body: 'تم تعيين المندوب سالم لطلبك' },
+    en: { body: 'Courier سالم is assigned to your order.' },
+  });
+  const moved = setup('delivery_rescheduled', { orderId, date: '2026-12-23' });
+  await moved.service.execute('event');
+  expect(moved.save.mock.calls[0]?.[0]).toMatchObject({
+    ar: { body: 'تغيّر موعد توصيل طلبك إلى الأربعاء 23 ديسمبر' },
+    en: {
+      body: 'Your order’s delivery date changed to Wednesday 23 December.',
+    },
+  });
+});

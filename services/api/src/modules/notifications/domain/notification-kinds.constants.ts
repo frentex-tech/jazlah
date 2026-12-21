@@ -15,4 +15,6 @@ export const NOTIFICATION_KINDS = [
   'complaint_resolved',
   'complaint_rejected',
   'rating_request',
+  'courier_assigned',
+  'delivery_rescheduled',
 ] as const;

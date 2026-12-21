@@ -71,6 +71,23 @@ describe('RiyadhCalendar', () => {
     });
   });
 
+  describe('longDayOf', () => {
+    it('reads a Riyadh day in Arabic and English, with Latin digits and no comma', () => {
+      expect(RiyadhCalendar.longDayOf('2026-12-23', 'ar')).toBe(
+        'الأربعاء 23 ديسمبر',
+      );
+      expect(RiyadhCalendar.longDayOf('2026-12-23', 'en')).toBe(
+        'Wednesday 23 December',
+      );
+      expect(RiyadhCalendar.longDayOf('2027-01-01', 'en')).toBe(
+        'Friday 1 January',
+      );
+      expect(() => RiyadhCalendar.longDayOf('2026-13-01', 'ar')).toThrow(
+        RangeError,
+      );
+    });
+  });
+
   describe('parsing', () => {
     it('reads a time of day as minutes', () => {
       expect(RiyadhCalendar.minutesOf('00:00')).toBe(0);
