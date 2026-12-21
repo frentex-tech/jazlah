@@ -79,7 +79,6 @@ test("mock customer API and shared Redis", async (t) => {
   }).listen(3999, "127.0.0.1");
   t.after(() => {
     upstream.close();
-    db().disconnect();
   });
   await once(upstream, "listening");
   let cookie = "",
