@@ -198,6 +198,7 @@ export function refundsTestKit(
       lockOrder,
       refundByChoice,
       new ListOrderRefundsUseCase(refunds, clock),
+      readRefundable,
     ),
     quote: new QuoteOrderCancellationUseCase(findOrder, readRefundable),
     send: new SendCardRefundsUseCase(

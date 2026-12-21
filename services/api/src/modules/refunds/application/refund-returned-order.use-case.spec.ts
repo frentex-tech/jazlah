@@ -117,6 +117,32 @@ describe('RefundReturnedOrderUseCase', () => {
     ).rejects.toMatchObject({ code: ErrorCode.IDEMPOTENCY_KEY_REUSED });
   });
 
+  it('refunds the rest of a cancelled order, then refuses it once nothing is left (QA G-2)', async () => {
+    const kit = setUp({
+      status: 'cancelled',
+      wallet: Money.zero(),
+      walletRestored: Money.zero(),
+      total: Money.of(100_000),
+    });
+    const { refunds } = await kit.refundReturned.execute({
+      ...request,
+      amount: Money.of(40_000),
+    });
+    expect(refunds.map((r) => [r.destination, r.amount.halalas])).toEqual([
+      ['original', 40_000],
+    ]);
+    await kit.refundReturned.execute({ ...request, idempotencyKey: 'key-2' });
+    await expect(
+      kit.refundReturned.execute({ ...request, idempotencyKey: 'key-3' }),
+    ).rejects.toMatchObject({
+      code: ErrorCode.ORDER_NOT_RETURNED,
+      details: { status: 'cancelled' },
+    });
+    expect(kit.refunds.rows.map((r) => r.amount.halalas)).toEqual([
+      40_000, 60_000,
+    ]);
+  });
+
   it('refuses an order that is not returned', async () => {
     const kit = setUp({ status: 'delivered' });
     await expect(kit.refundReturned.execute(request)).rejects.toMatchObject({
