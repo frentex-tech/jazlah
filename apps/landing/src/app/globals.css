@@ -18,6 +18,7 @@
     outline-offset: var(--jz-spacing-hair);
     border-radius: var(--jz-borderRadius-focus);
   }
+  .inverse :focus-visible { outline-color: var(--jz-colors-white); }
   .on-light :focus-visible,
   input:focus-visible {
     outline-color: var(--jz-colors-primary);
@@ -29,6 +30,7 @@
 }
 
 @layer components {
+  .header-icon { @apply grid place-items-center text-header-fg hover:bg-header-fg/10; }
   .wrap {
     @apply mx-auto w-full max-w-store px-s16 md:px-s24 lg:px-s32;
   }
@@ -72,16 +74,41 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .store-drawer[open] { animation: slide-in 220ms ease-out; }
+  .store-drawer[open] { animation: slide-in var(--jz-transitionDuration-drawer) ease-out; }
   .store-drawer:dir(rtl) { --entry: 100%; }
   @keyframes slide-in { from { transform: translateX(var(--entry, -100%)); } }
 }
 
 .choice-row:has(:checked) { border-color: var(--jz-colors-primary); }
 
-/* Share the four desktop tracks when both lists fit in half a row. */
-@screen lg {
-  .home-lists:has(> section + section):not(:has(> section > :last-child > :nth-child(3))) > section {
-    grid-column: span 2;
+
+@layer components {
+  .link-target { @apply min-h-touch min-w-touch; }
+  .section-title { @apply display text-section; }
+  .action { @apply inline-flex min-h-touch items-center justify-center gap-s8 rounded-control px-s16 py-s8 font-semibold motion-safe:transition-colors motion-safe:duration-control; }
+  .action-primary { @apply action bg-primary text-white hover:bg-primary-hover active:bg-primary-pressed; }
+  .action-outline { @apply action border border-primary text-primary hover:bg-primary-soft active:bg-primary-soft; }
+  .action-inverse { @apply action bg-white text-primary hover:bg-primary-soft active:bg-surface-muted; }
+  .action-link { @apply inline-flex min-h-touch items-center gap-s8 font-semibold text-primary hover:underline; }
+  .nav-item { @apply flex min-h-touch min-w-0 items-center gap-s12 rounded-control py-s8 font-medium hover:bg-primary-soft active:bg-surface-muted; }
+  .store-drawer :focus-visible { scroll-margin-block: var(--jz-spacing-header); }
+  .nav-item[aria-current="page"] { @apply text-primary underline underline-offset-8; }
+  .collection { @apply grid grid-cols-2 gap-s12 md:gap-s20; }
+  .collection > * { min-width: 0; }
+  .collection, .nav-item, .profile { overflow-wrap: anywhere; }
+  .catalog-frame { container-type: inline-size; }
+  .collection[data-count="1"] { @apply mx-auto max-w-feature grid-cols-1; }
+  .collection[data-count="2"] { @apply mx-auto max-w-feature; }
+  @container (width >= 36rem) {
+    .collection[data-count="1"] .product-link { @apply grid grid-cols-2 items-center bg-surface-muted; }
+  }
+  @container (width >= 44rem) {
+    .collection[data-count="3"] { @apply mx-auto grid-cols-3; }
+  }
+  @container (width < 20rem) {
+    .collection { @apply grid-cols-1; }
+  }
+  @container (width >= 55rem) {
+    .collection { @apply grid-cols-4; }
   }
 }

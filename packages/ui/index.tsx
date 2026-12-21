@@ -10,11 +10,10 @@ import {
 import { formatNumber, sar } from "./format";
 type Busy = { loading?: boolean; disabled?: boolean };
 const variants = {
-  primary:
-    "bg-primary text-white hover:bg-primary-hover active:bg-primary-pressed",
-  secondary: "border border-ink bg-white text-ink hover:bg-surface-muted",
-  ghost: "bg-transparent text-ink hover:bg-surface-muted",
-  danger: "bg-danger text-white active:bg-primary-pressed",
+  primary: "action-primary",
+  secondary: "action-outline bg-white aria-pressed:bg-primary-soft",
+  ghost: "action bg-transparent text-ink hover:bg-surface-muted",
+  danger: "action bg-danger text-white active:bg-primary-pressed",
 };
 type Action = ComponentProps<"button"> &
   Busy & { variant?: keyof typeof variants };
@@ -47,7 +46,7 @@ export function Button({
   disabled,
   children,
   variant = "primary",
-  className = "px-s16 py-s8 " + variants[variant],
+  className = variants[variant],
   ...props
 }: Action) {
   return (
@@ -57,7 +56,7 @@ export function Button({
       disabled={disabled || loading}
       aria-busy={loading}
       className={
-        "relative rounded-control font-medium min-h-touch min-w-touch disabled:cursor-not-allowed disabled:opacity-60 " +
+        "relative rounded-control font-semibold min-h-touch min-w-touch motion-safe:transition-colors motion-safe:duration-control disabled:cursor-not-allowed disabled:bg-border disabled:text-ink-2 " +
         className
       }
     >
@@ -90,7 +89,7 @@ export function Link({
       aria-busy={loading}
       className={
         (loading ? "relative inline-block " : "") +
-        "min-h-touch min-w-touch " +
+        "link-target " +
         className
       }
     >
@@ -212,11 +211,11 @@ function split<T extends Field>({
   return requiredText ? { ...rest, required: true } : rest;
 }
 const base =
-  "block min-h-touch w-full rounded-control border border-border-strong bg-white px-s12 text-ink placeholder:text-ink-3 focus:ring-2 focus:ring-primary disabled:opacity-60 aria-invalid:border-danger";
+  "block min-h-touch w-full rounded-control border border-control bg-white px-s12 text-ink placeholder:text-ink-3 disabled:bg-surface-muted disabled:text-ink-2 aria-invalid:border-danger";
 type Input = Field & ComponentProps<"input">;
 export function TextField(p: Input) {
   return frame(p, useId(), (w) => (
-    <input className={base} {...split(p)} {...w} />
+    <input {...split(p)} {...w} className={[base, p.className].filter(Boolean).join(" ")} />
   ));
 }
 export function PhoneField(p: Input) {
@@ -234,14 +233,14 @@ export function OtpField(p: Input) {
 }
 export function Textarea(p: Field & ComponentProps<"textarea">) {
   return frame(p, useId(), (w) => (
-    <textarea className={base} {...split(p)} {...w} />
+    <textarea {...split(p)} {...w} className={[base, p.className].filter(Boolean).join(" ")} />
   ));
 }
 export function Select(
   p: Field & ComponentProps<"select"> & { placeholder?: string },
 ) {
   return frame(p, useId(), (w) => (
-    <select className={base} {...split(p)} {...w}>
+    <select {...split(p)} {...w} className={[base, p.className].filter(Boolean).join(" ")}>
       {p.placeholder && <option value="">{p.placeholder}</option>}
       {p.children}
     </select>
@@ -284,7 +283,7 @@ export function RadioCard(
     <div className="rounded-control border border-border bg-white px-s12 py-s12 choice-row focus-within:border-primary">
       <label
         htmlFor={name}
-        className="flex min-h-touch min-w-touch cursor-pointer items-center gap-s8"
+        className="flex min-h-touch min-w-touch cursor-pointer flex-wrap items-center gap-s8"
       >
         <span className="grid size-touch shrink-0 place-items-center">
           <input
@@ -298,14 +297,14 @@ export function RadioCard(
             className="size-s24 cursor-pointer accent-primary disabled:cursor-not-allowed"
           />
         </span>
-        <span className="min-w-0 flex-1">
+        <span className="min-w-0 flex-1 basis-s112 break-words">
           <span className="block font-medium text-ink">{rest.label}</span>
           {detail && (
             <span className="mt-s2 block text-web-sm text-ink-2">{detail}</span>
           )}
         </span>
         {trailing && (
-          <span className="ms-auto shrink-0 whitespace-nowrap font-medium text-ink">
+          <span className="ms-auto max-w-full font-medium text-ink">
             {trailing}
           </span>
         )}
@@ -422,7 +421,7 @@ export function Card({ children }: Box) {
 }
 export function Badge({ children }: Box) {
   return (
-    <span className="inline-block rounded-badge bg-surface-muted px-s12 text-ink">
+    <span className="inline-block rounded-badge bg-surface-muted px-s12 py-s4 text-web-sm font-semibold text-ink">
       {children}
     </span>
   );
@@ -637,12 +636,14 @@ export function MenuDrawer({
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current!;
+    const opener = document.activeElement;
     const old = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     dialog.showModal();
     return () => {
       document.body.style.overflow = old;
       dialog.close();
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus({preventScroll:true});
     };
   }, []);
   return (
@@ -650,7 +651,7 @@ export function MenuDrawer({
       ref={ref}
       aria-label={label}
       onCancel={close}
-      className="store-drawer m-0 h-dvh max-h-full w-full max-w-full bg-white p-s16 text-ink"
+      className="store-drawer m-0 h-dvh max-h-full w-full max-w-full overscroll-contain bg-white px-s16 pb-s16 text-ink"
     >
       {children}
     </dialog>

@@ -12,7 +12,7 @@ export default {
     plugin(({ addBase }) => {
 
       addBase({
-        'h1, h2, h3, h4, h5, h6, h2.font-medium, h3.font-medium': {
+        'h1, h2, h3, h4, h5, h6': {
           fontFamily: preset.theme.fontFamily.display.join(', '),
           fontWeight: '700',
         },
