@@ -9,9 +9,15 @@ export function toVatReportResponse(report: VatReport): VatReportResponseDto {
       orders: row.orders,
       totalHalalas: row.total.halalas,
       vatHalalas: row.vat.halalas,
+      refundedHalalas: row.refunded.halalas,
+      refundedVatHalalas: row.refundedVat.halalas,
+      netVatHalalas: row.netVat.halalas,
     })),
     orders: report.orders,
     totalHalalas: report.total.halalas,
     vatHalalas: report.vat.halalas,
+    refundedHalalas: report.refunded.halalas,
+    refundedVatHalalas: report.refundedVat.halalas,
+    netVatHalalas: report.netVat.halalas,
   };
 }

@@ -18,7 +18,7 @@ export class FinanceRangeQueryDto {
     format: 'date',
     example: '2026-12-31',
     description:
-      'The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days after `from` (VALIDATION_FAILED `maxRange` on `to`).',
+      'The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days counting `from` and `to` (VALIDATION_FAILED `maxRange` on `to`).',
   })
   @IsString()
   @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'isCalendarDate' })

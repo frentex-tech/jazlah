@@ -25,4 +25,37 @@ describe('GetVatReportUseCase', () => {
     expect(report.total.halalas).toBe(23000);
     expect(report.vat.halalas).toBe(3000);
   });
+
+  it('takes the refunds made each day off the output VAT, to the halala (QA M-8)', async () => {
+    const { vatReport, reports } = buildFinanceUseCases();
+    reports.days = [
+      {
+        date: '2026-12-17',
+        orders: 1,
+        total: Money.of(57_500),
+        vat: Money.of(7_500),
+      },
+    ];
+    reports.refundDays = [
+      { date: '2026-12-18', refunded: Money.of(11_500), vat: Money.of(1_500) },
+    ];
+
+    const report = await vatReport.execute('2026-12-17', '2026-12-18');
+
+    expect(
+      report.rows.map((row) => [
+        row.date,
+        row.vat.halalas,
+        row.refunded.halalas,
+        row.refundedVat.halalas,
+        row.netVat.halalas,
+      ]),
+    ).toEqual([
+      ['2026-12-17', 7_500, 0, 0, 7_500],
+      ['2026-12-18', 0, 11_500, 1_500, -1_500],
+    ]);
+    expect(report.refunded.halalas).toBe(11_500);
+    expect(report.refundedVat.halalas).toBe(1_500);
+    expect(report.netVat.halalas).toBe(6_000);
+  });
 });

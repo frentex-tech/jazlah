@@ -475,7 +475,7 @@ describe('Dashboard overview (e2e)', () => {
     it('refuses a range longer than 366 days or ending before it starts', async () => {
       const long = await get('/v1/admin/dashboard/kpis', admin, {
         from: '2025-01-01',
-        to: '2026-01-03',
+        to: '2026-01-02', // 367 days with both included
       }).expect(400);
       expect(long.body).toMatchObject({
         code: 'VALIDATION_FAILED',

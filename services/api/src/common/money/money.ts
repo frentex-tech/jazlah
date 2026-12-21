@@ -39,6 +39,12 @@ export class Money {
     return Money.of(Number(value.replace('.', '')));
   }
 
+  /** The amount in SAR with two decimals, signed (`-87.50`), for files people read (the CSV exports); never for a provider. */
+  toSignedSarText(): string {
+    const sign = this.halalas < 0 ? '-' : '';
+    return sign + Money.of(Math.abs(this.halalas)).toSarDecimal();
+  }
+
   /** Formats a nonnegative amount for a payment provider in SAR. */
   toSarDecimal(currency: string = 'SAR'): string {
     if (currency !== 'SAR' || this.halalas < 0) {

@@ -205,13 +205,14 @@ _responseData = rawData == null ? null : deserialize<OrderResponseDto, OrderResp
   }
 
   /// Export orders as CSV
-  /// Admin dashboard, orders «تصدير»: the orders placed in the Riyadh days (at most 31), oldest first, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row, CRLF line ends; a cell starting with &#x60;&#x3D;&#x60;, &#x60;+&#x60;, &#x60;-&#x60; or &#x60;@&#x60; is prefixed with &#x60;&#39;&#x60;.
+  /// Admin dashboard, orders «تصدير»: the orders placed in the Riyadh days (at most 31, both included), oldest first, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row in &#x60;lang&#x60; (Arabic by default), CRLF line ends. Each row: number, Riyadh time, status, store, customer, phone, order type, fulfilment, its date, payment method, items, then SAR amounts with 2 decimals that reconcile: subtotal + delivery fee − coupon discount − points discount &#x3D; total &#x3D; paid from wallet (taken less given back) + paid by card or cash; VAT in the total; refunded (succeeded refunds). A cell starting with &#x60;&#x3D;&#x60;, &#x60;+&#x60;, &#x60;-&#x60; or &#x60;@&#x60; is prefixed with &#x60;&#39;&#x60; (not a negative amount).
   ///
   /// Parameters:
   /// * [from] - The first day, Riyadh, `yyyy-MM-dd`.
-  /// * [to] - The last day, included, Riyadh, `yyyy-MM-dd`; `from` or later (`minRange`) and at most 31 days after it (`maxRange`), both VALIDATION_FAILED on `to`.
+  /// * [to] - The last day, included, Riyadh, `yyyy-MM-dd`; `from` or later (`minRange`) and the range at most 31 days, both included (`maxRange`: 1 to 31 December passes, 1 December to 1 January fails), both VALIDATION_FAILED on `to`.
   /// * [status] - Only orders in this status.
   /// * [vendorId] - Only this vendor’s orders (UUID).
+  /// * [lang] - The language of the headers, statuses, methods and store names (QA U-16); `ar` when absent. Amounts are SAR with 2 decimals, times Riyadh.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -226,6 +227,7 @@ _responseData = rawData == null ? null : deserialize<OrderResponseDto, OrderResp
     required DateTime to,
     String? status,
     String? vendorId,
+    String? lang = 'ar',
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -257,6 +259,7 @@ _responseData = rawData == null ? null : deserialize<OrderResponseDto, OrderResp
       r'to': to,
       if (status != null) r'status': status,
       if (vendorId != null) r'vendorId': vendorId,
+      if (lang != null) r'lang': lang,
     };
 
     final _response = await _dio.request<Object>(

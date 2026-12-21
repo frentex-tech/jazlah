@@ -20,13 +20,13 @@ function failed(from: unknown, to: unknown): string[] {
 }
 
 describe('MaxDayRange', () => {
-  it('accepts one day, and exactly the maximum after from', () => {
+  it('accepts one day, and exactly the maximum, both days included', () => {
     expect(failed('2026-12-01', '2026-12-01')).toEqual([]);
-    expect(failed('2026-12-01', '2027-01-01')).toEqual([]);
+    expect(failed('2026-12-01', '2026-12-31')).toEqual([]);
   });
 
-  it('refuses one day more than the maximum with maxRange', () => {
-    expect(failed('2026-12-01', '2027-01-02')).toEqual(['maxRange']);
+  it('refuses one day more than the maximum with maxRange (QA M-14: 32 days)', () => {
+    expect(failed('2026-12-01', '2027-01-01')).toEqual(['maxRange']);
   });
 
   it('refuses a last day before the first with minRange', () => {
@@ -34,8 +34,8 @@ describe('MaxDayRange', () => {
   });
 
   it('counts across a leap day', () => {
-    expect(failed('2028-02-01', '2028-03-03')).toEqual([]);
-    expect(failed('2028-02-01', '2028-03-04')).toEqual(['maxRange']);
+    expect(failed('2028-02-01', '2028-03-02')).toEqual([]);
+    expect(failed('2028-02-01', '2028-03-03')).toEqual(['maxRange']);
   });
 
   it('leaves values that are not calendar dates to the other checks', () => {

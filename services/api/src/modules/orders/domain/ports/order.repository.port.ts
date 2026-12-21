@@ -3,6 +3,7 @@ import type { Page } from '@common/pagination/page.type';
 import type { PageRequest } from '@common/pagination/page-request.type';
 import type { Order } from '../order.type';
 import type { OrderDraft } from '../order-draft.type';
+import type { OrderExportRow } from '../order-export-row.type';
 import type { OrderListFilter } from '../order-list-filter.type';
 import type { OrderSummary } from '../order-summary.type';
 import type { OrderStatusChange } from '../order-status-change.type';
@@ -74,4 +75,7 @@ export interface OrderRepository {
    * admin board (one fulfilment day) and the CSV export (at most 31 days).
    */
   listOldestFirst(filter: OrderListFilter): Promise<OrderSummary[]>;
+
+  /** As listOldestFirst, with each order's money: the admin's CSV export (QA M-13). */
+  listForExport(filter: OrderListFilter): Promise<OrderExportRow[]>;
 }

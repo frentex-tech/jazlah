@@ -366,17 +366,33 @@ describe('Finance (e2e)', () => {
     expect(body.fileName).toBe(`jazlah-earnings-${day(-1)}-${day(1)}.csv`);
     const [header, sale, refund, end] = body.content.split('\r\n');
     expect(header).toBe(
-      '\uFEFFcreatedAt,kind,orderNumber,reference,salesHalalas,commissionHalalas,netHalalas,balanceAfterHalalas,settled',
+      '\uFEFFالوقت,النوع,رقم الطلب,المرجع,المبيعات (ر.س),العمولة (ر.س),الصافي (ر.س),الرصيد بعدها (ر.س),مسوّاة',
     );
     expect(sale).toMatch(
-      /^\d{4}-\d{2}-\d{2} \d{2}:\d{2},sale,.*,64000,-8000,56000,56000,false$/,
+      /^\d{4}-\d{2}-\d{2} \d{2}:\d{2},بيع,.*,640\.00,-80\.00,560\.00,560\.00,لا$/,
     );
-    expect(refund).toMatch(/,refund,.*,-10000,1250,-8750,47250,false$/);
+    expect(refund).toMatch(/,استرداد,.*,-100\.00,12\.50,-87\.50,472\.50,لا$/);
     expect(end).toBe('');
+    const english = await http()
+      .get('/v1/vendor/earnings/export')
+      .query({ from: day(-1), to: day(1), lang: 'en' })
+      .set('Authorization', as(owner))
+      .expect(200);
+    const [enHeader, enSale] = (
+      english.body as { content: string }
+    ).content.split('\r\n');
+    expect(enHeader?.startsWith('\uFEFFTime,Kind,Order number,')).toBe(true);
+    expect(enSale).toMatch(/,Sale,.*,640\.00,-80\.00,560\.00,560\.00,No$/);
 
+    // 31 days with both counted pass, 32 fail (QA M-14).
+    await http()
+      .get('/v1/vendor/earnings/export')
+      .query({ from: '2026-11-01', to: '2026-12-01' })
+      .set('Authorization', as(owner))
+      .expect(200);
     const tooLong = await http()
       .get('/v1/vendor/earnings/export')
-      .query({ from: '2026-11-01', to: '2026-12-03' })
+      .query({ from: '2026-11-01', to: '2026-12-02' })
       .set('Authorization', as(owner))
       .expect(400);
     expect(tooLong.body).toMatchObject({ code: 'VALIDATION_FAILED' });
@@ -501,12 +517,12 @@ describe('Finance (e2e)', () => {
     expect(body.fileName).toBe(`jazlah-payouts-${range.from}-${range.to}.csv`);
     const [header, row, end] = body.content.split('\r\n');
     expect(header).toBe(
-      '\uFEFFnumber,vendor,vendorId,periodStart,periodEnd,scheduledFor,amountHalalas,status,ibanLast4,transferRef,paidAt,paidBy',
+      '\uFEFFرقم التحويل,المتجر,معرّف المتجر,بداية الفترة,نهاية الفترة,موعد التحويل,المبلغ (ر.س),الحالة,آخر 4 من الآيبان,مرجع التحويل,وقت التحويل,حوّله',
     );
     expect(row).toContain(`,${vendorId},`);
     // paidBy is the admin's staff name; this admin has none (before #618 it stays empty).
     expect(row).toMatch(
-      /,47250,paid,[^,]*,TRX-FIN-1,\d{4}-\d{2}-\d{2} \d{2}:\d{2},[^,]*$/,
+      /,472\.50,تم التحويل,[^,]*,TRX-FIN-1,\d{4}-\d{2}-\d{2} \d{2}:\d{2},[^,]*$/,
     );
     expect(end).toBe('');
 
@@ -520,7 +536,7 @@ describe('Finance (e2e)', () => {
     ).toHaveLength(2);
     const tooLong = await http()
       .get('/v1/admin/payouts/export')
-      .query({ from: '2026-11-01', to: '2026-12-03' })
+      .query({ from: '2026-11-01', to: '2026-12-02' }) // 32 days
       .set('Authorization', as(admin))
       .expect(400);
     expect(tooLong.body).toMatchObject({ code: 'VALIDATION_FAILED' });
@@ -616,13 +632,16 @@ describe('Finance (e2e)', () => {
     );
     const salesLines = salesBody.content.split('\r\n');
     expect(salesLines[0]).toBe(
-      '\uFEFFkey,vendor,orders,salesHalalas,commissionHalalas',
+      '\uFEFFاليوم أو المتجر,البائع,الطلبات,المبيعات (ر.س),العمولة (ر.س)',
     );
     expect(salesLines).toContainEqual(
-      expect.stringMatching(new RegExp(`^${vendorId},[^,]+,1,54000,6750$`)),
+      expect.stringMatching(
+        new RegExp(`^${vendorId},[^,]+,1,540\\.00,67\\.50$`),
+      ),
     );
+    const sar = (halalas: number) => (halalas / 100).toFixed(2);
     expect(salesLines.at(-2)).toBe(
-      `total,,${total.orders},${total.salesHalalas},${total.commissionHalalas}`,
+      `الإجمالي,,${total.orders},${sar(total.salesHalalas)},${sar(total.commissionHalalas)}`,
     );
     await http()
       .get('/v1/admin/reports/sales/export')
@@ -638,19 +657,108 @@ describe('Finance (e2e)', () => {
     const vatBody = vat.body as { fileName: string; content: string };
     expect(vatBody.fileName).toBe(`jazlah-vat-${range.from}-${range.to}.csv`);
     const vatLines = vatBody.content.split('\r\n');
-    expect(vatLines[0]).toBe('\uFEFFdate,orders,totalHalalas,vatHalalas');
+    expect(vatLines[0]).toBe(
+      '\uFEFFاليوم,الطلبات,الإجمالي شامل الضريبة (ر.س),ضريبة القيمة المضافة (ر.س),المسترد شامل الضريبة (ر.س),ضريبة المسترد (ر.س),صافي الضريبة (ر.س)',
+    );
     expect(vatLines.slice(1, 4).map((line) => line.slice(0, 10))).toEqual([
       day(-1),
       day(0),
       day(1),
     ]);
-    expect(vatLines[4]).toMatch(/^total,\d+,\d+,\d+$/);
+    expect(vatLines[4]).toMatch(/^الإجمالي,\d+(,-?\d+\.\d{2}){5}$/);
     expect(vatLines[5]).toBe('');
     await http()
       .get('/v1/admin/reports/vat/export')
       .query(range)
       .set('Authorization', as(owner))
       .expect(403);
+  });
+
+  it('takes the refunds made in the days off the output VAT, to the halala (QA M-8)', async () => {
+    const today = RiyadhCalendar.dateOf(new Date());
+    const range = { from: today, to: today };
+    type Vat = {
+      rows: { date: string; refundedHalalas: number; netVatHalalas: number }[];
+      vatHalalas: number;
+      refundedHalalas: number;
+      refundedVatHalalas: number;
+      netVatHalalas: number;
+    };
+    const report = async () =>
+      (
+        await http()
+          .get('/v1/admin/reports/vat')
+          .query(range)
+          .set('Authorization', as(admin))
+          .expect(200)
+      ).body as Vat;
+    const before = await report();
+    // The 115.00 refund of the collected order (earlier test) is today's: 15.00 VAT.
+    expect(before.refundedHalalas).toBeGreaterThanOrEqual(11_500);
+    expect(before.refundedVatHalalas).toBeGreaterThanOrEqual(1_500);
+
+    // Another refund of the collected order counts (23.00 → 3.00 VAT); a failed one and
+    // one of an order never handed over do not. Rows only: the ledger is left alone.
+    const notHandedOver = await readyOrder('-VAT');
+    laterOrderIds.push(notHandedOver);
+    const refund = (
+      id: string,
+      amountHalalas: bigint,
+      status: 'succeeded' | 'failed',
+    ) =>
+      prisma.orderRefund.create({
+        data: {
+          orderId: id,
+          userId: customer.userId,
+          amountHalalas,
+          destination: 'wallet',
+          status,
+          reason: 'e2e VAT',
+        },
+      });
+    const made = [
+      await refund(orderId, 2_300n, 'succeeded'),
+      await refund(orderId, 4_600n, 'failed'),
+      await refund(notHandedOver, 5_750n, 'succeeded'),
+    ];
+    try {
+      const after = await report();
+      expect(after.refundedHalalas - before.refundedHalalas).toBe(2_300);
+      expect(after.refundedVatHalalas - before.refundedVatHalalas).toBe(300);
+      expect(after.netVatHalalas).toBe(
+        after.vatHalalas - after.refundedVatHalalas,
+      );
+      expect(after.rows).toEqual([
+        expect.objectContaining({
+          date: today,
+          refundedHalalas: after.refundedHalalas,
+          netVatHalalas: after.netVatHalalas,
+        }),
+      ]);
+
+      const csv = await http()
+        .get('/v1/admin/reports/vat/export')
+        .query({ ...range, lang: 'en' })
+        .set('Authorization', as(admin))
+        .expect(200);
+      const [header, row, totalRow] = (
+        csv.body as { content: string }
+      ).content.split('\r\n');
+      const sar = (halalas: number) => (halalas / 100).toFixed(2);
+      expect(header).toBe(
+        '\uFEFFDay,Orders,Total incl. VAT (SAR),VAT (SAR),Refunded incl. VAT (SAR),Refunds VAT (SAR),Net VAT (SAR)',
+      );
+      expect(row?.startsWith(`${today},`)).toBe(true);
+      expect(
+        totalRow?.endsWith(
+          `,${sar(after.refundedHalalas)},${sar(after.refundedVatHalalas)},${sar(after.netVatHalalas)}`,
+        ),
+      ).toBe(true);
+    } finally {
+      await prisma.orderRefund.deleteMany({
+        where: { id: { in: made.map((row) => row.id) } },
+      });
+    }
   });
 
   it('refuses the routes while the flag is off, but not the settings', async () => {

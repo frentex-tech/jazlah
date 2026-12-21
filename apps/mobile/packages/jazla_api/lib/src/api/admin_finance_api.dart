@@ -30,11 +30,12 @@ class AdminFinanceApi {
   const AdminFinanceApi(this._dio);
 
   /// Export payouts as CSV
-  /// Admin dashboard, finance «التحويلات» «تصدير»: the payouts whose period ends in the Riyadh days (at most 31), optionally by status or store, oldest period first, with the store’s Arabic name and Riyadh times, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row, CRLF line ends; a cell starting with &#x60;&#x3D;&#x60;, &#x60;+&#x60;, &#x60;-&#x60; or &#x60;@&#x60; is prefixed with &#x60;&#39;&#x60; unless it is a plain number. FEATURE_DISABLED while &#x60;features.finance&#x60; is off.
+  /// Admin dashboard, finance «التحويلات» «تصدير»: the payouts whose period ends in the Riyadh days (at most 31, both included), optionally by status or store, oldest period first, with the store’s name in &#x60;lang&#x60; and Riyadh times, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row and words in &#x60;lang&#x60; (Arabic by default), amounts in SAR with 2 decimals, CRLF line ends; a cell starting with &#x60;&#x3D;&#x60;, &#x60;+&#x60;, &#x60;-&#x60; or &#x60;@&#x60; is prefixed with &#x60;&#39;&#x60; unless it is a plain number. FEATURE_DISABLED while &#x60;features.finance&#x60; is off.
   ///
   /// Parameters:
   /// * [from] - The first day, Riyadh, `yyyy-MM-dd`.
-  /// * [to] - The last day, included, Riyadh, `yyyy-MM-dd`; `from` or later (`minRange`) and at most 31 days after it (`maxRange`), both VALIDATION_FAILED on `to`.
+  /// * [to] - The last day, included, Riyadh, `yyyy-MM-dd`; `from` or later (`minRange`) and the range at most 31 days, both included (`maxRange`: 1 to 31 December passes, 1 December to 1 January fails), both VALIDATION_FAILED on `to`.
+  /// * [lang] - The language of the headers, statuses, methods and store names (QA U-16); `ar` when absent. Amounts are SAR with 2 decimals, times Riyadh.
   /// * [status] - Only payouts in this status.
   /// * [vendorId] - Only this store’s payouts (UUID).
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -49,6 +50,7 @@ class AdminFinanceApi {
   Future<Response<FinanceExportResponseDto>> adminExportPayouts({ 
     required DateTime from,
     required DateTime to,
+    String? lang = 'ar',
     String? status,
     String? vendorId,
     CancelToken? cancelToken,
@@ -80,6 +82,7 @@ class AdminFinanceApi {
     final _queryParameters = <String, dynamic>{
       r'from': from,
       r'to': to,
+      if (lang != null) r'lang': lang,
       if (status != null) r'status': status,
       if (vendorId != null) r'vendorId': vendorId,
     };
@@ -121,12 +124,13 @@ _responseData = rawData == null ? null : deserialize<FinanceExportResponseDto, F
   }
 
   /// Export the sales report as CSV
-  /// Admin dashboard, «التقارير» sales «تصدير»: the sales report of the Riyadh days (at most 31) as &#x60;GET reports/sales&#x60; gives it, a row per day or store, then the &#x60;total&#x60; row, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row, CRLF line ends; a cell starting with &#x60;&#x3D;&#x60;, &#x60;+&#x60;, &#x60;-&#x60; or &#x60;@&#x60; is prefixed with &#x60;&#39;&#x60; unless it is a plain number. FEATURE_DISABLED while &#x60;features.finance&#x60; is off.
+  /// Admin dashboard, «التقارير» sales «تصدير»: the sales report of the Riyadh days (at most 31, both included) as &#x60;GET reports/sales&#x60; gives it, a row per day or store, then the total row, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row and words in &#x60;lang&#x60; (Arabic by default), amounts in SAR with 2 decimals, CRLF line ends; a cell starting with &#x60;&#x3D;&#x60;, &#x60;+&#x60;, &#x60;-&#x60; or &#x60;@&#x60; is prefixed with &#x60;&#39;&#x60; unless it is a plain number. FEATURE_DISABLED while &#x60;features.finance&#x60; is off.
   ///
   /// Parameters:
   /// * [from] - The first day, Riyadh, `yyyy-MM-dd`.
-  /// * [to] - The last day, included, Riyadh, `yyyy-MM-dd`; `from` or later (`minRange`) and at most 31 days after it (`maxRange`), both VALIDATION_FAILED on `to`.
+  /// * [to] - The last day, included, Riyadh, `yyyy-MM-dd`; `from` or later (`minRange`) and the range at most 31 days, both included (`maxRange`: 1 to 31 December passes, 1 December to 1 January fails), both VALIDATION_FAILED on `to`.
   /// * [groupBy] - One row per Riyadh day, or per store.
+  /// * [lang] - The language of the headers, statuses, methods and store names (QA U-16); `ar` when absent. Amounts are SAR with 2 decimals, times Riyadh.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -140,6 +144,7 @@ _responseData = rawData == null ? null : deserialize<FinanceExportResponseDto, F
     required DateTime from,
     required DateTime to,
     required String groupBy,
+    String? lang = 'ar',
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -169,6 +174,7 @@ _responseData = rawData == null ? null : deserialize<FinanceExportResponseDto, F
     final _queryParameters = <String, dynamic>{
       r'from': from,
       r'to': to,
+      if (lang != null) r'lang': lang,
       r'groupBy': groupBy,
     };
 
@@ -209,11 +215,12 @@ _responseData = rawData == null ? null : deserialize<FinanceExportResponseDto, F
   }
 
   /// Export the output VAT report as CSV
-  /// Admin dashboard, «التقارير» VAT «تصدير»: the output VAT of the Riyadh days (at most 31) as &#x60;GET reports/vat&#x60; gives it, a row per day, then the &#x60;total&#x60; row, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row, CRLF line ends; a cell starting with &#x60;&#x3D;&#x60;, &#x60;+&#x60;, &#x60;-&#x60; or &#x60;@&#x60; is prefixed with &#x60;&#39;&#x60; unless it is a plain number. FEATURE_DISABLED while &#x60;features.finance&#x60; is off.
+  /// Admin dashboard, «التقارير» VAT «تصدير»: the output VAT of the Riyadh days (at most 31, both included) as &#x60;GET reports/vat&#x60; gives it (refunds and net VAT included), a row per day, then the total row, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row and words in &#x60;lang&#x60; (Arabic by default), amounts in SAR with 2 decimals, CRLF line ends; a cell starting with &#x60;&#x3D;&#x60;, &#x60;+&#x60;, &#x60;-&#x60; or &#x60;@&#x60; is prefixed with &#x60;&#39;&#x60; unless it is a plain number. FEATURE_DISABLED while &#x60;features.finance&#x60; is off.
   ///
   /// Parameters:
   /// * [from] - The first day, Riyadh, `yyyy-MM-dd`.
-  /// * [to] - The last day, included, Riyadh, `yyyy-MM-dd`; `from` or later (`minRange`) and at most 31 days after it (`maxRange`), both VALIDATION_FAILED on `to`.
+  /// * [to] - The last day, included, Riyadh, `yyyy-MM-dd`; `from` or later (`minRange`) and the range at most 31 days, both included (`maxRange`: 1 to 31 December passes, 1 December to 1 January fails), both VALIDATION_FAILED on `to`.
+  /// * [lang] - The language of the headers, statuses, methods and store names (QA U-16); `ar` when absent. Amounts are SAR with 2 decimals, times Riyadh.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -226,6 +233,7 @@ _responseData = rawData == null ? null : deserialize<FinanceExportResponseDto, F
   Future<Response<FinanceExportResponseDto>> adminExportVatReport({ 
     required DateTime from,
     required DateTime to,
+    String? lang = 'ar',
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -255,6 +263,7 @@ _responseData = rawData == null ? null : deserialize<FinanceExportResponseDto, F
     final _queryParameters = <String, dynamic>{
       r'from': from,
       r'to': to,
+      if (lang != null) r'lang': lang,
     };
 
     final _response = await _dio.request<Object>(
@@ -298,7 +307,7 @@ _responseData = rawData == null ? null : deserialize<FinanceExportResponseDto, F
   ///
   /// Parameters:
   /// * [from] - The first day, Riyadh, `yyyy-MM-dd`.
-  /// * [to] - The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days after `from` (VALIDATION_FAILED `maxRange` on `to`).
+  /// * [to] - The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days counting `from` and `to` (VALIDATION_FAILED `maxRange` on `to`).
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -458,7 +467,7 @@ _responseData = rawData == null ? null : deserialize<FinanceSettingsResponseDto,
   ///
   /// Parameters:
   /// * [from] - The first day, Riyadh, `yyyy-MM-dd`.
-  /// * [to] - The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days after `from` (VALIDATION_FAILED `maxRange` on `to`).
+  /// * [to] - The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days counting `from` and `to` (VALIDATION_FAILED `maxRange` on `to`).
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -543,7 +552,7 @@ _responseData = rawData == null ? null : deserialize<FinanceSummaryResponseDto, 
   ///
   /// Parameters:
   /// * [from] - The first day, Riyadh, `yyyy-MM-dd`.
-  /// * [to] - The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days after `from` (VALIDATION_FAILED `maxRange` on `to`).
+  /// * [to] - The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days counting `from` and `to` (VALIDATION_FAILED `maxRange` on `to`).
   /// * [groupBy] - One row per Riyadh day, or per store.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
@@ -627,11 +636,11 @@ _responseData = rawData == null ? null : deserialize<SalesReportResponseDto, Sal
   }
 
   /// Output VAT summary
-  /// Admin dashboard, «التقارير» VAT: orders delivered or collected each Riyadh day of the range, their totals with VAT and the VAT in them, and the range’s totals. A summary only: no e-invoices. FEATURE_DISABLED while &#x60;features.finance&#x60; is off.
+  /// Admin dashboard, «التقارير» VAT: orders delivered or collected each Riyadh day of the range, their totals with VAT and the VAT in them, the refunds made that day of orders delivered or collected with the VAT they give back, the net VAT, and the range’s totals. A summary only: no e-invoices. FEATURE_DISABLED while &#x60;features.finance&#x60; is off.
   ///
   /// Parameters:
   /// * [from] - The first day, Riyadh, `yyyy-MM-dd`.
-  /// * [to] - The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days after `from` (VALIDATION_FAILED `maxRange` on `to`).
+  /// * [to] - The last day, included, Riyadh, `yyyy-MM-dd`; at most 366 days counting `from` and `to` (VALIDATION_FAILED `maxRange` on `to`).
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
