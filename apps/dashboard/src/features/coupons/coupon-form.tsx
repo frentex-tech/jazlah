@@ -1,7 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { PageHeader } from '@/components/shell/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -16,7 +16,7 @@ import { StateCard } from '@/components/ui/state-card';
 import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
 import { fieldErrors } from '@/features/catalog/client';
-import { targets, targetsByIds } from '@/features/content/parts';
+import { targetsByIds, useTargetSearch } from '@/features/content/parts';
 import type { LinkTarget } from '@/features/content/types';
 import { Link, useRouter } from '@/i18n/navigation';
 import { sar } from '@/lib/money';
@@ -42,7 +42,6 @@ export function CouponPage({ id }: { id?: string }) {
   const locale = useLocale();
   const router = useRouter();
   const [state, setState] = useState<Loaded | 'loading' | 'error' | 'denied' | 'missing'>('loading');
-  const [options, setOptions] = useState<Options>({ vendors: [], categories: [] });
   const [draft, setDraft] = useState<Draft>(() => emptyDraft());
   const [errors, setErrors] = useState<FieldErrors>({});
   const [saving, setSaving] = useState(false);
@@ -61,13 +60,14 @@ export function CouponPage({ id }: { id?: string }) {
   }, [id]);
   useEffect(() => void load(), [load]);
   // The multi-selects' options from the marketing permission's link targets (QA G-5): the active stores and categories,
-  // and the coupon's own by id whatever their state (a suspended store stays listed while selected); a failure leaves a list empty.
-  // shortcut: the first 20 active of each are offered (no search on the chips), fine for this platform's stores; add a search when it grows.
+  // searched on the server, and the coupon's own by id whatever their state (a suspended store stays listed while
+  // selected); a failure leaves a list empty.
   const [saved, setSaved] = useState<Options>({ vendors: [], categories: [] });
-  useEffect(() => {
-    targets('store').then((vendors) => setOptions((o) => ({ ...o, vendors })), () => {});
-    targets('category').then((categories) => setOptions((o) => ({ ...o, categories })), () => {});
-  }, []);
+  const [find, setFind] = useState({ vendorIds: '', categoryIds: '' });
+  const found = { vendorIds: useTargetSearch('store', find.vendorIds), categoryIds: useTargetSearch('category', find.categoryIds) };
+  // Every store and category met so far, so a chosen one keeps its name when a search no longer returns it.
+  const known = useRef<Record<string, LinkTarget>>({});
+  for (const x of [...found.vendorIds, ...found.categoryIds, ...saved.vendors, ...saved.categories]) known.current[x.id] = x;
   const savedCoupon = typeof state === 'object' ? state.coupon : null;
   useEffect(() => {
     if (!savedCoupon) return;
@@ -165,14 +165,11 @@ export function CouponPage({ id }: { id?: string }) {
   }
 
   const usage = state.usage;
-  // Inactive or unknown entries stay listed while selected, so they can be removed.
-  const picks = (ids: string[], items: { id: string; name: { ar: string; en: string }; shown: boolean }[]) => [
-    ...items.filter((x) => x.shown || ids.includes(x.id)).map((x) => [x.id, name(x.name)] as const),
-    ...ids.filter((id) => !items.some((x) => x.id === id)).map((id) => [id, t('form.unavailable')] as const),
+  // The chosen ones first (inactive or unknown ones stay listed, so they can be removed), then the search's.
+  const picks = (k: 'vendorIds' | 'categoryIds') => [
+    ...d[k].map((id) => [id, known.current[id] ? name(known.current[id]!.name) : t('form.unavailable')] as const),
+    ...found[k].filter((x) => !d[k].includes(x.id)).map((x) => [x.id, name(x.name)] as const),
   ];
-  const listed = (open: LinkTarget[], mine: LinkTarget[]) => [...open.map((x) => ({ ...x, shown: true })), ...mine.filter((x) => !open.some((o) => o.id === x.id)).map((x) => ({ ...x, shown: false }))];
-  const vendorPicks = picks(d.vendorIds, listed(options.vendors, saved.vendors));
-  const categoryPicks = picks(d.categoryIds, listed(options.categories, saved.categories));
   const listError = (k: string) => Object.keys(errors).find((f) => f === k || f.startsWith(`${k}.`));
   return (
     <>
@@ -228,12 +225,21 @@ export function CouponPage({ id }: { id?: string }) {
           <div className={grid}>{text('minOrderHalalas', t('form.minOrder'), t('form.optionalHint'), { inputMode: 'decimal' })}</div>
           {(
             [
-              ['vendorIds', t('form.vendors'), t('form.vendorsHint'), vendorPicks],
-              ['categoryIds', t('form.categories'), t('form.categoriesHint'), categoryPicks],
+              ['vendorIds', t('form.vendors'), t('form.vendorsHint'), picks('vendorIds')],
+              ['categoryIds', t('form.categories'), t('form.categoriesHint'), picks('categoryIds')],
             ] as const
           ).map(([k, legend, hint, items]) => (
             <fieldset key={k} className="flex flex-col gap-s8">
               <legend className="mb-s8 text-label-m text-ink-2">{legend}</legend>
+              <input
+                type="search"
+                value={find[k]}
+                onChange={(e) => setFind((f) => ({ ...f, [k]: e.target.value }))}
+                placeholder={t('form.find')}
+                aria-label={t('form.findIn', { list: legend })}
+                maxLength={100}
+                className="h-10 w-full max-w-[320px] rounded-sm border border-line bg-bg px-s12 text-body-m text-ink outline-none placeholder:text-muted focus:border-2 focus:border-ember focus:px-[11px]"
+              />
               <div className="flex flex-wrap gap-s8">
                 {items.map(([v, label]) => (
                   <Chip key={v} selected={d[k].includes(v)} onClick={() => toggle(k, v)}>{label}</Chip>

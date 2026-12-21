@@ -111,6 +111,20 @@ test('marketing-only staff get the stores and categories, and a saved suspended 
   await expect(page.getByRole('button', { name: 'الأغنام' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'ملحمة موقوفة' })).toHaveAttribute('aria-pressed', 'true');
   expect(api.callsTo('get', '/v1/admin/cms/link-targets').find((c) => c.query.get('ids'))!.query.get('ids')).toBe(SUSPENDED);
+
+  // A store past the first 20 is found by name on the server; once picked it stays listed when the search changes.
+  const LATE = '6f1c1b1e-1111-4111-8111-000000000021';
+  api.on('get', '/v1/admin/cms/link-targets', 200, (c) => ({
+    items: c.query.get('ids') ? [] : c.query.get('q') === 'الواحة' ? [{ id: LATE, name: { ar: 'ملحمة الواحة', en: 'Oasis butcher' }, vendorName: null }] : [],
+  }));
+  await page.getByRole('searchbox', { name: 'ابحث في المتاجر' }).fill(' الواحة ');
+  await expect.poll(() => api.callsTo('get', '/v1/admin/cms/link-targets').at(-1)?.query.get('q')).toBe('الواحة');
+  await page.getByRole('button', { name: 'ملحمة الواحة' }).click();
+  await expect(page.getByRole('button', { name: 'ملحمة الواحة' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('searchbox', { name: 'ابحث في المتاجر' }).fill('لا شيء');
+  await expect.poll(() => api.callsTo('get', '/v1/admin/cms/link-targets').at(-1)?.query.get('q')).toBe('لا شيء');
+  await expect(page.getByRole('button', { name: 'ملحمة الواحة' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'ملحمة موقوفة' })).toBeVisible();
 });
 
 test('PERMISSION_DENIED shows not allowed', async ({ page, api }) => {
