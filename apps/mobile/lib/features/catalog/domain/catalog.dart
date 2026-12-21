@@ -36,6 +36,7 @@ class ProductCard {
     this.subtitle,
     this.freshToday = false,
     this.rating,
+    this.pointsToEarn,
   });
 
   final String id;
@@ -58,6 +59,9 @@ class ProductCard {
 
   /// The average order stars (RAT-API-1); null before the first rating or while `ratings` is off.
   final double? rating;
+
+  /// The loyalty points the from-price earns (LOY-API-1), as the API sends it; null while `loyalty` is off.
+  final int? pointsToEarn;
 }
 
 class Store {

@@ -18,6 +18,7 @@ class JProductCard extends StatelessWidget {
     this.subtitle,
     this.badge,
     this.rating,
+    this.points,
     this.available = true,
     this.onTap,
     this.onAdd,
@@ -32,6 +33,9 @@ class JProductCard extends StatelessWidget {
 
   /// The average stars («4.8») after the vendor; null hides them.
   final String? rating;
+
+  /// The loyalty points line under the price («تكسب 98 نقطة»); null hides it.
+  final String? points;
   final String price;
   final String currency;
 
@@ -150,6 +154,13 @@ class JProductCard extends StatelessWidget {
                       ),
                     ],
                   ),
+                  if (points != null)
+                    Text(
+                      points!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: JText.caption.copyWith(color: JColors.goldText),
+                    ),
                 ],
               ),
             ),
