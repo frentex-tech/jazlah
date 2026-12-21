@@ -111,6 +111,15 @@ export class InMemoryReferenceLists implements ReferenceListRepository {
     );
   }
 
+  findByIds(
+    list: ReferenceList,
+    ids: readonly string[],
+  ): Promise<ReferenceItem[]> {
+    return Promise.resolve(
+      [...new Set(ids)].flatMap((id) => this.find(list, id) ?? []),
+    );
+  }
+
   findActiveIds(
     list: ReferenceList,
     ids: readonly string[],

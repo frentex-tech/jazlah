@@ -311,6 +311,14 @@ export class InMemoryProductRepository implements ProductRepository {
     );
   }
 
+  findSummaries(ids: readonly string[]): Promise<ProductSummary[]> {
+    return Promise.resolve(
+      this.rows
+        .filter((row) => ids.includes(row.id))
+        .map((row) => this.summaryOf(row)),
+    );
+  }
+
   private isPublic(row: StoredProduct): boolean {
     return row.isAvailable && this.isVisible(row);
   }

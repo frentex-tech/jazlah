@@ -39,6 +39,12 @@ export interface ReferenceListRepository {
    */
   listActive(list: ReferenceList): Promise<ReferenceItem[]>;
 
+  /** The entries of the list with these ids, active or not; unknown ids are left out. */
+  findByIds(
+    list: ReferenceList,
+    ids: readonly string[],
+  ): Promise<ReferenceItem[]>;
+
   /** Which of `ids` are active entries of the list. */
   findActiveIds(
     list: ReferenceList,

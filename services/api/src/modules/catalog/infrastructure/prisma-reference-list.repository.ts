@@ -128,6 +128,23 @@ export class PrismaReferenceListRepository implements ReferenceListRepository {
     }
   }
 
+  async findByIds(
+    list: ReferenceList,
+    ids: readonly string[],
+  ): Promise<ReferenceItem[]> {
+    if (ids.length === 0) {
+      return [];
+    }
+    try {
+      const rows = await this.table(list).findMany({
+        where: { id: { in: [...new Set(ids)] } },
+      });
+      return rows.map(toReferenceItem);
+    } catch (error) {
+      mapPrismaError(error);
+    }
+  }
+
   async findActiveIds(
     list: ReferenceList,
     ids: readonly string[],

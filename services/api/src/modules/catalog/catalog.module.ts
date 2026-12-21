@@ -27,6 +27,7 @@ import { ListCuttingPackagingIncompatibilitiesUseCase } from './application/list
 import { ListProductChangeRequestsUseCase } from './application/list-product-change-requests.use-case';
 import { ListProductsUseCase } from './application/list-products.use-case';
 import { ListPublicProductsUseCase } from './application/list-public-products.use-case';
+import { ReadCatalogNamesUseCase } from './application/read-catalog-names.use-case';
 import { ListPublicCategoriesUseCase } from './application/list-public-categories.use-case';
 import { ListReferenceItemsUseCase } from './application/list-reference-items.use-case';
 import { PublishPlatformProductUseCase } from './application/publish-platform-product.use-case';
@@ -94,6 +95,7 @@ import { VendorDirectoryCatalogVendors } from './infrastructure/vendor-directory
     ApproveProductChangeRequestUseCase,
     RejectProductChangeRequestUseCase,
     ListPublicProductsUseCase,
+    ReadCatalogNamesUseCase,
     GetPublicProductUseCase,
     PricingService,
     ListReviewQueueUseCase,
@@ -157,6 +159,7 @@ import { VendorDirectoryCatalogVendors } from './infrastructure/vendor-directory
     GetPublicProductUseCase,
     ListPublicCategoriesUseCase,
     ListPublicProductsUseCase,
+    ReadCatalogNamesUseCase,
     AddProductRatingUseCase,
   ],
 })

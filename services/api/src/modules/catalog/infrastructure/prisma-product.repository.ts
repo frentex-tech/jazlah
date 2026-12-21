@@ -558,4 +558,17 @@ export class PrismaProductRepository implements ProductRepository {
       extraPriceHalalas: option.extraPrice.halalas,
     }));
   }
+
+  async findSummaries(ids: readonly string[]): Promise<ProductSummary[]> {
+    if (ids.length === 0) return [];
+    try {
+      const rows = await this.db.client.product.findMany({
+        where: { id: { in: [...new Set(ids)] } },
+        select: PRODUCT_SUMMARY_SELECT,
+      });
+      return rows.map(toProductSummary);
+    } catch (error) {
+      mapPrismaError(error);
+    }
+  }
 }

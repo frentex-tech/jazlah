@@ -401,11 +401,12 @@ _responseData = rawData == null ? null : deserialize<BannerListResponseDto, Bann
   }
 
   /// What a link can open
-  /// Admin dashboard, the banner and pop-up link picker (QA F-3): up to 20 products, categories or stores a customer can open, whose name contains &#x60;q&#x60;. Only what adding a banner or pop-up accepts as &#x60;link.id&#x60;, by the same rule: published, available products of active stores in active categories (newest first), active categories (in display order), active stores (newest first).
+  /// Admin dashboard, the banner and pop-up link picker (QA F-3): up to 20 products, categories or stores a customer can open, whose name contains &#x60;q&#x60;; or, with &#x60;ids&#x60; (up to 50), the names of those products, categories or stores whatever their state now, for the links already saved (QA G-1). Without &#x60;ids&#x60;, only what adding a banner or pop-up accepts as &#x60;link.id&#x60;, by the same rule: published, available products of active stores in active categories (newest first), active categories (in display order), active stores (newest first).
   ///
   /// Parameters:
   /// * [type] - What to list: the `link.kind` the picker fills.
   /// * [q] - Text the name must contain (Arabic or English; surrounding spaces removed, then 1 to 100 characters). Products match as the public product search does, stores as the admin store list does. Left out: the first ones.
+  /// * [ids] - Comma-separated ids (UUIDs, 1 to 50): the names of these, whatever their state now (a suspended store, an unpublished or unavailable product, an inactive category), to show the links already saved (QA G-1). Unknown ids are left out. With `ids`, `q` is ignored.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -418,6 +419,7 @@ _responseData = rawData == null ? null : deserialize<BannerListResponseDto, Bann
   Future<Response<LinkTargetListResponseDto>> adminListCmsLinkTargets({ 
     required String type,
     String? q,
+    String? ids,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -447,6 +449,7 @@ _responseData = rawData == null ? null : deserialize<BannerListResponseDto, Bann
     final _queryParameters = <String, dynamic>{
       r'type': type,
       if (q != null) r'q': q,
+      if (ids != null) r'ids': ids,
     };
 
     final _response = await _dio.request<Object>(
