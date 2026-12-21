@@ -62,6 +62,38 @@ test('pop-ups: create sends CreatePopupDto; a link that does not fit its kind la
   });
 });
 
+test('the link picker offers only what a customer can open, names each product’s store, and explains notFound (QA R-U-1)', async ({ page, api }) => {
+  const SUSPENDED = '6f1c1b1e-1111-4111-8111-000000000009';
+  const card = (id: string, vendorId: string, store: string) => ({
+    id, vendor: { id: vendorId, name: { ar: store, en: store } }, name: { ar: 'ريب آي بقري طازج', en: 'Fresh beef ribeye' }, categoryId: 'ca000000-0000-4000-8000-000000000001',
+    meatTypeId: null, status: 'published' as const, isAvailable: true, minPriceHalalas: 9500, coverUrl: null, createdAt: '2026-12-01T09:00:00.000Z', ratingAvg: null, ratingCount: null,
+  });
+  const live = 'cd000000-0000-4000-8000-000000000001';
+  api.on('get', '/v1/admin/cms/popups', 200, { items: [popup()] });
+  api.on('get', '/v1/admin/products', 200, { items: [card(live, VENDOR_ID, 'مجازر الفلاح'), card('cd000000-0000-4000-8000-000000000002', SUSPENDED, 'ملحمة موقوفة')], nextCursor: null });
+  api.on('get', '/v1/admin/vendors', 200, { items: [vendor()], nextCursor: null }); // status=active: the suspended store is not here
+  api.on('get', '/v1/admin/lists/{list}', 200, { items: [], nextCursor: null });
+  api.on('post', '/v1/admin/cms/popups', 400, error('VALIDATION_FAILED', [{ field: 'link.id', constraints: ['notFound'] }]));
+  await page.goto('/admin/marketing/popups');
+  await page.getByRole('button', { name: 'نافذة جديدة' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('العنوان بالعربية').fill('عروض');
+  await dialog.getByLabel('العنوان بالإنجليزية').fill('Offers');
+  await dialog.getByLabel('النص بالعربية').fill('نص');
+  await dialog.getByLabel('النص بالإنجليزية').fill('Text');
+  await pick(dialog.getByRole('combobox', { name: 'يفتح عند الضغط' }), 'product');
+  const products = dialog.getByRole('combobox', { name: 'منتج' });
+  await products.click();
+  await expect(page.getByRole('listbox').getByRole('option')).toHaveText(['اختر', 'ريب آي بقري طازج · مجازر الفلاح']);
+  expect(api.callsTo('get', '/v1/admin/vendors')[0]!.query.get('status')).toBe('active');
+  await pick(products, live);
+  await dialog.getByRole('button', { name: 'إضافة النافذة' }).click();
+  await expect(dialog.getByText('الوجهة غير متاحة للعملاء (المنتج غير منشور أو المتجر موقوف أو التصنيف غير نشط).')).toBeVisible();
+
+  await pick(dialog.getByRole('combobox', { name: 'يفتح عند الضغط' }), 'category');
+  await expect.poll(() => api.callsTo('get', '/v1/admin/lists/categories').at(-1)?.query.get('isActive')).toBe('true');
+});
+
 test('pop-ups: switching off sends isActive alone', async ({ page, api }) => {
   api.on('get', '/v1/admin/cms/popups', 200, { items: [popup()] });
   api.on('patch', '/v1/admin/cms/popups/{id}', 200, popup({ isActive: false, isLive: false }));

@@ -3203,6 +3203,7 @@
       "targetRequired": "Choose what it opens.",
       "urlRequired": "Enter a valid address starting with https://",
       "invalid": "This link doesn't fit its type.",
+      "unavailable": "Customers cannot open this (the product is not published, the store is suspended or the category is inactive).",
       "kinds": {
         "product": "Product",
         "category": "Category",
