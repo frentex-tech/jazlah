@@ -36,7 +36,30 @@ describe('GetVendorEarningsUseCase', () => {
     expect(result.payoutDay).toBe('sunday');
   });
 
-  it('counts today when it is the payout day', async () => {
+  it('on the payout day before its run, answers what the run will pay: not what arrived since midnight (QA R-M-5)', async () => {
+    const { earnings, accrue, orders, settings, ledger } =
+      buildFinanceUseCases();
+    settings.settings = { ...settings.settings, payoutDay: 'saturday' };
+    ledger.now = new Date('2026-12-18T09:00:00.000Z');
+    orders.sales.set('a', orderSale({ orderId: 'a' }));
+    await accrue.execute('a');
+    ledger.now = new Date('2026-12-19T08:00:00.000Z');
+    orders.sales.set('b', orderSale({ orderId: 'b' }));
+    await accrue.execute('b');
+
+    const result = await earnings.execute(
+      FINANCE_VENDOR_ID,
+      '2026-12-19',
+      '2026-12-19',
+    );
+
+    expect(result.nextPayout).toEqual({
+      date: '2026-12-19',
+      amount: expect.objectContaining({ halalas: 56320 }) as unknown,
+    });
+  });
+
+  it('on the payout day, moves to next week what all arrived since midnight (QA R-M-5)', async () => {
     const { earnings, accrue, orders, settings } = buildFinanceUseCases();
     settings.settings = { ...settings.settings, payoutDay: 'saturday' };
     orders.sales.set('a', orderSale({ orderId: 'a' }));
@@ -48,7 +71,10 @@ describe('GetVendorEarningsUseCase', () => {
       '2026-12-19',
     );
 
-    expect(result.nextPayout?.date).toBe('2026-12-19');
+    expect(result.nextPayout).toEqual({
+      date: '2026-12-26',
+      amount: expect.objectContaining({ halalas: 56320 }) as unknown,
+    });
   });
 
   it('has no next payout with nothing due, or for a suspended store, and no account without bank details', async () => {

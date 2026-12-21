@@ -4571,6 +4571,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/complaints/assignees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Who a complaint can be assigned to
+         * @description Admin dashboard, complaint detail: the assignee picker, for anyone with the `complaints` area (the staff list needs `staff`). The active staff whose role is an owner or holds `complaints`, by name; id and name only.
+         */
+        get: operations["adminListComplaintAssignees"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/complaints/{id}": {
         parameters: {
             query?: never;
@@ -7032,6 +7052,21 @@ export interface components {
              * @example 0
              */
             walletRestoredHalalas: number;
+            /**
+             * @description What the wallet actually paid, in halalas: all of `walletHalalas` once the order was paid, else what it still holds (0 for a declined or expired order). Show this as the wallet part (QA R-M-1).
+             * @example 1500
+             */
+            walletPaidHalalas: number;
+            /**
+             * @description What the card captured, or the cash collected on a delivered or collected COD order, in halalas; 0 before it is paid. Show this as the card or cash part.
+             * @example 6134
+             */
+            cardOrCashPaidHalalas: number;
+            /**
+             * @description The wallet part given back after the order was paid (a store reject or a return), in halalas: show it as a refund to the wallet. 0 when nothing came back, or when the order was never paid.
+             * @example 0
+             */
+            walletGivenBackHalalas: number;
             /**
              * @description The card’s last 4 digits once known; null otherwise.
              * @example 4242
@@ -35207,6 +35242,80 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminListComplaintAssignees: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every assignee, by name (not paged). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplaintAssigneeResponseDto"][];
                 };
             };
             /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */

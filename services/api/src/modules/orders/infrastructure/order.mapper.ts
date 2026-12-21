@@ -3,6 +3,7 @@ import type { Prisma } from '@infra/database/generated/prisma/client';
 import { ProductPackaging } from '@infra/database/generated/prisma/enums';
 import type { Order } from '../domain/order.type';
 import type { OrderExportRow } from '../domain/order-export-row.type';
+import { orderPaidParts } from '../domain/order-paid-parts';
 import type { OrderSummary } from '../domain/order-summary.type';
 import type { OrderDraft } from '../domain/order-draft.type';
 import type { NewOrderLine } from '../domain/new-order-line.type';
@@ -12,7 +13,11 @@ import {
   ORDER_PICKUP_SNAPSHOT_SCHEMA,
   ORDER_VENDOR_SNAPSHOT_SCHEMA,
 } from './order-snapshots.schema';
-import type { OrderSummaryRow, OrderWithDetailsRow } from './order-row.type';
+import type {
+  OrderExportQueryRow,
+  OrderSummaryRow,
+  OrderWithDetailsRow,
+} from './order-row.type';
 
 /** Rows of `orders`, `order_items` and `order_status_history` to the `Order` and back. */
 export const OrderMapper = {
@@ -56,6 +61,7 @@ export const OrderMapper = {
       total: Money.of(Number(row.totalHalalas)),
       wallet: Money.of(row.walletHalalas),
       walletRestored: Money.of(row.walletRestoredHalalas),
+      walletGivenBack: Money.of(row.walletGivenBackHalalas),
       carcasses: row.carcasses,
       notes: row.notes,
       items: [...row.items]
@@ -111,7 +117,7 @@ export const OrderMapper = {
   },
 
   /** A list row with the order's money, for the CSV export. */
-  toExportRow(row: OrderSummaryRow): OrderExportRow {
+  toExportRow(row: OrderExportQueryRow): OrderExportRow {
     return {
       ...OrderMapper.toSummary(row),
       subtotal: Money.of(Number(row.subtotalHalalas)),
@@ -119,8 +125,19 @@ export const OrderMapper = {
       pointsDiscount: Money.of(Number(row.pointsDiscountHalalas)),
       deliveryFee: Money.of(row.deliveryFeeHalalas),
       vat: Money.of(Number(row.vatHalalas)),
-      walletPaid: Money.of(row.walletHalalas).subtract(
-        Money.of(row.walletRestoredHalalas),
+      ...orderPaidParts(
+        {
+          paymentMethod: row.paymentMethod,
+          status: row.status,
+          total: Money.of(Number(row.totalHalalas)),
+          wallet: Money.of(row.walletHalalas),
+          walletRestored: Money.of(row.walletRestoredHalalas),
+          walletGivenBack: Money.of(row.walletGivenBackHalalas),
+        },
+        row.history.map((entry) => ({
+          from: entry.fromStatus,
+          to: entry.toStatus,
+        })),
       ),
     };
   },

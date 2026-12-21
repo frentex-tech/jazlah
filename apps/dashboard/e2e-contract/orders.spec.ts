@@ -155,7 +155,7 @@ test('an admin cancels with a partial refund to the card: the contract body, the
   await signInAs(context, ['admin']);
   const paid = order({
     status: 'confirmed', paymentMethod: 'mada', totalHalalas: 19300, allowedTransitions: ['preparing', 'cancelled'],
-    payment: { method: 'mada', status: 'captured', paymentId: 'pay_1', walletHalalas: 0, walletRestoredHalalas: 0, cardLast4: '4821' },
+    payment: { method: 'mada', status: 'captured', paymentId: 'pay_1', walletHalalas: 0, walletRestoredHalalas: 0, walletPaidHalalas: 0, cardOrCashPaidHalalas: 19300, walletGivenBackHalalas: 0, cardLast4: '4821' },
   });
   api.on('get', '/v1/admin/orders', 200, page1(summary()));
   let current = paid;

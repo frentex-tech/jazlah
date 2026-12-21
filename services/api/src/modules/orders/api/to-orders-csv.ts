@@ -7,8 +7,10 @@ import { ORDERS_CSV_LABELS } from './orders-csv-labels';
  * The orders as the admin's CSV export (ADM-DSH-2): a BOM, a header row, one row per
  * order, CRLF line ends. Headers, statuses, methods and the store's name in `lang` (QA
  * U-16), amounts in SAR with 2 decimals, times in Riyadh (`yyyy-MM-dd HH:mm`). The money
- * reconciles (QA M-13): total = subtotal + delivery − coupon − points = wallet + card/cash;
- * the wallet part is what was taken less what was given back. A cell a spreadsheet would
+ * reconciles (QA M-13, R-M-1): total = subtotal + delivery − coupon − points; wallet and
+ * card/cash are what actually paid (`orderPaidParts`: a COD order's cash once delivered or
+ * collected), and refunded includes the wallet part given back on a reject or return, so
+ * wallet + card/cash − refunded is what the order kept. A cell a spreadsheet would
  * run as a formula (a name starting with `=`, a phone with `+`) is prefixed with `'`.
  */
 export function toOrdersCsv(
@@ -36,7 +38,7 @@ export function toOrdersCsv(
       order.total,
       order.vat,
       order.walletPaid,
-      order.total.subtract(order.walletPaid),
+      order.cardOrCashPaid,
       order.refunded,
     ].map((amount) => amount.toSignedSarText()),
   ]);

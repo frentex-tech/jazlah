@@ -63,12 +63,17 @@ describe('ExportOrdersUseCase', () => {
     ).toEqual(['JZ-FIRST']);
   });
 
-  it('gives each order its money, the wallet it kept and its succeeded refunds (QA M-13)', async () => {
+  it('gives each order its money, what paid it, and its refunds with the wallet part given back (QA M-13, R-M-1)', async () => {
     const { useCase, orders, refunds } = await setUp();
     const first = (await orders.listOldestFirst({})).find(
       (order) => order.number === 'JZ-FIRST',
     )!;
-    await orders.setWalletParts(first.id, Money.of(30_000), Money.of(5_000));
+    await orders.setWalletParts(
+      first.id,
+      Money.of(30_000),
+      Money.of(5_000),
+      Money.of(5_000),
+    );
     refunds.refunded.set(first.id, 12_000);
 
     const [row, last] = await useCase.execute({
@@ -78,8 +83,12 @@ describe('ExportOrdersUseCase', () => {
 
     expect(row?.subtotal.halalas).toBe(97_000);
     expect(row?.vat.halalas).toBe(12_652);
-    expect(row?.walletPaid.halalas).toBe(25_000);
-    expect(row?.refunded.halalas).toBe(12_000);
+    // A COD order (never waited for a card) was paid: all its wallet part paid, and the
+    // 5,000 that came back is a refund beside the 12,000 refunded.
+    expect(row?.walletPaid.halalas).toBe(30_000);
+    expect(row?.cardOrCashPaid.halalas).toBe(0);
+    expect(row?.walletGivenBack.halalas).toBe(5_000);
+    expect(row?.refunded.halalas).toBe(17_000);
     expect(last?.refunded.halalas).toBe(0);
   });
 });

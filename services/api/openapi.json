@@ -28928,6 +28928,97 @@
         ]
       }
     },
+    "/v1/admin/complaints/assignees": {
+      "get": {
+        "description": "Admin dashboard, complaint detail: the assignee picker, for anyone with the `complaints` area (the staff list needs `staff`). The active staff whose role is an owner or holds `complaints`, by name; id and name only.",
+        "operationId": "adminListComplaintAssignees",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Every assignee, by name (not paged).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ComplaintAssigneeResponseDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Who a complaint can be assigned to",
+        "tags": [
+          "Admin complaints"
+        ]
+      }
+    },
     "/v1/admin/complaints/{id}": {
       "get": {
         "description": "Admin dashboard, complaint detail.",
@@ -35766,6 +35857,21 @@
             "example": 0,
             "description": "Wallet money given back because the online part failed or the order was cancelled unpaid; 0 for none."
           },
+          "walletPaidHalalas": {
+            "type": "integer",
+            "example": 1500,
+            "description": "What the wallet actually paid, in halalas: all of `walletHalalas` once the order was paid, else what it still holds (0 for a declined or expired order). Show this as the wallet part (QA R-M-1)."
+          },
+          "cardOrCashPaidHalalas": {
+            "type": "integer",
+            "example": 6134,
+            "description": "What the card captured, or the cash collected on a delivered or collected COD order, in halalas; 0 before it is paid. Show this as the card or cash part."
+          },
+          "walletGivenBackHalalas": {
+            "type": "integer",
+            "example": 0,
+            "description": "The wallet part given back after the order was paid (a store reject or a return), in halalas: show it as a refund to the wallet. 0 when nothing came back, or when the order was never paid."
+          },
           "cardLast4": {
             "type": "string",
             "nullable": true,
@@ -35779,6 +35885,9 @@
           "paymentId",
           "walletHalalas",
           "walletRestoredHalalas",
+          "walletPaidHalalas",
+          "cardOrCashPaidHalalas",
+          "walletGivenBackHalalas",
           "cardLast4"
         ]
       },

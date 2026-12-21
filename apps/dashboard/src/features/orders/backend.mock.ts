@@ -91,7 +91,10 @@ function build(s: Seed): Stored {
     expiresAt: null,
     payment: {
       method: s.method, status: online ? (s.status === 'cancelled' ? 'refunded' : 'captured') : null, paymentId: online ? crypto.randomUUID() : null,
-      walletHalalas: s.method === 'wallet' ? s.total : 0, walletRestoredHalalas: 0, cardLast4: ['mada', 'card'].includes(s.method) ? '4821' : null,
+      walletHalalas: s.method === 'wallet' ? s.total : 0, walletRestoredHalalas: 0,
+      walletPaidHalalas: s.method === 'wallet' ? s.total : 0,
+      cardOrCashPaidHalalas: online ? (s.status === 'cancelled' ? 0 : s.total) : s.method === 'cod' && ['delivered', 'collected'].includes(s.status) ? s.total : 0,
+      walletGivenBackHalalas: 0, cardLast4: ['mada', 'card'].includes(s.method) ? '4821' : null,
     },
     refunds: s.status === 'cancelled' ? [{ id: crypto.randomUUID(), amountHalalas: s.total, destination: 'original', status: 'succeeded', reason: 'طلب العميل الإلغاء', createdAt: s.at, overdue: false }] : [],
     history: historyOf(s.status, s.at, s.method, pickup),

@@ -96,6 +96,7 @@ Class | Method | HTTP request | Description
 [*AdminCharityApi*](doc/AdminCharityApi.md) | [**adminUpdateCharitySettings**](doc/AdminCharityApi.md#adminupdatecharitysettings) | **PUT** /v1/admin/charity/settings | Change the Sahm Al-Khair rules
 [*AdminComplaintsApi*](doc/AdminComplaintsApi.md) | [**adminAssignComplaint**](doc/AdminComplaintsApi.md#adminassigncomplaint) | **POST** /v1/admin/complaints/{id}/assign | Assign a complaint
 [*AdminComplaintsApi*](doc/AdminComplaintsApi.md) | [**adminGetComplaint**](doc/AdminComplaintsApi.md#admingetcomplaint) | **GET** /v1/admin/complaints/{id} | A complaint
+[*AdminComplaintsApi*](doc/AdminComplaintsApi.md) | [**adminListComplaintAssignees**](doc/AdminComplaintsApi.md#adminlistcomplaintassignees) | **GET** /v1/admin/complaints/assignees | Who a complaint can be assigned to
 [*AdminComplaintsApi*](doc/AdminComplaintsApi.md) | [**adminListComplaints**](doc/AdminComplaintsApi.md#adminlistcomplaints) | **GET** /v1/admin/complaints | The complaints queue
 [*AdminComplaintsApi*](doc/AdminComplaintsApi.md) | [**adminRejectComplaint**](doc/AdminComplaintsApi.md#adminrejectcomplaint) | **POST** /v1/admin/complaints/{id}/reject | Reject a complaint
 [*AdminComplaintsApi*](doc/AdminComplaintsApi.md) | [**adminResolveComplaint**](doc/AdminComplaintsApi.md#adminresolvecomplaint) | **POST** /v1/admin/complaints/{id}/resolve | Resolve a complaint

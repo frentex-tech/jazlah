@@ -17,7 +17,7 @@ async function withSale(recordedAt = '2026-12-19T09:00:00.000Z') {
 }
 
 describe('SchedulePayoutsUseCase', () => {
-  it('pays the balance on the payout day, for the week before, once', async () => {
+  it('pays the balance on the payout day, from the store’s first entry (QA R-M-4), once', async () => {
     const kit = await withSale();
     kit.clock.set(SUNDAY);
 
@@ -29,7 +29,7 @@ describe('SchedulePayoutsUseCase', () => {
         vendorId: FINANCE_VENDOR_ID,
         number: 'P-0001',
         status: 'scheduled',
-        periodStart: '2026-12-13',
+        periodStart: '2026-12-19',
         periodEnd: '2026-12-19',
         scheduledFor: '2026-12-20',
       }),
@@ -57,6 +57,25 @@ describe('SchedulePayoutsUseCase', () => {
 
     expect(kit.payouts.rows.map((row) => row.amount.halalas)).toEqual([
       56320, 56320,
+    ]);
+  });
+
+  it('starts a period the day after the previous payout’s, however long ago (QA R-M-4)', async () => {
+    const kit = await withSale('2026-12-02T09:00:00.000Z');
+    kit.clock.set(new Date('2026-12-06T09:00:00.000Z'));
+    await kit.schedule.execute();
+    kit.orders.sales.set('b', orderSale({ orderId: 'b' }));
+    await kit.accrue.execute('b');
+    // No sale the week of 2026-12-13: the next payout covers both weeks.
+    kit.clock.set(SUNDAY);
+
+    await kit.schedule.execute();
+
+    expect(
+      kit.payouts.rows.map((row) => [row.periodStart, row.periodEnd]),
+    ).toEqual([
+      ['2026-12-02', '2026-12-05'],
+      ['2026-12-06', '2026-12-19'],
     ]);
   });
 
