@@ -4,7 +4,6 @@ import { once } from "node:events";
 import { checkoutCopy } from "../src/content/checkout";
 import { sar } from "../../../packages/ui/format";
 import AxeBuilder from "@axe-core/playwright";
-import { existsSync } from "node:fs";
 
 const id = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const result = "/checkout/result/?orderId=" + id;
@@ -312,7 +311,7 @@ test("timeout, manual refresh and ownership", async ({ page }) => {
 
 for (const lang of ["ar", "en"] as const)
   for (const width of [375, 768, 1024, 1440]) {
-    test("checkout " + lang + " " + width, async ({ page }, info) => {
+    test("checkout " + lang + " " + width, async ({ page }) => {
       test.setTimeout(180000);
       await page.setViewportSize({ width, height: 900 });
       await login(page, lang);
@@ -355,13 +354,7 @@ for (const lang of ["ar", "en"] as const)
           animations: "disabled",
           fullPage: state === "placed",
         });
-        if (existsSync(info.snapshotPath(file)))
-          expect.soft(png).toMatchSnapshot([file], { maxDiffPixels: 0 });
-        else
-          info.annotations.push({
-            type: "baseline review required",
-            description: file,
-          });
+        expect.soft(png).toMatchSnapshot([file], { maxDiffPixels: 0 });
         expect
           .soft(
             await page.evaluate(() => document.documentElement.scrollWidth),

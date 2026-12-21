@@ -5,7 +5,6 @@ import {
   normalizePhone,
   destination,
 } from "../src/features/customer/navigation";
-import { existsSync } from "node:fs";
 
 test("Saudi numbers and localized destinations", () => {
   for (const v of ["٠٥١٢٣٤٥٦٧٨", "۵۱۲۳۴۵۶۷۸", "+966512345678"])
@@ -99,7 +98,7 @@ for (const lang of ["ar", "en"] as const)
     const t = customer[lang],
       base = "/" + lang + "/";
     for (const flow of ["login", "addresses", "account", "fallback"])
-      test(flow + " " + lang + " " + width, async ({ page }, info) => {
+      test(flow + " " + lang + " " + width, async ({ page }) => {
         test.setTimeout(180000);
         await page.setViewportSize({ width, height: 900 });
         await mockMap(page);
@@ -222,12 +221,7 @@ for (const lang of ["ar", "en"] as const)
             fullPage: true,
             animations: "disabled",
           });
-          if (!existsSync(info.snapshotPath(file)))
-            info.annotations.push({
-              type: "baseline review required",
-              description: file,
-            });
-          else expect.soft(png).toMatchSnapshot([file], { maxDiffPixels: 0 });
+          expect.soft(png).toMatchSnapshot([file], { maxDiffPixels: 0 });
           expect
             .soft(
               await page.evaluate(() => document.documentElement.scrollWidth),

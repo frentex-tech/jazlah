@@ -1,7 +1,11 @@
 import { test, expect, type Page } from "@playwright/test";
 
 import AxeBuilder from "@axe-core/playwright";
-const category = { id: "1", name: { ar: "الأغنام", en: "Sheep" } };
+const category = {
+  id: "1",
+  imageUrl: "/images/lamb-raw.jpg",
+  name: { ar: "الأغنام", en: "Sheep" },
+};
 const vendor = {
   id: "11111111-1111-4111-8111-111111111111",
   name: { ar: "ملحمة نجد", en: "Najd Butchery" },
@@ -53,8 +57,16 @@ for (const lang of ["ar", "en"] as const)
               json: {
                 items: [
                   category,
-                  { id: "2", name: { ar: "اللحوم", en: "Cuts" } },
-                  { id: "3", name: { ar: "شرائح اللحم", en: "Steaks" } },
+                  {
+                    id: "2",
+                    imageUrl: "/images/cuts.jpg",
+                    name: { ar: "اللحوم", en: "Cuts" },
+                  },
+                  {
+                    id: "3",
+                    imageUrl: "/images/steaks-dark.jpg",
+                    name: { ar: "شرائح اللحم", en: "Steaks" },
+                  },
                   { id: "4", name: { ar: "المفروم", en: "Mince" } },
                 ],
               },
@@ -98,9 +110,17 @@ for (const lang of ["ar", "en"] as const)
           lang === "ar" ? "rtl" : "ltr",
         );
         await expect(page.locator("h1")).toBeVisible();
-        if (path !== "_gallery") await expect(page.locator("header nav a")).toHaveCount(4);
+        if (path !== "_gallery")
+          await expect(page.locator("header nav a[data-category]")).toHaveCount(
+            4,
+          );
         if (!path) {
-          await expect(page.locator("main nav img")).toHaveCount(4);
+          await expect(
+            page.locator("main nav a[data-category] img"),
+          ).toHaveCount(3);
+          await expect(page.locator("main nav a[data-category]")).toHaveCount(
+            4,
+          );
           await expect(
             page.getByText(vendor.name[lang], { exact: true }),
           ).toBeVisible();
@@ -124,23 +144,27 @@ for (const lang of ["ar", "en"] as const)
           );
         });
         if (!path) {
-          const columns = width >= 1024 ? 4 : 2;
-          const layout = await page.locator(".home-lists").evaluate(el => {
-            const style = getComputedStyle(el);
-            const cards = Array.from(el.querySelectorAll("section > :last-child > :first-child"));
-            return {
-              tracks: style.gridTemplateColumns.split(" "),
-              cards: cards.map(card => card.getBoundingClientRect().toJSON()),
-            };
-          });
-          expect(layout.tracks).toHaveLength(columns);
-          expect(layout.cards).toHaveLength(2);
-          for (const card of layout.cards) {
-            expect(Math.abs(card.width - parseFloat(layout.tracks[0]))).toBeLessThan(1);
-          }
+          const productCard = page.locator("main .product-link");
+          const storeCard = page.locator("#stores .profile");
+          await expect(productCard).toHaveCount(1);
+          await expect(storeCard).toHaveCount(1);
+          const productBox = (await productCard.boundingBox())!;
+          const storeBox = (await storeCard.boundingBox())!;
+          expect(storeBox.y).toBeGreaterThan(productBox.y + productBox.height);
+          expect(productBox.width).toBeLessThanOrEqual(Math.min(width, 672));
+          expect(storeBox.width).toBeLessThanOrEqual(Math.min(width, 448));
+          await expect(productCard).toHaveAttribute(
+            "href",
+            "/" + lang + "/products/item/?id=demo",
+          );
+          await expect(storeCard).toHaveAttribute(
+            "href",
+            "/" + lang + "/products/?vendor=" + vendor.id,
+          );
           if (width >= 1024) {
-            expect(layout.cards[0].top).toEqual(layout.cards[1].top);
-            const search = await page.locator('header form[role="search"]').boundingBox();
+            const search = await page
+              .locator('header form[role="search"]')
+              .boundingBox();
             expect(search!.width).toBeLessThanOrEqual(560);
           }
         }
@@ -275,9 +299,12 @@ async function inspectExamples(page: Page, name: string) {
     expect.soft(gap).toBeGreaterThanOrEqual(6);
   }
   await state(4).locator("input[type=tel]").focus();
-  await page
+  const picker = await page
     .locator('[data-example="picker"]')
     .screenshot({ path: "screens/" + name + "-picker.png" });
+  expect
+    .soft(picker)
+    .toMatchSnapshot([name + "-picker.png"], { maxDiffPixels: 0 });
   const targets = state(0).locator(
     'input[type="checkbox"]:visible,input[type="radio"]:visible',
   );
@@ -297,10 +324,13 @@ async function inspectExamples(page: Page, name: string) {
     ["feedback", page.locator('[data-example="feedback"]')],
     ["summary", page.locator('[data-example="summary"]')],
   ] as const) {
-    await area.screenshot({
+    const crop = await area.screenshot({
       path: "screens/" + name + "-" + key + ".png",
       animations: "disabled",
     });
+    expect
+      .soft(crop)
+      .toMatchSnapshot([name + "-" + key + ".png"], { maxDiffPixels: 0 });
   }
   for (const [i, key] of ["dialog", "sheet"].entries()) {
     await state(0).evaluate((el) => el.scrollIntoView());
@@ -308,10 +338,13 @@ async function inspectExamples(page: Page, name: string) {
     await trigger.click();
     const overlay = page.getByRole("dialog");
     await expect(overlay).toBeVisible();
-    await page.screenshot({
+    const crop = await page.screenshot({
       path: "screens/" + name + "-" + key + ".png",
       animations: "disabled",
     });
+    expect
+      .soft(crop)
+      .toMatchSnapshot([name + "-" + key + ".png"], { maxDiffPixels: 0 });
     const result = await new AxeBuilder({ page }).analyze();
     expect.soft(result.violations.map((v) => v.id)).toEqual([]);
     await page.keyboard.press("Escape");
@@ -329,6 +362,8 @@ for (const lang of ["ar", "en"])
           await page.setViewportSize({ width, height: 900 });
           const city = lang === "ar" ? "مكة المكرمة" : "Makkah";
           const district = lang === "ar" ? "العزيزية" : "Al Aziziyah";
+          const errors: string[] = [];
+          page.on("pageerror", (error) => errors.push(error.message));
           const writes: string[] = [];
           await page.route("**/bff/**", (route) => {
             const req = route.request(),
@@ -383,6 +418,7 @@ for (const lang of ["ar", "en"])
           await page.reload();
           await expect(trigger).toContainText(city);
           expect(writes).toEqual([]);
+          expect(errors).toEqual([]);
         },
       );
     }
