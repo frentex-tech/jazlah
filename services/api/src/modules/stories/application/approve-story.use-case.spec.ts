@@ -12,7 +12,7 @@ describe('ApproveStoryUseCase', () => {
     const kit = buildStoriesUseCases();
     const { story } = await kit.create.execute(POST);
 
-    const view = await kit.approve.execute(story.id, ADMIN);
+    const view = await kit.approve.execute(story.id, ADMIN, '10.0.0.1');
 
     expect(view.story).toMatchObject({
       status: 'approved',
@@ -27,6 +27,10 @@ describe('ApproveStoryUseCase', () => {
         action: 'stories.story.approved',
         entity: 'story',
         entityId: story.id,
+        entityLabel: story.authorName,
+        before: { status: 'pending' },
+        after: { status: 'approved' },
+        ip: '10.0.0.1',
       },
     ]);
   });
@@ -34,15 +38,17 @@ describe('ApproveStoryUseCase', () => {
   it('refuses a story already reviewed (STORY_ALREADY_REVIEWED) and an unknown one (NOT_FOUND), nothing audited', async () => {
     const kit = buildStoriesUseCases();
     const { story } = await kit.create.execute(POST);
-    await kit.reject.execute(story.id, 'غير واضحة', ADMIN);
+    await kit.reject.execute(story.id, 'غير واضحة', ADMIN, '10.0.0.1');
     kit.audit.rows = [];
 
-    expect(await refusal(kit.approve.execute(story.id, ADMIN))).toEqual({
+    expect(
+      await refusal(kit.approve.execute(story.id, ADMIN, '10.0.0.1')),
+    ).toEqual({
       code: ErrorCode.STORY_ALREADY_REVIEWED,
       details: { status: 'rejected' },
     });
     expect(
-      await refusal(kit.approve.execute('story-9999', ADMIN)),
+      await refusal(kit.approve.execute('story-9999', ADMIN, '10.0.0.1')),
     ).toMatchObject({ code: ErrorCode.NOT_FOUND });
     expect(kit.audit.rows).toEqual([]);
     expect((await kit.get.execute(story.id)).story.status).toBe('rejected');
@@ -53,7 +59,7 @@ describe('ApproveStoryUseCase', () => {
     kit.settings.current = { moderation: 'pre', visibilityHours: 48 };
     const { story } = await kit.create.execute(POST);
 
-    const view = await kit.approve.execute(story.id, ADMIN);
+    const view = await kit.approve.execute(story.id, ADMIN, '10.0.0.1');
 
     expect(view.story).toMatchObject({
       publishedAt: STORIES_NOW,

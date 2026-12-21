@@ -167,8 +167,13 @@ describe('Content (e2e)', () => {
 
     const audit = await prisma.auditLog.findMany({
       where: { entityId: banner.id },
-      select: { action: true },
+      select: { action: true, entityLabel: true, ip: true },
     });
+    // R-A-4: a banner is named by its link (or «بانر #n»), with the address.
+    for (const row of audit) {
+      expect(row.entityLabel).toEqual(expect.any(String));
+      expect(row.ip).toEqual(expect.any(String));
+    }
     expect(audit.map((row) => row.action).sort()).toEqual([
       'cms.banner.created',
       'cms.banner.updated',

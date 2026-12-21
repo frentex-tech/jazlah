@@ -3,6 +3,7 @@ import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { AuditLogWriter } from '@infra/audit/audit-log-writer';
 import { TransactionRunner } from '@infra/database/transaction-runner';
+import { campaignAuditSnapshot } from './campaign-audit-snapshot';
 import { CAMPAIGN_AUDIT_ACTIONS } from '../domain/campaign-audit-actions.constants';
 import { CampaignStateMachine } from '../domain/campaign.state-machine';
 import {
@@ -21,7 +22,7 @@ export class DeleteCampaignUseCase {
     private readonly audit: Pick<AuditLogWriter, 'write'>,
   ) {}
 
-  execute(actorId: string, id: string): Promise<void> {
+  execute(actorId: string, id: string, ip: string | null): Promise<void> {
     return this.transactions.run(async () => {
       const campaign = await this.campaigns.lockForWrite(id);
       if (campaign === null) throw new AppError(ErrorCode.NOT_FOUND);
@@ -33,6 +34,9 @@ export class DeleteCampaignUseCase {
         entity: 'campaign',
         entityId: id,
         entityLabel: campaign.titleAr,
+        before: campaignAuditSnapshot(campaign),
+        after: null,
+        ip,
       });
     });
   }

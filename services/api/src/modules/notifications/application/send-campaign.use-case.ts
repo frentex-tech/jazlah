@@ -6,6 +6,7 @@ import { CLOCK, type Clock } from '@common/time/clock.port';
 import { RiyadhCalendar } from '@common/time/riyadh-calendar';
 import { AuditLogWriter } from '@infra/audit/audit-log-writer';
 import { TransactionRunner } from '@infra/database/transaction-runner';
+import { campaignAuditSnapshot } from './campaign-audit-snapshot';
 import { CAMPAIGN_AUDIT_ACTIONS } from '../domain/campaign-audit-actions.constants';
 import { campaignQuietWaitMinutes } from '../domain/campaign-quiet-hours';
 import { CampaignStateMachine } from '../domain/campaign.state-machine';
@@ -36,6 +37,7 @@ export class SendCampaignUseCase {
     actorId: string,
     id: string,
     scheduledAt: Date | null,
+    ip: string | null,
   ): Promise<Campaign> {
     const now = this.clock.now();
     if (scheduledAt !== null && scheduledAt <= now) {
@@ -65,7 +67,9 @@ export class SendCampaignUseCase {
         entity: 'campaign',
         entityId: id,
         entityLabel: saved.titleAr,
-        metadata: { scheduledAt: at.toISOString() },
+        before: campaignAuditSnapshot(campaign),
+        after: campaignAuditSnapshot(saved),
+        ip,
       });
       return saved;
     });
