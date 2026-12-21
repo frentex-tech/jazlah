@@ -16,10 +16,9 @@ import { Select } from '@/components/ui/select';
 import { StateCard } from '@/components/ui/state-card';
 import { StatusTimeline, type TimelineStep } from '@/components/ui/status-timeline';
 import { toast } from '@/components/ui/toast';
-import { loadAll } from '@/features/catalog/client';
 import { Link } from '@/i18n/navigation';
 import { timeOf } from '@/lib/date';
-import { halalasOf, sar, sarInput } from '@/lib/money';
+import { halalasOf, sar, sarInput, weight } from '@/lib/money';
 import { ApiError, failedState, NOT_IMPLEMENTED, ORDER_TRANSITION_NOT_ALLOWED, panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
 import type { OrdersPanel } from './backend';
 import { code39 } from './barcode';
@@ -30,6 +29,7 @@ import { validateSlaughterTime } from './slaughter-time';
 import { awaitsCodReview, canReschedule } from './state-machine';
 import { useOrderEvents } from './use-order-events';
 import type { DayOption, Order, OrderAction, OrderStatus } from './types';
+import { usePlatformVendorId } from '@/features/staff/me-context';
 
 const PinMap = dynamic(() => import('@/features/vendor-onboarding/pin-map').then((m) => m.PinMap), { ssr: false });
 
@@ -41,7 +41,9 @@ type Dialog = 'startPreparing' | 'cancel' | 'codReject' | 'reschedule' | null;
 type State = Order | 'loading' | 'error' | 'denied' | 'notFound' | 'soon';
 
 /** What a cancel gives back (PAY-API-1 / WAL-API-1), as the mock does: the wallet part always to the wallet, the gateway part only once captured. */
-export const refundOf = (o: Order) => ({ paid: o.payment.status === 'captured' ? o.totalHalalas - o.payment.walletHalalas : 0, wallet: o.payment.walletHalalas });
+/** The wallet part kept: taken less given back (an online part that failed returns it, QA M-11). */
+export const walletPaidOf = (o: Order) => o.payment.walletHalalas - o.payment.walletRestoredHalalas;
+export const refundOf = (o: Order) => ({ paid: o.payment.status === 'captured' ? o.totalHalalas - walletPaidOf(o) : 0, wallet: walletPaidOf(o) });
 
 /**
  * ORD-DSH-1: one order (135:49134 and its states) for admins and vendors: items with their options, payment and
@@ -68,13 +70,10 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
   const [day, setDay] = useState('');
   const [slaughterTime, setSlaughterTime] = useState('');
   const [slaughterError, setSlaughterError] = useState<string>();
-  const [platformVendorId, setPlatformVendorId] = useState<string>();
 
-  useEffect(() => {
-    if (panel !== 'admin') return;
-    void loadAll<{ id: string; isPlatform: boolean }>('admin', '/api/admin/vendors')
-      .then((vendors) => setPlatformVendorId(vendors.find((vendor) => vendor.isPlatform)?.id), () => {});
-  }, [panel]);
+  // JAZLA's store from /admin/me, which every admin may read: an admin with orders but not vendors still gets the
+  // courier and freshness actions on JAZLA's orders (QA U-21).
+  const platformVendorId = usePlatformVendorId();
 
   const fetchOrder = useCallback(
     async (quiet = false) => {
@@ -311,7 +310,7 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
                 </div>
                 {o.items.map((i) => {
                   const opts = [
-                    i.size.tag ? nameOf(i.size.tag, locale) : i.size.approxWeightGrams > 0 && t('items.grams', { value: i.size.approxWeightGrams }),
+                    i.size.tag ? nameOf(i.size.tag, locale) : i.size.approxWeightGrams > 0 && weight(i.size.approxWeightGrams, locale),
                     i.cutting && t('items.cut', { value: nameOf(i.cutting.name, locale) }),
                     i.packaging && i.packaging !== 'none' && t('items.packaging', { value: tc(`packaging.${i.packaging}`) }),
                     i.exclusions.length > 0 && t('items.without', { value: i.exclusions.map((x) => nameOf(x.name, locale)).join('، ') }),
@@ -346,7 +345,7 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
                 {o.fulfilment === 'delivery' && <Row label={t('payment.delivery')} value={sar(o.deliveryFeeHalalas, locale)} />}
                 <Row label={t('payment.total')} value={sar(o.totalHalalas, locale)} />
                 <Row label={t('payment.method')} value={methodName} />
-                {o.payment.walletHalalas > 0 && o.paymentMethod !== 'wallet' && <Row label={t('payment.fromWallet')} value={sar(o.payment.walletHalalas, locale)} />}
+                {walletPaidOf(o) > 0 && o.paymentMethod !== 'wallet' && <Row label={t('payment.fromWallet')} value={sar(walletPaidOf(o), locale)} />}
                 {o.refunds.map((r) => (
                   <Row key={r.id} label={t(`payment.refund.${r.destination}`)} value={`${sar(r.amountHalalas, locale)} · ${t(`payment.refundStatus.${r.status}`)}`} />
                 ))}

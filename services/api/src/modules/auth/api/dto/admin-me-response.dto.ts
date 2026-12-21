@@ -19,4 +19,14 @@ export class AdminMeResponseDto extends PrincipalResponseDto {
       'The areas they may open; every area for an owner. Hide the others; their routes answer PERMISSION_DENIED.',
   })
   permissions!: (typeof ADMIN_PERMISSIONS)[number][];
+
+  @ApiProperty({
+    type: String,
+    format: 'uuid',
+    nullable: true,
+    example: '7d2c4b1e-3f6a-4e8b-9c0d-1a2b3c4d5e6f',
+    description:
+      'Jazlah’s own store (the platform vendor), whatever the areas: open its products and stories with it. Null before it is created.',
+  })
+  platformVendorId!: string | null;
 }

@@ -46,7 +46,7 @@ export class VendorStoriesController {
     operationId: 'vendorCreateStory',
     summary: 'Post a story',
     description:
-      'Vendor dashboard, «قصة جديدة»: a photo or a video (at most 30 s) uploaded first as `stories.media` (`POST /v1/vendor/media/uploads`, upload, confirm), shown under the store’s name, optionally leading to one of its products or its store. Under pre-moderation it is `pending` until an admin approves it; under post-moderation it shows at once (`GET /v1/public/stories/settings`). MEDIA_NOT_FOUND, MEDIA_NOT_READY for the file; VALIDATION_FAILED `link.id` for a product that is not its own and published.',
+      'Vendor dashboard, «قصة جديدة»: a photo or a video (at most 30 s) uploaded first as `stories.media` (`POST /v1/vendor/media/uploads`, upload, confirm), shown under the store’s name, optionally leading to one of its products or its store. Under pre-moderation it is `pending` until an admin approves it; under post-moderation it shows at once (`GET /v1/public/stories/settings`). MEDIA_NOT_FOUND, MEDIA_NOT_READY for the file, STORY_MEDIA_IN_USE when it already backs one of the store’s pending or showing stories; VALIDATION_FAILED `link.id` for a product that is not its own and published.',
   })
   @ApiCreatedResponse({
     type: StoryResponseDto,
@@ -58,6 +58,7 @@ export class VendorStoriesController {
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.MEDIA_NOT_FOUND,
     ErrorCode.MEDIA_NOT_READY,
+    ErrorCode.STORY_MEDIA_IN_USE,
     ErrorCode.SERVICE_UNAVAILABLE,
   )
   async createStory(

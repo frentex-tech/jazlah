@@ -1,6 +1,7 @@
 import { InMemoryAuditLog } from '@infra/audit/in-memory-audit-log.fake';
 import { InMemoryCampaignRepository } from '../domain/fakes/in-memory-campaign.repository.fake';
 import { CAMPAIGN_TEST_CONTENT } from './campaign-test-content.fake';
+import { InMemoryCampaignLinks } from '../domain/fakes/in-memory-campaign-links.fake';
 import { CreateCampaignUseCase } from './create-campaign.use-case';
 
 describe('CreateCampaignUseCase', () => {
@@ -11,6 +12,7 @@ describe('CreateCampaignUseCase', () => {
       campaigns,
       { run: (work) => work() },
       audit,
+      new InMemoryCampaignLinks(),
     ).execute('admin-1', CAMPAIGN_TEST_CONTENT);
     expect(campaign).toMatchObject({
       ...CAMPAIGN_TEST_CONTENT,
@@ -23,7 +25,30 @@ describe('CreateCampaignUseCase', () => {
         action: 'campaign.created',
         entity: 'campaign',
         entityId: campaign.id,
+        entityLabel: CAMPAIGN_TEST_CONTENT.titleAr,
       },
     ]);
+  });
+
+  it('refuses a link to something a customer cannot open, on link.id, and stores nothing', async () => {
+    const campaigns = new InMemoryCampaignRepository();
+    const links = new InMemoryCampaignLinks();
+    links.known.add('product:known');
+    const error = await new CreateCampaignUseCase(
+      campaigns,
+      { run: (work) => work() },
+      new InMemoryAuditLog(),
+      links,
+    )
+      .execute('admin-1', {
+        ...CAMPAIGN_TEST_CONTENT,
+        link: { kind: 'category', id: 'missing' },
+      })
+      .catch((caught: unknown) => caught);
+    expect(error).toMatchObject({
+      code: 'VALIDATION_FAILED',
+      details: [{ field: 'link.id', constraints: ['notFound'] }],
+    });
+    expect(campaigns.campaigns.size).toBe(0);
   });
 });

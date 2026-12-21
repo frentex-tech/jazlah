@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jazla_api/jazla_api.dart' show JazlaApi;
+import 'package:jazlah/app/theme/tokens.dart';
 import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
 import 'package:jazlah/features/loyalty/data/loyalty_repository.dart';
@@ -21,7 +22,13 @@ Map<String, Object?> pointsJson({int balance = 240, int expiring = 60, int ratin
   'balanceValueHalalas': balance * 10,
   'expiringPoints': expiring,
   'expiringAt': expiring > 0 ? '2026-12-31T20:59:00Z' : null,
-  'tier': {'current': 'silver', 'nextTier': 'gold', 'pointsToNext': 4760},
+  'tier': {
+    'current': 'silver',
+    'nextTier': 'gold',
+    'pointsToNext': 4760,
+    'earnedPoints12m': 240,
+    'nextThreshold': 5000,
+  },
   'pointsPerRiyal': 1,
   'halalasPerPoint': 10,
   'minimumRedeemPoints': 500,
@@ -87,7 +94,13 @@ void main() {
               expiringPoints: 0,
               pointsPerRiyal: 1,
               bonuses: {},
-              tier: PointsTier(current: 'silver', next: 'gold', pointsToNext: 260),
+              tier: PointsTier(
+                current: 'silver',
+                next: 'gold',
+                pointsToNext: 260,
+                earnedPoints12m: 740,
+                nextThreshold: 1000,
+              ),
             ),
           ),
         ],
@@ -97,6 +110,11 @@ void main() {
       expect(find.text('المستوى الفضي'), findsOneWidget);
       expect(find.text('باقي 260 نقطة للمستوى الذهبي · قيمتها 24.00 ر.س'), findsOneWidget);
       expect(find.textContaining('تنتهي'), findsNothing);
+      // 740 of 1000 in 12 months: 5 of the 7 segments gold.
+      bool segment(Widget w, Color c) =>
+          w is Container && w.constraints?.maxHeight == 6 && (w.decoration as BoxDecoration?)?.color == c;
+      expect(find.byWidgetPredicate((w) => segment(w, JColors.gold)), findsNWidgets(5));
+      expect(find.byWidgetPredicate((w) => segment(w, JColors.paper)), findsNWidgets(2));
     });
 
     testWidgets('Sahm Al-Khair earns points per contribution', (t) async {
@@ -263,17 +281,44 @@ void main() {
     });
   });
 
+  test('the tier progress is the 12-month points over the next threshold', () async {
+    final t = (await ApiLoyaltyRepository(_api(pointsApi())).summary()).tier!;
+    expect((t.earnedPoints12m, t.nextThreshold), (240, 5000));
+    expect(t.progress, closeTo(0.048, 1e-9));
+    const past = PointsTier(
+      current: 'silver',
+      next: 'gold',
+      pointsToNext: 0,
+      earnedPoints12m: 5200,
+      nextThreshold: 5000,
+    );
+    expect(past.progress, 1, reason: 'clamped until the level is recomputed');
+  });
+
   test('the top tier has no next level; an unknown level hides the tier', () async {
     final top = {
       ...pointsJson(),
-      'tier': {'current': 'platinum', 'nextTier': null, 'pointsToNext': null},
+      'tier': {
+        'current': 'platinum',
+        'nextTier': null,
+        'pointsToNext': null,
+        'earnedPoints12m': 15000,
+        'nextThreshold': null,
+      },
     };
     final p = await ApiLoyaltyRepository(_api(pointsApi(points: top))).summary();
     expect(p.tier!.current, 'platinum');
     expect(p.tier!.next, isNull);
+    expect(p.tier!.progress, isNull, reason: 'no bar at the top level');
     final odd = {
       ...pointsJson(),
-      'tier': {'current': 'diamond', 'nextTier': null, 'pointsToNext': null},
+      'tier': {
+        'current': 'diamond',
+        'nextTier': null,
+        'pointsToNext': null,
+        'earnedPoints12m': 15000,
+        'nextThreshold': null,
+      },
     };
     expect((await ApiLoyaltyRepository(_api(pointsApi(points: odd))).summary()).tier, isNull);
   });

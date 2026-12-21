@@ -1,3 +1,4 @@
+import type { CampaignScreen } from '../campaign-screen.type';
 import type { Page } from '@common/pagination/page.type';
 import type { PageRequest } from '@common/pagination/page-request.type';
 import { keysetPage } from '@common/pagination/keyset-page.fake';
@@ -11,7 +12,7 @@ type Recipient = {
   userId: string;
   status: 'pending' | 'notified' | 'skipped';
   notifiedOn: string | null;
-  skipReason: 'daily_cap' | 'no_consent' | null;
+  skipReason: 'daily_cap' | 'no_consent' | 'unreachable' | null;
 };
 
 /** In memory; a notified recipient's delivery id is `<campaign>:<user>`. */
@@ -74,6 +75,9 @@ export class InMemoryCampaignRepository implements CampaignRepository {
                   .length,
                 noConsent: mine.filter((row) => row.skipReason === 'no_consent')
                   .length,
+                unreachable: mine.filter(
+                  (row) => row.skipReason === 'unreachable',
+                ).length,
               },
             },
           ];
@@ -118,17 +122,22 @@ export class InMemoryCampaignRepository implements CampaignRepository {
     campaign: Campaign,
     riyadhDay: string,
     size: number,
-    consenting: (userIds: readonly string[]) => Promise<readonly string[]>,
+    screen: (userIds: readonly string[]) => Promise<CampaignScreen>,
   ): Promise<Readonly<{ deliveryIds: readonly string[]; more: boolean }>> {
     const batch = this.recipients
       .filter(
         (row) => row.campaignId === campaign.id && row.status === 'pending',
       )
       .slice(0, size);
-    const allowed = new Set(await consenting(batch.map((row) => row.userId)));
+    const screened = await screen(batch.map((row) => row.userId));
+    const reachable = new Set(screened.reachable);
+    const allowed = new Set(screened.consenting);
     const deliveryIds: string[] = [];
     for (const row of batch) {
-      if (!allowed.has(row.userId)) {
+      if (!reachable.has(row.userId)) {
+        row.status = 'skipped';
+        row.skipReason = 'unreachable';
+      } else if (!allowed.has(row.userId)) {
         row.status = 'skipped';
         row.skipReason = 'no_consent';
       } else if (

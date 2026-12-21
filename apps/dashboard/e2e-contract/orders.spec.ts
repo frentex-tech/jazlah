@@ -1,7 +1,8 @@
 import type { Page } from '@playwright/test';
-import { clientSettings, order, ORDER_ID, riyadh, summary, vendor, vendorProfile } from './fixtures';
+import { adminMe, clientSettings, order, ORDER_ID, riyadh, summary, vendor, VENDOR_ID, vendorProfile } from './fixtures';
 import { error, expect, signInAs, test } from './stub';
 import { pick, pickDate } from '../e2e/pickers';
+const OTHER_VENDOR = '6f1c1b1e-1111-4111-8111-000000000009';
 // ORD-DSH-1 (#88) on the real build: GET /v1/{admin,vendor}/orders(/{id}), named order actions, and the board's
 // live path. The stub API is not socket.io, so the server's relay cannot connect: every stream ends at once
 // (onUnavailable) and the board settles on the bounded poll — exactly the fallback the contract promises
@@ -214,4 +215,23 @@ test('PERMISSION_DENIED and NOT_FOUND', async ({ page, context, api }) => {
   await expect(page.getByRole('status').filter({ hasText: 'ليست لديك صلاحية' })).toBeVisible();
   await page.goto(`/vendor/orders/${ORDER_ID}`);
   await expect(page.getByText('الطلب غير موجود')).toBeVisible();
+});
+
+test('an orders-only admin (no vendors permission) gets JAZLA’s order actions from GET /v1/admin/me (QA U-21)', async ({ page, context, api }) => {
+  await signInAs(context, ['admin']);
+  api.on('get', '/v1/admin/me', 200, adminMe({ isOwner: false, permissions: ['orders'], platformVendorId: VENDOR_ID }));
+  api.on('get', '/v1/admin/vendors', 403, error('PERMISSION_DENIED'));
+  api.on('get', '/v1/admin/orders', 200, page1()); // the shell's order search
+  let current = order({ status: 'ready', allowedTransitions: ['out_for_delivery'] });
+  api.on('get', '/v1/admin/orders/{id}', 200, () => current);
+  await page.goto(`/admin/orders/${ORDER_ID}`);
+  await expect(page.getByRole('button', { name: 'طلب مندوب' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'حفظ توثيق الطزاجة' })).toBeVisible();
+
+  current = order({ status: 'ready', allowedTransitions: ['out_for_delivery'], vendor: { ...order().vendor, id: OTHER_VENDOR } });
+  await page.reload();
+  await expect(page.getByText('JZ-261123-0001').first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'طلب مندوب' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'حفظ توثيق الطزاجة' })).toHaveCount(0);
+  expect(api.callsTo('get', '/v1/admin/vendors')).toHaveLength(0);
 });

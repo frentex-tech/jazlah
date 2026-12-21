@@ -21,7 +21,7 @@ class VendorStoriesApi {
   const VendorStoriesApi(this._dio);
 
   /// Post a story
-  /// Vendor dashboard, «قصة جديدة»: a photo or a video (at most 30 s) uploaded first as &#x60;stories.media&#x60; (&#x60;POST /v1/vendor/media/uploads&#x60;, upload, confirm), shown under the store’s name, optionally leading to one of its products or its store. Under pre-moderation it is &#x60;pending&#x60; until an admin approves it; under post-moderation it shows at once (&#x60;GET /v1/public/stories/settings&#x60;). MEDIA_NOT_FOUND, MEDIA_NOT_READY for the file; VALIDATION_FAILED &#x60;link.id&#x60; for a product that is not its own and published.
+  /// Vendor dashboard, «قصة جديدة»: a photo or a video (at most 30 s) uploaded first as &#x60;stories.media&#x60; (&#x60;POST /v1/vendor/media/uploads&#x60;, upload, confirm), shown under the store’s name, optionally leading to one of its products or its store. Under pre-moderation it is &#x60;pending&#x60; until an admin approves it; under post-moderation it shows at once (&#x60;GET /v1/public/stories/settings&#x60;). MEDIA_NOT_FOUND, MEDIA_NOT_READY for the file, STORY_MEDIA_IN_USE when it already backs one of the store’s pending or showing stories; VALIDATION_FAILED &#x60;link.id&#x60; for a product that is not its own and published.
   ///
   /// Parameters:
   /// * [createOfferStoryDto] 

@@ -67,7 +67,7 @@ test('reports read the last 7 days by day, and each export its report', async ({
     const days = query.get('groupBy') === 'day' ? Array.from({ length: 7 }, (_, i) => row(`2026-12-${13 + i}`)) : [{ ...row(FIN_VENDOR_ID), vendorName: { ar: 'مجازر الفلاح', en: 'Al Falah' } }];
     return { rows: days, total: row('total') };
   });
-  api.on('get', '/v1/admin/reports/vat', 200, { rows: [], orders: 0, totalHalalas: 0, vatHalalas: 0 });
+  api.on('get', '/v1/admin/reports/vat', 200, { rows: [], orders: 0, totalHalalas: 0, vatHalalas: 0, refundedHalalas: 0, refundedVatHalalas: 0, netVatHalalas: 0 });
   api.on('get', '/v1/admin/reports/cod', 200, { shipments: 2, collectedHalalas: 50000, settledHalalas: 30000, pendingHalalas: 20000 });
   await page.goto('/admin/finance/reports');
   await expect(page.getByRole('region', { name: 'المبيعات الأسبوعية (ألف ر.س)' }).getByRole('listitem')).toHaveCount(7);
@@ -107,7 +107,7 @@ test('vendor earnings read the range, the next payout and the entries; payouts r
   await page.getByRole('group', { name: 'الفترة' }).getByRole('button', { name: 'آخر 7 أيام' }).click();
   await expect.poll(() => api.callsTo('get', '/v1/vendor/earnings/entries').at(-1)?.query.get('from')).not.toBe(`${riyadhToday().slice(0, 8)}01`);
 
-  await page.getByRole('link', { name: 'عرض الدفعات' }).click();
+  await follow(page, page.getByRole('link', { name: 'عرض الدفعات' }), /\/vendor\/earnings\/payouts$/);
   await expect(page.getByRole('region', { name: 'حساب الدفعات' })).toContainText('مؤسسة النخبة للحوم');
   await expect(page.getByRole('row').filter({ hasText: '#P-0318' })).toContainText('مجدولة');
 });

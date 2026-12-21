@@ -5,6 +5,7 @@ import { AuditModule } from '@infra/audit/audit.module';
 import { provideWorkers } from '@infra/queue/provide-workers';
 import { QueueRegistrationModule } from '@infra/queue/queue-registration.module';
 import { QUEUE_NAMES } from '@infra/queue/queue-names.constants';
+import { DeliveryModule } from '@modules/delivery';
 import {
   ORDER_CANCELLATIONS,
   ORDER_REFUND_TOTALS,
@@ -15,6 +16,7 @@ import { SettingsModule } from '@modules/settings';
 import { AdminRefundsController } from './api/controllers/admin.controller';
 import { CustomerRefundsController } from './api/controllers/customer.controller';
 import { CancelOrderUseCase } from './application/cancel-order.use-case';
+import { RefundReturnedOrderUseCase } from './application/refund-returned-order.use-case';
 import { ListOrderRefundsUseCase } from './application/list-order-refunds.use-case';
 import { QuoteOrderCancellationUseCase } from './application/quote-order-cancellation.use-case';
 import { ReadRefundableUseCase } from './application/read-refundable.use-case';
@@ -23,6 +25,7 @@ import { RefundOrderUseCase } from './application/refund-order.use-case';
 import { SendCardRefundToWalletUseCase } from './application/send-card-refund-to-wallet.use-case';
 import { SendCardRefundsUseCase } from './application/send-card-refunds.use-case';
 import { SumRefundsForOrdersUseCase } from './application/sum-refunds-for-orders.use-case';
+import { ListRefundsBetweenUseCase } from './application/list-refunds-between.use-case';
 import { SumRefundsUseCase } from './application/sum-refunds.use-case';
 import { CardRefundsProcessor } from './card-refunds.processor';
 import { CardRefundsScheduler } from './card-refunds.scheduler';
@@ -42,6 +45,7 @@ import { RefundsOrderRefundTotals } from './infrastructure/refunds-order-refund-
   imports: [
     AuditModule,
     OrdersModule,
+    DeliveryModule,
     PaymentsModule,
     SettingsModule,
     QueueRegistrationModule.register({ name: QUEUE_NAMES.cardRefunds }),
@@ -55,10 +59,12 @@ import { RefundsOrderRefundTotals } from './infrastructure/refunds-order-refund-
     RefundOrderByChoiceUseCase,
     ListOrderRefundsUseCase,
     CancelOrderUseCase,
+    RefundReturnedOrderUseCase,
     QuoteOrderCancellationUseCase,
     SendCardRefundToWalletUseCase,
     SendCardRefundsUseCase,
     SumRefundsUseCase,
+    ListRefundsBetweenUseCase,
     SumRefundsForOrdersUseCase,
     ...provideWorkers(CardRefundsProcessor, CardRefundsScheduler),
     RefundsOrderCancellations,
@@ -74,6 +80,7 @@ import { RefundsOrderRefundTotals } from './infrastructure/refunds-order-refund-
     RefundOrderByChoiceUseCase,
     ReadRefundableUseCase,
     SumRefundsUseCase,
+    ListRefundsBetweenUseCase,
     SumRefundsForOrdersUseCase,
   ],
 })

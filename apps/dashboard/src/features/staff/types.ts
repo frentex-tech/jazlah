@@ -9,7 +9,7 @@ export const AREAS = [
 ] as const satisfies readonly Schemas['AdminArea'][];
 export type Area = Schemas['AdminArea'];
 
-export type Me = Pick<Schemas['AdminMeResponseDto'], 'isOwner' | 'permissions'>;
+export type Me = Pick<Schemas['AdminMeResponseDto'], 'isOwner' | 'permissions' | 'platformVendorId'>;
 export type Role = Schemas['RoleResponseDto'];
 export type RolePage = Schemas['RolePageResponseDto'];
 export type StaffMember = Schemas['StaffResponseDto'];
@@ -37,9 +37,10 @@ export function areaOf(pathname: string): Area | null {
 }
 
 /** Whether a page of this path may open; an unknown `me` (unreadable) allows it: the API still refuses what is not allowed. */
+export const can = (me: Me | null, area: Area) => !me || me.isOwner || me.permissions.includes(area);
 export const allowed = (me: Me | null, pathname: string) => {
   const area = areaOf(pathname);
-  return !me || me.isOwner || area === null || me.permissions.includes(area);
+  return area === null || can(me, area);
 };
 
 /** Each role's permissions changed on the matrix, by role id. */

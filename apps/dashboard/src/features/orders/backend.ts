@@ -84,7 +84,8 @@ function apiBackend(): OrdersBackend {
       call(api.PUT(`/v1/${panel}/orders/{id}/freshness`, { params: path(id), headers: headers(token, lang), body })),
     board: (token, lang, query) => call(api.GET('/v1/admin/orders/board', { params: { query }, headers: headers(token, lang) })),
     cancel: (token, lang, id, body) => call(api.POST('/v1/admin/orders/{id}/cancel', { params: path(id), body, headers: headers(token, lang) })),
-    exportCsv: (token, lang, query) => call(api.GET('/v1/admin/orders/export', { params: { query }, headers: headers(token, lang) })),
+    // The CSV's headers and words in the dashboard's language (QA U-16).
+    exportCsv: (token, lang, query) => call(api.GET('/v1/admin/orders/export', { params: { query: { ...query, lang: lang === 'en' ? 'en' : 'ar' } }, headers: headers(token, lang) })),
     async assignCourier(token, lang, orderId, body) {
       const list = await call(api.GET('/v1/admin/shipments', { params: { query: { orderId, limit: 50 } }, headers: headers(token, lang) }));
       if (!list.ok) return list;

@@ -17,6 +17,7 @@ import { mapPrismaError } from '@infra/database/map-prisma-error';
 import { FINAL_ORDER_STATUSES } from '../domain/final-order-statuses.constants';
 import type { Order } from '../domain/order.type';
 import type { OrderDraft } from '../domain/order-draft.type';
+import type { OrderExportRow } from '../domain/order-export-row.type';
 import type { OrderListFilter } from '../domain/order-list-filter.type';
 import type { OrderSummary } from '../domain/order-summary.type';
 import { ORDER_SUMMARY_ITEM_NAMES } from '../domain/order-summary-item-names.constants';
@@ -376,6 +377,17 @@ export class PrismaOrderRepository
       }),
     );
     return rows.map((row) => OrderMapper.toSummary(row));
+  }
+
+  async listForExport(filter: OrderListFilter): Promise<OrderExportRow[]> {
+    const rows = await this.query(() =>
+      this.db.client.order.findMany({
+        where: toCondition(filter),
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+        include: WITH_SUMMARY,
+      }),
+    );
+    return rows.map((row) => OrderMapper.toExportRow(row));
   }
 
   private async query<T>(run: () => Promise<T>): Promise<T> {

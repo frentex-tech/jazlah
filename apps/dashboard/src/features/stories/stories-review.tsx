@@ -17,10 +17,11 @@ import { StateCard } from '@/components/ui/state-card';
 import { toast } from '@/components/ui/toast';
 import { fieldErrors, loadAll } from '@/features/catalog/client';
 import { useFeatures } from '@/features/flags/context';
-import { downloadCsv } from '@/lib/csv';
+import { csvTime, downloadCsv } from '@/lib/csv';
 import { dayOf, timeOf } from '@/lib/date';
 import { ApiError, failedState, panelFetch } from '@/lib/panel-fetch';
 import { cn } from '@/lib/utils';
+import { useCan } from '@/features/staff/me-context';
 import {
   AUTHOR_TYPES, CAPTION_MAX, HOURS, isLive, LINK_KINDS, MODERATIONS, STORY_MEDIA, STORY_STATUSES,
   type AuthorType, type OfferStory, type Story, type StoryCounts, type StoryPage, type StorySettings, type StoryStatus,
@@ -39,6 +40,7 @@ type Named = { id: string; name: { ar: string; en: string } };
  */
 export function StoriesReview() {
   const t = useTranslations('stories');
+  const locale = useLocale();
   const offers = useFeatures().vendorStories;
   const [status, setStatus] = useState<StoryStatus>('pending');
   const [author, setAuthor] = useState<AuthorType | ''>('');
@@ -107,7 +109,7 @@ export function StoriesReview() {
     try {
       const items = await loadAll<Story>('admin', `/api/admin/stories?${query}`);
       const rows = [[t('csv.author'), t('csv.type'), t('csv.order'), t('csv.store'), t('csv.caption'), t('csv.status'), t('csv.posted'), t('csv.views'), t('csv.reason')],
-        ...items.map((s) => [s.authorName, t(`authors.${s.authorType}`), s.orderNumber, s.vendor?.name.ar ?? null, s.caption, t(`tabs.${s.status}`), s.createdAt, s.viewCount, s.rejectionReason])];
+        ...items.map((s) => [s.authorName, t(`authors.${s.authorType}`), s.orderNumber, (locale === 'en' ? s.vendor?.name.en : s.vendor?.name.ar) ?? null, s.caption, t(s.status === 'approved' && s.isExpired ? 'tabs.expired' : `tabs.${s.status}`), csvTime(s.createdAt), s.viewCount, s.rejectionReason])];
       downloadCsv(`jazla-stories-${status}.csv`, rows);
     } catch {
       toast('error', t('failed'));
@@ -277,7 +279,7 @@ export function StoryCard({ s, busy = false, disabled = false, onApprove, onReje
         </div>
       ) : (
         <div className="mt-auto flex items-center justify-between gap-s8">
-          <Badge type={s.status === 'approved' ? (live ? 'success' : 'neutral') : s.status === 'pending' ? 'info' : s.status === 'hidden' ? 'warning' : 'danger'}>{t(s.status === 'approved' && !live ? 'expiredBadge' : `tabs.${s.status}`)}</Badge>
+          <Badge type={s.status === 'approved' ? (live ? 'success' : 'neutral') : s.status === 'pending' ? 'info' : s.status === 'hidden' ? 'warning' : 'danger'}>{t(s.status === 'approved' && !live ? 'tabs.expired' : `tabs.${s.status}`)}</Badge>
           {s.status === 'approved' && onHide && (
             <Button size="S" variant="ghost" className="rounded-[12px]" loading={busy} disabled={disabled} onClick={onHide} aria-label={t('hideStory', { name: s.authorName })}>{t('hide')}</Button>
           )}
@@ -391,6 +393,8 @@ export function NewStoryDialog({ panel = 'admin', onClose, onCreated }: { panel?
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [options, setOptions] = useState<{ product: Named[]; store: Named[] }>({ product: [], store: [] });
+  const stores = useCan('vendors'); // an admin without vendors or catalog gets an empty list, not a refusal (QA U-22)
+  const products = useCan('catalog');
   useEffect(() => {
     // shortcut: the link picker lists every published product and active store (fine for this catalog); add a search when it grows.
     if (panel === 'vendor') {
@@ -398,9 +402,9 @@ export function NewStoryDialog({ panel = 'admin', onClose, onCreated }: { panel?
       panelFetch<Named>('vendor', '/api/vendor/profile').then((p) => setOptions((o) => ({ ...o, store: [p] })), () => {});
       return;
     }
-    loadAll<Named>('admin', '/api/admin/catalog/products?status=published').then((product) => setOptions((o) => ({ ...o, product })), () => {});
-    loadAll<Named>('admin', '/api/admin/vendors?status=active').then((store) => setOptions((o) => ({ ...o, store })), () => {});
-  }, [panel]);
+    if (products) loadAll<Named>('admin', '/api/admin/catalog/products?status=published').then((product) => setOptions((o) => ({ ...o, product })), () => {});
+    if (stores) loadAll<Named>('admin', '/api/admin/vendors?status=active').then((store) => setOptions((o) => ({ ...o, store })), () => {});
+  }, [panel, stores, products]);
 
   async function create() {
     const e: Record<string, string> = {};

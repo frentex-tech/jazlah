@@ -191,6 +191,7 @@ export function buildCatalogUseCases() {
       media,
       vendors,
       rules,
+      ratings,
     ),
   };
 }

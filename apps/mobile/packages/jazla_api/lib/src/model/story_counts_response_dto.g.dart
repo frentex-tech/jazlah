@@ -14,6 +14,7 @@ StoryCountsResponseDto _$StoryCountsResponseDtoFromJson(
     requiredKeys: const [
       'pending',
       'approved',
+      'expired',
       'rejected',
       'hidden',
       'publishedThisWeek',
@@ -24,6 +25,7 @@ StoryCountsResponseDto _$StoryCountsResponseDtoFromJson(
   final val = StoryCountsResponseDto(
     pending: $checkedConvert('pending', (v) => (v as num).toInt()),
     approved: $checkedConvert('approved', (v) => (v as num).toInt()),
+    expired: $checkedConvert('expired', (v) => (v as num).toInt()),
     rejected: $checkedConvert('rejected', (v) => (v as num).toInt()),
     hidden: $checkedConvert('hidden', (v) => (v as num).toInt()),
     publishedThisWeek: $checkedConvert(
@@ -44,6 +46,7 @@ Map<String, dynamic> _$StoryCountsResponseDtoToJson(
 ) => <String, dynamic>{
   'pending': instance.pending,
   'approved': instance.approved,
+  'expired': instance.expired,
   'rejected': instance.rejected,
   'hidden': instance.hidden,
   'publishedThisWeek': instance.publishedThisWeek,

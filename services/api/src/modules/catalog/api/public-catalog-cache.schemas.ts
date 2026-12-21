@@ -73,4 +73,6 @@ export const CACHED_PUBLIC_PRODUCT = z.object({
     z.object({ cuttingStyleId: z.string(), packaging }),
   ),
   minPriceHalalas: z.number(),
+  ratingAvg: z.number().nullable().optional(),
+  ratingCount: z.number().nullable().optional(),
 }) satisfies z.ZodType<PublicProductResponseDto>;

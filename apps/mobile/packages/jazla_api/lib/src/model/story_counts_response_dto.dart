@@ -22,6 +22,8 @@ class StoryCountsResponseDto {
 
     required  this.approved,
 
+    required  this.expired,
+
     required  this.rejected,
 
     required  this.hidden,
@@ -46,7 +48,7 @@ class StoryCountsResponseDto {
 
 
 
-      /// Approved, live or expired.
+      /// Approved and still showing.
   @JsonKey(
     
     name: r'approved',
@@ -56,6 +58,19 @@ class StoryCountsResponseDto {
 
 
   final int approved;
+
+
+
+      /// Approved and past their end (no longer showing).
+  @JsonKey(
+    
+    name: r'expired',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int expired;
 
 
 
@@ -130,6 +145,7 @@ class StoryCountsResponseDto {
     bool operator ==(Object other) => identical(this, other) || other is StoryCountsResponseDto &&
       other.pending == pending &&
       other.approved == approved &&
+      other.expired == expired &&
       other.rejected == rejected &&
       other.hidden == hidden &&
       other.publishedThisWeek == publishedThisWeek &&
@@ -140,6 +156,7 @@ class StoryCountsResponseDto {
     int get hashCode =>
         pending.hashCode +
         approved.hashCode +
+        expired.hashCode +
         rejected.hashCode +
         hidden.hashCode +
         publishedThisWeek.hashCode +

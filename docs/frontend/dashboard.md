@@ -77,4 +77,4 @@ Admin only. A customer is an account never granted staff access (vendor, kitchen
 
 ## Demo data on staging
 
-The development and staging seed adds about 200 demo orders over the last 14 days (10 to 18 a day, mostly delivered, some cancelled, today's still on their way) on the seeded stores and customers, so the home screen has something to show. Each start adds only the days not seeded yet. They are ordinary orders: they appear in the order lists too.
+The development and staging seed adds about 200 demo orders over the last 14 days (10 to 18 a day, mostly delivered, some cancelled, today's still on their way) on the seeded stores and customers, so the home screen has something to show. Each start adds only the days not seeded yet. They are ordinary orders: they appear in the order lists too. Each one delivered at a partner store also has its sale in that store's finance ledger (items without VAT, minus the commission, dated at the hand-over, as live), so the finance pages and the stores' earnings are not empty; the platform's own store has no ledger, and the demo orders have no refunds or payouts. The seed is always refused with `DEPLOYMENT_ENV=production`.

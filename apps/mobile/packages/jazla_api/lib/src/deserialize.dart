@@ -14,6 +14,7 @@ import 'package:jazla_api/src/model/admin_dashboard_overview_response_dto.dart';
 import 'package:jazla_api/src/model/admin_me_response_dto.dart';
 import 'package:jazla_api/src/model/admin_rating_page_response_dto.dart';
 import 'package:jazla_api/src/model/admin_rating_response_dto.dart';
+import 'package:jazla_api/src/model/admin_refund_returned_order_dto.dart';
 import 'package:jazla_api/src/model/admin_vendor_page_response_dto.dart';
 import 'package:jazla_api/src/model/admin_vendor_response_dto.dart';
 import 'package:jazla_api/src/model/apply_coupon_dto.dart';
@@ -387,6 +388,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return AdminRatingPageResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminRatingResponseDto':
           return AdminRatingResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdminRefundReturnedOrderDto':
+          return AdminRefundReturnedOrderDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminVendorPageResponseDto':
           return AdminVendorPageResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminVendorResponseDto':
@@ -891,6 +894,9 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return ReviewQueueItemResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ReviewQueuePageResponseDto':
           return ReviewQueuePageResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ReviewQueueStatus':
+          
+          
         case 'ReviewResponseDto':
           return ReviewResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ReviewedSubmissionDto':

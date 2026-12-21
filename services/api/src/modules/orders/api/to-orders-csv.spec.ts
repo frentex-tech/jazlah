@@ -1,3 +1,4 @@
+import { Money } from '@common/money/money';
 import { InMemoryOrderRepository } from '../domain/fakes/in-memory-order.repository.fake';
 import { placeTestOrder } from '../domain/fakes/place-test-order.fake';
 import { toOrdersCsv } from './to-orders-csv';
@@ -13,18 +14,37 @@ describe('toOrdersCsv', () => {
       at: new Date('2026-12-01T20:59:00.000Z'),
       ...options,
     });
-    return orders.listOldestFirst({});
+    const rows = await orders.listForExport({});
+    return rows.map((row) => ({ ...row, refunded: Money.of(12_000) }));
   }
 
-  it('starts with a BOM and a header, one CRLF row per order, Riyadh times', async () => {
+  it('starts with a BOM and an Arabic header, one CRLF row per order, Riyadh times', async () => {
     const csv = toOrdersCsv(await summaries());
     const [header, row, end] = csv.split('\r\n');
 
-    expect(csv.startsWith('\uFEFFnumber,placedAt,status,')).toBe(true);
-    expect(header?.split(',')).toHaveLength(12);
-    expect(row?.startsWith('JZ-1,2026-12-01 23:59,new,')).toBe(true);
-    expect(row?.split(',')).toHaveLength(12);
+    expect(csv.startsWith('\uFEFFرقم الطلب,وقت الطلب,الحالة,')).toBe(true);
+    expect(header?.split(',')).toHaveLength(20);
+    expect(row).toBe(
+      "JZ-1,2026-12-01 23:59,بانتظار التأكيد,م,Abdullah,'+966500000001,لحوم جاهزة,استلام من المتجر,2026-11-28,عند الاستلام,1," +
+        '970.00,0.00,0.00,0.00,970.00,126.52,0.00,970.00,120.00',
+    );
     expect(end).toBe('');
+  });
+
+  it('writes English words and reconciles total = wallet + card or cash with `en` (QA M-13, U-16)', async () => {
+    const [order] = await summaries();
+    const csv = toOrdersCsv([{ ...order, walletPaid: Money.of(25_000) }], 'en');
+    const [header, row] = csv.split('\r\n');
+
+    expect(header).toBe(
+      '\uFEFFOrder number,Placed at,Status,Store,Customer,Customer phone,Order type,Fulfilment,Fulfilment date,Payment method,Items,' +
+        'Subtotal (SAR),Delivery fee (SAR),Coupon discount (SAR),Points discount (SAR),Total (SAR),VAT (SAR),Paid from wallet (SAR),Paid by card or cash (SAR),Refunded (SAR)',
+    );
+    expect(row).toContain(',Awaiting confirmation,S,');
+    expect(row).toContain(
+      ',Ready meat,Store pickup,2026-11-28,Cash on delivery,',
+    );
+    expect(row?.endsWith(',970.00,126.52,250.00,720.00,120.00')).toBe(true);
   });
 
   it('quotes commas and quotes, and keeps formulas and phones as text', async () => {
@@ -39,8 +59,6 @@ describe('toOrdersCsv', () => {
   });
 
   it('is only the header for no orders', () => {
-    expect(toOrdersCsv([])).toBe(
-      '\uFEFFnumber,placedAt,status,vendor,customerName,customerPhone,orderType,fulfilment,fulfilmentDate,paymentMethod,items,totalHalalas\r\n',
-    );
+    expect(toOrdersCsv([]).split('\r\n')).toHaveLength(2);
   });
 });

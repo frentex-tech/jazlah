@@ -31,7 +31,7 @@ export type DayOption = Pick<Schemas['CheckoutDayResponseDto'], 'date' | 'isAvai
 /** POST /v1/admin/orders/{id}/cancel: `refundHalalas` left out refunds all that can still be refunded. */
 export type CancelBody = Schemas['AdminCancelOrderDto'];
 
-/** The export query (ADM-DSH-2 «تصدير»): Riyadh days, `to` included and at most 31 days after `from`. */
+/** The export query (ADM-DSH-2 «تصدير»): Riyadh days, at most 31 with `from` and `to` both counted. */
 export type ExportQuery = { from: string; to: string; status?: OrderStatus; vendorId?: string };
 export const EXPORT_MAX_DAYS = 31;
 
@@ -39,7 +39,8 @@ export const EXPORT_MAX_DAYS = 31;
 export function exportRangeError(from: string, to: string): 'required' | 'order' | 'maxRange' | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to)) return 'required';
   const days = (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000;
-  return days < 0 ? 'order' : days > EXPORT_MAX_DAYS ? 'maxRange' : null;
+  // Both days count (QA M-14): 1 to 31 December is 31 days.
+  return days < 0 ? 'order' : days + 1 > EXPORT_MAX_DAYS ? 'maxRange' : null;
 }
 
 /** The CSV as Excel opens Arabic correctly: with one UTF-8 BOM (the API sends one; never two). */

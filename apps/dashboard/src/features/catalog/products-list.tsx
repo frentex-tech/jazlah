@@ -22,6 +22,7 @@ import { sar } from '@/lib/money';
 import { PERMISSION_DENIED, ApiError, panelFetch } from '@/lib/panel-fetch';
 import { loadAll } from './client';
 import { PRODUCT_STATUSES, bySortOrder, type Page, type ProductCard, type ProductStatus, type RefItem } from './types';
+import { useCan, usePlatformVendorId } from '@/features/staff/me-context';
 
 /** The badge of a product: its status, or «غير متاح» for a published product switched off (131:21286). */
 export function productBadge(p: Pick<ProductCard, 'status' | 'isAvailable'>): { key: string; type: BadgeType } {
@@ -48,16 +49,18 @@ export function ProductsList() {
   const [data, setData] = useState<{ items: ProductCard[]; next: string | null } | 'loading' | 'error' | 'denied'>('loading');
   const [switching, setSwitching] = useState<string | null>(null);
 
+  const stores = useCan('vendors'); // without it the store filter is hidden, not refused (QA U-22)
   // The filters' options: vendors (active ones, JAZLA included) and categories; a failure leaves a filter empty.
   useEffect(() => {
-    loadAll<Vendor>('admin', '/api/admin/vendors?status=active').then(setVendors, () => setVendors('failed'));
+    if (stores) loadAll<Vendor>('admin', '/api/admin/vendors?status=active').then(setVendors, () => setVendors('failed'));
+    else setVendors('failed'); // without the vendors area: no store filter, and every row offers the form (below)
     loadAll<RefItem>('admin', '/api/admin/catalog/lists/categories').then((c) => setCategories(c.sort(bySortOrder)), () => {});
-  }, []);
+  }, [stores]);
   const vendorList = vendors === 'failed' ? [] : vendors;
-  const platformId = vendorList.find((v) => v.isPlatform)?.id;
+  const platformId = usePlatformVendorId(); // from /admin/me, not the vendors list (U-21)
   // The card does not say which vendor is JAZLA's: without the vendors list, every row offers the form and the
   // switch, and the API refuses another store's product (NOT_FOUND, shown as a toast).
-  const ownProduct = useCallback((p: ProductCard) => (vendors === 'failed' ? true : p.vendor.id === platformId), [vendors, platformId]);
+  const ownProduct = useCallback((p: ProductCard) => (platformId === undefined ? true : p.vendor.id === platformId), [platformId]);
 
   // The search waits for a pause in typing; the API takes 2 to 100 characters.
   useEffect(() => {
@@ -197,10 +200,12 @@ export function ProductsList() {
           <option value="">{t('category')}</option>
           {categories.map((c) => <option key={c.id} value={c.id}>{nameOf(c.name)}</option>)}
         </Select>
-        <Select aria-label={t('vendor')} value={vendorId} onChange={(e) => setVendorId(e.target.value)} className="flex-1">
-          <option value="">{t('vendor')}</option>
-          {vendorList.map((v) => <option key={v.id} value={v.id}>{nameOf(v.name)}</option>)}
-        </Select>
+        {stores && (
+          <Select aria-label={t('vendor')} value={vendorId} onChange={(e) => setVendorId(e.target.value)} className="flex-1">
+            <option value="">{t('vendor')}</option>
+            {vendorList.map((v) => <option key={v.id} value={v.id}>{nameOf(v.name)}</option>)}
+          </Select>
+        )}
         <Select aria-label={t('statusFilter')} value={status} onChange={(e) => setStatus(e.target.value as ProductStatus | '')} className="flex-1">
           <option value="">{t('statusFilter')}</option>
           {PRODUCT_STATUSES.map((s) => <option key={s} value={s}>{t(`status.${s}`)}</option>)}

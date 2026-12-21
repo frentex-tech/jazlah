@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:jazla_api/src/model/localized_text_response_dto.dart';
+import 'package:jazla_api/src/model/review_queue_status.dart';
 import 'package:jazla_api/src/model/product_vendor_response_dto.dart';
 import 'package:json_annotation/json_annotation.dart';
 
@@ -31,6 +32,10 @@ class ReviewQueueItemResponseDto {
     required  this.name,
 
     required  this.submittedAt,
+
+    required  this.status,
+
+    required  this.reviewedAt,
   });
 
       /// `product`: a new product waiting for review (approve or reject it with its product id); `change_request`: an edit of a published product (approve or reject it with `changeRequestId`).
@@ -112,6 +117,33 @@ class ReviewQueueItemResponseDto {
 
 
 
+      /// `pending` while waiting; `approved` or `rejected` once an admin decided it (a product shows by its status now).
+  @JsonKey(
+    
+    name: r'status',
+    required: true,
+    includeIfNull: false,
+  unknownEnumValue: ReviewQueueStatus.unknownDefaultOpenApi,
+  )
+
+
+  final ReviewQueueStatus status;
+
+
+
+      /// When an admin approved or rejected it, UTC ISO 8601; null while pending.
+  @JsonKey(
+    
+    name: r'reviewedAt',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final DateTime? reviewedAt;
+
+
+
 
 
     @override
@@ -121,7 +153,9 @@ class ReviewQueueItemResponseDto {
       other.changeRequestId == changeRequestId &&
       other.vendor == vendor &&
       other.name == name &&
-      other.submittedAt == submittedAt;
+      other.submittedAt == submittedAt &&
+      other.status == status &&
+      other.reviewedAt == reviewedAt;
 
     @override
     int get hashCode =>
@@ -130,7 +164,9 @@ class ReviewQueueItemResponseDto {
         (changeRequestId == null ? 0 : changeRequestId.hashCode) +
         vendor.hashCode +
         name.hashCode +
-        submittedAt.hashCode;
+        submittedAt.hashCode +
+        status.hashCode +
+        (reviewedAt == null ? 0 : reviewedAt.hashCode);
 
   factory ReviewQueueItemResponseDto.fromJson(Map<String, dynamic> json) => _$ReviewQueueItemResponseDtoFromJson(json);
 

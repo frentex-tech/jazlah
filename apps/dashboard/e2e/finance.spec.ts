@@ -122,7 +122,7 @@ test('vendor earnings: the period, the next payout and the entries, then the pay
   await page.getByRole('button', { name: 'تصدير CSV' }).click();
   expect((await download).suggestedFilename()).toMatch(/^jazla-earnings-.*\.csv$/);
 
-  await page.getByRole('link', { name: 'عرض الدفعات' }).click();
+  await follow(page, page.getByRole('link', { name: 'عرض الدفعات' }), /\/vendor\/earnings\/payouts$/);
   await expect(page.getByRole('heading', { level: 1, name: 'الدفعات' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'حساب الدفعات' })).toContainText('مجازر الفلاح');
   await page.getByRole('group', { name: 'الفترة' }).getByRole('button', { name: 'آخر 7 أيام' }).click();

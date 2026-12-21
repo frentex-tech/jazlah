@@ -64,6 +64,7 @@ export const ReasonSchema = z.object({ reason: z.string().trim().min(1).max(500)
 export const SubmissionSchema = z.object({ submittedAt: z.iso.datetime({ offset: true }) });
 export const RejectionSchema = SubmissionSchema.extend(ReasonSchema.shape);
 export const ReviewQuerySchema = z.object({
+  status: z.enum(['pending', 'approved', 'rejected']).optional(),
   kind: z.enum(['product', 'change_request']).optional(),
   vendorId: uuid.optional(),
   cursor: z.string().min(1).optional(),

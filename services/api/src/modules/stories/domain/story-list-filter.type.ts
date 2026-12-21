@@ -11,4 +11,6 @@ export type StoryListFilter = Readonly<{
   authorTypes?: readonly StoryAuthorType[];
   /** Live at that time only: approved and not yet expired. */
   liveAt?: Date;
+  /** Approved and expired by that time only. */
+  expiredAt?: Date;
 }>;

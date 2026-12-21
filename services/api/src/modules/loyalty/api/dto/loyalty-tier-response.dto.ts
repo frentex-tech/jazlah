@@ -29,4 +29,21 @@ export class LoyaltyTierResponseDto {
       'Points still to earn for `nextTier`, within the 12 months; null at `platinum`.',
   })
   pointsToNext!: number | null;
+
+  @ApiProperty({
+    type: 'integer',
+    example: 1_800,
+    description:
+      'Points earned in the last 12 months, which the tier is computed from, never below 0 (for the progress bar: `earnedPoints12m / nextThreshold`).',
+  })
+  earnedPoints12m!: number;
+
+  @ApiProperty({
+    type: 'integer',
+    nullable: true,
+    example: 5_000,
+    description:
+      'The 12-month points `nextTier` starts at (the admin’s threshold); null at `platinum`.',
+  })
+  nextThreshold!: number | null;
 }

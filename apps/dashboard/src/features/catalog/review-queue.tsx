@@ -19,12 +19,12 @@ import { toast } from '@/components/ui/toast';
 import type { Vendor } from '@/features/admin-vendors/types';
 import { Link } from '@/i18n/navigation';
 import { dayOf } from '@/lib/date';
-import { sar } from '@/lib/money';
+import { sar, weight } from '@/lib/money';
 import { PERMISSION_DENIED, PRODUCT_NOT_SUBMITTABLE, ApiError, panelFetch } from '@/lib/panel-fetch';
 import { loadAll } from './client';
-import { firstKeptPage } from './skip-pages';
 import { editedContent, liveContent } from './product-form/values';
-import type { Page, Product, ProductCard, ProductContentResponse, RefItem, ReviewItem, ReviewPage } from './types';
+import type { Product, ProductContentResponse, RefItem, ReviewItem, ReviewPage } from './types';
+import { useCan } from '@/features/staff/me-context';
 
 const BASE = '/api/admin/catalog';
 /** Tells the side nav to count the queue again (lib: components/shell/side-nav.tsx). */
@@ -34,16 +34,13 @@ type Tab = (typeof TABS)[number];
 const PRESETS = ['image', 'description', 'price'] as const;
 const KINDS = { product: 'new', change_request: 'edit' } as const;
 
-/** One row: a queue item (a new product, or an edit of a published one), or a decided product of the other tabs. */
-type Item = { key: string; kind: 'new' | 'edit'; productId: string; changeRequestId: string | null; name: { ar: string; en: string }; vendor: { ar: string; en: string } | null; sentAt: string; cover: string | null };
+/** One row: a new product or an edit of a published one, waiting or decided. */
+type Item = { key: string; kind: 'new' | 'edit'; productId: string; changeRequestId: string | null; name: { ar: string; en: string }; vendor: { ar: string; en: string } | null; sentAt: string; reviewedAt: string | null; cover: string | null };
 const PAGE = 20;
 
 const ofQueue = (x: ReviewItem): Item => ({
   key: x.changeRequestId ?? x.productId, kind: KINDS[x.kind], productId: x.productId, changeRequestId: x.changeRequestId, name: x.name,
-  vendor: x.vendor.name, sentAt: x.submittedAt, cover: null, // the queue item has no image: the row shows the placeholder
-});
-const ofCard = (c: ProductCard): Item => ({
-  key: c.id, kind: 'new', productId: c.id, changeRequestId: null, name: c.name, vendor: c.vendor.name, sentAt: c.createdAt, cover: c.coverUrl,
+  vendor: x.vendor.name, sentAt: x.submittedAt, reviewedAt: x.reviewedAt, cover: null, // the queue item has no image: the row shows the placeholder
 });
 
 /** Hours or days since `iso`, for «الانتظار». */
@@ -88,13 +85,14 @@ export function ReviewQueue() {
     loadAll<RefItem>('admin', `${BASE}/lists/categories`).then((categories) => setLists((l) => ({ ...l, categories })), () => {});
     loadAll<RefItem>('admin', `${BASE}/lists/cutting-styles`).then((cuttingStyles) => setLists((l) => ({ ...l, cuttingStyles })), () => {});
   }, []);
-  // The stores (the store filter, JAZLA's id for the decided tabs), read once; a failure is not kept, so a retry reads again.
+  // The stores for the store filter, read once; a failure is not kept, so a retry reads again.
   const [stores, setStores] = useState<Vendor[]>([]);
   const vendorList = useRef<Promise<Vendor[]> | null>(null);
-  const vendors = useCallback(() => (vendorList.current ??= loadAll<Vendor>('admin', '/api/admin/vendors').catch((e) => {
+  const canStores = useCan('vendors'); // without it the store filter is hidden, not refused (QA U-22)
+  const vendors = useCallback(() => (vendorList.current ??= (canStores ? loadAll<Vendor>('admin', '/api/admin/vendors') : Promise.resolve([])).catch((e) => {
     vendorList.current = null;
     throw e;
-  })), []);
+  })), [canStores]);
   useEffect(() => void vendors().then(setStores, () => {}), [vendors]);
 
   // The cursors of the pages seen, for «previous»; a new tab or filter starts again at the first page.
@@ -110,27 +108,17 @@ export function ReviewQueue() {
     const req = ++latest.current;
     setData('loading');
     try {
-      if (tab === 'pending') {
-        const q = new URLSearchParams({ limit: String(PAGE), ...(kind && { kind }), ...(vendorId && { vendorId }), ...(cursor && { cursor }) });
-        const page = await panelFetch<ReviewPage>('admin', `${BASE}/review-queue?${q}`);
-        if (req !== latest.current) return;
-        setNext(page.nextCursor);
-        setData(page.items.map(ofQueue));
-      } else {
-        const platform = (await vendors()).find((v) => v.isPlatform)?.id;
-        // The decided lists are the vendors' products; JAZLA's own are published without review. A page of JAZLA's only
-        // is skipped (up to 5 pages), so a tab never stops on an empty page while more exist.
-        const url = `${BASE}/products?status=${tab === 'approved' ? 'published' : 'rejected'}`;
-        const get = (c: string | null | undefined) => panelFetch<Page<ProductCard>>('admin', `${url}&${new URLSearchParams({ limit: String(PAGE), ...(c && { cursor: c }) })}`);
-        const cards = await firstKeptPage(get, cursor, (c) => c.vendor.id !== platform);
-        if (req !== latest.current) return;
-        setNext(cards.nextCursor);
-        setData(cards.items.map(ofCard));
-      }
+      // Every tab is GET /v1/admin/review-queue: new products and edits, waiting (newest submission first) or decided
+      // (newest decision first, U-17). JAZLA's own products are published without review, so they are never in it.
+      const q = new URLSearchParams({ limit: String(PAGE), ...(tab !== 'pending' && { status: tab }), ...(kind && { kind }), ...(vendorId && { vendorId }), ...(cursor && { cursor }) });
+      const page = await panelFetch<ReviewPage>('admin', `${BASE}/review-queue?${q}`);
+      if (req !== latest.current) return;
+      setNext(page.nextCursor);
+      setData(page.items.map(ofQueue));
     } catch (e) {
       if (req === latest.current) setData(e instanceof ApiError && e.code === PERMISSION_DENIED ? 'denied' : 'error');
     }
-  }, [tab, kind, vendorId, cursor, vendors]);
+  }, [tab, kind, vendorId, cursor]);
   useEffect(() => void load(), [load]);
 
   const columns = useMemo<ColumnDef<Item, unknown>[]>(
@@ -161,7 +149,7 @@ export function ReviewQueue() {
         meta: { width: 140, skeleton: 80 },
         cell: ({ row }) => <Badge type={row.original.kind === 'new' ? 'neutral' : 'info'}>{t(`type.${row.original.kind}`)}</Badge>,
       },
-      { id: 'sent', header: t('cols.sent'), meta: { width: 140, skeleton: 90 }, cell: ({ row }) => dayOf(row.original.sentAt, locale) },
+      { id: 'sent', header: t(tab === 'pending' ? 'cols.sent' : 'cols.reviewed'), meta: { width: 140, skeleton: 90 }, cell: ({ row }) => dayOf(row.original.reviewedAt ?? row.original.sentAt, locale) },
       {
         id: 'waiting',
         header: t('cols.waiting'),
@@ -216,10 +204,12 @@ export function ReviewQueue() {
                 <option value="">{t('filters.allKinds')}</option>
                 {(Object.keys(KINDS) as ReviewItem['kind'][]).map((k) => <option key={k} value={k}>{t(`type.${KINDS[k]}`)}</option>)}
               </Select>
-              <Select aria-label={t('cols.vendor')} value={vendorId} onChange={(e) => setVendorId(e.target.value)}>
-                <option value="">{t('filters.allStores')}</option>
-                {stores.filter((v) => !v.isPlatform).map((v) => <option key={v.id} value={v.id}>{nameOf(v.name)}</option>)}
-              </Select>
+              {canStores && (
+                <Select aria-label={t('cols.vendor')} value={vendorId} onChange={(e) => setVendorId(e.target.value)}>
+                  <option value="">{t('filters.allStores')}</option>
+                  {stores.filter((v) => !v.isPlatform).map((v) => <option key={v.id} value={v.id}>{nameOf(v.name)}</option>)}
+                </Select>
+              )}
             </div>
           )}
           <div id="review-panel" role="tabpanel" aria-labelledby={`review-tab-${tab}`}>
@@ -333,7 +323,7 @@ function ReviewDialog({ item, pending, lists, onClose, onDecided, onStale, onDen
               <Row label={t('vendor')} value={nameOf(item?.vendor)} />
               <Row label={t('category')} value={nameOf(category)} />
               <Row label={t('price')} value={min === null ? '—' : sar(min, locale)} />
-              <Row label={t('sizes')} value={list(content?.sizes.map((s) => (s.tag ? nameOf(s.tag) : t('grams', { n: s.approxWeightGrams }))) ?? [])} />
+              <Row label={t('sizes')} value={list(content?.sizes.map((s) => (s.tag ? nameOf(s.tag) : weight(s.approxWeightGrams, locale))) ?? [])} />
               <Row label={t('cuts')} value={list(content?.cuttings.map((c) => nameOf(c.name ?? cutName(c.cuttingStyleId))) ?? [])} />
               <Row label={t('packs')} value={list(content?.packagings.map((k) => tf(`packaging.${k.packaging}`)) ?? [])} />
               {item?.changeRequestId && <Row label={t('changes')} value={list(changes.map((c) => t(`part.${c}`)))} />}

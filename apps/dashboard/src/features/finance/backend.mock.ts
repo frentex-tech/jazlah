@@ -169,9 +169,12 @@ export const mockFinance: FinanceBackend = {
     const { now, days } = ranges(q);
     const rows = Array.from({ length: days }, (_, i) => addDays(now.from, i)).map((date) => {
       const t = totals(all().filter((e) => dayOfEntry(e) === date));
-      return { date, orders: t.completedOrders, totalHalalas: Math.round(t.salesHalalas * 1.15), vatHalalas: Math.round(t.salesHalalas * 0.15) };
+      const vatHalalas = Math.round(t.salesHalalas * 0.15);
+      // The mock's refunds stay in the ledger only: none here, so net VAT is the output VAT.
+      return { date, orders: t.completedOrders, totalHalalas: Math.round(t.salesHalalas * 1.15), vatHalalas, refundedHalalas: 0, refundedVatHalalas: 0, netVatHalalas: vatHalalas };
     });
-    return ok({ rows, orders: rows.reduce((s, r) => s + r.orders, 0), totalHalalas: rows.reduce((s, r) => s + r.totalHalalas, 0), vatHalalas: rows.reduce((s, r) => s + r.vatHalalas, 0) });
+    const sum = (key: 'totalHalalas' | 'vatHalalas') => rows.reduce((s, r) => s + r[key], 0);
+    return ok({ rows, orders: rows.reduce((s, r) => s + r.orders, 0), totalHalalas: sum('totalHalalas'), vatHalalas: sum('vatHalalas'), refundedHalalas: 0, refundedVatHalalas: 0, netVatHalalas: sum('vatHalalas') });
   },
   async cod(token, _lang, q) {
     if (limited(token)) return denied;

@@ -22,7 +22,7 @@ export class ReviewQueuePageResponseDto {
     type: 'integer',
     example: 7,
     description:
-      'How many items wait in all for this filter (every page, not this page): the side-nav badge.',
+      'How many items match this filter in all (every page, not this page); with the default `status=pending`, the side-nav badge.',
   })
   count!: number;
 }

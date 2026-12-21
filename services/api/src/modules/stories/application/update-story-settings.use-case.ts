@@ -19,7 +19,11 @@ export class UpdateStorySettingsUseCase {
     private readonly audit: Pick<AuditLogWriter, 'write'>,
   ) {}
 
-  async execute(next: StorySettings, actorId: string): Promise<StorySettings> {
+  async execute(
+    next: StorySettings,
+    actorId: string,
+    ip?: string,
+  ): Promise<StorySettings> {
     await this.transactions.run(async () => {
       const before = await this.settings.get();
       const entityId = await this.settings.save(next);
@@ -27,14 +31,18 @@ export class UpdateStorySettingsUseCase {
         actorId,
         ...STORY_AUDIT.settingsUpdated,
         entityId,
-        metadata: {
-          moderation: next.moderation,
-          visibilityHours: next.visibilityHours,
-          previousModeration: before.moderation,
-          previousVisibilityHours: before.visibilityHours,
-        },
+        before: snapshot(before),
+        after: snapshot(next),
+        ip,
       });
     });
     return next;
   }
+}
+
+function snapshot(settings: StorySettings): Record<string, string> {
+  return {
+    moderation: settings.moderation,
+    visibilityHours: String(settings.visibilityHours),
+  };
 }

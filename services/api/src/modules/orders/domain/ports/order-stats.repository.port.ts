@@ -55,6 +55,9 @@ export interface OrderStatsRepository {
   /** Orders moved to `delivered` or `collected` in [from, to), by day of that move; days without any are left out. */
   vatByDay(from: Date, to: Date): Promise<HandedOverDayVat[]>;
 
+  /** Those of these orders ever moved to `delivered` or `collected`. */
+  handedOverAmong(orderIds: readonly string[]): Promise<string[]>;
+
   /** The number and total of each of these orders that exists. */
   referencesOf(orderIds: readonly string[]): Promise<OrderReference[]>;
 }

@@ -19,7 +19,7 @@ class AdminAccountApi {
   const AdminAccountApi(this._dio);
 
   /// Who is signed in
-  /// Admin dashboard, at start-up and in the account menu: the signed-in user of this session, with the phone number masked, whether they are an owner, and the areas they may open (&#x60;permissions&#x60;: hide the rest). &#x60;organisationId&#x60; is null for admins.  Errors: - UNAUTHORIZED (401): also when the user no longer exists; go to the sign-in screen. - ACCOUNT_DISABLED (403): the account is disabled; show the support message.
+  /// Admin dashboard, at start-up and in the account menu: the signed-in user of this session, with the phone number masked, whether they are an owner, and the areas they may open (&#x60;permissions&#x60;: hide the rest). &#x60;organisationId&#x60; is null for admins. &#x60;platformVendorId&#x60; is Jazlah’s own store, for every staff member.  Errors: - UNAUTHORIZED (401): also when the user no longer exists; go to the sign-in screen. - ACCOUNT_DISABLED (403): the account is disabled; show the support message.
   ///
   /// Parameters:
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation

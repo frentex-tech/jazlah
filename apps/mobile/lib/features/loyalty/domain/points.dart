@@ -6,12 +6,30 @@ import 'package:flutter/foundation.dart';
 /// The customer's level and what is left to the next; [next] is null at the top level.
 @immutable
 class PointsTier {
-  const PointsTier({required this.current, required this.pointsToNext, this.next});
+  const PointsTier({
+    required this.current,
+    required this.pointsToNext,
+    this.next,
+    this.earnedPoints12m = 0,
+    this.nextThreshold,
+  });
 
   /// A level code (`silver`, `gold`…).
   final String current;
   final String? next;
   final int pointsToNext;
+
+  /// The points earned in the last 12 months, which the level is computed from (not the spendable balance).
+  final int earnedPoints12m;
+
+  /// The 12-month points [next] starts at; null at the top level.
+  final int? nextThreshold;
+
+  /// The share of the way to [next], 0..1; null at the top level.
+  double? get progress => switch (nextThreshold) {
+    final t? when t > 0 => (earnedPoints12m / t).clamp(0, 1).toDouble(),
+    _ => null,
+  };
 }
 
 /// «نقاطي»: the balance, what it is worth, what expires soon and how points are earned.

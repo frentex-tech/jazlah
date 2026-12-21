@@ -9,6 +9,7 @@ import type { SeedContext } from './seed-context.type';
 import { seedCoupons } from './seed-coupons';
 import { seedCoverageZones } from './seed-coverage-zones';
 import { seedCustomers } from './seed-customers';
+import { seedDemoLedger } from './seed-demo-ledger';
 import { seedDemoOrders } from './seed-demo-orders';
 import { seedPlatformVendorImages } from './seed-platform-vendor-images';
 import { seedProducts } from './seed-products';
@@ -21,7 +22,8 @@ import { seedVendors } from './seed-vendors';
  * `pnpm vendor:create-platform` creates it, through its use case), the users, the
  * admin and kitchen access, the admin lists, the applications and partner vendors, the
  * products, the customers, the sample coverage zones, the demo coupons, the demo pickup stories,
- * the demo order history of the last 14 days (seedDemoOrders, relative to the run's now). Every step creates only what is missing,
+ * the demo order history of the last 14 days (seedDemoOrders, relative to the run's now) and the
+ * ledger sales of those delivered or collected (seedDemoLedger). Every step creates only what is missing,
  * so running it again changes nothing (the coverage zones are created once and never touched again: seedCoverageZones). The updates: re-granting the development
  * admin re-activates that admin access if it was deactivated (grantAdminAccess), the
  * platform vendor gets the design logo and cover where it has none, and a seeded file
@@ -69,5 +71,7 @@ export async function seedDevelopmentData(
     pickId(users, 'dev-customer', 'user'),
     adminId,
   );
-  await seedDemoOrders(context, users, vendorIds, ownerIds, new Date());
+  const now = new Date();
+  await seedDemoOrders(context, users, vendorIds, ownerIds, now);
+  await seedDemoLedger(context, now);
 }

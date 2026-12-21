@@ -210,7 +210,16 @@ describe('Staff and roles (e2e)', () => {
       .get('/v1/admin/me')
       .set('Authorization', as(user))
       .expect(200);
-    expect(me.body).toMatchObject({ isOwner: false, permissions: ['orders'] });
+    const platform = await prisma.vendor.findFirst({
+      where: { isPlatform: true },
+      select: { id: true },
+    });
+    expect(me.body).toMatchObject({
+      isOwner: false,
+      permissions: ['orders'],
+      // U-21: the platform store without the vendors area
+      platformVendorId: platform?.id ?? null,
+    });
     await http()
       .get('/v1/admin/orders')
       .set('Authorization', as(user))

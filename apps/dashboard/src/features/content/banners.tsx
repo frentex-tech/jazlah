@@ -15,7 +15,7 @@ import { MarketingTabs } from '@/features/campaigns/marketing-tabs';
 import { fieldErrors } from '@/features/catalog/client';
 import { cn } from '@/lib/utils';
 import { ApiError, failedState, panelFetch } from '@/lib/panel-fetch';
-import { ImageField, instantOrNull, LinkField, LinkText, localOrEmpty, StatusBadge, WindowFields, WindowText } from './parts';
+import { ImageField, instantOrNull, LinkField, LinkText, useLinkNames, localOrEmpty, StatusBadge, WindowFields, WindowText } from './parts';
 import { linkDraftOf, linkError, linkOf, moved, windowOk, type Banner, type BannerList, type BannerPatch, type LinkDraft } from './types';
 
 /**
@@ -27,6 +27,7 @@ export function Banners() {
   const t = useTranslations('content.banners');
   const ts = useTranslations('state');
   const [data, setData] = useState<Banner[] | 'loading' | 'error' | 'denied' | 'soon'>('loading');
+  const names = useLinkNames(Array.isArray(data) ? data.map((x) => x.link) : []);
   const [editing, setEditing] = useState<Banner | 'new' | null>(null);
   const [deleting, setDeleting] = useState<Banner | null>(null);
   const [busy, setBusy] = useState(false);
@@ -116,7 +117,7 @@ export function Banners() {
                 {[b.imageArUrl, b.imageEnUrl].map((u, k) => (u ? <img key={k} src={u} alt={k ? t('imageEn') : t('imageAr')} className="h-16 w-28 rounded-sm border border-line object-cover" /> : <span key={k} className="h-16 w-28 rounded-sm bg-sand" />))}
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-s4">
-                <span className="flex flex-wrap items-center gap-s8"><StatusBadge x={b} /><span className="text-body-m text-ink"><LinkText link={b.link} /></span></span>
+                <span className="flex flex-wrap items-center gap-s8"><StatusBadge x={b} /><span className="text-body-m text-ink"><LinkText link={b.link} names={names} /></span></span>
                 <span className="text-caption text-ink-2"><WindowText x={b} /></span>
               </div>
               <Switch label={t('active')} hideLabel="mobile" checked={b.isActive} onChange={() => void toggle(b)} />

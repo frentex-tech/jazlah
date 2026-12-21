@@ -37,7 +37,8 @@ test('the export sends from/to and saves the content with one BOM', async ({ pag
   expect(file.suggestedFilename()).toBe('jazlah-orders.csv');
   expect(await readFile((await file.path())!, 'utf8')).toBe('\uFEFFnumber,status\nJZ-261123-0001,new\n');
   const q = api.callsTo('get', '/v1/admin/orders/export').at(-1)!.query;
-  expect([...q.keys()].sort()).toEqual(['from', 'to']);
+  expect([...q.keys()].sort()).toEqual(['from', 'lang', 'to']);
+  expect(q.get('lang')).toBe('ar'); // the UI language (QA U-16)
   expect(q.get('from')! <= q.get('to')!).toBe(true);
 });
 
