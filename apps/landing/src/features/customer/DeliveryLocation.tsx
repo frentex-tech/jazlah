@@ -64,7 +64,7 @@ export function DeliveryLocation({ lang }: { lang: Locale }) {
     setChoice({ key, value });
     try {
       localStorage.setItem(key, value);
-      window.dispatchEvent(new Event("storage"));
+      window.dispatchEvent(new StorageEvent("storage", { key, newValue: value }));
     } catch {
       /* Retain in memory */
     }
@@ -74,15 +74,15 @@ export function DeliveryLocation({ lang }: { lang: Locale }) {
     <>
       <Button
         data-testid="delivery-location"
-        className="max-w-full text-start text-web-sm hover:text-primary"
+        className="w-full max-w-full border border-current bg-transparent px-s12 py-s6 text-start text-web-sm hover:underline"
         onClick={() => setOpen(true)}
       >
         <span className="flex items-center gap-s8">
-          <MapPinIcon aria-hidden size={22} />
-          <span className="line-clamp-2">
+          <MapPinIcon aria-hidden className="shrink-0" size={22} />
+          <span className="line-clamp-2 flex-1 break-words">
             {label ? t.to + ": " + label : t.choose}
           </span>
-          <CaretDownIcon aria-hidden size={22} />
+          <CaretDownIcon aria-hidden className="shrink-0" size={22} />
         </span>
       </Button>
       {open && (

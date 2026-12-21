@@ -4,14 +4,14 @@ import { url } from "@/site";
 import { store } from "@/content/store";
 import { common } from "@/content/common";
 import { CategoriesNav } from "@/components/Header";
-import { DeliveryLocation } from "@/features/customer/DeliveryLocation";
+import { StoreLink } from "@/components/PartnerStores";
 import { PartnerStores } from "@/components/PartnerStores";
-import { BUTTON } from "@/components/catalog/StatePanel";
+import { Forward, SectionHeader } from "@/components/SectionHeader";
 import { home } from "@/content/home";
 import { langOf, jsonLd, pageMetadata, type LangParams } from "@/seo";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { StoreButtons } from "@/components/StoreButtons";
+import { StoreLogo } from "@jazlah/icons";
 
 import { FeaturedProducts } from "@/components/catalog/FeaturedProducts";
 
@@ -40,54 +40,86 @@ export default async function HomePage({ params }: LangParams) {
       />
       <Header lang={lang} path="" />
       <main id="main">
-        <div className="wrap">
-          <section className="grid items-center gap-s24 pt-s16 md:grid-cols-2 md:gap-s48 md:pt-s32">
-            <img
-              className="aspect-landscape w-full rounded-image object-cover md:order-last"
-              src="/images/steaks-dark.jpg"
-              alt=""
-              fetchPriority="high"
-            />
-            <div>
-              <h1 className="display text-hero text-ink">{copy.headline}</h1>
-              <p className="my-s16 text-web-lg text-ink-2">{copy.lead}</p>
-              <div className="flex flex-wrap items-center gap-s16">
-                <Link className={BUTTON} href={url(lang, "products/")}>
+        <section className="inverse relative bg-primary text-white">
+          <img
+            className="aspect-video w-full object-cover md:absolute md:end-0 md:inset-y-0 md:h-full md:w-1/2"
+            src="/images/steaks-dark.jpg"
+            alt=""
+            fetchPriority="high"
+          />
+          <div className="wrap">
+            <div className="py-s24 md:w-1/2 md:py-s48 md:pe-s32 lg:py-s64 lg:pe-s64">
+              <h1 className="display text-hero">{copy.headline}</h1>
+              <p className="mb-s20 mt-s12 max-w-md md:text-web-lg">
+                {copy.lead}
+              </p>
+              <div className="flex flex-wrap items-center gap-x-s16 gap-y-s8 text-web-sm lg:text-web-base">
+                <Link className="action-inverse" href={url(lang, "products/")}>
                   {copy.shop}
+                  <Forward />
                 </Link>
-                <DeliveryLocation lang={lang} />
+                <StoreLink lang={lang} hero />
               </div>
             </div>
-          </section>
-          <section className="mt-s48">
-            <h2 className="display mb-s20 text-web-3xl">{copy.categories}</h2>
-            <CategoriesNav lang={lang} tiles />
-          </section>
-        </div>
-        <div className="wrap">
-          <div className="home-lists mt-s32 grid grid-cols-2 gap-x-s16 gap-y-s32 lg:grid-cols-4">
-            <FeaturedProducts lang={lang} />
-            <PartnerStores lang={lang} />
           </div>
-          <section className="my-s48">
-            <h2 className="display mb-s20 text-web-3xl">{shared.nav.how}</h2>
-            <ol className="grid gap-s16 md:grid-cols-3">
-              {[BasketIcon, PackageIcon, TruckIcon].map((Icon, i) => (
-                <li
-                  key={i}
-                  className="flex items-center gap-s12 border-t border-border py-s16 font-medium"
-                >
-                  <Icon size={28} aria-hidden className="text-primary" />
-                  {copy.steps[i]}
-                </li>
-              ))}
-            </ol>
-          </section>
-        </div>
-        <section id="download" className="bg-surface-muted">
-          <div className="wrap flex flex-wrap items-center justify-between gap-s16 py-s20">
-            <h2 className="text-web-xl">{shared.download}</h2>
-            <StoreButtons lang={lang} />
+        </section>
+        <CategoriesNav lang={lang} mode="tiles" />
+        <FeaturedProducts lang={lang} />
+        <PartnerStores lang={lang} />
+        <section className="wrap py-section">
+          <SectionHeader title={shared.nav.how} />
+          <ol className="grid gap-s24 md:grid-cols-3">
+            {[PackageIcon, TruckIcon, BasketIcon].map((Icon, i) => (
+              <li
+                className="flex gap-s16 border-border md:block md:border-s md:ps-s24 md:first:border-0 md:first:ps-0"
+                key={i}
+              >
+                <span className="mb-s12 flex flex-col items-center gap-s8 font-bold text-primary md:flex-row">
+                  <Icon size={26} aria-hidden />0{i + 1}
+                </span>
+                <div>
+                  <h3 className="mb-s6 text-web-xl">{copy.steps[i]}</h3>
+                  <p className="text-ink-2">{copy.instructions[i]}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+        <section
+          id="download"
+          className="inverse overflow-hidden bg-primary text-white"
+        >
+          <div className="wrap flex flex-col items-center justify-evenly gap-s24 pt-s32 text-center md:flex-row md:pt-s40 md:text-start">
+            <div className="max-w-md md:pb-s40">
+              <h2 className="section-title">{copy.phone}</h2>
+              <p className="mb-s20 mt-s12">{copy.mobile}</p>
+              <Link className="action-inverse" href={url(lang, "products/")}>
+                {copy.shop}
+                <Forward />
+              </Link>
+            </div>
+            <div
+              aria-hidden="true"
+              className="-mb-s64 w-device shrink-0 rotate-6 overflow-hidden rounded-device border-8 border-ink bg-white text-start shadow-device"
+            >
+              <div className="mx-auto mt-s8 h-s10 w-s64 rounded-full bg-ink" />
+              <StoreLogo className="mx-auto my-s8 h-s36 w-auto" />
+              <img
+                src="/images/steaks-dark.jpg"
+                className="aspect-video w-full object-cover"
+                alt=""
+                loading="lazy"
+              />
+              <div className="bg-primary p-s16">
+                <p className="text-web-xl font-bold leading-heading">
+                  {copy.headline}
+                </p>
+                <p className="mt-s8 text-web-sm">{copy.lead}</p>
+              </div>
+              <div className="h-s80 bg-white p-s12 font-bold text-ink">
+                {copy.categories}
+              </div>
+            </div>
           </div>
         </section>
       </main>

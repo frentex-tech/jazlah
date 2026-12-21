@@ -20,7 +20,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { url, type Locale } from '@/site';
 import { products } from '@/content/products';
 import { cartCopy } from '@/content/cart';
-import { NotFoundError, catalog, keepQueryOnLangSwitch, text, type Product } from '@/catalog';
+import { NotFoundError, catalog, text, type Product } from '@/catalog';
 import {
   initialSelection,
   isCompatible,
@@ -71,7 +71,6 @@ export function ProductView({ lang }: { lang: Locale }) {
   }, []);
 
   useEffect(() => {
-    keepQueryOnLangSwitch();
     void load();
   }, [load]);
 
@@ -266,7 +265,7 @@ export function ProductView({ lang }: { lang: Locale }) {
                   disabled={!available}
                   hint={t.requiredOne}
                 >
-                  <div className="grid gap-s12 sm:grid-cols-2">
+                  <div className="grid gap-s12">
                     {product.sizes.map((s) => {
                       const title = text(s.tag, lang) || name;
                       const weightHint = s.approxWeightGrams
@@ -282,7 +281,7 @@ export function ProductView({ lang }: { lang: Locale }) {
                           label={title}
                           detail={weightHint}
                           trailing={
-                            <span className="flex items-center gap-s8">
+                            <span className="flex flex-wrap items-center justify-end gap-s8">
                               {!s.isAvailable && <Badge>{t.unavailable}</Badge>}
                               <PriceTag halalas={s.priceHalalas} lang={lang} />
                             </span>
@@ -390,7 +389,7 @@ export function ProductView({ lang }: { lang: Locale }) {
                   {t.exclusions}
                 </h2>
                 <p className="text-caption-web text-ink-2">{t.exclusionsHint}</p>
-                <div className="grid gap-s12 sm:grid-cols-2">
+                <div className="grid gap-s12">
                   {product.exclusions.map((ex) => {
                     const excluded = selection.exclusionIds.includes(ex.id);
                     const exName = text(ex.name, lang);

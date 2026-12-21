@@ -30,6 +30,8 @@
 }
 
 @layer components {
+  .header-nav-link { @apply inline-flex min-h-touch items-center underline-offset-8 hover:underline; }
+  .header-nav-link[aria-current="page"] { @apply underline; }
   .header-icon { @apply grid place-items-center text-header-fg hover:bg-header-fg/10; }
   .wrap {
     @apply mx-auto w-full max-w-store px-s16 md:px-s24 lg:px-s32;

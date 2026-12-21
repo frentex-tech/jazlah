@@ -1,24 +1,41 @@
-'use client';
-import { Badge, Link, PriceTag } from '@jazlah/ui';
-import { url, type Locale } from '@/site';
-import { products } from '@/content/products';
-import { text, type Card } from '@/catalog';
-import { ProductImage } from './ProductImage';
+"use client";
+import { Forward } from "../SectionHeader";
+import { store } from "@/content/store";
+import { StorefrontIcon } from "@jazlah/icons";
+import { Badge, Link, PriceTag } from "@jazlah/ui";
+import { url, type Locale } from "@/site";
+import { products } from "@/content/products";
+import { text, type Card } from "@/catalog";
+import { ProductImage } from "./ProductImage";
 
 // One product in a grid: the photo in a fixed frame, the name, vendor, and lowest price.
-export function ProductCard({ lang, product, heading: Heading = 'h3' }: { heading?: 'h2' | 'h3'; lang: Locale; product: Card }) {
+export function ProductCard({
+  lang,
+  product,
+  heading: Heading = "h3",
+}: {
+  heading?: "h2" | "h3";
+  lang: Locale;
+  product: Card;
+}) {
   const t = products[lang];
   const name = text(product.name, lang);
   const vendor = text(product.vendor?.name, lang);
-  const price = product.minPriceHalalas !== null && product.minPriceHalalas > 0 ? product.minPriceHalalas : null;
+  const price =
+    product.minPriceHalalas !== null && product.minPriceHalalas > 0
+      ? product.minPriceHalalas
+      : null;
 
   return (
-    <Link href={`${url(lang, 'products/item/')}?id=${product.id}`} className="group block">
-      <div className="overflow-hidden rounded-image relative aspect-landscape bg-surface-muted">
+    <Link
+      href={`${url(lang, "products/item/")}?id=${product.id}`}
+      className="product-link group flex h-full min-w-0 flex-col overflow-hidden rounded-card border border-border bg-white hover:border-primary"
+    >
+      <div className="overflow-hidden relative aspect-tile w-full shrink-0 bg-surface-muted">
         <ProductImage
           src={product.coverUrl}
-          alt={name}
-          className={`motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-zoom ${product.isAvailable ? '' : 'opacity-50 grayscale'}`}
+          alt=""
+          className={`motion-safe:transition-transform motion-safe:duration-control motion-safe:group-hover:scale-zoom ${product.isAvailable ? "" : "opacity-50 grayscale"}`}
         />
         {!product.isAvailable && (
           <div className="absolute bottom-s12 start-s12">
@@ -26,27 +43,40 @@ export function ProductCard({ lang, product, heading: Heading = 'h3' }: { headin
           </div>
         )}
       </div>
-      <Heading className="mt-s16 line-clamp-2 font-medium leading-snug text-ink group-hover:text-primary">{name}</Heading>
-      {vendor && <p className="mt-s4 line-clamp-1 text-web-xs text-ink-2">{vendor}</p>}
-      {price !== null && (
-        <p className="mt-s6 flex flex-wrap items-baseline gap-x-s8 text-web-sm text-ink-2">
-          <span>{t.from}</span>
-          <span className="display text-web-xl text-ink">
-            <PriceTag halalas={price} lang={lang} />
+
+      <div className="flex min-w-0 flex-1 flex-col gap-s6 p-s10 md:p-s16">
+        {vendor && (
+          <p className="flex items-center gap-s4 text-web-sm text-ink-2">
+            <StorefrontIcon aria-hidden size={18} className="shrink-0" />
+            <bdi>{vendor}</bdi>
+          </p>
+        )}
+        <Heading className="text-web-base leading-snug group-hover:text-primary md:text-web-xl">
+          <bdi>{name}</bdi>
+        </Heading>
+        <div className="mt-auto pt-s8">
+          {price !== null && (
+            <p className="mb-s12 flex flex-wrap items-baseline gap-x-s6 text-web-sm text-ink-2">
+              <span>{t.from}</span>
+              <span className="text-web-base font-bold text-primary md:text-web-lg">
+                <PriceTag halalas={price} lang={lang} />
+              </span>
+            </p>
+          )}
+          <span className="action-primary w-full gap-s4 px-s4 text-web-sm md:gap-s8 md:px-s12">
+            {product.isAvailable ? store[lang].options : store[lang].details}
+            <Forward />
           </span>
-        </p>
-      )}
+        </div>
+      </div>
     </Link>
   );
 }
-
-/** The grid every list of cards uses, and its loading placeholders. */
-export const GRID = 'grid grid-cols-2 gap-x-s16 gap-y-s40 sm:gap-x-s24 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-s32 lg:gap-y-s56';
-
+export const GRID = "collection";
 export function CardSkeletons({ count }: { count: number }) {
   return Array.from({ length: count }, (_, i) => (
     <li key={i} aria-hidden="true" className="motion-safe:animate-pulse">
-      <div className="overflow-hidden rounded-image aspect-landscape bg-surface-muted" />
+      <div className="overflow-hidden rounded-image aspect-tile bg-surface-muted" />
       <div className="mt-s16 h-s16 w-4/5 rounded-control bg-surface-muted" />
       <div className="mt-s12 h-s16 w-2/5 rounded-control bg-surface-muted" />
     </li>
