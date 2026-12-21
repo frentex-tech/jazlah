@@ -42,6 +42,8 @@ class ApiLoyaltyRepository implements LoyaltyRepository {
               current: p.tier.current.value,
               next: p.tier.nextTier == LoyaltyTier.unknownDefaultOpenApi ? null : p.tier.nextTier?.value,
               pointsToNext: p.tier.pointsToNext ?? 0,
+              earnedPoints12m: p.tier.earnedPoints12m,
+              nextThreshold: p.tier.nextThreshold,
             ),
       bonuses: {
         for (final b in p.bonusActions)
@@ -88,7 +90,13 @@ class MockLoyaltyRepository implements LoyaltyRepository {
     minimumRedeemPoints: 100,
     maxRedeemPercent: 50,
     bonuses: const {'story_published': 50, 'rating': 20, 'referral': 100},
-    tier: const PointsTier(current: 'silver', next: 'gold', pointsToNext: 260),
+    tier: const PointsTier(
+      current: 'silver',
+      next: 'gold',
+      pointsToNext: 260,
+      earnedPoints12m: 740,
+      nextThreshold: 1000,
+    ),
   );
 
   @override

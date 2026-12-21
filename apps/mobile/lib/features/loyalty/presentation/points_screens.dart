@@ -133,8 +133,10 @@ class _BalanceCard extends StatelessWidget {
               Text(l10n.pointsUnit, style: JText.h3.copyWith(color: JColors.paper)),
             ],
           ),
-          // shortcut: no tier bar; its fill needs the points earned in the last 12 months (not the spendable balance),
-          // which the customer points route doesn't give yet. Bring it back when it does (QA U-13, #644).
+          if (tier?.progress case final progress? when tier!.next != null) ...[
+            const SizedBox(height: JSpace.s12),
+            _TierBar(filled: progress),
+          ],
           const SizedBox(height: JSpace.s12),
           Text(
             [
@@ -149,6 +151,39 @@ class _BalanceCard extends StatelessWidget {
             Text(
               l10n.pointsExpiring(p.expiringPoints, DateFormat('d MMMM', lang).format(_riyadh(p.expiringAt!))),
               style: JText.caption.copyWith(color: JColors.goldLight),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Seven segments, the share of the way to the next level (12-month points over its threshold) in gold.
+class _TierBar extends StatelessWidget {
+  const _TierBar({required this.filled});
+
+  final double filled;
+
+  @override
+  Widget build(BuildContext context) {
+    const segments = 7;
+    final gold = (filled * segments).round();
+    return ExcludeSemantics(
+      // The line under it says the same in words.
+      child: Row(
+        children: [
+          for (var i = 0; i < segments; i++) ...[
+            if (i > 0) const SizedBox(width: 6),
+            Expanded(
+              child: Container(
+                height: 6,
+                decoration: BoxDecoration(
+                  // In RTL the bar fills from the start, the right.
+                  color: i < gold ? JColors.gold : JColors.paper,
+                  borderRadius: BorderRadius.circular(JRadius.pill),
+                ),
+              ),
             ),
           ],
         ],
