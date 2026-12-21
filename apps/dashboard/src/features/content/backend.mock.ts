@@ -1,6 +1,8 @@
 // The in-process mock of backend.ts (DASHBOARD_API_MOCK=1): loaded only through lib/mock-backends.ts. Two banners (one
 // live, one scheduled), one pop-up and the terms page; an admin access token ending in «-limited» is PERMISSION_DENIED.
 // Images must be confirmed `cms.image` uploads of the mock storage, as the API checks.
+import { mockVendors } from '@/features/admin-vendors/backend.mock';
+import { mock as catalog } from '@/features/catalog/backend.mock';
 import { mockMedia } from '@/features/vendor-onboarding/backend.mock';
 import type { ApiResult } from '@/lib/auth/panel-session';
 import type { ContentBackend } from './backend';
@@ -50,14 +52,16 @@ function image(id: string): ApiResult<string> {
 const badWindow = (s: string | null, e: string | null) => (s && e && Date.parse(e) <= Date.parse(s) ? { ok: false as const, code: 'VALIDATION_FAILED', status: 400, details: [{ field: 'endsAt', constraints: ['afterStartsAt'] }] } : null);
 const isSeed = (id: string) => id.startsWith('c2') || id.startsWith('c3');
 
-const target = (n: number, ar: string, en: string, vendorName: LinkTarget['vendorName'] = null): LinkTarget => ({ id: `c5000000-0000-4000-8000-00000000000${n}`, name: { ar, en }, vendorName });
-const FALAH = { ar: 'مجازر الفلاح', en: 'Al Falah Butchery' };
-/** What a customer can open, by kind (the API's link-targets). */
-const TARGETS: Record<'product' | 'category' | 'store', LinkTarget[]> = {
-  product: [target(1, 'نعيمي كامل', 'Whole Naimi', FALAH), target(2, 'نصف حري', 'Half Harri', FALAH)],
-  category: [target(3, 'ذبائح', 'Carcasses'), target(4, 'أضاحي', 'Udhiyah')],
-  store: [target(5, FALAH.ar, FALAH.en)],
-};
+/** The API's link targets from the catalog and stores mocks, with whether a customer can open each. */
+function targetsOf(type: 'product' | 'category' | 'store'): { t: LinkTarget; open: boolean }[] {
+  const plain = (x: { id: string; name: LinkTarget['name'] }) => ({ id: x.id, name: x.name, vendorName: null });
+  if (type === 'store') return [...mockVendors.values()].map((v) => ({ t: plain(v), open: v.status === 'active' }));
+  if (type === 'category') return catalog.items.categories.map((c) => ({ t: plain(c), open: c.isActive }));
+  return [...catalog.products.values()].map((p) => {
+    const v = mockVendors.get(p.vendorId);
+    return { t: { id: p.id, name: p.name, vendorName: v?.name ?? null }, open: p.status === 'published' && v?.status === 'active' };
+  });
+}
 
 export const mockContent: ContentBackend = {
   async banners(token) {
@@ -161,9 +165,11 @@ export const mockContent: ContentBackend = {
     s.pages = [...s.pages.filter((p) => p.slug !== slug), page];
     return ok(page);
   },
-  async linkTargets(token, _l, type, q) {
+  async linkTargets(token, _l, type, q, ids) {
     if (limited(token)) return denied;
+    const all = targetsOf(type);
+    if (ids) return ok({ items: all.filter((x) => ids.includes(x.t.id)).map((x) => x.t) });
     const has = (t: LinkTarget) => !q || t.name.ar.includes(q) || t.name.en.toLowerCase().includes(q.toLowerCase());
-    return ok({ items: TARGETS[type].filter(has).slice(0, 20) });
+    return ok({ items: all.filter((x) => x.open && has(x.t)).map((x) => x.t).slice(0, 20) });
   },
 };

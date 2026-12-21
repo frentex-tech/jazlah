@@ -19,8 +19,8 @@ export interface ContentBackend {
   pages(token: string, lang: string): R<PageList>;
   /** Writes the page (version +1). */
   putPage(token: string, lang: string, slug: Page['slug'], body: PageInput): R<Page>;
-  /** What a link can point at: up to 20 a customer can open, those whose name contains `q` when given. */
-  linkTargets(token: string, lang: string, type: (typeof TARGET_KINDS)[number], q?: string): R<LinkTargetList>;
+  /** What a link can point at: up to 20 a customer can open, those whose name contains `q` when given; or, with `ids`, those (whatever their state). */
+  linkTargets(token: string, lang: string, type: (typeof TARGET_KINDS)[number], q?: string, ids?: string[]): R<LinkTargetList>;
 }
 
 function apiBackend(): ContentBackend {
@@ -37,7 +37,7 @@ function apiBackend(): ContentBackend {
     deletePopup: (token, lang, id) => call<null>(api.DELETE('/v1/admin/cms/popups/{id}', { params: path(id), headers: headers(token, lang) }), true),
     pages: (token, lang) => call(api.GET('/v1/admin/cms/pages', { headers: headers(token, lang) })),
     putPage: (token, lang, slug, body) => call(api.PUT('/v1/admin/cms/pages/{slug}', { params: { path: { slug } }, body, headers: headers(token, lang) })),
-    linkTargets: (token, lang, type, q) => call(api.GET('/v1/admin/cms/link-targets', { params: { query: { type, q } }, headers: headers(token, lang) })),
+    linkTargets: (token, lang, type, q, ids) => call(api.GET('/v1/admin/cms/link-targets', { params: { query: { type, q, ids: ids?.join(',') } }, headers: headers(token, lang) })),
   };
 }
 

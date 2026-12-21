@@ -15,21 +15,20 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { StateCard } from '@/components/ui/state-card';
 import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
-import type { Vendor } from '@/features/admin-vendors/types';
-import { fieldErrors, loadAll } from '@/features/catalog/client';
-import { bySortOrder, type RefItem } from '@/features/catalog/types';
+import { fieldErrors } from '@/features/catalog/client';
+import { targets, targetsByIds } from '@/features/content/parts';
+import type { LinkTarget } from '@/features/content/types';
 import { Link, useRouter } from '@/i18n/navigation';
 import { sar } from '@/lib/money';
 import { ApiError, COUPON_CODE_TAKEN, failedState, panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
 import { STATUS_BADGE } from './coupons-list';
 import { CouponSchema, emptyDraft, errorKey, fromDraft, localOf, toDraft, zodErrors, type Draft, type FieldErrors } from './schema';
 import { COUPON_TYPES, type Coupon, type CouponUsage } from './types';
-import { useCan } from '@/features/staff/me-context';
 
 const BASE = '/api/admin/coupons';
 const LIST = '/admin/marketing/coupons';
 const grid = 'grid grid-cols-[repeat(2,342px)] max-xl:grid-cols-2 max-md:grid-cols-1 gap-x-s24 gap-y-s20';
-type Options = { vendors: Vendor[]; categories: RefItem[] };
+type Options = { vendors: LinkTarget[]; categories: LinkTarget[] };
 type Loaded = { coupon: Coupon | null; usage: CouponUsage | null };
 
 /**
@@ -61,12 +60,20 @@ export function CouponPage({ id }: { id?: string }) {
     }
   }, [id]);
   useEffect(() => void load(), [load]);
-  // The multi-selects' options: every vendor (JAZLA included; suspended ones shown only when selected) and categories; a failure leaves a list empty.
-  const stores = useCan('vendors'); // without it the store list stays empty, not refused (QA U-22)
+  // The multi-selects' options from the marketing permission's link targets (QA G-5): the active stores and categories,
+  // and the coupon's own by id whatever their state (a suspended store stays listed while selected); a failure leaves a list empty.
+  // shortcut: the first 20 active of each are offered (no search on the chips), fine for this platform's stores; add a search when it grows.
+  const [saved, setSaved] = useState<Options>({ vendors: [], categories: [] });
   useEffect(() => {
-    if (stores) loadAll<Vendor>('admin', '/api/admin/vendors').then((vendors) => setOptions((o) => ({ ...o, vendors })), () => {});
-    loadAll<RefItem>('admin', '/api/admin/catalog/lists/categories').then((c) => setOptions((o) => ({ ...o, categories: c.sort(bySortOrder) })), () => {});
-  }, [stores]);
+    targets('store').then((vendors) => setOptions((o) => ({ ...o, vendors })), () => {});
+    targets('category').then((categories) => setOptions((o) => ({ ...o, categories })), () => {});
+  }, []);
+  const savedCoupon = typeof state === 'object' ? state.coupon : null;
+  useEffect(() => {
+    if (!savedCoupon) return;
+    if (savedCoupon.vendorIds.length) targetsByIds('store', savedCoupon.vendorIds).then((vendors) => setSaved((o) => ({ ...o, vendors })), () => {});
+    if (savedCoupon.categoryIds.length) targetsByIds('category', savedCoupon.categoryIds).then((categories) => setSaved((o) => ({ ...o, categories })), () => {});
+  }, [savedCoupon]);
 
   const coupon = typeof state === 'object' ? state.coupon : null;
   const header = (actions?: React.ReactNode) => <PageHeader breadcrumb={t('formBreadcrumb')} title={coupon?.code ?? t(id ? 'editTitle' : 'newTitle')} actions={actions} />;
@@ -163,8 +170,9 @@ export function CouponPage({ id }: { id?: string }) {
     ...items.filter((x) => x.shown || ids.includes(x.id)).map((x) => [x.id, name(x.name)] as const),
     ...ids.filter((id) => !items.some((x) => x.id === id)).map((id) => [id, t('form.unavailable')] as const),
   ];
-  const vendorPicks = picks(d.vendorIds, options.vendors.map((v) => ({ ...v, shown: v.status === 'active' })));
-  const categoryPicks = picks(d.categoryIds, options.categories.map((c) => ({ ...c, shown: c.isActive })));
+  const listed = (open: LinkTarget[], mine: LinkTarget[]) => [...open.map((x) => ({ ...x, shown: true })), ...mine.filter((x) => !open.some((o) => o.id === x.id)).map((x) => ({ ...x, shown: false }))];
+  const vendorPicks = picks(d.vendorIds, listed(options.vendors, saved.vendors));
+  const categoryPicks = picks(d.categoryIds, listed(options.categories, saved.categories));
   const listError = (k: string) => Object.keys(errors).find((f) => f === k || f.startsWith(`${k}.`));
   return (
     <>

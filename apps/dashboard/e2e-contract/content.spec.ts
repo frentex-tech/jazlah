@@ -35,10 +35,11 @@ test('banners: reordering patches only the moved ones; switching off and deletin
 
 test('the lists name what a link points to: «متجر: مجازر الفلاح» (QA U-3)', async ({ page, api }) => {
   api.on('get', '/v1/admin/cms/banners', 200, { items: [banner({ link: { kind: 'store', id: VENDOR_ID, url: null } })] });
-  api.on('get', '/v1/admin/cms/link-targets', 200, { items: [] }); // the first 20 only; the store list names the rest
-  api.on('get', '/v1/admin/vendors', 200, { items: [vendor()], nextCursor: null });
+  // By id, whatever the store's state now (QA G-1): no store list read, which marketing-only staff may not.
+  api.on('get', '/v1/admin/cms/link-targets', 200, (c) => ({ items: c.query.get('ids') === VENDOR_ID ? [{ id: VENDOR_ID, name: vendor().name, vendorName: null }] : [] }));
   await page.goto('/admin/marketing/banners');
   await expect(list(page).getByRole('listitem', { name: 'البانر 1' })).toContainText('متجر: مجازر الفلاح');
+  expect(api.callsTo('get', '/v1/admin/cms/link-targets')[0]!.query.get('type')).toBe('store');
 });
 
 test('pop-ups: create sends CreatePopupDto; a link that does not fit its kind lands on the link', async ({ page, api }) => {
