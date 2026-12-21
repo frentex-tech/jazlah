@@ -42,8 +42,9 @@ type State = Order | 'loading' | 'error' | 'denied' | 'notFound' | 'soon';
 
 /** What a cancel gives back (PAY-API-1 / WAL-API-1), as the mock does: the wallet part always to the wallet, the gateway part only once captured. */
 /** The wallet part kept: taken less given back (an online part that failed returns it, QA M-11). */
-export const walletPaidOf = (o: Order) => o.payment.walletHalalas - o.payment.walletRestoredHalalas;
-export const refundOf = (o: Order) => ({ paid: o.payment.status === 'captured' ? o.totalHalalas - walletPaidOf(o) : 0, wallet: walletPaidOf(o) });
+/** What the wallet paid (#686): never a declined or expired order's held part. */
+export const walletPaidOf = (o: Order) => o.payment.walletPaidHalalas;
+export const refundOf = (o: Order) => ({ paid: o.payment.status === 'captured' ? o.payment.cardOrCashPaidHalalas : 0, wallet: walletPaidOf(o) - o.payment.walletGivenBackHalalas });
 
 /**
  * ORD-DSH-1: one order (135:49134 and its states) for admins and vendors: items with their options, payment and
@@ -358,7 +359,7 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
                 <Row label={t('payment.total')} value={sar(o.totalHalalas, locale)} />
                 <Row label={t('payment.method')} value={methodName} />
                 {walletPaidOf(o) > 0 && o.paymentMethod !== 'wallet' && <Row label={t('payment.fromWallet')} value={sar(walletPaidOf(o), locale)} />}
-                {admin && o.status === 'returned' && o.payment.walletRestoredHalalas > 0 && <Row label={t('payment.walletRestored')} value={sar(o.payment.walletRestoredHalalas, locale)} />}
+                {o.payment.walletGivenBackHalalas > 0 && <Row label={t('payment.walletGivenBack')} value={sar(o.payment.walletGivenBackHalalas, locale)} />}
                 {refundable && <Row label={t('payment.held')} value={sar(o.refundableHalalas, locale)} />}
                 {o.refunds.map((r) => (
                   <Row key={r.id} label={t(`payment.refund.${r.destination}`)} value={`${sar(r.amountHalalas, locale)} · ${t(`payment.refundStatus.${r.status}`)}`} />

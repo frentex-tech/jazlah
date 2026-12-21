@@ -195,14 +195,14 @@ test('an admin refunds a returned order: the contract body and Idempotency-Key, 
   await signInAs(context, ['admin']);
   const returned = order({
     status: 'returned', paymentMethod: 'card', totalHalalas: 30000, allowedTransitions: [], refundableHalalas: 25000, refundableCardHalalas: 25000,
-    payment: { method: 'card', status: 'captured', paymentId: 'pay_1', walletHalalas: 5000, walletRestoredHalalas: 5000, cardLast4: '4821' },
+    payment: { method: 'card', status: 'captured', paymentId: 'pay_1', walletHalalas: 5000, walletRestoredHalalas: 0, walletPaidHalalas: 5000, cardOrCashPaidHalalas: 25000, walletGivenBackHalalas: 5000, cardLast4: '4821' },
   });
   let current = returned;
   api.on('get', '/v1/admin/orders', 200, page1(summary()));
   api.on('get', '/v1/admin/orders/{id}', 200, () => current);
   api.on('post', '/v1/admin/orders/{id}/refund', 422, error('REFUND_EXCEEDS_PAID', { refundableHalalas: 15000 }));
   await page.goto(`/admin/orders/${ORDER_ID}`);
-  await expect(page.getByText('أُعيد إلى المحفظة تلقائيًا عند الإرجاع')).toBeVisible();
+  await expect(page.getByText('رجع إلى المحفظة', { exact: true })).toBeVisible();
   await expect(page.getByText('محجوز بانتظار الاسترداد')).toBeVisible();
 
   await page.getByRole('button', { name: 'استرداد', exact: true }).click();

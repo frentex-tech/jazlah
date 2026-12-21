@@ -336,7 +336,7 @@ test('an admin refunds a returned order: the card part, then the rest to the wal
   await page.getByRole('searchbox', { name: 'بحث', exact: true }).fill('0474');
   await follow(page, page.getByRole('link', { name: 'فتح الطلب JZ-261107-0474' }), /\/admin\/orders\/[^/]+$/);
   // The wallet part came back with the return; the card part is still held.
-  await expect(page.getByText('أُعيد إلى المحفظة تلقائيًا عند الإرجاع')).toBeVisible();
+  await expect(page.getByText('رجع إلى المحفظة', { exact: true })).toBeVisible();
   await expect(page.getByRole('definition').filter({ hasText: '50.00 ر.س' }).first()).toBeVisible();
   await expect(page.getByText('محجوز بانتظار الاسترداد')).toBeVisible();
   await expect(page.getByRole('button', { name: 'إلغاء واسترجاع' }).first()).toBeDisabled();

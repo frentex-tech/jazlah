@@ -1852,7 +1852,7 @@
         "failed": "failed"
       },
       "held": "Held, awaiting refund",
-      "walletRestored": "Returned to the wallet automatically on return"
+      "walletGivenBack": "Given back to the wallet"
     },
     "status": {
       "title": "Order status",
