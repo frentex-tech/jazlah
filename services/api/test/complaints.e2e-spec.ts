@@ -621,10 +621,9 @@ describe('Complaints (e2e)', () => {
       .query({ vendorId, status: 'resolved', q: created.number })
       .set('Authorization', as(admin))
       .expect(200);
-    expect(
-      (queue.body as { items: AdminComplaintBody[] }).items.map(
-        (item) => item.id,
-      ),
-    ).toEqual([created.id]);
+    // `q` matches part of a number, so another resolved complaint whose number contains this one may be listed too.
+    const items = (queue.body as { items: AdminComplaintBody[] }).items;
+    expect(items.map((item) => item.id)).toContain(created.id);
+    expect(items.every((item) => item.status === 'resolved')).toBe(true);
   });
 });
