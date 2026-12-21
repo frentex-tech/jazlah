@@ -25,6 +25,7 @@ import {
   PRODUCT_REPOSITORY,
   type ProductRepository,
 } from '../domain/ports/product.repository.port';
+import { cheapestOrderPrice } from '../domain/cheapest-order-price';
 import type { PublicProductView } from './public-product-view.type';
 
 /**
@@ -32,7 +33,8 @@ import type { PublicProductView } from './public-product-view.type';
  * packaging pairs a customer may not choose together (the rules among what it offers).
  * NOT_FOUND unless it is published, of an active vendor and in an active category: a
  * hidden product is answered exactly like a missing one. An unavailable product is
- * shown, marked so. `pointsToEarn` is what its from-price earns (LOY-API-1).
+ * shown, marked so. `pointsToEarn` is what its cheapest order earns: the lowest size
+ * price plus the cheapest required cutting (LOY-API-1, QA6 H-1).
  */
 @Injectable()
 export class GetPublicProductUseCase {
@@ -51,6 +53,10 @@ export class GetPublicProductUseCase {
     if (product === null) {
       throw new AppError(ErrorCode.NOT_FOUND);
     }
+    const price = cheapestOrderPrice(
+      product.minPrice,
+      product.cuttings.map((cutting) => cutting.extraPrice),
+    );
     const [imageUrls, names, rules, stars, points] = await Promise.all([
       this.media.publicUrls(product.imageMediaIds),
       this.vendors.namesOf([product.vendorId]),
@@ -58,9 +64,7 @@ export class GetPublicProductUseCase {
         product.cuttings.map((cutting) => cutting.cuttingStyleId),
       ),
       this.ratings.shownOf([product.id]),
-      product.minPrice === null
-        ? null
-        : this.points.execute([product.minPrice]),
+      price === null ? null : this.points.execute([price]),
     ]);
     const packagings = new Set(
       product.packagings.map((option) => option.packaging),

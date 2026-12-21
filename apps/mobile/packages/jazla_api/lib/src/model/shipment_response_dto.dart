@@ -5,6 +5,7 @@
 // ignore_for_file: unused_element
 import 'package:jazla_api/src/model/shipment_status.dart';
 import 'package:jazla_api/src/model/shipment_history_response_dto.dart';
+import 'package:jazla_api/src/model/time_window_dto.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'shipment_response_dto.g.dart';
@@ -23,6 +24,12 @@ class ShipmentResponseDto {
     required  this.id,
 
     required  this.orderId,
+
+    required  this.orderNumber,
+
+    required  this.deliveryDate,
+
+    required  this.window,
 
     required  this.vendorId,
 
@@ -72,6 +79,45 @@ class ShipmentResponseDto {
 
 
   final String orderId;
+
+
+
+      /// The order’s number, as staff and customers see it.
+  @JsonKey(
+    
+    name: r'orderNumber',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final String orderNumber;
+
+
+
+      /// The order’s delivery day, Riyadh, `yyyy-MM-dd` (what `from`/`to` filter on); moves with a reschedule.
+  @JsonKey(
+    
+    name: r'deliveryDate',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final DateTime deliveryDate;
+
+
+
+      /// The order’s delivery window, Riyadh time; null when the order has none.
+  @JsonKey(
+    
+    name: r'window',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final TimeWindowDto? window;
 
 
 
@@ -240,6 +286,9 @@ class ShipmentResponseDto {
     bool operator ==(Object other) => identical(this, other) || other is ShipmentResponseDto &&
       other.id == id &&
       other.orderId == orderId &&
+      other.orderNumber == orderNumber &&
+      other.deliveryDate == deliveryDate &&
+      other.window == window &&
       other.vendorId == vendorId &&
       other.provider == provider &&
       other.externalId == externalId &&
@@ -257,6 +306,9 @@ class ShipmentResponseDto {
     int get hashCode =>
         id.hashCode +
         orderId.hashCode +
+        orderNumber.hashCode +
+        deliveryDate.hashCode +
+        (window == null ? 0 : window.hashCode) +
         vendorId.hashCode +
         provider.hashCode +
         (externalId == null ? 0 : externalId.hashCode) +

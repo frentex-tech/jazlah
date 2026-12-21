@@ -84,6 +84,9 @@ export class InMemoryShipmentRepository implements ShipmentRepository {
     const shipment: Shipment = {
       ...input,
       id: `shipment-${this.saved.length + 1}`,
+      orderNumber: `JZ-${input.orderId}`,
+      deliveryDate: this.deliveryDates.get(input.orderId) ?? '2026-12-03',
+      window: null,
       status: 'created',
       active: true,
       externalId: null,

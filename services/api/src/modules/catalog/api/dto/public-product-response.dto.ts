@@ -149,7 +149,7 @@ export class PublicProductResponseDto {
     nullable: true,
     example: 950,
     description:
-      'The loyalty points an order earns on its from-price (`minPriceHalalas`) under today’s earn rule (LOY-API-1): `pointsPerRiyal` per whole riyal, rounded down, as earned once delivered or collected. Null while `features.loyalty` is off (hide it). A guide: an order earns on what it actually costs after discounts.',
+      'The loyalty points the cheapest order of one unit earns under today’s earn rule (LOY-API-1): `minPriceHalalas` plus the cheapest cutting style’s extra when the product offers cutting styles (one is required; packaging is optional), at `pointsPerRiyal` × the amount in halalas ÷ 100, rounded down once (57.60 SAR at 3 points per riyal earns 172), as earned once delivered or collected. Null while `features.loyalty` is off (hide it). A guide: an order earns on what it actually costs after discounts.',
   })
   pointsToEarn?: number | null;
 }

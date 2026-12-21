@@ -8,7 +8,7 @@ part of 'create_complaint_dto.dart';
 
 CreateComplaintDto _$CreateComplaintDtoFromJson(Map<String, dynamic> json) =>
     $checkedCreate('CreateComplaintDto', json, ($checkedConvert) {
-      $checkKeys(json, requiredKeys: const ['type', 'description', 'mediaIds']);
+      $checkKeys(json, requiredKeys: const ['type', 'description']);
       final val = CreateComplaintDto(
         type: $checkedConvert(
           'type',
@@ -21,7 +21,7 @@ CreateComplaintDto _$CreateComplaintDtoFromJson(Map<String, dynamic> json) =>
         description: $checkedConvert('description', (v) => v as String),
         mediaIds: $checkedConvert(
           'mediaIds',
-          (v) => (v as List<dynamic>).map((e) => e as String).toList(),
+          (v) => (v as List<dynamic>?)?.map((e) => e as String).toList(),
         ),
       );
       return val;
@@ -31,7 +31,7 @@ Map<String, dynamic> _$CreateComplaintDtoToJson(CreateComplaintDto instance) =>
     <String, dynamic>{
       'type': _$CreateComplaintDtoTypeEnumEnumMap[instance.type]!,
       'description': instance.description,
-      'mediaIds': instance.mediaIds,
+      'mediaIds': ?instance.mediaIds,
     };
 
 const _$CreateComplaintDtoTypeEnumEnumMap = {

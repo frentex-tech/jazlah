@@ -413,6 +413,9 @@ export class InMemoryProductRepository implements ProductRepository {
       isAvailable: row.isAvailable,
       name: row.content.name,
       minPrice: row.minPrice,
+      cheapestCuttingExtra: Money.min(
+        row.content.cuttings.map((cutting) => cutting.extraPrice),
+      ),
       coverMediaId: row.content.imageMediaIds[0] ?? null,
       createdAt: row.createdAt,
     };

@@ -133,6 +133,7 @@ Class | Method | HTTP request | Description
 [*AdminDeliveryApi*](doc/AdminDeliveryApi.md) | [**adminCreateCodSettlement**](doc/AdminDeliveryApi.md#admincreatecodsettlement) | **POST** /v1/admin/cod/settlements | Create a COD settlement batch
 [*AdminDeliveryApi*](doc/AdminDeliveryApi.md) | [**adminGetCodOutstanding**](doc/AdminDeliveryApi.md#admingetcodoutstanding) | **GET** /v1/admin/cod/outstanding | Outstanding courier cash
 [*AdminDeliveryApi*](doc/AdminDeliveryApi.md) | [**adminGetShipment**](doc/AdminDeliveryApi.md#admingetshipment) | **GET** /v1/admin/shipments/{id} | Get shipment
+[*AdminDeliveryApi*](doc/AdminDeliveryApi.md) | [**adminListRescheduleDays**](doc/AdminDeliveryApi.md#adminlistrescheduledays) | **GET** /v1/admin/orders/{id}/reschedule-days | Days an open delivery can move to
 [*AdminDeliveryApi*](doc/AdminDeliveryApi.md) | [**adminListShipments**](doc/AdminDeliveryApi.md#adminlistshipments) | **GET** /v1/admin/shipments | List shipments
 [*AdminDeliveryApi*](doc/AdminDeliveryApi.md) | [**adminRescheduleDelivery**](doc/AdminDeliveryApi.md#adminrescheduledelivery) | **POST** /v1/admin/orders/{id}/reschedule | Reschedule an open delivery
 [*AdminDeliveryApi*](doc/AdminDeliveryApi.md) | [**adminSettleCodSettlement**](doc/AdminDeliveryApi.md#adminsettlecodsettlement) | **POST** /v1/admin/cod/settlements/{id}/settle | Confirm received courier cash
@@ -616,6 +617,7 @@ Class | Method | HTTP request | Description
  - [RequestCustomerUploadDto](doc/RequestCustomerUploadDto.md)
  - [RequestOtpDto](doc/RequestOtpDto.md)
  - [RequestVendorUploadDto](doc/RequestVendorUploadDto.md)
+ - [RescheduleDayListResponseDto](doc/RescheduleDayListResponseDto.md)
  - [RescheduleDeliveryDto](doc/RescheduleDeliveryDto.md)
  - [ResolveComplaintDto](doc/ResolveComplaintDto.md)
  - [ReviewPageResponseDto](doc/ReviewPageResponseDto.md)

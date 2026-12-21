@@ -28,7 +28,8 @@ describe('ListPublicProductsUseCase', () => {
       ar: 'ملحمة النخبة',
       en: 'Al Nokhba',
     });
-    expect(result.items[0]?.pointsToEarn).toBe(950);
+    // The cheapest order: 950.00 size + 15.00 required cutting (QA6 H-1).
+    expect(result.items[0]?.pointsToEarn).toBe(965);
 
     kit.points.shown = false;
     const off = await kit.listPublicProducts.execute({}, page);

@@ -217,12 +217,14 @@ describe('Loyalty (e2e)', () => {
     expect(again.body).toEqual({ ...rules, ratingPoints: 6 });
   });
 
-  it('shows the points a product’s from-price earns at today’s rate, none while the flag is off (LOY-API-1)', async () => {
+  it('shows the points a product’s cheapest order earns at today’s rate, none while the flag is off (LOY-API-1, QA6 H-1)', async () => {
     const options = await catalog.options(admin);
     const { owner, vendorId } = await journey.approvedVendor('loyalty-points');
-    // Each from 950.00 SAR (the journey's one size); two, as the detail is cached a while.
-    const [shown, hidden] = [
+    // Each from 950.00 SAR (the journey's one size); its one cutting (+15.00) is required,
+    // so the cheapest order is 965.00. Separate products, as the detail is cached a while.
+    const [shown, uncut, hidden] = [
       await catalog.published(owner, admin, options),
+      await catalog.published(owner, admin, options, { cuttings: [] }),
       await catalog.published(owner, admin, options),
     ];
     await http()
@@ -246,7 +248,12 @@ describe('Loyalty (e2e)', () => {
         pointsToEarn: number | null;
       };
 
+    // 2 points per riyal: what an order of 965.00 earns once delivered, not the 950.00 from-price.
     expect(await product(shown)).toMatchObject({
+      minPriceHalalas: 95_000,
+      pointsToEarn: 1930,
+    });
+    expect(await product(uncut)).toMatchObject({
       minPriceHalalas: 95_000,
       pointsToEarn: 1900,
     });
@@ -258,7 +265,7 @@ describe('Loyalty (e2e)', () => {
       (cards.body as { items: { pointsToEarn: number | null }[] }).items.map(
         (card) => card.pointsToEarn,
       ),
-    ).toEqual([1900, 1900]);
+    ).toEqual([1930, 1900, 1930]);
 
     await setLoyaltyFlag(false);
     try {

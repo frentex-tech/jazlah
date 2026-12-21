@@ -13,8 +13,20 @@ class Range {
   readonly to: unknown;
 }
 
-function failed(from: unknown, to: unknown): string[] {
-  return validateSync(new Range(from, to)).flatMap((error) =>
+class OpenRange {
+  constructor(
+    readonly from: unknown,
+    to: unknown,
+  ) {
+    this.to = to;
+  }
+
+  @MaxDayRange('from')
+  readonly to: unknown;
+}
+
+function failed(from: unknown, to: unknown, range = Range): string[] {
+  return validateSync(new range(from, to)).flatMap((error) =>
     Object.keys(error.constraints ?? {}),
   );
 }
@@ -31,6 +43,12 @@ describe('MaxDayRange', () => {
 
   it('refuses a last day before the first with minRange', () => {
     expect(failed('2026-12-02', '2026-12-01')).toEqual(['minRange']);
+  });
+
+  it('without a maximum, accepts any span and still refuses a last day before the first', () => {
+    expect(failed('2026-01-01', '2036-12-31', OpenRange)).toEqual([]);
+    expect(failed('2026-12-01', '2026-12-01', OpenRange)).toEqual([]);
+    expect(failed('2026-12-02', '2026-12-01', OpenRange)).toEqual(['minRange']);
   });
 
   it('counts across a leap day', () => {

@@ -238,6 +238,23 @@ describe('Complaints (e2e)', () => {
       .expect(404);
   });
 
+  it('takes a complaint without photos when mediaIds is left out or null', async () => {
+    for (const mediaIds of [undefined, null]) {
+      const orderId = await order('delivered', 1);
+      const response = await http()
+        .post(`/v1/customer/orders/${orderId}/complaints`)
+        .set('Authorization', as(customer))
+        .set('Idempotency-Key', randomUUID())
+        .send({
+          type: 'product_quality',
+          description: 'اللحم وصل بارد وريحته مو زينة',
+          ...(mediaIds === undefined ? {} : { mediaIds }),
+        })
+        .expect(201);
+      expect((response.body as ComplaintBody).photoUrls).toEqual([]);
+    }
+  });
+
   it('is COMPLAINT_WINDOW_CLOSED after the window and before delivery', async () => {
     const late = await order('delivered', windowHours + 1);
     const early = await order('preparing', 1);

@@ -27,6 +27,7 @@ import { AdminShipmentsController } from './api/controllers/admin-shipments.cont
 import { VendorShipmentsController } from './api/controllers/vendor-shipments.controller';
 import { AdminCodController } from './api/controllers/admin-cod.controller';
 import { AdminRescheduleController } from './api/controllers/admin-reschedule.controller';
+import { AdminRescheduleDaysController } from './api/controllers/admin-reschedule-days.controller';
 
 /** Global only to bind the orders' ports (transition effect, courier reader) without a circular module import. */
 @Global()
@@ -37,6 +38,7 @@ import { AdminRescheduleController } from './api/controllers/admin-reschedule.co
     VendorShipmentsController,
     AdminCodController,
     AdminRescheduleController,
+    AdminRescheduleDaysController,
   ],
   providers: [
     PrismaShipmentRepository,
