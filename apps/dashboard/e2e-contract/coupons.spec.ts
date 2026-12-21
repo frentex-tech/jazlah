@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { clientSettings, coupon, COUPON_ID, vendor } from './fixtures';
+import { adminMe, clientSettings, coupon, COUPON_ID, vendor } from './fixtures';
 import { error, expect, signInAs, test } from './stub';
 import { pick, fillDateTime } from '../e2e/pickers';
 
@@ -13,8 +13,8 @@ test.beforeEach(async ({ context, api }) => {
   await signInAs(context, ['admin']);
   api.on('get', '/v1/public/settings/client', 200, clientSettings());
   api.on('get', '/v1/admin/review-queue', 200, { items: [], nextCursor: null, count: 0 }); // the side nav badge
-  api.on('get', '/v1/admin/vendors', 200, { items: [vendor()], nextCursor: null });
-  api.on('get', '/v1/admin/lists/{list}', 200, { items: [], nextCursor: null });
+  // The chips' options (QA G-5): the active stores, and the coupon's own by id.
+  api.on('get', '/v1/admin/cms/link-targets', 200, (c) => ({ items: c.query.get('type') === 'store' ? [{ id: vendor().id, name: vendor().name, vendorName: null }] : [] }));
 });
 
 test('the list reads status and usage, and filters with the contract query', async ({ page, api }) => {
@@ -94,6 +94,37 @@ test('VALIDATION_FAILED fixedHasNoCap lands on the max discount field of a fixed
   await expect(page.getByLabel('أقصى خصم (ر.س)')).toHaveAttribute('aria-invalid', 'true');
   await expect(page.getByText('الكوبون الثابت لا يقبل حدًا أقصى للخصم')).toBeVisible();
   expect(api.callsTo('post', '/v1/admin/coupons')[0]!.body).toMatchObject({ type: 'fixed', maxDiscountHalalas: null });
+});
+
+test('marketing-only staff get the stores and categories, and a saved suspended store is named (QA G-5)', async ({ page, api }) => {
+  const SUSPENDED = '6f1c1b1e-1111-4111-8111-000000000009';
+  api.on('get', '/v1/admin/me', 200, adminMe({ isOwner: false, permissions: ['marketing'] }));
+  api.on('get', '/v1/admin/coupons/{id}', 200, coupon({ vendorIds: [SUSPENDED] }));
+  api.on('get', '/v1/admin/coupons/{id}/usage', 200, { uses: 0, distinctCustomers: 0, totalDiscountHalalas: 0 });
+  api.on('get', '/v1/admin/cms/link-targets', 200, (c) => {
+    const type = c.query.get('type');
+    if (c.query.get('ids')) return { items: type === 'store' ? [{ id: SUSPENDED, name: { ar: 'ملحمة موقوفة', en: 'Paused butcher' }, vendorName: null }] : [] };
+    return { items: type === 'store' ? [{ id: vendor().id, name: vendor().name, vendorName: null }] : [{ id: 'ca000000-0000-4000-8000-000000000001', name: { ar: 'الأغنام', en: 'Sheep' }, vendorName: null }] };
+  });
+  await page.goto(`/admin/marketing/coupons/${COUPON_ID}`);
+  await expect(page.getByRole('button', { name: 'مجازر الفلاح' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'الأغنام' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'ملحمة موقوفة' })).toHaveAttribute('aria-pressed', 'true');
+  expect(api.callsTo('get', '/v1/admin/cms/link-targets').find((c) => c.query.get('ids'))!.query.get('ids')).toBe(SUSPENDED);
+
+  // A store past the first 20 is found by name on the server; once picked it stays listed when the search changes.
+  const LATE = '6f1c1b1e-1111-4111-8111-000000000021';
+  api.on('get', '/v1/admin/cms/link-targets', 200, (c) => ({
+    items: c.query.get('ids') ? [] : c.query.get('q') === 'الواحة' ? [{ id: LATE, name: { ar: 'ملحمة الواحة', en: 'Oasis butcher' }, vendorName: null }] : [],
+  }));
+  await page.getByRole('searchbox', { name: 'ابحث في المتاجر' }).fill(' الواحة ');
+  await expect.poll(() => api.callsTo('get', '/v1/admin/cms/link-targets').at(-1)?.query.get('q')).toBe('الواحة');
+  await page.getByRole('button', { name: 'ملحمة الواحة' }).click();
+  await expect(page.getByRole('button', { name: 'ملحمة الواحة' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('searchbox', { name: 'ابحث في المتاجر' }).fill('لا شيء');
+  await expect.poll(() => api.callsTo('get', '/v1/admin/cms/link-targets').at(-1)?.query.get('q')).toBe('لا شيء');
+  await expect(page.getByRole('button', { name: 'ملحمة الواحة' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'ملحمة موقوفة' })).toBeVisible();
 });
 
 test('PERMISSION_DENIED shows not allowed', async ({ page, api }) => {

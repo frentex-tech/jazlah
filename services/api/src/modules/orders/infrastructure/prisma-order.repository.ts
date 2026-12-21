@@ -147,6 +147,16 @@ export class PrismaOrderRepository
     return this.findById(id);
   }
 
+  async setInternalNote(id: string, note: string | null): Promise<Order> {
+    await this.query(() =>
+      this.db.client.order.update({
+        where: { id },
+        data: { internalNote: note },
+      }),
+    );
+    return this.foundUnderLock(id);
+  }
+
   async setWalletParts(
     id: string,
     wallet: Money,
@@ -163,9 +173,14 @@ export class PrismaOrderRepository
         },
       }),
     );
+    return this.foundUnderLock(id);
+  }
+
+  /** The order just updated under its lock, in this transaction. */
+  private async foundUnderLock(id: string): Promise<Order> {
     const order = await this.findById(id);
     if (order === null) {
-      // Updated above, in this transaction: unreachable.
+      // Updated in this transaction, under its lock: unreachable.
       throw new AppError(ErrorCode.INTERNAL_ERROR, {
         cause: new Error('The order vanished under its lock'),
       });
@@ -367,6 +382,37 @@ export class PrismaOrderRepository
   }
 
   /**
+   * shortcut: unpaged; every paid order ever cancelled or returned, each then checked for
+   * what is left to refund. Keep a refund-pending flag maintained by refunds if that list
+   * grows past a few thousand.
+   */
+  async refundCandidates(filter: OrderListFilter): Promise<Order[]> {
+    const rows = await this.query(() =>
+      this.db.client.order.findMany({
+        where: {
+          AND: [
+            toCondition(filter),
+            { status: { in: ['returned', 'cancelled'] } },
+            // Cancelled before any payment went through: nothing was ever held.
+            {
+              NOT: {
+                history: {
+                  some: {
+                    fromStatus: 'pending_payment',
+                    toStatus: 'cancelled',
+                  },
+                },
+              },
+            },
+          ],
+        },
+        include: WITH_DETAILS,
+      }),
+    );
+    return rows.map((row) => OrderMapper.toOrder(row));
+  }
+
+  /**
    * shortcut: unpaged; a day's board or a 31-day export is a few thousand rows at an Eid
    * peak. Page or stream it if that grows past what one response should carry.
    */
@@ -448,6 +494,7 @@ function toCondition(filter: OrderListFilter): Prisma.OrderWhereInput {
     ...(filter.userId === undefined ? {} : { userId: filter.userId }),
     ...(filter.vendorId === undefined ? {} : { vendorId: filter.vendorId }),
     ...(filter.status === undefined ? {} : { status: filter.status }),
+    ...(filter.ids === undefined ? {} : { id: { in: [...filter.ids] } }),
     ...(filter.paymentMethod === undefined
       ? {}
       : { paymentMethod: filter.paymentMethod }),

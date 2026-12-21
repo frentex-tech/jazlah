@@ -4,7 +4,9 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Ip,
   Param,
+  Patch,
   Post,
   Query,
 } from '@nestjs/common';
@@ -43,6 +45,10 @@ import { toOrdersCsv } from '../to-orders-csv';
 import { toOrderSummaryResponse } from '../to-order-summary-response';
 import { ReadOrderCancellationUseCase } from '../../application/read-order-cancellation.use-case';
 import { toOrderRefundResponse } from '../to-order-refund-response';
+import { UpdateOrderInternalNoteUseCase } from '../../application/update-order-internal-note.use-case';
+import { UpdateOrderInternalNoteDto } from '../dto/update-order-internal-note.dto';
+import { ReadOrderTimelineUseCase } from '../../application/read-order-timeline.use-case';
+import { toOrderTimelineResponse } from '../to-order-timeline-response';
 import { ExportOrdersQueryDto } from '../dto/export-orders-query.dto';
 import { OrderBoardQueryDto } from '../dto/order-board-query.dto';
 import { OrderBoardResponseDto } from '../dto/order-board-response.dto';
@@ -66,6 +72,8 @@ export class AdminOrdersController {
     private readonly expireOrder: ExpireOrderUseCase,
     private readonly moveOrder: TransitionOrderUseCase,
     private readonly cancellation: ReadOrderCancellationUseCase,
+    private readonly internalNote: UpdateOrderInternalNoteUseCase,
+    private readonly timeline: ReadOrderTimelineUseCase,
   ) {}
 
   @Get('orders')
@@ -74,7 +82,7 @@ export class AdminOrdersController {
     operationId: 'adminListOrders',
     summary: 'Orders',
     description:
-      'Admin dashboard, orders list: every order, with a vendor filter, newest first. Status is the value last committed by the order state machine. The payment timeout is deferred to a later payment task.',
+      'Admin dashboard, orders list: every order, with a vendor filter and the refund-pending view (`refundPending=true`), newest first. Status is the value last committed by the order state machine. The payment timeout is deferred to a later payment task.',
   })
   @ApiOkResponse({
     type: OrderPageResponseDto,
@@ -97,6 +105,7 @@ export class AdminOrdersController {
         search: query.q,
       },
       toPageRequest(query),
+      query.refundPending === true,
     );
     return {
       items: (await this.expirePage.execute(page)).items.map(
@@ -162,7 +171,7 @@ export class AdminOrdersController {
     operationId: 'adminGetOrder',
     summary: 'One order',
     description:
-      'Admin dashboard, order detail, with `allowedTransitions` for this admin and `canCancel` (whether POST …/orders/{id}/cancel takes it now). Status is the value last committed by the state machine. NOT_FOUND for an unknown order.',
+      'Admin dashboard, order detail, with `allowedTransitions` for this admin, `canCancel` (whether POST …/orders/{id}/cancel takes it now), the `internalNote` and the full `timeline`. Status is the value last committed by the state machine. NOT_FOUND for an unknown order.',
   })
   @ApiOkResponse({
     type: OrderResponseDto,
@@ -182,6 +191,7 @@ export class AdminOrdersController {
       order,
       'admin',
     );
+    const timeline = await this.timeline.execute(order, refunds);
     return {
       ...toOrderResponse(
         order,
@@ -190,6 +200,7 @@ export class AdminOrdersController {
         await this.findCourier.execute(order.id),
       ),
       canCancel,
+      timeline: timeline.map(toOrderTimelineResponse),
       refunds: refunds.map(toOrderRefundResponse),
       refundableHalalas: refundable.total.halalas,
       refundableCardHalalas: refundable.card.halalas,
@@ -235,6 +246,38 @@ export class AdminOrdersController {
         ? undefined
         : new Date(body.slaughteredAt),
     );
+    return toOrderResponse(order, 'admin');
+  }
+
+  @Patch('orders/:id/internal-note')
+  @ApiTags(API_TAGS.adminOrders.name)
+  @ApiOperation({
+    operationId: 'adminUpdateOrderInternalNote',
+    summary: 'Set the internal note of an order',
+    description:
+      'Admin dashboard, order detail «ملاحظة داخلية» (ADM-DSH-2): up to 1000 characters, an empty note clears it; seen only by admins (`internalNote`), never by the customer or the store. Audited with the note before and after. NOT_FOUND for an unknown order.',
+  })
+  @ApiOkResponse({
+    type: OrderResponseDto,
+    description: 'The order with its note.',
+  })
+  @ApiErrorResponses(
+    ErrorCode.VALIDATION_FAILED,
+    ErrorCode.NOT_FOUND,
+    ErrorCode.TRANSACTION_CONFLICT,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...ADMIN_AUTH_ERRORS,
+  )
+  async updateInternalNote(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param() params: IdParamDto,
+    @Body() body: UpdateOrderInternalNoteDto,
+    @Ip() ip: string | undefined,
+  ): Promise<OrderResponseDto> {
+    const order = await this.internalNote.execute(params.id, body.note, {
+      id: user.userId,
+      ip: ip ?? null,
+    });
     return toOrderResponse(order, 'admin');
   }
 }

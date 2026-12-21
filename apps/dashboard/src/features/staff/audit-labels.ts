@@ -18,7 +18,7 @@ export const AUDIT_ACTIONS = [
   'finance.payout.paid', 'finance.payout.capped', 'finance.settings.updated',
   'freshness.record.updated',
   'loyalty.points.adjusted', 'loyalty.settings.updated', 'loyalty.tiers.updated',
-  'orders.status.transitioned', 'orders.order.courier-requested',
+  'orders.status.transitioned', 'orders.order.courier-requested', 'orders.order.internal_note_changed',
   'payments.payment.late_captured',
   'ratings.rating.hidden', 'ratings.rating.unhidden',
   'refunds.refund.created', 'refunds.card_refund.refused', 'refunds.card_refund.failed', 'refunds.card_refund.to_wallet',

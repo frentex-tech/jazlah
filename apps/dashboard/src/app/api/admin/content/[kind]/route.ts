@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { z } from 'zod';
 import { contentBackend } from '@/features/content/backend';
 import { BannerSchema, PopupSchema } from '@/features/content/schema';
 import { TARGET_KINDS } from '@/features/content/types';
@@ -19,7 +20,10 @@ export async function GET(req: NextRequest, { params }: Ctx) {
     const type = TARGET_KINDS.find((k) => k === sp.get('type'));
     if (!type) return NextResponse.json({ code: 'VALIDATION_FAILED', details: [{ field: 'type', constraints: ['isIn'] }] }, { status: 400 });
     const q = sp.get('q')?.trim().slice(0, 100) || undefined;
-    return withPanelSession(req, 'admin', (token) => contentBackend().linkTargets(token, langOf(req), type, q));
+    // `ids`: the names of saved links (1 to 50 ids), whatever their state now (QA G-1).
+    const ids = sp.get('ids')?.split(',');
+    if (ids && (ids.length > 50 || !ids.every((id) => z.uuid().safeParse(id).success))) return NextResponse.json({ code: 'VALIDATION_FAILED', details: [{ field: 'ids', constraints: ['isUuid'] }] }, { status: 400 });
+    return withPanelSession(req, 'admin', (token) => contentBackend().linkTargets(token, langOf(req), type, q, ids));
   }
   return notFound();
 }

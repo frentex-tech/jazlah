@@ -100,7 +100,8 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
   const { cancellation } = useFeatures();
   // Reschedule is not in the contract yet: on the API it shows disabled, as drawn. Cancel & refund is CAN-API-1.
   const cancellable = !!o && admin && o.canCancel;
-  const refundable = !!o && admin && o.status === 'returned' && o.refundableHalalas > 0;
+  // A returned order, or a cancelled one with money still held (a partial cancel refund, QA G-2).
+  const refundable = !!o && admin && (o.status === 'returned' || o.status === 'cancelled') && o.refundableHalalas > 0;
   const openLabel = () => (view === 'label' ? window.print() : setView('label'));
   const header = (
     <PageHeader

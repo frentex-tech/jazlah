@@ -5,6 +5,7 @@ import { DeliveryIntegrationModule } from '@integrations/delivery';
 import {
   OrdersModule,
   ORDER_COURIER_READER,
+  ORDER_DELIVERY_EVENTS,
   ORDER_TRANSITION_EFFECT,
 } from '@modules/orders';
 import { SHIPMENT_REPOSITORY } from './domain/ports/shipment.repository.port';
@@ -14,6 +15,7 @@ import { EnsureOrderShipmentUseCase } from './application/ensure-order-shipment.
 import { DispatchShipmentUseCase } from './application/dispatch-shipment.use-case';
 import { AssignShipmentUseCase } from './application/assign-shipment.use-case';
 import { ChangeShipmentStatusUseCase } from './application/change-shipment-status.use-case';
+import { ReadOrderDeliveryEventsUseCase } from './application/read-order-delivery-events.use-case';
 import { ReadOrderCourierUseCase } from './application/read-order-courier.use-case';
 import { FindShipmentUseCase } from './application/find-shipment.use-case';
 import { ListShipmentsUseCase } from './application/list-shipments.use-case';
@@ -57,10 +59,16 @@ import { AdminRescheduleController } from './api/controllers/admin-reschedule.co
     RescheduleDeliveryUseCase,
     ReadOrderCourierUseCase,
     { provide: ORDER_COURIER_READER, useExisting: ReadOrderCourierUseCase },
+    ReadOrderDeliveryEventsUseCase,
+    {
+      provide: ORDER_DELIVERY_EVENTS,
+      useExisting: ReadOrderDeliveryEventsUseCase,
+    },
   ],
   exports: [
     ORDER_TRANSITION_EFFECT,
     ORDER_COURIER_READER,
+    ORDER_DELIVERY_EVENTS,
     EnsureOrderShipmentUseCase,
     ReadCodTotalsUseCase,
     ReadCollectedCashUseCase,

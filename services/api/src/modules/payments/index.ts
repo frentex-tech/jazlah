@@ -12,6 +12,7 @@ export {
 } from './domain/ports/charity-payment-status.port';
 export type { PaymentAttempt } from './domain/payment-attempt.type';
 export type { PaymentEventRecord } from './domain/payment-event-record.type';
+export type { PaymentOrderEvent } from './domain/payment-order-event.type';
 export { PaymentProviderParamDto } from './api/dto/payment-provider-param.dto';
 export { PaymentWebhookAckResponseDto } from './api/dto/payment-webhook-ack-response.dto';
 

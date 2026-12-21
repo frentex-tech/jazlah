@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
+import 'package:jazlah/features/catalog/domain/catalog.dart';
+import 'package:jazlah/features/product/domain/product.dart';
 import 'package:jazlah/features/product/presentation/product_screen.dart';
 
 import '../../helpers/fake_api.dart';
@@ -63,4 +65,52 @@ void main() {
     await _tap(t, 'أرباع');
     expect(_radio(t, 'أطباق').onTap, isNotNull);
   });
+
+  group('the points an order earns (LOY-API-1)', () {
+    Future<void> open(WidgetTester t, int? points) async {
+      final json = {...productJson('p1', cuttings: _cuts), 'pointsToEarn': points};
+      await t.pumpScreen(
+        const ProductScreen(id: 'p1'),
+        overrides: [apiOn(FakeHttp((r) => r.path == '/v1/public/products/p1' ? json : null))],
+      );
+      await t.pump(const Duration(seconds: 1));
+      await t.pump();
+    }
+
+    testWidgets('under the total, following it as the options change', (t) async {
+      // 1,450 points on the 1,450.00 from-price: one a riyal.
+      await open(t, 1450);
+      expect(find.text('تكسب 1450 نقطة'), findsOneWidget);
+      await _tap(t, 'مفروم'); // +3.00
+      expect(find.text('تكسب 1453 نقطة'), findsOneWidget);
+    });
+
+    testWidgets('nothing while loyalty is off (null)', (t) async {
+      await open(t, null);
+      expect(find.textContaining('تكسب'), findsNothing);
+    });
+  });
+
+  test('pointsFor: whole riyals of the total times the rate in the from-price points', () {
+    const p = ProductDetail(
+      id: 'p',
+      vendorId: 'v',
+      name: LocalizedText('x', 'x'),
+      sizes: [],
+      pointsToEarn: 98, // 49.50 from-price, 2 a riyal: 49 × 2
+      minPriceHalalas: 4950,
+    );
+    expect(p.pointsFor(4950), 98);
+    expect(p.pointsFor(11399), 226, reason: '113 whole riyals × 2');
+    const off = ProductDetail(id: 'p', vendorId: 'v', name: LocalizedText('x', 'x'), sizes: [], minPriceHalalas: 4950);
+    expect(off.pointsFor(4950), isNull);
+  });
 }
+
+const List<Map<String, Object?>> _cuts = [
+  {
+    'cuttingStyleId': 'cut-mince',
+    'name': {'ar': 'مفروم', 'en': 'Minced'},
+    'extraPriceHalalas': 300,
+  },
+];

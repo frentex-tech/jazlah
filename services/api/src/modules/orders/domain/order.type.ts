@@ -51,6 +51,8 @@ export type Order = Readonly<{
   walletGivenBack: Money;
   carcasses: number;
   notes: string | null;
+  /** The admin team's internal note; null when none. */
+  internalNote: string | null;
   items: readonly OrderItem[];
   history: readonly OrderHistoryEntry[];
   createdAt: Date;

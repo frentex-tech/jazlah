@@ -17,8 +17,8 @@ test.beforeEach(async ({ context, api }) => {
   await signInAs(context, ['admin']);
   api.on('get', '/v1/public/settings/client', 200, clientSettings(undefined, { campaigns: true }));
   api.on('get', '/v1/admin/review-queue', 200, { items: [], nextCursor: null, count: 0 });
-  api.on('get', '/v1/admin/products', 200, { items: [], nextCursor: null });
-  api.on('get', '/v1/admin/lists/{list}', 200, { items: [], nextCursor: null });
+  // The link picker's targets (QA G-5): a category to pick, the saved one named by id.
+  api.on('get', '/v1/admin/cms/link-targets', 200, { items: [{ id: '0f0f0f0f-7777-4777-8777-000000000001', name: { ar: 'الأغنام', en: 'Sheep' }, vendorName: null }] });
   api.on('post', '/v1/admin/campaigns/audience-preview', 200, ({ body }) => ({ count: body.segment.kind === 'ordered_within_days' ? 512 : 1284 }));
 });
 
@@ -68,6 +68,7 @@ test('a draft: PATCH with link null, VALIDATION_FAILED on its field, DELETE', as
   api.on('get', '/v1/admin/campaigns/{id}', 200, campaign({ link: { kind: 'category', id: '0f0f0f0f-7777-4777-8777-000000000001' } }));
   api.on('patch', '/v1/admin/campaigns/{id}', 400, error('VALIDATION_FAILED', [{ field: 'titleEn', constraints: ['maxLength'] }]));
   await page.goto(`/admin/marketing/campaigns/${ID}`);
+  await expect(page.getByLabel('قسم', { exact: true })).toHaveText('الأغنام'); // the saved link, named (QA G-5)
   await pick(page.getByLabel('يفتح عند الضغط'), '');
   await page.getByRole('button', { name: 'حفظ كمسودة' }).click();
   await expect(page.getByText('العنوان 60 حرفًا كحد أقصى')).toBeVisible();

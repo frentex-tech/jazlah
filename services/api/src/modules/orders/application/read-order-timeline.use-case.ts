@@ -1,0 +1,115 @@
+import { Inject, Injectable, Optional } from '@nestjs/common';
+import { PAYMENT_REPOSITORY, type PaymentRepository } from '@modules/payments';
+import type { OrderRefund } from '../domain/order-refund.type';
+import type { OrderTimelineEntry } from '../domain/order-timeline-entry.type';
+import type { OrderTimelineEvent } from '../domain/order-timeline-event.type';
+import type { Order } from '../domain/order.type';
+import {
+  ORDER_ACTOR_NAMES,
+  type OrderActorNames,
+} from '../domain/ports/order-actor-names.port';
+import {
+  ORDER_COMPLAINT_EVENTS,
+  type OrderComplaintEvents,
+} from '../domain/ports/order-complaint-events.port';
+import {
+  ORDER_DELIVERY_EVENTS,
+  type OrderDeliveryEvents,
+} from '../domain/ports/order-delivery-events.port';
+
+/**
+ * The admin order detail's timeline (ADM-DSH-2), oldest first: its status moves, its
+ * payments captured or failed, its refunds, its deliveries (courier assigned,
+ * rescheduled) and its complaints (opened, resolved, rejected). Staff are named through
+ * `ORDER_ACTOR_NAMES`; the customer and the store by the order's own names. A module not
+ * bound (a test app without it) adds nothing.
+ */
+@Injectable()
+export class ReadOrderTimelineUseCase {
+  constructor(
+    @Inject(PAYMENT_REPOSITORY)
+    private readonly payments: Pick<PaymentRepository, 'orderEvents'>,
+    @Optional()
+    @Inject(ORDER_DELIVERY_EVENTS)
+    private readonly deliveries?: OrderDeliveryEvents,
+    @Optional()
+    @Inject(ORDER_COMPLAINT_EVENTS)
+    private readonly complaints?: OrderComplaintEvents,
+    @Optional()
+    @Inject(ORDER_ACTOR_NAMES)
+    private readonly names?: OrderActorNames,
+  ) {}
+
+  async execute(
+    order: Order,
+    refunds: readonly OrderRefund[],
+  ): Promise<OrderTimelineEntry[]> {
+    const [payments, deliveries, complaints] = await Promise.all([
+      this.payments.orderEvents(order.id),
+      this.deliveries?.deliveryEventsOf(order.id) ?? [],
+      this.complaints?.complaintEventsOf(order.id) ?? [],
+    ]);
+    const statusNames = new Map<string, string | null>();
+    const events: OrderTimelineEvent[] = [
+      ...order.history.map((entry) => {
+        if (entry.actorId !== null) {
+          statusNames.set(
+            entry.actorId,
+            entry.actorType === 'customer'
+              ? order.customer.name
+              : entry.actorType === 'vendor'
+                ? order.vendor.name.ar
+                : null,
+          );
+        }
+        return {
+          at: entry.at,
+          kind: 'status_changed' as const,
+          detail: entry.to,
+          state: null,
+          amount: null,
+          actorId: entry.actorId,
+        };
+      }),
+      ...payments.map((payment) => ({
+        at: payment.at,
+        kind:
+          payment.kind === 'captured'
+            ? ('payment_captured' as const)
+            : ('payment_failed' as const),
+        detail: payment.method,
+        state: null,
+        amount: payment.amount,
+        actorId: null,
+      })),
+      ...refunds.map((refund) => ({
+        at: refund.createdAt,
+        kind: 'refund_created' as const,
+        detail: refund.destination,
+        state: refund.status,
+        amount: refund.amount,
+        actorId: null,
+      })),
+      ...deliveries,
+      ...complaints,
+    ];
+    const ids = events.flatMap(({ actorId }) =>
+      actorId === null ? [] : [actorId],
+    );
+    const staff =
+      this.names === undefined || ids.length === 0
+        ? new Map<string, string>()
+        : await this.names.namesOf(ids);
+    return events
+      .map((event) => ({
+        ...event,
+        actorName:
+          event.actorId === null
+            ? null
+            : (statusNames.get(event.actorId) ??
+              staff.get(event.actorId) ??
+              null),
+      }))
+      .sort((a, b) => a.at.getTime() - b.at.getTime());
+  }
+}

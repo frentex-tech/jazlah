@@ -7,6 +7,7 @@ import { InMemoryCatalogVendors } from '../domain/fakes/in-memory-catalog-vendor
 import { InMemoryCuttingPackagingIncompatibilities } from '../domain/fakes/in-memory-cutting-packaging-incompatibilities.fake';
 import { InMemoryProductChangeRequests } from '../domain/fakes/in-memory-product-change-requests.fake';
 import { InMemoryProductLocks } from '../domain/fakes/in-memory-product-locks.fake';
+import { InMemoryProductPoints } from '../domain/fakes/in-memory-product-points.fake';
 import { InMemoryProductRatings } from '../domain/fakes/in-memory-product-ratings.fake';
 import { InMemoryProductRepository } from '../domain/fakes/in-memory-product.repository.fake';
 import { InMemoryReferenceLists } from '../domain/fakes/in-memory-reference-lists.fake';
@@ -52,6 +53,7 @@ export function buildCatalogUseCases() {
   const vendors = new InMemoryCatalogVendors();
   const audit = new InMemoryAuditLog();
   const ratings = new InMemoryProductRatings();
+  const points = new InMemoryProductPoints();
 
   const transactions: Pick<TransactionRunner, 'run'> = {
     async run<T>(work: () => Promise<T>): Promise<T> {
@@ -83,6 +85,7 @@ export function buildCatalogUseCases() {
     vendors,
     audit,
     ratings,
+    points,
     createReferenceItem: new CreateReferenceItemUseCase(lists, media),
     updateReferenceItem: new UpdateReferenceItemUseCase(lists, media),
     listReferenceItems: new ListReferenceItemsUseCase(lists, media),
@@ -181,6 +184,7 @@ export function buildCatalogUseCases() {
       media,
       vendors,
       ratings,
+      points,
     ),
     listReviewQueue: new ListReviewQueueUseCase(
       new InMemoryReviewQueue(products, changeRequests),
@@ -192,6 +196,7 @@ export function buildCatalogUseCases() {
       vendors,
       rules,
       ratings,
+      points,
     ),
   };
 }

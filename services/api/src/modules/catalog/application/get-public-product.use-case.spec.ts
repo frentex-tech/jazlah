@@ -42,6 +42,20 @@ describe('GetPublicProductUseCase', () => {
     expect(off.rating).toBeNull();
   });
 
+  it('carries the points its from-price earns, none while the loyalty flag is off (LOY-API-1)', async () => {
+    const kit = buildCatalogUseCases();
+    seedCatalog(kit);
+    const live = await publishedVendorProduct(kit);
+
+    const view = await kit.getPublicProduct.execute(live.product.id);
+    // 950.00 SAR from-price, one point per riyal in the fake rule.
+    expect(view.pointsToEarn).toBe(950);
+
+    kit.points.shown = false;
+    const off = await kit.getPublicProduct.execute(live.product.id);
+    expect(off.pointsToEarn).toBeNull();
+  });
+
   it('lists the rules among the cutting styles and packagings it offers, only those', async () => {
     const kit = buildCatalogUseCases();
     seedCatalog(kit);

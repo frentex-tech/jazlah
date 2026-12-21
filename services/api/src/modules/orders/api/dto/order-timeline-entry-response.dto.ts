@@ -1,0 +1,50 @@
+import { ApiProperty } from '@nestjs/swagger';
+import { ORDER_TIMELINE_KINDS } from '../../domain/order-timeline-kinds.constants';
+
+/** One thing that happened to the order, for the admin's timeline (ADM-DSH-2). */
+export class OrderTimelineEntryResponseDto {
+  @ApiProperty({
+    example: '2026-12-21T09:30:00.000Z',
+    description: 'When it happened (UTC).',
+  })
+  at!: Date;
+
+  @ApiProperty({
+    enum: ORDER_TIMELINE_KINDS,
+    enumName: 'OrderTimelineKind',
+    example: 'refund_created',
+    description:
+      'What happened: a status move, a card payment captured or failed, a refund (its status now in the label), a courier assigned, a delivery rescheduled, a complaint opened, resolved or rejected.',
+  })
+  kind!: (typeof ORDER_TIMELINE_KINDS)[number];
+
+  @ApiProperty({
+    example: 'استرداد إلى المحفظة (تم)',
+    description: 'What to show, in Arabic.',
+  })
+  labelAr!: string;
+
+  @ApiProperty({
+    example: 'Refund to the wallet (succeeded)',
+    description: 'What to show, in English.',
+  })
+  labelEn!: string;
+
+  @ApiProperty({
+    type: 'integer',
+    nullable: true,
+    example: 3_400,
+    description:
+      'Payments and refunds: the amount in halalas; null for the other kinds.',
+  })
+  amountHalalas!: number | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: 'سارة',
+    description:
+      'Who did it, when known: a staff member’s name (or phone, for an admin without a staff profile), the customer, or the store; null for the system, payments and refunds.',
+  })
+  actorName!: string | null;
+}

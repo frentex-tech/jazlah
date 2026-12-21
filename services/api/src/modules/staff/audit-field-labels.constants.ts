@@ -116,6 +116,7 @@ export const AUDIT_FIELD_LABELS: Readonly<Record<string, LocalizedText>> = {
   scheduledAt: { ar: 'موعد الإرسال', en: 'Send time' },
   // Complaints
   assignee: { ar: 'المسؤول', en: 'Assignee' },
+  internalNote: { ar: 'الملاحظة الداخلية', en: 'Internal note' },
   priority: { ar: 'الأولوية', en: 'Priority' },
   replyToCustomer: { ar: 'الرد على العميل', en: 'Reply to the customer' },
   refundHalalas: { ar: 'المبلغ المسترد (هللة)', en: 'Refund (halalas)' },

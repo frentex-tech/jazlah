@@ -2121,7 +2121,9 @@
       "perUserLimit": "Limit per customer",
       "unlimitedHint": "Leave empty for no limit",
       "isActive": "Coupon active",
-      "unavailable": "Unavailable"
+      "unavailable": "Unavailable",
+      "find": "Search by name",
+      "findIn": "Search {list}"
     },
     "errors": {
       "code": "Enter a code of 3 to 32 Latin letters, digits, \"-\" or \"_\"",
@@ -2716,7 +2718,8 @@
           "transitioned": "Order status changed"
         },
         "order": {
-          "courier-requested": "Courier requested"
+          "courier-requested": "Courier requested",
+          "internal_note_changed": "Order internal note changed"
         }
       },
       "payments": {

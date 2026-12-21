@@ -109,6 +109,7 @@ function build(s: Seed): Stored {
     history: historyOf(s.status, s.at, s.method, pickup),
     refundableHalalas: s.status === 'returned' && online ? s.total - (s.wallet ?? 0) : 0,
     refundableCardHalalas: s.status === 'returned' && online ? s.total - (s.wallet ?? 0) : 0,
+    internalNote: null, timeline: [],
   };
 }
 
@@ -261,6 +262,9 @@ export const mockOrders: OrdersBackend = {
     if (toCard > 0) o.refunds.push(refund(toCard, 'original'));
     if (amount - toCard > 0) o.refunds.push(refund(amount - toCard, 'wallet'));
     if (o.payment.status) o.payment.status = o.refunds.length ? 'refunded' : 'cancelled';
+    // A partial refund leaves the rest held for «استرداد» (#715); the card takes one refund only.
+    o.refundableHalalas = refundable - amount;
+    o.refundableCardHalalas = toCard > 0 ? 0 : Math.min(paid, o.refundableHalalas);
     o.cancelReason = reason;
     move(o, 'cancelled', 'admin', reason);
     return out(o, 'admin');
@@ -269,7 +273,7 @@ export const mockOrders: OrdersBackend = {
     const r = visible(token, 'admin', id);
     if (!r.ok) return r;
     const o = r.data;
-    if (o.status !== 'returned') return { ok: false, code: 'ORDER_NOT_RETURNED', status: 409, details: { status: o.status } };
+    if (o.status !== 'returned' && !(o.status === 'cancelled' && o.refundableHalalas > 0)) return { ok: false, code: 'ORDER_NOT_RETURNED', status: 409, details: { status: o.status } };
     // As the API: `card` back to the card as far as it takes it (once), the rest to the wallet; `wallet` all to the wallet.
     const amount = refundHalalas ?? o.refundableHalalas;
     if (amount > o.refundableHalalas) return { ok: false, code: 'REFUND_EXCEEDS_PAID', status: 422, details: { refundableHalalas: o.refundableHalalas } };
