@@ -5,6 +5,7 @@ import {
   testOrder,
   testPayment,
 } from './refunds-test-kit.fake';
+import { SendCardRefundsUseCase } from './send-card-refunds.use-case';
 
 /** Replays the first result of a key, as `IdempotencyRunner` does. */
 function replaying() {
@@ -148,6 +149,68 @@ describe('SendCardRefundsUseCase', () => {
     expect(kit.refunds.rows[1]?.status).toBe('succeeded');
     const session = await provider.getStatus({ providerRef: 'payment-1' });
     expect(session).toMatchObject({ refunded: Money.of(50_000) });
+  });
+
+  it('sends a second card refund that began first but committed last (review #730)', async () => {
+    const { kit, provider } = await setUp(undefined, 30_000);
+    await kit.refundOrder.execute({
+      orderId: 'order-1',
+      amount: Money.of(20_000),
+      destination: 'card',
+      reason: 'changed_mind',
+      actorId: null,
+      idempotencyKey: 'refund:order-1:rest',
+    });
+    const [first, second] = kit.refunds.rows;
+    // The second's transaction began first (an earlier createdAt) but committed last:
+    // the job ran between the two commits and sent the first alone.
+    kit.refunds.rows = [first];
+    expect(await kit.send.execute(50)).toBe(1);
+    kit.refunds.rows = [
+      ...kit.refunds.rows,
+      { ...second, createdAt: new Date(first.createdAt.getTime() - 1) },
+    ];
+
+    expect(await kit.send.execute(50)).toBe(1);
+
+    expect(kit.refunds.rows.map((row) => row.status)).toEqual([
+      'succeeded',
+      'succeeded',
+    ]);
+    // Both reached the provider: 30,000 + 20,000 refunded, not 30,000 only.
+    expect(
+      await provider.getStatus({ providerRef: 'payment-1' }),
+    ).toMatchObject({ refunded: Money.of(50_000) });
+  });
+
+  it('locks the order before it marks a card refund failed (review #730)', async () => {
+    const { kit } = await setUp(replaying());
+    const locked: string[] = [];
+    const restarted = refundsTestKit(new FakePaymentProvider(), replaying());
+    restarted.refunds.rows = kit.refunds.rows;
+    restarted.orders.set('order-1', kit.orders.get('order-1')!);
+    restarted.payments.set('payment-1', testPayment());
+    const send = new SendCardRefundsUseCase(
+      restarted.refunds,
+      { find: (id) => Promise.resolve(restarted.payments.get(id) ?? null) },
+      { forProvider: () => new FakePaymentProvider() },
+      { run: (work) => work() },
+      { write: () => Promise.resolve() },
+      replaying(),
+      restarted.audit,
+      { execute: () => Promise.resolve() },
+      {
+        execute: (orderId: string) => {
+          locked.push(`${orderId}:${restarted.refunds.rows[0]?.status}`);
+          return Promise.resolve(restarted.orders.get(orderId)!);
+        },
+      },
+    );
+
+    await send.execute(50);
+
+    expect(locked).toEqual(['order-1:pending']);
+    expect(restarted.refunds.rows[0]?.status).toBe('failed');
   });
 
   it('marks a refund failed for good when the provider no longer knows the payment, without failing the pass', async () => {

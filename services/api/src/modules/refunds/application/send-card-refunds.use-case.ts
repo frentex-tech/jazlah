@@ -1,4 +1,4 @@
-import { SyncRefundPendingUseCase } from '@modules/orders';
+import { LockOrderUseCase, SyncRefundPendingUseCase } from '@modules/orders';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '@common/errors/app-error';
 import { Money } from '@common/money/money';
@@ -55,6 +55,8 @@ export class SendCardRefundsUseCase {
     private readonly audit: Pick<AuditLogWriter, 'write'>,
     @Inject(SyncRefundPendingUseCase)
     private readonly refundPending: Pick<SyncRefundPendingUseCase, 'execute'>,
+    @Inject(LockOrderUseCase)
+    private readonly lockOrder: Pick<LockOrderUseCase, 'execute'>,
   ) {}
 
   async execute(limit: number, signal?: AbortSignal): Promise<number> {
@@ -85,6 +87,8 @@ export class SendCardRefundsUseCase {
 
   private recordFailure(refund: RefundRecord, error: AppError): Promise<void> {
     return this.transactions.run(async () => {
+      // The order first, as every money move locks it (no deadlock with «to wallet»).
+      await this.lockOrder.execute(refund.orderId);
       if (!(await this.refunds.markFailed(refund.id))) return;
       // A failed card refund is refundable again.
       await this.refundPending.execute(refund.orderId);
@@ -128,16 +132,25 @@ export class SendCardRefundsUseCase {
         ? null
         : await this.payments.find(refund.paymentId);
     if (payment?.providerRef == null) throw new AppError(ErrorCode.NOT_FOUND);
-    const earlier = (await this.refunds.listOf(refund.orderId)).filter(
+    const others = (await this.refunds.listOf(refund.orderId)).filter(
       (other) =>
+        other.id !== refund.id &&
         other.paymentId === refund.paymentId &&
-        other.destination === 'original' &&
-        isBefore(other, refund),
+        other.destination === 'original',
     );
-    // The provider's cumulative total tells a repeat apart only in order.
-    if (earlier.some((other) => other.status === 'pending')) return;
+    // One at a time per payment, oldest first: the provider's cumulative total tells a
+    // repeat apart only once the earlier one is settled.
+    if (
+      others.some(
+        (other) => other.status === 'pending' && isBefore(other, refund),
+      )
+    ) {
+      return;
+    }
+    // Every other refund that succeeded, whatever its order: `createdAt` is when its
+    // transaction began, not when it committed.
     const refundedBefore = Money.sum(
-      earlier
+      others
         .filter((other) => other.status === 'succeeded')
         .map((other) => other.amount),
     );

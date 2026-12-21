@@ -77,6 +77,8 @@ export function refundsTestKit(
 ) {
   const orders = new Map<string, Order>();
   const payments = new Map<string, PaymentAttempt>();
+  /** Payments captured late that the provider is refunding whole (`hasPendingRefund`). */
+  const lateRefunding = new Set<string>();
   const refunds = new InMemoryRefundRepository();
   const audit = new InMemoryAuditLog();
   const movements: WalletMovement[] = [];
@@ -122,6 +124,7 @@ export function refundsTestKit(
         [...payments.values()].find((p) => p.orderId === orderId) ?? null,
       ),
     find: (id: string) => Promise.resolve(payments.get(id) ?? null),
+    hasPendingRefund: (id: string) => Promise.resolve(lateRefunding.has(id)),
   };
   const wallet = {
     execute: (movement: WalletMovement) => {
@@ -182,6 +185,7 @@ export function refundsTestKit(
   return {
     orders,
     payments,
+    lateRefunding,
     collected,
     refunds,
     audit,
@@ -229,6 +233,7 @@ export function refundsTestKit(
       idempotency,
       audit,
       refundPending,
+      lockOrder,
     ),
   };
 }
