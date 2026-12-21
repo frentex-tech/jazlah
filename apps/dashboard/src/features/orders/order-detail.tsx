@@ -52,7 +52,7 @@ export const refundOf = (o: Order) => ({ paid: o.payment.status === 'captured' ?
  * and for admins the COD review, cancel & refund (135:49317) and reschedule (135:49465). The printable A6 label
  * (135:49613) replaces the body.
  */
-export function OrderDetail({ panel, id, adminActions = false }: { panel: OrdersPanel; id: string; adminActions?: boolean }) {
+export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
   const t = useTranslations('orderDetail');
   const to = useTranslations('orders');
   const ts = useTranslations('state');
@@ -187,7 +187,7 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
         const max = (e as ApiError).details as { refundableHalalas?: number } | undefined;
         return setAmountError(t(dialog === 'refund' ? 'refund.amountInvalid' : 'cancel.amountInvalid', { max: sar(max?.refundableHalalas ?? 0, locale) }));
       }
-      if (code === 'DAY_NOT_AVAILABLE') {
+      if (code === 'DAY_NOT_AVAILABLE' || code === 'DAY_FULL') {
         toast('error', t('toast.dayGone'));
         return openDialog('reschedule');
       }
@@ -291,16 +291,25 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
       ? [nameOf(o.pickupPoint.name, locale), o.pickupPoint.address && nameOf(o.pickupPoint.address, locale)].filter(Boolean).join(' · ')
       : '';
   const slot = o.window ? t('payment.slotValue', { date: dateOf(o.fulfilmentDate, locale), start: hm(o.window.start, locale), end: hm(o.window.end, locale) }) : dateOf(o.fulfilmentDate, locale);
+  // Why a disabled admin action is off, said next to it (QA U-17).
+  const reschedulable = canReschedule(o);
+  const closedText = (s: OrderStatus) => (['cancelled', 'returned', 'delivered', 'collected'].includes(s) ? t(`why.${s}`) : null);
+  const whyNot = admin
+    ? [!cancellable && (closedText(o.status) ?? t('why.cancel')), !reschedulable && !closedText(o.status) && t(o.fulfilment === 'pickup' ? 'why.reschedulePickup' : 'why.reschedule')].filter(Boolean)
+    : [];
   const actionsRow = (
-    <div className="flex flex-wrap gap-s12">
-      <Button size="S" onClick={openLabel}>{t('printLabelA6')}</Button>
-      {admin && (
-        <>
-          <Button size="S" variant="secondary" disabled={!adminActions || !canReschedule(o.status)} onClick={() => openDialog('reschedule')}>{t('reschedule')}</Button>
-          <Button size="S" variant="danger" disabled={!cancellable} onClick={() => openDialog('cancel')}>{t('cancelRefund')}</Button>
-          {refundable && <Button size="S" onClick={() => openDialog('refund')}>{t('refund.action')}</Button>}
-        </>
-      )}
+    <div className="flex flex-col gap-s8">
+      <div className="flex flex-wrap gap-s12">
+        <Button size="S" onClick={openLabel}>{t('printLabelA6')}</Button>
+        {admin && (
+          <>
+            <Button size="S" variant="secondary" disabled={!reschedulable} aria-describedby={whyNot.length ? 'order-why-not' : undefined} onClick={() => openDialog('reschedule')}>{t('reschedule')}</Button>
+            <Button size="S" variant="danger" disabled={!cancellable} aria-describedby={whyNot.length ? 'order-why-not' : undefined} onClick={() => openDialog('cancel')}>{t('cancelRefund')}</Button>
+            {refundable && <Button size="S" onClick={() => openDialog('refund')}>{t('refund.action')}</Button>}
+          </>
+        )}
+      </div>
+      {whyNot.length > 0 && <p id="order-why-not" className="text-caption text-ink-2">{whyNot.join(' · ')}</p>}
     </div>
   );
 

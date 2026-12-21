@@ -101,7 +101,7 @@ export function CustomerWallet({ customerId }: { customerId: string }) {
 
   const balance = typeof wallet === 'object' ? wallet.balanceHalalas : 0;
   const amountHalalas = halalasOf(draft.amount);
-  const errors = adjustErrors({ type: draft.type, amountHalalas, reason: draft.reason }, balance);
+  const errors = adjustErrors({ type: draft.type, amountHalalas, reason: draft.reason, typed: draft.amount.trim() !== '' }, balance);
   const edit = (patch: Partial<Draft>) => {
     setDraft((d) => ({ ...d, ...patch }));
     key.current = crypto.randomUUID(); // a changed form is a new attempt

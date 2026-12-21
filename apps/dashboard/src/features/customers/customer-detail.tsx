@@ -15,6 +15,7 @@ import { StateCard } from '@/components/ui/state-card';
 import { toast } from '@/components/ui/toast';
 import { RowLink } from '@/components/ui/row-link';
 import { useFeatures } from '@/features/flags/context';
+import { useCan } from '@/features/staff/me-context';
 import { BADGE, nameOf } from '@/features/orders/format';
 import type { OrderSummary, Page } from '@/features/orders/types';
 import { Link, useRouter } from '@/i18n/navigation';
@@ -54,7 +55,9 @@ export function CustomerDetail({ id }: { id: string }) {
   const to = useTranslations('orders');
   const locale = useLocale();
   const router = useRouter();
-  const wallet = useFeatures().wallet;
+  const { wallet, loyalty } = useFeatures();
+  const canLoyalty = useCan('loyalty');
+  const points = loyalty && canLoyalty; // QA U-13: the points page is the loyalty area's
   const [c, setC] = useState<Customer | 'loading' | 'error' | 'denied' | 'soon' | 'missing'>('loading');
   const [orders, setOrders] = useState<OrderSummary[] | 'loading' | 'error'>('loading');
   const [blocking, setBlocking] = useState(false);
@@ -161,6 +164,7 @@ export function CustomerDetail({ id }: { id: string }) {
             <div className="flex flex-wrap gap-s12">
               {toggle}
               {wallet && <Link href={`/admin/customers/${c.id}/wallet`} className="self-center text-label-m text-ember">{t('detail.openWallet')}</Link>}
+              {points && <Link href={`/admin/customers/${c.id}/points`} className="self-center text-label-m text-ember">{t('detail.openPoints')}</Link>}
             </div>
           </section>
         </aside>

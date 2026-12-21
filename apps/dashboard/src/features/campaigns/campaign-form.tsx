@@ -119,6 +119,7 @@ export function CampaignPage({ id }: { id?: string }) {
 
   /** Saves the draft (new: POST, else PATCH), then sends it when asked. */
   async function submit(send: boolean) {
+    if (send && count === 0) return; // nobody to reach (QA U-9): the button is off and the warning says why
     const body = fromDraft(draft);
     const parsed = CampaignSchema.safeParse(body);
     const scheduled = sendBodyOf(draft);
@@ -284,9 +285,10 @@ export function CampaignPage({ id }: { id?: string }) {
             )}
           </FormField>
           {scheduledInstant && inQuietHours(scheduledInstant) && <Notice tone="warning" role="status" text={t('quietShift')} />}
+          {count === 0 && <Notice tone="warning" role="status" text={t('noAudience')} />}
           <div className="flex flex-wrap justify-end gap-s12">
             <Button variant="secondary" disabled={!!busy} loading={busy === 'save'} onClick={() => void submit(false)}>{t('saveDraft')}</Button>
-            <Button type="submit" disabled={!!busy} loading={busy === 'send'}>{t(d.scheduledAt ? 'schedule' : 'send')}</Button>
+            <Button type="submit" disabled={!!busy || count === 0} loading={busy === 'send'}>{t(d.scheduledAt ? 'schedule' : 'send')}</Button>
           </div>
         </form>
         <aside aria-label={t('preview.title')} className={cn(card, 'w-[340px] shrink-0 max-xl:w-full')}>

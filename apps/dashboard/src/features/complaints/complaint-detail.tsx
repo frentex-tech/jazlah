@@ -51,7 +51,7 @@ export function ComplaintDetail({ id, wallet }: { id: string; wallet: boolean })
     }
   }, [url]);
   useEffect(() => void load(), [load]);
-  const people = useCan('staff'); // without it the assignee shows as text (QA U-22)
+  const people = useCan('complaints'); // the picker is the complaints area's (QA U-22, #689)
   useEffect(() => {
     if (people) panelFetch<Assignee[]>('admin', '/api/admin/complaints/assignees').then(setAssignees, () => {});
   }, [people]);

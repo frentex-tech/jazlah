@@ -16,5 +16,6 @@ assert.ok(!canTransition(d('delivered'), 'cancelled', 'admin'));
 assert.ok(!canTransition(d('out_for_delivery'), 'cancelled', 'admin'));
 for (const s of ['delivered', 'collected', 'cancelled', 'returned'] as const) assert.deepEqual(nextStatuses(d(s), 'admin'), [], `${s} is final`);
 for (const s of STATUSES) assert.deepEqual(nextStatuses(d(s), 'customer').filter((t) => t !== 'cancelled'), [], 'customers only cancel');
-assert.ok(canReschedule('preparing') && !canReschedule('out_for_delivery'));
+assert.ok(canReschedule({ status: 'ready', fulfilment: 'delivery' }) && canReschedule({ status: 'delivery_failed', fulfilment: 'delivery' }));
+assert.ok(!canReschedule({ status: 'preparing', fulfilment: 'delivery' }) && !canReschedule({ status: 'ready', fulfilment: 'pickup' }));
 assert.ok(awaitsCodReview({ status: 'new', paymentMethod: 'cod' }) && !awaitsCodReview({ status: 'new', paymentMethod: 'wallet' }));
