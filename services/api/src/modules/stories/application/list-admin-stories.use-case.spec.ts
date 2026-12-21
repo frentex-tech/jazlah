@@ -9,7 +9,7 @@ describe('ListAdminStoriesUseCase', () => {
     ];
     const approved = await kit.create.execute(POST);
     const pending = await kit.create.execute({ ...POST, orderId: 'order-2' });
-    await kit.approve.execute(approved.story.id, ADMIN);
+    await kit.approve.execute(approved.story.id, ADMIN, '10.0.0.1');
     const all = { cursor: null, limit: 20 };
 
     const ids = async (status?: 'pending' | 'approved' | 'rejected') =>

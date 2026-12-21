@@ -370,19 +370,36 @@ describe('Stories (e2e)', () => {
     expect(
       await prisma.auditLog.findMany({
         where: { entityId: { in: [approved.id, rejected.id] } },
-        select: { action: true, actorId: true, entityId: true },
+        select: {
+          action: true,
+          actorId: true,
+          entityId: true,
+          entityLabel: true,
+          ip: true,
+          before: true,
+          after: true,
+        },
         orderBy: { action: 'asc' },
       }),
-    ).toEqual([
+    ).toMatchObject([
       {
         action: 'stories.story.approved',
         actorId: admin.userId,
         entityId: approved.id,
+        entityLabel: expect.any(String) as unknown,
+        ip: expect.any(String) as unknown,
+        before: { status: 'pending' },
+        after: { status: 'approved' },
       },
       {
         action: 'stories.story.rejected',
         actorId: admin.userId,
         entityId: rejected.id,
+        entityLabel: expect.any(String) as unknown,
+        ip: expect.any(String) as unknown,
+        // R-A-4: the reason in after, not metadata.
+        before: { status: 'pending' },
+        after: { status: 'rejected', reason: 'الصورة غير واضحة' },
       },
     ]);
 

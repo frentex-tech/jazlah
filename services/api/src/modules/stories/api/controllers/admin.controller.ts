@@ -210,9 +210,10 @@ export class AdminStoriesController {
   async approveStory(
     @CurrentUser() user: AuthenticatedUser,
     @Param() params: IdParamDto,
+    @Ip() ip: string,
   ): Promise<StoryResponseDto> {
     return toStoryResponse(
-      await this.approveStoryUseCase.execute(params.id, user.userId),
+      await this.approveStoryUseCase.execute(params.id, user.userId, ip),
     );
   }
 
@@ -240,12 +241,14 @@ export class AdminStoriesController {
     @CurrentUser() user: AuthenticatedUser,
     @Param() params: IdParamDto,
     @Body() body: ReasonDto,
+    @Ip() ip: string,
   ): Promise<StoryResponseDto> {
     return toStoryResponse(
       await this.rejectStoryUseCase.execute(
         params.id,
         body.reason,
         user.userId,
+        ip,
       ),
     );
   }
@@ -274,9 +277,15 @@ export class AdminStoriesController {
     @CurrentUser() user: AuthenticatedUser,
     @Param() params: IdParamDto,
     @Body() body: ReasonDto,
+    @Ip() ip: string,
   ): Promise<StoryResponseDto> {
     return toStoryResponse(
-      await this.hideStoryUseCase.execute(params.id, body.reason, user.userId),
+      await this.hideStoryUseCase.execute(
+        params.id,
+        body.reason,
+        user.userId,
+        ip,
+      ),
     );
   }
 }

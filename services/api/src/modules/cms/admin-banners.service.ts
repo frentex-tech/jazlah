@@ -8,6 +8,7 @@ import { TransactionRunner } from '@infra/database/transaction-runner';
 import { MediaService } from '@modules/media';
 import { assertCmsImages } from './assert-cms-images';
 import { assertCmsWindow } from './assert-cms-window';
+import { bannerAuditLabel } from './banner-audit-label';
 import { bannerSnapshot } from './banner-snapshot';
 import type { BannerRow } from './banner-row.type';
 import type { CmsActor } from './cms-actor.type';
@@ -69,7 +70,7 @@ export class AdminBannersService {
         actorId: actor.userId,
         ...CMS_AUDIT.bannerCreated,
         entityId: created.id,
-        entityLabel: null,
+        entityLabel: bannerAuditLabel(created),
         before: null,
         after: bannerSnapshot(created),
         ip: actor.ip,
@@ -122,7 +123,7 @@ export class AdminBannersService {
         actorId: actor.userId,
         ...CMS_AUDIT.bannerUpdated,
         entityId: id,
-        entityLabel: null,
+        entityLabel: bannerAuditLabel(after),
         before: bannerSnapshot(before),
         after: bannerSnapshot(after),
         ip: actor.ip,
@@ -141,7 +142,7 @@ export class AdminBannersService {
         actorId: actor.userId,
         ...CMS_AUDIT.bannerDeleted,
         entityId: id,
-        entityLabel: null,
+        entityLabel: bannerAuditLabel(before),
         before: bannerSnapshot(before),
         after: null,
         ip: actor.ip,

@@ -33,9 +33,11 @@ export class HideStoryUseCase {
     id: string,
     reason: string,
     actorId: string,
+    ip: string | null,
   ): Promise<StoryView> {
     await this.transactions.run(async () => {
-      assertStoryPublished(await this.stories.lockById(id));
+      const story = await this.stories.lockById(id);
+      assertStoryPublished(story);
       await this.stories.review(id, {
         status: 'hidden',
         rejectionReason: reason,
@@ -46,7 +48,10 @@ export class HideStoryUseCase {
         actorId,
         ...STORY_AUDIT.hidden,
         entityId: id,
-        metadata: { reason },
+        entityLabel: story.authorName,
+        before: { status: story.status },
+        after: { status: 'hidden', reason },
+        ip,
       });
     });
     return this.getStory.execute(id);

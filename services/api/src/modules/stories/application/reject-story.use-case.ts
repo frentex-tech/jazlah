@@ -33,9 +33,11 @@ export class RejectStoryUseCase {
     id: string,
     reason: string,
     actorId: string,
+    ip: string | null,
   ): Promise<StoryView> {
     await this.transactions.run(async () => {
-      assertStoryPending(await this.stories.lockById(id));
+      const story = await this.stories.lockById(id);
+      assertStoryPending(story);
       await this.stories.review(id, {
         status: 'rejected',
         rejectionReason: reason,
@@ -46,7 +48,10 @@ export class RejectStoryUseCase {
         actorId,
         ...STORY_AUDIT.rejected,
         entityId: id,
-        metadata: { reason },
+        entityLabel: story.authorName,
+        before: { status: story.status },
+        after: { status: 'rejected', reason },
+        ip,
       });
     });
     return this.getStory.execute(id);

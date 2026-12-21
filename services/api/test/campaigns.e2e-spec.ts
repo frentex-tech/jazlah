@@ -484,11 +484,21 @@ describe('Campaigns (e2e)', () => {
     expect(
       (list.body as { items: CampaignBody[] }).items.map((item) => item.id),
     ).toEqual(expect.arrayContaining([first.id, second.id]));
+    const scheduled = await prisma.auditLog.findMany({
+      where: { entityId: first.id, action: 'campaign.scheduled' },
+      select: { entityLabel: true, ip: true, before: true, after: true },
+    });
+    expect(scheduled).toHaveLength(1);
+    // R-A-4: the title, the address and the send time in before/after.
+    expect(scheduled[0]).toMatchObject({
+      entityLabel: expect.any(String) as unknown,
+      ip: expect.any(String) as unknown,
+      before: { status: 'draft', scheduledAt: null },
+      after: { status: 'scheduled' },
+    });
     expect(
-      await prisma.auditLog.count({
-        where: { entityId: first.id, action: 'campaign.scheduled' },
-      }),
-    ).toBe(1);
+      (scheduled[0].after as { scheduledAt: string | null }).scheduledAt,
+    ).not.toBeNull();
   });
 
   it('skips a customer blocked after the snapshot, by the same rule as the snapshot (A-10)', async () => {

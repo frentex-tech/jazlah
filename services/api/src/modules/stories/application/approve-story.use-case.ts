@@ -38,7 +38,11 @@ export class ApproveStoryUseCase {
     @Inject(STORY_BONUS) private readonly bonus: StoryBonus,
   ) {}
 
-  async execute(id: string, actorId: string): Promise<StoryView> {
+  async execute(
+    id: string,
+    actorId: string,
+    ip: string | null,
+  ): Promise<StoryView> {
     await this.transactions.run(async () => {
       const story = await this.stories.lockById(id);
       assertStoryPending(story);
@@ -62,6 +66,10 @@ export class ApproveStoryUseCase {
         actorId,
         ...STORY_AUDIT.approved,
         entityId: id,
+        entityLabel: story.authorName,
+        before: { status: story.status },
+        after: { status: 'approved' },
+        ip,
       });
     });
     return this.getStory.execute(id);
