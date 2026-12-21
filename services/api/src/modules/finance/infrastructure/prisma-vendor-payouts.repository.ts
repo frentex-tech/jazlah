@@ -12,7 +12,7 @@ import type { Payout } from '../domain/payout.type';
 import type { PayoutFilter } from '../domain/payout-filter.type';
 import type { PayoutTransfer } from '../domain/payout-transfer.type';
 import type { VendorPayoutsRepository } from '../domain/ports/vendor-payouts.repository.port';
-import { dateColumn, toPayout } from './payout.mapper';
+import { dateColumn, dayOf, toPayout } from './payout.mapper';
 
 /**
  * `VendorPayoutsRepository` on `vendor_payouts`. One payout per store and payout day
@@ -163,14 +163,25 @@ export class PrismaVendorPayoutsRepository implements VendorPayoutsRepository {
     return rows.map(toPayout);
   }
 
-  async settledUntil(vendorId: string): Promise<Date | null> {
+  settledThrough(vendorId: string): Promise<string | null> {
+    return this.latestPeriodEnd({ vendorId, status: 'paid' });
+  }
+
+  lastPeriodEnd(vendorId: string): Promise<string | null> {
+    return this.latestPeriodEnd({ vendorId });
+  }
+
+  private async latestPeriodEnd(where: {
+    vendorId: string;
+    status?: 'paid';
+  }): Promise<string | null> {
     const latest = await this.query(() =>
       this.db.client.vendorPayout.aggregate({
-        where: { vendorId, status: 'paid' },
-        _max: { createdAt: true },
+        where,
+        _max: { periodEnd: true },
       }),
     );
-    return latest._max.createdAt;
+    return latest._max.periodEnd === null ? null : dayOf(latest._max.periodEnd);
   }
 
   private async query<T>(work: () => Promise<T>): Promise<T> {

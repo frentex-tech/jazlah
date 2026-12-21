@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import type { Money } from '@common/money/money';
 import { CLOCK, type Clock } from '@common/time/clock.port';
 import type { CalendarDate } from '@common/time/calendar-date.type';
 import { RiyadhCalendar } from '@common/time/riyadh-calendar';
@@ -27,8 +28,10 @@ import type { VendorEarnings } from './vendor-earnings.type';
 /**
  * The store's earnings in Riyadh days `from` to `to` against the days before, its
  * balance now and the next payout: its earliest scheduled payout, else what is not yet
- * in a payout, if positive, on the next payout day (today unless today's payout is
- * already made); none while the store is suspended.
+ * in a payout, if positive, on the next payout day; none while the store is suspended.
+ * On the payout day before its run, what the run will pay (less what arrived since
+ * midnight, QA R-M-5), or all of it next week when that is nothing, as once today's
+ * payout is made (QA M-16).
  */
 @Injectable()
 export class GetVendorEarningsUseCase {
@@ -58,11 +61,7 @@ export class GetVendorEarningsUseCase {
     const due = balance.subtract(await this.payouts.unpaidTotal(vendorId));
     const daysToPayoutDay =
       (WEEKDAYS.indexOf(payoutDay) - RiyadhCalendar.dayOfWeek(today) + 7) % 7;
-    // Today's payout already made: what is due now waits for next week (QA M-16).
-    const daysUntil =
-      daysToPayoutDay === 0 && (await this.payouts.existsOn(vendorId, today))
-        ? 7
-        : daysToPayoutDay;
+    const upcoming = await this.upcoming(vendorId, today, daysToPayoutDay, due);
     return {
       balance,
       commissionBasisPoints: vendor.commissionBasisPoints,
@@ -73,7 +72,7 @@ export class GetVendorEarningsUseCase {
         : scheduled !== null
           ? { date: scheduled.scheduledFor, amount: scheduled.amount }
           : due.halalas > 0
-            ? { date: RiyadhCalendar.addDays(today, daysUntil), amount: due }
+            ? upcoming
             : null,
       payoutAccount:
         vendor.ibanLast4 === null || vendor.accountHolderName === null
@@ -84,5 +83,26 @@ export class GetVendorEarningsUseCase {
             },
       payoutDay,
     };
+  }
+
+  /** Where `due` goes when no payout is scheduled: the next payout day, or next week. */
+  private async upcoming(
+    vendorId: string,
+    today: CalendarDate,
+    daysToPayoutDay: number,
+    due: Money,
+  ): Promise<{ date: CalendarDate; amount: Money }> {
+    const nextWeek = { date: RiyadhCalendar.addDays(today, 7), amount: due };
+    if (daysToPayoutDay !== 0) {
+      return {
+        date: RiyadhCalendar.addDays(today, daysToPayoutDay),
+        amount: due,
+      };
+    }
+    if (await this.payouts.existsOn(vendorId, today)) return nextWeek;
+    const payable = due.subtract(
+      await this.ledger.netSince(vendorId, RiyadhCalendar.startOf(today)),
+    );
+    return payable.halalas > 0 ? { date: today, amount: payable } : nextWeek;
   }
 }

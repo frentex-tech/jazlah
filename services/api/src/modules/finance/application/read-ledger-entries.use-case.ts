@@ -24,7 +24,7 @@ export class ReadLedgerEntriesUseCase {
     @Inject(VENDOR_LEDGER) private readonly ledger: VendorLedgerRepository,
     @Inject(FINANCE_VENDORS) private readonly vendors: FinanceVendors,
     @Inject(VENDOR_PAYOUTS)
-    private readonly payouts: Pick<VendorPayoutsRepository, 'settledUntil'>,
+    private readonly payouts: Pick<VendorPayoutsRepository, 'settledThrough'>,
   ) {}
 
   async execute(filter: LedgerEntriesFilter): Promise<LedgerEntryView[]> {

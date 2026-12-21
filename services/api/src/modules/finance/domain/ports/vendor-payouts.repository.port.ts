@@ -48,6 +48,9 @@ export interface VendorPayoutsRepository {
   /** Every payout kept by the filter, oldest period first (exports). */
   listAll(filter: PayoutFilter): Promise<Payout[]>;
 
-  /** When the store's latest paid payout was made: what it was made of is settled. Null before its first. */
-  settledUntil(vendorId: string): Promise<Date | null>;
+  /** The last Riyadh day of the store's latest paid payout's period: entries before the next day are settled (QA R-M-3). Null before its first. */
+  settledThrough(vendorId: string): Promise<string | null>;
+
+  /** The last Riyadh day of the store's latest payout's period, in any status: where its next period starts from (QA R-M-4). Null before its first. */
+  lastPeriodEnd(vendorId: string): Promise<string | null>;
 }
