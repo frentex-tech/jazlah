@@ -1,6 +1,7 @@
 // Delivery operations (DLV-DSH-1): shipments and cash on delivery, as the generated client types them (DLV-API-1).
 // Plain TS: the unit tests run under plain node.
 import type { Schemas } from '../../api/client.ts';
+import type { paths } from '../../api/schema';
 
 export type Shipment = Schemas['ShipmentResponseDto'];
 export type ShipmentPage = Schemas['ShipmentPageResponseDto'];
@@ -9,6 +10,7 @@ export type CodOutstanding = Schemas['CodOutstandingResponseDto'];
 export type CodItem = Schemas['CodOutstandingItemResponseDto'];
 export type CodSettlement = Schemas['CodSettlementResponseDto'];
 export type SettlementInput = Schemas['CreateCodSettlementDto'];
+export type ShipmentQuery = NonNullable<paths['/v1/admin/shipments']['get']['parameters']['query']>;
 
 export const SHIPMENT_STATUSES = ['created', 'assigned', 'picked_up', 'in_transit', 'delivered', 'failed', 'cancelled', 'returned'] as const satisfies readonly ShipmentStatus[];
 
