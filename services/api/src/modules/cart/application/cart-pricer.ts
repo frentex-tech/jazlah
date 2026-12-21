@@ -85,10 +85,13 @@ export class CartPricer {
           code,
           vendorId: priced.vendorId,
           subtotal: priced.subtotal,
-          lines: priced.lines.map((line, index) => ({
-            categoryId: quotes[index]?.categoryId ?? null,
-            total: line.total,
-          })),
+          lines: priced.lines
+            .map((line, index) => ({ line, quote: quotes[index] }))
+            .filter(({ line }) => line.isAvailable)
+            .map(({ line, quote }) => ({
+              categoryId: quote?.categoryId ?? null,
+              total: line.total,
+            })),
         },
         cart.userId,
       );

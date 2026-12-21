@@ -72,6 +72,43 @@ describe('GetCartUseCase', () => {
     expect(cart.issues).toEqual([
       { code: 'ITEM_UNAVAILABLE', lineId: cart.lines[0]?.id },
     ]);
+    expect(cart.subtotal.halalas).toBe(0);
+    expect(cart.deliveryFee.halalas).toBe(0);
+    expect(cart.total.halalas).toBe(0);
+    expect(cart.vat.halalas).toBe(0);
+    expect(cart.canCheckout).toBe(false);
+  });
+
+  it('excludes unavailable lines from subtotal, vat, delivery, and minOrder while keeping them in the response', async () => {
+    const { catalog, settings, add, useCase } = setUp();
+    catalog.set('naimi', { unitPriceHalalas: 5_000 });
+    catalog.set('harri', { unitPriceHalalas: 8_000 });
+    settings.settings = {
+      ...settings.settings,
+      minOrder: Money.of(10_000),
+      deliveryFee: Money.of(1_500),
+    };
+    await add.execute(USER, { choice: CHOICE, quantity: 1 }, false);
+    await add.execute(
+      USER,
+      { choice: { ...CHOICE, productId: 'harri' }, quantity: 1 },
+      false,
+    );
+    catalog.products.delete('harri');
+
+    const cart = await useCase.execute(USER);
+
+    expect(cart.lines).toHaveLength(2);
+    expect(
+      cart.lines.find((l) => l.line.choice.productId === 'naimi')?.isAvailable,
+    ).toBe(true);
+    expect(
+      cart.lines.find((l) => l.line.choice.productId === 'harri')?.isAvailable,
+    ).toBe(false);
+    expect(cart.subtotal.halalas).toBe(5_000);
+    expect(cart.total.halalas).toBe(5_000);
+    expect(cart.vat.halalas).toBe(652);
+    expect(cart.minOrderRemaining.halalas).toBe(5_000);
     expect(cart.canCheckout).toBe(false);
   });
 
