@@ -13,6 +13,8 @@ import {
 } from "@jazlah/ui";
 import { BffError, useBff } from "@/client";
 import { customer } from "@/content/customer";
+import { ordersCopy } from "@/content/orders";
+import { notificationsCopy } from "@/content/notifications";
 import type { Locale } from "@/site";
 import { message, type Me } from "./session";
 import { Otp } from "./Otp";
@@ -176,6 +178,18 @@ function AccountActions({ me, lang }: { me: Me; lang: Locale }) {
         href={"/" + lang + "/account/addresses/"}
       >
         {t.addresses}
+      </Link>
+      <Link
+        className="font-medium text-ink underline"
+        href={"/" + lang + "/orders/"}
+      >
+        {ordersCopy[lang].title}
+      </Link>
+      <Link
+        className="font-medium text-ink underline"
+        href={"/" + lang + "/notifications/"}
+      >
+        {notificationsCopy[lang].title}
       </Link>
       <div className="flex flex-wrap justify-between">
         <Button

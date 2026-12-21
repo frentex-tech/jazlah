@@ -26,7 +26,8 @@ export type PagePath =
   | 'checkout/result/'
   | 'orders/'
   | `orders/${string}/`
-  | `orders/${string}/placed/`;
+  | `orders/${string}/placed/`
+  | 'notifications/';
 
 export const isLocale = (v: string): v is Locale => (LOCALES as readonly string[]).includes(v);
 export const url = (lang: Locale, path: PagePath = '') => `/${lang}/${path}`;
