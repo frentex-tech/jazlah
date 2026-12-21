@@ -201,6 +201,20 @@ test('a delivered order cannot be cancelled: the button is off with its reason (
   await expect(page.getByText('الطلب مكتمل.')).toBeVisible();
 });
 
+test('cancel off in the settings: the button is off and says so; on, the cancel rule is said (QA G-3)', async ({ page, context, api }) => {
+  await signInAs(context, ['admin']);
+  api.on('get', '/v1/admin/orders', 200, page1(summary()));
+  api.on('get', '/v1/admin/orders/{id}', 200, order({ status: 'confirmed', allowedTransitions: ['preparing'], canCancel: false }));
+  await page.goto(`/admin/orders/${ORDER_ID}`);
+  for (const b of await page.getByRole('button', { name: 'إلغاء واسترجاع' }).all()) await expect(b).toBeDisabled();
+  await expect(page.getByText('الإلغاء متوقف من الإعدادات.')).toBeVisible();
+
+  api.on('get', '/v1/public/settings/client', 200, clientSettings(undefined, { cancellation: true }));
+  await page.reload();
+  await expect(page.getByText('الإلغاء متاح حتى تسليم الطلب، ولا يُتاح بعد التسليم أو الإرجاع أو الإلغاء.')).toBeVisible();
+  await expect(page.getByText('الإلغاء متوقف من الإعدادات.')).toHaveCount(0);
+});
+
 test('an admin reschedules a ready delivery: the store’s full day is not offered, the contract body, the order read again (QA U-17)', async ({ page, context, api }) => {
   await signInAs(context, ['admin']);
   let current = order({ status: 'ready', allowedTransitions: ['picked_up', 'cancelled'] });

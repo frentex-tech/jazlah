@@ -16,6 +16,7 @@ import { Select } from '@/components/ui/select';
 import { StateCard } from '@/components/ui/state-card';
 import { StatusTimeline, type TimelineStep } from '@/components/ui/status-timeline';
 import { toast } from '@/components/ui/toast';
+import { useFeatures } from '@/features/flags/context';
 import { Link } from '@/i18n/navigation';
 import { timeOf } from '@/lib/date';
 import { halalasOf, sar, sarInput, weight } from '@/lib/money';
@@ -96,6 +97,7 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
 
   const o = typeof order === 'object' ? order : null;
   const admin = panel === 'admin';
+  const { cancellation } = useFeatures();
   // Reschedule is not in the contract yet: on the API it shows disabled, as drawn. Cancel & refund is CAN-API-1.
   const cancellable = !!o && admin && o.canCancel;
   const refundable = !!o && admin && o.status === 'returned' && o.refundableHalalas > 0;
@@ -295,7 +297,7 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
   const reschedulable = canReschedule(o);
   const closedText = (s: OrderStatus) => (['cancelled', 'returned', 'delivered', 'collected'].includes(s) ? t(`why.${s}`) : null);
   const whyNot = admin
-    ? [!cancellable && (closedText(o.status) ?? t('why.cancel')), !reschedulable && !closedText(o.status) && t(o.fulfilment === 'pickup' ? 'why.reschedulePickup' : 'why.reschedule')].filter(Boolean)
+    ? [!cancellable && (closedText(o.status) ?? t(cancellation ? 'why.cancel' : 'why.cancelOff')), !reschedulable && !closedText(o.status) && t(o.fulfilment === 'pickup' ? 'why.reschedulePickup' : 'why.reschedule')].filter(Boolean)
     : [];
   const actionsRow = (
     <div className="flex flex-col gap-s8">
