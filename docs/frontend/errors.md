@@ -167,12 +167,14 @@ Business refusals have their own code, never VALIDATION_FAILED. Until a route's 
 | `REFUND_NOT_REDIRECTABLE` | 409 | Only a failed or overdue card refund can go to the wallet instead. | Admin dashboard: **toast** and reload the order; `details.status` is the refund's status now. |
 | `ORDER_NOT_RETURNED` | 409 | Only a returned order is refunded here; cancel with a refund or resolve a complaint instead. | Admin dashboard: **toast** and reload the order; `details.status` is the order's status now. |
 | `STAFF_ALREADY_EXISTS` | 409 | This mobile number is already a staff member. | Admin dashboard: **show** at the mobile field. |
-| `STAFF_PHONE_IS_CUSTOMER` | 409 | This mobile number belongs to a customer. Use another number for the staff member. | Admin dashboard: **show** on the add-staff form. |
-| `ACCOUNT_IS_STAFF` | 409 | This mobile number belongs to a staff member. Use another number to order. | Customer app, sign-in: **show** on the phone or code screen and ask for another number. An existing customer session of that phone ends at its next refresh. |
+| `STAFF_PHONE_IS_CUSTOMER` | 409 | This mobile number belongs to a customer. Use another number for the staff member. | Admin dashboard: **show** on the add-staff form, and when reactivating a staff member whose phone signed in to the customer app. |
+| `ACCOUNT_IS_STAFF` | 409 | This mobile number belongs to a staff member. Use another number to order. | Customer app, sign-in: **show** on the code screen (it comes at verify, after a correct code; asking for a code behaves as for any number) and ask for another number. Applies to deactivated staff too. An existing customer session of that phone ends at its next refresh. |
 | `STAFF_SELF_CHANGE` | 409 | You cannot deactivate your own account. | Admin dashboard: **show**; another owner must do it. |
+| `STAFF_SELF_ROLE_CHANGE` | 409 | You cannot change your own role. | Admin dashboard: **show** on the staff form; another owner must do it. |
 | `ROLE_LOCKED` | 409 | The owner role cannot be changed this way. | Admin dashboard: **show**. |
 | `ROLE_SELF_CHANGE` | 409 | You cannot change the role you hold. Ask an owner. | Admin dashboard: **show**; another owner must do it. |
 | `PERMISSION_NOT_HELD` | 403 | You can only give access you have yourself. | Admin dashboard: **show** on the role or staff form. |
+| `TARGET_ABOVE_YOU` | 403 | You cannot change a person or role with more access than you. | Admin dashboard: **show** on the staff or role form: the person or role holds an area you lack (or is an owner), so you cannot deactivate, reassign, rename or cut it down. |
 | `CAMPAIGN_NOT_CANCELLABLE` | 409 | This campaign is a draft: there is no sending to cancel. | Admin dashboard: **reload** the campaign. |
 | `CAMPAIGN_NOT_EDITABLE` | 409 | This campaign is scheduled and can no longer be changed. | Admin dashboard: **show**; cancel it first. |
 | `CAMPAIGN_ALREADY_SENT` | 409 | This campaign has been sent and can no longer be changed. | Admin dashboard: **reload** the campaign. |

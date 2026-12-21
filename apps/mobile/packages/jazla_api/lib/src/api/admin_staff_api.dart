@@ -386,7 +386,7 @@ _responseData = rawData == null ? null : deserialize<StaffPageResponseDto, Staff
   }
 
   /// Change a role
-  /// Admin dashboard, roles page: applies to its staff from their next request. ROLE_LOCKED for the owner role. Audited. Area &#x60;staff&#x60;. ROLE_SELF_CHANGE for the caller’s own role; PERMISSION_NOT_HELD when the role would have an area the caller lacks (an owner gives any).
+  /// Admin dashboard, roles page: applies to its staff from their next request. ROLE_LOCKED for the owner role. Audited. Area &#x60;staff&#x60;. ROLE_SELF_CHANGE for the caller’s own role; TARGET_ABOVE_YOU when the role holds an area the caller lacks (no renaming or cutting it down); PERMISSION_NOT_HELD when it would get one (an owner changes any).
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -483,7 +483,7 @@ _responseData = rawData == null ? null : deserialize<RoleResponseDto, RoleRespon
   }
 
   /// Change a staff member
-  /// Admin dashboard: role, or deactivate (signs them out everywhere). FEATURE_DISABLED for a role change while &#x60;staffRoles&#x60; is off; deactivating works whatever the flag. STAFF_SELF_CHANGE for deactivating yourself; ROLE_LOCKED for demoting or deactivating the last active owner. Audited. Area &#x60;staff&#x60;. PERMISSION_NOT_HELD when someone who is not an owner gives a role with an area they lack, or changes an owner.
+  /// Admin dashboard: role, or deactivate (signs them out everywhere). FEATURE_DISABLED for a role change while &#x60;staffRoles&#x60; is off; deactivating works whatever the flag. STAFF_SELF_CHANGE for deactivating yourself, STAFF_SELF_ROLE_CHANGE for changing your own role; ROLE_LOCKED for demoting or deactivating the last active owner; STAFF_PHONE_IS_CUSTOMER for reactivating someone whose phone signed in to the customer app. Audited. Area &#x60;staff&#x60;. When the caller is not an owner: TARGET_ABOVE_YOU for changing or deactivating someone with an area they lack (or an owner); PERMISSION_NOT_HELD for giving a role with an area they lack.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.

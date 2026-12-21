@@ -287,7 +287,8 @@ describe('Staff and roles (e2e)', () => {
 
   it('refuses a staff manager raising their own role or granting areas they lack', async () => {
     const own = await addRole(['staff']);
-    const other = await addRole(['orders']);
+    // Not above the manager: changing it is fine, giving it an area they lack is not.
+    const other = await addRole(['staff']);
     const finance = await addRole(['finance']);
     const { user: manager } = await addStaff(own.id);
 
@@ -302,7 +303,7 @@ describe('Staff and roles (e2e)', () => {
       [
         'patch',
         `/v1/admin/roles/${other.id}`,
-        { permissions: ['orders', 'finance'] },
+        { permissions: ['staff', 'finance'] },
       ],
       [
         'post',
@@ -330,7 +331,7 @@ describe('Staff and roles (e2e)', () => {
     });
     expect(roles.map((role) => role.permissions)).toEqual([
       ['staff'],
-      ['orders'],
+      ['staff'],
     ]);
     // Within what they hold, they still manage roles.
     const mine = await addRole(['staff']);
@@ -369,7 +370,7 @@ describe('Staff and roles (e2e)', () => {
     expect(me.body).toMatchObject({ isOwner: true });
   });
 
-  it('refuses a manager changing the role of staff above them, or cutting down a role above them (A-2, A-3)', async () => {
+  it('refuses a manager changing the role of staff above them, or cutting down a role above them, with TARGET_ABOVE_YOU (A-2, A-3, R-A-1)', async () => {
     const own = await addRole(['staff', 'orders']);
     const above = await addRole(['staff', 'finance']);
     const orders = await addRole(['orders']);
@@ -381,13 +382,41 @@ describe('Staff and roles (e2e)', () => {
       .set('Authorization', as(manager))
       .send({ roleId: orders.id })
       .expect(403);
-    expect(demote.body).toMatchObject({ code: 'PERMISSION_NOT_HELD' });
+    expect(demote.body).toMatchObject({
+      code: 'TARGET_ABOVE_YOU',
+      message: 'ما تقدر تعدّل على شخص أو دور عنده صلاحيات أكثر منك',
+    });
+    const deactivate = await http()
+      .patch(`/v1/admin/staff/${senior.id}`)
+      .set('Authorization', as(manager))
+      .send({ isActive: false })
+      .expect(403);
+    expect(deactivate.body).toMatchObject({ code: 'TARGET_ABOVE_YOU' });
     const cut = await http()
       .patch(`/v1/admin/roles/${above.id}`)
       .set('Authorization', as(manager))
       .send({ permissions: ['staff'] })
       .expect(403);
-    expect(cut.body).toMatchObject({ code: 'PERMISSION_NOT_HELD' });
+    expect(cut.body).toMatchObject({ code: 'TARGET_ABOVE_YOU' });
+    const rename = await http()
+      .patch(`/v1/admin/roles/${above.id}`)
+      .set('Authorization', as(manager))
+      .send({ name: { ar: 'مالية', en: 'Finance' } })
+      .expect(403);
+    expect(rename.body).toMatchObject({ code: 'TARGET_ABOVE_YOU' });
+    // Giving a role with an area they lack is still PERMISSION_NOT_HELD.
+    const raise = await http()
+      .patch(`/v1/admin/roles/${orders.id}`)
+      .set('Authorization', as(manager))
+      .send({ permissions: ['orders', 'finance'] })
+      .expect(403);
+    expect(raise.body).toMatchObject({ code: 'PERMISSION_NOT_HELD' });
+    expect(
+      await prisma.staffMember.findUnique({
+        where: { userId: senior.id },
+        select: { deactivatedAt: true },
+      }),
+    ).toEqual({ deactivatedAt: null });
 
     expect(
       await prisma.staffMember.findUnique({
@@ -427,15 +456,67 @@ describe('Staff and roles (e2e)', () => {
       .expect(200);
   });
 
-  it('refuses a customer sign-in for a staff mobile with ACCOUNT_IS_STAFF (A-11)', async () => {
-    const response = await http()
-      .post('/v1/public/auth/otp/request')
-      .send({ phone: owner.phone, audience: 'customer' })
-      .expect(409);
+  it('sends a staff mobile a customer code like any number, and refuses it at verify with ACCOUNT_IS_STAFF (A-11, R-A-3)', async () => {
+    // journey.verify asks for the code first and expects 200, as for any number.
+    const response = await journey.verify(owner.phone, 'customer');
+    expect(response.status).toBe(409);
     expect(response.body).toMatchObject({
       code: 'ACCOUNT_IS_STAFF',
       message: 'الرقم مسجّل كموظف، استخدم رقم ثاني للطلب',
     });
+  });
+
+  it('refuses a deactivated staff mobile in the customer app too (R-A-2)', async () => {
+    const role = await addRole(['orders']);
+    const { staff, user } = await addStaff(role.id);
+    await http()
+      .patch(`/v1/admin/staff/${staff.id}`)
+      .set('Authorization', as(owner))
+      .send({ isActive: false })
+      .expect(200);
+
+    const response = await journey.verify(user.phone, 'customer');
+    expect(response.status).toBe(409);
+    expect(response.body).toMatchObject({ code: 'ACCOUNT_IS_STAFF' });
+    expect(
+      await prisma.authSession.count({
+        where: { userId: staff.id, audience: 'customer' },
+      }),
+    ).toBe(0);
+  });
+
+  it('refuses reactivating staff whose mobile signed in to the customer app with STAFF_PHONE_IS_CUSTOMER (R-A-2)', async () => {
+    const role = await addRole(['orders']);
+    const { staff } = await addStaff(role.id);
+    await http()
+      .patch(`/v1/admin/staff/${staff.id}`)
+      .set('Authorization', as(owner))
+      .send({ isActive: false })
+      .expect(200);
+    // A customer session from before deactivated staff were refused in the customer app.
+    await prisma.authSession.create({
+      data: {
+        userId: staff.id,
+        audience: 'customer',
+        devicePlatform: 'ios',
+        lastUsedAt: new Date(),
+        revokedAt: new Date(),
+        revocationReason: 'access_lost',
+      },
+    });
+
+    const response = await http()
+      .patch(`/v1/admin/staff/${staff.id}`)
+      .set('Authorization', as(owner))
+      .send({ isActive: true })
+      .expect(409);
+    expect(response.body).toMatchObject({ code: 'STAFF_PHONE_IS_CUSTOMER' });
+    expect(
+      await prisma.staffMember.findUnique({
+        where: { userId: staff.id },
+        select: { deactivatedAt: true },
+      }),
+    ).not.toEqual({ deactivatedAt: null });
   });
 
   it('pages staff and roles 100 at a time, as the dashboard asks, and no more', async () => {
@@ -474,13 +555,26 @@ describe('Staff and roles (e2e)', () => {
     ).toBe(0);
   });
 
-  it('refuses a change to yourself', async () => {
+  it('refuses a change to yourself, with a message for what was changed (R-A-1)', async () => {
     const response = await http()
       .patch(`/v1/admin/staff/${owner.userId}`)
       .set('Authorization', as(owner))
       .send({ isActive: false })
       .expect(409);
-    expect(response.body).toMatchObject({ code: 'STAFF_SELF_CHANGE' });
+    expect(response.body).toMatchObject({
+      code: 'STAFF_SELF_CHANGE',
+      message: 'ما تقدر توقف حسابك بنفسك',
+    });
+    const role = await addRole(['orders']);
+    const ownRole = await http()
+      .patch(`/v1/admin/staff/${owner.userId}`)
+      .set('Authorization', as(owner))
+      .send({ roleId: role.id })
+      .expect(409);
+    expect(ownRole.body).toMatchObject({
+      code: 'STAFF_SELF_ROLE_CHANGE',
+      message: 'ما تقدر تغيّر دورك بنفسك',
+    });
   });
 
   it('shuts a deactivated staff member out of every admin route at once', async () => {

@@ -5,8 +5,8 @@ import { compactPhoneInput } from './compact-phone-input';
 import { normalizeSaudiPhoneNumber } from './normalize-saudi-phone-number';
 
 const E164_SAUDI_PHONE = /^\+966(?:5\d{8}|1[1-467]\d{7})$/;
-/** A Saudi unified number (`920XXXXXX`), dialled as is. */
-const UNIFIED_NUMBER = /^920\d{6}$/;
+/** A Saudi unified number (`920XXXXXX`) or toll-free number (`800XXXXXXX`), dialled as is. */
+const UNIFIED_NUMBER = /^(?:920\d{6}|800\d{7})$/;
 
 function IsSaudiPhoneNumber(
   unified: boolean,
@@ -25,7 +25,7 @@ function IsSaudiPhoneNumber(
             (unified && UNIFIED_NUMBER.test(value))),
         defaultMessage: () =>
           unified
-            ? 'must be a Saudi mobile, landline or unified number'
+            ? 'must be a Saudi mobile, landline, unified or toll-free number'
             : 'must be a Saudi mobile or landline number',
       },
     });
@@ -36,8 +36,9 @@ function IsSaudiPhoneNumber(
  * For a DTO property holding a Saudi contact number, mobile or landline. The value is
  * accepted in every form `normalizeSaudiPhoneNumber` accepts and the property then holds
  * it in E.164 (`+9665XXXXXXXX` or `+9661XXXXXXXX`); anything else fails validation with
- * the constraint `isSaudiPhoneNumber`. With `unified`, a unified number (`920XXXXXX`,
- * separators and Arabic digits allowed) is accepted too and held as its 9 digits. Never
+ * the constraint `isSaudiPhoneNumber`. With `unified`, a unified number (`920XXXXXX`) or a
+ * toll-free one (`800XXXXXXX`), separators and Arabic digits allowed, is accepted too and
+ * held as its digits. Never
  * for sign-in: that is SaudiMobileNumber.
  */
 export function SaudiPhoneNumber({ unified = false } = {}): PropertyDecorator {

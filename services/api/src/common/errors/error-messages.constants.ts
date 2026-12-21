@@ -384,6 +384,10 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     ar: 'ما تقدر توقف حسابك بنفسك',
     en: 'You cannot deactivate your own account.',
   },
+  [ErrorCode.STAFF_SELF_ROLE_CHANGE]: {
+    ar: 'ما تقدر تغيّر دورك بنفسك',
+    en: 'You cannot change your own role.',
+  },
   [ErrorCode.ROLE_LOCKED]: {
     ar: 'ما تقدر تعدّل دور المالك أو تشيل آخر مالك',
     en: 'The owner role cannot be changed this way.',
@@ -395,6 +399,10 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
   [ErrorCode.PERMISSION_NOT_HELD]: {
     ar: 'ما تقدر تعطي صلاحية ما هي عندك',
     en: 'You can only give access you have yourself.',
+  },
+  [ErrorCode.TARGET_ABOVE_YOU]: {
+    ar: 'ما تقدر تعدّل على شخص أو دور عنده صلاحيات أكثر منك',
+    en: 'You cannot change a person or role with more access than you.',
   },
   [ErrorCode.CAMPAIGN_NOT_CANCELLABLE]: {
     ar: 'الحملة لسه مسودة، ما فيه إرسال تلغيه',

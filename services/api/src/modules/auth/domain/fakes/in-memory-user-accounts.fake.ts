@@ -11,6 +11,8 @@ export class InMemoryUserAccounts implements UserAccounts {
   users: UserAccount[] = [];
   /** Active access: `<userId>:<audience>` to the organisation (null for admin). */
   readonly access = new Map<string, string | null>();
+  /** Deactivated admin staff: no active access, still never a customer. */
+  readonly deactivatedAdmins = new Set<string>();
   /** Deleted accounts: id to the deletion time. */
   deleted = new Map<string, Date>();
   /** Each row lock taken, in order: `<write|sign-in> <id>`. */
@@ -42,6 +44,12 @@ export class InMemoryUserAccounts implements UserAccounts {
     this.beforeNextSignInLock = null;
     before?.();
     return this.findById(id);
+  }
+
+  isAdminStaff(id: string): Promise<boolean> {
+    return Promise.resolve(
+      this.access.has(`${id}:admin`) || this.deactivatedAdmins.has(id),
+    );
   }
 
   hasActiveStaffAccess(id: string): Promise<boolean> {

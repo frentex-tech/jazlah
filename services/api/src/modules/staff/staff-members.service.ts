@@ -175,7 +175,9 @@ export class StaffMembersService implements AdminAccessReader {
 
   /**
    * Changes a staff member's role or turns them off or on, audited. NOT_FOUND for an
-   * unknown member or role; STAFF_SELF_CHANGE for yourself; ROLE_LOCKED when it would
+   * unknown member or role; STAFF_SELF_ROLE_CHANGE or STAFF_SELF_CHANGE for yourself;
+   * TARGET_ABOVE_YOU for someone above you;
+   * STAFF_PHONE_IS_CUSTOMER for reactivating a phone that signed in to the customer app; ROLE_LOCKED when it would
    * leave no active owner.
    */
   async update(
@@ -184,7 +186,11 @@ export class StaffMembersService implements AdminAccessReader {
     actor: StaffActor,
   ): Promise<StaffResponseDto> {
     if (userId === actor.userId) {
-      throw new AppError(ErrorCode.STAFF_SELF_CHANGE);
+      throw new AppError(
+        body.roleId === undefined
+          ? ErrorCode.STAFF_SELF_CHANGE
+          : ErrorCode.STAFF_SELF_ROLE_CHANGE,
+      );
     }
     const access = await this.accessOf(actor.userId);
     const member = await this.transactions.run(async () => {
@@ -195,10 +201,22 @@ export class StaffMembersService implements AdminAccessReader {
         body.roleId === undefined
           ? toStaffRole(before.role)
           : await this.findRole(body.roleId);
-      // Raising someone above you, or changing or turning off someone above you, is giving out more than you hold.
-      assertCanGrant(access, toStaffRole(before.role));
+      // Changing or turning off someone above you; then raising someone above you.
+      assertCanGrant(
+        access,
+        toStaffRole(before.role),
+        ErrorCode.TARGET_ABOVE_YOU,
+      );
       assertCanGrant(access, role);
       const active = body.isActive ?? before.deactivatedAt === null;
+      // While deactivated they may have signed in to the customer app (before ACCOUNT_IS_STAFF covered it).
+      if (
+        active &&
+        before.deactivatedAt !== null &&
+        (await this.sessions.hasSignedInAsCustomer(userId))
+      ) {
+        throw new AppError(ErrorCode.STAFF_PHONE_IS_CUSTOMER);
+      }
       if (
         removesAnOwner(
           {
