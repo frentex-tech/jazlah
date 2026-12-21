@@ -9,7 +9,7 @@ export const AREAS = [
 ] as const satisfies readonly Schemas['AdminArea'][];
 export type Area = Schemas['AdminArea'];
 
-export type Me = Pick<Schemas['AdminMeResponseDto'], 'isOwner' | 'permissions'>;
+export type Me = Pick<Schemas['AdminMeResponseDto'], 'isOwner' | 'permissions' | 'platformVendorId'>;
 export type Role = Schemas['RoleResponseDto'];
 export type RolePage = Schemas['RolePageResponseDto'];
 export type StaffMember = Schemas['StaffResponseDto'];

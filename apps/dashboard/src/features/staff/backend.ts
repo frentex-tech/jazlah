@@ -29,7 +29,7 @@ function apiBackend(): StaffBackend {
     me: async (token, lang) => {
       const r = await call(api.GET('/v1/admin/me', { headers: headers(token, lang) }));
       // An API from before ADM-API-1 answers the principal only: no permissions known yet.
-      return r.ok ? (Array.isArray(r.data.permissions) ? { ok: true, data: { isOwner: r.data.isOwner, permissions: r.data.permissions } } : { ok: false, code: 'NOT_IMPLEMENTED', status: 501 }) : r;
+      return r.ok ? (Array.isArray(r.data.permissions) ? { ok: true, data: { isOwner: r.data.isOwner, permissions: r.data.permissions, platformVendorId: r.data.platformVendorId ?? null } } : { ok: false, code: 'NOT_IMPLEMENTED', status: 501 }) : r;
     },
     list: (token, lang, cursor) => call(api.GET('/v1/admin/staff', { params: { query: { ...(cursor && { cursor }) } }, headers: headers(token, lang) })),
     invite: (token, lang, body) => call(api.POST('/v1/admin/staff', { body, headers: headers(token, lang) })),
