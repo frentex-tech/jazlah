@@ -11,6 +11,7 @@ import { OrderHistoryEntryResponseDto } from './order-history-entry-response.dto
 import { OrderItemResponseDto } from './order-item-response.dto';
 import { OrderPaymentSummaryResponseDto } from './order-payment-summary-response.dto';
 import { OrderRefundResponseDto } from './order-refund-response.dto';
+import { OrderTimelineEntryResponseDto } from './order-timeline-entry-response.dto';
 import { OrderVendorResponseDto } from './order-vendor-response.dto';
 import { PickupPointResponseDto } from './pickup-point-response.dto';
 import { OrderCourierResponseDto } from './order-courier-response.dto';
@@ -198,6 +199,15 @@ export class OrderResponseDto {
     nullable: true,
     example: null,
     description:
+      'Admin responses: the admin team’s internal note (PATCH …/orders/{id}/internal-note); null for none, and always null in the customer app and the store’s responses.',
+  })
+  internalNote!: string | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: null,
+    description:
       'Why it was cancelled; for a rejected COD order this is the vendor’s or admin’s required transition note. Null otherwise.',
   })
   cancelReason!: string | null;
@@ -244,6 +254,13 @@ export class OrderResponseDto {
     description: 'Every move of the order, oldest first.',
   })
   history!: OrderHistoryEntryResponseDto[];
+
+  @ApiProperty({
+    type: [OrderTimelineEntryResponseDto],
+    description:
+      'Admin order detail: everything that happened to the order, oldest first, in one list (status moves, card payments captured or failed, refunds, couriers assigned, reschedules, complaints opened and closed). Empty in the customer app, the store’s responses and action responses: read the detail again.',
+  })
+  timeline!: OrderTimelineEntryResponseDto[];
 
   @ApiProperty({
     enum: ORDER_STATUSES,

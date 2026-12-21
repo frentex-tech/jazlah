@@ -109,6 +109,7 @@ function build(s: Seed): Stored {
     history: historyOf(s.status, s.at, s.method, pickup),
     refundableHalalas: s.status === 'returned' && online ? s.total - (s.wallet ?? 0) : 0,
     refundableCardHalalas: s.status === 'returned' && online ? s.total - (s.wallet ?? 0) : 0,
+    internalNote: null, timeline: [],
   };
 }
 

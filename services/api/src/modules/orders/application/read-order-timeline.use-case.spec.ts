@@ -1,0 +1,151 @@
+import { Money } from '@common/money/money';
+import { InMemoryOrderRepository } from '../domain/fakes/in-memory-order.repository.fake';
+import { placeTestOrder } from '../domain/fakes/place-test-order.fake';
+import type { Order } from '../domain/order.type';
+import { ReadOrderTimelineUseCase } from './read-order-timeline.use-case';
+
+const at = (minute: number) => new Date(Date.UTC(2026, 11, 21, 9, minute));
+
+async function anOrder(): Promise<Order> {
+  const placed = await placeTestOrder(new InMemoryOrderRepository(), {
+    number: 'JZ-261221-0001',
+    status: 'confirmed',
+    paymentMethod: 'mada',
+    at: at(0),
+  });
+  return {
+    ...placed,
+    customer: { name: 'نورة', phone: '+966500000001' },
+    history: [
+      {
+        from: null,
+        to: 'pending_payment',
+        actorType: 'customer',
+        actorId: 'customer-1',
+        note: null,
+        at: at(0),
+      },
+      {
+        from: 'pending_payment',
+        to: 'confirmed',
+        actorType: 'system',
+        actorId: null,
+        note: null,
+        at: at(2),
+      },
+      {
+        from: 'confirmed',
+        to: 'cancelled',
+        actorType: 'admin',
+        actorId: 'admin-1',
+        note: 'نفد',
+        at: at(6),
+      },
+    ],
+  };
+}
+
+describe('ReadOrderTimelineUseCase', () => {
+  it('merges status moves, payments, refunds, deliveries and complaints oldest first, naming who did it', async () => {
+    const useCase = new ReadOrderTimelineUseCase(
+      {
+        orderEvents: () =>
+          Promise.resolve([
+            {
+              kind: 'failed',
+              at: at(1),
+              amount: Money.of(6_400),
+              method: 'card',
+            },
+            {
+              kind: 'captured',
+              at: at(2),
+              amount: Money.of(6_400),
+              method: 'mada',
+            },
+          ]),
+      },
+      {
+        deliveryEventsOf: () =>
+          Promise.resolve([
+            {
+              at: at(4),
+              kind: 'courier_assigned',
+              detail: 'سالم',
+              state: null,
+              amount: null,
+              actorId: 'admin-2',
+            },
+          ]),
+      },
+      {
+        complaintEventsOf: () =>
+          Promise.resolve([
+            {
+              at: at(5),
+              kind: 'complaint_opened',
+              detail: 'C-7',
+              state: null,
+              amount: null,
+              actorId: 'customer-1',
+            },
+          ]),
+      },
+      {
+        namesOf: (ids) =>
+          Promise.resolve(
+            new Map(
+              ids
+                .filter((id) => id.startsWith('admin'))
+                .map((id) => [id, `staff ${id}`]),
+            ),
+          ),
+      },
+    );
+
+    const timeline = await useCase.execute(await anOrder(), [
+      {
+        id: 'r1',
+        amount: Money.of(3_000),
+        destination: 'wallet',
+        status: 'succeeded',
+        reason: 'نفد',
+        createdAt: at(7),
+        overdue: false,
+      },
+    ]);
+
+    expect(
+      timeline.map(({ kind, detail, state, amount, actorName }) => [
+        kind,
+        detail,
+        state,
+        amount?.halalas ?? null,
+        actorName,
+      ]),
+    ).toEqual([
+      ['status_changed', 'pending_payment', null, null, 'نورة'],
+      ['payment_failed', 'card', null, 6_400, null],
+      ['status_changed', 'confirmed', null, null, null],
+      ['payment_captured', 'mada', null, 6_400, null],
+      ['courier_assigned', 'سالم', null, null, 'staff admin-2'],
+      ['complaint_opened', 'C-7', null, null, 'نورة'],
+      ['status_changed', 'cancelled', null, null, 'staff admin-1'],
+      ['refund_created', 'wallet', 'succeeded', 3_000, null],
+    ]);
+  });
+
+  it('adds nothing for a module not bound, and looks up no names without actors', async () => {
+    const order = await anOrder();
+    const useCase = new ReadOrderTimelineUseCase({
+      orderEvents: () => Promise.resolve([]),
+    });
+
+    const timeline = await useCase.execute(
+      { ...order, history: order.history.slice(1, 2) },
+      [],
+    );
+
+    expect(timeline.map(({ kind }) => kind)).toEqual(['status_changed']);
+  });
+});

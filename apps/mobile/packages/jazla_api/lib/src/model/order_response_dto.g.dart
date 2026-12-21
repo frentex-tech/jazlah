@@ -34,6 +34,7 @@ OrderResponseDto _$OrderResponseDtoFromJson(
       'vatHalalas',
       'couponCode',
       'notes',
+      'internalNote',
       'cancelReason',
       'expiresAt',
       'payment',
@@ -41,6 +42,7 @@ OrderResponseDto _$OrderResponseDtoFromJson(
       'refundableHalalas',
       'refundableCardHalalas',
       'history',
+      'timeline',
       'allowedTransitions',
       'canCancel',
       'canComplain',
@@ -145,6 +147,7 @@ OrderResponseDto _$OrderResponseDtoFromJson(
     vatHalalas: $checkedConvert('vatHalalas', (v) => (v as num).toInt()),
     couponCode: $checkedConvert('couponCode', (v) => v as String?),
     notes: $checkedConvert('notes', (v) => v as String?),
+    internalNote: $checkedConvert('internalNote', (v) => v as String?),
     cancelReason: $checkedConvert('cancelReason', (v) => v as String?),
     expiresAt: $checkedConvert(
       'expiresAt',
@@ -175,6 +178,16 @@ OrderResponseDto _$OrderResponseDtoFromJson(
       (v) => (v as List<dynamic>)
           .map(
             (e) => OrderHistoryEntryResponseDto.fromJson(
+              e as Map<String, dynamic>,
+            ),
+          )
+          .toList(),
+    ),
+    timeline: $checkedConvert(
+      'timeline',
+      (v) => (v as List<dynamic>)
+          .map(
+            (e) => OrderTimelineEntryResponseDto.fromJson(
               e as Map<String, dynamic>,
             ),
           )
@@ -224,6 +237,7 @@ Map<String, dynamic> _$OrderResponseDtoToJson(OrderResponseDto instance) =>
       'vatHalalas': instance.vatHalalas,
       'couponCode': instance.couponCode,
       'notes': instance.notes,
+      'internalNote': instance.internalNote,
       'cancelReason': instance.cancelReason,
       'expiresAt': instance.expiresAt?.toIso8601String(),
       'payment': instance.payment.toJson(),
@@ -231,6 +245,7 @@ Map<String, dynamic> _$OrderResponseDtoToJson(OrderResponseDto instance) =>
       'refundableHalalas': instance.refundableHalalas,
       'refundableCardHalalas': instance.refundableCardHalalas,
       'history': instance.history.map((e) => e.toJson()).toList(),
+      'timeline': instance.timeline.map((e) => e.toJson()).toList(),
       'allowedTransitions': instance.allowedTransitions
           .map((e) => _$OrderStatusEnumMap[e]!)
           .toList(),

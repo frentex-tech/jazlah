@@ -16,6 +16,7 @@ import 'package:jazla_api/src/model/order_customer_response_dto.dart';
 import 'package:jazla_api/src/model/order_courier_response_dto.dart';
 import 'package:jazla_api/src/model/order_history_entry_response_dto.dart';
 import 'package:jazla_api/src/model/order_item_response_dto.dart';
+import 'package:jazla_api/src/model/order_timeline_entry_response_dto.dart';
 import 'package:jazla_api/src/model/order_address_response_dto.dart';
 import 'package:jazla_api/src/model/fulfilment_method.dart';
 import 'package:json_annotation/json_annotation.dart';
@@ -81,6 +82,8 @@ class OrderResponseDto {
 
     required  this.notes,
 
+    required  this.internalNote,
+
     required  this.cancelReason,
 
     required  this.expiresAt,
@@ -94,6 +97,8 @@ class OrderResponseDto {
     required  this.refundableCardHalalas,
 
     required  this.history,
+
+    required  this.timeline,
 
     required  this.allowedTransitions,
 
@@ -420,6 +425,19 @@ class OrderResponseDto {
 
 
 
+      /// Admin responses: the admin team’s internal note (PATCH …/orders/{id}/internal-note); null for none, and always null in the customer app and the store’s responses.
+  @JsonKey(
+    
+    name: r'internalNote',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? internalNote;
+
+
+
       /// Why it was cancelled; for a rejected COD order this is the vendor’s or admin’s required transition note. Null otherwise.
   @JsonKey(
     
@@ -511,6 +529,19 @@ class OrderResponseDto {
 
 
 
+      /// Admin order detail: everything that happened to the order, oldest first, in one list (status moves, card payments captured or failed, refunds, couriers assigned, reschedules, complaints opened and closed). Empty in the customer app, the store’s responses and action responses: read the detail again.
+  @JsonKey(
+    
+    name: r'timeline',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final List<OrderTimelineEntryResponseDto> timeline;
+
+
+
       /// The statuses this caller may move it to now with POST …/orders/{id}/transition, from the order state machine; empty for none. Customers cannot move order statuses in Sprint 3.
   @JsonKey(
     
@@ -591,6 +622,7 @@ class OrderResponseDto {
       other.vatHalalas == vatHalalas &&
       other.couponCode == couponCode &&
       other.notes == notes &&
+      other.internalNote == internalNote &&
       other.cancelReason == cancelReason &&
       other.expiresAt == expiresAt &&
       other.payment == payment &&
@@ -598,6 +630,7 @@ class OrderResponseDto {
       other.refundableHalalas == refundableHalalas &&
       other.refundableCardHalalas == refundableCardHalalas &&
       other.history == history &&
+      other.timeline == timeline &&
       other.allowedTransitions == allowedTransitions &&
       other.canCancel == canCancel &&
       other.canComplain == canComplain &&
@@ -629,6 +662,7 @@ class OrderResponseDto {
         vatHalalas.hashCode +
         (couponCode == null ? 0 : couponCode.hashCode) +
         (notes == null ? 0 : notes.hashCode) +
+        (internalNote == null ? 0 : internalNote.hashCode) +
         (cancelReason == null ? 0 : cancelReason.hashCode) +
         (expiresAt == null ? 0 : expiresAt.hashCode) +
         payment.hashCode +
@@ -636,6 +670,7 @@ class OrderResponseDto {
         refundableHalalas.hashCode +
         refundableCardHalalas.hashCode +
         history.hashCode +
+        timeline.hashCode +
         allowedTransitions.hashCode +
         canCancel.hashCode +
         canComplain.hashCode +

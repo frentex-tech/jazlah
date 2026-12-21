@@ -1,5 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsOptional, IsUUID } from 'class-validator';
+import { Transform } from 'class-transformer';
+import { IsBoolean, IsOptional, IsUUID } from 'class-validator';
 import { ListVendorOrdersQueryDto } from './list-vendor-orders-query.dto';
 
 /** Every order, filtered. */
@@ -12,4 +13,17 @@ export class ListAdminOrdersQueryDto extends ListVendorOrdersQueryDto {
   @IsOptional()
   @IsUUID()
   vendorId?: string;
+
+  @ApiPropertyOptional({
+    enum: ['true', 'false'],
+    example: 'true',
+    description:
+      '`true`: the «بانتظار الاسترداد» view, only returned or cancelled orders with something still refundable (`refundableHalalas` > 0 on their detail; refund them with POST …/orders/{id}/refund). Combines with the other filters. Left out or `false`: every order.',
+  })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) =>
+    value === 'true' ? true : value === 'false' ? false : value,
+  )
+  @IsBoolean()
+  refundPending?: boolean;
 }

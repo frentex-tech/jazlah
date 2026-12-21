@@ -19,6 +19,7 @@ it('reads canCancel, the refunds and what is refundable of the order through the
     refundsOf: (orderId) => Promise.resolve(orderId === 'o1' ? [refund] : []),
     refundableOf: () =>
       Promise.resolve({ total: Money.of(900), card: Money.of(500) }),
+    refundPendingAmong: () => Promise.resolve([]),
   });
   expect(
     await useCase.execute({ id: 'o1', status: 'preparing' } as Order, 'admin'),

@@ -140,6 +140,8 @@ export const order = (over: Partial<S['OrderResponseDto']> = {}): S['OrderRespon
   courier: null,
   refundableHalalas: 0,
   refundableCardHalalas: 0,
+  internalNote: null,
+  timeline: [],
   ...over,
 });
 

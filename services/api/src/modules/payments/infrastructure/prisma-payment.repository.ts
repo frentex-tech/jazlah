@@ -1,10 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
+import { Money } from '@common/money/money';
 import { DbContext } from '@infra/database/db-context';
 import { mapPrismaError } from '@infra/database/map-prisma-error';
 import type { PaymentAttempt } from '../domain/payment-attempt.type';
 import type { PaymentEventRecord } from '../domain/payment-event-record.type';
+import type { PaymentOrderEvent } from '../domain/payment-order-event.type';
 import { canMovePayment } from '../domain/payment-status-transition';
 import type { PaymentRepository } from '../domain/ports/payment-repository.port';
 import { toPaymentAttempt } from './payment.mapper';
@@ -54,6 +56,35 @@ export class PrismaPaymentRepository implements PaymentRepository {
       }),
     );
     return row === null ? null : toPaymentAttempt(row);
+  }
+
+  async orderEvents(orderId: string): Promise<PaymentOrderEvent[]> {
+    const rows = await this.query(() =>
+      this.db.client.payment.findMany({
+        where: { orderId },
+        include: { ledgerEntries: { where: { kind: 'capture' } } },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      }),
+    );
+    return rows.flatMap((row): PaymentOrderEvent[] => [
+      // A captured payment keeps its capture entry when later refunded.
+      ...row.ledgerEntries.map((entry) => ({
+        kind: 'captured' as const,
+        at: entry.createdAt,
+        amount: Money.of(Number(entry.amountHalalas)),
+        method: row.method,
+      })),
+      ...(row.status === 'failed'
+        ? [
+            {
+              kind: 'failed' as const,
+              at: row.updatedAt,
+              amount: Money.of(Number(row.amountHalalas)),
+              method: row.method,
+            },
+          ]
+        : []),
+    ]);
   }
 
   async latestOfCharityContribution(

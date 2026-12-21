@@ -4,21 +4,40 @@ import type { PageRequest } from '@common/pagination/page-request.type';
 import type { OrderListFilter } from '../domain/order-list-filter.type';
 import type { OrderSummary } from '../domain/order-summary.type';
 import {
+  ORDER_CANCELLATIONS,
+  type OrderCancellations,
+} from '../domain/ports/order-cancellations.port';
+import {
   ORDER_REPOSITORY,
   type OrderRepository,
 } from '../domain/ports/order.repository.port';
 
-/** One page of every order, newest first, narrowed by the admin's filters (`vendorId` included). */
+/**
+ * One page of every order, newest first, narrowed by the admin's filters (`vendorId`
+ * included). `refundPending`: only returned or cancelled orders with something still
+ * refundable (ADM-DSH-2), as `refundableHalalas` of their detail.
+ */
 @Injectable()
 export class ListAdminOrdersUseCase {
   constructor(
-    @Inject(ORDER_REPOSITORY) private readonly orders: OrderRepository,
+    @Inject(ORDER_REPOSITORY)
+    private readonly orders: Pick<OrderRepository, 'list' | 'refundCandidates'>,
+    @Inject(ORDER_CANCELLATIONS)
+    private readonly cancellations: Pick<
+      OrderCancellations,
+      'refundPendingAmong'
+    >,
   ) {}
 
-  execute(
-    filter: Omit<OrderListFilter, 'userId' | 'scope'>,
+  async execute(
+    filter: Omit<OrderListFilter, 'userId' | 'scope' | 'ids'>,
     page: PageRequest,
+    refundPending = false,
   ): Promise<Page<OrderSummary>> {
-    return this.orders.list(filter, page);
+    if (!refundPending) return this.orders.list(filter, page);
+    const ids = await this.cancellations.refundPendingAmong(
+      await this.orders.refundCandidates(filter),
+    );
+    return this.orders.list({ ...filter, ids }, page);
   }
 }

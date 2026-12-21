@@ -178,6 +178,7 @@ Class | Method | HTTP request | Description
 [*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminSendCardRefundToWallet**](doc/AdminOrdersApi.md#adminsendcardrefundtowallet) | **POST** /v1/admin/refunds/{id}/to-wallet | Send a stuck card refund to the wallet instead
 [*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminStartPreparingOrder**](doc/AdminOrdersApi.md#adminstartpreparingorder) | **POST** /v1/admin/orders/{id}/start-preparing | Start preparation
 [*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminTransitionOrder**](doc/AdminOrdersApi.md#admintransitionorder) | **POST** /v1/admin/orders/{id}/transition | Move an order to another status
+[*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminUpdateOrderInternalNote**](doc/AdminOrdersApi.md#adminupdateorderinternalnote) | **PATCH** /v1/admin/orders/{id}/internal-note | Set the internal note of an order
 [*AdminProductChangeRequestsApi*](doc/AdminProductChangeRequestsApi.md) | [**adminApproveProductChangeRequest**](doc/AdminProductChangeRequestsApi.md#adminapproveproductchangerequest) | **POST** /v1/admin/product-change-requests/{id}/approve | Approve a change request: it becomes the live product
 [*AdminProductChangeRequestsApi*](doc/AdminProductChangeRequestsApi.md) | [**adminListProductChangeRequests**](doc/AdminProductChangeRequestsApi.md#adminlistproductchangerequests) | **GET** /v1/admin/product-change-requests | Pending change requests on published products, newest first
 [*AdminProductChangeRequestsApi*](doc/AdminProductChangeRequestsApi.md) | [**adminRejectProductChangeRequest**](doc/AdminProductChangeRequestsApi.md#adminrejectproductchangerequest) | **POST** /v1/admin/product-change-requests/{id}/reject | Reject a change request with a reason
@@ -540,6 +541,8 @@ Class | Method | HTTP request | Description
  - [OrderResponseDto](doc/OrderResponseDto.md)
  - [OrderStatus](doc/OrderStatus.md)
  - [OrderSummaryResponseDto](doc/OrderSummaryResponseDto.md)
+ - [OrderTimelineEntryResponseDto](doc/OrderTimelineEntryResponseDto.md)
+ - [OrderTimelineKind](doc/OrderTimelineKind.md)
  - [OrderType](doc/OrderType.md)
  - [OrderVendorResponseDto](doc/OrderVendorResponseDto.md)
  - [OrderWithPaymentResponseDto](doc/OrderWithPaymentResponseDto.md)
@@ -676,6 +679,7 @@ Class | Method | HTTP request | Description
  - [UpdateLoyaltySettingsDto](doc/UpdateLoyaltySettingsDto.md)
  - [UpdateLoyaltyTiersDto](doc/UpdateLoyaltyTiersDto.md)
  - [UpdateOperationsSettingsDto](doc/UpdateOperationsSettingsDto.md)
+ - [UpdateOrderInternalNoteDto](doc/UpdateOrderInternalNoteDto.md)
  - [UpdatePageDto](doc/UpdatePageDto.md)
  - [UpdatePopupDto](doc/UpdatePopupDto.md)
  - [UpdateReferenceItemDto](doc/UpdateReferenceItemDto.md)

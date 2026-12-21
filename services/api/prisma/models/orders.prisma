@@ -103,6 +103,8 @@ model Order {
   carcasses              Int                  @default(0)
   /// Null when the customer left no note.
   notes                  String?
+  /// The admin team's internal note (never shown to the customer or the store); null when none.
+  internalNote           String?              @map("internal_note") @db.VarChar(1000)
   /// Null unless the vendor or admin rejected the order.
   cancelReason           String?              @map("cancel_reason")
   /// The customer's full name when ordering (required to place an order).

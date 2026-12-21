@@ -177,6 +177,7 @@ import 'package:jazla_api/src/model/order_payment_summary_response_dto.dart';
 import 'package:jazla_api/src/model/order_refund_response_dto.dart';
 import 'package:jazla_api/src/model/order_response_dto.dart';
 import 'package:jazla_api/src/model/order_summary_response_dto.dart';
+import 'package:jazla_api/src/model/order_timeline_entry_response_dto.dart';
 import 'package:jazla_api/src/model/order_vendor_response_dto.dart';
 import 'package:jazla_api/src/model/order_with_payment_response_dto.dart';
 import 'package:jazla_api/src/model/ordering_pause_response_dto.dart';
@@ -304,6 +305,7 @@ import 'package:jazla_api/src/model/update_finance_settings_dto.dart';
 import 'package:jazla_api/src/model/update_loyalty_settings_dto.dart';
 import 'package:jazla_api/src/model/update_loyalty_tiers_dto.dart';
 import 'package:jazla_api/src/model/update_operations_settings_dto.dart';
+import 'package:jazla_api/src/model/update_order_internal_note_dto.dart';
 import 'package:jazla_api/src/model/update_page_dto.dart';
 import 'package:jazla_api/src/model/update_popup_dto.dart';
 import 'package:jazla_api/src/model/update_reference_item_dto.dart';
@@ -740,6 +742,11 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           
         case 'OrderSummaryResponseDto':
           return OrderSummaryResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'OrderTimelineEntryResponseDto':
+          return OrderTimelineEntryResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'OrderTimelineKind':
+          
+          
         case 'OrderType':
           
           
@@ -1021,6 +1028,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return UpdateLoyaltyTiersDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'UpdateOperationsSettingsDto':
           return UpdateOperationsSettingsDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'UpdateOrderInternalNoteDto':
+          return UpdateOrderInternalNoteDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'UpdatePageDto':
           return UpdatePageDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'UpdatePopupDto':

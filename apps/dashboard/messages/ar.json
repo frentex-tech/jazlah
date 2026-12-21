@@ -2718,7 +2718,8 @@
           "transitioned": "تغيير حالة طلب"
         },
         "order": {
-          "courier-requested": "طلب مندوب لطلب"
+          "courier-requested": "طلب مندوب لطلب",
+          "internal_note_changed": "تعديل الملاحظة الداخلية لطلب"
         }
       },
       "payments": {

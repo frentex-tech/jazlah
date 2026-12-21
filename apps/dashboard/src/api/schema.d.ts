@@ -1316,7 +1316,7 @@ export interface paths {
         };
         /**
          * Orders
-         * @description Admin dashboard, orders list: every order, with a vendor filter, newest first. Status is the value last committed by the order state machine. The payment timeout is deferred to a later payment task.
+         * @description Admin dashboard, orders list: every order, with a vendor filter and the refund-pending view (`refundPending=true`), newest first. Status is the value last committed by the order state machine. The payment timeout is deferred to a later payment task.
          */
         get: operations["adminListOrders"];
         put?: never;
@@ -1376,7 +1376,7 @@ export interface paths {
         };
         /**
          * One order
-         * @description Admin dashboard, order detail, with `allowedTransitions` for this admin and `canCancel` (whether POST …/orders/{id}/cancel takes it now). Status is the value last committed by the state machine. NOT_FOUND for an unknown order.
+         * @description Admin dashboard, order detail, with `allowedTransitions` for this admin, `canCancel` (whether POST …/orders/{id}/cancel takes it now), the `internalNote` and the full `timeline`. Status is the value last committed by the state machine. NOT_FOUND for an unknown order.
          */
         get: operations["adminGetOrder"];
         put?: never;
@@ -1405,6 +1405,26 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/orders/{id}/internal-note": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Set the internal note of an order
+         * @description Admin dashboard, order detail «ملاحظة داخلية» (ADM-DSH-2): up to 1000 characters, an empty note clears it; seen only by admins (`internalNote`), never by the customer or the store. Audited with the note before and after. NOT_FOUND for an unknown order.
+         */
+        patch: operations["adminUpdateOrderInternalNote"];
         trace?: never;
     };
     "/v1/webhooks/payments/{provider}/return/{orderId}/web/{locale}": {
@@ -7163,6 +7183,44 @@ export interface components {
              */
             at: string;
         };
+        /**
+         * @description What happened: a status move, a card payment captured or failed, a refund (its status now in the label), a courier assigned, a delivery rescheduled, a complaint opened, resolved or rejected.
+         * @enum {string}
+         */
+        OrderTimelineKind: "status_changed" | "payment_captured" | "payment_failed" | "refund_created" | "courier_assigned" | "delivery_rescheduled" | "complaint_opened" | "complaint_resolved" | "complaint_rejected";
+        OrderTimelineEntryResponseDto: {
+            /**
+             * Format: date-time
+             * @description When it happened (UTC).
+             * @example 2026-12-21T09:30:00.000Z
+             */
+            at: string;
+            /**
+             * @description What happened: a status move, a card payment captured or failed, a refund (its status now in the label), a courier assigned, a delivery rescheduled, a complaint opened, resolved or rejected.
+             * @example refund_created
+             */
+            kind: components["schemas"]["OrderTimelineKind"];
+            /**
+             * @description What to show, in Arabic.
+             * @example استرداد إلى المحفظة (تم)
+             */
+            labelAr: string;
+            /**
+             * @description What to show, in English.
+             * @example Refund to the wallet (succeeded)
+             */
+            labelEn: string;
+            /**
+             * @description Payments and refunds: the amount in halalas; null for the other kinds.
+             * @example 3400
+             */
+            amountHalalas: number | null;
+            /**
+             * @description Who did it, when known: a staff member’s name (or phone, for an admin without a staff profile), the customer, or the store; null for the system, payments and refunds.
+             * @example سارة
+             */
+            actorName: string | null;
+        };
         OrderCourierResponseDto: {
             /**
              * @description The courier’s name.
@@ -7279,6 +7337,11 @@ export interface components {
              */
             notes: string | null;
             /**
+             * @description Admin responses: the admin team’s internal note (PATCH …/orders/{id}/internal-note); null for none, and always null in the customer app and the store’s responses.
+             * @example null
+             */
+            internalNote: string | null;
+            /**
              * @description Why it was cancelled; for a rejected COD order this is the vendor’s or admin’s required transition note. Null otherwise.
              * @example null
              */
@@ -7305,6 +7368,8 @@ export interface components {
             refundableCardHalalas: number;
             /** @description Every move of the order, oldest first. */
             history: components["schemas"]["OrderHistoryEntryResponseDto"][];
+            /** @description Admin order detail: everything that happened to the order, oldest first, in one list (status moves, card payments captured or failed, refunds, couriers assigned, reschedules, complaints opened and closed). Empty in the customer app, the store’s responses and action responses: read the detail again. */
+            timeline: components["schemas"]["OrderTimelineEntryResponseDto"][];
             /**
              * @description The statuses this caller may move it to now with POST …/orders/{id}/transition, from the order state machine; empty for none. Customers cannot move order statuses in Sprint 3.
              * @example [
@@ -7383,6 +7448,13 @@ export interface components {
              *     JZ-261122,2026-12-01 10:12,delivered,25000
              */
             content: string;
+        };
+        UpdateOrderInternalNoteDto: {
+            /**
+             * @description Up to 1000 characters, trimmed; an empty one clears the note. Seen only in the admin dashboard, never by the customer or the store.
+             * @example العميل طلب التوصيل بعد العصر
+             */
+            note: string;
         };
         VendorCapacityDayResponseDto: {
             /**
@@ -18766,6 +18838,8 @@ export interface operations {
                 q?: string;
                 /** @description Only this vendor’s orders (UUID). */
                 vendorId?: string;
+                /** @description `true`: the «بانتظار الاسترداد» view, only returned or cancelled orders with something still refundable (`refundableHalalas` > 0 on their detail; refund them with POST …/orders/{id}/refund). Combines with the other filters. Left out or `false`: every order. */
+                refundPending?: "true" | "false";
             };
             header?: never;
             path?: never;
@@ -19150,6 +19224,105 @@ export interface operations {
                 };
             };
             /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminUpdateOrderInternalNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateOrderInternalNoteDto"];
+            };
+        };
+        responses: {
+            /** @description The order with its note. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;

@@ -1,4 +1,5 @@
 import type {
+  PaymentOrderEvent,
   PaymentAttempt,
   PaymentEventRecord,
   PaymentRepository,
@@ -29,6 +30,11 @@ export class InMemoryCharityPayments implements PaymentRepository {
 
   find(id: string): Promise<PaymentAttempt | null> {
     return Promise.resolve(this.attempts.find((row) => row.id === id) ?? null);
+  }
+
+  /** Charity payments have no order. */
+  orderEvents(): Promise<PaymentOrderEvent[]> {
+    return Promise.resolve([]);
   }
 
   latest(orderId: string): Promise<PaymentAttempt | null> {
