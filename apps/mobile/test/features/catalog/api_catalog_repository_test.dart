@@ -65,7 +65,7 @@ void main() {
       '/v1/public/products': {
         'items': [
           _card('p1', vendorName: {'ar': 'مجازر الفلاح', 'en': 'Al Falah'}),
-          _card('p2'),
+          {..._card('p2'), 'pointsToEarn': 178},
         ],
         'nextCursor': 'abc',
       },
@@ -78,6 +78,7 @@ void main() {
     expect(page.items.first.vendorName!.ar, 'مجازر الفلاح');
     expect(page.items.last.vendorName, isNull);
     expect(page.items.first.minPriceHalalas, isA<int>().having((p) => p, 'value', 8900));
+    expect((page.items.first.pointsToEarn, page.items.last.pointsToEarn), (null, 178));
   });
 
   test('stores: a description in one language fills both; none stays null', () async {

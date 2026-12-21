@@ -63,7 +63,6 @@ class ApiProductRepository implements ProductRepository {
       exclusions: [for (final e in d.exclusions) ProductOption(id: e.id, name: _text(e.name))],
       available: d.isAvailable,
       pointsToEarn: d.pointsToEarn,
-      minPriceHalalas: d.minPriceHalalas.toInt(),
       defaultSizeId: d.defaultSizeId,
       incompatible: incompatibleFrom([for (final i in d.incompatiblePairs) (i.cuttingStyleId, i.packaging.value)]),
       // shortcut: no store rating or freshness (slaughter time, chilled window) in the public detail yet, API gap

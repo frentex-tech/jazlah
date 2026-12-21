@@ -113,6 +113,7 @@ class ProductTile extends StatelessWidget {
       title: p.name.of(context.lang),
       subtitle: p.subtitle?.of(context.lang),
       rating: p.rating?.toStringAsFixed(1),
+      points: (p.pointsToEarn ?? 0) > 0 ? l10n.productPointsToEarn(p.pointsToEarn!) : null,
       badge: !available
           ? JBadge(label: l10n.unavailableNow, type: JBadgeType.warning, size: JBadgeSize.s)
           : p.freshToday

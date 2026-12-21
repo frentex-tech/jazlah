@@ -432,7 +432,7 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
                       Text(l10n.currency, style: JText.bodyM.copyWith(color: JColors.ink2)),
                     ],
                   ),
-                  if (p?.pointsFor(line?.lineTotal ?? 0) case final points? when points > 0)
+                  if (p?.pointsToEarn case final points? when points > 0)
                     Text(l10n.productPointsToEarn(points), style: JText.caption.copyWith(color: JColors.goldText)),
                 ],
               ),

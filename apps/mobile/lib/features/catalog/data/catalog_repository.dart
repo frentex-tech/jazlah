@@ -53,6 +53,7 @@ class ApiCatalogRepository implements CatalogRepository {
     minPriceHalalas: d.minPriceHalalas?.toInt(),
     coverUrl: d.coverUrl,
     rating: (d.ratingCount ?? 0) > 0 ? d.ratingAvg?.toDouble() : null,
+    pointsToEarn: d.pointsToEarn,
   );
 
   static Store _store(PublicVendorResponseDto d) => Store(
