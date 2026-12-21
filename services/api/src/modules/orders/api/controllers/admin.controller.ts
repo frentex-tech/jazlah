@@ -162,7 +162,7 @@ export class AdminOrdersController {
     operationId: 'adminGetOrder',
     summary: 'One order',
     description:
-      'Admin dashboard, order detail, with `allowedTransitions` for this admin. Status is the value last committed by the state machine. NOT_FOUND for an unknown order.',
+      'Admin dashboard, order detail, with `allowedTransitions` for this admin and `canCancel` (whether POST …/orders/{id}/cancel takes it now). Status is the value last committed by the state machine. NOT_FOUND for an unknown order.',
   })
   @ApiOkResponse({
     type: OrderResponseDto,
@@ -178,7 +178,10 @@ export class AdminOrdersController {
     const { order, payment } = await this.readPayment.execute(
       await this.findOrder.execute(params.id),
     );
-    const { refunds, refundable } = await this.cancellation.execute(order);
+    const { canCancel, refunds, refundable } = await this.cancellation.execute(
+      order,
+      'admin',
+    );
     return {
       ...toOrderResponse(
         order,
@@ -186,6 +189,7 @@ export class AdminOrdersController {
         payment,
         await this.findCourier.execute(order.id),
       ),
+      canCancel,
       refunds: refunds.map(toOrderRefundResponse),
       refundableHalalas: refundable.total.halalas,
       refundableCardHalalas: refundable.card.halalas,

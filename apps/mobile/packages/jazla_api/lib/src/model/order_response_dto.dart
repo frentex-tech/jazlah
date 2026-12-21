@@ -524,7 +524,7 @@ class OrderResponseDto {
 
 
 
-      /// Customer app: show «إلغاء الطلب». True only before the store starts preparing and while `features.cancellation` is on; always false until CAN-API-1 lands.
+      /// Whether the caller’s cancel-with-refund route takes the order now, while `features.cancellation` is on. Customer app: show «إلغاء الطلب» (before the store starts preparing). Admin order detail: enable «إلغاء واسترداد» (POST /v1/admin/orders/{id}/cancel: any stage before delivery; not `allowedTransitions`). False in vendor responses and in action responses: read the detail again.
   @JsonKey(
     
     name: r'canCancel',

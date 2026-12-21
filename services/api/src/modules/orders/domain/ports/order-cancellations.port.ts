@@ -9,8 +9,11 @@ export const ORDER_CANCELLATIONS = Symbol('ORDER_CANCELLATIONS');
  * which imports orders (so orders cannot import it).
  */
 export interface OrderCancellations {
-  /** Whether the customer may cancel it now: before preparing, while `features.cancellation` is on. */
-  canCancel(order: Order): Promise<boolean>;
+  /**
+   * Whether this actor's cancel-with-refund route would take it now: `canCancelWithRefund`
+   * (a customer before preparing, an admin until delivery) while `features.cancellation` is on.
+   */
+  canCancel(order: Order, actor: 'customer' | 'admin'): Promise<boolean>;
   /** Its refunds, oldest first. */
   refundsOf(orderId: string): Promise<OrderRefund[]>;
   /** What can still be refunded of it now. */

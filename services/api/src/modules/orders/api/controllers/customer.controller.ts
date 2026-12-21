@@ -113,7 +113,10 @@ export class CustomerOrdersController {
     const { order, payment } = await this.readPayment.execute(
       await this.findOrder.execute(user.userId, params.id),
     );
-    const { canCancel, refunds } = await this.cancellation.execute(order);
+    const { canCancel, refunds } = await this.cancellation.execute(
+      order,
+      'customer',
+    );
     return {
       ...toOrderResponse(
         order,
