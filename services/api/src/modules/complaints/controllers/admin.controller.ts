@@ -31,6 +31,7 @@ import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import { AdminComplaintPageResponseDto } from '../dto/admin-complaint-page-response.dto';
 import { AdminComplaintResponseDto } from '../dto/admin-complaint-response.dto';
 import { AssignComplaintDto } from '../dto/assign-complaint.dto';
+import { ComplaintAssigneeResponseDto } from '../dto/complaint-assignee-response.dto';
 import { IdParamDto } from '@common/dto/id-param.dto';
 import { ListAdminComplaintsQueryDto } from '../dto/list-admin-complaints-query.dto';
 import { RejectComplaintDto } from '../dto/reject-complaint.dto';
@@ -67,6 +68,29 @@ export class AdminComplaintsController {
     @Headers('accept-language') language: string | undefined,
   ): Promise<AdminComplaintPageResponseDto> {
     return this.complaints.list(query, resolveLanguage(language));
+  }
+
+  // Before `complaints/:id`, which would take `assignees` for an id.
+  @Get('complaints/assignees')
+  @ApiTags(API_TAGS.adminComplaints.name)
+  @ApiOperation({
+    operationId: 'adminListComplaintAssignees',
+    summary: 'Who a complaint can be assigned to',
+    description:
+      'Admin dashboard, complaint detail: the assignee picker, for anyone with the `complaints` area (the staff list needs `staff`). The active staff whose role is an owner or holds `complaints`, by name; id and name only.',
+  })
+  @ApiOkResponse({
+    type: ComplaintAssigneeResponseDto,
+    isArray: true,
+    description: 'Every assignee, by name (not paged).',
+  })
+  @ApiErrorResponses(
+    ErrorCode.FEATURE_DISABLED,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...ADMIN_AUTH_ERRORS,
+  )
+  listAssignees(): Promise<ComplaintAssigneeResponseDto[]> {
+    return this.complaints.assignees();
   }
 
   @Get('complaints/:id')

@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 
-/** The staff member handling a complaint. */
+/** The staff member handling a complaint, or one who can (the assignee picker). */
 export class ComplaintAssigneeResponseDto {
   @ApiProperty({
     format: 'uuid',

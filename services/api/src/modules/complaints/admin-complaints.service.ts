@@ -32,6 +32,7 @@ import type { ComplaintRow } from './complaint-row.type';
 import { COMPLAINTS_AUDIT } from './complaints-audit-actions.constants';
 import type { AdminComplaintPageResponseDto } from './dto/admin-complaint-page-response.dto';
 import type { AdminComplaintResponseDto } from './dto/admin-complaint-response.dto';
+import type { ComplaintAssigneeResponseDto } from './dto/complaint-assignee-response.dto';
 import type { ListAdminComplaintsQueryDto } from './dto/list-admin-complaints-query.dto';
 import type { RejectComplaintDto } from './dto/reject-complaint.dto';
 import type { ResolveComplaintDto } from './dto/resolve-complaint.dto';
@@ -162,6 +163,12 @@ export class AdminComplaintsService {
   ): Promise<AdminComplaintResponseDto> {
     await this.close(id, 'rejected', body, actor);
     return this.get(id, language);
+  }
+
+  /** Who a complaint can be assigned to: the active staff holding `complaints`, by name. */
+  async assignees(): Promise<ComplaintAssigneeResponseDto[]> {
+    const staff = await this.staff.activeHolding('complaints');
+    return staff.map(({ userId, name }) => ({ id: userId, name }));
   }
 
   /** Assigns it to an active staff member (NOT_FOUND otherwise), or nobody with null. */

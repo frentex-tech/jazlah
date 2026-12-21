@@ -12,6 +12,7 @@ import 'package:dio/dio.dart';
 import 'package:jazla_api/src/model/admin_complaint_page_response_dto.dart';
 import 'package:jazla_api/src/model/admin_complaint_response_dto.dart';
 import 'package:jazla_api/src/model/assign_complaint_dto.dart';
+import 'package:jazla_api/src/model/complaint_assignee_response_dto.dart';
 import 'package:jazla_api/src/model/error_response_dto.dart';
 import 'package:jazla_api/src/model/reject_complaint_dto.dart';
 import 'package:jazla_api/src/model/resolve_complaint_dto.dart';
@@ -186,6 +187,81 @@ _responseData = rawData == null ? null : deserialize<AdminComplaintResponseDto, 
     }
 
     return Response<AdminComplaintResponseDto>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Who a complaint can be assigned to
+  /// Admin dashboard, complaint detail: the assignee picker, for anyone with the &#x60;complaints&#x60; area (the staff list needs &#x60;staff&#x60;). The active staff whose role is an owner or holds &#x60;complaints&#x60;, by name; id and name only.
+  ///
+  /// Parameters:
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [List<ComplaintAssigneeResponseDto>] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<List<ComplaintAssigneeResponseDto>>> adminListComplaintAssignees({ 
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/admin/complaints/assignees';
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearer',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    List<ComplaintAssigneeResponseDto>? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<List<ComplaintAssigneeResponseDto>, ComplaintAssigneeResponseDto>(rawData, 'List<ComplaintAssigneeResponseDto>', growable: true);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<List<ComplaintAssigneeResponseDto>>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

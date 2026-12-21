@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ADMIN_PERMISSIONS } from '@common/auth/admin-permissions.constants';
 import type { AdminAccess } from '@common/auth/admin-access.type';
+import type { AdminPermission } from '@common/auth/admin-permission.type';
 import type { AdminAccessReader } from '@common/auth/admin-access-reader.interface';
 import type { StaffPageQueryDto } from './dto/staff-page-query.dto';
 import { AppError } from '@common/errors/app-error';
@@ -103,6 +104,24 @@ export class StaffMembersService implements AdminAccessReader {
       if (user !== null) names.set(user.id, user.phone);
     }
     return names;
+  }
+
+  /**
+   * The active staff who hold an area (an owner holds every one), by name: who can be
+   * given work in it. Admins without a staff row are left out, as from the staff list.
+   */
+  async activeHolding(
+    permission: AdminPermission,
+  ): Promise<{ userId: string; name: string }[]> {
+    // shortcut: unpaged; staff are tens, page it if a picker ever lists hundreds.
+    return this.db.client.staffMember.findMany({
+      where: {
+        deactivatedAt: null,
+        role: { OR: [{ isOwner: true }, { permissions: { has: permission } }] },
+      },
+      select: { userId: true, name: true },
+      orderBy: [{ name: 'asc' }, { userId: 'asc' }],
+    });
   }
 
   /** Newest first. */

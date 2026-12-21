@@ -358,6 +358,87 @@ describe('Complaints (e2e)', () => {
     });
   });
 
+  it('lists the assignees to anyone with the complaints area: active staff holding it, id and name only (QA U-22)', async () => {
+    // The one owner role (a seeded row, not this test's to delete).
+    const ownerRole = await prisma.staffRole.findFirstOrThrow({
+      where: { isOwner: true },
+    });
+    const roles = await Promise.all(
+      [['complaints'], ['orders']].map((permissions, i) =>
+        prisma.staffRole.create({
+          data: { nameAr: `دور ${tag} ${i}`, nameEn: `Role ${i}`, permissions },
+        }),
+      ),
+    );
+    const member = async (
+      label: string,
+      roleId: string,
+      deactivatedAt: Date | null = null,
+    ) => {
+      const phone = journey.phone(`assignee-${label}`);
+      const user = await journey.signIn(phone, 'customer');
+      await prisma.userAccess.create({
+        data: { userId: user.userId, audience: 'admin', deactivatedAt },
+      });
+      await prisma.staffMember.create({
+        data: {
+          userId: user.userId,
+          name: `${label} ${tag}`,
+          roleId,
+          deactivatedAt,
+        },
+      });
+      return deactivatedAt === null ? journey.signIn(phone, 'admin') : user;
+    };
+    try {
+      const owner = await member('owner', ownerRole.id);
+      const handler = await member('handler', roles[0].id);
+      const ordersDesk = await member('orders', roles[1].id);
+      const gone = await member('gone', roles[0].id, new Date());
+
+      // Without `staff`, the staff list is closed to the handler, the picker is not.
+      await http()
+        .get('/v1/admin/staff')
+        .set('Authorization', as(handler))
+        .expect(403);
+      const response = await http()
+        .get('/v1/admin/complaints/assignees')
+        .set('Authorization', as(handler))
+        .expect(200);
+      const mine = (response.body as { id: string; name: string }[]).filter(
+        (item) => item.name.endsWith(tag),
+      );
+      expect(mine).toEqual([
+        { id: handler.userId, name: `handler ${tag}` },
+        { id: owner.userId, name: `owner ${tag}` },
+      ]);
+      for (const item of response.body as object[]) {
+        expect(Object.keys(item).sort()).toEqual(['id', 'name']);
+      }
+      expect(
+        (response.body as { id: string }[]).map((item) => item.id),
+      ).not.toContain(gone.userId);
+
+      const refused = await http()
+        .get('/v1/admin/complaints/assignees')
+        .set('Authorization', as(ordersDesk))
+        .expect(403);
+      expect(refused.body).toMatchObject({ code: 'PERMISSION_DENIED' });
+      await http()
+        .get('/v1/admin/complaints/assignees')
+        .set('Authorization', as(customer))
+        .expect(403);
+      await http().get('/v1/admin/complaints/assignees').expect(401);
+    } finally {
+      await prisma.staffMember.deleteMany({
+        where: { name: { endsWith: tag } },
+      });
+      await prisma.staffRole.deleteMany({
+        where: { id: { in: roles.map((role) => role.id) } },
+      });
+    }
+  });
+
   it('lets an admin assign and resolve it once, notifying the customer', async () => {
     const orderId = await order('delivered', 2);
     const created = (await complain(orderId).expect(201)).body as ComplaintBody;
