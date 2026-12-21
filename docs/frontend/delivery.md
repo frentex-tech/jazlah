@@ -2,7 +2,7 @@
 
 The manual delivery provider needs no external company credentials. `DELIVERY_PROVIDER=manual` is the default. #99 adds the real provider after the delivery API review.
 
-An order transition to ready inserts its delivery shipment in the same transaction. Pickup and unpaid orders produce no shipments. Provider calls occur after commit. Ordinary shipment lists use `cursor`/`limit`, with optional `orderId`.
+An order transition to ready inserts its delivery shipment in the same transaction. Pickup and unpaid orders produce no shipments. Provider calls occur after commit. Ordinary shipment lists use `cursor`/`limit`, newest first, with optional filters that combine: `orderId`; `status`, comma-separated statuses (`assigned,in_transit`), any of them; `from` and `to`, the order's delivery day in Riyadh (`yyyy-MM-dd`, both included; a rescheduled order moves with its new day).
 
 Both admin and vendor audiences have:
 

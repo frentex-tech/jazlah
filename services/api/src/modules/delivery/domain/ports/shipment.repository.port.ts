@@ -3,6 +3,7 @@ import type { PageRequest } from '@common/pagination/page-request.type';
 import type { Shipment } from '../shipment.type';
 import type { ShipmentStatus } from '../shipment-status.type';
 import type { NewShipment } from '../new-shipment.type';
+import type { ShipmentListFilter } from '../shipment-list-filter.type';
 import type { CodOutstanding } from '../cod-outstanding.type';
 import type { CodTotals } from '../cod-totals.type';
 import type { CodSettlement } from '../cod-settlement.type';
@@ -13,10 +14,7 @@ export const SHIPMENT_REPOSITORY = Symbol('SHIPMENT_REPOSITORY');
 export interface ShipmentRepository {
   find(id: string, vendorId?: string): Promise<Shipment | null>;
   activeOfOrder(orderId: string): Promise<Shipment | null>;
-  list(
-    filter: { vendorId?: string; orderId?: string },
-    page: PageRequest,
-  ): Promise<Page<Shipment>>;
+  list(filter: ShipmentListFilter, page: PageRequest): Promise<Page<Shipment>>;
   create(input: NewShipment): Promise<Shipment>;
   countOfOrder(orderId: string): Promise<number>;
   change(

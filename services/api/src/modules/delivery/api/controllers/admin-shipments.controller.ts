@@ -63,7 +63,7 @@ export class AdminShipmentsController {
     operationId: 'adminListShipments',
     summary: 'List shipments',
     description:
-      'Newest first; vendor queries are always restricted to the signed-in vendor.',
+      'Newest first; filtered by order, statuses and the order’s delivery day (Riyadh); vendor queries are always restricted to the signed-in vendor.',
   })
   @ApiOkResponse({
     description: 'The requested result.',
@@ -74,7 +74,13 @@ export class AdminShipmentsController {
     @Query() query: ListShipmentsQueryDto,
   ): Promise<ShipmentPageResponseDto> {
     const page = await this.listShipments.execute(
-      { vendorId: undefined, orderId: query.orderId },
+      {
+        vendorId: undefined,
+        orderId: query.orderId,
+        statuses: query.status,
+        from: query.from,
+        to: query.to,
+      },
       toPageRequest(query),
     );
     return {

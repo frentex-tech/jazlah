@@ -28,3 +28,40 @@ it('paginates and filters only a vendor own shipments', async () => {
     ).items,
   ).toEqual([]);
 });
+
+it('filters by any of several statuses and by the order delivery day, both days included', async () => {
+  const repository = new InMemoryShipmentRepository();
+  const early = await repository.seed();
+  const middle = await repository.seed();
+  const late = await repository.seed();
+  await repository.seed();
+  repository.deliveryDates.set(early.orderId, '2026-12-01');
+  repository.deliveryDates.set(middle.orderId, '2026-12-02');
+  repository.deliveryDates.set(late.orderId, '2026-12-03');
+  await repository.change(middle.id, 'assigned', null, {
+    courierName: 'Courier',
+    courierPhone: '+966500000001',
+  });
+  await repository.change(late.id, 'failed', null);
+  const useCase = new ListShipmentsUseCase(repository);
+  const ids = async (
+    filter: Parameters<ListShipmentsUseCase['execute']>[0],
+  ): Promise<string[]> =>
+    (await useCase.execute(filter, { limit: 20, cursor: null })).items
+      .map((item) => item.id)
+      .sort();
+
+  expect(await ids({ from: '2026-12-01', to: '2026-12-03' })).toEqual(
+    [early.id, middle.id, late.id].sort(),
+  );
+  expect(await ids({ from: '2026-12-02', to: '2026-12-02' })).toEqual([
+    middle.id,
+  ]);
+  expect(await ids({ to: '2026-12-01' })).toEqual([early.id]);
+  expect(await ids({ statuses: ['assigned', 'failed'] })).toEqual(
+    [middle.id, late.id].sort(),
+  );
+  expect(await ids({ statuses: ['created'], from: '2026-12-01' })).toEqual([
+    early.id,
+  ]);
+});
