@@ -405,6 +405,78 @@ describe('Delivery and COD reconciliation (e2e)', () => {
     );
   });
 
+  it('filters the list by several statuses and the order delivery day, with cursor paging', async () => {
+    // Days no other test or suite uses, so the admin list (every vendor) holds only these.
+    const days = ['2099-03-01', '2099-03-02', '2099-03-03'];
+    const shipments: ShipmentBody[] = [];
+    for (const [index, day] of days.entries()) {
+      const { order, shipment } = await ready(`filters-${index}`);
+      await prisma.order.update({
+        where: { id: order.id },
+        data: { fulfilmentDate: new Date(`${day}T00:00:00Z`) },
+      });
+      shipments.push(shipment);
+    }
+    const [early, middle, late] = shipments;
+    await assign(middle.id).expect(200);
+    await assign(late.id).expect(200);
+    await moveShipment(late.id, 'picked_up').expect(200);
+    const list = async (
+      query: Record<string, string | number>,
+      audience: 'admin' | 'vendor' = 'admin',
+      user: TestUser = admin,
+    ): Promise<ShipmentPage> =>
+      (
+        await vendors.http
+          .get(`/v1/${audience}/shipments`)
+          .query(query)
+          .set(...bearer(user))
+          .expect(200)
+      ).body as ShipmentPage;
+    const ids = (page: ShipmentPage): string[] =>
+      page.items.map((item) => item.id);
+    const all = { from: days[0], to: days[2] };
+
+    const first = await list({ ...all, limit: 2 });
+    expect(ids(first)).toEqual([late.id, middle.id]);
+    expect(first.nextCursor).not.toBeNull();
+    const second = await list({ ...all, limit: 2, cursor: first.nextCursor! });
+    expect(ids(second)).toEqual([early.id]);
+    expect(second.nextCursor).toBeNull();
+
+    expect(ids(await list({ from: days[1], to: days[1] }))).toEqual([
+      middle.id,
+    ]);
+    expect(ids(await list({ from: days[1], to: days[2] }))).toEqual([
+      late.id,
+      middle.id,
+    ]);
+    expect(ids(await list({ ...all, status: 'created,picked_up' }))).toEqual([
+      late.id,
+      early.id,
+    ]);
+    expect(ids(await list({ ...all, status: 'assigned' }))).toEqual([
+      middle.id,
+    ]);
+    expect(
+      ids(await list({ ...all, status: 'assigned' }, 'vendor', owner)),
+    ).toEqual([middle.id]);
+    expect(ids(await list(all, 'vendor', otherOwner))).toEqual([]);
+
+    for (const query of [
+      { status: 'lost' },
+      { status: 'created,' },
+      { from: '2099-02-30' },
+      { to: '01-03-2099' },
+    ]) {
+      await vendors.http
+        .get('/v1/admin/shipments')
+        .query(query)
+        .set(...bearer(admin))
+        .expect(400);
+    }
+  });
+
   it.each(['admin', 'vendor'] as const)(
     '%s rejects invalid input and forbidden transitions without changing history',
     async (audience) => {

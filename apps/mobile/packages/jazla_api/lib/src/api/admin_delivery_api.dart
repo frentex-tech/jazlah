@@ -467,12 +467,15 @@ _responseData = rawData == null ? null : deserialize<ShipmentResponseDto, Shipme
   }
 
   /// List shipments
-  /// Newest first; vendor queries are always restricted to the signed-in vendor.
+  /// Newest first; filtered by order, statuses and the order’s delivery day (Riyadh); vendor queries are always restricted to the signed-in vendor.
   ///
   /// Parameters:
   /// * [cursor] - The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.
   /// * [limit] - How many items to return, 1 to 50.
   /// * [orderId] - Only shipments of this order; vendor scoping always applies.
+  /// * [status] - Comma-separated statuses (any of: created, assigned, picked_up, in_transit, delivered, failed, cancelled, returned): only shipments in one of them.
+  /// * [from] - Only shipments whose order is delivered from this Riyadh day, `yyyy-MM-dd`.
+  /// * [to] - Only shipments whose order is delivered up to this Riyadh day, included, `yyyy-MM-dd`.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -486,6 +489,9 @@ _responseData = rawData == null ? null : deserialize<ShipmentResponseDto, Shipme
     String? cursor,
     num? limit = 20,
     String? orderId,
+    String? status,
+    DateTime? from,
+    DateTime? to,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -516,6 +522,9 @@ _responseData = rawData == null ? null : deserialize<ShipmentResponseDto, Shipme
       if (cursor != null) r'cursor': cursor,
       if (limit != null) r'limit': limit,
       if (orderId != null) r'orderId': orderId,
+      if (status != null) r'status': status,
+      if (from != null) r'from': from,
+      if (to != null) r'to': to,
     };
 
     final _response = await _dio.request<Object>(

@@ -16,6 +16,7 @@ import type { NewShipment } from '../domain/new-shipment.type';
 import type { NewCodSettlement } from '../domain/new-cod-settlement.type';
 import type { ShipmentStatus } from '../domain/shipment-status.type';
 import type { Shipment } from '../domain/shipment.type';
+import type { ShipmentListFilter } from '../domain/shipment-list-filter.type';
 import type { CodSettlement } from '../domain/cod-settlement.type';
 import type { CodOutstanding } from '../domain/cod-outstanding.type';
 import type { CodTotals } from '../domain/cod-totals.type';
@@ -54,12 +55,24 @@ export class PrismaShipmentRepository implements ShipmentRepository {
     );
   }
   async list(
-    filter: { vendorId?: string; orderId?: string },
+    { vendorId, orderId, statuses, from, to }: ShipmentListFilter,
     page: PageRequest,
   ): Promise<Page<Shipment>> {
+    const day = (date: string | undefined): Date | undefined =>
+      date === undefined ? undefined : new Date(`${date}T00:00:00Z`);
     const rows = await this.query(() =>
       this.db.client.shipment.findMany({
-        where: { ...filter, ...keysetAfter(page.cursor) },
+        where: {
+          vendorId,
+          orderId,
+          status: statuses === undefined ? undefined : { in: [...statuses] },
+          // The order's delivery day: a date column holding the Riyadh day.
+          order:
+            from === undefined && to === undefined
+              ? undefined
+              : { fulfilmentDate: { gte: day(from), lte: day(to) } },
+          ...keysetAfter(page.cursor),
+        },
         orderBy: [...KEYSET_ORDER],
         take: page.limit + 1,
         include: {

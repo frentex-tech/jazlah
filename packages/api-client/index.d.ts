@@ -3384,7 +3384,7 @@ export interface paths {
         };
         /**
          * List shipments
-         * @description Newest first; vendor queries are always restricted to the signed-in vendor.
+         * @description Newest first; filtered by order, statuses and the order’s delivery day (Riyadh); vendor queries are always restricted to the signed-in vendor.
          */
         get: operations["adminListShipments"];
         put?: never;
@@ -3464,7 +3464,7 @@ export interface paths {
         };
         /**
          * List shipments
-         * @description Newest first; vendor queries are always restricted to the signed-in vendor.
+         * @description Newest first; filtered by order, statuses and the order’s delivery day (Riyadh); vendor queries are always restricted to the signed-in vendor.
          */
         get: operations["vendorListShipments"];
         put?: never;
@@ -29517,6 +29517,12 @@ export interface operations {
                 limit?: number;
                 /** @description Only shipments of this order; vendor scoping always applies. */
                 orderId?: string;
+                /** @description Comma-separated statuses (any of: created, assigned, picked_up, in_transit, delivered, failed, cancelled, returned): only shipments in one of them. */
+                status?: string;
+                /** @description Only shipments whose order is delivered from this Riyadh day, `yyyy-MM-dd`. */
+                from?: string;
+                /** @description Only shipments whose order is delivered up to this Riyadh day, included, `yyyy-MM-dd`. */
+                to?: string;
             };
             header?: never;
             path?: never;
@@ -29909,6 +29915,12 @@ export interface operations {
                 limit?: number;
                 /** @description Only shipments of this order; vendor scoping always applies. */
                 orderId?: string;
+                /** @description Comma-separated statuses (any of: created, assigned, picked_up, in_transit, delivered, failed, cancelled, returned): only shipments in one of them. */
+                status?: string;
+                /** @description Only shipments whose order is delivered from this Riyadh day, `yyyy-MM-dd`. */
+                from?: string;
+                /** @description Only shipments whose order is delivered up to this Riyadh day, included, `yyyy-MM-dd`. */
+                to?: string;
             };
             header?: never;
             path?: never;

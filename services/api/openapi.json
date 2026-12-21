@@ -21000,7 +21000,7 @@
     },
     "/v1/admin/shipments": {
       "get": {
-        "description": "Newest first; vendor queries are always restricted to the signed-in vendor.",
+        "description": "Newest first; filtered by order, statuses and the order’s delivery day (Riyadh); vendor queries are always restricted to the signed-in vendor.",
         "operationId": "adminListShipments",
         "parameters": [
           {
@@ -21034,6 +21034,38 @@
             "schema": {
               "format": "uuid",
               "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Comma-separated statuses (any of: created, assigned, picked_up, in_transit, delivered, failed, cancelled, returned): only shipments in one of them.",
+            "schema": {
+              "example": "assigned,in_transit",
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Only shipments whose order is delivered from this Riyadh day, `yyyy-MM-dd`.",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Only shipments whose order is delivered up to this Riyadh day, included, `yyyy-MM-dd`.",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-31",
               "type": "string"
             }
           }
@@ -21523,7 +21555,7 @@
     },
     "/v1/vendor/shipments": {
       "get": {
-        "description": "Newest first; vendor queries are always restricted to the signed-in vendor.",
+        "description": "Newest first; filtered by order, statuses and the order’s delivery day (Riyadh); vendor queries are always restricted to the signed-in vendor.",
         "operationId": "vendorListShipments",
         "parameters": [
           {
@@ -21557,6 +21589,38 @@
             "schema": {
               "format": "uuid",
               "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Comma-separated statuses (any of: created, assigned, picked_up, in_transit, delivered, failed, cancelled, returned): only shipments in one of them.",
+            "schema": {
+              "example": "assigned,in_transit",
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Only shipments whose order is delivered from this Riyadh day, `yyyy-MM-dd`.",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Only shipments whose order is delivered up to this Riyadh day, included, `yyyy-MM-dd`.",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-31",
               "type": "string"
             }
           }

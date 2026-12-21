@@ -6,13 +6,14 @@ import {
   type ShipmentRepository,
 } from '../domain/ports/shipment.repository.port';
 import type { Shipment } from '../domain/shipment.type';
+import type { ShipmentListFilter } from '../domain/shipment-list-filter.type';
 @Injectable()
 export class ListShipmentsUseCase {
   constructor(
     @Inject(SHIPMENT_REPOSITORY) private readonly shipments: ShipmentRepository,
   ) {}
   execute(
-    filter: { vendorId?: string; orderId?: string },
+    filter: ShipmentListFilter,
     page: PageRequest,
   ): Promise<Page<Shipment>> {
     return this.shipments.list(filter, page);

@@ -12,6 +12,7 @@ import type { NewShipment } from '../new-shipment.type';
 import type { ShipmentRepository } from '../ports/shipment.repository.port';
 import type { ShipmentStatus } from '../shipment-status.type';
 import type { Shipment } from '../shipment.type';
+import type { ShipmentListFilter } from '../shipment-list-filter.type';
 
 /** Deterministic shipment storage, including append-only collections and batch membership. */
 export class InMemoryShipmentRepository implements ShipmentRepository {
@@ -22,6 +23,8 @@ export class InMemoryShipmentRepository implements ShipmentRepository {
     amountHalalas: number;
     createdAt: Date;
   }[] = [];
+  /** The order's delivery day (`yyyy-MM-dd`) by order id, which the orders module owns. */
+  readonly deliveryDates = new Map<string, string>();
 
   find(id: string, vendorId?: string): Promise<Shipment | null> {
     return Promise.resolve(
@@ -45,17 +48,26 @@ export class InMemoryShipmentRepository implements ShipmentRepository {
     );
   }
 
-  list(
-    filter: { vendorId?: string; orderId?: string },
-    page: PageRequest,
-  ): Promise<Page<Shipment>> {
+  list(filter: ShipmentListFilter, page: PageRequest): Promise<Page<Shipment>> {
+    const inDays = (orderId: string): boolean => {
+      if (filter.from === undefined && filter.to === undefined) return true;
+      const date = this.deliveryDates.get(orderId);
+      return (
+        date !== undefined &&
+        (filter.from === undefined || date >= filter.from) &&
+        (filter.to === undefined || date <= filter.to)
+      );
+    };
     return Promise.resolve(
       keysetPage(
         this.saved.filter(
           (row) =>
             (filter.vendorId === undefined ||
               row.vendorId === filter.vendorId) &&
-            (filter.orderId === undefined || row.orderId === filter.orderId),
+            (filter.orderId === undefined || row.orderId === filter.orderId) &&
+            (filter.statuses === undefined ||
+              filter.statuses.includes(row.status)) &&
+            inDays(row.orderId),
         ),
         page,
       ),
