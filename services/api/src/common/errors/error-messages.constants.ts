@@ -369,7 +369,7 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     en: 'Only a failed or overdue card refund can go to the wallet instead.',
   },
   [ErrorCode.ORDER_NOT_RETURNED]: {
-    ar: 'هالاسترداد بس للطلب المرتجع، أو الملغي اللي باقي له مبلغ. لغيره استخدم «إلغاء واسترداد» أو الشكوى',
+    ar: 'الاسترداد متاح فقط للطلب المرتجع أو الملغي المتبقي له مبلغ. لغير ذلك استخدم «إلغاء واسترجاع» أو الشكوى.',
     en: 'Only a returned order, or a cancelled one with money still to refund, is refunded here; otherwise cancel with a refund or resolve a complaint.',
   },
   [ErrorCode.STAFF_ALREADY_EXISTS]: {
