@@ -25,7 +25,7 @@ function shipmentOf(o: Order): Shipment | null {
   const courier = mockOrderStore.courier(o);
   const status = base === 'created' && courier ? 'assigned' : base;
   return {
-    id: idOf(o), orderId: o.id, vendorId: o.vendor.id, provider: 'manual', externalId: null, status, active: !['delivered', 'returned', 'cancelled'].includes(status),
+    id: idOf(o), orderId: o.id, orderNumber: o.number, deliveryDate: o.fulfilmentDate, window: o.window, vendorId: o.vendor.id, provider: 'manual', externalId: null, status, active: !['delivered', 'returned', 'cancelled'].includes(status),
     courierName: courier?.name ?? null, courierPhone: courier?.phone ?? null, trackingUrl: null, codAmountHalalas: o.paymentMethod === 'cod' ? o.totalHalalas : 0,
     attempts: 1, createdAt: o.createdAt, history: [],
   };

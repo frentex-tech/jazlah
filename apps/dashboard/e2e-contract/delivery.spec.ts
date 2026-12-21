@@ -11,7 +11,7 @@ type S = components['schemas'];
 const SHIPMENT_ID = '5a1e0000-0000-4000-8000-0000000a0480';
 const BATCH_ID = '5b1e0000-0000-4000-8000-000000000001';
 const shipment = (over: Partial<S['ShipmentResponseDto']> = {}): S['ShipmentResponseDto'] => ({
-  id: SHIPMENT_ID, orderId: ORDER_ID, vendorId: VENDOR_ID, provider: 'manual', externalId: null, status: 'in_transit', active: true,
+  id: SHIPMENT_ID, orderId: ORDER_ID, orderNumber: 'JZ-261221-0016', deliveryDate: '2026-12-21', window: null, vendorId: VENDOR_ID, provider: 'manual', externalId: null, status: 'in_transit', active: true,
   courierName: 'ماجد الحربي', courierPhone: '+966551234567', trackingUrl: null, codAmountHalalas: 8900, attempts: 1, createdAt: '2026-12-21T09:00:00.000Z', history: [], ...over,
 });
 const toast = (page: Page, text: string) => expect(page.getByRole('status').getByText(text)).toBeVisible();

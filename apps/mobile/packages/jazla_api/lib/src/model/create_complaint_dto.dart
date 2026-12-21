@@ -22,7 +22,7 @@ class CreateComplaintDto {
 
     required  this.description,
 
-    required  this.mediaIds,
+     this.mediaIds,
   });
 
       /// What it is about.
@@ -52,16 +52,16 @@ class CreateComplaintDto {
 
 
 
-      /// Up to 5 confirmed photos (upload purpose `complaint.photo`); may be empty.
+      /// Up to 5 confirmed photos (upload purpose `complaint.photo`); left out, null or empty: none.
   @JsonKey(
     
     name: r'mediaIds',
-    required: true,
+    required: false,
     includeIfNull: false,
   )
 
 
-  final List<String> mediaIds;
+  final List<String>? mediaIds;
 
 
 

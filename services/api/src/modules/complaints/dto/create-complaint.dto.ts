@@ -37,7 +37,6 @@ export class CreateComplaintDto {
     type: [String],
     format: 'uuid',
     example: ['3c1f8e2a-5b7d-4c9e-a1f0-6d2b8c4e7a90'],
-    default: [],
     description:
       'Up to 5 confirmed photos (upload purpose `complaint.photo`); left out, null or empty: none.',
   })

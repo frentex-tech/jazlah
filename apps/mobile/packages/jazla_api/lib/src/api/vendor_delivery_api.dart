@@ -301,7 +301,7 @@ _responseData = rawData == null ? null : deserialize<ShipmentResponseDto, Shipme
   /// * [orderId] - Only shipments of this order; vendor scoping always applies.
   /// * [status] - Comma-separated statuses (any of: created, assigned, picked_up, in_transit, delivered, failed, cancelled, returned): only shipments in one of them.
   /// * [from] - Only shipments whose order is delivered from this Riyadh day, `yyyy-MM-dd`.
-  /// * [to] - Only shipments whose order is delivered up to this Riyadh day, included, `yyyy-MM-dd`.
+  /// * [to] - Only shipments whose order is delivered up to this Riyadh day, included, `yyyy-MM-dd`; not before `from` (VALIDATION_FAILED).
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request

@@ -180,8 +180,8 @@ export const mockOrders: OrdersBackend = {
     o.courier = { name: courierName, phone: courierPhone };
     const at = new Date().toISOString();
     return ok({
-      id: `5a1e0000-0000-4000-8000-${o.number.replace(/\D/g, '').padStart(12, '0').slice(-12)}`, orderId: o.id, vendorId: o.vendor.id, provider: 'manual', externalId: null,
-      status: 'assigned', active: true, courierName, courierPhone, trackingUrl: null, codAmountHalalas: o.paymentMethod === 'cod' ? o.totalHalalas : 0, attempts: 1, createdAt: at, history: [],
+      id: `5a1e0000-0000-4000-8000-${o.number.replace(/\D/g, '').padStart(12, '0').slice(-12)}`, orderId: o.id, orderNumber: o.number, deliveryDate: o.fulfilmentDate, window: o.window,
+      vendorId: o.vendor.id, provider: 'manual', externalId: null, status: 'assigned', active: true, courierName, courierPhone, trackingUrl: null, codAmountHalalas: o.paymentMethod === 'cod' ? o.totalHalalas : 0, attempts: 1, createdAt: at, history: [],
     });
   },
   async board(token, _lang, { date, vendorId }) {

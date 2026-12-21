@@ -14,7 +14,7 @@ const customer = (over: Partial<Schemas['AdminCustomerResponseDto']> = {}): Sche
   marketingConsent: true, blockedReason: null, blockedAt: null, ...over,
 });
 const shipment = (over: Partial<Schemas['ShipmentResponseDto']> = {}): Schemas['ShipmentResponseDto'] => ({
-  id: SHIPMENT_ID, orderId: ORDER_ID, vendorId: vendor().id, provider: 'manual', externalId: null, status: 'created', active: true,
+  id: SHIPMENT_ID, orderId: ORDER_ID, orderNumber: 'JZ-261123-0001', deliveryDate: '2026-11-23', window: null, vendorId: vendor().id, provider: 'manual', externalId: null, status: 'created', active: true,
   courierName: null, courierPhone: null, trackingUrl: null, codAmountHalalas: 19300, attempts: 1, createdAt: '2026-11-23T07:00:00.000Z', history: [], ...over,
 });
 const toast = (page: import('@playwright/test').Page, text: string) => expect(page.getByRole('status').getByText(text).last()).toBeVisible();
