@@ -1,6 +1,6 @@
 // ORD-API-2's transition table (allowed from → to, and who may do it), for the mock only: it answers each caller's
 // `allowedTransitions` from it, as the API does. The pages read `allowedTransitions` from the order, never this table.
-import type { Actor, OrderStatus } from './types.ts';
+import type { Actor, Order, OrderStatus } from './types.ts';
 
 type Rule = { to: OrderStatus; by: Actor[]; only?: 'delivery' | 'pickup' };
 const TABLE: Record<OrderStatus, Rule[]> = {
@@ -29,7 +29,8 @@ export const nextStatuses = (o: { status: OrderStatus; fulfilment: 'delivery' | 
 export const canTransition = (o: { status: OrderStatus; fulfilment: 'delivery' | 'pickup' }, to: OrderStatus, actor: Actor) => nextStatuses(o, actor).includes(to);
 
 /** A delivery date can still move until the order leaves the store. */
-export const canReschedule = (s: OrderStatus) => (['new', 'confirmed', 'preparing', 'ready'] as OrderStatus[]).includes(s);
+/** POST /v1/admin/orders/{id}/reschedule: a delivery order that is ready or whose delivery failed. */
+export const canReschedule = (o: Pick<Order, 'status' | 'fulfilment'>) => o.fulfilment === 'delivery' && (o.status === 'ready' || o.status === 'delivery_failed');
 
 /** An order the COD review is waiting on (ORD-API-2: COD with `ops.cod.confirmation=review` stays `new`). */
 export const awaitsCodReview = (o: { status: OrderStatus; paymentMethod: string }) => o.status === 'new' && o.paymentMethod === 'cod';

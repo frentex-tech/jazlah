@@ -16,7 +16,7 @@ async function find(page: Page, q: string) {
   return (p as { items: Placed[] }).items[0]!;
 }
 /** Places an order through the mock route from one of our pages, so the session cookies and our origin go along (the route checks both). */
-async function place(context: BrowserContext, body: { vendor?: string; customer?: string; method?: string; carcass?: boolean } = {}) {
+async function place(context: BrowserContext, body: { vendor?: string; customer?: string; method?: string; carcass?: boolean; ready?: boolean } = {}) {
   const tab = await context.newPage();
   await tab.goto('/login/vendor.jpg');
   const res = await tab.evaluate(async (b) => {
@@ -330,9 +330,13 @@ test('an admin cancels with a partial refund to the card; an amount above what w
   await expect(page.getByText('40.50 ر.س · قيد التنفيذ')).toBeVisible();
 });
 
-test('an admin reschedules to an available day only', async ({ page, context }) => {
+test('an admin reschedules a ready delivery to an available day only; a confirmed one says why not (QA U-17)', async ({ page, context }) => {
   await signInAs(context, ['admin']);
-  const o = await place(context);
+  const early = await place(context);
+  await page.goto(`/admin/orders/${early.id}`);
+  await expect(page.getByRole('button', { name: 'إعادة جدولة' })).toBeDisabled();
+  await expect(page.getByText('إعادة الجدولة متاحة حين يكون الطلب جاهزًا أو تعذّر توصيله.')).toBeVisible();
+  const o = await place(context, { ready: true });
   await page.goto(`/admin/orders/${o.id}`);
   await page.getByRole('button', { name: 'إعادة جدولة' }).click();
   const dialog = page.getByRole('dialog', { name: 'إعادة جدولة التوصيل' });

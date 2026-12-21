@@ -1970,6 +1970,15 @@
       "phoneInvalid": "Enter a valid Saudi mobile",
       "noShipment": "This order has no open shipment yet",
       "failed": "Couldn't assign the courier. Try again."
+    },
+    "why": {
+      "cancel": "Cancelling is possible before the order goes out for delivery.",
+      "reschedule": "Rescheduling is possible once the order is ready or its delivery failed.",
+      "reschedulePickup": "Only deliveries can be rescheduled.",
+      "cancelled": "The order is cancelled.",
+      "returned": "The order was returned.",
+      "delivered": "The order is complete.",
+      "collected": "The order is complete."
     }
   },
   "coupons": {

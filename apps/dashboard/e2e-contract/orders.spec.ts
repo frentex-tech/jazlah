@@ -131,8 +131,9 @@ test('an admin confirms or rejects a cash-on-delivery order', async ({ page, con
   );
   await page.goto(`/admin/orders/${ORDER_ID}`);
   await expect(page.getByText('دفع عند الاستلام: راجع الطلب قبل إرساله للمتجر.')).toBeVisible();
-  // Sprint 4 actions (not in the contract) are disabled on the API.
+  // Reschedule is for a ready or failed delivery only: off here, with the reason (QA U-17).
   await expect(page.getByRole('button', { name: 'إعادة جدولة' })).toBeDisabled();
+  await expect(page.getByText('إعادة الجدولة متاحة حين يكون الطلب جاهزًا أو تعذّر توصيله.')).toBeVisible();
 
   await page.getByRole('button', { name: 'رفض الطلب' }).click();
   const dialog = page.getByRole('dialog');
@@ -189,6 +190,30 @@ test('an admin cancels with a partial refund to the card: the contract body, the
   api.on('post', '/v1/admin/orders/{id}/cancel', 404, error('FEATURE_DISABLED'));
   await dialog.getByRole('button', { name: 'تأكيد الإلغاء' }).click();
   await toast(page, 'الإلغاء مع الاسترداد غير مفعّل. فعّله من الإعدادات ← المزايا.');
+});
+
+test('an admin reschedules a ready delivery: the store’s full day is not offered, the contract body, the order read again (QA U-17)', async ({ page, context, api }) => {
+  await signInAs(context, ['admin']);
+  let current = order({ status: 'ready', allowedTransitions: ['picked_up', 'cancelled'] });
+  api.on('get', '/v1/admin/orders', 200, page1(summary()));
+  api.on('get', '/v1/admin/orders/{id}', 200, () => current);
+  const day = (n: number, booked: number) => ({ date: riyadh(n), ordersLimit: null, carcassesLimit: null, ordersBooked: booked, carcassesBooked: 0 });
+  api.on('get', '/v1/admin/vendors/{id}/capacity', 200, { vendorId: VENDOR_ID, ordersPerDay: 10, carcassesPerDay: null, days: [day(0, 1), day(1, 10), day(2, 3)] });
+  api.on('post', '/v1/admin/orders/{id}/reschedule', 200, ({ body }) => {
+    current = order({ ...current, fulfilmentDate: (body as { date: string }).date });
+    return { id: '7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b', orderId: ORDER_ID, vendorId: VENDOR_ID, provider: 'manual', externalId: null, status: 'created' as const, active: true, courierName: null, courierPhone: null, trackingUrl: null, codAmountHalalas: 0, attempts: 1, createdAt: '2026-11-23T07:00:00.000Z', history: [] };
+  });
+  await page.goto(`/admin/orders/${ORDER_ID}`);
+  await page.getByRole('button', { name: 'إعادة جدولة' }).click();
+  const dialog = page.getByRole('dialog', { name: 'إعادة جدولة التوصيل' });
+  await dialog.getByLabel('اليوم الجديد').click();
+  const list = page.getByRole('listbox');
+  await expect(list.getByRole('option').filter({ hasText: 'مكتمل' })).toHaveAttribute('aria-disabled', 'true'); // day 1: 10 of 10
+  await expect(list.getByRole('option')).toHaveCount(3); // «اختر», days 1 and 2: today is not offered
+  await list.locator('[role=option]:not([aria-disabled])').last().click();
+  await dialog.getByRole('button', { name: 'حفظ الموعد' }).click();
+  await toast(page, 'تم حفظ الموعد الجديد');
+  expect(api.callsTo('post', `/v1/admin/orders/${ORDER_ID}/reschedule`)[0]!.body).toEqual({ date: riyadh(2) });
 });
 
 test('the COD review offers only what allowedTransitions holds', async ({ page, context, api }) => {

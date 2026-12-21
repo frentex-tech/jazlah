@@ -258,7 +258,7 @@ export const mockOrders: OrdersBackend = {
   async reschedule(token, _lang, id, date) {
     const r = visible(token, 'admin', id);
     if (!r.ok) return r;
-    if (!canReschedule(r.data.status)) return { ok: false, code: 'ORDER_TRANSITION_NOT_ALLOWED', status: 409, details: { from: r.data.status } };
+    if (!canReschedule(r.data)) return { ok: false, code: 'ORDER_TRANSITION_NOT_ALLOWED', status: 409, details: { from: r.data.status } };
     const day = (await daysFor(r.data)).find((d) => d.date === date);
     if (!day?.isAvailable) return { ok: false, code: 'DAY_NOT_AVAILABLE', status: 409, details: { reason: day?.reason ?? 'OUTSIDE_HORIZON' } };
     r.data.fulfilmentDate = date;
@@ -287,10 +287,10 @@ export const mockOrders: OrdersBackend = {
  * A new order as checkout would place it (test builds only, through /api/mock-orders): «مجازر الفلاح» unless another mock
  * vendor's English name is given; COD orders wait for review (`new`), others arrive `confirmed`.
  */
-export function mockPlaceOrder({ vendor = 'Al Falah Butchery', customer = 'عميل تجريبي', method = 'mada', carcass = false }: { vendor?: string; customer?: string; method?: PaymentMethod; carcass?: boolean }) {
+export function mockPlaceOrder({ vendor = 'Al Falah Butchery', customer = 'عميل تجريبي', method = 'mada', carcass = false, ready = false }: { vendor?: string; customer?: string; method?: PaymentMethod; carcass?: boolean; ready?: boolean }) {
   const no = state.seq++;
   const known = [...mockVendors.values()].some((v) => v.name.en === vendor);
-  const o = build({ no, customer, phone: '+966 55 000 0000', vendor: known ? vendor : 'Al Falah Butchery', status: method === 'cod' ? 'new' : 'confirmed', method, total: 19300, at: new Date().toISOString(), items: carcass ? undefined : [ribeye(), strips()] });
+  const o = build({ no, customer, phone: '+966 55 000 0000', vendor: known ? vendor : 'Al Falah Butchery', status: ready ? 'ready' : method === 'cod' ? 'new' : 'confirmed', method, total: 19300, at: new Date().toISOString(), items: carcass ? undefined : [ribeye(), strips()] });
   if (carcass) o.orderType = 'carcass';
   state.orders.set(o.id, o);
   state.listeners.forEach((listener) => listener.onOrder(summary(o)));
