@@ -7034,6 +7034,21 @@ export interface components {
              */
             walletRestoredHalalas: number;
             /**
+             * @description What the wallet actually paid, in halalas: all of `walletHalalas` once the order was paid, else what it still holds (0 for a declined or expired order). Show this as the wallet part (QA R-M-1).
+             * @example 1500
+             */
+            walletPaidHalalas: number;
+            /**
+             * @description What the card captured, or the cash collected on a delivered or collected COD order, in halalas; 0 before it is paid. Show this as the card or cash part.
+             * @example 6134
+             */
+            cardOrCashPaidHalalas: number;
+            /**
+             * @description The wallet part given back after the order was paid (a store reject or a return), in halalas: show it as a refund to the wallet. 0 when nothing came back, or when the order was never paid.
+             * @example 0
+             */
+            walletGivenBackHalalas: number;
+            /**
              * @description The card’s last 4 digits once known; null otherwise.
              * @example 4242
              */

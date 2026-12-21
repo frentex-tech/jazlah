@@ -30,6 +30,12 @@ class OrderPaymentSummaryResponseDto {
 
     required  this.walletRestoredHalalas,
 
+    required  this.walletPaidHalalas,
+
+    required  this.cardOrCashPaidHalalas,
+
+    required  this.walletGivenBackHalalas,
+
     required  this.cardLast4,
   });
 
@@ -100,6 +106,45 @@ class OrderPaymentSummaryResponseDto {
 
 
 
+      /// What the wallet actually paid, in halalas: all of `walletHalalas` once the order was paid, else what it still holds (0 for a declined or expired order). Show this as the wallet part (QA R-M-1).
+  @JsonKey(
+    
+    name: r'walletPaidHalalas',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int walletPaidHalalas;
+
+
+
+      /// What the card captured, or the cash collected on a delivered or collected COD order, in halalas; 0 before it is paid. Show this as the card or cash part.
+  @JsonKey(
+    
+    name: r'cardOrCashPaidHalalas',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int cardOrCashPaidHalalas;
+
+
+
+      /// The wallet part given back after the order was paid (a store reject or a return), in halalas: show it as a refund to the wallet. 0 when nothing came back, or when the order was never paid.
+  @JsonKey(
+    
+    name: r'walletGivenBackHalalas',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int walletGivenBackHalalas;
+
+
+
       /// The card’s last 4 digits once known; null otherwise.
   @JsonKey(
     
@@ -122,6 +167,9 @@ class OrderPaymentSummaryResponseDto {
       other.paymentId == paymentId &&
       other.walletHalalas == walletHalalas &&
       other.walletRestoredHalalas == walletRestoredHalalas &&
+      other.walletPaidHalalas == walletPaidHalalas &&
+      other.cardOrCashPaidHalalas == cardOrCashPaidHalalas &&
+      other.walletGivenBackHalalas == walletGivenBackHalalas &&
       other.cardLast4 == cardLast4;
 
     @override
@@ -131,6 +179,9 @@ class OrderPaymentSummaryResponseDto {
         (paymentId == null ? 0 : paymentId.hashCode) +
         walletHalalas.hashCode +
         walletRestoredHalalas.hashCode +
+        walletPaidHalalas.hashCode +
+        cardOrCashPaidHalalas.hashCode +
+        walletGivenBackHalalas.hashCode +
         (cardLast4 == null ? 0 : cardLast4.hashCode);
 
   factory OrderPaymentSummaryResponseDto.fromJson(Map<String, dynamic> json) => _$OrderPaymentSummaryResponseDtoFromJson(json);
