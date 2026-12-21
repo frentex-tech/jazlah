@@ -13,7 +13,7 @@ test('a vendor session cannot open the admin panel', async ({ page, context }) =
 });
 
 for (const [panel, title, items] of [
-  ['admin', 'لوحة المعلومات', 8], // loyalty, charity and finance are hidden while their flags are off (feature-flags.spec.ts)
+  ['admin', 'لوحة المعلومات', 9], // loyalty, charity and finance are hidden while their flags are off (feature-flags.spec.ts)
   ['vendor', 'لوحة متجرك', 4], // earnings is hidden while finance is off
   ['kitchen', 'لوحة المطبخ · اليوم', 1],
 ] as const) {
