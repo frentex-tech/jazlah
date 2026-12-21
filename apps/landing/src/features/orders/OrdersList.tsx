@@ -80,6 +80,7 @@ function OrdersTab({
       <div className="mt-s20">
         <Card>
           <ErrorState
+            heading="h2"
             icon={<WarningCircleIcon size={40} />}
             title={t.error.title}
             description={t.error.description}
@@ -100,6 +101,7 @@ function OrdersTab({
       <div className="mt-s20">
         <Card>
           <EmptyState
+            heading="h2"
             icon={<ReceiptIcon size={40} />}
             title={t.empty.title}
             description={t.empty.description}

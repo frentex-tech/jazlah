@@ -104,6 +104,7 @@ function OrderDetailContent({ lang, id }: { lang: Locale; id: string }) {
     return (
       <Card>
         <ErrorState
+          heading="h2"
           icon={<WarningCircleIcon size={40} />}
           title={t.notFound.title}
           description={t.notFound.description}
@@ -121,6 +122,7 @@ function OrderDetailContent({ lang, id }: { lang: Locale; id: string }) {
     return (
       <Card>
         <ErrorState
+          heading="h2"
           icon={<WarningCircleIcon size={40} />}
           title={t.error.title}
           description={t.error.description}

@@ -151,6 +151,7 @@ function InboxContent({ lang }: { lang: Locale }) {
     return (
       <Card>
         <ErrorState
+          heading="h2"
           icon={<WarningCircleIcon size={40} />}
           title={t.error.title}
           description={t.error.description}
@@ -169,6 +170,7 @@ function InboxContent({ lang }: { lang: Locale }) {
     return (
       <Card>
         <EmptyState
+          heading="h2"
           icon={<BellIcon size={40} />}
           title={t.empty.title}
           description={t.empty.description}
