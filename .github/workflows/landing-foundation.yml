@@ -47,7 +47,7 @@ jobs:
       # Phase 7: orders, tracking timeline, notifications inbox, and header notifications bell.
       - uses: actions/checkout@v4
         with:
-          ref: a43fea0416f624d29f55586cee288fc1551fed2f
+          ref: 99a5f406e94d9e88a8bb2d5d1b10ee2aeb0f1a49
           path: apps/landing/tests/reference
           sparse-checkout: /screens/
           sparse-checkout-cone-mode: false
