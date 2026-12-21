@@ -47,6 +47,8 @@ export type Order = Readonly<{
   wallet: Money;
   /** The part of `wallet` given back (the online part failed, or the unpaid order expired). */
   walletRestored: Money;
+  /** The part of `walletRestored` given back after the order was paid (a reject or a return): a refund. */
+  walletGivenBack: Money;
   carcasses: number;
   notes: string | null;
   items: readonly OrderItem[];

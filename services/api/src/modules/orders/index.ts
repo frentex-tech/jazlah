@@ -14,6 +14,7 @@ export { ExpireOrdersForDayUseCase } from './application/expire-orders-for-day.u
 export { EnsurePaymentSessionUseCase } from './application/ensure-payment-session.use-case';
 export { ReconcileOrderPaymentUseCase } from './application/reconcile-order-payment.use-case';
 export { RetryOrderPaymentUseCase } from './application/retry-order-payment.use-case';
+export { ReadOrderCancellationUseCase } from './application/read-order-cancellation.use-case';
 export { FindCustomerOrderUseCase } from './application/find-customer-order.use-case';
 export { FindOrderUseCase } from './application/find-order.use-case';
 export { OrderPlacedEvent } from './domain/events/order-placed.event';

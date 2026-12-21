@@ -45,12 +45,12 @@ model FinanceSettings {
 /// A store's account with Jazlah (FIN-API-1): its balance is a cache of the sum of its
 /// ledger entries, moved only with an entry under this row's lock.
 model VendorAccount {
-  id             String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  vendorId       String               @map("vendor_id") @db.Uuid
-  balanceHalalas BigInt               @default(0) @map("balance_halalas")
-  createdAt      DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
-  vendor         Vendor               @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  id             String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  vendorId       String              @map("vendor_id") @db.Uuid
+  balanceHalalas BigInt              @default(0) @map("balance_halalas")
+  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  vendor         Vendor              @relation(fields: [vendorId], references: [id], onDelete: Restrict)
   entries        VendorLedgerEntry[]
 
   @@unique([vendorId], map: "vendor_accounts_vendor_id_key")
@@ -62,32 +62,32 @@ model VendorAccount {
 /// correction is a new entry. Signed halalas, plus is owed to the store. Once per cause
 /// (`reference_type`, `reference_id`): an order's sale, a refund, a payout.
 model VendorLedgerEntry {
-  id                  String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  accountId           String                @map("account_id") @db.Uuid
-  kind                VendorLedgerEntryKind
+  id                    String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  accountId             String                @map("account_id") @db.Uuid
+  kind                  VendorLedgerEntryKind
   /// What caused it: `order-sale` (the order id), `order-refund` (the refund id), `payout`, `adjustment`.
-  referenceType       String                @map("reference_type")
-  referenceId         String                @map("reference_id")
+  referenceType         String                @map("reference_type")
+  referenceId           String                @map("reference_id")
   /// Null for a payout or an adjustment: the order of a sale or a refund.
-  orderId             String?               @map("order_id") @db.Uuid
+  orderId               String?               @map("order_id") @db.Uuid
   /// Null without an order: its number when recorded.
-  orderNumber         String?               @map("order_number")
+  orderNumber           String?               @map("order_number")
   /// Null for a sale: the payout number, or the refund's reason.
-  reference           String?
+  reference             String?
   /// Sales net of VAT it records: positive for a sale, negative for a refund, 0 otherwise.
-  salesHalalas        BigInt                @map("sales_halalas")
+  salesHalalas          BigInt                @map("sales_halalas")
   /// Commission it records: negative for a sale, positive for a refund, 0 otherwise.
-  commissionHalalas   BigInt                @map("commission_halalas")
-  netHalalas          BigInt                @map("net_halalas")
-  balanceAfterHalalas BigInt                @map("balance_after_halalas")
+  commissionHalalas     BigInt                @map("commission_halalas")
+  netHalalas            BigInt                @map("net_halalas")
+  balanceAfterHalalas   BigInt                @map("balance_after_halalas")
   /// Null for a sale or a refund: the order's rate, in basis points, for those two.
-  commissionBasisPoints Int?              @map("commission_basis_points")
+  commissionBasisPoints Int?                  @map("commission_basis_points")
   /// Null when the system recorded it: the admin who did.
-  createdById         String?               @map("created_by_id") @db.Uuid
-  createdAt           DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
-  account             VendorAccount         @relation(fields: [accountId], references: [id], onDelete: Restrict)
-  order               Order?                @relation(fields: [orderId], references: [id], onDelete: Restrict)
-  createdBy           User?                 @relation("VendorLedgerEntryCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  createdById           String?               @map("created_by_id") @db.Uuid
+  createdAt             DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  account               VendorAccount         @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  order                 Order?                @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  createdBy             User?                 @relation("VendorLedgerEntryCreator", fields: [createdById], references: [id], onDelete: Restrict)
 
   @@unique([referenceType, referenceId], map: "vendor_ledger_entries_reference_type_reference_id_key")
   @@index([accountId, createdAt, id], map: "vendor_ledger_entries_account_id_created_at_id_idx")

@@ -17,6 +17,8 @@ import {
 import { SMS_PORTS } from '@integrations/sms';
 import { FakeSmsProvider } from '@integrations/sms/testing';
 import { STORAGE_PORT } from '@integrations/storage';
+import { Money } from '@common/money/money';
+import { RiyadhCalendar } from '@common/time/riyadh-calendar';
 import { FakeStorageProvider } from '@integrations/storage/testing';
 import { CatalogJourney, type CatalogOptions } from './support/catalog-journey';
 import { CheckoutSteps, type PlacedOrderBody } from './support/checkout-steps';
@@ -410,6 +412,13 @@ describe('Cancellation (e2e)', () => {
         .expect(201);
       const { order } = placed.body as PlacedOrderBody;
       expect(order.status).toBe('new');
+      // QA R-M-2: the placement answers the same `canCancel` as the detail.
+      const detail = await catalog.http
+        .get(`/v1/customer/orders/${order.id}`)
+        .set('Authorization', bearer(customer))
+        .expect(200);
+      expect((placed.body as { order: OrderBody }).order.canCancel).toBe(true);
+      expect((detail.body as OrderBody).canCancel).toBe(true);
       expect(await balanceOf(customer)).toBe(0);
       expect(await pointsOf(customer)).toBe(0);
       return { customer, orderId: order.id };
@@ -479,7 +488,15 @@ describe('Cancellation (e2e)', () => {
         .expect(200);
       expect(detail.body).toMatchObject({
         status: 'cancelled',
-        payment: { walletHalalas: WALLET, walletRestoredHalalas: WALLET },
+        payment: {
+          walletHalalas: WALLET,
+          walletRestoredHalalas: WALLET,
+          // QA R-M-1: the wallet paid, no cash was ever collected, and the part given
+          // back is a refund.
+          walletPaidHalalas: WALLET,
+          cardOrCashPaidHalalas: 0,
+          walletGivenBackHalalas: WALLET,
+        },
         refunds: [],
       });
       // Never sold, so nothing for the store's ledger.
@@ -506,7 +523,7 @@ describe('Cancellation (e2e)', () => {
       ]);
     });
 
-    it('gives a returned card + wallet order its wallet part back, and lets an admin refund the card, never more than was paid', async () => {
+    it('gives a returned card + wallet order its wallet part back, and lets an admin refund the card, never more than was paid (after a declined attempt, QA R-M-1)', async () => {
       const customer = await checkout.namedCustomer('returned-card-wallet');
       customerIds.push(customer.userId);
       await catalog.http
@@ -517,14 +534,39 @@ describe('Cancellation (e2e)', () => {
         .expect(201);
       await checkout.addToCart(customer, productId, options, 1);
       await checkout.choosePickupDay(customer);
+      // Attempt 1 takes 500 from the wallet and is declined: the 500 comes back, never paid.
+      const DECLINED = 500;
+      const PAID = 700;
       const placed = await checkout
         .place(customer, randomUUID(), {
           paymentMethod: 'card',
-          walletAmountHalalas: WALLET,
+          walletAmountHalalas: DECLINED,
         })
         .expect(201);
-      const { order, payment } = placed.body as PaidOrderBody;
+      const { order, payment: attempt } = placed.body as PaidOrderBody;
+      if (attempt === null) throw new Error('Missing card payment');
+      const declined = fake.resolve(attempt.id, 'failed');
+      if (declined === null) throw new Error('Missing fake session');
+      await catalog.http
+        .post('/v1/webhooks/payments/fake')
+        .set('Content-Type', 'application/json')
+        .set(
+          'x-fake-payment-signature',
+          declined.headers['x-fake-payment-signature'],
+        )
+        .send(declined.rawBody.toString('utf8'))
+        .expect(200);
+      expect(await balanceOf(customer)).toBe(WALLET);
+      // Attempt 2 takes 700 and the card is captured.
+      const retried = await catalog.http
+        .post(`/v1/customer/orders/${order.id}/payments`)
+        .set('Authorization', bearer(customer))
+        .set('Idempotency-Key', randomUUID())
+        .send({ paymentMethod: 'card', walletAmountHalalas: PAID })
+        .expect(201);
+      const { payment } = retried.body as PaidOrderBody;
       if (payment === null) throw new Error('Missing card payment');
+      expect(payment.amountHalalas).toBe(order.totalHalalas - PAID);
       const captured = fake.resolve(payment.id, 'captured');
       if (captured === null) throw new Error('Missing fake session');
       await catalog.http
@@ -610,10 +652,33 @@ describe('Cancellation (e2e)', () => {
         .expect(200);
       expect(detail.body).toMatchObject({
         status: 'returned',
-        payment: { walletHalalas: WALLET, walletRestoredHalalas: WALLET },
+        payment: {
+          walletHalalas: DECLINED + PAID,
+          walletRestoredHalalas: DECLINED + PAID,
+          // QA R-M-1: only the retry's 700 paid, and it came back as a refund.
+          walletPaidHalalas: PAID,
+          cardOrCashPaidHalalas: payment.amountHalalas,
+          walletGivenBackHalalas: PAID,
+        },
         refundableHalalas: payment.amountHalalas,
         refundableCardHalalas: payment.amountHalalas,
       });
+      // The CSV says the same: wallet + card = total, and the 700 under refunded.
+      const today = RiyadhCalendar.dateOf(new Date());
+      const exported = await catalog.http
+        .get('/v1/admin/orders/export')
+        .query({ from: today, to: today, vendorId })
+        .set('Authorization', bearer(admin))
+        .expect(200);
+      const sar = (halalas: number) => Money.of(halalas).toSignedSarText();
+      const csvRow = (exported.body as { content: string }).content
+        .split('\r\n')
+        .find((line) => line.startsWith(`${order.number},`));
+      expect(
+        csvRow?.endsWith(
+          `,${sar(PAID)},${sar(payment.amountHalalas)},${sar(PAID)}`,
+        ),
+      ).toBe(true);
 
       const tooMuch = await refund({
         refundTo: 'card',

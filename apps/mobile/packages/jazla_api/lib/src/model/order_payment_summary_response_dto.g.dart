@@ -17,6 +17,9 @@ OrderPaymentSummaryResponseDto _$OrderPaymentSummaryResponseDtoFromJson(
       'paymentId',
       'walletHalalas',
       'walletRestoredHalalas',
+      'walletPaidHalalas',
+      'cardOrCashPaidHalalas',
+      'walletGivenBackHalalas',
       'cardLast4',
     ],
   );
@@ -43,6 +46,18 @@ OrderPaymentSummaryResponseDto _$OrderPaymentSummaryResponseDtoFromJson(
       'walletRestoredHalalas',
       (v) => (v as num).toInt(),
     ),
+    walletPaidHalalas: $checkedConvert(
+      'walletPaidHalalas',
+      (v) => (v as num).toInt(),
+    ),
+    cardOrCashPaidHalalas: $checkedConvert(
+      'cardOrCashPaidHalalas',
+      (v) => (v as num).toInt(),
+    ),
+    walletGivenBackHalalas: $checkedConvert(
+      'walletGivenBackHalalas',
+      (v) => (v as num).toInt(),
+    ),
     cardLast4: $checkedConvert('cardLast4', (v) => v as String?),
   );
   return val;
@@ -56,6 +71,9 @@ Map<String, dynamic> _$OrderPaymentSummaryResponseDtoToJson(
   'paymentId': instance.paymentId,
   'walletHalalas': instance.walletHalalas,
   'walletRestoredHalalas': instance.walletRestoredHalalas,
+  'walletPaidHalalas': instance.walletPaidHalalas,
+  'cardOrCashPaidHalalas': instance.cardOrCashPaidHalalas,
+  'walletGivenBackHalalas': instance.walletGivenBackHalalas,
   'cardLast4': instance.cardLast4,
 };
 
