@@ -1245,6 +1245,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get productPriceDetails => 'تفاصيل السعر';
 
   @override
+  String productPointsToEarn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تكسب $count نقطة',
+      few: 'تكسب $count نقاط',
+      two: 'تكسب نقطتين',
+      one: 'تكسب نقطة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String productCutLine(String cut) {
     return 'التقطيع ($cut)';
   }

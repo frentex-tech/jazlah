@@ -1241,6 +1241,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productPriceDetails => 'Price details';
 
   @override
+  String productPointsToEarn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Earn $count points',
+      one: 'Earn 1 point',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String productCutLine(String cut) {
     return 'Cutting ($cut)';
   }
