@@ -1739,7 +1739,8 @@
       "label": "Saved views",
       "today": "Today's deliveries",
       "codReview": "Cash on delivery to review",
-      "failed": "Delivery failed"
+      "failed": "Delivery failed",
+      "refundPending": "Refund pending"
     },
     "exportDialog": {
       "title": "Export orders",
@@ -1995,6 +1996,19 @@
       "returned": "The order was returned.",
       "delivered": "The order is complete.",
       "collected": "The order is complete."
+    },
+    "note": {
+      "title": "Internal note",
+      "label": "Note",
+      "hint": "Seen by the admin team only, never by the customer or the store. Up to 1000 characters.",
+      "save": "Save note",
+      "saved": "Note saved",
+      "cleared": "Note removed",
+      "failed": "Couldn't save the note. Try again."
+    },
+    "timeline": {
+      "title": "Full history",
+      "by": "by {name}"
     }
   },
   "coupons": {

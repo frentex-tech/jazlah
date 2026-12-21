@@ -24,6 +24,7 @@ import { ApiError, failedState, NOT_IMPLEMENTED, ORDER_TRANSITION_NOT_ALLOWED, p
 import type { OrdersPanel } from './backend';
 import { code39 } from './barcode';
 import { dateOf, hm, mapsDirections, nameOf } from './format';
+import { InternalNoteCard, OrderTimelineCard } from './admin-cards';
 import { CourierCard } from './courier-card';
 import { FreshnessForm } from './freshness-form';
 import { validateSlaughterTime } from './slaughter-time';
@@ -173,13 +174,15 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
     }
   }
 
+  const keepTimeline = (next: Order) => setOrder((p) => (typeof p === 'object' ? { ...next, timeline: p.timeline } : next));
   /** One action: the answer replaces the order and a toast says what happened; a race reloads the order. */
   async function act(key: string, url: string, body: object, success: string, headers?: HeadersInit) {
     setBusy(key);
     try {
       const next = await panelFetch<Order>(panel, url, { method: 'POST', body: JSON.stringify(body), headers });
-      setOrder(next);
-      if (key !== 'cancel' && key !== 'reschedule') void fetchOrder(true);
+      // Action answers carry no timeline (ADM-DSH-2): keep the shown one until the detail is read again.
+      keepTimeline(next);
+      void fetchOrder(true);
       setDialog(null);
       toast('success', success);
     } catch (e) {
@@ -427,6 +430,9 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
             </section>
 
             {admin && o.fulfilment === 'delivery' && <CourierCard order={o} className={card} onAssigned={() => void fetchOrder(true)} />}
+
+            {admin && <InternalNoteCard key={o.id} order={o} className={card} onSaved={(next) => (keepTimeline(next), void fetchOrder(true))} />}
+            {admin && <OrderTimelineCard order={o} className={card} />}
 
             {(!admin || o.vendor.id === platformVendorId) && (o.status === 'preparing' || o.status === 'ready') && (
               <section className={card}>

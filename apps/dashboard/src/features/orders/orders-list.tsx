@@ -29,10 +29,12 @@ import { METHODS, STATUSES, type OrderStatus, type OrderSummary, type Page, type
 import { useCan } from '@/features/staff/me-context';
 
 /** The admin's saved views: Today's deliveries, cash on delivery to review, failed deliveries. */
-const VIEWS: { key: 'today' | 'codReview' | 'failed'; filters: (today: string) => { status?: OrderStatus; method?: PaymentMethod; date?: string } }[] = [
+const VIEWS: { key: 'today' | 'codReview' | 'failed' | 'refundPending'; filters: (today: string) => { status?: OrderStatus; method?: PaymentMethod; date?: string; refund?: boolean } }[] = [
   { key: 'today', filters: (today) => ({ date: today }) },
   { key: 'codReview', filters: () => ({ status: 'new', method: 'cod' }) },
   { key: 'failed', filters: () => ({ status: 'delivery_failed' }) },
+  // Returned or cancelled orders with money still to refund (ADM-DSH-2, `refundPending=true`).
+  { key: 'refundPending', filters: () => ({ refund: true }) },
 ];
 
 type Data = { rows: OrderSummary[]; next: string | null } | 'loading' | 'error' | 'denied' | 'soon';
@@ -56,6 +58,7 @@ export function OrdersList({ panel, live }: { panel: OrdersPanel; live: boolean 
   const [method, setMethod] = useState<PaymentMethod | ''>('');
   const [vendorId, setVendorId] = useState('');
   const [date, setDate] = useState('');
+  const [refund, setRefund] = useState(false);
   const [vendors, setVendors] = useState<Vendor[]>([]);
   const [paging, setPaging] = useState<{ key: string; cursors: (string | undefined)[] }>({ key: '', cursors: [undefined] });
   const [data, setData] = useState<Data>('loading');
@@ -76,7 +79,7 @@ export function OrdersList({ panel, live }: { panel: OrdersPanel; live: boolean 
     if (stores) panelFetch<Page<Vendor>>('admin', '/api/admin/vendors?status=active').then((p) => setVendors(p.items), () => {});
   }, [stores]);
 
-  const key = `${status}|${method}|${vendorId}|${date}|${q}`;
+  const key = `${status}|${method}|${vendorId}|${date}|${q}|${refund}`;
   const cursors = paging.key === key ? paging.cursors : [undefined];
   const setCursors = (next: (string | undefined)[]) => setPaging({ key, cursors: next });
   const cursor = cursors[cursors.length - 1];
@@ -86,7 +89,7 @@ export function OrdersList({ panel, live }: { panel: OrdersPanel; live: boolean 
     async (quiet = false) => {
       const req = ++latest.current;
       if (!quiet) setData('loading');
-      const query = new URLSearchParams({ ...(status && { status }), ...(method && { paymentMethod: method }), ...(vendorId && { vendorId }), ...(date && { fulfilmentDate: date }), ...(q && { q }), ...(cursor && { cursor }) });
+      const query = new URLSearchParams({ ...(status && { status }), ...(method && { paymentMethod: method }), ...(vendorId && { vendorId }), ...(date && { fulfilmentDate: date }), ...(q && { q }), ...(refund && { refundPending: 'true' }), ...(cursor && { cursor }) });
       try {
         const p = await panelFetch<Page<OrderSummary>>(panel, `/api/${panel}/orders?${query}`);
         if (req === latest.current) setData({ rows: p.items, next: p.nextCursor });
@@ -97,7 +100,7 @@ export function OrdersList({ panel, live }: { panel: OrdersPanel; live: boolean 
         if (!quiet && req === latest.current) setData(state);
       }
     },
-    [panel, status, method, vendorId, date, q, cursor],
+    [panel, status, method, vendorId, date, q, refund, cursor],
   );
   useEffect(() => void load(), [load]);
 
@@ -169,6 +172,7 @@ export function OrdersList({ panel, live }: { panel: OrdersPanel; live: boolean 
     ...(vendorId ? [{ key: 'vendor', label: t('chip.vendor', { value: vendorName ? nameOf(vendorName.name, locale) : '' }), onRemove: () => setVendorId('') }] : []),
     ...(method ? [{ key: 'method', label: t('chip.method', { value: t(`methods.${method}`) }), onRemove: () => setMethod('') }] : []),
     ...(date ? [{ key: 'date', label: t('chip.date', { value: dateOf(date, locale) }), onRemove: () => setDate('') }] : []),
+    ...(refund ? [{ key: 'refund', label: t('views.refundPending'), onRemove: () => setRefund(false) }] : []),
   ];
   const filtered = applied.length > 0 || q !== '';
   const clear = () => {
@@ -177,6 +181,7 @@ export function OrdersList({ panel, live }: { panel: OrdersPanel; live: boolean 
     setMethod('');
     setVendorId('');
     setDate('');
+    setRefund(false);
   };
   const empty = data !== 'loading' && typeof data === 'object' && data.rows.length === 0 && cursors.length === 1 && !data.next;
 
@@ -212,10 +217,10 @@ export function OrdersList({ panel, live }: { panel: OrdersPanel; live: boolean 
             <div role="group" aria-label={t('views.label')} className="flex flex-wrap gap-s8">
               {VIEWS.map((v) => {
                 const f = v.filters(riyadhToday());
-                const active = (f.status ?? '') === status && (f.method ?? '') === method && (f.date ?? '') === date && !vendorId && !q;
+                const active = (f.status ?? '') === status && (f.method ?? '') === method && (f.date ?? '') === date && !!f.refund === refund && !vendorId && !q;
                 return (
                   <button key={v.key} type="button" aria-pressed={active}
-                    onClick={() => { setSearch(''); setVendorId(''); setStatus(f.status ?? ''); setMethod(f.method ?? ''); setDate(f.date ?? ''); }}
+                    onClick={() => { setSearch(''); setVendorId(''); setStatus(f.status ?? ''); setMethod(f.method ?? ''); setDate(f.date ?? ''); setRefund(!!f.refund); }}
                     className={cn('flex h-10 items-center rounded-pill border px-s16 text-label-m', active ? 'border-brand bg-brand font-bold text-paper' : 'border-line bg-paper text-ink')}>
                     {t(`views.${v.key}`)}
                   </button>

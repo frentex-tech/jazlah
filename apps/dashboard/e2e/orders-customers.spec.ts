@@ -52,6 +52,25 @@ test('a courier is assigned to a delivery order on its way', async ({ page, cont
   await expect(courier).toContainText('+966598765432');
 });
 
+test('the refund-pending view, the internal note and the full history (ADM-DSH-2)', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  await page.goto('/admin/orders');
+  await page.getByRole('group', { name: 'عروض محفوظة' }).getByRole('button', { name: 'بانتظار الاسترداد' }).click();
+  await expect(page.getByRole('link', { name: 'فتح الطلب JZ-261107-0474' })).toBeVisible(); // returned, card part held
+  await expect(page.getByRole('link', { name: 'فتح الطلب JZ-261109-0480' })).toHaveCount(0);
+  await page.getByRole('link', { name: 'فتح الطلب JZ-261107-0474' }).click();
+  await expect(page.getByRole('region', { name: 'السجل الكامل' })).toContainText('الحالة: مرتجع');
+  const note = page.getByRole('region', { name: 'ملاحظة داخلية' });
+  await note.getByLabel('الملاحظة').fill('اتصل بالعميل قبل الاسترداد');
+  await note.getByRole('button', { name: 'حفظ الملاحظة' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'حُفظت الملاحظة' })).toBeVisible();
+  await page.reload();
+  await expect(note.getByLabel('الملاحظة')).toHaveValue('اتصل بالعميل قبل الاسترداد');
+  await note.getByLabel('الملاحظة').fill('');
+  await note.getByRole('button', { name: 'حفظ الملاحظة' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'حُذفت الملاحظة' })).toBeVisible();
+});
+
 test('customers: search, detail with last orders, block with a reason and unblock', async ({ page, context }) => {
   await signInAs(context, ['admin']);
   await page.goto('/admin');

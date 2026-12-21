@@ -34,6 +34,8 @@ export interface OrdersBackend {
   assignCourier(token: string, lang: string, orderId: string, courier: Schemas['AssignShipmentDto']): Promise<ApiResult<Schemas['ShipmentResponseDto']>>;
   /** Admin «إلغاء واسترجاع» (CAN-API-1): full or partial refund, to the card or the wallet. */
   cancel(token: string, lang: string, id: string, body: CancelBody): Promise<ApiResult<Order>>;
+  /** Admin «ملاحظة داخلية» (ADM-DSH-2): up to 1000 characters, empty clears it; only admins see it. Audited by the API. */
+  setInternalNote(token: string, lang: string, id: string, note: string): Promise<ApiResult<Order>>;
   /** Admin «استرداد» of a returned order (its held card payment); `key` is the attempt's Idempotency-Key. */
   refund(token: string, lang: string, id: string, key: string, body: RefundBody): Promise<ApiResult<Order>>;
   /** The days a reschedule may pick: the booking horizon after today, a full day of the store's capacity not offered. */
@@ -67,7 +69,7 @@ function apiBackend(): OrdersBackend {
     list: (token, lang, panel, query) =>
       panel === 'admin'
         ? call(api.GET('/v1/admin/orders', { params: { query }, headers: headers(token, lang) }))
-        : call(api.GET('/v1/vendor/orders', { params: { query: { ...query, vendorId: undefined } }, headers: headers(token, lang) })),
+        : call(api.GET('/v1/vendor/orders', { params: { query: { ...query, vendorId: undefined, refundPending: undefined } }, headers: headers(token, lang) })),
     get: (token, lang, panel, id) =>
       call(panel === 'admin' ? api.GET('/v1/admin/orders/{id}', { params: path(id), headers: headers(token, lang) }) : api.GET('/v1/vendor/orders/{id}', { params: path(id), headers: headers(token, lang) })),
     transition: (token, lang, panel, id, body) =>
@@ -109,6 +111,7 @@ function apiBackend(): OrdersBackend {
       const moved = await call(api.POST('/v1/admin/orders/{id}/reschedule', { params: path(id), body: { date }, headers: headers(token, lang) }));
       return moved.ok ? call(api.GET('/v1/admin/orders/{id}', { params: path(id), headers: headers(token, lang) })) : moved;
     },
+    setInternalNote: (token, lang, id, note) => call(api.PATCH('/v1/admin/orders/{id}/internal-note', { params: path(id), body: { note }, headers: headers(token, lang) })),
     refund: (token, lang, id, key, body) =>
       call(api.POST('/v1/admin/orders/{id}/refund', { params: { ...path(id), header: { 'Idempotency-Key': key } }, body, headers: headers(token, lang) })),
     // The CSV's headers and words in the dashboard's language (QA U-16).

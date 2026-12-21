@@ -9,11 +9,11 @@ import type { ApiResult } from '@/lib/auth/panel-session';
 import { addDays, riyadhToday } from '@/lib/date';
 import type { OrderChangeHint, OrdersBackend, OrdersPanel } from './backend';
 import { canReschedule, canTransition, nextStatuses } from './state-machine';
-import type { DayOption, Name, Order, OrderItem, OrderStatus, OrderSummary, PaymentMethod } from './types';
+import type { DayOption, Name, Order, OrderItem, OrderStatus, OrderSummary, PaymentMethod, TimelineEntry } from './types';
 import { STATUSES } from './types';
 
 /** An order as stored: `allowedTransitions` is worked out for each caller when answered. */
-type Stored = Omit<Order, 'allowedTransitions' | 'canCancel' | 'canComplain' | 'courier'> & { courier?: Order['courier'] };
+type Stored = Omit<Order, 'allowedTransitions' | 'canCancel' | 'canComplain' | 'courier' | 'timeline'> & { courier?: Order['courier'] };
 
 const vendorByEn = (en: string) => [...mockVendors.values()].find((v) => v.name.en === en)!;
 const myVendor = () => vendorByEn('Al Falah Butchery');
@@ -109,7 +109,7 @@ function build(s: Seed): Stored {
     history: historyOf(s.status, s.at, s.method, pickup),
     refundableHalalas: s.status === 'returned' && online ? s.total - (s.wallet ?? 0) : 0,
     refundableCardHalalas: s.status === 'returned' && online ? s.total - (s.wallet ?? 0) : 0,
-    internalNote: null, timeline: [],
+    internalNote: null,
   };
 }
 
@@ -128,8 +128,17 @@ const summary = (o: Stored): OrderSummary => ({
   customer: o.customer, paymentMethod: o.paymentMethod, totalHalalas: o.totalHalalas, createdAt: o.createdAt,
 });
 /** The order as the caller gets it, with the moves it may make. */
+/** The admin's full timeline, as the API merges it: status moves and refunds, oldest first (#724). */
+const AR: Partial<Record<OrderStatus, string>> = { new: 'جديد', pending_payment: 'بانتظار الدفع', confirmed: 'مؤكد', preparing: 'قيد التجهيز', ready: 'جاهز', picked_up: 'استلمه المندوب', out_for_delivery: 'في الطريق', delivered: 'تم التوصيل', cancelled: 'ملغى', delivery_failed: 'تعذّر التسليم', returned: 'مرتجع', collected: 'تم الاستلام' };
+const timelineOf = (o: Stored): TimelineEntry[] =>
+  [
+    ...o.history.map((h): TimelineEntry => ({ at: h.at, kind: 'status_changed', labelAr: `الحالة: ${AR[h.to] ?? h.to}`, labelEn: `Status: ${h.to}`, amountHalalas: null, actorName: h.actorType === 'admin' ? 'سارة' : null })),
+    ...o.refunds.map((x): TimelineEntry => ({
+      at: x.createdAt, kind: 'refund_created', labelAr: `استرداد إلى ${x.destination === 'wallet' ? 'المحفظة' : 'وسيلة الدفع'}`, labelEn: `Refund to the ${x.destination === 'wallet' ? 'wallet' : 'card'}`, amountHalalas: x.amountHalalas, actorName: null,
+    })),
+  ].sort((a, b) => a.at.localeCompare(b.at));
 const out = (o: Stored, panel: OrdersPanel): ApiResult<Order> =>
-  ok({ ...o, ...(panel !== 'admin' && { refundableHalalas: 0, refundableCardHalalas: 0 }), allowedTransitions: nextStatuses(o, panel), canCancel: panel === 'admin' && !['delivered', 'collected', 'returned', 'cancelled'].includes(o.status), canComplain: false, courier: o.courier ?? courierOf(o) });
+  ok({ ...o, ...(panel !== 'admin' && { refundableHalalas: 0, refundableCardHalalas: 0, internalNote: null }), timeline: panel === 'admin' ? timelineOf(o) : [], allowedTransitions: nextStatuses(o, panel), canCancel: panel === 'admin' && !['delivered', 'collected', 'returned', 'cancelled'].includes(o.status), canComplain: false, courier: o.courier ?? courierOf(o) });
 /** The mock's manual courier: recorded once a delivery order is on its way. */
 const courierOf = (o: Stored): Order['courier'] =>
   o.fulfilment === 'delivery' && ['out_for_delivery', 'delivered', 'delivery_failed'].includes(o.status) ? { name: 'ماجد الحربي', phone: '+966551234567' } : null;
@@ -187,17 +196,24 @@ export const mockOrders: OrdersBackend = {
       .map((o) => [o.number, o.createdAt, o.status, o.vendor.name.ar, o.customer.name ?? '', o.paymentMethod, o.totalHalalas].join(','));
     return ok({ fileName: `orders-${from}-${to}.csv`, content: `\uFEFFnumber,createdAt,status,vendor,customer,paymentMethod,totalHalalas\n${rows.join('\n')}\n` });
   },
-  async list(token, _lang, panel, { status, paymentMethod, vendorId, fulfilmentDate, q, cursor, limit = 20 }) {
+  async list(token, _lang, panel, { status, paymentMethod, vendorId, fulfilmentDate, q, cursor, limit = 20, refundPending }) {
     if (limited(token)) return denied;
     const words = q?.replace('#', '').trim().toLowerCase();
     const rows = [...state.orders.values()]
       .filter((o) => (panel === 'admin' ? !vendorId || o.vendor.id === vendorId : o.vendor.id === myVendor().id))
       .filter((o) => (!status || o.status === status) && (!paymentMethod || o.paymentMethod === paymentMethod) && (!fulfilmentDate || o.fulfilmentDate === fulfilmentDate))
+      .filter((o) => refundPending !== 'true' || (panel === 'admin' && ['returned', 'cancelled'].includes(o.status) && o.refundableHalalas > 0))
       .filter((o) => !words || o.number.toLowerCase().includes(words) || !!o.customer.name?.includes(words) || (!!words.replace(/\D/g, '') && o.customer.phone.replace(/\D/g, '').includes(words.replace(/\D/g, ''))))
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     const start = Number(cursor ?? 0);
     const next = start + limit < rows.length ? String(start + limit) : null;
     return ok({ items: rows.slice(start, start + limit).map(summary), nextCursor: next });
+  },
+  async setInternalNote(token, _lang, id, note) {
+    const r = visible(token, 'admin', id);
+    if (!r.ok) return r;
+    r.data.internalNote = note.trim() || null;
+    return out(r.data, 'admin');
   },
   async get(token, _lang, panel, id) {
     const r = visible(token, panel, id);

@@ -313,6 +313,56 @@ test('a cancelled order with money still held: «استرداد» and the held l
   await expect(page.getByText('محجوز بانتظار الاسترداد')).toHaveCount(0);
 });
 
+test('the internal note: PATCH UpdateOrderInternalNoteDto, then cleared; the full timeline in the API\'s words (ADM-DSH-2 #114)', async ({ page, context, api }) => {
+  await signInAs(context, ['admin']);
+  let current = order({
+    status: 'confirmed', allowedTransitions: ['preparing'],
+    timeline: [
+      { at: '2026-11-23T07:00:00.000Z', kind: 'status_changed', labelAr: 'الحالة: جديد', labelEn: 'Status: new', amountHalalas: null, actorName: null },
+      { at: '2026-11-23T08:00:00.000Z', kind: 'refund_created', labelAr: 'استرداد إلى المحفظة (تم)', labelEn: 'Refund to the wallet (succeeded)', amountHalalas: 3400, actorName: 'سارة' },
+    ],
+  });
+  api.on('get', '/v1/admin/orders', 200, page1(summary()));
+  api.on('get', '/v1/admin/orders/{id}', 200, () => current);
+  // As the API: the action answer has no timeline; the detail read has it.
+  api.on('patch', '/v1/admin/orders/{id}/internal-note', 200, (c) => {
+    current = order({ ...current, internalNote: c.body.note || null });
+    return { ...current, timeline: [] };
+  });
+  await page.goto(`/admin/orders/${ORDER_ID}`);
+  const history = page.getByRole('region', { name: 'السجل الكامل' });
+  await expect(history.getByRole('listitem')).toHaveCount(2);
+  await expect(history.getByRole('listitem').nth(1)).toContainText('استرداد إلى المحفظة (تم) · 34.00');
+  await expect(history.getByRole('listitem').nth(1)).toContainText('بواسطة سارة');
+
+  const note = page.getByRole('region', { name: 'ملاحظة داخلية' });
+  await expect(note.getByRole('button', { name: 'حفظ الملاحظة' })).toBeDisabled();
+  await note.getByLabel('الملاحظة').fill('  العميل طلب التوصيل بعد العصر  ');
+  await note.getByRole('button', { name: 'حفظ الملاحظة' }).click();
+  await toast(page, 'حُفظت الملاحظة');
+  expect(api.callsTo('patch', `/v1/admin/orders/${ORDER_ID}/internal-note`)[0]!.body).toEqual({ note: 'العميل طلب التوصيل بعد العصر' });
+  await expect(history.getByRole('listitem')).toHaveCount(2); // kept, then read again
+  await page.reload();
+  await expect(note.getByLabel('الملاحظة')).toHaveValue('العميل طلب التوصيل بعد العصر');
+  await note.getByLabel('الملاحظة').fill('');
+  await note.getByRole('button', { name: 'حفظ الملاحظة' }).click();
+  await toast(page, 'حُذفت الملاحظة');
+  expect(api.callsTo('patch', `/v1/admin/orders/${ORDER_ID}/internal-note`)[1]!.body).toEqual({ note: '' });
+});
+
+test('the «بانتظار الاسترداد» view sends refundPending=true (ADM-DSH-2 #114)', async ({ page, context, api }) => {
+  await signInAs(context, ['admin']);
+  api.on('get', '/v1/admin/orders', 200, page1(summary()));
+  await page.goto('/admin/orders');
+  const views = page.getByRole('group', { name: 'عروض محفوظة' });
+  await views.getByRole('button', { name: 'بانتظار الاسترداد' }).click();
+  await expect(views.getByRole('button', { name: 'بانتظار الاسترداد' })).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => api.callsTo('get', '/v1/admin/orders').at(-1)?.query.get('refundPending')).toBe('true');
+  await views.getByRole('button', { name: 'تعذّر التسليم' }).click();
+  await expect.poll(() => api.callsTo('get', '/v1/admin/orders').at(-1)?.query.get('status')).toBe('delivery_failed');
+  expect(api.callsTo('get', '/v1/admin/orders').at(-1)!.query.get('refundPending')).toBeNull();
+});
+
 test('the COD review offers only what allowedTransitions holds', async ({ page, context, api }) => {
   await signInAs(context, ['admin']);
   api.on('get', '/v1/admin/orders', 200, page1(summary()));
