@@ -18,7 +18,7 @@ export type BodyOf<P extends keyof paths, M extends Method, S> = Json<Responses<
 /** The request body the operation takes (what the dashboard sent; the stub trusts the dashboard's own typing). */
 type RequestOf<P extends keyof paths, M extends Method> = Op<P, M> extends { requestBody?: { content: { 'application/json': infer B } } } ? B : null;
 
-export type Call<B = unknown> = { method: string; path: string; query: URLSearchParams; body: B; auth: string | null };
+export type Call<B = unknown> = { method: string; path: string; query: URLSearchParams; body: B; auth: string | null; idempotencyKey: string | null };
 type Route = { method: string; re: RegExp; status: number; reply: (call: Call) => unknown };
 
 /** An ErrorResponseDto. */
@@ -68,7 +68,7 @@ export class Stub {
           return;
         }
         const raw = Buffer.concat(chunks).toString();
-        const call: Call = { method: req.method ?? 'GET', path: url.pathname, query: url.searchParams, body: raw ? JSON.parse(raw) : null, auth: req.headers.authorization ?? null };
+        const call: Call = { method: req.method ?? 'GET', path: url.pathname, query: url.searchParams, body: raw ? JSON.parse(raw) : null, auth: req.headers.authorization ?? null, idempotencyKey: (req.headers['idempotency-key'] as string | undefined) ?? null };
         this.calls.push(call);
         const route = this.routes.find((r) => r.method === call.method && r.re.test(call.path));
         if (!route) this.unhandled.push(`${call.method} ${call.path}`);

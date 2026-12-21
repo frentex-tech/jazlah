@@ -182,6 +182,10 @@
       "hidden": {
         "title": "No hidden stories",
         "body": "Published stories you hide show here with their reason."
+      },
+      "expired": {
+        "title": "No ended stories",
+        "body": "Stories whose showing time is over appear here."
       }
     },
     "error": {
@@ -1846,7 +1850,9 @@
         "pending": "in progress",
         "succeeded": "done",
         "failed": "failed"
-      }
+      },
+      "held": "Held, awaiting refund",
+      "walletGivenBack": "Given back to the wallet"
     },
     "status": {
       "title": "Order status",
@@ -1901,6 +1907,14 @@
       "reasonTooShort": "The reason is too short: write at least 3 characters",
       "disabled": "Cancel & refund is off. Turn it on in Settings → Features."
     },
+    "refund": {
+      "action": "Refund",
+      "title": "Refund order {number}?",
+      "confirm": "Confirm refund",
+      "reason": "Refund reason",
+      "reasonRequired": "Enter the refund reason",
+      "amountInvalid": "Enter an amount above 0, up to {max}"
+    },
     "rescheduleDialog": {
       "title": "Reschedule delivery",
       "body": "The customer will be told the new slot: {date}, {start} to {end}.",
@@ -1946,7 +1960,8 @@
       "rescheduled": "New slot saved",
       "conflict": "The order changed, the page was refreshed",
       "dayGone": "That day is no longer available, choose another",
-      "failed": "The action failed, try again"
+      "failed": "The action failed, try again",
+      "refunded": "Refunded {amount} of order {number}"
     },
     "notFound": {
       "title": "Order not found",
@@ -2416,7 +2431,9 @@
     "failed": "Could not save. Try again.",
     "lastOwner": "The last owner cannot be deactivated or moved to another role.",
     "notHeld": "You can only give access you have yourself.",
-    "customerPhone": "This mobile number belongs to a customer. Use another number for the staff member."
+    "customerPhone": "This mobile number belongs to a customer. Use another number for the staff member.",
+    "selfRole": "You cannot change your own role. Ask an owner.",
+    "aboveYou": "You cannot change a staff member who has access you lack, or an owner."
   },
   "roles": {
     "breadcrumb": "Staff & roles / Permissions",
@@ -2462,7 +2479,8 @@
       "settings": "Settings"
     },
     "notHeld": "You can only give access you have yourself.",
-    "selfRole": "You cannot change the role you hold. Ask an owner."
+    "selfRole": "You cannot change the role you hold. Ask an owner.",
+    "aboveYou": "You cannot change a role that has access you lack."
   },
   "audit": {
     "breadcrumb": "Audit log",
@@ -3304,6 +3322,7 @@
       "version": "Version {version}",
       "notWritten": "Not written yet",
       "notWrittenBody": "This page isn't written yet, so the app opens it on the website.",
+      "notWrittenHidden": "This page is not written yet. It will not show in the app until it is.",
       "updated": "Last saved {at} · version {version}",
       "language": "Language",
       "languages": {
@@ -3438,6 +3457,9 @@
       "total": "Total",
       "withVat": "Total incl. VAT (SAR)",
       "vat": "VAT (SAR)",
+      "refunded": "Refunded (SAR)",
+      "refundedVat": "Refunded VAT (SAR)",
+      "netVat": "Net VAT (SAR)",
       "shipments": "Shipments",
       "collected": "Collected (SAR)",
       "settled": "Settled (SAR)",

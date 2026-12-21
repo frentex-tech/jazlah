@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackButton } from '@/components/shell/back-button';
 import { PageHeader } from '@/components/shell/page-header';
 import { PanelLoading } from '@/components/shell/panel-loading';
@@ -37,13 +37,14 @@ const card = 'flex w-full flex-col gap-s16 rounded-md border border-line bg-pape
 const actions: Partial<Record<OrderStatus, OrderAction>> = {
   confirmed: 'accept', preparing: 'start-preparing', ready: 'mark-ready', collected: 'mark-collected',
 };
-type Dialog = 'startPreparing' | 'cancel' | 'codReject' | 'reschedule' | null;
+type Dialog = 'startPreparing' | 'cancel' | 'refund' | 'codReject' | 'reschedule' | null;
 type State = Order | 'loading' | 'error' | 'denied' | 'notFound' | 'soon';
 
 /** What a cancel gives back (PAY-API-1 / WAL-API-1), as the mock does: the wallet part always to the wallet, the gateway part only once captured. */
 /** The wallet part kept: taken less given back (an online part that failed returns it, QA M-11). */
-export const walletPaidOf = (o: Order) => o.payment.walletHalalas - o.payment.walletRestoredHalalas;
-export const refundOf = (o: Order) => ({ paid: o.payment.status === 'captured' ? o.totalHalalas - walletPaidOf(o) : 0, wallet: walletPaidOf(o) });
+/** What the wallet paid (#686): never a declined or expired order's held part. */
+export const walletPaidOf = (o: Order) => o.payment.walletPaidHalalas;
+export const refundOf = (o: Order) => ({ paid: o.payment.status === 'captured' ? o.payment.cardOrCashPaidHalalas : 0, wallet: walletPaidOf(o) - o.payment.walletGivenBackHalalas });
 
 /**
  * ORD-DSH-1: one order (135:49134 and its states) for admins and vendors: items with their options, payment and
@@ -64,6 +65,7 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
   const [reason, setReason] = useState('');
   const [reasonError, setReasonError] = useState<string>();
   const [refundTo, setRefundTo] = useState<'card' | 'wallet'>('card');
+  const attempt = useRef(''); // the refund's Idempotency-Key: one per opened dialog, sent again on a retry
   const [amount, setAmount] = useState('');
   const [amountError, setAmountError] = useState<string>();
   const [days, setDays] = useState<DayOption[] | 'loading' | 'error'>('loading');
@@ -96,6 +98,7 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
   const admin = panel === 'admin';
   // Reschedule is not in the contract yet: on the API it shows disabled, as drawn. Cancel & refund is CAN-API-1.
   const cancellable = !!o && admin && o.allowedTransitions.includes('cancelled');
+  const refundable = !!o && admin && o.status === 'returned' && o.refundableHalalas > 0;
   const openLabel = () => (view === 'label' ? window.print() : setView('label'));
   const header = (
     <PageHeader
@@ -149,8 +152,9 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
     setSlaughterError(undefined);
     setReason('');
     setReasonError(undefined);
-    setRefundTo('card');
-    if (o) setAmount(sarInput(refundOf(o).paid + refundOf(o).wallet));
+    setRefundTo(d === 'refund' && !o?.refundableCardHalalas ? 'wallet' : 'card');
+    if (o) setAmount(sarInput(d === 'refund' ? o.refundableHalalas : refundOf(o).paid + refundOf(o).wallet));
+    attempt.current = crypto.randomUUID();
     setAmountError(undefined);
     setDialog(d);
     if (d === 'reschedule') {
@@ -167,21 +171,21 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
   }
 
   /** One action: the answer replaces the order and a toast says what happened; a race reloads the order. */
-  async function act(key: string, url: string, body: object, success: string) {
+  async function act(key: string, url: string, body: object, success: string, headers?: HeadersInit) {
     setBusy(key);
     try {
-      const next = await panelFetch<Order>(panel, url, { method: 'POST', body: JSON.stringify(body) });
+      const next = await panelFetch<Order>(panel, url, { method: 'POST', body: JSON.stringify(body), headers });
       setOrder(next);
       if (key !== 'cancel' && key !== 'reschedule') void fetchOrder(true);
       setDialog(null);
       toast('success', success);
     } catch (e) {
       const code = e instanceof ApiError ? e.code : 'NETWORK';
-      if (code === 'VALIDATION_FAILED' && (dialog === 'cancel' || dialog === 'codReject')) return setReasonError(t('cancel.reasonRequired'));
+      if (code === 'VALIDATION_FAILED' && (dialog === 'cancel' || dialog === 'codReject' || dialog === 'refund')) return setReasonError(t(dialog === 'refund' ? 'refund.reasonRequired' : 'cancel.reasonRequired'));
       // What can still be refunded changed meanwhile (another refund): the field says the new maximum.
       if (code === 'REFUND_EXCEEDS_PAID') {
         const max = (e as ApiError).details as { refundableHalalas?: number } | undefined;
-        return setAmountError(t('cancel.amountInvalid', { max: sar(max?.refundableHalalas ?? 0, locale) }));
+        return setAmountError(t(dialog === 'refund' ? 'refund.amountInvalid' : 'cancel.amountInvalid', { max: sar(max?.refundableHalalas ?? 0, locale) }));
       }
       if (code === 'DAY_NOT_AVAILABLE') {
         toast('error', t('toast.dayGone'));
@@ -199,7 +203,7 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
       setDialog(null);
       if (code === PERMISSION_DENIED) return setOrder('denied');
       if (code === 'FEATURE_DISABLED') return toast('error', t('cancel.disabled'));
-      const conflict = code === ORDER_TRANSITION_NOT_ALLOWED || code === 'TRANSACTION_CONFLICT';
+      const conflict = code === ORDER_TRANSITION_NOT_ALLOWED || code === 'TRANSACTION_CONFLICT' || code === 'ORDER_NOT_RETURNED';
       toast('error', code === NOT_IMPLEMENTED ? ts('soon.toast') : t(
         conflict ? 'toast.conflict' : code === 'ORDER_SHIPMENT_REQUIRED' ? 'toast.shipmentRequired' :
           code === 'SERVICE_UNAVAILABLE' ? 'toast.unavailable' : code === 'NOT_FOUND' ? 'toast.missing' : 'toast.failed',
@@ -240,7 +244,14 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
       return;
     }
     const r = reason.trim();
-    if (!r || r.length > 500) return setReasonError(t(r ? 'cancel.reasonTooLong' : 'cancel.reasonRequired'));
+    if (!r || r.length > 500) return setReasonError(t(r ? 'cancel.reasonTooLong' : dialog === 'refund' ? 'refund.reasonRequired' : 'cancel.reasonRequired'));
+    if (dialog === 'refund') {
+      if (r.length < 3) return setReasonError(t('cancel.reasonTooShort'));
+      if (!refund) return setAmountError(t('refund.amountInvalid', { max: sar(full, locale) }));
+      // Left out when it is all of it, as for a cancel.
+      const body = { reason: r, refundTo, ...(refund !== full && { refundHalalas: refund }) };
+      return void act('refund', `/api/admin/orders/${id}/refund`, body, t('toast.refunded', { amount: sar(refund, locale), number: o!.number }), { 'Idempotency-Key': attempt.current });
+    }
     // COD reject is a plain move to `cancelled` (nothing was paid); cancel & refund is CAN-API-1's route.
     if (dialog === 'codReject') return void act('cancel', `/api/admin/orders/${id}/transition`, { to: 'cancelled', note: r }, t('toast.cancelled', { number: o!.number }));
     if (r.length < 3) return setReasonError(t('cancel.reasonTooShort'));
@@ -249,7 +260,8 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
     void act('cancel', `/api/admin/orders/${id}/cancel`, { reason: r, refundTo, ...(refund !== full && { refundHalalas: refund }) }, t('toast.cancelled', { number: o!.number }));
   }
 
-  const { paid, wallet } = refundOf(o);
+  // A returned order's refund is what the API still holds (`refundable*`); a cancel's is what was paid.
+  const { paid, wallet } = dialog === 'refund' ? { paid: o.refundableCardHalalas, wallet: o.refundableHalalas - o.refundableCardHalalas } : refundOf(o);
   const full = paid + wallet;
   // The amount typed (SAR), or null when it is not 0 to `full`; `card` takes as much as the card paid, the rest goes to the wallet.
   const typed = halalasOf(amount);
@@ -286,6 +298,7 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
         <>
           <Button size="S" variant="secondary" disabled={!adminActions || !canReschedule(o.status)} onClick={() => openDialog('reschedule')}>{t('reschedule')}</Button>
           <Button size="S" variant="danger" disabled={!cancellable} onClick={() => openDialog('cancel')}>{t('cancelRefund')}</Button>
+          {refundable && <Button size="S" onClick={() => openDialog('refund')}>{t('refund.action')}</Button>}
         </>
       )}
     </div>
@@ -346,6 +359,8 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
                 <Row label={t('payment.total')} value={sar(o.totalHalalas, locale)} />
                 <Row label={t('payment.method')} value={methodName} />
                 {walletPaidOf(o) > 0 && o.paymentMethod !== 'wallet' && <Row label={t('payment.fromWallet')} value={sar(walletPaidOf(o), locale)} />}
+                {o.payment.walletGivenBackHalalas > 0 && <Row label={t('payment.walletGivenBack')} value={sar(o.payment.walletGivenBackHalalas, locale)} />}
+                {refundable && <Row label={t('payment.held')} value={sar(o.refundableHalalas, locale)} />}
                 {o.refunds.map((r) => (
                   <Row key={r.id} label={t(`payment.refund.${r.destination}`)} value={`${sar(r.amountHalalas, locale)} · ${t(`payment.refundStatus.${r.status}`)}`} />
                 ))}
@@ -437,7 +452,7 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
       <ConfirmDialog
         open={dialog !== null}
         onOpenChange={(v) => !v && !busy && setDialog(null)}
-        title={dialog === 'startPreparing' ? t('next.preparing') : dialog === 'reschedule' ? t('rescheduleDialog.title') : dialog === 'codReject' ? t('codReject.title', { number: o.number }) : t('cancel.title', { number: o.number })}
+        title={dialog === 'startPreparing' ? t('next.preparing') : dialog === 'reschedule' ? t('rescheduleDialog.title') : dialog === 'codReject' ? t('codReject.title', { number: o.number }) : dialog === 'refund' ? t('refund.title', { number: o.number }) : t('cancel.title', { number: o.number })}
         body={
           dialog === 'startPreparing' ? t('slaughter.hint') : dialog === 'reschedule'
             ? chosen?.window
@@ -447,10 +462,10 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
               ? t('codReject.body')
               : refundText
         }
-        confirmLabel={dialog === 'startPreparing' ? t('next.preparing') : dialog === 'reschedule' ? t('rescheduleDialog.confirm') : dialog === 'codReject' ? t('codReject.confirm') : t('cancel.confirm')}
-        cancelLabel={dialog === 'cancel' || dialog === 'codReject' ? t('cancel.back') : undefined}
+        confirmLabel={dialog === 'startPreparing' ? t('next.preparing') : dialog === 'reschedule' ? t('rescheduleDialog.confirm') : dialog === 'codReject' ? t('codReject.confirm') : dialog === 'refund' ? t('refund.confirm') : t('cancel.confirm')}
+        cancelLabel={dialog === 'cancel' || dialog === 'codReject' || dialog === 'refund' ? t('cancel.back') : undefined}
         destructive={dialog === 'cancel' || dialog === 'codReject'}
-        loading={busy === 'cancel' || busy === 'reschedule' || busy === 'preparing'}
+        loading={busy === 'cancel' || busy === 'refund' || busy === 'reschedule' || busy === 'preparing'}
         wide
         onConfirm={confirmDialog}
       >
@@ -482,7 +497,7 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
               )}
             </FormField>
           ))}
-        {dialog === 'cancel' && full > 0 && (
+        {(dialog === 'cancel' || dialog === 'refund') && full > 0 && (
           <InputField
             label={t('cancel.amount')}
             error={amountError}
@@ -494,15 +509,15 @@ export function OrderDetail({ panel, id, adminActions = false }: { panel: Orders
             }}
           />
         )}
-        {dialog === 'cancel' && paid > 0 && (
+        {(dialog === 'cancel' || dialog === 'refund') && paid > 0 && (
           <div role="group" aria-label={t('cancel.refundTo')} className="flex flex-wrap gap-s8">
             <Chip selected={refundTo === 'card'} onClick={() => setRefundTo('card')}>{t('cancel.toOriginal', { method: methodName })}</Chip>
             <Chip selected={refundTo === 'wallet'} onClick={() => setRefundTo('wallet')}>{t('cancel.toWallet')}</Chip>
           </div>
         )}
-        {(dialog === 'cancel' || dialog === 'codReject') && (
+        {(dialog === 'cancel' || dialog === 'codReject' || dialog === 'refund') && (
           <InputField
-            label={t('cancel.reason')}
+            label={t(dialog === 'refund' ? 'refund.reason' : 'cancel.reason')}
             error={reasonError}
             maxLength={500}
             value={reason}

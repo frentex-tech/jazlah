@@ -30,6 +30,8 @@ export type OrderQuery = { status?: OrderStatus; paymentMethod?: PaymentMethod; 
 export type DayOption = Pick<Schemas['CheckoutDayResponseDto'], 'date' | 'isAvailable' | 'reason' | 'window'>;
 /** POST /v1/admin/orders/{id}/cancel: `refundHalalas` left out refunds all that can still be refunded. */
 export type CancelBody = Schemas['AdminCancelOrderDto'];
+/** POST /v1/admin/orders/{id}/refund: a returned order's held money; `refundHalalas` left out refunds all of `refundableHalalas`. */
+export type RefundBody = Schemas['AdminRefundReturnedOrderDto'];
 
 /** The export query (ADM-DSH-2 «تصدير»): Riyadh days, at most 31 with `from` and `to` both counted. */
 export type ExportQuery = { from: string; to: string; status?: OrderStatus; vendorId?: string };
