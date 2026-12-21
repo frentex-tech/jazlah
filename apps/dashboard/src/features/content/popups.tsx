@@ -149,7 +149,7 @@ function PopupDialog({ popup, onClose, onSaved }: { popup: Popup | null; onClose
     } catch (err) {
       const f = fieldErrors(err);
       const code = err instanceof ApiError ? err.code : '';
-      if (f?.['link.id'] || f?.['link.url'] || f?.link) setErrors({ link: tl('link.invalid') });
+      if (f?.['link.id'] || f?.['link.url'] || f?.link) setErrors({ link: tl(f['link.id'] === 'notFound' ? 'link.unavailable' : 'link.invalid') });
       else if (f?.endsAt) setErrors({ endsAt: tl('window.order') });
       else if (code === 'MEDIA_NOT_FOUND' || code === 'MEDIA_NOT_READY') setErrors({ imageId: t('imageFailed') });
       else toast('error', t('failed'));

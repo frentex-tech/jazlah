@@ -172,7 +172,7 @@ function BannerDialog({ banner, nextOrder, onClose, onSaved }: { banner: Banner 
       const f = fieldErrors(err);
       const code = err instanceof ApiError ? err.code : '';
       const media = err instanceof ApiError ? (err.details as { mediaId?: string } | undefined)?.mediaId : undefined;
-      if (f?.['link.id'] || f?.['link.url'] || f?.link) setErrors({ link: tl('link.invalid') });
+      if (f?.['link.id'] || f?.['link.url'] || f?.link) setErrors({ link: tl(f['link.id'] === 'notFound' ? 'link.unavailable' : 'link.invalid') });
       else if (f?.endsAt) setErrors({ endsAt: tl('window.order') });
       else if (code === 'MEDIA_NOT_FOUND' || code === 'MEDIA_NOT_READY') setErrors({ [media === d.imageEnId ? 'imageEnId' : 'imageArId']: t('imageFailed') });
       else toast('error', t('failed'));
