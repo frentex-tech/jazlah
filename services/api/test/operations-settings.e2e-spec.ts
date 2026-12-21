@@ -271,6 +271,23 @@ describe('Operations settings (e2e)', () => {
     });
   });
 
+  it('takes a toll-free support phone as its 10 digits (R-A-5)', async () => {
+    const tollFree = await patch({
+      support: { whatsapp: '+966500000004', phone: '800 124 4444' },
+    }).expect(200);
+    const short = await patch({
+      support: { whatsapp: '+966500000004', phone: '800124444' },
+    }).expect(400);
+
+    expect(tollFree.body).toMatchObject({ support: { phone: '8001244444' } });
+    expect(short.body).toMatchObject({
+      code: 'VALIDATION_FAILED',
+      details: [
+        { field: 'support.phone', constraints: ['isSaudiPhoneNumber'] },
+      ],
+    });
+  });
+
   it('refuses a support phone that is not Saudi, and null for both', async () => {
     const landline = await patch({
       support: { whatsapp: '+966500000004', phone: '+971501234567' },

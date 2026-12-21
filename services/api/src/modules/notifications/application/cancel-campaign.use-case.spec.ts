@@ -19,19 +19,23 @@ describe('CancelCampaignUseCase', () => {
   it('cancels a scheduled campaign and audits it', async () => {
     const { campaigns, audit, draft, useCase } = await setup();
     await campaigns.save({ ...draft, status: 'scheduled' });
-    expect((await useCase.execute('admin-1', draft.id)).status).toBe(
-      'cancelled',
-    );
+    expect(
+      (await useCase.execute('admin-1', draft.id, '10.0.0.1')).status,
+    ).toBe('cancelled');
     expect(audit.rows).toMatchObject([{ action: 'campaign.cancelled' }]);
   });
 
   it('refuses once sending has started, and a missing campaign', async () => {
     const { campaigns, draft, useCase } = await setup();
     await campaigns.save({ ...draft, status: 'sending' });
-    await expect(useCase.execute('admin-1', draft.id)).rejects.toMatchObject({
+    await expect(
+      useCase.execute('admin-1', draft.id, '10.0.0.1'),
+    ).rejects.toMatchObject({
       code: 'CAMPAIGN_ALREADY_SENT',
     });
-    await expect(useCase.execute('admin-1', 'nope')).rejects.toMatchObject({
+    await expect(
+      useCase.execute('admin-1', 'nope', '10.0.0.1'),
+    ).rejects.toMatchObject({
       code: 'NOT_FOUND',
     });
   });

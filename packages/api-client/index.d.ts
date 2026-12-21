@@ -17,10 +17,9 @@ export interface paths {
          * Send a verification code to a phone number
          * @description Step 1 of signing in, from the phone number screen of every app: the customer app sends `audience: customer`, the vendor, kitchen and admin dashboards their own audience. The code arrives by SMS (in the language of `Accept-Language`, Arabic by default); the app then shows the code screen and calls `POST /v1/public/auth/otp/verify` with the same phone and audience.
          *
-         *     The answer is the same whether or not the phone may sign in to a staff audience (vendor, kitchen, admin): a phone without that access gets the same 200 but no SMS, and any code it sends is then refused as OTP_INVALID. A new code replaces the previous one, which stops working. Phones set up for app-store review receive no SMS and sign in with the fixed code given to the reviewer.
+         *     The answer is the same whether or not the phone may sign in to a staff audience (vendor, kitchen, admin): a phone without that access gets the same 200 but no SMS, and any code it sends is then refused as OTP_INVALID. For the customer audience a staff member's phone is treated like any other (a code is sent) and refused at verify, so nobody learns which phones are staff. A new code replaces the previous one, which stops working. Phones set up for app-store review receive no SMS and sign in with the fixed code given to the reviewer.
          *
          *     Errors:
-         *     - ACCOUNT_IS_STAFF (409): customer only; the phone is an admin dashboard staff member's and cannot order. Ask for another number.
          *     - RATE_LIMITED (429, `Retry-After` in seconds): asked again before `resendAfterSeconds` passed, too many codes for this phone and audience (3 per 10 minutes by default; customers also 10 per day), or too many requests from this network address. Show a countdown from `Retry-After`.
          *     - SERVICE_UNAVAILABLE (503): the SMS could not be sent, or the limits cannot be checked right now. No code was sent; the user may try again shortly.
          */
@@ -50,7 +49,7 @@ export interface paths {
          *     - OTP_INVALID (422): the code is wrong, or the phone has no access to this staff audience. The attempt is counted; let the user retype it.
          *     - OTP_EXPIRED (410): no code can be verified any more (none requested, expired, already used, or attempts used up). Ask for a new code.
          *     - ACCOUNT_DISABLED (403): the account is disabled; signing in again will not help (contact support).
-         *     - ACCOUNT_IS_STAFF (409): customer only; the phone is an admin dashboard staff member's and cannot order. Ask for another number.
+         *     - ACCOUNT_IS_STAFF (409): customer only, after a correct code; the phone is an admin dashboard staff member's (active or deactivated) and cannot order. Ask for another number.
          *     - VENDOR_SUSPENDED (403): vendor sign-in only; the store is suspended until an admin reinstates it.
          *     - TRANSACTION_CONFLICT (409): a rare clash with another change to the same account; send the same request again.
          *     - RATE_LIMITED (429): too many attempts from this network address; wait `Retry-After` seconds.
@@ -1607,7 +1606,7 @@ export interface paths {
         head?: never;
         /**
          * Change a staff member
-         * @description Admin dashboard: role, or deactivate (signs them out everywhere). FEATURE_DISABLED for a role change while `staffRoles` is off; deactivating works whatever the flag. STAFF_SELF_CHANGE for deactivating yourself; ROLE_LOCKED for demoting or deactivating the last active owner. Audited. Area `staff`. PERMISSION_NOT_HELD when someone who is not an owner gives a role with an area they lack, or changes an owner.
+         * @description Admin dashboard: role, or deactivate (signs them out everywhere). FEATURE_DISABLED for a role change while `staffRoles` is off; deactivating works whatever the flag. STAFF_SELF_CHANGE for deactivating yourself, STAFF_SELF_ROLE_CHANGE for changing your own role; ROLE_LOCKED for demoting or deactivating the last active owner; STAFF_PHONE_IS_CUSTOMER for reactivating someone whose phone signed in to the customer app. Audited. Area `staff`. When the caller is not an owner: TARGET_ABOVE_YOU for changing or deactivating someone with an area they lack (or an owner); PERMISSION_NOT_HELD for giving a role with an area they lack.
          */
         patch: operations["adminUpdateStaff"];
         trace?: never;
@@ -1651,7 +1650,7 @@ export interface paths {
         head?: never;
         /**
          * Change a role
-         * @description Admin dashboard, roles page: applies to its staff from their next request. ROLE_LOCKED for the owner role. Audited. Area `staff`. ROLE_SELF_CHANGE for the caller’s own role; PERMISSION_NOT_HELD when the role would have an area the caller lacks (an owner gives any).
+         * @description Admin dashboard, roles page: applies to its staff from their next request. ROLE_LOCKED for the owner role. Audited. Area `staff`. ROLE_SELF_CHANGE for the caller’s own role; TARGET_ABOVE_YOU when the role holds an area the caller lacks (no renaming or cutting it down); PERMISSION_NOT_HELD when it would get one (an owner changes any).
          */
         patch: operations["adminUpdateRole"];
         trace?: never;
@@ -5069,7 +5068,7 @@ export interface components {
          * @description Stable error code. Clients branch on it; it is never renamed or reused.
          * @enum {string}
          */
-        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "STORY_NOT_PUBLISHED" | "STORY_MEDIA_IN_USE" | "FEATURE_DISABLED" | "CHARITY_SHARES_UNAVAILABLE" | "CHARITY_SACRIFICE_NOT_FULL" | "CHARITY_SACRIFICE_ALREADY_EXECUTED" | "POINTS_INSUFFICIENT" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_NOT_OPEN" | "COMPLAINT_ALREADY_OPEN" | "REFUND_EXCEEDS_PAID" | "PAYMENT_NOT_REFUNDABLE" | "REFUND_NOT_REDIRECTABLE" | "ORDER_NOT_RETURNED" | "STAFF_ALREADY_EXISTS" | "STAFF_PHONE_IS_CUSTOMER" | "ACCOUNT_IS_STAFF" | "STAFF_SELF_CHANGE" | "ROLE_LOCKED" | "ROLE_SELF_CHANGE" | "PERMISSION_NOT_HELD" | "CAMPAIGN_NOT_CANCELLABLE" | "CAMPAIGN_CANCELLED" | "CAMPAIGN_ALREADY_SENT" | "CAMPAIGN_NOT_EDITABLE" | "POINTS_REDEMPTION_OUT_OF_RANGE" | "RATING_ORDER_NOT_RECEIVED" | "RATING_ALREADY_EXISTS" | "PAYOUT_NOT_PAYABLE";
+        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "STORY_NOT_PUBLISHED" | "STORY_MEDIA_IN_USE" | "FEATURE_DISABLED" | "CHARITY_SHARES_UNAVAILABLE" | "CHARITY_SACRIFICE_NOT_FULL" | "CHARITY_SACRIFICE_ALREADY_EXECUTED" | "POINTS_INSUFFICIENT" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_NOT_OPEN" | "COMPLAINT_ALREADY_OPEN" | "REFUND_EXCEEDS_PAID" | "PAYMENT_NOT_REFUNDABLE" | "REFUND_NOT_REDIRECTABLE" | "ORDER_NOT_RETURNED" | "STAFF_ALREADY_EXISTS" | "STAFF_PHONE_IS_CUSTOMER" | "ACCOUNT_IS_STAFF" | "STAFF_SELF_CHANGE" | "STAFF_SELF_ROLE_CHANGE" | "ROLE_LOCKED" | "ROLE_SELF_CHANGE" | "PERMISSION_NOT_HELD" | "TARGET_ABOVE_YOU" | "CAMPAIGN_NOT_CANCELLABLE" | "CAMPAIGN_CANCELLED" | "CAMPAIGN_ALREADY_SENT" | "CAMPAIGN_NOT_EDITABLE" | "POINTS_REDEMPTION_OUT_OF_RANGE" | "RATING_ORDER_NOT_RECEIVED" | "RATING_ALREADY_EXISTS" | "PAYOUT_NOT_PAYABLE";
         ErrorResponseDto: {
             /**
              * @description Stable error code. Clients branch on it; it is never renamed or reused.
@@ -7510,7 +7509,7 @@ export interface components {
              */
             whatsapp: string | null;
             /**
-             * @description The number to call: E.164 (a mobile or landline) or a unified number as its 9 digits (`920XXXXXX`); call it as given. Null when not offered.
+             * @description The number to call: E.164 (a mobile or landline) or a unified or toll-free number as its digits (`920XXXXXX`, `800XXXXXXX`); call it as given. Null when not offered.
              * @example +966500000005
              */
             phone: string | null;
@@ -7564,7 +7563,7 @@ export interface components {
              */
             whatsapp: string | null;
             /**
-             * @description The number to call: a Saudi mobile or landline in any usual form, saved as E.164 (`+9665XXXXXXXX`, `+9661XXXXXXXX`), or a unified number saved as its 9 digits (`920XXXXXX`); null: not offered. VALIDATION_FAILED (`isSaudiPhoneNumber`) otherwise.
+             * @description The number to call: a Saudi mobile or landline in any usual form, saved as E.164 (`+9665XXXXXXXX`, `+9661XXXXXXXX`), or a unified or toll-free number saved as its digits (`920XXXXXX`, `800XXXXXXX`); null: not offered. VALIDATION_FAILED (`isSaudiPhoneNumber`) otherwise.
              * @example 920000000
              */
             phone: string | null;
@@ -13468,15 +13467,6 @@ export interface operations {
             };
             /** @description Error. code: VALIDATION_FAILED. */
             400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: ACCOUNT_IS_STAFF. */
-            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -20281,7 +20271,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: PERMISSION_NOT_HELD, PERMISSION_DENIED, FORBIDDEN. */
+            /** @description Error. code: PERMISSION_NOT_HELD, TARGET_ABOVE_YOU, PERMISSION_DENIED, FORBIDDEN. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -20299,7 +20289,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: STAFF_SELF_CHANGE, ROLE_LOCKED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: STAFF_SELF_CHANGE, STAFF_SELF_ROLE_CHANGE, STAFF_PHONE_IS_CUSTOMER, ROLE_LOCKED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -20564,7 +20554,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: PERMISSION_NOT_HELD, PERMISSION_DENIED, FORBIDDEN. */
+            /** @description Error. code: PERMISSION_NOT_HELD, TARGET_ABOVE_YOU, PERMISSION_DENIED, FORBIDDEN. */
             403: {
                 headers: {
                     [name: string]: unknown;

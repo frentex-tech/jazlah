@@ -3,6 +3,7 @@ import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { AuditLogWriter } from '@infra/audit/audit-log-writer';
 import { TransactionRunner } from '@infra/database/transaction-runner';
+import { campaignAuditSnapshot } from './campaign-audit-snapshot';
 import { CAMPAIGN_AUDIT_ACTIONS } from '../domain/campaign-audit-actions.constants';
 import {
   CAMPAIGN_LINKS,
@@ -33,6 +34,7 @@ export class UpdateCampaignUseCase {
     actorId: string,
     id: string,
     changes: Partial<CampaignContent>,
+    ip: string | null,
   ): Promise<Campaign> {
     await assertCampaignLink(changes.link, this.links);
     return this.transactions.run(async () => {
@@ -47,6 +49,9 @@ export class UpdateCampaignUseCase {
         entity: 'campaign',
         entityId: id,
         entityLabel: saved.titleAr,
+        before: campaignAuditSnapshot(campaign),
+        after: campaignAuditSnapshot(saved),
+        ip,
       });
       return saved;
     });

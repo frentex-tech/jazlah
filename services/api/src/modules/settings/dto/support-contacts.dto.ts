@@ -21,7 +21,7 @@ export class SupportContactsDto {
     nullable: true,
     example: '920000000',
     description:
-      'The number to call: a Saudi mobile or landline in any usual form, saved as E.164 (`+9665XXXXXXXX`, `+9661XXXXXXXX`), or a unified number saved as its 9 digits (`920XXXXXX`); null: not offered. VALIDATION_FAILED (`isSaudiPhoneNumber`) otherwise.',
+      'The number to call: a Saudi mobile or landline in any usual form, saved as E.164 (`+9665XXXXXXXX`, `+9661XXXXXXXX`), or a unified or toll-free number saved as its digits (`920XXXXXX`, `800XXXXXXX`); null: not offered. VALIDATION_FAILED (`isSaudiPhoneNumber`) otherwise.',
   })
   @ValidateIf((_dto, value) => value !== null)
   @SaudiPhoneNumber({ unified: true })

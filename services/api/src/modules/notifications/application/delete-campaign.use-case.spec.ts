@@ -18,7 +18,7 @@ async function setup() {
 describe('DeleteCampaignUseCase', () => {
   it('deletes a draft and audits it', async () => {
     const { campaigns, audit, draft, useCase } = await setup();
-    await useCase.execute('admin-1', draft.id);
+    await useCase.execute('admin-1', draft.id, '10.0.0.1');
     expect(campaigns.campaigns.size).toBe(0);
     expect(audit.rows).toMatchObject([{ action: 'campaign.deleted' }]);
   });
@@ -26,11 +26,15 @@ describe('DeleteCampaignUseCase', () => {
   it('keeps a scheduled campaign and refuses a missing one', async () => {
     const { campaigns, draft, useCase } = await setup();
     await campaigns.save({ ...draft, status: 'scheduled' });
-    await expect(useCase.execute('admin-1', draft.id)).rejects.toMatchObject({
+    await expect(
+      useCase.execute('admin-1', draft.id, '10.0.0.1'),
+    ).rejects.toMatchObject({
       code: 'CAMPAIGN_NOT_EDITABLE',
     });
     expect(campaigns.campaigns.size).toBe(1);
-    await expect(useCase.execute('admin-1', 'nope')).rejects.toMatchObject({
+    await expect(
+      useCase.execute('admin-1', 'nope', '10.0.0.1'),
+    ).rejects.toMatchObject({
       code: 'NOT_FOUND',
     });
   });

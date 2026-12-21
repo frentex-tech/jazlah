@@ -39,6 +39,14 @@ export class InMemoryAuthSessionRepository implements AuthSessionRepository {
     return Promise.resolve(true);
   }
 
+  existsFor(userId: string, audience: Audience): Promise<boolean> {
+    return Promise.resolve(
+      this.rows.some(
+        (row) => row.userId === userId && row.audience === audience,
+      ),
+    );
+  }
+
   async revokeAllOf(
     userId: string,
     audience: Audience,

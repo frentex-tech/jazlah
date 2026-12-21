@@ -51,4 +51,16 @@ describe('SaudiPhoneNumber', () => {
     ).toEqual([]);
     expect((await check('920000123')).errors).toHaveLength(1);
   });
+
+  it('takes a toll-free number only when asked, as its 10 digits', async () => {
+    const support = plainToInstance(SupportDto, { phone: '٨٠٠ ١٢٤ ٤٤٤٤' });
+    expect(await validate(support)).toEqual([]);
+    expect(support.phone).toBe('8001244444');
+    for (const phone of ['800124444', '80012444444']) {
+      expect(
+        await validate(plainToInstance(SupportDto, { phone })),
+      ).not.toEqual([]);
+    }
+    expect((await check('8001244444')).errors).toHaveLength(1);
+  });
 });

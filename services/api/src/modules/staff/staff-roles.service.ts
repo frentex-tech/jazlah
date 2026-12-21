@@ -118,7 +118,8 @@ export class StaffRolesService {
 
   /**
    * Changes a role's name or areas, audited; NOT_FOUND, ROLE_LOCKED for the owner role,
-   * ROLE_SELF_CHANGE for the actor's own role, PERMISSION_NOT_HELD for an area they lack.
+   * ROLE_SELF_CHANGE for the actor's own role, TARGET_ABOVE_YOU for a role holding an
+   * area they lack, PERMISSION_NOT_HELD for giving one.
    */
   async update(
     id: string,
@@ -144,9 +145,9 @@ export class StaffRolesService {
       const name: LocalizedText = body.name ?? before.name;
       const permissions: readonly AdminPermission[] =
         body.permissions ?? before.permissions;
-      // The areas kept and the areas taken away count too: a manager cannot rename or cut down a role above them.
+      // A manager cannot rename or cut down a role above them, nor give it areas they lack.
+      assertCanGrant(access, before, ErrorCode.TARGET_ABOVE_YOU);
       assertCanGrant(access, { isOwner: false, permissions });
-      assertCanGrant(access, before);
       const after = toStaffRole(
         await this.db.client.staffRole.update({
           where: { id },

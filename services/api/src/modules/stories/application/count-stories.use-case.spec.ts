@@ -16,8 +16,8 @@ describe('CountStoriesUseCase', () => {
     const approved = await kit.create.execute(POST);
     const rejected = await kit.create.execute({ ...POST, orderId: 'order-2' });
     await kit.create.execute({ ...POST, orderId: 'order-3' });
-    await kit.approve.execute(approved.story.id, ADMIN);
-    await kit.reject.execute(rejected.story.id, 'غير واضحة', ADMIN);
+    await kit.approve.execute(approved.story.id, ADMIN, '10.0.0.1');
+    await kit.reject.execute(rejected.story.id, 'غير واضحة', ADMIN, '10.0.0.1');
     // A story published last week (2026-11-30 is a Monday; the week began Sunday 29th, 00:00 Riyadh), expired since.
     kit.stories.rows = [
       ...kit.stories.rows,

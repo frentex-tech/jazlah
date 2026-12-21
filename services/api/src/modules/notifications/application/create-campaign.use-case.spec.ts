@@ -13,7 +13,7 @@ describe('CreateCampaignUseCase', () => {
       { run: (work) => work() },
       audit,
       new InMemoryCampaignLinks(),
-    ).execute('admin-1', CAMPAIGN_TEST_CONTENT);
+    ).execute('admin-1', CAMPAIGN_TEST_CONTENT, '10.0.0.1');
     expect(campaign).toMatchObject({
       ...CAMPAIGN_TEST_CONTENT,
       status: 'draft',
@@ -26,6 +26,16 @@ describe('CreateCampaignUseCase', () => {
         entity: 'campaign',
         entityId: campaign.id,
         entityLabel: CAMPAIGN_TEST_CONTENT.titleAr,
+        before: null,
+        after: {
+          titleAr: CAMPAIGN_TEST_CONTENT.titleAr,
+          titleEn: CAMPAIGN_TEST_CONTENT.titleEn,
+          bodyAr: CAMPAIGN_TEST_CONTENT.bodyAr,
+          bodyEn: CAMPAIGN_TEST_CONTENT.bodyEn,
+          status: 'draft',
+          scheduledAt: null,
+        },
+        ip: '10.0.0.1',
       },
     ]);
   });
@@ -40,10 +50,14 @@ describe('CreateCampaignUseCase', () => {
       new InMemoryAuditLog(),
       links,
     )
-      .execute('admin-1', {
-        ...CAMPAIGN_TEST_CONTENT,
-        link: { kind: 'category', id: 'missing' },
-      })
+      .execute(
+        'admin-1',
+        {
+          ...CAMPAIGN_TEST_CONTENT,
+          link: { kind: 'category', id: 'missing' },
+        },
+        '10.0.0.1',
+      )
       .catch((caught: unknown) => caught);
     expect(error).toMatchObject({
       code: 'VALIDATION_FAILED',
