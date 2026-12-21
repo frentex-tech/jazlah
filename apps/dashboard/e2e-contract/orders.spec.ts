@@ -399,6 +399,9 @@ test('an orders-only admin (no vendors permission) gets JAZLA’s order actions 
   await page.goto(`/admin/orders/${ORDER_ID}`);
   await expect(page.getByRole('button', { name: 'طلب مندوب' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'حفظ توثيق الطزاجة' })).toBeVisible();
+  // The assign API is the `delivery` area's (QA U-6): no button that can only be refused.
+  await expect(page.getByText('لم يُعيَّن مندوب بعد')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'تعيين مندوب' })).toHaveCount(0);
 
   current = order({ status: 'ready', allowedTransitions: ['out_for_delivery'], vendor: { ...order().vendor, id: OTHER_VENDOR } });
   await page.reload();

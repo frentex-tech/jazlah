@@ -42,7 +42,8 @@ export const mockDelivery: DeliveryBackend = {
   async shipments(token, _l, query) {
     if (limited(token)) return denied;
     const only = query.status?.split(',');
-    return ok({ items: shipments().map((x) => x.s).filter((s) => !only || only.includes(s.status)).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), nextCursor: null });
+    const inDays = ({ o }: { o: Order }) => (!query.from || o.fulfilmentDate >= query.from) && (!query.to || o.fulfilmentDate <= query.to);
+    return ok({ items: shipments().filter(inDays).map((x) => x.s).filter((s) => !only || only.includes(s.status)).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), nextCursor: null });
   },
   async setStatus(token, _l, id, status) {
     if (limited(token)) return denied;
@@ -51,6 +52,14 @@ export const mockDelivery: DeliveryBackend = {
     if (x.s.status === status) return ok(x.s);
     if (!NEXT[x.s.status].includes(status)) return { ok: false, code: 'CONFLICT', status: 409, details: { from: x.s.status, to: status } };
     mockOrderStore.move(x.o, TO_ORDER[status]!);
+    return ok(shipmentOf(x.o)!);
+  },
+  async assign(token, _l, id, { courierName, courierPhone }) {
+    if (limited(token)) return denied;
+    const x = shipments().find(({ s }) => s.id === id);
+    if (!x) return notFound;
+    if (!['created', 'assigned'].includes(x.s.status)) return { ok: false, code: 'CONFLICT', status: 409 };
+    x.o.courier = { name: courierName, phone: courierPhone };
     return ok(shipmentOf(x.o)!);
   },
   async codOutstanding(token) {

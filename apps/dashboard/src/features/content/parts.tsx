@@ -67,6 +67,12 @@ export function LinkText({ link, names }: { link: { kind: string; id: string | n
   return <>{t(`kinds.${link.kind}`)}{target ? <>: {target}</> : null}</>;
 }
 
+/** A target as the picker and the lists name it: a product with its store, since names repeat across stores (QA U-1). */
+const targetLabel = (o: LinkTarget, locale: string) => {
+  const tr = (n: { ar: string; en: string }) => (locale === 'en' ? n.en : n.ar);
+  return o.vendorName ? `${tr(o.name)} · ${tr(o.vendorName)}` : tr(o.name);
+};
+
 /** The names of the products, categories and stores the links point to, by id, in the page's language: one read per kind used (QA G-1). */
 export function useLinkNames(links: ({ kind: string; id: string | null } | null)[]) {
   const locale = useLocale();
@@ -77,7 +83,7 @@ export function useLinkNames(links: ({ kind: string; id: string | null } | null)
     if (!key) return;
     const ids = (k: TargetKind) => key.split(',').filter((x) => x.startsWith(`${k}:`)).map((x) => x.slice(k.length + 1));
     Promise.all(TARGET_KINDS.map((k) => (ids(k).length ? targetsByIds(k, ids(k)).catch(() => [] as LinkTarget[]) : []))).then((lists) =>
-      setNames(Object.fromEntries(lists.flat().map((n) => [n.id, locale === 'en' ? n.name.en : n.name.ar]))),
+      setNames(Object.fromEntries(lists.flat().map((n) => [n.id, targetLabel(n, locale)]))),
     );
   }, [key, locale]);
   return names;
@@ -93,9 +99,7 @@ export function TargetSelect({ id, invalid, type, value, onChange, names, pickLa
   const found = useTargetSearch(type, query);
   const seen = useRef<Record<string, string>>({});
   const [saved, setSaved] = useState<string>();
-  const tr = (n: { ar: string; en: string }) => (locale === 'en' ? n.en : n.ar);
-  // A product with its store: names repeat across stores.
-  const label = (o: LinkTarget) => (o.vendorName ? `${tr(o.name)} · ${tr(o.vendorName)}` : tr(o.name));
+  const label = (o: LinkTarget) => targetLabel(o, locale);
   for (const o of found) seen.current[o.id] = label(o);
   const chosen = value && !found.some((o) => o.id === value) ? value : null;
   const known = chosen ? (seen.current[chosen] ?? names?.[chosen]) : undefined;
