@@ -30,3 +30,27 @@ test('pages with dates render without a hydration error outside Riyadh time', as
   }
   expect(errors).toEqual([]);
 });
+
+test.describe('Berlin time (QA U-6)', () => {
+  test.use({ timezoneId: 'Europe/Berlin' });
+  const FLAGS = ['loyalty', 'campaigns', 'content', 'vendorStories'] as const;
+  const flags = (page: Page, on: boolean) =>
+    page.evaluate(async (b) => (await fetch('/api/admin/settings/features', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) })).ok, Object.fromEntries(FLAGS.map((f) => [f, on])));
+
+  test('loyalty, customer, marketing, stories and order pages hydrate without an error', async ({ page, context }) => {
+    await signInAs(context, ['admin']);
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(`${page.url()} ${e.message}`));
+    page.on('console', (m) => m.type() === 'error' && /hydrat|#418/i.test(m.text()) && errors.push(`${page.url()} ${m.text()}`));
+    await page.goto('/admin');
+    expect(await flags(page, true)).toBe(true);
+    const order = await first(page, '/api/admin/orders');
+    const customer = await first(page, '/api/admin/customers');
+    for (const url of ['/admin/loyalty', `/admin/customers/${customer}`, `/admin/customers/${customer}/points`, '/admin/marketing/campaigns', '/admin/marketing/campaigns/new', '/admin/stories', `/admin/orders/${order}`, '/en/admin/stories']) {
+      await page.goto(url);
+      await page.waitForLoadState('networkidle');
+    }
+    await flags(page, false);
+    expect(errors).toEqual([]);
+  });
+});
