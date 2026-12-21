@@ -60,74 +60,76 @@ enum OrderActorType {
 /// so later changes to the product, the address or the store never change it. Money in
 /// halalas, VAT included; sums are BigInt (a whole-animal order may pass 2^31).
 model Order {
-  slaughteredAt         DateTime?            @map("slaughtered_at") @db.Timestamptz(3)
-  freshnessRecord       FreshnessRecord?
-  shipments             Shipment[]
-  id                    String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slaughteredAt          DateTime?            @map("slaughtered_at") @db.Timestamptz(3)
+  freshnessRecord        FreshnessRecord?
+  shipments              Shipment[]
+  id                     String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   /// `JZ-YYMMDD-NNNN`: the Riyadh day it was placed and that day's sequence.
-  number                String
-  userId                String               @map("user_id") @db.Uuid
-  vendorId              String               @map("vendor_id") @db.Uuid
+  number                 String
+  userId                 String               @map("user_id") @db.Uuid
+  vendorId               String               @map("vendor_id") @db.Uuid
   /// Nullable for pickup, legacy test orders, or when the saved address was deleted; the snapshot remains.
-  savedAddressId        String?              @map("saved_address_id") @db.Uuid
-  status                OrderStatus
+  savedAddressId         String?              @map("saved_address_id") @db.Uuid
+  status                 OrderStatus
   /// The online payment deadline, null for orders that never awaited payment.
-  expiresAt             DateTime?            @map("expires_at") @db.Timestamptz(3)
-  orderType             OrderType            @map("order_type")
-  fulfilmentMethod      FulfilmentMethod     @map("fulfilment_method")
+  expiresAt              DateTime?            @map("expires_at") @db.Timestamptz(3)
+  orderType              OrderType            @map("order_type")
+  fulfilmentMethod       FulfilmentMethod     @map("fulfilment_method")
   /// The delivery or pickup day, a Riyadh calendar day.
-  fulfilmentDate        DateTime             @map("fulfilment_date") @db.Date
+  fulfilmentDate         DateTime             @map("fulfilment_date") @db.Date
   /// Null for pickup (see `pickup_snapshot.hours`): the delivery window, Riyadh `HH:mm`.
-  windowStart           String?              @map("window_start")
+  windowStart            String?              @map("window_start")
   /// Null for pickup: the end of the delivery window.
-  windowEnd             String?              @map("window_end")
-  paymentMethod         OrderPaymentMethod   @map("payment_method")
-  subtotalHalalas       BigInt               @map("subtotal_halalas")
-  discountHalalas       BigInt               @default(0) @map("discount_halalas")
+  windowEnd              String?              @map("window_end")
+  paymentMethod          OrderPaymentMethod   @map("payment_method")
+  subtotalHalalas        BigInt               @map("subtotal_halalas")
+  discountHalalas        BigInt               @default(0) @map("discount_halalas")
   /// The loyalty points redeemed, as money, taken after the coupon (`points_transactions` holds the points).
-  pointsDiscountHalalas BigInt               @default(0) @map("points_discount_halalas")
+  pointsDiscountHalalas  BigInt               @default(0) @map("points_discount_halalas")
   /// Null when no coupon was used: its code, upper case, as applied (`coupon_redemptions` holds the use).
-  couponCode            String?              @map("coupon_code")
-  deliveryFeeHalalas    Int                  @map("delivery_fee_halalas")
-  vatHalalas            BigInt               @map("vat_halalas")
-  totalHalalas          BigInt               @map("total_halalas")
+  couponCode             String?              @map("coupon_code")
+  deliveryFeeHalalas     Int                  @map("delivery_fee_halalas")
+  vatHalalas             BigInt               @map("vat_halalas")
+  totalHalalas           BigInt               @map("total_halalas")
   /// Taken from the customer's wallet for this order, over every payment attempt (`wallet_transactions` holds each move); 0 for none.
-  walletHalalas         Int                  @default(0) @map("wallet_halalas")
+  walletHalalas          Int                  @default(0) @map("wallet_halalas")
   /// The part of `wallet_halalas` given back because the online part failed or the unpaid order expired; 0 for none.
-  walletRestoredHalalas Int                  @default(0) @map("wallet_restored_halalas")
+  walletRestoredHalalas  Int                  @default(0) @map("wallet_restored_halalas")
+  /// The part of `wallet_restored_halalas` given back after the order was paid (a store reject or a return), a refund to the wallet; 0 for none.
+  walletGivenBackHalalas Int                  @default(0) @map("wallet_given_back_halalas")
   /// The vendor's commission when the order was placed, in basis points (1250 = 12.5%).
-  commissionBasisPoints Int                  @map("commission_basis_points")
+  commissionBasisPoints  Int                  @map("commission_basis_points")
   /// Whole carcasses the order holds, as booked against the day's capacity (0 until products have an order type).
-  carcasses             Int                  @default(0)
+  carcasses              Int                  @default(0)
   /// Null when the customer left no note.
-  notes                 String?
+  notes                  String?
   /// Null unless the vendor or admin rejected the order.
-  cancelReason          String?              @map("cancel_reason")
+  cancelReason           String?              @map("cancel_reason")
   /// The customer's full name when ordering (required to place an order).
-  customerName          String               @map("customer_name")
+  customerName           String               @map("customer_name")
   /// The customer's mobile when ordering.
-  customerPhone         String               @map("customer_phone")
+  customerPhone          String               @map("customer_phone")
   /// The store as it was: `{ name, phone, location, city }`, read through a zod schema.
-  vendorSnapshot        Json                 @map("vendor_snapshot")
+  vendorSnapshot         Json                 @map("vendor_snapshot")
   /// Null for pickup: the delivery address as it was, read through a zod schema.
-  addressSnapshot       Json?                @map("address_snapshot")
+  addressSnapshot        Json?                @map("address_snapshot")
   /// Null for delivery: where to collect it, read through a zod schema.
-  pickupSnapshot        Json?                @map("pickup_snapshot")
-  createdAt             DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt             DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
-  user                  User                 @relation(fields: [userId], references: [id], onDelete: Restrict)
-  vendor                Vendor               @relation(fields: [vendorId], references: [id], onDelete: Restrict)
-  savedAddress          CustomerAddress?     @relation("OrderSavedAddress", fields: [savedAddressId], references: [id], onDelete: SetNull)
-  items                 OrderItem[]
-  history               OrderStatusHistory[]
-  complaints            Complaint[]
-  couponRedemption      CouponRedemption?
-  story                 Story?
-  rating                Rating?
-  payments              Payment[]
-  walletTransactions    WalletTransaction[]
-  refunds               OrderRefund[]
-  ledgerEntries         VendorLedgerEntry[]
+  pickupSnapshot         Json?                @map("pickup_snapshot")
+  createdAt              DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user                   User                 @relation(fields: [userId], references: [id], onDelete: Restrict)
+  vendor                 Vendor               @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  savedAddress           CustomerAddress?     @relation("OrderSavedAddress", fields: [savedAddressId], references: [id], onDelete: SetNull)
+  items                  OrderItem[]
+  history                OrderStatusHistory[]
+  complaints             Complaint[]
+  couponRedemption       CouponRedemption?
+  story                  Story?
+  rating                 Rating?
+  payments               Payment[]
+  walletTransactions     WalletTransaction[]
+  refunds                OrderRefund[]
+  ledgerEntries          VendorLedgerEntry[]
 
   @@unique([number], map: "orders_number_key")
   @@index([vendorId, status])

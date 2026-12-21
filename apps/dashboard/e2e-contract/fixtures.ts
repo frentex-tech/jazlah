@@ -130,7 +130,7 @@ export const order = (over: Partial<S['OrderResponseDto']> = {}): S['OrderRespon
   notes: null,
   cancelReason: null,
   expiresAt: null,
-  payment: { method: 'cod', status: null, paymentId: null, walletHalalas: 0, walletRestoredHalalas: 0, cardLast4: null },
+  payment: { method: 'cod', status: null, paymentId: null, walletHalalas: 0, walletRestoredHalalas: 0, walletPaidHalalas: 0, cardOrCashPaidHalalas: 0, walletGivenBackHalalas: 0, cardLast4: null },
   refunds: [],
   history: [{ from: null, to: 'new', actorType: 'customer', note: null, at: '2026-11-23T07:00:00.000Z' }],
   allowedTransitions: ['confirmed', 'cancelled'],

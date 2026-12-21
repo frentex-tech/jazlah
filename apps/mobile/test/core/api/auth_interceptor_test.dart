@@ -50,6 +50,7 @@ class _Server implements HttpClientAdapter {
       refreshCalls++;
       await Future<void>.delayed(const Duration(milliseconds: 20));
       final sent = jsonDecode(await utf8.decodeStream(body!)) as Map<String, dynamic>;
+      if (sent['refreshToken'] == 'staff') return json(409, {'code': 'ACCOUNT_IS_STAFF'});
       if (sent['refreshToken'] != 'r1') return json(401, {'code': 'REFRESH_TOKEN_INVALID'});
       return json(200, {
         'accessToken': 'a2',
@@ -116,6 +117,14 @@ void main() {
     await expectLater(protected(), throwsA(isA<DioException>()));
     expect(tokens.tokens, isNull);
     expect(sessionEnded, 1);
+  });
+
+  test('ACCOUNT_IS_STAFF on refresh (the phone became staff) ends the session like a refused refresh', () async {
+    tokens.tokens = const AuthTokens(accessToken: 'a1', refreshToken: 'staff');
+    await expectLater(protected(), throwsA(isA<DioException>()));
+    expect(tokens.tokens, isNull);
+    expect(sessionEnded, 1);
+    expect(server.refreshCalls, 1, reason: 'never retried');
   });
 
   test('public calls get no Authorization header', () async {

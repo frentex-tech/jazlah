@@ -26,14 +26,24 @@ describe('toOrdersCsv', () => {
     expect(header?.split(',')).toHaveLength(20);
     expect(row).toBe(
       "JZ-1,2026-12-01 23:59,بانتظار التأكيد,م,Abdullah,'+966500000001,لحوم جاهزة,استلام من المتجر,2026-11-28,عند الاستلام,1," +
-        '970.00,0.00,0.00,0.00,970.00,126.52,0.00,970.00,120.00',
+        // A COD order not delivered yet: no cash collected (QA R-M-1).
+        '970.00,0.00,0.00,0.00,970.00,126.52,0.00,0.00,120.00',
     );
     expect(end).toBe('');
   });
 
-  it('writes English words and reconciles total = wallet + card or cash with `en` (QA M-13, U-16)', async () => {
+  it('writes English words and the wallet and card or cash parts that paid with `en` (QA M-13, U-16, R-M-1)', async () => {
     const [order] = await summaries();
-    const csv = toOrdersCsv([{ ...order, walletPaid: Money.of(25_000) }], 'en');
+    const csv = toOrdersCsv(
+      [
+        {
+          ...order,
+          walletPaid: Money.of(25_000),
+          cardOrCashPaid: Money.of(72_000),
+        },
+      ],
+      'en',
+    );
     const [header, row] = csv.split('\r\n');
 
     expect(header).toBe(

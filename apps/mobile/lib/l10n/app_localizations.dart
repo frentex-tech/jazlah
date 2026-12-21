@@ -3683,7 +3683,7 @@ abstract class AppLocalizations {
   /// No description provided for @storiesNotice.
   ///
   /// In ar, this message translates to:
-  /// **'شارك صورة طلبك بعد استلامه، وألهم غيرك بأطباقهم القادمة.'**
+  /// **'شارك صورة طلبك بعد استلامه، ودع غيرك يستلهم منها طبخته القادمة.'**
   String get storiesNotice;
 
   /// No description provided for @storiesEmptyTitle.
@@ -4505,7 +4505,7 @@ abstract class AppLocalizations {
   /// No description provided for @complaintNumber.
   ///
   /// In ar, this message translates to:
-  /// **'شكوى #{number}'**
+  /// **'شكوى رقم {number}'**
   String complaintNumber(String number);
 
   /// No description provided for @complaintInReview.
@@ -5495,7 +5495,7 @@ abstract class AppLocalizations {
   /// No description provided for @ratingNotReceived.
   ///
   /// In ar, this message translates to:
-  /// **'تقدر تقيّم الطلب بعد استلامه.'**
+  /// **'يمكنك تقييم الطلب بعد استلامه.'**
   String get ratingNotReceived;
 
   /// No description provided for @ratingStars.

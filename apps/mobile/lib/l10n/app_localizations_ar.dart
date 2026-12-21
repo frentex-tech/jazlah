@@ -2012,7 +2012,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storiesTitle => 'قصص الاستلام';
 
   @override
-  String get storiesNotice => 'شارك صورة طلبك بعد استلامه، وألهم غيرك بأطباقهم القادمة.';
+  String get storiesNotice => 'شارك صورة طلبك بعد استلامه، ودع غيرك يستلهم منها طبخته القادمة.';
 
   @override
   String get storiesEmptyTitle => 'لا توجد قصص بعد';
@@ -2485,7 +2485,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String complaintNumber(String number) {
-    return 'شكوى #$number';
+    return 'شكوى رقم $number';
   }
 
   @override
@@ -3129,7 +3129,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ratingFailed => 'تعذّر إرسال التقييم. حاول مرة أخرى.';
 
   @override
-  String get ratingNotReceived => 'تقدر تقيّم الطلب بعد استلامه.';
+  String get ratingNotReceived => 'يمكنك تقييم الطلب بعد استلامه.';
 
   @override
   String ratingStars(int stars) {

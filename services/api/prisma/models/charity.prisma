@@ -42,25 +42,25 @@ enum CharityIntention {
 
 /// A Sahm Al-Khair sacrifice run by Jazlah, split into shares (CHR-API-1).
 model CharitySacrifice {
-  id                   String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                   String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   /// Shown to people («دفعة رقم 12»); in creation order.
-  number               Int                    @default(autoincrement())
+  number               Int                     @default(autoincrement())
   animal               CharityAnimal
-  totalShares          Int                    @map("total_shares")
-  priceHalalasPerShare Int                    @map("price_halalas_per_share")
-  status               CharitySacrificeStatus @default(open)
+  totalShares          Int                     @map("total_shares")
+  priceHalalasPerShare Int                     @map("price_halalas_per_share")
+  status               CharitySacrificeStatus  @default(open)
   /// Null until an admin marks it executed.
-  executedAt           DateTime?              @map("executed_at") @db.Timestamptz(3)
+  executedAt           DateTime?               @map("executed_at") @db.Timestamptz(3)
   /// Null until executed, or when the admin left it out: the day of the slaughter.
-  slaughteredAt        DateTime?              @map("slaughtered_at") @db.Date
+  slaughteredAt        DateTime?               @map("slaughtered_at") @db.Date
   /// Null until executed, or when the admin left it out (both languages together).
-  distributionAreaAr   String?                @map("distribution_area_ar")
+  distributionAreaAr   String?                 @map("distribution_area_ar")
   /// Null exactly when `distribution_area_ar` is (charity_sacrifices_distribution_area_check).
-  distributionAreaEn   String?                @map("distribution_area_en")
+  distributionAreaEn   String?                 @map("distribution_area_en")
   /// Null until executed, or when the admin left it out.
-  familiesServed       Int?                   @map("families_served")
-  createdAt            DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt            DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  familiesServed       Int?                    @map("families_served")
+  createdAt            DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime                @updatedAt @map("updated_at") @db.Timestamptz(3)
   contributions        CharityContribution[]
   proofs               CharitySacrificeProof[]
 

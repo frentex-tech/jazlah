@@ -5,6 +5,7 @@ import type { OrderActorType } from '../domain/order-actor-type.type';
 import type { OrderCourier } from '../domain/order-courier.type';
 import type { Order } from '../domain/order.type';
 import type { OrderItem } from '../domain/order-item.type';
+import { orderPaidParts } from '../domain/order-paid-parts';
 import type { OrderResponseDto } from './dto/order-response.dto';
 import type { OrderItemResponseDto } from './dto/order-item-response.dto';
 
@@ -20,6 +21,7 @@ export function toOrderResponse(
   payment: Pick<PaymentAttempt, 'id' | 'method' | 'status'> | null = null,
   courier: OrderCourier | null = null,
 ): OrderResponseDto {
+  const paid = orderPaidParts(order, order.history);
   return {
     id: order.id,
     slaughteredAt: order.slaughteredAt ?? null,
@@ -63,6 +65,9 @@ export function toOrderResponse(
       paymentId: payment?.id ?? null,
       walletHalalas: order.wallet.halalas,
       walletRestoredHalalas: order.walletRestored.halalas,
+      walletPaidHalalas: paid.walletPaid.halalas,
+      cardOrCashPaidHalalas: paid.cardOrCashPaid.halalas,
+      walletGivenBackHalalas: paid.walletGivenBack.halalas,
       cardLast4: null,
     },
     refunds: [],

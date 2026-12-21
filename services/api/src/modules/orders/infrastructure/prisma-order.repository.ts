@@ -151,6 +151,7 @@ export class PrismaOrderRepository
     id: string,
     wallet: Money,
     walletRestored: Money,
+    walletGivenBack: Money,
   ): Promise<Order> {
     await this.query(() =>
       this.db.client.order.update({
@@ -158,6 +159,7 @@ export class PrismaOrderRepository
         data: {
           walletHalalas: wallet.halalas,
           walletRestoredHalalas: walletRestored.halalas,
+          walletGivenBackHalalas: walletGivenBack.halalas,
         },
       }),
     );
@@ -384,7 +386,10 @@ export class PrismaOrderRepository
       this.db.client.order.findMany({
         where: toCondition(filter),
         orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-        include: WITH_SUMMARY,
+        include: {
+          ...WITH_SUMMARY,
+          history: { select: { fromStatus: true, toStatus: true } },
+        },
       }),
     );
     return rows.map((row) => OrderMapper.toExportRow(row));
