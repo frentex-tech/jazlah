@@ -4,6 +4,7 @@
 import type { ApiResult } from '@/lib/auth/panel-session';
 import type { StaffBackend } from './backend';
 import { AREAS, type Area, type AuditDetail, type Role, type StaffMember } from './types';
+import { MOCK_PLATFORM } from '@/features/admin-vendors/backend.mock';
 
 // A role's snapshot as the API records it (staff-roles.service snapshotOf) and labels it (AUDIT_FIELD_LABELS).
 const roleRows = (ar: string, en: string, permissions: readonly Area[]) => [
@@ -62,7 +63,10 @@ const log = (action: string, entity: AuditDetail['entity'], before: AuditDetail[
 
 export const mockStaff: StaffBackend = {
   async me(token) {
-    return ok(token.endsWith('-finance') ? { isOwner: false, permissions: ['finance'] as Area[] } : { isOwner: true, permissions: [...AREAS] });
+    const platformVendorId = MOCK_PLATFORM.id;
+    if (token.endsWith('-finance')) return ok({ isOwner: false, permissions: ['finance'] as Area[], platformVendorId });
+    if (token.endsWith('-orders')) return ok({ isOwner: false, permissions: ['orders'] as Area[], platformVendorId }); // QA U-21: no vendors area
+    return ok({ isOwner: true, permissions: [...AREAS], platformVendorId });
   },
   async list(token, _lang, cursor) {
     return limited(token) ? denied : ok(page(state.staff, cursor));

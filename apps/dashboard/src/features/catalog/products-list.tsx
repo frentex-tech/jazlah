@@ -22,7 +22,7 @@ import { sar } from '@/lib/money';
 import { PERMISSION_DENIED, ApiError, panelFetch } from '@/lib/panel-fetch';
 import { loadAll } from './client';
 import { PRODUCT_STATUSES, bySortOrder, type Page, type ProductCard, type ProductStatus, type RefItem } from './types';
-import { useCan } from '@/features/staff/me-context';
+import { useCan, usePlatformVendorId } from '@/features/staff/me-context';
 
 /** The badge of a product: its status, or «غير متاح» for a published product switched off (131:21286). */
 export function productBadge(p: Pick<ProductCard, 'status' | 'isAvailable'>): { key: string; type: BadgeType } {
@@ -57,10 +57,10 @@ export function ProductsList() {
     loadAll<RefItem>('admin', '/api/admin/catalog/lists/categories').then((c) => setCategories(c.sort(bySortOrder)), () => {});
   }, [stores]);
   const vendorList = vendors === 'failed' ? [] : vendors;
-  const platformId = vendorList.find((v) => v.isPlatform)?.id;
+  const platformId = usePlatformVendorId(); // from /admin/me, not the vendors list (U-21)
   // The card does not say which vendor is JAZLA's: without the vendors list, every row offers the form and the
   // switch, and the API refuses another store's product (NOT_FOUND, shown as a toast).
-  const ownProduct = useCallback((p: ProductCard) => (vendors === 'failed' ? true : p.vendor.id === platformId), [vendors, platformId]);
+  const ownProduct = useCallback((p: ProductCard) => (platformId === undefined ? true : p.vendor.id === platformId), [platformId]);
 
   // The search waits for a pause in typing; the API takes 2 to 100 characters.
   useEffect(() => {

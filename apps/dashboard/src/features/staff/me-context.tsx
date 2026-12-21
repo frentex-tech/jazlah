@@ -32,3 +32,5 @@ export function MeProvider({ initial, children }: { initial: Me | null; children
 export const useMe = () => useContext(Ctx);
 /** Whether the admin may use an area; true while the permissions are unknown (the API refuses what is not allowed). */
 export const useCan = (area: Area) => can(useContext(Ctx), area);
+/** JAZLA's own store, for every admin whatever their areas (U-21); undefined until /admin/me is read. */
+export const usePlatformVendorId = () => useContext(Ctx)?.platformVendorId ?? undefined;

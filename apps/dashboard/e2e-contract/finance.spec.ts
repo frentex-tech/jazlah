@@ -107,7 +107,7 @@ test('vendor earnings read the range, the next payout and the entries; payouts r
   await page.getByRole('group', { name: 'الفترة' }).getByRole('button', { name: 'آخر 7 أيام' }).click();
   await expect.poll(() => api.callsTo('get', '/v1/vendor/earnings/entries').at(-1)?.query.get('from')).not.toBe(`${riyadhToday().slice(0, 8)}01`);
 
-  await page.getByRole('link', { name: 'عرض الدفعات' }).click();
+  await follow(page, page.getByRole('link', { name: 'عرض الدفعات' }), /\/vendor\/earnings\/payouts$/);
   await expect(page.getByRole('region', { name: 'حساب الدفعات' })).toContainText('مؤسسة النخبة للحوم');
   await expect(page.getByRole('row').filter({ hasText: '#P-0318' })).toContainText('مجدولة');
 });

@@ -7,11 +7,11 @@ assert.equal(areaOf('/admin/staff/roles'), 'staff');
 assert.equal(areaOf('/admin/denied'), null);
 assert.equal(areaOf('/vendor/orders'), null);
 
-const finance = { isOwner: false, permissions: ['finance' as const] };
+const finance = { isOwner: false, permissions: ['finance' as const], platformVendorId: null };
 assert.equal(allowed(finance, '/admin/finance'), true);
 assert.equal(allowed(finance, '/admin/orders/1'), false);
 assert.equal(allowed(finance, '/admin/denied'), true);
-assert.equal(allowed({ isOwner: true, permissions: [] }, '/admin/orders'), true);
+assert.equal(allowed({ isOwner: true, permissions: [], platformVendorId: null }, '/admin/orders'), true);
 assert.equal(allowed(null, '/admin/orders'), true);
 
 const role = (id: string, permissions: Role['permissions'], isOwner = false): Role => ({ id, name: { ar: id, en: id }, isOwner, permissions, staffCount: 1 });
