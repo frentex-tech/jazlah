@@ -343,6 +343,8 @@ Map<String, Object?> orderJson(
   'courier': null,
   'refundableHalalas': 0,
   'refundableCardHalalas': 0,
+  'internalNote': null,
+  'timeline': <Object>[],
 };
 
 /// openapi: PaymentResponseDto with a redirect next action.

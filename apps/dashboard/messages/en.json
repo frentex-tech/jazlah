@@ -2716,7 +2716,8 @@
           "transitioned": "Order status changed"
         },
         "order": {
-          "courier-requested": "Courier requested"
+          "courier-requested": "Courier requested",
+          "internal_note_changed": "Order internal note changed"
         }
       },
       "payments": {

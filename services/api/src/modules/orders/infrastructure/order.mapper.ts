@@ -64,6 +64,7 @@ export const OrderMapper = {
       walletGivenBack: Money.of(row.walletGivenBackHalalas),
       carcasses: row.carcasses,
       notes: row.notes,
+      internalNote: row.internalNote,
       items: [...row.items]
         .sort((a, b) => a.position - b.position)
         .map((item) => ({

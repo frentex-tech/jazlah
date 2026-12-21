@@ -57,6 +57,8 @@ export function toOrderResponse(
     vatHalalas: order.vat.halalas,
     couponCode: order.couponCode,
     notes: order.notes,
+    // Only admins see it.
+    internalNote: actorType === 'admin' ? order.internalNote : null,
     cancelReason: order.cancelReason,
     expiresAt: order.expiresAt,
     payment: {
@@ -81,6 +83,8 @@ export function toOrderResponse(
       note: entry.note,
       at: entry.at,
     })),
+    // shortcut: only the admin detail reads the timeline; other responses answer none.
+    timeline: [],
     allowedTransitions: allowedOrderTransitions(
       order.status,
       order.fulfilment,

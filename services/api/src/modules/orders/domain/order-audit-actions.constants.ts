@@ -4,4 +4,8 @@ export const ORDER_AUDIT = {
     action: 'orders.status.transitioned',
     entity: 'order',
   },
+  internalNoteChanged: {
+    action: 'orders.order.internal_note_changed',
+    entity: 'order',
+  },
 } as const;

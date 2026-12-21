@@ -121,6 +121,7 @@ export class InMemoryOrderRepository
       walletGivenBack: Money.zero(),
       carcasses: request.carcasses,
       notes: request.notes,
+      internalNote: null,
       items: request.lines.map((line, index) => ({
         id: `item-${index + 1}`,
         productId: line.productId,
@@ -167,6 +168,17 @@ export class InMemoryOrderRepository
           (vendorId === undefined || order.vendorId === vendorId),
       ) ?? null,
     );
+  }
+
+  setInternalNote(id: string, note: string | null): Promise<Order> {
+    const index = this.saved.findIndex((order) => order.id === id);
+    const order = this.saved[index];
+    if (order === undefined) {
+      return Promise.reject(new AppError(ErrorCode.NOT_FOUND));
+    }
+    const updated: Order = { ...order, internalNote: note };
+    this.saved[index] = updated;
+    return Promise.resolve(updated);
   }
 
   setWalletParts(
@@ -265,6 +277,19 @@ export class InMemoryOrderRepository
     });
   }
 
+  refundCandidates(filter: OrderListFilter): Promise<Order[]> {
+    return Promise.resolve(
+      this.matching(filter).filter(
+        (order) =>
+          (order.status === 'returned' || order.status === 'cancelled') &&
+          !order.history.some(
+            (entry) =>
+              entry.from === 'pending_payment' && entry.to === 'cancelled',
+          ),
+      ),
+    );
+  }
+
   listOldestFirst(filter: OrderListFilter): Promise<OrderSummary[]> {
     return Promise.resolve(
       this.matching(filter)
@@ -301,6 +326,7 @@ export class InMemoryOrderRepository
         (filter.userId === undefined || order.userId === filter.userId) &&
         (filter.vendorId === undefined || order.vendorId === filter.vendorId) &&
         (filter.status === undefined || order.status === filter.status) &&
+        (filter.ids === undefined || filter.ids.includes(order.id)) &&
         (filter.paymentMethod === undefined ||
           order.paymentMethod === filter.paymentMethod) &&
         (filter.fulfilmentDate === undefined ||

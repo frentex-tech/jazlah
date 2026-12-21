@@ -23,6 +23,7 @@ import 'package:jazla_api/src/model/payment_method.dart';
 import 'package:jazla_api/src/model/put_freshness_dto.dart';
 import 'package:jazla_api/src/model/start_preparing_order_dto.dart';
 import 'package:jazla_api/src/model/transition_order_dto.dart';
+import 'package:jazla_api/src/model/update_order_internal_note_dto.dart';
 
 class AdminOrdersApi {
 
@@ -299,7 +300,7 @@ _responseData = rawData == null ? null : deserialize<OrderExportResponseDto, Ord
   }
 
   /// One order
-  /// Admin dashboard, order detail, with &#x60;allowedTransitions&#x60; for this admin and &#x60;canCancel&#x60; (whether POST …/orders/{id}/cancel takes it now). Status is the value last committed by the state machine. NOT_FOUND for an unknown order.
+  /// Admin dashboard, order detail, with &#x60;allowedTransitions&#x60; for this admin, &#x60;canCancel&#x60; (whether POST …/orders/{id}/cancel takes it now), the &#x60;internalNote&#x60; and the full &#x60;timeline&#x60;. Status is the value last committed by the state machine. NOT_FOUND for an unknown order.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -461,7 +462,7 @@ _responseData = rawData == null ? null : deserialize<OrderBoardResponseDto, Orde
   }
 
   /// Orders
-  /// Admin dashboard, orders list: every order, with a vendor filter, newest first. Status is the value last committed by the order state machine. The payment timeout is deferred to a later payment task.
+  /// Admin dashboard, orders list: every order, with a vendor filter and the refund-pending view (&#x60;refundPending&#x3D;true&#x60;), newest first. Status is the value last committed by the order state machine. The payment timeout is deferred to a later payment task.
   ///
   /// Parameters:
   /// * [cursor] - The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.
@@ -471,6 +472,7 @@ _responseData = rawData == null ? null : deserialize<OrderBoardResponseDto, Orde
   /// * [fulfilmentDate] - Only orders for this delivery or pickup day, `yyyy-MM-dd`.
   /// * [q] - The order number, or part of the customer’s name or mobile; 1 to 100 characters after trimming.
   /// * [vendorId] - Only this vendor’s orders (UUID).
+  /// * [refundPending] - `true`: the «بانتظار الاسترداد» view, only returned or cancelled orders with something still refundable (`refundableHalalas` > 0 on their detail; refund them with POST …/orders/{id}/refund). Combines with the other filters. Left out or `false`: every order.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -488,6 +490,7 @@ _responseData = rawData == null ? null : deserialize<OrderBoardResponseDto, Orde
     String? fulfilmentDate,
     String? q,
     String? vendorId,
+    String? refundPending,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -522,6 +525,7 @@ _responseData = rawData == null ? null : deserialize<OrderBoardResponseDto, Orde
       if (fulfilmentDate != null) r'fulfilmentDate': fulfilmentDate,
       if (q != null) r'q': q,
       if (vendorId != null) r'vendorId': vendorId,
+      if (refundPending != null) r'refundPending': refundPending,
     };
 
     final _response = await _dio.request<Object>(
@@ -1211,6 +1215,103 @@ _responseData = rawData == null ? null : deserialize<OrderResponseDto, OrderResp
 
     try {
 _bodyData=jsonEncode(transitionOrderDto);
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    OrderResponseDto? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<OrderResponseDto, OrderResponseDto>(rawData, 'OrderResponseDto', growable: true);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<OrderResponseDto>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Set the internal note of an order
+  /// Admin dashboard, order detail «ملاحظة داخلية» (ADM-DSH-2): up to 1000 characters, an empty note clears it; seen only by admins (&#x60;internalNote&#x60;), never by the customer or the store. Audited with the note before and after. NOT_FOUND for an unknown order.
+  ///
+  /// Parameters:
+  /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
+  /// * [updateOrderInternalNoteDto] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [OrderResponseDto] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<OrderResponseDto>> adminUpdateOrderInternalNote({ 
+    required String id,
+    required UpdateOrderInternalNoteDto updateOrderInternalNoteDto,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/admin/orders/{id}/internal-note'.replaceAll('{' r'id' '}', id.toString());
+    final _options = Options(
+      method: r'PATCH',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearer',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+_bodyData=jsonEncode(updateOrderInternalNoteDto);
     } catch(error, stackTrace) {
       throw DioException(
          requestOptions: _options.compose(

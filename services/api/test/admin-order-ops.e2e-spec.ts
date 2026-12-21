@@ -99,8 +99,18 @@ describe('Admin order operations (e2e)', () => {
     if (app === undefined) {
       return;
     }
+    await prisma.complaint.deleteMany({ where: { vendorId } });
     await prisma.shipment.deleteMany({ where: { vendorId } });
     await prisma.orderRefund.deleteMany({ where: { order: { vendorId } } });
+    const payment = { order: { vendorId } };
+    await prisma.paymentLedgerEntry.deleteMany({ where: { payment } });
+    await prisma.payment.deleteMany({ where: payment });
+    await prisma.auditLog.deleteMany({
+      where: {
+        action: 'orders.order.internal_note_changed',
+        actorId: admin.userId,
+      },
+    });
     await prisma.order.deleteMany({ where: { vendorId } });
     await journey.cleanUp();
     await app.close();
@@ -357,6 +367,379 @@ describe('Admin order operations (e2e)', () => {
         customer,
       ).expect(200);
       expect(res.body).toMatchObject({ courier: null });
+    });
+  });
+
+  describe('internal note, refund-pending view and timeline (ADM-DSH-2 gap)', () => {
+    const patchNote = (
+      orderId: string,
+      user: TestUser | null,
+      body: object,
+    ) => {
+      const req = journey.http
+        .patch(`/v1/admin/orders/${orderId}/internal-note`)
+        .send(body);
+      return user === null
+        ? req
+        : req.set('Authorization', `Bearer ${user.accessToken}`);
+    };
+
+    it('sets, shows to admins only, audits and clears the internal note', async () => {
+      const res = await patchNote(ids.third, admin, {
+        note: '  العميل طلب الاتصال قبل التجهيز  ',
+      }).expect(200);
+      expect(res.body).toMatchObject({
+        internalNote: 'العميل طلب الاتصال قبل التجهيز',
+      });
+      const detail = await get(`/v1/admin/orders/${ids.third}`, admin).expect(
+        200,
+      );
+      expect(detail.body).toMatchObject({
+        internalNote: 'العميل طلب الاتصال قبل التجهيز',
+      });
+      const mine = await get(
+        `/v1/customer/orders/${ids.third}`,
+        customer,
+      ).expect(200);
+      expect(mine.body).toMatchObject({ internalNote: null });
+      const store = await get(`/v1/vendor/orders/${ids.third}`, owner).expect(
+        200,
+      );
+      expect(store.body).toMatchObject({ internalNote: null });
+
+      const long = await patchNote(ids.third, admin, {
+        note: 'x'.repeat(1001),
+      }).expect(400);
+      expect(long.body).toMatchObject({ details: [{ field: 'note' }] });
+      await patchNote(ids.third, admin, {}).expect(400);
+      await patchNote(ids.third, customer, { note: 'x' }).expect(403);
+      await patchNote(ids.third, null, { note: 'x' }).expect(401);
+      await patchNote('00000000-0000-4000-8000-000000000000', admin, {
+        note: 'x',
+      }).expect(404);
+
+      await patchNote(ids.third, admin, { note: '' }).expect(200);
+      const cleared = await get(`/v1/admin/orders/${ids.third}`, admin).expect(
+        200,
+      );
+      expect(cleared.body).toMatchObject({ internalNote: null });
+      const audit = await prisma.auditLog.findMany({
+        where: {
+          action: 'orders.order.internal_note_changed',
+          entityId: ids.third,
+        },
+        select: { actorId: true, before: true, after: true },
+      });
+      expect(audit).toHaveLength(2);
+      expect(audit).toEqual(
+        expect.arrayContaining([
+          {
+            actorId: admin.userId,
+            before: { internalNote: null },
+            after: { internalNote: 'العميل طلب الاتصال قبل التجهيز' },
+          },
+          {
+            actorId: admin.userId,
+            before: { internalNote: 'العميل طلب الاتصال قبل التجهيز' },
+            after: { internalNote: null },
+          },
+        ]),
+      );
+    });
+
+    it('lists only returned or cancelled orders with something left to refund', async () => {
+      // A wallet part still held: refundable. Placed in June, away from the board and export days.
+      const heldCancelled = await save(
+        'R1',
+        'cancelled',
+        '2025-06-10T10:00',
+        '2025-06-11',
+        {
+          data: { walletHalalas: 5_000 },
+        },
+      );
+      const heldReturned = await save(
+        'R2',
+        'returned',
+        '2025-06-10T11:00',
+        '2025-06-11',
+        {
+          data: { walletHalalas: 3_000 },
+        },
+      );
+      // Its wallet part came back: nothing left.
+      await save('R3', 'cancelled', '2025-06-10T12:00', '2025-06-11', {
+        data: { walletHalalas: 5_000, walletRestoredHalalas: 5_000 },
+      });
+      // Holds money but is not finished.
+      await save('R4', 'delivered', '2025-06-10T13:00', '2025-06-11', {
+        data: { walletHalalas: 5_000 },
+      });
+      // All of its wallet part was refunded.
+      const refunded = await save(
+        'R5',
+        'cancelled',
+        '2025-06-10T14:00',
+        '2025-06-11',
+        {
+          data: { walletHalalas: 2_000 },
+        },
+      );
+      await prisma.orderRefund.create({
+        data: {
+          orderId: refunded,
+          userId: customer.userId,
+          amountHalalas: 2_000n,
+          destination: 'wallet',
+          status: 'succeeded',
+          reason: 'e2e',
+        },
+      });
+
+      const res = await get('/v1/admin/orders', admin, {
+        vendorId,
+        refundPending: 'true',
+      }).expect(200);
+      expect(
+        (res.body as { items: { id: string }[] }).items.map((item) => item.id),
+      ).toEqual([heldReturned, heldCancelled]);
+      const returned = await get('/v1/admin/orders', admin, {
+        vendorId,
+        refundPending: 'true',
+        status: 'returned',
+      }).expect(200);
+      expect(
+        (returned.body as { items: { id: string }[] }).items.map(
+          (item) => item.id,
+        ),
+      ).toEqual([heldReturned]);
+      const detail = await get(
+        `/v1/admin/orders/${heldCancelled}`,
+        admin,
+      ).expect(200);
+      expect(detail.body).toMatchObject({ refundableHalalas: 5_000 });
+
+      const all = await get('/v1/admin/orders', admin, {
+        vendorId,
+        refundPending: 'false',
+      }).expect(200);
+      expect((all.body as { items: unknown[] }).items.length).toBeGreaterThan(
+        2,
+      );
+      const bad = await get('/v1/admin/orders', admin, {
+        refundPending: 'yes',
+      }).expect(400);
+      expect(bad.body).toMatchObject({ details: [{ field: 'refundPending' }] });
+    });
+
+    it('merges the order’s history into one timeline, oldest first', async () => {
+      const at = (minute: number) => new Date(Date.UTC(2025, 6, 1, 9, minute));
+      const orderId = await save(
+        'T1',
+        'delivered',
+        '2025-07-01T12:00',
+        '2025-07-02',
+        {
+          data: { paymentMethod: 'mada', createdAt: at(0) },
+        },
+      );
+      const moves: [
+        OrderStatus | null,
+        OrderStatus,
+        'customer' | 'system' | 'admin',
+        number,
+      ][] = [
+        [null, 'pending_payment', 'customer', 0],
+        ['pending_payment', 'confirmed', 'system', 3],
+        ['confirmed', 'delivered', 'admin', 8],
+      ];
+      for (const [fromStatus, toStatus, actorType, minute] of moves) {
+        await prisma.orderStatusHistory.create({
+          data: {
+            orderId,
+            fromStatus,
+            toStatus,
+            actorType,
+            actorId:
+              actorType === 'customer'
+                ? customer.userId
+                : actorType === 'admin'
+                  ? admin.userId
+                  : null,
+            createdAt: at(minute),
+          },
+        });
+      }
+      await prisma.payment.create({
+        data: {
+          orderId,
+          provider: 'fake',
+          method: 'card',
+          amountHalalas: 25_000n,
+          status: 'failed',
+          providerRef: `ops-${tag}-failed`,
+          idempotencyKey: `ops-${tag}-failed`,
+          createdAt: at(1),
+          updatedAt: at(2),
+        },
+      });
+      await prisma.payment.create({
+        data: {
+          orderId,
+          provider: 'fake',
+          method: 'mada',
+          amountHalalas: 25_000n,
+          status: 'captured',
+          providerRef: `ops-${tag}-captured`,
+          idempotencyKey: `ops-${tag}-captured`,
+          createdAt: at(2),
+          ledgerEntries: {
+            create: {
+              kind: 'capture',
+              amountHalalas: 25_000n,
+              createdAt: at(3),
+            },
+          },
+        },
+      });
+      const place = {
+        pickupPoint: {
+          kind: 'vendor',
+          id: vendorId,
+          name: 'Store',
+          phone: null,
+          latitude: null,
+          longitude: null,
+          address: null,
+        },
+        deliveryAddress: {
+          name: 'Customer',
+          phone: customer.phone,
+          latitude: 21.6,
+          longitude: 39.9,
+          city: null,
+          district: null,
+          street: null,
+          building: null,
+          instructions: null,
+        },
+      };
+      await prisma.shipment.create({
+        data: {
+          orderId,
+          vendorId,
+          provider: 'manual',
+          status: 'cancelled',
+          active: false,
+          courierName: 'أبو فهد',
+          courierPhone: '+966500000009',
+          codAmountHalalas: 0n,
+          createdAt: at(4),
+          ...place,
+          history: {
+            create: [
+              { fromStatus: null, toStatus: 'created', createdAt: at(4) },
+              {
+                fromStatus: 'created',
+                toStatus: 'assigned',
+                actorId: admin.userId,
+                createdAt: at(5),
+              },
+              {
+                fromStatus: 'assigned',
+                toStatus: 'cancelled',
+                actorId: admin.userId,
+                createdAt: at(6),
+              },
+            ],
+          },
+        },
+      });
+      await prisma.shipment.create({
+        data: {
+          orderId,
+          vendorId,
+          provider: 'manual',
+          status: 'delivered',
+          active: false,
+          codAmountHalalas: 0n,
+          createdAt: at(7),
+          ...place,
+          history: {
+            create: [
+              { fromStatus: null, toStatus: 'created', createdAt: at(7) },
+            ],
+          },
+        },
+      });
+      const complaint = await prisma.complaint.create({
+        data: {
+          userId: customer.userId,
+          orderId,
+          orderNumber: number('T1'),
+          vendorId,
+          reason: 'product_quality',
+          text: 'اللحم ما كان طازج',
+          mediaIds: [],
+          status: 'resolved',
+          resolvedById: admin.userId,
+          resolvedAt: at(11),
+          createdAt: at(9),
+        },
+      });
+      await prisma.orderRefund.create({
+        data: {
+          orderId,
+          userId: customer.userId,
+          amountHalalas: 3_400n,
+          destination: 'wallet',
+          status: 'succeeded',
+          reason: 'e2e',
+          createdAt: at(10),
+        },
+      });
+
+      const res = await get(`/v1/admin/orders/${orderId}`, admin).expect(200);
+      const timeline = (
+        res.body as {
+          timeline: {
+            at: string;
+            kind: string;
+            labelAr: string;
+            labelEn: string;
+            amountHalalas: number | null;
+            actorName: string | null;
+          }[];
+        }
+      ).timeline;
+      const C = `C-${complaint.number}`;
+      expect(
+        timeline.map(({ kind, labelAr, amountHalalas, actorName }) => [
+          kind,
+          labelAr,
+          amountHalalas,
+          actorName,
+        ]),
+      ).toEqual([
+        ['status_changed', 'الحالة: بانتظار الدفع', null, 'عبدالله, الحربي'],
+        ['payment_failed', 'فشل الدفع (بطاقة ائتمان)', 25_000, null],
+        ['status_changed', 'الحالة: جديد', null, null],
+        ['payment_captured', 'تم الدفع (بطاقة مدى)', 25_000, null],
+        ['courier_assigned', 'تعيين مندوب: أبو فهد', null, admin.phone],
+        ['delivery_rescheduled', 'إعادة جدولة التوصيل', null, admin.phone],
+        ['status_changed', 'الحالة: تم التسليم', null, admin.phone],
+        ['complaint_opened', `شكوى جديدة ${C}`, null, 'عبدالله, الحربي'],
+        ['refund_created', 'استرداد إلى المحفظة (تم)', 3_400, null],
+        ['complaint_resolved', `حُلّت الشكوى ${C}`, null, admin.phone],
+      ]);
+      expect(timeline[0]).toMatchObject({
+        at: at(0).toISOString(),
+        labelEn: 'Status: Awaiting payment',
+      });
+      const mine = await get(`/v1/customer/orders/${orderId}`, customer).expect(
+        200,
+      );
+      expect(mine.body).toMatchObject({ timeline: [] });
     });
   });
 });

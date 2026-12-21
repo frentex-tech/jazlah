@@ -28,6 +28,8 @@ import { FindVendorOrderUseCase } from './application/find-vendor-order.use-case
 import { ListAdminOrdersUseCase } from './application/list-admin-orders.use-case';
 import { ListCustomerOrdersUseCase } from './application/list-customer-orders.use-case';
 import { ListVendorOrdersUseCase } from './application/list-vendor-orders.use-case';
+import { ReadOrderTimelineUseCase } from './application/read-order-timeline.use-case';
+import { UpdateOrderInternalNoteUseCase } from './application/update-order-internal-note.use-case';
 import { TransitionOrderUseCase } from './application/transition-order.use-case';
 import { LockOrderUseCase } from './application/lock-order.use-case';
 import { RescheduleOrderUseCase } from './application/reschedule-order.use-case';
@@ -89,6 +91,8 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
     ListVendorOrdersUseCase,
     ListAdminOrdersUseCase,
     TransitionOrderUseCase,
+    UpdateOrderInternalNoteUseCase,
+    ReadOrderTimelineUseCase,
     LockOrderUseCase,
     RescheduleOrderUseCase,
     ReadExpiredCapacityUseCase,

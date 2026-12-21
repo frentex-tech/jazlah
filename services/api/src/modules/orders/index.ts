@@ -56,6 +56,19 @@ export {
   type OrderCourierReader,
 } from './domain/ports/order-courier-reader.port';
 export type { OrderCourier } from './domain/order-courier.type';
+export {
+  ORDER_DELIVERY_EVENTS,
+  type OrderDeliveryEvents,
+} from './domain/ports/order-delivery-events.port';
+export {
+  ORDER_COMPLAINT_EVENTS,
+  type OrderComplaintEvents,
+} from './domain/ports/order-complaint-events.port';
+export {
+  ORDER_ACTOR_NAMES,
+  type OrderActorNames,
+} from './domain/ports/order-actor-names.port';
+export type { OrderTimelineEvent } from './domain/order-timeline-event.type';
 export type { OrderTransitionEffect } from './domain/ports/order-transition-effect.port';
 export { OrderOperationsModule } from './order-operations.module';
 export { TakeOrderWalletPartUseCase } from './application/take-order-wallet-part.use-case';

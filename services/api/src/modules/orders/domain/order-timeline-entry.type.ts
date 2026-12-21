@@ -1,0 +1,21 @@
+import type { Money } from '@common/money/money';
+import type { OrderTimelineKind } from './order-timeline-kind.type';
+
+/**
+ * One thing that happened to an order, for the admin's timeline (ADM-DSH-2). `detail` is
+ * what the label names: the status moved to, the payment method, the refund's
+ * destination, the courier's name or the complaint's number (null when nothing).
+ */
+export type OrderTimelineEntry = Readonly<{
+  at: Date;
+  kind: OrderTimelineKind;
+  detail: string | null;
+  /** A refund's status now (`pending`, `succeeded`, `failed`); null otherwise. */
+  state: string | null;
+  /** Payments and refunds; null otherwise. */
+  amount: Money | null;
+  /** Who did it, when known: a user id. */
+  actorId: string | null;
+  /** Their name, when it is known without a lookup (the customer, the store). */
+  actorName: string | null;
+}>;

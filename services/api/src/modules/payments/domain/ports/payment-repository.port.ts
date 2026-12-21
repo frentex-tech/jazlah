@@ -1,5 +1,6 @@
 import type { PaymentAttempt } from '../payment-attempt.type';
 import type { PaymentEventRecord } from '../payment-event-record.type';
+import type { PaymentOrderEvent } from '../payment-order-event.type';
 
 export const PAYMENT_REPOSITORY = Symbol('PAYMENT_REPOSITORY');
 
@@ -15,6 +16,8 @@ export interface PaymentRepository {
   ): Promise<PaymentAttempt>;
   find(id: string): Promise<PaymentAttempt | null>;
   latest(orderId: string): Promise<PaymentAttempt | null>;
+  /** Every capture and failure of the order's payments, oldest first: its timeline. */
+  orderEvents(orderId: string): Promise<PaymentOrderEvent[]>;
   /** The newest payment of a Sahm Al-Khair contribution; null for none. */
   latestOfCharityContribution(
     contributionId: string,

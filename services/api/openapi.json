@@ -6751,7 +6751,7 @@
     },
     "/v1/admin/orders": {
       "get": {
-        "description": "Admin dashboard, orders list: every order, with a vendor filter, newest first. Status is the value last committed by the order state machine. The payment timeout is deferred to a later payment task.",
+        "description": "Admin dashboard, orders list: every order, with a vendor filter and the refund-pending view (`refundPending=true`), newest first. Status is the value last committed by the order state machine. The payment timeout is deferred to a later payment task.",
         "operationId": "adminListOrders",
         "parameters": [
           {
@@ -6834,6 +6834,20 @@
               "format": "uuid",
               "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
               "type": "string"
+            }
+          },
+          {
+            "name": "refundPending",
+            "required": false,
+            "in": "query",
+            "description": "`true`: the «بانتظار الاسترداد» view, only returned or cancelled orders with something still refundable (`refundableHalalas` > 0 on their detail; refund them with POST …/orders/{id}/refund). Combines with the other filters. Left out or `false`: every order.",
+            "schema": {
+              "example": "true",
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
             }
           }
         ],
@@ -7194,7 +7208,7 @@
     },
     "/v1/admin/orders/{id}": {
       "get": {
-        "description": "Admin dashboard, order detail, with `allowedTransitions` for this admin and `canCancel` (whether POST …/orders/{id}/cancel takes it now). Status is the value last committed by the state machine. NOT_FOUND for an unknown order.",
+        "description": "Admin dashboard, order detail, with `allowedTransitions` for this admin, `canCancel` (whether POST …/orders/{id}/cancel takes it now), the `internalNote` and the full `timeline`. Status is the value last committed by the state machine. NOT_FOUND for an unknown order.",
         "operationId": "adminGetOrder",
         "parameters": [
           {
@@ -7427,6 +7441,136 @@
           }
         ],
         "summary": "Move an order to another status",
+        "tags": [
+          "Admin orders"
+        ]
+      }
+    },
+    "/v1/admin/orders/{id}/internal-note": {
+      "patch": {
+        "description": "Admin dashboard, order detail «ملاحظة داخلية» (ADM-DSH-2): up to 1000 characters, an empty note clears it; seen only by admins (`internalNote`), never by the customer or the store. Audited with the note before and after. NOT_FOUND for an unknown order.",
+        "operationId": "adminUpdateOrderInternalNote",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOrderInternalNoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The order with its note.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set the internal note of an order",
         "tags": [
           "Admin orders"
         ]
@@ -36154,6 +36298,71 @@
           "at"
         ]
       },
+      "OrderTimelineKind": {
+        "type": "string",
+        "enum": [
+          "status_changed",
+          "payment_captured",
+          "payment_failed",
+          "refund_created",
+          "courier_assigned",
+          "delivery_rescheduled",
+          "complaint_opened",
+          "complaint_resolved",
+          "complaint_rejected"
+        ],
+        "description": "What happened: a status move, a card payment captured or failed, a refund (its status now in the label), a courier assigned, a delivery rescheduled, a complaint opened, resolved or rejected."
+      },
+      "OrderTimelineEntryResponseDto": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-12-21T09:30:00.000Z",
+            "description": "When it happened (UTC)."
+          },
+          "kind": {
+            "example": "refund_created",
+            "description": "What happened: a status move, a card payment captured or failed, a refund (its status now in the label), a courier assigned, a delivery rescheduled, a complaint opened, resolved or rejected.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderTimelineKind"
+              }
+            ]
+          },
+          "labelAr": {
+            "type": "string",
+            "example": "استرداد إلى المحفظة (تم)",
+            "description": "What to show, in Arabic."
+          },
+          "labelEn": {
+            "type": "string",
+            "example": "Refund to the wallet (succeeded)",
+            "description": "What to show, in English."
+          },
+          "amountHalalas": {
+            "type": "integer",
+            "nullable": true,
+            "example": 3400,
+            "description": "Payments and refunds: the amount in halalas; null for the other kinds."
+          },
+          "actorName": {
+            "type": "string",
+            "nullable": true,
+            "example": "سارة",
+            "description": "Who did it, when known: a staff member’s name (or phone, for an admin without a staff profile), the customer, or the store; null for the system, payments and refunds."
+          }
+        },
+        "required": [
+          "at",
+          "kind",
+          "labelAr",
+          "labelEn",
+          "amountHalalas",
+          "actorName"
+        ]
+      },
       "OrderCourierResponseDto": {
         "type": "object",
         "properties": {
@@ -36346,6 +36555,12 @@
             "example": null,
             "description": "The customer’s note on the order; null for none."
           },
+          "internalNote": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "Admin responses: the admin team’s internal note (PATCH …/orders/{id}/internal-note); null for none, and always null in the customer app and the store’s responses."
+          },
           "cancelReason": {
             "type": "string",
             "nullable": true,
@@ -36389,6 +36604,13 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/OrderHistoryEntryResponseDto"
+            }
+          },
+          "timeline": {
+            "description": "Admin order detail: everything that happened to the order, oldest first, in one list (status moves, card payments captured or failed, refunds, couriers assigned, reschedules, complaints opened and closed). Empty in the customer app, the store’s responses and action responses: read the detail again.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderTimelineEntryResponseDto"
             }
           },
           "allowedTransitions": {
@@ -36446,6 +36668,7 @@
           "vatHalalas",
           "couponCode",
           "notes",
+          "internalNote",
           "cancelReason",
           "expiresAt",
           "payment",
@@ -36453,6 +36676,7 @@
           "refundableHalalas",
           "refundableCardHalalas",
           "history",
+          "timeline",
           "allowedTransitions",
           "canCancel",
           "canComplain",
@@ -36574,6 +36798,19 @@
         "required": [
           "fileName",
           "content"
+        ]
+      },
+      "UpdateOrderInternalNoteDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "example": "العميل طلب التوصيل بعد العصر",
+            "description": "Up to 1000 characters, trimmed; an empty one clears the note. Seen only in the admin dashboard, never by the customer or the store."
+          }
+        },
+        "required": [
+          "note"
         ]
       },
       "VendorCapacityDayResponseDto": {
