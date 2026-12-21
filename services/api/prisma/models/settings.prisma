@@ -37,7 +37,8 @@ model OperationsSettings {
   features               Json     @default("{}")
   /// The support WhatsApp number, Saudi mobile in E.164; null when not offered.
   supportWhatsapp        String?  @map("support_whatsapp")
-  /// The support phone number, Saudi mobile in E.164; null when not offered.
+  /// The support phone number: a Saudi mobile or landline in E.164, or a unified number
+  /// (`920XXXXXX`); null when not offered.
   supportPhone           String?  @map("support_phone")
   createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt              DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)

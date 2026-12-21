@@ -212,6 +212,12 @@ describe('Operations settings (e2e)', () => {
       codMaxOrderHalalas: 99_900,
     });
     expect(audit?.metadata).toEqual({ keys: 'cod,minOrderHalalas' });
+    // Only the fields that changed, flattened, with the old and the new text (A-20).
+    expect(audit).toMatchObject({
+      before: { minOrderHalalas: String(saved.minOrderHalalas) },
+      after: { minOrderHalalas: '12345', 'cod.maxOrderHalalas': '99900' },
+    });
+    expect(audit?.ip).not.toBeNull();
   });
 
   it('saves the support numbers in E.164, audits it, and the apps see them; null hides one', async () => {
@@ -242,9 +248,32 @@ describe('Operations settings (e2e)', () => {
     });
   });
 
-  it('refuses a support number that is not a Saudi mobile, and null for both', async () => {
-    const landline = await patch({
+  it('takes a landline or unified support phone, never for WhatsApp (A-23)', async () => {
+    const unified = await patch({
+      support: { whatsapp: '+966500000004', phone: '920 000 123' },
+    }).expect(200);
+    const landlinePhone = await patch({
       support: { whatsapp: '+966500000004', phone: '0112345678' },
+    }).expect(200);
+    const whatsapp = await patch({
+      support: { whatsapp: '0112345678', phone: '920000123' },
+    }).expect(400);
+
+    expect(unified.body).toMatchObject({ support: { phone: '920000123' } });
+    expect(landlinePhone.body).toMatchObject({
+      support: { phone: '+966112345678' },
+    });
+    expect(whatsapp.body).toMatchObject({
+      code: 'VALIDATION_FAILED',
+      details: [
+        { field: 'support.whatsapp', constraints: ['isSaudiMobileNumber'] },
+      ],
+    });
+  });
+
+  it('refuses a support phone that is not Saudi, and null for both', async () => {
+    const landline = await patch({
+      support: { whatsapp: '+966500000004', phone: '+971501234567' },
     }).expect(400);
     const missing = await patch({ support: null }).expect(400);
     const row = await prisma.operationsSettings.findUniqueOrThrow({
@@ -254,7 +283,7 @@ describe('Operations settings (e2e)', () => {
     expect(landline.body).toMatchObject({
       code: 'VALIDATION_FAILED',
       details: [
-        { field: 'support.phone', constraints: ['isSaudiMobileNumber'] },
+        { field: 'support.phone', constraints: ['isSaudiPhoneNumber'] },
       ],
     });
     expect(codeOf(missing.body)).toBe('VALIDATION_FAILED');

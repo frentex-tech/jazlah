@@ -317,6 +317,16 @@ describe('Loyalty (e2e)', () => {
       randomUUID(),
       randomUUID(),
     ).expect(404);
+    // An admin's own account is not a customer's (M-17).
+    await adjust(
+      { type: 'credit', points: 1, reason: 'حساب موظف' },
+      randomUUID(),
+      admin.userId,
+    ).expect(404);
+    await http()
+      .get(`/v1/admin/customers/${admin.userId}/points`)
+      .set('Authorization', as(admin))
+      .expect(404);
   });
 
   it('never overdraws under concurrent debits, and the balance equals the ledger', async () => {

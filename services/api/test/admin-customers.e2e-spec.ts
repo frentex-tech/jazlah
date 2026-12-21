@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { INestApplication } from '@nestjs/common';
 import type { App } from 'supertest/types';
 import type { ErrorResponseBody } from '@common/filters/error-response-body.interface';
@@ -263,6 +265,13 @@ describe('Admin customers (e2e)', () => {
     const local = `0${alice.phone.slice(4)}`;
     const page = await list({ q: local });
     expect(page.items.map((item) => item.id)).toEqual([alice.userId]);
+    // The same digits typed on an Arabic keyboard (A-19).
+    const arabic = local.replace(
+      /\d/gu,
+      (digit) => '٠١٢٣٤٥٦٧٨٩'[Number(digit)],
+    );
+    const typed = await list({ q: arabic });
+    expect(typed.items.map((item) => item.id)).toEqual([alice.userId]);
   });
 
   it('leaves staff out of the list and the detail', async () => {
@@ -323,6 +332,29 @@ describe('Admin customers (e2e)', () => {
     const refused = await journey.refresh(bob.refreshToken).expect(403);
     expect(codeOf(refused.body)).toBe('ACCOUNT_DISABLED');
 
+    // Every customer route refuses the access token Bob already holds (A-24).
+    const document = JSON.parse(
+      readFileSync(join(__dirname, '..', 'openapi.json'), 'utf8'),
+    ) as { paths: Record<string, Record<string, unknown>> };
+    const answers: string[] = [];
+    for (const [path, operations] of Object.entries(document.paths)) {
+      if (!path.startsWith('/v1/customer/')) continue;
+      const url = path.replace(
+        /\{\w+\}/gu,
+        '00000000-0000-4000-8000-000000000000',
+      );
+      for (const method of Object.keys(operations)) {
+        const res = await journey.http[method as 'get'](url)
+          .set('Authorization', `Bearer ${bob.accessToken}`)
+          .send({});
+        answers.push(`${method} ${path} ${res.status} ${codeOf(res.body)}`);
+      }
+    }
+    expect(answers.length).toBeGreaterThan(40);
+    expect(
+      answers.filter((answer) => !answer.endsWith(' 403 ACCOUNT_DISABLED')),
+    ).toEqual([]);
+
     const onlyBlocked = await list({ q: tag, status: 'blocked' });
     expect(onlyBlocked.items.map((item) => item.id)).toEqual([bob.userId]);
     const onlyActive = await list({ q: tag, status: 'active' });
@@ -343,23 +375,30 @@ describe('Admin customers (e2e)', () => {
       orderBy: { createdAt: 'asc' },
     });
     expect(
-      entries.map(({ action, actorId, metadata }) => ({
+      entries.map(({ action, actorId, metadata, before, after }) => ({
         action,
         actorId,
         metadata,
+        before,
+        after,
       })),
     ).toEqual([
       {
         action: 'customers.customer.blocked',
         actorId: admin.userId,
         metadata: { reason: 'إساءة استخدام' },
+        before: { status: 'active', blockedReason: null },
+        after: { status: 'blocked', blockedReason: 'إساءة استخدام' },
       },
       {
         action: 'customers.customer.unblocked',
         actorId: admin.userId,
         metadata: {},
+        before: { status: 'blocked', blockedReason: 'إساءة استخدام' },
+        after: { status: 'active', blockedReason: null },
       },
     ]);
+    expect(entries.every((entry) => entry.entityLabel !== null)).toBe(true);
   });
 
   it('refuses a block without a reason, and an unknown or malformed id', async () => {

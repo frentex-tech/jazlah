@@ -348,6 +348,10 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     ar: 'الشكوى تم إغلاقها من قبل، حدّث الصفحة',
     en: 'This complaint has already been closed.',
   },
+  [ErrorCode.COMPLAINT_ALREADY_OPEN]: {
+    ar: 'عندك شكوى مفتوحة على هالطلب، بنرد عليك قريب',
+    en: 'You already have an open complaint about this order.',
+  },
   [ErrorCode.REFUND_EXCEEDS_PAID]: {
     ar: 'مبلغ الاسترداد أكبر من المبلغ المتاح للاسترداد',
     en: 'The refund is more than what can still be refunded.',

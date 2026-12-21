@@ -21,7 +21,7 @@ class CustomerComplaintsApi {
   const CustomerComplaintsApi(this._dio);
 
   /// Complain about an order
-  /// Customer app, order screen «عندي مشكلة»: within the complaint window after the order was delivered or collected (COMPLAINT_WINDOW_CLOSED after it, or before delivery). NOT_FOUND for an order that is not the customer’s. FEATURE_DISABLED while &#x60;features.complaints&#x60; is off.
+  /// Customer app, order screen «عندي مشكلة»: within the complaint window after the order was delivered or collected (COMPLAINT_WINDOW_CLOSED after it, or before delivery). NOT_FOUND for an order that is not the customer’s. COMPLAINT_ALREADY_OPEN (&#x60;details.complaintId&#x60;) while the order has a pending complaint; a new one is possible once it is resolved or rejected. FEATURE_DISABLED while &#x60;features.complaints&#x60; is off.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.

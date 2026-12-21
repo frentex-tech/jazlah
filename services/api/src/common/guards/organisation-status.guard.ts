@@ -9,6 +9,8 @@ import {
 import { PATH_METADATA } from '@nestjs/common/constants';
 import { Reflector } from '@nestjs/core';
 import type { AuthenticatedUser } from '../auth/authenticated-user.type';
+import { CUSTOMER_STATUS_CHECKER } from '../auth/customer-status-checker.constants';
+import type { CustomerStatusChecker } from '../auth/customer-status-checker.interface';
 import { resolveRouteAudience } from '../auth/resolve-route-audience';
 import { VENDOR_STATUS_CHECKER } from '../auth/vendor-status-checker.constants';
 import type { VendorStatusChecker } from '../auth/vendor-status-checker.interface';
@@ -21,7 +23,9 @@ import { ErrorCode } from '../errors/error-code.enum';
  * signed-in user works for (the token's organisation) must not be suspended, or the
  * request gets 403 VENDOR_SUSPENDED. It asks the VendorStatusChecker the vendors module
  * binds, on each request, so a suspension takes effect at once. Other audiences pass
- * untouched.
+ * untouched, but customers: on every `customer` route a signed-in customer an admin
+ * blocked gets 403 ACCOUNT_DISABLED, read on each request so a block takes effect at once
+ * (QA2 A-24).
  *
  * Nothing skips it: there is no decorator to turn it off. It denies (FORBIDDEN, with an
  * error log) a vendor route that reaches it without a signed-in vendor (a route marked
@@ -40,15 +44,21 @@ export class OrganisationStatusGuard implements CanActivate {
     @Optional()
     @Inject(VENDOR_STATUS_CHECKER)
     private readonly vendors?: VendorStatusChecker,
+    @Optional()
+    @Inject(CUSTOMER_STATUS_CHECKER)
+    private readonly customers?: CustomerStatusChecker,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const controller = context.getClass();
-    if (
-      resolveRouteAudience(
-        this.reflector.get<unknown>(PATH_METADATA, controller),
-      ) !== 'vendor'
-    ) {
+    const audience = resolveRouteAudience(
+      this.reflector.get<unknown>(PATH_METADATA, controller),
+    );
+    if (audience === 'customer') {
+      await this.assertCustomerActive(context);
+      return true;
+    }
+    if (audience !== 'vendor') {
       return true;
     }
     const handler = context.getHandler();
@@ -71,6 +81,20 @@ export class OrganisationStatusGuard implements CanActivate {
       throw new AppError(ErrorCode.VENDOR_SUSPENDED);
     }
     return true;
+  }
+
+  /** ACCOUNT_DISABLED for a signed-in customer an admin blocked. */
+  private async assertCustomerActive(context: ExecutionContext): Promise<void> {
+    const user = context
+      .switchToHttp()
+      .getRequest<{ user?: AuthenticatedUser }>().user;
+    if (
+      this.customers !== undefined &&
+      user?.audience === 'customer' &&
+      (await this.customers.isBlocked(user.userId))
+    ) {
+      throw new AppError(ErrorCode.ACCOUNT_DISABLED);
+    }
   }
 
   /** Why a vendor route cannot be checked, or null when it can. */

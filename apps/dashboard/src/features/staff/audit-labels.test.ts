@@ -12,7 +12,8 @@ const sources = (readdirSync(modules, { recursive: true }) as string[])
 const written = new Set<string>();
 const entities = new Set<string>();
 for (const [file, text] of sources) {
-  const constants = /audit[^/]*\.constants\.ts$/.test(file);
+  // Field labels have dotted keys too (cutoffs.carcass.time), but they are fields, not actions.
+  const constants = /audit[^/]*\.constants\.ts$/.test(file) && !file.endsWith('audit-field-labels.constants.ts');
   for (const m of text.matchAll(constants ? /'([a-z_-]+(?:\.[a-z_-]+)+)'/g : /action: '([a-z_-]+(?:\.[a-z_-]+)+)'/g)) written.add(m[1]!);
   for (const m of text.matchAll(/entity: '([a-z_-]+)'/g)) entities.add(m[1]!);
 }

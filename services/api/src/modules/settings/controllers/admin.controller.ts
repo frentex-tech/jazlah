@@ -71,9 +71,10 @@ export class AdminSettingsController {
   async updateOperationsSettings(
     @CurrentUser() user: AuthenticatedUser,
     @Body() body: UpdateOperationsSettingsDto,
+    @Ip() ip: string | undefined,
   ): Promise<OperationsSettingsResponseDto> {
     return toOperationsSettingsResponse(
-      await this.settings.update(body, user.userId),
+      await this.settings.update(body, user.userId, ip),
     );
   }
 

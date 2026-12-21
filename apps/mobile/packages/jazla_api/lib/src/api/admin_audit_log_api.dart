@@ -105,7 +105,7 @@ _responseData = rawData == null ? null : deserialize<AuditLogEntryDetailResponse
   /// * [actorId] - Only this user’s actions (UUID).
   /// * [action] - Only this action, 1 to 100 characters.
   /// * [from] - From this Riyadh day, `yyyy-MM-dd`.
-  /// * [to] - To this Riyadh day, included, `yyyy-MM-dd`.
+  /// * [to] - To this Riyadh day, included, `yyyy-MM-dd`. VALIDATION_FAILED on `to` (`afterFrom`) when it is before `from`.
   /// * [q] - Part of the entry number, the actor’s name or the entity’s label; 1 to 100 characters; trimmed.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request

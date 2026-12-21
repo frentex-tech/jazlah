@@ -66,9 +66,14 @@ Admin only. A customer is an account never granted staff access (vendor, kitchen
 - **List:** `GET /v1/admin/customers` (`adminListCustomers`), newest first, keyset pages (`cursor`, `limit`). `q` (1 to 100 characters) matches part of the saved name, case-insensitively, or part of the mobile: digits typed in the local form (`0500…`) also match the stored `+966500…`, and Arabic digits work. `status=active|blocked` filters.
 - **Orders in each row:** `ordersCount` counts orders placed (paid or cash on delivery, cancelled ones included; never-paid ones not). `totalSpentHalalas` is what their sales came to (not cancelled or returned) less the completed refunds of those orders. `lastOrderAt` is their last placed order, or null.
 - **Detail:** `GET /v1/admin/customers/{id}` adds `email`, `marketingConsent`, `blockedReason`, `blockedAt`, and `walletBalanceHalalas` (the wallet balance now, whatever the `wallet` flag). `NOT_FOUND` for staff, deleted or unknown accounts.
-- **Block:** `POST /v1/admin/customers/{id}/block` with `{ reason }` (1 to 500 characters). Sign-in, token refresh and new orders then answer `ACCOUNT_DISABLED`; an access token already issued keeps working until it expires (at most an hour). Orders already placed carry on. Blocking a blocked customer changes nothing (the first reason stays).
+- **Block:** `POST /v1/admin/customers/{id}/block` with `{ reason }` (1 to 500 characters). From the next request every customer route answers `ACCOUNT_DISABLED` (403), an access token already issued included, and sign-in and token refresh are refused. Orders already placed carry on. Blocking a blocked customer changes nothing (the first reason stays).
 - **Unblock:** `POST /v1/admin/customers/{id}/unblock`. Unblocking an active customer changes nothing.
 - Both answer the customer after the change, and each real change is written to the audit log with the admin and reason.
+
+## Feature flags on admin routes
+
+- **Setup before launch:** the admin setup routes of loyalty, charity and stories (their settings, tiers and the like) work whatever the flag, so the admin can prepare before switching a feature on. Only the customer-facing routes answer `FEATURE_DISABLED` while the flag is off.
+- **`staffRoles` off:** `GET /v1/admin/staff`, deactivating or reactivating someone (`PATCH /v1/admin/staff/{id}` with `isActive`) and the audit log still work, so an owner can always cut someone off and read the trail. Adding staff, changing a role (`roleId`) and the roles routes answer `FEATURE_DISABLED`.
 
 ## Demo data on staging
 

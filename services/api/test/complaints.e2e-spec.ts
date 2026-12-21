@@ -225,6 +225,12 @@ describe('Complaints (e2e)', () => {
       })
       .expect(422);
     expect(reused.body).toMatchObject({ code: 'IDEMPOTENCY_KEY_REUSED' });
+    // One open complaint per order (A-26).
+    const second = await complain(orderId).expect(409);
+    expect(second.body).toMatchObject({
+      code: 'COMPLAINT_ALREADY_OPEN',
+      details: { complaintId: body.id },
+    });
 
     await http()
       .get(`/v1/customer/complaints/${body.id}`)
@@ -438,6 +444,8 @@ describe('Complaints (e2e)', () => {
       .send({ replyToCustomer: 'متأخر' })
       .expect(409);
     expect(twice.body).toMatchObject({ code: 'COMPLAINT_NOT_OPEN' });
+    // Once it is answered, the order can get a new complaint.
+    await complain(orderId).expect(201);
 
     const queue = await http()
       .get('/v1/admin/complaints')

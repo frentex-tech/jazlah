@@ -1055,7 +1055,7 @@ export interface paths {
         put?: never;
         /**
          * Block a customer
-         * @description Admin dashboard: refuses their sign-in, token refresh and new orders; an access token already issued works until it expires (at most an hour). Orders already placed carry on. Audited with the reason. Blocking a blocked customer changes nothing.
+         * @description Admin dashboard: from the next request every customer route answers them 403 ACCOUNT_DISABLED, an access token already issued included, and sign-in and token refresh are refused. Orders already placed carry on. Audited with the reason. Blocking a blocked customer changes nothing.
          */
         post: operations["adminBlockCustomer"];
         delete?: never;
@@ -1577,7 +1577,7 @@ export interface paths {
         };
         /**
          * Staff
-         * @description Admin dashboard, staff page: newest first. Area `staff`.
+         * @description Admin dashboard, staff page: newest first. Area `staff`. Works whatever the `staffRoles` flag.
          */
         get: operations["adminListStaff"];
         put?: never;
@@ -1607,7 +1607,7 @@ export interface paths {
         head?: never;
         /**
          * Change a staff member
-         * @description Admin dashboard: role, or deactivate (signs them out everywhere). STAFF_SELF_CHANGE for deactivating yourself; ROLE_LOCKED for demoting or deactivating the last active owner. Audited. Area `staff`. PERMISSION_NOT_HELD when someone who is not an owner gives a role with an area they lack, or changes an owner.
+         * @description Admin dashboard: role, or deactivate (signs them out everywhere). FEATURE_DISABLED for a role change while `staffRoles` is off; deactivating works whatever the flag. STAFF_SELF_CHANGE for deactivating yourself; ROLE_LOCKED for demoting or deactivating the last active owner. Audited. Area `staff`. PERMISSION_NOT_HELD when someone who is not an owner gives a role with an area they lack, or changes an owner.
          */
         patch: operations["adminUpdateStaff"];
         trace?: never;
@@ -4503,7 +4503,7 @@ export interface paths {
         put?: never;
         /**
          * Complain about an order
-         * @description Customer app, order screen «عندي مشكلة»: within the complaint window after the order was delivered or collected (COMPLAINT_WINDOW_CLOSED after it, or before delivery). NOT_FOUND for an order that is not the customer’s. FEATURE_DISABLED while `features.complaints` is off.
+         * @description Customer app, order screen «عندي مشكلة»: within the complaint window after the order was delivered or collected (COMPLAINT_WINDOW_CLOSED after it, or before delivery). NOT_FOUND for an order that is not the customer’s. COMPLAINT_ALREADY_OPEN (`details.complaintId`) while the order has a pending complaint; a new one is possible once it is resolved or rejected. FEATURE_DISABLED while `features.complaints` is off.
          */
         post: operations["customerCreateComplaint"];
         delete?: never;
@@ -5069,7 +5069,7 @@ export interface components {
          * @description Stable error code. Clients branch on it; it is never renamed or reused.
          * @enum {string}
          */
-        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "STORY_NOT_PUBLISHED" | "STORY_MEDIA_IN_USE" | "FEATURE_DISABLED" | "CHARITY_SHARES_UNAVAILABLE" | "CHARITY_SACRIFICE_NOT_FULL" | "CHARITY_SACRIFICE_ALREADY_EXECUTED" | "POINTS_INSUFFICIENT" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_NOT_OPEN" | "REFUND_EXCEEDS_PAID" | "PAYMENT_NOT_REFUNDABLE" | "REFUND_NOT_REDIRECTABLE" | "ORDER_NOT_RETURNED" | "STAFF_ALREADY_EXISTS" | "STAFF_PHONE_IS_CUSTOMER" | "ACCOUNT_IS_STAFF" | "STAFF_SELF_CHANGE" | "ROLE_LOCKED" | "ROLE_SELF_CHANGE" | "PERMISSION_NOT_HELD" | "CAMPAIGN_NOT_CANCELLABLE" | "CAMPAIGN_CANCELLED" | "CAMPAIGN_ALREADY_SENT" | "CAMPAIGN_NOT_EDITABLE" | "POINTS_REDEMPTION_OUT_OF_RANGE" | "RATING_ORDER_NOT_RECEIVED" | "RATING_ALREADY_EXISTS" | "PAYOUT_NOT_PAYABLE";
+        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "STORY_NOT_PUBLISHED" | "STORY_MEDIA_IN_USE" | "FEATURE_DISABLED" | "CHARITY_SHARES_UNAVAILABLE" | "CHARITY_SACRIFICE_NOT_FULL" | "CHARITY_SACRIFICE_ALREADY_EXECUTED" | "POINTS_INSUFFICIENT" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_NOT_OPEN" | "COMPLAINT_ALREADY_OPEN" | "REFUND_EXCEEDS_PAID" | "PAYMENT_NOT_REFUNDABLE" | "REFUND_NOT_REDIRECTABLE" | "ORDER_NOT_RETURNED" | "STAFF_ALREADY_EXISTS" | "STAFF_PHONE_IS_CUSTOMER" | "ACCOUNT_IS_STAFF" | "STAFF_SELF_CHANGE" | "ROLE_LOCKED" | "ROLE_SELF_CHANGE" | "PERMISSION_NOT_HELD" | "CAMPAIGN_NOT_CANCELLABLE" | "CAMPAIGN_CANCELLED" | "CAMPAIGN_ALREADY_SENT" | "CAMPAIGN_NOT_EDITABLE" | "POINTS_REDEMPTION_OUT_OF_RANGE" | "RATING_ORDER_NOT_RECEIVED" | "RATING_ALREADY_EXISTS" | "PAYOUT_NOT_PAYABLE";
         ErrorResponseDto: {
             /**
              * @description Stable error code. Clients branch on it; it is never renamed or reused.
@@ -7510,7 +7510,7 @@ export interface components {
              */
             whatsapp: string | null;
             /**
-             * @description The number to call, E.164; null when not offered.
+             * @description The number to call: E.164 (a mobile or landline) or a unified number as its 9 digits (`920XXXXXX`); call it as given. Null when not offered.
              * @example +966500000005
              */
             phone: string | null;
@@ -7564,8 +7564,8 @@ export interface components {
              */
             whatsapp: string | null;
             /**
-             * @description The number to call: a Saudi mobile in any usual form, saved as E.164 (`+9665XXXXXXXX`); null: not offered.
-             * @example +966500000005
+             * @description The number to call: a Saudi mobile or landline in any usual form, saved as E.164 (`+9665XXXXXXXX`, `+9661XXXXXXXX`), or a unified number saved as its 9 digits (`920XXXXXX`); null: not offered. VALIDATION_FAILED (`isSaudiPhoneNumber`) otherwise.
+             * @example 920000000
              */
             phone: string | null;
         };
@@ -13928,7 +13928,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -14390,7 +14390,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -14473,7 +14473,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -15880,7 +15880,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -15966,7 +15966,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -18088,7 +18088,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -18273,7 +18273,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -20113,15 +20113,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FEATURE_DISABLED. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
             /** @description Error. code: RATE_LIMITED. */
             429: {
                 headers: {
@@ -20642,7 +20633,7 @@ export interface operations {
                 action?: string;
                 /** @description From this Riyadh day, `yyyy-MM-dd`. */
                 from?: string;
-                /** @description To this Riyadh day, included, `yyyy-MM-dd`. */
+                /** @description To this Riyadh day, included, `yyyy-MM-dd`. VALIDATION_FAILED on `to` (`afterFrom`) when it is before `from`. */
                 to?: string;
                 /** @description Part of the entry number, the actor’s name or the entity’s label; 1 to 100 characters; trimmed. */
                 q?: string;
@@ -20682,15 +20673,6 @@ export interface operations {
             };
             /** @description Error. code: PERMISSION_DENIED, FORBIDDEN. */
             403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FEATURE_DISABLED. */
-            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -20775,7 +20757,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            /** @description Error. code: NOT_FOUND. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -25112,7 +25094,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -25200,7 +25182,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -25998,7 +25980,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -26063,7 +26045,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -26150,7 +26132,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -26245,7 +26227,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -26344,7 +26326,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -26440,7 +26422,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -26536,7 +26518,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -26619,7 +26601,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -26706,7 +26688,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -27239,7 +27221,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -27327,7 +27309,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -27701,7 +27683,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -27796,7 +27778,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -27898,7 +27880,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -28237,7 +28219,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -28315,7 +28297,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -30670,7 +30652,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -30772,7 +30754,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -34096,7 +34078,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -34186,7 +34168,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -34290,7 +34272,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -34954,7 +34936,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -34972,7 +34954,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: COMPLAINT_WINDOW_CLOSED, MEDIA_NOT_READY. */
+            /** @description Error. code: COMPLAINT_WINDOW_CLOSED, COMPLAINT_ALREADY_OPEN, MEDIA_NOT_READY. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -35060,7 +35042,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -35146,7 +35128,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -36888,7 +36870,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -36972,7 +36954,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -37058,7 +37040,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -37148,7 +37130,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;

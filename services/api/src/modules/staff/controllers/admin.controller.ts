@@ -24,7 +24,7 @@ import type { AuthenticatedUser } from '@common/auth/authenticated-user.type';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
 import { RequirePermission } from '@common/decorators/require-permission.decorator';
 import { resolveLanguage } from '@common/i18n/resolve-language';
-import { RequireFeature } from '@modules/settings';
+import { FeatureFlagsService, RequireFeature } from '@modules/settings';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import { AuditLogEntryDetailResponseDto } from '../dto/audit-log-entry-detail-response.dto';
 import { AuditLogPageResponseDto } from '../dto/audit-log-page-response.dto';
@@ -45,32 +45,34 @@ import { StaffMembersService } from '../staff-members.service';
 import { StaffRolesService } from '../staff-roles.service';
 
 /**
- * Staff accounts, roles and the audit log (ADM-API-1), behind the `staffRoles` flag
- * (FEATURE_DISABLED while it is off). Staff and roles need the area `staff`, the audit
- * log `audit`.
+ * Staff accounts, roles and the audit log (ADM-API-1). Adding staff, changing a role and
+ * the roles routes are behind the `staffRoles` flag (FEATURE_DISABLED while it is off);
+ * the staff list, deactivating someone and the audit log never are, so an owner can
+ * always cut someone off and read the trail (QA2 A-21). Staff and roles need the area
+ * `staff`, the audit log `audit`.
  */
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @Controller('admin')
-@RequireFeature('staffRoles')
 @RequirePermission('staff')
 export class AdminStaffController {
   constructor(
     private readonly staff: StaffMembersService,
     private readonly roles: StaffRolesService,
     private readonly auditLog: AuditLogService,
+    private readonly flags: FeatureFlagsService,
   ) {}
   @Get('staff')
   @ApiTags(API_TAGS.adminStaff.name)
   @ApiOperation({
     operationId: 'adminListStaff',
     summary: 'Staff',
-    description: 'Admin dashboard, staff page: newest first. Area `staff`.',
+    description:
+      'Admin dashboard, staff page: newest first. Area `staff`. Works whatever the `staffRoles` flag.',
   })
   @ApiOkResponse({ type: StaffPageResponseDto, description: 'One page.' })
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.PERMISSION_DENIED,
-    ErrorCode.FEATURE_DISABLED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
@@ -79,6 +81,7 @@ export class AdminStaffController {
   }
 
   @Post('staff')
+  @RequireFeature('staffRoles')
   @ApiTags(API_TAGS.adminStaff.name)
   @ApiOperation({
     operationId: 'adminCreateStaff',
@@ -117,7 +120,7 @@ export class AdminStaffController {
     operationId: 'adminUpdateStaff',
     summary: 'Change a staff member',
     description:
-      'Admin dashboard: role, or deactivate (signs them out everywhere). STAFF_SELF_CHANGE for deactivating yourself; ROLE_LOCKED for demoting or deactivating the last active owner. Audited. Area `staff`. PERMISSION_NOT_HELD when someone who is not an owner gives a role with an area they lack, or changes an owner.',
+      'Admin dashboard: role, or deactivate (signs them out everywhere). FEATURE_DISABLED for a role change while `staffRoles` is off; deactivating works whatever the flag. STAFF_SELF_CHANGE for deactivating yourself; ROLE_LOCKED for demoting or deactivating the last active owner. Audited. Area `staff`. PERMISSION_NOT_HELD when someone who is not an owner gives a role with an area they lack, or changes an owner.',
   })
   @ApiOkResponse({
     type: StaffResponseDto,
@@ -135,16 +138,21 @@ export class AdminStaffController {
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
-  updateStaff(
+  async updateStaff(
     @Param() params: IdParamDto,
     @Body() body: UpdateStaffDto,
     @CurrentUser() user: AuthenticatedUser,
     @Ip() ip: string | undefined,
   ): Promise<StaffResponseDto> {
+    // Deactivating (or reactivating) works with the flag off; a role change does not.
+    if (body.roleId !== undefined) {
+      await this.flags.assertEnabled('staffRoles');
+    }
     return this.staff.update(params.id, body, toStaffActor(user, ip));
   }
 
   @Get('roles')
+  @RequireFeature('staffRoles')
   @ApiTags(API_TAGS.adminStaff.name)
   @ApiOperation({
     operationId: 'adminListRoles',
@@ -165,6 +173,7 @@ export class AdminStaffController {
   }
 
   @Post('roles')
+  @RequireFeature('staffRoles')
   @ApiTags(API_TAGS.adminStaff.name)
   @ApiOperation({
     operationId: 'adminCreateRole',
@@ -191,6 +200,7 @@ export class AdminStaffController {
   }
 
   @Patch('roles/:id')
+  @RequireFeature('staffRoles')
   @ApiTags(API_TAGS.adminStaff.name)
   @ApiOperation({
     operationId: 'adminUpdateRole',
@@ -233,7 +243,6 @@ export class AdminStaffController {
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.PERMISSION_DENIED,
-    ErrorCode.FEATURE_DISABLED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )
@@ -260,7 +269,6 @@ export class AdminStaffController {
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.PERMISSION_DENIED,
-    ErrorCode.FEATURE_DISABLED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...ADMIN_AUTH_ERRORS,
   )

@@ -4,6 +4,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Ip,
   Param,
   Post,
   Query,
@@ -87,7 +88,7 @@ export class AdminCustomersController {
     operationId: 'adminBlockCustomer',
     summary: 'Block a customer',
     description:
-      'Admin dashboard: refuses their sign-in, token refresh and new orders; an access token already issued works until it expires (at most an hour). Orders already placed carry on. Audited with the reason. Blocking a blocked customer changes nothing.',
+      'Admin dashboard: from the next request every customer route answers them 403 ACCOUNT_DISABLED, an access token already issued included, and sign-in and token refresh are refused. Orders already placed carry on. Audited with the reason. Blocking a blocked customer changes nothing.',
   })
   @ApiOkResponse({
     type: AdminCustomerResponseDto,
@@ -104,8 +105,9 @@ export class AdminCustomersController {
     @Param() params: IdParamDto,
     @Body() body: ReasonDto,
     @CurrentUser() user: AuthenticatedUser,
+    @Ip() ip: string,
   ): Promise<AdminCustomerResponseDto> {
-    return this.customers.block(params.id, body.reason, user.userId);
+    return this.customers.block(params.id, body.reason, user.userId, ip);
   }
 
   @Post('customers/:id/unblock')
@@ -131,7 +133,8 @@ export class AdminCustomersController {
   unblockCustomer(
     @Param() params: IdParamDto,
     @CurrentUser() user: AuthenticatedUser,
+    @Ip() ip: string,
   ): Promise<AdminCustomerResponseDto> {
-    return this.customers.unblock(params.id, user.userId);
+    return this.customers.unblock(params.id, user.userId, ip);
   }
 }

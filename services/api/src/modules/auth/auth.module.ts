@@ -5,6 +5,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { ACCESS_TOKEN_VERIFIER } from '@common/auth/access-token-verifier.constants';
 import { AuthenticationGuard } from '@common/guards/authentication.guard';
 import { AdminPermissionGuard } from '@common/guards/admin-permission.guard';
+import { CUSTOMER_STATUS_CHECKER } from '@common/auth/customer-status-checker.constants';
 import { OrganisationStatusGuard } from '@common/guards/organisation-status.guard';
 import { StaffSessionsModule } from './infrastructure/staff-sessions.module';
 import { RouteAudienceCheck } from '@common/guards/route-audience.check';
@@ -16,6 +17,7 @@ import { CustomersModule } from '@modules/customers';
 import { StaffModule } from '@modules/staff';
 import { OrdersModule } from '@modules/orders';
 import { UsersModule } from '@modules/users';
+import { UsersServiceCustomerStatusChecker } from './infrastructure/users-service-customer-status-checker';
 import { VendorsModule } from '@modules/vendors';
 import { AdminAuthController } from './api/controllers/admin.controller';
 import { CustomerAuthController } from './api/controllers/customer.controller';
@@ -111,6 +113,10 @@ import { VendorsPlatformVendor } from './infrastructure/vendors-platform-vendor'
     AdminAuthController,
   ],
   providers: [
+    {
+      provide: CUSTOMER_STATUS_CHECKER,
+      useClass: UsersServiceCustomerStatusChecker,
+    },
     RequestOtpUseCase,
     VerifyOtpUseCase,
     RefreshSessionUseCase,
