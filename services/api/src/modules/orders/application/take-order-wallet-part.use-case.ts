@@ -41,6 +41,7 @@ export class TakeOrderWalletPartUseCase {
       order.id,
       order.wallet.add(amount),
       order.walletRestored,
+      order.walletGivenBack,
     );
   }
 }

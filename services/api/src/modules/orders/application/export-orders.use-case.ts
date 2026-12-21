@@ -36,7 +36,7 @@ export class ExportOrdersUseCase {
     const refunded = await this.refunds.refundedOf(rows.map((row) => row.id));
     return rows.map((row) => ({
       ...row,
-      refunded: Money.of(refunded.get(row.id) ?? 0),
+      refunded: Money.of(refunded.get(row.id) ?? 0).add(row.walletGivenBack),
     }));
   }
 }

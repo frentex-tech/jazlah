@@ -29,7 +29,11 @@ import { paymentsConfig } from '@config/payments.config';
 import type { PaymentsConfig } from '@config/payments-config.type';
 import { resolveLanguage } from '@common/i18n/resolve-language';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
-import { RetryOrderPaymentUseCase, toOrderResponse } from '@modules/orders';
+import {
+  ReadOrderCancellationUseCase,
+  RetryOrderPaymentUseCase,
+  toOrderResponse,
+} from '@modules/orders';
 import { CheckoutPaymentResponseUseCase } from '../../application/checkout-payment-response.use-case';
 import { ListCheckoutDaysUseCase } from '../../application/list-checkout-days.use-case';
 import { ListPaymentMethodsUseCase } from '../../application/list-payment-methods.use-case';
@@ -58,6 +62,7 @@ export class CustomerCheckoutController {
     private readonly retryPayment: RetryOrderPaymentUseCase,
     @Inject(paymentsConfig.KEY) private readonly config: PaymentsConfig,
     private readonly paymentResponse: CheckoutPaymentResponseUseCase,
+    private readonly cancellation: ReadOrderCancellationUseCase,
   ) {}
 
   @Get('checkout/days')
@@ -169,7 +174,10 @@ export class CustomerCheckoutController {
         body,
       );
     return {
-      order: toOrderResponse(order, 'customer', payment),
+      order: {
+        ...toOrderResponse(order, 'customer', payment),
+        canCancel: (await this.cancellation.execute(order)).canCancel,
+      },
       payment: await this.paymentResponse.execute(
         order,
         resolveLanguage(language),
@@ -253,7 +261,12 @@ export class CustomerCheckoutController {
       false,
       webLocale,
     );
-    return { order: toOrderResponse(order, 'customer', payment), payment };
+    // The same `canCancel` as the order's detail (QA R-M-2).
+    const { canCancel } = await this.cancellation.execute(order);
+    return {
+      order: { ...toOrderResponse(order, 'customer', payment), canCancel },
+      payment,
+    };
   }
 
   private webLocale(body: CreatePaymentDto) {

@@ -1,113 +1,122 @@
 // Domain: notifications. Customer devices, inbox and durable channel attempts.
 model Device {
-  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId String @map("user_id") @db.Uuid
-  token String @unique(map: "devices_token_key")
-  platform DevicePlatform
-  appVersion String @map("app_version")
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id         String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String         @map("user_id") @db.Uuid
+  token      String         @unique(map: "devices_token_key")
+  platform   DevicePlatform
+  appVersion String         @map("app_version")
+  createdAt  DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([userId])
   @@map("devices")
 }
+
 model Notification {
-  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  eventId String @map("event_id") @db.Uuid
-  userId String @map("user_id") @db.Uuid
-  type String
-  templateVersion Int @map("template_version")
-  titleAr String @map("title_ar")
-  titleEn String @map("title_en")
-  bodyAr String @map("body_ar")
-  bodyEn String @map("body_en")
+  id                 String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventId            String                 @map("event_id") @db.Uuid
+  userId             String                 @map("user_id") @db.Uuid
+  type               String
+  templateVersion    Int                    @map("template_version")
+  titleAr            String                 @map("title_ar")
+  titleEn            String                 @map("title_en")
+  bodyAr             String                 @map("body_ar")
+  bodyEn             String                 @map("body_en")
   /// Null unless the notification is about an order; exactly one target id is set (notifications_one_target_check).
-  orderId String? @map("order_id") @db.Uuid
+  orderId            String?                @map("order_id") @db.Uuid
   /// Null unless the notification is about a charity sacrifice.
-  charitySacrificeId String? @map("charity_sacrifice_id") @db.Uuid
+  charitySacrificeId String?                @map("charity_sacrifice_id") @db.Uuid
   /// Null unless the notification is a marketing campaign's.
-  campaignId String? @map("campaign_id") @db.Uuid
+  campaignId         String?                @map("campaign_id") @db.Uuid
   /// Null until marked read by its owner.
-  readAt DateTime? @map("read_at") @db.Timestamptz(3)
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  campaign Campaign? @relation(fields: [campaignId], references: [id], onDelete: Cascade)
-  deliveries NotificationDelivery[]
+  readAt             DateTime?              @map("read_at") @db.Timestamptz(3)
+  createdAt          DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  user               User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  campaign           Campaign?              @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  deliveries         NotificationDelivery[]
+
   @@unique([eventId, userId], map: "notifications_event_id_user_id_key")
   @@index([userId, createdAt(sort: Desc), id(sort: Desc)])
   @@index([createdAt])
   @@index([campaignId])
   @@map("notifications")
 }
+
 model NotificationDelivery {
-  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  notificationId String @map("notification_id") @db.Uuid
-  channel String
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  notificationId String       @map("notification_id") @db.Uuid
+  channel        String
   /// Device id for push, or the constant sms. Never a token or phone.
-  destination String
-  status String @default("pending")
-  attempts Int @default(0)
-  nextAttemptAt DateTime @default(now()) @map("next_attempt_at") @db.Timestamptz(3)
+  destination    String
+  status         String       @default("pending")
+  attempts       Int          @default(0)
+  nextAttemptAt  DateTime     @default(now()) @map("next_attempt_at") @db.Timestamptz(3)
   /// Null outside a claimed attempt; lease recovery permits at-least-once delivery.
-  leaseUntil DateTime? @map("lease_until") @db.Timestamptz(3)
+  leaseUntil     DateTime?    @map("lease_until") @db.Timestamptz(3)
   /// Null before acceptance by a provider.
-  messageId String? @map("message_id")
+  messageId      String?      @map("message_id")
   /// Null until an attempt fails; a safe mapped reason, never vendor payloads.
-  failureReason String? @map("failure_reason")
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  notification Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  failureReason  String?      @map("failure_reason")
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  notification   Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+
   @@unique([notificationId, channel, destination], map: "notification_deliveries_notification_id_channel_destination_key")
   @@index([status, nextAttemptAt])
   @@index([status, leaseUntil])
   @@map("notification_deliveries")
 }
+
 /// A marketing push campaign (NOT-API-1): edited as a draft, then scheduled, then sent in batches.
 model Campaign {
-  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  titleAr String @map("title_ar")
-  titleEn String @map("title_en")
-  bodyAr String @map("body_ar")
-  bodyEn String @map("body_en")
-  segmentKind String @map("segment_kind")
+  id            String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  titleAr       String              @map("title_ar")
+  titleEn       String              @map("title_en")
+  bodyAr        String              @map("body_ar")
+  bodyEn        String              @map("body_en")
+  segmentKind   String              @map("segment_kind")
   /// Null unless segment_kind is ordered_within_days.
-  segmentDays Int? @map("segment_days")
+  segmentDays   Int?                @map("segment_days")
   /// Null unless segment_kind is loyalty_tier.
-  segmentTier String? @map("segment_tier")
+  segmentTier   String?             @map("segment_tier")
   /// Null unless segment_kind is city.
-  segmentCity String? @map("segment_city")
+  segmentCity   String?             @map("segment_city")
   /// Null without a deep link; set together with link_id (campaigns_link_check).
-  linkKind String? @map("link_kind")
+  linkKind      String?             @map("link_kind")
   /// Null without a deep link.
-  linkId String? @map("link_id") @db.Uuid
-  status String @default("draft")
+  linkId        String?             @map("link_id") @db.Uuid
+  status        String              @default("draft")
   /// Null while a draft; when sending starts (moved out of the quiet hours).
-  scheduledAt DateTime? @map("scheduled_at") @db.Timestamptz(3)
+  scheduledAt   DateTime?           @map("scheduled_at") @db.Timestamptz(3)
   /// Null until the last recipient is processed.
-  sentAt DateTime? @map("sent_at") @db.Timestamptz(3)
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
-  recipients CampaignRecipient[]
+  sentAt        DateTime?           @map("sent_at") @db.Timestamptz(3)
+  createdAt     DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  recipients    CampaignRecipient[]
   notifications Notification[]
+
   @@index([status, scheduledAt])
   @@index([createdAt(sort: Desc), id(sort: Desc)])
   @@map("campaigns")
 }
+
 /// The audience snapshot taken when a campaign starts sending; one row per customer.
 model CampaignRecipient {
-  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  campaignId String @map("campaign_id") @db.Uuid
-  userId String @map("user_id") @db.Uuid
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  campaignId String    @map("campaign_id") @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
   /// pending, notified, or skipped (see skipReason).
-  status String @default("pending")
+  status     String    @default("pending")
   /// Null until notified: the Riyadh day, unique per customer, so at most one campaign a day.
   notifiedOn DateTime? @map("notified_on") @db.Date
   /// Nullable: set only when skipped. daily_cap (already had a campaign that Riyadh day),
   /// no_consent (withdrew marketing consent after the audience snapshot) or unreachable
   /// (blocked, deleted, made staff or an App Review account when the batch went out).
-  skipReason String? @map("skip_reason")
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skipReason String?   @map("skip_reason")
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  campaign   Campaign  @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@unique([campaignId, userId], map: "campaign_recipients_campaign_id_user_id_key")
   @@unique([userId, notifiedOn], map: "campaign_recipients_user_id_notified_on_key")
   @@index([campaignId, status])

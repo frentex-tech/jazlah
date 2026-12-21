@@ -46,6 +46,30 @@ export class OrderPaymentSummaryResponseDto {
   walletRestoredHalalas!: number;
 
   @ApiProperty({
+    type: 'integer',
+    example: 1_500,
+    description:
+      'What the wallet actually paid, in halalas: all of `walletHalalas` once the order was paid, else what it still holds (0 for a declined or expired order). Show this as the wallet part (QA R-M-1).',
+  })
+  walletPaidHalalas!: number;
+
+  @ApiProperty({
+    type: 'integer',
+    example: 6_134,
+    description:
+      'What the card captured, or the cash collected on a delivered or collected COD order, in halalas; 0 before it is paid. Show this as the card or cash part.',
+  })
+  cardOrCashPaidHalalas!: number;
+
+  @ApiProperty({
+    type: 'integer',
+    example: 0,
+    description:
+      'The wallet part given back after the order was paid (a store reject or a return), in halalas: show it as a refund to the wallet. 0 when nothing came back, or when the order was never paid.',
+  })
+  walletGivenBackHalalas!: number;
+
+  @ApiProperty({
     type: String,
     nullable: true,
     example: '4242',

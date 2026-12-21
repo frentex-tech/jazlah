@@ -1,3 +1,4 @@
+import { orderPaidParts } from '../order-paid-parts';
 import { Money } from '@common/money/money';
 import type { Page } from '@common/pagination/page.type';
 import type { PageRequest } from '@common/pagination/page-request.type';
@@ -117,6 +118,7 @@ export class InMemoryOrderRepository
       total: pricing.total,
       wallet: Money.zero(),
       walletRestored: Money.zero(),
+      walletGivenBack: Money.zero(),
       carcasses: request.carcasses,
       notes: request.notes,
       items: request.lines.map((line, index) => ({
@@ -171,13 +173,19 @@ export class InMemoryOrderRepository
     id: string,
     wallet: Money,
     walletRestored: Money,
+    walletGivenBack: Money,
   ): Promise<Order> {
     const index = this.saved.findIndex((order) => order.id === id);
     const order = this.saved[index];
     if (order === undefined) {
       return Promise.reject(new AppError(ErrorCode.NOT_FOUND));
     }
-    const updated: Order = { ...order, wallet, walletRestored };
+    const updated: Order = {
+      ...order,
+      wallet,
+      walletRestored,
+      walletGivenBack,
+    };
     this.saved[index] = updated;
     return Promise.resolve(updated);
   }
@@ -280,7 +288,7 @@ export class InMemoryOrderRepository
         pointsDiscount: order.pointsDiscount,
         deliveryFee: order.deliveryFee,
         vat: order.vat,
-        walletPaid: order.wallet.subtract(order.walletRestored),
+        ...orderPaidParts(order, order.history),
       };
     });
   }
