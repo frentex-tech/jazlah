@@ -41,11 +41,12 @@ export interface OrderRepository {
   /** Locks the order row for a transition; a vendor's lookup is scoped to its own store. */
   lockForWrite(id: string, vendorId?: string): Promise<Order | null>;
 
-  /** Sets what the wallet paid and what came back. Call after `lockForWrite`, in its transaction. */
+  /** Sets what the wallet paid, what came back, and what of that came back after the order was paid. Call after `lockForWrite`, in its transaction. */
   setWalletParts(
     id: string,
     wallet: Money,
     walletRestored: Money,
+    walletGivenBack: Money,
   ): Promise<Order>;
 
   /** Up to `limit` unpaid orders past their `expiresAt` at `now` still holding a wallet part, oldest first. */

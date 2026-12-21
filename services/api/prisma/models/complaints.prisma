@@ -63,11 +63,11 @@ model Complaint {
   createdAt         DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt         DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  user       User  @relation("ComplaintAuthor", fields: [userId], references: [id], onDelete: Restrict)
+  user       User   @relation("ComplaintAuthor", fields: [userId], references: [id], onDelete: Restrict)
   order      Order  @relation(fields: [orderId], references: [id], onDelete: Restrict)
   vendor     Vendor @relation(fields: [vendorId], references: [id], onDelete: Restrict)
-  assignee   User? @relation("ComplaintAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
-  resolvedBy User? @relation("ComplaintResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+  assignee   User?  @relation("ComplaintAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  resolvedBy User?  @relation("ComplaintResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
 
   @@index([userId, createdAt, id])
   @@index([orderId])

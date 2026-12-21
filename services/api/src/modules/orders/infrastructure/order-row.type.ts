@@ -15,3 +15,8 @@ export type OrderWithDetailsRow = OrderRow & {
   items: OrderItemRow[];
   history: OrderStatusHistoryRow[];
 };
+
+/** A list row with the moves of its history, for the CSV export (what was paid, QA R-M-1). */
+export type OrderExportQueryRow = OrderSummaryRow & {
+  history: Pick<OrderStatusHistoryRow, 'fromStatus' | 'toStatus'>[];
+};

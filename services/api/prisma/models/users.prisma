@@ -34,13 +34,13 @@ model User {
   access   UserAccess[]
   sessions AuthSession[]
 
-  devices           Device[]
-  notifications     Notification[]
+  devices            Device[]
+  notifications      Notification[]
   campaignRecipients CampaignRecipient[]
   cmsPopupViews      CmsPopupView[]
-  customerProfile   CustomerProfile?
-  customerAddresses CustomerAddress[]
-  consentRecords    ConsentRecord[]
+  customerProfile    CustomerProfile?
+  customerAddresses  CustomerAddress[]
+  consentRecords     ConsentRecord[]
 
   vendorApplications         VendorApplication[]      @relation("VendorApplicant")
   reviewedVendorApplications VendorApplication[]      @relation("VendorApplicationReviewer")
@@ -67,8 +67,8 @@ model User {
   resolvedComplaints   Complaint[]           @relation("ComplaintResolver")
   pointsTransactions   PointsTransaction[]
   charityContributions CharityContribution[]
-  ledgerEntriesCreated  VendorLedgerEntry[] @relation("VendorLedgerEntryCreator")
-  payoutsPaid           VendorPayout[]      @relation("VendorPayoutPaidBy")
+  ledgerEntriesCreated VendorLedgerEntry[]   @relation("VendorLedgerEntryCreator")
+  payoutsPaid          VendorPayout[]        @relation("VendorPayoutPaidBy")
 
   @@unique([phone], map: "users_phone_key")
   @@index([createdAt, id])
