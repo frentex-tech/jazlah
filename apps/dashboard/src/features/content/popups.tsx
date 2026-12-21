@@ -105,7 +105,7 @@ export function Popups() {
           })}
         </ul>
       )}
-      {editing && <PopupDialog popup={editing === 'new' ? null : editing} onClose={() => setEditing(null)} onSaved={() => (setEditing(null), void load())} />}
+      {editing && <PopupDialog names={names} popup={editing === 'new' ? null : editing} onClose={() => setEditing(null)} onSaved={() => (setEditing(null), void load())} />}
       {deleting && <ConfirmDialog open destructive onOpenChange={(o) => !o && !busy && setDeleting(null)} title={t('deleteTitle')} body={t('deleteBody')} loading={busy} onConfirm={() => void remove(deleting)} />}
     </>
   );
@@ -116,7 +116,7 @@ type Draft = {
   frequency: Popup['frequency']; audience: Popup['audience']; startsAt: string; endsAt: string; isActive: boolean;
 };
 
-function PopupDialog({ popup, onClose, onSaved }: { popup: Popup | null; onClose: () => void; onSaved: () => void }) {
+function PopupDialog({ popup, names, onClose, onSaved }: { popup: Popup | null; names: Record<string, string>; onClose: () => void; onSaved: () => void }) {
   const t = useTranslations('content.popups');
   const tl = useTranslations('content');
   const [d, setD] = useState<Draft>(() => ({
@@ -173,7 +173,7 @@ function PopupDialog({ popup, onClose, onSaved }: { popup: Popup | null; onClose
       {area('bodyEn', 'ltr')}
       <ImageField label={t('image')} url={popup && d.imageId === popup.imageId ? popup.imageUrl : null} error={errors.imageId} onUploaded={(id) => edit('imageId', id)} onRemove={() => edit('imageId', null)} />
       {d.imageId && <Button variant="ghost" size="S" className="self-start" onClick={() => edit('imageId', null)}>{t('removeImage')}</Button>}
-      <LinkField value={d.link} error={errors.link} onChange={(v) => edit('link', v)} />
+      <LinkField value={d.link} error={errors.link} names={names} onChange={(v) => edit('link', v)} />
       <div className="grid gap-s16 sm:grid-cols-2">
         <FormField label={t('frequency.label')}>
           {({ id }) => (

@@ -3,7 +3,7 @@
 import { apiCall as call, apiClient, apiHeaders as headers } from '@/api/client';
 import type { ApiResult } from '@/lib/auth/panel-session';
 import { mockBackends } from '@/lib/mock-backends';
-import type { Banner, BannerInput, BannerList, BannerPatch, Page, PageInput, PageList, Popup, PopupInput, PopupList, PopupPatch } from './types';
+import type { Banner, BannerInput, BannerList, BannerPatch, LinkTargetList, Page, PageInput, PageList, Popup, PopupInput, PopupList, PopupPatch, TARGET_KINDS } from './types';
 
 type R<T> = Promise<ApiResult<T>>;
 export interface ContentBackend {
@@ -19,6 +19,8 @@ export interface ContentBackend {
   pages(token: string, lang: string): R<PageList>;
   /** Writes the page (version +1). */
   putPage(token: string, lang: string, slug: Page['slug'], body: PageInput): R<Page>;
+  /** What a link can point at: up to 20 a customer can open, those whose name contains `q` when given. */
+  linkTargets(token: string, lang: string, type: (typeof TARGET_KINDS)[number], q?: string): R<LinkTargetList>;
 }
 
 function apiBackend(): ContentBackend {
@@ -35,6 +37,7 @@ function apiBackend(): ContentBackend {
     deletePopup: (token, lang, id) => call<null>(api.DELETE('/v1/admin/cms/popups/{id}', { params: path(id), headers: headers(token, lang) }), true),
     pages: (token, lang) => call(api.GET('/v1/admin/cms/pages', { headers: headers(token, lang) })),
     putPage: (token, lang, slug, body) => call(api.PUT('/v1/admin/cms/pages/{slug}', { params: { path: { slug } }, body, headers: headers(token, lang) })),
+    linkTargets: (token, lang, type, q) => call(api.GET('/v1/admin/cms/link-targets', { params: { query: { type, q } }, headers: headers(token, lang) })),
   };
 }
 

@@ -4,7 +4,7 @@
 import { mockMedia } from '@/features/vendor-onboarding/backend.mock';
 import type { ApiResult } from '@/lib/auth/panel-session';
 import type { ContentBackend } from './backend';
-import type { Banner, Link, Page, Popup } from './types';
+import type { Banner, Link, LinkTarget, Page, Popup } from './types';
 
 const denied = { ok: false, code: 'PERMISSION_DENIED', status: 403 } as const;
 const notFound = { ok: false, code: 'NOT_FOUND', status: 404 } as const;
@@ -49,6 +49,15 @@ function image(id: string): ApiResult<string> {
 /** The API's window rule: `endsAt` after `startsAt`. */
 const badWindow = (s: string | null, e: string | null) => (s && e && Date.parse(e) <= Date.parse(s) ? { ok: false as const, code: 'VALIDATION_FAILED', status: 400, details: [{ field: 'endsAt', constraints: ['afterStartsAt'] }] } : null);
 const isSeed = (id: string) => id.startsWith('c2') || id.startsWith('c3');
+
+const target = (n: number, ar: string, en: string, vendorName: LinkTarget['vendorName'] = null): LinkTarget => ({ id: `c5000000-0000-4000-8000-00000000000${n}`, name: { ar, en }, vendorName });
+const FALAH = { ar: 'مجازر الفلاح', en: 'Al Falah Butchery' };
+/** What a customer can open, by kind (the API's link-targets). */
+const TARGETS: Record<'product' | 'category' | 'store', LinkTarget[]> = {
+  product: [target(1, 'نعيمي كامل', 'Whole Naimi', FALAH), target(2, 'نصف حري', 'Half Harri', FALAH)],
+  category: [target(3, 'ذبائح', 'Carcasses'), target(4, 'أضاحي', 'Udhiyah')],
+  store: [target(5, FALAH.ar, FALAH.en)],
+};
 
 export const mockContent: ContentBackend = {
   async banners(token) {
@@ -151,5 +160,10 @@ export const mockContent: ContentBackend = {
     const page: Page = { slug, contentAr: body.contentAr, contentEn: body.contentEn, version: (old?.version ?? 0) + 1, updatedAt: new Date().toISOString() };
     s.pages = [...s.pages.filter((p) => p.slug !== slug), page];
     return ok(page);
+  },
+  async linkTargets(token, _l, type, q) {
+    if (limited(token)) return denied;
+    const has = (t: LinkTarget) => !q || t.name.ar.includes(q) || t.name.en.toLowerCase().includes(q.toLowerCase());
+    return ok({ items: TARGETS[type].filter(has).slice(0, 20) });
   },
 };

@@ -34,6 +34,8 @@ type Props = {
   /** The 52px form field look (fieldClass) instead of the 44px filter one. */
   field?: boolean;
   invalid?: boolean;
+  /** Search on the server: the field always shows, each change is sent here and the options are taken as they come. */
+  onSearch?: (query: string) => void;
   'aria-label'?: string;
   'aria-describedby'?: string;
   children: React.ReactNode;
@@ -44,7 +46,7 @@ type Props = {
  * the native select it replaced. The list opens under the field from 640px and as a bottom sheet below; a Radix dialog
  * so it also works inside other dialogs (focus, outside clicks, Escape).
  */
-export function Select({ id, value, onChange, disabled, className, field, invalid, children, ...aria }: Props) {
+export function Select({ id, value, onChange, disabled, className, field, invalid, onSearch, children, ...aria }: Props) {
   const t = useTranslations('select');
   const options = optionsOf(children);
   const selected = options.find((o) => o.value === value) ?? options[0];
@@ -56,8 +58,8 @@ export function Select({ id, value, onChange, disabled, className, field, invali
   const trigger = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const listId = useId();
-  const searchable = options.length > SEARCH_FROM;
-  const shown = query ? options.filter((o) => o.label.toLowerCase().includes(query.trim().toLowerCase())) : options;
+  const searchable = !!onSearch || options.length > SEARCH_FROM;
+  const shown = query && !onSearch ? options.filter((o) => o.label.toLowerCase().includes(query.trim().toLowerCase())) : options;
 
   function show() {
     const r = trigger.current!.getBoundingClientRect();
@@ -66,6 +68,7 @@ export function Select({ id, value, onChange, disabled, className, field, invali
     setPlace({ left: r.left, width: Math.max(r.width, 200), maxHeight: Math.min(320, (up ? r.top : below) - 8), ...(up ? { bottom: window.innerHeight - r.top + 4 } : { top: r.bottom + 4 }) });
     setTitle(aria['aria-label'] ?? (id && document.querySelector(`label[for="${CSS.escape(id)}"]`)?.textContent) ?? '');
     setQuery('');
+    onSearch?.('');
     setActive(Math.max(0, options.indexOf(selected!)));
     setOpen(true);
   }
@@ -143,6 +146,7 @@ export function Select({ id, value, onChange, disabled, className, field, invali
                 value={query}
                 onChange={(e) => {
                   setQuery(e.target.value);
+                  onSearch?.(e.target.value);
                   setActive(0);
                 }}
                 onKeyDown={move}

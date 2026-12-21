@@ -1,7 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { DateTimeInput } from '@/components/ui/date-picker';
 import { FileUpload, type UploadTicket } from '@/components/ui/file-upload';
@@ -11,24 +11,16 @@ import { loadAll } from '@/features/catalog/client';
 import { instantOf, localOf } from '@/features/coupons/schema';
 import { dayOf, timeOf } from '@/lib/date';
 import { panelFetch } from '@/lib/panel-fetch';
-import { LINK_KINDS, TARGET_KINDS, CMS_IMAGES, type LinkDraft } from './types';
+import { LINK_KINDS, TARGET_KINDS, CMS_IMAGES, type LinkDraft, type LinkTarget, type LinkTargetList } from './types';
 
 type Named = { id: string; name: { ar: string; en: string } };
-type Product = Named & { vendor: { id: string; name: { ar: string; en: string } | null } };
-const LISTS = { product: '/api/admin/catalog/products?status=published', category: '/api/admin/catalog/lists/categories', store: '/api/admin/vendors?status=active' } as const;
+type TargetKind = (typeof TARGET_KINDS)[number];
+/** The full lists, for the names of links the picker no longer offers (a product unpublished since); need the catalog and stores permissions. */
+const LISTS = { product: '/api/admin/catalog/products', category: '/api/admin/catalog/lists/categories', store: '/api/admin/vendors' } as const;
 
-/**
- * What the picker offers: only what a customer can open (the API refuses the rest with `link.id` notFound), so active
- * categories, active stores, and published products of active stores. GET /v1/admin/products has no store-status filter:
- * the products are matched against the active stores, or all kept when the stores cannot be read (no vendors permission).
- */
-async function pickable(kind: (typeof TARGET_KINDS)[number]): Promise<Named[]> {
-  if (kind === 'category') return loadAll<Named>('admin', `${LISTS.category}?isActive=true`);
-  if (kind === 'store') return loadAll<Named>('admin', LISTS.store);
-  const [products, stores] = await Promise.all([loadAll<Product>('admin', LISTS.product), loadAll<Named>('admin', LISTS.store).catch(() => null)]);
-  const active = stores && new Set(stores.map((v) => v.id));
-  return products.filter((x) => !active || active.has(x.vendor.id));
-}
+/** What a link can point at (marketing permission): up to 20 a customer can open, by name when `q` is given. */
+const targets = (type: TargetKind, q = '') =>
+  panelFetch<LinkTargetList>('admin', `/api/admin/content/link-targets?type=${type}${q.trim() ? `&q=${encodeURIComponent(q.trim())}` : ''}`).then((r) => r.items);
 
 /** «يظهر الآن / مجدول / انتهى / متوقف»: where a banner or pop-up stands now. */
 export function StatusBadge({ x }: { x: { isActive: boolean; isLive: boolean; startsAt: string | null; endsAt: string | null } }) {
@@ -63,32 +55,52 @@ export function useLinkNames(links: ({ kind: string; id: string | null } | null)
   const kinds = [...new Set(links.flatMap((l) => (l?.id && (TARGET_KINDS as readonly string[]).includes(l.kind) ? [l.kind as (typeof TARGET_KINDS)[number]] : [])))].sort().join(',');
   useEffect(() => {
     if (!kinds) return;
-    Promise.all(kinds.split(',').map((k) => loadAll<Named>('admin', LISTS[k as (typeof TARGET_KINDS)[number]]).catch(() => [] as Named[]))).then((lists) =>
-      setNames(Object.fromEntries(lists.flat().map((n) => [n.id, locale === 'en' ? n.name.en : n.name.ar]))),
+    const one = (k: TargetKind) => Promise.all([targets(k).catch(() => [] as Named[]), loadAll<Named>('admin', LISTS[k]).catch(() => [] as Named[])]);
+    Promise.all(kinds.split(',').map((k) => one(k as TargetKind))).then((lists) =>
+      setNames(Object.fromEntries(lists.flat(2).map((n) => [n.id, locale === 'en' ? n.name.en : n.name.ar]))),
     );
   }, [kinds, locale]);
   return names;
 }
 
-/** The link picker: a kind, then the product, category or store, or an https address. */
-export function LinkField({ value, onChange, error }: { value: LinkDraft; onChange: (v: LinkDraft) => void; error?: string }) {
+/** The link picker: a kind, then the product, category or store (searched on the server), or an https address. */
+export function LinkField({ value, onChange, error, names }: { value: LinkDraft; onChange: (v: LinkDraft) => void; error?: string; names?: Record<string, string> }) {
   const t = useTranslations('content.link');
   const locale = useLocale();
-  const [options, setOptions] = useState<Partial<Record<(typeof TARGET_KINDS)[number], Named[]>>>({});
+  const [query, setQuery] = useState('');
+  const [found, setFound] = useState<LinkTarget[]>([]);
+  const seen = useRef<Record<string, string>>({});
   const kind = value.kind;
   const tr = (n: { ar: string; en: string }) => (locale === 'en' ? n.en : n.ar);
   // A product with its store: names repeat across stores.
-  const label = (o: Named | Product) => ('vendor' in o && o.vendor.name ? `${tr(o.name)} · ${tr(o.vendor.name)}` : tr(o.name));
-  const listKind = (TARGET_KINDS as readonly string[]).includes(kind) ? (kind as (typeof TARGET_KINDS)[number]) : null;
+  const label = (o: LinkTarget) => (o.vendorName ? `${tr(o.name)} · ${tr(o.vendorName)}` : tr(o.name));
+  const listKind = (TARGET_KINDS as readonly string[]).includes(kind) ? (kind as TargetKind) : null;
   useEffect(() => {
-    // shortcut: the picker lists every published product, category and active store (fine for this catalog); add a search when it grows.
-    if (listKind && !options[listKind]) pickable(listKind).then((l) => setOptions((o) => ({ ...o, [listKind]: l })), () => {});
-  }, [listKind, options]);
+    if (!listKind) return;
+    let live = true;
+    const timer = setTimeout(() => targets(listKind, query).then((l) => live && setFound(l), () => live && setFound([])), query ? 250 : 0);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [listKind, query]);
+  for (const o of found) seen.current[o.id] = label(o);
+  // The chosen one stays listed (and named) when the search no longer returns it.
+  const chosen = value.target && !found.some((o) => o.id === value.target) ? value.target : null;
   return (
     <>
       <FormField label={t('label')} error={listKind || kind === 'url' ? undefined : error}>
         {({ id, invalid }) => (
-          <Select id={id} field invalid={invalid} value={kind} onChange={(e) => onChange({ kind: e.target.value as LinkDraft['kind'], target: '' })}>
+          <Select
+            id={id}
+            field
+            invalid={invalid}
+            value={kind}
+            onChange={(e) => {
+              setFound([]);
+              onChange({ kind: e.target.value as LinkDraft['kind'], target: '' });
+            }}
+          >
             <option value="">{t('none')}</option>
             {LINK_KINDS.map((k) => <option key={k} value={k}>{t(`kinds.${k}`)}</option>)}
           </Select>
@@ -97,9 +109,10 @@ export function LinkField({ value, onChange, error }: { value: LinkDraft; onChan
       {listKind && (
         <FormField label={t(`kinds.${listKind}`)} error={error}>
           {({ id, invalid }) => (
-            <Select id={id} field invalid={invalid} value={value.target} onChange={(e) => onChange({ kind, target: e.target.value })}>
+            <Select id={id} field invalid={invalid} value={value.target} onSearch={setQuery} onChange={(e) => onChange({ kind, target: e.target.value })}>
               <option value="">{t('pick')}</option>
-              {(options[listKind] ?? []).map((o) => <option key={o.id} value={o.id}>{label(o)}</option>)}
+              {chosen && <option value={chosen}>{seen.current[chosen] ?? names?.[chosen] ?? t('current')}</option>}
+              {found.map((o) => <option key={o.id} value={o.id}>{label(o)}</option>)}
             </Select>
           )}
         </FormField>

@@ -3311,7 +3311,8 @@
         "occasions": "Occasions",
         "visits": "Visits",
         "feed": "Explore"
-      }
+      },
+      "current": "Current choice"
     },
     "banners": {
       "breadcrumb": "Marketing / Banners",
