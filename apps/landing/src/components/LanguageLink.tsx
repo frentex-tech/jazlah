@@ -43,7 +43,11 @@ function Destination({ lang }: { lang: Locale }) {
 export function LanguageLink({ lang }: { lang: Locale }) {
   return (
     <Suspense
-      fallback={<span className="min-w-touch">{common[lang].switchLabel}</span>}
+      fallback={
+        <span className="inline-flex min-h-touch min-w-touch items-center justify-center text-web-sm font-semibold">
+          {common[lang].switchLabel}
+        </span>
+      }
     >
       <Destination lang={lang} />
     </Suspense>
