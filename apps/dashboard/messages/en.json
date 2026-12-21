@@ -3322,6 +3322,7 @@
       "version": "Version {version}",
       "notWritten": "Not written yet",
       "notWrittenBody": "This page isn't written yet, so the app opens it on the website.",
+      "notWrittenHidden": "This page is not written yet. It will not show in the app until it is.",
       "updated": "Last saved {at} · version {version}",
       "language": "Language",
       "languages": {
@@ -3456,6 +3457,9 @@
       "total": "Total",
       "withVat": "Total incl. VAT (SAR)",
       "vat": "VAT (SAR)",
+      "refunded": "Refunded (SAR)",
+      "refundedVat": "Refunded VAT (SAR)",
+      "netVat": "Net VAT (SAR)",
       "shipments": "Shipments",
       "collected": "Collected (SAR)",
       "settled": "Settled (SAR)",

@@ -315,7 +315,13 @@ export function Reports() {
         ]);
       } else if (kind === 'vat') {
         const r = await panelFetch<VatReport>('admin', `/api/admin/finance/reports/vat?${q}`);
-        download(name, [[t('csv.day'), t('csv.orders'), t('csv.withVat'), t('csv.vat')], ...r.rows.map((x) => [x.date, x.orders, csvMoney(x.totalHalalas), csvMoney(x.vatHalalas)]), [t('csv.total'), r.orders, csvMoney(r.totalHalalas), csvMoney(r.vatHalalas)]]);
+        // Refunds net out of the VAT due (QA R-U-5): what is owed is the net column.
+        const money = (x: Omit<VatReport['rows'][number], 'date'>) => [x.orders, ...[x.totalHalalas, x.vatHalalas, x.refundedHalalas, x.refundedVatHalalas, x.netVatHalalas].map(csvMoney)];
+        download(name, [
+          [t('csv.day'), t('csv.orders'), t('csv.withVat'), t('csv.vat'), t('csv.refunded'), t('csv.refundedVat'), t('csv.netVat')],
+          ...r.rows.map((x) => [x.date, ...money(x)]),
+          [t('csv.total'), ...money(r)],
+        ]);
       } else {
         const r = await panelFetch<CodReport>('admin', `/api/admin/finance/reports/cod?${q}`);
         download(name, [[t('csv.shipments'), t('csv.collected'), t('csv.settled'), t('csv.pending')], [r.shipments, csvMoney(r.collectedHalalas), csvMoney(r.settledHalalas), csvMoney(r.pendingHalalas)]]);

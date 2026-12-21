@@ -107,7 +107,12 @@ test('pages: PUT sends UpdatePageDto and shows the new version', async ({ page, 
   api.on('get', '/v1/admin/cms/pages', 200, { items: [cmsPage()] });
   api.on('put', '/v1/admin/cms/pages/{slug}', 200, ({ body }) => cmsPage({ slug: 'privacy', ...body, version: 1 }));
   await page.goto('/admin/content/pages');
-  await page.getByRole('navigation', { name: 'الصفحات الثابتة' }).getByRole('button', { name: /سياسة الخصوصية/ }).click();
+  // An unwritten FAQ or about page is hidden in the app; terms and privacy open the website's (QA R-U-6).
+  const pages = page.getByRole('navigation', { name: 'الصفحات الثابتة' });
+  await pages.getByRole('button', { name: /الأسئلة الشائعة/ }).click();
+  await expect(page.getByText('لم تُكتب هذه الصفحة بعد، ولن تظهر في التطبيق حتى تُكتب.')).toBeVisible();
+  await pages.getByRole('button', { name: /سياسة الخصوصية/ }).click();
+  await expect(page.getByText('لم تُكتب هذه الصفحة بعد، فيفتحها التطبيق من الموقع.')).toBeVisible();
   await page.getByLabel('النص بالعربية (Markdown)').fill('# الخصوصية');
   await page.getByRole('button', { name: 'الإنجليزية' }).click();
   await page.getByLabel('النص بالإنجليزية (Markdown)').fill('# Privacy');
