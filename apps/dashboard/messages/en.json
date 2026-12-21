@@ -3214,6 +3214,7 @@
     },
     "rules": "Only customers who accepted marketing messages get it, at most one campaign per customer a day. Sends between 23:00 and 09:00 wait until 09:00.",
     "quietShift": "This time is in the quiet hours (23:00–09:00); the campaign goes out at 09:00.",
+    "noAudience": "This audience reaches no customer. Change the segment before sending or scheduling.",
     "saveDraft": "Save as draft",
     "send": "Send campaign",
     "schedule": "Schedule campaign",

@@ -52,6 +52,18 @@ test('a new campaign: CreateCampaignDto with only its segment field, the live co
   expect(api.callsTo('post', `/v1/admin/campaigns/${ID}/send`).at(-1)?.body).toEqual({}); // now
 });
 
+test('an audience of 0 customers warns and turns sending and scheduling off (QA U-9)', async ({ page, api }) => {
+  api.on('post', '/v1/admin/campaigns/audience-preview', 200, ({ body }) => ({ count: body.segment.kind === 'ordered_within_days' ? 0 : 1284 }));
+  await page.goto('/admin/marketing/campaigns/new');
+  await pick(page.getByLabel('الجمهور المستهدف'), 'ordered_within_days');
+  await page.getByLabel('عدد الأيام').fill('90');
+  await expect(page.getByText('لا يصل هذا الجمهور إلى أي عميل. غيّر الفئة قبل الإرسال أو الجدولة.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'إرسال الحملة' })).toBeDisabled();
+  await pick(page.getByLabel('الجمهور المستهدف'), 'all');
+  await expect(page.getByRole('button', { name: 'إرسال الحملة' })).toBeEnabled();
+  await expect(page.getByText('لا يصل هذا الجمهور إلى أي عميل.', { exact: false })).toHaveCount(0);
+});
+
 test('a draft: PATCH with link null, VALIDATION_FAILED on its field, DELETE', async ({ page, api }) => {
   api.on('get', '/v1/admin/campaigns/{id}', 200, campaign({ link: { kind: 'category', id: '0f0f0f0f-7777-4777-8777-000000000001' } }));
   api.on('patch', '/v1/admin/campaigns/{id}', 400, error('VALIDATION_FAILED', [{ field: 'titleEn', constraints: ['maxLength'] }]));
