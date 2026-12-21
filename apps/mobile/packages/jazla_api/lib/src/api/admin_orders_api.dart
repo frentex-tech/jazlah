@@ -299,7 +299,7 @@ _responseData = rawData == null ? null : deserialize<OrderExportResponseDto, Ord
   }
 
   /// One order
-  /// Admin dashboard, order detail, with &#x60;allowedTransitions&#x60; for this admin. Status is the value last committed by the state machine. NOT_FOUND for an unknown order.
+  /// Admin dashboard, order detail, with &#x60;allowedTransitions&#x60; for this admin and &#x60;canCancel&#x60; (whether POST …/orders/{id}/cancel takes it now). Status is the value last committed by the state machine. NOT_FOUND for an unknown order.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.

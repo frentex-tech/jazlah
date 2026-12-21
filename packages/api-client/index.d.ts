@@ -1376,7 +1376,7 @@ export interface paths {
         };
         /**
          * One order
-         * @description Admin dashboard, order detail, with `allowedTransitions` for this admin. Status is the value last committed by the state machine. NOT_FOUND for an unknown order.
+         * @description Admin dashboard, order detail, with `allowedTransitions` for this admin and `canCancel` (whether POST …/orders/{id}/cancel takes it now). Status is the value last committed by the state machine. NOT_FOUND for an unknown order.
          */
         get: operations["adminGetOrder"];
         put?: never;
@@ -7294,7 +7294,7 @@ export interface components {
              */
             allowedTransitions: components["schemas"]["OrderStatus"][];
             /**
-             * @description Customer app: show «إلغاء الطلب». True only before the store starts preparing and while `features.cancellation` is on; always false until CAN-API-1 lands.
+             * @description Whether the caller’s cancel-with-refund route takes the order now, while `features.cancellation` is on. Customer app: show «إلغاء الطلب» (before the store starts preparing). Admin order detail: enable «إلغاء واسترداد» (POST /v1/admin/orders/{id}/cancel: any stage before delivery; not `allowedTransitions`). False in vendor responses and in action responses: read the detail again.
              * @example false
              */
             canCancel: boolean;
