@@ -15,7 +15,7 @@ export interface ComplaintsBackend {
   /** Refunds (card or wallet) and notifies the customer with the reply; COMPLAINT_NOT_OPEN once decided, REFUND_EXCEEDS_PAID. */
   resolve(token: string, lang: string, id: string, body: Resolve): Promise<ApiResult<Complaint>>;
   reject(token: string, lang: string, id: string, body: Reject): Promise<ApiResult<Complaint>>;
-  /** Who a complaint can be assigned to: the active admin staff (`GET /v1/admin/staff`, first page). */
+  /** Who a complaint can be assigned to (`GET /v1/admin/complaints/assignees`): active staff with `complaints`, for anyone with `complaints`. */
   assignees(token: string, lang: string): Promise<ApiResult<Assignee[]>>;
 }
 
@@ -31,10 +31,7 @@ function apiBackend(): ComplaintsBackend {
       call(api.POST('/v1/admin/complaints/{id}/assign', { params: path(id), body: { staffUserId: staffUserId as unknown as Record<string, never> | null }, headers: headers(token, lang) })),
     resolve: (token, lang, id, body) => call(api.POST('/v1/admin/complaints/{id}/resolve', { params: path(id), body, headers: headers(token, lang) })),
     reject: (token, lang, id, body) => call(api.POST('/v1/admin/complaints/{id}/reject', { params: path(id), body, headers: headers(token, lang) })),
-    assignees: async (token, lang) => {
-      const r = await call(api.GET('/v1/admin/staff', { params: { query: { limit: 100 } }, headers: headers(token, lang) }));
-      return r.ok ? { ok: true, data: r.data.items.filter((s) => s.isActive).map((s) => ({ id: s.id, name: s.name })) } : r;
-    },
+    assignees: (token, lang) => call(api.GET('/v1/admin/complaints/assignees', { headers: headers(token, lang) })),
   };
 }
 
