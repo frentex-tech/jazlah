@@ -4,6 +4,10 @@ export type Shipment = ShipmentSnapshots &
   Readonly<{
     id: string;
     orderId: string;
+    /** The order's number (`JZ-…`), delivery day (Riyadh, `yyyy-MM-dd`) and window (Riyadh `HH:mm`; null when the order has none). */
+    orderNumber: string;
+    deliveryDate: string;
+    window: { start: string; end: string } | null;
     vendorId: string;
     provider: string;
     externalId: string | null;

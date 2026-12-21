@@ -329,6 +329,12 @@ enum ErrorCode {
       @JsonValue(r'PAYOUT_NOT_PAYABLE')
       PAYOUT_NOT_PAYABLE(r'PAYOUT_NOT_PAYABLE'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'ORDER_NOT_RESCHEDULABLE')
+      ORDER_NOT_RESCHEDULABLE(r'ORDER_NOT_RESCHEDULABLE'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'RESCHEDULE_SAME_DAY')
+      RESCHEDULE_SAME_DAY(r'RESCHEDULE_SAME_DAY'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'unknown_default_open_api')
       unknownDefaultOpenApi(r'unknown_default_open_api');
 

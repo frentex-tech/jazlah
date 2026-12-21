@@ -247,6 +247,7 @@ import 'package:jazla_api/src/model/request_admin_upload_dto.dart';
 import 'package:jazla_api/src/model/request_customer_upload_dto.dart';
 import 'package:jazla_api/src/model/request_otp_dto.dart';
 import 'package:jazla_api/src/model/request_vendor_upload_dto.dart';
+import 'package:jazla_api/src/model/reschedule_day_list_response_dto.dart';
 import 'package:jazla_api/src/model/reschedule_delivery_dto.dart';
 import 'package:jazla_api/src/model/resolve_complaint_dto.dart';
 import 'package:jazla_api/src/model/review_page_response_dto.dart';
@@ -897,6 +898,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return RequestOtpDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'RequestVendorUploadDto':
           return RequestVendorUploadDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'RescheduleDayListResponseDto':
+          return RescheduleDayListResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'RescheduleDeliveryDto':
           return RescheduleDeliveryDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ResolveComplaintDto':

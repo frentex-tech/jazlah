@@ -14,6 +14,9 @@ ShipmentResponseDto _$ShipmentResponseDtoFromJson(
     requiredKeys: const [
       'id',
       'orderId',
+      'orderNumber',
+      'deliveryDate',
+      'window',
       'vendorId',
       'provider',
       'externalId',
@@ -31,6 +34,16 @@ ShipmentResponseDto _$ShipmentResponseDtoFromJson(
   final val = ShipmentResponseDto(
     id: $checkedConvert('id', (v) => v as String),
     orderId: $checkedConvert('orderId', (v) => v as String),
+    orderNumber: $checkedConvert('orderNumber', (v) => v as String),
+    deliveryDate: $checkedConvert(
+      'deliveryDate',
+      (v) => DateTime.parse(v as String),
+    ),
+    window: $checkedConvert(
+      'window',
+      (v) =>
+          v == null ? null : TimeWindowDto.fromJson(v as Map<String, dynamic>),
+    ),
     vendorId: $checkedConvert('vendorId', (v) => v as String),
     provider: $checkedConvert('provider', (v) => v as String),
     externalId: $checkedConvert('externalId', (v) => v as String?),
@@ -70,6 +83,9 @@ Map<String, dynamic> _$ShipmentResponseDtoToJson(
 ) => <String, dynamic>{
   'id': instance.id,
   'orderId': instance.orderId,
+  'orderNumber': instance.orderNumber,
+  'deliveryDate': instance.deliveryDate.toIso8601String(),
+  'window': instance.window?.toJson(),
   'vendorId': instance.vendorId,
   'provider': instance.provider,
   'externalId': instance.externalId,

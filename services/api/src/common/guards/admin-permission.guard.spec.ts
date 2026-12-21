@@ -21,6 +21,10 @@ class AdminOrdersController {
   @Get('open')
   @Public()
   open(): void {}
+
+  @Get('reschedule')
+  @RequirePermission('orders', 'delivery')
+  reschedule(): void {}
 }
 
 @Controller('admin/media')
@@ -99,6 +103,25 @@ describe('AdminPermissionGuard', () => {
     ).resolves.toEqual({
       code: ErrorCode.PERMISSION_DENIED,
       details: { permission: 'audit' },
+    });
+  });
+
+  it('lets a role with any one of several areas through, and refuses one with none (`details.permission` the first)', async () => {
+    const deliveryOnly = reader({ isOwner: false, permissions: ['delivery'] });
+    const marketingOnly = reader({
+      isOwner: false,
+      permissions: ['marketing'],
+    });
+    for (const access of [ordersOnly, deliveryOnly]) {
+      await expect(
+        run(AdminOrdersController, 'reschedule', ADMIN, access),
+      ).resolves.toEqual({ allowed: true });
+    }
+    await expect(
+      run(AdminOrdersController, 'reschedule', ADMIN, marketingOnly),
+    ).resolves.toEqual({
+      code: ErrorCode.PERMISSION_DENIED,
+      details: { permission: 'orders' },
     });
   });
 

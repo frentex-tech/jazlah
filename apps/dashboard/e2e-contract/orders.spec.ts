@@ -224,7 +224,7 @@ test('an admin reschedules a ready delivery: the store’s full day is not offer
   api.on('get', '/v1/admin/vendors/{id}/capacity', 200, { vendorId: VENDOR_ID, ordersPerDay: 10, carcassesPerDay: null, days: [day(0, 1), day(1, 3), day(2, 10), day(3, 3)] });
   api.on('post', '/v1/admin/orders/{id}/reschedule', 200, ({ body }) => {
     current = order({ ...current, fulfilmentDate: (body as { date: string }).date });
-    return { id: '7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b', orderId: ORDER_ID, vendorId: VENDOR_ID, provider: 'manual', externalId: null, status: 'created' as const, active: true, courierName: null, courierPhone: null, trackingUrl: null, codAmountHalalas: 0, attempts: 1, createdAt: '2026-11-23T07:00:00.000Z', history: [] };
+    return { id: '7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b', orderId: ORDER_ID, orderNumber: current.number, deliveryDate: current.fulfilmentDate, window: current.window, vendorId: VENDOR_ID, provider: 'manual', externalId: null, status: 'created' as const, active: true, courierName: null, courierPhone: null, trackingUrl: null, codAmountHalalas: 0, attempts: 1, createdAt: '2026-11-23T07:00:00.000Z', history: [] };
   });
   await page.goto(`/admin/orders/${ORDER_ID}`);
   await page.getByRole('button', { name: 'إعادة جدولة' }).click();
@@ -399,6 +399,9 @@ test('an orders-only admin (no vendors permission) gets JAZLA’s order actions 
   await page.goto(`/admin/orders/${ORDER_ID}`);
   await expect(page.getByRole('button', { name: 'طلب مندوب' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'حفظ توثيق الطزاجة' })).toBeVisible();
+  // The assign API is the `delivery` area's (QA U-6): no button that can only be refused.
+  await expect(page.getByText('لم يُعيَّن مندوب بعد')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'تعيين مندوب' })).toHaveCount(0);
 
   current = order({ status: 'ready', allowedTransitions: ['out_for_delivery'], vendor: { ...order().vendor, id: OTHER_VENDOR } });
   await page.reload();

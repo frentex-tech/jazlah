@@ -12,7 +12,7 @@ import {
 
 /**
  * The points each amount would earn under today's earn rule, as an order of it earns
- * them (LOY-API-1: a product's `pointsToEarn` from its from-price); null while the
+ * them (LOY-API-1: a product's `pointsToEarn` from its cheapest order); null while the
  * `loyalty` flag is off (nothing is earned then).
  */
 @Injectable()

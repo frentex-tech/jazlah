@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import type request from 'supertest';
 import type { App } from 'supertest/types';
@@ -439,6 +440,18 @@ describe('Delivery and COD reconciliation (e2e)', () => {
 
     const first = await list({ ...all, limit: 2 });
     expect(ids(first)).toEqual([late.id, middle.id]);
+    // Each item says its order's number, day and window, read in the same query (QA6, U-2).
+    const placedOrder = await prisma.order.findUniqueOrThrow({
+      where: { id: late.orderId },
+    });
+    expect(first.items[0]).toMatchObject({
+      orderNumber: placedOrder.number,
+      deliveryDate: days[2],
+      window:
+        placedOrder.windowStart === null
+          ? null
+          : { start: placedOrder.windowStart, end: placedOrder.windowEnd },
+    });
     expect(first.nextCursor).not.toBeNull();
     const second = await list({ ...all, limit: 2, cursor: first.nextCursor! });
     expect(ids(second)).toEqual([early.id]);
@@ -468,6 +481,8 @@ describe('Delivery and COD reconciliation (e2e)', () => {
       { status: 'created,' },
       { from: '2099-02-30' },
       { to: '01-03-2099' },
+      // QA6 H-10: a range whose last day is before its first.
+      { from: days[2], to: days[1] },
     ]) {
       await vendors.http
         .get('/v1/admin/shipments')
@@ -475,6 +490,110 @@ describe('Delivery and COD reconciliation (e2e)', () => {
         .set(...bearer(admin))
         .expect(400);
     }
+    const backwards = await vendors.http
+      .get('/v1/vendor/shipments')
+      .query({ from: days[1], to: days[0] })
+      .set(...bearer(owner))
+      .expect(400);
+    expect(backwards.body).toMatchObject({ code: 'VALIDATION_FAILED' });
+    expect(ids(await list({ from: days[1], to: days[1] }))).toEqual([
+      middle.id,
+    ]);
+  });
+
+  it('lets delivery staff reschedule as orders staff do, and refuses other areas (QA6, U-6)', async () => {
+    const tag = randomUUID().slice(0, 8);
+    const roles = await Promise.all(
+      [['delivery'], ['marketing']].map((permissions, i) =>
+        prisma.staffRole.create({
+          data: { nameAr: `دور ${tag} ${i}`, nameEn: `Role ${i}`, permissions },
+        }),
+      ),
+    );
+    const member = async (label: string, roleId: string) => {
+      const phone = vendors.phone(`dlv98-staff-${label}`);
+      const user = await vendors.signIn(phone, 'customer');
+      await prisma.userAccess.create({
+        data: { userId: user.userId, audience: 'admin' },
+      });
+      await prisma.staffMember.create({
+        data: { userId: user.userId, name: `${label} ${tag}`, roleId },
+      });
+      return vendors.signIn(phone, 'admin');
+    };
+    try {
+      const courierDesk = await member('delivery', roles[0].id);
+      const marketer = await member('marketing', roles[1].id);
+      const { order } = await ready('reschedule-staff');
+      const sameDay = (user: TestUser): request.Test =>
+        vendors.http
+          .post(`/v1/admin/orders/${order.id}/reschedule`)
+          .set(...bearer(user))
+          .send({ date: order.fulfilmentDate });
+
+      // Past the permission check: the route's own answer, not PERMISSION_DENIED.
+      expect((await sameDay(courierDesk).expect(409)).body).toMatchObject({
+        code: 'RESCHEDULE_SAME_DAY',
+      });
+      expect((await sameDay(marketer).expect(403)).body).toMatchObject({
+        code: 'PERMISSION_DENIED',
+        details: { permission: 'orders' },
+      });
+
+      // The days only, for the same staff: the order's current day left out.
+      const days = (user: TestUser): request.Test =>
+        vendors.http
+          .get(`/v1/admin/orders/${order.id}/reschedule-days`)
+          .set(...bearer(user));
+      const listed = (await days(courierDesk).expect(200)).body as {
+        items: { date: string; isAvailable: boolean }[];
+      };
+      expect(listed.items.length).toBeGreaterThan(0);
+      expect(listed.items.map((day) => day.date)).not.toContain(
+        order.fulfilmentDate,
+      );
+      expect((await days(marketer).expect(403)).body).toMatchObject({
+        code: 'PERMISSION_DENIED',
+        details: { permission: 'orders' },
+      });
+    } finally {
+      await prisma.staffMember.deleteMany({
+        where: { name: { endsWith: tag } },
+      });
+      await prisma.staffRole.deleteMany({
+        where: { id: { in: roles.map((role) => role.id) } },
+      });
+    }
+  });
+
+  it('says why a reschedule is refused: the same day, or an order that cannot move (QA6 H-9)', async () => {
+    const { order } = await ready('reschedule-refused');
+    const sameDay = await vendors.http
+      .post(`/v1/admin/orders/${order.id}/reschedule`)
+      .set(...bearer(admin))
+      .send({ date: order.fulfilmentDate })
+      .expect(409);
+    expect(sameDay.body).toMatchObject({ code: 'RESCHEDULE_SAME_DAY' });
+
+    const done = await delivered('reschedule-delivered');
+    const tooLate = await vendors.http
+      .post(`/v1/admin/orders/${done.orderId}/reschedule`)
+      .set(...bearer(admin))
+      .send({ date: '2099-01-01' })
+      .expect(409);
+    expect(tooLate.body).toMatchObject({
+      code: 'ORDER_NOT_RESCHEDULABLE',
+      details: { status: 'delivered', fulfilment: 'delivery' },
+    });
+    const noDays = await vendors.http
+      .get(`/v1/admin/orders/${done.orderId}/reschedule-days`)
+      .set(...bearer(admin))
+      .expect(409);
+    expect(noDays.body).toMatchObject({ code: 'ORDER_NOT_RESCHEDULABLE' });
+    await vendors.http
+      .get(`/v1/admin/orders/${randomUUID()}/reschedule-days`)
+      .set(...bearer(admin))
+      .expect(404);
   });
 
   it.each(['admin', 'vendor'] as const)(

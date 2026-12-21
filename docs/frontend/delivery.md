@@ -2,7 +2,7 @@
 
 The manual delivery provider needs no external company credentials. `DELIVERY_PROVIDER=manual` is the default. #99 adds the real provider after the delivery API review.
 
-An order transition to ready inserts its delivery shipment in the same transaction. Pickup and unpaid orders produce no shipments. Provider calls occur after commit. Ordinary shipment lists use `cursor`/`limit`, newest first, with optional filters that combine: `orderId`; `status`, comma-separated statuses (`assigned,in_transit`), any of them; `from` and `to`, the order's delivery day in Riyadh (`yyyy-MM-dd`, both included; a rescheduled order moves with its new day).
+An order transition to ready inserts its delivery shipment in the same transaction. Pickup and unpaid orders produce no shipments. Provider calls occur after commit. Ordinary shipment lists use `cursor`/`limit`, newest first, with optional filters that combine: `orderId`; `status`, comma-separated statuses (`assigned,in_transit`), any of them; `from` and `to`, the order's delivery day in Riyadh (`yyyy-MM-dd`, both included; a rescheduled order moves with its new day; `from` after `to` is VALIDATION_FAILED).
 
 Both admin and vendor audiences have:
 
@@ -13,7 +13,7 @@ Both admin and vendor audiences have:
 
 Use assign first, then picked_up, in_transit, delivered (or failed). Duplicate assignments/statuses are idempotent. Only admins retry failed to in_transit or mark returned. Cancellation cancels the shipment only; it does not cancel a paid order or issue refunds. Unknown and cross-vendor IDs both return NOT_FOUND. Invalid moves return CONFLICT or ORDER_TRANSITION_NOT_ALLOWED. A vendor token must contain its organisation ID and pass the suspension guard.
 
-`POST /v1/admin/orders/{id}/reschedule` accepts `date`, a different available Riyadh day. Only ready or delivery_failed delivery orders qualify. It transfers capacity and replaces the shipment, preserving the order status; the admin handles the retry. DAY_FULL and DAY_NOT_AVAILABLE follow existing scheduling rules.
+`POST /v1/admin/orders/{id}/reschedule` accepts `date`, a different available Riyadh day. Only ready or delivery_failed delivery orders qualify: ORDER_NOT_RESCHEDULABLE (409, `details.status`, `details.fulfilment`) otherwise, and RESCHEDULE_SAME_DAY (409) for the order's current day. It transfers capacity and replaces the shipment, preserving the order status; the admin handles the retry. DAY_FULL and DAY_NOT_AVAILABLE follow existing scheduling rules. Staff with `orders` or `delivery` can reschedule. `GET /v1/admin/orders/{id}/reschedule-days` (same permissions) answers `items`, the days to offer, by the same rules the reschedule applies and without the order's current day: each has `date`, `isAvailable`, `reason` (`FULL`, `CLOSED`, `PAST_CUTOFF`, `OUTSIDE_HORIZON`) and `window`, as the checkout days. It returns no order details, and gives ORDER_NOT_RESCHEDULABLE and NOT_FOUND as the reschedule does.
 
 `GET /v1/admin/cod/outstanding` returns the reconciliation report (`items`, `totalHalalas`). A delivered COD shipment records its full cash amount once. Pending settlement batches remain outstanding until receipt is confirmed.
 

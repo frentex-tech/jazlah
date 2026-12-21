@@ -256,4 +256,8 @@ export enum ErrorCode {
   RATING_ALREADY_EXISTS = 'RATING_ALREADY_EXISTS',
   /** The payout is already paid, or on hold while its store is suspended: it cannot be marked paid. Details: `{ status }`. */
   PAYOUT_NOT_PAYABLE = 'PAYOUT_NOT_PAYABLE',
+  /** Only a delivery order that is ready, or whose delivery failed, can be rescheduled. Details: `{ status, fulfilment }`, the order's now. */
+  ORDER_NOT_RESCHEDULABLE = 'ORDER_NOT_RESCHEDULABLE',
+  /** The order is already on that delivery day: choose another day. */
+  RESCHEDULE_SAME_DAY = 'RESCHEDULE_SAME_DAY',
 }

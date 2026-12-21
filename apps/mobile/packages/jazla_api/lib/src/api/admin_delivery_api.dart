@@ -15,6 +15,7 @@ import 'package:jazla_api/src/model/cod_outstanding_response_dto.dart';
 import 'package:jazla_api/src/model/cod_settlement_response_dto.dart';
 import 'package:jazla_api/src/model/create_cod_settlement_dto.dart';
 import 'package:jazla_api/src/model/error_response_dto.dart';
+import 'package:jazla_api/src/model/reschedule_day_list_response_dto.dart';
 import 'package:jazla_api/src/model/reschedule_delivery_dto.dart';
 import 'package:jazla_api/src/model/shipment_page_response_dto.dart';
 import 'package:jazla_api/src/model/shipment_response_dto.dart';
@@ -466,6 +467,83 @@ _responseData = rawData == null ? null : deserialize<ShipmentResponseDto, Shipme
     );
   }
 
+  /// Days an open delivery can move to
+  /// The days &#x60;adminRescheduleDelivery&#x60; accepts, by the same rules (the store’s capacity, cut-offs, closed days, the booking horizon), without the order’s current day; an unavailable day says why. Ready or failed delivery only (ORDER_NOT_RESCHEDULABLE otherwise). Needs &#x60;orders&#x60; or &#x60;delivery&#x60;.
+  ///
+  /// Parameters:
+  /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [RescheduleDayListResponseDto] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<RescheduleDayListResponseDto>> adminListRescheduleDays({ 
+    required String id,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/admin/orders/{id}/reschedule-days'.replaceAll('{' r'id' '}', id.toString());
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearer',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    RescheduleDayListResponseDto? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<RescheduleDayListResponseDto, RescheduleDayListResponseDto>(rawData, 'RescheduleDayListResponseDto', growable: true);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<RescheduleDayListResponseDto>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
   /// List shipments
   /// Newest first; filtered by order, statuses and the order’s delivery day (Riyadh); vendor queries are always restricted to the signed-in vendor.
   ///
@@ -475,7 +553,7 @@ _responseData = rawData == null ? null : deserialize<ShipmentResponseDto, Shipme
   /// * [orderId] - Only shipments of this order; vendor scoping always applies.
   /// * [status] - Comma-separated statuses (any of: created, assigned, picked_up, in_transit, delivered, failed, cancelled, returned): only shipments in one of them.
   /// * [from] - Only shipments whose order is delivered from this Riyadh day, `yyyy-MM-dd`.
-  /// * [to] - Only shipments whose order is delivered up to this Riyadh day, included, `yyyy-MM-dd`.
+  /// * [to] - Only shipments whose order is delivered up to this Riyadh day, included, `yyyy-MM-dd`; not before `from` (VALIDATION_FAILED).
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -564,7 +642,7 @@ _responseData = rawData == null ? null : deserialize<ShipmentPageResponseDto, Sh
   }
 
   /// Reschedule an open delivery
-  /// Ready or failed delivery only: atomically moves capacity, cancels the previous shipment, and creates its replacement. The order status is preserved. Provider work occurs after commit.
+  /// Ready or failed delivery only (ORDER_NOT_RESCHEDULABLE otherwise, with &#x60;details.status&#x60; and &#x60;details.fulfilment&#x60;; RESCHEDULE_SAME_DAY for the order’s current day): atomically moves capacity, cancels the previous shipment, and creates its replacement. The order status is preserved. Provider work occurs after commit.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.

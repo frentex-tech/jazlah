@@ -37,7 +37,7 @@ class LoyaltySettingsResponseDto {
     required  this.charityContributionPoints,
   });
 
-      /// Points earned per whole riyal of a delivered order’s total.
+      /// Points earned per riyal of a delivered order’s total: this × its halalas ÷ 100, rounded down once.
   @JsonKey(
     
     name: r'pointsPerRiyal',

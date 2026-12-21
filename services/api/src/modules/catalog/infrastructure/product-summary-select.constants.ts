@@ -13,4 +13,9 @@ export const PRODUCT_SUMMARY_SELECT = {
   minPriceHalalas: true,
   createdAt: true,
   images: { where: { position: 0 }, select: { mediaId: true } },
+  cuttings: {
+    orderBy: { extraPriceHalalas: 'asc' },
+    take: 1,
+    select: { extraPriceHalalas: true },
+  },
 } satisfies Prisma.ProductSelect;

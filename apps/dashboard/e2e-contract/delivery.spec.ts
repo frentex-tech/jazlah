@@ -1,8 +1,8 @@
 import type { Page } from '@playwright/test';
 import type { components } from '../src/api/schema';
-import { adminMe, clientSettings, ORDER_ID, VENDOR_ID } from './fixtures';
+import { adminMe, clientSettings, ORDER_ID, riyadh, VENDOR_ID } from './fixtures';
 import { error, expect, signInAs, test } from './stub';
-import { pick } from '../e2e/pickers';
+import { pick, pickDate } from '../e2e/pickers';
 
 // DLV-DSH-1 (#100) on the real build: GET /v1/admin/shipments, POST …/{id}/status, GET /v1/admin/cod/outstanding,
 // POST /v1/admin/cod/settlements and …/{id}/settle.
@@ -11,7 +11,7 @@ type S = components['schemas'];
 const SHIPMENT_ID = '5a1e0000-0000-4000-8000-0000000a0480';
 const BATCH_ID = '5b1e0000-0000-4000-8000-000000000001';
 const shipment = (over: Partial<S['ShipmentResponseDto']> = {}): S['ShipmentResponseDto'] => ({
-  id: SHIPMENT_ID, orderId: ORDER_ID, vendorId: VENDOR_ID, provider: 'manual', externalId: null, status: 'in_transit', active: true,
+  id: SHIPMENT_ID, orderId: ORDER_ID, orderNumber: 'JZ-261221-0016', deliveryDate: '2026-12-21', window: null, vendorId: VENDOR_ID, provider: 'manual', externalId: null, status: 'in_transit', active: true,
   courierName: 'ماجد الحربي', courierPhone: '+966551234567', trackingUrl: null, codAmountHalalas: 8900, attempts: 1, createdAt: '2026-12-21T09:00:00.000Z', history: [], ...over,
 });
 const toast = (page: Page, text: string) => expect(page.getByRole('status').getByText(text)).toBeVisible();
@@ -73,6 +73,45 @@ test('shipments: the status filter is sent to the API and starts from the first 
   await page.getByRole('button', { name: 'مسح الفلاتر', exact: true }).click();
   await expect(table).toContainText('في الطريق');
   expect(api.callsTo('get', '/v1/admin/shipments').at(-1)!.query.get('status')).toBeNull();
+});
+
+test('shipments: the delivery-day filter sends from/to, from its first page (QA U-2)', async ({ page, api }) => {
+  api.on('get', '/v1/admin/shipments', 200, { items: [shipment()], nextCursor: null });
+  await page.goto('/admin/delivery');
+  await expect(page.getByRole('table', { name: 'الشحنات' })).toContainText('#000A0480');
+  await pickDate(page.getByLabel('من يوم التوصيل'), riyadh(1));
+  await expect.poll(() => api.callsTo('get', '/v1/admin/shipments').at(-1)!.query.get('from')).toBe(riyadh(1));
+  await pickDate(page.getByLabel('إلى يوم التوصيل'), riyadh(2));
+  await expect.poll(() => api.callsTo('get', '/v1/admin/shipments').at(-1)!.query.get('to')).toBe(riyadh(2));
+  expect(api.callsTo('get', '/v1/admin/shipments').at(-1)!.query.get('from')).toBe(riyadh(1));
+
+  api.on('get', '/v1/admin/shipments', 200, { items: [], nextCursor: null });
+  await pick(page.getByRole('combobox', { name: 'الحالة' }), 'failed');
+  await expect(page.getByText('لا شحنات تطابق التصفية')).toBeVisible();
+  await page.getByRole('button', { name: 'مسح الفلاتر', exact: true }).first().click();
+  await expect.poll(() => api.callsTo('get', '/v1/admin/shipments').at(-1)!.query.toString()).toBe('');
+});
+
+test('delivery-only staff assign a courier from the shipments row, with no links to the orders area (QA U-6)', async ({ page, api }) => {
+  let current = shipment({ status: 'created', courierName: null, courierPhone: null });
+  api.on('get', '/v1/admin/me', 200, adminMe({ isOwner: false, permissions: ['delivery'] }));
+  api.on('get', '/v1/admin/shipments', 200, () => ({ items: [current], nextCursor: null }));
+  api.on('post', '/v1/admin/shipments/{id}/assign', 200, (c) => (current = shipment({ status: 'assigned', courierName: c.body.courierName, courierPhone: c.body.courierPhone })));
+  await page.goto('/admin/delivery');
+  const table = page.getByRole('table', { name: 'الشحنات' });
+  await expect(table).toContainText('#000A0480');
+  await expect(table.getByRole('link', { name: 'عرض الطلب' })).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'صفحات التوصيل' }).getByRole('link', { name: 'التوصيل الفاشل' })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'تعيين مندوب للشحنة 000A0480' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('اسم المندوب').fill(' مندوب جزلة ');
+  await dialog.getByLabel('جوال المندوب').fill('512345678');
+  await dialog.getByRole('button', { name: 'حفظ' }).click();
+  await toast(page, 'عُيّن المندوب');
+  expect(api.callsTo('post', `/v1/admin/shipments/${SHIPMENT_ID}/assign`)[0]!.body).toEqual({ courierName: 'مندوب جزلة', courierPhone: '+966512345678' });
+  await expect(table.getByRole('row').filter({ hasText: '#000A0480' })).toContainText('مندوب جزلة');
+  await expect(page.getByRole('button', { name: 'تعيين مندوب للشحنة 000A0480' })).toHaveText('تغيير المندوب');
 });
 
 test('cash on delivery: CreateCodSettlementDto from the picked cash, then the batch settled', async ({ page, api }) => {

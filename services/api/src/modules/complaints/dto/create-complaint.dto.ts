@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -33,16 +33,18 @@ export class CreateComplaintDto {
   @Length(10, 1000)
   description!: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: [String],
     format: 'uuid',
     example: ['3c1f8e2a-5b7d-4c9e-a1f0-6d2b8c4e7a90'],
     description:
-      'Up to 5 confirmed photos (upload purpose `complaint.photo`); may be empty.',
+      'Up to 5 confirmed photos (upload purpose `complaint.photo`); left out, null or empty: none.',
   })
+  // Left out keeps the initializer; null becomes none too.
+  @Transform(({ value }: { value: unknown }) => value ?? [])
   @IsArray()
   @ArrayMaxSize(5)
   @ArrayUnique()
   @IsUUID(undefined, { each: true })
-  mediaIds!: string[];
+  mediaIds: string[] = [];
 }

@@ -51,6 +51,7 @@ export type { OrderOverview } from './domain/order-overview.type';
 export { LockOrderUseCase } from './application/lock-order.use-case';
 export { SyncRefundPendingUseCase } from './application/sync-refund-pending.use-case';
 export { RescheduleOrderUseCase } from './application/reschedule-order.use-case';
+export { ListRescheduleDaysUseCase } from './application/list-reschedule-days.use-case';
 export { ORDER_TRANSITION_EFFECT } from './domain/ports/order-transition-effect.port';
 export {
   ORDER_COURIER_READER,

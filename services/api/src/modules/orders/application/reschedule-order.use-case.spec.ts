@@ -109,21 +109,25 @@ describe('RescheduleOrderUseCase', () => {
     const kit = await build();
     await expect(
       kit.useCase.execute({ ...kit.order, status }, '2026-12-09'),
-    ).rejects.toMatchObject({ code: ErrorCode.CONFLICT });
+    ).rejects.toMatchObject({
+      code: ErrorCode.ORDER_NOT_RESCHEDULABLE,
+      details: { status, fulfilment: 'delivery' },
+    });
     expect(kit.locks).toEqual([]);
     expect(kit.scheduling.assertDayAvailable).not.toHaveBeenCalled();
     expect(await kit.orders.findById(kit.order.id)).toEqual(kit.order);
   });
 
-  it('refuses pickup and same-day requests before checking scheduling', async () => {
+  it('refuses pickup and same-day requests, each with its own code, before checking scheduling (QA6 H-9)', async () => {
     const kit = await build();
     await expect(
       kit.useCase.execute({ ...kit.order, fulfilment: 'pickup' }, '2026-12-09'),
-    ).rejects.toMatchObject({ code: ErrorCode.CONFLICT });
+    ).rejects.toMatchObject({
+      code: ErrorCode.ORDER_NOT_RESCHEDULABLE,
+      details: { status: kit.order.status, fulfilment: 'pickup' },
+    });
     await expect(kit.useCase.execute(kit.order, OLD_DAY)).rejects.toMatchObject(
-      {
-        code: ErrorCode.CONFLICT,
-      },
+      { code: ErrorCode.RESCHEDULE_SAME_DAY },
     );
     expect(kit.locks).toEqual([]);
     expect(kit.scheduling.assertDayAvailable).not.toHaveBeenCalled();

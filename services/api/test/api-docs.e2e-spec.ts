@@ -360,6 +360,7 @@ describe('API documentation (e2e)', () => {
         'RequestCustomerUploadDto',
         'RequestOtpDto',
         'RequestVendorUploadDto',
+        'RescheduleDayListResponseDto',
         'RescheduleDeliveryDto',
         'ResolveComplaintDto',
         'ReviewPageResponseDto',
