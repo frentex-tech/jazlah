@@ -377,6 +377,8 @@
   "productOr": " or ",
   "productTotal": "Total",
   "productPriceDetails": "Price details",
+  "productPointsToEarn": "{count, plural, =1{Earn 1 point} other{Earn {count} points}}",
+  "@productPointsToEarn": {"placeholders": {"count": {"type": "int"}}},
   "productCutLine": "Cutting ({cut})",
   "productDelivery": "Delivery",
   "productDeliveryAtCheckout": "Calculated at checkout",

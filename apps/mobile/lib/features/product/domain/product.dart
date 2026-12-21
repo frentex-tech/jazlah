@@ -56,6 +56,8 @@ class ProductDetail {
     this.deliveredWithinHours,
     this.defaultSizeId,
     this.incompatible = const {},
+    this.pointsToEarn,
+    this.minPriceHalalas = 0,
   });
 
   final String id;
@@ -88,6 +90,20 @@ class ProductDetail {
 
   /// API gap: packaging id → the cut ids it does not go with.
   final Map<String, Set<String>> incompatible;
+
+  /// The loyalty points the cheapest size earns (LOY-API-1); null while `loyalty` is off.
+  final int? pointsToEarn;
+
+  /// The cheapest size, VAT included: what [pointsToEarn] is counted on.
+  final int minPriceHalalas;
+
+  /// The points [halalas] earns: the API counts whole riyals of the from-price times a whole-number rate,
+  /// so the rate is [pointsToEarn] over those riyals. Null while `loyalty` is off.
+  int? pointsFor(int halalas) {
+    final riyals = minPriceHalalas ~/ 100;
+    if (pointsToEarn == null || riyals == 0) return pointsToEarn;
+    return halalas ~/ 100 * (pointsToEarn! ~/ riyals);
+  }
 
   bool compatible(String? cutId, String? packagingId) =>
       cutId == null || packagingId == null || !(incompatible[packagingId]?.contains(cutId) ?? false);

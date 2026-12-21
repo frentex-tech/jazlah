@@ -2354,6 +2354,12 @@ abstract class AppLocalizations {
   /// **'تفاصيل السعر'**
   String get productPriceDetails;
 
+  /// No description provided for @productPointsToEarn.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{تكسب نقطة واحدة} =2{تكسب نقطتين} few{تكسب {count} نقاط} other{تكسب {count} نقطة}}'**
+  String productPointsToEarn(int count);
+
   /// No description provided for @productCutLine.
   ///
   /// In ar, this message translates to:
