@@ -4684,7 +4684,7 @@ export interface paths {
         };
         /**
          * What a link can open
-         * @description Admin dashboard, the banner and pop-up link picker (QA F-3): up to 20 products, categories or stores a customer can open, whose name contains `q`. Only what adding a banner or pop-up accepts as `link.id`, by the same rule: published, available products of active stores in active categories (newest first), active categories (in display order), active stores (newest first).
+         * @description Admin dashboard, the banner and pop-up link picker (QA F-3): up to 20 products, categories or stores a customer can open, whose name contains `q`; or, with `ids` (up to 50), the names of those products, categories or stores whatever their state now, for the links already saved (QA G-1). Without `ids`, only what adding a banner or pop-up accepts as `link.id`, by the same rule: published, available products of active stores in active categories (newest first), active categories (in display order), active stores (newest first).
          */
         get: operations["adminListCmsLinkTargets"];
         put?: never;
@@ -35917,6 +35917,8 @@ export interface operations {
                 type: "product" | "category" | "store";
                 /** @description Text the name must contain (Arabic or English; surrounding spaces removed, then 1 to 100 characters). Products match as the public product search does, stores as the admin store list does. Left out: the first ones. */
                 q?: string;
+                /** @description Comma-separated ids (UUIDs, 1 to 50): the names of these, whatever their state now (a suspended store, an unpublished or unavailable product, an inactive category), to show the links already saved (QA G-1). Unknown ids are left out. With `ids`, `q` is ignored. */
+                ids?: string;
             };
             header?: never;
             path?: never;

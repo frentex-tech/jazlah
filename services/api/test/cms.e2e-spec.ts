@@ -365,6 +365,53 @@ describe('Content (e2e)', () => {
         },
       ]);
 
+      // Saved links keep their names whatever their state now (QA G-1).
+      const named = await http()
+        .get('/v1/admin/cms/link-targets')
+        .query({ type: 'product', ids: `${held},${randomUUID()}` })
+        .set('Authorization', as(marketing))
+        .expect(200);
+      expect((named.body as { items: unknown[] }).items).toEqual([
+        {
+          id: held,
+          name: name('ذبيحة موقوفة'),
+          vendorName: { ar: name('متجر').ar, en: name('Store').en },
+        },
+      ]);
+      const namedCategory = await http()
+        .get('/v1/admin/cms/link-targets')
+        .query({ type: 'category', ids: inactive })
+        .set('Authorization', as(marketing))
+        .expect(200);
+      expect((namedCategory.body as { items: unknown[] }).items).toEqual([
+        { id: inactive, name: name('قسم مخفي'), vendorName: null },
+      ]);
+      const namedStore = await http()
+        .get('/v1/admin/cms/link-targets')
+        .query({ type: 'store', ids: suspended.vendorId })
+        .set('Authorization', as(marketing))
+        .expect(200);
+      expect((namedStore.body as { items: unknown[] }).items).toEqual([
+        {
+          id: suspended.vendorId,
+          name: { ar: name('متجر').ar, en: name('Store').en },
+          vendorName: null,
+        },
+      ]);
+      await http()
+        .get('/v1/admin/cms/link-targets')
+        .query({
+          type: 'product',
+          ids: Array.from({ length: 51 }, () => randomUUID()).join(','),
+        })
+        .set('Authorization', as(marketing))
+        .expect(400);
+      await http()
+        .get('/v1/admin/cms/link-targets')
+        .query({ type: 'product', ids: 'not-a-uuid' })
+        .set('Authorization', as(marketing))
+        .expect(400);
+
       // What the picker leaves out, a link refuses.
       for (const [kind, id] of [
         ['product', held],
@@ -392,6 +439,11 @@ describe('Content (e2e)', () => {
         .query({ type: 'vendor' })
         .set('Authorization', as(marketing))
         .expect(400);
+      await http()
+        .get('/v1/admin/cms/link-targets')
+        .query({ type: 'product', ids: held })
+        .set('Authorization', as(ordersDesk))
+        .expect(403);
       await http()
         .get('/v1/admin/cms/link-targets')
         .query({ type: 'product' })

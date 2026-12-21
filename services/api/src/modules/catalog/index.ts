@@ -3,6 +3,8 @@ export { PricingService } from './application/pricing.service';
 export { GetPublicProductUseCase } from './application/get-public-product.use-case';
 export { ListPublicCategoriesUseCase } from './application/list-public-categories.use-case';
 export { ListPublicProductsUseCase } from './application/list-public-products.use-case';
+export { ReadCatalogNamesUseCase } from './application/read-catalog-names.use-case';
+export type { CatalogName } from './application/catalog-name.type';
 export { AddProductRatingUseCase } from './application/add-product-rating.use-case';
 export { PRICE_LINE_ERRORS } from './domain/price-line-errors.constants';
 export type { LineSelection } from './domain/line-selection.type';

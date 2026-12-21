@@ -68,7 +68,7 @@ export class AdminCmsController {
     operationId: 'adminListCmsLinkTargets',
     summary: 'What a link can open',
     description:
-      'Admin dashboard, the banner and pop-up link picker (QA F-3): up to 20 products, categories or stores a customer can open, whose name contains `q`. Only what adding a banner or pop-up accepts as `link.id`, by the same rule: published, available products of active stores in active categories (newest first), active categories (in display order), active stores (newest first).',
+      'Admin dashboard, the banner and pop-up link picker (QA F-3): up to 20 products, categories or stores a customer can open, whose name contains `q`; or, with `ids` (up to 50), the names of those products, categories or stores whatever their state now, for the links already saved (QA G-1). Without `ids`, only what adding a banner or pop-up accepts as `link.id`, by the same rule: published, available products of active stores in active categories (newest first), active categories (in display order), active stores (newest first).',
   })
   @ApiOkResponse({
     type: LinkTargetListResponseDto,
@@ -84,7 +84,10 @@ export class AdminCmsController {
     @Query() query: LinkTargetsQueryDto,
   ): Promise<LinkTargetListResponseDto> {
     return {
-      items: await this.linkTargets.search(query.type, query.q ?? null),
+      items:
+        query.ids === undefined
+          ? await this.linkTargets.search(query.type, query.q ?? null)
+          : await this.linkTargets.named(query.type, query.ids),
     };
   }
 
