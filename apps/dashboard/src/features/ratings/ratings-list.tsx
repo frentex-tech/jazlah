@@ -17,6 +17,7 @@ import { Select } from '@/components/ui/select';
 import { StateCard } from '@/components/ui/state-card';
 import { toast } from '@/components/ui/toast';
 import type { Vendor } from '@/features/admin-vendors/types';
+import { loadAll } from '@/features/catalog/client';
 import { nameOf } from '@/features/orders/format';
 import { dayOf } from '@/lib/date';
 import { failedState, panelFetch } from '@/lib/panel-fetch';
@@ -53,7 +54,7 @@ export function RatingsList() {
 
   const stores = useCan('vendors'); // without it the store filter is hidden, not refused (QA U-22)
   useEffect(() => {
-    if (stores) panelFetch<{ items: Vendor[] }>('admin', '/api/admin/vendors').then((p) => setVendors(p.items), () => {});
+    if (stores) loadAll<Vendor>('admin', '/api/admin/vendors').then(setVendors, () => {});
   }, [stores]);
   const key = `${vendorId}|${maxStars}|${hidden}`;
   const cursors = paging.key === key ? paging.cursors : [undefined];
