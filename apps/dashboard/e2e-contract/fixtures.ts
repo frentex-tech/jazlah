@@ -134,7 +134,8 @@ export const order = (over: Partial<S['OrderResponseDto']> = {}): S['OrderRespon
   refunds: [],
   history: [{ from: null, to: 'new', actorType: 'customer', note: null, at: '2026-11-23T07:00:00.000Z' }],
   allowedTransitions: ['confirmed', 'cancelled'],
-  canCancel: false,
+  // The API's rule (#701): an admin can cancel until the order is delivered.
+  canCancel: !['delivered', 'collected', 'returned', 'cancelled'].includes(over.status ?? 'new'),
   canComplain: false,
   courier: null,
   refundableHalalas: 0,

@@ -126,7 +126,7 @@ const summary = (o: Stored): OrderSummary => ({
 });
 /** The order as the caller gets it, with the moves it may make. */
 const out = (o: Stored, panel: OrdersPanel): ApiResult<Order> =>
-  ok({ ...o, ...(panel !== 'admin' && { refundableHalalas: 0, refundableCardHalalas: 0 }), allowedTransitions: nextStatuses(o, panel), canCancel: false, canComplain: false, courier: o.courier ?? courierOf(o) });
+  ok({ ...o, ...(panel !== 'admin' && { refundableHalalas: 0, refundableCardHalalas: 0 }), allowedTransitions: nextStatuses(o, panel), canCancel: panel === 'admin' && !['delivered', 'collected', 'returned', 'cancelled'].includes(o.status), canComplain: false, courier: o.courier ?? courierOf(o) });
 /** The mock's manual courier: recorded once a delivery order is on its way. */
 const courierOf = (o: Stored): Order['courier'] =>
   o.fulfilment === 'delivery' && ['out_for_delivery', 'delivered', 'delivery_failed'].includes(o.status) ? { name: 'ماجد الحربي', phone: '+966551234567' } : null;
