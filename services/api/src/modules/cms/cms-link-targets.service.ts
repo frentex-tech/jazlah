@@ -4,19 +4,28 @@ import { ErrorCode } from '@common/errors/error-code.enum';
 import {
   GetPublicProductUseCase,
   ListPublicCategoriesUseCase,
+  ListPublicProductsUseCase,
 } from '@modules/catalog';
 import { VendorDirectory } from '@modules/vendors';
 import type { CmsLinkColumns } from './cms-link-columns.type';
+import type { CmsLinkTarget } from './cms-link-target.type';
+import type { CMS_LINK_TARGET_KINDS } from './cms-link-target-kinds.constants';
 
 /**
- * Whether a banner's or pop-up's link opens something a customer can see, as story links:
- * a published product, an active category or an existing store. Otherwise
- * VALIDATION_FAILED on `link.id` (`notFound`).
+ * What a banner's or pop-up's link may open: something a customer can see, a published
+ * product of an active store in an active category, an active category or an active
+ * store. `assert` refuses anything else with VALIDATION_FAILED on `link.id`
+ * (`notFound`); `search` lists them for the link picker (QA F-3), from the same reads,
+ * so the picker never offers what `assert` refuses.
  */
 @Injectable()
 export class CmsLinkTargets {
+  /** The most `search` answers: a picker narrows by text, it does not page. */
+  static readonly SEARCH_LIMIT = 20;
+
   constructor(
-    private readonly products: GetPublicProductUseCase,
+    private readonly product: GetPublicProductUseCase,
+    private readonly products: ListPublicProductsUseCase,
     private readonly categories: ListPublicCategoriesUseCase,
     private readonly vendors: VendorDirectory,
   ) {}
@@ -29,15 +38,48 @@ export class CmsLinkTargets {
     });
   }
 
+  /** Up to SEARCH_LIMIT targets of the kind whose name contains `q` (any when null). */
+  async search(
+    kind: (typeof CMS_LINK_TARGET_KINDS)[number],
+    q: string | null,
+  ): Promise<CmsLinkTarget[]> {
+    const limit = CmsLinkTargets.SEARCH_LIMIT;
+    if (kind === 'store') {
+      return [...(await this.vendors.activeNames(q, limit))].map(
+        ([id, name]) => ({ id, name, vendorName: null }),
+      );
+    }
+    if (kind === 'category') {
+      const text = q?.toLowerCase() ?? '';
+      return (await this.categories.execute())
+        .map(({ item }) => ({ id: item.id, name: item.name, vendorName: null }))
+        .filter(
+          ({ name }) =>
+            name.ar.toLowerCase().includes(text) ||
+            name.en.toLowerCase().includes(text),
+        )
+        .slice(0, limit);
+    }
+    const page = await this.products.execute(q === null ? {} : { text: q }, {
+      cursor: null,
+      limit,
+    });
+    return page.items.map((card) => ({
+      id: card.summary.id,
+      name: card.summary.name,
+      vendorName: card.vendorName,
+    }));
+  }
+
   private async exists(kind: string, id: string): Promise<boolean> {
-    if (kind === 'store') return (await this.vendors.cardsOf([id])).has(id);
+    if (kind === 'store') return this.vendors.isActive(id);
     if (kind === 'category') {
       return (await this.categories.execute()).some(
         (category) => category.item.id === id,
       );
     }
     try {
-      await this.products.execute(id);
+      await this.product.execute(id);
       return true;
     } catch (error) {
       if (error instanceof AppError && error.code === ErrorCode.NOT_FOUND)
