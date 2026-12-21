@@ -11,6 +11,7 @@ import {
   IsUUID,
   Matches,
 } from 'class-validator';
+import { MaxDayRange } from '@common/decorators/max-day-range.decorator';
 import { PageQueryDto } from '@common/dto/page-query.dto';
 import { SHIPMENT_STATUSES } from '../../domain/shipment-statuses.constants';
 import type { ShipmentStatus } from '../../domain/shipment-status.type';
@@ -57,9 +58,10 @@ export class ListShipmentsQueryDto extends PageQueryDto {
     format: 'date',
     example: '2026-12-31',
     description:
-      'Only shipments whose order is delivered up to this Riyadh day, included, `yyyy-MM-dd`.',
+      'Only shipments whose order is delivered up to this Riyadh day, included, `yyyy-MM-dd`; not before `from` (VALIDATION_FAILED).',
   })
   @IsOptional()
+  @MaxDayRange('from')
   @IsString()
   @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'isCalendarDate' })
   @IsISO8601({ strict: true })

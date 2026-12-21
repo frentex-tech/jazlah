@@ -11,7 +11,7 @@ export type PublicProductView = Readonly<{
   vendorName: LocalizedText | null;
   /** Null while the `ratings` flag is off. */
   rating: ProductRating | null;
-  /** The loyalty points its from-price earns (LOY-API-1); null while the `loyalty` flag is off. */
+  /** The loyalty points its cheapest order earns (LOY-API-1, `cheapestOrderPrice`); null while the `loyalty` flag is off. */
   pointsToEarn: number | null;
   /** The global rules among the cutting styles and packagings this product offers. */
   incompatiblePairs: readonly Pick<

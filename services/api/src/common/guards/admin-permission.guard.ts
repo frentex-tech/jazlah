@@ -21,7 +21,7 @@ import { ErrorCode } from '../errors/error-code.enum';
 /**
  * The third global guard: on every admin route, the signed-in admin must be an active
  * staff member (else PERMISSION_DENIED: deactivated), and their role must allow the route's area
- * (`@RequirePermission`; else PERMISSION_DENIED with `details.permission`), which an
+ * (`@RequirePermission`, any one of its areas; else PERMISSION_DENIED with `details.permission`, the first), which an
  * owner always does.
  * It asks the AdminAccessReader the staff module binds on each request, so a role change
  * or a deactivation applies at once. Other audiences, and admin routes marked
@@ -65,16 +65,18 @@ export class AdminPermissionGuard implements CanActivate {
       throw new AppError(ErrorCode.FORBIDDEN);
     }
     const access = await this.reader.accessOf(user.userId);
-    const area = this.reflector.getAllAndOverride<AdminPermission | undefined>(
-      REQUIRED_PERMISSION,
-      targets,
-    );
+    const areas = this.reflector.getAllAndOverride<
+      readonly AdminPermission[] | undefined
+    >(REQUIRED_PERMISSION, targets);
     if (access === null) {
       throw new AppError(ErrorCode.PERMISSION_DENIED);
     }
-    if (area !== undefined && !access.permissions.includes(area)) {
+    if (
+      areas !== undefined &&
+      !areas.some((area) => access.permissions.includes(area))
+    ) {
       throw new AppError(ErrorCode.PERMISSION_DENIED, {
-        details: { permission: area },
+        details: { permission: areas[0] },
       });
     }
     return true;

@@ -32,13 +32,16 @@ import { toShipmentResponse } from '../to-shipment-response';
   ErrorCode.VALIDATION_FAILED,
   ErrorCode.NOT_FOUND,
   ErrorCode.CONFLICT,
+  ErrorCode.ORDER_NOT_RESCHEDULABLE,
+  ErrorCode.RESCHEDULE_SAME_DAY,
   ErrorCode.DAY_FULL,
   ErrorCode.DAY_NOT_AVAILABLE,
   ErrorCode.TRANSACTION_CONFLICT,
   ErrorCode.SERVICE_UNAVAILABLE,
 )
 @Controller('admin/orders')
-@RequirePermission('orders')
+// Delivery staff reschedule too (QA6, U-6).
+@RequirePermission('orders', 'delivery')
 export class AdminRescheduleController {
   constructor(private readonly reschedule: RescheduleDeliveryUseCase) {}
   @Post(':id/reschedule')
@@ -47,7 +50,7 @@ export class AdminRescheduleController {
     operationId: 'adminRescheduleDelivery',
     summary: 'Reschedule an open delivery',
     description:
-      'Ready or failed delivery only: atomically moves capacity, cancels the previous shipment, and creates its replacement. The order status is preserved. Provider work occurs after commit.',
+      'Ready or failed delivery only (ORDER_NOT_RESCHEDULABLE otherwise, with `details.status` and `details.fulfilment`; RESCHEDULE_SAME_DAY for the order’s current day): atomically moves capacity, cancels the previous shipment, and creates its replacement. The order status is preserved. Provider work occurs after commit.',
   })
   @ApiOkResponse({
     description: 'The requested result.',

@@ -1,7 +1,7 @@
 import type { Money } from '@common/money/money';
 import type { ProductPoints } from '../ports/product-points.port';
 
-/** ProductPoints in memory: one point per whole riyal; `shown` switches the `loyalty` flag. */
+/** ProductPoints in memory: one point per riyal, rounded down once on the halalas; `shown` switches the `loyalty` flag. */
 export class InMemoryProductPoints implements ProductPoints {
   shown = true;
 

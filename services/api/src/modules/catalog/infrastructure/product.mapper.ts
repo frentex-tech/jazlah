@@ -79,6 +79,9 @@ export function toProductSummary(row: ProductSummaryRow): ProductSummary {
     isAvailable: row.isAvailable,
     name: { ar: row.nameAr, en: row.nameEn },
     minPrice: moneyOrNull(row.minPriceHalalas),
+    cheapestCuttingExtra: moneyOrNull(
+      row.cuttings[0]?.extraPriceHalalas ?? null,
+    ),
     coverMediaId: row.images[0]?.mediaId ?? null,
     createdAt: row.createdAt,
   };

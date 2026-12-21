@@ -21,6 +21,7 @@ import type { CodSettlement } from '../domain/cod-settlement.type';
 import type { CodOutstanding } from '../domain/cod-outstanding.type';
 import type { CodTotals } from '../domain/cod-totals.type';
 import { ShipmentMapper } from './shipment.mapper';
+import { SHIPMENT_INCLUDE } from './shipment-include.constants';
 
 /** Locks are taken by the owning use case: order first, shipment second. Cash rows are append-only. */
 @Injectable()
@@ -31,9 +32,7 @@ export class PrismaShipmentRepository implements ShipmentRepository {
     const row = await this.query(() =>
       this.db.client.shipment.findFirst({
         where: { id, vendorId },
-        include: {
-          history: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
-        },
+        include: SHIPMENT_INCLUDE,
       }),
     );
     return row === null ? null : ShipmentMapper.shipment(row);
@@ -42,9 +41,7 @@ export class PrismaShipmentRepository implements ShipmentRepository {
     const row = await this.query(() =>
       this.db.client.shipment.findFirst({
         where: { orderId, active: true },
-        include: {
-          history: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
-        },
+        include: SHIPMENT_INCLUDE,
       }),
     );
     return row === null ? null : ShipmentMapper.shipment(row);
@@ -75,9 +72,7 @@ export class PrismaShipmentRepository implements ShipmentRepository {
         },
         orderBy: [...KEYSET_ORDER],
         take: page.limit + 1,
-        include: {
-          history: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
-        },
+        include: SHIPMENT_INCLUDE,
       }),
     );
     return toPage(
@@ -93,7 +88,7 @@ export class PrismaShipmentRepository implements ShipmentRepository {
           codAmountHalalas: BigInt(input.codAmountHalalas),
           history: { create: { toStatus: 'created' } },
         },
-        include: { history: true },
+        include: SHIPMENT_INCLUDE,
       }),
     );
     return ShipmentMapper.shipment(row);
@@ -125,9 +120,7 @@ export class PrismaShipmentRepository implements ShipmentRepository {
             },
           },
         },
-        include: {
-          history: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
-        },
+        include: SHIPMENT_INCLUDE,
       }),
     );
     if (status === 'delivered' && row.codAmountHalalas > 0n) {

@@ -5,7 +5,8 @@ export class LoyaltySettingsResponseDto {
   @ApiProperty({
     type: 'integer',
     example: 1,
-    description: 'Points earned per whole riyal of a delivered order’s total.',
+    description:
+      'Points earned per riyal of a delivered order’s total: this × its halalas ÷ 100, rounded down once.',
   })
   pointsPerRiyal!: number;
 

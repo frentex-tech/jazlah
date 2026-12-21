@@ -114,4 +114,6 @@ export const ERROR_STATUSES: Readonly<Record<ErrorCode, number>> = {
   [ErrorCode.RATING_ORDER_NOT_RECEIVED]: 409,
   [ErrorCode.RATING_ALREADY_EXISTS]: 409,
   [ErrorCode.PAYOUT_NOT_PAYABLE]: 409,
+  [ErrorCode.ORDER_NOT_RESCHEDULABLE]: 409,
+  [ErrorCode.RESCHEDULE_SAME_DAY]: 409,
 };

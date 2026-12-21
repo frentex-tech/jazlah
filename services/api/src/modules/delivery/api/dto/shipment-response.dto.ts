@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { TimeWindowDto } from '@common/dto/time-window.dto';
 import { SHIPMENT_STATUSES } from '../../domain/shipment-statuses.constants';
 import type { ShipmentStatus } from '../../domain/shipment-status.type';
 import { ShipmentHistoryResponseDto } from './shipment-history-response.dto';
@@ -15,6 +16,25 @@ export class ShipmentResponseDto {
     description: 'Order ID.',
   })
   orderId!: string;
+  @ApiProperty({
+    example: 'JZ-261221-0016',
+    description: 'The order’s number, as staff and customers see it.',
+  })
+  orderNumber!: string;
+  @ApiProperty({
+    example: '2026-12-24',
+    format: 'date',
+    description:
+      'The order’s delivery day, Riyadh, `yyyy-MM-dd` (what `from`/`to` filter on); moves with a reschedule.',
+  })
+  deliveryDate!: string;
+  @ApiProperty({
+    type: TimeWindowDto,
+    nullable: true,
+    description:
+      'The order’s delivery window, Riyadh time; null when the order has none.',
+  })
+  window!: TimeWindowDto | null;
   @ApiProperty({
     example: '7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b',
     format: 'uuid',

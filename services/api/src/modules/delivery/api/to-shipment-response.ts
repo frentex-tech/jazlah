@@ -5,6 +5,9 @@ export function toShipmentResponse(row: Shipment): ShipmentResponseDto {
   return {
     id: row.id,
     orderId: row.orderId,
+    orderNumber: row.orderNumber,
+    deliveryDate: row.deliveryDate,
+    window: row.window,
     vendorId: row.vendorId,
     provider: row.provider,
     externalId: row.externalId,

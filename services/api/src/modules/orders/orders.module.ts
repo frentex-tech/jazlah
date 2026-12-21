@@ -33,6 +33,7 @@ import { UpdateOrderInternalNoteUseCase } from './application/update-order-inter
 import { TransitionOrderUseCase } from './application/transition-order.use-case';
 import { LockOrderUseCase } from './application/lock-order.use-case';
 import { RescheduleOrderUseCase } from './application/reschedule-order.use-case';
+import { ListRescheduleDaysUseCase } from './application/list-reschedule-days.use-case';
 import { ReadExpiredCapacityUseCase } from './application/read-expired-capacity.use-case';
 import { ExpireOrderUseCase } from './application/expire-order.use-case';
 import { ExpireOrdersForDayUseCase } from './application/expire-orders-for-day.use-case';
@@ -95,6 +96,7 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
     ReadOrderTimelineUseCase,
     LockOrderUseCase,
     RescheduleOrderUseCase,
+    ListRescheduleDaysUseCase,
     ReadExpiredCapacityUseCase,
     ExpireOrderUseCase,
     ExpireOrdersForDayUseCase,
@@ -118,6 +120,7 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
   ],
   exports: [
     RescheduleOrderUseCase,
+    ListRescheduleDaysUseCase,
     LockOrderUseCase,
     CreateOrderUseCase,
     FindCustomerOrderUseCase,

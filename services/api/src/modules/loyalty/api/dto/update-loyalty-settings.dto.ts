@@ -8,7 +8,8 @@ export class UpdateLoyaltySettingsDto {
     minimum: 0,
     maximum: 100,
     example: 1,
-    description: 'Points per whole riyal, 0 to 100; 0 stops earning on orders.',
+    description:
+      'Points per riyal, 0 to 100: an amount earns this × its halalas ÷ 100, rounded down once (57.60 SAR at 3 earns 172); 0 stops earning on orders.',
   })
   @IsInt()
   @Min(0)

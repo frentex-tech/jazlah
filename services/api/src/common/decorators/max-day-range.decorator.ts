@@ -9,12 +9,13 @@ import { RiyadhCalendar } from '../time/riyadh-calendar';
  * For the last day `to` of a range of calendar days (`yyyy-MM-dd`) whose first day is
  * the property `fromProperty`: `to` must not be before it (constraint `minRange`) and the
  * range, both days included, spans at most `maxDays` days (constraint `maxRange`: with 31,
- * the 1st to the 31st of a month passes and the 1st to the 1st of the next fails). Either
+ * the 1st to the 31st of a month passes and the 1st to the 1st of the next fails; left
+ * out, any span passes and only `minRange` applies). Either
  * value not being a calendar date is left to the property's own checks (this one passes).
  */
 export function MaxDayRange(
   fromProperty: string,
-  maxDays: number,
+  maxDays?: number,
   options?: ValidationOptions,
 ): PropertyDecorator {
   return (target: object, propertyName: string | symbol) => {
@@ -41,10 +42,14 @@ export function MaxDayRange(
             return accepts(RiyadhCalendar.daysBetween(from, value));
           },
           defaultMessage: () =>
-            `must be ${fromProperty} or later, at most ${maxDays} days with both included`,
+            maxDays === undefined
+              ? `must be ${fromProperty} or later`
+              : `must be ${fromProperty} or later, at most ${maxDays} days with both included`,
         },
       });
     register('minRange', (days) => days >= 0);
-    register('maxRange', (days) => days + 1 <= maxDays);
+    if (maxDays !== undefined) {
+      register('maxRange', (days) => days + 1 <= maxDays);
+    }
   };
 }

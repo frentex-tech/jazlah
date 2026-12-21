@@ -440,4 +440,12 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     ar: 'هالدفعة ما يمديها تتسجّل كمحوّلة، حدّث الصفحة وشيّك على حالتها',
     en: 'This payout cannot be marked paid: it is already paid, on hold, or no longer covered by the balance.',
   },
+  [ErrorCode.ORDER_NOT_RESCHEDULABLE]: {
+    ar: 'تغيير موعد التوصيل متاح بس لطلب توصيل جاهز أو تعثّر توصيله، حدّث الصفحة وشيّك على حالته',
+    en: 'Only a delivery order that is ready, or whose delivery failed, can be rescheduled.',
+  },
+  [ErrorCode.RESCHEDULE_SAME_DAY]: {
+    ar: 'الطلب أصلاً على هاليوم، اختر يوم ثاني',
+    en: 'The order is already on that day. Choose another day.',
+  },
 };
