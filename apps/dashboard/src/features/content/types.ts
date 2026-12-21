@@ -15,6 +15,8 @@ export type PageList = Schemas['PageListResponseDto'];
 export type PageInput = Schemas['UpdatePageDto'];
 export type Link = Schemas['CmsLinkDto'];
 export type LinkKind = Link['kind'];
+export type LinkTarget = Schemas['LinkTargetResponseDto'];
+export type LinkTargetList = Schemas['LinkTargetListResponseDto'];
 
 export const LINK_KINDS = ['product', 'category', 'store', 'url', 'occasions', 'visits', 'feed'] as const satisfies readonly LinkKind[];
 /** The kinds that point at one product, category or store (`id`). */

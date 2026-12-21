@@ -131,7 +131,7 @@ export function Banners() {
           ))}
         </ol>
       )}
-      {editing && <BannerDialog banner={editing === 'new' ? null : editing} nextOrder={Array.isArray(data) ? data.length : 0} onClose={() => setEditing(null)} onSaved={() => (setEditing(null), void load())} />}
+      {editing && <BannerDialog names={names} banner={editing === 'new' ? null : editing} nextOrder={Array.isArray(data) ? data.length : 0} onClose={() => setEditing(null)} onSaved={() => (setEditing(null), void load())} />}
       {deleting && (
         <ConfirmDialog open destructive onOpenChange={(o) => !o && !busy && setDeleting(null)} title={t('deleteTitle')} body={t('deleteBody')} loading={busy} onConfirm={() => void remove(deleting)} />
       )}
@@ -142,7 +142,7 @@ export function Banners() {
 type Draft = { imageArId: string; imageEnId: string; link: LinkDraft; startsAt: string; endsAt: string; isActive: boolean };
 
 /** «بانر جديد / تعديل البانر»: both images (Arabic and English), what it opens, when it shows, on or off. */
-function BannerDialog({ banner, nextOrder, onClose, onSaved }: { banner: Banner | null; nextOrder: number; onClose: () => void; onSaved: () => void }) {
+function BannerDialog({ banner, names, nextOrder, onClose, onSaved }: { banner: Banner | null; names: Record<string, string>; nextOrder: number; onClose: () => void; onSaved: () => void }) {
   const t = useTranslations('content.banners');
   const tl = useTranslations('content');
   const [d, setD] = useState<Draft>(() => ({
@@ -188,7 +188,7 @@ function BannerDialog({ banner, nextOrder, onClose, onSaved }: { banner: Banner 
         <ImageField label={t('imageEn')} url={banner && d.imageEnId === banner.imageEnId ? banner.imageEnUrl : null} error={errors.imageEnId} onUploaded={(id) => edit('imageEnId', id)} onRemove={() => edit('imageEnId', banner?.imageEnId ?? '')} />
       </div>
       <p className="text-caption text-ink-2">{tl('imageHint')}</p>
-      <LinkField value={d.link} error={errors.link} onChange={(v) => edit('link', v)} />
+      <LinkField value={d.link} error={errors.link} names={names} onChange={(v) => edit('link', v)} />
       <WindowFields startsAt={d.startsAt} endsAt={d.endsAt} error={errors.endsAt} onChange={(k, v) => edit(k, v)} />
       <Switch label={t('active')} checked={d.isActive} onChange={(v) => edit('isActive', v)} />
     </ConfirmDialog>

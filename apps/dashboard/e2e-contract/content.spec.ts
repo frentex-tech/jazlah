@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { banner, BANNER_ID, clientSettings, cmsPage, popup, POPUP_ID, vendor, VENDOR_ID } from './fixtures';
+import { adminMe, banner, BANNER_ID, clientSettings, cmsPage, popup, POPUP_ID, vendor, VENDOR_ID } from './fixtures';
 import { error, expect, signInAs, test } from './stub';
 import { pick } from '../e2e/pickers';
 
@@ -35,6 +35,7 @@ test('banners: reordering patches only the moved ones; switching off and deletin
 
 test('the lists name what a link points to: «متجر: مجازر الفلاح» (QA U-3)', async ({ page, api }) => {
   api.on('get', '/v1/admin/cms/banners', 200, { items: [banner({ link: { kind: 'store', id: VENDOR_ID, url: null } })] });
+  api.on('get', '/v1/admin/cms/link-targets', 200, { items: [] }); // the first 20 only; the store list names the rest
   api.on('get', '/v1/admin/vendors', 200, { items: [vendor()], nextCursor: null });
   await page.goto('/admin/marketing/banners');
   await expect(list(page).getByRole('listitem', { name: 'البانر 1' })).toContainText('متجر: مجازر الفلاح');
@@ -43,7 +44,6 @@ test('the lists name what a link points to: «متجر: مجازر الفلاح�
 test('pop-ups: create sends CreatePopupDto; a link that does not fit its kind lands on the link', async ({ page, api }) => {
   api.on('get', '/v1/admin/cms/popups', 200, { items: [popup()] });
   api.on('post', '/v1/admin/cms/popups', 400, error('VALIDATION_FAILED', [{ field: 'link.id', constraints: ['requiredForKind'] }]));
-  api.on('get', '/v1/admin/vendors', 200, { items: [], nextCursor: null });
   await page.goto('/admin/marketing/popups');
   await expect(page.getByRole('listitem', { name: 'خصم الطلب الأول' })).toContainText('مرة واحدة لكل عميل');
   await page.getByRole('button', { name: 'نافذة جديدة' }).click();
@@ -62,17 +62,12 @@ test('pop-ups: create sends CreatePopupDto; a link that does not fit its kind la
   });
 });
 
-test('the link picker offers only what a customer can open, names each product’s store, and explains notFound (QA R-U-1)', async ({ page, api }) => {
-  const SUSPENDED = '6f1c1b1e-1111-4111-8111-000000000009';
-  const card = (id: string, vendorId: string, store: string) => ({
-    id, vendor: { id: vendorId, name: { ar: store, en: store } }, name: { ar: 'ريب آي بقري طازج', en: 'Fresh beef ribeye' }, categoryId: 'ca000000-0000-4000-8000-000000000001',
-    meatTypeId: null, status: 'published' as const, isAvailable: true, minPriceHalalas: 9500, coverUrl: null, createdAt: '2026-12-01T09:00:00.000Z', ratingAvg: null, ratingCount: null,
-  });
+test('the link picker reads link-targets: filled for marketing-only staff, searched by name, the store named, notFound explained (QA F-3)', async ({ page, api }) => {
   const live = 'cd000000-0000-4000-8000-000000000001';
+  const ribeye = { id: live, name: { ar: 'ريب آي بقري طازج', en: 'Fresh beef ribeye' }, vendorName: { ar: 'مجازر الفلاح', en: 'Al Falah Butchery' } };
+  api.on('get', '/v1/admin/me', 200, adminMe({ isOwner: false, permissions: ['marketing'] }));
   api.on('get', '/v1/admin/cms/popups', 200, { items: [popup()] });
-  api.on('get', '/v1/admin/products', 200, { items: [card(live, VENDOR_ID, 'مجازر الفلاح'), card('cd000000-0000-4000-8000-000000000002', SUSPENDED, 'ملحمة موقوفة')], nextCursor: null });
-  api.on('get', '/v1/admin/vendors', 200, { items: [vendor()], nextCursor: null }); // status=active: the suspended store is not here
-  api.on('get', '/v1/admin/lists/{list}', 200, { items: [], nextCursor: null });
+  api.on('get', '/v1/admin/cms/link-targets', 200, { items: [ribeye, { ...ribeye, id: 'cd000000-0000-4000-8000-000000000002', vendorName: { ar: 'ملحمة النخبة', en: 'Elite' } }] });
   api.on('post', '/v1/admin/cms/popups', 400, error('VALIDATION_FAILED', [{ field: 'link.id', constraints: ['notFound'] }]));
   await page.goto('/admin/marketing/popups');
   await page.getByRole('button', { name: 'نافذة جديدة' }).click();
@@ -84,14 +79,22 @@ test('the link picker offers only what a customer can open, names each product�
   await pick(dialog.getByRole('combobox', { name: 'يفتح عند الضغط' }), 'product');
   const products = dialog.getByRole('combobox', { name: 'منتج' });
   await products.click();
+  await expect(page.getByRole('listbox').getByRole('option')).toHaveText(['اختر', 'ريب آي بقري طازج · مجازر الفلاح', 'ريب آي بقري طازج · ملحمة النخبة']);
+  expect(api.callsTo('get', '/v1/admin/cms/link-targets')[0]!.query.get('type')).toBe('product');
+
+  api.on('get', '/v1/admin/cms/link-targets', 200, { items: [ribeye] });
+  await page.getByRole('searchbox').fill(' ريب ');
+  await expect.poll(() => api.callsTo('get', '/v1/admin/cms/link-targets').at(-1)?.query.get('q')).toBe('ريب');
   await expect(page.getByRole('listbox').getByRole('option')).toHaveText(['اختر', 'ريب آي بقري طازج · مجازر الفلاح']);
-  expect(api.callsTo('get', '/v1/admin/vendors')[0]!.query.get('status')).toBe('active');
-  await pick(products, live);
+  await page.getByRole('option', { name: 'ريب آي بقري طازج · مجازر الفلاح' }).click();
+  await expect(products).toHaveText('ريب آي بقري طازج · مجازر الفلاح');
   await dialog.getByRole('button', { name: 'إضافة النافذة' }).click();
   await expect(dialog.getByText('الوجهة غير متاحة للعملاء (المنتج غير منشور أو المتجر موقوف أو التصنيف غير نشط).')).toBeVisible();
+  expect(api.callsTo('post', '/v1/admin/cms/popups')[0]!.body).toMatchObject({ link: { kind: 'product', id: live } });
 
   await pick(dialog.getByRole('combobox', { name: 'يفتح عند الضغط' }), 'category');
-  await expect.poll(() => api.callsTo('get', '/v1/admin/lists/categories').at(-1)?.query.get('isActive')).toBe('true');
+  await expect.poll(() => api.callsTo('get', '/v1/admin/cms/link-targets').at(-1)?.query.get('type')).toBe('category');
+  // No products, stores or categories read (which marketing-only staff may not): the stub fails the test on any call it does not know.
 });
 
 test('pop-ups: switching off sends isActive alone', async ({ page, api }) => {

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { contentBackend } from '@/features/content/backend';
 import { BannerSchema, PopupSchema } from '@/features/content/schema';
+import { TARGET_KINDS } from '@/features/content/types';
 import { withPanelSession } from '@/lib/auth/panel-session';
 import { invalidBody, langOf } from '@/lib/route';
 
@@ -12,6 +13,14 @@ export async function GET(req: NextRequest, { params }: Ctx) {
   const { kind } = await params;
   if (kind === 'banners') return withPanelSession(req, 'admin', (token) => contentBackend().banners(token, langOf(req)));
   if (kind === 'popups') return withPanelSession(req, 'admin', (token) => contentBackend().popups(token, langOf(req)));
+  if (kind === 'link-targets') {
+    // The link picker (F-3): `type` one of the target kinds, `q` the name search (1 to 100 characters).
+    const sp = req.nextUrl.searchParams;
+    const type = TARGET_KINDS.find((k) => k === sp.get('type'));
+    if (!type) return NextResponse.json({ code: 'VALIDATION_FAILED', details: [{ field: 'type', constraints: ['isIn'] }] }, { status: 400 });
+    const q = sp.get('q')?.trim().slice(0, 100) || undefined;
+    return withPanelSession(req, 'admin', (token) => contentBackend().linkTargets(token, langOf(req), type, q));
+  }
   return notFound();
 }
 
