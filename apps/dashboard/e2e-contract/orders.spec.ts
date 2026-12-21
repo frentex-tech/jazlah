@@ -286,6 +286,33 @@ test('an admin refunds a returned order: the contract body and Idempotency-Key, 
   await expect.poll(() => api.callsTo('get', `/v1/admin/orders/${ORDER_ID}`).length).toBeGreaterThan(reads);
 });
 
+test('a cancelled order with money still held: «استرداد» and the held line, the same body and Idempotency-Key (QA G-2)', async ({ page, context, api }) => {
+  await signInAs(context, ['admin']);
+  const cancelled = order({
+    status: 'cancelled', paymentMethod: 'mada', totalHalalas: 19300, allowedTransitions: [], canCancel: false, refundableHalalas: 14300, refundableCardHalalas: 0,
+    payment: { method: 'mada', status: 'refunded', paymentId: 'pay_1', walletHalalas: 0, walletRestoredHalalas: 0, walletPaidHalalas: 0, cardOrCashPaidHalalas: 19300, walletGivenBackHalalas: 0, cardLast4: '4821' },
+    refunds: [{ id: 'r1', amountHalalas: 5000, destination: 'original', status: 'pending', reason: 'نفاد المنتج', createdAt: '2026-11-23T09:00:00.000Z', overdue: false }],
+  });
+  let current = cancelled;
+  api.on('get', '/v1/admin/orders', 200, page1(summary()));
+  api.on('get', '/v1/admin/orders/{id}', 200, () => current);
+  api.on('post', '/v1/admin/orders/{id}/refund', 200, () => (current = order({ ...cancelled, refundableHalalas: 0 })));
+  await page.goto(`/admin/orders/${ORDER_ID}`);
+  await expect(page.getByText('محجوز بانتظار الاسترداد')).toBeVisible();
+  await page.getByRole('button', { name: 'استرداد', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'استرداد مبلغ الطلب JZ-261123-0001؟' });
+  await expect(dialog.getByText('سيُضاف مبلغ 143.00 ر.س إلى محفظة العميل فورًا.')).toBeVisible();
+  await dialog.getByLabel('سبب الاسترداد').fill('باقي المبلغ');
+  await dialog.getByRole('button', { name: 'تأكيد الاسترداد' }).click();
+  await toast(page, 'تم استرداد 143.00 ر.س من الطلب JZ-261123-0001');
+  const [call] = api.callsTo('post', `/v1/admin/orders/${ORDER_ID}/refund`);
+  expect(call!.body).toEqual({ reason: 'باقي المبلغ', refundTo: 'wallet' });
+  expect(call!.idempotencyKey).toMatch(/^[0-9a-f-]{36}$/);
+  // Nothing held any more: no button, no held line.
+  await expect(page.getByRole('button', { name: 'استرداد', exact: true })).toHaveCount(0);
+  await expect(page.getByText('محجوز بانتظار الاسترداد')).toHaveCount(0);
+});
+
 test('the COD review offers only what allowedTransitions holds', async ({ page, context, api }) => {
   await signInAs(context, ['admin']);
   api.on('get', '/v1/admin/orders', 200, page1(summary()));

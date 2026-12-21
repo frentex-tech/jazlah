@@ -14,8 +14,8 @@ import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StateCard } from '@/components/ui/state-card';
 import { toast } from '@/components/ui/toast';
-import { fieldErrors, loadAll } from '@/features/catalog/client';
-import { bySortOrder, type ProductCard, type RefItem } from '@/features/catalog/types';
+import { fieldErrors } from '@/features/catalog/client';
+import { TargetSelect } from '@/features/content/parts';
 import { instantOf } from '@/features/coupons/schema';
 import { Link, useRouter } from '@/i18n/navigation';
 import { dayOf, timeOf } from '@/lib/date';
@@ -46,7 +46,6 @@ export function CampaignPage({ id }: { id?: string }) {
   const [busy, setBusy] = useState<'save' | 'send' | 'cancel' | 'delete' | null>(null);
   const [confirm, setConfirm] = useState<'cancel' | 'delete' | null>(null);
   const [count, setCount] = useState<number | null>(null);
-  const [options, setOptions] = useState<{ products: ProductCard[]; categories: RefItem[] }>({ products: [], categories: [] });
 
   const load = useCallback(async () => {
     if (!id) return;
@@ -61,11 +60,6 @@ export function CampaignPage({ id }: { id?: string }) {
     }
   }, [id]);
   useEffect(() => void load(), [load]);
-  useEffect(() => {
-    // shortcut: the link picker lists every published product and category (fine for one store's catalog); add a search when it grows.
-    loadAll<ProductCard>('admin', '/api/admin/catalog/products?status=published').then((products) => setOptions((o) => ({ ...o, products })), () => {});
-    loadAll<RefItem>('admin', '/api/admin/catalog/lists/categories').then((c) => setOptions((o) => ({ ...o, categories: c.sort(bySortOrder) })), () => {});
-  }, []);
 
   // The live audience count, a moment after the segment settles.
   const segment = segmentOf(draft.segment);
@@ -271,10 +265,8 @@ export function CampaignPage({ id }: { id?: string }) {
             {d.link.kind && (
               <FormField label={t(d.link.kind === 'product' ? 'form.product' : 'form.category')} error={err('link.id') ?? err('link')}>
                 {({ id: fid, invalid }) => (
-                  <Select id={fid} field invalid={invalid} value={d.link.id} onChange={(e) => edit('link.id', e.target.value)}>
-                    <option value="">{t('form.choose')}</option>
-                    {(d.link.kind === 'product' ? options.products : options.categories).map((o) => <option key={o.id} value={o.id}>{locale === 'en' ? o.name.en : o.name.ar}</option>)}
-                  </Select>
+                  // The marketing permission's link targets (QA G-5): searched, the saved one named by id.
+                  <TargetSelect key={d.link.kind} id={fid} invalid={invalid} type={d.link.kind as 'product' | 'category'} value={d.link.id} pickLabel={t('form.choose')} onChange={(v) => edit('link.id', v)} />
                 )}
               </FormField>
             )}
