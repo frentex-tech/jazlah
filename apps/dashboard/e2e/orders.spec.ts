@@ -330,6 +330,43 @@ test('an admin cancels with a partial refund to the card; an amount above what w
   await expect(page.getByText('40.50 ر.س · قيد التنفيذ')).toBeVisible();
 });
 
+test('an admin refunds a returned order: the card part, then the rest to the wallet (QA R-U-4)', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  await page.goto('/admin/orders');
+  await page.getByRole('searchbox', { name: 'بحث', exact: true }).fill('0474');
+  await follow(page, page.getByRole('link', { name: 'فتح الطلب JZ-261107-0474' }), /\/admin\/orders\/[^/]+$/);
+  // The wallet part came back with the return; the card part is still held.
+  await expect(page.getByText('رجع إلى المحفظة', { exact: true })).toBeVisible();
+  await expect(page.getByRole('definition').filter({ hasText: '50.00 ر.س' }).first()).toBeVisible();
+  await expect(page.getByText('محجوز بانتظار الاسترداد')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'إلغاء واسترجاع' }).first()).toBeDisabled();
+
+  await page.getByRole('button', { name: 'استرداد', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'استرداد مبلغ الطلب JZ-261107-0474؟' });
+  await expect(dialog.getByLabel('المبلغ المسترد (ر.س)')).toHaveValue('250.00');
+  await expect(dialog.getByText('سيُسترجع مبلغ 250.00 ر.س إلى بطاقة ائتمان ••4821 خلال 3 إلى 5 أيام عمل.')).toBeVisible();
+  await dialog.getByRole('button', { name: 'تأكيد الاسترداد' }).click();
+  await expect(dialog.getByText('اكتب سبب الاسترداد')).toBeVisible();
+  await dialog.getByLabel('سبب الاسترداد').fill('رجع الطلب بعد تعذّر التوصيل');
+  await dialog.getByLabel('المبلغ المسترد (ر.س)').fill('0');
+  await dialog.getByRole('button', { name: 'تأكيد الاسترداد' }).click();
+  await expect(dialog.getByText('اكتب مبلغًا أكبر من 0 وحتى 250.00 ر.س')).toBeVisible();
+  await dialog.getByLabel('المبلغ المسترد (ر.س)').fill('200');
+  await dialog.getByRole('button', { name: 'تأكيد الاسترداد' }).click();
+  await toast(page, 'تم استرداد 200.00 ر.س من الطلب JZ-261107-0474');
+  await expect(page.getByText('200.00 ر.س · قيد التنفيذ')).toBeVisible();
+
+  // One card refund per payment: the 50.00 left goes to the wallet only.
+  await page.getByRole('button', { name: 'استرداد', exact: true }).click();
+  await expect(dialog.getByText('سيُضاف مبلغ 50.00 ر.س إلى محفظة العميل فورًا.')).toBeVisible();
+  await expect(dialog.getByRole('group', { name: 'طريقة الاسترداد' })).toHaveCount(0);
+  await dialog.getByLabel('سبب الاسترداد').fill('باقي المبلغ');
+  await dialog.getByRole('button', { name: 'تأكيد الاسترداد' }).click();
+  await toast(page, 'تم استرداد 50.00 ر.س من الطلب JZ-261107-0474');
+  await expect(page.getByText('محجوز بانتظار الاسترداد')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'استرداد', exact: true })).toHaveCount(0);
+});
+
 test('an admin reschedules a ready delivery to an available day only; a confirmed one says why not (QA U-17)', async ({ page, context }) => {
   await signInAs(context, ['admin']);
   const early = await place(context);

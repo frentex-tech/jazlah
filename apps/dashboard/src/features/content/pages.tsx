@@ -114,7 +114,7 @@ export function Pages() {
             })}
           </nav>
           <section aria-label={t(`slugs.${slug}`)} className="flex min-w-0 flex-col gap-s16 rounded-md border border-line bg-paper p-s20">
-            <p className="text-caption text-ink-2">{page ? t('updated', { at: `${dayOf(page.updatedAt, locale)} ${timeOf(page.updatedAt, locale)}`, version: page.version }) : t('notWrittenBody')}</p>
+            <p className="text-caption text-ink-2">{page ? t('updated', { at: `${dayOf(page.updatedAt, locale)} ${timeOf(page.updatedAt, locale)}`, version: page.version }) : t(slug === 'faq' || slug === 'about' ? 'notWrittenHidden' : 'notWrittenBody')}</p>
             <div role="group" aria-label={t('language')} className="flex gap-s8">
               {(['ar', 'en'] as const).map((l) => (
                 <Button key={l} size="S" variant={lang === l ? 'primary' : 'secondary'} aria-pressed={lang === l} onClick={() => setLang(l)}>{t(`languages.${l}`)}</Button>

@@ -28,8 +28,10 @@ test('a finance-only admin sees only finance, and every other page is denied', a
   await page.goto('/admin/orders');
   await expect(page.getByText('ليست لديك صلاحية')).toBeVisible();
   await expect(page.getByRole('table')).toHaveCount(0);
+  // Home (where sign-in lands) without overview: the first menu page the role opens (QA R-U-2).
   await page.goto('/admin');
-  await expect(page.getByText('ليست لديك صلاحية')).toBeVisible();
+  await expect(page).toHaveURL(/\/admin\/finance$/);
+  await expect(page.getByText('ليست لديك صلاحية')).toHaveCount(0);
   await signInAs(context, ['admin']); // back to the owner, who turns the flags off
 });
 

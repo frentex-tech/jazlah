@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { balance, clientSettings, earnings, entry, FIN_VENDOR_ID, financeSummary, payout, PAYOUT_ID, vendorProfile } from './fixtures';
 import { error, expect, signInAs, test } from './stub';
 import { follow } from '../e2e/helpers';
@@ -82,6 +83,19 @@ test('reports read the last 7 days by day, and each export its report', async ({
   expect(api.callsTo('get', '/v1/admin/reports/sales').at(-1)!.query.get('groupBy')).toBe('vendor');
   expect(api.callsTo('get', '/v1/admin/reports/vat')).toHaveLength(1);
   expect(api.callsTo('get', '/v1/admin/reports/cod')).toHaveLength(1);
+});
+
+test('the VAT export nets refunds out: a day refunded in full owes 0, and the total is the net (QA R-U-5)', async ({ page, context, api }) => {
+  await signInAs(context, ['admin']);
+  api.on('get', '/v1/admin/reports/sales', 200, { rows: [], total: { key: 'total', vendorName: null, orders: 0, salesHalalas: 0, commissionHalalas: 0 } });
+  const day = (date: string, refunded: boolean) => ({ date, orders: 1, totalHalalas: 11500, vatHalalas: 1500, refundedHalalas: refunded ? 11500 : 0, refundedVatHalalas: refunded ? 1500 : 0, netVatHalalas: refunded ? 0 : 1500 });
+  api.on('get', '/v1/admin/reports/vat', 200, { rows: [day('2026-12-14', true), day('2026-12-15', false)], orders: 2, totalHalalas: 23000, vatHalalas: 3000, refundedHalalas: 11500, refundedVatHalalas: 1500, netVatHalalas: 1500 });
+  await page.goto('/admin/finance/reports');
+  const download = page.waitForEvent('download');
+  await page.getByRole('region', { name: 'تصدير تقرير' }).getByRole('button', { name: 'تقرير ضريبة القيمة المضافة' }).click();
+  const csv = readFileSync((await (await download).path())!, 'utf8').replace(/^\uFEFF/, '').replace(/"/g, '').trim().split(/\r?\n/);
+  expect(csv[0]).toBe('اليوم,الطلبات,الإجمالي شامل الضريبة (ر.س),ضريبة القيمة المضافة (ر.س),المسترد (ر.س),ضريبة المسترد (ر.س),صافي الضريبة (ر.س)');
+  expect(csv.slice(1)).toEqual(['2026-12-14,1,115.00,15.00,115.00,15.00,0.00', '2026-12-15,1,115.00,15.00,0.00,0.00,15.00', 'الإجمالي,2,230.00,30.00,115.00,15.00,15.00']);
 });
 
 test('PERMISSION_DENIED shows the finance-only state', async ({ page, context, api }) => {

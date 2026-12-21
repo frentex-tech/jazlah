@@ -66,6 +66,14 @@ test('«منتهية» reads status=expired and shows its count; an ended story 
   expect(api.callsTo('get', '/v1/admin/stories').at(-1)?.query.get('status')).toBe('expired');
 });
 
+test('an empty «منتهية» tab says so in words, not message keys (QA R-U-3)', async ({ page, api }) => {
+  api.on('get', '/v1/admin/stories', 200, { items: [], nextCursor: null });
+  await page.goto('/admin/stories');
+  await page.getByRole('tab', { name: 'منتهية' }).click();
+  await expect(page.getByText('لا توجد قصص منتهية')).toBeVisible();
+  await expect(page.getByText('stories.empty')).toHaveCount(0);
+});
+
 test('settings: PUT UpdateStorySettingsDto', async ({ page, api }) => {
   api.on('get', '/v1/admin/stories', 200, { items: [story()], nextCursor: null });
   api.on('put', '/v1/admin/stories/settings', 200, ({ body }) => body);

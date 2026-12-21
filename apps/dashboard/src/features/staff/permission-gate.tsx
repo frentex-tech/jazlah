@@ -1,18 +1,33 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { useEffect } from 'react';
 import { BackButton } from '@/components/shell/back-button';
+import { NAV } from '@/components/shell/nav';
 import { StateCard } from '@/components/ui/state-card';
+import { useFeatures } from '@/features/flags/context';
+import { visible } from '@/features/flags/types';
+import { usePathname, useRouter } from '@/i18n/navigation';
 import { useMe } from './me-context';
-import { allowed } from './types';
+import { allowed, areaOf } from './types';
 
 /**
  * The admin route guard (ADM-DSH-1): a page outside the user's permissions shows the denied state (135:63396) instead.
  * The menu hides those items already; this covers a typed or old link. The API refuses the data either way.
+ * The home page (where sign-in lands) without `overview` moves on to the first page of the menu the role can open (QA R-U-2).
  */
 export function PermissionGate({ children }: { children: React.ReactNode }) {
   const t = useTranslations('state.denied');
-  if (allowed(useMe(), usePathname())) return children;
+  const me = useMe();
+  const pathname = usePathname();
+  const router = useRouter();
+  const features = useFeatures();
+  const ok = allowed(me, pathname);
+  const first = !ok && areaOf(pathname) === 'overview' ? visible(NAV.admin, features).find((i) => allowed(me, i.href))?.href : undefined;
+  useEffect(() => {
+    if (first) router.replace(first);
+  }, [first, router]);
+  if (ok) return children;
+  if (first) return null;
   return <StateCard kind="denied" title={t('title')} body={t('body')} action={<BackButton label={t('action')} panel="admin" />} />;
 }

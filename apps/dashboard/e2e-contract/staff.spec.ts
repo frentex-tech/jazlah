@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import type { Schemas } from '../src/api/client';
 import { adminMe, clientSettings } from './fixtures';
-import { expect, signInAs, test } from './stub';
+import { error, expect, signInAs, test } from './stub';
 import { pick } from '../e2e/pickers';
 
 // ADM-DSH-1 (#113) on the real build: GET /v1/admin/me (isOwner, permissions) for the menu and the route guard,
@@ -48,6 +48,29 @@ test('invite sends CreateStaffDto; the matrix sends UpdateRoleDto for the change
   await page.getByRole('button', { name: 'حفظ التغييرات' }).click();
   await expect.poll(() => api.callsTo('patch', `/v1/admin/roles/${SUPPORT}`).at(-1)?.body).toEqual({ permissions: ['orders', 'complaints'] });
   expect(api.callsTo('patch', `/v1/admin/roles/${OWNER}`)).toHaveLength(0);
+});
+
+test('the staff and role forms name the self-role and above-you refusals (#681)', async ({ page, api }) => {
+  const member = { id: '40404040-5555-4555-8555-000000000002', name: 'سارة', phone: '+966*******67', role: { id: SUPPORT, name: { ar: 'دعم العملاء', en: 'Support' } }, lastSignInAt: null, isActive: true };
+  api.on('get', '/v1/admin/me', 200, me());
+  api.on('get', '/v1/admin/staff', 200, { items: [member], nextCursor: null });
+  api.on('patch', '/v1/admin/staff/{id}', 409, error('STAFF_SELF_ROLE_CHANGE'));
+  await page.goto('/admin/staff');
+  await page.getByRole('button', { name: 'تعديل سارة' }).click();
+  const d = page.getByRole('dialog', { name: 'سارة' });
+  await pick(d.getByRole('combobox', { name: 'الدور' }), { label: 'المالك' });
+  await d.getByRole('button', { name: 'حفظ' }).click();
+  await expect(page.getByRole('status').getByText('لا يمكنك تغيير دورك. اطلب ذلك من المالك.')).toBeVisible();
+  // A refusal keeps the dialog open: saving again gets the next answer.
+  api.on('patch', '/v1/admin/staff/{id}', 403, error('TARGET_ABOVE_YOU'));
+  await d.getByRole('button', { name: 'حفظ' }).click();
+  await expect(page.getByRole('status').getByText('لا يمكنك تعديل موظف لديه صلاحيات لا تملكها أو مالك.')).toBeVisible();
+
+  api.on('patch', '/v1/admin/roles/{id}', 403, error('TARGET_ABOVE_YOU'));
+  await page.goto('/admin/staff/roles');
+  await page.getByRole('checkbox', { name: 'دعم العملاء: الشكاوى' }).check();
+  await page.getByRole('button', { name: 'حفظ التغييرات' }).click();
+  await expect(page.getByRole('status').getByText('لا يمكنك تعديل دور فيه صلاحيات لا تملكها.')).toBeVisible();
 });
 
 test('a new role is created with no areas and shows in the matrix (QA U-20)', async ({ page, api }) => {

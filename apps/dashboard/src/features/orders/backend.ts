@@ -7,7 +7,7 @@ import { watchOrders } from './socket-relay';
 import { apiCall as call, apiClient, apiHeaders as headers } from '@/api/client';
 import type { ApiResult } from '@/lib/auth/panel-session';
 import { mockBackends } from '@/lib/mock-backends';
-import type { BoardQuery, CancelBody, DayOption, ExportQuery, Order, OrderQuery, OrderStatus, OrderSummary, Page } from './types';
+import type { BoardQuery, CancelBody, RefundBody, DayOption, ExportQuery, Order, OrderQuery, OrderStatus, OrderSummary, Page } from './types';
 
 import type { Schemas } from '@/api/client';
 import { addDays, riyadhToday } from '@/lib/date';
@@ -34,6 +34,8 @@ export interface OrdersBackend {
   assignCourier(token: string, lang: string, orderId: string, courier: Schemas['AssignShipmentDto']): Promise<ApiResult<Schemas['ShipmentResponseDto']>>;
   /** Admin «إلغاء واسترجاع» (CAN-API-1): full or partial refund, to the card or the wallet. */
   cancel(token: string, lang: string, id: string, body: CancelBody): Promise<ApiResult<Order>>;
+  /** Admin «استرداد» of a returned order (its held card payment); `key` is the attempt's Idempotency-Key. */
+  refund(token: string, lang: string, id: string, key: string, body: RefundBody): Promise<ApiResult<Order>>;
   /** The days a reschedule may pick: the booking horizon after today, a full day of the store's capacity not offered. */
   rescheduleDays(token: string, lang: string, id: string): Promise<ApiResult<DayOption[]>>;
   /** «إعادة جدولة» (POST /v1/admin/orders/{id}/reschedule): a ready or failed delivery to a new day; answers the order read again. */
@@ -107,6 +109,8 @@ function apiBackend(): OrdersBackend {
       const moved = await call(api.POST('/v1/admin/orders/{id}/reschedule', { params: path(id), body: { date }, headers: headers(token, lang) }));
       return moved.ok ? call(api.GET('/v1/admin/orders/{id}', { params: path(id), headers: headers(token, lang) })) : moved;
     },
+    refund: (token, lang, id, key, body) =>
+      call(api.POST('/v1/admin/orders/{id}/refund', { params: { ...path(id), header: { 'Idempotency-Key': key } }, body, headers: headers(token, lang) })),
     // The CSV's headers and words in the dashboard's language (QA U-16).
     exportCsv: (token, lang, query) => call(api.GET('/v1/admin/orders/export', { params: { query: { ...query, lang: lang === 'en' ? 'en' : 'ar' } }, headers: headers(token, lang) })),
     async assignCourier(token, lang, orderId, body) {
