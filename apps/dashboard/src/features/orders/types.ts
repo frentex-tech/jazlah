@@ -2,6 +2,7 @@
 // app. Money is integer halalas (VAT included), times ISO instants shown in Asia/Riyadh, dates `yyyy-MM-dd` Riyadh days.
 // Type-only imports: the unit tests run under plain node.
 import type { Schemas } from '../../api/client.ts';
+import type { paths } from '../../api/schema';
 
 export const STATUSES = [
   'pending_payment', 'new', 'confirmed', 'preparing', 'ready', 'picked_up', 'out_for_delivery', 'delivered', 'collected', 'cancelled', 'delivery_failed', 'returned',
@@ -20,8 +21,10 @@ export type OrderItem = Schemas['OrderItemResponseDto'];
 export type OrderSummary = Schemas['OrderSummaryResponseDto'];
 export type Order = Schemas['OrderResponseDto'];
 
-/** The list query, with the contract's names. */
-export type OrderQuery = { status?: OrderStatus; paymentMethod?: PaymentMethod; vendorId?: string; fulfilmentDate?: string; q?: string; cursor?: string; limit?: number };
+/** The list query, with the contract's names (the admin's; the vendor's drops `vendorId` and `refundPending`). */
+export type OrderQuery = NonNullable<paths['/v1/admin/orders']['get']['parameters']['query']>;
+export type TimelineEntry = Schemas['OrderTimelineEntryResponseDto'];
+export const NOTE_MAX = 1000;
 
 /**
  * Sprint 4 shapes, not in the contract yet (docs/frontend/not-built-yet.md): the mock alone offers them, the page shows

@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { METHODS, STATUSES, type CancelBody, type RefundBody } from './types';
+import type { Schemas } from '@/api/client';
+import { METHODS, NOTE_MAX, STATUSES, type CancelBody, type RefundBody } from './types';
 
 // The bodies and queries our order routes accept, checked before the call (the API checks them again).
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -11,9 +12,11 @@ export const OrderQuerySchema = z.object({
   q: z.string().trim().min(1).max(100).optional(),
   cursor: z.string().min(1).optional(),
   limit: z.coerce.number().int().min(1).max(50).optional(),
+  refundPending: z.enum(['true', 'false']).optional(),
 });
 export const ExportQuerySchema = z.object({ from: day, to: day, status: z.enum(STATUSES).optional(), vendorId: z.string().uuid().optional() });
 export const BoardQuerySchema = z.object({ date: day, vendorId: z.string().uuid().optional() });
+export const InternalNoteSchema = z.object({ note: z.string().trim().max(NOTE_MAX) }) satisfies z.ZodType<Schemas['UpdateOrderInternalNoteDto'], unknown>;
 export const CourierSchema = z.object({ courierName: z.string().trim().min(1).max(120), courierPhone: z.string().regex(/^\+9665\d{8}$/) });
 export const FreshnessUploadSchema = z.object({
   purpose: z.literal('freshness.media'),
