@@ -12,8 +12,9 @@ import {
 import { walletHeldOf } from '../domain/wallet-held-of';
 
 /**
- * Gives back what an unpaid order holds from the wallet, when its online part failed or
- * was cancelled, or the order expired. Under the order's lock: what is given back is
+ * Gives back what an order holds from the wallet: an unpaid one when its online part failed
+ * or was cancelled, or it expired; a paid one when it is rejected or returned, recorded also
+ * as `walletGivenBack` (a refund). Under the order's lock: what is given back is
  * recorded on the order, so a second call gives nothing (and the wallet itself moves
  * once per reference, the amount taken so far). Null for an unknown order.
  */
@@ -42,7 +43,14 @@ export class RestoreOrderWalletPartUseCase {
         held,
         `${order.id}:${order.wallet.halalas}`,
       );
-      return this.orders.setWalletParts(order.id, order.wallet, order.wallet);
+      // Past `pending_payment` the order was paid: what comes back now (a reject, a return) is a refund (QA R-M-1).
+      const paid = order.status !== 'pending_payment';
+      return this.orders.setWalletParts(
+        order.id,
+        order.wallet,
+        order.wallet,
+        paid ? order.walletGivenBack.add(held) : order.walletGivenBack,
+      );
     });
   }
 }

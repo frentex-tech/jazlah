@@ -37,6 +37,7 @@ export function testOrder(overrides: Partial<Order> = {}): Order {
     total: Money.of(100_000),
     wallet: Money.zero(),
     walletRestored: Money.zero(),
+    walletGivenBack: Money.zero(),
     ...overrides,
   } as Order;
 }

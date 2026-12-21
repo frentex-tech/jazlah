@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/auth/data/auth_repository.dart';
 import 'package:jazlah/features/auth/domain/otp_challenge.dart';
@@ -46,6 +47,20 @@ void main() {
     expect(tokens.tokens, isNotNull);
     expect(container.read(sessionProvider), SessionStatus.signedIn);
     expect(find.text('route:/home'), findsOneWidget);
+  });
+
+  testWidgets("a staff member's phone: the API's message under the code, not «wrong code», no sign-in", (t) async {
+    final tokens = MemoryTokens();
+    final container = await t.pumpScreen(
+      const OtpScreen(challenge: challenge),
+      overrides: [authRepositoryProvider.overrideWithValue(_Staff(tokens))],
+    );
+    await t.enterText(find.byType(TextField), '111111');
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text('الرقم مسجّل كموظف، استخدم رقم ثاني للطلب'), findsOneWidget);
+    expect(find.text('الرمز غير صحيح، حاول مرة أخرى'), findsNothing);
+    expect(tokens.tokens, isNull);
+    expect(container.read(sessionProvider), isNot(SessionStatus.signedIn));
   });
 
   testWidgets('signing in from the cart opens it over home, so back lands on home', (t) async {
@@ -141,4 +156,13 @@ void main() {
     expect(tokens.tokens, isNotNull);
     expect(find.text('route:/home'), findsOneWidget);
   });
+}
+
+/// ACCOUNT_IS_STAFF (409) after a correct code (#681).
+class _Staff extends MockAuthRepository {
+  _Staff(super._tokens);
+
+  @override
+  Future<bool> verify(String phone, String code) async =>
+      throw const ApiError(code: 'ACCOUNT_IS_STAFF', message: 'الرقم مسجّل كموظف، استخدم رقم ثاني للطلب');
 }

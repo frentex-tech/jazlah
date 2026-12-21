@@ -231,7 +231,7 @@ void main() {
       await t.tap(find.text('إرسال التقييم'));
       await _settle(t);
       expect(find.text(_title), findsNothing);
-      expect(find.text('تقدر تقيّم الطلب بعد استلامه.'), findsOneWidget);
+      expect(find.text('يمكنك تقييم الطلب بعد استلامه.'), findsOneWidget);
     });
 
     testWidgets('with loyalty on it shows the rating points', (t) async {

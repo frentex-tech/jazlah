@@ -143,49 +143,49 @@ model CuttingPackagingIncompatibility {
 /// condition). The review fields follow the status (check constraint
 /// `products_review_check`).
 model Product {
-  id              String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  vendorId        String            @map("vendor_id") @db.Uuid
-  categoryId      String            @map("category_id") @db.Uuid
+  id               String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  vendorId         String            @map("vendor_id") @db.Uuid
+  categoryId       String            @map("category_id") @db.Uuid
   /// Nullable: null when the product names no meat type.
-  meatTypeId      String?           @map("meat_type_id") @db.Uuid
-  nameAr          String            @map("name_ar")
-  nameEn          String            @map("name_en")
+  meatTypeId       String?           @map("meat_type_id") @db.Uuid
+  nameAr           String            @map("name_ar")
+  nameEn           String            @map("name_en")
   /// Nullable: null until a description is written.
-  descriptionAr   String?           @map("description_ar")
+  descriptionAr    String?           @map("description_ar")
   /// Nullable: null until a description is written.
-  descriptionEn   String?           @map("description_en")
+  descriptionEn    String?           @map("description_en")
   /// The names in both languages, normalised for search by the SQL function
   /// `catalog_search_text`. Written only by the trigger `products_search_text_trigger`,
   /// never by code (the default only satisfies Prisma's create types).
-  searchText      String            @default("") @map("search_text")
+  searchText       String            @default("") @map("search_text")
   /// The store's names in both languages, normalised the same way, after a space (so
   /// ` word` matches the start of any word). Written only by `products_search_text_trigger`
   /// and, when the store is renamed, `vendors_products_search_text_trigger`; never by code.
-  storeSearchText String            @default("") @map("store_search_text")
-  status          ProductStatus     @default(draft)
-  isAvailable     Boolean           @default(true) @map("is_available")
-  fulfilment      ProductFulfilment
+  storeSearchText  String            @default("") @map("store_search_text")
+  status           ProductStatus     @default(draft)
+  isAvailable      Boolean           @default(true) @map("is_available")
+  fulfilment       ProductFulfilment
   /// Nullable: null while the product has no size. The lowest size price, kept in step
   /// with product_sizes in the same transaction (check constraint
   /// `products_min_price_check`).
-  minPriceHalalas Int?              @map("min_price_halalas")
+  minPriceHalalas  Int?              @map("min_price_halalas")
   /// Nullable: null unless the product is rejected. The admin's reason, shown to the vendor.
-  rejectionReason String?           @map("rejection_reason")
+  rejectionReason  String?           @map("rejection_reason")
   /// Nullable: null until the product is first submitted for review.
-  submittedAt     DateTime?         @map("submitted_at") @db.Timestamptz(3)
+  submittedAt      DateTime?         @map("submitted_at") @db.Timestamptz(3)
   /// Nullable: null until an admin approves, rejects or publishes it.
-  reviewedAt      DateTime?         @map("reviewed_at") @db.Timestamptz(3)
+  reviewedAt       DateTime?         @map("reviewed_at") @db.Timestamptz(3)
   /// Nullable: null until an admin approves, rejects or publishes it.
-  reviewedById    String?           @map("reviewed_by_id") @db.Uuid
+  reviewedById     String?           @map("reviewed_by_id") @db.Uuid
   /// Nullable: null until the product is first published.
-  publishedAt     DateTime?         @map("published_at") @db.Timestamptz(3)
+  publishedAt      DateTime?         @map("published_at") @db.Timestamptz(3)
   /// Ratings of orders holding it (RAT-API-1), kept by the ratings module through
   /// catalog's AddProductRatingUseCase in the rating's transaction: how many, and their
   /// order stars added up (average = total / count). Hiding a comment keeps its stars.
-  ratingCount       Int               @default(0) @map("rating_count")
-  ratingStarsTotal  Int               @default(0) @map("rating_stars_total")
-  createdAt       DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt       DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  ratingCount      Int               @default(0) @map("rating_count")
+  ratingStarsTotal Int               @default(0) @map("rating_stars_total")
+  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   vendor         Vendor                   @relation(fields: [vendorId], references: [id], onDelete: Restrict)
   category       Category                 @relation(fields: [categoryId], references: [id], onDelete: Restrict)

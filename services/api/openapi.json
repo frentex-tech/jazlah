@@ -35857,6 +35857,21 @@
             "example": 0,
             "description": "Wallet money given back because the online part failed or the order was cancelled unpaid; 0 for none."
           },
+          "walletPaidHalalas": {
+            "type": "integer",
+            "example": 1500,
+            "description": "What the wallet actually paid, in halalas: all of `walletHalalas` once the order was paid, else what it still holds (0 for a declined or expired order). Show this as the wallet part (QA R-M-1)."
+          },
+          "cardOrCashPaidHalalas": {
+            "type": "integer",
+            "example": 6134,
+            "description": "What the card captured, or the cash collected on a delivered or collected COD order, in halalas; 0 before it is paid. Show this as the card or cash part."
+          },
+          "walletGivenBackHalalas": {
+            "type": "integer",
+            "example": 0,
+            "description": "The wallet part given back after the order was paid (a store reject or a return), in halalas: show it as a refund to the wallet. 0 when nothing came back, or when the order was never paid."
+          },
           "cardLast4": {
             "type": "string",
             "nullable": true,
@@ -35870,6 +35885,9 @@
           "paymentId",
           "walletHalalas",
           "walletRestoredHalalas",
+          "walletPaidHalalas",
+          "cardOrCashPaidHalalas",
+          "walletGivenBackHalalas",
           "cardLast4"
         ]
       },
