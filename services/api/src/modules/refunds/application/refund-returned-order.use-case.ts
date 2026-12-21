@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { Money } from '@common/money/money';
 import { hashRequestBody } from '@common/crypto/hash-request-body';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
@@ -8,12 +9,15 @@ import { LockOrderUseCase, type Order } from '@modules/orders';
 import type { RefundReturnedOrderRequest } from '../domain/refund-returned-order-request.type';
 import type { RefundView } from '../domain/refund-view.type';
 import { ListOrderRefundsUseCase } from './list-order-refunds.use-case';
+import { ReadRefundableUseCase } from './read-refundable.use-case';
 import { RefundOrderByChoiceUseCase } from './refund-order-by-choice.use-case';
 
 /**
- * An admin refunding a returned order (QA M-3): its wallet part came back with the return,
- * so what is left is a captured card payment. Under the order's lock, ORDER_NOT_RETURNED
- * (`details.status`) for any other status, then the refund by choice: REFUND_EXCEEDS_PAID
+ * An admin refunding what is still held of a finished order: a returned one (QA M-3; its
+ * wallet part came back with the return, so what is left is a captured card payment), or
+ * a cancelled one while something is left (QA G-2: a partial «إلغاء واسترداد» kept the
+ * rest). Under the order's lock, ORDER_NOT_RETURNED (`details.status`) for any other
+ * status and for a cancelled order with nothing left, then the refund by choice: REFUND_EXCEEDS_PAID
  * above what can still be refunded (also when nothing is left), the card as far as it takes it and the rest to the
  * wallet, audited and told to finance as every refund. A retry with the same key and
  * body answers the first result; another body is IDEMPOTENCY_KEY_REUSED.
@@ -34,6 +38,8 @@ export class RefundReturnedOrderUseCase {
     >,
     @Inject(ListOrderRefundsUseCase)
     private readonly refunds: Pick<ListOrderRefundsUseCase, 'execute'>,
+    @Inject(ReadRefundableUseCase)
+    private readonly readRefundable: Pick<ReadRefundableUseCase, 'execute'>,
   ) {}
 
   async execute(
@@ -51,7 +57,7 @@ export class RefundReturnedOrderUseCase {
         `${orderId}:${idempotencyKey}`,
         async () => {
           const locked = await this.lockOrder.execute(orderId);
-          if (locked.status !== 'returned') {
+          if (!(await this.refundsHere(locked))) {
             throw new AppError(ErrorCode.ORDER_NOT_RETURNED, {
               details: { status: locked.status },
             });
@@ -78,5 +84,16 @@ export class RefundReturnedOrderUseCase {
       return this.lockOrder.execute(orderId);
     });
     return { order, refunds: await this.refunds.execute(orderId) };
+  }
+
+  /** Returned, or cancelled with something still refundable (the order is locked). */
+  private async refundsHere(order: Order): Promise<boolean> {
+    if (order.status === 'returned') return true;
+    return (
+      order.status === 'cancelled' &&
+      (await this.readRefundable.execute(order)).total.isGreaterThan(
+        Money.zero(),
+      )
+    );
   }
 }

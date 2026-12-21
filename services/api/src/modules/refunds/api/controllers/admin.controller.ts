@@ -122,9 +122,9 @@ export class AdminRefundsController {
   @ApiTags(API_TAGS.adminOrders.name)
   @ApiOperation({
     operationId: 'adminRefundReturnedOrder',
-    summary: 'Refund a returned order',
+    summary: 'Refund a returned order, or the rest of a cancelled one',
     description:
-      'Admin dashboard, returned order «استرداد»: after a failed delivery was returned, the money still held is its captured card payment (the wallet part came back with the return). A full or partial refund (`refundHalalas`, left out: all of `refundableHalalas`): `refundTo: card` back to the card that paid as far as it takes it (one card refund per payment), the rest to the wallet; `wallet` credits the wallet at once. ORDER_NOT_RETURNED for any other status (`details.status`): cancel with a refund or resolve a complaint instead; REFUND_EXCEEDS_PAID above what can still be refunded (`details.refundableHalalas`), also when two arrive at once. Audited and recorded in finance like every refund.',
+      'Admin dashboard, order «استرداد»: a returned order (after a failed delivery was returned, the money still held is its captured card payment; the wallet part came back with the return), or a cancelled order while `refundableHalalas` > 0 (a partial «إلغاء واسترداد» kept the rest). A full or partial refund (`refundHalalas`, left out: all of `refundableHalalas`): `refundTo: card` back to the card that paid as far as it takes it (one card refund per payment), the rest to the wallet; `wallet` credits the wallet at once. ORDER_NOT_RETURNED for any other status, and for a cancelled order with nothing left (`details.status`): cancel with a refund or resolve a complaint instead; REFUND_EXCEEDS_PAID above what can still be refunded (`details.refundableHalalas`), also when two arrive at once. Audited and recorded in finance like every refund.',
   })
   @ApiHeader({
     name: 'Idempotency-Key',

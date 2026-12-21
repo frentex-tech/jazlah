@@ -12,7 +12,7 @@ import {
 import { REFUND_CHOICES } from '@modules/orders';
 import { trimText } from '@common/dto/trim-text';
 
-/** An admin refunding a returned order (its card payment; the wallet part came back with the return), audited. */
+/** An admin refunding a returned order (its card payment; the wallet part came back with the return), or the rest of a cancelled one, audited. */
 export class AdminRefundReturnedOrderDto {
   @ApiProperty({
     minLength: 3,
