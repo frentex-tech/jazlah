@@ -4,3 +4,4 @@ export { AwardBonusPointsUseCase } from './application/award-bonus-points.use-ca
 export { SumBonusPointsUseCase } from './application/sum-bonus-points.use-case';
 export { PricePointsRedemptionUseCase } from './application/price-points-redemption.use-case';
 export { RedeemOrderPointsUseCase } from './application/redeem-order-points.use-case';
+export { ReadPointsToEarnUseCase } from './application/read-points-to-earn.use-case';

@@ -62,6 +62,8 @@ class PublicProductResponseDto {
      this.ratingAvg,
 
      this.ratingCount,
+
+     this.pointsToEarn,
   });
 
       /// The product id (UUID).
@@ -299,6 +301,19 @@ class PublicProductResponseDto {
 
 
 
+      /// The loyalty points an order earns on its from-price (`minPriceHalalas`) under today’s earn rule (LOY-API-1): `pointsPerRiyal` per whole riyal, rounded down, as earned once delivered or collected. Null while `features.loyalty` is off (hide it). A guide: an order earns on what it actually costs after discounts.
+  @JsonKey(
+    
+    name: r'pointsToEarn',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final int? pointsToEarn;
+
+
+
 
 
     @override
@@ -320,7 +335,8 @@ class PublicProductResponseDto {
       other.incompatiblePairs == incompatiblePairs &&
       other.minPriceHalalas == minPriceHalalas &&
       other.ratingAvg == ratingAvg &&
-      other.ratingCount == ratingCount;
+      other.ratingCount == ratingCount &&
+      other.pointsToEarn == pointsToEarn;
 
     @override
     int get hashCode =>
@@ -341,7 +357,8 @@ class PublicProductResponseDto {
         incompatiblePairs.hashCode +
         minPriceHalalas.hashCode +
         (ratingAvg == null ? 0 : ratingAvg.hashCode) +
-        (ratingCount == null ? 0 : ratingCount.hashCode);
+        (ratingCount == null ? 0 : ratingCount.hashCode) +
+        (pointsToEarn == null ? 0 : pointsToEarn.hashCode);
 
   factory PublicProductResponseDto.fromJson(Map<String, dynamic> json) => _$PublicProductResponseDtoFromJson(json);
 

@@ -14,6 +14,10 @@ import {
   type CuttingPackagingIncompatibilityRepository,
 } from '../domain/ports/cutting-packaging-incompatibility.repository.port';
 import {
+  PRODUCT_POINTS,
+  type ProductPoints,
+} from '../domain/ports/product-points.port';
+import {
   PRODUCT_RATINGS,
   type ProductRatings,
 } from '../domain/ports/product-ratings.port';
@@ -28,7 +32,7 @@ import type { PublicProductView } from './public-product-view.type';
  * packaging pairs a customer may not choose together (the rules among what it offers).
  * NOT_FOUND unless it is published, of an active vendor and in an active category: a
  * hidden product is answered exactly like a missing one. An unavailable product is
- * shown, marked so.
+ * shown, marked so. `pointsToEarn` is what its from-price earns (LOY-API-1).
  */
 @Injectable()
 export class GetPublicProductUseCase {
@@ -39,6 +43,7 @@ export class GetPublicProductUseCase {
     @Inject(CUTTING_PACKAGING_INCOMPATIBILITY_REPOSITORY)
     private readonly rules: CuttingPackagingIncompatibilityRepository,
     @Inject(PRODUCT_RATINGS) private readonly ratings: ProductRatings,
+    @Inject(PRODUCT_POINTS) private readonly points: ProductPoints,
   ) {}
 
   async execute(productId: string): Promise<PublicProductView> {
@@ -46,13 +51,16 @@ export class GetPublicProductUseCase {
     if (product === null) {
       throw new AppError(ErrorCode.NOT_FOUND);
     }
-    const [imageUrls, names, rules, stars] = await Promise.all([
+    const [imageUrls, names, rules, stars, points] = await Promise.all([
       this.media.publicUrls(product.imageMediaIds),
       this.vendors.namesOf([product.vendorId]),
       this.rules.findForCuttingStyles(
         product.cuttings.map((cutting) => cutting.cuttingStyleId),
       ),
       this.ratings.shownOf([product.id]),
+      product.minPrice === null
+        ? null
+        : this.points.execute([product.minPrice]),
     ]);
     const packagings = new Set(
       product.packagings.map((option) => option.packaging),
@@ -65,6 +73,7 @@ export class GetPublicProductUseCase {
         stars === null
           ? null
           : (stars.get(product.id) ?? { avg: null, count: 0 }),
+      pointsToEarn: points?.[0] ?? null,
       incompatiblePairs: rules
         .filter((rule) => packagings.has(rule.packaging))
         .map((rule) => ({
