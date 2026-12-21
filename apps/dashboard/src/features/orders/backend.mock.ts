@@ -47,6 +47,8 @@ const SEEDS: Seed[] = [
   { no: 475, customer: 'هند السبيعي', phone: '+966 59 120 6655', vendor: 'Al Falah Butchery', status: 'ready', method: 'wallet', total: 5200, at: '2026-11-08T06:00:00.000Z', pickup: true, items: [lamb()] },
   // Returned after a failed delivery: the wallet part came back with the return, the card part waits for «استرداد».
   { no: 474, customer: 'تركي العنزي', phone: '+966 55 300 7710', vendor: 'Al Falah Butchery', status: 'returned', method: 'card', total: 30000, at: '2026-11-07T09:00:00.000Z', wallet: 5000 },
+  // Delivered cash on delivery the courier still holds: «تسويات الدفع عند الاستلام» (DLV-DSH-1).
+  { no: 473, customer: 'سلمان الغامدي', phone: '+966 50 640 2231', vendor: 'Al Rai Markets', status: 'delivered', method: 'cod', total: 23400, at: '2026-11-07T07:00:00.000Z' },
 ];
 
 // The path each status took from `confirmed`, for the history of the seeds (one step every 15 minutes).
@@ -142,6 +144,8 @@ const move = (o: Stored, to: OrderStatus, actorType: Order['history'][number]['a
   // Like the API's committed event: every listener hears that this order changed.
   state.listeners.forEach((listener) => listener.onChanged({ orderId: o.id, status: to }));
 };
+/** For the delivery mock (DLV-DSH-1): the orders, their courier, and a move as an admin (a shipment moves its order). */
+export const mockOrderStore = { orders: () => [...state.orders.values()], courier: (o: Stored) => o.courier ?? courierOf(o), move: (o: Stored, to: OrderStatus) => move(o, to, 'admin') };
 
 async function daysFor(o: Stored): Promise<DayOption[]> {
   const r = await mockOperations.get('mock', 'ar');

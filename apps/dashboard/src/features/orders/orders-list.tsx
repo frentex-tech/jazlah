@@ -47,11 +47,12 @@ export function OrdersList({ panel, live }: { panel: OrdersPanel; live: boolean 
   const ts = useTranslations('state');
   const locale = useLocale();
   const router = useRouter();
-  const asked = useSearchParams().get('q') ?? ''; // from the top bar's search (QA U-24)
+  const params = useSearchParams();
+  const asked = params.get('q') ?? ''; // from the top bar's search (QA U-24)
   const [search, setSearch] = useState(asked);
   const [q, setQ] = useState(asked);
   useEffect(() => setSearch(asked), [asked]);
-  const [status, setStatus] = useState<OrderStatus | ''>('');
+  const [status, setStatus] = useState<OrderStatus | ''>(params.get('view') === 'failed' ? 'delivery_failed' : ''); // «التوصيل» › failed deliveries
   const [method, setMethod] = useState<PaymentMethod | ''>('');
   const [vendorId, setVendorId] = useState('');
   const [date, setDate] = useState('');

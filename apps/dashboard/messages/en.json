@@ -3711,5 +3711,92 @@
         }
       }
     }
+  },
+  "delivery": {
+    "breadcrumb": "Delivery / Shipments",
+    "title": "Shipments",
+    "tabs": {
+      "label": "Delivery pages",
+      "shipments": "Shipments",
+      "failed": "Failed deliveries",
+      "cod": "Cash on delivery settlements"
+    },
+    "cols": {
+      "ref": "Shipment",
+      "order": "Order",
+      "courier": "Courier",
+      "status": "Status",
+      "attempts": "Attempts",
+      "cod": "Cash on delivery",
+      "date": "Date"
+    },
+    "statuses": {
+      "created": "Awaiting courier",
+      "assigned": "Courier assigned",
+      "picked_up": "Picked up",
+      "in_transit": "On the way",
+      "delivered": "Delivered",
+      "failed": "Delivery failed",
+      "cancelled": "Cancelled",
+      "returned": "Returned"
+    },
+    "openOrder": "View order",
+    "noCourier": "Not assigned",
+    "status": "Status",
+    "clear": "Clear filters",
+    "empty": {
+      "noneTitle": "No shipments",
+      "noneBody": "A shipment shows here once a delivery order is ready.",
+      "title": "No shipments in this status on this page",
+      "body": "Try another status or the next page."
+    },
+    "move": "Update status",
+    "moveFor": "Update the status of shipment {ref}",
+    "moveTitle": "Update shipment {ref}",
+    "moveBody": "Now: {status}. The order moves with it and the customer is notified.",
+    "moveTo": "New status",
+    "moved": "Shipment is now: {status}",
+    "moveFailed": "Couldn't update the status. Refresh the page and try again.",
+    "cod": {
+      "breadcrumb": "Delivery / COD settlements",
+      "title": "Cash on delivery settlements",
+      "kpi": {
+        "outstanding": "Cash not settled",
+        "pending": "Awaiting receipt",
+        "held": "With couriers"
+      },
+      "cols": {
+        "pick": "Select",
+        "ref": "Shipment",
+        "order": "Order",
+        "amount": "Amount",
+        "state": "Status"
+      },
+      "pickFor": "Select shipment {ref}",
+      "openOrder": "View order",
+      "pending": "In a settlement awaiting receipt",
+      "held": "With the courier",
+      "batches": "Settlements awaiting receipt",
+      "batch": "Settlement {ref}",
+      "settle": "Confirm receipt",
+      "settled": "Cash receipt recorded.",
+      "failed": "Couldn't record the receipt. Try again.",
+      "create": "Create settlement",
+      "created": "Settlement created for {total}.",
+      "createFailed": "Couldn't create the settlement. A shipment may be in another settlement or the reference already used.",
+      "empty": {
+        "title": "No cash awaiting settlement",
+        "body": "Cash collected on delivered cash-on-delivery orders shows here."
+      },
+      "dialog": {
+        "title": "Create settlement",
+        "body": "{count, plural, one {# shipment} other {# shipments}} for {total}. The system works out the final total.",
+        "mixed": "Pick shipments of one delivery provider.",
+        "reference": "Settlement reference",
+        "referenceHint": "The receipt number or transfer reference; must be unique.",
+        "period": "Period",
+        "required": "Required"
+      }
+    }
   }
 }
