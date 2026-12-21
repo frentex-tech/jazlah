@@ -407,11 +407,38 @@ describe('Finance (e2e)', () => {
       .expect(401);
   });
 
+  it('settles only the paid payout’s period: not a sale on its payout day before its run (QA R-M-3)', async () => {
+    // As the hourly run on the payout day, after the sale and the refund, would make it.
+    const today = RiyadhCalendar.dateOf(clock.now());
+    const made = await prisma.vendorPayout.create({
+      data: {
+        vendorId,
+        amountHalalas: 1n,
+        status: 'paid',
+        periodStart: new Date(`${RiyadhCalendar.addDays(today, -7)}T00:00:00Z`),
+        periodEnd: new Date(`${RiyadhCalendar.addDays(today, -1)}T00:00:00Z`),
+        scheduledFor: new Date(`${today}T00:00:00Z`),
+        transferRef: 'TRX-FIN-R-M-3',
+        paidAt: new Date(),
+        paidById: admin.userId,
+      },
+    });
+    try {
+      expect((await entries()).map((entry) => entry.settled)).toEqual([
+        false,
+        false,
+      ]);
+    } finally {
+      await prisma.vendorPayout.delete({ where: { id: made.id } });
+    }
+  });
+
   it('schedules a payout on the payout day; marking it paid settles the entries', async () => {
     // The run at 00:05 Riyadh (21:05 UTC, still the day before in UTC) on the payout
     // day schedules this store's balance for that Riyadh day. The entries were recorded
     // today, so the payout day is tomorrow: a payout settles the week up to its day (M-7).
-    const day = RiyadhCalendar.addDays(RiyadhCalendar.dateOf(clock.now()), 1);
+    const today = RiyadhCalendar.dateOf(clock.now());
+    const day = RiyadhCalendar.addDays(today, 1);
     await prisma.financeSettings.upsert({
       where: { singleton: true },
       create: {
@@ -440,12 +467,29 @@ describe('Finance (e2e)', () => {
         amountHalalas: 47_250,
         status: 'scheduled',
         scheduledFor: day,
+        // The store's first payout starts at its first entry (QA R-M-4).
+        periodStart: today,
         periodEnd: RiyadhCalendar.addDays(day, -1),
         transferRef: null,
         paidBy: null,
       }),
     ]);
     const payoutId = items[0].id;
+    // QA R-M-4: the store's earnings in the payout's period net to the payout.
+    const period = await http()
+      .get('/v1/vendor/earnings/export')
+      .query({ from: today, to: RiyadhCalendar.addDays(day, -1), lang: 'en' })
+      .set('Authorization', as(owner))
+      .expect(200);
+    const rows = (period.body as { content: string }).content
+      .split('\r\n')
+      .slice(1, -1);
+    expect(
+      rows.reduce(
+        (sum, row) => sum + Number(row.split(',')[6]?.replace('.', '')),
+        0,
+      ),
+    ).toBe(47_250);
 
     await http()
       .post(`/v1/admin/payouts/${payoutId}/mark-paid`)
@@ -893,6 +937,16 @@ describe('Finance (e2e)', () => {
 
     // M-7: a payout day of today settles up to last night; the sale is today's.
     await setPayoutDay(today);
+    // R-M-5: before the run, the next payout shows what the run pays: nothing today, so next week.
+    const before = await http()
+      .get('/v1/vendor/earnings')
+      .query({ from: today, to: today })
+      .set('Authorization', as(owner))
+      .expect(200);
+    expect((before.body as { nextPayout: unknown }).nextPayout).toMatchObject({
+      date: RiyadhCalendar.addDays(today, 7),
+      amountHalalas: 56_000,
+    });
     await runAt(new Date(`${today}T00:05:00+03:00`));
     expect(await scheduledPayouts()).toEqual([]);
 

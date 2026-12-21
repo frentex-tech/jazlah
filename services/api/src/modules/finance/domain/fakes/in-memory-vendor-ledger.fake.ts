@@ -127,6 +127,15 @@ export class InMemoryVendorLedger implements VendorLedgerRepository {
     );
   }
 
+  firstEntryAt(vendorId: string): Promise<Date | null> {
+    const times = this.entries
+      .filter((entry) => entry.vendorId === vendorId && entry.kind !== 'payout')
+      .map((entry) => entry.createdAt.getTime());
+    return Promise.resolve(
+      times.length === 0 ? null : new Date(Math.min(...times)),
+    );
+  }
+
   balanceOf(vendorId: string): Promise<Money> {
     return Promise.resolve(
       this.accounts.find((row) => row.vendorId === vendorId)?.balance ??

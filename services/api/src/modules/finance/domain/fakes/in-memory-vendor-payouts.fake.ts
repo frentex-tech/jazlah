@@ -144,12 +144,29 @@ export class InMemoryVendorPayouts implements VendorPayoutsRepository {
     );
   }
 
-  settledUntil(vendorId: string): Promise<Date | null> {
-    const paid = this.rows
-      .filter((row) => row.vendorId === vendorId && row.status === 'paid')
-      .map((row) => row.createdAt.getTime());
+  settledThrough(vendorId: string): Promise<string | null> {
     return Promise.resolve(
-      paid.length === 0 ? null : new Date(Math.max(...paid)),
+      this.latestPeriodEnd(
+        this.rows.filter(
+          (row) => row.vendorId === vendorId && row.status === 'paid',
+        ),
+      ),
+    );
+  }
+
+  lastPeriodEnd(vendorId: string): Promise<string | null> {
+    return Promise.resolve(
+      this.latestPeriodEnd(
+        this.rows.filter((row) => row.vendorId === vendorId),
+      ),
+    );
+  }
+
+  private latestPeriodEnd(rows: readonly Payout[]): string | null {
+    return rows.reduce<string | null>(
+      (latest, row) =>
+        latest === null || row.periodEnd > latest ? row.periodEnd : latest,
+      null,
     );
   }
 
