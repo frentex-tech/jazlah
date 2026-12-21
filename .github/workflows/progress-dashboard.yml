@@ -3,7 +3,7 @@ on:
   schedule:
     - cron: "0 */6 * * *"   # every 6 hours
   issues:
-    types: [closed, reopened, assigned, unassigned, labeled, unlabeled]
+    types: [closed, reopened, edited, assigned, unassigned, labeled, unlabeled]
   # Every merge lands as a push to develop. No pull_request trigger: the github-pages
   # environment only accepts develop, so a PR run's deploy job always failed.
   push:

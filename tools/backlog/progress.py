@@ -8,11 +8,14 @@ Outputs:
 Usage:
   python3 tools/backlog/progress.py                  # write site/index.html and update the pinned issue
   python3 tools/backlog/progress.py --html-only      # only write site/index.html (local preview)
-Progress is weighted by task size (XS=1, S=2, M=3, L=5, XL=8), read from the plan files.
+Progress is weighted by task size (XS=1, S=2, M=3, L=5, XL=8), read from the plan files (M for issues outside them).
+A closed issue counts its whole weight; an open one counts weight x ticked boxes / all boxes in its body.
+Issues closed as not planned are out of scope. The v1.1 parts and the website phases come from docs/delivery/v11-parts.json.
 """
 import html
 import json
 import os
+import re
 import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
@@ -25,6 +28,8 @@ REPO = os.environ.get("GITHUB_REPOSITORY", "frentex-tech/jazlah")
 OWNER = REPO.split("/")[0]
 WEIGHT = {"XS": 1, "S": 2, "M": 3, "L": 5, "XL": 8}
 MAP_FILE = backlog.ROOT / "docs" / "delivery" / "issue-map.json"
+PARTS_FILE = backlog.ROOT / "docs" / "delivery" / "v11-parts.json"
+BOX = re.compile(r"^\s*[-*] \[([ xX])\]", re.M)
 OUT = backlog.ROOT / "site" / "index.html"
 PAGE_URL = f"https://{OWNER}.github.io/{REPO.split('/')[1]}/"
 AREA_AR = {"api": "Backend", "mobile": "Mobile App", "web": "Website", "dashboard": "Dashboards",
@@ -49,6 +54,33 @@ def paged(path):
         page += 1
 
 
+def share(issue):
+    """The done fraction of an issue: 1 closed, ticked/all boxes open, None when closed as not planned.
+
+    >>> share({"state": "open", "body": "- [x] a\\n  - [ ] b\\n* [X] c\\n- [ ] d"})
+    0.5
+    >>> share({"state": "open", "body": None}), share({"state": "closed", "state_reason": "not_planned"})
+    (0.0, None)
+    """
+    if not issue:
+        return 0.0
+    if issue["state"] == "closed":
+        return None if issue.get("state_reason") == "not_planned" else 1.0
+    boxes = BOX.findall(issue.get("body") or "")
+    return sum(b != " " for b in boxes) / len(boxes) if boxes else 0.0
+
+
+def percent(units):
+    """units: (weight, share) pairs; shares of None (not planned) are out of scope.
+
+    >>> percent([(3, 1.0), (5, 0.5), (8, None), (2, 0.0)])
+    55
+    """
+    units = [u for u in units if u[1] is not None]
+    tot = sum(w for w, _ in units)
+    return round(100 * sum(w * f for w, f in units) / tot) if tot else 0
+
+
 def collect():
     plan = backlog.load()
     state = json.loads(MAP_FILE.read_text())
@@ -62,15 +94,47 @@ def collect():
         i = iss.get(k)
         return bool(i) and i["state"] == "closed" and i.get("state_reason") != "not_planned"
 
-    def w(ts):
-        return sum(WEIGHT[t.meta["size"]] for t in ts)
+    def unit(t):
+        return WEIGHT[t.meta["size"]], share(iss.get(t.key))
 
     def pct(ts):
-        tot = w(ts)
-        return round(100 * w([t for t in ts if closed(t.key)]) / tot) if tot else 0
+        return percent([unit(t) for t in ts])
+
+    def in_scope(ts):
+        return [t for t in ts if unit(t)[1] is not None]
+
+    def weight_of(n):
+        t = plan.tasks.get(key_of.get(n))
+        return WEIGHT[t.meta["size"]] if t else WEIGHT["M"]
+
+    def issue_units(nums):
+        return {n: (weight_of(n), share(issues.get(n))) for n in nums}
+
+    def group(title_ar, title_en, units):
+        live = [u for u in units.values() if u[1] is not None]
+        return {"title_ar": title_ar, "title_en": title_en, "pct": percent(live),
+                "done": sum(f == 1 for _, f in live), "total": len(live)}
+
+    extra = json.loads(PARTS_FILE.read_text())
+    parts, part_units = [], {}
+    for k in sorted(p for p in extra if p.isdigit()):
+        units = issue_units(extra[k]["issues"])
+        part_units.update(units)
+        parts.append({"n": k, **group(extra[k]["title_ar"], extra[k]["title_en"], units)})
+    v11_current = next((p["n"] for p in parts if p["pct"] < 100), None)
+    for p in parts:
+        p["status"] = "done" if p["pct"] == 100 else "current" if p["n"] == v11_current else "planned"
+    web_phases, web_units = [], {}
+    for i, ph in enumerate(extra["website"]["phases"]):
+        # a phase without an issue (shipped through PRs only) counts as one done M task
+        units = issue_units(ph["issues"]) or {f"web{i}": (WEIGHT["M"], 1.0 if ph.get("done") else 0.0)}
+        web_units.update(units)
+        web_phases.append(group(ph["title_ar"], ph["title_en"], units))
 
     launch_names = [s.name for s in plan.sprints if not s.name.startswith("Post-launch")]
     lt = [t for t in plan.tasks.values() if t.sprint in launch_names]
+    launch_units = {state["issues"][t.key]["number"] if t.key in state["issues"] else t.key: unit(t) for t in lt}
+    project = {**launch_units, **part_units, **web_units}  # one entry per issue
     current = next((s for s in launch_names if any(not closed(t.key) for t in lt if t.sprint == s)), None)
 
     sprints = []
@@ -80,7 +144,7 @@ def collect():
         status = "done" if p == 100 else "current" if s.name == current else ("active" if p else "planned")
         title = s.name.split(" — ", 1)
         sprints.append({"n": title[0], "name": title[1] if len(title) > 1 else "", "pct": p, "status": status,
-                        "done": sum(closed(t.key) for t in ts), "total": len(ts), "post": s.name.startswith("Post-launch")})
+                        "done": sum(closed(t.key) for t in ts), "total": len(in_scope(ts)), "post": s.name.startswith("Post-launch")})
 
     epics = []
     for e in plan.epics.values():
@@ -88,14 +152,14 @@ def collect():
             continue
         ts = e.tasks
         epics.append({"key": e.key, "title": e.title, "pct": pct(ts), "done": sum(closed(t.key) for t in ts),
-                      "total": len(ts), "sprint": e.sprints[0].split(" — ")[0],
+                      "total": len(in_scope(ts)), "sprint": e.sprints[0].split(" — ")[0],
                       "post": e.sprints[0].startswith("Post-launch")})
 
     areas = []
     for a in AREA_AR:
         ts = [t for t in lt if t.meta["area"] == a]
         if ts:
-            areas.append({"area": AREA_AR[a], "pct": pct(ts), "done": sum(closed(t.key) for t in ts), "total": len(ts)})
+            areas.append({"area": AREA_AR[a], "pct": pct(ts), "done": sum(closed(t.key) for t in ts), "total": len(in_scope(ts))})
 
     pulls = paged(f"repos/{REPO}/pulls?state=all")
     merged = [p for p in pulls if p.get("merged_at")]
@@ -108,7 +172,7 @@ def collect():
                 and any(a["login"] == u for a in i.get("assignees", []))]
         done = [i for i in mine if i["state"] == "closed"]
         team.append({"login": u, "done": len(done), "open": len(mine) - len(done),
-                     "points": sum(WEIGHT[plan.tasks[key_of[i["number"]]].meta["size"]] for i in done),
+                     "points": round(sum(weight_of(i["number"]) * (share(i) or 0) for i in mine)),
                      "prs": sum(1 for p in merged if p["user"]["login"] == u),
                      "prs_week": sum(1 for p in merged if p["user"]["login"] == u and p["merged_at"] >= week)})
 
@@ -128,7 +192,10 @@ def collect():
                and any(l["name"] in ("needs-client", "blocked") for l in i["labels"])]
 
     return {
-        "updated": now, "overall": pct(lt), "done": sum(closed(t.key) for t in lt), "total": len(lt),
+        "updated": now, "overall": percent(project.values()),
+        "done": sum(f == 1 for _, f in project.values()), "total": sum(f is not None for _, f in project.values()),
+        "launch": pct(lt), "launch_done": sum(closed(t.key) for t in lt), "launch_total": len(in_scope(lt)),
+        "parts": parts, "v11_current": v11_current, "web": percent(web_units.values()), "web_phases": web_phases,
         "current": current, "sprints": sprints, "epics": epics, "areas": areas, "team": team,
         "in_progress": in_progress, "recent": [row(i) for i in recent[:20]], "waiting": waiting,
         "open_prs": [{"n": p["number"], "title": p["title"], "url": p["html_url"], "who": p["user"]["login"]} for p in open_prs],
@@ -198,6 +265,16 @@ def render_html(d):
         f'<div class="card mod"><div><span>{esc(e["title"])}</span><em>{esc(e["sprint"])}</em></div>{bar(e["pct"])}'
         f'<div style="margin:8px 0 0"><em>{e["done"]}/{e["total"]} tasks</em><em>{e["pct"]}%</em></div></div>'
         for e in d["epics"] if not e["post"])
+    part_txt = {"done": "Done ✓", "current": "Current Part", "planned": "Planned"}
+    parts = "".join(
+        f'<div class="card sp {p["status"]}"><div class="n">Part {esc(p["n"])}</div>'
+        f'<h3><bdi>{esc(p["title_ar"])}</bdi><br><span class="muted">{esc(p["title_en"])}</span></h3>{bar(p["pct"])}'
+        f'<div class="meta"><span>{p["pct"]}% · {p["done"]}/{p["total"]} issues</span>'
+        f'<span class="tag {p["status"]}">{part_txt[p["status"]]}</span></div></div>' for p in d["parts"])
+    web = "".join(
+        f'<div class="card mod"><div><span><bdi>{esc(w["title_ar"])}</bdi></span><em>{esc(w["title_en"])}</em></div>{bar(w["pct"])}'
+        f'<div style="margin:8px 0 0"><em>{w["done"]}/{w["total"]} done</em><em>{w["pct"]}%</em></div></div>'
+        for w in d["web_phases"])
     areas = "".join(f'<tr><td>{esc(a["area"])}</td><td style="width:45%">{bar(a["pct"])}</td><td>{a["pct"]}%</td><td>{a["done"]}/{a["total"]}</td></tr>'
                     for a in d["areas"])
     team = "".join(f'<tr><td><a href="https://github.com/{esc(t["login"])}">@{esc(t["login"])}</a></td><td>{t["done"]}</td><td>{t["open"]}</td>'
@@ -210,6 +287,8 @@ def render_html(d):
         return '<ul class="list">' + "".join(
             f'<li><a href="{esc(i["url"])}">#{i["n"]} {esc(i["title"])}</a><span class="muted">{esc(right(i))}</span></li>' for i in items) + "</ul>"
 
+    cur = next((p for p in d["parts"] if p["n"] == d["v11_current"]), None)
+    cur_part = f'تحديث v1.1 · الجزء {cur["n"]}: {cur["title_ar"]}' if cur else 'كل أجزاء v1.1 خلصت 🎉'
     upd = d["updated"].astimezone(timezone(timedelta(hours=3))).strftime("%Y-%m-%d %H:%M")
     return f"""<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jazlah — Project Dashboard</title><meta name="robots" content="noindex">
@@ -219,18 +298,22 @@ def render_html(d):
 <header><div class="wrap">
  <div class="top"><div class="logo">جزلة<small>Jazlah · Project Dashboard · Frentex Tech</small></div>
  <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="pill" href="{esc(d['board'])}">Project Board ↗</a><a class="pill" href="https://github.com/{REPO}">Repository ↗</a></div></div>
- <div class="hero"><div class="ring" style="{ring}"><div class="in"><div><b>{d['overall']}%</b><br><span>Launch Progress</span></div></div></div>
- <div><h1><span class="muted" style="color:#E9CCC6;font-size:15px;font-family:Readex Pro">السبرنت الحالي</span><br><bdi>{esc(d['current'] or 'All launch sprints done 🎉')}</bdi></h1>
- <p>نسبة الإنجاز محسوبة على حجم كل مهمة لحد الإطلاق <bdi>(v1.0.0)</bdi>. الصفحة بتتحدّث أوتوماتيك كل يوم ومع كل مهمة بتخلص.<br>آخر تحديث: {upd} (توقيت الرياض)</p></div></div>
+ <div class="hero"><div class="ring" style="{ring}"><div class="in"><div><b>{d['overall']}%</b><br><span>Project Progress</span></div></div></div>
+ <div><h1><span class="muted" style="color:#E9CCC6;font-size:15px;font-family:Readex Pro">الشغل الحالي</span><br><bdi>{esc(cur_part)}</bdi></h1>
+ <p>الدايرة بتوري المشروع كله: نطاق الإطلاق <bdi>(v1.0)</bdi> وأجزاء تحديث <bdi>v1.1</bdi> والموقع، وكل مهمة محسوبة مرة واحدة على قد حجمها. المهمة المفتوحة بتاخد نسبة من الخانات اللي اتعلّم عليها في وصفها.
+ <br>إطلاق <bdi>v1.0</bdi>: <b style="color:var(--goldl)">{d['launch']}%</b> · الموقع: <b style="color:var(--goldl)">{d['web']}%</b>
+ <br>الصفحة بتتحدّث أوتوماتيك كل يوم ومع كل تعديل في المهام. آخر تحديث: {upd} (توقيت الرياض)</p></div></div>
 </div></header>
 <main class="wrap">
  <div class="kpis">
-  <div class="kpi"><b>{d['done']}/{d['total']}</b><span>Tasks Done (Launch)</span></div>
+  <div class="kpi"><b>{d['done']}/{d['total']}</b><span>Tasks Done (Project)</span></div>
   <div class="kpi"><b>{len(d['in_progress'])}</b><span>Tasks In Progress</span></div>
   <div class="kpi"><b>{d['merged_week']}</b><span>PRs Merged · last 7 days</span></div>
   <div class="kpi"><b>{len(d['waiting'])}</b><span>Waiting on Client</span></div>
  </div>
- <section><h2>خطة المشروع<small><bdi>Roadmap · 7 Sprints → v1.0.0 + Post-launch</bdi></small></h2><div class="timeline">{sprints}</div></section>
+ <section><h2>تحديث v1.1<small><bdi>Update v1.1 · 6 Parts</bdi></small></h2><div class="timeline">{parts}</div></section>
+ <section><h2>الموقع<small><bdi>Website · apps/landing · {d['web']}%</bdi></small></h2><div class="mods">{web}</div></section>
+ <section><h2>إطلاق v1.0<small><bdi>Launch v1.0.0 · {d['launch']}% · {d['launch_done']}/{d['launch_total']} tasks · 7 Sprints + Post-launch</bdi></small></h2><div class="timeline">{sprints}</div></section>
  <section class="grid2">
   <div><h2>شغالين على إيه دلوقتي<small>In Progress</small></h2><div class="card">{lst(d['in_progress'], 'مفيش مهام شغالة حاليًا.', lambda i: f"{i['area']} · @{i['who']}")}</div></div>
   <div><h2>خلص آخر ٧ أيام<small>Completed</small></h2><div class="card">{lst(d['recent'], 'لسه مفيش مهام خلصت الأسبوع ده.', lambda i: f"{i['area']} · {i['at']}")}</div></div>
@@ -250,8 +333,10 @@ def render_issue(d):
     return "\n".join([
         "# 📊 Jazlah — Project progress",
         f"### 👉 **[Open the live dashboard]({PAGE_URL})**", "",
-        f"**Launch progress:** {d['overall']}% · **{d['done']}/{d['total']}** tasks done · current: **{d['current'] or '—'}**",
+        f"**Project progress:** {d['overall']}% · **{d['done']}/{d['total']}** done · v1.0 launch: {d['launch']}% · "
+        f"v1.1: current part **{d['v11_current'] or '—'}** · website: {d['web']}%",
         f"· in progress: {len(d['in_progress'])} · PRs merged (7 days): {d['merged_week']} · waiting on client: {len(d['waiting'])}", "",
+        "**Update v1.1:** " + " · ".join(f"Part {p['n']}: {p['pct']}%" for p in d["parts"]), "",
         f"[Project board]({d['board']}) · updated {d['updated'].strftime('%Y-%m-%d %H:%M')} UTC",
         "", "<sub>Generated by tools/backlog/progress.py — do not edit.</sub>"])
 

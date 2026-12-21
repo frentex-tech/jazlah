@@ -1,0 +1,195 @@
+{
+  "_source": "docs/delivery/STATUS.md, table \"Update v1.1 — Parts 1–6\". Keep the two in sync.",
+  "1": {
+    "title_ar": "الأساس: المحفظة والإلغاء والفريق والحملات",
+    "title_en": "Foundations: wallet, cancellation, staff, campaigns",
+    "issues": [
+      89,
+      90,
+      76,
+      91,
+      92,
+      93,
+      94,
+      110,
+      111,
+      113,
+      112,
+      114,
+      109,
+      96,
+      100,
+      101,
+      103,
+      104,
+      105,
+      106,
+      178,
+      179,
+      180,
+      172,
+      173,
+      174
+    ]
+  },
+  "2": {
+    "title_ar": "المالية والتقييمات والمحتوى والستوريز",
+    "title_en": "Finance, ratings, content, stories",
+    "issues": [
+      115,
+      116,
+      117,
+      118,
+      157,
+      158,
+      159,
+      160,
+      161,
+      162,
+      163,
+      164,
+      175,
+      176,
+      177
+    ]
+  },
+  "3": {
+    "title_ar": "المناسبات والمطابخ وموسم الأضحى",
+    "title_en": "Occasions, kitchens, Eid al-Adha",
+    "issues": [
+      119,
+      121,
+      122,
+      123,
+      124,
+      125,
+      126,
+      127,
+      128,
+      129,
+      130,
+      131,
+      132,
+      133,
+      134,
+      136
+    ]
+  },
+  "4": {
+    "title_ar": "سوق الأعلاف والمحادثة",
+    "title_en": "Feed marketplace, in-app chat",
+    "issues": [
+      147,
+      149,
+      150,
+      151,
+      152,
+      154,
+      155,
+      156
+    ]
+  },
+  "5": {
+    "title_ar": "زيارات المزارع والإيميلات",
+    "title_en": "Farm visits, emails",
+    "issues": [
+      165,
+      166,
+      167,
+      168,
+      169,
+      170,
+      252
+    ]
+  },
+  "6": {
+    "title_ar": "المراقبة والأمان والاختبار والنشر",
+    "title_en": "Monitoring, security, UAT, store release",
+    "issues": [
+      139,
+      140,
+      141,
+      437,
+      439,
+      440,
+      142,
+      74,
+      76,
+      77,
+      79,
+      137,
+      138,
+      143,
+      144,
+      145,
+      146,
+      348
+    ]
+  },
+  "website": {
+    "_todo": "Only the known phases of Kerolles' site (apps/landing). The rest of his plan is in WEB-PLAN.md on his machine: add each remaining phase here with its issue numbers when he opens them. Don't invent issues.",
+    "phases": [
+      {
+        "title_ar": "الأساس",
+        "title_en": "Foundation",
+        "issues": [
+          471
+        ]
+      },
+      {
+        "title_ar": "التشغيل و BFF",
+        "title_en": "Runtime / BFF",
+        "issues": [
+          483
+        ]
+      },
+      {
+        "title_ar": "المرحلة 4: الدخول والحساب والعناوين",
+        "title_en": "Phase 4: login, account, addresses",
+        "issues": [
+          487
+        ]
+      },
+      {
+        "title_ar": "المرحلة 5: الكتالوج والتخصيص والسلة",
+        "title_en": "Phase 5: catalog, configurator, cart",
+        "issues": [
+          491
+        ]
+      },
+      {
+        "title_ar": "المرحلة 6: الدفع والدفع عند الاستلام وجيديا",
+        "title_en": "Phase 6: checkout, COD, Geidea",
+        "issues": [
+          567
+        ]
+      },
+      {
+        "title_ar": "إعادة التصميم",
+        "title_en": "Redesign",
+        "issues": [
+          570
+        ]
+      },
+      {
+        "title_ar": "صفحة الهبوط العامة",
+        "title_en": "Public landing site",
+        "issues": [],
+        "prs": [
+          432,
+          449
+        ],
+        "done": true
+      },
+      {
+        "title_ar": "التقسيط: تابي وتمارا",
+        "title_en": "Installments: Tabby, Tamara",
+        "issues": [
+          181,
+          182,
+          183
+        ]
+      }
+    ]
+  }
+}
