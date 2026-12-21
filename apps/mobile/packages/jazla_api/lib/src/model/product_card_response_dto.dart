@@ -43,6 +43,8 @@ class ProductCardResponseDto {
      this.ratingAvg,
 
      this.ratingCount,
+
+     this.pointsToEarn,
   });
 
       /// The product id (UUID).
@@ -202,6 +204,19 @@ class ProductCardResponseDto {
 
 
 
+      /// The loyalty points an order earns on its from-price (`minPriceHalalas`) under today’s earn rule (LOY-API-1): `pointsPerRiyal` per whole riyal, rounded down, as earned once delivered or collected. Null while `features.loyalty` is off (hide it), and always in the admin and vendor product lists. A guide: an order earns on what it actually costs after discounts.
+  @JsonKey(
+    
+    name: r'pointsToEarn',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final int? pointsToEarn;
+
+
+
 
 
     @override
@@ -217,7 +232,8 @@ class ProductCardResponseDto {
       other.coverUrl == coverUrl &&
       other.createdAt == createdAt &&
       other.ratingAvg == ratingAvg &&
-      other.ratingCount == ratingCount;
+      other.ratingCount == ratingCount &&
+      other.pointsToEarn == pointsToEarn;
 
     @override
     int get hashCode =>
@@ -232,7 +248,8 @@ class ProductCardResponseDto {
         (coverUrl == null ? 0 : coverUrl.hashCode) +
         createdAt.hashCode +
         (ratingAvg == null ? 0 : ratingAvg.hashCode) +
-        (ratingCount == null ? 0 : ratingCount.hashCode);
+        (ratingCount == null ? 0 : ratingCount.hashCode) +
+        (pointsToEarn == null ? 0 : pointsToEarn.hashCode);
 
   factory ProductCardResponseDto.fromJson(Map<String, dynamic> json) => _$ProductCardResponseDtoFromJson(json);
 

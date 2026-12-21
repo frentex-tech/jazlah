@@ -28,6 +28,11 @@ describe('ListPublicProductsUseCase', () => {
       ar: 'ملحمة النخبة',
       en: 'Al Nokhba',
     });
+    expect(result.items[0]?.pointsToEarn).toBe(950);
+
+    kit.points.shown = false;
+    const off = await kit.listPublicProducts.execute({}, page);
+    expect(off.items[0]?.pointsToEarn).toBeNull();
   });
 
   it('filters by category, vendor, meat type and price range', async () => {

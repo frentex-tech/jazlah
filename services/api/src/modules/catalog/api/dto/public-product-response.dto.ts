@@ -143,4 +143,13 @@ export class PublicProductResponseDto {
       'How many ratings `ratingAvg` averages; null while `features.ratings` is off (hide the stars).',
   })
   ratingCount?: number | null;
+
+  @ApiPropertyOptional({
+    type: 'integer',
+    nullable: true,
+    example: 950,
+    description:
+      'The loyalty points an order earns on its from-price (`minPriceHalalas`) under today’s earn rule (LOY-API-1): `pointsPerRiyal` per whole riyal, rounded down, as earned once delivered or collected. Null while `features.loyalty` is off (hide it). A guide: an order earns on what it actually costs after discounts.',
+  })
+  pointsToEarn?: number | null;
 }

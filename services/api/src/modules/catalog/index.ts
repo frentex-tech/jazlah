@@ -13,4 +13,6 @@ export type { QuotedProduct } from './domain/quoted-product.type';
 export type { ProductFulfilment } from './domain/product-fulfilment.type';
 export type { PriceComponent } from './domain/price-component.type';
 export type { PriceLineError } from './domain/price-line-error.type';
+export { PRODUCT_POINTS } from './domain/ports/product-points.port';
+export type { ProductPoints } from './domain/ports/product-points.port';
 export { PRODUCT_PACKAGINGS } from './domain/product-packagings.constants';
