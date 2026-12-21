@@ -837,6 +837,199 @@ describe('Cancellation (e2e)', () => {
     });
   });
 
+  describe('refunding the rest of a partially cancelled order (QA G-2)', () => {
+    /** A confirmed pickup order: by the wallet in full, or `walletHalalas` of it and the rest by card. */
+    async function placed(label: string, walletHalalas: number | 'all') {
+      const customer = await checkout.namedCustomer(label);
+      customerIds.push(customer.userId);
+      await catalog.http
+        .post(`/v1/admin/customers/${customer.userId}/wallet/adjustments`)
+        .set('Authorization', bearer(admin))
+        .set('Idempotency-Key', randomUUID())
+        .send({
+          type: 'credit',
+          amountHalalas: 10_000_000,
+          reason: 'رصيد تجربة',
+        })
+        .expect(201);
+      await checkout.addToCart(customer, productId, options, 1);
+      await checkout.choosePickupDay(customer);
+      const res = await checkout
+        .place(
+          customer,
+          randomUUID(),
+          walletHalalas === 'all'
+            ? { paymentMethod: 'wallet' }
+            : { paymentMethod: 'card', walletAmountHalalas: walletHalalas },
+        )
+        .expect(201);
+      const { order, payment } = res.body as PaidOrderBody;
+      if (payment !== null) {
+        const captured = fake.resolve(payment.id, 'captured');
+        if (captured === null) throw new Error('Missing fake session');
+        await catalog.http
+          .post('/v1/webhooks/payments/fake')
+          .set('Content-Type', 'application/json')
+          .set(
+            'x-fake-payment-signature',
+            captured.headers['x-fake-payment-signature'],
+          )
+          .send(captured.rawBody.toString('utf8'))
+          .expect(200);
+      }
+      return { customer, order };
+    }
+    const partialCancel = (orderId: string, body: object) =>
+      catalog.http
+        .post(`/v1/admin/orders/${orderId}/cancel`)
+        .set('Authorization', bearer(admin))
+        .send({ reason: 'نفد جزء من الطلب', ...body })
+        .expect(200);
+    const refund = (orderId: string, body: object = {}) =>
+      catalog.http
+        .post(`/v1/admin/orders/${orderId}/refund`)
+        .set('Authorization', bearer(admin))
+        .set('Idempotency-Key', randomUUID())
+        .send({ reason: 'نرجع الباقي', refundTo: 'card', ...body });
+    const detailOf = async (orderId: string) =>
+      (
+        await catalog.http
+          .get(`/v1/admin/orders/${orderId}`)
+          .set('Authorization', bearer(admin))
+          .expect(200)
+      ).body as {
+        status: string;
+        refundableHalalas: number;
+        refunds: { amountHalalas: number; destination: string }[];
+      };
+    /** The order's CSV row (lang=en): its paid parts and what was refunded, in SAR. */
+    async function csvOf(orderId: string, number: string) {
+      const row = await prisma.order.findUniqueOrThrow({
+        where: { id: orderId },
+        select: { createdAt: true },
+      });
+      const day = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Riyadh',
+      }).format(row.createdAt);
+      const res = await catalog.http
+        .get('/v1/admin/orders/export')
+        .query({ from: day, to: day, vendorId, lang: 'en' })
+        .set('Authorization', bearer(admin))
+        .expect(200);
+      const line = (res.body as { content: string }).content
+        .split('\r\n')
+        .find((cells) => cells.startsWith(`${number},`));
+      if (line === undefined) throw new Error(`No CSV row for ${number}`);
+      const [walletPaid, cardOrCashPaid, refunded] = line.split(',').slice(-3);
+      return { walletPaid, cardOrCashPaid, refunded };
+    }
+    const sar = (halalas: number) => Money.of(halalas).toSignedSarText();
+
+    it('refunds the rest of a wallet order after a partial cancel, and the CSV reconciles', async () => {
+      const { customer, order } = await placed('g2-wallet', 'all');
+      const kept = order.totalHalalas - 3_000;
+      await partialCancel(order.id, {
+        refundTo: 'wallet',
+        refundHalalas: 3_000,
+      });
+      expect(await detailOf(order.id)).toMatchObject({
+        status: 'cancelled',
+        refundableHalalas: kept,
+      });
+
+      const res = await refund(order.id, { refundTo: 'wallet' }).expect(200);
+      expect(res.body).toMatchObject({ status: 'cancelled' });
+
+      const detail = await detailOf(order.id);
+      expect(detail.refundableHalalas).toBe(0);
+      expect(
+        detail.refunds.map((r) => [r.destination, r.amountHalalas]),
+      ).toEqual([
+        ['wallet', 3_000],
+        ['wallet', kept],
+      ]);
+      expect(await balanceOf(customer)).toBe(10_000_000);
+      expect(await csvOf(order.id, order.number)).toEqual({
+        walletPaid: sar(order.totalHalalas),
+        cardOrCashPaid: sar(0),
+        refunded: sar(order.totalHalalas),
+      });
+      // Nothing left: refused, and nothing refunded again.
+      const none = await refund(order.id).expect(409);
+      expect(none.body).toMatchObject({
+        code: 'ORDER_NOT_RETURNED',
+        details: { status: 'cancelled' },
+      });
+      expect(
+        await prisma.orderRefund.count({ where: { orderId: order.id } }),
+      ).toBe(2);
+    });
+
+    it('refunds the rest of a card + wallet order: the card took its one refund, the rest to the wallet', async () => {
+      const WALLET = 1_000;
+      const { order } = await placed('g2-card-wallet', WALLET);
+      const card = order.totalHalalas - WALLET;
+      await partialCancel(order.id, { refundTo: 'card', refundHalalas: 2_000 });
+
+      await refund(order.id).expect(200);
+
+      const detail = await detailOf(order.id);
+      expect(detail.refundableHalalas).toBe(0);
+      expect(
+        detail.refunds.map((r) => [r.destination, r.amountHalalas]),
+      ).toEqual([
+        ['original', 2_000],
+        // One card refund per payment: once the card took one, the rest goes to the wallet.
+        ['wallet', order.totalHalalas - 2_000],
+      ]);
+      // The CSV counts refunds that succeeded: the card one once it is sent.
+      await app.get(SendCardRefundsUseCase).execute(50);
+      expect(await csvOf(order.id, order.number)).toEqual({
+        walletPaid: sar(WALLET),
+        cardOrCashPaid: sar(card),
+        refunded: sar(order.totalHalalas),
+      });
+    });
+
+    it('lets one of four refunds at once win', async () => {
+      const { customer, order } = await placed('g2-race', 'all');
+      await partialCancel(order.id, {
+        refundTo: 'wallet',
+        refundHalalas: 3_000,
+      });
+
+      const statuses = (
+        await Promise.all(
+          [1, 2, 3, 4].map(() => refund(order.id, { refundTo: 'wallet' })),
+        )
+      )
+        .map((res) => res.status)
+        .sort();
+
+      expect(statuses).toEqual([200, 409, 409, 409]);
+      expect(
+        await prisma.orderRefund.count({ where: { orderId: order.id } }),
+      ).toBe(2);
+      expect(await balanceOf(customer)).toBe(10_000_000);
+      expect((await detailOf(order.id)).refundableHalalas).toBe(0);
+    });
+
+    it('refuses a cancelled order with nothing left to refund', async () => {
+      const { order } = await placed('g2-nothing-left', 'all');
+      await partialCancel(order.id, { refundTo: 'wallet' });
+
+      const res = await refund(order.id, { refundTo: 'wallet' }).expect(409);
+
+      expect(res.body).toMatchObject({
+        code: 'ORDER_NOT_RETURNED',
+        details: { status: 'cancelled' },
+      });
+      expect(
+        await prisma.orderRefund.count({ where: { orderId: order.id } }),
+      ).toBe(1);
+    });
+  });
+
   it('answers FEATURE_DISABLED while the flag is off', async () => {
     const { customer, orderId } = await paidOrder('cancel-flag-off');
     await setFlag('cancellation', false);

@@ -811,8 +811,8 @@ _responseData = rawData == null ? null : deserialize<FreshnessResponseDto, Fresh
     );
   }
 
-  /// Refund a returned order
-  /// Admin dashboard, returned order «استرداد»: after a failed delivery was returned, the money still held is its captured card payment (the wallet part came back with the return). A full or partial refund (&#x60;refundHalalas&#x60;, left out: all of &#x60;refundableHalalas&#x60;): &#x60;refundTo: card&#x60; back to the card that paid as far as it takes it (one card refund per payment), the rest to the wallet; &#x60;wallet&#x60; credits the wallet at once. ORDER_NOT_RETURNED for any other status (&#x60;details.status&#x60;): cancel with a refund or resolve a complaint instead; REFUND_EXCEEDS_PAID above what can still be refunded (&#x60;details.refundableHalalas&#x60;), also when two arrive at once. Audited and recorded in finance like every refund.
+  /// Refund a returned order, or the rest of a cancelled one
+  /// Admin dashboard, order «استرداد»: a returned order (after a failed delivery was returned, the money still held is its captured card payment; the wallet part came back with the return), or a cancelled order while &#x60;refundableHalalas&#x60; &gt; 0 (a partial «إلغاء واسترداد» kept the rest). A full or partial refund (&#x60;refundHalalas&#x60;, left out: all of &#x60;refundableHalalas&#x60;): &#x60;refundTo: card&#x60; back to the card that paid as far as it takes it (one card refund per payment), the rest to the wallet; &#x60;wallet&#x60; credits the wallet at once. ORDER_NOT_RETURNED for any other status, and for a cancelled order with nothing left (&#x60;details.status&#x60;): cancel with a refund or resolve a complaint instead; REFUND_EXCEEDS_PAID above what can still be refunded (&#x60;details.refundableHalalas&#x60;), also when two arrive at once. Audited and recorded in finance like every refund.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
