@@ -45,7 +45,7 @@ export function RolesMatrix() {
 
   const fail = (e: unknown) => {
     const code = e instanceof ApiError ? e.code : '';
-    toast('error', code === NOT_IMPLEMENTED ? ts('soon.toast') : code === PERMISSION_DENIED ? t('denied') : code === 'PERMISSION_NOT_HELD' ? t('notHeld') : code === 'ROLE_SELF_CHANGE' ? t('selfRole') : t('failed'));
+    toast('error', code === NOT_IMPLEMENTED ? ts('soon.toast') : code === PERMISSION_DENIED ? t('denied') : code === 'PERMISSION_NOT_HELD' ? t('notHeld') : code === 'ROLE_SELF_CHANGE' ? t('selfRole') : code === 'TARGET_ABOVE_YOU' ? t('aboveYou') : t('failed'));
   };
   const changes = typeof roles === 'object' ? changedRoles(roles, draft) : [];
 

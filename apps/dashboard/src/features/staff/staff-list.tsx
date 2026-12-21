@@ -78,7 +78,7 @@ export function StaffList() {
 
   function failed(e: unknown, conflict: string) {
     const code = e instanceof ApiError ? e.code : '';
-    toast('error', code === NOT_IMPLEMENTED ? ts('soon.toast') : code === PERMISSION_DENIED ? t('denied') : code === 'STAFF_ALREADY_EXISTS' ? t('taken') : code === 'STAFF_PHONE_IS_CUSTOMER' ? t('customerPhone') : code === 'STAFF_SELF_CHANGE' ? t('self') : code === 'ROLE_LOCKED' ? t('lastOwner') : code === 'PERMISSION_NOT_HELD' ? t('notHeld') : t(conflict));
+    toast('error', code === NOT_IMPLEMENTED ? ts('soon.toast') : code === PERMISSION_DENIED ? t('denied') : code === 'STAFF_ALREADY_EXISTS' ? t('taken') : code === 'STAFF_PHONE_IS_CUSTOMER' ? t('customerPhone') : code === 'STAFF_SELF_CHANGE' ? t('self') : code === 'STAFF_SELF_ROLE_CHANGE' ? t('selfRole') : code === 'TARGET_ABOVE_YOU' ? t('aboveYou') : code === 'ROLE_LOCKED' ? t('lastOwner') : code === 'PERMISSION_NOT_HELD' ? t('notHeld') : t(conflict));
   }
 
   const inviteErrors = invite && {

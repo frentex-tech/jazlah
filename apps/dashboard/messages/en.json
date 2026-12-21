@@ -2431,7 +2431,9 @@
     "failed": "Could not save. Try again.",
     "lastOwner": "The last owner cannot be deactivated or moved to another role.",
     "notHeld": "You can only give access you have yourself.",
-    "customerPhone": "This mobile number belongs to a customer. Use another number for the staff member."
+    "customerPhone": "This mobile number belongs to a customer. Use another number for the staff member.",
+    "selfRole": "You cannot change your own role. Ask an owner.",
+    "aboveYou": "You cannot change a staff member who has access you lack, or an owner."
   },
   "roles": {
     "breadcrumb": "Staff & roles / Permissions",
@@ -2477,7 +2479,8 @@
       "settings": "Settings"
     },
     "notHeld": "You can only give access you have yourself.",
-    "selfRole": "You cannot change the role you hold. Ask an owner."
+    "selfRole": "You cannot change the role you hold. Ask an owner.",
+    "aboveYou": "You cannot change a role that has access you lack."
   },
   "audit": {
     "breadcrumb": "Audit log",
