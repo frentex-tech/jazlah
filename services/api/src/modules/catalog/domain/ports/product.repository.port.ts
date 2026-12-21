@@ -99,4 +99,7 @@ export interface ProductRepository {
    * leaves it out); null otherwise.
    */
   findPublic(id: string): Promise<ProductDetails | null>;
+
+  /** The products with these ids, whatever their status, vendor or category; unknown ids are left out. */
+  findSummaries(ids: readonly string[]): Promise<ProductSummary[]>;
 }

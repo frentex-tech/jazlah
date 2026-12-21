@@ -29669,7 +29669,7 @@
     },
     "/v1/admin/cms/link-targets": {
       "get": {
-        "description": "Admin dashboard, the banner and pop-up link picker (QA F-3): up to 20 products, categories or stores a customer can open, whose name contains `q`. Only what adding a banner or pop-up accepts as `link.id`, by the same rule: published, available products of active stores in active categories (newest first), active categories (in display order), active stores (newest first).",
+        "description": "Admin dashboard, the banner and pop-up link picker (QA F-3): up to 20 products, categories or stores a customer can open, whose name contains `q`; or, with `ids` (up to 50), the names of those products, categories or stores whatever their state now, for the links already saved (QA G-1). Without `ids`, only what adding a banner or pop-up accepts as `link.id`, by the same rule: published, available products of active stores in active categories (newest first), active categories (in display order), active stores (newest first).",
         "operationId": "adminListCmsLinkTargets",
         "parameters": [
           {
@@ -29696,6 +29696,16 @@
               "minLength": 1,
               "maxLength": 100,
               "example": "نعيمي",
+              "type": "string"
+            }
+          },
+          {
+            "name": "ids",
+            "required": false,
+            "in": "query",
+            "description": "Comma-separated ids (UUIDs, 1 to 50): the names of these, whatever their state now (a suspended store, an unpublished or unavailable product, an inactive category), to show the links already saved (QA G-1). Unknown ids are left out. With `ids`, `q` is ignored.",
+            "schema": {
+              "example": "3f2a1b4c-0000-4000-8000-000000000001,3f2a1b4c-0000-4000-8000-000000000002",
               "type": "string"
             }
           }

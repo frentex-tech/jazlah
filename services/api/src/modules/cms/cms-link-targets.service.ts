@@ -5,6 +5,7 @@ import {
   GetPublicProductUseCase,
   ListPublicCategoriesUseCase,
   ListPublicProductsUseCase,
+  ReadCatalogNamesUseCase,
 } from '@modules/catalog';
 import { VendorDirectory } from '@modules/vendors';
 import type { CmsLinkColumns } from './cms-link-columns.type';
@@ -16,7 +17,10 @@ import type { CMS_LINK_TARGET_KINDS } from './cms-link-target-kinds.constants';
  * product of an active store in an active category, an active category or an active
  * store. `assert` refuses anything else with VALIDATION_FAILED on `link.id`
  * (`notFound`); `search` lists them for the link picker (QA F-3), from the same reads,
- * so the picker never offers what `assert` refuses.
+ * so the picker never offers what `assert` refuses. By design (QA G-4) the picker also
+ * hides a published product that is out of stock, which `assert` accepts: the customer
+ * can still open its page, shown as unavailable. `named` names saved links whatever
+ * their state now (QA G-1).
  */
 @Injectable()
 export class CmsLinkTargets {
@@ -28,6 +32,7 @@ export class CmsLinkTargets {
     private readonly products: ListPublicProductsUseCase,
     private readonly categories: ListPublicCategoriesUseCase,
     private readonly vendors: VendorDirectory,
+    private readonly names: ReadCatalogNamesUseCase,
   ) {}
 
   async assert(link: Partial<CmsLinkColumns>): Promise<void> {
@@ -68,6 +73,32 @@ export class CmsLinkTargets {
       id: card.summary.id,
       name: card.summary.name,
       vendorName: card.vendorName,
+    }));
+  }
+
+  /** The targets with these ids, whatever their state now: what saved links are called (QA G-1). */
+  async named(
+    kind: (typeof CMS_LINK_TARGET_KINDS)[number],
+    ids: readonly string[],
+  ): Promise<CmsLinkTarget[]> {
+    if (kind === 'store') {
+      return [...(await this.vendors.namesOf(ids))].map(([id, name]) => ({
+        id,
+        name,
+        vendorName: null,
+      }));
+    }
+    const items = await this.names.execute(kind, ids);
+    const vendorNames = await this.vendors.namesOf(
+      items.flatMap((item) => item.vendorId ?? []),
+    );
+    return items.map((item) => ({
+      id: item.id,
+      name: item.name,
+      vendorName:
+        item.vendorId === null
+          ? null
+          : (vendorNames.get(item.vendorId) ?? null),
     }));
   }
 
