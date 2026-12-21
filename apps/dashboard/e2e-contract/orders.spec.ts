@@ -198,7 +198,7 @@ test('an admin reschedules a ready delivery: the store’s full day is not offer
   api.on('get', '/v1/admin/orders', 200, page1(summary()));
   api.on('get', '/v1/admin/orders/{id}', 200, () => current);
   const day = (n: number, booked: number) => ({ date: riyadh(n), ordersLimit: null, carcassesLimit: null, ordersBooked: booked, carcassesBooked: 0 });
-  api.on('get', '/v1/admin/vendors/{id}/capacity', 200, { vendorId: VENDOR_ID, ordersPerDay: 10, carcassesPerDay: null, days: [day(0, 1), day(1, 10), day(2, 3)] });
+  api.on('get', '/v1/admin/vendors/{id}/capacity', 200, { vendorId: VENDOR_ID, ordersPerDay: 10, carcassesPerDay: null, days: [day(0, 1), day(1, 3), day(2, 10), day(3, 3)] });
   api.on('post', '/v1/admin/orders/{id}/reschedule', 200, ({ body }) => {
     current = order({ ...current, fulfilmentDate: (body as { date: string }).date });
     return { id: '7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b', orderId: ORDER_ID, vendorId: VENDOR_ID, provider: 'manual', externalId: null, status: 'created' as const, active: true, courierName: null, courierPhone: null, trackingUrl: null, codAmountHalalas: 0, attempts: 1, createdAt: '2026-11-23T07:00:00.000Z', history: [] };
@@ -208,12 +208,12 @@ test('an admin reschedules a ready delivery: the store’s full day is not offer
   const dialog = page.getByRole('dialog', { name: 'إعادة جدولة التوصيل' });
   await dialog.getByLabel('اليوم الجديد').click();
   const list = page.getByRole('listbox');
-  await expect(list.getByRole('option').filter({ hasText: 'مكتمل' })).toHaveAttribute('aria-disabled', 'true'); // day 1: 10 of 10
-  await expect(list.getByRole('option')).toHaveCount(3); // «اختر», days 1 and 2: today is not offered
+  await expect(list.getByRole('option').filter({ hasText: 'مكتمل' })).toHaveAttribute('aria-disabled', 'true'); // day 2: 10 of 10
+  await expect(list.getByRole('option')).toHaveCount(4); // «اختر», days 1 (the current one) to 3: today is not offered
   await list.locator('[role=option]:not([aria-disabled])').last().click();
   await dialog.getByRole('button', { name: 'حفظ الموعد' }).click();
   await toast(page, 'تم حفظ الموعد الجديد');
-  expect(api.callsTo('post', `/v1/admin/orders/${ORDER_ID}/reschedule`)[0]!.body).toEqual({ date: riyadh(2) });
+  expect(api.callsTo('post', `/v1/admin/orders/${ORDER_ID}/reschedule`)[0]!.body).toEqual({ date: riyadh(3) });
 });
 
 test('the COD review offers only what allowedTransitions holds', async ({ page, context, api }) => {
