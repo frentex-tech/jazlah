@@ -54,6 +54,27 @@ test('shipments: the page and its next page, a status move sends ChangeShipmentS
   expect(api.callsTo('get', '/v1/admin/shipments').at(-1)!.query.get('cursor')).toBe('p2');
 });
 
+test('shipments: the status filter is sent to the API and starts from the first page; clearing it drops it', async ({ page, api }) => {
+  api.on('get', '/v1/admin/shipments', 200, (c) => {
+    if (c.query.get('status') === 'failed') return { items: [shipment({ status: 'failed' })], nextCursor: null };
+    return c.query.get('cursor') === 'p2' ? { items: [shipment({ id: '5a1e0000-0000-4000-8000-0000000a0470', status: 'delivered' })], nextCursor: null } : { items: [shipment()], nextCursor: 'p2' };
+  });
+  await page.goto('/admin/delivery');
+  const table = page.getByRole('table', { name: 'الشحنات' });
+  await page.getByRole('button', { name: 'الصفحة التالية' }).click();
+  await expect(table).toContainText('#000A0470');
+
+  await pick(page.getByRole('combobox', { name: 'الحالة' }), 'failed');
+  await expect(table.getByRole('row').filter({ hasText: '#000A0480' })).toContainText('تعذّر التوصيل');
+  const filtered = api.callsTo('get', '/v1/admin/shipments').at(-1)!.query;
+  expect(filtered.get('status')).toBe('failed');
+  expect(filtered.get('cursor')).toBeNull();
+
+  await page.getByRole('button', { name: 'مسح الفلاتر', exact: true }).click();
+  await expect(table).toContainText('في الطريق');
+  expect(api.callsTo('get', '/v1/admin/shipments').at(-1)!.query.get('status')).toBeNull();
+});
+
 test('cash on delivery: CreateCodSettlementDto from the picked cash, then the batch settled', async ({ page, api }) => {
   const held = { shipmentId: SHIPMENT_ID, orderId: ORDER_ID, provider: 'manual', amountHalalas: 23400, settlementId: null };
   let items: S['CodOutstandingItemResponseDto'][] = [held];

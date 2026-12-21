@@ -66,12 +66,15 @@ export function ShipmentsList() {
     const req = ++latest.current;
     setData('loading');
     try {
-      const p = await panelFetch<ShipmentPage>('admin', `/api/admin/delivery/shipments${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`);
+      const q = new URLSearchParams();
+      if (status) q.set('status', status);
+      if (cursor) q.set('cursor', cursor);
+      const p = await panelFetch<ShipmentPage>('admin', `/api/admin/delivery/shipments${q.size ? `?${q}` : ''}`);
       if (req === latest.current) setData({ rows: p.items, next: p.nextCursor });
     } catch (e) {
       if (req === latest.current) setData(failedState(e));
     }
-  }, [cursor]);
+  }, [status, cursor]);
   useEffect(() => void load(), [load]);
 
   const columns = useMemo<ColumnDef<Shipment, unknown>[]>(
@@ -92,9 +95,9 @@ export function ShipmentsList() {
     [t, locale],
   );
 
-  // shortcut: the status filter narrows the page shown (GET /v1/admin/shipments filters by order only); a server filter when the API adds one.
-  const rows = typeof data === 'object' ? data.rows.filter((s) => !status || s.status === status) : [];
-  const applied = status ? [{ key: 'status', label: t(`statuses.${status}`), onRemove: () => setStatus('') }] : [];
+  const filter = (s: ShipmentStatus | '') => (setStatus(s), setCursors([undefined])); // a new filter starts from its first page
+  const rows = typeof data === 'object' ? data.rows : [];
+  const applied = status ? [{ key: 'status', label: t(`statuses.${status}`), onRemove: () => filter('') }] : [];
   const empty = typeof data === 'object' && rows.length === 0;
 
   return (
@@ -112,13 +115,13 @@ export function ShipmentsList() {
       ) : (
         <>
           <FiltersBar clearLabel={t('clear')} applied={applied}>
-            <Select aria-label={t('status')} value={status} onChange={(e) => setStatus(e.target.value as ShipmentStatus | '')} className="flex-1">
+            <Select aria-label={t('status')} value={status} onChange={(e) => filter(e.target.value as ShipmentStatus | '')} className="flex-1">
               <option value="">{t('status')}</option>
               {SHIPMENT_STATUSES.map((s) => <option key={s} value={s}>{t(`statuses.${s}`)}</option>)}
             </Select>
           </FiltersBar>
           {empty && cursors.length === 1 && !(typeof data === 'object' && data.next) ? (
-            <StateCard kind="orders" title={t(status ? 'empty.title' : 'empty.noneTitle')} body={t(status ? 'empty.body' : 'empty.noneBody')} action={status ? <Button variant="secondary" onClick={() => setStatus('')}>{t('clear')}</Button> : undefined} />
+            <StateCard kind="orders" title={t(status ? 'empty.title' : 'empty.noneTitle')} body={t(status ? 'empty.body' : 'empty.noneBody')} action={status ? <Button variant="secondary" onClick={() => filter('')}>{t('clear')}</Button> : undefined} />
           ) : (
             <DataTable
               inset

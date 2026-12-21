@@ -39,9 +39,10 @@ const batchOf = (shipmentId: string) => [...state.settlements.values()].find((b)
 const outstanding = () => shipments().filter(({ s }) => s.status === 'delivered' && s.codAmountHalalas > 0 && batchOf(s.id)?.status !== 'settled');
 
 export const mockDelivery: DeliveryBackend = {
-  async shipments(token) {
+  async shipments(token, _l, query) {
     if (limited(token)) return denied;
-    return ok({ items: shipments().map((x) => x.s).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), nextCursor: null });
+    const only = query.status?.split(',');
+    return ok({ items: shipments().map((x) => x.s).filter((s) => !only || only.includes(s.status)).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), nextCursor: null });
   },
   async setStatus(token, _l, id, status) {
     if (limited(token)) return denied;

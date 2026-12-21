@@ -3,12 +3,12 @@
 import { apiCall as call, apiClient, apiHeaders as headers } from '@/api/client';
 import type { ApiResult } from '@/lib/auth/panel-session';
 import { mockBackends } from '@/lib/mock-backends';
-import type { CodOutstanding, CodSettlement, SettlementInput, Shipment, ShipmentPage, ShipmentStatus } from './types';
+import type { CodOutstanding, CodSettlement, SettlementInput, Shipment, ShipmentPage, ShipmentQuery, ShipmentStatus } from './types';
 
 type R<T> = Promise<ApiResult<T>>;
 export interface DeliveryBackend {
   /** Newest first, one page. */
-  shipments(token: string, lang: string, query: { cursor?: string }): R<ShipmentPage>;
+  shipments(token: string, lang: string, query: ShipmentQuery): R<ShipmentPage>;
   /** An adjacent manual move; the order moves with it. */
   setStatus(token: string, lang: string, id: string, status: ShipmentStatus): R<Shipment>;
   /** Delivered cash not settled yet, pending batches included. */
