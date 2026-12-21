@@ -186,11 +186,11 @@ void main() {
     final o = overrides();
     await complaints.create(orderId: 'o-1', type: ComplaintType.late, description: 'تأخر', photos: const []);
     await pumpOrderScreen(t, const ComplaintsScreen(), flags: _on, overrides: o);
-    expect(find.text('شكوى #C-2031'), findsOneWidget);
+    expect(find.text('شكوى رقم C-2031'), findsOneWidget);
     expect(find.text('قيد المراجعة'), findsOneWidget);
-    expect(find.text('شكوى #C-1987'), findsOneWidget);
+    expect(find.text('شكوى رقم C-1987'), findsOneWidget);
     expect(find.text('تم الحل'), findsOneWidget);
-    await t.tap(find.text('شكوى #C-1987'));
+    await t.tap(find.text('شكوى رقم C-1987'));
     await t.pumpAndSettle();
     expect(find.text('route:/account/complaints/c-1987'), findsOneWidget);
   });
