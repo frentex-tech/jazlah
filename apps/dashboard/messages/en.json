@@ -3765,8 +3765,8 @@
     "empty": {
       "noneTitle": "No shipments",
       "noneBody": "A shipment shows here once a delivery order is ready.",
-      "title": "No shipments in this status on this page",
-      "body": "Try another status or the next page."
+      "title": "No shipments match these filters",
+      "body": "Change the status or the delivery days, or clear the filters."
     },
     "move": "Update status",
     "moveFor": "Update the status of shipment {ref}",
@@ -3815,6 +3815,16 @@
         "period": "Period",
         "required": "Required"
       }
-    }
+    },
+    "from": "Delivery from",
+    "to": "Delivery to",
+    "chip": {
+      "from": "From: {value}",
+      "to": "To: {value}"
+    },
+    "assign": "Assign courier",
+    "reassign": "Change courier",
+    "assignFor": "Assign a courier to shipment {ref}",
+    "assignTitle": "Courier of shipment {ref}"
   }
 }

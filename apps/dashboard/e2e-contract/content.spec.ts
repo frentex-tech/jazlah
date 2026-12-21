@@ -42,6 +42,14 @@ test('the lists name what a link points to: «متجر: مجازر الفلاح�
   expect(api.callsTo('get', '/v1/admin/cms/link-targets')[0]!.query.get('type')).toBe('store');
 });
 
+test('a saved product link is named with its store, in the list and in the edit picker (QA U-1)', async ({ page, api }) => {
+  const id = 'cd000000-0000-4000-8000-000000000009';
+  api.on('get', '/v1/admin/cms/banners', 200, { items: [banner({ link: { kind: 'product', id, url: null } })] });
+  api.on('get', '/v1/admin/cms/link-targets', 200, (c) => ({ items: c.query.get('ids') === id ? [{ id, name: { ar: 'نعيمي مفطح', en: 'Naimi' }, vendorName: { ar: 'ملحمة النخبة', en: 'Elite' } }] : [] }));
+  await page.goto('/admin/marketing/banners');
+  await expect(list(page).getByRole('listitem', { name: 'البانر 1' })).toContainText('منتج: نعيمي مفطح · ملحمة النخبة');
+});
+
 test('pop-ups: create sends CreatePopupDto; a link that does not fit its kind lands on the link', async ({ page, api }) => {
   api.on('get', '/v1/admin/cms/popups', 200, { items: [popup()] });
   api.on('post', '/v1/admin/cms/popups', 400, error('VALIDATION_FAILED', [{ field: 'link.id', constraints: ['requiredForKind'] }]));

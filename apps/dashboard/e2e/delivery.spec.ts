@@ -34,7 +34,7 @@ test('shipments: a failed delivery is highlighted and retried; the order moves w
   await pick(dialog.getByRole('combobox', { name: 'الحالة الجديدة' }), 'in_transit');
   await dialog.getByRole('button', { name: 'تحديث الحالة' }).click();
   await toast(page, 'صارت الشحنة: في الطريق');
-  await expect(page.getByText('لا شحنات بهذه الحالة في هذه الصفحة')).toBeVisible();
+  await expect(page.getByText('لا شحنات تطابق التصفية')).toBeVisible();
 
   await follow(page, page.getByRole('navigation', { name: 'صفحات التوصيل' }).getByRole('link', { name: 'التوصيل الفاشل' }), /\/admin\/orders\?view=failed$/);
   await expect(page.getByRole('group', { name: 'عروض محفوظة' }).getByRole('button', { name: 'تعذّر التسليم' })).toHaveAttribute('aria-pressed', 'true');
