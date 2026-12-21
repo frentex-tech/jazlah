@@ -7,7 +7,7 @@ import {
   type OrderCancellations,
 } from '../domain/ports/order-cancellations.port';
 
-/** An order detail's `canCancel`, `refunds` and what is still refundable (`ORDER_CANCELLATIONS`). */
+/** An order detail's `canCancel` for this actor, `refunds` and what is still refundable (`ORDER_CANCELLATIONS`). */
 @Injectable()
 export class ReadOrderCancellationUseCase {
   constructor(
@@ -15,13 +15,16 @@ export class ReadOrderCancellationUseCase {
     private readonly cancellations: OrderCancellations,
   ) {}
 
-  async execute(order: Order): Promise<{
+  async execute(
+    order: Order,
+    actor: 'customer' | 'admin',
+  ): Promise<{
     canCancel: boolean;
     refunds: OrderRefund[];
     refundable: OrderRefundable;
   }> {
     const [canCancel, refunds, refundable] = await Promise.all([
-      this.cancellations.canCancel(order),
+      this.cancellations.canCancel(order, actor),
       this.cancellations.refundsOf(order.id),
       this.cancellations.refundableOf(order),
     ]);

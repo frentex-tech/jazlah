@@ -176,7 +176,8 @@ export class CustomerCheckoutController {
     return {
       order: {
         ...toOrderResponse(order, 'customer', payment),
-        canCancel: (await this.cancellation.execute(order)).canCancel,
+        canCancel: (await this.cancellation.execute(order, 'customer'))
+          .canCancel,
       },
       payment: await this.paymentResponse.execute(
         order,
@@ -262,7 +263,7 @@ export class CustomerCheckoutController {
       webLocale,
     );
     // The same `canCancel` as the order's detail (QA R-M-2).
-    const { canCancel } = await this.cancellation.execute(order);
+    const { canCancel } = await this.cancellation.execute(order, 'customer');
     return {
       order: { ...toOrderResponse(order, 'customer', payment), canCancel },
       payment,

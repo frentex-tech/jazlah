@@ -284,6 +284,61 @@ describe('Cancellation (e2e)', () => {
     await adminCancel({}).expect(409);
   });
 
+  it('tells admins canCancel exactly when the admin cancel route takes the order (QA F-4)', async () => {
+    const statuses = [
+      ['confirmed', true],
+      ['preparing', true],
+      ['out_for_delivery', true],
+      ['delivered', false],
+      ['returned', false],
+    ] as const;
+    const orders = await Promise.all(
+      statuses.map(async ([status]) => {
+        const { orderId } = await paidOrder(`can-cancel-${status}`);
+        await prisma.order.update({ where: { id: orderId }, data: { status } });
+        return orderId;
+      }),
+    );
+    const detailOf = async (orderId: string) =>
+      (
+        await catalog.http
+          .get(`/v1/admin/orders/${orderId}`)
+          .set('Authorization', bearer(admin))
+          .expect(200)
+      ).body as { canCancel: boolean; allowedTransitions: string[] };
+    const adminCancel = (orderId: string) =>
+      catalog.http
+        .post(`/v1/admin/orders/${orderId}/cancel`)
+        .set('Authorization', bearer(admin))
+        .send({ reason: 'نفد المنتج عند المتجر', refundTo: 'wallet' });
+
+    await setFlag('cancellation', false);
+    try {
+      // The route is closed with the flag off, so the detail says no.
+      expect(await detailOf(orders[0])).toMatchObject({ canCancel: false });
+      const closed = await adminCancel(orders[0]).expect(404);
+      expect(closed.body).toMatchObject({ code: 'FEATURE_DISABLED' });
+    } finally {
+      await setFlag('cancellation', true);
+    }
+
+    for (const [index, [status, expected]] of statuses.entries()) {
+      const detail = await detailOf(orders[index]);
+      expect({ status, canCancel: detail.canCancel }).toEqual({
+        status,
+        canCancel: expected,
+      });
+      // allowedTransitions stays the state machine's: no refunding cancel in it.
+      expect(detail.allowedTransitions).not.toContain('cancelled');
+      const res = await adminCancel(orders[index]).expect(expected ? 200 : 409);
+      expect(res.body).toMatchObject(
+        expected
+          ? { status: 'cancelled' }
+          : { code: 'ORDER_TRANSITION_NOT_ALLOWED' },
+      );
+    }
+  });
+
   it('shows admins a card refund still pending after a day as overdue', async () => {
     const { orderId } = await paidOrder('cancel-card-overdue');
     const res = await catalog.http

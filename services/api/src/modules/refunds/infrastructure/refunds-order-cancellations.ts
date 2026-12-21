@@ -21,9 +21,9 @@ export class RefundsOrderCancellations implements OrderCancellations {
     private readonly refundable: Pick<ReadRefundableUseCase, 'execute'>,
   ) {}
 
-  async canCancel(order: Order): Promise<boolean> {
+  async canCancel(order: Order, actor: 'customer' | 'admin'): Promise<boolean> {
     return (
-      canCancelWithRefund(order, 'customer') &&
+      canCancelWithRefund(order, actor) &&
       (await this.flags.isEnabled('cancellation'))
     );
   }

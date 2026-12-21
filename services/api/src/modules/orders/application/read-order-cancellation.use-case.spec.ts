@@ -14,13 +14,14 @@ it('reads canCancel, the refunds and what is refundable of the order through the
     overdue: false,
   };
   const useCase = new ReadOrderCancellationUseCase({
-    canCancel: (order) => Promise.resolve(order.status === 'confirmed'),
+    canCancel: (order, actor) =>
+      Promise.resolve(order.status === 'preparing' && actor === 'admin'),
     refundsOf: (orderId) => Promise.resolve(orderId === 'o1' ? [refund] : []),
     refundableOf: () =>
       Promise.resolve({ total: Money.of(900), card: Money.of(500) }),
   });
   expect(
-    await useCase.execute({ id: 'o1', status: 'confirmed' } as Order),
+    await useCase.execute({ id: 'o1', status: 'preparing' } as Order, 'admin'),
   ).toEqual({
     canCancel: true,
     refunds: [refund],
