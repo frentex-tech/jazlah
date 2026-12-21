@@ -122,6 +122,7 @@ export class InMemoryOrderRepository
       carcasses: request.carcasses,
       notes: request.notes,
       internalNote: null,
+      refundPending: Money.zero(),
       items: request.lines.map((line, index) => ({
         id: `item-${index + 1}`,
         productId: line.productId,
@@ -168,6 +169,14 @@ export class InMemoryOrderRepository
           (vendorId === undefined || order.vendorId === vendorId),
       ) ?? null,
     );
+  }
+
+  setRefundPending(id: string, amount: Money): Promise<void> {
+    const index = this.saved.findIndex((order) => order.id === id);
+    const order = this.saved[index];
+    if (order !== undefined)
+      this.saved[index] = { ...order, refundPending: amount };
+    return Promise.resolve();
   }
 
   setInternalNote(id: string, note: string | null): Promise<Order> {
@@ -277,19 +286,6 @@ export class InMemoryOrderRepository
     });
   }
 
-  refundCandidates(filter: OrderListFilter): Promise<Order[]> {
-    return Promise.resolve(
-      this.matching(filter).filter(
-        (order) =>
-          (order.status === 'returned' || order.status === 'cancelled') &&
-          !order.history.some(
-            (entry) =>
-              entry.from === 'pending_payment' && entry.to === 'cancelled',
-          ),
-      ),
-    );
-  }
-
   listOldestFirst(filter: OrderListFilter): Promise<OrderSummary[]> {
     return Promise.resolve(
       this.matching(filter)
@@ -326,7 +322,7 @@ export class InMemoryOrderRepository
         (filter.userId === undefined || order.userId === filter.userId) &&
         (filter.vendorId === undefined || order.vendorId === filter.vendorId) &&
         (filter.status === undefined || order.status === filter.status) &&
-        (filter.ids === undefined || filter.ids.includes(order.id)) &&
+        (filter.refundPending !== true || order.refundPending.halalas > 0) &&
         (filter.paymentMethod === undefined ||
           order.paymentMethod === filter.paymentMethod) &&
         (filter.fulfilmentDate === undefined ||
@@ -362,6 +358,7 @@ export class InMemoryOrderRepository
         .slice(0, ORDER_SUMMARY_ITEM_NAMES)
         .map((item) => item.names.name),
       firstItemImageUrl: order.items[0]?.imageUrl ?? null,
+      refundPending: order.refundPending,
       createdAt: order.createdAt,
     };
   }

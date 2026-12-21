@@ -18,6 +18,6 @@ export type OrderListFilter = Readonly<{
   search?: string | undefined;
   /** Placed in [from, to). */
   placed?: Readonly<{ from: Date; to: Date }> | undefined;
-  /** Only these orders (the admin's refund-pending view). */
-  ids?: readonly string[] | undefined;
+  /** Only orders with money still to refund (`refundPending` > 0): the admin's refund-pending view. */
+  refundPending?: boolean | undefined;
 }>;

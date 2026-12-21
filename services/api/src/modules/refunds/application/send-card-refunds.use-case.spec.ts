@@ -116,6 +116,40 @@ describe('SendCardRefundsUseCase', () => {
     expect(kit.outbox[1]?.payload).toMatchObject({ amountHalalas: '12345' });
   });
 
+  it('sends several partial refunds of one payment in order, each once (QA H-7)', async () => {
+    const { kit, provider } = await setUp(undefined, 30_000);
+    await kit.refundOrder.execute({
+      orderId: 'order-1',
+      amount: Money.of(20_000),
+      destination: 'card',
+      reason: 'changed_mind',
+      actorId: null,
+      idempotencyKey: 'refund:order-1:rest',
+    });
+    expect(kit.refunds.rows.map((row) => row.paymentId)).toEqual([
+      'payment-1',
+      'payment-1',
+    ]);
+    provider.failRefund = true;
+    await expect(kit.send.execute(50)).rejects.toThrow(AggregateError);
+    // The second waits for the first: the provider was asked once.
+    expect(provider.calls.filter((c) => c.operation === 'refund')).toHaveLength(
+      1,
+    );
+    provider.failRefund = false;
+    expect(await kit.send.execute(50)).toBe(2);
+    expect(kit.refunds.rows.map((row) => row.status)).toEqual([
+      'succeeded',
+      'succeeded',
+    ]);
+    // A success lost after the provider refunded: the repeat refunds nothing more.
+    kit.refunds.rows[1] = { ...kit.refunds.rows[1], status: 'pending' };
+    expect(await kit.send.execute(50)).toBe(1);
+    expect(kit.refunds.rows[1]?.status).toBe('succeeded');
+    const session = await provider.getStatus({ providerRef: 'payment-1' });
+    expect(session).toMatchObject({ refunded: Money.of(50_000) });
+  });
+
   it('marks a refund failed for good when the provider no longer knows the payment, without failing the pass', async () => {
     const { kit } = await setUp(replaying());
     // A restart lost the fake's sessions: the provider the kit uses knows no payment.

@@ -82,6 +82,14 @@ export class OrderSummaryResponseDto {
   totalHalalas!: number;
 
   @ApiPropertyOptional({
+    type: 'integer',
+    example: 4_900,
+    description:
+      "Admin orders list only (left out elsewhere): what can still be refunded of a cancelled or returned order, in halalas; 0 for any other. The «بانتظار الاسترداد» view (`refundPending=true`) lists those above 0. Refund by the detail's `refundableHalalas`, read live.",
+  })
+  refundPendingHalalas?: number;
+
+  @ApiPropertyOptional({
     type: String,
     nullable: true,
     example: 'https://media.example.com/p/naimi.webp',

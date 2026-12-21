@@ -52,6 +52,9 @@ export interface OrderRepository {
   /** Sets the admin team's internal note (null clears it). Call after `lockForWrite`, in its transaction. */
   setInternalNote(id: string, note: string | null): Promise<Order>;
 
+  /** Sets `refundPending` (`SyncRefundPendingUseCase`); under the order's lock. */
+  setRefundPending(id: string, amount: Money): Promise<void>;
+
   /** Up to `limit` unpaid orders past their `expiresAt` at `now` still holding a wallet part, oldest first. */
   overdueHoldingWallet(now: Date, limit: number): Promise<string[]>;
 
@@ -79,9 +82,6 @@ export interface OrderRepository {
    * admin board (one fulfilment day) and the CSV export (at most 31 days).
    */
   listOldestFirst(filter: OrderListFilter): Promise<OrderSummary[]>;
-
-  /** The orders matching `filter` that may still hold money to refund: returned or cancelled, and not cancelled before any payment went through. */
-  refundCandidates(filter: OrderListFilter): Promise<Order[]>;
 
   /** As listOldestFirst, with each order's money: the admin's CSV export (QA M-13). */
   listForExport(filter: OrderListFilter): Promise<OrderExportRow[]>;

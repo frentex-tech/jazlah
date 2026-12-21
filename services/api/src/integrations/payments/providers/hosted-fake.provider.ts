@@ -35,8 +35,8 @@ const callback = z
 /**
  * In-memory fake for development and staging. Session and refund keys are payment IDs.
  * Refunds behave as Geidea's: partial refunds add up to at most the amount captured, and
- * a refund no larger than what was already refunded answers `refunded` without refunding
- * again. A payment it does not know (sessions are lost on restart), not captured, or a
+ * one the payment already holds (refunded at least `refundedBefore` + the amount)
+ * answers `refunded` without refunding again. A payment it does not know (sessions are lost on restart), not captured, or a
  * refund above what is left is refused for good (PAYMENT_NOT_REFUNDABLE).
  */
 export class HostedFakePaymentProvider implements PaymentProvider {
@@ -80,6 +80,7 @@ export class HostedFakePaymentProvider implements PaymentProvider {
     paymentId: string,
     providerRef: string,
     amount: Money,
+    refundedBefore: Money = Money.zero(),
   ): Promise<ProviderRefund> {
     const session = this.sessions.get(providerRef);
     if (
@@ -89,7 +90,7 @@ export class HostedFakePaymentProvider implements PaymentProvider {
     ) {
       return Promise.reject(paymentNotRefundable());
     }
-    if (!session.refunded.isLessThan(amount)) {
+    if (!session.refunded.isLessThan(refundedBefore.add(amount))) {
       return Promise.resolve({ providerRef: paymentId, status: 'refunded' });
     }
     const refunded = session.refunded.add(amount);

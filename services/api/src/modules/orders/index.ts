@@ -49,6 +49,7 @@ export type { HandedOverVat } from './domain/handed-over-vat.type';
 export type { CustomerOrderSummary } from './domain/customer-order-summary.type';
 export type { OrderOverview } from './domain/order-overview.type';
 export { LockOrderUseCase } from './application/lock-order.use-case';
+export { SyncRefundPendingUseCase } from './application/sync-refund-pending.use-case';
 export { RescheduleOrderUseCase } from './application/reschedule-order.use-case';
 export { ORDER_TRANSITION_EFFECT } from './domain/ports/order-transition-effect.port';
 export {
@@ -60,6 +61,15 @@ export {
   ORDER_DELIVERY_EVENTS,
   type OrderDeliveryEvents,
 } from './domain/ports/order-delivery-events.port';
+export {
+  ORDER_WALLET_EVENTS,
+  type OrderWalletEvents,
+} from './domain/ports/order-wallet-events.port';
+export {
+  ORDER_AUDIT_TRAIL,
+  type OrderAuditEntry,
+  type OrderAuditTrail,
+} from './domain/ports/order-audit-trail.port';
 export {
   ORDER_COMPLAINT_EVENTS,
   type OrderComplaintEvents,

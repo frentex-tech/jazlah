@@ -101,6 +101,19 @@ describe('ReadOrderTimelineUseCase', () => {
             ),
           ),
       },
+      {
+        walletEventsOf: () =>
+          Promise.resolve([
+            {
+              at: new Date(at(0).getTime() + 1),
+              kind: 'wallet_paid',
+              detail: null,
+              state: null,
+              amount: Money.of(1_000),
+              actorId: null,
+            },
+          ]),
+      },
     );
 
     const timeline = await useCase.execute(await anOrder(), [
@@ -111,6 +124,7 @@ describe('ReadOrderTimelineUseCase', () => {
         status: 'succeeded',
         reason: 'نفد',
         createdAt: at(7),
+        actorId: 'admin-1',
         overdue: false,
       },
     ]);
@@ -125,13 +139,14 @@ describe('ReadOrderTimelineUseCase', () => {
       ]),
     ).toEqual([
       ['status_changed', 'pending_payment', null, null, 'نورة'],
+      ['wallet_paid', null, null, 1_000, null],
       ['payment_failed', 'card', null, 6_400, null],
       ['status_changed', 'confirmed', null, null, null],
       ['payment_captured', 'mada', null, 6_400, null],
       ['courier_assigned', 'سالم', null, null, 'staff admin-2'],
       ['complaint_opened', 'C-7', null, null, 'نورة'],
       ['status_changed', 'cancelled', null, null, 'staff admin-1'],
-      ['refund_created', 'wallet', 'succeeded', 3_000, null],
+      ['refund_created', 'wallet', 'succeeded', 3_000, 'staff admin-1'],
     ]);
   });
 

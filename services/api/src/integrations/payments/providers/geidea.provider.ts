@@ -323,11 +323,16 @@ export class GeideaPaymentProvider implements PaymentProvider {
     };
   }
 
-  /** No refund key exists in Geidea's API: query first, then rely on its cumulative cap. */
+  /**
+   * No refund key exists in Geidea's API: query first and skip a refund its cumulative
+   * total already holds (`refundedBefore` + `amount`), then rely on its cumulative cap.
+   * Geidea takes several partial refunds per payment.
+   */
   async refund(
     paymentId: string,
     providerRef: string,
     amount: Money,
+    refundedBefore: Money = Money.zero(),
   ): Promise<ProviderRefund> {
     const orders = await this.ordersOf(providerRef);
     const paid = orders.filter(
@@ -343,7 +348,7 @@ export class GeideaPaymentProvider implements PaymentProvider {
       throw paymentProviderUnavailable();
     }
     const refunded = moneyFromGeidea(target.totalRefundedAmount ?? 0, 'SAR');
-    if (!refunded.isLessThan(amount)) {
+    if (!refunded.isLessThan(refundedBefore.add(amount))) {
       return { providerRef: target.orderId, status: 'refunded' };
     }
     const refundAmount = amount.toSarDecimal();

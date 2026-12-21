@@ -18,10 +18,16 @@ export interface PaymentProvider {
   getStatus(
     reference: { providerRef: string } | { merchantReferenceId: string },
   ): Promise<ProviderStatus | null>;
+  /**
+   * Refunds `amount` of a captured payment. Safe to repeat: a payment that already
+   * holds `refundedBefore` (this payment's earlier refunds that succeeded) plus `amount`
+   * refunded is answered `refunded` without a new refund.
+   */
   refund(
     paymentId: string,
     providerRef: string,
     amount: Money,
+    refundedBefore?: Money,
   ): Promise<ProviderRefund>;
   verifyWebhook(headers: PaymentWebhookHeaders, rawBody: Buffer): boolean;
   parseWebhook(rawBody: Buffer): PaymentWebhookEvent;

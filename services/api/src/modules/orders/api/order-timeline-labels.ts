@@ -34,6 +34,10 @@ export function orderTimelineLabel(
       return `${ar ? 'تم الدفع' : 'Paid'} (${csv.paymentMethod[detail as OrderPaymentMethod]})`;
     case 'payment_failed':
       return `${ar ? 'فشل الدفع' : 'Payment failed'} (${csv.paymentMethod[detail as OrderPaymentMethod]})`;
+    case 'wallet_paid':
+      return ar ? 'دفع من المحفظة' : 'Paid from the wallet';
+    case 'wallet_restored':
+      return ar ? 'إرجاع إلى المحفظة' : 'Given back to the wallet';
     case 'refund_created': {
       const to = words.destination[detail as keyof typeof words.destination];
       const state = words.state[entry.state as keyof typeof words.state];
@@ -46,7 +50,11 @@ export function orderTimelineLabel(
           : 'Courier assigned'
         : `${ar ? 'تعيين مندوب' : 'Courier assigned'}: ${detail}`;
     case 'delivery_rescheduled':
-      return ar ? 'إعادة جدولة التوصيل' : 'Delivery rescheduled';
+      return entry.detail === null
+        ? ar
+          ? 'إعادة جدولة التوصيل'
+          : 'Delivery rescheduled'
+        : `${ar ? 'إعادة جدولة التوصيل إلى' : 'Delivery rescheduled to'} ${detail}`;
     case 'complaint_opened':
       return ar ? `شكوى جديدة ${detail}` : `Complaint ${detail} opened`;
     case 'complaint_resolved':

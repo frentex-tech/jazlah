@@ -2,7 +2,7 @@ import { InMemoryShipmentRepository } from '../domain/fakes/in-memory-shipment.r
 import { ReadOrderDeliveryEventsUseCase } from './read-order-delivery-events.use-case';
 
 describe('ReadOrderDeliveryEventsUseCase', () => {
-  it('reports each courier assigned, and a later shipment as a reschedule by whoever cancelled the first', async () => {
+  it('reports each courier assigned, and each audited reschedule with its new date (QA H-6)', async () => {
     const repository = new InMemoryShipmentRepository();
     const first = await repository.seed({ orderId: 'order-1' });
     await repository.change(first.id, 'assigned', 'admin-1', {
@@ -17,15 +17,26 @@ describe('ReadOrderDeliveryEventsUseCase', () => {
     });
     await repository.seed({ orderId: 'order-2' });
 
-    const events = await new ReadOrderDeliveryEventsUseCase(
-      repository,
-    ).deliveryEventsOf('order-1');
+    const asked: string[] = [];
+    const events = await new ReadOrderDeliveryEventsUseCase(repository, {
+      entriesOf: (orderId, action) => {
+        asked.push(`${orderId} ${action}`);
+        return Promise.resolve([
+          {
+            at: new Date(0),
+            actorId: 'admin-2',
+            metadata: { fromDate: '2026-12-22', toDate: '2026-12-23' },
+          },
+        ]);
+      },
+    }).deliveryEventsOf('order-1');
 
+    expect(asked).toEqual(['order-1 delivery.order.rescheduled']);
     expect(
       events.map(({ kind, detail, actorId }) => [kind, detail, actorId]),
     ).toEqual([
+      ['delivery_rescheduled', '2026-12-23', 'admin-2'],
       ['courier_assigned', 'أبو فهد', 'admin-1'],
-      ['delivery_rescheduled', null, 'admin-2'],
       ['courier_assigned', 'سالم', 'vendor-user'],
     ]);
   });
