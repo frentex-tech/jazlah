@@ -212,6 +212,8 @@ export enum ErrorCode {
   COMPLAINT_NOT_OPEN = 'COMPLAINT_NOT_OPEN',
   /** The order already has a complaint waiting for an answer. Details: `{ complaintId }`. Open that complaint. */
   COMPLAINT_ALREADY_OPEN = 'COMPLAINT_ALREADY_OPEN',
+  /** The staff member's role cannot open complaints (neither the owner nor holding `complaints`). Pick someone from the assignee list. */
+  COMPLAINT_ASSIGNEE_NOT_ALLOWED = 'COMPLAINT_ASSIGNEE_NOT_ALLOWED',
   /** The refund is more than what can still be refunded for the order. Details: `{ refundableHalalas }`. */
   REFUND_EXCEEDS_PAID = 'REFUND_EXCEEDS_PAID',
   /** The payment provider will never refund this payment: it does not know it, or it was not captured, or the amount is above what is left. Not retryable. */

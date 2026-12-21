@@ -25,7 +25,7 @@ class AdminComplaintsApi {
   const AdminComplaintsApi(this._dio);
 
   /// Assign a complaint
-  /// Admin dashboard: who handles it; null unassigns. NOT_FOUND for an unknown complaint or staff user.
+  /// Admin dashboard: who handles it; null unassigns. NOT_FOUND for an unknown complaint or staff user, COMPLAINT_ASSIGNEE_NOT_ALLOWED for staff who cannot open complaints. The audit entry names the assignees; their ids are in its metadata.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.

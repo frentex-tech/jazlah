@@ -200,7 +200,7 @@ export class AdminComplaintsController {
     operationId: 'adminAssignComplaint',
     summary: 'Assign a complaint',
     description:
-      'Admin dashboard: who handles it; null unassigns. NOT_FOUND for an unknown complaint or staff user.',
+      'Admin dashboard: who handles it; null unassigns. NOT_FOUND for an unknown complaint or staff user, COMPLAINT_ASSIGNEE_NOT_ALLOWED for staff who cannot open complaints. The audit entry names the assignees; their ids are in its metadata.',
   })
   @ApiOkResponse({
     type: AdminComplaintResponseDto,
@@ -209,6 +209,7 @@ export class AdminComplaintsController {
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
+    ErrorCode.COMPLAINT_ASSIGNEE_NOT_ALLOWED,
     ErrorCode.TRANSACTION_CONFLICT,
     ErrorCode.FEATURE_DISABLED,
     ErrorCode.SERVICE_UNAVAILABLE,
