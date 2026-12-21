@@ -24,12 +24,14 @@ describe('SendCampaignUseCase', () => {
   it('schedules a draft now and audits it', async () => {
     const { audit, draft, useCase } = await setup();
     await expect(
-      useCase.execute('admin-1', draft.id, null),
+      useCase.execute('admin-1', draft.id, null, '10.0.0.1'),
     ).resolves.toMatchObject({ status: 'scheduled', scheduledAt: NOW });
     expect(audit.rows).toMatchObject([
       {
         action: 'campaign.scheduled',
-        metadata: { scheduledAt: NOW.toISOString() },
+        before: { status: 'draft', scheduledAt: null },
+        after: { status: 'scheduled', scheduledAt: NOW.toISOString() },
+        ip: '10.0.0.1',
       },
     ]);
   });
@@ -38,7 +40,7 @@ describe('SendCampaignUseCase', () => {
     const { draft, useCase } = await setup();
     const at = new Date('2026-12-19T15:00:00Z');
     expect(
-      (await useCase.execute('admin-1', draft.id, at)).scheduledAt,
+      (await useCase.execute('admin-1', draft.id, at, '10.0.0.1')).scheduledAt,
     ).toEqual(at);
   });
 
@@ -49,6 +51,7 @@ describe('SendCampaignUseCase', () => {
       'admin-1',
       draft.id,
       new Date('2026-12-19T20:30:00Z'),
+      '10.0.0.1',
     );
     expect(campaign.scheduledAt).toEqual(new Date('2026-12-20T06:00:00Z'));
   });
@@ -60,6 +63,7 @@ describe('SendCampaignUseCase', () => {
       'admin-1',
       draft.id,
       new Date('2026-12-20T05:59:59.500Z'),
+      '10.0.0.1',
     );
     expect(campaign.scheduledAt).toEqual(new Date('2026-12-20T06:00:00Z'));
   });
@@ -67,24 +71,25 @@ describe('SendCampaignUseCase', () => {
   it('moves "now" at 02:00 Riyadh to 09:00', async () => {
     const { draft, useCase } = await setup(new Date('2026-12-18T23:00:00Z'));
     expect(
-      (await useCase.execute('admin-1', draft.id, null)).scheduledAt,
+      (await useCase.execute('admin-1', draft.id, null, '10.0.0.1'))
+        .scheduledAt,
     ).toEqual(new Date('2026-12-19T06:00:00Z'));
   });
 
   it('refuses a time not in the future, a missing campaign and a non-draft', async () => {
     const { campaigns, draft, useCase } = await setup();
     await expect(
-      useCase.execute('admin-1', draft.id, NOW),
+      useCase.execute('admin-1', draft.id, NOW, '10.0.0.1'),
     ).rejects.toMatchObject({
       code: 'VALIDATION_FAILED',
       details: [{ field: 'scheduledAt', constraints: ['inFuture'] }],
     });
     await expect(
-      useCase.execute('admin-1', 'nope', null),
+      useCase.execute('admin-1', 'nope', null, '10.0.0.1'),
     ).rejects.toMatchObject({ code: 'NOT_FOUND' });
     await campaigns.save({ ...draft, status: 'scheduled' });
     await expect(
-      useCase.execute('admin-1', draft.id, null),
+      useCase.execute('admin-1', draft.id, null, '10.0.0.1'),
     ).rejects.toMatchObject({ code: 'CAMPAIGN_NOT_EDITABLE' });
   });
 });

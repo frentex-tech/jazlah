@@ -308,6 +308,19 @@ describe('VerifyOtpUseCase', () => {
       expect(kit.sessions.rows).toEqual([]);
     });
 
+    it('refuses a deactivated admin signing in as a customer with ACCOUNT_IS_STAFF', async () => {
+      const kit = buildAuthUseCases();
+      await request(kit, PHONE, 'customer');
+      kit.users.deactivatedAdmins.add(
+        (await kit.users.findOrCreateByPhone(PHONE)).id,
+      );
+
+      expect(await codeOf(kit.verifyOtp.execute(input()))).toBe(
+        ErrorCode.ACCOUNT_IS_STAFF,
+      );
+      expect(kit.sessions.rows).toEqual([]);
+    });
+
     it('signs staff in with the organisation of their access', async () => {
       const kit = buildAuthUseCases();
       kit.users.grant(STAFF_PHONE, 'vendor', ORGANISATION);

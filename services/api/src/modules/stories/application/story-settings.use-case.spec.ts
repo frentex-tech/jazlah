@@ -35,7 +35,7 @@ describe('story settings, views and counts', () => {
     await expect(kit.view.execute(story.id)).rejects.toMatchObject({
       code: 'NOT_FOUND',
     });
-    await kit.approve.execute(story.id, ADMIN);
+    await kit.approve.execute(story.id, ADMIN, '10.0.0.1');
     await kit.view.execute(story.id);
     await kit.view.execute(story.id);
 

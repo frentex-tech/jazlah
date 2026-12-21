@@ -3,7 +3,7 @@
   "paths": {
     "/v1/public/auth/otp/request": {
       "post": {
-        "description": "Step 1 of signing in, from the phone number screen of every app: the customer app sends `audience: customer`, the vendor, kitchen and admin dashboards their own audience. The code arrives by SMS (in the language of `Accept-Language`, Arabic by default); the app then shows the code screen and calls `POST /v1/public/auth/otp/verify` with the same phone and audience.\n\nThe answer is the same whether or not the phone may sign in to a staff audience (vendor, kitchen, admin): a phone without that access gets the same 200 but no SMS, and any code it sends is then refused as OTP_INVALID. A new code replaces the previous one, which stops working. Phones set up for app-store review receive no SMS and sign in with the fixed code given to the reviewer.\n\nErrors:\n- ACCOUNT_IS_STAFF (409): customer only; the phone is an admin dashboard staff member's and cannot order. Ask for another number.\n- RATE_LIMITED (429, `Retry-After` in seconds): asked again before `resendAfterSeconds` passed, too many codes for this phone and audience (3 per 10 minutes by default; customers also 10 per day), or too many requests from this network address. Show a countdown from `Retry-After`.\n- SERVICE_UNAVAILABLE (503): the SMS could not be sent, or the limits cannot be checked right now. No code was sent; the user may try again shortly.",
+        "description": "Step 1 of signing in, from the phone number screen of every app: the customer app sends `audience: customer`, the vendor, kitchen and admin dashboards their own audience. The code arrives by SMS (in the language of `Accept-Language`, Arabic by default); the app then shows the code screen and calls `POST /v1/public/auth/otp/verify` with the same phone and audience.\n\nThe answer is the same whether or not the phone may sign in to a staff audience (vendor, kitchen, admin): a phone without that access gets the same 200 but no SMS, and any code it sends is then refused as OTP_INVALID. For the customer audience a staff member's phone is treated like any other (a code is sent) and refused at verify, so nobody learns which phones are staff. A new code replaces the previous one, which stops working. Phones set up for app-store review receive no SMS and sign in with the fixed code given to the reviewer.\n\nErrors:\n- RATE_LIMITED (429, `Retry-After` in seconds): asked again before `resendAfterSeconds` passed, too many codes for this phone and audience (3 per 10 minutes by default; customers also 10 per day), or too many requests from this network address. Show a countdown from `Retry-After`.\n- SERVICE_UNAVAILABLE (503): the SMS could not be sent, or the limits cannot be checked right now. No code was sent; the user may try again shortly.",
         "operationId": "publicRequestOtp",
         "parameters": [],
         "requestBody": {
@@ -29,16 +29,6 @@
           },
           "400": {
             "description": "Error. code: VALIDATION_FAILED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Error. code: ACCOUNT_IS_STAFF.",
             "content": {
               "application/json": {
                 "schema": {
@@ -87,7 +77,7 @@
     },
     "/v1/public/auth/otp/verify": {
       "post": {
-        "description": "Step 2 of signing in, from the code screen of every app: exchanges the code sent by `POST /v1/public/auth/otp/request` for an access token and a refresh token of that one audience. Only the newest code of the phone and audience works, once, before it expires, and for a limited number of attempts (5 by default). A customer signing in for the first time gets a new account; staff need access granted by an admin.\n\nKeep the refresh token in secure storage and send the access token as `Authorization: Bearer <token>`. For a customer, `profileComplete` false means the app may show the profile completion screen (skippable).\n\nErrors:\n- OTP_INVALID (422): the code is wrong, or the phone has no access to this staff audience. The attempt is counted; let the user retype it.\n- OTP_EXPIRED (410): no code can be verified any more (none requested, expired, already used, or attempts used up). Ask for a new code.\n- ACCOUNT_DISABLED (403): the account is disabled; signing in again will not help (contact support).\n- ACCOUNT_IS_STAFF (409): customer only; the phone is an admin dashboard staff member's and cannot order. Ask for another number.\n- VENDOR_SUSPENDED (403): vendor sign-in only; the store is suspended until an admin reinstates it.\n- TRANSACTION_CONFLICT (409): a rare clash with another change to the same account; send the same request again.\n- RATE_LIMITED (429): too many attempts from this network address; wait `Retry-After` seconds.\n- SERVICE_UNAVAILABLE (503): the limits cannot be checked or the database cannot be reached right now; retry shortly.",
+        "description": "Step 2 of signing in, from the code screen of every app: exchanges the code sent by `POST /v1/public/auth/otp/request` for an access token and a refresh token of that one audience. Only the newest code of the phone and audience works, once, before it expires, and for a limited number of attempts (5 by default). A customer signing in for the first time gets a new account; staff need access granted by an admin.\n\nKeep the refresh token in secure storage and send the access token as `Authorization: Bearer <token>`. For a customer, `profileComplete` false means the app may show the profile completion screen (skippable).\n\nErrors:\n- OTP_INVALID (422): the code is wrong, or the phone has no access to this staff audience. The attempt is counted; let the user retype it.\n- OTP_EXPIRED (410): no code can be verified any more (none requested, expired, already used, or attempts used up). Ask for a new code.\n- ACCOUNT_DISABLED (403): the account is disabled; signing in again will not help (contact support).\n- ACCOUNT_IS_STAFF (409): customer only, after a correct code; the phone is an admin dashboard staff member's (active or deactivated) and cannot order. Ask for another number.\n- VENDOR_SUSPENDED (403): vendor sign-in only; the store is suspended until an admin reinstates it.\n- TRANSACTION_CONFLICT (409): a rare clash with another change to the same account; send the same request again.\n- RATE_LIMITED (429): too many attempts from this network address; wait `Retry-After` seconds.\n- SERVICE_UNAVAILABLE (503): the limits cannot be checked or the database cannot be reached right now; retry shortly.",
         "operationId": "publicVerifyOtp",
         "parameters": [],
         "requestBody": {
@@ -8900,7 +8890,7 @@
     },
     "/v1/admin/staff/{id}": {
       "patch": {
-        "description": "Admin dashboard: role, or deactivate (signs them out everywhere). FEATURE_DISABLED for a role change while `staffRoles` is off; deactivating works whatever the flag. STAFF_SELF_CHANGE for deactivating yourself; ROLE_LOCKED for demoting or deactivating the last active owner. Audited. Area `staff`. PERMISSION_NOT_HELD when someone who is not an owner gives a role with an area they lack, or changes an owner.",
+        "description": "Admin dashboard: role, or deactivate (signs them out everywhere). FEATURE_DISABLED for a role change while `staffRoles` is off; deactivating works whatever the flag. STAFF_SELF_CHANGE for deactivating yourself, STAFF_SELF_ROLE_CHANGE for changing your own role; ROLE_LOCKED for demoting or deactivating the last active owner; STAFF_PHONE_IS_CUSTOMER for reactivating someone whose phone signed in to the customer app. Audited. Area `staff`. When the caller is not an owner: TARGET_ABOVE_YOU for changing or deactivating someone with an area they lack (or an owner); PERMISSION_NOT_HELD for giving a role with an area they lack.",
         "operationId": "adminUpdateStaff",
         "parameters": [
           {
@@ -8957,7 +8947,7 @@
             }
           },
           "403": {
-            "description": "Error. code: PERMISSION_NOT_HELD, PERMISSION_DENIED, FORBIDDEN.",
+            "description": "Error. code: PERMISSION_NOT_HELD, TARGET_ABOVE_YOU, PERMISSION_DENIED, FORBIDDEN.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8977,7 +8967,7 @@
             }
           },
           "409": {
-            "description": "Error. code: STAFF_SELF_CHANGE, ROLE_LOCKED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: STAFF_SELF_CHANGE, STAFF_SELF_ROLE_CHANGE, STAFF_PHONE_IS_CUSTOMER, ROLE_LOCKED, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9268,7 +9258,7 @@
     },
     "/v1/admin/roles/{id}": {
       "patch": {
-        "description": "Admin dashboard, roles page: applies to its staff from their next request. ROLE_LOCKED for the owner role. Audited. Area `staff`. ROLE_SELF_CHANGE for the caller’s own role; PERMISSION_NOT_HELD when the role would have an area the caller lacks (an owner gives any).",
+        "description": "Admin dashboard, roles page: applies to its staff from their next request. ROLE_LOCKED for the owner role. Audited. Area `staff`. ROLE_SELF_CHANGE for the caller’s own role; TARGET_ABOVE_YOU when the role holds an area the caller lacks (no renaming or cutting it down); PERMISSION_NOT_HELD when it would get one (an owner changes any).",
         "operationId": "adminUpdateRole",
         "parameters": [
           {
@@ -9325,7 +9315,7 @@
             }
           },
           "403": {
-            "description": "Error. code: PERMISSION_NOT_HELD, PERMISSION_DENIED, FORBIDDEN.",
+            "description": "Error. code: PERMISSION_NOT_HELD, TARGET_ABOVE_YOU, PERMISSION_DENIED, FORBIDDEN.",
             "content": {
               "application/json": {
                 "schema": {
@@ -32418,9 +32408,11 @@
           "STAFF_PHONE_IS_CUSTOMER",
           "ACCOUNT_IS_STAFF",
           "STAFF_SELF_CHANGE",
+          "STAFF_SELF_ROLE_CHANGE",
           "ROLE_LOCKED",
           "ROLE_SELF_CHANGE",
           "PERMISSION_NOT_HELD",
+          "TARGET_ABOVE_YOU",
           "CAMPAIGN_NOT_CANCELLABLE",
           "CAMPAIGN_CANCELLED",
           "CAMPAIGN_ALREADY_SENT",
@@ -36688,7 +36680,7 @@
             "type": "string",
             "nullable": true,
             "example": "+966500000005",
-            "description": "The number to call: E.164 (a mobile or landline) or a unified number as its 9 digits (`920XXXXXX`); call it as given. Null when not offered."
+            "description": "The number to call: E.164 (a mobile or landline) or a unified or toll-free number as its digits (`920XXXXXX`, `800XXXXXXX`); call it as given. Null when not offered."
           }
         },
         "required": [
@@ -36809,7 +36801,7 @@
             "type": "string",
             "nullable": true,
             "example": "920000000",
-            "description": "The number to call: a Saudi mobile or landline in any usual form, saved as E.164 (`+9665XXXXXXXX`, `+9661XXXXXXXX`), or a unified number saved as its 9 digits (`920XXXXXX`); null: not offered. VALIDATION_FAILED (`isSaudiPhoneNumber`) otherwise."
+            "description": "The number to call: a Saudi mobile or landline in any usual form, saved as E.164 (`+9665XXXXXXXX`, `+9661XXXXXXXX`), or a unified or toll-free number saved as its digits (`920XXXXXX`, `800XXXXXXX`); null: not offered. VALIDATION_FAILED (`isSaudiPhoneNumber`) otherwise."
           }
         },
         "required": [

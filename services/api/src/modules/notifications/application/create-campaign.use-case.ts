@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { AuditLogWriter } from '@infra/audit/audit-log-writer';
 import { TransactionRunner } from '@infra/database/transaction-runner';
+import { campaignAuditSnapshot } from './campaign-audit-snapshot';
 import { CAMPAIGN_AUDIT_ACTIONS } from '../domain/campaign-audit-actions.constants';
 import {
   CAMPAIGN_LINKS,
@@ -26,7 +27,11 @@ export class CreateCampaignUseCase {
     @Inject(CAMPAIGN_LINKS) private readonly links: CampaignLinks,
   ) {}
 
-  async execute(actorId: string, content: CampaignContent): Promise<Campaign> {
+  async execute(
+    actorId: string,
+    content: CampaignContent,
+    ip: string | null,
+  ): Promise<Campaign> {
     await assertCampaignLink(content.link, this.links);
     return this.transactions.run(async () => {
       const campaign = await this.campaigns.create(content);
@@ -36,6 +41,9 @@ export class CreateCampaignUseCase {
         entity: 'campaign',
         entityId: campaign.id,
         entityLabel: campaign.titleAr,
+        before: null,
+        after: campaignAuditSnapshot(campaign),
+        ip,
       });
       return campaign;
     });

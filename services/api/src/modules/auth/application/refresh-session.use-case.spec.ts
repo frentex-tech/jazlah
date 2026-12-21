@@ -248,6 +248,17 @@ describe('RefreshSessionUseCase', () => {
       expect(kit.sessions.rows[0]?.revocationReason).toBe('access_lost');
     });
 
+    it('ends a customer session of a deactivated admin too', async () => {
+      const kit = buildAuthUseCases();
+      const first = await signIn(kit);
+      kit.users.deactivatedAdmins.add(kit.sessions.rows[0].userId);
+
+      expect(await codeOf(kit.refreshSession.execute(first))).toBe(
+        ErrorCode.REFRESH_TOKEN_INVALID,
+      );
+      expect(kit.sessions.rows[0]?.revocationReason).toBe('access_lost');
+    });
+
     it('refuses staff whose access now belongs to another organisation', async () => {
       const kit = buildAuthUseCases();
       kit.users.grant(PHONE, 'vendor', ORGANISATION);

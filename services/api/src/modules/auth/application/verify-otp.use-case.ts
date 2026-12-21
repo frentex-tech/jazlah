@@ -159,10 +159,7 @@ export class VerifyOtpUseCase {
       if (user.disabledAt !== null) {
         throw new AppError(ErrorCode.ACCOUNT_DISABLED);
       }
-      if (
-        audience === 'customer' &&
-        (await this.users.findStaffOrganisation(user.id, 'admin')) !== undefined
-      ) {
+      if (audience === 'customer' && (await this.users.isAdminStaff(user.id))) {
         throw new AppError(ErrorCode.ACCOUNT_IS_STAFF);
       }
       if (

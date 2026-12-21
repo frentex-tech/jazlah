@@ -228,12 +228,16 @@ export enum ErrorCode {
   ACCOUNT_IS_STAFF = 'ACCOUNT_IS_STAFF',
   /** A staff member cannot deactivate themselves. */
   STAFF_SELF_CHANGE = 'STAFF_SELF_CHANGE',
+  /** A staff member cannot change their own role. */
+  STAFF_SELF_ROLE_CHANGE = 'STAFF_SELF_ROLE_CHANGE',
   /** The owner role cannot be changed or deleted, and the last active owner cannot be demoted or deactivated. */
   ROLE_LOCKED = 'ROLE_LOCKED',
   /** Nobody can change the role they hold themselves. */
   ROLE_SELF_CHANGE = 'ROLE_SELF_CHANGE',
   /** A staff member who is not an owner can only give out areas they hold themselves (a role's areas, or a role given to staff). */
   PERMISSION_NOT_HELD = 'PERMISSION_NOT_HELD',
+  /** A staff member who is not an owner cannot change a person or role holding areas they lack (deactivate, rename, cut down). */
+  TARGET_ABOVE_YOU = 'TARGET_ABOVE_YOU',
   /** The campaign has started sending or has finished; it cannot be cancelled. */
   CAMPAIGN_NOT_CANCELLABLE = 'CAMPAIGN_NOT_CANCELLABLE',
   /** The campaign was cancelled: it cannot be changed, sent, deleted or cancelled again. */

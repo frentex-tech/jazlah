@@ -35,4 +35,10 @@ describe('assertCanGrant', () => {
       );
     }
   });
+
+  it('answers TARGET_ABOVE_YOU when asked to, for the person or role being changed', () => {
+    expect(() =>
+      assertCanGrant(manager, role('finance'), ErrorCode.TARGET_ABOVE_YOU),
+    ).toThrow(new AppError(ErrorCode.TARGET_ABOVE_YOU));
+  });
 });

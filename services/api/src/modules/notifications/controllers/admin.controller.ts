@@ -5,6 +5,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Ip,
   Param,
   Patch,
   Post,
@@ -115,15 +116,20 @@ export class AdminCampaignsController {
   async createCampaign(
     @CurrentUser() user: AuthenticatedUser,
     @Body() body: CreateCampaignDto,
+    @Ip() ip: string,
   ): Promise<CampaignResponseDto> {
-    const campaign = await this.createUseCase.execute(user.userId, {
-      titleAr: body.titleAr,
-      titleEn: body.titleEn,
-      bodyAr: body.bodyAr,
-      bodyEn: body.bodyEn,
-      segment: toCampaignSegment(body.segment),
-      link: body.link == null ? null : { ...body.link },
-    });
+    const campaign = await this.createUseCase.execute(
+      user.userId,
+      {
+        titleAr: body.titleAr,
+        titleEn: body.titleEn,
+        bodyAr: body.bodyAr,
+        bodyEn: body.bodyEn,
+        segment: toCampaignSegment(body.segment),
+        link: body.link == null ? null : { ...body.link },
+      },
+      ip,
+    );
     return toCampaignResponse(await this.getUseCase.execute(campaign.id));
   }
 
@@ -188,11 +194,13 @@ export class AdminCampaignsController {
     @CurrentUser() user: AuthenticatedUser,
     @Param() params: IdParamDto,
     @Body() body: UpdateCampaignDto,
+    @Ip() ip: string,
   ): Promise<CampaignResponseDto> {
     const campaign = await this.updateUseCase.execute(
       user.userId,
       params.id,
       toCampaignChanges(body),
+      ip,
     );
     return toCampaignResponse(await this.getUseCase.execute(campaign.id));
   }
@@ -218,8 +226,9 @@ export class AdminCampaignsController {
   async deleteCampaign(
     @CurrentUser() user: AuthenticatedUser,
     @Param() params: IdParamDto,
+    @Ip() ip: string,
   ): Promise<void> {
-    await this.deleteUseCase.execute(user.userId, params.id);
+    await this.deleteUseCase.execute(user.userId, params.id, ip);
   }
 
   @Post('campaigns/:id/send')
@@ -247,11 +256,13 @@ export class AdminCampaignsController {
     @CurrentUser() user: AuthenticatedUser,
     @Param() params: IdParamDto,
     @Body() body: SendCampaignDto,
+    @Ip() ip: string,
   ): Promise<CampaignResponseDto> {
     const campaign = await this.sendUseCase.execute(
       user.userId,
       params.id,
       body.scheduledAt === undefined ? null : new Date(body.scheduledAt),
+      ip,
     );
     return toCampaignResponse(await this.getUseCase.execute(campaign.id));
   }
@@ -280,8 +291,9 @@ export class AdminCampaignsController {
   async cancelCampaign(
     @CurrentUser() user: AuthenticatedUser,
     @Param() params: IdParamDto,
+    @Ip() ip: string,
   ): Promise<CampaignResponseDto> {
-    await this.cancelUseCase.execute(user.userId, params.id);
+    await this.cancelUseCase.execute(user.userId, params.id, ip);
     return toCampaignResponse(await this.getUseCase.execute(params.id));
   }
 }

@@ -14,7 +14,21 @@ import { panelFetch } from '@/lib/panel-fetch';
 import { LINK_KINDS, TARGET_KINDS, CMS_IMAGES, type LinkDraft } from './types';
 
 type Named = { id: string; name: { ar: string; en: string } };
+type Product = Named & { vendor: { id: string; name: { ar: string; en: string } | null } };
 const LISTS = { product: '/api/admin/catalog/products?status=published', category: '/api/admin/catalog/lists/categories', store: '/api/admin/vendors?status=active' } as const;
+
+/**
+ * What the picker offers: only what a customer can open (the API refuses the rest with `link.id` notFound), so active
+ * categories, active stores, and published products of active stores. GET /v1/admin/products has no store-status filter:
+ * the products are matched against the active stores, or all kept when the stores cannot be read (no vendors permission).
+ */
+async function pickable(kind: (typeof TARGET_KINDS)[number]): Promise<Named[]> {
+  if (kind === 'category') return loadAll<Named>('admin', `${LISTS.category}?isActive=true`);
+  if (kind === 'store') return loadAll<Named>('admin', LISTS.store);
+  const [products, stores] = await Promise.all([loadAll<Product>('admin', LISTS.product), loadAll<Named>('admin', LISTS.store).catch(() => null)]);
+  const active = stores && new Set(stores.map((v) => v.id));
+  return products.filter((x) => !active || active.has(x.vendor.id));
+}
 
 /** «يظهر الآن / مجدول / انتهى / متوقف»: where a banner or pop-up stands now. */
 export function StatusBadge({ x }: { x: { isActive: boolean; isLive: boolean; startsAt: string | null; endsAt: string | null } }) {
@@ -62,10 +76,13 @@ export function LinkField({ value, onChange, error }: { value: LinkDraft; onChan
   const locale = useLocale();
   const [options, setOptions] = useState<Partial<Record<(typeof TARGET_KINDS)[number], Named[]>>>({});
   const kind = value.kind;
+  const tr = (n: { ar: string; en: string }) => (locale === 'en' ? n.en : n.ar);
+  // A product with its store: names repeat across stores.
+  const label = (o: Named | Product) => ('vendor' in o && o.vendor.name ? `${tr(o.name)} · ${tr(o.vendor.name)}` : tr(o.name));
   const listKind = (TARGET_KINDS as readonly string[]).includes(kind) ? (kind as (typeof TARGET_KINDS)[number]) : null;
   useEffect(() => {
     // shortcut: the picker lists every published product, category and active store (fine for this catalog); add a search when it grows.
-    if (listKind && !options[listKind]) loadAll<Named>('admin', LISTS[listKind]).then((l) => setOptions((o) => ({ ...o, [listKind]: l })), () => {});
+    if (listKind && !options[listKind]) pickable(listKind).then((l) => setOptions((o) => ({ ...o, [listKind]: l })), () => {});
   }, [listKind, options]);
   return (
     <>
@@ -82,7 +99,7 @@ export function LinkField({ value, onChange, error }: { value: LinkDraft; onChan
           {({ id, invalid }) => (
             <Select id={id} field invalid={invalid} value={value.target} onChange={(e) => onChange({ kind, target: e.target.value })}>
               <option value="">{t('pick')}</option>
-              {(options[listKind] ?? []).map((o) => <option key={o.id} value={o.id}>{locale === 'en' ? o.name.en : o.name.ar}</option>)}
+              {(options[listKind] ?? []).map((o) => <option key={o.id} value={o.id}>{label(o)}</option>)}
             </Select>
           )}
         </FormField>

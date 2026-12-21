@@ -29,6 +29,10 @@ export class UsersServiceUserAccounts implements UserAccounts {
     return this.users.lockForShare(id);
   }
 
+  isAdminStaff(id: string): Promise<boolean> {
+    return this.users.hasAdminAccess(id);
+  }
+
   hasActiveStaffAccess(id: string): Promise<boolean> {
     return this.users.hasActiveStaffAccess(id);
   }

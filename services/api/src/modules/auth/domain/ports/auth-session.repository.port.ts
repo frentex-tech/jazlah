@@ -25,6 +25,9 @@ export interface AuthSessionRepository {
     now: Date,
   ): Promise<number>;
 
+  /** Whether the user ever had a session for the audience, revoked ones included. */
+  existsFor(userId: string, audience: Audience): Promise<boolean>;
+
   /** Records that the session was just used (a refresh). */
   touch(id: string, now: Date): Promise<void>;
 
