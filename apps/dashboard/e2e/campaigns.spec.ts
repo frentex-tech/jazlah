@@ -36,6 +36,7 @@ test('compose with a live count, schedule, then cancel the schedule', async ({ p
   expect(await flag(page, true)).toBe(true);
   await page.goto('/admin/marketing/coupons');
   await page.getByRole('navigation', { name: 'صفحات التسويق' }).getByRole('link', { name: 'الحملات' }).click();
+  await expect(page).toHaveURL(/\/admin\/marketing\/campaigns$/);
   await expect(page.getByText('إيقاف ميزة الحملات من الإعدادات يوقف الإرسال، والحملات المجدولة تنتظر حتى تعاد الميزة.')).toBeVisible();
   const sent = page.getByRole('row').filter({ hasText: 'عروض الأضحى المبكرة' });
   await expect(sent).toContainText('أُرسلت');

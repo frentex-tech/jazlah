@@ -154,14 +154,14 @@ test('an admin confirms or rejects a cash-on-delivery order', async ({ page, con
 test('an admin cancels with a partial refund to the card: the contract body, then a refused amount and a flag that is off', async ({ page, context, api }) => {
   await signInAs(context, ['admin']);
   const paid = order({
-    status: 'confirmed', paymentMethod: 'mada', totalHalalas: 19300, allowedTransitions: ['preparing', 'cancelled'],
+    status: 'confirmed', paymentMethod: 'mada', totalHalalas: 19300, allowedTransitions: ['preparing'], // cancel follows canCancel (QA F-4)
     payment: { method: 'mada', status: 'captured', paymentId: 'pay_1', walletHalalas: 0, walletRestoredHalalas: 0, walletPaidHalalas: 0, cardOrCashPaidHalalas: 19300, walletGivenBackHalalas: 0, cardLast4: '4821' },
   });
   api.on('get', '/v1/admin/orders', 200, page1(summary()));
   let current = paid;
   api.on('get', '/v1/admin/orders/{id}', 200, () => current);
   api.on('post', '/v1/admin/orders/{id}/cancel', 200, (c) =>
-    (current = order({ ...paid, status: 'cancelled', allowedTransitions: [], cancelReason: c.body.reason,
+    (current = order({ ...paid, status: 'cancelled', allowedTransitions: [], canCancel: false, cancelReason: c.body.reason,
       refunds: [{ id: 'r1', amountHalalas: c.body.refundHalalas ?? 19300, destination: 'original', status: 'pending', reason: c.body.reason, createdAt: '2026-11-23T09:00:00.000Z', overdue: false }] })),
   );
   await page.goto(`/admin/orders/${ORDER_ID}`);
@@ -190,6 +190,15 @@ test('an admin cancels with a partial refund to the card: the contract body, the
   api.on('post', '/v1/admin/orders/{id}/cancel', 404, error('FEATURE_DISABLED'));
   await dialog.getByRole('button', { name: 'تأكيد الإلغاء' }).click();
   await toast(page, 'الإلغاء مع الاسترداد غير مفعّل. فعّله من الإعدادات ← المزايا.');
+});
+
+test('a delivered order cannot be cancelled: the button is off with its reason (QA F-4)', async ({ page, context, api }) => {
+  await signInAs(context, ['admin']);
+  api.on('get', '/v1/admin/orders', 200, page1(summary()));
+  api.on('get', '/v1/admin/orders/{id}', 200, order({ status: 'delivered', allowedTransitions: [], canCancel: false }));
+  await page.goto(`/admin/orders/${ORDER_ID}`);
+  for (const b of await page.getByRole('button', { name: 'إلغاء واسترجاع' }).all()) await expect(b).toBeDisabled();
+  await expect(page.getByText('الطلب مكتمل.')).toBeVisible();
 });
 
 test('an admin reschedules a ready delivery: the store’s full day is not offered, the contract body, the order read again (QA U-17)', async ({ page, context, api }) => {
