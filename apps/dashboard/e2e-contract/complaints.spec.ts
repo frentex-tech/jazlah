@@ -73,8 +73,12 @@ test('the wallet reads balance and history, and an adjustment sends AdjustWallet
   await expect(page.getByText('تعويض')).toBeVisible();
   await page.getByRole('button', { name: 'تعديل الرصيد' }).click();
   const d = page.getByRole('dialog', { name: 'تعديل رصيد المحفظة' });
-  await d.getByLabel('المبلغ (ر.س)').fill('25');
+  // A wrong number is named as wrong, not as missing (QA U-12).
+  await d.getByLabel('المبلغ (ر.س)').fill('1,0');
   await d.getByLabel('السبب').fill('تعويض إضافي');
+  await d.getByRole('button', { name: 'إضافة' }).click();
+  await expect(d.getByText('المبلغ غير صحيح.')).toBeVisible();
+  await d.getByLabel('المبلغ (ر.س)').fill('25');
   await d.getByRole('button', { name: 'إضافة' }).click();
   await expect(page.getByRole('region', { name: 'الرصيد الحالي' })).toContainText('75.00 ر.س');
   expect(api.callsTo('post', `/v1/admin/customers/${CUSTOMER}/wallet/adjustments`).at(-1)?.body).toEqual({ type: 'credit', amountHalalas: 2500, reason: 'تعويض إضافي' });

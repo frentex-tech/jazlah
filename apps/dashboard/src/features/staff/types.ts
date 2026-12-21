@@ -32,6 +32,7 @@ const SEGMENT: Record<string, Area> = {
   marketing: 'marketing', content: 'marketing', staff: 'staff', 'audit-log': 'audit', settings: 'settings',
 };
 export function areaOf(pathname: string): Area | null {
+  if (/^(?:\/en)?\/admin\/customers\/[^/]+\/points\/?$/.test(pathname)) return 'loyalty'; // a customer's points (QA U-13)
   const m = /^(?:\/en)?\/admin(?:\/([^/]*))?/.exec(pathname);
   return m ? (SEGMENT[m[1] ?? ''] ?? null) : null;
 }

@@ -65,3 +65,32 @@ test('the membership tiers read and save UpdateLoyaltyTiersDto, and aboveGold la
   await tiers.getByRole('button', { name: 'حفظ المستويات' }).click();
   await expect(tiers.getByText('يجب أن تكون أعلى من نقاط المستوى الذهبي')).toBeVisible();
 });
+
+test('a customer’s points: balance, tier and history read, and an adjustment sends AdjustPointsDto with an Idempotency-Key (QA U-13)', async ({ page, api }) => {
+  const CUSTOMER = '30303030-2222-4222-8222-000000000001';
+  const points = (balancePoints: number) => ({
+    balancePoints, balanceValueHalalas: balancePoints * 5, expiringPoints: 0, expiringAt: null,
+    tier: { current: 'silver' as const, nextTier: 'gold' as const, pointsToNext: 750, earnedPoints12m: 250, nextThreshold: 1000 },
+    pointsPerRiyal: 1, halalasPerPoint: 5, minimumRedeemPoints: 100, maxRedeemPercent: 30, bonusActions: [],
+  });
+  api.on('get', '/v1/admin/customers/{id}/points', 200, points(250));
+  api.on('get', '/v1/admin/customers/{id}/points/transactions', 200, {
+    items: [{ id: '30303030-7777-4777-8777-000000000002', type: 'earn', points: 250, balanceAfterPoints: 250, orderId: '30303030-3333-4333-8333-000000000001', orderNumber: 'JZ-261201-0042', orderAmountHalalas: 25000, note: null, expiresAt: null, createdAt: '2026-12-18T09:00:00.000Z' }],
+    nextCursor: null,
+  });
+  api.on('post', '/v1/admin/customers/{id}/points/adjustments', 201, points(1250));
+  await page.goto(`/admin/customers/${CUSTOMER}/points`);
+  await expect(page.getByRole('region', { name: 'رصيد النقاط' })).toContainText('250');
+  await expect(page.getByRole('region', { name: 'رصيد النقاط' })).toContainText('تساوي 12.50 ر.س عند الدفع');
+  await expect(page.getByRole('region', { name: 'المستوى' })).toContainText('باقي 750 نقطة للمستوى الذهبي');
+  await expect(page.getByRole('link', { name: 'JZ-261201-0042' })).toBeVisible();
+  await page.getByRole('button', { name: 'تعديل النقاط' }).click();
+  const d = page.getByRole('dialog', { name: 'تعديل نقاط العميل' });
+  await d.getByLabel('عدد النقاط').fill('1,000');
+  await d.getByLabel('السبب').fill('تعويض عن تأخير');
+  await d.getByRole('button', { name: 'إضافة' }).click();
+  await expect(page.getByRole('region', { name: 'رصيد النقاط' })).toContainText('1,250');
+  const sent = api.callsTo('post', `/v1/admin/customers/${CUSTOMER}/points/adjustments`).at(-1)!;
+  expect(sent.body).toEqual({ type: 'credit', points: 1000, reason: 'تعويض عن تأخير' });
+  expect(sent.idempotencyKey).toMatch(/^[0-9a-f-]{36}$/);
+});

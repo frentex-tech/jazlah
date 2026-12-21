@@ -96,3 +96,36 @@ test('membership tiers: platinum must be above gold, then saved and kept', async
   // Back to the defaults, for the other loyalty tests of this run.
   await page.evaluate(() => fetch('/api/admin/loyalty/tiers', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: '{"goldTierPoints":5000,"platinumTierPoints":15000}' }));
 });
+
+test('a customer’s points: opened from the customer behind the loyalty flag, adjusted, and hidden from an admin without loyalty (QA U-13)', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  await page.goto('/admin/customers');
+  await page.getByRole('link', { name: 'سعد العتيبي' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'سعد العتيبي' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'نقاط العميل' })).toHaveCount(0); // the flag is off
+  const customer = page.url();
+  await flags(page, true);
+  await page.goto(customer);
+  await page.getByRole('link', { name: 'نقاط العميل' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'نقاط العميل' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'رصيد النقاط' })).toContainText('195');
+  await expect(page.getByRole('region', { name: 'المستوى' })).toContainText('الفضي');
+  await page.getByRole('button', { name: 'تعديل النقاط' }).click();
+  const d = page.getByRole('dialog', { name: 'تعديل نقاط العميل' });
+  await pick(d.getByRole('combobox', { name: 'نوع التعديل' }), 'debit');
+  await d.getByLabel('عدد النقاط').fill('500');
+  await d.getByLabel('السبب').fill('تصحيح');
+  await d.getByRole('button', { name: 'خصم' }).click();
+  await expect(d.getByText('العدد أكبر من الرصيد (195).')).toBeVisible();
+  await d.getByLabel('عدد النقاط').fill('95');
+  await d.getByRole('button', { name: 'خصم' }).click();
+  await toast(page, 'خُصمت 95 نقطة');
+  await expect(page.getByRole('region', { name: 'رصيد النقاط' })).toContainText('100');
+  await expect(page.getByRole('table', { name: 'سجل النقاط' })).toContainText('تصحيح');
+
+  // A finance-only admin: no loyalty, so the page is denied.
+  await context.addCookies([{ url: `http://localhost:${process.env.PORT ?? 3001}`, httpOnly: true, name: 'jz_at_admin', value: 'mock-at-admin-finance' }]);
+  await page.reload();
+  await expect(page.getByText('ليست لديك صلاحية')).toBeVisible();
+  await signInAs(context, ['admin']); // back to the owner, who turns the flags off
+});

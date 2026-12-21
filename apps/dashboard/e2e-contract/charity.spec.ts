@@ -60,6 +60,9 @@ test('a batch reads the public batch and its contributions', async ({ page, api 
   await expect(page.getByRole('table', { name: 'المساهمات' })).toContainText('عن والدتي');
   await expect(page.getByText('حاشي · 7 أسهم · مساهم واحد')).toBeVisible();
   await expect(page.getByRole('img', { name: 'صورة التوثيق 1' })).toBeVisible();
+  // No slaughter day recorded: the execution time is not called a slaughter (QA U-11).
+  await expect(page.getByRole('complementary')).toContainText('تم التنفيذ');
+  await expect(page.getByRole('complementary')).not.toContainText('ذُبحت');
   expect(api.callsTo('get', `/v1/admin/charity/sacrifices/${ID}/contributions`)[0]?.query.toString()).toBe('limit=50');
 
 });

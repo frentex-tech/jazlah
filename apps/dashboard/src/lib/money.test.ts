@@ -15,6 +15,11 @@ assert.equal(halalasOf('1.234'), null);
 assert.equal(halalasOf('-1'), null);
 assert.equal(halalasOf(''), null);
 assert.equal(halalasOf('abc'), null);
+assert.equal(halalasOf('1,000'), 100000);
+assert.equal(halalasOf('12,345.50'), 1234550);
+assert.equal(halalasOf('١٬٠٠٠'), 100000);
+assert.equal(halalasOf('1,0'), null);
+assert.equal(halalasOf('1,00,000'), null);
 assert.equal(sarInput(17000), '170.00');
 console.log('money: ok');
 

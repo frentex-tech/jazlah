@@ -2219,11 +2219,80 @@
     "errors": {
       "amount": {
         "required": "Enter the amount.",
+        "invalid": "The amount is not valid.",
         "range": "Enter an amount from SAR 0.01 to 100,000.",
         "insufficient": "More than the balance ({balance})."
       },
       "reason": {
         "required": "Write the reason.",
+        "length": "The reason is 3 to 500 characters."
+      }
+    }
+  },
+  "points": {
+    "breadcrumb": "Customers / Points",
+    "title": "Customer points",
+    "balance": "Points balance",
+    "worth": "Worth {value} at checkout",
+    "expiring": "{points} points expire on {date}",
+    "tier": "Tier",
+    "tiers": {
+      "silver": "Silver",
+      "gold": "Gold",
+      "platinum": "Platinum"
+    },
+    "toNext": "{points} points to {tier}",
+    "top": "Top tier",
+    "earned12m": "{points} points earned in the last 12 months",
+    "history": "Points history",
+    "adjust": "Adjust points",
+    "adjustTitle": "Adjust customer points",
+    "adjustBody": "Current balance {balance} points. The change shows in the app at once and is logged with the reason.",
+    "type": "Adjustment type",
+    "types": {
+      "credit": "Add points",
+      "debit": "Deduct points"
+    },
+    "credit": "Add",
+    "debit": "Deduct",
+    "amount": "Points",
+    "reason": "Reason",
+    "reasonHint": "Shown in the points history and the audit log.",
+    "credited": "{points} points added",
+    "debited": "{points} points deducted",
+    "insufficient": "The points balance does not cover this deduction.",
+    "denied": "You do not have permission to adjust points.",
+    "failed": "Could not adjust the points. Try again.",
+    "order": "View order",
+    "cols": {
+      "date": "Date",
+      "kind": "Movement",
+      "amount": "Points",
+      "balance": "Balance after",
+      "note": "Reason / order"
+    },
+    "kinds": {
+      "earn": "Earned on an order",
+      "bonus": "Bonus",
+      "redeem": "Redeemed on an order",
+      "expire": "Expired",
+      "reversal": "Reversal",
+      "admin_credit": "Added by admin",
+      "admin_debit": "Deducted by admin"
+    },
+    "empty": {
+      "title": "No movements yet",
+      "body": "Every point the customer earns or redeems shows here."
+    },
+    "errors": {
+      "points": {
+        "required": "Enter the points.",
+        "invalid": "The points are not valid.",
+        "range": "Enter 1 to 1,000,000.",
+        "insufficient": "More than the balance ({balance})."
+      },
+      "reason": {
+        "required": "Enter the reason.",
         "length": "The reason is 3 to 500 characters."
       }
     }
@@ -2842,7 +2911,7 @@
       "breadcrumb": "Sahm Al-Khair / Batches / Batch {number}",
       "summary": "{animal} · {shares, plural, one {{shares} share} other {{shares} shares}} · {contributors, plural, one {{contributors} contributor} other {{contributors} contributors}}",
       "opened": "Opened {date}",
-      "executedAt": "Slaughtered {date}",
+      "executedAt": "Carried out {date}",
       "price": "Share price: {price}",
       "remaining": "Shares left: {count}",
       "contributions": "Contributions",
@@ -3031,6 +3100,7 @@
       "yes": "Yes",
       "no": "No",
       "openWallet": "Open wallet",
+      "openPoints": "Customer points",
       "block": "Block account",
       "unblock": "Unblock",
       "blockTitle": "Block {name}'s account?",

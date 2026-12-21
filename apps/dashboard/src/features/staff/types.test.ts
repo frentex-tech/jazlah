@@ -3,6 +3,8 @@ import { allowed, areaOf, changedKeys, changedRoles, type Role } from './types.t
 
 assert.equal(areaOf('/admin'), 'overview');
 assert.equal(areaOf('/en/admin/audit-log/abc'), 'audit');
+assert.equal(areaOf('/admin/customers/abc/points'), 'loyalty');
+assert.equal(areaOf('/admin/customers/abc/wallet'), 'customers');
 assert.equal(areaOf('/admin/staff/roles'), 'staff');
 assert.equal(areaOf('/admin/denied'), null);
 assert.equal(areaOf('/vendor/orders'), null);
