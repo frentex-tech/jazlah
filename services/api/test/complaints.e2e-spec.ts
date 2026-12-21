@@ -439,6 +439,94 @@ describe('Complaints (e2e)', () => {
     }
   });
 
+  it('assigns only staff who can open complaints, and audits the assignees by name (QA F-1, F-2)', async () => {
+    const roles = await Promise.all(
+      [['complaints'], ['orders']].map((permissions, i) =>
+        prisma.staffRole.create({
+          data: {
+            nameAr: `دور ${tag} أ${i}`,
+            nameEn: `Role a${i}`,
+            permissions,
+          },
+        }),
+      ),
+    );
+    const member = async (label: string, roleId: string) => {
+      const user = await journey.signIn(
+        journey.phone(`assign-${label}`),
+        'customer',
+      );
+      await prisma.userAccess.create({
+        data: { userId: user.userId, audience: 'admin' },
+      });
+      await prisma.staffMember.create({
+        data: { userId: user.userId, name: `${label} ${tag}`, roleId },
+      });
+      return user;
+    };
+    try {
+      const handler = await member('assign-handler', roles[0].id);
+      const ordersDesk = await member('assign-orders', roles[1].id);
+      const orderId = await order('delivered', 2);
+      const created = (await complain(orderId).expect(201))
+        .body as ComplaintBody;
+      const assign = (staffUserId: string | null) =>
+        http()
+          .post(`/v1/admin/complaints/${created.id}/assign`)
+          .set('Authorization', as(admin))
+          .send({ staffUserId });
+
+      const refused = await assign(ordersDesk.userId).expect(422);
+      expect(refused.body).toMatchObject({
+        code: 'COMPLAINT_ASSIGNEE_NOT_ALLOWED',
+      });
+      expect(
+        await prisma.complaint.findUnique({
+          where: { id: created.id },
+          select: { assigneeId: true },
+        }),
+      ).toEqual({ assigneeId: null });
+
+      const assigned = await assign(handler.userId).expect(200);
+      expect((assigned.body as AdminComplaintBody).assignee).toEqual({
+        id: handler.userId,
+        name: `assign-handler ${tag}`,
+      });
+      await assign(null).expect(200);
+
+      const entries = await prisma.auditLog.findMany({
+        where: {
+          entityId: created.id,
+          action: 'complaints.complaint.assigned',
+        },
+        select: { before: true, after: true, metadata: true },
+      });
+      // Two entries may share a millisecond: compare them in any order.
+      expect(entries).toHaveLength(2);
+      expect(entries).toEqual(
+        expect.arrayContaining([
+          {
+            before: { assignee: null },
+            after: { assignee: `assign-handler ${tag}` },
+            metadata: { assigneeIdBefore: null, assigneeId: handler.userId },
+          },
+          {
+            before: { assignee: `assign-handler ${tag}` },
+            after: { assignee: null },
+            metadata: { assigneeIdBefore: handler.userId, assigneeId: null },
+          },
+        ]),
+      );
+    } finally {
+      await prisma.staffMember.deleteMany({
+        where: { name: { endsWith: tag } },
+      });
+      await prisma.staffRole.deleteMany({
+        where: { id: { in: roles.map((role) => role.id) } },
+      });
+    }
+  });
+
   it('lets an admin assign and resolve it once, notifying the customer', async () => {
     const orderId = await order('delivered', 2);
     const created = (await complain(orderId).expect(201)).body as ComplaintBody;

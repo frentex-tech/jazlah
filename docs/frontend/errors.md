@@ -162,6 +162,7 @@ Business refusals have their own code, never VALIDATION_FAILED. Until a route's 
 | `COMPLAINT_WINDOW_CLOSED` | 409 | The time to send a complaint about this order has passed. | Customer app: **show**; hide «عندي مشكلة» for that order. |
 | `COMPLAINT_NOT_OPEN` | 409 | This complaint has already been closed. | Admin dashboard: **reload** the complaint. |
 | `COMPLAINT_ALREADY_OPEN` | 409 | You already have an open complaint about this order. | Customer app: **show**, and open the complaint in `details.complaintId`. A new one is possible once it is resolved or rejected. |
+| `COMPLAINT_ASSIGNEE_NOT_ALLOWED` | 422 | This staff member cannot handle complaints. | Admin dashboard: **toast** and reload the assignee picker (`GET /v1/admin/complaints/assignees`): the person's role no longer holds `complaints`. |
 | `REFUND_EXCEEDS_PAID` | 422 | The refund is more than what can still be refunded. | Admin dashboard: **show** at the amount; `details.refundableHalalas` is the most allowed. |
 | `PAYMENT_NOT_REFUNDABLE` | 422 | The payment provider cannot refund this card payment. | Not answered by a route: the reason a card refund became `failed` (audit `refunds.card_refund.failed`). Offer «حوّل للمحفظة». |
 | `REFUND_NOT_REDIRECTABLE` | 409 | Only a failed or overdue card refund can go to the wallet instead. | Admin dashboard: **toast** and reload the order; `details.status` is the refund's status now. |

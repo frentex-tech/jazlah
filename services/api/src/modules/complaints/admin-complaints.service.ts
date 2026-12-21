@@ -12,6 +12,7 @@ import { escapeLikePattern } from '@common/text/escape-like-pattern';
 import { CLOCK, type Clock } from '@common/time/clock.port';
 import { RiyadhCalendar } from '@common/time/riyadh-calendar';
 import { AuditLogWriter } from '@infra/audit/audit-log-writer';
+import type { AuditMetadata } from '@infra/audit/audit-metadata.type';
 import type { AuditSnapshot } from '@infra/audit/audit-snapshot.type';
 import { DbContext } from '@infra/database/db-context';
 import { keysetAfter } from '@infra/database/keyset-after';
@@ -39,6 +40,17 @@ import type { ResolveComplaintDto } from './dto/resolve-complaint.dto';
 
 /** A complaint number as typed: `C-12`, `c12` or `12`. */
 const COMPLAINT_NUMBER = /^c?-?(\d{1,9})$/i;
+
+/** What a change writes to the complaint, and its audit entry. */
+type Change = Readonly<{
+  data: Readonly<{
+    assigneeId?: string | null;
+    priority?: ComplaintRow['priority'];
+  }>;
+  before: AuditSnapshot;
+  after: AuditSnapshot;
+  metadata?: AuditMetadata;
+}>;
 
 /** Who acts on a complaint, for its audit entry. */
 type Actor = Readonly<{ userId: string; ip: string | null }>;
@@ -171,24 +183,44 @@ export class AdminComplaintsService {
     return staff.map(({ userId, name }) => ({ id: userId, name }));
   }
 
-  /** Assigns it to an active staff member (NOT_FOUND otherwise), or nobody with null. */
+  /**
+   * Assigns it to an active staff member who can open complaints (the owner, or a role
+   * holding `complaints`, as `assignees()`), or nobody with null: NOT_FOUND for anyone
+   * not active staff, COMPLAINT_ASSIGNEE_NOT_ALLOWED for staff without the area. The
+   * audit entry shows names; the ids are in its metadata.
+   */
   async assign(
     id: string,
     staffUserId: string | null,
     actor: Actor,
     language: Language,
   ): Promise<AdminComplaintResponseDto> {
-    if (
-      staffUserId !== null &&
-      (await this.access.accessOf(staffUserId)) === null
-    ) {
-      throw new AppError(ErrorCode.NOT_FOUND);
+    if (staffUserId !== null) {
+      const access = await this.access.accessOf(staffUserId);
+      if (access === null) {
+        throw new AppError(ErrorCode.NOT_FOUND);
+      }
+      if (!access.isOwner && !access.permissions.includes('complaints')) {
+        throw new AppError(ErrorCode.COMPLAINT_ASSIGNEE_NOT_ALLOWED);
+      }
     }
-    await this.change(id, actor, COMPLAINTS_AUDIT.assigned, (before) => ({
-      data: { assigneeId: staffUserId },
-      before: { assignee: before.assigneeId },
-      after: { assignee: staffUserId },
-    }));
+    await this.change(id, actor, COMPLAINTS_AUDIT.assigned, async (before) => {
+      const ids = [before.assigneeId, staffUserId];
+      const names = await this.staff.namesOf(
+        ids.filter((userId): userId is string => userId !== null),
+      );
+      const nameOf = (userId: string | null) =>
+        userId === null ? null : (names.get(userId) ?? userId);
+      return {
+        data: { assigneeId: staffUserId },
+        before: { assignee: nameOf(before.assigneeId) },
+        after: { assignee: nameOf(staffUserId) },
+        metadata: {
+          assigneeIdBefore: before.assigneeId,
+          assigneeId: staffUserId,
+        },
+      };
+    });
     return this.get(id, language);
   }
 
@@ -292,18 +324,11 @@ export class AdminComplaintsService {
     id: string,
     actor: Actor,
     action: Readonly<{ action: string; entity: string }>,
-    decide: (before: ComplaintRow) => Readonly<{
-      data: Readonly<{
-        assigneeId?: string | null;
-        priority?: ComplaintRow['priority'];
-      }>;
-      before: AuditSnapshot;
-      after: AuditSnapshot;
-    }>,
+    decide: (before: ComplaintRow) => Change | Promise<Change>,
   ): Promise<void> {
     await this.transactions.run(async () => {
       const before = await this.lock(id);
-      const change = decide(before);
+      const change = await decide(before);
       await this.db.client.complaint.update({
         where: { id },
         data: change.data,
@@ -315,6 +340,7 @@ export class AdminComplaintsService {
         entityLabel: `C-${before.number}`,
         before: change.before,
         after: change.after,
+        metadata: change.metadata,
         ip: actor.ip,
       });
     });
