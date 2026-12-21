@@ -191,6 +191,53 @@ test('an admin cancels with a partial refund to the card: the contract body, the
   await toast(page, 'الإلغاء مع الاسترداد غير مفعّل. فعّله من الإعدادات ← المزايا.');
 });
 
+test('an admin refunds a returned order: the contract body and Idempotency-Key, a retry keeps the key, a stale order reloads (QA R-U-4)', async ({ page, context, api }) => {
+  await signInAs(context, ['admin']);
+  const returned = order({
+    status: 'returned', paymentMethod: 'card', totalHalalas: 30000, allowedTransitions: [], refundableHalalas: 25000, refundableCardHalalas: 25000,
+    payment: { method: 'card', status: 'captured', paymentId: 'pay_1', walletHalalas: 5000, walletRestoredHalalas: 5000, cardLast4: '4821' },
+  });
+  let current = returned;
+  api.on('get', '/v1/admin/orders', 200, page1(summary()));
+  api.on('get', '/v1/admin/orders/{id}', 200, () => current);
+  api.on('post', '/v1/admin/orders/{id}/refund', 422, error('REFUND_EXCEEDS_PAID', { refundableHalalas: 15000 }));
+  await page.goto(`/admin/orders/${ORDER_ID}`);
+  await expect(page.getByText('أُعيد إلى المحفظة تلقائيًا عند الإرجاع')).toBeVisible();
+  await expect(page.getByText('محجوز بانتظار الاسترداد')).toBeVisible();
+
+  await page.getByRole('button', { name: 'استرداد', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'استرداد مبلغ الطلب JZ-261123-0001؟' });
+  await expect(dialog.getByLabel('المبلغ المسترد (ر.س)')).toHaveValue('250.00');
+  await dialog.getByLabel('المبلغ المسترد (ر.س)').fill('200');
+  await dialog.getByLabel('سبب الاسترداد').fill('رجع الطلب بعد تعذّر التوصيل');
+  await dialog.getByRole('button', { name: 'تأكيد الاسترداد' }).click();
+  await expect(dialog.getByText('اكتب مبلغًا أكبر من 0 وحتى 150.00 ر.س')).toBeVisible();
+
+  api.on('post', '/v1/admin/orders/{id}/refund', 200, (c) =>
+    (current = order({ ...returned, refundableHalalas: 5000, refundableCardHalalas: 0,
+      refunds: [{ id: 'r1', amountHalalas: (c.body as { refundHalalas: number }).refundHalalas, destination: 'original', status: 'pending', reason: 'رجع', createdAt: '2026-11-23T09:00:00.000Z', overdue: false }] })),
+  );
+  await dialog.getByLabel('المبلغ المسترد (ر.س)').fill('120');
+  await dialog.getByRole('button', { name: 'تأكيد الاسترداد' }).click();
+  await toast(page, 'تم استرداد 120.00 ر.س من الطلب JZ-261123-0001');
+  const [refused, done] = api.callsTo('post', `/v1/admin/orders/${ORDER_ID}/refund`);
+  expect(done!.body).toEqual({ reason: 'رجع الطلب بعد تعذّر التوصيل', refundTo: 'card', refundHalalas: 12000 });
+  expect(done!.idempotencyKey).toMatch(/^[0-9a-f-]{36}$/);
+  expect(done!.idempotencyKey).toBe(refused!.idempotencyKey); // the same attempt
+  await expect(page.getByText('120.00 ر.س · قيد التنفيذ')).toBeVisible();
+
+  // Someone else changed it meanwhile: the order reloads.
+  api.on('post', '/v1/admin/orders/{id}/refund', 409, error('ORDER_NOT_RETURNED', { status: 'cancelled' }));
+  await page.getByRole('button', { name: 'استرداد', exact: true }).click();
+  await expect(dialog.getByText('سيُضاف مبلغ 50.00 ر.س إلى محفظة العميل فورًا.')).toBeVisible();
+  await dialog.getByLabel('سبب الاسترداد').fill('باقي المبلغ');
+  const reads = api.callsTo('get', `/v1/admin/orders/${ORDER_ID}`).length;
+  await dialog.getByRole('button', { name: 'تأكيد الاسترداد' }).click();
+  await toast(page, 'تغيّرت حالة الطلب، حدّثنا الصفحة');
+  expect(api.callsTo('post', `/v1/admin/orders/${ORDER_ID}/refund`)[2]!.body).toEqual({ reason: 'باقي المبلغ', refundTo: 'wallet' });
+  await expect.poll(() => api.callsTo('get', `/v1/admin/orders/${ORDER_ID}`).length).toBeGreaterThan(reads);
+});
+
 test('the COD review offers only what allowedTransitions holds', async ({ page, context, api }) => {
   await signInAs(context, ['admin']);
   api.on('get', '/v1/admin/orders', 200, page1(summary()));

@@ -182,6 +182,10 @@
       "hidden": {
         "title": "No hidden stories",
         "body": "Published stories you hide show here with their reason."
+      },
+      "expired": {
+        "title": "No ended stories",
+        "body": "Stories whose showing time is over appear here."
       }
     },
     "error": {
@@ -1846,7 +1850,9 @@
         "pending": "in progress",
         "succeeded": "done",
         "failed": "failed"
-      }
+      },
+      "held": "Held, awaiting refund",
+      "walletRestored": "Returned to the wallet automatically on return"
     },
     "status": {
       "title": "Order status",
@@ -1901,6 +1907,14 @@
       "reasonTooShort": "The reason is too short: write at least 3 characters",
       "disabled": "Cancel & refund is off. Turn it on in Settings → Features."
     },
+    "refund": {
+      "action": "Refund",
+      "title": "Refund order {number}?",
+      "confirm": "Confirm refund",
+      "reason": "Refund reason",
+      "reasonRequired": "Enter the refund reason",
+      "amountInvalid": "Enter an amount above 0, up to {max}"
+    },
     "rescheduleDialog": {
       "title": "Reschedule delivery",
       "body": "The customer will be told the new slot: {date}, {start} to {end}.",
@@ -1946,7 +1960,8 @@
       "rescheduled": "New slot saved",
       "conflict": "The order changed, the page was refreshed",
       "dayGone": "That day is no longer available, choose another",
-      "failed": "The action failed, try again"
+      "failed": "The action failed, try again",
+      "refunded": "Refunded {amount} of order {number}"
     },
     "notFound": {
       "title": "Order not found",

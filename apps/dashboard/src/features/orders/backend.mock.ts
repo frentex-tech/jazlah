@@ -33,7 +33,7 @@ const ribeye = (q = 2) =>
 const lamb = () => item(n('فخذ ضأن نعيمي', 'Naimi lamb leg'), 5200, 1, 1, { size: size(1000, n('كيلو', '1 kg')), cutting: option('مكعبات', 'Cubes') });
 const strips = () => item(n('ستربس بقري شرائح', 'Beef strips'), 1500, 1, 2, { size: size(250), packaging: 'trays' });
 
-type Seed = { no: number; customer: string; phone: string; vendor: string; status: OrderStatus; method: PaymentMethod; total: number; at: string; pickup?: boolean; items?: OrderItem[] };
+type Seed = { no: number; customer: string; phone: string; vendor: string; status: OrderStatus; method: PaymentMethod; total: number; at: string; pickup?: boolean; items?: OrderItem[]; wallet?: number };
 // The rows of 135:47501 (newest first), plus a COD order waiting for review and a pickup order, both «مجازر الفلاح».
 const SEEDS: Seed[] = [
   { no: 483, customer: 'عبدالله الزهراني', phone: '+966 55 777 1290', vendor: 'Al Falah Butchery', status: 'new', method: 'cod', total: 17800, at: '2026-11-10T09:40:00.000Z', items: [ribeye()] },
@@ -45,6 +45,8 @@ const SEEDS: Seed[] = [
   { no: 477, customer: 'ريم الحربي', phone: '+966 55 901 3374', vendor: 'Al Falah Butchery', status: 'delivered', method: 'card', total: 64500, at: '2026-11-08T11:45:00.000Z' },
   { no: 476, customer: 'خالد المطيري', phone: '+966 50 414 7781', vendor: 'Al Rai Markets', status: 'preparing', method: 'cod', total: 19800, at: '2026-11-08T07:15:00.000Z' },
   { no: 475, customer: 'هند السبيعي', phone: '+966 59 120 6655', vendor: 'Al Falah Butchery', status: 'ready', method: 'wallet', total: 5200, at: '2026-11-08T06:00:00.000Z', pickup: true, items: [lamb()] },
+  // Returned after a failed delivery: the wallet part came back with the return, the card part waits for «استرداد».
+  { no: 474, customer: 'تركي العنزي', phone: '+966 55 300 7710', vendor: 'Al Falah Butchery', status: 'returned', method: 'card', total: 30000, at: '2026-11-07T09:00:00.000Z', wallet: 5000 },
 ];
 
 // The path each status took from `confirmed`, for the history of the seeds (one step every 15 minutes).
@@ -55,6 +57,10 @@ function historyOf(status: OrderStatus, at: string, method: PaymentMethod, picku
   const h: Order['history'] = [{ from: null, to: first, actorType: 'customer', note: null, at: t(0) }];
   if (status === 'new') return h;
   if (status === 'cancelled') return [...h, { from: first, to: 'cancelled', actorType: 'admin', note: null, at: t(1) }];
+  if (status === 'returned') {
+    const r = historyOf('out_for_delivery', at, method, pickup);
+    return [...r, { from: 'out_for_delivery', to: 'delivery_failed', actorType: 'delivery', note: null, at: t(7) }, { from: 'delivery_failed', to: 'returned', actorType: 'admin', note: null, at: t(8) }];
+  }
   const path = pickup ? ['confirmed', 'preparing', 'ready', 'collected'] : PATH;
   const end = path.indexOf(status);
   let from: OrderStatus = first;
@@ -91,12 +97,12 @@ function build(s: Seed): Stored {
     expiresAt: null,
     payment: {
       method: s.method, status: online ? (s.status === 'cancelled' ? 'refunded' : 'captured') : null, paymentId: online ? crypto.randomUUID() : null,
-      walletHalalas: s.method === 'wallet' ? s.total : 0, walletRestoredHalalas: 0, cardLast4: ['mada', 'card'].includes(s.method) ? '4821' : null,
+      walletHalalas: s.method === 'wallet' ? s.total : (s.wallet ?? 0), walletRestoredHalalas: s.status === 'returned' ? (s.wallet ?? 0) : 0, cardLast4: ['mada', 'card'].includes(s.method) ? '4821' : null,
     },
     refunds: s.status === 'cancelled' ? [{ id: crypto.randomUUID(), amountHalalas: s.total, destination: 'original', status: 'succeeded', reason: 'طلب العميل الإلغاء', createdAt: s.at, overdue: false }] : [],
     history: historyOf(s.status, s.at, s.method, pickup),
-    refundableHalalas: 0,
-    refundableCardHalalas: 0,
+    refundableHalalas: s.status === 'returned' && online ? s.total - (s.wallet ?? 0) : 0,
+    refundableCardHalalas: s.status === 'returned' && online ? s.total - (s.wallet ?? 0) : 0,
   };
 }
 
@@ -116,7 +122,7 @@ const summary = (o: Stored): OrderSummary => ({
 });
 /** The order as the caller gets it, with the moves it may make. */
 const out = (o: Stored, panel: OrdersPanel): ApiResult<Order> =>
-  ok({ ...o, allowedTransitions: nextStatuses(o, panel), canCancel: false, canComplain: false, courier: o.courier ?? courierOf(o) });
+  ok({ ...o, ...(panel !== 'admin' && { refundableHalalas: 0, refundableCardHalalas: 0 }), allowedTransitions: nextStatuses(o, panel), canCancel: false, canComplain: false, courier: o.courier ?? courierOf(o) });
 /** The mock's manual courier: recorded once a delivery order is on its way. */
 const courierOf = (o: Stored): Order['courier'] =>
   o.fulfilment === 'delivery' && ['out_for_delivery', 'delivered', 'delivery_failed'].includes(o.status) ? { name: 'ماجد الحربي', phone: '+966551234567' } : null;
@@ -249,6 +255,22 @@ export const mockOrders: OrdersBackend = {
     if (o.payment.status) o.payment.status = o.refunds.length ? 'refunded' : 'cancelled';
     o.cancelReason = reason;
     move(o, 'cancelled', 'admin', reason);
+    return out(o, 'admin');
+  },
+  async refund(token, _lang, id, _key, { reason, refundTo, refundHalalas }) {
+    const r = visible(token, 'admin', id);
+    if (!r.ok) return r;
+    const o = r.data;
+    if (o.status !== 'returned') return { ok: false, code: 'ORDER_NOT_RETURNED', status: 409, details: { status: o.status } };
+    // As the API: `card` back to the card as far as it takes it (once), the rest to the wallet; `wallet` all to the wallet.
+    const amount = refundHalalas ?? o.refundableHalalas;
+    if (amount > o.refundableHalalas) return { ok: false, code: 'REFUND_EXCEEDS_PAID', status: 422, details: { refundableHalalas: o.refundableHalalas } };
+    const toCard = refundTo === 'card' ? Math.min(amount, o.refundableCardHalalas) : 0;
+    const now = new Date().toISOString();
+    if (toCard > 0) o.refunds.push({ id: crypto.randomUUID(), amountHalalas: toCard, destination: 'original', status: 'pending', reason, createdAt: now, overdue: false });
+    if (amount - toCard > 0) o.refunds.push({ id: crypto.randomUUID(), amountHalalas: amount - toCard, destination: 'wallet', status: 'succeeded', reason, createdAt: now, overdue: false });
+    o.refundableHalalas -= amount;
+    o.refundableCardHalalas = toCard > 0 ? 0 : Math.min(o.refundableCardHalalas, o.refundableHalalas);
     return out(o, 'admin');
   },
   async rescheduleDays(token, _lang, id) {
