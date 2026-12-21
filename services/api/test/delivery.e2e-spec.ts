@@ -10,6 +10,7 @@ import { SMS_PORTS } from '@integrations/sms';
 import { FakeSmsProvider } from '@integrations/sms/testing';
 import { STORAGE_PORT } from '@integrations/storage';
 import { FakeStorageProvider } from '@integrations/storage/testing';
+import { MaterializeNotificationUseCase } from '@modules/notifications';
 import { TransitionOrderUseCase } from '@modules/orders';
 import { CatalogJourney, type CatalogOptions } from './support/catalog-journey';
 import { CheckoutSteps, type PlacedOrderBody } from './support/checkout-steps';
@@ -483,6 +484,76 @@ describe('Delivery and COD reconciliation (e2e)', () => {
         where: { orderId: shipment.orderId, toStatus: 'delivered' },
       }),
     ).toBe(1);
+  });
+
+  it('tells the customer the courier assigned and the new delivery date, in the inbox opening the order (DLV-DSH-1)', async () => {
+    const { user, order, shipment } = await ready('notify');
+    /** Materializes the order's facts of `kind` and answers the customer's matching inbox items. */
+    const inbox = async (kind: string) => {
+      const facts = await prisma.outboxEvent.findMany({
+        where: {
+          topic: 'notifications.transactional',
+          payload: { path: ['orderId'], equals: order.id },
+        },
+      });
+      const ofKind = facts.filter(
+        (fact) => (fact.payload as { kind?: string }).kind === kind,
+      );
+      for (const fact of ofKind) {
+        await app.get(MaterializeNotificationUseCase).execute(fact.id);
+      }
+      const list = await vendors.http
+        .get('/v1/customer/notifications')
+        .set(...bearer(user))
+        .expect(200);
+      return {
+        facts: ofKind.length,
+        items: (
+          list.body as {
+            items: { type: string; bodyAr: string; bodyEn: string }[];
+          }
+        ).items.filter((item) => item.type === kind),
+      };
+    };
+
+    await assign(shipment.id).expect(200);
+    await assign(shipment.id).expect(200);
+    const assigned = await inbox('courier_assigned');
+    expect(assigned.facts).toBe(1);
+    expect(assigned.items).toEqual([
+      expect.objectContaining({
+        bodyAr: `تم تعيين المندوب ${COURIER.courierName} لطلبك`,
+        bodyEn: `Courier ${COURIER.courierName} is assigned to your order.`,
+        data: { route: 'order', id: order.id },
+      }),
+    ]);
+
+    const probe = await checkout.namedCustomer('dlv100-reschedule-days');
+    await checkout.addToCart(probe, productId, options, 1);
+    const days = await vendors.http
+      .get('/v1/customer/checkout/days?method=delivery')
+      .set(...bearer(probe))
+      .expect(200);
+    const newDate = (
+      days.body as { items: { date: string; isAvailable: boolean }[] }
+    ).items.find(
+      (item) => item.isAvailable && item.date !== order.fulfilmentDate,
+    )?.date;
+    expect(newDate).toBeDefined();
+    await vendors.http
+      .post(`/v1/admin/orders/${order.id}/reschedule`)
+      .set(...bearer(admin))
+      .send({ date: newDate })
+      .expect(200);
+    const moved = await inbox('delivery_rescheduled');
+    expect(moved.facts).toBe(1);
+    expect(moved.items).toEqual([
+      expect.objectContaining({
+        bodyAr: `تغيّر موعد توصيل طلبك إلى ${newDate}`,
+        bodyEn: `Your order’s delivery date changed to ${newDate}.`,
+        data: { route: 'order', id: order.id },
+      }),
+    ]);
   });
 
   it('reschedules a ready delivery, moves its capacity and replaces its active shipment', async () => {

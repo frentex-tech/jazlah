@@ -10,6 +10,7 @@ import {
 import { NOTIFICATION_KINDS } from '../domain/notification-kinds.constants';
 import type { NotificationTarget } from '../domain/notification-target.type';
 import { criticalNotification } from '../domain/critical-notification';
+import { fillNotificationCopy } from '../domain/fill-notification-copy';
 import { AR_TEMPLATES } from '../templates/ar';
 import { EN_TEMPLATES } from '../templates/en';
 @Injectable()
@@ -32,7 +33,13 @@ export class MaterializeNotificationUseCase {
       )
         return;
       const parsed = z
-        .object({ userId: z.uuid(), kind: z.enum(NOTIFICATION_KINDS) })
+        .object({
+          userId: z.uuid(),
+          kind: z.enum(NOTIFICATION_KINDS),
+          // The values a template's `{key}` names (courier_assigned, delivery_rescheduled).
+          courierName: z.string().max(100).optional(),
+          date: z.iso.date().optional(),
+        })
         .and(
           z.union([
             z.object({ orderId: z.uuid() }),
@@ -48,7 +55,11 @@ export class MaterializeNotificationUseCase {
         await this.outbox.complete(eventId);
         return;
       }
-      const { userId, kind } = parsed.data;
+      const { userId, kind, courierName, date } = parsed.data;
+      const params = {
+        ...(courierName === undefined ? {} : { courierName }),
+        ...(date === undefined ? {} : { date }),
+      };
       const target: NotificationTarget =
         'orderId' in parsed.data
           ? { route: 'order', id: parsed.data.orderId }
@@ -61,8 +72,8 @@ export class MaterializeNotificationUseCase {
           userId,
           target,
           kind,
-          ar: AR_TEMPLATES[kind],
-          en: EN_TEMPLATES[kind],
+          ar: fillNotificationCopy(AR_TEMPLATES[kind], params),
+          en: fillNotificationCopy(EN_TEMPLATES[kind], params),
           sms: criticalNotification(kind),
         });
       }

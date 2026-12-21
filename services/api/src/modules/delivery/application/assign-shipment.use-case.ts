@@ -3,6 +3,7 @@ import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { TransactionRunner } from '@infra/database/transaction-runner';
 import { AuditLogWriter } from '@infra/audit/audit-log-writer';
+import { OutboxWriter } from '@infra/database/outbox-writer';
 import { LockOrderUseCase, type OrderTransitionActor } from '@modules/orders';
 import {
   SHIPMENT_REPOSITORY,
@@ -11,6 +12,11 @@ import {
 import type { Shipment } from '../domain/shipment.type';
 import { DELIVERY_AUDIT } from '../domain/delivery-audit.constants';
 
+/**
+ * Gives an active shipment of a ready (or failed) order its courier, audited, and tells
+ * the customer who is coming (`courier_assigned`, through the outbox in the same
+ * transaction; DLV-DSH-1). Assigning the same courier again changes nothing.
+ */
 @Injectable()
 export class AssignShipmentUseCase {
   constructor(
@@ -18,6 +24,7 @@ export class AssignShipmentUseCase {
     private readonly transactions: TransactionRunner,
     private readonly lockOrder: LockOrderUseCase,
     private readonly audit: AuditLogWriter,
+    @Inject(OutboxWriter) private readonly outbox: Pick<OutboxWriter, 'write'>,
   ) {}
   async execute(
     id: string,
@@ -55,6 +62,16 @@ export class AssignShipmentUseCase {
         entity: DELIVERY_AUDIT.entity,
         entityId: id,
       });
+      await this.outbox.write(
+        `shipment:${id}:assigned:${updated.history.length}`,
+        'notifications.transactional',
+        {
+          userId: order.userId,
+          orderId: order.id,
+          kind: 'courier_assigned',
+          courierName: courier.courierName,
+        },
+      );
       return updated;
     });
   }

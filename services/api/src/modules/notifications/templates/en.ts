@@ -62,4 +62,12 @@ export const EN_TEMPLATES = {
     title: 'How was your order?',
     body: 'Rate your order and the store. Your opinion helps others choose.',
   },
+  courier_assigned: {
+    title: 'Courier assigned',
+    body: 'Courier {courierName} is assigned to your order.',
+  },
+  delivery_rescheduled: {
+    title: 'Delivery date changed',
+    body: 'Your order’s delivery date changed to {date}.',
+  },
 } as const satisfies Record<NotificationKind, NotificationCopy>;

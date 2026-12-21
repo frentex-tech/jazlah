@@ -54,4 +54,12 @@ export const AR_TEMPLATES = {
     title: 'كيف كان طلبك؟',
     body: 'قيّم طلبك والمتجر، رأيك يهمنا ويساعد غيرك يختار.',
   },
+  courier_assigned: {
+    title: 'تم تعيين مندوب',
+    body: 'تم تعيين المندوب {courierName} لطلبك',
+  },
+  delivery_rescheduled: {
+    title: 'تغيّر موعد التوصيل',
+    body: 'تغيّر موعد توصيل طلبك إلى {date}',
+  },
 } as const satisfies Record<NotificationKind, NotificationCopy>;

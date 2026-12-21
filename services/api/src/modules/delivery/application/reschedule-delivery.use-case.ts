@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { TransactionRunner } from '@infra/database/transaction-runner';
 import { AuditLogWriter } from '@infra/audit/audit-log-writer';
+import { OutboxWriter } from '@infra/database/outbox-writer';
 import { runAfterCommit } from '@infra/database/run-after-commit';
 import { DeliveryProviderService } from '@integrations/delivery';
 import {
@@ -16,7 +17,11 @@ import type { Shipment } from '../domain/shipment.type';
 import { DELIVERY_AUDIT } from '../domain/delivery-audit.constants';
 import { EnsureOrderShipmentUseCase } from './ensure-order-shipment.use-case';
 
-/** Rescheduling preserves delivery_failed until the new courier actually starts its retry. */
+/**
+ * Rescheduling preserves delivery_failed until the new courier actually starts its retry.
+ * The customer is told the new date (`delivery_rescheduled`, through the outbox in the
+ * same transaction; DLV-DSH-1).
+ */
 @Injectable()
 export class RescheduleDeliveryUseCase {
   constructor(
@@ -27,6 +32,7 @@ export class RescheduleDeliveryUseCase {
     private readonly ensure: EnsureOrderShipmentUseCase,
     private readonly providers: DeliveryProviderService,
     private readonly audit: AuditLogWriter,
+    @Inject(OutboxWriter) private readonly outbox: Pick<OutboxWriter, 'write'>,
   ) {}
   execute(
     id: string,
@@ -55,6 +61,16 @@ export class RescheduleDeliveryUseCase {
         entityId: id,
         metadata: { fromDate: order.fulfilmentDate, toDate: date },
       });
+      await this.outbox.write(
+        `order:${id}:rescheduled:${shipment?.id ?? date}`,
+        'notifications.transactional',
+        {
+          userId: order.userId,
+          orderId: id,
+          kind: 'delivery_rescheduled',
+          date,
+        },
+      );
       return shipment;
     });
   }
