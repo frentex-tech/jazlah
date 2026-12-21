@@ -109,7 +109,7 @@ export function StoriesReview() {
     try {
       const items = await loadAll<Story>('admin', `/api/admin/stories?${query}`);
       const rows = [[t('csv.author'), t('csv.type'), t('csv.order'), t('csv.store'), t('csv.caption'), t('csv.status'), t('csv.posted'), t('csv.views'), t('csv.reason')],
-        ...items.map((s) => [s.authorName, t(`authors.${s.authorType}`), s.orderNumber, (locale === 'en' ? s.vendor?.name.en : s.vendor?.name.ar) ?? null, s.caption, t(`tabs.${s.status}`), csvTime(s.createdAt), s.viewCount, s.rejectionReason])];
+        ...items.map((s) => [s.authorName, t(`authors.${s.authorType}`), s.orderNumber, (locale === 'en' ? s.vendor?.name.en : s.vendor?.name.ar) ?? null, s.caption, t(s.status === 'approved' && s.isExpired ? 'tabs.expired' : `tabs.${s.status}`), csvTime(s.createdAt), s.viewCount, s.rejectionReason])];
       downloadCsv(`jazla-stories-${status}.csv`, rows);
     } catch {
       toast('error', t('failed'));
@@ -279,7 +279,7 @@ export function StoryCard({ s, busy = false, disabled = false, onApprove, onReje
         </div>
       ) : (
         <div className="mt-auto flex items-center justify-between gap-s8">
-          <Badge type={s.status === 'approved' ? (live ? 'success' : 'neutral') : s.status === 'pending' ? 'info' : s.status === 'hidden' ? 'warning' : 'danger'}>{t(s.status === 'approved' && !live ? 'expiredBadge' : `tabs.${s.status}`)}</Badge>
+          <Badge type={s.status === 'approved' ? (live ? 'success' : 'neutral') : s.status === 'pending' ? 'info' : s.status === 'hidden' ? 'warning' : 'danger'}>{t(s.status === 'approved' && !live ? 'tabs.expired' : `tabs.${s.status}`)}</Badge>
           {s.status === 'approved' && onHide && (
             <Button size="S" variant="ghost" className="rounded-[12px]" loading={busy} disabled={disabled} onClick={onHide} aria-label={t('hideStory', { name: s.authorName })}>{t('hide')}</Button>
           )}

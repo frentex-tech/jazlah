@@ -11,6 +11,17 @@ async function flag(page: Page, on: boolean) {
   return page.evaluate(async (v) => (await fetch('/api/admin/settings/features', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ vendorStories: v }) })).ok, on);
 }
 
+test('an ended story is under «منتهية», with its count, and out of «منشورة» (A-16)', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  await page.goto('/admin/stories');
+  await expect(page.getByRole('tab', { name: 'منتهية' })).toContainText('1');
+  await page.getByRole('tab', { name: 'منشورة' }).click();
+  await expect(page.getByText('عرض نهاية الأسبوع على الحاشي')).toHaveCount(0);
+  await page.getByRole('tab', { name: 'منتهية' }).click();
+  const card = page.getByRole('listitem').filter({ hasText: 'عرض نهاية الأسبوع على الحاشي' });
+  await expect(card).toContainText('منتهية');
+});
+
 test('publish one, reject one with a reason, and the counts follow', async ({ page, context }) => {
   await signInAs(context, ['admin']);
   await page.goto('/admin/stories');

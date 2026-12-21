@@ -41,6 +41,6 @@ export const MAX_IMAGES = 10;
 
 export type ProductQuery = { status?: ProductStatus; vendorId?: string; categoryId?: string; q?: string; cursor?: string; limit?: number };
 export type PageQuery = { cursor?: string; limit?: number };
-export type ReviewQuery = PageQuery & { kind?: ReviewItem['kind']; vendorId?: string };
+export type ReviewQuery = PageQuery & { status?: ReviewItem['status']; kind?: ReviewItem['kind']; vendorId?: string };
 export type VendorList = 'meat-types' | 'cutting-styles' | 'exclusion-items';
 export type ListQuery = { cursor?: string; limit?: number; isActive?: 'true' | 'false' };

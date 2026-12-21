@@ -56,6 +56,16 @@ test('hide a published story: { reason }', async ({ page, api }) => {
   expect(api.callsTo('post', `/v1/admin/stories/${STORY_ID}/hide`)[0]?.body).toEqual({ reason: 'تعليق مسيء' });
 });
 
+test('«منتهية» reads status=expired and shows its count; an ended story says so (A-16, #664)', async ({ page, api }) => {
+  api.on('get', '/v1/admin/stories/counts', 200, { ...COUNTS, expired: 5 });
+  api.on('get', '/v1/admin/stories', 200, ({ query }) => ({ items: query.get('status') === 'expired' ? [story({ ...LIVE, expiresAt: '2026-12-20T06:00:00.000Z', isExpired: true })] : [], nextCursor: null }));
+  await page.goto('/admin/stories');
+  await expect(page.getByRole('tab', { name: 'منتهية' })).toContainText('5');
+  await page.getByRole('tab', { name: 'منتهية' }).click();
+  await expect(page.getByRole('listitem').filter({ hasText: 'خالد' })).toContainText('منتهية');
+  expect(api.callsTo('get', '/v1/admin/stories').at(-1)?.query.get('status')).toBe('expired');
+});
+
 test('settings: PUT UpdateStorySettingsDto', async ({ page, api }) => {
   api.on('get', '/v1/admin/stories', 200, { items: [story()], nextCursor: null });
   api.on('put', '/v1/admin/stories/settings', 200, ({ body }) => body);

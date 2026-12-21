@@ -150,6 +150,7 @@
     "tabs": {
       "pending": "Pending review",
       "approved": "Published",
+      "expired": "Ended",
       "rejected": "Rejected",
       "hidden": "Hidden"
     },
@@ -233,7 +234,6 @@
     "views": "{count, plural, =0 {No views} one {# view} other {# views}}",
     "expires": "Ends {at}",
     "expired": "Ended {at}",
-    "expiredBadge": "Ended",
     "hide": "Hide",
     "hideStory": "Hide {name}’s story",
     "hidden": "{name}’s story was hidden; they will see the reason",
@@ -1383,7 +1383,8 @@
       "vendor": "Store",
       "type": "Request",
       "sent": "Sent",
-      "waiting": "Waiting"
+      "waiting": "Waiting",
+      "reviewed": "Decided"
     },
     "type": {
       "new": "New product",
