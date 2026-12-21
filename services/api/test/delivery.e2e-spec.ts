@@ -4,6 +4,7 @@ import type { App } from 'supertest/types';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { Money } from '@common/money/money';
+import { RiyadhCalendar } from '@common/time/riyadh-calendar';
 import { PrismaService } from '@infra/database/prisma.service';
 import { TransactionRunner } from '@infra/database/transaction-runner';
 import { SMS_PORTS } from '@integrations/sms';
@@ -549,8 +550,8 @@ describe('Delivery and COD reconciliation (e2e)', () => {
     expect(moved.facts).toBe(1);
     expect(moved.items).toEqual([
       expect.objectContaining({
-        bodyAr: `تغيّر موعد توصيل طلبك إلى ${newDate}`,
-        bodyEn: `Your order’s delivery date changed to ${newDate}.`,
+        bodyAr: `تغيّر موعد توصيل طلبك إلى ${RiyadhCalendar.longDayOf(newDate!, 'ar')}`,
+        bodyEn: `Your order’s delivery date changed to ${RiyadhCalendar.longDayOf(newDate!, 'en')}.`,
         data: { route: 'order', id: order.id },
       }),
     ]);

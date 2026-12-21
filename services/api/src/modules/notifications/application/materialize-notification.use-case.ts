@@ -1,5 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { z } from 'zod';
+import { RiyadhCalendar } from '@common/time/riyadh-calendar';
 import { TransactionRunner } from '@infra/database/transaction-runner';
 import { OutboxStore } from '@infra/database/outbox-store';
 import { UsersService } from '@modules/users';
@@ -56,10 +57,12 @@ export class MaterializeNotificationUseCase {
         return;
       }
       const { userId, kind, courierName, date } = parsed.data;
-      const params = {
+      const params = (language: 'ar' | 'en') => ({
         ...(courierName === undefined ? {} : { courierName }),
-        ...(date === undefined ? {} : { date }),
-      };
+        ...(date === undefined
+          ? {}
+          : { date: RiyadhCalendar.longDayOf(date, language) }),
+      });
       const target: NotificationTarget =
         'orderId' in parsed.data
           ? { route: 'order', id: parsed.data.orderId }
@@ -72,8 +75,8 @@ export class MaterializeNotificationUseCase {
           userId,
           target,
           kind,
-          ar: fillNotificationCopy(AR_TEMPLATES[kind], params),
-          en: fillNotificationCopy(EN_TEMPLATES[kind], params),
+          ar: fillNotificationCopy(AR_TEMPLATES[kind], params('ar')),
+          en: fillNotificationCopy(EN_TEMPLATES[kind], params('en')),
           sms: criticalNotification(kind),
         });
       }

@@ -87,10 +87,12 @@ it('names the courier and the new delivery date, opening the order, without SMS 
     ar: { body: 'تم تعيين المندوب سالم لطلبك' },
     en: { body: 'Courier سالم is assigned to your order.' },
   });
-  const moved = setup('delivery_rescheduled', { orderId, date: '2026-12-27' });
+  const moved = setup('delivery_rescheduled', { orderId, date: '2026-12-23' });
   await moved.service.execute('event');
   expect(moved.save.mock.calls[0]?.[0]).toMatchObject({
-    ar: { body: 'تغيّر موعد توصيل طلبك إلى 2026-12-27' },
-    en: { body: 'Your order’s delivery date changed to 2026-12-27.' },
+    ar: { body: 'تغيّر موعد توصيل طلبك إلى الأربعاء 23 ديسمبر' },
+    en: {
+      body: 'Your order’s delivery date changed to Wednesday 23 December.',
+    },
   });
 });

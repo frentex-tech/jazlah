@@ -48,6 +48,21 @@ export class RiyadhCalendar {
     return new Date(RiyadhCalendar.utcMidnightOf(date)).getUTCDay();
   }
 
+  /**
+   * `date` as people read it, Gregorian with Latin digits: `'الأربعاء 23 ديسمبر'` in
+   * Arabic, `'Wednesday 23 December'` in English (text the server writes, a push).
+   */
+  static longDayOf(date: CalendarDate, language: 'ar' | 'en'): string {
+    const format = new Intl.DateTimeFormat(
+      language === 'ar' ? 'ar-u-ca-gregory-nu-latn' : 'en-GB',
+      { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' },
+    );
+    const parts = format.formatToParts(RiyadhCalendar.utcMidnightOf(date));
+    return ['weekday', 'day', 'month']
+      .map((type) => parts.find((part) => part.type === type)?.value)
+      .join(' ');
+  }
+
   /** The instant `date` starts in Riyadh (00:00 Riyadh, 21:00 UTC the day before). */
   static startOf(date: CalendarDate): Date {
     return new Date(RiyadhCalendar.utcMidnightOf(date) - RIYADH_UTC_OFFSET_MS);
