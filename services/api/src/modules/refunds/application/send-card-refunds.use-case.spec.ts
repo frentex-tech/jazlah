@@ -255,7 +255,10 @@ describe('SendCardRefundsUseCase', () => {
     restarted.payments.set('payment-1', testPayment());
     const send = new SendCardRefundsUseCase(
       restarted.refunds,
-      { find: (id) => Promise.resolve(restarted.payments.get(id) ?? null) },
+      {
+        find: (id) => Promise.resolve(restarted.payments.get(id) ?? null),
+        recordOrderRefundLedger: () => Promise.resolve(),
+      },
       { forProvider: () => new FakePaymentProvider() },
       { run: (work) => work() },
       { write: () => Promise.resolve() },
