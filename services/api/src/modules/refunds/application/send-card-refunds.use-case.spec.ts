@@ -151,6 +151,25 @@ describe('SendCardRefundsUseCase', () => {
     expect(session).toMatchObject({ refunded: Money.of(50_000) });
   });
 
+  it('sends a second partial refund smaller than the first (300 then 200 SAR)', async () => {
+    const { kit, provider } = await setUp(undefined, 30_000);
+    expect(await kit.send.execute(50)).toBe(1);
+    await kit.refundOrder.execute({
+      orderId: 'order-1',
+      amount: Money.of(20_000),
+      destination: 'card',
+      reason: 'changed_mind',
+      actorId: null,
+      idempotencyKey: 'refund:order-1:smaller',
+    });
+    expect(await kit.send.execute(50)).toBe(1);
+    expect(provider.calls.filter((c) => c.operation === 'refund')).toHaveLength(
+      2,
+    );
+    const session = await provider.getStatus({ providerRef: 'payment-1' });
+    expect(session).toMatchObject({ refunded: Money.of(50_000) });
+  });
+
   it('sends a second card refund that began first but committed last (review #730)', async () => {
     const { kit, provider } = await setUp(undefined, 30_000);
     await kit.refundOrder.execute({
