@@ -1,3 +1,4 @@
+import { SyncRefundPendingUseCase } from '@modules/orders';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
@@ -44,6 +45,8 @@ export class RefundOrderUseCase {
     @Inject(AuditLogWriter)
     private readonly audit: Pick<AuditLogWriter, 'write'>,
     @Inject(OutboxWriter) private readonly outbox: Pick<OutboxWriter, 'write'>,
+    @Inject(SyncRefundPendingUseCase)
+    private readonly refundPending: Pick<SyncRefundPendingUseCase, 'execute'>,
   ) {}
 
   execute(request: RefundOrderRequest): Promise<RefundOrderResult> {
@@ -105,6 +108,7 @@ export class RefundOrderUseCase {
         },
       });
     }
+    await this.refundPending.execute(order.id);
     return {
       refundId: refund.id,
       status: refund.status,

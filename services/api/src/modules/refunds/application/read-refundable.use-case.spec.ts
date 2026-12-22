@@ -21,6 +21,21 @@ describe('ReadRefundableUseCase', () => {
     });
   });
 
+  it('counts a payment captured late, that the provider is refunding whole, as nothing paid (review #730)', async () => {
+    const kit = refundsTestKit(new FakePaymentProvider());
+    kit.payments.set('payment-1', testPayment());
+    kit.lateRefunding.add('payment-1');
+    expect(
+      await kit.readRefundable.execute(
+        testOrder({ status: 'cancelled', wallet: Money.of(2_000) }),
+      ),
+    ).toEqual({
+      total: Money.of(2_000),
+      card: Money.zero(),
+      cardPaymentId: null,
+    });
+  });
+
   it('counts a payment not captured as nothing paid', async () => {
     const kit = refundsTestKit(new FakePaymentProvider());
     kit.payments.set('payment-1', testPayment({ status: 'initiated' }));

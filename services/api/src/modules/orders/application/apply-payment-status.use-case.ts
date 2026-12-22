@@ -1,7 +1,7 @@
 import { EventPublisher } from '@infra/event-bus/event-publisher';
 import { RefundCompletedEvent } from '@modules/payments';
 import { OutboxWriter } from '@infra/database/outbox-writer';
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { CLOCK, type Clock } from '@common/time/clock.port';
@@ -24,6 +24,7 @@ import {
 } from '../domain/ports/order.repository.port';
 import { ExpireOrderUseCase } from './expire-order.use-case';
 import { RestoreOrderWalletPartUseCase } from './restore-order-wallet-part.use-case';
+import { SyncRefundPendingUseCase } from './sync-refund-pending.use-case';
 import { TransitionOrderUseCase } from './transition-order.use-case';
 
 @Injectable()
@@ -44,6 +45,9 @@ export class ApplyPaymentStatusUseCase {
     private readonly outbox: OutboxWriter,
     private readonly events: EventPublisher,
     private readonly restoreWallet: RestoreOrderWalletPartUseCase,
+    @Optional()
+    @Inject(SyncRefundPendingUseCase)
+    private readonly refundPending?: Pick<SyncRefundPendingUseCase, 'execute'>,
   ) {}
 
   /** Applies verified status, then resumes any pending late refund after commit. */
@@ -136,6 +140,8 @@ export class ApplyPaymentStatusUseCase {
           entityId: payment.id,
           metadata: { orderId: order.id },
         });
+        // Captured late on a cancelled order: held until the provider refunds it.
+        await this.refundPending?.execute(order.id);
         return { lateCaptured: true, newlyCaptured: true };
       }
     } else if (status.status === 'failed' && payment.status === 'initiated') {
@@ -174,6 +180,7 @@ export class ApplyPaymentStatusUseCase {
       if (payment?.status !== 'captured') return;
       await this.payments.completeRefund(payment.id, result.providerRef);
       await this.payments.move(payment, 'refunded');
+      if (order !== null) await this.refundPending?.execute(order.id);
       if (order !== null)
         this.events.publish(
           RefundCompletedEvent,

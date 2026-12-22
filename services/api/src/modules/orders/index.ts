@@ -24,6 +24,7 @@ export type { OrderAddressUsage } from './domain/ports/order-address-usage.port'
 export { ACTIVE_ORDER_LOOKUP } from './domain/ports/active-order-lookup.port';
 export type { ActiveOrderLookup } from './domain/ports/active-order-lookup.port';
 export { toOrderResponse } from './api/to-order-response';
+export { OrderDetailResponder } from './api/order-detail-responder';
 export type { NewOrder } from './domain/new-order.type';
 export type { NewOrderLine } from './domain/new-order-line.type';
 export type { Order } from './domain/order.type';
@@ -49,6 +50,7 @@ export type { HandedOverVat } from './domain/handed-over-vat.type';
 export type { CustomerOrderSummary } from './domain/customer-order-summary.type';
 export type { OrderOverview } from './domain/order-overview.type';
 export { LockOrderUseCase } from './application/lock-order.use-case';
+export { SyncRefundPendingUseCase } from './application/sync-refund-pending.use-case';
 export { RescheduleOrderUseCase } from './application/reschedule-order.use-case';
 export { ListRescheduleDaysUseCase } from './application/list-reschedule-days.use-case';
 export { ORDER_TRANSITION_EFFECT } from './domain/ports/order-transition-effect.port';
@@ -61,6 +63,15 @@ export {
   ORDER_DELIVERY_EVENTS,
   type OrderDeliveryEvents,
 } from './domain/ports/order-delivery-events.port';
+export {
+  ORDER_WALLET_EVENTS,
+  type OrderWalletEvents,
+} from './domain/ports/order-wallet-events.port';
+export {
+  ORDER_AUDIT_TRAIL,
+  type OrderAuditEntry,
+  type OrderAuditTrail,
+} from './domain/ports/order-audit-trail.port';
 export {
   ORDER_COMPLAINT_EVENTS,
   type OrderComplaintEvents,
@@ -84,4 +95,3 @@ export type { OrderRefundTotals } from './domain/ports/order-refund-totals.port'
 export type { OrderCancellations } from './domain/ports/order-cancellations.port';
 export type { OrderRefund } from './domain/order-refund.type';
 export type { OrderRefundable } from './domain/order-refundable.type';
-export { toOrderRefundResponse } from './api/to-order-refund-response';

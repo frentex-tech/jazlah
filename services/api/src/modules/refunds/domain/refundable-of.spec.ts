@@ -46,7 +46,7 @@ describe('refundableOf', () => {
     });
   });
 
-  it('takes off refunds not failed, and closes the card after one card refund', () => {
+  it('takes off refunds not failed, and leaves the card what it has not refunded yet (QA H-7)', () => {
     const result = refundableOf({
       walletHeld: Money.zero(),
       payment: captured,
@@ -62,6 +62,37 @@ describe('refundableOf', () => {
     });
     expect(result).toEqual({
       total: Money.of(6_000),
+      card: Money.of(6_000),
+      cardPaymentId: 'p',
+    });
+  });
+
+  it('caps the card at what it has not refunded, and closes it once all of it is', () => {
+    const cardRefund = (halalas: number) =>
+      refund({
+        amount: Money.of(halalas),
+        destination: 'original',
+        paymentId: 'p',
+      });
+    expect(
+      refundableOf({
+        walletHeld: Money.of(3_000),
+        payment: captured,
+        refunds: [cardRefund(3_000), cardRefund(1_000)],
+      }),
+    ).toEqual({
+      total: Money.of(6_000),
+      card: Money.of(3_000),
+      cardPaymentId: 'p',
+    });
+    expect(
+      refundableOf({
+        walletHeld: Money.of(3_000),
+        payment: captured,
+        refunds: [cardRefund(3_000), cardRefund(4_000)],
+      }),
+    ).toEqual({
+      total: Money.of(3_000),
       card: Money.zero(),
       cardPaymentId: null,
     });

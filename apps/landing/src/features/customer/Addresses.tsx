@@ -147,11 +147,13 @@ export function Addresses({ lang }: { lang: Locale }) {
           label={t.remove}
           close={t.cancel}
           onDismiss={() => confirm(undefined)}
+          action={
+            <Button variant="danger" loading={busy} onClick={() => update(remove.id, true)}>
+              {t.remove}
+            </Button>
+          }
         >
-          <p className="mb-s16">{remove.label}</p>
-          <Button loading={busy} onClick={() => update(remove.id, true)}>
-            {t.remove}
-          </Button>
+          <p>{remove.label}</p>
         </Dialog>
       )}
     </div>

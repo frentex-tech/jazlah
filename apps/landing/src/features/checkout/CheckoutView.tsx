@@ -1,5 +1,6 @@
 "use client";
 
+import { toastNext } from "@/components/toast";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { components } from "@jazlah/api-client";
@@ -447,6 +448,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
         );
         return;
       }
+      toastNext(checkoutCopy[lang].placed.title);
       window.location.assign(url(lang, `orders/${placed.order.id}/placed/`));
     } catch (error) {
       leftRef.current = false;

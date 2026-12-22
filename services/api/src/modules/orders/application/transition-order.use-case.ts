@@ -17,6 +17,7 @@ import type { OrderTransitionActor } from '../domain/order-transition-actor.type
 import { slaughterTimeFor } from '../domain/slaughter-time-for';
 import { ORDER_AUDIT } from '../domain/order-audit-actions.constants';
 import { orderTransitionRuleFor } from '../domain/order-state-machine';
+import { SyncRefundPendingUseCase } from './sync-refund-pending.use-case';
 import { RestoreOrderWalletPartUseCase } from './restore-order-wallet-part.use-case';
 import {
   ORDER_REPOSITORY,
@@ -60,6 +61,9 @@ export class TransitionOrderUseCase {
     @Optional()
     @Inject(ORDER_TRANSITION_EFFECT)
     private readonly effects?: OrderTransitionEffect,
+    @Optional()
+    @Inject(SyncRefundPendingUseCase)
+    private readonly refundPending?: Pick<SyncRefundPendingUseCase, 'execute'>,
   ) {}
 
   execute(
@@ -144,6 +148,10 @@ export class TransitionOrderUseCase {
         });
       }
       await this.effects?.apply(updated);
+      // A cancel or return may leave money to refund (the refund itself syncs again).
+      if (to === 'cancelled' || to === 'returned') {
+        await this.refundPending?.execute(updated.id);
+      }
       this.events.publish(
         OrderStatusChangedEvent,
         new OrderStatusChangedEvent(

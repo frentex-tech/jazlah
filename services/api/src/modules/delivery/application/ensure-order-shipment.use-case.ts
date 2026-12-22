@@ -63,6 +63,8 @@ export class EnsureOrderShipmentUseCase implements OrderTransitionEffect {
           ? order.total.subtract(walletHeldOf(order)).halalas
           : 0,
       attempts: (await this.shipments.countOfOrder(order.id)) + 1,
+      deliveryDate: order.fulfilmentDate,
+      window: order.window,
       pickupPoint: {
         kind: 'vendor',
         id: order.vendorId,
