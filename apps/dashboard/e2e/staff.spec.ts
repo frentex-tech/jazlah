@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { signInAs } from './helpers';
+import { follow, signInAs } from './helpers';
 import { pick } from './pickers';
 
 // Mock (src/features/staff/backend.mock.ts): «mock-at-admin» is the owner, «…-finance» a finance-only admin. One mock
@@ -52,7 +52,7 @@ test('a finance-only admin causes no refused reads, and sees no pause switch (QA
 test('staff: invite, change role and deactivate', async ({ page, context }) => {
   await signInAs(context, ['admin']);
   await flag(page, true);
-  await nav(page).getByRole('link', { name: 'الموظفون والصلاحيات' }).click();
+  await follow(page, nav(page).getByRole('link', { name: 'الموظفون والصلاحيات' }), /\/admin\/staff$/);
   await expect(page.getByRole('heading', { level: 1, name: 'الموظفون' })).toBeVisible();
   await expect(page.getByRole('row').filter({ hasText: 'يوسف البلوي' })).toContainText('موقوف');
 
@@ -96,9 +96,9 @@ test('roles: the matrix saves a changed role and the audit log shows the diff', 
   await page.reload();
   await expect(page.getByRole('checkbox', { name: 'مشرف توصيل: الشكاوى' })).toBeChecked();
 
-  await nav(page).getByRole('link', { name: 'سجل التدقيق' }).click();
+  await follow(page, nav(page).getByRole('link', { name: 'سجل التدقيق' }), /\/admin\/audit-log$/);
   await expect(page.getByRole('heading', { level: 1, name: 'سجل التدقيق' })).toBeVisible();
-  await page.getByRole('row').filter({ hasText: 'مشرف توصيل' }).getByRole('link', { name: 'تعديل صلاحيات دور' }).click();
+  await follow(page, page.getByRole('row').filter({ hasText: 'مشرف توصيل' }).getByRole('link', { name: 'تعديل صلاحيات دور' }), /\/admin\/audit-log\/[^/]+$/);
   await expect(page.getByRole('heading', { level: 1, name: /^تعديل صلاحيات دور #A-/ })).toBeVisible();
   // The areas show by their names, not the API's keys (QA A-6).
   const areas = (side: string) => page.locator('section').filter({ hasText: side }).locator('div').filter({ hasText: 'الصلاحيات' }).last();
@@ -108,12 +108,12 @@ test('roles: the matrix saves a changed role and the audit log shows the diff', 
 
   // A feature flag change shows the feature's name and on/off.
   await page.goto('/admin/audit-log');
-  await page.getByRole('link', { name: 'تشغيل أو إيقاف ميزات' }).click();
+  await follow(page, page.getByRole('link', { name: 'تشغيل أو إيقاف ميزات' }), /\/admin\/audit-log\/[^/]+$/);
   await expect(page.locator('section').filter({ hasText: 'قبل التعديل' })).toContainText(/المحفظة\s*متوقفة/);
   await expect(page.locator('section').filter({ hasText: 'بعد التعديل' })).toContainText(/المحفظة\s*مفعّلة/);
 
   // An entry with no snapshot.
   await page.goto('/admin/audit-log');
-  await page.getByRole('link', { name: 'تحويل مستحقات تاجر' }).click();
+  await follow(page, page.getByRole('link', { name: 'تحويل مستحقات تاجر' }), /\/admin\/audit-log\/[^/]+$/);
   await expect(page.getByText('لا توجد تفاصيل')).toBeVisible();
 });

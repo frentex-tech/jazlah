@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { signInAs } from './helpers';
+import { follow, signInAs } from './helpers';
 import { pick } from './pickers';
 
 // Mock (src/features/admin-vendors/backend.ts): seeds follow 131:16744. Pending: ملحمة النخبة (جدة), مزارع الواحة;
@@ -35,7 +35,7 @@ test('approve an application with a commission: the store becomes an active vend
   await signInAs(context, ['admin']);
   await page.goto('/admin/vendors');
   await page.getByRole('tab', { name: 'قيد المراجعة' }).click();
-  await table(page).getByRole('link', { name: 'ملحمة النخبة', exact: true }).click();
+  await follow(page, table(page).getByRole('link', { name: 'ملحمة النخبة', exact: true }), /\/admin\/vendors\/[^/]+$/);
 
   await expect(page.getByRole('heading', { level: 1, name: 'مراجعة: ملحمة النخبة' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'السجل التجاري', pressed: true })).toBeVisible();
@@ -72,7 +72,7 @@ test('approve an application with a commission: the store becomes an active vend
   await expect(page.getByRole('heading', { name: 'المتجر موقوف' })).toBeVisible();
 
   // Back to the list (client navigation): the application left «pending», the vendor is in «suspended».
-  await page.getByRole('navigation', { name: 'القائمة الرئيسية' }).getByRole('link', { name: 'المتاجر' }).click();
+  await follow(page, page.getByRole('navigation', { name: 'القائمة الرئيسية' }).getByRole('link', { name: 'المتاجر' }), /\/admin\/vendors$/);
   await page.getByRole('tab', { name: 'موقوفة' }).click();
   await expect(table(page).getByRole('link', { name: 'ملحمة النخبة', exact: true })).toBeVisible();
   await expect(table(page).getByText('12.5%')).toBeVisible();
@@ -85,7 +85,7 @@ test('reject an application with a reason', async ({ page, context }) => {
   await signInAs(context, ['admin']);
   await page.goto('/admin/vendors');
   await page.getByRole('tab', { name: 'قيد المراجعة' }).click();
-  await table(page).getByRole('link', { name: 'مزارع الواحة', exact: true }).click();
+  await follow(page, table(page).getByRole('link', { name: 'مزارع الواحة', exact: true }), /\/admin\/vendors\/[^/]+$/);
   await page.getByRole('button', { name: 'رفض الطلب' }).click();
 
   const dialog = page.getByRole('dialog', { name: 'رفض الطلب' });
@@ -104,7 +104,7 @@ test('reject an application with a reason', async ({ page, context }) => {
 test('suspend a vendor with a reason, then reactivate it', async ({ page, context }) => {
   await signInAs(context, ['admin']);
   await page.goto('/admin/vendors');
-  await table(page).getByRole('link', { name: 'ذبائح الرياض', exact: true }).click();
+  await follow(page, table(page).getByRole('link', { name: 'ذبائح الرياض', exact: true }), /\/admin\/vendors\/[^/]+$/);
   await expect(page.getByRole('heading', { name: 'المتجر نشط' })).toBeVisible();
 
   await page.getByRole('button', { name: 'إيقاف المتجر' }).click();

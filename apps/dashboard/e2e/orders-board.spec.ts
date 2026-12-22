@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { signInAs } from './helpers';
+import { follow, signInAs } from './helpers';
 import { pickDate } from './pickers';
 
 // VOP-DSH-1 (#109) on the mocks: the live board's lanes and day, the new-order alarm (the chime repeats until the order
@@ -54,7 +54,7 @@ test('a new order rings and notifies until it is accepted; then it waits for its
   await stubAlarm(context);
   await signInAs(context, ['vendor']);
   await page.goto('/vendor/orders');
-  await page.getByRole('link', { name: 'لوحة مباشرة' }).click();
+  await follow(page, page.getByRole('link', { name: 'لوحة مباشرة' }), /\/vendor\/orders\/board$/);
   await expect(page.getByRole('heading', { level: 1, name: 'الطلبات المباشرة' })).toBeVisible();
   await pickDate(page.getByLabel('التاريخ', { exact: true }), tomorrow());
   await expect(lane(page, 'جديدة').getByRole('article', { name: 'فتح الطلب JZ-261110-0483' })).toBeVisible();

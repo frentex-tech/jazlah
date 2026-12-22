@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
-import { signInAs } from './helpers';
+import { follow, signInAs } from './helpers';
 
 // Mock (src/features/vendor-onboarding/backend.ts): any phone signs in as a customer with the code = its last digit × 6.
 // 0500000005 has a rejected application, 0500000006 an approved one; a fresh random phone has none.
@@ -159,7 +159,7 @@ test('a rejected application shows the reason and can be sent again with the ear
   await expect(page).toHaveURL(/\/vendor\/application$/);
   await expect(page.getByRole('heading', { name: 'لم نتمكن من قبول الطلب' })).toBeVisible();
   await expect(page.getByText('صورة الشهادة الصحية غير واضحة، وتاريخ انتهائها لا يظهر. ارفع نسخة سارية وواضحة.')).toBeVisible();
-  await page.getByRole('link', { name: 'تعديل الطلب وإعادة الإرسال' }).click();
+  await follow(page, page.getByRole('link', { name: 'تعديل الطلب وإعادة الإرسال' }), /\/vendor\/apply\?reapply=1$/);
   await expect(page.getByRole('heading', { level: 1, name: 'بيانات المنشأة' })).toBeVisible();
   await expect(page.getByLabel('اسم المتجر بالعربية')).toHaveValue('ملحمة النخبة');
   await page.getByRole('button', { name: 'التالي' }).click();

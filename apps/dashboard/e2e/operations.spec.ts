@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { signInAs } from './helpers';
+import { follow, signInAs } from './helpers';
 import { pick, pickDate } from './pickers';
 import { addDays, riyadhToday } from '../src/lib/date';
 
@@ -223,7 +223,7 @@ test('a page save keeps the pause: paused from the header, another section saved
 test('per-vendor capacity: default override and a specific date', async ({ page, context }) => {
   await signInAs(context, ['admin']);
   await page.goto('/admin/vendors');
-  await page.getByRole('table', { name: 'المتاجر' }).getByRole('link', { name: 'مجازر الفلاح', exact: true }).click();
+  await follow(page, page.getByRole('table', { name: 'المتاجر' }).getByRole('link', { name: 'مجازر الفلاح', exact: true }), /\/admin\/vendors\/[^/]+$/);
   await page.getByRole('tab', { name: 'السعة' }).click();
   const panel = page.getByRole('tabpanel');
   await expect(panel.getByText('اتركه فارغًا لاستخدام سعة المنصة')).toHaveCount(2);
