@@ -95,12 +95,12 @@ export function toOrderResponse(
         status !== 'confirmed' ||
         order.paymentMethod === 'cod',
     ),
-    // shortcut: false until CAN-API-1 builds cancelling (the `cancellation` flag is off until then anyway).
+    // False here: OrderDetailResponder sets it for admins and customers; the store never cancels this way.
     canCancel: false,
     // shortcut: false until CAN-API-1 builds complaints (the `complaints` flag is off until then anyway).
     canComplain: false,
-    // shortcut: only the detail reads pass the courier (FindOrderCourierUseCase); action
-    // responses answer null. Pass it there too if an app shows it after an action.
+    // Null unless the caller passes it: OrderDetailResponder does for every order detail
+    // and action answer; placing an order and retrying its payment have none yet.
     courier,
   };
 }
