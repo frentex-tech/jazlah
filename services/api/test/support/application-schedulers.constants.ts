@@ -1,0 +1,27 @@
+import type { Type } from '@nestjs/common';
+import { CharityScheduler } from '@modules/charity/charity.scheduler';
+import { FinanceScheduler } from '@modules/finance/finance.scheduler';
+import { LoyaltyScheduler } from '@modules/loyalty/loyalty.scheduler';
+import { MediaCleanupScheduler } from '@modules/media/media-cleanup.scheduler';
+import { NotificationScheduler } from '@modules/notifications/notification.scheduler';
+import { WalletHoldReleaseScheduler } from '@modules/orders/wallet-hold-release.scheduler';
+import { RatingsScheduler } from '@modules/ratings/ratings.scheduler';
+import { CardRefundsScheduler } from '@modules/refunds/card-refunds.scheduler';
+
+/**
+ * Every application scheduler (each `src/modules/**\/*.scheduler.ts`), which an app built
+ * with `workersEnabledByConfig` keeps off: their repeating jobs sweep the shared test
+ * database (the finance and loyalty feeds read every suite's outbox rows), so another
+ * suite's orders would gain ledger entries mid-run and fail its cleanup (#781).
+ * `createQueueProbeApp` checks this list against the files.
+ */
+export const APPLICATION_SCHEDULERS: readonly Type[] = [
+  CharityScheduler,
+  FinanceScheduler,
+  LoyaltyScheduler,
+  MediaCleanupScheduler,
+  NotificationScheduler,
+  WalletHoldReleaseScheduler,
+  RatingsScheduler,
+  CardRefundsScheduler,
+];

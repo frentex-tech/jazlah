@@ -14,7 +14,7 @@ import { toOrderTimelineResponse } from './to-order-timeline-response';
  * The order detail each audience's GET answers, built in one place so every endpoint that
  * answers an order (a transition, a note, a cancel or refund) answers exactly what GET would
  * (QA H-4, J-1): payment, courier, `canCancel`, refunds, and for admins the timeline and what
- * can still be refunded, for customers the freshness proof.
+ * can still be refunded, for customers the freshness proof (QA8 K-2: the store's too).
  */
 @Injectable()
 export class OrderDetailResponder {
@@ -47,6 +47,17 @@ export class OrderDetailResponder {
       refundableHalalas: refundable.total.halalas,
       refundableCardHalalas: refundable.card.halalas,
     };
+  }
+
+  /** What the store sees: payment and courier, no refunds, timeline or freshness (QA8 K-2). */
+  async vendor(found: Order): Promise<OrderResponseDto> {
+    const { order, payment } = await this.readPayment.execute(found);
+    return toOrderResponse(
+      order,
+      'vendor',
+      payment,
+      await this.findCourier.execute(order.id),
+    );
   }
 
   async customer(found: Order): Promise<OrderResponseDto> {

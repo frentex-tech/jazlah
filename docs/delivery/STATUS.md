@@ -7,8 +7,8 @@
 | Item | Value |
 |---|---|
 | Phase | **v1.0.0 (build 4) in App Store review; production live on our server. Building update v1.1 in 6 parts (see "Update v1.1 — Parts 1–6")** |
-| Current work | v1.1 Part 1: feature flags, wallet, cancellation & complaints, staff & roles, KPIs & customers, vendor live board, manual courier, campaigns, Sahm Al-Khair, loyalty |
-| Last release | v1.0.0 build 4 submitted to App Store review (2026-12-17). Production: `api.jazla-sa.com`, `dashboard.jazla-sa.com` |
+| Current work | v1.1 Parts 1 and 2 are done; the v1.1 backend is in production with every `features.*` flag off. Part 3 (occasions, kitchens, Eid al-Adha) starts when the manager says |
+| Last release | v1.0.0 build 4 submitted to App Store review (2026-12-17). Production: `api.jazla-sa.com`, `dashboard.jazla-sa.com`, at develop `b938beae` since 2026-12-22 (v1.1 backend, flags off) |
 | Feature flags | Every v1.1 feature ships behind a `features.<name>` setting, **off by default**, so build 4 sees no change until the admin turns it on |
 | Scope baseline | SRS v1.0 (approved 2026-11-09), 44 client decisions (`docs/decisions/`) |
 | Team | Abdulrhman Magdy (`@abdulrhmanmagdy1`), Kerolles Sobhy (`@kerolles2003`) |
@@ -44,7 +44,7 @@ All remaining app and dashboard features ship in one update, v1.1, built in six 
 | Part | Scope | Issues |
 |---|---|---|
 | 1 | Feature flags (`features.<name>` settings, new) · wallet (incl. the wallet tender of #76) · cancellation & complaints · staff & roles + audit log · KPIs & customers · vendor live board · manual courier and order tracking · campaigns & notifications · Sahm Al-Khair · loyalty points | #89 #90 (WAL) · #91 #92 #93 #94 (CAN) · #110 #111 #113 (ADM staff) · #112 #114 (ADM KPIs, customers) · #109 (VOP-DSH-1) · #96 #100 #101 (DLV, manual) · #103 #104 #106 (NOT; #105's iOS real-device push is in Part 6) · #178 #179 #180 (CHR) · #172 #173 #174 (LOY) |
-| 2 | Finance (commissions, payouts, reports) · ratings · content & banners · vendor stories | #115 #116 #117 #118 (FIN) · #157 #158 #159 #160 (RAT) · #161 #162 #163 #164 (CMS) · #175 #176 #177 (STY) |
+| 2 | **Closed 2026-12-22** (QA 6–8 clean) · Finance (commissions, payouts, reports) · ratings · content & banners · vendor stories | #115 #116 #117 #118 (FIN) · #157 #158 #159 #160 (RAT) · #161 #162 #163 #164 (CMS) · #175 #176 #177 (STY) |
 | 3 | Occasions · kitchens · Eid al-Adha season | #119 #121 #122 #123 #124 (OCC) · #125 #126 #127 #128 #129 (KIT) · #130 #131 #132 #133 (ADH) · #134 #136 (SVC QA) |
 | 4 | Feed marketplace + in-app chat | #147 #149 #150 #151 #152 (FED) · #154 #155 #156 (CHT) |
 | 5 | Farm visits · emails through Resend | #165 #166 #167 #168 #169 #170 (VIS) · #252 (NOT-API-2) |
@@ -53,6 +53,12 @@ All remaining app and dashboard features ship in one update, v1.1, built in six 
 Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-launch epics (#184–#198, #202), unless the owner moves them in. The old sprint release issues (#36–#40) are replaced by the v1.1 release.
 
 ## Log
+
+### 2026-12-22 — v1.1 backend in production; Part 2 closed (manager)
+- **Production deploy:** production now runs develop `b938beae` (deployed 2026-12-22). Migrations are applied through `20261220170000`. Every `features.*` flag is **off** in production, so build 4 sees no change; staging has all of them on.
+- **Not changed:** the landing site and Caddy were left as they were. Production still serves the old static landing page; Kerolles' new site in `apps/landing` is not deployed.
+- **Part 2 is closed:** QA rounds 6, 7 and 8 came back clean, and #654, #645, #644 and #581 are closed. The `current` part in `docs/delivery/v11-parts.json` stays 2 until the manager starts Part 3.
+- **Swagger** is off in production; use staging's `/docs` page for the API reference (docs/frontend/README.md).
 
 ### 2026-12-18 — v1.0.0 in App Store review; board audit; update v1.1 planned (owner)
 - **v1.0.0 build 4 was submitted to App Store review** on 2026-12-17. Production runs on our own server (`api.jazla-sa.com`, `dashboard.jazla-sa.com`), deployed by the manager. Nothing in v1.1 may change what build 4 sees, so every new feature is behind a feature flag that is off by default.

@@ -26,7 +26,7 @@ import { MarkOrderCollectedUseCase } from '../../application/mark-order-collecte
 import { RequestOrderCourierUseCase } from '../../application/request-order-courier.use-case';
 import { StartPreparingOrderDto } from '../dto/start-preparing-order.dto';
 import { OrderResponseDto } from '../dto/order-response.dto';
-import { toOrderResponse } from '../to-order-response';
+import { OrderDetailResponder } from '../order-detail-responder';
 import { organisationOf } from '@common/auth/organisation-of';
 import { VENDOR_AUTH_ERRORS } from '@common/decorators/vendor-auth-errors.constants';
 
@@ -52,6 +52,7 @@ export class VendorOrderActionsController {
     private readonly readyOrder: MarkOrderReadyUseCase,
     private readonly collectOrder: MarkOrderCollectedUseCase,
     private readonly courier: RequestOrderCourierUseCase,
+    private readonly detail: OrderDetailResponder,
   ) {}
 
   @Post(':id/accept')
@@ -75,7 +76,7 @@ export class VendorOrderActionsController {
       id: user.userId,
       vendorId: organisationOf(user),
     });
-    return toOrderResponse(order, 'vendor');
+    return this.detail.vendor(order);
   }
 
   @Post(':id/start-preparing')
@@ -102,7 +103,7 @@ export class VendorOrderActionsController {
         ? undefined
         : new Date(body.slaughteredAt),
     );
-    return toOrderResponse(order, 'vendor');
+    return this.detail.vendor(order);
   }
 
   @Post(':id/mark-ready')
@@ -126,7 +127,7 @@ export class VendorOrderActionsController {
       id: user.userId,
       vendorId: organisationOf(user),
     });
-    return toOrderResponse(order, 'vendor');
+    return this.detail.vendor(order);
   }
 
   @Post(':id/mark-collected')
@@ -150,7 +151,7 @@ export class VendorOrderActionsController {
       id: user.userId,
       vendorId: organisationOf(user),
     });
-    return toOrderResponse(order, 'vendor');
+    return this.detail.vendor(order);
   }
 
   @Post(':id/request-courier')
@@ -174,6 +175,6 @@ export class VendorOrderActionsController {
       id: user.userId,
       vendorId: organisationOf(user),
     });
-    return toOrderResponse(order, 'vendor');
+    return this.detail.vendor(order);
   }
 }
