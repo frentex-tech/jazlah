@@ -35,6 +35,10 @@ export async function GET(request: NextRequest, context: { params: Promise<{ par
           limit: query.has('limit') ? Number(query.get('limit')) : undefined,
         } },
       });
+    } else if (parts.length === 1 && resource === 'stories') {
+      result = await api.GET('/v1/public/stories/groups');
+    } else if (parts.length === 1 && resource === 'banners') {
+      result = await api.GET('/v1/public/cms/banners');
     } else if (parts.length === 1 && resource === 'settings') {
       result = await api.GET('/v1/public/settings/client');
     } else if (parts.length === 1 && resource === 'products') {

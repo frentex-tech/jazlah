@@ -1,81 +1,98 @@
-import { LanguageLink } from "./LanguageLink";
-import { store } from "@/content/store";
+import Image from "next/image";
 import { Link } from "@jazlah/ui";
-import { Logo } from "@jazlah/icons";
-import { CONTACT_EMAIL, VENDOR_APPLY_URL, url, type Locale } from "@/site";
+import { EnvelopeSimpleIcon, Logo, MapPinIcon } from "@jazlah/icons";
+import { store } from "@/content/store";
+import { landing } from "@/content/landing";
 import { common } from "@/content/common";
+import { customer } from "@/content/customer";
+import { CONTACT_EMAIL, VENDOR_APPLY_URL, url, type Locale } from "@/site";
+import { LanguageLink } from "./LanguageLink";
+import { BackToTop } from "./BackToTop";
+import { StoreBadges } from "./home/AppDownload";
 
 export function Footer({ lang }: { lang: Locale }) {
-  const t = common[lang];
-  const f = t.footer;
+  const t = common[lang],
+    f = t.footer,
+    l = landing[lang];
   const year = new Date().getFullYear(); // the build year: the site is static
   const columns = [
     {
-      title: f.legal,
+      title: l.shop,
       links: [
+        { href: url(lang, "products/") + "?category=all", label: t.nav.products },
+        { href: url(lang) + "#stores", label: store[lang].partners },
+        { href: url(lang, "orders/"), label: store[lang].orders },
+        { href: url(lang, "account/"), label: customer[lang].account },
+      ],
+    },
+    {
+      title: l.help,
+      links: [
+        { href: url(lang, "faq/"), label: t.nav.faq },
+        { href: url(lang, "contact/"), label: f.contact },
         { href: url(lang, "privacy/"), label: f.privacy },
         { href: url(lang, "terms/"), label: f.terms },
-        { href: url(lang, "delete-account/"), label: f.deleteAccount },
       ],
     },
     {
       title: f.company,
       links: [
-        { href: url(lang, "orders/"), label: store[lang].orders },
         { href: url(lang, "about/"), label: t.nav.about },
-        { href: url(lang, "products/"), label: t.nav.products },
-        { href: url(lang, "contact/"), label: f.contact },
-        { href: `mailto:${CONTACT_EMAIL}`, label: CONTACT_EMAIL, ltr: true },
+        { href: VENDOR_APPLY_URL, label: t.joinVendor },
+        { href: url(lang, "delete-account/"), label: f.deleteAccount },
       ],
-    },
-    {
-      title: f.vendors,
-      links: [{ href: VENDOR_APPLY_URL, label: f.vendorApply }],
     },
   ];
   return (
-    <footer className="inverse bg-primary-deep text-white">
-      <div className="wrap grid gap-s24 py-s32 lg:grid-cols-footer">
-        <div className="flex items-center gap-s16 md:block">
-          <Logo
-            aria-label={t.siteName}
-            role="img"
-            width={88}
-            height={87}
-            className="h-s64 w-auto md:h-s80"
-          />
-
-          <p className="text-web-sm md:mt-s12 text-white">{f.coverage}</p>
-        </div>
-        <div className="grid grid-cols-2 gap-s16 sm:grid-cols-3">
-          {columns.map((c) => (
-            <nav key={c.title} aria-label={c.title} className="min-w-0">
-              <h2 className="text-web-lg text-primary-soft">{c.title}</h2>
-              <ul className="mt-s8 break-words text-web-sm md:text-web-base">
-                {c.links.map((l) => (
-                  <li key={l.href}>
-                    <Link
-                      href={l.href}
-                      dir={"ltr" in l ? "ltr" : undefined}
-                      className="flex min-w-0 max-w-full items-center break-words hover:underline"
-                    >
-                      {l.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          ))}
-        </div>
+    <footer className="site-footer inverse">
+      <div className="footer-photo">
+        <Image src="/images/dallah.webp" alt="" fill sizes="100vw" className="object-cover" />
       </div>
-      <div className="border-t border-border/15">
-        <p className="wrap flex flex-wrap items-center justify-between gap-s8 py-s16 text-web-sm text-white">
-          <span>
-            © {year} {t.siteName}. {f.rights}.
-          </span>
-          <span>{f.country}</span>
+      <div className="wrap pb-s24 pt-s24">
+        <div className="grid gap-s40 lg:grid-cols-footer lg:gap-s64">
+          <div>
+            <Logo aria-label={t.siteName} role="img" width={88} height={87} className="h-s88 w-auto" />
+            <p className="mt-s20 max-w-sm text-web-lg text-white/90">{l.footerSay}</p>
+            <ul className="mt-s16">
+              <li>
+                <Link className="footer-link gap-s10" href={`mailto:${CONTACT_EMAIL}`}>
+                  <EnvelopeSimpleIcon aria-hidden size={22} className="text-gold-bright" />
+                  <bdi dir="ltr">{CONTACT_EMAIL}</bdi>
+                </Link>
+              </li>
+              <li className="flex min-h-touch items-center gap-s10 text-white/85">
+                <MapPinIcon aria-hidden size={22} className="shrink-0 text-gold-bright" />
+                {f.coverage}
+              </li>
+            </ul>
+          </div>
+          <div className="grid grid-cols-2 gap-x-s16 gap-y-s32 sm:grid-cols-3">
+            {columns.map((c) => (
+              <nav key={c.title} aria-label={c.title} className="min-w-0">
+                <h2 className="text-web-lg text-gold-bright">{c.title}</h2>
+                <ul className="mt-s8">
+                  {c.links.map((link) => (
+                    <li key={link.href}>
+                      <Link href={link.href} className="footer-link">
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
+          </div>
+        </div>
+        <div className="mt-s40 flex flex-wrap items-center justify-between gap-s20 border-t border-white/15 pt-s24">
+          <StoreBadges lang={lang} compact />
+          <BackToTop label={l.top} />
+        </div>
+        <div className="mt-s16 flex flex-wrap items-center justify-between gap-x-s16 text-web-sm text-white/85">
+          <p>
+            © {year} {t.siteName}. {f.rights}. {f.country}
+          </p>
           <LanguageLink lang={lang} />
-        </p>
+        </div>
       </div>
     </footer>
   );

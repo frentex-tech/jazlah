@@ -4,6 +4,7 @@ import { once } from "node:events";
 import { checkoutCopy } from "../src/content/checkout";
 import { sar } from "../../../packages/ui/format";
 import AxeBuilder from "@axe-core/playwright";
+import { settle } from "./settle";
 
 const id = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const result = "/checkout/result/?orderId=" + id;
@@ -337,17 +338,7 @@ for (const lang of ["ar", "en"] as const)
             .evaluate((el) =>
               window.scrollBy(0, el.getBoundingClientRect().top - 100),
             );
-        await page.evaluate(async () => {
-          await Promise.all(
-            Array.from(document.images)
-              .filter(
-                (i) =>
-                  i.loading !== "lazy" ||
-                  i.getBoundingClientRect().top < innerHeight,
-              )
-              .map((i) => i.decode().catch(() => {})),
-          );
-        });
+        await settle(page);
         const file = ["phase6", lang, width, state].join("-") + ".png";
         const png = await page.screenshot({
           path: "screens/" + file,

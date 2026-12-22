@@ -11,10 +11,9 @@ import {
   QuantityStepper,
   Skeleton,
   TextField,
-  Toast,
 } from '@jazlah/ui';
 import { formatNumber, sar, weight } from '@jazlah/ui/format';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { url, type Locale } from '@/site';
 import { cartCopy } from '@/content/cart';
 import { products } from '@/content/products';
@@ -25,11 +24,109 @@ import { MAX_QUANTITY } from '@/features/catalog/pricing';
 import { requireLogin } from '@/features/customer/session';
 import { ProductImage } from '@/components/catalog/ProductImage';
 import { BUTTON, BUTTON_QUIET } from '@/components/catalog/StatePanel';
-import { BasketIcon, TagIcon, TrashIcon, WarningCircleIcon } from '@jazlah/icons';
+import { BasketIcon, StorefrontIcon, TagIcon, TrashIcon, UserIcon, WarningCircleIcon } from '@jazlah/icons';
+import { toast } from '@/components/toast';
+import { customer } from '@/content/customer';
 
 type UndoTarget =
   | { kind: 'guest'; entry: GuestCartEntry }
   | { kind: 'account'; line: ServerCart['lines'][number] };
+
+type LineView = {
+  id: string;
+  productId: string;
+  name: string;
+  image: string | null;
+  options: string[];
+  without: string;
+  notes?: string | null;
+  quantity: number;
+  unavailable: boolean;
+  total: number;
+  priceChange?: { from: number; to: number };
+};
+
+/** One cart line: photo, what was chosen, then quantity on one side and price on the other. */
+function CartLine({
+  line,
+  lang,
+  busy,
+  onQuantity,
+  onRemove,
+}: {
+  line: LineView;
+  lang: Locale;
+  busy: boolean;
+  onQuantity: (q: number) => void;
+  onRemove: () => void;
+}) {
+  const t = cartCopy[lang],
+    pt = products[lang];
+  return (
+    <li className="grid grid-cols-line gap-x-s16 gap-y-s12 border-b border-border p-s16 last:border-b-0 md:gap-x-s20 md:p-s20" aria-busy={busy}>
+      <Link
+        href={url(lang, `products/${line.productId}/`)}
+        aria-label={line.name}
+        className="block aspect-square overflow-hidden rounded-image bg-surface-muted md:row-span-2"
+      >
+        <ProductImage src={line.image} alt="" className={line.unavailable ? 'opacity-50 grayscale' : ''} />
+      </Link>
+      <div className="min-w-0">
+        <div className="flex items-start justify-between gap-s8">
+          <h2 className="pt-s4 text-web-lg leading-heading text-ink md:text-web-xl">{line.name}</h2>
+          <Button
+            type="button"
+            aria-label={t.remove}
+            title={t.remove}
+            disabled={busy}
+            className="-me-s8 -mt-s4 grid shrink-0 place-items-center rounded-full text-ink-3 hover:bg-primary-soft hover:text-danger"
+            onClick={onRemove}
+          >
+            <TrashIcon aria-hidden size={22} />
+          </Button>
+        </div>
+        <p className="mt-s4 text-web-sm text-ink-2">{line.options.join(' · ')}</p>
+        {line.without && (
+          <p className="mt-s4 text-web-sm text-ink-2">
+            {t.without}: {line.without}
+          </p>
+        )}
+        {line.notes && (
+          <p className="mt-s4 text-web-sm text-ink-2">
+            {t.note}: {line.notes}
+          </p>
+        )}
+        {line.unavailable && (
+          <p role="alert" className="mt-s8 text-web-sm font-medium text-danger">
+            {t.unavailableLine}
+          </p>
+        )}
+        {line.priceChange && (
+          <p role="status" className="mt-s8 text-web-sm font-medium text-primary">
+            {t.priceChanged(sar(line.priceChange.from, lang), sar(line.priceChange.to, lang))}
+          </p>
+        )}
+      </div>
+      <div className="col-span-2 flex items-center justify-between gap-s12 md:col-span-1 md:self-end">
+        <QuantityStepper
+          label={pt.quantity}
+          labelHidden
+          hiddenReason="Inline cart line quantity stepper"
+          value={line.quantity}
+          min={1}
+          max={MAX_QUANTITY}
+          minus={pt.decrease}
+          plus={pt.increase}
+          disabled={line.unavailable || busy}
+          onChange={onQuantity}
+        />
+        <p className="display text-web-xl text-ink">
+          {line.unavailable ? pt.unavailable : <PriceTag halalas={line.total} lang={lang} />}
+        </p>
+      </div>
+    </li>
+  );
+}
 
 export function CartView({ lang }: { lang: Locale }) {
   const t = cartCopy[lang];
@@ -55,8 +152,8 @@ export function CartView({ lang }: { lang: Locale }) {
     removeCoupon,
   } = useCart();
 
+  const undoRef = useRef<(target: UndoTarget) => Promise<void>>(async () => {});
   const [busyLineId, setBusyLineId] = useState<string | null>(null);
-  const [undoTarget, setUndoTarget] = useState<UndoTarget | null>(null);
   const [clearDialog, setClearDialog] = useState(false);
   const [clearing, setClearing] = useState(false);
   const [couponInput, setCouponInput] = useState('');
@@ -136,20 +233,20 @@ export function CartView({ lang }: { lang: Locale }) {
     setBusyLineId(lineId);
     try {
       const removedGuest = await removeLine(lineId);
-      if (removedGuest) {
-        setUndoTarget({ kind: 'guest', entry: removedGuest });
-      } else if (accountLine) {
-        setUndoTarget({ kind: 'account', line: accountLine });
+      const target: UndoTarget | null = removedGuest
+        ? { kind: 'guest', entry: removedGuest }
+        : accountLine
+          ? { kind: 'account', line: accountLine }
+          : null;
+      if (target) {
+        toast({ text: t.removed, action: { label: t.undo, run: () => void undoRef.current(target) } });
       }
     } finally {
       setBusyLineId(null);
     }
   };
 
-  const handleUndo = async () => {
-    if (!undoTarget) return;
-    const target = undoTarget;
-    setUndoTarget(null);
+  const handleUndo = async (target: UndoTarget) => {
     if (target.kind === 'guest') {
       restoreGuestEntry(target.entry);
       return;
@@ -174,12 +271,14 @@ export function CartView({ lang }: { lang: Locale }) {
     });
   };
 
+  // The toast outlives this render, so it calls the newest undo (the one that sees the current cart).
+  undoRef.current = handleUndo;
+
   const handleClear = async () => {
     setClearing(true);
     try {
       await clearCart();
       setClearDialog(false);
-      setUndoTarget(null);
     } finally {
       setClearing(false);
     }
@@ -213,17 +312,74 @@ export function CartView({ lang }: { lang: Locale }) {
     }
   };
 
+  const changed = (issue?: { code: string; oldUnitPriceHalalas: number | null; newUnitPriceHalalas: number | null }) =>
+    issue?.code === 'PRICE_CHANGED' && issue.oldUnitPriceHalalas !== null && issue.newUnitPriceHalalas !== null
+      ? { from: issue.oldUnitPriceHalalas, to: issue.newUnitPriceHalalas }
+      : undefined;
+  const join = lang === 'ar' ? '، ' : ', ';
+  const lines: { view: LineView; account?: ServerCart['lines'][number] }[] = isAuthenticated
+    ? (serverCart?.lines ?? []).map((line) => {
+        const issue = issues.find((i) => i.lineId === line.id);
+        return {
+          account: line,
+          view: {
+            id: line.id,
+            productId: line.productId,
+            name: text(line.name, lang),
+            image: line.imageUrl,
+            options: [
+              text(line.size.tag, lang),
+              line.size.approxWeightGrams ? weight(line.size.approxWeightGrams, pt) : '',
+              text(line.cutting?.name, lang),
+              line.packaging ? pt.packaging[line.packaging] : '',
+            ].filter(Boolean),
+            without: line.exclusions.map((e) => text(e.name, lang)).join(join),
+            notes: line.notes,
+            quantity: line.quantity,
+            unavailable: issue?.code === 'ITEM_UNAVAILABLE',
+            total: line.totalHalalas,
+            priceChange: changed(issue),
+          },
+        };
+      })
+    : pricedGuestCart.lines.map((line) => {
+        const p = line.product;
+        const size = p?.sizes.find((s) => s.id === line.item.sizeId);
+        return {
+          view: {
+            id: line.id,
+            productId: line.item.productId,
+            name: p ? text(p.name, lang) : line.item.productId,
+            image: p?.images[0]?.url ?? null,
+            options: [
+              text(size?.tag, lang),
+              size?.approxWeightGrams ? weight(size.approxWeightGrams, pt) : '',
+              text(p?.cuttings.find((c) => c.cuttingStyleId === line.item.cuttingStyleId)?.name, lang),
+              line.item.packaging ? pt.packaging[line.item.packaging] : '',
+            ].filter(Boolean),
+            without: (p?.exclusions ?? [])
+              .filter((e) => line.item.exclusionItemIds.includes(e.id))
+              .map((e) => text(e.name, lang))
+              .join(join),
+            notes: line.item.notes,
+            quantity: line.item.quantity,
+            unavailable: !line.available,
+            total: line.totalHalalas,
+            priceChange: changed(pricedGuestCart.issues.find((i) => i.lineId === line.id)),
+          },
+        };
+      });
+
   return (
-    <div className="wrap py-s40 md:py-s64">
+    <div className="wrap py-s32 md:py-s48">
       <div className="flex flex-wrap items-center justify-between gap-s16">
         <div>
           <h1 className="display text-web-4xl text-ink">{t.title}</h1>
-          {vendorName && <p className="mt-s6 text-ink-2">{vendorName}</p>}
         </div>
         {linesCount > 0 && (
           <Button
             type="button"
-            className={BUTTON_QUIET}
+            className="action px-s16 text-danger hover:bg-primary-soft"
             onClick={() => setClearDialog(true)}
           >
             {t.clear.button}
@@ -254,24 +410,6 @@ export function CartView({ lang }: { lang: Locale }) {
         </div>
       )}
 
-      {/* Undo toast */}
-      {undoTarget && (
-        <div className="mt-s20">
-          <Toast>
-            <div className="flex items-center justify-between gap-s16">
-              <span>{t.removed}</span>
-              <Button
-                type="button"
-                className="rounded-control bg-white px-s12 py-s4 text-web-sm font-medium text-ink"
-                onClick={() => void handleUndo()}
-              >
-                {t.undo}
-              </Button>
-            </div>
-          </Toast>
-        </div>
-      )}
-
       {linesCount === 0 ? (
         <div className="mt-s32">
           <EmptyState
@@ -286,225 +424,49 @@ export function CartView({ lang }: { lang: Locale }) {
           />
         </div>
       ) : (
-        <div className="mt-s32 grid items-start gap-s32 lg:grid-cols-detail">
+        <div className="mt-s32 grid items-start gap-s32 lg:grid-cols-cart">
           {/* Lines list */}
-          <div className="space-y-s16">
+          <div className="grid gap-s16">
+            <div className="overflow-hidden rounded-card border border-border bg-surface">
+              {vendorName && (
+                <p className="flex items-center gap-s10 border-b border-border bg-gold-soft px-s16 py-s12 font-bold text-ink md:px-s20">
+                  <StorefrontIcon aria-hidden size={22} className="shrink-0 text-primary" />
+                  <bdi>{vendorName}</bdi>
+                </p>
+              )}
+              <ul>
+                {lines.map(({ view, account }) => (
+                  <CartLine
+                    key={view.id}
+                    line={view}
+                    lang={lang}
+                    busy={busyLineId === view.id}
+                    onQuantity={(q) => void handleQty(view.id, q)}
+                    onRemove={() => void handleRemove(view.id, account)}
+                  />
+                ))}
+              </ul>
+            </div>
             {!isAuthenticated && (
-              <p className="rounded-card bg-surface-muted px-s16 py-s12 text-web-sm text-ink-2">{t.guestNotice}</p>
+              <div className="flex flex-wrap items-center gap-x-s16 gap-y-s12 rounded-card border border-border bg-surface p-s16 md:px-s20">
+                <UserIcon aria-hidden size={26} className="shrink-0 text-primary" />
+                <p className="min-w-0 flex-1 basis-s160 text-web-sm text-ink-2">{t.guestNotice}</p>
+                <Button type="button" className={BUTTON_QUIET} onClick={() => requireLogin(lang, url(lang, 'cart/'))}>
+                  {customer[lang].login}
+                </Button>
+              </div>
             )}
-
-            <ul className="space-y-s16">
-              {isAuthenticated && serverCart
-                ? serverCart.lines.map((line) => {
-                    const lineIssue = serverCart.issues.find((i) => i.lineId === line.id);
-                    const unavailable = lineIssue?.code === 'ITEM_UNAVAILABLE';
-                    const priceChanged = lineIssue?.code === 'PRICE_CHANGED';
-                    const name = text(line.name, lang);
-                    const sizeText = [
-                      text(line.size.tag, lang),
-                      line.size.approxWeightGrams ? weight(line.size.approxWeightGrams, pt) : '',
-                    ]
-                      .filter(Boolean)
-                      .join(' · ');
-                    const cutText = line.cutting ? text(line.cutting.name, lang) : null;
-                    const packText = line.packaging ? pt.packaging[line.packaging] : null;
-                    const exclText = line.exclusions.map((e) => text(e.name, lang)).join('، ');
-                    return (
-                      <li key={line.id}>
-                        <Card>
-                          <div className="flex gap-s16">
-                            <div className="h-s80 w-s80 shrink-0 overflow-hidden rounded-control bg-surface-muted">
-                              <ProductImage src={line.imageUrl} alt={name} className={unavailable ? 'opacity-50 grayscale' : ''} />
-                            </div>
-                            <div className="min-w-0 flex-1 space-y-s6">
-                              <div className="flex flex-wrap items-start justify-between gap-s8">
-                                <h2 className="font-bold text-ink">{name}</h2>
-                                {unavailable && <Badge>{pt.unavailable}</Badge>}
-                              </div>
-                              <p className="text-web-sm text-ink-2">
-                                {[sizeText, cutText, packText].filter(Boolean).join(' · ')}
-                              </p>
-                              {exclText && (
-                                <p className="text-web-xs text-ink-2">
-                                  {t.without}: {exclText}
-                                </p>
-                              )}
-                              {line.notes && (
-                                <p className="text-web-xs text-ink-2">
-                                  {t.note}: {line.notes}
-                                </p>
-                              )}
-                              {unavailable && (
-                                <p role="alert" className="text-web-xs font-medium text-danger">
-                                  {t.unavailableLine}
-                                </p>
-                              )}
-                              {priceChanged && lineIssue.oldUnitPriceHalalas !== null && lineIssue.newUnitPriceHalalas !== null && (
-                                <p role="status" className="text-web-xs font-medium text-primary">
-                                  {t.priceChanged(
-                                    sar(lineIssue.oldUnitPriceHalalas, lang),
-                                    sar(lineIssue.newUnitPriceHalalas, lang),
-                                  )}
-                                </p>
-                              )}
-                              <div className="flex flex-wrap items-center justify-between gap-s12 pt-s8">
-                                <p className="display text-web-xl text-ink">
-                                  <PriceTag halalas={line.totalHalalas} lang={lang} />
-                                </p>
-                                <div className="flex items-center gap-s12">
-                                  <QuantityStepper
-                                    label={pt.quantity}
-                                    labelHidden
-                                    hiddenReason="Inline cart line quantity stepper"
-                                    value={line.quantity}
-                                    min={1}
-                                    max={MAX_QUANTITY}
-                                    minus={pt.decrease}
-                                    plus={pt.increase}
-                                    disabled={unavailable || busyLineId === line.id}
-                                    onChange={(q) => void handleQty(line.id, q)}
-                                  />
-                                  <Button
-                                    type="button"
-                                    disabled={busyLineId === line.id}
-                                    className="inline-flex items-center gap-s4 rounded-control border border-border px-s12 py-s8 text-web-sm text-danger hover:border-danger"
-                                    onClick={() => void handleRemove(line.id, line)}
-                                  >
-                                    <TrashIcon aria-hidden />
-                                    <span>{t.remove}</span>
-                                  </Button>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </Card>
-                      </li>
-                    );
-                  })
-                : pricedGuestCart.lines.map((line) => {
-                    const lineIssue = pricedGuestCart.issues.find((i) => i.lineId === line.id);
-                    const unavailable = !line.available;
-                    const p = line.product;
-                    const name = p ? text(p.name, lang) : line.item.productId;
-                    const sizeObj = p?.sizes.find((s) => s.id === line.item.sizeId);
-                    const sizeText = sizeObj
-                      ? [
-                          text(sizeObj.tag, lang),
-                          sizeObj.approxWeightGrams ? weight(sizeObj.approxWeightGrams, pt) : '',
-                        ]
-                          .filter(Boolean)
-                          .join(' · ')
-                      : '';
-                    const cutObj = p?.cuttings.find((c) => c.cuttingStyleId === line.item.cuttingStyleId);
-                    const cutText = cutObj ? text(cutObj.name, lang) : null;
-                    const packText = line.item.packaging ? pt.packaging[line.item.packaging] : null;
-                    const exclText = (p?.exclusions ?? [])
-                      .filter((e) => line.item.exclusionItemIds.includes(e.id))
-                      .map((e) => text(e.name, lang))
-                      .join('، ');
-                    return (
-                      <li key={line.id}>
-                        <Card>
-                          <div className="flex gap-s16">
-                            <div className="h-s80 w-s80 shrink-0 overflow-hidden rounded-control bg-surface-muted">
-                              <ProductImage
-                                src={p?.images[0]?.url ?? null}
-                                alt={name}
-                                className={unavailable ? 'opacity-50 grayscale' : ''}
-                              />
-                            </div>
-                            <div className="min-w-0 flex-1 space-y-s6">
-                              <div className="flex flex-wrap items-start justify-between gap-s8">
-                                <h2 className="font-bold text-ink">{name}</h2>
-                                {unavailable && <Badge>{pt.unavailable}</Badge>}
-                              </div>
-                              <p className="text-web-sm text-ink-2">
-                                {[sizeText, cutText, packText].filter(Boolean).join(' · ')}
-                              </p>
-                              {exclText && (
-                                <p className="text-web-xs text-ink-2">
-                                  {t.without}: {exclText}
-                                </p>
-                              )}
-                              {line.item.notes && (
-                                <p className="text-web-xs text-ink-2">
-                                  {t.note}: {line.item.notes}
-                                </p>
-                              )}
-                              {unavailable && (
-                                <p role="alert" className="text-web-xs font-medium text-danger">
-                                  {t.unavailableLine}
-                                </p>
-                              )}
-                              {lineIssue?.code === 'PRICE_CHANGED' &&
-                                lineIssue.oldUnitPriceHalalas !== null &&
-                                lineIssue.newUnitPriceHalalas !== null && (
-                                  <p role="status" className="text-web-xs font-medium text-primary">
-                                    {t.priceChanged(
-                                      sar(lineIssue.oldUnitPriceHalalas, lang),
-                                      sar(lineIssue.newUnitPriceHalalas, lang),
-                                    )}
-                                  </p>
-                                )}
-                              <div className="flex flex-wrap items-center justify-between gap-s12 pt-s8">
-                                <p className="display text-web-xl text-ink">
-                                  {line.available ? (
-                                    <PriceTag halalas={line.totalHalalas} lang={lang} />
-                                  ) : (
-                                    pt.unavailable
-                                  )}
-                                </p>
-                                <div className="flex items-center gap-s12">
-                                  <QuantityStepper
-                                    label={pt.quantity}
-                                    labelHidden
-                                    hiddenReason="Inline cart line quantity stepper"
-                                    value={line.item.quantity}
-                                    min={1}
-                                    max={MAX_QUANTITY}
-                                    minus={pt.decrease}
-                                    plus={pt.increase}
-                                    disabled={unavailable || busyLineId === line.id}
-                                    onChange={(q) => void handleQty(line.id, q)}
-                                  />
-                                  <Button
-                                    type="button"
-                                    disabled={busyLineId === line.id}
-                                    className="inline-flex items-center gap-s4 rounded-control border border-border px-s12 py-s8 text-web-sm text-danger hover:border-danger"
-                                    onClick={() => void handleRemove(line.id)}
-                                  >
-                                    <TrashIcon aria-hidden />
-                                    <span>{t.remove}</span>
-                                  </Button>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </Card>
-                      </li>
-                    );
-                  })}
-            </ul>
           </div>
 
           {/* Sidebar: Coupon + Summary */}
-          <div className="space-y-s20">
+          <div className="space-y-s20 lg:sticky lg:top-anchor-lg">
             <Card>
               <h2 className="display flex items-center gap-s8 text-web-xl text-ink">
                 <TagIcon aria-hidden />
                 <span>{t.coupon.title}</span>
               </h2>
               {!isAuthenticated ? (
-                <div className="mt-s12 space-y-s12">
-                  <p className="text-web-sm text-ink-2">{t.coupon.guestPrompt}</p>
-                  <Button
-                    type="button"
-                    className={BUTTON_QUIET}
-                    onClick={() => requireLogin(lang, url(lang, 'cart/'))}
-                  >
-                    {t.coupon.login}
-                  </Button>
-                </div>
+                <p className="mt-s8 text-web-sm text-ink-2">{t.coupon.guestPrompt}</p>
               ) : activeCoupon ? (
                 <div className="mt-s12 flex items-center justify-between gap-s12">
                   <Badge>{activeCoupon.code}</Badge>
@@ -609,18 +571,13 @@ export function CartView({ lang }: { lang: Locale }) {
           label={t.clear.title}
           close={t.clear.cancel}
           onDismiss={() => setClearDialog(false)}
-        >
-          <p className="text-ink-2">{t.clear.body}</p>
-          <div className="mt-s16 flex justify-end">
-            <Button
-              type="button"
-              loading={clearing}
-              className={BUTTON}
-              onClick={() => void handleClear()}
-            >
+          action={
+            <Button type="button" variant="danger" loading={clearing} onClick={() => void handleClear()}>
               {t.clear.confirm}
             </Button>
-          </div>
+          }
+        >
+          <p className="text-ink-2">{t.clear.body}</p>
         </Dialog>
       )}
     </div>

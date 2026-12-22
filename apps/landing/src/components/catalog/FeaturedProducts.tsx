@@ -34,7 +34,7 @@ export function FeaturedProducts({ lang }: { lang: Locale }) {
           items?.length && items.length <= 2 ? "mx-auto max-w-feature" : ""
         }
       >
-        <SectionHeader title={t.title} id="featured-title">
+        <SectionHeader title={t.featured.title} id="featured-title">
           <Link
             className="action-link"
             href={url(lang, "products/") + "?category=all"}

@@ -1,73 +1,91 @@
 "use client";
 import { Link, Button } from "@jazlah/ui";
 import { useState } from "react";
-import { StorefrontIcon } from "@jazlah/icons";
+import { LightMark, MapPinIcon, StorefrontIcon } from "@jazlah/icons";
 import { useVendors } from "./catalog/usePublicList";
 import { CollectionState } from "./catalog/CollectionState";
 import { text, type Vendor } from "@/catalog";
 import { store } from "@/content/store";
-import { url, type Locale } from "@/site";
+import { landing } from "@/content/landing";
+import { VENDOR_APPLY_URL, url, type Locale } from "@/site";
 import { SectionHeader, Forward } from "./SectionHeader";
 function StoreCard({ vendor, lang }: { vendor: Vendor; lang: Locale }) {
   const [failed, setFailed] = useState<string[]>([]);
-  const src = [vendor.logoUrl, vendor.coverUrl].find(
-    (s) => s && !failed.includes(s),
-  );
+  const ok = (src?: string | null) => (src && !failed.includes(src) ? src : null);
+  const cover = ok(vendor.coverUrl),
+    logo = ok(vendor.logoUrl);
+  const fail = (src: string) => () => setFailed((prev) => [...prev, src]);
+  const name = text(vendor.name, lang);
   return (
     <Link
-      className="profile flex min-w-0 items-center gap-s16 rounded-card border border-border bg-white p-s16 hover:border-primary md:p-s20"
+      className="profile lift group block min-w-0 overflow-hidden rounded-card border border-border bg-surface"
       href={url(lang, "products/") + "?vendor=" + encodeURIComponent(vendor.id)}
     >
-      <span className="grid size-s64 shrink-0 place-items-center overflow-hidden rounded-full bg-primary-soft text-primary">
-        {src ? (
-          <img
-            src={src}
-            loading="lazy"
-            alt=""
-            className={
-              src === vendor.logoUrl
-                ? "size-full object-contain"
-                : "size-full object-cover"
-            }
-            onError={() => setFailed((prev) => [...prev, src])}
-          />
+      <span className="zoom-media relative block aspect-cover bg-primary-deep">
+        {cover ? (
+          <img src={cover} loading="lazy" alt="" className="size-full object-cover" onError={fail(cover)} />
         ) : (
-          <StorefrontIcon aria-hidden size={28} />
+          <LightMark aria-hidden width={746} height={345} className="absolute inset-0 m-auto h-auto w-1/2 opacity-60" />
         )}
       </span>
-      <span className="min-w-0">
-        <bdi className="block text-web-lg font-bold">
-          {text(vendor.name, lang)}
-        </bdi>
+      <span className="flex items-end gap-s12 px-s16">
+        <span className="relative -mt-s28 grid size-s72 shrink-0 place-items-center overflow-hidden rounded-image border-4 border-surface bg-gold-soft text-primary">
+          {logo ? (
+            <img src={logo} loading="lazy" alt="" className="size-full object-contain" onError={fail(logo)} />
+          ) : (
+            <StorefrontIcon aria-hidden size={30} />
+          )}
+        </span>
         {vendor.city && (
-          <bdi className="block text-web-sm text-ink-2">{vendor.city}</bdi>
+          <span className="ms-auto inline-flex items-center gap-s4 pb-s8 text-web-sm text-ink-2">
+            <MapPinIcon aria-hidden size={16} />
+            <bdi>{vendor.city}</bdi>
+          </span>
         )}
-        <span className="action-link text-web-sm">
-          {store[lang].visit}
+      </span>
+      <span className="flex items-center justify-between gap-s12 p-s16 pt-s8">
+        <bdi className="min-w-0 text-web-xl font-bold leading-heading">{name}</bdi>
+        <span className="grid size-touch shrink-0 place-items-center rounded-control bg-primary-soft text-primary motion-safe:transition-colors group-hover:bg-primary group-hover:text-white">
           <Forward />
         </span>
       </span>
     </Link>
   );
 }
+/** The last card on the shelf: an invitation for the next butcher. */
+function JoinCard({ lang }: { lang: Locale }) {
+  const t = landing[lang].join;
+  return (
+    <div className="inverse col-span-full flex flex-wrap items-center justify-between gap-s20 rounded-card bg-primary p-s24 text-white md:px-s40">
+      <div>
+        <h3 className="text-web-2xl leading-heading">{t.title}</h3>
+        <p className="mt-s4 max-w-s62ch text-white/90">{t.text}</p>
+      </div>
+      <Link className="action-inverse" href={VENDOR_APPLY_URL}>
+        {t.cta}
+        <Forward />
+      </Link>
+    </div>
+  );
+}
 export function StoreLink({
   lang,
   onClick,
-  hero = false,
+  className = "",
 }: {
   lang: Locale;
   onClick?: () => void;
-  hero?: boolean;
+  className?: string;
 }) {
   const { items } = useVendors();
   return items?.length ? (
     <Link
-      className="inline-flex min-h-touch items-center gap-s8 font-semibold hover:underline"
+      className={className}
       onClick={onClick}
       href={url(lang) + "#stores"}
     >
-      <StorefrontIcon aria-hidden size={22} />
-      {hero ? store[lang].browseStores : store[lang].partners}
+      <StorefrontIcon aria-hidden size={22} className="shrink-0 lg:hidden" />
+      {store[lang].partners}
     </Link>
   ) : null;
 }
@@ -77,22 +95,9 @@ export function PartnerStores({ lang }: { lang: Locale }) {
   const t = store[lang];
   if (!items?.length && list.isSuccess) return null;
   return (
-    <section
-      id="stores"
-      className="bg-surface-muted py-section"
-      aria-labelledby="stores-title"
-    >
-      <div className="wrap">
-        <div
-          className={
-            items?.length === 1
-              ? "mx-auto max-w-profile"
-              : items?.length === 2
-                ? "mx-auto max-w-feature"
-                : ""
-          }
-        >
-          <SectionHeader id="stores-title" title={t.partners}>
+    <section id="stores" className="wrap py-section" aria-labelledby="stores-title">
+        <div>
+          <SectionHeader id="stores-title" title={landing[lang].storesTitle} lead={landing[lang].storesLead}>
             {items && (items.length > 6 || list.hasNextPage) && (
               <Button
                 variant="ghost"
@@ -105,19 +110,11 @@ export function PartnerStores({ lang }: { lang: Locale }) {
           </SectionHeader>
           {items ? (
             <>
-              <div
-                className={
-                  "grid gap-s16 " +
-                  (items.length === 1
-                    ? ""
-                    : items.length === 2
-                      ? "md:grid-cols-2"
-                      : "md:grid-cols-2 lg:grid-cols-3")
-                }
-              >
+              <div className="grid gap-s16 md:grid-cols-2 md:gap-s20 lg:grid-cols-3">
                 {items.slice(0, expanded ? items.length : 6).map((v) => (
                   <StoreCard key={v.id} vendor={v} lang={lang} />
                 ))}
+                <JoinCard lang={lang} />
               </div>
               {expanded && list.hasNextPage && (
                 <div className="mt-s16 text-center">
@@ -140,7 +137,6 @@ export function PartnerStores({ lang }: { lang: Locale }) {
             />
           )}
         </div>
-      </div>
     </section>
   );
 }

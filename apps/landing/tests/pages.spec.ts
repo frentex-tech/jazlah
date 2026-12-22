@@ -1,6 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 
 import AxeBuilder from "@axe-core/playwright";
+import { settle } from "./settle";
 const category = {
   id: "1",
   imageUrl: "/images/lamb-raw.jpg",
@@ -143,6 +144,7 @@ for (const lang of ["ar", "en"] as const)
             }),
           );
         });
+        await settle(page);
         if (!path) {
           const productCard = page.locator("main .product-link");
           const storeCard = page.locator("#stores .profile");
@@ -229,6 +231,7 @@ for (const lang of ["ar", "en"] as const)
           await page.evaluate(() =>
             Promise.all(Array.from(document.images, (img) => img.decode())),
           );
+          await settle(page);
           const menu = name + "-menu.png";
           const image = await page.screenshot({
             path: "screens/" + menu,
@@ -280,7 +283,7 @@ async function inspectExamples(page: Page, name: string) {
   }
   // The global outline and offset extend six pixels beyond each control.
   for (const field of await state(4)
-    .locator("input:visible,textarea:visible,select:visible")
+    .locator("input:visible,textarea:visible,[role=combobox]:visible")
     .all()) {
     await field.focus();
     await expect(field).toBeFocused();
