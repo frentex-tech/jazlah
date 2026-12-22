@@ -30,12 +30,15 @@
     "s22": "22px",
     "phone": "17rem",
     "strip": "2.5rem",
-    "story": "8.5rem",
-    "story-lg": "11rem",
+    "story": "4.5rem",
+    "story-lg": "5.5rem",
+    "tabs": "5rem",
+    "shelf": "10.25rem",
+    "pick": "28rem",
     "s72": "72px",
     "s128": "128px",
     "anchor-lg": "12.5rem",
-    "stage": "max(2rem, calc((100% - 75rem) / 2))"
+    "stage": "max(4vw, calc((100% - 75rem) / 2))"
   },
   "fontSize": {
     "reading": "1rem",
@@ -52,9 +55,7 @@
     "web-3xl": "30px",
     "web-xs": "12px",
     "web-base": "16px",
-    "section": "clamp(1.75rem, 3vw, 2.75rem)",
-    "say": "clamp(1.75rem, 4.6vw, 4rem)",
-    "slide": "clamp(1.75rem, 4vw, 3.5rem)"
+    "section": "clamp(1.75rem, 3vw, 2.75rem)"
   },
   "borderRadius": {
     "control": "4px",
@@ -84,8 +85,7 @@
   "lineHeight": {
     "hero": "1.2",
     "heading": "1.25",
-    "reading": "1.75",
-    "say": "1.55"
+    "reading": "1.75"
   },
   "aspectRatio": {
     "portrait": "4/5",
@@ -107,7 +107,7 @@
     "feature": "42rem",
     "profile": "28rem",
     "faq": "52rem",
-    "finder": "46rem"
+    "finder": "42.5rem"
   },
   "minHeight": {
     "page": "60vh",

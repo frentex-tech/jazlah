@@ -491,7 +491,7 @@ export function RadioCard(
       .filter(Boolean)
       .join(" ") || undefined;
   return (
-    <div className="choice-row rounded-control border border-border bg-surface px-s12 py-s12">
+    <div className="choice-row rounded-control border border-border bg-surface py-s12 pe-s16 ps-s4">
       <label
         htmlFor={name}
         className="flex min-h-touch min-w-touch cursor-pointer flex-wrap items-center gap-s8"

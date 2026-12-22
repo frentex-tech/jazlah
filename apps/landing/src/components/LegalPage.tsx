@@ -41,11 +41,11 @@ export function LegalPage({
         <PageBanner lang={lang} title={title} lead={intro} image={image} />
         <div className="wrap pb-s48 pt-s24">
           {date && (
-            <p className="mx-auto max-w-article text-web-sm text-ink-2">
+            <p className="max-w-article md:ms-s64 text-web-sm text-ink-2">
               {t.updated}: <time dateTime={updated}>{date}</time>
             </p>
           )}
-          <article className="prose-legal mx-auto">{children}</article>
+          <article className="prose-legal md:ms-s64">{children}</article>
         </div>
       </main>
       <Footer lang={lang} />

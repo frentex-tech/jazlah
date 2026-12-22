@@ -556,7 +556,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
           {paused && (
             <div
               role="alert"
-              className="flex items-start gap-s12 rounded-card border-s-4 border-primary bg-surface-muted p-s16 text-ink"
+              className="flex items-start gap-s12 rounded-card border border-primary bg-primary-soft p-s16 text-ink"
             >
               <WarningCircleIcon
                 aria-hidden

@@ -28,23 +28,25 @@ function StoreCard({ vendor, lang }: { vendor: Vendor; lang: Locale }) {
           <LightMark aria-hidden width={746} height={345} className="absolute inset-0 m-auto h-auto w-1/2 opacity-60" />
         )}
       </span>
-      <span className="flex items-end gap-s12 px-s16">
-        <span className="relative -mt-s28 grid size-s72 shrink-0 place-items-center overflow-hidden rounded-image border-4 border-surface bg-gold-soft text-primary">
+      <span className="block px-s16">
+        <span className="relative -mt-s40 grid size-s72 shrink-0 place-items-center overflow-hidden rounded-image border-4 border-surface bg-gold-soft text-primary">
           {logo ? (
             <img src={logo} loading="lazy" alt="" className="size-full object-contain" onError={fail(logo)} />
           ) : (
             <StorefrontIcon aria-hidden size={30} />
           )}
         </span>
-        {vendor.city && (
-          <span className="ms-auto inline-flex items-center gap-s4 pb-s8 text-web-sm text-ink-2">
-            <MapPinIcon aria-hidden size={16} />
-            <bdi>{vendor.city}</bdi>
-          </span>
-        )}
       </span>
-      <span className="flex items-center justify-between gap-s12 p-s16 pt-s8">
-        <bdi className="min-w-0 text-web-xl font-bold leading-heading">{name}</bdi>
+      <span className="flex items-center justify-between gap-s12 p-s16 pt-s12">
+        <span className="grid min-w-0 gap-s4">
+          <bdi className="text-web-xl font-bold leading-heading">{name}</bdi>
+          {vendor.city && (
+            <span className="inline-flex items-center gap-s4 text-web-sm text-ink-2">
+              <MapPinIcon aria-hidden size={16} className="shrink-0" />
+              <bdi>{vendor.city}</bdi>
+            </span>
+          )}
+        </span>
         <span className="grid size-touch shrink-0 place-items-center rounded-control bg-primary-soft text-primary motion-safe:transition-colors group-hover:bg-primary group-hover:text-white">
           <Forward />
         </span>

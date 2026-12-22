@@ -76,15 +76,17 @@ function Enter({ lang, page }: { lang: Locale; page: "login" | "signup" }) {
             ) : (
               <>
                 <Otp t={t} done={(ready) => (ready ? resume() : setComplete(true))} />
-                <p className="mt-s16 text-center text-web-sm text-ink-2">
+                <p className="mt-s16 text-web-sm text-ink-2">
                   {t.agree}{" "}
                   <Link className="inline-flex items-center justify-center text-ink underline underline-offset-4" href={url(lang, "terms/")}>
                     {f.terms}
                   </Link>{" "}
-                  {t.and}{" "}
-                  <Link className="inline-flex items-center justify-center text-ink underline underline-offset-4" href={url(lang, "privacy/")}>
-                    {f.privacy}
-                  </Link>
+                  <span className="whitespace-nowrap">
+                    {t.and}{" "}
+                    <Link className="inline-flex items-center justify-center text-ink underline underline-offset-4" href={url(lang, "privacy/")}>
+                      {f.privacy}
+                    </Link>
+                  </span>
                 </p>
                 <div className="mt-s24 flex flex-wrap items-center justify-between gap-s12 border-t border-border pt-s24">
                   <p className="font-medium">{signup ? t.toLogin : t.toSignup}</p>

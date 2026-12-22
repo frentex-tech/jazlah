@@ -1,6 +1,5 @@
 "use client";
-import Image from "next/image";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { Button, IconButton, Link } from "@jazlah/ui";
 import { CaretLeftIcon, CaretRightIcon, PauseIcon, PlayGlyphIcon } from "@jazlah/icons";
 import { formatNumber } from "@jazlah/ui/format";
@@ -10,7 +9,13 @@ import { store } from "@/content/store";
 import { url, type Locale } from "@/site";
 import { usePublicList } from "../catalog/usePublicList";
 
-const STAY = 6500;
+const STAY = 3250;
+/** Copies kept on each side, so a wide screen always shows a neighbour. */
+const EDGE = 2;
+/** The `reveal` duration a slide takes to move, with a little room. */
+const MOVE = 750;
+/** A finger has to travel this far to change the slide. */
+const SWIPE = 48;
 
 function bannerHref(banner: Banner, lang: Locale) {
   const { kind, id, url: href } = banner.link ?? {};
@@ -22,112 +27,144 @@ function bannerHref(banner: Banner, lang: Locale) {
   return all + "?category=all";
 }
 
-/** Slides authored for Jazla. Banners from the dashboard come after the first one, so the page keeps its heading. */
+/** Finished 3:1 designs, shown whole on every screen. The dashboard's banners replace the built-in ones as soon as there are any. */
 export function HeroSlider({ lang }: { lang: Locale }) {
-  const t = landing[lang],
-    s = store[lang];
+  const t = landing[lang];
   const track = useRef<HTMLDivElement>(null);
-  const [index, setIndex] = useState(0);
+  const drag = useRef({ x: 0, by: 0, on: false });
+  // Runs one past either end, onto a copy, before it comes back to the real slide.
+  const [at, setAt] = useState(0);
+  const [jump, setJump] = useState(false);
   const [held, setHeld] = useState(false);
   const [paused, setPaused] = useState(false);
   const [still, setStill] = useState(true);
-  const banners = usePublicList<Banners>("/banners/").data?.items?.filter((b) => b.imageArUrl) ?? [];
+  const live = usePublicList<Banners>("/banners/").data?.items?.filter((b) => b.imageArUrl) ?? [];
 
   const all = url(lang, "products/") + "?category=all";
-  const authored = [
-    { key: "lamb", photo: "/images/board-dark.webp", href: all, title: s.headline, text: s.lead, ...t.slides.lamb },
-    { key: "cut", photo: "/images/prep.webp", href: all, ...t.slides.cut },
-    { key: "stores", photo: "/images/herd.webp", href: "#stores", ...t.slides.stores },
-  ].map(({ key, photo, href, title, sub, text, cta }, i) => {
-    const Heading = i ? "h2" : "h1";
-    return {
-      key,
-      node: (
-        <article className="inverse absolute inset-0 isolate text-white">
-          <div className="slide-photo">
-            <Image src={photo} alt="" fill priority={!i} sizes="(min-width: 768px) 64vw, 100vw" className="object-cover" />
-          </div>
-          <div className="slide-copy">
-            <Heading className="slide-title">{title}</Heading>
-            <p className="text-web-lg font-bold text-gold-bright md:text-web-2xl">{sub}</p>
-            <p className="max-w-md text-web-base text-white/90 md:text-web-lg">{text}</p>
-            <Link className="action-gold mt-s8" href={href}>
-              {cta}
-            </Link>
-          </div>
-        </article>
-      ),
-    };
-  });
-  const slides: { key: string; node: ReactNode }[] = [
-    authored[0],
-    ...banners.map((b) => ({
-      key: b.id,
-      node: (
-        <Link href={bannerHref(b, lang)} aria-label={t.banners} className="absolute inset-0 block bg-surface-muted">
-          <img src={(lang === "en" && b.imageEnUrl) || b.imageArUrl} alt="" className="size-full object-cover" />
-        </Link>
-      ),
-    })),
-    ...authored.slice(1),
-  ];
+  const slides = live.length
+    ? live.map((b, i) => ({
+        key: b.id,
+        src: (lang === "en" && b.imageEnUrl) || b.imageArUrl,
+        href: bannerHref(b, lang),
+        label: t.slide(formatNumber(i + 1)),
+      }))
+    : (["stores", "cut", "points"] as const).map((key) => ({
+        key: key as string,
+        src: `/images/banners/${key}.webp`,
+        href: key === "stores" ? "#stores" : all,
+        label: t.slides[key],
+      }));
   const count = slides.length;
+  const edge = count > 1 ? EDGE : 0;
+  const index = ((at % count) + count) % count;
+  const shown = Array.from({ length: count + edge * 2 }, (_, i) => (((i - edge) % count) + count) % count);
 
-  const go = useCallback(
-    (to: number) => {
-      const el = track.current;
-      const slide = el?.children[(to + count) % count] as HTMLElement | undefined;
-      if (!el || !slide) return;
-      el.scrollTo({
-        left: slide.offsetLeft - (el.clientWidth - slide.clientWidth) / 2,
-        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-      });
-    },
-    [count],
-  );
   useEffect(() => setStill(matchMedia("(prefers-reduced-motion: reduce)").matches), []);
-  // The slide nearest the middle is the current one, however the visitor got there.
-  useEffect(() => {
-    const el = track.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries)
-          if (e.isIntersecting) setIndex(Array.prototype.indexOf.call(el.children, e.target));
-      },
-      { root: el, threshold: 0.6 },
-    );
-    Array.from(el.children).forEach((c) => io.observe(c));
-    return () => io.disconnect();
-  }, [count]);
-  const auto = !still && !paused && !held;
-  useEffect(() => {
-    if (!auto) return;
-    const timer = setTimeout(() => {
-      if (!document.hidden) go(index + 1);
-    }, STAY);
-    return () => clearTimeout(timer);
-  }, [auto, go, index]);
 
-  const arrow = "grid size-touch place-items-center rounded-control border border-border-strong bg-surface text-ink hover:border-primary hover:bg-primary hover:text-white";
+  const go = (n: number) => {
+    // Already on a copy: let it settle first.
+    if (at !== index) return;
+    setJump(false);
+    setAt(still ? ((n % count) + count) % count : n);
+  };
+  // From a copy, swap to the same real slide without a movement.
+  useEffect(() => {
+    if (at === index) return;
+    const timer = setTimeout(() => {
+      setJump(true);
+      setAt(index);
+    }, MOVE);
+    return () => clearTimeout(timer);
+  }, [at, index]);
+
+  const auto = !still && !paused && !held && count > 1;
+  useEffect(() => {
+    if (!auto || at !== index) return;
+    const timer = setInterval(() => {
+      if (document.hidden) return;
+      setJump(false);
+      setAt(at + 1);
+    }, STAY);
+    return () => clearInterval(timer);
+  }, [auto, at, index]);
+
+  const pull = (by: number) => {
+    drag.current.by = by;
+    track.current?.style.setProperty("--drag", by + "px");
+  };
+  const onPointerDown = (e: PointerEvent) => {
+    if (e.pointerType === "mouse" || count < 2) return;
+    drag.current = { x: e.clientX, by: 0, on: true };
+    setHeld(true);
+  };
+  const onPointerMove = (e: PointerEvent) => {
+    if (drag.current.on) pull(e.clientX - drag.current.x);
+  };
+  const onPointerEnd = (e: PointerEvent) => {
+    if (!drag.current.on) return;
+    const by = drag.current.by;
+    drag.current.on = false;
+    track.current?.style.removeProperty("--drag");
+    setHeld(false);
+    if (e.type === "pointerup" && Math.abs(by) > SWIPE) go(index + (by < 0 === (lang === "en") ? 1 : -1));
+  };
+
+  const control = "grid size-touch place-items-center rounded-control text-ink hover:bg-primary-soft hover:text-primary";
   return (
     <section
+      className="pt-s16 md:pt-s24"
       aria-roledescription="carousel"
       aria-label={t.banners}
       onPointerEnter={(e) => e.pointerType === "mouse" && setHeld(true)}
-      onPointerLeave={() => setHeld(false)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && setHeld(false)}
       onFocus={() => setHeld(true)}
       onBlur={() => setHeld(false)}
     >
-      <div ref={track} className="stage" data-auto={auto} tabIndex={0} role="group" aria-label={t.banners}>
-        {slides.map(({ key, node }, i) => (
-          <div key={key} role="group" aria-label={t.slide(formatNumber(i + 1))} className="slide">
-            {node}
-          </div>
-        ))}
+      <h1 className="sr-only">{store[lang].headline}</h1>
+      <div className="stage" role="group" aria-label={t.banners}>
+        <div
+          ref={track}
+          className="stage-track"
+          data-jump={jump}
+          style={{ "--at": at + edge } as object}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerEnd}
+          onPointerCancel={onPointerEnd}
+          onClickCapture={(e) => {
+            // The end of a swipe is not a tap on the banner.
+            if (Math.abs(drag.current.by) > 8) e.preventDefault();
+            drag.current.by = 0;
+          }}
+        >
+          {shown.map((n, i) => {
+            const { key, src, href, label } = slides[n];
+            const current = i === at + edge;
+            return (
+              <div
+                key={i - edge + key}
+                role={current ? "group" : undefined}
+                aria-hidden={!current || undefined}
+                aria-label={current ? t.slide(formatNumber(n + 1)) : undefined}
+                className="slide"
+              >
+                <Link href={href} aria-label={label} tabIndex={current ? undefined : -1} draggable={false} className="block size-full">
+                  <img src={src} alt="" draggable={false} fetchPriority={n ? "auto" : "high"} className="size-full object-cover" />
+                </Link>
+              </div>
+            );
+          })}
+        </div>
       </div>
-      <div className="wrap mt-s12 flex items-center justify-between gap-s16">
-        <div className="flex items-center" style={{ "--stage-time": STAY + "ms" } as object}>
+      {count > 1 && (
+        <div
+          className="mt-s4 flex items-center justify-center"
+          data-auto={auto}
+          style={{ "--stage-time": STAY + "ms" } as object}
+        >
+          <IconButton label={t.prev} className={control + " max-md:hidden"} onClick={() => go(index - 1)}>
+            <CaretLeftIcon aria-hidden size={18} className="rtl:rotate-180" />
+          </IconButton>
           {slides.map(({ key }, i) => (
             <Button
               key={key}
@@ -139,21 +176,16 @@ export function HeroSlider({ lang }: { lang: Locale }) {
               <span className="stage-dot block" data-on={i === index} />
             </Button>
           ))}
-        </div>
-        <div className="flex gap-s8">
-          {!still && (
-            <IconButton label={paused ? t.play : t.pause} className={arrow} onClick={() => setPaused(!paused)}>
-              {paused ? <PlayGlyphIcon aria-hidden size={18} /> : <PauseIcon aria-hidden size={18} />}
-            </IconButton>
-          )}
-          <IconButton label={t.prev} className={arrow + " max-md:hidden"} onClick={() => go(index - 1)}>
-            <CaretLeftIcon aria-hidden size={18} className="rtl:rotate-180" />
-          </IconButton>
-          <IconButton label={t.next} className={arrow + " max-md:hidden"} onClick={() => go(index + 1)}>
+          <IconButton label={t.next} className={control + " max-md:hidden"} onClick={() => go(index + 1)}>
             <CaretRightIcon aria-hidden size={18} className="rtl:rotate-180" />
           </IconButton>
+          {!still && (
+            <IconButton label={paused ? t.play : t.pause} className={control} onClick={() => setPaused(!paused)}>
+              {paused ? <PlayGlyphIcon aria-hidden size={16} /> : <PauseIcon aria-hidden size={16} />}
+            </IconButton>
+          )}
         </div>
-      </div>
+      )}
     </section>
   );
 }

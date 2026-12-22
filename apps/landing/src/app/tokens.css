@@ -47,12 +47,15 @@
   --jz-spacing-s22: 22px;
   --jz-spacing-phone: 17rem;
   --jz-spacing-strip: 2.5rem;
-  --jz-spacing-story: 8.5rem;
-  --jz-spacing-story-lg: 11rem;
+  --jz-spacing-story: 4.5rem;
+  --jz-spacing-story-lg: 5.5rem;
+  --jz-spacing-tabs: 5rem;
+  --jz-spacing-shelf: 10.25rem;
+  --jz-spacing-pick: 28rem;
   --jz-spacing-s72: 72px;
   --jz-spacing-s128: 128px;
   --jz-spacing-anchor-lg: 12.5rem;
-  --jz-spacing-stage: max(2rem, calc((100% - 75rem) / 2));
+  --jz-spacing-stage: max(4vw, calc((100% - 75rem) / 2));
   --jz-fontSize-reading: 1rem;
   --jz-fontSize-hero: clamp(1.875rem, 4.25vw, 4rem);
   --jz-fontSize-quote: 1.75rem;
@@ -68,8 +71,6 @@
   --jz-fontSize-web-xs: 12px;
   --jz-fontSize-web-base: 16px;
   --jz-fontSize-section: clamp(1.75rem, 3vw, 2.75rem);
-  --jz-fontSize-say: clamp(1.75rem, 4.6vw, 4rem);
-  --jz-fontSize-slide: clamp(1.75rem, 4vw, 3.5rem);
   --jz-borderRadius-control: 4px;
   --jz-borderRadius-card: 6px;
   --jz-borderRadius-image: 4px;
@@ -92,7 +93,6 @@
   --jz-lineHeight-hero: 1.2;
   --jz-lineHeight-heading: 1.25;
   --jz-lineHeight-reading: 1.75;
-  --jz-lineHeight-say: 1.55;
   --jz-aspectRatio-portrait: 4/5;
   --jz-aspectRatio-landscape: 4/3;
   --jz-aspectRatio-tile: 3/2;
@@ -110,7 +110,7 @@
   --jz-maxWidth-feature: 42rem;
   --jz-maxWidth-profile: 28rem;
   --jz-maxWidth-faq: 52rem;
-  --jz-maxWidth-finder: 46rem;
+  --jz-maxWidth-finder: 42.5rem;
   --jz-minHeight-page: 60vh;
   --jz-minHeight-store: 3.25rem;
   --jz-scale-zoom: 1.04;

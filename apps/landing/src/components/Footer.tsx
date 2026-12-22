@@ -68,9 +68,9 @@ export function Footer({ lang }: { lang: Locale }) {
           </div>
           <div className="grid grid-cols-2 gap-x-s16 gap-y-s32 sm:grid-cols-3">
             {columns.map((c) => (
-              <nav key={c.title} aria-label={c.title} className="min-w-0">
+              <nav key={c.title} aria-label={c.title} className="min-w-0 max-sm:last:col-span-2">
                 <h2 className="text-web-lg text-gold-bright">{c.title}</h2>
-                <ul className="mt-s8">
+                <ul className={`mt-s8 ${c.title === f.company ? "max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-s16" : ""}`}>
                   {c.links.map((link) => (
                     <li key={link.href}>
                       <Link href={link.href} className="footer-link">
@@ -83,17 +83,17 @@ export function Footer({ lang }: { lang: Locale }) {
             ))}
           </div>
         </div>
-        <div className="mt-s40 flex flex-wrap items-center justify-between gap-s20 border-t border-white/15 pt-s24">
+        <div className="mt-s40 flex flex-wrap items-center gap-s20 border-t border-white/15 pt-s24">
           <StoreBadges lang={lang} compact />
-          <BackToTop label={l.top} />
+          <div className="text-web-sm">
+            <LanguageLink lang={lang} />
+          </div>
         </div>
-        <div className="mt-s16 flex flex-wrap items-center justify-between gap-x-s16 text-web-sm text-white/85">
-          <p>
-            © {year} {t.siteName}. {f.rights}. {f.country}
-          </p>
-          <LanguageLink lang={lang} />
-        </div>
+        <p className="mt-s16 pe-s72 text-web-sm text-white/85">
+          © {year} {t.siteName}. {f.rights}. {f.country}
+        </p>
       </div>
+      <BackToTop label={l.top} />
     </footer>
   );
 }

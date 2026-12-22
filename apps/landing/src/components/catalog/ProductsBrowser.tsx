@@ -137,7 +137,7 @@ export function ProductsBrowser({ lang, initial }: { lang: Locale; initial?: Ini
               </ul>
             </nav>
             {vendors.length > 0 && (
-              <div className="w-full shrink-0 sm:w-s256">
+              <div className="w-full shrink-0 sm:w-s256 lg:pb-s4">
                 <Select
                   label={t.vendorFilter}
                   labelHidden
