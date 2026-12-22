@@ -80,7 +80,7 @@ export function FinanceSettingsCard() {
           {saving ? t('saving') : t('save')}
         </Button>
       </form>
-      {saved && <Notice tone="info" className="mt-s12">{t('saved')}</Notice>}
+      {saved && <Notice tone="info" text={t('saved')} className="mt-s12" />}
     </section>
   );
 }
