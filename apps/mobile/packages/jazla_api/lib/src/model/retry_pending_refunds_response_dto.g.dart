@@ -9,13 +9,14 @@ part of 'retry_pending_refunds_response_dto.dart';
 RetryPendingRefundsResponseDto _$RetryPendingRefundsResponseDtoFromJson(
   Map<String, dynamic> json,
 ) => $checkedCreate('RetryPendingRefundsResponseDto', json, ($checkedConvert) {
-  $checkKeys(json, requiredKeys: const ['processed']);
+  $checkKeys(json, requiredKeys: const ['sent', 'failed']);
   final val = RetryPendingRefundsResponseDto(
-    processed: $checkedConvert('processed', (v) => (v as num).toInt()),
+    sent: $checkedConvert('sent', (v) => (v as num).toInt()),
+    failed: $checkedConvert('failed', (v) => (v as num).toInt()),
   );
   return val;
 });
 
 Map<String, dynamic> _$RetryPendingRefundsResponseDtoToJson(
   RetryPendingRefundsResponseDto instance,
-) => <String, dynamic>{'processed': instance.processed};
+) => <String, dynamic>{'sent': instance.sent, 'failed': instance.failed};

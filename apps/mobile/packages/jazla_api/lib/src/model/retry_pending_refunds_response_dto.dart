@@ -18,19 +18,36 @@ class RetryPendingRefundsResponseDto {
   /// Returns a new [RetryPendingRefundsResponseDto] instance.
   RetryPendingRefundsResponseDto({
 
-    required  this.processed,
+    required  this.sent,
+
+    required  this.failed,
   });
 
+      /// Number of pending card refunds sent successfully in this pass.
           // minimum: 0
   @JsonKey(
     
-    name: r'processed',
+    name: r'sent',
     required: true,
     includeIfNull: false,
   )
 
 
-  final int processed;
+  final int sent;
+
+
+
+      /// Number of pending card refunds that failed in this pass.
+          // minimum: 0
+  @JsonKey(
+    
+    name: r'failed',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int failed;
 
 
 
@@ -38,11 +55,13 @@ class RetryPendingRefundsResponseDto {
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is RetryPendingRefundsResponseDto &&
-      other.processed == processed;
+      other.sent == sent &&
+      other.failed == failed;
 
     @override
     int get hashCode =>
-        processed.hashCode;
+        sent.hashCode +
+        failed.hashCode;
 
   factory RetryPendingRefundsResponseDto.fromJson(Map<String, dynamic> json) => _$RetryPendingRefundsResponseDtoFromJson(json);
 

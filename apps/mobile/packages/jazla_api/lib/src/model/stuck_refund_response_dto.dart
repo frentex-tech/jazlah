@@ -35,6 +35,7 @@ class StuckRefundResponseDto {
     required  this.createdAt,
   });
 
+      /// The refund ID.
   @JsonKey(
     
     name: r'id',
@@ -47,6 +48,7 @@ class StuckRefundResponseDto {
 
 
 
+      /// The order ID.
   @JsonKey(
     
     name: r'orderId',
@@ -59,6 +61,7 @@ class StuckRefundResponseDto {
 
 
 
+      /// The customer user ID.
   @JsonKey(
     
     name: r'userId',
@@ -71,6 +74,7 @@ class StuckRefundResponseDto {
 
 
 
+      /// Refund amount in halalas.
           // minimum: 1
   @JsonKey(
     
@@ -84,6 +88,7 @@ class StuckRefundResponseDto {
 
 
 
+      /// Current status of the stuck card refund.
   @JsonKey(
     
     name: r'status',
@@ -97,6 +102,7 @@ class StuckRefundResponseDto {
 
 
 
+      /// True when pending past the 24-hour overdue threshold.
   @JsonKey(
     
     name: r'overdue',
@@ -109,6 +115,7 @@ class StuckRefundResponseDto {
 
 
 
+      /// Reason recorded when the refund was created.
   @JsonKey(
     
     name: r'reason',
@@ -121,6 +128,7 @@ class StuckRefundResponseDto {
 
 
 
+      /// When the refund was created (ISO 8601).
   @JsonKey(
     
     name: r'createdAt',
@@ -168,12 +176,15 @@ class StuckRefundResponseDto {
 
 }
 
-
+/// Current status of the stuck card refund.
 enum StuckRefundResponseDtoStatusEnum {
+    /// Current status of the stuck card refund.
 @JsonValue(r'pending')
 pending(r'pending'),
+    /// Current status of the stuck card refund.
 @JsonValue(r'failed')
 failed(r'failed'),
+    /// Current status of the stuck card refund.
 @JsonValue(r'unknown_default_open_api')
 unknownDefaultOpenApi(r'unknown_default_open_api');
 
