@@ -126,6 +126,7 @@ const ok = <T>(data: T): ApiResult<T> => ({ ok: true, data: structuredClone(data
 const summary = (o: Stored): OrderSummary => ({
   id: o.id, number: o.number, status: o.status, orderType: o.orderType, fulfilment: o.fulfilment, fulfilmentDate: o.fulfilmentDate, vendor: o.vendor,
   customer: o.customer, paymentMethod: o.paymentMethod, totalHalalas: o.totalHalalas, createdAt: o.createdAt,
+  refundPendingHalalas: ['returned', 'cancelled'].includes(o.status) ? o.refundableHalalas : 0,
 });
 /** The order as the caller gets it, with the moves it may make. */
 /** The admin's full timeline, as the API merges it: status moves and refunds, oldest first (#724). */

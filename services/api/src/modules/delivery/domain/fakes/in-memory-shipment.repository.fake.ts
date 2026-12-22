@@ -23,8 +23,6 @@ export class InMemoryShipmentRepository implements ShipmentRepository {
     amountHalalas: number;
     createdAt: Date;
   }[] = [];
-  /** The order's delivery day (`yyyy-MM-dd`) by order id, which the orders module owns. */
-  readonly deliveryDates = new Map<string, string>();
 
   find(id: string, vendorId?: string): Promise<Shipment | null> {
     return Promise.resolve(
@@ -49,15 +47,9 @@ export class InMemoryShipmentRepository implements ShipmentRepository {
   }
 
   list(filter: ShipmentListFilter, page: PageRequest): Promise<Page<Shipment>> {
-    const inDays = (orderId: string): boolean => {
-      if (filter.from === undefined && filter.to === undefined) return true;
-      const date = this.deliveryDates.get(orderId);
-      return (
-        date !== undefined &&
-        (filter.from === undefined || date >= filter.from) &&
-        (filter.to === undefined || date <= filter.to)
-      );
-    };
+    const inDays = (date: string): boolean =>
+      (filter.from === undefined || date >= filter.from) &&
+      (filter.to === undefined || date <= filter.to);
     return Promise.resolve(
       keysetPage(
         this.saved.filter(
@@ -67,7 +59,7 @@ export class InMemoryShipmentRepository implements ShipmentRepository {
             (filter.orderId === undefined || row.orderId === filter.orderId) &&
             (filter.statuses === undefined ||
               filter.statuses.includes(row.status)) &&
-            inDays(row.orderId),
+            inDays(row.deliveryDate),
         ),
         page,
       ),
@@ -85,8 +77,6 @@ export class InMemoryShipmentRepository implements ShipmentRepository {
       ...input,
       id: `shipment-${this.saved.length + 1}`,
       orderNumber: `JZ-${input.orderId}`,
-      deliveryDate: this.deliveryDates.get(input.orderId) ?? '2026-12-03',
-      window: null,
       status: 'created',
       active: true,
       externalId: null,
@@ -113,6 +103,8 @@ export class InMemoryShipmentRepository implements ShipmentRepository {
       provider: 'manual',
       codAmountHalalas: 1_001,
       attempts: 1,
+      deliveryDate: '2026-12-03',
+      window: null,
       pickupPoint: {
         kind: 'vendor',
         id: 'vendor-1',

@@ -95,7 +95,7 @@ class ShipmentResponseDto {
 
 
 
-      /// The order’s delivery day, Riyadh, `yyyy-MM-dd` (what `from`/`to` filter on); moves with a reschedule.
+      /// The day this shipment was made for, Riyadh, `yyyy-MM-dd` (what `from`/`to` filter on). A reschedule cancels the shipment, which keeps its day, and makes a new one for the new day.
   @JsonKey(
     
     name: r'deliveryDate',
@@ -108,7 +108,7 @@ class ShipmentResponseDto {
 
 
 
-      /// The order’s delivery window, Riyadh time; null when the order has none.
+      /// The delivery window this shipment was made for, Riyadh time; null when the order has none.
   @JsonKey(
     
     name: r'window',

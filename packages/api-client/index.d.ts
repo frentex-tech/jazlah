@@ -11301,11 +11301,11 @@ export interface components {
             orderNumber: string;
             /**
              * Format: date
-             * @description The order’s delivery day, Riyadh, `yyyy-MM-dd` (what `from`/`to` filter on); moves with a reschedule.
+             * @description The day this shipment was made for, Riyadh, `yyyy-MM-dd` (what `from`/`to` filter on). A reschedule cancels the shipment, which keeps its day, and makes a new one for the new day.
              * @example 2026-12-24
              */
             deliveryDate: string;
-            /** @description The order’s delivery window, Riyadh time; null when the order has none. */
+            /** @description The delivery window this shipment was made for, Riyadh time; null when the order has none. */
             window: components["schemas"]["TimeWindowDto"] | null;
             /**
              * Format: uuid
@@ -29744,9 +29744,9 @@ export interface operations {
                 orderId?: string;
                 /** @description Comma-separated statuses (any of: created, assigned, picked_up, in_transit, delivered, failed, cancelled, returned): only shipments in one of them. */
                 status?: string;
-                /** @description Only shipments whose order is delivered from this Riyadh day, `yyyy-MM-dd`. */
+                /** @description Only shipments made for this Riyadh day or later, `yyyy-MM-dd`. */
                 from?: string;
-                /** @description Only shipments whose order is delivered up to this Riyadh day, included, `yyyy-MM-dd`; not before `from` (VALIDATION_FAILED). */
+                /** @description Only shipments made for this Riyadh day or earlier, `yyyy-MM-dd`; not before `from` (VALIDATION_FAILED). */
                 to?: string;
             };
             header?: never;
@@ -30142,9 +30142,9 @@ export interface operations {
                 orderId?: string;
                 /** @description Comma-separated statuses (any of: created, assigned, picked_up, in_transit, delivered, failed, cancelled, returned): only shipments in one of them. */
                 status?: string;
-                /** @description Only shipments whose order is delivered from this Riyadh day, `yyyy-MM-dd`. */
+                /** @description Only shipments made for this Riyadh day or later, `yyyy-MM-dd`. */
                 from?: string;
-                /** @description Only shipments whose order is delivered up to this Riyadh day, included, `yyyy-MM-dd`; not before `from` (VALIDATION_FAILED). */
+                /** @description Only shipments made for this Riyadh day or earlier, `yyyy-MM-dd`; not before `from` (VALIDATION_FAILED). */
                 to?: string;
             };
             header?: never;

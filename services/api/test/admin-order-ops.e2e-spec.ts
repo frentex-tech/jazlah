@@ -67,6 +67,7 @@ describe('Admin order operations (e2e)', () => {
       data: {
         orderId: ids.first,
         vendorId,
+        deliveryDate: new Date('2025-05-20T00:00:00Z'),
         provider: 'manual',
         status: 'assigned',
         courierName: 'أبو فهد',
@@ -654,6 +655,7 @@ describe('Admin order operations (e2e)', () => {
         data: {
           orderId,
           vendorId,
+          deliveryDate: new Date('2025-07-02T00:00:00Z'),
           provider: 'manual',
           status: 'cancelled',
           active: false,
@@ -685,6 +687,7 @@ describe('Admin order operations (e2e)', () => {
         data: {
           orderId,
           vendorId,
+          deliveryDate: new Date('2025-07-02T00:00:00Z'),
           provider: 'manual',
           status: 'delivered',
           active: false,
@@ -765,7 +768,7 @@ describe('Admin order operations (e2e)', () => {
         ['courier_assigned', 'تعيين مندوب: أبو فهد', null, admin.phone],
         [
           'delivery_rescheduled',
-          'إعادة جدولة التوصيل إلى 2025-06-12',
+          'إعادة جدولة التوصيل إلى الخميس 12 يونيو 2025',
           null,
           admin.phone,
         ],

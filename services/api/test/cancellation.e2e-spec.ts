@@ -714,6 +714,9 @@ describe('Cancellation (e2e)', () => {
         data: {
           orderId: order.id,
           vendorId,
+          deliveryDate: new Date(`${order.fulfilmentDate}T00:00:00Z`),
+          windowStart: '16:00',
+          windowEnd: '20:00',
           provider: 'manual',
           status: 'failed',
           pickupPoint: {
