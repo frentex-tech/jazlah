@@ -1,9 +1,10 @@
 'use client';
 import { formatNumber } from '@jazlah/ui/format';
-import { Button, Select, TextField } from '@jazlah/ui';
+import { Button, Select } from '@jazlah/ui';
 import {usePublicList,useVendors} from './usePublicList';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Locale } from '@/site';
+import { PageBanner } from '../PageBanner';
 import { store } from '@/content/store';
 import { products } from '@/content/products';
 import {
@@ -39,7 +40,6 @@ export function ProductsBrowser({ lang, initial }: { lang: Locale; initial?: Ini
   const storeList = useVendors();
   const vendors = storeList.items ?? initial?.vendors ?? [];
   const [filter, setFilter] = useState<Filter | null>(null);
-  const [search, setSearch] = useState('');
   const [list, setList] = useState<List | 'loading' | 'error'>(
     initial?.page ? { items: initial.page.items, next: initial.page.nextCursor } : 'loading',
   );
@@ -51,7 +51,6 @@ export function ProductsBrowser({ lang, initial }: { lang: Locale; initial?: Ini
     const category = params.get('category') ?? '';
     const vendor = params.get('vendor') ?? '';
     const q = (params.get('q') ?? '').trim().slice(0, 100);
-    setSearch(q);
     const qText = q.length < 2 ? '' : q;
     const namedVendor = UUID.test(vendor) ? vendor : ALL;
     const namedCategory = UUID.test(category) || category === ALL ? category : qText || namedVendor !== ALL ? ALL : null;
@@ -62,20 +61,6 @@ export function ProductsBrowser({ lang, initial }: { lang: Locale; initial?: Ini
     if (categoriesQuery.isPending) return;
     setFilter(current => current ?? { category: categoriesQuery.data?.items[0]?.id ?? ALL, vendor: ALL, q: '' });
   }, [categoriesQuery.data, categoriesQuery.isPending]);
-
-  // The search waits for a pause in typing; the catalog takes 2 to 100 characters.
-  useEffect(() => {
-    const q = search.trim().slice(0, 100);
-    const next = q.length < 2 ? '' : q;
-    const id = setTimeout(
-      () =>
-        setFilter((f) =>
-          f === null || f.q === next ? f : { ...f, category: next ? ALL : f.category, q: next },
-        ),
-      300,
-    );
-    return () => clearTimeout(id);
-  }, [search]);
 
   const load = useCallback(async (f: Filter, cursor: string | null, previous: Card[]) => {
     request.current?.abort();
@@ -115,7 +100,6 @@ export function ProductsBrowser({ lang, initial }: { lang: Locale; initial?: Ini
 
   const filtered = filter !== null && (filter.category !== ALL || filter.vendor !== ALL || filter.q !== '');
   const clear = () => {
-    setSearch('');
     setFilter({ category: ALL, vendor: ALL, q: '' });
   };
   const chip = (id: string, label: string) => {
@@ -126,7 +110,7 @@ export function ProductsBrowser({ lang, initial }: { lang: Locale; initial?: Ini
           type="button"
           aria-pressed={on}
           onClick={() => setFilter((f) => (f ? { ...f, category: id } : f))}
-          className={`rounded-control border px-s20 py-s8 text-caption-web motion-safe:transition-colors ${on ? 'border-primary bg-primary font-medium text-white' : 'border-border bg-white text-ink-2 hover:border-primary hover:text-ink'}`}
+          className={`rounded-pill border px-s20 py-s8 text-caption-web motion-safe:transition-colors ${on ? 'border-primary bg-primary font-medium text-white' : 'border-border bg-surface text-ink-2 hover:border-primary hover:text-ink'}`}
         >
           {label}
         </Button>
@@ -137,33 +121,21 @@ export function ProductsBrowser({ lang, initial }: { lang: Locale; initial?: Ini
 
   return (
     <>
-      <div className="bg-white text-ink">
-        <div className="wrap pt-s32 md:pt-s48">
-          <h1 className="display text-web-4xl md:text-web-5xl">{t.title}</h1>
-          <p className="mt-s16 max-w-2xl text-web-lg text-ink-2">{t.lead}</p>
-          <div className="mt-s24 max-w-search">
+      <PageBanner lang={lang} title={t.title} lead={t.lead} image="/images/cuts.jpg" />
 
-            <TextField
-              label={t.search}
-              labelHidden
-              hiddenReason="Search icon and placeholder"
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={t.searchPlaceholder}
-              maxLength={100}
-              enterKeyHint="search"
-              id="catalog-search"
-            />
-          </div>
-        </div>
-      </div>
-
-      <div className="on-light">
-        <div className="wrap pb-s96 pt-s32 md:pt-s40">
+      <div>
+        <div className="wrap pb-s40 pt-s24 md:pt-s32">
           <div className="flex flex-col gap-s16 lg:flex-row lg:items-end lg:justify-between">
             <nav aria-label={t.categories} className="min-w-0 flex-1">
-              <ul className="flex gap-s8 overflow-x-auto py-s8 lg:flex-wrap">
+              {filter?.q && (
+                <p className="mb-s8 flex flex-wrap items-center gap-s12 text-web-lg">
+                  <strong><bdi>«{filter.q}»</bdi></strong>
+                  <Button type="button" className="px-s8 text-web-sm text-primary underline underline-offset-4" onClick={clear}>
+                    {t.empty.clear}
+                  </Button>
+                </p>
+              )}
+              <ul className="rail lg:flex-wrap">
                 {categories.map((c) => chip(c.id, text(c.name, lang)))}
                 {chip(ALL, t.all)}
               </ul>

@@ -11,7 +11,7 @@ import { formatNumber, sar } from "./format";
 type Busy = { loading?: boolean; disabled?: boolean };
 const variants = {
   primary: "action-primary",
-  secondary: "action-outline bg-white aria-pressed:bg-primary-soft",
+  secondary: "action-outline bg-surface aria-pressed:bg-primary-soft",
   ghost: "action bg-transparent text-ink hover:bg-surface-muted",
   danger: "action bg-danger text-white active:bg-primary-pressed",
 };
@@ -56,7 +56,7 @@ export function Button({
       disabled={disabled || loading}
       aria-busy={loading}
       className={
-        "relative rounded-control font-semibold min-h-touch min-w-touch motion-safe:transition-colors motion-safe:duration-control disabled:cursor-not-allowed disabled:bg-border disabled:text-ink-2 " +
+        "relative font-semibold min-h-touch min-w-touch motion-safe:transition-colors motion-safe:duration-control disabled:cursor-not-allowed disabled:bg-border disabled:text-ink-2 " +
         className
       }
     >
@@ -68,7 +68,7 @@ export function IconButton({ label, ...props }: Action & { label: string }) {
   return (
     <Button
       variant="ghost"
-      className="grid place-items-center hover:bg-surface-muted"
+      className="grid place-items-center rounded-full hover:bg-surface-muted"
       {...props}
       aria-label={label}
     />
@@ -294,7 +294,7 @@ export function RadioCard(
       .filter(Boolean)
       .join(" ") || undefined;
   return (
-    <div className="choice-row rounded-control border border-border bg-white px-s12 py-s12">
+    <div className="choice-row rounded-control border border-border bg-surface px-s12 py-s12">
       <label
         htmlFor={name}
         className="flex min-h-touch min-w-touch cursor-pointer flex-wrap items-center gap-s8"
@@ -343,9 +343,13 @@ export function RadioGroup(p: Field & { children: ReactNode }) {
     >
       <legend className={p.labelHidden ? "sr-only" : "mb-s8"}>{p.label}</legend>
       {p.children}
-      <div id={id}>
-        {p.hint}
-        {p.error && <p role="alert">{p.error}</p>}
+      <div id={id} className="mt-s12 empty:hidden">
+        {p.hint && <p className="text-web-sm text-ink-2">{p.hint}</p>}
+        {p.error && (
+          <p role="alert" className="field-error">
+            {p.error}
+          </p>
+        )}
       </div>
     </fieldset>
   );
@@ -376,7 +380,7 @@ export function QuantityStepper(
       >
         {p.label}
       </label>
-      <div className="inline-flex items-center rounded-control border border-border-strong bg-white">
+      <div className="stepper inline-flex items-center rounded-pill border border-border-strong bg-surface">
         <IconButton
           label={p.minus}
           disabled={disabled || p.value <= min}
@@ -391,7 +395,7 @@ export function QuantityStepper(
           aria-busy={p.loading}
           aria-invalid={!!p.error}
           aria-describedby={p.hint || p.error ? name + "-help" : undefined}
-          className="block min-h-touch w-touch shrink-0 border-0 bg-white px-s4 text-center text-ink disabled:opacity-60 aria-invalid:border-danger"
+          className="block min-h-touch w-s40 shrink-0 border-0 bg-transparent px-s4 font-bold text-center text-ink disabled:opacity-60 aria-invalid:border-danger"
           type="number"
           min={min}
           max={max}
@@ -410,7 +414,7 @@ export function QuantityStepper(
           +
         </IconButton>
       </div>
-      <div className="mt-s8" id={name + "-help"}>
+      <div className="mt-s8 empty:hidden" id={name + "-help"}>
         {p.hint}
         {p.error && (
           <p className="text-danger" role="alert">
@@ -424,7 +428,7 @@ export function QuantityStepper(
 type Box = { children: ReactNode };
 export function Card({ children }: Box) {
   return (
-    <div className="rounded-card border border-border bg-white p-s16">
+    <div className="rounded-card border border-border bg-surface p-s16 md:p-s24">
       {children}
     </div>
   );
@@ -451,8 +455,15 @@ export function Badge({
 }
 export function Toast({ children }: Box) {
   return (
-    <div role="status" className="rounded-card bg-primary p-s12 text-white">
-      {children}
+    <div
+      role="status"
+      className="inverse flex min-h-s56 items-center gap-s12 rounded-image bg-primary-deep px-s16 py-s12 font-medium text-white shadow-pop"
+    >
+      <span
+        aria-hidden
+        className="toast-tick grid size-s28 shrink-0 place-items-center rounded-full bg-gold-bright text-primary-deep"
+      />
+      <div className="min-w-0 flex-1">{children}</div>
     </div>
   );
 }
@@ -513,7 +524,7 @@ export function PriceTag({
 }
 export function StickyActionBar({ children }: Box) {
   return (
-    <div className="sticky bottom-0 z-20 border-t border-border bg-white p-s12 shadow-bar">
+    <div className="sticky bottom-0 z-20 border-t border-border bg-surface p-s12 shadow-bar">
       {children}
     </div>
   );
@@ -550,10 +561,10 @@ export function StatusTimeline({
                 state === "done"
                   ? "border-primary bg-primary"
                   : state === "current"
-                    ? "border-primary bg-white ring-2 ring-primary/30"
+                    ? "border-primary bg-surface ring-2 ring-primary/30"
                     : state === "error"
                       ? "border-danger bg-danger"
-                      : "border-border-strong bg-white"
+                      : "border-border-strong bg-surface"
               }`}
             />
             <div className="min-w-0 flex-1">
@@ -585,6 +596,8 @@ type Modal = Box &
     label: string;
     close: string;
     sheet?: boolean;
+    /** The main choice. It sits beside the close button, never above it. */
+    action?: ReactNode;
     onDismiss?: () => void;
   };
 export function Dialog({
@@ -592,6 +605,7 @@ export function Dialog({
   label,
   close,
   sheet,
+  action,
   onDismiss,
   ...props
 }: Modal) {
@@ -613,13 +627,18 @@ export function Dialog({
         ref={ref}
         className={
           sheet
-            ? "mb-0 w-full max-w-md rounded-t-card bg-white p-s24 text-ink backdrop:bg-ink/60"
-            : "w-4/5 max-w-md rounded-card bg-white p-s24 text-ink backdrop:bg-ink/60"
+            ? "modal modal-sheet mb-0 w-full max-w-lg overscroll-contain rounded-t-banner bg-surface p-s24 text-ink md:mb-auto md:rounded-banner"
+            : "modal max-w-md overscroll-contain rounded-banner bg-surface p-s24 text-ink"
         }
       >
         <h2 className="display text-web-2xl text-ink">{label}</h2>
         <div className="my-s16">{children}</div>
-        <Button onClick={() => ref.current?.close()}>{close}</Button>
+        <div className="modal-actions">
+          {action}
+          <Button variant="secondary" onClick={() => ref.current?.close()}>
+            {close}
+          </Button>
+        </div>
       </dialog>
     </>
   );
@@ -715,7 +734,10 @@ export function MenuDrawer({
       ref={ref}
       aria-label={label}
       onCancel={close}
-      className="store-drawer m-0 h-dvh max-h-full w-full max-w-full overscroll-contain bg-white px-s16 pb-s16 text-ink"
+      onClick={(e) => {
+        if (e.target === ref.current) close();
+      }}
+      className="store-drawer m-0 h-dvh max-h-full overscroll-contain bg-canvas text-ink"
     >
       {children}
     </dialog>

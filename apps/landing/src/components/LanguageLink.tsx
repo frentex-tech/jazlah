@@ -1,12 +1,26 @@
 "use client";
 import { Link } from "@jazlah/ui";
+import { TranslateIcon } from "@jazlah/icons";
 import { Suspense } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { destination } from "@/features/customer/navigation";
 import { common } from "@/content/common";
 import type { Locale } from "@/site";
 
-function Destination({ lang }: { lang: Locale }) {
+type Props = { lang: Locale; icon?: boolean };
+const TEXT =
+  "inline-flex min-h-touch min-w-touch items-center justify-center text-web-sm font-semibold hover:underline";
+function Label({ lang, icon }: Props) {
+  return icon ? (
+    <>
+      <TranslateIcon aria-hidden size={22} />
+      <span className="sr-only">{common[lang].switchLabel}</span>
+    </>
+  ) : (
+    common[lang].switchLabel
+  );
+}
+function Destination({ lang, icon }: Props) {
   const other = lang === "ar" ? "en" : "ar";
   const pathname = usePathname();
   const params = useSearchParams();
@@ -18,7 +32,7 @@ function Destination({ lang }: { lang: Locale }) {
       : pathname.endsWith("/checkout/result/")
         ? ["orderId"]
         : [];
-  if (pathname.endsWith("/login/") && params.has("next")) {
+  if (/\/(login|signup)\/$/.test(pathname) && params.has("next")) {
     const next = destination(lang, params.get("next"));
     query.set("next", "/" + other + next.slice(3));
   }
@@ -34,22 +48,22 @@ function Destination({ lang }: { lang: Locale }) {
       hrefLang={other}
       lang={other}
       title={common[lang].switchLang}
-      className="inline-flex min-h-touch min-w-touch items-center justify-center text-web-sm font-semibold hover:underline"
+      className={icon ? "header-icon" : TEXT}
     >
-      {common[lang].switchLabel}
+      <Label lang={lang} icon={icon} />
     </Link>
   );
 }
-export function LanguageLink({ lang }: { lang: Locale }) {
+export function LanguageLink(props: Props) {
   return (
     <Suspense
       fallback={
-        <span className="inline-flex min-h-touch min-w-touch items-center justify-center text-web-sm font-semibold">
-          {common[lang].switchLabel}
+        <span className={props.icon ? "header-icon" : TEXT}>
+          <Label {...props} />
         </span>
       }
     >
-      <Destination lang={lang} />
+      <Destination {...props} />
     </Suspense>
   );
 }

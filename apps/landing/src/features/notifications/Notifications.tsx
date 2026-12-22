@@ -69,13 +69,13 @@ export function NotificationsBell({ lang }: { lang: Locale }) {
   return (
     <Link
       href={url(lang, "notifications/")}
-      className="relative inline-flex size-touch shrink-0 items-center justify-center rounded-full text-header-fg hover:bg-header-fg/10"
+      className="header-icon"
     >
       <BellIcon aria-hidden size={22} />
       <span className="sr-only">{t.bellWord}</span>
       <span
         data-testid="header-notifications-count"
-        className="absolute end-0 top-0 grid h-s20 min-w-s20 place-items-center rounded-full border border-header-bg bg-header-fg px-s4 text-web-xs font-bold leading-none tabular-nums text-primary empty:hidden"
+        className="header-count"
       >
         {count > 0 ? countText : ""}
       </span>

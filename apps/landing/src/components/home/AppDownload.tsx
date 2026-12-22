@@ -5,7 +5,6 @@ import { AppleIcon, CheckIcon, PlayIcon, StoreLogo } from "@jazlah/icons";
 import { landing } from "@/content/landing";
 import { url, type Locale } from "@/site";
 import { Forward } from "@/components/SectionHeader";
-import { Eyebrow } from "./Sections";
 
 // Store links are configured per environment. Without a link the badge shows "coming soon" and is not a link.
 const STORE_URLS = {
@@ -28,7 +27,7 @@ export function StoreBadges({ lang, compact = false }: { lang: Locale; compact?:
             disabled={!href}
             aria-label={href ? `${top} ${name}` : `${top} ${name} (${t.soon})`}
             className={
-              "store-badge flex items-center gap-s10 rounded-control border border-white/25 bg-ink px-s12 text-white md:gap-s12 md:px-s16 " +
+              "store-badge flex items-center gap-s10 rounded-pill border border-white/45 px-s16 text-white md:gap-s12 md:px-s16 " +
               (compact ? "min-h-s48" : "min-h-s56 md:min-w-s160") +
               (href ? " lift" : " cursor-default")
             }
@@ -40,7 +39,7 @@ export function StoreBadges({ lang, compact = false }: { lang: Locale; compact?:
             </span>
           </Link>
           {!href && (
-            <span className="absolute -top-s10 start-s10 rounded-badge bg-gold px-s6 py-s4 text-web-xs leading-none font-bold text-ink">
+            <span className="absolute -top-s10 start-s16 rounded-pill bg-gold-bright px-s8 py-s4 text-web-xs leading-none font-bold text-ink">
               {t.soon}
             </span>
           )}
@@ -56,12 +55,12 @@ function Phone({ children, className = "" }: { children: ReactNode; className?: 
     <div
       aria-hidden="true"
       className={
-        "w-device shrink-0 overflow-hidden rounded-device border-8 border-ink xl:w-phone bg-white text-start text-ink shadow-phone " +
+        "w-device shrink-0 overflow-hidden rounded-device border-8 border-primary-night xl:w-phone bg-surface text-start text-ink shadow-phone " +
         className
       }
     >
-      <div className="relative bg-header-bg pb-s12 pt-s8">
-        <div className="mx-auto mb-s8 h-s6 w-s56 rounded-full bg-ink" />
+      <div className="relative bg-canvas pb-s12 pt-s8">
+        <div className="mx-auto mb-s8 h-s6 w-s56 rounded-pill bg-primary-night" />
         <StoreLogo className="mx-auto h-s28 w-auto" />
       </div>
       {children}
@@ -74,7 +73,7 @@ function ProductScreen({ lang }: { lang: Locale }) {
   return (
     <Phone className="float relative z-10 -mt-s24 sm:-ms-s40">
       <div className="relative aspect-landscape">
-        <Image src="/images/lamb-raw.jpg" alt="" fill sizes="272px" className="object-cover" />
+        <Image src="/images/butcher-block.jpg" alt="" fill sizes="272px" className="object-cover" />
       </div>
       <div className="p-s16">
         <p className="text-web-lg font-bold leading-heading">{m.product}</p>
@@ -87,7 +86,7 @@ function ProductScreen({ lang }: { lang: Locale }) {
         </div>
         <div className="mt-s12 flex items-center justify-between">
           <span className="text-web-base font-bold">{m.price}</span>
-          <span className="rounded-control bg-primary px-s12 py-s8 text-web-xs font-semibold text-white">{m.add}</span>
+          <span className="rounded-pill bg-primary px-s12 py-s8 text-web-xs font-semibold text-white">{m.add}</span>
         </div>
       </div>
     </Phone>
@@ -124,8 +123,8 @@ function TrackingScreen({ lang }: { lang: Locale }) {
             );
           })}
         </ol>
-        <div className="mt-s16 h-s6 overflow-hidden rounded-full bg-surface-muted">
-          <div className="h-full w-3/4 rounded-full bg-primary" />
+        <div className="mt-s16 h-s6 overflow-hidden rounded-pill bg-surface-muted">
+          <div className="h-full w-3/4 rounded-pill bg-primary" />
         </div>
       </div>
     </Phone>
@@ -135,12 +134,9 @@ function TrackingScreen({ lang }: { lang: Locale }) {
 export function AppDownload({ lang }: { lang: Locale }) {
   const t = landing[lang];
   return (
-    <section id="download" className="inverse relative overflow-hidden bg-primary-deep text-white" aria-labelledby="app-title">
-      <span aria-hidden className="pointer-events-none absolute -end-s96 -top-s96 size-s256 rounded-full bg-primary opacity-60 blur-3xl" />
-      <span aria-hidden className="pointer-events-none absolute -bottom-s112 start-s160 size-s256 rounded-full bg-gold opacity-20 blur-3xl" />
-      <div className="wrap relative grid items-center gap-s40 py-s64 lg:grid-cols-2 lg:py-s96">
-        <div data-reveal>
-          <Eyebrow dark>{t.appEyebrow}</Eyebrow>
+    <section id="download" className="wrap py-section" aria-labelledby="app-title">
+      <div className="inverse relative grid items-center gap-s40 overflow-hidden rounded-banner bg-primary px-s20 pt-s40 text-white md:px-s56 lg:grid-cols-2 lg:pt-s56">
+        <div data-reveal className="lg:pb-s56">
           <h2 id="app-title" className="display text-web-4xl md:text-web-5xl">
             {t.appTitle}
           </h2>
@@ -148,7 +144,7 @@ export function AppDownload({ lang }: { lang: Locale }) {
           <ul className="mt-s24 grid gap-s12">
             {t.appPoints.map((point) => (
               <li key={point} className="flex items-center gap-s12 font-medium">
-                <span className="grid size-s24 shrink-0 place-items-center rounded-full bg-white/15 text-gold">
+                <span className="grid size-s24 shrink-0 place-items-center rounded-full bg-white/15 text-gold-bright">
                   <CheckIcon size={14} weight="bold" aria-hidden />
                 </span>
                 {point}
@@ -163,7 +159,7 @@ export function AppDownload({ lang }: { lang: Locale }) {
             <Forward />
           </Link>
         </div>
-        <div data-reveal className="flex justify-center lg:justify-end">
+        <div data-reveal className="-mb-s80 flex justify-center lg:justify-end">
           <TrackingScreen lang={lang} />
           <ProductScreen lang={lang} />
         </div>

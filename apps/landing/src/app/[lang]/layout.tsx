@@ -7,11 +7,13 @@ import { langOf, type LangParams } from '@/seo';
 import { DataProvider } from '@/client';
 import { CartProvider } from '@/features/cart/useCart';
 import { RevealObserver, REVEAL_BOOT } from '@/components/Reveal';
+import { SmoothScroll } from '@/components/SmoothScroll';
+import { Toaster } from '@/components/Toaster';
 import '../globals.css';
 
 export const dynamicParams = false;
 export const generateStaticParams = () => LOCALES.map((lang) => ({ lang }));
-export const viewport: Viewport = { themeColor: landingColors.white, width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = { themeColor: landingColors['header-bg'], width: 'device-width', initialScale: 1 };
 
 export default async function RootLayout({ children, params }: { children: ReactNode } & LangParams) {
   const lang = await langOf(params);
@@ -22,6 +24,8 @@ export default async function RootLayout({ children, params }: { children: React
       </head>
       <body>
         <RevealObserver />
+        <SmoothScroll />
+        <Toaster />
         <DataProvider>
           <CartProvider>{children}</CartProvider>
         </DataProvider>

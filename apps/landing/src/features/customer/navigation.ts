@@ -14,7 +14,7 @@ export function destination(lang: Locale, value: string | null) {
     return fallback;
   const url = new URL(value, "https://jazla.invalid");
   return url.pathname.startsWith("/" + lang + "/") &&
-    !/^\/(ar|en)\/login\/?$/.test(url.pathname)
+    !/^\/(ar|en)\/(?:login|signup)\/?$/.test(url.pathname)
     ? url.pathname + url.search + url.hash
     : fallback;
 }

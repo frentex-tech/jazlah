@@ -2,8 +2,10 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button, Sheet, Skeleton } from "@jazlah/ui";
-import { MapPinIcon, CaretDownIcon } from "@jazlah/icons";
+import { MapPinIcon, CaretDownIcon, CrosshairIcon } from "@jazlah/icons";
 import { store } from "@/content/store";
+import { landing } from "@/content/landing";
+import { toast } from "@/components/toast";
 import { customer } from "@/content/customer";
 import { useBff } from "@/client";
 import type { Locale } from "@/site";
@@ -16,7 +18,9 @@ export function DeliveryLocation({ lang }: { lang: Locale }) {
     me = useMe(),
     request = useBff();
   const [open, setOpen] = useState(false),
-    [adding, setAdding] = useState(false);
+    [adding, setAdding] = useState(false),
+    [locating, setLocating] = useState(false),
+    [problem, setProblem] = useState("");
   const key = "jazla.delivery.v1." + (me.data?.userId ?? "guest");
   const [choice, setChoice] = useState({ key: "", value: "" });
   useEffect(() => {
@@ -59,6 +63,39 @@ export function DeliveryLocation({ lang }: { lang: Locale }) {
   function close() {
     setOpen(false);
     setAdding(false);
+    setProblem("");
+  }
+  // The browser asks for permission only after this button is pressed.
+  function locate() {
+    if (!navigator.geolocation) return setProblem(c.noAccess);
+    setProblem("");
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      async ({ coords }) => {
+        try {
+          const found = await request("/v1/public/coverage/check", "get", {
+            query: new URLSearchParams({
+              lat: String(coords.latitude),
+              lng: String(coords.longitude),
+            }),
+          });
+          const city = found.covered ? found.zone?.city : "";
+          if (city) {
+            choose(city);
+            toast({ text: c.located + " " + city });
+          } else setProblem(c.notCovered);
+        } catch {
+          setProblem(c.error);
+        } finally {
+          setLocating(false);
+        }
+      },
+      () => {
+        setLocating(false);
+        setProblem(c.noAccess);
+      },
+      { timeout: 10000 },
+    );
   }
   function choose(value: string) {
     setChoice({ key, value });
@@ -74,15 +111,16 @@ export function DeliveryLocation({ lang }: { lang: Locale }) {
     <>
       <Button
         data-testid="delivery-location"
-        className="w-full max-w-full border border-current bg-transparent px-s12 py-s6 text-start text-web-sm hover:underline"
+        className="max-w-anchor shrink-0 rounded-pill bg-transparent px-s8 text-start text-web-sm font-semibold hover:bg-primary-soft lg:max-w-none"
         onClick={() => setOpen(true)}
       >
-        <span className="flex items-center gap-s8">
-          <MapPinIcon aria-hidden className="shrink-0" size={22} />
-          <span className="line-clamp-2 flex-1 break-words">
-            {label ? t.to + ": " + label : t.choose}
+        <span className="flex items-center gap-s6">
+          <MapPinIcon aria-hidden weight="fill" className="shrink-0 text-primary" size={20} />
+          <span className="min-w-0 truncate">
+            <span className="sr-only">{label ? t.to : t.choose} </span>
+            {label || landing[lang].setPlace}
           </span>
-          <CaretDownIcon aria-hidden className="shrink-0" size={22} />
+          <CaretDownIcon aria-hidden className="shrink-0" size={14} />
         </span>
       </Button>
       {open && (
@@ -103,6 +141,22 @@ export function DeliveryLocation({ lang }: { lang: Locale }) {
             />
           ) : (
             <div className="grid gap-s12">
+              {me.data === null && (
+                <div>
+                  <Button className="action-primary w-full" loading={locating} onClick={locate}>
+                    <span className="flex items-center justify-center gap-s8">
+                      <CrosshairIcon aria-hidden size={22} />
+                      {c.gps}
+                    </span>
+                  </Button>
+                  <p className="mt-s8 text-center text-web-sm text-ink-2">{c.gpsHint}</p>
+                </div>
+              )}
+              {problem && (
+                <p role="alert" className="rounded-control bg-primary-soft p-s12 text-web-sm font-medium text-danger">
+                  {problem}
+                </p>
+              )}
               {me.error || list.error ? (
                 <>
                   <p role="alert">{c.error}</p>
