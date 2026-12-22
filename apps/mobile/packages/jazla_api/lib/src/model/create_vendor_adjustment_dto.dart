@@ -25,6 +25,7 @@ class CreateVendorAdjustmentDto {
     required  this.reason,
   });
 
+      /// Direction of the manual ledger adjustment.
   @JsonKey(
     
     name: r'type',
@@ -38,6 +39,7 @@ class CreateVendorAdjustmentDto {
 
 
 
+      /// Adjustment amount in halalas (always positive).
           // minimum: 1
   @JsonKey(
     
@@ -51,6 +53,7 @@ class CreateVendorAdjustmentDto {
 
 
 
+      /// Mandatory reason recorded in the ledger and audit log.
   @JsonKey(
     
     name: r'reason',
@@ -88,12 +91,15 @@ class CreateVendorAdjustmentDto {
 
 }
 
-
+/// Direction of the manual ledger adjustment.
 enum CreateVendorAdjustmentDtoTypeEnum {
+    /// Direction of the manual ledger adjustment.
 @JsonValue(r'credit')
 credit(r'credit'),
+    /// Direction of the manual ledger adjustment.
 @JsonValue(r'debit')
 debit(r'debit'),
+    /// Direction of the manual ledger adjustment.
 @JsonValue(r'unknown_default_open_api')
 unknownDefaultOpenApi(r'unknown_default_open_api');
 

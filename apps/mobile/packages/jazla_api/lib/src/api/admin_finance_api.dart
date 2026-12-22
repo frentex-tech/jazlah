@@ -36,7 +36,7 @@ class AdminFinanceApi {
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
-  /// * [idempotencyKey] 
+  /// * [idempotencyKey] - A UUID made once per attempt and reused on retry: same key and body return the first entry without duplicating; a different body returns IDEMPOTENCY_KEY_REUSED.
   /// * [createVendorAdjustmentDto] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request

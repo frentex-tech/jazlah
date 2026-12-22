@@ -11786,11 +11786,21 @@ export interface components {
             nextCursor: string | null;
         };
         CreateVendorAdjustmentDto: {
-            /** @enum {string} */
+            /**
+             * @description Direction of the manual ledger adjustment.
+             * @example credit
+             * @enum {string}
+             */
             type: "credit" | "debit";
-            /** @example 5000 */
+            /**
+             * @description Adjustment amount in halalas (always positive).
+             * @example 5000
+             */
             amountHalalas: number;
-            /** @example Manual settlement correction */
+            /**
+             * @description Mandatory reason recorded in the ledger and audit log.
+             * @example Manual settlement correction
+             */
             reason: string;
         };
         FinanceSettingsResponseDto: {
@@ -31831,6 +31841,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
+                /** @description A UUID made once per attempt and reused on retry: same key and body return the first entry without duplicating; a different body returns IDEMPOTENCY_KEY_REUSED. */
                 "Idempotency-Key": string;
             };
             path: {
