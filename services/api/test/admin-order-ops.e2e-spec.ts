@@ -103,9 +103,9 @@ describe('Admin order operations (e2e)', () => {
     }
     await prisma.complaint.deleteMany({ where: { vendorId } });
     await prisma.shipment.deleteMany({ where: { vendorId } });
-    await prisma.orderRefund.deleteMany({ where: { order: { vendorId } } });
     const payment = { order: { vendorId } };
     await prisma.paymentLedgerEntry.deleteMany({ where: { payment } });
+    await prisma.orderRefund.deleteMany({ where: { order: { vendorId } } });
     await prisma.payment.deleteMany({ where: payment });
     await prisma.auditLog.deleteMany({
       where: {
