@@ -20,10 +20,17 @@ export function refundableOf(paid: {
     .add(paid.walletHeld)
     .add(paid.cashCollected ?? Money.zero())
     .subtract(Money.sum(live.map((refund) => refund.amount)));
-  const cardFree =
-    captured !== null &&
-    !live.some((refund) => refund.paymentId === captured.id);
-  if (!cardFree || total.halalas <= 0) {
+  const cardRefunded =
+    captured === null
+      ? Money.zero()
+      : Money.sum(
+          live
+            .filter((refund) => refund.paymentId === captured.id)
+            .map((refund) => refund.amount),
+        );
+  const cardRemaining =
+    captured === null ? Money.zero() : captured.amount.subtract(cardRefunded);
+  if (captured === null || cardRemaining.halalas <= 0 || total.halalas <= 0) {
     return {
       total: total.halalas > 0 ? total : Money.zero(),
       card: Money.zero(),
@@ -32,7 +39,7 @@ export function refundableOf(paid: {
   }
   return {
     total,
-    card: Money.min([captured.amount, total]) ?? Money.zero(),
+    card: Money.min([cardRemaining, total]) ?? Money.zero(),
     cardPaymentId: captured.id,
   };
 }

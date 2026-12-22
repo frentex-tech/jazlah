@@ -46,22 +46,51 @@ describe('refundableOf', () => {
     });
   });
 
-  it('takes off refunds not failed, and closes the card after one card refund', () => {
+  it('takes off refunds not failed, and keeps the remaining card amount refundable for multiple partial refunds', () => {
     const result = refundableOf({
       walletHeld: Money.zero(),
       payment: captured,
       refunds: [
         refund({
+          id: 'r1',
           amount: Money.of(1_000),
           destination: 'original',
           paymentId: 'p',
           status: 'pending',
         }),
-        refund({ amount: Money.of(500), status: 'failed' }),
+        refund({ id: 'r2', amount: Money.of(500), status: 'failed' }),
       ],
     });
     expect(result).toEqual({
       total: Money.of(6_000),
+      card: Money.of(6_000),
+      cardPaymentId: 'p',
+    });
+  });
+
+  it('closes the card once partial card refunds reach the captured amount', () => {
+    const result = refundableOf({
+      walletHeld: Money.of(3_000),
+      payment: captured,
+      refunds: [
+        refund({
+          id: 'r1',
+          amount: Money.of(4_000),
+          destination: 'original',
+          paymentId: 'p',
+          status: 'succeeded',
+        }),
+        refund({
+          id: 'r2',
+          amount: Money.of(3_000),
+          destination: 'original',
+          paymentId: 'p',
+          status: 'succeeded',
+        }),
+      ],
+    });
+    expect(result).toEqual({
+      total: Money.of(3_000),
       card: Money.zero(),
       cardPaymentId: null,
     });

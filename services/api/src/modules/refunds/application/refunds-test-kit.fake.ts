@@ -79,6 +79,11 @@ export function refundsTestKit(
   const audit = new InMemoryAuditLog();
   const movements: WalletMovement[] = [];
   const outbox: { key: string; payload: unknown }[] = [];
+  const paymentLedger: {
+    paymentId: string;
+    orderRefundId: string;
+    amountHalalas: number;
+  }[] = [];
   const transitions: {
     orderId: string;
     actor: OrderTransitionActor;
@@ -117,6 +122,20 @@ export function refundsTestKit(
         [...payments.values()].find((p) => p.orderId === orderId) ?? null,
       ),
     find: (id: string) => Promise.resolve(payments.get(id) ?? null),
+    recordOrderRefundLedger: (
+      paymentId: string,
+      orderRefundId: string,
+      amount: Money,
+    ) => {
+      if (!paymentLedger.some((e) => e.orderRefundId === orderRefundId)) {
+        paymentLedger.push({
+          paymentId,
+          orderRefundId,
+          amountHalalas: amount.halalas,
+        });
+      }
+      return Promise.resolve();
+    },
   };
   const wallet = {
     execute: (movement: WalletMovement) => {
@@ -169,6 +188,7 @@ export function refundsTestKit(
     audit,
     movements,
     outbox,
+    paymentLedger,
     transitions,
     clock,
     readRefundable,

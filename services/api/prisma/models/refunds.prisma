@@ -35,6 +35,7 @@ model OrderRefund {
   user          User                   @relation("OrderRefundCustomer", fields: [userId], references: [id], onDelete: Restrict)
   payment       Payment?               @relation(fields: [paymentId], references: [id], onDelete: Restrict)
   actor         User?                  @relation("OrderRefundActor", fields: [actorId], references: [id], onDelete: Restrict)
+  paymentLedgerEntry PaymentLedgerEntry?
 
   @@index([orderId, createdAt], map: "order_refunds_order_id_created_at_idx")
   @@index([userId], map: "order_refunds_user_id_idx")
