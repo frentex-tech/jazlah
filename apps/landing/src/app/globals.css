@@ -114,3 +114,161 @@
     .collection { @apply grid-cols-4; }
   }
 }
+
+/* ── Form controls ─────────────────────────────────────────────── */
+@layer components {
+  .field {
+    @apply block min-h-field w-full rounded-control border border-border-strong bg-white px-s16 text-ink placeholder:text-ink-3;
+    transition:
+      border-color var(--jz-transitionDuration-fast) var(--jz-transitionTimingFunction-standard),
+      box-shadow var(--jz-transitionDuration-base) var(--jz-transitionTimingFunction-standard);
+  }
+  .field:hover:not(:disabled) { border-color: var(--jz-colors-ink-3); }
+  .field:focus-visible {
+    outline: none;
+    border-color: var(--jz-colors-primary);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--jz-colors-primary) 14%, transparent);
+  }
+  .field[aria-invalid="true"] { border-color: var(--jz-colors-danger); }
+  .field[aria-invalid="true"]:focus-visible {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--jz-colors-danger) 14%, transparent);
+  }
+  .field:disabled { @apply cursor-not-allowed bg-surface-muted text-ink-2; }
+  textarea.field { @apply py-s12; min-height: calc(var(--jz-spacing-field) * 2.4); resize: vertical; }
+  select.field { @apply cursor-pointer appearance-none pe-s48; }
+  .field-wrap { @apply relative; }
+  .field-wrap > .field-icon {
+    @apply pointer-events-none absolute end-s16 top-1/2 -translate-y-1/2 text-ink-2;
+    transition: transform var(--jz-transitionDuration-base) var(--jz-transitionTimingFunction-standard);
+  }
+  .field-wrap:focus-within > .field-icon { @apply text-primary; }
+  .field-error { @apply mt-s8 flex items-start gap-s6 text-web-sm font-medium text-danger; }
+  .field-hint { @apply mt-s8 text-web-sm text-ink-2; }
+  .field-label { @apply mb-s8 block text-web-sm font-semibold text-ink; }
+
+  /* Checkbox, radio and switch are drawn, not browser defaults. */
+  .check, .radio {
+    @apply relative grid size-s22 shrink-0 cursor-pointer appearance-none place-items-center border-2 border-control bg-white;
+    transition:
+      background-color var(--jz-transitionDuration-fast) var(--jz-transitionTimingFunction-standard),
+      border-color var(--jz-transitionDuration-fast) var(--jz-transitionTimingFunction-standard),
+      box-shadow var(--jz-transitionDuration-base) var(--jz-transitionTimingFunction-standard);
+  }
+  .check { @apply rounded-badge; }
+  .radio { @apply rounded-full; }
+  .check:hover:not(:disabled), .radio:hover:not(:disabled) { border-color: var(--jz-colors-primary); }
+  .check:checked { @apply border-primary bg-primary; }
+  .check::after {
+    content: "";
+    width: 0.375rem;
+    height: 0.7rem;
+    border: solid var(--jz-colors-white);
+    border-width: 0 2px 2px 0;
+    transform: translateY(-1px) rotate(45deg) scale(0);
+    transition: transform var(--jz-transitionDuration-base) var(--jz-transitionTimingFunction-emphasized);
+  }
+  .check:checked::after { transform: translateY(-1px) rotate(45deg) scale(1); }
+  .radio:checked {
+    @apply border-primary bg-primary;
+    box-shadow: inset 0 0 0 4px var(--jz-colors-white);
+  }
+  .check:focus-visible, .radio:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--jz-colors-primary) 18%, transparent);
+  }
+  .radio:checked:focus-visible {
+    box-shadow:
+      inset 0 0 0 4px var(--jz-colors-white),
+      0 0 0 4px color-mix(in srgb, var(--jz-colors-primary) 18%, transparent);
+  }
+  .check:disabled, .radio:disabled { @apply cursor-not-allowed opacity-50; }
+  .switch {
+    @apply relative h-s24 w-touch shrink-0 cursor-pointer appearance-none rounded-full bg-border-strong;
+    transition: background-color var(--jz-transitionDuration-base) var(--jz-transitionTimingFunction-standard);
+  }
+  .switch::before {
+    content: "";
+    @apply absolute start-s4 top-s4 size-s16 rounded-full bg-white shadow-header;
+    transition: inset-inline-start var(--jz-transitionDuration-base) var(--jz-transitionTimingFunction-emphasized);
+  }
+  .switch:checked { @apply bg-primary; }
+  .switch:checked::before { inset-inline-start: var(--jz-spacing-s24); }
+  .switch:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--jz-colors-primary) 18%, transparent);
+  }
+
+  .choice-row {
+    transition:
+      border-color var(--jz-transitionDuration-fast) var(--jz-transitionTimingFunction-standard),
+      background-color var(--jz-transitionDuration-fast) var(--jz-transitionTimingFunction-standard),
+      box-shadow var(--jz-transitionDuration-base) var(--jz-transitionTimingFunction-standard);
+  }
+  .choice-row:hover { border-color: var(--jz-colors-border-strong); }
+  .choice-row:has(:checked) {
+    box-shadow: 0 0 0 1px var(--jz-colors-primary);
+  }
+}
+
+/* ── Motion ────────────────────────────────────────────────────── */
+@layer components {
+  .action { transition-property: color, background-color, border-color, transform, box-shadow; }
+  .lift {
+    transition:
+      transform var(--jz-transitionDuration-slow) var(--jz-transitionTimingFunction-emphasized),
+      box-shadow var(--jz-transitionDuration-slow) var(--jz-transitionTimingFunction-emphasized);
+  }
+  .zoom-media { @apply overflow-hidden; }
+  .zoom-media img {
+    transition: transform var(--jz-transitionDuration-reveal) var(--jz-transitionTimingFunction-emphasized);
+  }
+  .eyebrow { @apply mb-s8 inline-flex items-center gap-s8 text-web-xs font-bold uppercase text-gold; letter-spacing: 0.08em; }
+  .eyebrow::before { content: ""; @apply h-px w-s24 bg-current; }
+  .faq-item summary { @apply flex min-h-touch cursor-pointer list-none items-center justify-between gap-s16 py-s20 text-web-lg font-semibold; }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item .faq-sign { @apply relative size-s20 shrink-0; }
+  .faq-item .faq-sign::before, .faq-item .faq-sign::after {
+    content: "";
+    @apply absolute start-0 top-1/2 h-px w-s20 bg-current;
+    height: 2px;
+    transition: transform var(--jz-transitionDuration-slow) var(--jz-transitionTimingFunction-emphasized);
+  }
+  .faq-item .faq-sign::after { transform: rotate(90deg); }
+  .faq-item[open] .faq-sign::after { transform: rotate(0deg); }
+  .faq-item[open] summary { @apply text-primary; }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .lift:hover { transform: translateY(-4px); box-shadow: var(--jz-boxShadow-lift); }
+  .zoom-media:hover img, .lift:hover .zoom-media img { transform: scale(var(--jz-scale-zoom)); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .action:active:not(:disabled):not([aria-disabled="true"]) { transform: scale(0.97); }
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translateY(24px);
+    transition:
+      opacity var(--jz-transitionDuration-reveal) var(--jz-transitionTimingFunction-emphasized),
+      transform var(--jz-transitionDuration-reveal) var(--jz-transitionTimingFunction-emphasized);
+    transition-delay: calc(var(--i, 0) * 80ms);
+  }
+  .js [data-reveal].is-visible { opacity: 1; transform: none; }
+  .rise { animation: rise var(--jz-transitionDuration-reveal) var(--jz-transitionTimingFunction-emphasized) both; animation-delay: calc(var(--i, 0) * 90ms); }
+  @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+  .hero-media img { animation: ken-burns 18s var(--jz-transitionTimingFunction-standard) both; }
+  .float { animation: float 6s ease-in-out infinite; }
+  .float-late { animation: float 6s ease-in-out 1.5s infinite; }
+  .faq-item[open] .faq-body { animation: faq-open var(--jz-transitionDuration-slow) var(--jz-transitionTimingFunction-emphasized); }
+  .badge-bump { animation: bump 400ms var(--jz-transitionTimingFunction-emphasized); }
+  .shimmer {
+    background: linear-gradient(90deg, var(--jz-colors-surface-muted) 0%, var(--jz-colors-border) 50%, var(--jz-colors-surface-muted) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s linear infinite;
+  }
+  @keyframes ken-burns { from { transform: scale(1.08); } to { transform: scale(1); } }
+  @keyframes float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+  @keyframes faq-open { from { opacity: 0; transform: translateY(-6px); } }
+  @keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
+  @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+}

@@ -171,7 +171,7 @@ function frame(
               ? "sr-only"
               : choice
                 ? "font-medium"
-                : "mb-s8 block font-medium"
+                : "field-label"
           }
         >
           {label}
@@ -180,16 +180,25 @@ function frame(
         {!choice && control}
       </label>
       {hint && (
-        <p className="mt-s8" id={name + "-hint"}>
+        <p className="field-hint" id={name + "-hint"}>
           {hint}
         </p>
       )}
-      {error && (
-        <p role="alert" className="mt-s8 text-danger" id={name + "-error"}>
-          {error}
-        </p>
-      )}
+      {error && <FieldError id={name + "-error"}>{error}</FieldError>}
     </div>
+  );
+}
+function FieldError({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <p role="alert" className="field-error" id={id}>
+      <span
+        aria-hidden
+        className="mt-s4 grid size-s16 shrink-0 place-items-center rounded-full bg-danger text-web-xs font-bold leading-none text-white"
+      >
+        !
+      </span>
+      <span>{children}</span>
+    </p>
   );
 }
 function split<T extends Field>({
@@ -210,8 +219,7 @@ function split<T extends Field>({
   void loading;
   return requiredText ? { ...rest, required: true } : rest;
 }
-const base =
-  "block min-h-touch w-full rounded-control border border-control bg-white px-s12 text-ink placeholder:text-ink-3 disabled:bg-surface-muted disabled:text-ink-2 aria-invalid:border-danger";
+const base = "field";
 type Input = Field & ComponentProps<"input">;
 export function TextField(p: Input) {
   return frame(p, useId(), (w) => (
@@ -240,11 +248,21 @@ export function Select(
   p: Field & ComponentProps<"select"> & { placeholder?: string },
 ) {
   return frame(p, useId(), (w) => (
-    <select {...split(p)} {...w} className={[base, p.className].filter(Boolean).join(" ")}>
-      {p.placeholder && <option value="">{p.placeholder}</option>}
-      {p.children}
-    </select>
+    <span className="field-wrap block">
+      <select {...split(p)} {...w} className={[base, p.className].filter(Boolean).join(" ")}>
+        {p.placeholder && <option value="">{p.placeholder}</option>}
+        {p.children}
+      </select>
+      <Chevron />
+    </span>
   ));
+}
+function Chevron() {
+  return (
+    <span aria-hidden className="field-icon grid size-s20 place-items-center">
+      <span className="block size-s8 -translate-y-px rotate-45 border-b-2 border-e-2 border-current" />
+    </span>
+  );
 }
 export function CheckboxField(p: Input) {
   return frame(
@@ -256,9 +274,7 @@ export function CheckboxField(p: Input) {
         {...w}
         type="checkbox"
         className={
-          p.role === "switch"
-            ? "relative h-s24 w-s40 cursor-pointer appearance-none rounded-control bg-ink-3 checked:bg-primary before:absolute before:top-s4 before:start-s4 before:size-s16 before:rounded-full before:bg-white checked:before:start-s20 disabled:opacity-60"
-            : "size-s24 cursor-pointer accent-primary disabled:cursor-not-allowed"
+          p.role === "switch" ? "switch" : "check"
         }
       />
     ),
@@ -280,7 +296,7 @@ export function RadioCard(
       .filter(Boolean)
       .join(" ") || undefined;
   return (
-    <div className="rounded-control border border-border bg-white px-s12 py-s12 choice-row focus-within:border-primary">
+    <div className="choice-row rounded-control border border-border bg-white px-s12 py-s12">
       <label
         htmlFor={name}
         className="flex min-h-touch min-w-touch cursor-pointer flex-wrap items-center gap-s8"
@@ -294,7 +310,7 @@ export function RadioCard(
             aria-describedby={describedBy}
             aria-busy={rest.loading}
             type="radio"
-            className="size-s24 cursor-pointer accent-primary disabled:cursor-not-allowed"
+            className="radio"
           />
         </span>
         <span className="min-w-0 flex-1 basis-s112 break-words">
@@ -314,11 +330,7 @@ export function RadioCard(
           {rest.hint}
         </p>
       )}
-      {rest.error && (
-        <p role="alert" className="mt-s8 text-danger" id={name + "-error"}>
-          {rest.error}
-        </p>
-      )}
+      {rest.error && <FieldError id={name + "-error"}>{rest.error}</FieldError>}
     </div>
   );
 }
@@ -484,7 +496,7 @@ export function Skeleton() {
   return (
     <div
       aria-hidden
-      className="h-touch rounded-card bg-surface-muted motion-safe:animate-pulse"
+      className="shimmer h-touch rounded-card bg-surface-muted"
     />
   );
 }

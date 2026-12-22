@@ -24,7 +24,11 @@
     "s10": "10px",
     "icon": "22px",
     "device": "15rem",
-    "section": "clamp(2rem, 3.5vw, 3.5rem)"
+    "section": "clamp(2rem, 3.5vw, 3.5rem)",
+    "field": "52px",
+    "s18": "18px",
+    "s22": "22px",
+    "phone": "17rem"
   },
   "fontSize": {
     "reading": "1rem",
@@ -83,7 +87,8 @@
     "article": "720px",
     "search": "560px",
     "feature": "42rem",
-    "profile": "28rem"
+    "profile": "28rem",
+    "faq": "52rem"
   },
   "minHeight": {
     "page": "60vh",
@@ -95,10 +100,21 @@
   "boxShadow": {
     "header": "0 2px 8px rgb(0 0 0 / 0.14)",
     "bar": "0 -2px 12px rgba(0,0,0,0.07)",
-    "device": "0 1rem 3rem rgb(0 0 0 / 0.25)"
+    "device": "0 1rem 3rem rgb(0 0 0 / 0.25)",
+    "lift": "0 12px 32px -12px rgb(20 20 20 / 0.22)",
+    "phone": "0 2rem 4rem -1rem rgb(0 0 0 / 0.45)",
+    "pop": "0 12px 32px rgb(20 20 20 / 0.16)"
   },
   "transitionDuration": {
     "control": "150ms",
-    "drawer": "220ms"
+    "drawer": "220ms",
+    "fast": "120ms",
+    "base": "200ms",
+    "slow": "320ms",
+    "reveal": "700ms"
+  },
+  "transitionTimingFunction": {
+    "standard": "cubic-bezier(0.2, 0, 0, 1)",
+    "emphasized": "cubic-bezier(0.16, 1, 0.3, 1)"
   }
 }
