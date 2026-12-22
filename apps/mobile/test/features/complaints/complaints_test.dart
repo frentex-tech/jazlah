@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/core/features/feature_flags.dart';
@@ -10,6 +11,7 @@ import 'package:jazlah/features/complaints/presentation/complaints_providers.dar
 import 'package:jazlah/features/complaints/presentation/complaints_screen.dart';
 import 'package:jazlah/features/complaints/presentation/new_complaint_screen.dart';
 import 'package:jazlah/features/orders/presentation/order_detail_screen.dart';
+import 'package:jazlah/features/orders/presentation/orders_providers.dart';
 
 import '../../helpers/order_fakes.dart';
 
@@ -97,6 +99,27 @@ void main() {
     expect(sent.description, 'اللحم غير طازج');
     expect(sent.photos, ['/tmp/b.jpg']);
     expect(sent.orderNumber, '10455');
+  });
+
+  testWidgets('a sent complaint re-reads the order, so the page underneath drops the button (#789)', (t) async {
+    final orders = await pumpOrderScreen(
+      t,
+      const NewComplaintScreen(orderId: 'o-1'),
+      status: OrderStatus.delivered,
+      flags: _on,
+      overrides: overrides(),
+    );
+    final container = ProviderScope.containerOf(t.element(find.byType(NewComplaintScreen)));
+    final sub = container.listen(orderDetailProvider('o-1'), (_, _) {});
+    addTearDown(sub.close);
+    await t.tap(find.text('جودة المنتج'));
+    await t.enterText(find.byType(EditableText), 'اللحم غير طازج');
+    await t.pump();
+    // The server no longer takes a complaint on it (the mock's canComplain follows the status).
+    orders.orders[0] = orders.orders[0].copyWith(status: OrderStatus.cancelled);
+    await t.tap(find.text('إرسال الشكوى'));
+    await t.pumpAndSettle();
+    expect(container.read(orderDetailProvider('o-1')).value?.canComplain, isFalse);
   });
 
   testWidgets('a refused photo permission says so and keeps the form', (t) async {
