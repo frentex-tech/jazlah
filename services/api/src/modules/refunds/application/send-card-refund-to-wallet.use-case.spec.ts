@@ -116,4 +116,25 @@ describe('SendCardRefundToWalletUseCase', () => {
     expect(kit.refunds.rows[0]?.status).toBe('pending');
     expect(kit.audit.rows).toEqual([]);
   });
+
+  it('refuses to-wallet when a second refund already returned the order (#748)', async () => {
+    const { kit, cardId } = await setUp();
+    await kit.refunds.markFailed(cardId);
+    // Second refund returns the full captured amount (100_000 halalas).
+    await kit.refundOrder.execute({
+      orderId: 'order-1',
+      amount: Money.of(100_000),
+      destination: 'wallet',
+      reason: 'second_refund',
+      actorId: 'admin-1',
+      idempotencyKey: 'second-refund-full',
+    });
+
+    await expect(kit.toWallet.execute(cardId, 'admin-1')).rejects.toMatchObject(
+      {
+        code: 'REFUND_EXCEEDS_PAID',
+        details: { refundableHalalas: 0 },
+      },
+    );
+  });
 });

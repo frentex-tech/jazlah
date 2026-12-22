@@ -33,6 +33,7 @@ const SEGMENT: Record<string, Area> = {
 };
 export function areaOf(pathname: string): Area | null {
   if (/^(?:\/en)?\/admin\/customers\/[^/]+\/points\/?$/.test(pathname)) return 'loyalty'; // a customer's points (QA U-13)
+  if (/^(?:\/en)?\/admin\/delivery\/cod(?:\/|$)/.test(pathname)) return 'finance'; // the API's cash area, so no 403 call (QA7 V-5)
   const m = /^(?:\/en)?\/admin(?:\/([^/]*))?/.exec(pathname);
   return m ? (SEGMENT[m[1] ?? ''] ?? null) : null;
 }

@@ -63,11 +63,11 @@ export class PrismaShipmentRepository implements ShipmentRepository {
           vendorId,
           orderId,
           status: statuses === undefined ? undefined : { in: [...statuses] },
-          // The order's delivery day: a date column holding the Riyadh day.
-          order:
+          // The shipment's own delivery day: a date column holding the Riyadh day.
+          deliveryDate:
             from === undefined && to === undefined
               ? undefined
-              : { fulfilmentDate: { gte: day(from), lte: day(to) } },
+              : { gte: day(from), lte: day(to) },
           ...keysetAfter(page.cursor),
         },
         orderBy: [...KEYSET_ORDER],
@@ -80,11 +80,14 @@ export class PrismaShipmentRepository implements ShipmentRepository {
       page.limit,
     );
   }
-  async create(input: NewShipment): Promise<Shipment> {
+  async create({ window, ...input }: NewShipment): Promise<Shipment> {
     const row = await this.query(() =>
       this.db.client.shipment.create({
         data: {
           ...input,
+          deliveryDate: new Date(`${input.deliveryDate}T00:00:00Z`),
+          windowStart: window?.start ?? null,
+          windowEnd: window?.end ?? null,
           codAmountHalalas: BigInt(input.codAmountHalalas),
           history: { create: { toStatus: 'created' } },
         },

@@ -1,3 +1,4 @@
+import { SyncRefundPendingUseCase } from '@modules/orders';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
@@ -16,6 +17,7 @@ import {
   REFUND_REPOSITORY,
   type RefundRepository,
 } from '../domain/ports/refund.repository.port';
+import { ReadRefundableUseCase } from './read-refundable.use-case';
 import { writeRefundSucceeded } from './write-refund-succeeded';
 
 /**
@@ -50,6 +52,10 @@ export class SendCardRefundToWalletUseCase {
     private readonly audit: Pick<AuditLogWriter, 'write'>,
     @Inject(OutboxWriter) private readonly outbox: Pick<OutboxWriter, 'write'>,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(SyncRefundPendingUseCase)
+    private readonly refundPending: Pick<SyncRefundPendingUseCase, 'execute'>,
+    @Inject(ReadRefundableUseCase)
+    private readonly readRefundable: Pick<ReadRefundableUseCase, 'execute'>,
   ) {}
 
   execute(refundId: string, actorId: string): Promise<RefundOrderResult> {
@@ -66,7 +72,7 @@ export class SendCardRefundToWalletUseCase {
   ): Promise<RefundOrderResult> {
     const found = await this.refunds.find(refundId);
     if (found === null) throw new AppError(ErrorCode.NOT_FOUND);
-    await this.lockOrder.execute(found.orderId);
+    const order = await this.lockOrder.execute(found.orderId);
     // Read again under the lock: the card-refunds job may have moved it meanwhile.
     const refund = await this.refunds.find(refundId);
     if (
@@ -80,6 +86,12 @@ export class SendCardRefundToWalletUseCase {
     ) {
       throw new AppError(ErrorCode.REFUND_NOT_REDIRECTABLE, {
         details: { status: refund?.status ?? found.status },
+      });
+    }
+    const refundable = await this.readRefundable.execute(order);
+    if (refund.amount.isGreaterThan(refundable.total)) {
+      throw new AppError(ErrorCode.REFUND_EXCEEDS_PAID, {
+        details: { refundableHalalas: refundable.total.halalas },
       });
     }
     const toWallet = await this.refunds.create({
@@ -113,6 +125,7 @@ export class SendCardRefundToWalletUseCase {
         amountHalalas: refund.amount.halalas,
       },
     });
+    await this.refundPending.execute(refund.orderId);
     return {
       refundId: toWallet.id,
       status: toWallet.status,

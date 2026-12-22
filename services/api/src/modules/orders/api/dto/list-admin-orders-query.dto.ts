@@ -18,7 +18,7 @@ export class ListAdminOrdersQueryDto extends ListVendorOrdersQueryDto {
     enum: ['true', 'false'],
     example: 'true',
     description:
-      '`true`: the «بانتظار الاسترداد» view, only returned or cancelled orders with something still refundable (`refundableHalalas` > 0 on their detail; refund them with POST …/orders/{id}/refund). Combines with the other filters. Left out or `false`: every order.',
+      '`true`: the «بانتظار الاسترداد» view, only returned or cancelled orders with something still refundable (`refundPendingHalalas` > 0 on each item, as `refundableHalalas` on their detail; refund them with POST …/orders/{id}/refund), paged like the rest. Combines with the other filters. Left out or `false`: every order.',
   })
   @IsOptional()
   @Transform(({ value }: { value: unknown }) =>

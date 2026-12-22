@@ -10,6 +10,10 @@ export type ClientSettings = Schema['ClientSettingsResponseDto'];
 export type CardPage = Schema['ProductCardPageResponseDto'];
 export type Card = CardPage['items'][number];
 export type Product = Schema['PublicProductResponseDto'];
+export type StoryGroups = Schema['StoryGroupsResponseDto'];
+export type StoryGroup = StoryGroups['items'][number];
+export type Banners = Schema['PublicBannerListResponseDto'];
+export type Banner = Banners['items'][number];
 export class NotFoundError extends Error {}
 
 export async function catalog<T>(path: string, signal?: AbortSignal): Promise<T> {

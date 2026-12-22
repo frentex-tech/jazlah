@@ -26,6 +26,7 @@ import type { TimeWindow } from '../domain/time-window.type';
 import type { ActiveOrderLookup } from '../domain/ports/active-order-lookup.port';
 import type { OrderAddressUsage } from '../domain/ports/order-address-usage.port';
 import { PAST_ORDER_STATUSES } from '../domain/past-order-statuses.constants';
+import { pointsBaseOf } from '../domain/points-base-of';
 import type { OrderRepository } from '../domain/ports/order.repository.port';
 import { OrderMapper } from './order.mapper';
 
@@ -155,6 +156,15 @@ export class PrismaOrderRepository
       }),
     );
     return this.foundUnderLock(id);
+  }
+
+  async setRefundPending(id: string, amount: Money): Promise<void> {
+    await this.query(() =>
+      this.db.client.order.update({
+        where: { id },
+        data: { refundPendingHalalas: amount.halalas },
+      }),
+    );
   }
 
   async setWalletParts(
@@ -305,11 +315,7 @@ export class PrismaOrderRepository
           userId: order.userId,
           orderId: order.id,
           status: change.to,
-          baseHalalas: String(
-            order.subtotal
-              .subtract(order.discount)
-              .subtract(order.pointsDiscount).halalas,
-          ),
+          baseHalalas: String(pointsBaseOf(order).halalas),
         },
       );
     }
@@ -379,37 +385,6 @@ export class PrismaOrderRepository
       rows.map((row) => OrderMapper.toSummary(row)),
       page.limit,
     );
-  }
-
-  /**
-   * shortcut: unpaged; every paid order ever cancelled or returned, each then checked for
-   * what is left to refund. Keep a refund-pending flag maintained by refunds if that list
-   * grows past a few thousand.
-   */
-  async refundCandidates(filter: OrderListFilter): Promise<Order[]> {
-    const rows = await this.query(() =>
-      this.db.client.order.findMany({
-        where: {
-          AND: [
-            toCondition(filter),
-            { status: { in: ['returned', 'cancelled'] } },
-            // Cancelled before any payment went through: nothing was ever held.
-            {
-              NOT: {
-                history: {
-                  some: {
-                    fromStatus: 'pending_payment',
-                    toStatus: 'cancelled',
-                  },
-                },
-              },
-            },
-          ],
-        },
-        include: WITH_DETAILS,
-      }),
-    );
-    return rows.map((row) => OrderMapper.toOrder(row));
   }
 
   /**
@@ -494,7 +469,9 @@ function toCondition(filter: OrderListFilter): Prisma.OrderWhereInput {
     ...(filter.userId === undefined ? {} : { userId: filter.userId }),
     ...(filter.vendorId === undefined ? {} : { vendorId: filter.vendorId }),
     ...(filter.status === undefined ? {} : { status: filter.status }),
-    ...(filter.ids === undefined ? {} : { id: { in: [...filter.ids] } }),
+    ...(filter.refundPending === true
+      ? { refundPendingHalalas: { gt: 0 } }
+      : {}),
     ...(filter.paymentMethod === undefined
       ? {}
       : { paymentMethod: filter.paymentMethod }),

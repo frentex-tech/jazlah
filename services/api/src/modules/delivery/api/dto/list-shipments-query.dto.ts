@@ -46,7 +46,7 @@ export class ListShipmentsQueryDto extends PageQueryDto {
     format: 'date',
     example: '2026-12-01',
     description:
-      'Only shipments whose order is delivered from this Riyadh day, `yyyy-MM-dd`.',
+      'Only shipments made for this Riyadh day or later, `yyyy-MM-dd`.',
   })
   @IsOptional()
   @IsString()
@@ -58,7 +58,7 @@ export class ListShipmentsQueryDto extends PageQueryDto {
     format: 'date',
     example: '2026-12-31',
     description:
-      'Only shipments whose order is delivered up to this Riyadh day, included, `yyyy-MM-dd`; not before `from` (VALIDATION_FAILED).',
+      'Only shipments made for this Riyadh day or earlier, `yyyy-MM-dd`; not before `from` (VALIDATION_FAILED).',
   })
   @IsOptional()
   @MaxDayRange('from')

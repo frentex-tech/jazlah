@@ -61,8 +61,17 @@ export class RetryPendingRefundsResponseDto {
   @ApiProperty({
     type: 'integer',
     minimum: 0,
-    description: 'Number of pending card refunds processed in this pass.',
-    example: 3,
+    description:
+      'Number of pending card refunds sent successfully in this pass.',
+    example: 2,
   })
-  processed!: number;
+  sent!: number;
+
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    description: 'Number of pending card refunds that failed in this pass.',
+    example: 1,
+  })
+  failed!: number;
 }

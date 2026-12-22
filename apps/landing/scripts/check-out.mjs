@@ -33,6 +33,7 @@ try {
     "terms/",
     "delete-account/",
     "contact/",
+    "faq/",
   ];
 
   for (const lang of ["ar", "en"]) {
@@ -69,8 +70,8 @@ try {
         `${path}: wrong coverage or claim`,
       );
     }
-    // One static product page per language (the product comes from ?id=), kept out of search results and the sitemap.
-    for (const privatePath of ["products/item/", "cart/", "checkout/"]) {
+    // Private routes are kept out of search results.
+    for (const privatePath of ["cart/", "checkout/", "orders/", "notifications/", "account/", "login/", "signup/"]) {
       const pageHtml = await read(`${lang}/${privatePath}index.html`);
       assert.match(
         pageHtml,
@@ -78,12 +79,12 @@ try {
         `${lang}/${privatePath}: noindex`,
       );
     }
+    const legacy = await fetch(`http://127.0.0.1:3002/${lang}/products/item/`, { redirect: "manual" });
+    assert.ok(legacy.status === 301 || legacy.status === 308, `${lang}/products/item/ redirects`);
   }
-  assert.match(
-    await read("index.html"),
-    /url=\/ar\//,
-    "root redirects to /ar/",
-  );
+  const rootRes = await fetch("http://127.0.0.1:3002/", { redirect: "manual" });
+  assert.ok(rootRes.status === 301 || rootRes.status === 308, "root redirects permanently");
+  assert.match(rootRes.headers.get("location") ?? "", /\/ar\/$/, "root redirects to /ar/");
   const sitemap = await read("sitemap.xml");
   assert.equal(
     (sitemap.match(/<loc>/g) ?? []).length,

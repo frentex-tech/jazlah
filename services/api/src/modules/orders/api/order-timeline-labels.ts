@@ -1,4 +1,5 @@
 import type { Language } from '@common/i18n/language.type';
+import { RiyadhCalendar } from '@common/time/riyadh-calendar';
 import type { OrderTimelineEntry } from '../domain/order-timeline-entry.type';
 import type { OrderPaymentMethod } from '../domain/order-payment-method.type';
 import type { OrderStatus } from '../domain/order-status.type';
@@ -14,6 +15,28 @@ const WORDS = {
     state: { pending: 'pending', succeeded: 'succeeded', failed: 'failed' },
   },
 } as const;
+
+/** A stored `yyyy-MM-dd` as the dashboard reads it: «الأحد 27 ديسمبر 2026», "Sunday, 27 December 2026". */
+function longDate(date: string, language: Language): string {
+  if (!RiyadhCalendar.isCalendarDate(date)) {
+    return date;
+  }
+  const ar = language === 'ar';
+  const parts = new Intl.DateTimeFormat(
+    ar ? 'ar-u-ca-gregory-nu-latn' : 'en-GB',
+    {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    },
+  ).formatToParts(Date.parse(`${date}T00:00:00Z`));
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((p) => p.type === type)?.value;
+  // Built from parts so ICU's separators (Arabic «،») never leak in.
+  return `${part('weekday')}${ar ? '' : ','} ${part('day')} ${part('month')} ${part('year')}`;
+}
 
 /**
  * The admin timeline's label of an entry in `language` (ADM-DSH-2): statuses and methods
@@ -34,6 +57,10 @@ export function orderTimelineLabel(
       return `${ar ? 'تم الدفع' : 'Paid'} (${csv.paymentMethod[detail as OrderPaymentMethod]})`;
     case 'payment_failed':
       return `${ar ? 'فشل الدفع' : 'Payment failed'} (${csv.paymentMethod[detail as OrderPaymentMethod]})`;
+    case 'wallet_paid':
+      return ar ? 'دفع من المحفظة' : 'Paid from the wallet';
+    case 'wallet_restored':
+      return ar ? 'إرجاع إلى المحفظة' : 'Given back to the wallet';
     case 'refund_created': {
       const to = words.destination[detail as keyof typeof words.destination];
       const state = words.state[entry.state as keyof typeof words.state];
@@ -46,7 +73,11 @@ export function orderTimelineLabel(
           : 'Courier assigned'
         : `${ar ? 'تعيين مندوب' : 'Courier assigned'}: ${detail}`;
     case 'delivery_rescheduled':
-      return ar ? 'إعادة جدولة التوصيل' : 'Delivery rescheduled';
+      return entry.detail === null
+        ? ar
+          ? 'إعادة جدولة التوصيل'
+          : 'Delivery rescheduled'
+        : `${ar ? 'إعادة جدولة التوصيل إلى' : 'Delivery rescheduled to'} ${longDate(detail, language)}`;
     case 'complaint_opened':
       return ar ? `شكوى جديدة ${detail}` : `Complaint ${detail} opened`;
     case 'complaint_resolved':

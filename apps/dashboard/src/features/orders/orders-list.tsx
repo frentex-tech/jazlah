@@ -161,9 +161,13 @@ export function OrdersList({ panel, live }: { panel: OrdersPanel; live: boolean 
       { id: 'status', header: t('cols.status'), meta: { width: 130, skeleton: 80 }, cell: ({ row }) => <Badge type={BADGE[row.original.status]}>{t(`statuses.${row.original.status}`)}</Badge> },
       { id: 'payment', header: t('cols.payment'), meta: { width: 130, skeleton: 80 }, cell: ({ row }) => t(`methods.${row.original.paymentMethod}`) },
       { id: 'amount', header: t('cols.amount'), meta: { width: 130, skeleton: 80 }, cell: ({ row }) => sar(row.original.totalHalalas, locale) },
+      // What is still owed back, in the «بانتظار الاسترداد» view only (QA7 V-2).
+      ...(refund
+        ? [{ id: 'refundLeft', header: t('cols.refundLeft'), meta: { width: 150, skeleton: 80 }, cell: ({ row }) => sar(row.original.refundPendingHalalas ?? 0, locale) } as ColumnDef<OrderSummary, unknown>]
+        : []),
       { id: 'date', header: t('cols.date'), meta: { width: 150, skeleton: 100 }, cell: ({ row }) => dateOf(row.original.fulfilmentDate, locale) },
     ],
-    [t, locale, panel],
+    [t, locale, panel, refund],
   );
 
   const vendorName = vendors.find((v) => v.id === vendorId);

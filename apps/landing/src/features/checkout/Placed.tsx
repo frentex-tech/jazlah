@@ -17,27 +17,6 @@ import {
   errorText,
 } from "./helpers";
 
-export function Placeholder({
-  lang,
-  tracking,
-}: {
-  lang: Locale;
-  tracking?: boolean;
-}) {
-  const t = checkoutCopy[lang].orders;
-  return (
-    <Guard lang={lang}>
-      {() => (
-        <Card>
-          <p className="mb-s20">{tracking ? t.trackBody : t.body}</p>
-          <Link href={url(lang, "account/")} className={BUTTON_QUIET}>
-            {t.account}
-          </Link>
-        </Card>
-      )}
-    </Guard>
-  );
-}
 type Props = { lang: Locale; id: string };
 export function Placed(props: Props) {
   return <Guard lang={props.lang}>{() => <Receipt {...props} />}</Guard>;

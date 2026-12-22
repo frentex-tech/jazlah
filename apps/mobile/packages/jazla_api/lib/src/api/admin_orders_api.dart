@@ -208,7 +208,7 @@ _responseData = rawData == null ? null : deserialize<OrderResponseDto, OrderResp
   }
 
   /// Export orders as CSV
-  /// Admin dashboard, orders «تصدير»: the orders placed in the Riyadh days (at most 31, both included), oldest first, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row in &#x60;lang&#x60; (Arabic by default), CRLF line ends. Each row: number, Riyadh time, status, store, customer, phone, order type, fulfilment, its date, payment method, items, then SAR amounts with 2 decimals that reconcile: subtotal + delivery fee − coupon discount − points discount &#x3D; total &#x3D; paid from wallet (taken less given back) + paid by card or cash; VAT in the total; refunded (succeeded refunds). A cell starting with &#x60;&#x3D;&#x60;, &#x60;+&#x60;, &#x60;-&#x60; or &#x60;@&#x60; is prefixed with &#x60;&#39;&#x60; (not a negative amount).
+  /// Admin dashboard, orders «تصدير»: the orders placed in the Riyadh days (at most 31, both included), oldest first, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row in &#x60;lang&#x60; (Arabic by default), CRLF line ends. Each row: number, Riyadh time, status, store, customer, phone, order type, fulfilment, its date, payment method, items, then SAR amounts with 2 decimals that reconcile: subtotal + delivery fee − coupon discount − points discount &#x3D; total &#x3D; paid from wallet (what the wallet paid, including a part given back after the order was paid) + paid by card or cash; VAT in the total; refunded (succeeded refunds plus that wallet part given back after paying). A cell starting with &#x60;&#x3D;&#x60;, &#x60;+&#x60;, &#x60;-&#x60; or &#x60;@&#x60; is prefixed with &#x60;&#39;&#x60; (not a negative amount).
   ///
   /// Parameters:
   /// * [from] - The first day, Riyadh, `yyyy-MM-dd`.
@@ -474,7 +474,7 @@ _responseData = rawData == null ? null : deserialize<OrderBoardResponseDto, Orde
   /// * [fulfilmentDate] - Only orders for this delivery or pickup day, `yyyy-MM-dd`.
   /// * [q] - The order number, or part of the customer’s name or mobile; 1 to 100 characters after trimming.
   /// * [vendorId] - Only this vendor’s orders (UUID).
-  /// * [refundPending] - `true`: the «بانتظار الاسترداد» view, only returned or cancelled orders with something still refundable (`refundableHalalas` > 0 on their detail; refund them with POST …/orders/{id}/refund). Combines with the other filters. Left out or `false`: every order.
+  /// * [refundPending] - `true`: the «بانتظار الاسترداد» view, only returned or cancelled orders with something still refundable (`refundPendingHalalas` > 0 on each item, as `refundableHalalas` on their detail; refund them with POST …/orders/{id}/refund), paged like the rest. Combines with the other filters. Left out or `false`: every order.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -893,7 +893,7 @@ _responseData = rawData == null ? null : deserialize<FreshnessResponseDto, Fresh
   }
 
   /// Refund a returned order, or the rest of a cancelled one
-  /// Admin dashboard, order «استرداد»: a returned order (after a failed delivery was returned, the money still held is its captured card payment; the wallet part came back with the return), or a cancelled order while &#x60;refundableHalalas&#x60; &gt; 0 (a partial «إلغاء واسترداد» kept the rest). A full or partial refund (&#x60;refundHalalas&#x60;, left out: all of &#x60;refundableHalalas&#x60;): &#x60;refundTo: card&#x60; back to the card that paid as far as it takes it (one card refund per payment), the rest to the wallet; &#x60;wallet&#x60; credits the wallet at once. ORDER_NOT_RETURNED for any other status, and for a cancelled order with nothing left (&#x60;details.status&#x60;): cancel with a refund or resolve a complaint instead; REFUND_EXCEEDS_PAID above what can still be refunded (&#x60;details.refundableHalalas&#x60;), also when two arrive at once. Audited and recorded in finance like every refund.
+  /// Admin dashboard, order «استرداد»: a returned order (after a failed delivery was returned, the money still held is its captured card payment; the wallet part came back with the return), or a cancelled order while &#x60;refundableHalalas&#x60; &gt; 0 (a partial «إلغاء واسترداد» kept the rest). A full or partial refund (&#x60;refundHalalas&#x60;, left out: all of &#x60;refundableHalalas&#x60;): &#x60;refundTo: card&#x60; back to the card that paid as far as it takes it (what it paid less its earlier card refunds, &#x60;refundableCardHalalas&#x60;), the rest to the wallet; &#x60;wallet&#x60; credits the wallet at once. ORDER_NOT_RETURNED for any other status, and for a cancelled order with nothing left (&#x60;details.status&#x60;): cancel with a refund or resolve a complaint instead; REFUND_EXCEEDS_PAID above what can still be refunded (&#x60;details.refundableHalalas&#x60;), also when two arrive at once. Audited and recorded in finance like every refund.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -1416,7 +1416,7 @@ _responseData = rawData == null ? null : deserialize<OrderResponseDto, OrderResp
   }
 
   /// Set the internal note of an order
-  /// Admin dashboard, order detail «ملاحظة داخلية» (ADM-DSH-2): up to 1000 characters, an empty note clears it; seen only by admins (&#x60;internalNote&#x60;), never by the customer or the store. Audited with the note before and after. NOT_FOUND for an unknown order.
+  /// Admin dashboard, order detail «ملاحظة داخلية» (ADM-DSH-2): up to 1000 characters, an empty note clears it; seen only by admins (&#x60;internalNote&#x60;), never by the customer or the store. Audited with the note before and after; saving the same note again changes nothing and writes no audit entry. NOT_FOUND for an unknown order.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.

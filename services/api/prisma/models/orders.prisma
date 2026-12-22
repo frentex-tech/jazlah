@@ -105,6 +105,11 @@ model Order {
   notes                  String?
   /// The admin team's internal note (never shown to the customer or the store); null when none.
   internalNote           String?              @map("internal_note") @db.VarChar(1000)
+  /// What can still be refunded of a cancelled or returned order, in halalas; 0 otherwise. Kept by
+  /// `SyncRefundPendingUseCase` in the transaction of each money move, for the admin's
+  /// «بانتظار الاسترداد» list only (partial index `orders_refund_pending_created_at_id_idx`,
+  /// where > 0): a refund itself always reads what is refundable live.
+  refundPendingHalalas   Int                  @default(0) @map("refund_pending_halalas")
   /// Null unless the vendor or admin rejected the order.
   cancelReason           String?              @map("cancel_reason")
   /// The customer's full name when ordering (required to place an order).

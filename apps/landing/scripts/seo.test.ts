@@ -1,0 +1,132 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  breadcrumbJsonLd,
+  formatTitle,
+  jsonLd,
+  pageMetadata,
+  productJsonLd,
+  productMetadata,
+  truncateDescription,
+} from '../src/seo';
+import { buildRobots, buildSitemapEntries, isIndexingEnabled } from '../src/seo-builders';
+import type { Card, Product } from '../src/catalog';
+
+const SAMPLE_PRODUCT: Product = {
+  id: '11111111-1111-4111-8111-111111111111',
+  name: { ar: 'حري بلدي كامل', en: 'Whole Harri Lamb' },
+  description: {
+    ar: 'ذبيحة حري بلدي طازجة يومياً من مزارع مكة والطائف، مقطعة ومغلفة حسب طلبك بأعلى معايير النظافة والجودة والتبريد.',
+    en: 'Fresh local Harri lamb sourced daily from Makkah and Taif farms, custom-cut and hygienically packed to order with refrigerated delivery across the city.',
+  },
+  isAvailable: true,
+  fulfilment: 'DELIVERY_AND_PICKUP',
+  minPriceHalalas: 125000,
+  category: { id: 'cat-1', name: { ar: 'ذبايح حري', en: 'Harri Lambs' } },
+  vendor: { id: 'ven-1', name: { ar: 'ملحمة الأصالة', en: 'Al-Asalah Butchery' } },
+  images: [{ url: 'https://media.jazla-sa.com/harri.jpg', sortOrder: 0 }],
+  sizes: [],
+  cuttings: [],
+  packagings: [],
+  exclusions: [],
+  incompatiblePairs: [],
+} as unknown as Product;
+
+test('formatTitle appends brand once and truncateDescription enforces <=160 chars', () => {
+  assert.equal(formatTitle('ar', 'المنتجات'), 'المنتجات | جزلة');
+  assert.equal(formatTitle('ar', 'جزلة — لحوم طازجة'), 'جزلة — لحوم طازجة');
+  assert.equal(formatTitle('en', 'Products'), 'Products | Jazla');
+
+  const long = 'a '.repeat(120);
+  const cut = truncateDescription(long, 160);
+  assert.ok(cut.length <= 160);
+  assert.ok(cut.endsWith('…'));
+});
+
+test('pageMetadata and productMetadata produce canonical, hreflang, OG and Twitter', () => {
+  const arMeta = pageMetadata('ar', 'products/', 'المنتجات', 'تصفح المنتجات');
+  assert.equal(arMeta.title, 'المنتجات | جزلة');
+  assert.equal(arMeta.alternates?.canonical, '/ar/products/');
+  assert.equal(arMeta.alternates?.languages?.['x-default'], '/ar/products/');
+  assert.equal(arMeta.openGraph?.locale, 'ar_SA');
+
+  const prodMeta = productMetadata('en', SAMPLE_PRODUCT, 'Fallback');
+  assert.equal(prodMeta.title, 'Whole Harri Lamb | Jazla');
+  assert.ok((prodMeta.description ?? '').length <= 160);
+  assert.equal(prodMeta.alternates?.canonical, `/en/products/${SAMPLE_PRODUCT.id}/`);
+  assert.equal(prodMeta.alternates?.languages?.ar, `/ar/products/${SAMPLE_PRODUCT.id}/`);
+  assert.equal(prodMeta.alternates?.languages?.['x-default'], `/ar/products/${SAMPLE_PRODUCT.id}/`);
+  assert.equal(prodMeta.openGraph?.locale, 'en_US');
+  const ogImages = Array.isArray(prodMeta.openGraph?.images) ? prodMeta.openGraph.images : [];
+  assert.equal((ogImages[0] as { url: string }).url, 'https://media.jazla-sa.com/harri.jpg');
+});
+
+test('JSON-LD builders emit valid Organization+WebSite, Product+Offer, and BreadcrumbList', () => {
+  const homeLd = jsonLd('ar', 'وصف');
+  assert.equal(homeLd['@context'], 'https://schema.org');
+  const types = homeLd['@graph'].map((n) => n['@type']);
+  assert.ok(types.includes('Organization'));
+  assert.ok(types.includes('WebSite'));
+  const website = homeLd['@graph'].find((n) => n['@type'] === 'WebSite') as {
+    potentialAction: { '@type': string; target: { urlTemplate: string } };
+  };
+  assert.equal(website.potentialAction['@type'], 'SearchAction');
+  assert.ok(website.potentialAction.target.urlTemplate.includes('/ar/products/?q='));
+
+  const prodLd = productJsonLd('en', SAMPLE_PRODUCT, 'Home', 'Products');
+  const prodNode = prodLd['@graph'].find((n) => n['@type'] === 'Product') as {
+    name: string;
+    offers: { priceCurrency: string; price: string; availability: string; seller: { name: string } };
+  };
+  assert.equal(prodNode.name, 'Whole Harri Lamb');
+  assert.equal(prodNode.offers.priceCurrency, 'SAR');
+  assert.equal(prodNode.offers.price, '1250.00');
+  assert.equal(prodNode.offers.availability, 'https://schema.org/InStock');
+  assert.equal(prodNode.offers.seller.name, 'Al-Asalah Butchery');
+
+  const crumbLd = breadcrumbJsonLd('ar', [
+    { name: 'الرئيسية', path: '' },
+    { name: 'المنتجات', path: 'products/' },
+  ]);
+  assert.equal(crumbLd['@type'], 'BreadcrumbList');
+  assert.equal(crumbLd.itemListElement.length, 2);
+});
+
+test('buildSitemapEntries includes AR+EN static and available products, excludes private & unavailable', () => {
+  const cards = [
+    { id: 'p-1', isAvailable: true },
+    { id: 'p-2', isAvailable: false },
+  ] as unknown as Card[];
+
+  const entries = buildSitemapEntries(cards);
+  const urls = entries.map((e) => e.url);
+
+  assert.ok(urls.includes('https://jazla-sa.com/ar/'));
+  assert.ok(urls.includes('https://jazla-sa.com/en/'));
+  assert.ok(urls.includes('https://jazla-sa.com/ar/products/p-1/'));
+  assert.ok(urls.includes('https://jazla-sa.com/en/products/p-1/'));
+  assert.ok(!urls.some((u) => u.includes('p-2')));
+  for (const priv of ['/cart/', '/checkout/', '/orders/', '/account/', '/notifications/', '/login/', '/_gallery/']) {
+    assert.ok(!urls.some((u) => u.includes(priv)), `sitemap must exclude ${priv}`);
+  }
+});
+
+test('buildRobots & isIndexingEnabled block non-prod and allow prod public pages', () => {
+  assert.equal(isIndexingEnabled({ NODE_ENV: 'production' }), true);
+  assert.equal(isIndexingEnabled({ NODE_ENV: 'production', APP_ENV: 'staging' }), false);
+  assert.equal(isIndexingEnabled({ NODE_ENV: 'production', ALLOW_INDEXING: 'false' }), false);
+  assert.equal(isIndexingEnabled({ NODE_ENV: 'development' }), false);
+
+  const nonProd = buildRobots(false);
+  assert.deepEqual(nonProd.rules, { userAgent: '*', disallow: '/' });
+  assert.equal(nonProd.sitemap, undefined);
+
+  const prod = buildRobots(true);
+  const rules = prod.rules as { allow: string; disallow: string[] };
+  assert.equal(rules.allow, '/');
+  assert.ok(rules.disallow.includes('/bff/'));
+  assert.ok(rules.disallow.includes('/ar/cart/'));
+  assert.ok(rules.disallow.includes('/en/orders/'));
+  assert.ok(rules.disallow.includes('/ar/notifications/'));
+  assert.equal(prod.sitemap, 'https://jazla-sa.com/sitemap.xml');
+});

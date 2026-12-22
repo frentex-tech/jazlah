@@ -1,5 +1,7 @@
+import { LockOrderUseCase, SyncRefundPendingUseCase } from '@modules/orders';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '@common/errors/app-error';
+import { Money } from '@common/money/money';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { AuditLogWriter } from '@infra/audit/audit-log-writer';
 import { IdempotencyRunner } from '@infra/database/idempotency-runner';
@@ -17,10 +19,11 @@ import {
 import { writeRefundSucceeded } from './write-refund-succeeded';
 /**
  * Sends card refunds still pending to the provider that took the payment, oldest first,
- * up to `limit` (the card-refunds job, every minute). Safe to repeat: the provider
- * refunds a payment only while less than the amount was refunded on it (one card refund
- * per payment), and a refund moves to succeeded once, with one `refund_completed`
- * notification. One the provider refuses for good (PAYMENT_NOT_REFUNDABLE, or its payment
+ * up to `limit` (the card-refunds job, every minute). A payment can take several partial
+ * refunds (QA H-7), sent one at a time: one waits while an earlier refund on its payment
+ * is pending. Safe to repeat: the provider skips a refund once the payment holds the
+ * earlier succeeded ones plus this amount refunded, and a refund moves to succeeded once,
+ * with one `refund_completed` notification. One the provider refuses for good (PAYMENT_NOT_REFUNDABLE, or its payment
  * is gone) becomes `failed` at once, audited (`refunds.card_refund.failed`), and is not
  * retried. Any other failure stays pending for the next pass and is audited once
  * (`refunds.card_refund.refused`, with the error code); admins see it `overdue` in the
@@ -37,7 +40,7 @@ export class SendCardRefundsUseCase {
     @Inject(REFUND_REPOSITORY)
     private readonly refunds: Pick<
       RefundRepository,
-      'pendingCard' | 'markSucceeded' | 'markFailed'
+      'pendingCard' | 'listOf' | 'markSucceeded' | 'markFailed'
     >,
     @Inject(PAYMENT_REPOSITORY)
     private readonly payments: Pick<PaymentRepository, 'find'>,
@@ -50,16 +53,44 @@ export class SendCardRefundsUseCase {
     private readonly idempotency: Pick<IdempotencyRunner, 'runOnce'>,
     @Inject(AuditLogWriter)
     private readonly audit: Pick<AuditLogWriter, 'write'>,
+    @Inject(SyncRefundPendingUseCase)
+    private readonly refundPending: Pick<SyncRefundPendingUseCase, 'execute'>,
+    @Inject(LockOrderUseCase)
+    private readonly lockOrder: Pick<LockOrderUseCase, 'execute'>,
   ) {}
 
   async execute(limit: number, signal?: AbortSignal): Promise<number> {
+    const { sent, failures } = await this.runPass(limit, signal);
+    if (failures.length > 0) {
+      throw new AggregateError(failures, 'Card refunds not sent');
+    }
+    return sent;
+  }
+
+  /** Runs one pass without throwing on partial failures, returning `{ sent, failed }` (#748). */
+  async executeWithSummary(
+    limit: number,
+    signal?: AbortSignal,
+  ): Promise<{ sent: number; failed: number }> {
+    const { sent, failed } = await this.runPass(limit, signal);
+    return { sent, failed };
+  }
+
+  private async runPass(
+    limit: number,
+    signal?: AbortSignal,
+  ): Promise<{ sent: number; failed: number; failures: unknown[] }> {
     const pending = await this.refunds.pendingCard(limit);
     const failures: unknown[] = [];
+    let sent = 0;
+    let failed = 0;
     for (const refund of pending) {
       if (signal?.aborted === true) break;
       try {
         await this.send(refund);
+        sent += 1;
       } catch (error) {
+        failed += 1;
         const permanent =
           error instanceof AppError &&
           (error.code === ErrorCode.PAYMENT_NOT_REFUNDABLE ||
@@ -72,15 +103,16 @@ export class SendCardRefundsUseCase {
         ).catch((auditError: unknown) => failures.push(auditError));
       }
     }
-    if (failures.length > 0) {
-      throw new AggregateError(failures, 'Card refunds not sent');
-    }
-    return pending.length;
+    return { sent, failed, failures };
   }
 
   private recordFailure(refund: RefundRecord, error: AppError): Promise<void> {
     return this.transactions.run(async () => {
+      // The order first, as every money move locks it (no deadlock with «to wallet»).
+      await this.lockOrder.execute(refund.orderId);
       if (!(await this.refunds.markFailed(refund.id))) return;
+      // A failed card refund is refundable again.
+      await this.refundPending.execute(refund.orderId);
       await this.audit.write({
         actorId: null,
         ...REFUND_AUDIT.cardRefundFailed,
@@ -121,9 +153,31 @@ export class SendCardRefundsUseCase {
         ? null
         : await this.payments.find(refund.paymentId);
     if (payment?.providerRef == null) throw new AppError(ErrorCode.NOT_FOUND);
+    const others = (await this.refunds.listOf(refund.orderId)).filter(
+      (other) =>
+        other.id !== refund.id &&
+        other.paymentId === refund.paymentId &&
+        other.destination === 'original',
+    );
+    // One at a time per payment, oldest first: the provider's cumulative total tells a
+    // repeat apart only once the earlier one is settled.
+    if (
+      others.some(
+        (other) => other.status === 'pending' && isBefore(other, refund),
+      )
+    ) {
+      return;
+    }
+    // Every other refund that succeeded, whatever its order: `createdAt` is when its
+    // transaction began, not when it committed.
+    const refundedBefore = Money.sum(
+      others
+        .filter((other) => other.status === 'succeeded')
+        .map((other) => other.amount),
+    );
     const result = await this.providers
       .forProvider(payment.provider)
-      .refund(payment.id, payment.providerRef, refund.amount);
+      .refund(payment.id, payment.providerRef, refund.amount, refundedBefore);
     // Still with the provider: the next pass asks again.
     if (result.status !== 'refunded') return;
     await this.transactions.run(async () => {
@@ -140,4 +194,9 @@ export class SendCardRefundsUseCase {
       await writeRefundSucceeded(this.outbox, refund);
     });
   }
+}
+
+function isBefore(a: RefundRecord, b: RefundRecord): boolean {
+  const at = a.createdAt.getTime() - b.createdAt.getTime();
+  return at < 0 || (at === 0 && a.id < b.id);
 }

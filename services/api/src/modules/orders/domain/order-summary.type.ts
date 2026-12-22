@@ -26,5 +26,7 @@ export type OrderSummary = Readonly<{
   itemNames: readonly LocalizedText[];
   /** The first line's product image as ordered; null when it had none. */
   firstItemImageUrl: string | null;
+  /** What can still be refunded of a cancelled or returned order (zero otherwise), as last synced. */
+  refundPending: Money;
   createdAt: Date;
 }>;

@@ -25,7 +25,7 @@ import { IdParamDto } from '@common/dto/id-param.dto';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { Money } from '@common/money/money';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
-import { OrderResponseDto } from '@modules/orders';
+import { OrderDetailResponder, OrderResponseDto } from '@modules/orders';
 import { RequireFeature } from '@modules/settings';
 import { CancelOrderUseCase } from '../../application/cancel-order.use-case';
 import { ListStuckCardRefundsUseCase } from '../../application/list-stuck-card-refunds.use-case';
@@ -39,7 +39,6 @@ import {
   RetryPendingRefundsResponseDto,
   StuckRefundResponseDto,
 } from '../dto/stuck-refund-response.dto';
-import { toCancelledOrderResponse } from '../to-cancelled-order-response';
 
 /**
  * An admin cancelling an order with a full or partial refund (CAN-API-1), behind the
@@ -53,6 +52,7 @@ import { toCancelledOrderResponse } from '../to-cancelled-order-response';
 export class AdminRefundsController {
   constructor(
     private readonly cancel: CancelOrderUseCase,
+    private readonly detail: OrderDetailResponder,
     private readonly toWallet: SendCardRefundToWalletUseCase,
     private readonly refundReturned: RefundReturnedOrderUseCase,
     private readonly listStuck: ListStuckCardRefundsUseCase,
@@ -102,7 +102,7 @@ export class AdminRefundsController {
   })
   @ApiErrorResponses(ErrorCode.SERVICE_UNAVAILABLE, ...ADMIN_AUTH_ERRORS)
   async retryPendingCardRefunds(): Promise<RetryPendingRefundsResponseDto> {
-    return { processed: await this.sendPending.execute(50) };
+    return this.sendPending.executeWithSummary(50);
   }
 
   @Post('orders/:id/cancel')
@@ -131,7 +131,7 @@ export class AdminRefundsController {
     @Param() params: IdParamDto,
     @Body() body: AdminCancelOrderDto,
   ): Promise<OrderResponseDto> {
-    const { order, refunds } = await this.cancel.execute({
+    const { order } = await this.cancel.execute({
       orderId: params.id,
       actor: { type: 'admin', id: user.userId },
       note: body.reason,
@@ -140,7 +140,7 @@ export class AdminRefundsController {
         body.refundHalalas === undefined ? null : Money.of(body.refundHalalas),
       idempotencyKey: null,
     });
-    return toCancelledOrderResponse(order, refunds, 'admin');
+    return this.detail.admin(order);
   }
 
   @Post('refunds/:id/to-wallet')
@@ -179,7 +179,7 @@ export class AdminRefundsController {
     operationId: 'adminRefundReturnedOrder',
     summary: 'Refund a returned order, or the rest of a cancelled one',
     description:
-      'Admin dashboard, order «استرداد»: a returned order (after a failed delivery was returned, the money still held is its captured card payment; the wallet part came back with the return), or a cancelled order while `refundableHalalas` > 0 (a partial «إلغاء واسترداد» kept the rest). A full or partial refund (`refundHalalas`, left out: all of `refundableHalalas`): `refundTo: card` back to the card that paid as far as it takes it (one card refund per payment), the rest to the wallet; `wallet` credits the wallet at once. ORDER_NOT_RETURNED for any other status, and for a cancelled order with nothing left (`details.status`): cancel with a refund or resolve a complaint instead; REFUND_EXCEEDS_PAID above what can still be refunded (`details.refundableHalalas`), also when two arrive at once. Audited and recorded in finance like every refund.',
+      'Admin dashboard, order «استرداد»: a returned order (after a failed delivery was returned, the money still held is its captured card payment; the wallet part came back with the return), or a cancelled order while `refundableHalalas` > 0 (a partial «إلغاء واسترداد» kept the rest). A full or partial refund (`refundHalalas`, left out: all of `refundableHalalas`): `refundTo: card` back to the card that paid as far as it takes it (what it paid less its earlier card refunds, `refundableCardHalalas`), the rest to the wallet; `wallet` credits the wallet at once. ORDER_NOT_RETURNED for any other status, and for a cancelled order with nothing left (`details.status`): cancel with a refund or resolve a complaint instead; REFUND_EXCEEDS_PAID above what can still be refunded (`details.refundableHalalas`), also when two arrive at once. Audited and recorded in finance like every refund.',
   })
   @ApiHeader({
     name: 'Idempotency-Key',
@@ -209,7 +209,7 @@ export class AdminRefundsController {
     @IdempotencyKey() idempotencyKey: string,
     @Body() body: AdminRefundReturnedOrderDto,
   ): Promise<OrderResponseDto> {
-    const { order, refunds } = await this.refundReturned.execute({
+    const { order } = await this.refundReturned.execute({
       orderId: params.id,
       actorId: user.userId,
       reason: body.reason,
@@ -218,6 +218,6 @@ export class AdminRefundsController {
         body.refundHalalas === undefined ? null : Money.of(body.refundHalalas),
       idempotencyKey,
     });
-    return toCancelledOrderResponse(order, refunds, 'admin');
+    return this.detail.admin(order);
   }
 }

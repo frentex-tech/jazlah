@@ -294,6 +294,8 @@ describe('Order transitions (e2e)', () => {
     }).expect(200);
     expect((collected.body as OrderBody).status).toBe('collected');
     expect((collected.body as OrderBody).allowedTransitions).toEqual([]);
+    // The move answers the full admin detail, as GET does (QA J-1).
+    expect(collected.body).toEqual(await adminOrder(order.id));
     expect(
       await prisma.auditLog.count({
         where: {
