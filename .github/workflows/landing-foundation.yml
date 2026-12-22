@@ -44,10 +44,10 @@ jobs:
       - run: pnpm exec tsx --test scripts/session.test.ts scripts/orders-status.test.ts scripts/seo.test.ts scripts/foundation.test.ts
       - run: GALLERY_TEST=1 NEXT_PUBLIC_GOOGLE_MAPS_WEB_KEY=fixture pnpm build
       - run: pnpm exec playwright install --with-deps chromium
-      # Home and product refinements (#799): 491 baselines updated.
+      # Website foundation (#807): 373 baselines updated.
       - uses: actions/checkout@v4
         with:
-          ref: 3806c28685577bddb30566cbdad1ba04bb71bc8d
+          ref: 6bc846860c409c38ddd908325d79f55e6151bff6
           path: apps/landing/tests/reference
           sparse-checkout: /screens/
           sparse-checkout-cone-mode: false

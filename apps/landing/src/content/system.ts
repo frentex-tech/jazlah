@@ -9,6 +9,7 @@ export const systemCopy = {
       products: "تصفّح المنتجات",
       orders: "طلباتي",
       categories: "تصفّح حسب الفئة",
+      search: "ابحث في المنتجات",
     },
     error: {
       title: "حدث خطأ غير متوقع",
@@ -30,6 +31,7 @@ export const systemCopy = {
       products: "Browse products",
       orders: "My orders",
       categories: "Shop by category",
+      search: "Search products from this page",
     },
     error: {
       title: "Something went wrong",

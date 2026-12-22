@@ -29,6 +29,7 @@ export function NotFoundPanel({
         <p className="mt-s12 text-web-lg text-ink-2">{t.body}</p>
         <form
           role="search"
+          aria-label={t.search}
           action={url(lang, "products/")}
           className="finder mx-auto mt-s24 max-w-search"
         >
