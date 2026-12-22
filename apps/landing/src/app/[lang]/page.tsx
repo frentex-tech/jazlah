@@ -1,19 +1,19 @@
 import Image from "next/image";
 import { Link } from "@jazlah/ui";
-import { BasketIcon, PackageIcon, TruckIcon } from "@jazlah/icons";
 import { url } from "@/site";
 import { store } from "@/content/store";
-import { common } from "@/content/common";
 import { CategoriesNav } from "@/components/Header";
 import { StoreLink } from "@/components/PartnerStores";
 import { PartnerStores } from "@/components/PartnerStores";
-import { Forward, SectionHeader } from "@/components/SectionHeader";
+import { Forward } from "@/components/SectionHeader";
 import { home } from "@/content/home";
 import { langOf, jsonLd, pageMetadata, type LangParams } from "@/seo";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { StoreLogo } from "@jazlah/icons";
 
+import { landing } from "@/content/landing";
+import { Faq, HowItWorks, TrustBar, WhyJazla } from "@/components/home/Sections";
+import { AppDownload } from "@/components/home/AppDownload";
 import { FeaturedProducts } from "@/components/catalog/FeaturedProducts";
 
 export async function generateMetadata({ params }: LangParams) {
@@ -30,7 +30,7 @@ export default async function HomePage({ params }: LangParams) {
   const lang = await langOf(params);
   const t = home[lang],
     copy = store[lang],
-    shared = common[lang];
+    extra = landing[lang];
   return (
     <>
       <script
@@ -41,24 +41,27 @@ export default async function HomePage({ params }: LangParams) {
       />
       <Header lang={lang} path="" />
       <main id="main">
-        <section className="inverse relative bg-primary text-white">
-          <Image
-            className="aspect-video w-full object-cover md:absolute md:end-0 md:inset-y-0 md:h-full md:w-1/2"
-            src="/images/steaks-dark.jpg"
-            alt=""
-            width={1200}
-            height={675}
-            priority
-            sizes="(min-width: 768px) 50vw, 100vw"
-          />
-          <div className="wrap">
-            <div className="py-s24 md:w-1/2 md:py-s48 md:pe-s32 lg:py-s64 lg:pe-s64">
-              <h1 className="display text-hero">{copy.headline}</h1>
-              <p className="mb-s20 mt-s12 max-w-md md:text-web-lg">
+        <section className="inverse relative overflow-hidden bg-primary text-white">
+          <div className="hero-media relative aspect-video w-full overflow-hidden md:absolute md:inset-y-0 md:end-0 md:aspect-auto md:h-full md:w-1/2">
+            <Image
+              className="object-cover"
+              src="/images/steaks-dark.jpg"
+              alt=""
+              fill
+              priority
+              sizes="(min-width: 768px) 50vw, 100vw"
+            />
+            <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-primary/60 to-transparent md:bg-gradient-to-l md:from-transparent md:via-transparent md:to-primary rtl:md:bg-gradient-to-r" />
+          </div>
+          <div className="wrap relative">
+            <div className="py-s32 md:w-1/2 md:py-s64 md:pe-s32 lg:py-s96 lg:pe-s64">
+              <p className="rise eyebrow text-white/80">{extra.heroEyebrow}</p>
+              <h1 style={{ "--i": 1 } as object} className="rise display text-hero">{copy.headline}</h1>
+              <p style={{ "--i": 2 } as object} className="rise mb-s24 mt-s16 max-w-md text-white/90 md:text-web-lg">
                 {copy.lead}
               </p>
-              <div className="flex flex-wrap items-center gap-x-s16 gap-y-s8 text-web-sm lg:text-web-base">
-                <Link className="action-inverse" href={url(lang, "products/")}>
+              <div style={{ "--i": 3 } as object} className="rise flex flex-wrap items-center gap-x-s16 gap-y-s8 text-web-sm lg:text-web-base">
+                <Link className="action-inverse px-s24" href={url(lang, "products/")}>
                   {copy.shop}
                   <Forward />
                 </Link>
@@ -67,67 +70,18 @@ export default async function HomePage({ params }: LangParams) {
             </div>
           </div>
         </section>
-        <CategoriesNav lang={lang} mode="tiles" />
+        <TrustBar lang={lang} />
+        <div data-reveal>
+          <CategoriesNav lang={lang} mode="tiles" />
+        </div>
         <FeaturedProducts lang={lang} />
-        <PartnerStores lang={lang} />
-        <section className="wrap py-section">
-          <SectionHeader title={shared.nav.how} />
-          <ol className="grid gap-s24 md:grid-cols-3">
-            {[PackageIcon, TruckIcon, BasketIcon].map((Icon, i) => (
-              <li
-                className="flex gap-s16 border-border md:block md:border-s md:ps-s24 md:first:border-0 md:first:ps-0"
-                key={i}
-              >
-                <span className="mb-s12 flex flex-col items-center gap-s8 font-bold text-primary md:flex-row">
-                  <Icon size={26} aria-hidden />0{i + 1}
-                </span>
-                <div>
-                  <h3 className="mb-s6 text-web-xl">{copy.steps[i]}</h3>
-                  <p className="text-ink-2">{copy.instructions[i]}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
-        <section
-          id="download"
-          className="inverse overflow-hidden bg-primary text-white"
-        >
-          <div className="wrap flex flex-col items-center justify-evenly gap-s24 pt-s32 text-center md:flex-row md:pt-s40 md:text-start">
-            <div className="max-w-md md:pb-s40">
-              <h2 className="section-title">{copy.phone}</h2>
-              <p className="mb-s20 mt-s12">{copy.mobile}</p>
-              <Link className="action-inverse" href={url(lang, "products/")}>
-                {copy.shop}
-                <Forward />
-              </Link>
-            </div>
-            <div
-              aria-hidden="true"
-              className="-mb-s64 w-device shrink-0 rotate-6 overflow-hidden rounded-device border-8 border-ink bg-white text-start shadow-device"
-            >
-              <div className="mx-auto mt-s8 h-s10 w-s64 rounded-full bg-ink" />
-              <StoreLogo className="mx-auto my-s8 h-s36 w-auto" />
-              <Image
-                src="/images/steaks-dark.jpg"
-                className="aspect-video w-full object-cover"
-                alt=""
-                width={600}
-                height={338}
-                sizes="320px"
-              />
-              <div className="bg-primary p-s16">
-                <p className="text-web-xl font-bold leading-heading">
-                  {copy.headline}
-                </p>
-                <p className="mt-s8 text-web-sm">{copy.lead}</p>
-              </div>
-              <div className="h-s80 bg-white p-s12 font-bold text-ink">
-                {copy.categories}
-              </div>
-            </div>
-          </div>
-        </section>
+        <HowItWorks lang={lang} />
+        <div data-reveal>
+          <PartnerStores lang={lang} />
+        </div>
+        <WhyJazla lang={lang} />
+        <AppDownload lang={lang} />
+        <Faq lang={lang} />
       </main>
       <Footer lang={lang} />
     </>

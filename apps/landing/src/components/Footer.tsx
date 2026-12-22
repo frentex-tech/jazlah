@@ -4,6 +4,7 @@ import { Link } from "@jazlah/ui";
 import { Logo } from "@jazlah/icons";
 import { CONTACT_EMAIL, VENDOR_APPLY_URL, url, type Locale } from "@/site";
 import { common } from "@/content/common";
+import { StoreBadges } from "./home/AppDownload";
 
 export function Footer({ lang }: { lang: Locale }) {
   const t = common[lang];
@@ -45,7 +46,12 @@ export function Footer({ lang }: { lang: Locale }) {
             className="h-s64 w-auto md:h-s80"
           />
 
-          <p className="text-web-sm md:mt-s12 text-white">{f.coverage}</p>
+          <div>
+            <p className="text-web-sm text-white md:mt-s12">{f.coverage}</p>
+            <div className="mt-s16 hidden md:block">
+              <StoreBadges lang={lang} compact />
+            </div>
+          </div>
         </div>
         <div className="grid grid-cols-2 gap-s16 sm:grid-cols-3">
           {columns.map((c) => (
