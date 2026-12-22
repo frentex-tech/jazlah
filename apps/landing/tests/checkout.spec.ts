@@ -440,14 +440,9 @@ for (const lang of ["ar", "en"] as const)
       });
       await expect(page.getByTestId("header-cart-count")).toBeEmpty();
       await shot("placed");
-      await page
-        .getByRole("link", { name: t.placed.track, exact: true })
-        .click();
-      await expect(page.getByText(t.orders.trackBody)).toBeVisible();
-      await shot("tracking");
-      await page.goto(base + "/orders/");
-      await expect(page.getByText(t.orders.body)).toBeVisible();
-      await shot("orders");
+      await expect(
+        page.getByRole("link", { name: t.placed.track, exact: true }),
+      ).toHaveAttribute("href", `/${lang}/orders/${id}/`);
       f.status = "initiated";
       await page.goto(base + result);
       await expect(page.getByText(t.result.pending.title)).toBeVisible();

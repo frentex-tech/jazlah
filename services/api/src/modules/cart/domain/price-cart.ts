@@ -51,9 +51,11 @@ export function priceCart(
       total: line.unitPrice.multiply(line.quantity),
     };
   });
-  const subtotal = Money.sum(lines.map((line) => line.total));
+  const availableLines = lines.filter((line) => line.isAvailable);
+  const subtotal = Money.sum(availableLines.map((line) => line.total));
   const discount = Money.zero();
-  const deliveryFee = lines.length === 0 ? Money.zero() : rules.deliveryFee;
+  const deliveryFee =
+    availableLines.length === 0 ? Money.zero() : rules.deliveryFee;
   const total = subtotal.subtract(discount).add(deliveryFee);
   const shortBy = rules.minOrder.subtract(subtotal);
   const minOrderRemaining = shortBy.isGreaterThan(Money.zero())

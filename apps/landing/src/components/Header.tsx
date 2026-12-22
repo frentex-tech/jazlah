@@ -4,6 +4,7 @@ import { usePublicList } from "./catalog/usePublicList";
 import { IconButton, Link, MenuDrawer, TextField } from "@jazlah/ui";
 import {
   ArrowRightIcon,
+  BellIcon,
   Logo,
   HouseIcon,
   ReceiptIcon,
@@ -18,6 +19,8 @@ import { store } from "@/content/store";
 import { AccountMenu } from "@/features/customer/session";
 import { DeliveryLocation } from "@/features/customer/DeliveryLocation";
 import { CartBadgeLink } from "@/features/cart/useCart";
+import { NotificationsBell } from "@/features/notifications/Notifications";
+import { notificationsCopy } from "@/content/notifications";
 import { text, type Categories } from "@/catalog";
 import { ProductImage } from "./catalog/ProductImage";
 
@@ -224,6 +227,7 @@ export function Header({ lang, path }: { lang: Locale; path: PagePath }) {
         </div>
         <div className="flex flex-1 items-center justify-end lg:flex-none">
           <div className="lg:hidden">{toggle}</div>
+          <NotificationsBell lang={lang} />
           <CartBadgeLink lang={lang} />
         </div>
       </div>
@@ -250,6 +254,13 @@ export function Header({ lang, path }: { lang: Locale; path: PagePath }) {
             {t.nav.products}
           </Link>
           <CategoriesNav lang={lang} />
+          <Link
+            className="header-nav-link shrink-0"
+            aria-current={path === "orders/" ? "page" : undefined}
+            href={url(lang, "orders/")}
+          >
+            {s.orders}
+          </Link>
           <StoreLink lang={lang} />
         </div>
       </div>
@@ -262,6 +273,7 @@ export function Header({ lang, path }: { lang: Locale; path: PagePath }) {
               </IconButton>
               {logo}
               <div className="ms-auto">{language}</div>
+              <NotificationsBell lang={lang} />
               <CartBadgeLink lang={lang} />
             </div>
             {field}
@@ -293,6 +305,10 @@ export function Header({ lang, path }: { lang: Locale; path: PagePath }) {
               <Link className="nav-item" href={url(lang, "orders/")}>
                 <ReceiptIcon size={22} />
                 {s.orders}
+              </Link>
+              <Link className="nav-item" href={url(lang, "notifications/")}>
+                <BellIcon size={22} />
+                {notificationsCopy[lang].title}
               </Link>
             </div>
             <nav

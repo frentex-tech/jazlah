@@ -155,7 +155,7 @@ for (const lang of ["ar", "en"] as const)
           expect(storeBox.width).toBeLessThanOrEqual(Math.min(width, 448));
           await expect(productCard).toHaveAttribute(
             "href",
-            "/" + lang + "/products/item/?id=demo",
+            "/" + lang + "/products/demo/",
           );
           await expect(storeCard).toHaveAttribute(
             "href",

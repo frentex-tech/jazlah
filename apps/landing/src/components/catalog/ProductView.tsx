@@ -40,14 +40,26 @@ import { ProhibitIcon, StorefrontIcon, TruckIcon, WarningCircleIcon } from '@jaz
 import { ProductImage } from './ProductImage';
 import { BUTTON, BUTTON_QUIET, StatePanel } from './StatePanel';
 
-export function ProductView({ lang }: { lang: Locale }) {
+export function ProductView({
+  lang,
+  productId,
+  initialProduct,
+}: {
+  lang: Locale;
+  productId?: string;
+  initialProduct?: Product | null;
+}) {
   const t = products[lang];
   const ct = cartCopy[lang];
   const { addItem } = useCart();
 
-  const [product, setProduct] = useState<Product | 'loading' | 'gone' | 'error'>('loading');
+  const [product, setProduct] = useState<Product | 'loading' | 'gone' | 'error'>(
+    initialProduct ?? 'loading',
+  );
   const [shown, setShown] = useState(0);
-  const [selection, setSelection] = useState<ProductSelection | null>(null);
+  const [selection, setSelection] = useState<ProductSelection | null>(() =>
+    initialProduct ? initialSelection(initialProduct) : null,
+  );
   const [notes, setNotes] = useState('');
   const [adding, setAdding] = useState(false);
   const [addedToast, setAddedToast] = useState(false);
@@ -55,7 +67,7 @@ export function ProductView({ lang }: { lang: Locale }) {
   const [addError, setAddError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const id = new URLSearchParams(window.location.search).get('id');
+    const id = productId ?? new URLSearchParams(window.location.search).get('id');
     if (!id) return setProduct('gone');
     setProduct('loading');
     try {
@@ -68,11 +80,12 @@ export function ProductView({ lang }: { lang: Locale }) {
     } catch (e) {
       setProduct(e instanceof NotFoundError ? 'gone' : 'error');
     }
-  }, []);
+  }, [productId]);
 
   useEffect(() => {
+    if (initialProduct) return;
     void load();
-  }, [load]);
+  }, [initialProduct, load]);
 
   const name = typeof product === 'object' ? text(product.name, lang) : '';
   useEffect(() => {
@@ -479,17 +492,19 @@ export function ProductView({ lang }: { lang: Locale }) {
                 </p>
               )}
 
-              <div className="mt-s16 hidden md:block">
-                <Button
-                  type="button"
-                  loading={adding}
-                  disabled={!canAdd}
-                  onClick={() => void submitAdd(false)}
-                  className={`${BUTTON} w-full py-s12 text-web-lg`}
-                >
-                  {canAdd ? t.addToCart : missingReason ?? t.addToCart}
-                </Button>
-              </div>
+              {available && (
+                <div className="mt-s16 hidden md:block">
+                  <Button
+                    type="button"
+                    loading={adding}
+                    disabled={!canAdd}
+                    onClick={() => void submitAdd(false)}
+                    className={`${BUTTON} w-full py-s12 text-web-lg`}
+                  >
+                    {canAdd ? t.addToCart : missingReason ?? t.addToCart}
+                  </Button>
+                </div>
+              )}
             </Card>
 
             {addedToast && (
@@ -518,27 +533,29 @@ export function ProductView({ lang }: { lang: Locale }) {
               {missingReason && <p className="truncate text-web-xs text-danger">{missingReason}</p>}
             </div>
           </div>
-          <div className="mt-s8 flex items-center justify-between gap-s8">
-            <QuantityStepper labelHidden hiddenReason="Sticky quantity"
-              label={t.quantity}
-              value={selection.quantity}
-              min={1}
-              max={MAX_QUANTITY}
-              minus={t.decrease}
-              plus={t.increase}
-              disabled={!available}
-              onChange={(q) => setSelection(withQuantity(selection, q))}
-            />
-            <Button
-              type="button"
-              loading={adding}
-              disabled={!canAdd}
-              onClick={() => void submitAdd(false)}
-              className={`${BUTTON} shrink-0 px-s20 py-s10`}
-            >
-              {t.addToCart}
-            </Button>
-          </div>
+          {available && (
+            <div className="mt-s8 flex items-center justify-between gap-s8">
+              <QuantityStepper labelHidden hiddenReason="Sticky quantity"
+                label={t.quantity}
+                value={selection.quantity}
+                min={1}
+                max={MAX_QUANTITY}
+                minus={t.decrease}
+                plus={t.increase}
+                disabled={!available}
+                onChange={(q) => setSelection(withQuantity(selection, q))}
+              />
+              <Button
+                type="button"
+                loading={adding}
+                disabled={!canAdd}
+                onClick={() => void submitAdd(false)}
+                className={`${BUTTON} shrink-0 px-s20 py-s10`}
+              >
+                {t.addToCart}
+              </Button>
+            </div>
+          )}
         </StickyActionBar>
       </div>
 
