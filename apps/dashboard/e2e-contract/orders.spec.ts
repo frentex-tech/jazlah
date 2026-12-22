@@ -215,15 +215,19 @@ test('cancel off in the settings: the button is off and says so; on, the cancel 
   await expect(page.getByText('الإلغاء متوقف من الإعدادات.')).toHaveCount(0);
 });
 
-test('an admin reschedules a ready delivery: the store’s full day is not offered, the contract body, the order read again (QA U-17)', async ({ page, context, api }) => {
+test('an admin reschedules a ready delivery: the days from reschedule-days, a full one not offered, the contract body, the order read again (QA U-17)', async ({ page, context, api }) => {
   await signInAs(context, ['admin']);
   let current = order({ status: 'ready', allowedTransitions: ['picked_up', 'cancelled'] });
   api.on('get', '/v1/admin/orders', 200, page1(summary()));
   api.on('get', '/v1/admin/orders/{id}', 200, () => current);
-  const day = (n: number, booked: number) => ({ date: riyadh(n), ordersLimit: null, carcassesLimit: null, ordersBooked: booked, carcassesBooked: 0 });
-  api.on('get', '/v1/admin/vendors/{id}/capacity', 200, { vendorId: VENDOR_ID, ordersPerDay: 10, carcassesPerDay: null, days: [day(0, 1), day(1, 3), day(2, 10), day(3, 3)] });
+  // The API leaves the current day out and gives each unavailable day its reason.
+  const day = (n: number, full = false) => ({ date: riyadh(n), isAvailable: !full, reason: full ? ('FULL' as const) : null, window: full ? null : { start: '16:00', end: '22:00' } });
+  api.on('get', '/v1/admin/orders/{id}/reschedule-days', 200, { items: [day(2, true), day(3)] });
   api.on('post', '/v1/admin/orders/{id}/reschedule', 200, ({ body }) => {
-    current = order({ ...current, fulfilmentDate: (body as { date: string }).date });
+    const date = (body as { date: string }).date;
+    // The API's reschedule line names the new day (QA U-4): the page shows it as given.
+    const moved = { at: '2026-11-23T09:00:00.000Z', kind: 'delivery_rescheduled' as const, labelAr: `إعادة جدولة التوصيل إلى ${date}`, labelEn: `Delivery rescheduled to ${date}`, amountHalalas: null, actorName: 'سارة' };
+    current = order({ ...current, fulfilmentDate: date, timeline: [moved] });
     return { id: '7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b', orderId: ORDER_ID, orderNumber: current.number, deliveryDate: current.fulfilmentDate, window: current.window, vendorId: VENDOR_ID, provider: 'manual', externalId: null, status: 'created' as const, active: true, courierName: null, courierPhone: null, trackingUrl: null, codAmountHalalas: 0, attempts: 1, createdAt: '2026-11-23T07:00:00.000Z', history: [] };
   });
   await page.goto(`/admin/orders/${ORDER_ID}`);
@@ -231,12 +235,15 @@ test('an admin reschedules a ready delivery: the store’s full day is not offer
   const dialog = page.getByRole('dialog', { name: 'إعادة جدولة التوصيل' });
   await dialog.getByLabel('اليوم الجديد').click();
   const list = page.getByRole('listbox');
-  await expect(list.getByRole('option').filter({ hasText: 'مكتمل' })).toHaveAttribute('aria-disabled', 'true'); // day 2: 10 of 10
-  await expect(list.getByRole('option')).toHaveCount(4); // «اختر», days 1 (the current one) to 3: today is not offered
+  await expect(list.getByRole('option').filter({ hasText: 'مكتمل' })).toHaveAttribute('aria-disabled', 'true'); // day 2: FULL
+  await expect(list.getByRole('option')).toHaveCount(3); // «اختر» and the two days the API offers
   await list.locator('[role=option]:not([aria-disabled])').last().click();
   await dialog.getByRole('button', { name: 'حفظ الموعد' }).click();
   await toast(page, 'تم حفظ الموعد الجديد');
   expect(api.callsTo('post', `/v1/admin/orders/${ORDER_ID}/reschedule`)[0]!.body).toEqual({ date: riyadh(3) });
+  const line = page.getByRole('region', { name: 'السجل الكامل' }).getByRole('listitem');
+  await expect(line).toContainText(`إعادة جدولة التوصيل إلى ${riyadh(3)}`);
+  await expect(line).toContainText('بواسطة سارة');
 });
 
 test('an admin refunds a returned order: the contract body and Idempotency-Key, a retry keeps the key, a stale order reloads (QA R-U-4)', async ({ page, context, api }) => {

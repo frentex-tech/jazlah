@@ -3746,7 +3746,7 @@
       "status": "Status",
       "attempts": "Attempts",
       "cod": "Cash on delivery",
-      "date": "Date"
+      "date": "Delivery day"
     },
     "statuses": {
       "created": "Awaiting courier",
@@ -3758,7 +3758,6 @@
       "cancelled": "Cancelled",
       "returned": "Returned"
     },
-    "openOrder": "View order",
     "noCourier": "Not assigned",
     "status": "Status",
     "clear": "Clear filters",
@@ -3825,6 +3824,10 @@
     "assign": "Assign courier",
     "reassign": "Change courier",
     "assignFor": "Assign a courier to shipment {ref}",
-    "assignTitle": "Courier of shipment {ref}"
+    "assignTitle": "Courier of shipment {ref}",
+    "reschedule": "Reschedule",
+    "rescheduleFor": "Reschedule shipment {ref}",
+    "rescheduleTitle": "Reschedule order {number}",
+    "rescheduleFailed": "Couldn't save the new day. Try again."
   }
 }

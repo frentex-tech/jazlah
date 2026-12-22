@@ -3746,7 +3746,7 @@
       "status": "الحالة",
       "attempts": "المحاولات",
       "cod": "نقد عند الاستلام",
-      "date": "التاريخ"
+      "date": "يوم التوصيل"
     },
     "statuses": {
       "created": "بانتظار مندوب",
@@ -3758,7 +3758,6 @@
       "cancelled": "ملغاة",
       "returned": "مرتجعة"
     },
-    "openOrder": "عرض الطلب",
     "noCourier": "لم يُعيَّن",
     "status": "الحالة",
     "clear": "مسح الفلاتر",
@@ -3825,6 +3824,10 @@
     "assign": "تعيين مندوب",
     "reassign": "تغيير المندوب",
     "assignFor": "تعيين مندوب للشحنة {ref}",
-    "assignTitle": "مندوب الشحنة {ref}"
+    "assignTitle": "مندوب الشحنة {ref}",
+    "reschedule": "إعادة جدولة",
+    "rescheduleFor": "إعادة جدولة الشحنة {ref}",
+    "rescheduleTitle": "إعادة جدولة الطلب {number}",
+    "rescheduleFailed": "تعذّر حفظ الموعد. حاول مرة أخرى."
   }
 }

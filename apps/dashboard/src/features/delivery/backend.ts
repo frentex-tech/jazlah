@@ -14,6 +14,8 @@ export interface DeliveryBackend {
   setStatus(token: string, lang: string, id: string, status: ShipmentStatus): R<Shipment>;
   /** «تعيين مندوب» on an active «created»/«assigned» shipment of a ready or failed order (QA U-6: the `delivery` area). */
   assign(token: string, lang: string, id: string, body: Schemas['AssignShipmentDto']): R<Shipment>;
+  /** «إعادة جدولة» of a ready or failed delivery order to a new day (POST /v1/admin/orders/{id}/reschedule); answers its new shipment. */
+  reschedule(token: string, lang: string, orderId: string, date: string): R<Shipment>;
   /** Delivered cash not settled yet, pending batches included. */
   codOutstanding(token: string, lang: string): R<CodOutstanding>;
   /** A pending batch of one provider's delivered cash; the server works out the total. */
@@ -29,6 +31,7 @@ function apiBackend(): DeliveryBackend {
     shipments: (token, lang, query) => call(api.GET('/v1/admin/shipments', { params: { query }, headers: headers(token, lang) })),
     setStatus: (token, lang, id, status) => call(api.POST('/v1/admin/shipments/{id}/status', { params: path(id), body: { status }, headers: headers(token, lang) })),
     assign: (token, lang, id, body) => call(api.POST('/v1/admin/shipments/{id}/assign', { params: path(id), body, headers: headers(token, lang) })),
+    reschedule: (token, lang, orderId, date) => call(api.POST('/v1/admin/orders/{id}/reschedule', { params: path(orderId), body: { date }, headers: headers(token, lang) })),
     codOutstanding: (token, lang) => call(api.GET('/v1/admin/cod/outstanding', { headers: headers(token, lang) })),
     createSettlement: (token, lang, body) => call(api.POST('/v1/admin/cod/settlements', { body, headers: headers(token, lang) })),
     settle: (token, lang, id) => call(api.POST('/v1/admin/cod/settlements/{id}/settle', { params: path(id), headers: headers(token, lang) })),
