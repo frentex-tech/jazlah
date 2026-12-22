@@ -106,36 +106,41 @@ describe('Cancellation (e2e)', () => {
 
   afterAll(async () => {
     if (!app) return;
-    await prisma.$executeRaw`
-      UPDATE "operations_settings" SET "features" = ${savedFeatures}::jsonb
-      WHERE "singleton"`;
-    await prisma.orderRefund.deleteMany({ where: { order: { vendorId } } });
-    await prisma.walletTransaction.deleteMany({
-      where: { wallet: { userId: { in: customerIds } } },
-    });
-    await prisma.wallet.deleteMany({ where: { userId: { in: customerIds } } });
-    await prisma.pointsTransaction.deleteMany({
-      where: { userId: { in: customerIds } },
-    });
-    await prisma.pointsAccount.deleteMany({
-      where: { userId: { in: customerIds } },
-    });
-    await prisma.auditLog.deleteMany({
-      where: { entityId: { in: customerIds } },
-    });
-    await prisma.auditLog.deleteMany({
-      where: { entity: 'order', actorId: admin.userId },
-    });
-    const payment = { order: { vendorId } };
-    await prisma.paymentLedgerEntry.deleteMany({ where: { payment } });
-    await prisma.paymentEvent.deleteMany({ where: { payment } });
-    await prisma.payment.deleteMany({ where: payment });
-    await prisma.shipment.deleteMany({ where: { vendorId } });
-    await prisma.order.deleteMany({ where: { vendorId } });
-    await prisma.dayCapacity.deleteMany({ where: { vendorId } });
-    await catalog.cleanUp();
-    await vendors.cleanUp();
-    await app.close();
+    try {
+      await prisma.$executeRaw`
+        UPDATE "operations_settings" SET "features" = ${savedFeatures}::jsonb
+        WHERE "singleton"`;
+      const payment = { order: { vendorId } };
+      await prisma.paymentLedgerEntry.deleteMany({ where: { payment } });
+      await prisma.orderRefund.deleteMany({ where: { order: { vendorId } } });
+      await prisma.walletTransaction.deleteMany({
+        where: { wallet: { userId: { in: customerIds } } },
+      });
+      await prisma.wallet.deleteMany({
+        where: { userId: { in: customerIds } },
+      });
+      await prisma.pointsTransaction.deleteMany({
+        where: { userId: { in: customerIds } },
+      });
+      await prisma.pointsAccount.deleteMany({
+        where: { userId: { in: customerIds } },
+      });
+      await prisma.auditLog.deleteMany({
+        where: { entityId: { in: customerIds } },
+      });
+      await prisma.auditLog.deleteMany({
+        where: { entity: 'order', actorId: admin.userId },
+      });
+      await prisma.paymentEvent.deleteMany({ where: { payment } });
+      await prisma.payment.deleteMany({ where: payment });
+      await prisma.shipment.deleteMany({ where: { vendorId } });
+      await prisma.order.deleteMany({ where: { vendorId } });
+      await prisma.dayCapacity.deleteMany({ where: { vendorId } });
+      await catalog.cleanUp();
+      await vendors.cleanUp();
+    } finally {
+      await app.close();
+    }
   });
 
   const bearer = (user: TestUser) => `Bearer ${user.accessToken}`;
@@ -488,6 +493,15 @@ describe('Cancellation (e2e)', () => {
     });
     expect(refund).toMatchObject({
       status: 'succeeded',
+      amountHalalas: 1_234n,
+    });
+    const ledgerEntries = await prisma.paymentLedgerEntry.findMany({
+      where: { orderRefundId: card.id },
+    });
+    expect(ledgerEntries).toHaveLength(1);
+    expect(ledgerEntries[0]).toMatchObject({
+      kind: 'refund',
+      orderRefundId: card.id,
       amountHalalas: 1_234n,
     });
   });

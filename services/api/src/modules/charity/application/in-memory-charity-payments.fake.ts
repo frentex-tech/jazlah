@@ -96,6 +96,10 @@ export class InMemoryCharityPayments implements PaymentRepository {
     return Promise.resolve();
   }
 
+  recordOrderRefundLedger(): Promise<void> {
+    return Promise.resolve();
+  }
+
   private update(id: string, changes: Partial<PaymentAttempt>): void {
     this.attempts = this.attempts.map((row) =>
       row.id === id ? { ...row, ...changes } : row,

@@ -58,6 +58,13 @@ describe('SendCardRefundsUseCase', () => {
       { operation: 'refund', paymentId: 'payment-1' },
     ]);
     expect(kit.refunds.rows[0]?.status).toBe('succeeded');
+    expect(kit.paymentLedger).toEqual([
+      {
+        paymentId: 'payment-1',
+        orderRefundId: kit.refunds.rows[0]?.id,
+        amountHalalas: 100_000,
+      },
+    ]);
     expect(kit.outbox).toEqual([
       {
         key: `order-refund:${kit.refunds.rows[0]?.id}`,
@@ -110,11 +117,48 @@ describe('SendCardRefundsUseCase', () => {
     expect(kit.refunds.rows[0]?.status).toBe('succeeded');
   });
 
-  it('refunds part of a payment, as Geidea does', async () => {
+  it('refunds part of a payment, as Geidea does, and allows a second partial refund up to the captured amount', async () => {
     const { kit } = await setUp(undefined, 12_345);
     expect(await kit.send.execute(50)).toBe(1);
     expect(kit.refunds.rows[0]?.status).toBe('succeeded');
     expect(kit.outbox[1]?.payload).toMatchObject({ amountHalalas: '12345' });
+
+    await kit.refundOrder.execute({
+      orderId: 'order-1',
+      amount: Money.of(20_000),
+      destination: 'card',
+      reason: 'missing_item',
+      actorId: 'admin-1',
+      idempotencyKey: 'partial:order-1:2',
+    });
+    expect(await kit.send.execute(50)).toBe(1);
+    expect(await kit.send.execute(50)).toBe(0);
+    expect(kit.paymentLedger).toEqual([
+      {
+        paymentId: 'payment-1',
+        orderRefundId: kit.refunds.rows[0]?.id,
+        amountHalalas: 12_345,
+      },
+      {
+        paymentId: 'payment-1',
+        orderRefundId: kit.refunds.rows[1]?.id,
+        amountHalalas: 20_000,
+      },
+    ]);
+
+    await expect(
+      kit.refundOrder.execute({
+        orderId: 'order-1',
+        amount: Money.of(70_000),
+        destination: 'card',
+        reason: 'over_refund',
+        actorId: 'admin-1',
+        idempotencyKey: 'partial:order-1:3',
+      }),
+    ).rejects.toMatchObject({
+      code: 'REFUND_EXCEEDS_PAID',
+      details: { refundableHalalas: 67_655 },
+    });
   });
 
   it('sends several partial refunds of one payment in order, each once (QA H-7)', async () => {
@@ -211,7 +255,10 @@ describe('SendCardRefundsUseCase', () => {
     restarted.payments.set('payment-1', testPayment());
     const send = new SendCardRefundsUseCase(
       restarted.refunds,
-      { find: (id) => Promise.resolve(restarted.payments.get(id) ?? null) },
+      {
+        find: (id) => Promise.resolve(restarted.payments.get(id) ?? null),
+        recordOrderRefundLedger: () => Promise.resolve(),
+      },
       { forProvider: () => new FakePaymentProvider() },
       { run: (work) => work() },
       { write: () => Promise.resolve() },

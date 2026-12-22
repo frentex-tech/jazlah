@@ -102,6 +102,9 @@ describe('Finance (e2e)', () => {
       where: { userId: customer?.userId },
     });
     await prisma.wallet.deleteMany({ where: { userId: customer?.userId } });
+    await prisma.paymentLedgerEntry.deleteMany({
+      where: { payment: { order: { vendorId } } },
+    });
     await prisma.orderRefund.deleteMany({ where: { order: { vendorId } } });
     await prisma.payment.deleteMany({ where: { order: { vendorId } } });
     for (const id of [orderId, ...laterOrderIds]) {

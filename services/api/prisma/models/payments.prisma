@@ -97,16 +97,20 @@ model Refund {
   @@map("refunds")
 }
 
-/// Append-only payment ledger (#399): one capture and at most one refund per payment, never updated or deleted.
+/// Append-only payment ledger (#399, #746): one capture per payment, plus one refund per
+/// late-capture full refund (`orderRefundId` null) or per succeeded `order_refunds` card refund.
 model PaymentLedgerEntry {
   id            String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   paymentId     String                 @map("payment_id") @db.Uuid
+  /// Null for captures and late-capture full refunds; set for `order_refunds` card refunds (full or partial).
+  orderRefundId String?                @unique(map: "payment_ledger_entries_order_refund_id_key") @map("order_refund_id") @db.Uuid
   kind          PaymentLedgerEntryKind
   /// Always positive: the kind gives the direction.
   amountHalalas BigInt                 @map("amount_halalas")
   createdAt     DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
   payment       Payment                @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  orderRefund   OrderRefund?           @relation(fields: [orderRefundId], references: [id], onDelete: Restrict)
 
-  @@unique([paymentId, kind], map: "payment_ledger_entries_payment_id_kind_key")
+  @@index([paymentId, kind], map: "payment_ledger_entries_payment_id_kind_idx")
   @@map("payment_ledger_entries")
 }

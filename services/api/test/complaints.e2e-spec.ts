@@ -87,6 +87,9 @@ describe('Complaints (e2e)', () => {
     await prisma.auditLog.deleteMany({
       where: { action: { startsWith: 'complaints.' }, actorId: admin?.userId },
     });
+    await prisma.paymentLedgerEntry.deleteMany({
+      where: { payment: { order: { vendorId } } },
+    });
     await prisma.orderRefund.deleteMany({ where: { order: { vendorId } } });
     await prisma.payment.deleteMany({ where: { order: { vendorId } } });
     await prisma.walletTransaction.deleteMany({

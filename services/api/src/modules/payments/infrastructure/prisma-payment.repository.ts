@@ -201,6 +201,24 @@ export class PrismaPaymentRepository implements PaymentRepository {
     );
   }
 
+  async recordOrderRefundLedger(
+    paymentId: string,
+    orderRefundId: string,
+    amount: Money,
+  ): Promise<void> {
+    await this.query(() =>
+      this.db.client.paymentLedgerEntry.createMany({
+        data: {
+          paymentId,
+          orderRefundId,
+          kind: 'refund',
+          amountHalalas: BigInt(amount.halalas),
+        },
+        skipDuplicates: true,
+      }),
+    );
+  }
+
   private async query<T>(run: () => Promise<T>): Promise<T> {
     try {
       return await run();
