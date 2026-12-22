@@ -27,7 +27,7 @@ for (const lang of ["ar", "en"]) {
         : r.fulfill({ json: { items: [], nextCursor: null } }),
     );
     for (const [path, query] of [
-      ["products/item/", "id=" + id],
+      ["products/" + id + "/", ""],
       [
         "products/",
         "category=" +
@@ -38,10 +38,11 @@ for (const lang of ["ar", "en"]) {
           encodeURIComponent("لحم & lamb").replaceAll("%20", "+"),
       ],
     ]) {
+      const expectedHref = "/" + other + "/" + path + (query ? "?" + query : "");
       for (const width of [1440, 375]) {
         await page.setViewportSize({ width, height: 520 });
         await page.goto(
-          "/" + lang + "/" + path + "?" + query + "&redirect=untrusted",
+          "/" + lang + "/" + path + "?" + (query ? query + "&" : "") + "redirect=untrusted",
         );
         if (width === 375) await page.getByTestId("menu-open").click();
         const link = page.locator(
@@ -49,13 +50,10 @@ for (const lang of ["ar", "en"]) {
             ? "dialog [data-lang-switch]"
             : "header [data-lang-switch]",
         );
-        await expect(link).toHaveAttribute(
-          "href",
-          "/" + other + "/" + path + "?" + query,
-        );
+        await expect(link).toHaveAttribute("href", expectedHref);
         await expect(page.locator("footer [data-lang-switch]")).toHaveAttribute(
           "href",
-          "/" + other + "/" + path + "?" + query,
+          expectedHref,
         );
         await link.click();
         await expect(page).toHaveURL(
