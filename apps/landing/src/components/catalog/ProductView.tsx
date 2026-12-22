@@ -124,11 +124,11 @@ export function ProductView({
   }
   if (product === 'loading' || !selection || !priced) {
     return (
-      <div className="wrap grid gap-s40 py-s40 motion-safe:animate-pulse md:grid-cols-detail md:gap-s64 md:py-s64" aria-busy="true">
+      <div className="wrap grid gap-s28 py-s40 motion-safe:animate-pulse md:grid-cols-detail md:gap-s40 md:py-s64 lg:gap-s64" aria-busy="true">
         <p className="sr-only" role="status">
           {t.loading}
         </p>
-        <div className="overflow-hidden rounded-image mx-auto aspect-landscape w-full max-w-md bg-surface-muted" />
+        <div className="overflow-hidden rounded-image aspect-landscape w-full bg-surface-muted" />
         <div aria-hidden="true">
           <div className="h-s16 w-1/4 rounded-control bg-surface-muted" />
           <div className="mt-s20 h-s40 w-3/4 rounded-control bg-surface-muted" />
@@ -198,7 +198,7 @@ export function ProductView({
 
   return (
     <>
-      <div className="wrap pb-s160 pt-s40 md:py-s64">
+      <div className="wrap pb-s160 pt-s20 md:pb-s64 md:pt-s32">
         <nav aria-label={t.title} className="text-caption-web text-ink-2">
           <Link href={url(lang, 'products/')} className="inline-flex items-center hover:text-primary hover:underline">
             {t.title}
@@ -216,8 +216,8 @@ export function ProductView({
           </div>
         )}
 
-        <div className="mt-s32 grid items-start gap-s40 md:grid-cols-detail md:gap-s64">
-          <div className="mx-auto w-full max-w-md md:sticky md:top-anchor-lg">
+        <div className="mt-s16 grid items-start gap-s28 md:mt-s24 md:grid-cols-detail md:gap-s40 lg:gap-s64">
+          <div className="w-full md:sticky md:top-anchor-lg">
             <div className="overflow-hidden rounded-image aspect-landscape bg-surface-muted">
               <ProductImage src={image} alt={name} eager className={available ? '' : 'opacity-60 grayscale'} />
             </div>
@@ -319,8 +319,7 @@ export function ProductView({
                   labelHidden
                   hiddenReason="Visible section heading above"
                   disabled={!available}
-                  hint={t.requiredOne}
-                  error={missingCut && available ? t.chooseCut : undefined}
+                  hint={missingCut && available ? t.chooseCut : t.requiredOne}
                 >
                   <div className="grid gap-s12">
                     {product.cuttings.map((c) => {
@@ -406,7 +405,7 @@ export function ProductView({
                     const excluded = selection.exclusionIds.includes(ex.id);
                     const exName = text(ex.name, lang);
                     return (
-                      <div key={ex.id} className="rounded-control border border-border bg-surface p-s8">
+                      <div key={ex.id} className="rounded-control border border-border bg-surface px-s12 py-s8">
                         <Switch
                           checked={!excluded}
                           disabled={!available}
@@ -481,7 +480,7 @@ export function ProductView({
               <p className="mt-s8 text-web-xs text-ink-2">{t.vatIncluded}</p>
 
               {missingReason && (
-                <p role="status" className="mt-s12 text-web-sm font-medium text-danger">
+                <p role="status" className="mt-s12 text-web-sm font-medium text-ink-2">
                   {missingReason}
                 </p>
               )}
@@ -519,7 +518,7 @@ export function ProductView({
               <p className="display text-web-xl text-ink" data-testid="sticky-display-price">
                 {displayPriceHalalas > 0 ? <PriceTag halalas={displayPriceHalalas} lang={lang} /> : t.unavailable}
               </p>
-              {missingReason && <p className="truncate text-web-xs text-danger">{missingReason}</p>}
+              {missingReason && <p className="truncate text-web-xs text-ink-2">{missingReason}</p>}
             </div>
           </div>
           {available && (

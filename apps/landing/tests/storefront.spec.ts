@@ -205,3 +205,37 @@ for (const lang of ["ar", "en"]) {
     await expect(page.locator(".product-link")).toHaveCount(8);
   });
 }
+
+test("Help menu lists the information pages on desktop", async ({ page }) => {
+  await page.route("**/bff/catalog/**", (r) =>
+    r.fulfill({ json: { items: [], nextCursor: null } }),
+  );
+  await page.setViewportSize({ width: 1440, height: 800 });
+  for (const [lang, label] of [
+    ["ar", "المساعدة"],
+    ["en", "Help"],
+  ] as const) {
+    await page.goto(`/${lang}/faq/`);
+    const trigger = page.locator("header .help-menu > summary");
+    const panel = page.locator("header .help-panel");
+    await expect(trigger).toHaveText(label);
+    await expect(panel).toBeHidden();
+
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    await expect(panel).toBeVisible();
+    expect(
+      await panel.getByRole("link").evaluateAll((links) => links.map((a) => a.getAttribute("href"))),
+    ).toEqual(["about", "faq", "contact", "privacy", "terms"].map((p) => `/${lang}/${p}/`));
+    await expect(panel.locator('[aria-current="page"]')).toHaveAttribute("href", `/${lang}/faq/`);
+
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+    await expect(trigger).toBeFocused();
+
+    await trigger.click();
+    await expect(panel).toBeVisible();
+    await page.getByRole("heading", { level: 1 }).click();
+    await expect(panel).toBeHidden();
+  }
+});

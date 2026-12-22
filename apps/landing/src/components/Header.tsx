@@ -1,9 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePublicList } from "./catalog/usePublicList";
 import { IconButton, Link, MenuDrawer, TextField } from "@jazlah/ui";
 import {
   BellIcon,
+  CaretDownIcon,
   HouseIcon,
   ListIcon,
   MagnifyingGlassIcon,
@@ -144,24 +145,77 @@ function MenuAccount({ lang }: { lang: Locale }) {
   );
 }
 
+/** The company and help pages: one list for the phone menu and the desktop bar. */
+function useInfoLinks(lang: Locale) {
+  const t = common[lang],
+    me = useMe();
+  const links: { path: PagePath; label: string }[] = [
+    { path: "about/", label: t.nav.about },
+    { path: "faq/", label: t.nav.faq },
+    { path: "contact/", label: t.nav.contact },
+    { path: "privacy/", label: t.footer.privacy },
+    { path: "terms/", label: t.footer.terms },
+  ];
+  if (me.data) links.push({ path: "delete-account/", label: t.footer.deleteAccount });
+  return links;
+}
+
+/** Those pages on desktop: opens on click or Enter, closes on Escape, a click outside, or tabbing out. */
+function HelpMenu({ lang, path }: { lang: Locale; path: PagePath }) {
+  const links = useInfoLinks(lang);
+  const box = useRef<HTMLDetailsElement>(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: Event) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      box.current?.querySelector("summary")?.focus();
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+  return (
+    <details ref={box} open={open} onToggle={(e) => setOpen(e.currentTarget.open)} className="help-menu relative shrink-0">
+      <summary className="header-nav-link cursor-pointer list-none" data-on={links.some((l) => l.path === path)}>
+        {landing[lang].help}
+        <CaretDownIcon aria-hidden size={14} weight="bold" className="help-caret" />
+      </summary>
+      <nav aria-label={landing[lang].help} className="help-panel">
+        {links.map((l) => (
+          <Link
+            key={l.path}
+            className="header-nav-link w-full"
+            aria-current={l.path === path ? "page" : undefined}
+            href={url(lang, l.path)}
+          >
+            {l.label}
+          </Link>
+        ))}
+      </nav>
+    </details>
+  );
+}
+
 function Menu({ lang, path, close }: { lang: Locale; path: PagePath; close: () => void }) {
   const t = common[lang],
-    s = store[lang],
-    me = useMe();
+    s = store[lang];
   const main = [
     { href: url(lang), label: t.home, Icon: HouseIcon, on: path === "" },
     { href: url(lang, "products/") + "?category=all", label: t.nav.products, Icon: PackageIcon, on: path === "products/" },
     { href: url(lang, "orders/"), label: s.orders, Icon: ReceiptIcon, on: path === "orders/" },
     { href: url(lang, "notifications/"), label: notificationsCopy[lang].title, Icon: BellIcon, on: path === "notifications/" },
   ];
-  const more = [
-    { href: url(lang, "about/"), label: t.nav.about },
-    { href: url(lang, "faq/"), label: t.nav.faq },
-    { href: url(lang, "contact/"), label: t.nav.contact },
-    { href: url(lang, "privacy/"), label: t.footer.privacy },
-    { href: url(lang, "terms/"), label: t.footer.terms },
-    ...(me.data ? [{ href: url(lang, "delete-account/"), label: t.footer.deleteAccount }] : []),
-  ];
+  const more = useInfoLinks(lang);
   return (
     <MenuDrawer label={t.menu} close={close}>
       <div className="sticky top-0 z-10 flex h-s64 items-center gap-s8 border-b border-border bg-canvas px-s16">
@@ -187,7 +241,7 @@ function Menu({ lang, path, close }: { lang: Locale; path: PagePath; close: () =
         </nav>
         <nav aria-label={t.footer.company} className="grid grid-cols-2 gap-x-s16 px-s8 text-web-sm">
           {more.map((l) => (
-            <Link key={l.href} className="inline-flex items-center text-ink-2 hover:text-primary" href={l.href}>
+            <Link key={l.path} className="inline-flex items-center text-ink-2 hover:text-primary" href={url(lang, l.path)}>
               {l.label}
             </Link>
           ))}
@@ -231,7 +285,7 @@ export function Header({ lang, path }: { lang: Locale; path: PagePath }) {
           <form
             role="search"
             action={url(lang, "products/")}
-            className="relative flex min-w-0 flex-1 items-center lg:max-w-search"
+            className="relative flex min-w-0 flex-1 items-center"
           >
             <TextField
               name="q"
@@ -280,6 +334,7 @@ export function Header({ lang, path }: { lang: Locale; path: PagePath }) {
         >
           {s.orders}
         </Link>
+        <HelpMenu lang={lang} path={path} />
       </div>
       {drawer && <Menu lang={lang} path={path} close={() => setDrawer(false)} />}
     </header>
