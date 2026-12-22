@@ -174,15 +174,13 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
     }
   }
 
-  const keepTimeline = (next: Order) => setOrder((p) => (typeof p === 'object' ? { ...next, timeline: p.timeline } : next));
   /** One action: the answer replaces the order and a toast says what happened; a race reloads the order. */
   async function act(key: string, url: string, body: object, success: string, headers?: HeadersInit) {
     setBusy(key);
     try {
       const next = await panelFetch<Order>(panel, url, { method: 'POST', body: JSON.stringify(body), headers });
-      // Action answers carry no timeline (ADM-DSH-2): keep the shown one until the detail is read again.
-      keepTimeline(next);
-      void fetchOrder(true);
+      // The answer is the order as its detail reads it, timeline and courier included (#780).
+      setOrder(next);
       setDialog(null);
       toast('success', success);
     } catch (e) {
@@ -433,7 +431,7 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
 
             {admin && o.fulfilment === 'delivery' && <CourierCard order={o} className={card} onAssigned={() => void fetchOrder(true)} />}
 
-            {admin && <InternalNoteCard key={o.id} order={o} className={card} onSaved={(next) => (keepTimeline(next), void fetchOrder(true))} />}
+            {admin && <InternalNoteCard key={o.id} order={o} className={card} onSaved={setOrder} />}
             {admin && <OrderTimelineCard order={o} className={card} />}
 
             {(!admin || o.vendor.id === platformVendorId) && (o.status === 'preparing' || o.status === 'ready') && (
