@@ -751,5 +751,51 @@ describe('GeideaPaymentProvider', () => {
         expect(String((error as Error).message)).not.toContain(API_PASSWORD);
       });
     });
+
+    it('succeeds on a partial refund and sends exact SAR decimal refundAmount', async () => {
+      const { provider, calls } = setUp(
+        orders(order({ amount: 19.99, totalRefundedAmount: 0 })),
+        json({
+          order: order({
+            detailedStatus: 'PartiallyRefunded',
+            totalRefundedAmount: 7.5,
+          }),
+          responseCode: '000',
+        }),
+      );
+      await expect(
+        provider.refund(PAYMENT_ID, PAYMENT_ID, Money.of(750)),
+      ).resolves.toEqual({ providerRef: ORDER_ID, status: 'refunded' });
+      expect(calls.map(({ init }) => init.method)).toEqual(['GET', 'POST']);
+      expect(calls[1]?.body).toMatchObject({
+        orderId: ORDER_ID,
+        refundAmount: 7.5,
+      });
+    });
+
+    it('keeps a partial refund retryable on network timeout', async () => {
+      const { provider } = setUp(
+        orders(order({ amount: 19.99, totalRefundedAmount: 0 })),
+        new DOMException('The operation timed out.', 'TimeoutError'),
+      );
+      await unavailable(provider.refund(PAYMENT_ID, PAYMENT_ID, Money.of(750)));
+    });
+
+    it('parses PartiallyRefunded webhook callback as initiated and Refunded as refunded', () => {
+      const { provider } = setUp();
+      const partialRaw = callbackBody({ detailedStatus: 'PartiallyRefunded' });
+      expect(provider.verifyWebhook({}, partialRaw)).toBe(true);
+      expect(provider.parseWebhook(partialRaw)).toMatchObject({
+        status: 'initiated',
+        eventId: `${ORDER_ID}:Success:PartiallyRefunded`,
+      });
+
+      const fullRaw = callbackBody({ detailedStatus: 'Refunded' });
+      expect(provider.verifyWebhook({}, fullRaw)).toBe(true);
+      expect(provider.parseWebhook(fullRaw)).toMatchObject({
+        status: 'refunded',
+        eventId: `${ORDER_ID}:Success:Refunded`,
+      });
+    });
   });
 });
