@@ -33,7 +33,7 @@ test('shipments: the page and its next page, a status move sends ChangeShipmentS
   await expect(row).toContainText('89.00');
   await expect(row.getByRole('link', { name: 'JZ-261221-0016' })).toHaveAttribute('href', `/admin/orders/${ORDER_ID}`);
   await expect(row).toContainText('23 ديسمبر 2026'); // the delivery day, not the day the shipment was made (QA U-2)
-  await expect(row).toContainText('04:00 م – 10:00 م');
+  await expect(row).toContainText('4:00 م – 10:00 م');
 
   await page.getByRole('button', { name: 'تحديث حالة الشحنة 000A0480' }).click();
   const dialog = page.getByRole('dialog');
