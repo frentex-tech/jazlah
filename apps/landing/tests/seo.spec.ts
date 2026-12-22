@@ -1,0 +1,185 @@
+import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import http from 'node:http';
+
+const PRODUCT_ID = '11111111-1111-4111-8111-111111111111';
+const MISSING_ID = '99999999-9999-4999-8999-999999999999';
+
+const MOCK_PRODUCT = {
+  id: PRODUCT_ID,
+  name: { ar: 'حري بلدي كامل', en: 'Whole Harri Lamb' },
+  description: {
+    ar: 'ذبيحة حري بلدي طازجة يومياً من مزارع مكة والطائف.',
+    en: 'Fresh local Harri lamb sourced daily from Makkah and Taif farms.',
+  },
+  isAvailable: true,
+  fulfilment: 'DELIVERY_AND_PICKUP',
+  minPriceHalalas: 125000,
+  category: { id: 'cat-1', name: { ar: 'ذبايح حري', en: 'Harri Lambs' } },
+  vendor: { id: 'ven-1', name: { ar: 'ملحمة الأصالة', en: 'Al-Asalah Butchery' } },
+  images: [],
+  sizes: [
+    {
+      id: 'size-1',
+      tag: { ar: 'كامل', en: 'Whole' },
+      approxWeightGrams: 14000,
+      priceHalalas: 125000,
+      isAvailable: true,
+    },
+  ],
+  cuttings: [
+    {
+      cuttingStyleId: 'cut-1',
+      name: { ar: 'تقطيع ثلاجة', en: 'Fridge Cut' },
+      extraPriceHalalas: 0,
+    },
+  ],
+  packagings: [],
+  exclusions: [],
+  incompatiblePairs: [],
+};
+
+let apiServer: http.Server | null = null;
+
+test.beforeAll(async () => {
+  apiServer = http.createServer((req, res) => {
+    const url = new URL(req.url ?? '/', 'http://127.0.0.1:3999');
+    res.setHeader('content-type', 'application/json');
+    if (url.pathname === `/v1/public/products/${PRODUCT_ID}`) {
+      res.writeHead(200);
+      res.end(JSON.stringify(MOCK_PRODUCT));
+      return;
+    }
+    if (url.pathname === `/v1/public/products/${MISSING_ID}`) {
+      res.writeHead(404);
+      res.end(JSON.stringify({ statusCode: 404, message: 'Not Found' }));
+      return;
+    }
+    if (url.pathname === '/v1/public/products') {
+      res.writeHead(200);
+      res.end(
+        JSON.stringify({
+          items: [
+            {
+              id: PRODUCT_ID,
+              name: MOCK_PRODUCT.name,
+              isAvailable: true,
+              minPriceHalalas: 125000,
+              coverUrl: null,
+              vendor: MOCK_PRODUCT.vendor,
+              category: MOCK_PRODUCT.category,
+            },
+          ],
+          nextCursor: null,
+        }),
+      );
+      return;
+    }
+    if (url.pathname === '/v1/public/categories') {
+      res.writeHead(200);
+      res.end(JSON.stringify({ items: [MOCK_PRODUCT.category] }));
+      return;
+    }
+    if (url.pathname === '/v1/public/vendors') {
+      res.writeHead(200);
+      res.end(JSON.stringify({ items: [MOCK_PRODUCT.vendor], nextCursor: null }));
+      return;
+    }
+    res.writeHead(404);
+    res.end(JSON.stringify({ statusCode: 404 }));
+  });
+
+  await new Promise<void>((resolve) => {
+    apiServer!.listen(3999, '127.0.0.1', () => resolve());
+  });
+});
+
+test.afterAll(async () => {
+  if (!apiServer) return;
+  await new Promise<void>((resolve) => apiServer!.close(() => resolve()));
+});
+
+test.describe('Phase 8 SEO', () => {
+  test('product page SSR HTML contains name, price, canonical, hreflang, and JSON-LD without JS', async ({
+    request,
+  }) => {
+    for (const lang of ['ar', 'en'] as const) {
+      const res = await request.get(`/${lang}/products/${PRODUCT_ID}/`);
+      expect(res.status()).toBe(200);
+      const html = await res.text();
+      expect(html).toContain(MOCK_PRODUCT.name[lang]);
+      expect(html).toContain('1250.00');
+      expect(html).toContain('"@type":"Product"');
+      expect(html).toContain('"priceCurrency":"SAR"');
+      expect(html).toContain(`https://jazla-sa.com/${lang}/products/${PRODUCT_ID}/`);
+      expect(html).toContain('hrefLang="ar"');
+      expect(html).toContain('hrefLang="en"');
+      expect(html).toContain('hrefLang="x-default"');
+    }
+  });
+
+  test('unknown product returns HTTP 404', async ({ request }) => {
+    const res = await request.get(`/ar/products/${MISSING_ID}/`);
+    expect(res.status()).toBe(404);
+  });
+
+  test('private pages emit noindex,nofollow', async ({ request }) => {
+    for (const path of [
+      '/ar/cart/',
+      '/ar/checkout/',
+      '/ar/orders/',
+      '/ar/notifications/',
+      '/ar/account/',
+      '/ar/login/',
+    ]) {
+      const res = await request.get(path);
+      expect(res.status(), path).toBe(200);
+      const html = await res.text();
+      expect(html, path).toMatch(/<meta name="robots" content="noindex,\s*nofollow"/);
+    }
+  });
+
+  test('redirects return 301/308 for root and legacy product query URLs', async ({ request }) => {
+    const root = await request.get('/', { maxRedirects: 0 });
+    expect([301, 308]).toContain(root.status());
+    expect(root.headers()['location']).toMatch(/\/ar\/$/);
+
+    const legacyItem = await request.get(`/ar/products/item/?id=${PRODUCT_ID}`, {
+      maxRedirects: 0,
+    });
+    expect([301, 308]).toContain(legacyItem.status());
+    expect(legacyItem.headers()['location']).toContain(`/ar/products/${PRODUCT_ID}/`);
+
+    const legacyEmpty = await request.get('/en/products/item/', { maxRedirects: 0 });
+    expect([301, 308]).toContain(legacyEmpty.status());
+    expect(legacyEmpty.headers()['location']).toContain('/en/products/');
+  });
+
+  test('sitemap.xml lists products in AR+EN and excludes private routes; robots.txt disallows private routes', async ({
+    request,
+  }) => {
+    const sm = await request.get('/sitemap.xml');
+    expect(sm.status()).toBe(200);
+    const xml = await sm.text();
+    expect(xml).toContain(`https://jazla-sa.com/ar/products/${PRODUCT_ID}/`);
+    expect(xml).toContain(`https://jazla-sa.com/en/products/${PRODUCT_ID}/`);
+    expect(xml).not.toContain('/cart/');
+    expect(xml).not.toContain('/orders/');
+
+    const rb = await request.get('/robots.txt');
+    expect(rb.status()).toBe(200);
+    const txt = await rb.text();
+    expect(txt).toContain('Disallow: /bff/');
+    expect(txt).toContain('Disallow: /ar/cart/');
+    expect(txt).toContain('Sitemap: https://jazla-sa.com/sitemap.xml');
+  });
+
+  test('SSR product page passes axe with zero violations', async ({ page }) => {
+    for (const lang of ['ar', 'en'] as const) {
+      await page.goto(`/${lang}/products/${PRODUCT_ID}/`);
+      await expect(page.locator('h1')).toContainText(MOCK_PRODUCT.name[lang]);
+      const axe = await new AxeBuilder({ page }).analyze();
+      expect(axe.violations, `${lang} axe violations`).toEqual([]);
+    }
+  });
+});

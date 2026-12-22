@@ -46,19 +46,18 @@ describe('refundableOf', () => {
     });
   });
 
-  it('takes off refunds not failed, and keeps the remaining card amount refundable for multiple partial refunds', () => {
+  it('takes off refunds not failed, and leaves the card what it has not refunded yet (QA H-7)', () => {
     const result = refundableOf({
       walletHeld: Money.zero(),
       payment: captured,
       refunds: [
         refund({
-          id: 'r1',
           amount: Money.of(1_000),
           destination: 'original',
           paymentId: 'p',
           status: 'pending',
         }),
-        refund({ id: 'r2', amount: Money.of(500), status: 'failed' }),
+        refund({ amount: Money.of(500), status: 'failed' }),
       ],
     });
     expect(result).toEqual({
@@ -68,28 +67,31 @@ describe('refundableOf', () => {
     });
   });
 
-  it('closes the card once partial card refunds reach the captured amount', () => {
-    const result = refundableOf({
-      walletHeld: Money.of(3_000),
-      payment: captured,
-      refunds: [
-        refund({
-          id: 'r1',
-          amount: Money.of(4_000),
-          destination: 'original',
-          paymentId: 'p',
-          status: 'succeeded',
-        }),
-        refund({
-          id: 'r2',
-          amount: Money.of(3_000),
-          destination: 'original',
-          paymentId: 'p',
-          status: 'succeeded',
-        }),
-      ],
+  it('caps the card at what it has not refunded, and closes it once all of it is', () => {
+    const cardRefund = (halalas: number) =>
+      refund({
+        amount: Money.of(halalas),
+        destination: 'original',
+        paymentId: 'p',
+      });
+    expect(
+      refundableOf({
+        walletHeld: Money.of(3_000),
+        payment: captured,
+        refunds: [cardRefund(3_000), cardRefund(1_000)],
+      }),
+    ).toEqual({
+      total: Money.of(6_000),
+      card: Money.of(3_000),
+      cardPaymentId: 'p',
     });
-    expect(result).toEqual({
+    expect(
+      refundableOf({
+        walletHeld: Money.of(3_000),
+        payment: captured,
+        refunds: [cardRefund(3_000), cardRefund(4_000)],
+      }),
+    ).toEqual({
       total: Money.of(3_000),
       card: Money.zero(),
       cardPaymentId: null,

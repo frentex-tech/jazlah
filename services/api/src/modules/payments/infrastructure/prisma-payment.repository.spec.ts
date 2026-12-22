@@ -79,3 +79,61 @@ describe('PrismaPaymentRepository.move ledger entries (#399)', () => {
     });
   });
 });
+
+describe('PrismaPaymentRepository.orderEvents (QA7 J-4)', () => {
+  it('reports capture and refund ledger entries and failed attempts', async () => {
+    const findMany = jest.fn().mockResolvedValue([
+      {
+        method: 'card',
+        status: 'refunded',
+        amountHalalas: 6_700n,
+        updatedAt: new Date('2026-12-08T09:09:00Z'),
+        ledgerEntries: [
+          {
+            kind: 'capture',
+            amountHalalas: 6_700n,
+            createdAt: new Date('2026-12-08T09:08:00Z'),
+          },
+          {
+            kind: 'refund',
+            amountHalalas: 6_700n,
+            createdAt: new Date('2026-12-08T09:09:00Z'),
+          },
+        ],
+      },
+      {
+        method: 'mada',
+        status: 'failed',
+        amountHalalas: 6_700n,
+        updatedAt: new Date('2026-12-08T09:01:00Z'),
+        ledgerEntries: [],
+      },
+    ]);
+    const db = { client: { payment: { findMany } } } as unknown as DbContext;
+
+    const events = await new PrismaPaymentRepository(db).orderEvents('o-1');
+
+    expect(findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        include: {
+          ledgerEntries: {
+            where: { kind: { in: ['capture', 'refund'] } },
+            orderBy: { createdAt: 'asc' },
+          },
+        },
+      }),
+    );
+    expect(
+      events.map(({ kind, at, amount, method }) => [
+        kind,
+        at.toISOString(),
+        amount.halalas,
+        method,
+      ]),
+    ).toEqual([
+      ['captured', '2026-12-08T09:08:00.000Z', 6_700, 'card'],
+      ['refunded', '2026-12-08T09:09:00.000Z', 6_700, 'card'],
+      ['failed', '2026-12-08T09:01:00.000Z', 6_700, 'mada'],
+    ]);
+  });
+});

@@ -65,6 +65,7 @@ export const OrderMapper = {
       carcasses: row.carcasses,
       notes: row.notes,
       internalNote: row.internalNote,
+      refundPending: Money.of(row.refundPendingHalalas),
       items: [...row.items]
         .sort((a, b) => a.position - b.position)
         .map((item) => ({
@@ -113,6 +114,7 @@ export const OrderMapper = {
         (item) => ORDER_ITEM_NAMES_SCHEMA.parse(item.snapshot).name,
       ),
       firstItemImageUrl: row.items[0]?.imageUrl ?? null,
+      refundPending: Money.of(row.refundPendingHalalas),
       createdAt: row.createdAt,
     };
   },

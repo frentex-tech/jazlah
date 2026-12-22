@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Locale, PagePath } from "@/site";
 import { common } from "@/content/common";
+import { PageBanner } from "./PageBanner";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
 
@@ -11,6 +12,7 @@ export function LegalPage({
   title,
   intro,
   updated,
+  image,
   children,
 }: {
   lang: Locale;
@@ -18,6 +20,7 @@ export function LegalPage({
   title: string;
   intro?: string;
   updated?: string;
+  image?: string;
   children: ReactNode;
 }) {
   const t = common[lang];
@@ -34,25 +37,14 @@ export function LegalPage({
   return (
     <>
       <Header lang={lang} path={path} />
-      <main id="main" className="on-light">
-        <div className="bg-white text-ink">
-          <div className="wrap pt-s32 md:pt-s48">
-            <div className="mx-auto max-w-article">
-              <h1 className="display text-web-4xl md:text-web-5xl">{title}</h1>
-              {intro && (
-                <p className="mt-s16 max-w-2xl text-web-lg text-ink-2">
-                  {intro}
-                </p>
-              )}
-              {date && (
-                <p className="mt-s20 text-web-sm text-ink-2">
-                  {t.updated}: <time dateTime={updated}>{date}</time>
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
-        <div className="wrap pb-s48">
+      <main id="main">
+        <PageBanner lang={lang} title={title} lead={intro} image={image} />
+        <div className="wrap pb-s48 pt-s24">
+          {date && (
+            <p className="mx-auto max-w-article text-web-sm text-ink-2">
+              {t.updated}: <time dateTime={updated}>{date}</time>
+            </p>
+          )}
           <article className="prose-legal mx-auto">{children}</article>
         </div>
       </main>

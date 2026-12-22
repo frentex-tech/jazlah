@@ -25,14 +25,14 @@ export class ShipmentResponseDto {
     example: '2026-12-24',
     format: 'date',
     description:
-      'The order’s delivery day, Riyadh, `yyyy-MM-dd` (what `from`/`to` filter on); moves with a reschedule.',
+      'The day this shipment was made for, Riyadh, `yyyy-MM-dd` (what `from`/`to` filter on). A reschedule cancels the shipment, which keeps its day, and makes a new one for the new day.',
   })
   deliveryDate!: string;
   @ApiProperty({
     type: TimeWindowDto,
     nullable: true,
     description:
-      'The order’s delivery window, Riyadh time; null when the order has none.',
+      'The delivery window this shipment was made for, Riyadh time; null when the order has none.',
   })
   window!: TimeWindowDto | null;
   @ApiProperty({

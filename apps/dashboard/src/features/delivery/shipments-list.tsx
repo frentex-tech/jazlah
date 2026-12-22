@@ -14,18 +14,21 @@ import { DatePicker } from '@/components/ui/date-picker';
 import { FiltersBar } from '@/components/ui/filters-bar';
 import { Select } from '@/components/ui/select';
 import { StateCard } from '@/components/ui/state-card';
+import { FormField } from '@/components/ui/form-field';
 import { toast } from '@/components/ui/toast';
 import { CourierDialog } from '@/features/orders/courier-card';
-import { dateOf } from '@/features/orders/format';
+import { dateOf, hm } from '@/features/orders/format';
+import type { DayOption } from '@/features/orders/types';
 import { useCan } from '@/features/staff/me-context';
 import { Link } from '@/i18n/navigation';
-import { dayOf } from '@/lib/date';
 import { sar } from '@/lib/money';
-import { failedState, panelFetch } from '@/lib/panel-fetch';
+import { ApiError, failedState, panelFetch } from '@/lib/panel-fetch';
 import { cn } from '@/lib/utils';
 import { NEXT, SHIPMENT_STATUSES, shortRef, type Shipment, type ShipmentPage, type ShipmentStatus } from './types';
 
 const ASSIGNABLE: ShipmentStatus[] = ['created', 'assigned'];
+/** The open shipment of a ready order (created/assigned) or a failed delivery: the API reschedules both (QA U-6). */
+const RESCHEDULABLE: ShipmentStatus[] = ['created', 'assigned', 'failed'];
 
 export const BADGE: Record<ShipmentStatus, BadgeType> = {
   created: 'neutral', assigned: 'info', picked_up: 'info', in_transit: 'info', delivered: 'success', failed: 'danger', cancelled: 'neutral', returned: 'warning',
@@ -71,6 +74,7 @@ export function ShipmentsList() {
   const [data, setData] = useState<{ rows: Shipment[]; next: string | null } | 'loading' | 'error' | 'denied' | 'soon'>('loading');
   const [moving, setMoving] = useState<Shipment | null>(null);
   const [assigning, setAssigning] = useState<Shipment | null>(null);
+  const [rescheduling, setRescheduling] = useState<Shipment | null>(null);
   const cursor = cursors[cursors.length - 1];
   const latest = useRef(0);
   const load = useCallback(async () => {
@@ -93,7 +97,14 @@ export function ShipmentsList() {
   const columns = useMemo<ColumnDef<Shipment, unknown>[]>(
     () => [
       { id: 'ref', header: t('cols.ref'), meta: { width: 120, skeleton: 80 }, cell: ({ row }) => <bdi dir="ltr">#{shortRef(row.original.id)}</bdi> },
-      ...(orders ? [{ id: 'order', header: t('cols.order'), meta: { width: 120, skeleton: 80 }, cell: ({ row }) => <Link href={`/admin/orders/${row.original.orderId}`} className="text-ember underline-offset-2 hover:underline">{t('openOrder')}</Link> } satisfies ColumnDef<Shipment, unknown>] : []),
+      {
+        id: 'order',
+        header: t('cols.order'),
+        meta: { width: 150, skeleton: 100 },
+        // The order page is the `orders` area's: the number alone without it (QA U-6).
+        cell: ({ row: { original: s } }) =>
+          orders ? <Link href={`/admin/orders/${s.orderId}`} className="text-ember underline-offset-2 hover:underline"><bdi dir="ltr">{s.orderNumber}</bdi></Link> : <bdi dir="ltr">{s.orderNumber}</bdi>,
+      },
       {
         id: 'courier',
         header: t('cols.courier'),
@@ -110,10 +121,40 @@ export function ShipmentsList() {
           </span>
         ),
       },
-      { id: 'status', header: t('cols.status'), meta: { width: 140, skeleton: 80 }, cell: ({ row }) => <Badge type={BADGE[row.original.status]}>{t(`statuses.${row.original.status}`)}</Badge> },
+      {
+        id: 'status',
+        header: t('cols.status'),
+        meta: { width: 140, skeleton: 80 },
+        // The move sits under the badge like «تعيين مندوب» and «إعادة جدولة»: a text button overflowed the 52px actions cell (QA7 V-6).
+        cell: ({ row: { original: s } }) => (
+          <span className="flex flex-col items-start gap-s4">
+            <Badge type={BADGE[s.status]}>{t(`statuses.${s.status}`)}</Badge>
+            {NEXT[s.status].length > 0 && (
+              <button type="button" className="text-label-s text-ember underline-offset-2 hover:underline" aria-label={t('moveFor', { ref: shortRef(s.id) })} onClick={() => setMoving(s)}>
+                {t('move')}
+              </button>
+            )}
+          </span>
+        ),
+      },
       { id: 'attempts', header: t('cols.attempts'), meta: { width: 100, skeleton: 40 }, cell: ({ row }) => row.original.attempts },
       { id: 'cod', header: t('cols.cod'), meta: { width: 130, skeleton: 70 }, cell: ({ row }) => (row.original.codAmountHalalas > 0 ? <bdi dir="ltr">{sar(row.original.codAmountHalalas, locale)}</bdi> : '—') },
-      { id: 'date', header: t('cols.date'), meta: { width: 130, skeleton: 80 }, cell: ({ row }) => dayOf(row.original.createdAt, locale) },
+      {
+        id: 'date',
+        header: t('cols.date'),
+        meta: { width: 170, skeleton: 100 },
+        cell: ({ row: { original: s } }) => (
+          <span className="flex flex-col items-start">
+            {dateOf(s.deliveryDate, locale)}
+            {s.window && <span className="text-caption text-ink-2">{hm(s.window.start, locale)} – {hm(s.window.end, locale)}</span>}
+            {s.active && RESCHEDULABLE.includes(s.status) && (
+              <button type="button" className="text-label-s text-ember underline-offset-2 hover:underline" aria-label={t('rescheduleFor', { ref: shortRef(s.id) })} onClick={() => setRescheduling(s)}>
+                {t('reschedule')}
+              </button>
+            )}
+          </span>
+        ),
+      },
     ],
     [t, locale, orders],
   );
@@ -171,11 +212,6 @@ export function ShipmentsList() {
               hasNext={typeof data === 'object' && !!data.next}
               onPrev={() => setCursors(cursors.slice(0, -1))}
               onNext={() => typeof data === 'object' && data.next && setCursors([...cursors, data.next])}
-              rowActions={(s) =>
-                NEXT[s.status].length > 0 ? (
-                  <Button size="S" variant="secondary" className="max-lg:static" aria-label={t('moveFor', { ref: shortRef(s.id) })} onClick={() => setMoving(s)}>{t('move')}</Button>
-                ) : null
-              }
             />
           )}
         </>
@@ -189,6 +225,7 @@ export function ShipmentsList() {
           onSaved={() => (setAssigning(null), void load())}
         />
       )}
+      {rescheduling && <RescheduleDialog shipment={rescheduling} onClose={() => setRescheduling(null)} onDone={() => (setRescheduling(null), void load())} />}
       {moving && <MoveDialog shipment={moving} onClose={() => setMoving(null)} onDone={() => (setMoving(null), void load())} />}
     </>
   );
@@ -224,6 +261,78 @@ function MoveDialog({ shipment, onClose, onDone }: { shipment: Shipment; onClose
       <Select aria-label={t('moveTo')} field value={to} onChange={(e) => setTo(e.target.value as ShipmentStatus)}>
         {options.map((s) => <option key={s} value={s}>{t(`statuses.${s}`)}</option>)}
       </Select>
+    </ConfirmDialog>
+  );
+}
+
+/**
+ * «إعادة جدولة» from the shipments page (QA U-6): the days the API offers for the order (GET …/reschedule-days, open to
+ * the `delivery` area), then the new day; the customer is told by the API. The order page has the same dialog.
+ */
+function RescheduleDialog({ shipment, onClose, onDone }: { shipment: Shipment; onClose: () => void; onDone: () => void }) {
+  const t = useTranslations('orderDetail');
+  const ts = useTranslations('state');
+  const td = useTranslations('delivery');
+  const locale = useLocale();
+  const [days, setDays] = useState<DayOption[] | 'loading' | 'error'>('loading');
+  const [day, setDay] = useState('');
+  const [busy, setBusy] = useState(false);
+  const read = useCallback(() => {
+    setDays('loading');
+    panelFetch<DayOption[]>('admin', `/api/admin/orders/${shipment.orderId}/reschedule`).then(
+      (list) => (setDays(list), setDay(list.find((x) => x.isAvailable)?.date ?? '')),
+      () => setDays('error'),
+    );
+  }, [shipment.orderId]);
+  useEffect(read, [read]);
+  const chosen = typeof days === 'object' ? days.find((x) => x.date === day) : undefined;
+
+  async function save() {
+    if (!day) return;
+    setBusy(true);
+    try {
+      await panelFetch('admin', `/api/admin/delivery/reschedule/${shipment.orderId}`, { method: 'POST', body: JSON.stringify({ date: day }) });
+      toast('success', t('toast.rescheduled'));
+      onDone();
+    } catch (e) {
+      const code = e instanceof ApiError ? e.code : '';
+      setBusy(false);
+      if (code === 'DAY_NOT_AVAILABLE' || code === 'DAY_FULL') return (toast('error', t('toast.dayGone')), read());
+      toast('error', td('rescheduleFailed'));
+      // The order moved meanwhile (picked up, cancelled): the row is read again rather than retried as it was.
+      if (code && code !== 'NETWORK' && code !== 'VALIDATION_FAILED') onDone();
+    }
+  }
+
+  return (
+    <ConfirmDialog
+      open
+      onOpenChange={(o) => !o && !busy && onClose()}
+      title={td('rescheduleTitle', { number: shipment.orderNumber })}
+      body={chosen?.window ? t('rescheduleDialog.body', { date: dateOf(chosen.date, locale), start: hm(chosen.window.start, locale), end: hm(chosen.window.end, locale) }) : t('rescheduleDialog.pick')}
+      confirmLabel={t('rescheduleDialog.confirm')}
+      loading={busy}
+      onConfirm={() => void save()}
+    >
+      {days === 'loading' ? (
+        <p role="status" className="text-body-m text-ink-2">{ts('loading')}</p>
+      ) : days === 'error' ? (
+        <p role="alert" className="text-body-m text-danger">{ts('error.body')}</p>
+      ) : (
+        <FormField label={t('rescheduleDialog.day')}>
+          {({ id }) => (
+            <Select id={id} field value={day} onChange={(e) => setDay(e.target.value)} className="w-full">
+              <option value="" disabled>{t('rescheduleDialog.pick')}</option>
+              {days.map((x) => (
+                <option key={x.date} value={x.date} disabled={!x.isAvailable}>
+                  {dateOf(x.date, locale)}
+                  {x.reason ? ` (${t(`rescheduleDialog.reasons.${x.reason}`)})` : ''}
+                </option>
+              ))}
+            </Select>
+          )}
+        </FormField>
+      )}
     </ConfirmDialog>
   );
 }

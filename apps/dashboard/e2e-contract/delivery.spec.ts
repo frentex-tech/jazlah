@@ -11,7 +11,7 @@ type S = components['schemas'];
 const SHIPMENT_ID = '5a1e0000-0000-4000-8000-0000000a0480';
 const BATCH_ID = '5b1e0000-0000-4000-8000-000000000001';
 const shipment = (over: Partial<S['ShipmentResponseDto']> = {}): S['ShipmentResponseDto'] => ({
-  id: SHIPMENT_ID, orderId: ORDER_ID, orderNumber: 'JZ-261221-0016', deliveryDate: '2026-12-21', window: null, vendorId: VENDOR_ID, provider: 'manual', externalId: null, status: 'in_transit', active: true,
+  id: SHIPMENT_ID, orderId: ORDER_ID, orderNumber: 'JZ-261221-0016', deliveryDate: '2026-12-23', window: { start: '16:00', end: '22:00' }, vendorId: VENDOR_ID, provider: 'manual', externalId: null, status: 'in_transit', active: true,
   courierName: 'ماجد الحربي', courierPhone: '+966551234567', trackingUrl: null, codAmountHalalas: 8900, attempts: 1, createdAt: '2026-12-21T09:00:00.000Z', history: [], ...over,
 });
 const toast = (page: Page, text: string) => expect(page.getByRole('status').getByText(text)).toBeVisible();
@@ -31,7 +31,11 @@ test('shipments: the page and its next page, a status move sends ChangeShipmentS
   const row = table.getByRole('row').filter({ hasText: '#000A0480' });
   await expect(row).toContainText('في الطريق');
   await expect(row).toContainText('89.00');
-  await expect(row.getByRole('link', { name: 'عرض الطلب' })).toHaveAttribute('href', `/admin/orders/${ORDER_ID}`);
+  await expect(row.getByRole('link', { name: 'JZ-261221-0016' })).toHaveAttribute('href', `/admin/orders/${ORDER_ID}`);
+  await expect(row).toContainText('23 ديسمبر 2026'); // the delivery day, not the day the shipment was made (QA U-2)
+  await expect(row).toContainText('4:00 م – 10:00 م');
+  // The move sits in the status cell, not the narrow actions cell it overflowed (QA7 V-6).
+  await expect(row.getByRole('cell').filter({ hasText: 'في الطريق' }).getByRole('button', { name: 'تحديث حالة الشحنة 000A0480' })).toBeVisible();
 
   await page.getByRole('button', { name: 'تحديث حالة الشحنة 000A0480' }).click();
   const dialog = page.getByRole('dialog');
@@ -100,7 +104,8 @@ test('delivery-only staff assign a courier from the shipments row, with no links
   await page.goto('/admin/delivery');
   const table = page.getByRole('table', { name: 'الشحنات' });
   await expect(table).toContainText('#000A0480');
-  await expect(table.getByRole('link', { name: 'عرض الطلب' })).toHaveCount(0);
+  await expect(table.getByRole('link', { name: 'JZ-261221-0016' })).toHaveCount(0);
+  await expect(table).toContainText('JZ-261221-0016'); // the number, as text
   await expect(page.getByRole('navigation', { name: 'صفحات التوصيل' }).getByRole('link', { name: 'التوصيل الفاشل' })).toHaveCount(0);
 
   await page.getByRole('button', { name: 'تعيين مندوب للشحنة 000A0480' }).click();
@@ -112,6 +117,28 @@ test('delivery-only staff assign a courier from the shipments row, with no links
   expect(api.callsTo('post', `/v1/admin/shipments/${SHIPMENT_ID}/assign`)[0]!.body).toEqual({ courierName: 'مندوب جزلة', courierPhone: '+966512345678' });
   await expect(table.getByRole('row').filter({ hasText: '#000A0480' })).toContainText('مندوب جزلة');
   await expect(page.getByRole('button', { name: 'تعيين مندوب للشحنة 000A0480' })).toHaveText('تغيير المندوب');
+});
+
+test('delivery-only staff reschedule a failed delivery from the shipments row: the offered days, the contract body, no order read (QA U-6)', async ({ page, api }) => {
+  let current = shipment({ status: 'failed' });
+  api.on('get', '/v1/admin/me', 200, adminMe({ isOwner: false, permissions: ['delivery'] }));
+  api.on('get', '/v1/admin/shipments', 200, () => ({ items: [current], nextCursor: null }));
+  const day = (n: number, reason: S['CheckoutDayResponseDto']['reason'] = null) => ({ date: riyadh(n), isAvailable: !reason, reason, window: reason ? null : { start: '16:00', end: '22:00' } });
+  api.on('get', '/v1/admin/orders/{id}/reschedule-days', 200, { items: [day(1, 'FULL'), day(2), day(3)] });
+  api.on('post', '/v1/admin/orders/{id}/reschedule', 200, (c) => (current = shipment({ status: 'created', attempts: 2, deliveryDate: c.body.date, courierName: null, courierPhone: null })));
+  await page.goto('/admin/delivery');
+  await page.getByRole('button', { name: 'إعادة جدولة الشحنة 000A0480' }).click();
+  const dialog = page.getByRole('dialog', { name: 'إعادة جدولة الطلب JZ-261221-0016' });
+  await dialog.getByLabel('اليوم الجديد').click();
+  const list = page.getByRole('listbox');
+  await expect(list.getByRole('option').filter({ hasText: 'مكتمل' })).toHaveAttribute('aria-disabled', 'true');
+  await list.locator('[role=option]:not([aria-disabled])').last().click();
+  await dialog.getByRole('button', { name: 'حفظ الموعد' }).click();
+  await toast(page, 'تم حفظ الموعد الجديد');
+  expect(api.callsTo('post', `/v1/admin/orders/${ORDER_ID}/reschedule`)[0]!.body).toEqual({ date: riyadh(3) });
+  expect(api.callsTo('get', `/v1/admin/orders/${ORDER_ID}/reschedule-days`)).toHaveLength(1);
+  expect(api.callsTo('get', `/v1/admin/orders/${ORDER_ID}`)).toHaveLength(0); // the `orders` area's read, never made
+  await expect(page.getByRole('table', { name: 'الشحنات' }).getByRole('row').filter({ hasText: '#000A0480' })).toContainText('بانتظار مندوب');
 });
 
 test('cash on delivery: CreateCodSettlementDto from the picked cash, then the batch settled', async ({ page, api }) => {
@@ -150,4 +177,5 @@ test('delivery staff without finance: no cash tab, and the cash page is refused'
   await expect(tabs.getByRole('link', { name: 'تسويات الدفع عند الاستلام' })).toHaveCount(0);
   await page.goto('/admin/delivery/cod');
   await expect(page.getByText('ليست لديك صلاحية')).toBeVisible();
+  expect(api.callsTo('get', '/v1/admin/cod/outstanding')).toHaveLength(0); // refused before any read, so no 403 (QA7 V-5)
 });

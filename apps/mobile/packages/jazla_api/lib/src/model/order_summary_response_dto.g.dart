@@ -70,6 +70,10 @@ OrderSummaryResponseDto _$OrderSummaryResponseDtoFromJson(
       ),
     ),
     totalHalalas: $checkedConvert('totalHalalas', (v) => (v as num).toInt()),
+    refundPendingHalalas: $checkedConvert(
+      'refundPendingHalalas',
+      (v) => (v as num?)?.toInt(),
+    ),
     imageUrl: $checkedConvert('imageUrl', (v) => v as String?),
     itemCount: $checkedConvert('itemCount', (v) => (v as num?)?.toInt()),
     itemNames: $checkedConvert(
@@ -98,6 +102,7 @@ Map<String, dynamic> _$OrderSummaryResponseDtoToJson(
   'customer': instance.customer.toJson(),
   'paymentMethod': _$PaymentMethodEnumMap[instance.paymentMethod]!,
   'totalHalalas': instance.totalHalalas,
+  'refundPendingHalalas': ?instance.refundPendingHalalas,
   'imageUrl': ?instance.imageUrl,
   'itemCount': ?instance.itemCount,
   'itemNames': ?instance.itemNames?.map((e) => e.toJson()).toList(),

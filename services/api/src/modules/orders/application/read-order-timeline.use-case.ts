@@ -16,11 +16,17 @@ import {
   ORDER_DELIVERY_EVENTS,
   type OrderDeliveryEvents,
 } from '../domain/ports/order-delivery-events.port';
+import {
+  ORDER_WALLET_EVENTS,
+  type OrderWalletEvents,
+} from '../domain/ports/order-wallet-events.port';
 
 /**
  * The admin order detail's timeline (ADM-DSH-2), oldest first: its status moves, its
- * payments captured or failed, its refunds, its deliveries (courier assigned,
- * rescheduled) and its complaints (opened, resolved, rejected). Staff are named through
+ * payments captured or failed (and a late capture's automatic refund), its wallet part
+ * taken and given back, its refunds (with the admin who made one), its deliveries
+ * (courier assigned, rescheduled to a date) and its complaints (opened, resolved,
+ * rejected). Staff are named through
  * `ORDER_ACTOR_NAMES`; the customer and the store by the order's own names. A module not
  * bound (a test app without it) adds nothing.
  */
@@ -38,14 +44,18 @@ export class ReadOrderTimelineUseCase {
     @Optional()
     @Inject(ORDER_ACTOR_NAMES)
     private readonly names?: OrderActorNames,
+    @Optional()
+    @Inject(ORDER_WALLET_EVENTS)
+    private readonly wallet?: OrderWalletEvents,
   ) {}
 
   async execute(
     order: Order,
     refunds: readonly OrderRefund[],
   ): Promise<OrderTimelineEntry[]> {
-    const [payments, deliveries, complaints] = await Promise.all([
+    const [payments, wallet, deliveries, complaints] = await Promise.all([
       this.payments.orderEvents(order.id),
+      this.wallet?.walletEventsOf(order.id) ?? [],
       this.deliveries?.deliveryEventsOf(order.id) ?? [],
       this.complaints?.complaintEventsOf(order.id) ?? [],
     ]);
@@ -71,25 +81,38 @@ export class ReadOrderTimelineUseCase {
           actorId: entry.actorId,
         };
       }),
-      ...payments.map((payment) => ({
-        at: payment.at,
-        kind:
-          payment.kind === 'captured'
-            ? ('payment_captured' as const)
-            : ('payment_failed' as const),
-        detail: payment.method,
-        state: null,
-        amount: payment.amount,
-        actorId: null,
-      })),
+      ...payments.map((payment) =>
+        payment.kind === 'refunded'
+          ? // The late-capture auto refund: back to the card, done, no admin behind it.
+            {
+              at: payment.at,
+              kind: 'refund_created' as const,
+              detail: 'original',
+              state: 'succeeded',
+              amount: payment.amount,
+              actorId: null,
+            }
+          : {
+              at: payment.at,
+              kind:
+                payment.kind === 'captured'
+                  ? ('payment_captured' as const)
+                  : ('payment_failed' as const),
+              detail: payment.method,
+              state: null,
+              amount: payment.amount,
+              actorId: null,
+            },
+      ),
       ...refunds.map((refund) => ({
         at: refund.createdAt,
         kind: 'refund_created' as const,
         detail: refund.destination,
         state: refund.status,
         amount: refund.amount,
-        actorId: null,
+        actorId: refund.actorId,
       })),
+      ...wallet,
       ...deliveries,
       ...complaints,
     ];

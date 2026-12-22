@@ -62,14 +62,23 @@ export class PrismaPaymentRepository implements PaymentRepository {
     const rows = await this.query(() =>
       this.db.client.payment.findMany({
         where: { orderId },
-        include: { ledgerEntries: { where: { kind: 'capture' } } },
+        include: {
+          ledgerEntries: {
+            where: { kind: { in: ['capture', 'refund'] } },
+            orderBy: { createdAt: 'asc' },
+          },
+        },
         orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       }),
     );
     return rows.flatMap((row): PaymentOrderEvent[] => [
-      // A captured payment keeps its capture entry when later refunded.
+      // A captured payment keeps its capture entry when later refunded. Only the late-capture
+      // auto refund writes a `refund` entry; order refunds leave none (they show as `order_refunds`).
       ...row.ledgerEntries.map((entry) => ({
-        kind: 'captured' as const,
+        kind:
+          entry.kind === 'capture'
+            ? ('captured' as const)
+            : ('refunded' as const),
         at: entry.createdAt,
         amount: Money.of(Number(entry.amountHalalas)),
         method: row.method,

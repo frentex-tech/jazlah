@@ -11,6 +11,7 @@ it('reads canCancel, the refunds and what is refundable of the order through the
     status: 'succeeded',
     reason: 'changed_mind',
     createdAt: new Date('2026-12-20T09:00:00Z'),
+    actorId: null,
     overdue: false,
   };
   const useCase = new ReadOrderCancellationUseCase({
@@ -19,7 +20,6 @@ it('reads canCancel, the refunds and what is refundable of the order through the
     refundsOf: (orderId) => Promise.resolve(orderId === 'o1' ? [refund] : []),
     refundableOf: () =>
       Promise.resolve({ total: Money.of(900), card: Money.of(500) }),
-    refundPendingAmong: () => Promise.resolve([]),
   });
   expect(
     await useCase.execute({ id: 'o1', status: 'preparing' } as Order, 'admin'),

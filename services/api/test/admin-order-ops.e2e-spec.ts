@@ -8,6 +8,7 @@ import { SMS_PORTS } from '@integrations/sms';
 import { FakeSmsProvider } from '@integrations/sms/testing';
 import { STORAGE_PORT } from '@integrations/storage';
 import { FakeStorageProvider } from '@integrations/storage/testing';
+import { SyncRefundPendingUseCase } from '@modules/orders';
 import { createHttpApp } from './support/create-http-app';
 import { VendorJourney, type TestUser } from './support/vendor-journey';
 
@@ -66,6 +67,7 @@ describe('Admin order operations (e2e)', () => {
       data: {
         orderId: ids.first,
         vendorId,
+        deliveryDate: new Date('2025-05-20T00:00:00Z'),
         provider: 'manual',
         status: 'assigned',
         courierName: 'أبو فهد',
@@ -107,7 +109,12 @@ describe('Admin order operations (e2e)', () => {
     await prisma.payment.deleteMany({ where: payment });
     await prisma.auditLog.deleteMany({
       where: {
-        action: 'orders.order.internal_note_changed',
+        action: {
+          in: [
+            'orders.order.internal_note_changed',
+            'delivery.order.rescheduled',
+          ],
+        },
         actorId: admin.userId,
       },
     });
@@ -397,6 +404,12 @@ describe('Admin order operations (e2e)', () => {
       expect(detail.body).toMatchObject({
         internalNote: 'العميل طلب الاتصال قبل التجهيز',
       });
+      // The PATCH answers the full admin detail, as GET does (QA H-4).
+      expect(res.body).toEqual(detail.body);
+      // The same note again: no audit entry (QA H-5).
+      await patchNote(ids.third, admin, {
+        note: ' العميل طلب الاتصال قبل التجهيز ',
+      }).expect(200);
       const mine = await get(
         `/v1/customer/orders/${ids.third}`,
         customer,
@@ -496,13 +509,27 @@ describe('Admin order operations (e2e)', () => {
         },
       });
 
+      // Rows written directly: synced as every money move does (QA H-8).
+      const rows = await prisma.order.findMany({
+        where: { vendorId },
+        select: { id: true },
+      });
+      for (const { id } of rows) {
+        await app.get(SyncRefundPendingUseCase).execute(id);
+      }
+
       const res = await get('/v1/admin/orders', admin, {
         vendorId,
         refundPending: 'true',
       }).expect(200);
       expect(
-        (res.body as { items: { id: string }[] }).items.map((item) => item.id),
-      ).toEqual([heldReturned, heldCancelled]);
+        (
+          res.body as { items: { id: string; refundPendingHalalas: number }[] }
+        ).items.map((item) => [item.id, item.refundPendingHalalas]),
+      ).toEqual([
+        [heldReturned, 3_000],
+        [heldCancelled, 5_000],
+      ]);
       const returned = await get('/v1/admin/orders', admin, {
         vendorId,
         refundPending: 'true',
@@ -628,6 +655,7 @@ describe('Admin order operations (e2e)', () => {
         data: {
           orderId,
           vendorId,
+          deliveryDate: new Date('2025-07-02T00:00:00Z'),
           provider: 'manual',
           status: 'cancelled',
           active: false,
@@ -659,6 +687,7 @@ describe('Admin order operations (e2e)', () => {
         data: {
           orderId,
           vendorId,
+          deliveryDate: new Date('2025-07-02T00:00:00Z'),
           provider: 'manual',
           status: 'delivered',
           active: false,
@@ -670,6 +699,17 @@ describe('Admin order operations (e2e)', () => {
               { fromStatus: null, toStatus: 'created', createdAt: at(7) },
             ],
           },
+        },
+      });
+      // The reschedule as RescheduleDeliveryUseCase audits it: the new date (QA H-6).
+      await prisma.auditLog.create({
+        data: {
+          actorId: admin.userId,
+          action: 'delivery.order.rescheduled',
+          entity: 'order',
+          entityId: orderId,
+          metadata: { fromDate: '2025-06-11', toDate: '2025-06-12' },
+          createdAt: at(7),
         },
       });
       const complaint = await prisma.complaint.create({
@@ -726,7 +766,12 @@ describe('Admin order operations (e2e)', () => {
         ['status_changed', 'الحالة: جديد', null, null],
         ['payment_captured', 'تم الدفع (بطاقة مدى)', 25_000, null],
         ['courier_assigned', 'تعيين مندوب: أبو فهد', null, admin.phone],
-        ['delivery_rescheduled', 'إعادة جدولة التوصيل', null, admin.phone],
+        [
+          'delivery_rescheduled',
+          'إعادة جدولة التوصيل إلى الخميس 12 يونيو 2025',
+          null,
+          admin.phone,
+        ],
         ['status_changed', 'الحالة: تم التسليم', null, admin.phone],
         ['complaint_opened', `شكوى جديدة ${C}`, null, 'عبدالله, الحربي'],
         ['refund_created', 'استرداد إلى المحفظة (تم)', 3_400, null],

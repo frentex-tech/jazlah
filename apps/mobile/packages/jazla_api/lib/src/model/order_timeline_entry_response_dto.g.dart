@@ -56,6 +56,8 @@ const _$OrderTimelineKindEnumMap = {
   OrderTimelineKind.statusChanged: 'status_changed',
   OrderTimelineKind.paymentCaptured: 'payment_captured',
   OrderTimelineKind.paymentFailed: 'payment_failed',
+  OrderTimelineKind.walletPaid: 'wallet_paid',
+  OrderTimelineKind.walletRestored: 'wallet_restored',
   OrderTimelineKind.refundCreated: 'refund_created',
   OrderTimelineKind.courierAssigned: 'courier_assigned',
   OrderTimelineKind.deliveryRescheduled: 'delivery_rescheduled',

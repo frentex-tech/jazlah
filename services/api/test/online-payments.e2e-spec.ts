@@ -47,6 +47,8 @@ describe('Online payments (e2e)', () => {
   const bearer = (customer: TestUser) => `Bearer ${customer.accessToken}`;
 
   beforeAll(async () => {
+    // The cases pick a day and then move time on by up to 15 minutes each.
+    clock.keepClearOfDayChanges(4);
     const sms = new FakeSmsProvider();
     const storage = new FakeStorageProvider();
     const config: PaymentsConfig = {
@@ -421,6 +423,36 @@ describe('Online payments (e2e)', () => {
       status: 'refunded',
       amountHalalas: BigInt(payment.amountHalalas),
     });
+    // QA7 J-4: the admin timeline shows the money taken and given back, after the capture.
+    const res = await catalog.http
+      .get(`/v1/admin/orders/${order.id}`)
+      .set('Authorization', bearer(admin))
+      .expect(200);
+    const timeline = (
+      res.body as {
+        timeline: {
+          kind: string;
+          labelEn: string;
+          amountHalalas: number | null;
+        }[];
+      }
+    ).timeline;
+    expect(
+      timeline
+        .filter(({ kind }) => kind !== 'status_changed')
+        .map(({ kind, labelEn, amountHalalas }) => [
+          kind,
+          labelEn,
+          amountHalalas,
+        ]),
+    ).toEqual([
+      ['payment_captured', 'Paid (Credit card)', Number(payment.amountHalalas)],
+      [
+        'refund_created',
+        'Refund to the card (succeeded)',
+        Number(payment.amountHalalas),
+      ],
+    ]);
   });
 
   it('resumes a pending refund when delivery of the same webhook is retried', async () => {

@@ -1,7 +1,7 @@
 {
   "spacing": {
     "touch": "44px",
-    "anchor": "144px",
+    "anchor": "184px",
     "hair": "3px",
     "art": "46rem",
     "s30": "30px",
@@ -24,7 +24,18 @@
     "s10": "10px",
     "icon": "22px",
     "device": "15rem",
-    "section": "clamp(2rem, 3.5vw, 3.5rem)"
+    "section": "clamp(2rem, 3.5vw, 3.5rem)",
+    "field": "52px",
+    "s18": "18px",
+    "s22": "22px",
+    "phone": "17rem",
+    "strip": "2.5rem",
+    "story": "8.5rem",
+    "story-lg": "11rem",
+    "s72": "72px",
+    "s128": "128px",
+    "anchor-lg": "12.5rem",
+    "stage": "max(2rem, calc((100% - 75rem) / 2))"
   },
   "fontSize": {
     "reading": "1rem",
@@ -41,15 +52,19 @@
     "web-3xl": "30px",
     "web-xs": "12px",
     "web-base": "16px",
-    "section": "clamp(1.5rem, 2.5vw, 2.125rem)"
+    "section": "clamp(1.75rem, 3vw, 2.75rem)",
+    "say": "clamp(1.75rem, 4.6vw, 4rem)",
+    "slide": "clamp(1.75rem, 4vw, 3.5rem)"
   },
   "borderRadius": {
-    "control": "8px",
-    "card": "14px",
-    "image": "10px",
+    "control": "4px",
+    "card": "6px",
+    "image": "4px",
     "badge": "4px",
     "focus": "6px",
-    "device": "2rem"
+    "device": "2rem",
+    "pill": "999px",
+    "banner": "8px"
   },
   "opacity": {
     "faint": "0.06",
@@ -62,17 +77,24 @@
     "steps": "1fr 1.3fr",
     "cutting": "1.6fr 1fr",
     "detail": "1fr 1.15fr",
-    "footer": "1fr 3fr"
+    "footer": "1.3fr 2fr",
+    "cart": "minmax(0,1fr) 22rem",
+    "line": "clamp(5.5rem, 12vw, 8.5rem) minmax(0,1fr)"
   },
   "lineHeight": {
     "hero": "1.2",
     "heading": "1.25",
-    "reading": "1.75"
+    "reading": "1.75",
+    "say": "1.55"
   },
   "aspectRatio": {
     "portrait": "4/5",
     "landscape": "4/3",
-    "tile": "3/2"
+    "tile": "3/2",
+    "story": "9/16",
+    "banner": "16/9",
+    "stage": "21/9",
+    "cover": "16/7"
   },
   "maxWidth": {
     "s62ch": "62ch",
@@ -83,7 +105,9 @@
     "article": "720px",
     "search": "560px",
     "feature": "42rem",
-    "profile": "28rem"
+    "profile": "28rem",
+    "faq": "52rem",
+    "finder": "46rem"
   },
   "minHeight": {
     "page": "60vh",
@@ -93,12 +117,23 @@
     "zoom": "1.04"
   },
   "boxShadow": {
-    "header": "0 2px 8px rgb(0 0 0 / 0.14)",
+    "header": "0 6px 24px -16px rgb(74 16 20 / 0.35)",
     "bar": "0 -2px 12px rgba(0,0,0,0.07)",
-    "device": "0 1rem 3rem rgb(0 0 0 / 0.25)"
+    "device": "0 1rem 3rem rgb(0 0 0 / 0.25)",
+    "lift": "0 16px 36px -16px rgb(74 16 20 / 0.28)",
+    "phone": "0 2rem 4rem -1rem rgb(0 0 0 / 0.45)",
+    "pop": "0 16px 40px -8px rgb(74 16 20 / 0.24)"
   },
   "transitionDuration": {
     "control": "150ms",
-    "drawer": "220ms"
+    "drawer": "220ms",
+    "fast": "120ms",
+    "base": "200ms",
+    "slow": "320ms",
+    "reveal": "700ms"
+  },
+  "transitionTimingFunction": {
+    "standard": "cubic-bezier(0.2, 0, 0, 1)",
+    "emphasized": "cubic-bezier(0.16, 1, 0.3, 1)"
   }
 }

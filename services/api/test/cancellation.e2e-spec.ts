@@ -181,6 +181,44 @@ describe('Cancellation (e2e)', () => {
     return (res.body as { balanceHalalas: number }).balanceHalalas;
   }
 
+  /**
+   * QA H-8 invariant: the synced `refund_pending_halalas` equals what the detail reads
+   * live (`refundableHalalas`, for a cancelled or returned order; 0 otherwise), and the
+   * «بانتظار الاسترداد» list carries the order with that amount exactly when above 0.
+   */
+  async function expectRefundPendingInSync(orderId: string): Promise<number> {
+    const detail = (
+      await catalog.http
+        .get(`/v1/admin/orders/${orderId}`)
+        .set('Authorization', bearer(admin))
+        .expect(200)
+    ).body as { number: string; status: string; refundableHalalas: number };
+    const live = ['cancelled', 'returned'].includes(detail.status)
+      ? detail.refundableHalalas
+      : 0;
+    const row = await prisma.order.findUniqueOrThrow({
+      where: { id: orderId },
+      select: { refundPendingHalalas: true },
+    });
+    expect({ orderId, synced: row.refundPendingHalalas }).toEqual({
+      orderId,
+      synced: live,
+    });
+    const listed = (
+      await catalog.http
+        .get('/v1/admin/orders')
+        .query({ refundPending: 'true', q: detail.number })
+        .set('Authorization', bearer(admin))
+        .expect(200)
+    ).body as { items: { id: string; refundPendingHalalas: number }[] };
+    expect(listed.items).toEqual(
+      live > 0
+        ? [expect.objectContaining({ id: orderId, refundPendingHalalas: live })]
+        : [],
+    );
+    return live;
+  }
+
   const cancel = (
     customer: TestUser,
     orderId: string,
@@ -231,6 +269,15 @@ describe('Cancellation (e2e)', () => {
         },
       ],
     });
+    // The cancel answers the full customer detail, as GET does (QA J-1).
+    expect(res.body).toEqual(
+      (
+        await catalog.http
+          .get(`/v1/customer/orders/${orderId}`)
+          .set('Authorization', bearer(customer))
+          .expect(200)
+      ).body,
+    );
     expect(await balanceOf(customer)).toBe(order.totalHalalas);
     expect(await booked()).toBe(before - 1);
 
@@ -280,6 +327,15 @@ describe('Cancellation (e2e)', () => {
         { amountHalalas: 5_000, destination: 'wallet', status: 'succeeded' },
       ],
     });
+    // The cancel answers the full admin detail, as GET does (QA J-1).
+    expect(res.body).toEqual(
+      (
+        await catalog.http
+          .get(`/v1/admin/orders/${orderId}`)
+          .set('Authorization', bearer(admin))
+          .expect(200)
+      ).body,
+    );
     expect(await balanceOf(customer)).toBe(5_000);
     await adminCancel({}).expect(409);
   });
@@ -658,6 +714,9 @@ describe('Cancellation (e2e)', () => {
         data: {
           orderId: order.id,
           vendorId,
+          deliveryDate: new Date(`${order.fulfilmentDate}T00:00:00Z`),
+          windowStart: '16:00',
+          windowEnd: '20:00',
           provider: 'manual',
           status: 'failed',
           pickupPoint: {
@@ -701,6 +760,10 @@ describe('Cancellation (e2e)', () => {
         .send({ to: 'returned' })
         .expect(200);
       expect(await balanceOf(customer)).toBe(WALLET);
+      // The wallet part came back with the return; the card part waits.
+      expect(await expectRefundPendingInSync(order.id)).toBe(
+        payment.amountHalalas,
+      );
       const detail = await catalog.http
         .get(`/v1/admin/orders/${order.id}`)
         .set('Authorization', bearer(admin))
@@ -750,6 +813,7 @@ describe('Cancellation (e2e)', () => {
       );
       expect([first.status, second.status].sort()).toEqual([200, 422]);
       const key = first.status === 200 ? keys[0] : keys[1];
+      expect(await expectRefundPendingInSync(order.id)).toBe(0);
       const retry = await refund({ refundTo: 'card' }, key).expect(200);
       expect((retry.body as OrderBody).refunds).toEqual([
         expect.objectContaining({
@@ -941,6 +1005,8 @@ describe('Cancellation (e2e)', () => {
       expect(res.body).toMatchObject({ status: 'cancelled' });
 
       const detail = await detailOf(order.id);
+      // The refund answers the full admin detail, as GET does (QA J-1).
+      expect(res.body).toEqual(detail);
       expect(detail.refundableHalalas).toBe(0);
       expect(
         detail.refunds.map((r) => [r.destination, r.amountHalalas]),
@@ -965,7 +1031,7 @@ describe('Cancellation (e2e)', () => {
       ).toBe(2);
     });
 
-    it('refunds the rest of a card + wallet order: the card took its one refund, the rest to the wallet', async () => {
+    it('refunds the rest of a card + wallet order to the card, its wallet part to the wallet (QA H-7)', async () => {
       const WALLET = 1_000;
       const { order } = await placed('g2-card-wallet', WALLET);
       const card = order.totalHalalas - WALLET;
@@ -979,8 +1045,9 @@ describe('Cancellation (e2e)', () => {
         detail.refunds.map((r) => [r.destination, r.amountHalalas]),
       ).toEqual([
         ['original', 2_000],
-        // One card refund per payment: once the card took one, the rest goes to the wallet.
-        ['wallet', order.totalHalalas - 2_000],
+        // The card takes several partial refunds up to what it paid (QA H-7).
+        ['original', card - 2_000],
+        ['wallet', WALLET],
       ]);
       // The CSV counts refunds that succeeded: the card one once it is sent.
       await app.get(SendCardRefundsUseCase).execute(50);
@@ -989,6 +1056,81 @@ describe('Cancellation (e2e)', () => {
         cardOrCashPaid: sar(card),
         refunded: sar(order.totalHalalas),
       });
+    });
+
+    it('keeps refundPending equal to what is refundable live through every money move (QA H-8, H-7)', async () => {
+      const WALLET = 1_000;
+      const { order } = await placed('h8-invariant', WALLET);
+      const card = order.totalHalalas - WALLET;
+      expect(await expectRefundPendingInSync(order.id)).toBe(0);
+
+      await partialCancel(order.id, { refundTo: 'card', refundHalalas: 2_000 });
+      expect(await expectRefundPendingInSync(order.id)).toBe(
+        order.totalHalalas - 2_000,
+      );
+      await app.get(SendCardRefundsUseCase).execute(50);
+      await expectRefundPendingInSync(order.id);
+
+      // A second partial card refund of the same payment (QA H-7).
+      await refund(order.id, { refundHalalas: 1_000 }).expect(200);
+      expect(await expectRefundPendingInSync(order.id)).toBe(
+        order.totalHalalas - 3_000,
+      );
+      // The provider loses the payment: that card refund fails for good, refundable again.
+      const paymentRow = await prisma.payment.findFirstOrThrow({
+        where: { orderId: order.id },
+      });
+      await prisma.payment.update({
+        where: { id: paymentRow.id },
+        data: { providerRef: null },
+      });
+      await app.get(SendCardRefundsUseCase).execute(50);
+      await prisma.payment.update({
+        where: { id: paymentRow.id },
+        data: { providerRef: paymentRow.providerRef },
+      });
+      const failed = await prisma.orderRefund.findFirstOrThrow({
+        where: { orderId: order.id, status: 'failed' },
+      });
+      expect(Number(failed.amountHalalas)).toBe(1_000);
+      expect(await expectRefundPendingInSync(order.id)).toBe(
+        order.totalHalalas - 2_000,
+      );
+      // The failed one goes to the wallet instead.
+      await catalog.http
+        .post(`/v1/admin/refunds/${failed.id}/to-wallet`)
+        .set('Authorization', bearer(admin))
+        .expect(200);
+      expect(await expectRefundPendingInSync(order.id)).toBe(
+        order.totalHalalas - 3_000,
+      );
+      // The rest: the card up to what it paid less its card refunds, any more to the wallet.
+      await refund(order.id).expect(200);
+      expect(await expectRefundPendingInSync(order.id)).toBe(0);
+      await app.get(SendCardRefundsUseCase).execute(50);
+      const kept = await prisma.orderRefund.findMany({
+        where: { orderId: order.id, status: { not: 'failed' } },
+        orderBy: { createdAt: 'asc' },
+      });
+      expect(
+        kept.map((row) => [
+          row.destination,
+          Number(row.amountHalalas),
+          row.status,
+        ]),
+      ).toEqual([
+        ['original', 2_000, 'succeeded'],
+        ['wallet', 1_000, 'succeeded'],
+        // The card takes all it has left; the 1,000 sent to the wallet covered the rest.
+        ['original', card - 2_000, 'succeeded'],
+      ]);
+      // Never more than was paid, on the card or in all.
+      expect(
+        await fake.getStatus({ providerRef: paymentRow.id }),
+      ).toMatchObject({ refunded: Money.of(card) });
+      expect(
+        kept.reduce((sum, row) => sum + Number(row.amountHalalas), 0),
+      ).toBe(order.totalHalalas);
     });
 
     it('lets one of four refunds at once win', async () => {

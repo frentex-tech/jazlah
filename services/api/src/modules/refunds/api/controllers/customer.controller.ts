@@ -23,14 +23,13 @@ import { IdempotencyKey } from '@common/decorators/idempotency-key.decorator';
 import { IdParamDto } from '@common/dto/id-param.dto';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
-import { OrderResponseDto } from '@modules/orders';
+import { OrderDetailResponder, OrderResponseDto } from '@modules/orders';
 import { RequireFeature } from '@modules/settings';
 import { CancelOrderUseCase } from '../../application/cancel-order.use-case';
 import { QuoteOrderCancellationUseCase } from '../../application/quote-order-cancellation.use-case';
 import { CancelOrderDto } from '../dto/cancel-order.dto';
 import { CancellationQuoteResponseDto } from '../dto/cancellation-quote-response.dto';
 import { toCancellationQuoteResponse } from '../to-cancellation-quote-response';
-import { toCancelledOrderResponse } from '../to-cancelled-order-response';
 
 /** A customer cancelling their order with a refund (CAN-API-1), behind the `cancellation` flag. */
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
@@ -40,6 +39,7 @@ export class CustomerRefundsController {
   constructor(
     private readonly quote: QuoteOrderCancellationUseCase,
     private readonly cancel: CancelOrderUseCase,
+    private readonly detail: OrderDetailResponder,
   ) {}
 
   @Get('orders/:id/cancellation-quote')
@@ -108,7 +108,7 @@ export class CustomerRefundsController {
     @IdempotencyKey() idempotencyKey: string,
     @Body() body: CancelOrderDto,
   ): Promise<OrderResponseDto> {
-    const { order, refunds } = await this.cancel.execute({
+    const { order } = await this.cancel.execute({
       orderId: params.id,
       actor: { type: 'customer', id: user.userId },
       note:
@@ -117,6 +117,6 @@ export class CustomerRefundsController {
       amount: null,
       idempotencyKey,
     });
-    return toCancelledOrderResponse(order, refunds, 'customer');
+    return this.detail.customer(order);
   }
 }

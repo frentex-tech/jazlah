@@ -511,9 +511,24 @@ describe('Vendor order actions and freshness (e2e)', () => {
       admin,
       'admin',
     ).expect(200);
-    await action(order.id, 'mark-ready', admin, 'admin').expect(200);
+    const ready = await action(order.id, 'mark-ready', admin, 'admin').expect(
+      200,
+    );
+    // The answer is the order as the admin detail reads it (QA J-1).
+    const adminDetail = () =>
+      vendors.http
+        .get(`/v1/admin/orders/${order.id}`)
+        .set(...bearer(admin))
+        .expect(200);
+    expect(ready.body).toEqual((await adminDetail()).body);
     await action(order.id, 'request-courier', admin, 'admin').expect(409);
-    await action(order.id, 'mark-collected', admin, 'admin').expect(200);
+    const collected = await action(
+      order.id,
+      'mark-collected',
+      admin,
+      'admin',
+    ).expect(200);
+    expect(collected.body).toEqual((await adminDetail()).body);
     const detail = await vendors.http
       .get(`/v1/customer/orders/${order.id}`)
       .set(...bearer(user))

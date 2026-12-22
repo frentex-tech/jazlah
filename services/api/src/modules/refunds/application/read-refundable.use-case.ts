@@ -12,13 +12,17 @@ import {
 
 /**
  * What can still be refunded of an order (`Refundable`); under the caller's order lock
- * when it decides a refund. A COD order counts the cash it paid (to the wallet only).
+ * when it decides a refund. A COD order counts the cash it paid (to the wallet only); a
+ * payment captured late and being refunded whole by the provider counts nothing.
  */
 @Injectable()
 export class ReadRefundableUseCase {
   constructor(
     @Inject(PAYMENT_REPOSITORY)
-    private readonly payments: Pick<PaymentRepository, 'latest'>,
+    private readonly payments: Pick<
+      PaymentRepository,
+      'latest' | 'hasPendingRefund'
+    >,
     @Inject(REFUND_REPOSITORY)
     private readonly refunds: Pick<RefundRepository, 'listOf'>,
     @Inject(ReadCollectedCashUseCase)
@@ -37,7 +41,10 @@ export class ReadRefundableUseCase {
           : {
               id: payment.id,
               amount: payment.amount,
-              captured: payment.status === 'captured',
+              // Captured late on a cancelled order: the provider is refunding it already.
+              captured:
+                payment.status === 'captured' &&
+                !(await this.payments.hasPendingRefund(payment.id)),
             },
       refunds,
     });

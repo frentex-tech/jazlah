@@ -13,10 +13,10 @@ import {
   StickyActionBar,
   Switch,
   Textarea,
-  Toast,
 } from '@jazlah/ui';
 import { formatNumber, sar, weight } from '@jazlah/ui/format';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { toast } from '@/components/toast';
 import { url, type Locale } from '@/site';
 import { products } from '@/content/products';
 import { cartCopy } from '@/content/cart';
@@ -40,22 +40,33 @@ import { ProhibitIcon, StorefrontIcon, TruckIcon, WarningCircleIcon } from '@jaz
 import { ProductImage } from './ProductImage';
 import { BUTTON, BUTTON_QUIET, StatePanel } from './StatePanel';
 
-export function ProductView({ lang }: { lang: Locale }) {
+export function ProductView({
+  lang,
+  productId,
+  initialProduct,
+}: {
+  lang: Locale;
+  productId?: string;
+  initialProduct?: Product | null;
+}) {
   const t = products[lang];
   const ct = cartCopy[lang];
   const { addItem } = useCart();
 
-  const [product, setProduct] = useState<Product | 'loading' | 'gone' | 'error'>('loading');
+  const [product, setProduct] = useState<Product | 'loading' | 'gone' | 'error'>(
+    initialProduct ?? 'loading',
+  );
   const [shown, setShown] = useState(0);
-  const [selection, setSelection] = useState<ProductSelection | null>(null);
+  const [selection, setSelection] = useState<ProductSelection | null>(() =>
+    initialProduct ? initialSelection(initialProduct) : null,
+  );
   const [notes, setNotes] = useState('');
   const [adding, setAdding] = useState(false);
-  const [addedToast, setAddedToast] = useState(false);
   const [replacePrompt, setReplacePrompt] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const id = new URLSearchParams(window.location.search).get('id');
+    const id = productId ?? new URLSearchParams(window.location.search).get('id');
     if (!id) return setProduct('gone');
     setProduct('loading');
     try {
@@ -68,11 +79,12 @@ export function ProductView({ lang }: { lang: Locale }) {
     } catch (e) {
       setProduct(e instanceof NotFoundError ? 'gone' : 'error');
     }
-  }, []);
+  }, [productId]);
 
   useEffect(() => {
+    if (initialProduct) return;
     void load();
-  }, [load]);
+  }, [initialProduct, load]);
 
   const name = typeof product === 'object' ? text(product.name, lang) : '';
   useEffect(() => {
@@ -173,7 +185,7 @@ export function ProductView({ lang }: { lang: Locale }) {
       });
       if (res.ok) {
         setReplacePrompt(false);
-        setAddedToast(true);
+        toast({ text: t.added, link: { label: t.viewCart, href: url(lang, 'cart/') } });
       } else if (res.code === CartError.vendorMismatch) {
         setReplacePrompt(true);
       } else {
@@ -205,7 +217,7 @@ export function ProductView({ lang }: { lang: Locale }) {
         )}
 
         <div className="mt-s32 grid items-start gap-s40 md:grid-cols-detail md:gap-s64">
-          <div className="mx-auto w-full max-w-md md:sticky md:top-s112">
+          <div className="mx-auto w-full max-w-md md:sticky md:top-anchor-lg">
             <div className="overflow-hidden rounded-image aspect-landscape bg-surface-muted">
               <ProductImage src={image} alt={name} eager className={available ? '' : 'opacity-60 grayscale'} />
             </div>
@@ -253,7 +265,7 @@ export function ProductView({ lang }: { lang: Locale }) {
 
             {/* 1. Size / Weight band */}
             {product.sizes.length > 0 && (
-              <section aria-labelledby="size-heading" className="space-y-s12">
+              <section aria-labelledby="size-heading" className="space-y-s12 border-t border-border pt-s24">
                 <h2 id="size-heading" className="display text-web-xl text-ink">
                   {t.sizes}
                   <RequiredMark text={t.required} />
@@ -394,7 +406,7 @@ export function ProductView({ lang }: { lang: Locale }) {
                     const excluded = selection.exclusionIds.includes(ex.id);
                     const exName = text(ex.name, lang);
                     return (
-                      <div key={ex.id} className="rounded-card border border-border bg-white p-s12">
+                      <div key={ex.id} className="rounded-control border border-border bg-surface p-s8">
                         <Switch
                           checked={!excluded}
                           disabled={!available}
@@ -479,29 +491,21 @@ export function ProductView({ lang }: { lang: Locale }) {
                 </p>
               )}
 
-              <div className="mt-s16 hidden md:block">
-                <Button
-                  type="button"
-                  loading={adding}
-                  disabled={!canAdd}
-                  onClick={() => void submitAdd(false)}
-                  className={`${BUTTON} w-full py-s12 text-web-lg`}
-                >
-                  {canAdd ? t.addToCart : missingReason ?? t.addToCart}
-                </Button>
-              </div>
+              {available && (
+                <div className="mt-s16 hidden md:block">
+                  <Button
+                    type="button"
+                    loading={adding}
+                    disabled={!canAdd}
+                    onClick={() => void submitAdd(false)}
+                    className={`${BUTTON} w-full py-s12 text-web-lg`}
+                  >
+                    {canAdd ? t.addToCart : missingReason ?? t.addToCart}
+                  </Button>
+                </div>
+              )}
             </Card>
 
-            {addedToast && (
-              <Toast>
-                <div className="flex flex-wrap items-center justify-between gap-s12">
-                  <span>{t.added}</span>
-                  <Link href={url(lang, 'cart/')} className="underline">
-                    {t.viewCart}
-                  </Link>
-                </div>
-              </Toast>
-            )}
           </div>
         </div>
       </div>
@@ -518,27 +522,29 @@ export function ProductView({ lang }: { lang: Locale }) {
               {missingReason && <p className="truncate text-web-xs text-danger">{missingReason}</p>}
             </div>
           </div>
-          <div className="mt-s8 flex items-center justify-between gap-s8">
-            <QuantityStepper labelHidden hiddenReason="Sticky quantity"
-              label={t.quantity}
-              value={selection.quantity}
-              min={1}
-              max={MAX_QUANTITY}
-              minus={t.decrease}
-              plus={t.increase}
-              disabled={!available}
-              onChange={(q) => setSelection(withQuantity(selection, q))}
-            />
-            <Button
-              type="button"
-              loading={adding}
-              disabled={!canAdd}
-              onClick={() => void submitAdd(false)}
-              className={`${BUTTON} shrink-0 px-s20 py-s10`}
-            >
-              {t.addToCart}
-            </Button>
-          </div>
+          {available && (
+            <div className="mt-s8 flex items-center justify-between gap-s8">
+              <QuantityStepper labelHidden hiddenReason="Sticky quantity"
+                label={t.quantity}
+                value={selection.quantity}
+                min={1}
+                max={MAX_QUANTITY}
+                minus={t.decrease}
+                plus={t.increase}
+                disabled={!available}
+                onChange={(q) => setSelection(withQuantity(selection, q))}
+              />
+              <Button
+                type="button"
+                loading={adding}
+                disabled={!canAdd}
+                onClick={() => void submitAdd(false)}
+                className={`${BUTTON} shrink-0 px-s20 py-s10`}
+              >
+                {t.addToCart}
+              </Button>
+            </div>
+          )}
         </StickyActionBar>
       </div>
 
@@ -548,18 +554,13 @@ export function ProductView({ lang }: { lang: Locale }) {
           label={ct.vendorSwitch.title}
           close={ct.vendorSwitch.cancel}
           onDismiss={() => setReplacePrompt(false)}
-        >
-          <p className="text-ink-2">{ct.vendorSwitch.body}</p>
-          <div className="mt-s16 flex justify-end">
-            <Button
-              type="button"
-              loading={adding}
-              onClick={() => void submitAdd(true)}
-              className={BUTTON}
-            >
+          action={
+            <Button type="button" loading={adding} onClick={() => void submitAdd(true)} className={BUTTON}>
               {ct.vendorSwitch.confirm}
             </Button>
-          </div>
+          }
+        >
+          <p className="text-ink-2">{ct.vendorSwitch.body}</p>
         </Dialog>
       )}
     </>

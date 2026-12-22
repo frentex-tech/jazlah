@@ -26,6 +26,7 @@ import { FindCustomerOrderUseCase } from './application/find-customer-order.use-
 import { FindOrderUseCase } from './application/find-order.use-case';
 import { FindVendorOrderUseCase } from './application/find-vendor-order.use-case';
 import { ListAdminOrdersUseCase } from './application/list-admin-orders.use-case';
+import { SyncRefundPendingUseCase } from './application/sync-refund-pending.use-case';
 import { ListCustomerOrdersUseCase } from './application/list-customer-orders.use-case';
 import { ListVendorOrdersUseCase } from './application/list-vendor-orders.use-case';
 import { ReadOrderTimelineUseCase } from './application/read-order-timeline.use-case';
@@ -46,6 +47,7 @@ import { PaymentWebhooksController } from './api/controllers/payment-webhook.con
 import { FakePaymentPagesController } from './api/controllers/fake-payment-pages.controller';
 import { ReadOrderPaymentUseCase } from './application/read-order-payment.use-case';
 import { ExpireOrderPageUseCase } from './application/expire-order-page.use-case';
+import { OrderDetailResponder } from './api/order-detail-responder';
 import { PrismaOrderRepository } from './infrastructure/prisma-order.repository';
 import { OrderRealtimeNotifications } from './infrastructure/order-realtime-notifications';
 import { ACTIVE_ORDER_LOOKUP } from './domain/ports/active-order-lookup.port';
@@ -91,6 +93,7 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
     ListCustomerOrdersUseCase,
     ListVendorOrdersUseCase,
     ListAdminOrdersUseCase,
+    SyncRefundPendingUseCase,
     TransitionOrderUseCase,
     UpdateOrderInternalNoteUseCase,
     ReadOrderTimelineUseCase,
@@ -106,6 +109,7 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
     ReceivePaymentWebhookUseCase,
     ReadOrderPaymentUseCase,
     ExpireOrderPageUseCase,
+    OrderDetailResponder,
     RetryOrderPaymentUseCase,
     TakeOrderWalletPartUseCase,
     RestoreOrderWalletPartUseCase,
@@ -134,6 +138,8 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
     RetryOrderPaymentUseCase,
     TakeOrderWalletPartUseCase,
     ReadOrderCancellationUseCase,
+    SyncRefundPendingUseCase,
+    OrderDetailResponder,
     ORDER_ADDRESS_USAGE,
     ACTIVE_ORDER_LOOKUP,
   ],

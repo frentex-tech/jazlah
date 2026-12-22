@@ -6,4 +6,7 @@ export type NewShipment = ShipmentSnapshots &
     provider: string;
     codAmountHalalas: number;
     attempts: number;
+    /** The order's Riyadh day (`yyyy-MM-dd`) and window when this shipment is made. */
+    deliveryDate: string;
+    window: { start: string; end: string } | null;
   }>;
