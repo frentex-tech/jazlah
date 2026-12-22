@@ -229,7 +229,7 @@ export class AdminFinanceController {
       actorId: user.userId,
       idempotencyKey,
     });
-    return toLedgerEntryResponse(entry);
+    return toLedgerEntryResponse({ ...entry, settled: false });
   }
 
   @Get('finance/settings')

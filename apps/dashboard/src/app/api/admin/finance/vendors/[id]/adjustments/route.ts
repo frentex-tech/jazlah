@@ -2,7 +2,6 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { isId, notFound, type IdCtx } from '@/features/orders/routes';
 import { withPanelSession } from '@/lib/auth/panel-session';
-import { apiFetch } from '@/lib/api-client';
 import { invalidBody, langOf } from '@/lib/route';
 
 const AdjustmentSchema = z.object({
@@ -22,15 +21,22 @@ export async function POST(req: NextRequest, { params }: IdCtx) {
     );
   }
   const parsed = AdjustmentSchema.safeParse(await req.json().catch(() => null));
-  return withPanelSession(req, 'admin', async (token) =>
-    parsed.success
-      ? apiFetch(`/v1/admin/finance/vendors/${id}/adjustments`, {
-          method: 'POST',
-          token,
-          lang: langOf(req),
-          headers: { 'Idempotency-Key': key },
-          body: JSON.stringify(parsed.data),
-        })
-      : invalidBody(parsed.error),
-  );
+  return withPanelSession(req, 'admin', async (token) => {
+    if (!parsed.success) return invalidBody(parsed.error);
+    const base = process.env.API_BASE_URL ?? 'http://localhost:3001';
+    const res = await fetch(`${base}/v1/admin/finance/vendors/${id}/adjustments`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Accept-Language': langOf(req),
+        'Content-Type': 'application/json',
+        'Idempotency-Key': key,
+      },
+      body: JSON.stringify(parsed.data),
+      cache: 'no-store',
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) return { ok: false as const, code: data?.code ?? 'INTERNAL_ERROR', status: res.status };
+    return { ok: true as const, data };
+  });
 }

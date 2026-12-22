@@ -78,6 +78,7 @@ export class CreateVendorLedgerAdjustmentUseCase {
           const created = await this.ledger.append(
             account,
             {
+              vendorId: request.vendorId,
               kind: 'adjustment',
               referenceType: 'adjustment',
               referenceId: request.idempotencyKey,
@@ -95,7 +96,7 @@ export class CreateVendorLedgerAdjustmentUseCase {
           await this.audit.write({
             actorId: request.actorId,
             action: FINANCE_AUDIT_ACTIONS.ledgerAdjusted,
-            entityType: 'vendor',
+            entity: 'vendor',
             entityId: request.vendorId,
             metadata: {
               entryId: created.id,
