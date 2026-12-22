@@ -128,9 +128,11 @@ test('an admin confirms or rejects a cash-on-delivery order', async ({ page, con
   );
   // The answer is the full detail, timeline included (#780): the page shows it at once (QA8 K-2).
   const accepted = { at: '2026-11-23T09:00:00.000Z', kind: 'status_changed' as const, labelAr: 'الحالة: مؤكد', labelEn: 'Status: confirmed', amountHalalas: null, actorName: 'سارة' };
-  api.on('post', '/v1/admin/orders/{id}/accept', 200, () =>
-    (current = order({ status: 'confirmed', allowedTransitions: ['preparing', 'cancelled'], timeline: [accepted] })),
-  );
+  // The answer is the full detail, as the next read would be (QA9 L-4: proven below without the re-read).
+  api.on('post', '/v1/admin/orders/{id}/accept', 200, () => {
+    current = order({ status: 'confirmed', allowedTransitions: ['preparing', 'cancelled'], timeline: [accepted] });
+    return current;
+  });
   await page.goto(`/admin/orders/${ORDER_ID}`);
   await expect(page.getByText('دفع عند الاستلام: راجع الطلب قبل إرساله للمتجر.')).toBeVisible();
   // Reschedule is for a ready or failed delivery only: off here, with the reason (QA U-17).
@@ -147,10 +149,18 @@ test('an admin confirms or rejects a cash-on-delivery order', async ({ page, con
 
   current = order(); // a new COD order again, for the confirm path
   await page.reload();
+  await expect(page.getByRole('button', { name: 'تأكيد الطلب' })).toBeVisible();
+  // Every detail read from here on is held 4s (live events re-read too, so they can't be counted): the line must come
+  // from the answer itself. The old code kept the shown timeline until a re-read, so it would show none here.
+  await page.route(`**/api/admin/orders/${ORDER_ID}`, async (r) => {
+    if (r.request().method() === 'GET') await new Promise((f) => setTimeout(f, 4_000));
+    await r.continue();
+  });
   await page.getByRole('button', { name: 'تأكيد الطلب' }).click();
   await toast(page, 'تم تأكيد الطلب JZ-261123-0001');
   expect(api.callsTo('post', `/v1/admin/orders/${ORDER_ID}/accept`)).toHaveLength(1);
-  await expect(page.getByRole('region', { name: 'السجل الكامل' }).getByRole('listitem')).toContainText('الحالة: مؤكد');
+  await expect(page.getByRole('region', { name: 'السجل الكامل' }).getByRole('listitem')).toContainText('الحالة: مؤكد', { timeout: 2_000 });
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
   expect(api.callsTo('post', `/v1/admin/orders/${ORDER_ID}/transition`)).toHaveLength(1);
 });
 

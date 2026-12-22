@@ -123,9 +123,9 @@
       "urgent": "Urgent",
       "delay": "Delay",
       "finance": "Finance",
-      "complaints": "{count} open complaints",
+      "complaints": "{count, plural, =0 {No open complaints} one {# open complaint} other {# open complaints}}",
       "late": "{count, plural, =0 {No late shipments} one {# late shipment} other {# late shipments}}",
-      "payouts": "{count} vendor payouts awaiting approval"
+      "payouts": "{count, plural, =0 {No vendor payouts awaiting approval} one {# vendor payout awaiting approval} other {# vendor payouts awaiting approval}}"
     },
     "csv": {
       "today": "Today",

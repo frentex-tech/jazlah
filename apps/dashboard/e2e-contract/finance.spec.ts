@@ -50,6 +50,8 @@ test('mark paid sends MarkPayoutPaidDto; PAYOUT_NOT_PAYABLE reloads the list', a
   await expect(row).toContainText('SA•• •••• •••• 7741');
   await expect(page.getByRole('row').filter({ hasText: '#P-0317' })).toContainText('تم التحويل');
 
+  // The action sits in the status cell, not the 52px actions cell it overflowed (QA9 L-6).
+  await expect(row.getByRole('cell').filter({ hasText: 'بانتظار الاعتماد' }).getByRole('button', { name: 'تسجيل تحويل الدفعة P-0318' })).toBeVisible();
   await row.getByRole('button', { name: 'تسجيل تحويل الدفعة P-0318' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('مرجع التحويل').fill('  TRF-778812 ');

@@ -24,6 +24,21 @@ test('the admin home reads the overview for the range, and a null change shows a
   await expect.poll(() => api.callsTo('get', '/v1/admin/dashboard/overview')[0]?.query.get('range')).toBe('7d');
 });
 
+test('the attention rows: plural counts, and a row only while its feature is on (QA9 L-5, L-7)', async ({ page, context, api }) => {
+  await signInAs(context, ['admin']);
+  api.on('get', '/v1/admin/dashboard/overview', 200, { ...adminOverview(), attention: { openComplaints: 1, lateShipments: 2, payoutsAwaitingApproval: 11 } });
+  api.on('get', '/v1/public/settings/client', 200, clientSettings(undefined, { complaints: true, finance: true }));
+  await page.goto('/admin');
+  const attention = page.getByRole('region', { name: 'تحتاج انتباهك', exact: true });
+  await expect(attention.getByRole('listitem')).toHaveText(['شكوى مفتوحة واحدةعاجل', 'شحنتان متعثرتانتأخير', '11 دفعة بائع بانتظار الاعتمادمالية']);
+  await page.goto('/en/admin');
+  await expect(page.getByRole('region', { name: 'Needs your attention', exact: true }).getByRole('listitem')).toHaveText(['1 open complaintUrgent', '2 late shipmentsDelay', '11 vendor payouts awaiting approvalFinance']);
+
+  api.on('get', '/v1/public/settings/client', 200, clientSettings());
+  await page.reload(); // still /en: the locale cookie would send /admin there too
+  await expect(page.getByRole('region', { name: 'Needs your attention', exact: true }).getByRole('listitem')).toHaveText(['2 late shipmentsDelay']);
+});
+
 test('a failed overview shows the error state, and retry reads it again', async ({ page, context, api }) => {
   await signInAs(context, ['admin']);
   api.on('get', '/v1/admin/dashboard/overview', 503, error('SERVICE_UNAVAILABLE'));
