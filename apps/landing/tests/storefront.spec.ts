@@ -56,9 +56,7 @@ for (const lang of ["ar", "en"]) {
           expectedHref,
         );
         await link.click();
-        await expect(page).toHaveURL(
-          "http://127.0.0.1:3002/" + other + "/" + path + "?" + query,
-        );
+        await expect(page).toHaveURL("http://127.0.0.1:3002" + expectedHref);
       }
     }
   });
