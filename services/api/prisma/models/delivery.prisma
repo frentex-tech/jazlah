@@ -34,6 +34,10 @@ model Shipment {
   deliveryAddress   Json                    @map("delivery_address")
   codAmountHalalas  BigInt                  @map("cod_amount_halalas")
   attempts          Int                     @default(1)
+  /// The Riyadh day and window this attempt was for, copied from the order when made; a reschedule makes a new shipment.
+  deliveryDate      DateTime                @map("delivery_date") @db.Date
+  windowStart       String?                 @map("window_start")
+  windowEnd         String?                 @map("window_end")
   rawLast           Json?                   @map("raw_last")
   dispatchStartedAt DateTime?               @map("dispatch_started_at") @db.Timestamptz(3)
   dispatchedAt      DateTime?               @map("dispatched_at") @db.Timestamptz(3)

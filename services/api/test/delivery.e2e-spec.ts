@@ -406,15 +406,15 @@ describe('Delivery and COD reconciliation (e2e)', () => {
     );
   });
 
-  it('filters the list by several statuses and the order delivery day, with cursor paging', async () => {
+  it('filters the list by several statuses and the shipment delivery day, with cursor paging', async () => {
     // Days no other test or suite uses, so the admin list (every vendor) holds only these.
     const days = ['2099-03-01', '2099-03-02', '2099-03-03'];
     const shipments: ShipmentBody[] = [];
     for (const [index, day] of days.entries()) {
-      const { order, shipment } = await ready(`filters-${index}`);
-      await prisma.order.update({
-        where: { id: order.id },
-        data: { fulfilmentDate: new Date(`${day}T00:00:00Z`) },
+      const { shipment } = await ready(`filters-${index}`);
+      await prisma.shipment.update({
+        where: { id: shipment.id },
+        data: { deliveryDate: new Date(`${day}T00:00:00Z`) },
       });
       shipments.push(shipment);
     }
@@ -440,7 +440,7 @@ describe('Delivery and COD reconciliation (e2e)', () => {
 
     const first = await list({ ...all, limit: 2 });
     expect(ids(first)).toEqual([late.id, middle.id]);
-    // Each item says its order's number, day and window, read in the same query (QA6, U-2).
+    // Each item says its order's number and its own day and window, read in the same query (QA6, U-2, #772).
     const placedOrder = await prisma.order.findUniqueOrThrow({
       where: { id: late.orderId },
     });
@@ -802,6 +802,61 @@ describe('Delivery and COD reconciliation (e2e)', () => {
       .set(...bearer(admin))
       .send({ date: 'not-a-date' })
       .expect(400);
+  });
+
+  it('keeps the cancelled shipment on its old day and window after a reschedule, and filters each by its own day (#772)', async () => {
+    const { order, shipment } = await ready('reschedule-own-day');
+    const probe = await checkout.namedCustomer('dlv772-reschedule-days');
+    await checkout.addToCart(probe, productId, options, 1);
+    const response = await vendors.http
+      .get('/v1/customer/checkout/days?method=delivery')
+      .set(...bearer(probe))
+      .expect(200);
+    const newDate = (
+      response.body as { items: { date: string; isAvailable: boolean }[] }
+    ).items.find(
+      (item) => item.isAvailable && item.date !== order.fulfilmentDate,
+    )?.date;
+    expect(newDate).toBeDefined();
+    const before = await prisma.order.findUniqueOrThrow({
+      where: { id: order.id },
+    });
+    await vendors.http
+      .post(`/v1/admin/orders/${order.id}/reschedule`)
+      .set(...bearer(admin))
+      .send({ date: newDate })
+      .expect(200);
+    const list = async (
+      query: Record<string, string>,
+    ): Promise<ShipmentBody[]> =>
+      (
+        (
+          await vendors.http
+            .get('/v1/admin/shipments')
+            .query({ orderId: order.id, ...query })
+            .set(...bearer(admin))
+            .expect(200)
+        ).body as { items: ShipmentBody[] }
+      ).items;
+    const items = await list({});
+    expect(items).toHaveLength(2);
+    expect(items.find((item) => item.id === shipment.id)).toMatchObject({
+      status: 'cancelled',
+      deliveryDate: order.fulfilmentDate,
+      window:
+        before.windowStart === null
+          ? null
+          : { start: before.windowStart, end: before.windowEnd },
+    });
+    const replacement = items.find((item) => item.id !== shipment.id)!;
+    expect(replacement).toMatchObject({
+      status: 'created',
+      deliveryDate: newDate,
+    });
+    const ids = async (day: string): Promise<string[]> =>
+      (await list({ from: day, to: day })).map((item) => item.id);
+    expect(await ids(newDate!)).toEqual([replacement.id]);
+    expect(await ids(order.fulfilmentDate)).toEqual([shipment.id]);
   });
 
   it('totals delivered COD collections, reserves selected shipments, and removes them only once settled', async () => {

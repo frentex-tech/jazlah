@@ -21195,7 +21195,7 @@
             "name": "from",
             "required": false,
             "in": "query",
-            "description": "Only shipments whose order is delivered from this Riyadh day, `yyyy-MM-dd`.",
+            "description": "Only shipments made for this Riyadh day or later, `yyyy-MM-dd`.",
             "schema": {
               "format": "date",
               "example": "2026-12-01",
@@ -21206,7 +21206,7 @@
             "name": "to",
             "required": false,
             "in": "query",
-            "description": "Only shipments whose order is delivered up to this Riyadh day, included, `yyyy-MM-dd`; not before `from` (VALIDATION_FAILED).",
+            "description": "Only shipments made for this Riyadh day or earlier, `yyyy-MM-dd`; not before `from` (VALIDATION_FAILED).",
             "schema": {
               "format": "date",
               "example": "2026-12-31",
@@ -21750,7 +21750,7 @@
             "name": "from",
             "required": false,
             "in": "query",
-            "description": "Only shipments whose order is delivered from this Riyadh day, `yyyy-MM-dd`.",
+            "description": "Only shipments made for this Riyadh day or later, `yyyy-MM-dd`.",
             "schema": {
               "format": "date",
               "example": "2026-12-01",
@@ -21761,7 +21761,7 @@
             "name": "to",
             "required": false,
             "in": "query",
-            "description": "Only shipments whose order is delivered up to this Riyadh day, included, `yyyy-MM-dd`; not before `from` (VALIDATION_FAILED).",
+            "description": "Only shipments made for this Riyadh day or earlier, `yyyy-MM-dd`; not before `from` (VALIDATION_FAILED).",
             "schema": {
               "format": "date",
               "example": "2026-12-31",
@@ -43992,11 +43992,11 @@
             "type": "string",
             "example": "2026-12-24",
             "format": "date",
-            "description": "The order’s delivery day, Riyadh, `yyyy-MM-dd` (what `from`/`to` filter on); moves with a reschedule."
+            "description": "The day this shipment was made for, Riyadh, `yyyy-MM-dd` (what `from`/`to` filter on). A reschedule cancels the shipment, which keeps its day, and makes a new one for the new day."
           },
           "window": {
             "nullable": true,
-            "description": "The order’s delivery window, Riyadh time; null when the order has none.",
+            "description": "The delivery window this shipment was made for, Riyadh time; null when the order has none.",
             "type": "object",
             "allOf": [
               {

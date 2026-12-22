@@ -297,6 +297,7 @@ describe('Complaints (e2e)', () => {
       data: {
         orderId,
         vendorId,
+        deliveryDate: new Date('2026-12-05T00:00:00Z'),
         provider: 'manual',
         status: 'delivered',
         pickupPoint: {},
