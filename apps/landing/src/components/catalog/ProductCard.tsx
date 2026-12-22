@@ -45,7 +45,7 @@ export function ProductCard({
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col p-s4 pt-s12">
-        <Heading className="line-clamp-2 text-web-base font-semibold leading-snug group-hover:text-primary">
+        <Heading className="line-clamp-2 text-web-base font-bold leading-snug group-hover:text-primary">
           <bdi>{name}</bdi>
         </Heading>
         {vendor && <bdi className="mt-s4 truncate text-web-sm text-ink-2">{vendor}</bdi>}

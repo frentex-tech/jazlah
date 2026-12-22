@@ -412,7 +412,8 @@ for (const lang of ["ar", "en"] as const) {
       if (width === 375) {
         await page.getByTestId("menu-open").click();
         const menu = page.getByRole("dialog");
-        await expect(page.locator('.tab-bar a[href$="/products/?category=all"]')).toBeVisible();
+        // The product page has its own bottom bar, so the tab bar steps aside.
+        await expect(page.locator(".tab-bar")).toBeHidden();
         await expect(menu.locator('a[data-category]')).toHaveCount(1);
         await waitForVisualReady(page);
         await page.screenshot({
