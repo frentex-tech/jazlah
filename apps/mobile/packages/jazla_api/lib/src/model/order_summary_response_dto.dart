@@ -45,6 +45,8 @@ class OrderSummaryResponseDto {
 
     required  this.totalHalalas,
 
+     this.refundPendingHalalas,
+
      this.imageUrl,
 
      this.itemCount,
@@ -188,6 +190,19 @@ class OrderSummaryResponseDto {
 
 
 
+      /// Admin orders list only (left out elsewhere): what can still be refunded of a cancelled or returned order, in halalas; 0 for any other. The «بانتظار الاسترداد» view (`refundPending=true`) lists those above 0. Refund by the detail's `refundableHalalas`, read live.
+  @JsonKey(
+    
+    name: r'refundPendingHalalas',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final int? refundPendingHalalas;
+
+
+
       /// The picture of the row: the first line’s product image as ordered, else the store logo as it was when the order was placed, else null (show a placeholder). Always sent by the API; optional in the schema only so clients built before it still compile.
   @JsonKey(
     
@@ -254,6 +269,7 @@ class OrderSummaryResponseDto {
       other.customer == customer &&
       other.paymentMethod == paymentMethod &&
       other.totalHalalas == totalHalalas &&
+      other.refundPendingHalalas == refundPendingHalalas &&
       other.imageUrl == imageUrl &&
       other.itemCount == itemCount &&
       other.itemNames == itemNames &&
@@ -271,6 +287,7 @@ class OrderSummaryResponseDto {
         customer.hashCode +
         paymentMethod.hashCode +
         totalHalalas.hashCode +
+        refundPendingHalalas.hashCode +
         (imageUrl == null ? 0 : imageUrl.hashCode) +
         itemCount.hashCode +
         itemNames.hashCode +

@@ -9,13 +9,15 @@ import {
   Select,
   Switch,
   TextField,
-  Toast,
 } from "@jazlah/ui";
 import { BffError, useBff } from "@/client";
 import { customer } from "@/content/customer";
+import { ordersCopy } from "@/content/orders";
+import { notificationsCopy } from "@/content/notifications";
 import type { Locale } from "@/site";
 import { message, type Me } from "./session";
 import { Otp } from "./Otp";
+import { toast, toastNext } from "@/components/toast";
 
 export function Profile({
   me,
@@ -28,7 +30,6 @@ export function Profile({
 }) {
   const t = customer[lang],
     request = useBff();
-  const [saved, setSaved] = useState(false);
   const schema = z.object({
     fullName: z
       .string()
@@ -55,7 +56,6 @@ export function Profile({
     },
   });
   const submit = handleSubmit(async (values) => {
-    setSaved(false);
     try {
       await request("/v1/customer/profile", "patch", {
         body: {
@@ -69,8 +69,8 @@ export function Profile({
           body: { granted: values.granted },
         });
       reset(values);
-      setSaved(true);
-      done?.();
+      if (done) done();
+      else toast({ text: t.saved });
     } catch (e) {
       const field = e instanceof BffError ? e.fields[0] : "";
       setError(
@@ -87,7 +87,6 @@ export function Profile({
         className="grid gap-s16"
         noValidate
         onSubmit={submit}
-        onChange={() => setSaved(false)}
       >
         {me && (
           <bdi dir="ltr" className="text-start text-ink">
@@ -119,7 +118,6 @@ export function Profile({
           error={errors.granted?.message}
         />
         {errors.root && <p role="alert">{errors.root.message}</p>}
-        {saved && <Toast>{t.saved}</Toast>}
         <Button type="submit" loading={isSubmitting}>
           {t.save}
         </Button>
@@ -163,6 +161,7 @@ function AccountActions({ me, lang }: { me: Me; lang: Locale }) {
           query: reason ? new URLSearchParams({ reason }) : undefined,
         });
       } else await request("/v1/public/auth/logout", "post");
+      if (!remove) toastNext(t.signedOut);
       location.replace("/" + lang + "/login/");
     } catch (e) {
       setPending(false);
@@ -176,6 +175,18 @@ function AccountActions({ me, lang }: { me: Me; lang: Locale }) {
         href={"/" + lang + "/account/addresses/"}
       >
         {t.addresses}
+      </Link>
+      <Link
+        className="font-medium text-ink underline"
+        href={"/" + lang + "/orders/"}
+      >
+        {ordersCopy[lang].title}
+      </Link>
+      <Link
+        className="font-medium text-ink underline"
+        href={"/" + lang + "/notifications/"}
+      >
+        {notificationsCopy[lang].title}
       </Link>
       <div className="flex flex-wrap justify-between">
         <Button
@@ -195,6 +206,13 @@ function AccountActions({ me, lang }: { me: Me; lang: Locale }) {
         <Dialog
           label={action === "logout" ? t.logout : t.deleteAccount}
           close={t.cancel}
+          action={
+            action === "logout" && (
+              <Button loading={pending} onClick={() => finish(false)}>
+                {t.logout}
+              </Button>
+            )
+          }
           onDismiss={() => {
             reset();
             setAction(undefined);
@@ -205,11 +223,7 @@ function AccountActions({ me, lang }: { me: Me; lang: Locale }) {
             <p>{action === "logout" ? t.logoutText : t.warning}</p>
             {action === "verify" ? (
               <Otp t={t} lockedPhone={me.phone} done={() => finish(true)} />
-            ) : action === "logout" ? (
-              <Button loading={pending} onClick={() => finish(false)}>
-                {t.logout}
-              </Button>
-            ) : (
+            ) : action === "logout" ? null : (
               <form
                 className="grid gap-s16"
                 onSubmit={handleSubmit(() => setAction("verify"))}

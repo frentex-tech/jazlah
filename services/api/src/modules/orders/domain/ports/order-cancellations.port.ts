@@ -18,6 +18,4 @@ export interface OrderCancellations {
   refundsOf(orderId: string): Promise<OrderRefund[]>;
   /** What can still be refunded of it now. */
   refundableOf(order: Order): Promise<OrderRefundable>;
-  /** The ids of these orders with something still refundable now. */
-  refundPendingAmong(orders: readonly Order[]): Promise<string[]>;
 }

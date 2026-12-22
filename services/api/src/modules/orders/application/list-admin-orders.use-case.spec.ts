@@ -1,3 +1,4 @@
+import { Money } from '@common/money/money';
 import { InMemoryOrderRepository } from '../domain/fakes/in-memory-order.repository.fake';
 import { placeTestOrder } from '../domain/fakes/place-test-order.fake';
 import { ListAdminOrdersUseCase } from './list-admin-orders.use-case';
@@ -21,9 +22,7 @@ async function setUp() {
     paymentMethod: 'mada',
     at: at(3),
   });
-  return new ListAdminOrdersUseCase(orders, {
-    refundPendingAmong: () => Promise.resolve([]),
-  });
+  return new ListAdminOrdersUseCase(orders);
 }
 
 const numbersOf = (page: { items: readonly { number: string }[] }) =>
@@ -71,15 +70,14 @@ describe('ListAdminOrdersUseCase', () => {
     expect(second.nextCursor).toBeNull();
   });
 
-  it('lists only returned or cancelled orders with something left to refund (ADM-DSH-2)', async () => {
+  it('lists only orders with money left to refund, paged on refundPending (QA H-8)', async () => {
     const orders = new InMemoryOrderRepository();
     const at = (minute: number) => new Date(Date.UTC(2026, 11, 21, 10, minute));
     for (const [number, status] of [
       ['JZ-1', 'cancelled'],
       ['JZ-2', 'returned'],
       ['JZ-3', 'cancelled'],
-      ['JZ-4', 'delivered'],
-      ['JZ-5', 'cancelled'],
+      ['JZ-4', 'returned'],
     ] as const) {
       await placeTestOrder(orders, {
         number,
@@ -87,43 +85,35 @@ describe('ListAdminOrdersUseCase', () => {
         at: at(orders.saved.length),
       });
     }
-    // JZ-5 expired unpaid: never a candidate, whatever the refunds say.
-    const expired = orders.saved[4];
-    orders.saved[4] = {
-      ...expired,
-      history: [
-        ...expired.history,
-        {
-          from: 'pending_payment',
-          to: 'cancelled',
-          actorType: 'system',
-          actorId: null,
-          note: null,
-          at: at(9),
-        },
-      ],
-    };
-    const asked: string[][] = [];
-    const pending = new Set(['JZ-1', 'JZ-2', 'JZ-4', 'JZ-5']);
-    const useCase = new ListAdminOrdersUseCase(orders, {
-      refundPendingAmong: (candidates) => {
-        asked.push(candidates.map((order) => order.number));
-        return Promise.resolve(
-          candidates
-            .filter((order) => pending.has(order.number))
-            .map((order) => order.id),
-        );
-      },
-    });
+    for (const [index, halalas] of [
+      [0, 4_900],
+      [1, 100],
+      [3, 7_000],
+    ] as const) {
+      await orders.setRefundPending(orders.saved[index].id, Money.of(halalas));
+    }
+    const useCase = new ListAdminOrdersUseCase(orders);
 
-    expect(numbersOf(await useCase.execute({}, ALL, true))).toEqual([
+    const first = await useCase.execute(
+      { refundPending: true },
+      { cursor: null, limit: 2 },
+    );
+    const second = await useCase.execute(
+      { refundPending: true },
+      { cursor: first.nextCursor, limit: 2 },
+    );
+    expect([...numbersOf(first), '|', ...numbersOf(second)]).toEqual([
+      'JZ-4',
       'JZ-2',
+      '|',
       'JZ-1',
     ]);
-    expect(asked).toEqual([['JZ-1', 'JZ-2', 'JZ-3']]);
+    expect(first.items[0].refundPending).toEqual(Money.of(7_000));
     expect(
-      numbersOf(await useCase.execute({ status: 'returned' }, ALL, true)),
-    ).toEqual(['JZ-2']);
-    expect(numbersOf(await useCase.execute({}, ALL))).toHaveLength(5);
+      numbersOf(
+        await useCase.execute({ refundPending: true, status: 'returned' }, ALL),
+      ),
+    ).toEqual(['JZ-4', 'JZ-2']);
+    expect(numbersOf(await useCase.execute({}, ALL))).toHaveLength(4);
   });
 });

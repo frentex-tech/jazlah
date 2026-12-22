@@ -216,6 +216,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
             },
           });
           queryClient.setQueryData(['cart'], cart);
+          window.dispatchEvent(new Event(ADDED));
           return { ok: true };
         } catch (e) {
           if (e instanceof BffError) return { ok: false, code: e.code };
@@ -231,6 +232,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       );
       if (!res.ok) return { ok: false, code: CartError.vendorMismatch };
       updateGuest(res.state);
+      window.dispatchEvent(new Event(ADDED));
       return { ok: true };
     },
     [guestState, isAuthenticated, queryClient, request, updateGuest],
@@ -358,21 +360,33 @@ export function useCart() {
   return ctx;
 }
 
+const ADDED = 'jazla:cart-added';
+
 /** Header cart link with a count badge inside the same accessible link. */
 export function CartBadgeLink({ lang }: { lang: Locale }) {
   const { cartCount } = useCart();
   const t = cartCopy[lang];
   const countText = formatNumber(cartCount);
+  // The basket jumps each time something is added, not when the saved cart first loads.
+  const [jumps, setJumps] = useState(0);
+  useEffect(() => {
+    const jump = () => setJumps((n) => n + 1);
+    window.addEventListener(ADDED, jump);
+    return () => window.removeEventListener(ADDED, jump);
+  }, []);
   return (
     <Link
       href={url(lang, 'cart/')}
-      className="relative inline-flex size-touch shrink-0 items-center justify-center rounded-full text-header-fg hover:bg-header-fg/10"
+      data-cart-link
+      className="header-icon"
     >
-      <BasketIcon aria-hidden size={22} />
+      <span key={jumps} className={jumps ? 'basket-jump' : undefined}>
+        <BasketIcon aria-hidden size={22} />
+      </span>
       <span className="sr-only">{t.cartWord}</span>
       <span
         data-testid="header-cart-count"
-        className="absolute end-0 top-0 grid h-s20 min-w-s20 place-items-center rounded-full border border-header-bg bg-header-fg px-s4 text-web-xs font-bold leading-none tabular-nums text-primary empty:hidden"
+        className="header-count"
       >
         {cartCount > 0 ? countText : ''}
       </span>

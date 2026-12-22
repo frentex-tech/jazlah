@@ -40,10 +40,15 @@ export class FakePaymentProvider extends HostedFakePaymentProvider {
       : { ...status, amount: this.statusAmount };
   }
 
-  override refund(paymentId: string, providerRef: string, amount: Money) {
+  override refund(
+    paymentId: string,
+    providerRef: string,
+    amount: Money,
+    refundedBefore?: Money,
+  ) {
     this.calls.push({ operation: 'refund', paymentId });
     if (this.failRefund) return Promise.reject(paymentProviderUnavailable());
-    return super.refund(paymentId, providerRef, amount);
+    return super.refund(paymentId, providerRef, amount, refundedBefore);
   }
 
   override resolve(

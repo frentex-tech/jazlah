@@ -3,7 +3,10 @@
 // 1. Reads DATABASE_URL and REDIS_URL (from the environment, or `.env`) and derives the
 //    test targets from them, so development data is never touched:
 //    - PostgreSQL: same server, database name + `_test` (`jazla` -> `jazla_test`, created
-//      by docker-compose.yml).
+//      by docker-compose.yml). A linked git worktree gets its own, `_test_<folder name>`
+//      (`jazla_test_jazlah_api`), or `_test_<E2E_DATABASE_SUFFIX>` when that is set, so
+//      sessions in different worktrees can run at once; `prisma migrate deploy` creates
+//      it when it is missing. The main checkout and CI keep `jazla_test`.
 //    - Redis: same server, the next logical database (`/0` -> `/1`). The queue tests
 //      remove their own queues when they finish.
 //    - Object storage: same server, the buckets + `-test` (`jazla-public` ->
@@ -26,7 +29,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import { createConnection } from 'node:net';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { config } from 'dotenv';
 import { Redis } from 'ioredis';
@@ -54,9 +57,24 @@ function parseUrl(name, value) {
   }
 }
 
+/** Empty in the main checkout and CI; a linked worktree's folder name, or E2E_DATABASE_SUFFIX. */
+function databaseSuffix() {
+  const git = (...args) =>
+    spawnSync('git', ['rev-parse', '--path-format=absolute', ...args], { cwd: ROOT, encoding: 'utf8' }).stdout?.trim() ?? '';
+  const raw =
+    process.env.E2E_DATABASE_SUFFIX ??
+    (git('--git-dir') !== git('--git-common-dir') ? basename(git('--show-toplevel')) : '');
+  const suffix = raw.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+  if (raw !== '' && suffix === '') {
+    fail('e2e: E2E_DATABASE_SUFFIX must hold a letter or a digit.');
+  }
+  return suffix;
+}
+
 function testDatabaseUrl(value) {
   const url = parseUrl('DATABASE_URL', value);
-  url.pathname = `${url.pathname.replace(/^\//, '')}_test`;
+  const suffix = databaseSuffix();
+  url.pathname = `${url.pathname.replace(/^\//, '')}_test${suffix === '' ? '' : `_${suffix}`}`;
   return url;
 }
 

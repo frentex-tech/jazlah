@@ -32,6 +32,7 @@ export const routes = {
   "/v1/customer/checkout/payment-methods": ["get"],
   "/v1/customer/orders": ["get", "post"],
   "/v1/customer/orders/{id}": ["get"],
+  "/v1/customer/orders/{id}/cancel": ["post"],
   "/v1/customer/orders/{id}/payments": ["post"],
   "/v1/customer/notifications": ["get"],
   "/v1/customer/notifications/unread-count": ["get"],

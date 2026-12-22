@@ -4,7 +4,8 @@ import type { OrderTimelineKind } from './order-timeline-kind.type';
 /**
  * One thing that happened to an order, for the admin's timeline (ADM-DSH-2). `detail` is
  * what the label names: the status moved to, the payment method, the refund's
- * destination, the courier's name or the complaint's number (null when nothing).
+ * destination, the courier's name, a reschedule's new date (`yyyy-MM-dd`) or the
+ * complaint's number (null when nothing).
  */
 export type OrderTimelineEntry = Readonly<{
   at: Date;
@@ -12,7 +13,7 @@ export type OrderTimelineEntry = Readonly<{
   detail: string | null;
   /** A refund's status now (`pending`, `succeeded`, `failed`); null otherwise. */
   state: string | null;
-  /** Payments and refunds; null otherwise. */
+  /** Payments, wallet moves and refunds; null otherwise. */
   amount: Money | null;
   /** Who did it, when known: a user id. */
   actorId: string | null;

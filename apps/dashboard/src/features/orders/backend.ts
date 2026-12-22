@@ -10,7 +10,6 @@ import { mockBackends } from '@/lib/mock-backends';
 import type { BoardQuery, CancelBody, RefundBody, DayOption, ExportQuery, Order, OrderQuery, OrderStatus, OrderSummary, Page } from './types';
 
 import type { Schemas } from '@/api/client';
-import { addDays, riyadhToday } from '@/lib/date';
 import type { OrderAction } from './types';
 
 export type OrdersPanel = 'admin' | 'vendor';
@@ -38,7 +37,7 @@ export interface OrdersBackend {
   setInternalNote(token: string, lang: string, id: string, note: string): Promise<ApiResult<Order>>;
   /** Admin «استرداد» of a returned order (its held card payment); `key` is the attempt's Idempotency-Key. */
   refund(token: string, lang: string, id: string, key: string, body: RefundBody): Promise<ApiResult<Order>>;
-  /** The days a reschedule may pick: the booking horizon after today, a full day of the store's capacity not offered. */
+  /** The days a reschedule may pick (GET …/reschedule-days): unavailable ones with their reason, the current day left out. */
   rescheduleDays(token: string, lang: string, id: string): Promise<ApiResult<DayOption[]>>;
   /** «إعادة جدولة» (POST /v1/admin/orders/{id}/reschedule): a ready or failed delivery to a new day; answers the order read again. */
   reschedule(token: string, lang: string, id: string, date: string): Promise<ApiResult<Order>>;
@@ -89,23 +88,11 @@ function apiBackend(): OrdersBackend {
       call(api.PUT(`/v1/${panel}/orders/{id}/freshness`, { params: path(id), headers: headers(token, lang), body })),
     board: (token, lang, query) => call(api.GET('/v1/admin/orders/board', { params: { query }, headers: headers(token, lang) })),
     cancel: (token, lang, id, body) => call(api.POST('/v1/admin/orders/{id}/cancel', { params: path(id), body, headers: headers(token, lang) })),
+    // The days the API offers (the store's capacity and closed days applied; the current day left out). Open to the
+    // `orders` and `delivery` areas, so delivery staff reschedule without reading the order (QA U-6).
     async rescheduleDays(token, lang, id) {
-      const order = await call(api.GET('/v1/admin/orders/{id}', { params: path(id), headers: headers(token, lang) }));
-      if (!order.ok) return order;
-      const today = riyadhToday();
-      const window = order.data.window;
-      // The store's days and what is booked. An admin without `vendors` cannot read them: every day of two weeks is
-      // offered, and the API answers DAY_FULL / DAY_NOT_AVAILABLE for one it refuses.
-      const cap = await call(api.GET('/v1/admin/vendors/{id}/capacity', { params: path(order.data.vendor.id), headers: headers(token, lang) }));
-      if (!cap.ok) return { ok: true, data: Array.from({ length: 14 }, (_, i) => ({ date: addDays(today, i + 1), isAvailable: true, reason: null, window })) };
-      return {
-        ok: true,
-        data: cap.data.days.filter((d) => d.date > today).map((d) => {
-          const limit = d.ordersLimit ?? cap.data.ordersPerDay;
-          const full = limit !== null && d.ordersBooked >= limit;
-          return { date: d.date, isAvailable: !full, reason: full ? 'FULL' : null, window: full ? null : window };
-        }),
-      };
+      const r = await call(api.GET('/v1/admin/orders/{id}/reschedule-days', { params: path(id), headers: headers(token, lang) }));
+      return r.ok ? { ok: true, data: r.data.items } : r;
     },
     async reschedule(token, lang, id, date) {
       const moved = await call(api.POST('/v1/admin/orders/{id}/reschedule', { params: path(id), body: { date }, headers: headers(token, lang) }));

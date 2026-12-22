@@ -126,6 +126,7 @@ const ok = <T>(data: T): ApiResult<T> => ({ ok: true, data: structuredClone(data
 const summary = (o: Stored): OrderSummary => ({
   id: o.id, number: o.number, status: o.status, orderType: o.orderType, fulfilment: o.fulfilment, fulfilmentDate: o.fulfilmentDate, vendor: o.vendor,
   customer: o.customer, paymentMethod: o.paymentMethod, totalHalalas: o.totalHalalas, createdAt: o.createdAt,
+  refundPendingHalalas: ['returned', 'cancelled'].includes(o.status) ? o.refundableHalalas : 0,
 });
 /** The order as the caller gets it, with the moves it may make. */
 /** The admin's full timeline, as the API merges it: status moves and refunds, oldest first (#724). */
@@ -303,13 +304,13 @@ export const mockOrders: OrdersBackend = {
   },
   async rescheduleDays(token, _lang, id) {
     const r = visible(token, 'admin', id);
-    return r.ok ? ok(await daysFor(r.data)) : r;
+    return r.ok ? ok((await daysFor(r.data)).filter((d) => d.date !== r.data.fulfilmentDate)) : r; // the API leaves the current day out
   },
   async reschedule(token, _lang, id, date) {
     const r = visible(token, 'admin', id);
     if (!r.ok) return r;
     if (!canReschedule(r.data)) return { ok: false, code: 'ORDER_TRANSITION_NOT_ALLOWED', status: 409, details: { from: r.data.status } };
-    const day = (await daysFor(r.data)).find((d) => d.date === date);
+    const day = (await daysFor(r.data)).find((d) => d.date === date && d.date !== r.data.fulfilmentDate); // the current day is not on offer
     if (!day?.isAvailable) return { ok: false, code: 'DAY_NOT_AVAILABLE', status: 409, details: { reason: day?.reason ?? 'OUTSIDE_HORIZON' } };
     r.data.fulfilmentDate = date;
     if (r.data.window) r.data.window = day.window;

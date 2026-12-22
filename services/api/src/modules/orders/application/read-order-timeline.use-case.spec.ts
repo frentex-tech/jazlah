@@ -101,6 +101,19 @@ describe('ReadOrderTimelineUseCase', () => {
             ),
           ),
       },
+      {
+        walletEventsOf: () =>
+          Promise.resolve([
+            {
+              at: new Date(at(0).getTime() + 1),
+              kind: 'wallet_paid',
+              detail: null,
+              state: null,
+              amount: Money.of(1_000),
+              actorId: null,
+            },
+          ]),
+      },
     );
 
     const timeline = await useCase.execute(await anOrder(), [
@@ -111,6 +124,7 @@ describe('ReadOrderTimelineUseCase', () => {
         status: 'succeeded',
         reason: 'نفد',
         createdAt: at(7),
+        actorId: 'admin-1',
         overdue: false,
       },
     ]);
@@ -125,13 +139,54 @@ describe('ReadOrderTimelineUseCase', () => {
       ]),
     ).toEqual([
       ['status_changed', 'pending_payment', null, null, 'نورة'],
+      ['wallet_paid', null, null, 1_000, null],
       ['payment_failed', 'card', null, 6_400, null],
       ['status_changed', 'confirmed', null, null, null],
       ['payment_captured', 'mada', null, 6_400, null],
       ['courier_assigned', 'سالم', null, null, 'staff admin-2'],
       ['complaint_opened', 'C-7', null, null, 'نورة'],
       ['status_changed', 'cancelled', null, null, 'staff admin-1'],
-      ['refund_created', 'wallet', 'succeeded', 3_000, null],
+      ['refund_created', 'wallet', 'succeeded', 3_000, 'staff admin-1'],
+    ]);
+  });
+
+  it('shows a late capture and its automatic card refund after it (QA7 J-4)', async () => {
+    const order = await anOrder();
+    const useCase = new ReadOrderTimelineUseCase({
+      orderEvents: () =>
+        Promise.resolve([
+          {
+            kind: 'captured',
+            at: at(8),
+            amount: Money.of(6_700),
+            method: 'card',
+          },
+          {
+            kind: 'refunded',
+            at: at(9),
+            amount: Money.of(6_700),
+            method: 'card',
+          },
+        ]),
+    });
+
+    const timeline = await useCase.execute(
+      { ...order, history: order.history.slice(2) },
+      [],
+    );
+
+    expect(
+      timeline.map(({ kind, detail, state, amount, actorName }) => [
+        kind,
+        detail,
+        state,
+        amount?.halalas ?? null,
+        actorName,
+      ]),
+    ).toEqual([
+      ['status_changed', 'cancelled', null, null, null],
+      ['payment_captured', 'card', null, 6_700, null],
+      ['refund_created', 'original', 'succeeded', 6_700, null],
     ]);
   });
 

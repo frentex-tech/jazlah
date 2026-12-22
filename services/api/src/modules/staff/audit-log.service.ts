@@ -1,3 +1,4 @@
+import type { OrderAuditEntry } from '@modules/orders';
 import { Injectable } from '@nestjs/common';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
@@ -130,6 +131,25 @@ export class AuditLogService {
       before: toChanges(row.before, language),
       after: toChanges(row.after, language),
     };
+  }
+
+  /** The orders module's `OrderAuditTrail`: one order's entries with `action`, oldest first. */
+  async entriesOf(orderId: string, action: string): Promise<OrderAuditEntry[]> {
+    const rows = await this.db.client.auditLog.findMany({
+      where: { entity: 'order', entityId: orderId, action },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      select: { createdAt: true, actorId: true, metadata: true },
+    });
+    return rows.map((row) => ({
+      at: row.createdAt,
+      actorId: row.actorId,
+      metadata:
+        row.metadata !== null &&
+        typeof row.metadata === 'object' &&
+        !Array.isArray(row.metadata)
+          ? row.metadata
+          : null,
+    }));
   }
 
   private actorNames(

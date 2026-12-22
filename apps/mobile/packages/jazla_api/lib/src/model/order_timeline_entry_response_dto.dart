@@ -45,7 +45,7 @@ class OrderTimelineEntryResponseDto {
 
 
 
-      /// What happened: a status move, a card payment captured or failed, a refund (its status now in the label), a courier assigned, a delivery rescheduled, a complaint opened, resolved or rejected.
+      /// What happened: a status move, a card payment captured or failed, the wallet part paid or given back, a refund (its status now in the label), a courier assigned, a delivery rescheduled (to the date in the label), a complaint opened, resolved or rejected.
   @JsonKey(
     
     name: r'kind',
@@ -85,7 +85,7 @@ class OrderTimelineEntryResponseDto {
 
 
 
-      /// Payments and refunds: the amount in halalas; null for the other kinds.
+      /// Payments, wallet moves and refunds: the amount in halalas; null for the other kinds.
   @JsonKey(
     
     name: r'amountHalalas',
@@ -98,7 +98,7 @@ class OrderTimelineEntryResponseDto {
 
 
 
-      /// Who did it, when known: a staff member’s name (or phone, for an admin without a staff profile), the customer, or the store; null for the system, payments and refunds.
+      /// Who did it, when known: a staff member’s name (or phone, for an admin without a staff profile), the customer, or the store; the admin who made a refund; null for the system, payments and wallet moves.
   @JsonKey(
     
     name: r'actorName',

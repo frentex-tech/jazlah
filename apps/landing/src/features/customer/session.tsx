@@ -77,25 +77,25 @@ export function AccountMenu({ lang }: { lang: Locale }) {
     <div className="relative whitespace-nowrap text-center text-web-sm">
       {data ? (
         <details>
-          <summary className="flex min-h-touch cursor-pointer items-center gap-s6 leading-normal">
+          <summary className="header-nav-link cursor-pointer list-none font-semibold leading-normal">
             <UserIcon aria-hidden size={22} />
             {t.account}
           </summary>
-          <div className="absolute start-0 top-touch z-10 grid w-s160 lg:start-auto lg:end-0 gap-s16 rounded-card border border-border on-light bg-white p-s16 text-start text-ink">
-            <Link href={href}>{t.account}</Link>
-            <Link href={href + "addresses/"}>{t.addresses}</Link>
+          <div className="absolute start-0 top-touch z-10 grid w-s160 lg:start-auto lg:end-0 gap-s4 rounded-card border border-border bg-surface p-s16 text-start text-ink shadow-pop">
+            <Link className="nav-item" href={href}>{t.account}</Link>
+            <Link className="nav-item" href={href + "addresses/"}>{t.addresses}</Link>
           </div>
         </details>
       ) : (
         <Link
-          className="inline-flex items-center justify-center"
+          className="header-nav-link border border-border-strong font-semibold"
           href={loginUrl(lang, "/" + lang + "/")}
           onClick={(e) => {
             e.preventDefault();
             requireLogin(lang);
           }}
         >
-          <UserIcon aria-hidden size={22} className="me-s6" />
+          <UserIcon aria-hidden size={22} />
           {t.login}
         </Link>
       )}

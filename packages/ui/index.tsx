@@ -1,19 +1,24 @@
 "use client";
 import {
+  Children,
+  Fragment,
+  isValidElement,
   useEffect,
   useId,
   useRef,
   useState,
   type ComponentProps,
+  type KeyboardEvent,
   type ReactNode,
 } from "react";
 import { formatNumber, sar } from "./format";
 type Busy = { loading?: boolean; disabled?: boolean };
 const variants = {
   primary: "action-primary",
-  secondary: "action-outline bg-white aria-pressed:bg-primary-soft",
+  secondary: "action-outline bg-surface aria-pressed:bg-primary-soft",
   ghost: "action bg-transparent text-ink hover:bg-surface-muted",
   danger: "action bg-danger text-white active:bg-primary-pressed",
+  text: "text-ink underline disabled:no-underline",
 };
 type Action = ComponentProps<"button"> &
   Busy & { variant?: keyof typeof variants };
@@ -56,7 +61,8 @@ export function Button({
       disabled={disabled || loading}
       aria-busy={loading}
       className={
-        "relative rounded-control font-semibold min-h-touch min-w-touch motion-safe:transition-colors motion-safe:duration-control disabled:cursor-not-allowed disabled:bg-border disabled:text-ink-2 " +
+        "relative rounded-control font-semibold min-h-touch min-w-touch motion-safe:transition-colors motion-safe:duration-control disabled:cursor-not-allowed disabled:text-ink-2 " +
+        (variant === "text" ? "" : "disabled:bg-border ") +
         className
       }
     >
@@ -68,7 +74,7 @@ export function IconButton({ label, ...props }: Action & { label: string }) {
   return (
     <Button
       variant="ghost"
-      className="grid place-items-center hover:bg-surface-muted"
+      className="grid place-items-center rounded-control hover:bg-surface-muted"
       {...props}
       aria-label={label}
     />
@@ -88,9 +94,7 @@ export function Link({
       aria-disabled={disabled || loading}
       aria-busy={loading}
       className={
-        (loading ? "relative inline-block " : "") +
-        "link-target " +
-        className
+        (loading ? "relative inline-block " : "") + "link-target " + className
       }
     >
       {loading ? <ActionContent loading>{children}</ActionContent> : children}
@@ -137,8 +141,10 @@ function frame(
   }: Field,
   key: string,
   render: (w: Wiring) => ReactNode,
-  choice = false,
+  /** "beside": the control sits after its label, so clicks inside it stay its own. */
+  place: boolean | "beside" = false,
 ) {
+  const choice = place === true;
   const name = id ?? key;
   const control = render({
     id: name,
@@ -167,29 +173,33 @@ function frame(
         )}
         <span
           className={
-            labelHidden
-              ? "sr-only"
-              : choice
-                ? "font-medium"
-                : "mb-s8 block font-medium"
+            labelHidden ? "sr-only" : choice ? "font-medium" : "field-label"
           }
         >
           {label}
           {requiredText && <RequiredMark text={requiredText} />}
         </span>
-        {!choice && control}
+        {!place && control}
       </label>
+      {place === "beside" && control}
       {hint && (
-        <p className="mt-s8" id={name + "-hint"}>
+        <p className="field-hint" id={name + "-hint"}>
           {hint}
         </p>
       )}
-      {error && (
-        <p role="alert" className="mt-s8 text-danger" id={name + "-error"}>
-          {error}
-        </p>
-      )}
+      {error && <FieldError id={name + "-error"}>{error}</FieldError>}
     </div>
+  );
+}
+function FieldError({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <p role="alert" className="field-error" id={id}>
+      <span
+        aria-hidden
+        className="error-mark mt-s4 grid size-s16 shrink-0 place-items-center rounded-full bg-danger text-web-xs font-bold leading-none text-white"
+      />
+      <span>{children}</span>
+    </p>
   );
 }
 function split<T extends Field>({
@@ -210,12 +220,15 @@ function split<T extends Field>({
   void loading;
   return requiredText ? { ...rest, required: true } : rest;
 }
-const base =
-  "block min-h-touch w-full rounded-control border border-control bg-white px-s12 text-ink placeholder:text-ink-3 disabled:bg-surface-muted disabled:text-ink-2 aria-invalid:border-danger";
+const base = "field";
 type Input = Field & ComponentProps<"input">;
 export function TextField(p: Input) {
   return frame(p, useId(), (w) => (
-    <input {...split(p)} {...w} className={[base, p.className].filter(Boolean).join(" ")} />
+    <input
+      {...split(p)}
+      {...w}
+      className={[base, p.className].filter(Boolean).join(" ")}
+    />
   ));
 }
 export function PhoneField(p: Input) {
@@ -233,18 +246,220 @@ export function OtpField(p: Input) {
 }
 export function Textarea(p: Field & ComponentProps<"textarea">) {
   return frame(p, useId(), (w) => (
-    <textarea {...split(p)} {...w} className={[base, p.className].filter(Boolean).join(" ")} />
+    <textarea
+      {...split(p)}
+      {...w}
+      className={[base, p.className].filter(Boolean).join(" ")}
+    />
   ));
 }
+type Choice = { value: string; label: string };
+function choices(nodes: ReactNode): Choice[] {
+  return Children.toArray(nodes).flatMap((node) => {
+    if (!isValidElement<{ value?: string; children?: ReactNode }>(node))
+      return [];
+    const { value, children } = node.props;
+    if (node.type === Fragment) return choices(children);
+    const label = Children.toArray(children).join("");
+    return [{ value: value ?? label, label }];
+  });
+}
+/**
+ * A drawn dropdown. The hidden native select keeps the value, so forms, refs and
+ * onChange work as they do on a plain <select>; visitors only meet our own list.
+ */
 export function Select(
-  p: Field & ComponentProps<"select"> & { placeholder?: string },
+  p: Field &
+    ComponentProps<"select"> & { placeholder?: string; icon?: ReactNode },
 ) {
-  return frame(p, useId(), (w) => (
-    <select {...split(p)} {...w} className={[base, p.className].filter(Boolean).join(" ")}>
-      {p.placeholder && <option value="">{p.placeholder}</option>}
-      {p.children}
-    </select>
-  ));
+  const key = useId();
+  const name = p.id ?? key;
+  const { ref, placeholder, icon, className, children, ...rest } = split(p);
+  const native = useRef<HTMLSelectElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+  const typed = useRef({ text: "", at: 0 });
+  const [own, setOwn] = useState(String(p.defaultValue ?? ""));
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const items = [
+    ...(placeholder ? [{ value: "", label: placeholder }] : []),
+    ...choices(children),
+  ];
+  const value = p.value === undefined ? own : String(p.value);
+  const at = Math.max(
+    0,
+    items.findIndex((o) => o.value === value),
+  );
+  // A form reset writes to the native select without an event.
+  useEffect(() => {
+    if (native.current && native.current.value !== own)
+      setOwn(native.current.value);
+  });
+  useEffect(() => {
+    const el = list.current;
+    if (!open || !el) return;
+    function place() {
+      const box = button.current?.getBoundingClientRect();
+      if (!box || !el) return;
+      const below = innerHeight - box.bottom - 16;
+      const above = box.top - 16;
+      const up = below < Math.min(el.scrollHeight, 240) && above > below;
+      el.style.width = box.width + "px";
+      el.style.left = box.left + "px";
+      el.style.maxHeight = Math.min(320, up ? above : below) + "px";
+      el.style.top = up ? "auto" : box.bottom + 6 + "px";
+      el.style.bottom = up ? innerHeight - box.top + 6 + "px" : "auto";
+    }
+    el.showPopover();
+    place();
+    addEventListener("scroll", place, true);
+    addEventListener("resize", place);
+    return () => {
+      removeEventListener("scroll", place, true);
+      removeEventListener("resize", place);
+      if (el.isConnected) el.hidePopover();
+    };
+  }, [open]);
+  useEffect(() => {
+    if (open)
+      list.current?.children[active]?.scrollIntoView({ block: "nearest" });
+  }, [open, active]);
+  function show() {
+    setActive(at);
+    setOpen(true);
+  }
+  function pick(i: number) {
+    setOpen(false);
+    const el = native.current;
+    if (!el || !items[i] || items[i].value === value) return;
+    el.value = items[i].value;
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  function onKeyDown(e: KeyboardEvent) {
+    const last = items.length - 1;
+    const to = {
+      ArrowDown: Math.min(last, active + 1),
+      ArrowUp: Math.max(0, active - 1),
+      Home: 0,
+      End: last,
+    }[e.key];
+    if (to !== undefined) {
+      e.preventDefault();
+      if (open) setActive(to);
+      else show();
+    } else if (e.key === "Escape" && open) {
+      // Close the list only, not the dialog around it.
+      e.preventDefault();
+      e.stopPropagation();
+      setOpen(false);
+    } else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      if (open) pick(active);
+      else show();
+    } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const t = typed.current;
+      t.text = (e.timeStamp - t.at < 600 ? t.text : "") + e.key.toLowerCase();
+      t.at = e.timeStamp;
+      const hit = items.findIndex((o) =>
+        o.label.toLowerCase().startsWith(t.text),
+      );
+      if (!open) show();
+      if (hit >= 0) setActive(hit);
+    }
+  }
+  return frame(
+    p,
+    key,
+    ({ id, disabled, ...state }) => (
+      <div className="field-wrap">
+        <select
+          {...rest}
+          ref={(el) => {
+            native.current = el;
+            if (typeof ref === "function") ref(el);
+            else if (ref) ref.current = el;
+          }}
+          id={undefined}
+          disabled={disabled}
+          aria-hidden
+          tabIndex={-1}
+          className="sr-only"
+          onFocus={() => button.current?.focus()}
+          onChange={(e) => {
+            setOwn(e.target.value);
+            p.onChange?.(e);
+          }}
+        >
+          {placeholder && <option value="">{placeholder}</option>}
+          {children}
+        </select>
+        <button
+          {...state}
+          ref={button}
+          type="button"
+          id={id}
+          disabled={disabled}
+          role="combobox"
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-controls={name + "-list"}
+          aria-required={!!p.requiredText || undefined}
+          aria-activedescendant={open ? name + "-" + active : undefined}
+          className={[base, "select-button", className]
+            .filter(Boolean)
+            .join(" ")}
+          onClick={(e) => {
+            e.currentTarget.focus();
+            if (open) setOpen(false);
+            else show();
+          }}
+          onKeyDown={onKeyDown}
+          onBlur={() => setOpen(false)}
+        >
+          {icon}
+          <span
+            className={`min-w-0 flex-1 truncate ${placeholder && !value ? "text-ink-3" : ""}`}
+          >
+            {items[at]?.label}
+          </span>
+        </button>
+        <Chevron />
+        <ul
+          ref={list}
+          popover="manual"
+          role="listbox"
+          id={name + "-list"}
+          aria-label={p.label}
+          className="select-list"
+          onPointerDown={(e) => e.preventDefault()}
+        >
+          {items.map((o, i) => (
+            <li
+              key={o.value}
+              id={name + "-" + i}
+              role="option"
+              aria-selected={i === at}
+              data-active={i === active}
+              className="select-option"
+              onPointerMove={() => setActive(i)}
+              onClick={() => pick(i)}
+            >
+              <span className="min-w-0 break-words">{o.label}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ),
+    "beside",
+  );
+}
+function Chevron() {
+  return (
+    <span aria-hidden className="field-icon grid size-s20 place-items-center">
+      <span className="block size-s8 -translate-y-px rotate-45 border-b-2 border-e-2 rtl:-rotate-45 border-current" />
+    </span>
+  );
 }
 export function CheckboxField(p: Input) {
   return frame(
@@ -255,11 +470,7 @@ export function CheckboxField(p: Input) {
         {...split(p)}
         {...w}
         type="checkbox"
-        className={
-          p.role === "switch"
-            ? "relative h-s24 w-s40 cursor-pointer appearance-none rounded-control bg-ink-3 checked:bg-primary before:absolute before:top-s4 before:start-s4 before:size-s16 before:rounded-full before:bg-white checked:before:start-s20 disabled:opacity-60"
-            : "size-s24 cursor-pointer accent-primary disabled:cursor-not-allowed"
-        }
+        className={p.role === "switch" ? "switch" : "check"}
       />
     ),
     true,
@@ -280,7 +491,7 @@ export function RadioCard(
       .filter(Boolean)
       .join(" ") || undefined;
   return (
-    <div className="rounded-control border border-border bg-white px-s12 py-s12 choice-row focus-within:border-primary">
+    <div className="choice-row rounded-control border border-border bg-surface px-s12 py-s12">
       <label
         htmlFor={name}
         className="flex min-h-touch min-w-touch cursor-pointer flex-wrap items-center gap-s8"
@@ -294,7 +505,7 @@ export function RadioCard(
             aria-describedby={describedBy}
             aria-busy={rest.loading}
             type="radio"
-            className="size-s24 cursor-pointer accent-primary disabled:cursor-not-allowed"
+            className="radio"
           />
         </span>
         <span className="min-w-0 flex-1 basis-s112 break-words">
@@ -314,11 +525,7 @@ export function RadioCard(
           {rest.hint}
         </p>
       )}
-      {rest.error && (
-        <p role="alert" className="mt-s8 text-danger" id={name + "-error"}>
-          {rest.error}
-        </p>
-      )}
+      {rest.error && <FieldError id={name + "-error"}>{rest.error}</FieldError>}
     </div>
   );
 }
@@ -333,9 +540,13 @@ export function RadioGroup(p: Field & { children: ReactNode }) {
     >
       <legend className={p.labelHidden ? "sr-only" : "mb-s8"}>{p.label}</legend>
       {p.children}
-      <div id={id}>
-        {p.hint}
-        {p.error && <p role="alert">{p.error}</p>}
+      <div id={id} className="mt-s12 empty:hidden">
+        {p.hint && <p className="text-web-sm text-ink-2">{p.hint}</p>}
+        {p.error && (
+          <p role="alert" className="field-error">
+            {p.error}
+          </p>
+        )}
       </div>
     </fieldset>
   );
@@ -366,7 +577,7 @@ export function QuantityStepper(
       >
         {p.label}
       </label>
-      <div className="inline-flex items-center rounded-control border border-border-strong bg-white">
+      <div className="stepper inline-flex items-center rounded-control border border-border-strong bg-surface">
         <IconButton
           label={p.minus}
           disabled={disabled || p.value <= min}
@@ -381,7 +592,7 @@ export function QuantityStepper(
           aria-busy={p.loading}
           aria-invalid={!!p.error}
           aria-describedby={p.hint || p.error ? name + "-help" : undefined}
-          className="block min-h-touch w-touch shrink-0 border-0 bg-white px-s4 text-center text-ink disabled:opacity-60 aria-invalid:border-danger"
+          className="block min-h-touch w-s40 shrink-0 border-0 bg-transparent px-s4 font-bold text-center text-ink disabled:opacity-60 aria-invalid:border-danger"
           type="number"
           min={min}
           max={max}
@@ -400,7 +611,7 @@ export function QuantityStepper(
           +
         </IconButton>
       </div>
-      <div className="mt-s8" id={name + "-help"}>
+      <div className="mt-s8 empty:hidden" id={name + "-help"}>
         {p.hint}
         {p.error && (
           <p className="text-danger" role="alert">
@@ -414,22 +625,42 @@ export function QuantityStepper(
 type Box = { children: ReactNode };
 export function Card({ children }: Box) {
   return (
-    <div className="rounded-card border border-border bg-white p-s16">
+    <div className="rounded-card border border-border bg-surface p-s16 md:p-s24">
       {children}
     </div>
   );
 }
-export function Badge({ children }: Box) {
+export type BadgeTone = "neutral" | "info" | "warning" | "success" | "danger";
+const badgeTones: Record<BadgeTone, string> = {
+  neutral: "bg-surface-muted text-ink",
+  info: "border border-info/30 bg-surface-muted text-info",
+  warning: "border border-warning/30 bg-surface-muted text-warning",
+  success: "border border-success/30 bg-surface-muted text-success",
+  danger: "border border-danger/30 bg-primary-soft text-danger",
+};
+export function Badge({
+  children,
+  tone = "neutral",
+}: Box & { tone?: BadgeTone }) {
   return (
-    <span className="inline-block rounded-badge bg-surface-muted px-s12 py-s4 text-web-sm font-semibold text-ink">
+    <span
+      className={`inline-block rounded-badge px-s12 py-s4 text-web-sm font-semibold ${badgeTones[tone]}`}
+    >
       {children}
     </span>
   );
 }
 export function Toast({ children }: Box) {
   return (
-    <div role="status" className="rounded-card bg-primary p-s12 text-white">
-      {children}
+    <div
+      role="status"
+      className="inverse flex min-h-s56 items-center gap-s12 rounded-image bg-primary-deep px-s16 py-s12 font-medium text-white shadow-pop"
+    >
+      <span
+        aria-hidden
+        className="toast-tick grid size-s28 shrink-0 place-items-center rounded-full bg-gold-bright text-primary-deep"
+      />
+      <div className="min-w-0 flex-1">{children}</div>
     </div>
   );
 }
@@ -471,7 +702,7 @@ export function Skeleton() {
   return (
     <div
       aria-hidden
-      className="h-touch rounded-card bg-surface-muted motion-safe:animate-pulse"
+      className="shimmer h-touch rounded-card bg-surface-muted"
     />
   );
 }
@@ -490,29 +721,77 @@ export function PriceTag({
 }
 export function StickyActionBar({ children }: Box) {
   return (
-    <div className="sticky bottom-0 z-20 border-t border-border bg-white p-s12 shadow-bar">
+    <div className="sticky bottom-0 z-20 border-t border-border bg-surface p-s12 shadow-bar">
       {children}
     </div>
   );
 }
+export type TimelineStep = {
+  title: string;
+  time?: string;
+  state?: "done" | "current" | "upcoming" | "error";
+};
 export function StatusTimeline({
   steps,
   current,
 }: {
-  steps: string[];
+  steps: (string | TimelineStep)[];
   current: number;
 }) {
   return (
-    <ol className="border-s border-primary ps-s16">
-      {steps.map((s, i) => (
-        <li
-          key={s}
-          className={i === current ? "font-bold" : undefined}
-          aria-current={i === current ? "step" : undefined}
-        >
-          {s}
-        </li>
-      ))}
+    <ol className="grid">
+      {steps.map((raw, i) => {
+        const step: TimelineStep =
+          typeof raw === "string" ? { title: raw } : raw;
+        const state =
+          step.state ??
+          (i < current ? "done" : i === current ? "current" : "upcoming");
+        const last = i === steps.length - 1;
+        return (
+          <li
+            key={`${step.title}-${i}`}
+            className="flex gap-s12"
+            aria-current={state === "current" ? "step" : undefined}
+          >
+            <span aria-hidden className="flex flex-col items-center">
+              <span
+                className={`mt-s4 size-s12 shrink-0 rounded-full border-2 ${
+                  state === "done"
+                    ? "border-primary bg-primary"
+                    : state === "current"
+                      ? "border-primary bg-surface ring-2 ring-primary/30"
+                      : state === "error"
+                        ? "border-danger bg-danger"
+                        : "border-border-strong bg-surface"
+                }`}
+              />
+              {!last && (
+                <span
+                  className={`mt-s4 flex-1 border-s-2 ${state === "done" ? "border-primary" : "border-border"}`}
+                />
+              )}
+            </span>
+            <div className={last ? "min-w-0 flex-1" : "min-w-0 flex-1 pb-s12"}>
+              <p
+                className={`text-web-sm ${
+                  state === "done"
+                    ? "font-semibold text-ink"
+                    : state === "current"
+                      ? "font-bold text-primary"
+                      : state === "error"
+                        ? "font-bold text-danger"
+                        : "text-ink-2"
+                }`}
+              >
+                {step.title}
+              </p>
+              {step.time && (
+                <p className="mt-s4 text-web-xs text-ink-2">{step.time}</p>
+              )}
+            </div>
+          </li>
+        );
+      })}
     </ol>
   );
 }
@@ -521,6 +800,8 @@ type Modal = Box &
     label: string;
     close: string;
     sheet?: boolean;
+    /** The main choice. It sits beside the close button, never above it. */
+    action?: ReactNode;
     onDismiss?: () => void;
   };
 export function Dialog({
@@ -528,6 +809,7 @@ export function Dialog({
   label,
   close,
   sheet,
+  action,
   onDismiss,
   ...props
 }: Modal) {
@@ -549,13 +831,18 @@ export function Dialog({
         ref={ref}
         className={
           sheet
-            ? "mb-0 w-full max-w-md rounded-t-card bg-white p-s24 text-ink backdrop:bg-ink/60"
-            : "w-4/5 max-w-md rounded-card bg-white p-s24 text-ink backdrop:bg-ink/60"
+            ? "modal modal-sheet mb-0 w-full max-w-lg overscroll-contain rounded-t-banner bg-surface p-s24 text-ink md:mb-auto md:rounded-banner"
+            : "modal max-w-md overscroll-contain rounded-banner bg-surface p-s24 text-ink"
         }
       >
         <h2 className="display text-web-2xl text-ink">{label}</h2>
         <div className="my-s16">{children}</div>
-        <Button onClick={() => ref.current?.close()}>{close}</Button>
+        <div className="modal-actions">
+          {action}
+          <Button variant="secondary" onClick={() => ref.current?.close()}>
+            {close}
+          </Button>
+        </div>
       </dialog>
     </>
   );
@@ -643,7 +930,8 @@ export function MenuDrawer({
     return () => {
       document.body.style.overflow = old;
       dialog.close();
-      if (opener instanceof HTMLElement && opener.isConnected) opener.focus({preventScroll:true});
+      if (opener instanceof HTMLElement && opener.isConnected)
+        opener.focus({ preventScroll: true });
     };
   }, []);
   return (
@@ -651,7 +939,10 @@ export function MenuDrawer({
       ref={ref}
       aria-label={label}
       onCancel={close}
-      className="store-drawer m-0 h-dvh max-h-full w-full max-w-full overscroll-contain bg-white px-s16 pb-s16 text-ink"
+      onClick={(e) => {
+        if (e.target === ref.current) close();
+      }}
+      className="store-drawer m-0 h-dvh max-h-full overscroll-contain bg-canvas text-ink"
     >
       {children}
     </dialog>

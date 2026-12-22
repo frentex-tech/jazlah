@@ -1,0 +1,299 @@
+import { formatNumber } from "@jazlah/ui/format";
+import type { Locale } from "@/site";
+
+export type OrderStatusKey =
+  | "pending_payment"
+  | "new"
+  | "confirmed"
+  | "preparing"
+  | "ready"
+  | "picked_up"
+  | "out_for_delivery"
+  | "delivered"
+  | "collected"
+  | "cancelled"
+  | "delivery_failed"
+  | "returned";
+
+export type PaymentStatusKey =
+  | "initiated"
+  | "authorized"
+  | "captured"
+  | "failed"
+  | "cancelled"
+  | "refunded"
+  | "partially_refunded";
+
+export type CancelReasonKey =
+  | "changed_mind"
+  | "change_address_or_time"
+  | "better_price"
+  | "preparation_delay"
+  | "other";
+
+export const ordersCopy = {
+  ar: {
+    title: "طلباتي",
+    detailTitle: "تفاصيل الطلب",
+    tabsLabel: "تصفية الطلبات",
+    tabs: { current: "الحالية", past: "السابقة" },
+    details: "التفاصيل",
+    loadMore: "تحميل المزيد",
+    loadingMore: "جاري التحميل...",
+    empty: {
+      title: "لا توجد طلبات بعد",
+      description: "عند إتمام طلبك الأول سيظهر هنا مع حالة التوصيل لحظة بلحظة.",
+      cta: "تسوّق الآن",
+    },
+    error: {
+      title: "تعذّر تحميل الطلبات",
+      description: "حدث خطأ مؤقت أثناء جلب بيانات الطلبات.",
+      retry: "إعادة المحاولة",
+    },
+    notFound: {
+      title: "الطلب غير موجود",
+      description: "لم نعثر على هذا الطلب في حسابك.",
+      back: "العودة إلى طلباتي",
+    },
+    itemsCount: (n: number) =>
+      n === 1 ? "صنف واحد" : `${formatNumber(n)} أصناف`,
+    moreItems: (n: number) => `و${formatNumber(n)} أخرى`,
+    orderNumber: (n: string) => `طلب رقم ${n}`,
+    placedOn: (d: string) => `تاريخ الطلب: ${d}`,
+    sections: {
+      timeline: "حالة الطلب",
+      delivery: "التوصيل والاستلام",
+      items: "الأصناف",
+      summary: "ملخص الفاتورة",
+      payment: "الدفع",
+      support: "هل تحتاج مساعدة في هذا الطلب؟ تواصل معنا على",
+    },
+    deliveryLabel: "التوصيل",
+    pickupLabel: "الاستلام من الفرع",
+    addressLabel: "العنوان",
+    pickupPointLabel: "فرع الاستلام",
+    dayLabel: "اليوم",
+    slotLabel: "الفترة",
+    notesLabel: "ملاحظات الطلب",
+    cancelReasonLabel: "سبب الإلغاء",
+    itemOptions: {
+      size: "الحجم",
+      cutting: "التقطيع",
+      packaging: "التغليف",
+      without: "بدون",
+      note: "ملاحظة",
+      qty: (n: number) => `الكمية: ${formatNumber(n)}`,
+    },
+    packaging: {
+      bags: "أكياس",
+      boxes: "كراتين",
+      vacuum: "فاكيوم (تفريغ هواء)",
+      trays: "أطباق",
+    } as Record<string, string>,
+    summary: {
+      subtotal: "المجموع الفرعي",
+      discount: "الخصم",
+      points: "خصم النقاط",
+      delivery: "التوصيل",
+      free: "مجاني",
+      vat: "شامل ضريبة القيمة المضافة (15%)",
+      total: "الإجمالي",
+    },
+    paymentMethodLabel: "طريقة الدفع",
+    paymentStatusLabel: "حالة الدفع",
+    retryPayment: "إعادة محاولة الدفع",
+    retryPaymentHint: "لم يكتمل الدفع الإلكتروني لهذا الطلب بعد. يمكنك إعادة المحاولة على نفس الطلب.",
+    cancel: {
+      button: "إلغاء الطلب",
+      dialogTitle: "تأكيد إلغاء الطلب",
+      dialogBody: "هل أنت متأكد من رغبتك في إلغاء هذا الطلب؟",
+      reasonLabel: "سبب الإلغاء",
+      noteLabel: "ملاحظة إضافية (اختياري)",
+      notePlaceholder: "اكتب أي تفاصيل إضافية",
+      refundLabel: "استرداد المبلغ إلى",
+      refundWallet: "المحفظة (فوري)",
+      refundCard: "البطاقة الأصلية",
+      confirm: "تأكيد الإلغاء",
+      close: "تراجع",
+      failed: "تعذّر إلغاء الطلب. ربما بدأ المتجر في تجهيزه.",
+      reasons: {
+        changed_mind: "غيّرت رأيي",
+        change_address_or_time: "أرغب في تغيير العنوان أو الموعد",
+        better_price: "وجدت سعراً أفضل",
+        preparation_delay: "تأخر التجهيز",
+        other: "سبب آخر",
+      } as Record<CancelReasonKey, string>,
+    },
+    statuses: {
+      pending_payment: "بانتظار الدفع",
+      new: "طلب جديد",
+      confirmed: "تم التأكيد",
+      preparing: "قيد التجهيز",
+      ready: "جاهز",
+      picked_up: "تم الاستلام من المتجر",
+      out_for_delivery: "في الطريق",
+      delivered: "تم التسليم",
+      collected: "تم الاستلام",
+      cancelled: "ملغي",
+      delivery_failed: "تعذّر التوصيل",
+      returned: "مُرتجع",
+    } as Record<OrderStatusKey, string>,
+    timelineLabels: {
+      pending_payment: "بانتظار الدفع",
+      new: "تم استلام الطلب",
+      confirmed: "تم التأكيد",
+      preparing: "قيد التجهيز",
+      readyDelivery: "جاهز للتوصيل",
+      readyPickup: "جاهز للاستلام",
+      picked_up: "استلمه المندوب",
+      out_for_delivery: "في الطريق إليك",
+      delivered: "تم التسليم",
+      collected: "تم الاستلام",
+      cancelled: "تم الإلغاء",
+      delivery_failed: "تعذّر التوصيل",
+      returned: "تم الإرجاع",
+    },
+    paymentStatuses: {
+      initiated: "بانتظار الدفع",
+      authorized: "مفوّض",
+      captured: "مدفوع",
+      failed: "فشل الدفع",
+      cancelled: "ملغي",
+      refunded: "مُسترد",
+      partially_refunded: "مُسترد جزئياً",
+      cod: "الدفع عند الاستلام",
+    } as Record<PaymentStatusKey | "cod", string>,
+  },
+  en: {
+    title: "My orders",
+    detailTitle: "Order details",
+    tabsLabel: "Filter orders",
+    tabs: { current: "Current", past: "Past" },
+    details: "Details",
+    loadMore: "Load more",
+    loadingMore: "Loading...",
+    empty: {
+      title: "No orders yet",
+      description: "Once you place your first order, you can track it here live.",
+      cta: "Shop now",
+    },
+    error: {
+      title: "Could not load orders",
+      description: "A temporary error occurred while fetching your orders.",
+      retry: "Try again",
+    },
+    notFound: {
+      title: "Order not found",
+      description: "We could not find this order in your account.",
+      back: "Back to my orders",
+    },
+    itemsCount: (n: number) =>
+      n === 1 ? "1 item" : `${formatNumber(n)} items`,
+    moreItems: (n: number) => `+${formatNumber(n)} more`,
+    orderNumber: (n: string) => `Order ${n}`,
+    placedOn: (d: string) => `Placed on ${d}`,
+    sections: {
+      timeline: "Order status",
+      delivery: "Delivery & pickup",
+      items: "Items",
+      summary: "Price summary",
+      payment: "Payment",
+      support: "Need help with this order? Contact us at",
+    },
+    deliveryLabel: "Delivery",
+    pickupLabel: "Branch pickup",
+    addressLabel: "Address",
+    pickupPointLabel: "Pickup branch",
+    dayLabel: "Day",
+    slotLabel: "Time slot",
+    notesLabel: "Order notes",
+    cancelReasonLabel: "Cancellation reason",
+    itemOptions: {
+      size: "Size",
+      cutting: "Cutting",
+      packaging: "Packaging",
+      without: "Without",
+      note: "Note",
+      qty: (n: number) => `Qty: ${formatNumber(n)}`,
+    },
+    packaging: {
+      bags: "Bags",
+      boxes: "Boxes",
+      vacuum: "Vacuum sealed",
+      trays: "Trays",
+    } as Record<string, string>,
+    summary: {
+      subtotal: "Subtotal",
+      discount: "Discount",
+      points: "Points discount",
+      delivery: "Delivery",
+      free: "Free",
+      vat: "Includes 15% VAT",
+      total: "Total",
+    },
+    paymentMethodLabel: "Payment method",
+    paymentStatusLabel: "Payment status",
+    retryPayment: "Retry payment",
+    retryPaymentHint: "Online payment for this order did not complete. You can retry on the same order.",
+    cancel: {
+      button: "Cancel order",
+      dialogTitle: "Confirm order cancellation",
+      dialogBody: "Are you sure you want to cancel this order?",
+      reasonLabel: "Reason",
+      noteLabel: "Additional note (optional)",
+      notePlaceholder: "Add any details",
+      refundLabel: "Refund to",
+      refundWallet: "Wallet (instant)",
+      refundCard: "Original card",
+      confirm: "Confirm cancellation",
+      close: "Keep order",
+      failed: "Could not cancel this order. Preparation may have already started.",
+      reasons: {
+        changed_mind: "Changed my mind",
+        change_address_or_time: "Need to change address or time",
+        better_price: "Found a better price",
+        preparation_delay: "Preparation delay",
+        other: "Other",
+      } as Record<CancelReasonKey, string>,
+    },
+    statuses: {
+      pending_payment: "Pending payment",
+      new: "New",
+      confirmed: "Confirmed",
+      preparing: "Preparing",
+      ready: "Ready",
+      picked_up: "Picked up",
+      out_for_delivery: "Out for delivery",
+      delivered: "Delivered",
+      collected: "Collected",
+      cancelled: "Cancelled",
+      delivery_failed: "Delivery failed",
+      returned: "Returned",
+    } as Record<OrderStatusKey, string>,
+    timelineLabels: {
+      pending_payment: "Pending payment",
+      new: "Order received",
+      confirmed: "Confirmed",
+      preparing: "Preparing",
+      readyDelivery: "Ready for delivery",
+      readyPickup: "Ready for pickup",
+      picked_up: "Picked up by courier",
+      out_for_delivery: "Out for delivery",
+      delivered: "Delivered",
+      collected: "Collected",
+      cancelled: "Cancelled",
+      delivery_failed: "Delivery failed",
+      returned: "Returned",
+    },
+    paymentStatuses: {
+      initiated: "Pending payment",
+      authorized: "Authorized",
+      captured: "Paid",
+      failed: "Payment failed",
+      cancelled: "Cancelled",
+      refunded: "Refunded",
+      partially_refunded: "Partially refunded",
+      cod: "Cash on delivery",
+    } as Record<PaymentStatusKey | "cod", string>,
+  },
+} satisfies Record<Locale, unknown>;

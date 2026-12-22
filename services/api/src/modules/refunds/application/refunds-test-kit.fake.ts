@@ -1,3 +1,4 @@
+import { SyncRefundPendingUseCase } from '@modules/orders';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { Money } from '@common/money/money';
@@ -38,6 +39,7 @@ export function testOrder(overrides: Partial<Order> = {}): Order {
     wallet: Money.zero(),
     walletRestored: Money.zero(),
     walletGivenBack: Money.zero(),
+    refundPending: Money.zero(),
     ...overrides,
   } as Order;
 }
@@ -75,6 +77,8 @@ export function refundsTestKit(
 ) {
   const orders = new Map<string, Order>();
   const payments = new Map<string, PaymentAttempt>();
+  /** Payments captured late that the provider is refunding whole (`hasPendingRefund`). */
+  const lateRefunding = new Set<string>();
   const refunds = new InMemoryRefundRepository();
   const audit = new InMemoryAuditLog();
   const movements: WalletMovement[] = [];
@@ -105,10 +109,13 @@ export function refundsTestKit(
       actor: OrderTransitionActor,
       note: string | null = null,
     ) => {
-      const order = { ...(await find(orderId)), status: to };
-      orders.set(orderId, order);
+      orders.set(orderId, { ...(await find(orderId)), status: to });
       transitions.push({ orderId, actor, note });
-      return order;
+      // As TransitionOrderUseCase does.
+      if (to === 'cancelled' || to === 'returned') {
+        await refundPending.execute(orderId);
+      }
+      return find(orderId);
     },
   };
   const paymentReads = {
@@ -117,6 +124,7 @@ export function refundsTestKit(
         [...payments.values()].find((p) => p.orderId === orderId) ?? null,
       ),
     find: (id: string) => Promise.resolve(payments.get(id) ?? null),
+    hasPendingRefund: (id: string) => Promise.resolve(lateRefunding.has(id)),
   };
   const wallet = {
     execute: (movement: WalletMovement) => {
@@ -145,6 +153,18 @@ export function refundsTestKit(
     execute: (orderId: string) =>
       Promise.resolve(Money.of(collected.get(orderId) ?? 0)),
   });
+  // The orders module's own use case, on the kit's orders and refunds.
+  const refundPending = new SyncRefundPendingUseCase(
+    transactions,
+    lockOrder,
+    {
+      setRefundPending: (id: string, amount: Money) => {
+        orders.set(id, { ...orders.get(id)!, refundPending: amount });
+        return Promise.resolve();
+      },
+    },
+    { refundableOf: (order: Order) => readRefundable.execute(order) },
+  );
   const refundOrder = new RefundOrderUseCase(
     transactions,
     idempotency,
@@ -154,6 +174,7 @@ export function refundsTestKit(
     wallet,
     audit,
     outboxWriter,
+    refundPending,
   );
   const refundByChoice = new RefundOrderByChoiceUseCase(
     transactions,
@@ -164,6 +185,7 @@ export function refundsTestKit(
   return {
     orders,
     payments,
+    lateRefunding,
     collected,
     refunds,
     audit,
@@ -183,6 +205,7 @@ export function refundsTestKit(
       audit,
       outboxWriter,
       clock,
+      refundPending,
     ),
     cancel: new CancelOrderUseCase(
       transactions,
@@ -209,6 +232,8 @@ export function refundsTestKit(
       outboxWriter,
       idempotency,
       audit,
+      refundPending,
+      lockOrder,
     ),
   };
 }

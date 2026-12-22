@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { settle } from "./settle";
 import { customer } from "../src/content/customer";
 import {
   normalizePhone,
@@ -211,10 +212,8 @@ for (const lang of ["ar", "en"] as const)
         const button = (name: string) =>
           page.getByRole("button", { name, exact: true });
         const shot = async (state: string) => {
-          await page.evaluate(async () => {
-            await document.fonts.ready;
-            window.scrollTo(0, 0);
-          });
+          await page.evaluate(() => window.scrollTo(0, 0));
+          await settle(page);
           const file = ["phase4", lang, width, state].join("-") + ".png";
           const png = await page.screenshot({
             path: "screens/" + file,
@@ -416,7 +415,10 @@ for (const lang of ["ar", "en"] as const)
         await button(t.deleteAccount).click();
         await expect(button(t.forever)).toBeVisible();
         await shot("delete");
-        await page.locator('[name="reason"]').selectOption("privacy");
+        const sheet = page.getByRole("dialog");
+        await sheet.getByRole("combobox").click();
+        await sheet.getByRole("option", { name: t.reasons.privacy }).click();
+        await expect(page.locator('[name="reason"]')).toHaveValue("privacy");
         await button(t.forever).click();
         await expect(button(t.send)).toBeVisible();
         await shot("reauth");
@@ -437,7 +439,7 @@ for (const lang of ["ar", "en"] as const)
         await expect(page).toHaveURL(new RegExp(base + "login/$"));
         if (width < 1024) await page.getByTestId("menu-open").click();
         await expect(
-          page.locator("header").getByText(t.login).filter({ visible: true }),
+          page.locator("header").getByText(t.login, { exact: true }).filter({ visible: true }),
         ).toBeVisible();
         await page.goto(base + "account/");
         await expect(page).toHaveURL(/login\/\?next=/);

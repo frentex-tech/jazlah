@@ -9,7 +9,7 @@ import { pick } from './pickers';
 const nav = (page: Page) => page.getByRole('navigation', { name: 'القائمة الرئيسية' }).first();
 const toast = (page: Page, text: string) => expect(page.getByRole('status').filter({ hasText: text })).toBeVisible();
 
-test('shipments: a failed delivery is highlighted and retried; the order moves with it', async ({ page, context }) => {
+test('shipments: a failed delivery is highlighted, rescheduled from its row and sent again; the order moves with it', async ({ page, context }) => {
   await signInAs(context, ['admin']);
   await page.goto('/admin');
   await follow(page, nav(page).getByRole('link', { name: 'التوصيل' }), /\/admin\/delivery$/);
@@ -18,6 +18,7 @@ test('shipments: a failed delivery is highlighted and retried; the order moves w
   await expect(row).toContainText('في الطريق');
   await expect(row).toContainText('ماجد الحربي');
   await expect(row).toContainText('89.00');
+  await expect(row.getByRole('link', { name: 'JZ-261109-0480' })).toBeVisible(); // the order number, linked for the owner
 
   await page.getByRole('button', { name: 'تحديث حالة الشحنة 11090480' }).click();
   const dialog = page.getByRole('dialog');
@@ -30,11 +31,29 @@ test('shipments: a failed delivery is highlighted and retried; the order moves w
   await pick(page.getByRole('combobox', { name: 'الحالة' }), 'failed');
   await expect(table.getByRole('row')).toHaveCount(2); // the header and the failed one
 
-  await page.getByRole('button', { name: 'تحديث حالة الشحنة 11090480' }).click();
-  await pick(dialog.getByRole('combobox', { name: 'الحالة الجديدة' }), 'in_transit');
-  await dialog.getByRole('button', { name: 'تحديث الحالة' }).click();
-  await toast(page, 'صارت الشحنة: في الطريق');
-  await expect(page.getByText('لا شحنات تطابق التصفية')).toBeVisible();
+  // Rescheduled from the row (QA U-6): the order stays failed and a new shipment waits for its courier, as the API.
+  await page.getByRole('button', { name: 'إعادة جدولة الشحنة 11090480' }).click();
+  const moveDay = page.getByRole('dialog', { name: 'إعادة جدولة الطلب JZ-261109-0480' });
+  await expect(moveDay.getByRole('option', { name: 'الموعد الحالي' })).toHaveCount(0);
+  await moveDay.getByRole('button', { name: 'حفظ الموعد' }).click();
+  await toast(page, 'تم حفظ الموعد الجديد');
+  await expect(page.getByText('لا شحنات تطابق التصفية')).toBeVisible(); // no longer «تعذّر التوصيل»
+  await page.getByRole('button', { name: 'مسح الفلاتر', exact: true }).first().click();
+  await expect(row).toContainText('بانتظار مندوب');
+
+  // Back where it started for the specs after this one: the same courier, then on its way.
+  await page.getByRole('button', { name: 'تعيين مندوب للشحنة 11090480' }).click();
+  await dialog.getByLabel('اسم المندوب').fill('ماجد الحربي');
+  await dialog.getByLabel('جوال المندوب').fill('551234567');
+  await dialog.getByRole('button', { name: 'حفظ' }).click();
+  await toast(page, 'عُيّن المندوب');
+  for (const [to, label] of [['picked_up', 'استلمها المندوب'], ['in_transit', 'في الطريق']] as const) {
+    await page.getByRole('button', { name: 'تحديث حالة الشحنة 11090480' }).click();
+    await pick(dialog.getByRole('combobox', { name: 'الحالة الجديدة' }), to);
+    await dialog.getByRole('button', { name: 'تحديث الحالة' }).click();
+    await toast(page, `صارت الشحنة: ${label}`);
+  }
+  await expect(row).toContainText('في الطريق');
 
   await follow(page, page.getByRole('navigation', { name: 'صفحات التوصيل' }).getByRole('link', { name: 'التوصيل الفاشل' }), /\/admin\/orders\?view=failed$/);
   await expect(page.getByRole('group', { name: 'عروض محفوظة' }).getByRole('button', { name: 'تعذّر التسليم' })).toHaveAttribute('aria-pressed', 'true');

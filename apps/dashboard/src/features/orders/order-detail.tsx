@@ -272,7 +272,9 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
   // The amount typed (SAR), or null when it is not 0 to `full`; `card` takes as much as the card paid, the rest goes to the wallet.
   const typed = halalasOf(amount);
   const refund = typed !== null && typed <= full ? typed : null;
-  const toCard = refundTo === 'card' ? Math.min(refund ?? 0, paid) : 0;
+  // While the amount is not valid the summary keeps the full amount, so it never names another destination (QA7 V-1).
+  const shown = refund ?? full;
+  const toCard = refundTo === 'card' ? Math.min(shown, paid) : 0;
   const methodName = `${to(`methods.${o.paymentMethod}`)}${o.payment.cardLast4 ? ` ••${o.payment.cardLast4}` : ''}`;
   const refundText =
     full === 0
@@ -280,8 +282,8 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
       : refund === 0
         ? t('cancel.none')
         : toCard > 0
-          ? t((refund ?? 0) > toCard ? 'cancel.split' : 'cancel.original', { amount: sar(toCard, locale), method: methodName, wallet: sar((refund ?? 0) - toCard, locale) })
-          : t('cancel.wallet', { amount: sar(refund ?? full, locale) });
+          ? t(shown > toCard ? 'cancel.split' : 'cancel.original', { amount: sar(toCard, locale), method: methodName, wallet: sar(shown - toCard, locale) })
+          : t('cancel.wallet', { amount: sar(shown, locale) });
   const chosen = typeof days === 'object' ? days.find((x) => x.date === day) : undefined;
   // The moves come from the order (`allowedTransitions` for this caller); cancel has its own dialogs. COD review
   // (confirm / reject) is shown for both admin and vendor when `allowedTransitions` includes those moves.
@@ -523,7 +525,9 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
             value={amount}
             onChange={(e) => {
               setAmount(e.target.value);
-              setAmountError(undefined);
+              // Over what can go back is said while typing, not only on confirm (QA7 V-1).
+              const over = (halalasOf(e.target.value) ?? 0) > full;
+              setAmountError(over ? t(dialog === 'refund' ? 'refund.amountInvalid' : 'cancel.amountInvalid', { max: sar(full, locale) }) : undefined);
             }}
           />
         )}

@@ -4,11 +4,11 @@ import type { Locale } from '@/site';
 export const products = {
   ar: {
     meta: {
-      title: 'منتجاتنا | جزلة',
+      title: 'كل المنتجات | جزلة',
       description: 'تصفّح ذبايح ولحوم تجار جزلة بأسعارها وأحجامها: ذبائح مذبوحة، حاشي، لحوم بالكيلو والمزيد. اطلب مباشرة عبر جزلة.',
     },
     itemMeta: { title: 'منتج من جزلة', description: 'تفاصيل المنتج: الأحجام والأسعار وخيارات التقطيع والتغليف.' },
-    title: 'منتجاتنا',
+    title: 'كل المنتجات',
     lead: 'اللي معروض عند تجارنا اليوم، بأسعاره وأحجامه. اختر منتجك وجهّزه على ذوقك.',
     search: 'ابحث عن منتج',
     searchPlaceholder: 'ابحث باسم الذبيحة أو القطعية',
@@ -70,7 +70,7 @@ export const products = {
     image: (n: string) => `الصورة ${n}`,
     gone: { title: 'المنتج غير متاح', body: 'ربما لم يعد معروضاً، أو أن الرابط غير صحيح.', back: 'كل المنتجات' },
     itemError: { title: 'تعذّر تحميل المنتج' },
-    featured: { title: 'من منتجاتنا', lead: 'شي من اللي معروض اليوم عند تجارنا.', all: 'كل المنتجات' },
+    featured: { title: 'مختارات من الملاحم', lead: 'شي من اللي معروض اليوم عند تجارنا.', all: 'كل المنتجات' },
   },
   en: {
     meta: {
@@ -140,6 +140,6 @@ export const products = {
     image: (n: string) => `Image ${n}`,
     gone: { title: 'This product is not available', body: 'It may have been taken off the list, or the link is wrong.', back: 'All products' },
     itemError: { title: 'The product did not load' },
-    featured: { title: 'From our products', lead: 'Some of what our traders offer today.', all: 'All products' },
+    featured: { title: 'Picked from the butchers', lead: 'Some of what our traders offer today.', all: 'All products' },
   },
 } satisfies Record<Locale, unknown>;
