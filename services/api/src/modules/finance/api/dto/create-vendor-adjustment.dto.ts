@@ -9,11 +9,20 @@ import {
 } from 'class-validator';
 
 export class CreateVendorAdjustmentDto {
-  @ApiProperty({ enum: ['credit', 'debit'] })
+  @ApiProperty({
+    enum: ['credit', 'debit'],
+    description: 'Direction of the manual ledger adjustment.',
+    example: 'credit',
+  })
   @IsIn(['credit', 'debit'])
   type!: 'credit' | 'debit';
 
-  @ApiProperty({ type: 'integer', minimum: 1, example: 5000 })
+  @ApiProperty({
+    type: 'integer',
+    minimum: 1,
+    description: 'Adjustment amount in halalas (always positive).',
+    example: 5000,
+  })
   @IsInt()
   @Min(1)
   amountHalalas!: number;
@@ -21,6 +30,7 @@ export class CreateVendorAdjustmentDto {
   @ApiProperty({
     minLength: 3,
     maxLength: 300,
+    description: 'Mandatory reason recorded in the ledger and audit log.',
     example: 'Manual settlement correction',
   })
   @IsString()

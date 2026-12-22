@@ -10,7 +10,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   await requireFeature('finance', locale);
   return (
     <>
-      <VendorAdjustmentForm vendorId={id} locale={locale} />
+      <VendorAdjustmentForm vendorId={id} />
       <VendorLedger id={id} />
     </>
   );

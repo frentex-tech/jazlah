@@ -1,39 +1,39 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 
 export function VendorAdjustmentForm({
   vendorId,
-  locale,
 }: {
   vendorId: string;
-  locale: string;
 }) {
-  const isAr = locale === 'ar';
+  const t = useTranslations('finance');
   const router = useRouter();
   const [type, setType] = useState<'credit' | 'debit'>('credit');
   const [amountSar, setAmountSar] = useState('');
   const [reason, setReason] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
+  // Keep one Idempotency-Key per attempt; renew only on success or when inputs change (#749).
+  const idempotencyKeyRef = useRef<string>(crypto.randomUUID());
+
+  const renewKey = () => {
+    idempotencyKeyRef.current = crypto.randomUUID();
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const parsed = Number(amountSar);
     if (!Number.isFinite(parsed) || parsed <= 0 || reason.trim().length < 3) {
-      setStatus(
-        isAr
-          ? 'يرجى إدخال مبلغ صحيح وسبب لا يقل عن 3 أحرف'
-          : 'Enter a valid amount and a reason (min 3 chars)',
-      );
+      setStatus(t('adjustmentInvalid'));
       return;
     }
     const amountHalalas = Math.round(parsed * 100);
-    const confirmMsg = isAr
-      ? `تأكيد تسجيل تسوية يدوية (${type === 'credit' ? 'إضافة' : 'خصم'} ${parsed.toFixed(2)} ر.س)؟`
-      : `Confirm manual ${type} adjustment of ${parsed.toFixed(2)} SAR?`;
-    if (!window.confirm(confirmMsg)) return;
+    if (!window.confirm(t('adjustmentConfirm', { amount: parsed.toFixed(2) }))) {
+      return;
+    }
 
     setSubmitting(true);
     setStatus(null);
@@ -42,17 +42,18 @@ export function VendorAdjustmentForm({
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Idempotency-Key': crypto.randomUUID(),
+          'Idempotency-Key': idempotencyKeyRef.current,
         },
         body: JSON.stringify({ type, amountHalalas, reason: reason.trim() }),
       });
       if (!res.ok) throw new Error('failed');
+      renewKey();
       setAmountSar('');
       setReason('');
-      setStatus(isAr ? 'تم تسجيل التسوية بنجاح' : 'Adjustment recorded');
+      setStatus(t('adjustmentSaved'));
       router.refresh();
     } catch {
-      setStatus(isAr ? 'تعذر تسجيل التسوية' : 'Failed to record adjustment');
+      setStatus(t('adjustmentFailed'));
     } finally {
       setSubmitting(false);
     }
@@ -63,17 +64,18 @@ export function VendorAdjustmentForm({
       onSubmit={handleSubmit}
       className="mb-6 rounded-lg border bg-card p-4 space-y-3"
     >
-      <h2 className="text-base font-semibold">
-        {isAr ? 'تسوية يدوية لحساب التاجر' : 'Manual Vendor Ledger Adjustment'}
-      </h2>
+      <h2 className="text-base font-semibold">{t('adjustmentTitle')}</h2>
       <div className="grid gap-3 sm:grid-cols-4">
         <select
           value={type}
-          onChange={(e) => setType(e.target.value as 'credit' | 'debit')}
+          onChange={(e) => {
+            setType(e.target.value as 'credit' | 'debit');
+            renewKey();
+          }}
           className="rounded-md border bg-background px-3 py-2 text-sm"
         >
-          <option value="credit">{isAr ? 'إضافة (+)' : 'Credit (+)'}</option>
-          <option value="debit">{isAr ? 'خصم (-)' : 'Debit (-)'}</option>
+          <option value="credit">{t('adjustmentCredit')}</option>
+          <option value="debit">{t('adjustmentDebit')}</option>
         </select>
         <input
           type="number"
@@ -81,8 +83,11 @@ export function VendorAdjustmentForm({
           min="0.01"
           required
           value={amountSar}
-          onChange={(e) => setAmountSar(e.target.value)}
-          placeholder={isAr ? 'المبلغ (ر.س)' : 'Amount (SAR)'}
+          onChange={(e) => {
+            setAmountSar(e.target.value);
+            renewKey();
+          }}
+          placeholder={t('adjustmentAmount')}
           className="rounded-md border bg-background px-3 py-2 text-sm"
         />
         <input
@@ -91,8 +96,11 @@ export function VendorAdjustmentForm({
           minLength={3}
           maxLength={300}
           value={reason}
-          onChange={(e) => setReason(e.target.value)}
-          placeholder={isAr ? 'السبب (مطلوب)' : 'Reason (required)'}
+          onChange={(e) => {
+            setReason(e.target.value);
+            renewKey();
+          }}
+          placeholder={t('adjustmentReason')}
           className="rounded-md border bg-background px-3 py-2 text-sm sm:col-span-2"
         />
       </div>
@@ -107,9 +115,7 @@ export function VendorAdjustmentForm({
           disabled={submitting}
           className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
         >
-          {submitting
-            ? isAr ? 'جاري الحفظ...' : 'Saving...'
-            : isAr ? 'تسجيل التسوية' : 'Record Adjustment'}
+          {submitting ? t('adjustmentSaving') : t('adjustmentSubmit')}
         </button>
       </div>
     </form>

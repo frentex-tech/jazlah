@@ -200,7 +200,13 @@ export class AdminFinanceController {
   @ApiHeader({
     name: 'Idempotency-Key',
     required: true,
-    schema: { type: 'string', format: 'uuid' },
+    description:
+      'A UUID made once per attempt and reused on retry: same key and body return the first entry without duplicating; a different body returns IDEMPOTENCY_KEY_REUSED.',
+    schema: {
+      type: 'string',
+      format: 'uuid',
+      example: '3c1f8e2a-5b7d-4c9e-a1f0-6d2b8c4e7a90',
+    },
   })
   @ApiCreatedResponse({
     type: LedgerEntryResponseDto,
