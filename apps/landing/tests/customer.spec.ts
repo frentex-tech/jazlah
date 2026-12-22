@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { settle } from "./settle";
 import { customer } from "../src/content/customer";
 import {
   normalizePhone,
@@ -211,17 +212,8 @@ for (const lang of ["ar", "en"] as const)
         const button = (name: string) =>
           page.getByRole("button", { name, exact: true });
         const shot = async (state: string) => {
-          await page.evaluate(async () => {
-            await document.fonts.ready;
-            window.scrollTo(0, 0);
-            // The footer photo loads lazily; wait for it so full-page shots are stable.
-            await Promise.all(
-              Array.from(document.images, (img) => {
-                img.loading = "eager";
-                return img.decode().catch(() => {});
-              }),
-            );
-          });
+          await page.evaluate(() => window.scrollTo(0, 0));
+          await settle(page);
           const file = ["phase4", lang, width, state].join("-") + ".png";
           const png = await page.screenshot({
             path: "screens/" + file,

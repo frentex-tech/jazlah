@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { settle } from "./settle";
 import { cartCopy } from "../src/content/cart";
 import { sar } from "../../../packages/ui/format";
 import {
@@ -263,16 +264,8 @@ async function assertCleanAxe(page: Page) {
 const HIDE_STICKY_STYLE = "[data-sticky-bar] { display: none !important; }";
 
 async function waitForVisualReady(page: Page, scrollTop = true) {
-  await page.evaluate(async (shouldScrollTop) => {
-    if (shouldScrollTop) window.scrollTo(0, 0);
-    await document.fonts.ready;
-    await Promise.all(
-      Array.from(document.images, (img) => {
-        img.loading = "eager";
-        return img.decode().catch(() => {});
-      }),
-    );
-  }, scrollTop);
+  if (scrollTop) await page.evaluate(() => window.scrollTo(0, 0));
+  await settle(page);
 }
 
 for (const lang of ["ar", "en"] as const) {
