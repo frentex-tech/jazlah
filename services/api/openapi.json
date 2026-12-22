@@ -44609,36 +44609,52 @@
         "properties": {
           "id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "description": "The refund ID.",
+            "example": "3c1f8e2a-5b7d-4c9e-a1f0-6d2b8c4e7a90"
           },
           "orderId": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "description": "The order ID.",
+            "example": "11111111-2222-4333-8444-555555555555"
           },
           "userId": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "description": "The customer user ID.",
+            "example": "22222222-3333-4444-8555-666666666666"
           },
           "amountHalalas": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "description": "Refund amount in halalas.",
+            "example": 5000
           },
           "status": {
             "type": "string",
             "enum": [
               "pending",
               "failed"
-            ]
+            ],
+            "description": "Current status of the stuck card refund.",
+            "example": "failed"
           },
           "overdue": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "True when pending past the 24-hour overdue threshold.",
+            "example": true
           },
           "reason": {
-            "type": "string"
+            "type": "string",
+            "description": "Reason recorded when the refund was created.",
+            "example": "cancelled"
           },
           "createdAt": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "description": "When the refund was created (ISO 8601).",
+            "example": "2026-12-21T10:00:00.000Z"
           }
         },
         "required": [
@@ -44657,7 +44673,9 @@
         "properties": {
           "processed": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "description": "Number of pending card refunds processed in this pass.",
+            "example": 3
           }
         },
         "required": [
