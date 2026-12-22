@@ -18,6 +18,7 @@ export const PAGES = ['', 'about/', 'products/', 'privacy/', 'terms/', 'delete-a
 export type PagePath =
   | (typeof PAGES)[number]
   | 'products/item/'
+  | `products/${string}/`
   | 'account/'
   | 'login/'
   | 'account/addresses/'
