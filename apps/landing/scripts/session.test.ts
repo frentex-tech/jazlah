@@ -79,7 +79,6 @@ test("mock customer API and shared Redis", async (t) => {
   }).listen(3999, "127.0.0.1");
   t.after(() => {
     upstream.close();
-    db().disconnect();
   });
   await once(upstream, "listening");
   let cookie = "",
@@ -213,4 +212,190 @@ test("logout clears private queries before navigation", async (t) => {
   );
   await bffClient(cache)("/v1/public/auth/logout", "post");
   assert.equal(cache.getQueryCache().getAll().length, 0);
+});
+
+test("Phase 7 BFF handlers: orders and notifications", async (t) => {
+  const { api, site } = config();
+  assert.equal(api, "http://127.0.0.1:3999");
+  const orderId = "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b";
+  const missingId = "00000000-0000-4000-8000-000000000000";
+  const notifId = "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa";
+  let cancelConflict = false;
+  const upstream = createServer(async (req, res) => {
+    let raw = "";
+    for await (const piece of req) raw += piece;
+    const json = (data: unknown, status = 200) => {
+      res.writeHead(status, { "content-type": "application/json" });
+      res.end(JSON.stringify(data));
+    };
+    const u = new URL(req.url ?? "/", api);
+    if (u.pathname === "/v1/public/auth/otp/verify") {
+      return json({
+        accessToken: "p7-access",
+        refreshToken: "p7-refresh",
+        accessTokenExpiresInSeconds: 900,
+        refreshTokenExpiresInSeconds: 86400,
+        principal: { id: "customer" },
+        profileComplete: true,
+      });
+    }
+    assert.equal(req.headers.authorization, "Bearer p7-access");
+    if (u.pathname === "/v1/customer/orders" && req.method === "GET") {
+      return json({
+        items: [{ id: orderId, number: "JZ-261221-0001", status: "confirmed" }],
+        nextCursor: u.searchParams.get("scope") === "current" ? "next-1" : null,
+      });
+    }
+    if (u.pathname === `/v1/customer/orders/${orderId}` && req.method === "GET") {
+      return json({ id: orderId, number: "JZ-261221-0001", status: "confirmed", canCancel: true });
+    }
+    if (u.pathname === `/v1/customer/orders/${missingId}` && req.method === "GET") {
+      return json({ code: "NOT_FOUND" }, 404);
+    }
+    if (u.pathname === `/v1/customer/orders/${orderId}/cancel` && req.method === "POST") {
+      assert.ok(req.headers["idempotency-key"]);
+      const body = JSON.parse(raw || "{}");
+      assert.equal(body.reason, "changed_mind");
+      if (cancelConflict) return json({ code: "CANCEL_NOT_ALLOWED" }, 409);
+      return json({ id: orderId, status: "cancelled", canCancel: false });
+    }
+    if (u.pathname === "/v1/customer/notifications" && req.method === "GET") {
+      return json({ items: [{ id: notifId, readAt: null }], nextCursor: null });
+    }
+    if (u.pathname === "/v1/customer/notifications/unread-count" && req.method === "GET") {
+      return json({ count: 3 });
+    }
+    if (u.pathname === `/v1/customer/notifications/${notifId}/read` && req.method === "POST") {
+      res.writeHead(204);
+      return res.end();
+    }
+    if (u.pathname === `/v1/customer/notifications/${missingId}/read` && req.method === "POST") {
+      return json({ code: "NOT_FOUND" }, 404);
+    }
+    if (u.pathname === "/v1/customer/notifications/read-all" && req.method === "POST") {
+      res.writeHead(204);
+      return res.end();
+    }
+    return json({ code: "NOT_FOUND" }, 404);
+  }).listen(3999, "127.0.0.1");
+  t.after(() => {
+    upstream.close();
+    db().disconnect();
+  });
+  await once(upstream, "listening");
+
+  let cookie = "",
+    csrf = "";
+  async function call(
+    path: string,
+    method = "GET",
+    extra: Record<string, string> = {},
+    body?: unknown,
+  ) {
+    const [pathname, search] = path.split("?");
+    const req = new NextRequest(
+      site + "/bff/" + pathname + "/" + (search ? "?" + search : ""),
+      {
+        method,
+        headers: {
+          host: new URL(site).host,
+          origin: site,
+          cookie,
+          "x-csrf-token": csrf,
+          ...extra,
+        },
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+      },
+    );
+    const r = await handle(req, {
+      params: Promise.resolve({ parts: pathname.split("/") }),
+    });
+    const text = await r.text();
+    return {
+      status: r.status,
+      headers: r.headers,
+      data: text ? JSON.parse(text) : undefined,
+    };
+  }
+
+  // Unauthenticated → 401 for all Phase 7 endpoints
+  for (const [p, m] of [
+    ["orders", "GET"],
+    [`orders/${orderId}`, "GET"],
+    [`orders/${orderId}/cancel`, "POST"],
+    ["notifications", "GET"],
+    ["notifications/unread-count", "GET"],
+    [`notifications/${notifId}/read`, "POST"],
+    ["notifications/read-all", "POST"],
+  ] as const) {
+    assert.equal((await call(p, m)).status, 401, `${m} ${p} should 401 without session`);
+  }
+
+  // Authenticate
+  const boot = await call("session");
+  cookie = boot.headers.get("set-cookie")!.split(";")[0];
+  csrf = boot.data.csrf;
+  const auth = await call("auth/otp/verify", "POST", {}, { phone: "+966500000001", code: "1234" });
+  assert.equal(auth.status, 200);
+  cookie = auth.headers.get("set-cookie")!.split(";")[0];
+  csrf = auth.data.csrf;
+
+  // Happy paths
+  const list = await call("orders?scope=current");
+  assert.equal(list.status, 200);
+  assert.equal(list.data.items.length, 1);
+  assert.equal(list.data.nextCursor, "next-1");
+
+  const detail = await call(`orders/${orderId}`);
+  assert.equal(detail.status, 200);
+  assert.equal(detail.data.canCancel, true);
+
+  // API error mapping (404)
+  const missing = await call(`orders/${missingId}`);
+  assert.equal(missing.status, 404);
+  assert.equal(missing.data.code, "NOT_FOUND");
+
+  // CSRF missing on mutations → 403
+  assert.equal(
+    (await call(`orders/${orderId}/cancel`, "POST", { "x-csrf-token": "" }, { reason: "changed_mind", refundTo: "wallet" })).status,
+    403,
+  );
+  assert.equal((await call(`notifications/${notifId}/read`, "POST", { "x-csrf-token": "" })).status, 403);
+  assert.equal((await call("notifications/read-all", "POST", { "x-csrf-token": "" })).status, 403);
+
+  // Cancel happy path & 409 error mapping
+  const cancelled = await call(
+    `orders/${orderId}/cancel`,
+    "POST",
+    { "idempotency-key": "3c1f8e2a-5b7d-4c9e-a1f0-6d2b8c4e7a90" },
+    { reason: "changed_mind", refundTo: "wallet" },
+  );
+  assert.equal(cancelled.status, 200);
+  assert.equal(cancelled.data.status, "cancelled");
+
+  cancelConflict = true;
+  const conflict = await call(
+    `orders/${orderId}/cancel`,
+    "POST",
+    { "idempotency-key": "3c1f8e2a-5b7d-4c9e-a1f0-6d2b8c4e7a91" },
+    { reason: "changed_mind", refundTo: "wallet" },
+  );
+  assert.equal(conflict.status, 409);
+  assert.equal(conflict.data.code, "CANCEL_NOT_ALLOWED");
+
+  // Notifications happy paths & 404 error mapping
+  const notifs = await call("notifications");
+  assert.equal(notifs.status, 200);
+  assert.equal(notifs.data.items.length, 1);
+
+  const unread = await call("notifications/unread-count");
+  assert.equal(unread.status, 200);
+  assert.equal(unread.data.count, 3);
+
+  assert.equal((await call(`notifications/${notifId}/read`, "POST")).status, 204);
+  const missingNotif = await call(`notifications/${missingId}/read`, "POST");
+  assert.equal(missingNotif.status, 404);
+  assert.equal(missingNotif.data.code, "NOT_FOUND");
+
+  assert.equal((await call("notifications/read-all", "POST")).status, 204);
 });

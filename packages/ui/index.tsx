@@ -419,9 +419,22 @@ export function Card({ children }: Box) {
     </div>
   );
 }
-export function Badge({ children }: Box) {
+export type BadgeTone = "neutral" | "info" | "warning" | "success" | "danger";
+const badgeTones: Record<BadgeTone, string> = {
+  neutral: "bg-surface-muted text-ink",
+  info: "border border-info/30 bg-surface-muted text-info",
+  warning: "border border-warning/30 bg-surface-muted text-warning",
+  success: "border border-success/30 bg-surface-muted text-success",
+  danger: "border border-danger/30 bg-primary-soft text-danger",
+};
+export function Badge({
+  children,
+  tone = "neutral",
+}: Box & { tone?: BadgeTone }) {
   return (
-    <span className="inline-block rounded-badge bg-surface-muted px-s12 py-s4 text-web-sm font-semibold text-ink">
+    <span
+      className={`inline-block rounded-badge px-s12 py-s4 text-web-sm font-semibold ${badgeTones[tone]}`}
+    >
       {children}
     </span>
   );
@@ -495,24 +508,65 @@ export function StickyActionBar({ children }: Box) {
     </div>
   );
 }
+export type TimelineStep = {
+  title: string;
+  time?: string;
+  state?: "done" | "current" | "upcoming" | "error";
+};
 export function StatusTimeline({
   steps,
   current,
 }: {
-  steps: string[];
+  steps: (string | TimelineStep)[];
   current: number;
 }) {
   return (
-    <ol className="border-s border-primary ps-s16">
-      {steps.map((s, i) => (
-        <li
-          key={s}
-          className={i === current ? "font-bold" : undefined}
-          aria-current={i === current ? "step" : undefined}
-        >
-          {s}
-        </li>
-      ))}
+    <ol className="grid gap-s12 border-s-2 border-border ps-s16">
+      {steps.map((raw, i) => {
+        const step: TimelineStep =
+          typeof raw === "string" ? { title: raw } : raw;
+        const state =
+          step.state ??
+          (i < current ? "done" : i === current ? "current" : "upcoming");
+        return (
+          <li
+            key={`${step.title}-${i}`}
+            className="relative flex items-start justify-between gap-s12"
+            aria-current={state === "current" ? "step" : undefined}
+          >
+            <span
+              aria-hidden
+              className={`mt-s4 inline-block size-s12 shrink-0 rounded-full border-2 ${
+                state === "done"
+                  ? "border-primary bg-primary"
+                  : state === "current"
+                    ? "border-primary bg-white ring-2 ring-primary/30"
+                    : state === "error"
+                      ? "border-danger bg-danger"
+                      : "border-border-strong bg-white"
+              }`}
+            />
+            <div className="min-w-0 flex-1">
+              <p
+                className={`text-web-sm ${
+                  state === "done"
+                    ? "font-semibold text-ink"
+                    : state === "current"
+                      ? "font-bold text-primary"
+                      : state === "error"
+                        ? "font-bold text-danger"
+                        : "text-ink-2"
+                }`}
+              >
+                {step.title}
+              </p>
+              {step.time && (
+                <p className="mt-s4 text-web-xs text-ink-2">{step.time}</p>
+              )}
+            </div>
+          </li>
+        );
+      })}
     </ol>
   );
 }
