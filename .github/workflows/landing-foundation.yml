@@ -44,10 +44,10 @@ jobs:
       - run: pnpm exec tsx --test scripts/session.test.ts scripts/orders-status.test.ts scripts/seo.test.ts
       - run: GALLERY_TEST=1 NEXT_PUBLIC_GOOGLE_MAPS_WEB_KEY=fixture pnpm build
       - run: pnpm exec playwright install --with-deps chromium
-      # Phase 8: unavailable product page hides Add button (2 baselines updated).
+      # Polish v2 (#761): new home, app download, drawn form controls (338 baselines updated).
       - uses: actions/checkout@v4
         with:
-          ref: edb16dd599d1277b202ccf70056e5f5a2766e836
+          ref: d583f3f8cadf26f8eabc107c594968931701ac39
           path: apps/landing/tests/reference
           sparse-checkout: /screens/
           sparse-checkout-cone-mode: false
