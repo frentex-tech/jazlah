@@ -102,6 +102,7 @@ import 'package:jazla_api/src/model/create_reference_item_dto.dart';
 import 'package:jazla_api/src/model/create_role_dto.dart';
 import 'package:jazla_api/src/model/create_staff_dto.dart';
 import 'package:jazla_api/src/model/create_story_dto.dart';
+import 'package:jazla_api/src/model/create_vendor_adjustment_dto.dart';
 import 'package:jazla_api/src/model/customer_address_list_response_dto.dart';
 import 'package:jazla_api/src/model/customer_address_response_dto.dart';
 import 'package:jazla_api/src/model/customer_me_response_dto.dart';
@@ -581,6 +582,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return CreateStaffDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CreateStoryDto':
           return CreateStoryDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CreateVendorAdjustmentDto':
+          return CreateVendorAdjustmentDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CustomerAddressListResponseDto':
           return CustomerAddressListResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CustomerAddressResponseDto':

@@ -137,6 +137,7 @@ Class | Method | HTTP request | Description
 [*AdminDeliveryApi*](doc/AdminDeliveryApi.md) | [**adminListShipments**](doc/AdminDeliveryApi.md#adminlistshipments) | **GET** /v1/admin/shipments | List shipments
 [*AdminDeliveryApi*](doc/AdminDeliveryApi.md) | [**adminRescheduleDelivery**](doc/AdminDeliveryApi.md#adminrescheduledelivery) | **POST** /v1/admin/orders/{id}/reschedule | Reschedule an open delivery
 [*AdminDeliveryApi*](doc/AdminDeliveryApi.md) | [**adminSettleCodSettlement**](doc/AdminDeliveryApi.md#adminsettlecodsettlement) | **POST** /v1/admin/cod/settlements/{id}/settle | Confirm received courier cash
+[*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminCreateVendorLedgerAdjustment**](doc/AdminFinanceApi.md#admincreatevendorledgeradjustment) | **POST** /v1/admin/finance/vendors/{id}/adjustments | Post a manual credit or debit adjustment to a store ledger
 [*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminExportPayouts**](doc/AdminFinanceApi.md#adminexportpayouts) | **GET** /v1/admin/payouts/export | Export payouts as CSV
 [*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminExportSalesReport**](doc/AdminFinanceApi.md#adminexportsalesreport) | **GET** /v1/admin/reports/sales/export | Export the sales report as CSV
 [*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminExportVatReport**](doc/AdminFinanceApi.md#adminexportvatreport) | **GET** /v1/admin/reports/vat/export | Export the output VAT report as CSV
@@ -463,6 +464,7 @@ Class | Method | HTTP request | Description
  - [CreateRoleDto](doc/CreateRoleDto.md)
  - [CreateStaffDto](doc/CreateStaffDto.md)
  - [CreateStoryDto](doc/CreateStoryDto.md)
+ - [CreateVendorAdjustmentDto](doc/CreateVendorAdjustmentDto.md)
  - [CustomerAddressListResponseDto](doc/CustomerAddressListResponseDto.md)
  - [CustomerAddressResponseDto](doc/CustomerAddressResponseDto.md)
  - [CustomerMeResponseDto](doc/CustomerMeResponseDto.md)
