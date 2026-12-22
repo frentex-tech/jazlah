@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Inject,
+  Param,
+  Post,
+  Query,
+} from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiCreatedResponse,
@@ -15,9 +23,12 @@ import { CUSTOMER_AUTH_ERRORS } from '@common/decorators/customer-auth-errors.co
 import { IdempotencyKey } from '@common/decorators/idempotency-key.decorator';
 import { IdParamDto } from '@common/dto/id-param.dto';
 import { PageQueryDto } from '@common/dto/page-query.dto';
+import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { toNextCursor } from '@common/pagination/to-next-cursor';
 import { toPageRequest } from '@common/pagination/to-page-request';
+import type { PaymentsConfig } from '@config/payments-config.type';
+import { paymentsConfig } from '@config/payments.config';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import { RequireFeature } from '@modules/settings';
 import { CreateCharityContributionUseCase } from '../../application/create-charity-contribution.use-case';
@@ -42,6 +53,7 @@ export class CustomerCharityController {
     private readonly createContributionUseCase: CreateCharityContributionUseCase,
     private readonly listContributionsUseCase: ListMyCharityContributionsUseCase,
     private readonly getContributionUseCase: GetMyCharityContributionUseCase,
+    @Inject(paymentsConfig.KEY) private readonly config: PaymentsConfig,
   ) {}
 
   @Post()
@@ -72,6 +84,7 @@ export class CustomerCharityController {
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.CHARITY_SHARES_UNAVAILABLE,
+    ErrorCode.PAYMENT_IN_PROGRESS,
     ErrorCode.PAYMENT_METHOD_NOT_AVAILABLE,
     ErrorCode.WALLET_INSUFFICIENT,
     ErrorCode.IDEMPOTENCY_KEY_REUSED,
@@ -84,6 +97,7 @@ export class CustomerCharityController {
     @IdempotencyKey() idempotencyKey: string,
     @Body() body: CreateCharityContributionDto,
   ): Promise<CharityContributionWithPaymentResponseDto> {
+    this.assertWebReturnConfigured(body);
     const view = await this.createContributionUseCase.execute(
       {
         userId: user.userId,
@@ -93,6 +107,8 @@ export class CustomerCharityController {
         intention: body.intention,
         onBehalfOf: body.onBehalfOf ?? null,
         paymentMethod: body.paymentMethod,
+        ...(body.channel !== undefined ? { channel: body.channel } : {}),
+        ...(body.locale !== undefined ? { locale: body.locale } : {}),
       },
       body.locale ?? 'ar',
     );
@@ -101,6 +117,17 @@ export class CustomerCharityController {
       payment:
         view.payment === null ? null : toCharityPaymentResponse(view.payment),
     };
+  }
+
+  private assertWebReturnConfigured(body: CreateCharityContributionDto): void {
+    if (
+      body.channel !== 'web' ||
+      body.paymentMethod === 'cod' ||
+      body.paymentMethod === 'wallet'
+    )
+      return;
+    if (!this.config.webBaseUrl)
+      throw new AppError(ErrorCode.SERVICE_UNAVAILABLE);
   }
 
   @Get()

@@ -4531,6 +4531,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/webhooks/payments/{provider}/return/charity/{contributionId}/web/{locale}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Return the browser to charity result
+         * @description Redirects to the configured localized charity result page. The customer must check the contribution through the authenticated API. Provider return fields are ignored.
+         */
+        get: operations["webhooksGetCharityPaymentReturn"];
+        put?: never;
+        /**
+         * Return the browser to charity result
+         * @description Redirects to the configured localized charity result page. The customer must check the contribution through the authenticated API. Provider return fields are ignored.
+         */
+        post: operations["webhooksPostCharityPaymentReturn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/customer/orders/{id}/complaints": {
         parameters: {
             query?: never;
@@ -34570,7 +34594,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: CHARITY_SHARES_UNAVAILABLE, WALLET_INSUFFICIENT, TRANSACTION_CONFLICT. */
+            /** @description Error. code: CHARITY_SHARES_UNAVAILABLE, PAYMENT_IN_PROGRESS, WALLET_INSUFFICIENT, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -35238,6 +35262,132 @@ export interface operations {
             };
             /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    webhooksGetCharityPaymentReturn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Hosted payment provider. */
+                provider: string;
+                /** @description Charity contribution identifier for authenticated lookup. */
+                contributionId: string;
+                /** @description Storefront language. Falls back to Arabic. */
+                locale: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Continue to the storefront for authenticated contribution lookup. */
+            303: {
+                headers: {
+                    /** @description Localized charity result URL. */
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    webhooksPostCharityPaymentReturn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Hosted payment provider. */
+                provider: string;
+                /** @description Charity contribution identifier for authenticated lookup. */
+                contributionId: string;
+                /** @description Storefront language. Falls back to Arabic. */
+                locale: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Continue to the storefront for authenticated contribution lookup. */
+            303: {
+                headers: {
+                    /** @description Localized charity result URL. */
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };

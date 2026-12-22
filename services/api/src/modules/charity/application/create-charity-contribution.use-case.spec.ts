@@ -65,10 +65,47 @@ describe('CreateCharityContributionUseCase', () => {
         method: 'mada',
       }),
     ]);
+    expect(payments.attempts[0]?.webLocale).toBeUndefined();
     expect(view.payment?.nextAction).toMatchObject({
       type: 'redirect',
       returnUrl: `http://localhost/v1/webhooks/payments/fake/return/charity/${view.contribution.id}`,
     });
+  });
+
+  it('stores webLocale and builds the localized web return URL for web Arabic and English', async () => {
+    const { useCase, command, payments } = setUp();
+    const arabicDefault = await useCase.execute(
+      { ...command, idempotencyKey: 'web-ar-default', channel: 'web' },
+      'ar',
+    );
+    expect(payments.attempts[0]?.webLocale).toBe('ar');
+    expect(arabicDefault.payment?.nextAction).toMatchObject({
+      type: 'redirect',
+      returnUrl: `http://localhost/v1/webhooks/payments/fake/return/charity/${arabicDefault.contribution.id}/web/ar`,
+    });
+
+    const english = await useCase.execute(
+      {
+        ...command,
+        idempotencyKey: 'web-en',
+        channel: 'web',
+        locale: 'en',
+      },
+      'en',
+    );
+    expect(payments.attempts[1]?.webLocale).toBe('en');
+    expect(english.payment?.nextAction).toMatchObject({
+      type: 'redirect',
+      returnUrl: `http://localhost/v1/webhooks/payments/fake/return/charity/${english.contribution.id}/web/en`,
+    });
+  });
+
+  it('rejects a replay of the same key on another channel with PAYMENT_IN_PROGRESS', async () => {
+    const { useCase, command } = setUp();
+    await useCase.execute(command, 'ar');
+    await expect(
+      useCase.execute({ ...command, channel: 'web', locale: 'en' }, 'en'),
+    ).rejects.toMatchObject({ code: 'PAYMENT_IN_PROGRESS' });
   });
 
   it('answers a repeat of the same key with the first contribution', async () => {

@@ -80,9 +80,13 @@ const OPERATIONS: readonly Entry[] = Object.entries(DOCUMENT.paths).flatMap(
 
 const paymentReturnPath =
   '/v1/webhooks/payments/{provider}/return/{orderId}/web/{locale}';
+const charityPaymentReturnPath =
+  '/v1/webhooks/payments/{provider}/return/charity/{contributionId}/web/{locale}';
 const browserReturns = new Set([
   'GET ' + paymentReturnPath,
   'POST ' + paymentReturnPath,
+  'GET ' + charityPaymentReturnPath,
+  'POST ' + charityPaymentReturnPath,
 ]);
 
 const ERROR_SCHEMA_REF = '#/components/schemas/ErrorResponseDto';

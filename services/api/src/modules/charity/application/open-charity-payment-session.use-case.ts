@@ -26,7 +26,9 @@ import type { CharityPaymentView } from './charity-payment-view.type';
  * hold ended, no public base URL is configured, or the provider is unavailable (the
  * customer retries). The app's return URL is
  * `/v1/webhooks/payments/<provider>/return/charity/<contributionId>`; the app watches for it
- * and asks the API for the outcome, so nothing serves it.
+ * and asks the API for the outcome, so nothing serves it. For web (`webLocale` set), the
+ * return URL is `/v1/webhooks/payments/<provider>/return/charity/<contributionId>/web/<locale>`,
+ * which redirects the browser back to the storefront result page.
  */
 @Injectable()
 export class OpenCharityPaymentSessionUseCase {
@@ -51,13 +53,18 @@ export class OpenCharityPaymentSessionUseCase {
   async execute(
     payment: PaymentAttempt,
     lang: Language,
+    webLocale?: Language,
   ): Promise<CharityPaymentView['nextAction']> {
     const base = this.config.publicBaseUrl;
     const contributionId = payment.charityContributionId;
     if (payment.status !== 'initiated' || base === undefined) return null;
     if (contributionId === null) throw new AppError(ErrorCode.NOT_FOUND);
+    if (payment.webLocale !== webLocale)
+      throw new AppError(ErrorCode.PAYMENT_IN_PROGRESS, {
+        details: { paymentId: payment.id },
+      });
     const returnUrl = new URL(
-      `/v1/webhooks/payments/${payment.provider}/return/charity/${contributionId}`,
+      `/v1/webhooks/payments/${payment.provider}/return/charity/${contributionId}${webLocale ? `/web/${webLocale}` : ''}`,
       base,
     ).href;
     const intent =
