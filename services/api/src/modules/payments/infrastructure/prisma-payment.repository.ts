@@ -64,7 +64,8 @@ export class PrismaPaymentRepository implements PaymentRepository {
         where: { orderId },
         include: {
           ledgerEntries: {
-            where: { kind: { in: ['capture', 'refund'] } },
+            // Order refunds' rows (#752) already show as `order_refunds` lines (QA10 M-1).
+            where: { kind: { in: ['capture', 'refund'] }, orderRefundId: null },
             orderBy: { createdAt: 'asc' },
           },
         },
@@ -72,8 +73,8 @@ export class PrismaPaymentRepository implements PaymentRepository {
       }),
     );
     return rows.flatMap((row): PaymentOrderEvent[] => [
-      // A captured payment keeps its capture entry when later refunded. Only the late-capture
-      // auto refund writes a `refund` entry; order refunds leave none (they show as `order_refunds`).
+      // A captured payment keeps its capture entry when later refunded. Of the `refund` entries
+      // only the late-capture auto refund's (no `order_refunds` row) is read here.
       ...row.ledgerEntries.map((entry) => ({
         kind:
           entry.kind === 'capture'

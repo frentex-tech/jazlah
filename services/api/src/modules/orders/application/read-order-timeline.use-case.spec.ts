@@ -191,6 +191,60 @@ describe('ReadOrderTimelineUseCase', () => {
     ]);
   });
 
+  it('names a succeeded card order refund from its order_refunds row once the payments omit its ledger entry (QA10 M-1; the repository spec and e2e prove the filter)', async () => {
+    const order = await anOrder();
+    // The repository reads no ledger entry keyed by an order refund: capture only.
+    const useCase = new ReadOrderTimelineUseCase(
+      {
+        orderEvents: () =>
+          Promise.resolve([
+            {
+              kind: 'captured',
+              at: at(2),
+              amount: Money.of(6_400),
+              method: 'card',
+            },
+          ]),
+      },
+      undefined,
+      undefined,
+      {
+        namesOf: (ids) =>
+          Promise.resolve(new Map(ids.map((id) => [id, `staff ${id}`]))),
+      },
+    );
+
+    const timeline = await useCase.execute(
+      { ...order, history: order.history.slice(1, 2) },
+      [
+        {
+          id: 'r1',
+          amount: Money.of(2_000),
+          destination: 'original',
+          status: 'succeeded',
+          reason: 'missing_item',
+          createdAt: at(7),
+          actorId: 'admin-1',
+          overdue: false,
+        },
+      ],
+    );
+
+    expect(
+      timeline.map(({ kind, detail, state, amount, actorName }) => [
+        kind,
+        detail,
+        state,
+        amount?.halalas ?? null,
+        actorName,
+      ]),
+    ).toEqual([
+      ['status_changed', 'confirmed', null, null, null],
+      ['payment_captured', 'card', null, 6_400, null],
+      ['refund_created', 'original', 'succeeded', 2_000, 'staff admin-1'],
+    ]);
+  });
+
   it('adds nothing for a module not bound, and looks up no names without actors', async () => {
     const order = await anOrder();
     const useCase = new ReadOrderTimelineUseCase({

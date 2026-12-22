@@ -61,6 +61,7 @@ describe('SendCardRefundsUseCase', () => {
     expect(kit.paymentLedger).toEqual([
       {
         paymentId: 'payment-1',
+        kind: 'refund',
         orderRefundId: kit.refunds.rows[0]?.id,
         amountHalalas: 100_000,
       },
@@ -136,11 +137,13 @@ describe('SendCardRefundsUseCase', () => {
     expect(kit.paymentLedger).toEqual([
       {
         paymentId: 'payment-1',
+        kind: 'refund',
         orderRefundId: kit.refunds.rows[0]?.id,
         amountHalalas: 12_345,
       },
       {
         paymentId: 'payment-1',
+        kind: 'refund',
         orderRefundId: kit.refunds.rows[1]?.id,
         amountHalalas: 20_000,
       },
@@ -193,6 +196,39 @@ describe('SendCardRefundsUseCase', () => {
     expect(kit.refunds.rows[1]?.status).toBe('succeeded');
     const session = await provider.getStatus({ providerRef: 'payment-1' });
     expect(session).toMatchObject({ refunded: Money.of(50_000) });
+  });
+
+  it('writes one payment ledger entry per partial card refund of one payment, and none on a replayed pass (QA10 M-5)', async () => {
+    const { kit } = await setUp(undefined, 30_000);
+    for (const [halalas, key] of [
+      [20_000, 'refund:order-1:2'],
+      [10_000, 'refund:order-1:3'],
+    ] as const) {
+      await kit.refundOrder.execute({
+        orderId: 'order-1',
+        amount: Money.of(halalas),
+        destination: 'card',
+        reason: 'changed_mind',
+        actorId: null,
+        idempotencyKey: key,
+      });
+    }
+    expect(await kit.send.execute(50)).toBe(3);
+    const expected = [30_000, 20_000, 10_000].map((amountHalalas, i) => ({
+      paymentId: 'payment-1',
+      kind: 'refund',
+      orderRefundId: kit.refunds.rows[i]?.id,
+      amountHalalas,
+    }));
+    expect(kit.paymentLedger).toEqual(expected);
+
+    // Every success lost after the provider refunded: the replayed pass writes no entry.
+    kit.refunds.rows = kit.refunds.rows.map((row) => ({
+      ...row,
+      status: 'pending',
+    }));
+    expect(await kit.send.execute(50)).toBe(3);
+    expect(kit.paymentLedger).toEqual(expected);
   });
 
   it('sends a second partial refund smaller than the first (300 then 200 SAR)', async () => {
