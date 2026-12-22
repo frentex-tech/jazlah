@@ -18,6 +18,7 @@ export const PAGES = ['', 'about/', 'products/', 'privacy/', 'terms/', 'delete-a
 export type PagePath =
   | (typeof PAGES)[number]
   | 'products/item/'
+  | `products/${string}/`
   | 'account/'
   | 'login/'
   | 'account/addresses/'
@@ -26,7 +27,8 @@ export type PagePath =
   | 'checkout/result/'
   | 'orders/'
   | `orders/${string}/`
-  | `orders/${string}/placed/`;
+  | `orders/${string}/placed/`
+  | 'notifications/';
 
 export const isLocale = (v: string): v is Locale => (LOCALES as readonly string[]).includes(v);
 export const url = (lang: Locale, path: PagePath = '') => `/${lang}/${path}`;

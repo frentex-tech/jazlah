@@ -28,7 +28,7 @@ export function ProductCard({
 
   return (
     <Link
-      href={`${url(lang, "products/item/")}?id=${product.id}`}
+      href={url(lang, `products/${product.id}/`)}
       className="product-link group flex h-full min-w-0 flex-col overflow-hidden rounded-card border border-border bg-white hover:border-primary"
     >
       <div className="overflow-hidden relative aspect-tile w-full shrink-0 bg-surface-muted">

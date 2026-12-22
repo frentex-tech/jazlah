@@ -259,7 +259,7 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
       return void act('refund', `/api/admin/orders/${id}/refund`, body, t('toast.refunded', { amount: sar(refund, locale), number: o!.number }), { 'Idempotency-Key': attempt.current });
     }
     // COD reject is a plain move to `cancelled` (nothing was paid); cancel & refund is CAN-API-1's route.
-    if (dialog === 'codReject') return void act('cancel', `/api/admin/orders/${id}/transition`, { to: 'cancelled', note: r }, t('toast.cancelled', { number: o!.number }));
+    if (dialog === 'codReject') return void act('cancel', `/api/${panel}/orders/${id}/transition`, { to: 'cancelled', note: r }, t('toast.cancelled', { number: o!.number }));
     if (r.length < 3) return setReasonError(t('cancel.reasonTooShort'));
     if (refund === null) return setAmountError(t('cancel.amountInvalid', { max: sar(full, locale) }));
     // Left out when it is all of it: the API then refunds what can still be refunded, even if that moved.
@@ -283,9 +283,9 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
           ? t((refund ?? 0) > toCard ? 'cancel.split' : 'cancel.original', { amount: sar(toCard, locale), method: methodName, wallet: sar((refund ?? 0) - toCard, locale) })
           : t('cancel.wallet', { amount: sar(refund ?? full, locale) });
   const chosen = typeof days === 'object' ? days.find((x) => x.date === day) : undefined;
-  // The moves come from the order (`allowedTransitions` for this caller); cancel has its own dialogs. An admin's COD
-  // confirm sits in the review card; any other caller offered `confirmed` gets it as a plain move.
-  const codReview = admin && awaitsCodReview(o);
+  // The moves come from the order (`allowedTransitions` for this caller); cancel has its own dialogs. COD review
+  // (confirm / reject) is shown for both admin and vendor when `allowedTransitions` includes those moves.
+  const codReview = awaitsCodReview(o);
   const canConfirm = codReview && o.allowedTransitions.includes('confirmed');
   const canReject = codReview && o.allowedTransitions.includes('cancelled');
   const transitions = o.allowedTransitions.filter((s) => s !== 'cancelled' && !(s === 'confirmed' && codReview));

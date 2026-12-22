@@ -1,0 +1,138 @@
+import type { BadgeTone, TimelineStep } from "@jazlah/ui";
+import { ordersCopy, type OrderStatusKey } from "@/content/orders";
+import type { Locale } from "@/site";
+
+export const FINAL_ORDER_STATUSES: ReadonlySet<OrderStatusKey> = new Set([
+  "delivered",
+  "collected",
+  "cancelled",
+  "returned",
+]);
+
+export const ERROR_ORDER_STATUSES: ReadonlySet<OrderStatusKey> = new Set([
+  "cancelled",
+  "delivery_failed",
+  "returned",
+]);
+
+export function isFinalOrderStatus(status: string): boolean {
+  return FINAL_ORDER_STATUSES.has(status as OrderStatusKey);
+}
+
+/** 30s live polling interval while visible and order is not final; false stops polling. */
+export function orderPollInterval(
+  status: string | undefined,
+  visible: boolean,
+): number | false {
+  if (!visible || !status) return false;
+  return isFinalOrderStatus(status) ? false : 30_000;
+}
+
+/** 60s unread count polling while authenticated and visible. */
+export function notificationsPollInterval(
+  authenticated: boolean,
+  visible: boolean,
+): number | false {
+  return authenticated && visible ? 60_000 : false;
+}
+
+export function statusBadgeTone(status: string): BadgeTone {
+  switch (status as OrderStatusKey) {
+    case "pending_payment":
+    case "preparing":
+      return "warning";
+    case "new":
+      return "neutral";
+    case "confirmed":
+    case "ready":
+    case "picked_up":
+    case "out_for_delivery":
+      return "info";
+    case "delivered":
+    case "collected":
+      return "success";
+    case "cancelled":
+    case "delivery_failed":
+    case "returned":
+      return "danger";
+    default:
+      return "neutral";
+  }
+}
+
+export function statusLabel(lang: Locale, status: string): string {
+  const map = ordersCopy[lang].statuses as Record<string, string>;
+  return map[status] ?? status;
+}
+
+export function formatRiyadhTimestamp(lang: Locale, iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return new Intl.DateTimeFormat(lang === "ar" ? "ar-SA-u-nu-latn" : "en-SA", {
+    timeZone: "Asia/Riyadh",
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(date);
+}
+
+export function buildOrderTimeline(
+  lang: Locale,
+  order: {
+    status: string;
+    fulfilment: "delivery" | "pickup";
+    history: { to: string; at: string }[];
+  },
+): { steps: TimelineStep[]; current: number } {
+  const delivery = order.fulfilment === "delivery";
+  const labels = ordersCopy[lang].timelineLabels;
+  const labelOf = (s: string): string => {
+    if (s === "ready") return delivery ? labels.readyDelivery : labels.readyPickup;
+    return (labels as Record<string, string>)[s] ?? statusLabel(lang, s);
+  };
+
+  const sorted = [...order.history].sort(
+    (a, b) => new Date(a.at).getTime() - new Date(b.at).getTime(),
+  );
+  const steps: TimelineStep[] = sorted.map((h) => ({
+    title: labelOf(h.to),
+    time: formatRiyadhTimestamp(lang, h.at),
+    state: ERROR_ORDER_STATUSES.has(h.to as OrderStatusKey) ? "error" : "done",
+  }));
+
+  if (sorted.length === 0 || sorted[sorted.length - 1].to !== order.status) {
+    steps.push({
+      title: labelOf(order.status),
+      state: ERROR_ORDER_STATUSES.has(order.status as OrderStatusKey)
+        ? "error"
+        : "current",
+    });
+  } else if (steps.length > 0) {
+    const last = steps[steps.length - 1];
+    if (last.state !== "error" && !isFinalOrderStatus(order.status)) {
+      last.state = "current";
+    }
+  }
+
+  const current = Math.max(0, steps.length - 1);
+  const happyPath: OrderStatusKey[] = [
+    "pending_payment",
+    "new",
+    "confirmed",
+    "preparing",
+    "ready",
+    ...(delivery
+      ? (["picked_up", "out_for_delivery", "delivered"] as const)
+      : (["collected"] as const)),
+  ];
+  const idx = happyPath.indexOf(order.status as OrderStatusKey);
+  if (idx >= 0) {
+    for (const nextStatus of happyPath.slice(idx + 1)) {
+      steps.push({
+        title: labelOf(nextStatus),
+        state: "upcoming",
+      });
+    }
+  }
+
+  return { steps, current };
+}

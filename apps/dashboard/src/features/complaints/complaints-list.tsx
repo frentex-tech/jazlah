@@ -15,6 +15,7 @@ import { Select } from '@/components/ui/select';
 import { StateCard } from '@/components/ui/state-card';
 import { RowLink } from '@/components/ui/row-link';
 import type { Vendor } from '@/features/admin-vendors/types';
+import { loadAll } from '@/features/catalog/client';
 import { dateOf, nameOf } from '@/features/orders/format';
 import { useRouter } from '@/i18n/navigation';
 import { failedState, panelFetch } from '@/lib/panel-fetch';
@@ -58,7 +59,7 @@ export function ComplaintsList() {
   }, [search]);
   const stores = useCan('vendors'); // without it the store filter is hidden, not refused (QA U-22)
   useEffect(() => {
-    if (stores) panelFetch<{ items: Vendor[] }>('admin', '/api/admin/vendors?status=active').then((p) => setVendors(p.items), () => {});
+    if (stores) loadAll<Vendor>('admin', '/api/admin/vendors?status=active').then(setVendors, () => {});
   }, [stores]);
   const key = `${status}|${vendorId}|${from}|${q}`;
   const cursors = paging.key === key ? paging.cursors : [undefined];

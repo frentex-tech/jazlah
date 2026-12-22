@@ -13,6 +13,7 @@ import { Select } from '@/components/ui/select';
 import { StateCard } from '@/components/ui/state-card';
 import { toast } from '@/components/ui/toast';
 import type { Vendor } from '@/features/admin-vendors/types';
+import { loadAll } from '@/features/catalog/client';
 import { Link, useRouter } from '@/i18n/navigation';
 import { riyadhToday } from '@/lib/date';
 import { sar } from '@/lib/money';
@@ -50,7 +51,7 @@ export function OrdersBoard({ panel, live }: { panel: OrdersPanel; live: boolean
   const canStores = useCan('vendors');
   const stores = panel === 'admin' && canStores; // without vendors the store filter is hidden, not refused (QA U-22)
   useEffect(() => {
-    if (stores) panelFetch<Page<Vendor>>('admin', '/api/admin/vendors?status=active').then((p) => setVendors(p.items), () => {});
+    if (stores) loadAll<Vendor>('admin', '/api/admin/vendors?status=active').then(setVendors, () => {});
   }, [stores]);
 
   const latest = useRef(0);
