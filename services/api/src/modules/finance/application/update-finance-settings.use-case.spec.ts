@@ -10,11 +10,13 @@ describe('UpdateFinanceSettingsUseCase', () => {
     await updateSettings.execute(ADMIN_ID, {
       defaultCommissionBasisPoints: 1000,
       payoutDay: 'thursday',
+      minPayoutHalalas: 10_000,
     });
 
     expect(await getSettings.execute()).toEqual({
       defaultCommissionBasisPoints: 1000,
       payoutDay: 'thursday',
+      minPayoutHalalas: 10_000,
     });
     expect(audit.rows).toEqual([
       {
