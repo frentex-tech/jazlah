@@ -119,7 +119,7 @@
   }
   @container (20rem <= width < 44rem) {
     .collection > :last-child:nth-child(odd) { grid-column: 1 / -1; }
-    .collection > :last-child:nth-child(odd) > .product-link { @apply grid grid-cols-2; }
+    .collection > :last-child:nth-child(odd) > .product-link { @apply grid grid-cols-2 gap-s12; }
   }
   @container (width >= 44rem) {
     .collection[data-count="3"] { @apply mx-auto grid-cols-3; }
@@ -335,9 +335,13 @@
 
 /* ── Hero banners ─────────────────────────────────────────────── */
 @layer components {
-  .stage { @apply relative flex snap-x snap-mandatory gap-s12 overflow-x-auto md:gap-s20; padding-inline: var(--jz-spacing-stage); scrollbar-width: none; }
-  .stage::-webkit-scrollbar { display: none; }
-  .slide { @apply shrink-0 snap-center overflow-hidden rounded-banner bg-primary-deep; width: min(92vw, 75rem); aspect-ratio: 3 / 1; }
+  /* The track moves by whole slides, counted from the page's own width, so the banner is centred from the first paint. */
+  .stage { --slide: min(92cqw, 75rem); --slide-gap: var(--jz-spacing-s12); --way: -1; @apply overflow-hidden; container-type: inline-size; }
+  :dir(rtl) .stage { --way: 1; }
+  @media (width >= 768px) { .stage { --slide-gap: var(--jz-spacing-s20); } }
+  .stage-track { @apply flex gap-s12 md:gap-s20; touch-action: pan-y pinch-zoom; transform: translateX(calc(var(--way) * (var(--at) * (var(--slide) + var(--slide-gap)) - (100cqw - var(--slide)) / 2) + var(--drag, 0px))); }
+  .stage-track[data-jump="false"]:not([style*="--drag"]) { @apply motion-safe:transition-transform motion-safe:duration-reveal; }
+  .slide { @apply shrink-0 overflow-hidden rounded-banner bg-primary-deep; width: var(--slide); aspect-ratio: 3 / 1; }
   .photo-fade { background: linear-gradient(to var(--fade-to, right), var(--jz-colors-primary-deep) 8%, color-mix(in srgb, var(--jz-colors-primary-deep) 80%, transparent) 45%, transparent 90%); }
   :dir(rtl) .photo-fade { --fade-to: left; }
   @media (width < 768px) { .photo-fade { background: linear-gradient(to var(--fade-to, right), var(--jz-colors-primary-deep), color-mix(in srgb, var(--jz-colors-primary-deep) 86%, transparent) 60%, color-mix(in srgb, var(--jz-colors-primary-deep) 60%, transparent)); } }
@@ -417,7 +421,7 @@
   .toast-in .toast-tick { animation: bump 520ms 220ms var(--jz-transitionTimingFunction-emphasized) both; }
   .basket-jump { animation: basket-jump 700ms var(--jz-transitionTimingFunction-emphasized); }
   .strip-in { animation: strip-in 420ms var(--jz-transitionTimingFunction-emphasized); }
-  .stage[data-auto="true"] ~ * .stage-dot[data-on="true"]::after { animation: fill var(--stage-time, 6s) linear both; }
+  [data-auto="true"] .stage-dot[data-on="true"]::after { animation: fill var(--stage-time, 6s) linear both; }
   .story-bar[data-state="on"] > span { animation: story-fill var(--story-time, 6s) linear forwards; }
   .story-view[data-paused="true"] .story-bar > span { animation-play-state: paused; }
   @keyframes modal-in { from { opacity: 0; transform: translateY(20px) scale(0.95); } }

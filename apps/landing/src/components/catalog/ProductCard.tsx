@@ -61,7 +61,7 @@ export function ProductCard({
           {price !== null && (
             <p className="grid min-w-0 text-web-xs text-ink-2">
               <span>{t.from}</span>
-              <span className="text-web-base font-bold text-primary">
+              <span className="text-web-sm font-bold text-primary md:text-web-base">
                 <PriceTag halalas={price} lang={lang} />
               </span>
             </p>
