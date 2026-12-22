@@ -3503,6 +3503,15 @@
     }
   },
   "finance": {
+    "settings": {
+      "minPayoutLabel": "Minimum weekly payout (SAR)",
+      "minPayoutHint": "Balances below this amount roll over to the next week.",
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Minimum payout saved.",
+      "invalidMin": "Enter a valid non-negative SAR amount (up to 2 decimals).",
+      "saveFailed": "Could not save finance settings."
+    },
     "noChange": "No comparison",
     "change": "{value}% {vs}",
     "up": "up",
