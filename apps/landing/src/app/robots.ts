@@ -1,8 +1,8 @@
 import type { MetadataRoute } from 'next';
-import { SITE_URL } from '@/site';
+import { buildRobots, isIndexingEnabled } from '@/seo-builders';
 
-export const dynamic = 'force-static';
+export const dynamic = 'force-dynamic';
 
 export default function robots(): MetadataRoute.Robots {
-  return { rules: { userAgent: '*', allow: '/', disallow: ['/ar/_gallery/', '/en/_gallery/'] }, sitemap: `${SITE_URL}/sitemap.xml`, host: SITE_URL };
+  return buildRobots(isIndexingEnabled());
 }
