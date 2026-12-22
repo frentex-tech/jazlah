@@ -24,7 +24,7 @@ import { IdParamDto } from '@common/dto/id-param.dto';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { Money } from '@common/money/money';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
-import { OrderResponseDto } from '@modules/orders';
+import { OrderDetailResponder, OrderResponseDto } from '@modules/orders';
 import { RequireFeature } from '@modules/settings';
 import { CancelOrderUseCase } from '../../application/cancel-order.use-case';
 import { RefundReturnedOrderUseCase } from '../../application/refund-returned-order.use-case';
@@ -32,7 +32,6 @@ import { SendCardRefundToWalletUseCase } from '../../application/send-card-refun
 import { AdminCancelOrderDto } from '../dto/admin-cancel-order.dto';
 import { AdminRefundReturnedOrderDto } from '../dto/admin-refund-returned-order.dto';
 import { CardRefundToWalletResponseDto } from '../dto/card-refund-to-wallet-response.dto';
-import { toCancelledOrderResponse } from '../to-cancelled-order-response';
 
 /**
  * An admin cancelling an order with a full or partial refund (CAN-API-1), behind the
@@ -46,6 +45,7 @@ import { toCancelledOrderResponse } from '../to-cancelled-order-response';
 export class AdminRefundsController {
   constructor(
     private readonly cancel: CancelOrderUseCase,
+    private readonly detail: OrderDetailResponder,
     private readonly toWallet: SendCardRefundToWalletUseCase,
     private readonly refundReturned: RefundReturnedOrderUseCase,
   ) {}
@@ -76,7 +76,7 @@ export class AdminRefundsController {
     @Param() params: IdParamDto,
     @Body() body: AdminCancelOrderDto,
   ): Promise<OrderResponseDto> {
-    const { order, refunds } = await this.cancel.execute({
+    const { order } = await this.cancel.execute({
       orderId: params.id,
       actor: { type: 'admin', id: user.userId },
       note: body.reason,
@@ -85,7 +85,7 @@ export class AdminRefundsController {
         body.refundHalalas === undefined ? null : Money.of(body.refundHalalas),
       idempotencyKey: null,
     });
-    return toCancelledOrderResponse(order, refunds, 'admin');
+    return this.detail.admin(order);
   }
 
   @Post('refunds/:id/to-wallet')
@@ -154,7 +154,7 @@ export class AdminRefundsController {
     @IdempotencyKey() idempotencyKey: string,
     @Body() body: AdminRefundReturnedOrderDto,
   ): Promise<OrderResponseDto> {
-    const { order, refunds } = await this.refundReturned.execute({
+    const { order } = await this.refundReturned.execute({
       orderId: params.id,
       actorId: user.userId,
       reason: body.reason,
@@ -163,6 +163,6 @@ export class AdminRefundsController {
         body.refundHalalas === undefined ? null : Money.of(body.refundHalalas),
       idempotencyKey,
     });
-    return toCancelledOrderResponse(order, refunds, 'admin');
+    return this.detail.admin(order);
   }
 }

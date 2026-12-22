@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  forwardRef,
-  Get,
-  Inject,
-  Param,
-  Query,
-} from '@nestjs/common';
-import { FreshnessService } from '@modules/freshness';
+import { Body, Controller, Get, Param, Query } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiOkResponse,
@@ -24,17 +15,13 @@ import { ErrorCode } from '@common/errors/error-code.enum';
 import { toNextCursor } from '@common/pagination/to-next-cursor';
 import { toPageRequest } from '@common/pagination/to-page-request';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
-import { ReadOrderPaymentUseCase } from '../../application/read-order-payment.use-case';
 import { ExpireOrderPageUseCase } from '../../application/expire-order-page.use-case';
 import { FindCustomerOrderUseCase } from '../../application/find-customer-order.use-case';
 import { ListCustomerOrdersUseCase } from '../../application/list-customer-orders.use-case';
 import { ListCustomerOrdersQueryDto } from '../dto/list-customer-orders-query.dto';
 import { OrderPageResponseDto } from '../dto/order-page-response.dto';
 import { OrderResponseDto } from '../dto/order-response.dto';
-import { FindOrderCourierUseCase } from '../../application/find-order-courier.use-case';
-import { ReadOrderCancellationUseCase } from '../../application/read-order-cancellation.use-case';
-import { toOrderRefundResponse } from '../to-order-refund-response';
-import { toOrderResponse } from '../to-order-response';
+import { OrderDetailResponder } from '../order-detail-responder';
 import { toOrderSummaryResponse } from '../to-order-summary-response';
 
 /**
@@ -46,12 +33,8 @@ export class CustomerOrdersController {
   constructor(
     private readonly listOrders: ListCustomerOrdersUseCase,
     private readonly findOrder: FindCustomerOrderUseCase,
-    private readonly readPayment: ReadOrderPaymentUseCase,
-    private readonly findCourier: FindOrderCourierUseCase,
-    private readonly cancellation: ReadOrderCancellationUseCase,
     private readonly expirePage: ExpireOrderPageUseCase,
-    @Inject(forwardRef(() => FreshnessService))
-    private readonly freshness: FreshnessService,
+    private readonly detail: OrderDetailResponder,
   ) {}
 
   @Get('orders')
@@ -110,23 +93,8 @@ export class CustomerOrdersController {
     @CurrentUser() user: AuthenticatedUser,
     @Param() params: IdParamDto,
   ): Promise<OrderResponseDto> {
-    const { order, payment } = await this.readPayment.execute(
+    return this.detail.customer(
       await this.findOrder.execute(user.userId, params.id),
     );
-    const { canCancel, refunds } = await this.cancellation.execute(
-      order,
-      'customer',
-    );
-    return {
-      ...toOrderResponse(
-        order,
-        'customer',
-        payment,
-        await this.findCourier.execute(order.id),
-      ),
-      freshness: await this.freshness.getForOrder(order.id),
-      canCancel,
-      refunds: refunds.map(toOrderRefundResponse),
-    };
   }
 }

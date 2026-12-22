@@ -24,6 +24,7 @@ export type { OrderAddressUsage } from './domain/ports/order-address-usage.port'
 export { ACTIVE_ORDER_LOOKUP } from './domain/ports/active-order-lookup.port';
 export type { ActiveOrderLookup } from './domain/ports/active-order-lookup.port';
 export { toOrderResponse } from './api/to-order-response';
+export { OrderDetailResponder } from './api/order-detail-responder';
 export type { NewOrder } from './domain/new-order.type';
 export type { NewOrderLine } from './domain/new-order-line.type';
 export type { Order } from './domain/order.type';
@@ -94,4 +95,3 @@ export type { OrderRefundTotals } from './domain/ports/order-refund-totals.port'
 export type { OrderCancellations } from './domain/ports/order-cancellations.port';
 export type { OrderRefund } from './domain/order-refund.type';
 export type { OrderRefundable } from './domain/order-refundable.type';
-export { toOrderRefundResponse } from './api/to-order-refund-response';

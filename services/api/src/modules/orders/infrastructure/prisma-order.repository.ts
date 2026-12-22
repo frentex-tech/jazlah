@@ -26,6 +26,7 @@ import type { TimeWindow } from '../domain/time-window.type';
 import type { ActiveOrderLookup } from '../domain/ports/active-order-lookup.port';
 import type { OrderAddressUsage } from '../domain/ports/order-address-usage.port';
 import { PAST_ORDER_STATUSES } from '../domain/past-order-statuses.constants';
+import { pointsBaseOf } from '../domain/points-base-of';
 import type { OrderRepository } from '../domain/ports/order.repository.port';
 import { OrderMapper } from './order.mapper';
 
@@ -314,11 +315,7 @@ export class PrismaOrderRepository
           userId: order.userId,
           orderId: order.id,
           status: change.to,
-          baseHalalas: String(
-            order.subtotal
-              .subtract(order.discount)
-              .subtract(order.pointsDiscount).halalas,
-          ),
+          baseHalalas: String(pointsBaseOf(order).halalas),
         },
       );
     }

@@ -27,7 +27,7 @@ import { MarkOrderCollectedUseCase } from '../../application/mark-order-collecte
 import { RequestOrderCourierUseCase } from '../../application/request-order-courier.use-case';
 import { StartPreparingOrderDto } from '../dto/start-preparing-order.dto';
 import { OrderResponseDto } from '../dto/order-response.dto';
-import { toOrderResponse } from '../to-order-response';
+import { OrderDetailResponder } from '../order-detail-responder';
 import { ADMIN_AUTH_ERRORS } from '@common/decorators/admin-auth-errors.constants';
 
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
@@ -53,6 +53,7 @@ export class AdminOrderActionsController {
     private readonly readyOrder: MarkOrderReadyUseCase,
     private readonly collectOrder: MarkOrderCollectedUseCase,
     private readonly courier: RequestOrderCourierUseCase,
+    private readonly detail: OrderDetailResponder,
   ) {}
 
   @Post(':id/accept')
@@ -75,7 +76,7 @@ export class AdminOrderActionsController {
       type: 'admin',
       id: user.userId,
     });
-    return toOrderResponse(order, 'admin');
+    return this.detail.admin(order);
   }
 
   @Post(':id/start-preparing')
@@ -102,7 +103,7 @@ export class AdminOrderActionsController {
         ? undefined
         : new Date(body.slaughteredAt),
     );
-    return toOrderResponse(order, 'admin');
+    return this.detail.admin(order);
   }
 
   @Post(':id/mark-ready')
@@ -125,7 +126,7 @@ export class AdminOrderActionsController {
       type: 'admin',
       id: user.userId,
     });
-    return toOrderResponse(order, 'admin');
+    return this.detail.admin(order);
   }
 
   @Post(':id/mark-collected')
@@ -148,7 +149,7 @@ export class AdminOrderActionsController {
       type: 'admin',
       id: user.userId,
     });
-    return toOrderResponse(order, 'admin');
+    return this.detail.admin(order);
   }
 
   @Post(':id/request-courier')
@@ -171,6 +172,6 @@ export class AdminOrderActionsController {
       type: 'admin',
       id: user.userId,
     });
-    return toOrderResponse(order, 'admin');
+    return this.detail.admin(order);
   }
 }

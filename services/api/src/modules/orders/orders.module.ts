@@ -47,6 +47,7 @@ import { PaymentWebhooksController } from './api/controllers/payment-webhook.con
 import { FakePaymentPagesController } from './api/controllers/fake-payment-pages.controller';
 import { ReadOrderPaymentUseCase } from './application/read-order-payment.use-case';
 import { ExpireOrderPageUseCase } from './application/expire-order-page.use-case';
+import { OrderDetailResponder } from './api/order-detail-responder';
 import { PrismaOrderRepository } from './infrastructure/prisma-order.repository';
 import { OrderRealtimeNotifications } from './infrastructure/order-realtime-notifications';
 import { ACTIVE_ORDER_LOOKUP } from './domain/ports/active-order-lookup.port';
@@ -108,6 +109,7 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
     ReceivePaymentWebhookUseCase,
     ReadOrderPaymentUseCase,
     ExpireOrderPageUseCase,
+    OrderDetailResponder,
     RetryOrderPaymentUseCase,
     TakeOrderWalletPartUseCase,
     RestoreOrderWalletPartUseCase,
@@ -137,6 +139,7 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
     TakeOrderWalletPartUseCase,
     ReadOrderCancellationUseCase,
     SyncRefundPendingUseCase,
+    OrderDetailResponder,
     ORDER_ADDRESS_USAGE,
     ACTIVE_ORDER_LOOKUP,
   ],

@@ -1356,7 +1356,7 @@ export interface paths {
         };
         /**
          * Export orders as CSV
-         * @description Admin dashboard, orders «تصدير»: the orders placed in the Riyadh days (at most 31, both included), oldest first, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row in `lang` (Arabic by default), CRLF line ends. Each row: number, Riyadh time, status, store, customer, phone, order type, fulfilment, its date, payment method, items, then SAR amounts with 2 decimals that reconcile: subtotal + delivery fee − coupon discount − points discount = total = paid from wallet (taken less given back) + paid by card or cash; VAT in the total; refunded (succeeded refunds). A cell starting with `=`, `+`, `-` or `@` is prefixed with `'` (not a negative amount).
+         * @description Admin dashboard, orders «تصدير»: the orders placed in the Riyadh days (at most 31, both included), oldest first, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row in `lang` (Arabic by default), CRLF line ends. Each row: number, Riyadh time, status, store, customer, phone, order type, fulfilment, its date, payment method, items, then SAR amounts with 2 decimals that reconcile: subtotal + delivery fee − coupon discount − points discount = total = paid from wallet (what the wallet paid, including a part given back after the order was paid) + paid by card or cash; VAT in the total; refunded (succeeded refunds plus that wallet part given back after paying). A cell starting with `=`, `+`, `-` or `@` is prefixed with `'` (not a negative amount).
          */
         get: operations["adminExportOrders"];
         put?: never;
@@ -9525,7 +9525,7 @@ export interface components {
             /** @description The tier and what the next one needs. */
             tier: components["schemas"]["LoyaltyTierResponseDto"];
             /**
-             * @description Points earned per riyal of a delivered order’s total: this × its halalas ÷ 100, rounded down once.
+             * @description Points earned per riyal once an order is delivered or collected, on its subtotal after the coupon and points discounts, without the delivery fee: this × its halalas ÷ 100, rounded down once.
              * @example 1
              */
             pointsPerRiyal: number;
@@ -9619,7 +9619,7 @@ export interface components {
         };
         LoyaltySettingsResponseDto: {
             /**
-             * @description Points earned per riyal of a delivered order’s total: this × its halalas ÷ 100, rounded down once.
+             * @description Points earned per riyal once an order is delivered or collected, on its subtotal after the coupon and points discounts, without the delivery fee: this × its halalas ÷ 100, rounded down once.
              * @example 1
              */
             pointsPerRiyal: number;

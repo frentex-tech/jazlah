@@ -47,7 +47,7 @@ export class PointsResponseDto {
     type: 'integer',
     example: 1,
     description:
-      'Points earned per riyal of a delivered order’s total: this × its halalas ÷ 100, rounded down once.',
+      'Points earned per riyal once an order is delivered or collected, on its subtotal after the coupon and points discounts, without the delivery fee: this × its halalas ÷ 100, rounded down once.',
   })
   pointsPerRiyal!: number;
 
