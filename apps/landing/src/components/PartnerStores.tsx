@@ -45,7 +45,7 @@ function StoreCard({ vendor, lang }: { vendor: Vendor; lang: Locale }) {
       </span>
       <span className="flex items-center justify-between gap-s12 p-s16 pt-s8">
         <bdi className="min-w-0 text-web-xl font-bold leading-heading">{name}</bdi>
-        <span className="grid size-touch shrink-0 place-items-center rounded-full bg-primary-soft text-primary motion-safe:transition-colors group-hover:bg-primary group-hover:text-white">
+        <span className="grid size-touch shrink-0 place-items-center rounded-control bg-primary-soft text-primary motion-safe:transition-colors group-hover:bg-primary group-hover:text-white">
           <Forward />
         </span>
       </span>

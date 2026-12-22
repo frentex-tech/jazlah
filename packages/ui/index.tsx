@@ -56,7 +56,7 @@ export function Button({
       disabled={disabled || loading}
       aria-busy={loading}
       className={
-        "relative font-semibold min-h-touch min-w-touch motion-safe:transition-colors motion-safe:duration-control disabled:cursor-not-allowed disabled:bg-border disabled:text-ink-2 " +
+        "relative rounded-control font-semibold min-h-touch min-w-touch motion-safe:transition-colors motion-safe:duration-control disabled:cursor-not-allowed disabled:bg-border disabled:text-ink-2 " +
         className
       }
     >
@@ -68,7 +68,7 @@ export function IconButton({ label, ...props }: Action & { label: string }) {
   return (
     <Button
       variant="ghost"
-      className="grid place-items-center rounded-full hover:bg-surface-muted"
+      className="grid place-items-center rounded-control hover:bg-surface-muted"
       {...props}
       aria-label={label}
     />
@@ -380,7 +380,7 @@ export function QuantityStepper(
       >
         {p.label}
       </label>
-      <div className="stepper inline-flex items-center rounded-pill border border-border-strong bg-surface">
+      <div className="stepper inline-flex items-center rounded-control border border-border-strong bg-surface">
         <IconButton
           label={p.minus}
           disabled={disabled || p.value <= min}

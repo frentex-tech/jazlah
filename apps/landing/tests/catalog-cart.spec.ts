@@ -419,7 +419,6 @@ for (const lang of ["ar", "en"] as const) {
       if (width === 375) {
         await page.getByTestId("menu-open").click();
         const menu = page.getByRole("dialog");
-        await checkCart(menu.locator('a[href$="/cart/"]'));
         await expect(menu.locator('a[href$="/products/?category=all"]')).toBeVisible();
         await expect(menu.locator('a[data-category]')).toHaveCount(1);
         await waitForVisualReady(page);

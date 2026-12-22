@@ -26,7 +26,7 @@ export function Toaster() {
     return () => clearTimeout(timer);
   }, [live, held]);
   const chip =
-    "inline-flex shrink-0 items-center justify-center rounded-pill bg-white/15 px-s16 text-web-sm font-bold text-white hover:bg-white/25";
+    "inline-flex shrink-0 items-center justify-center rounded-control bg-white/15 px-s16 text-web-sm font-bold text-white hover:bg-white/25";
   return (
     <div
       className="toaster"

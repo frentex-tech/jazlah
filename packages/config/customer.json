@@ -35,7 +35,6 @@
     "s72": "72px",
     "s128": "128px",
     "anchor-lg": "12.5rem",
-    "peak": "clamp(7rem, 15vw, 12rem)",
     "stage": "max(2rem, calc((100% - 75rem) / 2))"
   },
   "fontSize": {
@@ -55,17 +54,17 @@
     "web-base": "16px",
     "section": "clamp(1.75rem, 3vw, 2.75rem)",
     "say": "clamp(1.75rem, 4.6vw, 4rem)",
-    "slide": "clamp(1.375rem, 4.2vw, 3.75rem)"
+    "slide": "clamp(1.75rem, 4vw, 3.5rem)"
   },
   "borderRadius": {
-    "control": "12px",
-    "card": "20px",
-    "image": "16px",
+    "control": "4px",
+    "card": "6px",
+    "image": "4px",
     "badge": "4px",
     "focus": "6px",
     "device": "2rem",
     "pill": "999px",
-    "banner": "28px"
+    "banner": "8px"
   },
   "opacity": {
     "faint": "0.06",

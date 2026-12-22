@@ -110,7 +110,7 @@ export function ProductsBrowser({ lang, initial }: { lang: Locale; initial?: Ini
           type="button"
           aria-pressed={on}
           onClick={() => setFilter((f) => (f ? { ...f, category: id } : f))}
-          className={`rounded-pill border px-s20 py-s8 text-caption-web motion-safe:transition-colors ${on ? 'border-primary bg-primary font-medium text-white' : 'border-border bg-surface text-ink-2 hover:border-primary hover:text-ink'}`}
+          className={`rounded-control border px-s20 py-s8 text-caption-web motion-safe:transition-colors ${on ? 'border-primary bg-primary font-medium text-white' : 'border-border bg-surface text-ink-2 hover:border-primary hover:text-ink'}`}
         >
           {label}
         </Button>
@@ -121,7 +121,7 @@ export function ProductsBrowser({ lang, initial }: { lang: Locale; initial?: Ini
 
   return (
     <>
-      <PageBanner lang={lang} title={t.title} lead={t.lead} image="/images/cuts.jpg" />
+      <PageBanner lang={lang} title={t.title} lead={t.lead} image="/images/prep.webp" />
 
       <div>
         <div className="wrap pb-s40 pt-s24 md:pt-s32">

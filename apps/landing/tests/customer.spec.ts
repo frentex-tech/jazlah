@@ -437,7 +437,7 @@ for (const lang of ["ar", "en"] as const)
         await expect(page).toHaveURL(new RegExp(base + "login/$"));
         if (width < 1024) await page.getByTestId("menu-open").click();
         await expect(
-          page.locator("header").getByText(t.login).filter({ visible: true }),
+          page.locator("header").getByText(t.login, { exact: true }).filter({ visible: true }),
         ).toBeVisible();
         await page.goto(base + "account/");
         await expect(page).toHaveURL(/login\/\?next=/);

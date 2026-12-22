@@ -52,7 +52,6 @@
   --jz-spacing-s72: 72px;
   --jz-spacing-s128: 128px;
   --jz-spacing-anchor-lg: 12.5rem;
-  --jz-spacing-peak: clamp(7rem, 15vw, 12rem);
   --jz-spacing-stage: max(2rem, calc((100% - 75rem) / 2));
   --jz-fontSize-reading: 1rem;
   --jz-fontSize-hero: clamp(1.875rem, 4.25vw, 4rem);
@@ -70,15 +69,15 @@
   --jz-fontSize-web-base: 16px;
   --jz-fontSize-section: clamp(1.75rem, 3vw, 2.75rem);
   --jz-fontSize-say: clamp(1.75rem, 4.6vw, 4rem);
-  --jz-fontSize-slide: clamp(1.375rem, 4.2vw, 3.75rem);
-  --jz-borderRadius-control: 12px;
-  --jz-borderRadius-card: 20px;
-  --jz-borderRadius-image: 16px;
+  --jz-fontSize-slide: clamp(1.75rem, 4vw, 3.5rem);
+  --jz-borderRadius-control: 4px;
+  --jz-borderRadius-card: 6px;
+  --jz-borderRadius-image: 4px;
   --jz-borderRadius-badge: 4px;
   --jz-borderRadius-focus: 6px;
   --jz-borderRadius-device: 2rem;
   --jz-borderRadius-pill: 999px;
-  --jz-borderRadius-banner: 28px;
+  --jz-borderRadius-banner: 8px;
   --jz-opacity-faint: 0.06;
   --jz-opacity-watermark: 0.07;
   --jz-gridTemplateColumns-hero: 1.15fr 1fr;

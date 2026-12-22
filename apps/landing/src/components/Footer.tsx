@@ -45,8 +45,10 @@ export function Footer({ lang }: { lang: Locale }) {
   ];
   return (
     <footer className="site-footer inverse">
-      <Image src="/images/ribeye-cut.webp" alt="" width={675} height={513} className="footer-meat" />
-      <div className="wrap pb-s24 pt-s56 lg:pt-s80">
+      <div className="footer-photo">
+        <Image src="/images/dallah.webp" alt="" fill sizes="100vw" className="object-cover" />
+      </div>
+      <div className="wrap pb-s24 pt-s24">
         <div className="grid gap-s40 lg:grid-cols-footer lg:gap-s64">
           <div>
             <Logo aria-label={t.siteName} role="img" width={88} height={87} className="h-s88 w-auto" />
@@ -64,7 +66,7 @@ export function Footer({ lang }: { lang: Locale }) {
               </li>
             </ul>
           </div>
-          <div className="grid grid-cols-2 gap-x-s16 gap-y-s32 sm:grid-cols-3 lg:pt-s88">
+          <div className="grid grid-cols-2 gap-x-s16 gap-y-s32 sm:grid-cols-3">
             {columns.map((c) => (
               <nav key={c.title} aria-label={c.title} className="min-w-0">
                 <h2 className="text-web-lg text-gold-bright">{c.title}</h2>

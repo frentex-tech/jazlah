@@ -22,7 +22,7 @@ export default async function RootLayout({ children, params }: { children: React
       <head>
         <script dangerouslySetInnerHTML={{ __html: REVEAL_BOOT }} />
       </head>
-      <body>
+      <body suppressHydrationWarning>
         <RevealObserver />
         <SmoothScroll />
         <Toaster />

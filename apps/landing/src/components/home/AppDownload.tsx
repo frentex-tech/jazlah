@@ -27,7 +27,7 @@ export function StoreBadges({ lang, compact = false }: { lang: Locale; compact?:
             disabled={!href}
             aria-label={href ? `${top} ${name}` : `${top} ${name} (${t.soon})`}
             className={
-              "store-badge flex items-center gap-s10 rounded-pill border border-white/45 px-s16 text-white md:gap-s12 md:px-s16 " +
+              "store-badge flex items-center gap-s10 rounded-control border border-white/45 px-s16 text-white md:gap-s12 md:px-s16 " +
               (compact ? "min-h-s48" : "min-h-s56 md:min-w-s160") +
               (href ? " lift" : " cursor-default")
             }
@@ -39,7 +39,7 @@ export function StoreBadges({ lang, compact = false }: { lang: Locale; compact?:
             </span>
           </Link>
           {!href && (
-            <span className="absolute -top-s10 start-s16 rounded-pill bg-gold-bright px-s8 py-s4 text-web-xs leading-none font-bold text-ink">
+            <span className="absolute -top-s10 start-s16 rounded-control bg-gold-bright px-s8 py-s4 text-web-xs leading-none font-bold text-ink">
               {t.soon}
             </span>
           )}
@@ -86,7 +86,7 @@ function ProductScreen({ lang }: { lang: Locale }) {
         </div>
         <div className="mt-s12 flex items-center justify-between">
           <span className="text-web-base font-bold">{m.price}</span>
-          <span className="rounded-pill bg-primary px-s12 py-s8 text-web-xs font-semibold text-white">{m.add}</span>
+          <span className="rounded-control bg-primary px-s12 py-s8 text-web-xs font-semibold text-white">{m.add}</span>
         </div>
       </div>
     </Phone>
@@ -124,7 +124,7 @@ function TrackingScreen({ lang }: { lang: Locale }) {
           })}
         </ol>
         <div className="mt-s16 h-s6 overflow-hidden rounded-pill bg-surface-muted">
-          <div className="h-full w-3/4 rounded-pill bg-primary" />
+          <div className="h-full w-3/4 rounded-control bg-primary" />
         </div>
       </div>
     </Phone>

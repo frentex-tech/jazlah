@@ -37,17 +37,20 @@ export function Stories({ lang }: { lang: Locale }) {
   if (!groups.length) return null;
   return (
     <section className="wrap pt-section" aria-labelledby="stories-title">
-      <SectionHeader id="stories-title" title={t.stories} />
+      <SectionHeader id="stories-title" title={t.stories} lead={t.storiesLead} />
       <ul className="rail">
         {groups.map((g, i) => {
-          const name = text(g.vendor?.name, lang) || g.authorName;
+          const { name, from } = author(g, lang);
           return (
             <li key={g.key} data-reveal style={{ "--i": Math.min(i, 6) } as object}>
               <Button aria-label={t.storyOpen(name)} className="story-card lift" onClick={() => setOpen(i)}>
                 <Media story={g.stories[0]} />
                 <span className="absolute inset-x-0 bottom-0 z-10 flex items-center gap-s8 p-s12 text-start">
-                  <Avatar logo={g.vendor?.logoUrl} />
-                  <bdi className="line-clamp-2 min-w-0 text-web-sm font-bold leading-heading">{name}</bdi>
+                  <Avatar group={g} name={name} />
+                  <span className="min-w-0 leading-heading">
+                    <bdi className="line-clamp-2 text-web-sm font-bold">{name}</bdi>
+                    {from && <bdi className="block truncate text-web-xs text-white/85">{from}</bdi>}
+                  </span>
                 </span>
               </Button>
             </li>
@@ -58,10 +61,24 @@ export function Stories({ lang }: { lang: Locale }) {
     </section>
   );
 }
-function Avatar({ logo }: { logo?: string | null }) {
+/** A customer goes by first name, with the butcher they bought from beneath it. */
+function author(group: StoryGroup, lang: Locale) {
+  const vendor = text((group.vendor ?? group.stories[0]?.vendor)?.name, lang);
+  return group.authorType === "customer"
+    ? { name: group.authorName, from: vendor }
+    : { name: text(group.vendor?.name, lang) || group.authorName, from: "" };
+}
+function Avatar({ group, name }: { group: StoryGroup; name: string }) {
+  const logo = group.vendor?.logoUrl;
   return (
-    <span className="grid size-s36 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-gold-bright bg-gold-soft text-primary">
-      {logo ? <img src={logo} alt="" className="size-full object-cover" /> : <StorefrontIcon aria-hidden size={18} />}
+    <span className="grid size-s36 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-gold-bright bg-gold-soft font-bold text-primary">
+      {group.authorType === "customer" ? (
+        <span aria-hidden>{name.trim().charAt(0)}</span>
+      ) : logo ? (
+        <img src={logo} alt="" className="size-full object-cover" />
+      ) : (
+        <StorefrontIcon aria-hidden size={18} />
+      )}
     </span>
   );
 }
@@ -97,7 +114,7 @@ function Viewer({
     if (at.s > 0) setAt({ g: at.g, s: at.s - 1 });
     else if (at.g > 0) setAt({ g: at.g - 1, s: 0 });
   };
-  const name = text(group.vendor?.name, lang) || group.authorName;
+  const { name, from } = author(group, lang);
   const link = story.link;
   const href =
     link?.kind === "product" && link.id
@@ -105,7 +122,7 @@ function Viewer({
       : group.vendor
         ? url(lang, "products/") + "?vendor=" + encodeURIComponent(group.vendor.id)
         : null;
-  const round = "grid size-touch place-items-center rounded-full bg-primary-night/60 text-white hover:bg-primary-night";
+  const round = "grid size-touch place-items-center rounded-control bg-primary-night/60 text-white hover:bg-primary-night";
   return (
     <dialog
       ref={ref}
@@ -137,8 +154,11 @@ function Viewer({
           ))}
         </div>
         <div className="mt-s8 flex items-center gap-s8">
-          <Avatar logo={group.vendor?.logoUrl} />
-          <bdi className="min-w-0 flex-1 truncate font-bold">{name}</bdi>
+          <Avatar group={group} name={name} />
+          <span className="min-w-0 flex-1 leading-heading">
+            <bdi className="block truncate font-bold">{name}</bdi>
+            {from && <bdi className="block truncate text-web-sm text-white/85">{from}</bdi>}
+          </span>
           <IconButton label={paused ? t.play : t.pause} className={round} onClick={() => setPaused(!paused)}>
             {paused ? <PlayGlyphIcon aria-hidden size={18} /> : <PauseIcon aria-hidden size={18} />}
           </IconButton>

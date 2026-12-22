@@ -9,7 +9,6 @@ import { landing } from "@/content/landing";
 import { store } from "@/content/store";
 import { url, type Locale } from "@/site";
 import { usePublicList } from "../catalog/usePublicList";
-import { Forward } from "../SectionHeader";
 
 const STAY = 6500;
 
@@ -34,50 +33,34 @@ export function HeroSlider({ lang }: { lang: Locale }) {
   const [still, setStill] = useState(true);
   const banners = usePublicList<Banners>("/banners/").data?.items?.filter((b) => b.imageArUrl) ?? [];
 
-  const lamb = (
-    <article className="inverse absolute inset-0 isolate bg-primary-deep text-white">
-      <Image src="/images/steaks-dark.jpg" alt="" fill priority sizes="(min-width: 1024px) 1248px, 100vw" className="-z-10 object-cover rtl:-scale-x-100" />
-      <span aria-hidden className="slide-photo-fade absolute inset-0 -z-10" />
-      <div className="slide-copy">
-        <h1 className="slide-title">{s.headline}</h1>
-        <p className="hidden max-w-sm text-web-lg text-white/90 md:block">{s.lead}</p>
-        <Link className="action-inverse" href={url(lang, "products/") + "?category=all"}>
-          {t.slides.lamb.cta}
-          <Forward />
-        </Link>
-      </div>
-    </article>
-  );
-  const cut = (
-    <article className="absolute inset-0 isolate bg-gold-soft text-ink">
-      <Image src="/images/ribeye-cut.webp" alt="" width={675} height={513} className="slide-cut" />
-      <div className="slide-copy">
-        <h2 className="slide-title text-primary-deep">{t.slides.cut.title}</h2>
-        <p className="hidden max-w-sm text-web-lg text-ink-2 md:block">{t.slides.cut.text}</p>
-        <Link className="action-primary" href={url(lang, "products/") + "?category=all"}>
-          {t.slides.cut.cta}
-          <Forward />
-        </Link>
-      </div>
-    </article>
-  );
-  const stores = (
-    <article className="inverse absolute inset-0 isolate bg-primary text-white">
-      <span className="slide-arch">
-        <Image src="/images/butcher-block.jpg" alt="" fill sizes="(min-width: 1024px) 640px, 52vw" className="object-cover" />
-      </span>
-      <div className="slide-copy">
-        <h2 className="slide-title">{t.slides.stores.title}</h2>
-        <p className="hidden max-w-sm text-web-lg text-white/90 md:block">{t.slides.stores.text}</p>
-        <Link className="action-inverse" href="#stores">
-          {t.slides.stores.cta}
-          <Forward />
-        </Link>
-      </div>
-    </article>
-  );
+  const all = url(lang, "products/") + "?category=all";
+  const authored = [
+    { key: "lamb", photo: "/images/board-dark.webp", href: all, title: s.headline, text: s.lead, ...t.slides.lamb },
+    { key: "cut", photo: "/images/prep.webp", href: all, ...t.slides.cut },
+    { key: "stores", photo: "/images/herd.webp", href: "#stores", ...t.slides.stores },
+  ].map(({ key, photo, href, title, sub, text, cta }, i) => {
+    const Heading = i ? "h2" : "h1";
+    return {
+      key,
+      node: (
+        <article className="inverse absolute inset-0 isolate text-white">
+          <div className="slide-photo">
+            <Image src={photo} alt="" fill priority={!i} sizes="(min-width: 768px) 800px, 100vw" className="object-cover" />
+          </div>
+          <div className="slide-copy">
+            <Heading className="slide-title">{title}</Heading>
+            <p className="text-web-lg font-bold text-gold-bright md:text-web-2xl">{sub}</p>
+            <p className="max-w-md text-web-base text-white/90 md:text-web-lg">{text}</p>
+            <Link className="action-gold mt-s8" href={href}>
+              {cta}
+            </Link>
+          </div>
+        </article>
+      ),
+    };
+  });
   const slides: { key: string; node: ReactNode }[] = [
-    { key: "lamb", node: lamb },
+    authored[0],
     ...banners.map((b) => ({
       key: b.id,
       node: (
@@ -86,8 +69,7 @@ export function HeroSlider({ lang }: { lang: Locale }) {
         </Link>
       ),
     })),
-    { key: "cut", node: cut },
-    { key: "stores", node: stores },
+    ...authored.slice(1),
   ];
   const count = slides.length;
 
@@ -127,7 +109,7 @@ export function HeroSlider({ lang }: { lang: Locale }) {
     return () => clearTimeout(timer);
   }, [auto, go, index]);
 
-  const arrow = "grid size-touch place-items-center rounded-full border border-border-strong bg-surface text-ink hover:border-primary hover:bg-primary hover:text-white";
+  const arrow = "grid size-touch place-items-center rounded-control border border-border-strong bg-surface text-ink hover:border-primary hover:bg-primary hover:text-white";
   return (
     <section
       aria-roledescription="carousel"
@@ -165,10 +147,10 @@ export function HeroSlider({ lang }: { lang: Locale }) {
               {paused ? <PlayGlyphIcon aria-hidden size={18} /> : <PauseIcon aria-hidden size={18} />}
             </IconButton>
           )}
-          <IconButton label={t.prev} className={arrow} onClick={() => go(index - 1)}>
+          <IconButton label={t.prev} className={arrow + " max-md:hidden"} onClick={() => go(index - 1)}>
             <CaretLeftIcon aria-hidden size={18} className="rtl:rotate-180" />
           </IconButton>
-          <IconButton label={t.next} className={arrow} onClick={() => go(index + 1)}>
+          <IconButton label={t.next} className={arrow + " max-md:hidden"} onClick={() => go(index + 1)}>
             <CaretRightIcon aria-hidden size={18} className="rtl:rotate-180" />
           </IconButton>
         </div>

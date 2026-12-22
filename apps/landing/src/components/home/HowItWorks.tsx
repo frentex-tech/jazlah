@@ -18,7 +18,7 @@ function Chips({ label, items, start }: { label: string; items: string[]; start:
             key={item}
             aria-pressed={i === on}
             onClick={() => setOn(i)}
-            className="rounded-pill border border-border-strong bg-surface px-s16 text-web-sm text-ink aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-white"
+            className="rounded-control border border-border-strong bg-surface px-s16 text-web-sm text-ink aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-white"
           >
             {item}
           </Button>

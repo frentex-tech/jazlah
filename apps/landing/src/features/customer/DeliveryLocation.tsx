@@ -111,7 +111,7 @@ export function DeliveryLocation({ lang }: { lang: Locale }) {
     <>
       <Button
         data-testid="delivery-location"
-        className="max-w-anchor shrink-0 rounded-pill bg-transparent px-s8 text-start text-web-sm font-semibold hover:bg-primary-soft lg:max-w-none"
+        className="max-w-anchor shrink-0 rounded-control bg-transparent px-s8 text-start text-web-sm font-semibold hover:bg-primary-soft lg:max-w-none"
         onClick={() => setOpen(true)}
       >
         <span className="flex items-center gap-s6">

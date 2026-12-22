@@ -47,7 +47,7 @@ function Enter({ lang, page }: { lang: Locale; page: "login" | "signup" }) {
       <div className="grid overflow-hidden rounded-banner border border-border bg-surface lg:grid-cols-2">
         <div className="inverse relative isolate flex min-h-s160 flex-col justify-end overflow-hidden bg-primary-deep p-s24 text-white lg:order-last lg:p-s48">
           <Image
-            src="/images/steaks-dark.jpg"
+            src="/images/board-dark.webp"
             alt=""
             fill
             priority

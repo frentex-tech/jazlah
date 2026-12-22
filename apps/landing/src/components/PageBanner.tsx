@@ -9,7 +9,7 @@ export function PageBanner({
   lang,
   title,
   lead,
-  image = "/images/steaks-dark.jpg",
+  image = "/images/board-dark.webp",
   children,
 }: {
   lang: Locale;
@@ -21,9 +21,9 @@ export function PageBanner({
   const t = common[lang];
   return (
     <div className="wrap pt-s16 md:pt-s24">
-      <div className="inverse relative isolate overflow-hidden rounded-card bg-primary-deep px-s20 py-s32 text-white md:rounded-banner md:px-s64 md:py-s64">
+      <div className="inverse relative isolate overflow-hidden rounded-banner bg-primary-deep px-s20 py-s32 text-white md:px-s64 md:py-s64">
         <Image src={image} alt="" fill priority sizes="(min-width: 1264px) 1200px, 100vw" className="-z-10 object-cover rtl:-scale-x-100" />
-        <span aria-hidden className="slide-photo-fade absolute inset-0 -z-10" />
+        <span aria-hidden className="photo-fade absolute inset-0 -z-10" />
         <nav aria-label={t.home} className="flex items-center gap-s8 text-web-sm text-white/85">
           <Link className="inline-flex items-center hover:underline" href={url(lang)}>
             {t.home}

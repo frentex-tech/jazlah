@@ -25,7 +25,7 @@ export default async function About({ params }: LangParams) {
     <>
       <Header lang={lang} path="about/" />
       <main id="main">
-        <PageBanner lang={lang} title={t.nav.about} lead={t.footer.coverage} image="/images/steaks-dark.jpg" />
+        <PageBanner lang={lang} title={t.nav.about} lead={t.footer.coverage} image="/images/herd.webp" />
         <section className="wrap grid items-center gap-s32 py-section lg:grid-cols-2 lg:gap-s80">
           <div data-reveal="scale" className="relative aspect-landscape overflow-hidden rounded-banner lg:aspect-portrait">
             <Image src="/images/butcher-block.jpg" alt={a.imageAlt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
