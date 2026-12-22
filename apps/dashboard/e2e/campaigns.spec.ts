@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { signInAs } from './helpers';
+import { follow, signInAs } from './helpers';
 import { pick, pickDate } from './pickers';
 
 // NOT-DSH-1 (#106) on the mocks (src/features/campaigns/backend.mock.ts): the `campaigns` flag, the composer with its live
@@ -42,7 +42,7 @@ test('compose with a live count, schedule, then cancel the schedule', async ({ p
   await expect(sent).toContainText('أُرسلت');
   await expect(sent).toContainText('وصلت 1270 من 1284 · قرأها 642');
 
-  await page.getByRole('link', { name: 'حملة جديدة' }).first().click();
+  await follow(page, page.getByRole('link', { name: 'حملة جديدة' }).first(), /\/admin\/marketing\/campaigns\/new$/);
   await expect(page.getByText('سيصل إلى 1,284 عميلًا وافقوا على الإشعارات التسويقية.')).toBeVisible();
   await expect(page.getByText(/فقط لمن وافقوا على الرسائل التسويقية، وبحد إعلان واحد للعميل في اليوم/)).toBeVisible();
   await page.getByRole('button', { name: 'إرسال الحملة' }).click();

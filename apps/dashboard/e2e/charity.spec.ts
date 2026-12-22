@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { signInAs } from './helpers';
+import { follow, signInAs } from './helpers';
 import { pick, pickDate } from './pickers';
 
 // Mock (src/features/charity/backend.mock.ts): batches 125 and 124 open, 123 and 122 full, 121 executed. One mock store
@@ -29,7 +29,7 @@ test('batches by status with this month figures, and a new batch is opened', asy
   await signInAs(context, ['admin']);
   expect(await flag(page, true)).toBe(true);
   await page.goto('/admin');
-  await nav(page).getByRole('link', { name: 'سهم الخير' }).click();
+  await follow(page, nav(page).getByRole('link', { name: 'سهم الخير' }), /\/admin\/charity$/);
   await expect(page.getByRole('heading', { level: 1, name: 'دفعات سهم الخير' })).toBeVisible();
   await expect(page.getByRole('tab', { name: /مفتوحة/ })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('link', { name: 'الدفعة 124' })).toBeVisible();

@@ -98,7 +98,7 @@ test('review cycle: submit, rejected with a reason, notes, resubmit, approved', 
   // The vendor reads the notes, edits and sends it again.
   await page.goto('/vendor/products');
   await expect(page.getByText('بانتظار تعديلك', { exact: false })).toBeVisible();
-  await rowOf(page, mine(page), `فخذ عجل طازج ${RUN}`).getByRole('link').click();
+  await follow(page, rowOf(page, mine(page), `فخذ عجل طازج ${RUN}`).getByRole('link'), /\/vendor\/products\/[^/]+\/review$/);
   await expect(page.getByRole('heading', { level: 1, name: 'ملاحظات المراجعة' })).toBeVisible();
   await expect(page.getByText('صورة المنتج غير واضحة، التقط صورة بإضاءة أفضل')).toBeVisible();
   await page.getByRole('link', { name: 'تعديل وإعادة الإرسال' }).click();

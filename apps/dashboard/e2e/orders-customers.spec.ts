@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
-import { signInAs } from './helpers';
+import { follow, signInAs } from './helpers';
 
 // ADM-DSH-2 (#114) on the mocks (src/features/orders/backend.mock.ts, src/features/customers/backend.mock.ts): saved
 // views, the CSV export, the courier of a delivery order, and customers with block/unblock.
@@ -36,7 +36,7 @@ test('saved views set the filters, and the export saves a CSV with one BOM', asy
 test('a courier is assigned to a delivery order on its way', async ({ page, context }) => {
   await signInAs(context, ['admin']);
   await page.goto('/admin/orders');
-  await page.getByRole('link', { name: 'فتح الطلب JZ-261109-0480' }).click();
+  await follow(page, page.getByRole('link', { name: 'فتح الطلب JZ-261109-0480' }), /\/admin\/orders\/[^/]+$/);
   const courier = page.getByRole('region', { name: 'المندوب' });
   await expect(courier).toContainText('ماجد الحربي');
   await courier.getByRole('button', { name: 'تغيير المندوب' }).click();
@@ -59,7 +59,7 @@ test('the refund-pending view, the internal note and the full history (ADM-DSH-2
   await expect(page.getByRole('link', { name: 'فتح الطلب JZ-261107-0474' })).toBeVisible(); // returned, card part held
   await expect(page.getByRole('link', { name: 'فتح الطلب JZ-261109-0480' })).toHaveCount(0);
   await expect(page.getByRole('columnheader', { name: 'المتبقي للاسترداد' })).toBeVisible(); // QA7 V-2
-  await page.getByRole('link', { name: 'فتح الطلب JZ-261107-0474' }).click();
+  await follow(page, page.getByRole('link', { name: 'فتح الطلب JZ-261107-0474' }), /\/admin\/orders\/[^/]+$/);
   await expect(page.getByRole('region', { name: 'السجل الكامل' })).toContainText('الحالة: مرتجع');
   const note = page.getByRole('region', { name: 'ملاحظة داخلية' });
   await note.getByLabel('الملاحظة').fill('اتصل بالعميل قبل الاسترداد');
@@ -75,11 +75,11 @@ test('the refund-pending view, the internal note and the full history (ADM-DSH-2
 test('customers: search, detail with last orders, block with a reason and unblock', async ({ page, context }) => {
   await signInAs(context, ['admin']);
   await page.goto('/admin');
-  await page.getByRole('navigation', { name: 'القائمة الرئيسية' }).first().getByRole('link', { name: 'العملاء' }).click();
+  await follow(page, page.getByRole('navigation', { name: 'القائمة الرئيسية' }).first().getByRole('link', { name: 'العملاء' }), /\/admin\/customers$/);
   await expect(page.getByRole('heading', { level: 1, name: 'العملاء' })).toBeVisible();
   await page.getByRole('searchbox', { name: 'بحث', exact: true }).fill('العتيبي');
   await expect(page.getByRole('link', { name: 'نورة القحطاني' })).toHaveCount(0);
-  await page.getByRole('link', { name: 'سعد العتيبي' }).click();
+  await follow(page, page.getByRole('link', { name: 'سعد العتيبي' }), /\/admin\/customers\/[^/]+$/);
 
   await expect(page.getByRole('heading', { level: 1, name: 'سعد العتيبي' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'متوسط الطلب' })).toContainText('284.17 ر.س');

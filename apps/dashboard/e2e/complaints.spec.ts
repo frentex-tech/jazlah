@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { signInAs } from './helpers';
+import { follow, signInAs } from './helpers';
 import { pick } from './pickers';
 
 // Mocks (src/features/complaints/backend.mock.ts, src/features/wallet/backend.mock.ts): three open complaints, C-3021
@@ -29,7 +29,7 @@ test('the queue filters, and a complaint is resolved with a wallet refund', asyn
   await signInAs(context, ['admin']);
   expect(await flags(page, true)).toBe(true);
   await page.goto('/admin');
-  await nav(page).getByRole('link', { name: 'الشكاوى' }).click();
+  await follow(page, nav(page).getByRole('link', { name: 'الشكاوى' }), /\/admin\/complaints$/);
   await expect(page.getByRole('heading', { level: 1, name: 'الشكاوى' })).toBeVisible();
   await expect(page.getByRole('link', { name: '#C-3021' })).toBeVisible();
 
@@ -38,7 +38,7 @@ test('the queue filters, and a complaint is resolved with a wallet refund', asyn
   await expect(page.getByRole('link', { name: '#C-3021' })).toHaveCount(0);
   await page.getByRole('button', { name: 'مسح الكل', exact: true }).click();
 
-  await page.getByRole('link', { name: '#C-3021' }).click();
+  await follow(page, page.getByRole('link', { name: '#C-3021' }), /\/admin\/complaints\/[^/]+$/);
   await expect(page.getByRole('heading', { level: 1, name: 'الشكوى #C-3021' })).toBeVisible();
   await expect(page.getByRole('list', { name: 'صور الشكوى' }).getByRole('listitem')).toHaveCount(3);
 
@@ -60,7 +60,7 @@ test('the queue filters, and a complaint is resolved with a wallet refund', asyn
   await expect(page.getByRole('button', { name: 'استرجاع المبلغ' })).toHaveCount(0);
 
   // The refund is in the customer's wallet, with a manual debit on top.
-  await page.getByRole('link', { name: 'محفظة العميل' }).click();
+  await follow(page, page.getByRole('link', { name: 'محفظة العميل' }), /\/admin\/customers\/[^/]+\/wallet$/);
   await expect(page.getByRole('heading', { level: 1, name: 'محفظة العميل' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'الرصيد الحالي' })).toContainText('263.00 ر.س');
   await expect(page.getByText('استرداد الشكوى C-3021')).toBeVisible();
@@ -83,7 +83,7 @@ test('a complaint is escalated, assigned and rejected', async ({ page, context }
   await signInAs(context, ['admin']);
   await flags(page, true);
   await page.goto('/admin/complaints');
-  await page.getByRole('link', { name: '#C-3019' }).click();
+  await follow(page, page.getByRole('link', { name: '#C-3019' }), /\/admin\/complaints\/[^/]+$/);
   await page.getByRole('button', { name: 'تصعيد' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'تصعيد' }).click();
   await toast(page, 'أصبحت الشكوى عاجلة');

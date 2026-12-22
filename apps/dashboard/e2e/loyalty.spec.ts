@@ -31,7 +31,7 @@ test('the points summary, and the earning rules are checked and saved', async ({
   await signInAs(context, ['admin']);
   expect(await flags(page, true)).toBe(true);
   await page.goto('/admin');
-  await nav(page).getByRole('link', { name: 'الولاء والنقاط' }).click();
+  await follow(page, nav(page).getByRole('link', { name: 'الولاء والنقاط' }), /\/admin\/loyalty$/);
   await expect(page.getByRole('heading', { level: 1, name: 'النقاط والمكافآت' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'نقاط قائمة' })).toContainText('184,300');
   await expect(page.getByRole('region', { name: 'قيمة الالتزام' })).toContainText('18,430.00 ر.س');
@@ -100,13 +100,13 @@ test('membership tiers: platinum must be above gold, then saved and kept', async
 test('a customer’s points: opened from the customer behind the loyalty flag, adjusted, and hidden from an admin without loyalty (QA U-13)', async ({ page, context }) => {
   await signInAs(context, ['admin']);
   await page.goto('/admin/customers');
-  await page.getByRole('link', { name: 'سعد العتيبي' }).click();
+  await follow(page, page.getByRole('link', { name: 'سعد العتيبي' }), /\/admin\/customers\/[^/]+$/);
   await expect(page.getByRole('heading', { level: 1, name: 'سعد العتيبي' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'نقاط العميل' })).toHaveCount(0); // the flag is off
   const customer = page.url();
   await flags(page, true);
   await page.goto(customer);
-  await page.getByRole('link', { name: 'نقاط العميل' }).click();
+  await follow(page, page.getByRole('link', { name: 'نقاط العميل' }), /\/admin\/customers\/[^/]+\/points$/);
   await expect(page.getByRole('heading', { level: 1, name: 'نقاط العميل' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'رصيد النقاط' })).toContainText('195');
   await expect(page.getByRole('region', { name: 'المستوى' })).toContainText('الفضي');
