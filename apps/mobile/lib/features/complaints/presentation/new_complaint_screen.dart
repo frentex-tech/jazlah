@@ -111,7 +111,10 @@ class _NewComplaintScreenState extends ConsumerState<NewComplaintScreen> {
             photos: [..._photos],
             idempotencyKey: _key,
           );
-      ref.invalidate(complaintsProvider);
+      // The order page underneath re-reads canComplain, so «الإبلاغ عن مشكلة» goes once the complaint is in.
+      ref
+        ..invalidate(complaintsProvider)
+        ..invalidate(orderDetailProvider(widget.orderId));
       if (mounted) context.pushReplacement(Routes.complaint(c.id));
     } on Object catch (e) {
       if (!mounted) return;
