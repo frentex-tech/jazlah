@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import createClient from 'openapi-fetch';
 import type { paths } from '@jazlah/api-client';
 import type { Card, Product } from '@/catalog';
@@ -19,7 +20,7 @@ export type PublicProductResult =
   | { status: 'not_found' }
   | { status: 'error' };
 
-export async function fetchPublicProduct(id: string): Promise<PublicProductResult> {
+export const fetchPublicProduct = cache(async function fetchPublicProduct(id: string): Promise<PublicProductResult> {
   const api = serverApi();
   if (!api) return { status: 'error' };
   try {
@@ -34,7 +35,7 @@ export async function fetchPublicProduct(id: string): Promise<PublicProductResul
   } catch {
     return { status: 'error' };
   }
-}
+});
 
 export async function fetchInitialCatalog(): Promise<InitialCatalog | undefined> {
   const api = serverApi();

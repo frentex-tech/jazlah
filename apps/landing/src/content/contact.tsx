@@ -1,4 +1,5 @@
 import { Link } from '@jazlah/ui';
+import { SupportContacts } from '@/features/settings/SupportContacts';
 import { CONTACT_EMAIL, VENDOR_APPLY_URL, url } from '@/site';
 
 const mail = <Link href={`mailto:${CONTACT_EMAIL}`} dir="ltr">{CONTACT_EMAIL}</Link>;
@@ -12,6 +13,7 @@ export const contact = {
       <>
         <h2>الدعم والاستفسارات</h2>
         <p>راسلنا على {mail}. وعشان نخدمك أسرع، اكتب في رسالتك:</p>
+        <SupportContacts lang="ar" variant="list" />
         <ul>
           <li>رقم الجوال المسجل في حسابك.</li>
           <li>رقم الطلب إذا كان سؤالك عن طلب (تلقاه في صفحة الطلب داخل التطبيق).</li>
@@ -45,6 +47,7 @@ export const contact = {
       <>
         <h2>Support and questions</h2>
         <p>Email us at {mail}. To help us reply faster, include:</p>
+        <SupportContacts lang="en" variant="list" />
         <ul>
           <li>The mobile number registered on your account.</li>
           <li>The order number if your question is about an order (you find it on the order page in the app).</li>

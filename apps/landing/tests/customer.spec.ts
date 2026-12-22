@@ -25,6 +25,22 @@ test("Saudi numbers and localized destinations", () => {
   expect(destination("en", "/en/products/item/?id=abc#info")).toBe(
     "/en/products/item/?id=abc#info",
   );
+  for (const p of [
+    "/en/account/wallet/",
+    "/en/account/points/",
+    "/en/complaints/",
+    "/en/complaints/abc/",
+    "/en/orders/abc/complaint/",
+    "/en/charity/",
+    "/en/charity/abc/",
+    "/en/charity/contributions/",
+    "/en/charity/result/?contributionId=abc",
+    "/en/stories/",
+    "/en/stories/new/",
+    "/en/stores/",
+    "/en/stores/abc/",
+  ])
+    expect(destination("en", p)).toBe(p);
 });
 
 async function mockMap(page: Page) {

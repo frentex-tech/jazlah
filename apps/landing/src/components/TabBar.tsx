@@ -6,13 +6,13 @@ import { store } from "@/content/store";
 import { url, type Locale, type PagePath } from "@/site";
 
 /** The main pages on phones and tablets. It steps aside on pages with their own bottom bar (product, checkout). */
-export function TabBar({ lang, path }: { lang: Locale; path: PagePath }) {
+export function TabBar({ lang, path }: { lang: Locale; path?: PagePath }) {
   const t = common[lang];
   const tabs = [
     { href: url(lang), label: t.home, Icon: HouseIcon, on: path === "" },
-    { href: url(lang, "products/") + "?category=all", label: landing[lang].tabs.products, Icon: PackageIcon, on: path.startsWith("products/") },
-    { href: url(lang) + "#stores", label: landing[lang].tabs.stores, Icon: StorefrontIcon, on: false },
-    { href: url(lang, "orders/"), label: store[lang].orders, Icon: ReceiptIcon, on: path.startsWith("orders/") },
+    { href: url(lang, "products/") + "?category=all", label: landing[lang].tabs.products, Icon: PackageIcon, on: !!path?.startsWith("products/") },
+    { href: url(lang, "stores/"), label: landing[lang].tabs.stores, Icon: StorefrontIcon, on: !!path?.startsWith("stores/") },
+    { href: url(lang, "orders/"), label: store[lang].orders, Icon: ReceiptIcon, on: !!path?.startsWith("orders/") },
   ];
   return (
     <nav aria-label={landing[lang].tabs.label} className="tab-bar inverse lg:hidden">

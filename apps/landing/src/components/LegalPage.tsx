@@ -31,6 +31,7 @@ export function LegalPage({
           day: "numeric",
           month: "long",
           year: "numeric",
+          timeZone: "Asia/Riyadh",
         },
       )
     : null;

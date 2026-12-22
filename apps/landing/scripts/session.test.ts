@@ -1,5 +1,5 @@
 import { QueryClient } from "@tanstack/react-query";
-import { bffClient } from "../src/client";
+import { BffError, bffClient } from "../src/client";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
@@ -398,4 +398,227 @@ test("Phase 7 BFF handlers: orders and notifications", async (t) => {
   assert.equal(missingNotif.data.code, "NOT_FOUND");
 
   assert.equal((await call("notifications/read-all", "POST")).status, 204);
+});
+
+test("Foundation BFF: public story view, details allowlist, charity channel", async (t) => {
+  const { api, site } = config();
+  const storyId = "11111111-1111-4111-8111-111111111111";
+  const sacrificeId = "22222222-2222-4222-8222-222222222222";
+  const complaintId = "33333333-3333-4333-8333-333333333333";
+  let storyViews = 0;
+  const seen = { charityBody: null as Record<string, unknown> | null };
+
+  const upstream = createServer(async (req, res) => {
+    let raw = "";
+    for await (const piece of req) raw += piece;
+    const json = (data: unknown, status = 200) => {
+      res.writeHead(status, { "content-type": "application/json" });
+      res.end(JSON.stringify(data));
+    };
+    const u = new URL(req.url ?? "/", api);
+    if (u.pathname === "/v1/public/auth/otp/verify") {
+      return json({
+        accessToken: "f-access",
+        refreshToken: "f-refresh",
+        accessTokenExpiresInSeconds: 900,
+        refreshTokenExpiresInSeconds: 86400,
+        principal: { id: "customer" },
+        profileComplete: true,
+      });
+    }
+    if (u.pathname === `/v1/public/stories/${storyId}/views` && req.method === "POST") {
+      assert.equal(req.headers.authorization, undefined);
+      storyViews++;
+      res.writeHead(204);
+      return res.end();
+    }
+    if (u.pathname === "/v1/customer/charity/contributions" && req.method === "POST") {
+      assert.equal(req.headers.authorization, "Bearer f-access");
+      seen.charityBody = JSON.parse(raw || "{}");
+      if (seen.charityBody?.shares === 99) {
+        return json(
+          {
+            code: "CHARITY_SHARES_UNAVAILABLE",
+            message: "raw upstream message must not leak",
+            details: {
+              remainingShares: 3,
+              minimumPoints: 100,
+              maximumPoints: 500,
+              balanceHalalas: 2500,
+              complaintId,
+              status: "open",
+              feature: "charity",
+              secretField: "drop-me",
+              message: "also-drop",
+            },
+          },
+          409,
+        );
+      }
+      return json({ id: "contrib-1", status: "pending_payment" }, 201);
+    }
+    return json({ code: "NOT_FOUND" }, 404);
+  }).listen(3999, "127.0.0.1");
+  t.after(() => {
+    upstream.close();
+    db().disconnect();
+  });
+  await once(upstream, "listening");
+
+  let cookie = "",
+    csrf = "";
+  async function call(
+    path: string,
+    method = "GET",
+    extra: Record<string, string> = {},
+    body?: unknown,
+  ) {
+    const req = new NextRequest(site + "/bff/" + path + "/", {
+      method,
+      headers: {
+        host: new URL(site).host,
+        origin: site,
+        cookie,
+        "x-csrf-token": csrf,
+        ...extra,
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+    const r = await handle(req, {
+      params: Promise.resolve({ parts: path.split("/") }),
+    });
+    const text = await r.text();
+    return {
+      status: r.status,
+      headers: r.headers,
+      data: text ? JSON.parse(text) : undefined,
+    };
+  }
+
+  // Without guest session, public write is refused
+  assert.equal((await call(`stories/${storyId}/views`, "POST")).status, 401);
+
+  // Bootstrap guest session
+  const boot = await call("session");
+  cookie = boot.headers.get("set-cookie")!.split(";")[0];
+  csrf = boot.data.csrf;
+
+  // Origin & CSRF still enforced on public write
+  assert.equal(
+    (await call(`stories/${storyId}/views`, "POST", { "x-csrf-token": "" })).status,
+    403,
+  );
+  assert.equal(
+    (await call(`stories/${storyId}/views`, "POST", { origin: "https://evil.invalid" })).status,
+    403,
+  );
+
+  // Guest session + origin + CSRF passes for story view
+  assert.equal((await call(`stories/${storyId}/views`, "POST")).status, 204);
+  assert.equal(storyViews, 1);
+
+  // Any other signed-out write is still refused
+  assert.equal(
+    (await call("stories", "POST", {}, { orderId: storyId, mediaId: storyId })).status,
+    401,
+  );
+  assert.equal(
+    (
+      await call("charity/contributions", "POST", {}, {
+        sacrificeId,
+        shares: 1,
+        intention: "self",
+        paymentMethod: "mada",
+        locale: "ar",
+      })
+    ).status,
+    401,
+  );
+
+  // Sign in
+  const auth = await call("auth/otp/verify", "POST", {}, { phone: "+966500000001", code: "1234" });
+  cookie = auth.headers.get("set-cookie")!.split(";")[0];
+  csrf = auth.data.csrf;
+
+  // Charity contribution validates locale
+  assert.equal(
+    (
+      await call("charity/contributions", "POST", {}, {
+        sacrificeId,
+        shares: 1,
+        intention: "self",
+        paymentMethod: "mada",
+        locale: "fr",
+      })
+    ).status,
+    400,
+  );
+
+  // Charity contribution forces channel: "web"
+  const okContrib = await call("charity/contributions", "POST", {}, {
+    sacrificeId,
+    shares: 1,
+    intention: "self",
+    paymentMethod: "mada",
+    locale: "ar",
+    channel: "app",
+  });
+  assert.equal(okContrib.status, 201);
+  assert.equal(seen.charityBody?.channel, "web");
+  assert.equal(seen.charityBody?.locale, "ar");
+
+  // Error details allowlist strips raw message and unknown keys
+  const refused = await call("charity/contributions", "POST", {}, {
+    sacrificeId,
+    shares: 99,
+    intention: "self",
+    paymentMethod: "mada",
+    locale: "en",
+  });
+  assert.equal(refused.status, 409);
+  assert.equal(refused.data.code, "CHARITY_SHARES_UNAVAILABLE");
+  assert.equal("message" in refused.data, false);
+  assert.deepEqual(refused.data.details, {
+    minimumPoints: 100,
+    maximumPoints: 500,
+    balanceHalalas: 2500,
+    complaintId,
+    status: "open",
+    feature: "charity",
+    remainingShares: 3,
+  });
+});
+
+test("bffClient exposes BffError.details and refetches settings on FEATURE_DISABLED", async (t) => {
+  const cache = new QueryClient();
+  let invalidated = 0;
+  cache.setQueryData(["client-settings"], { features: { charity: true } });
+  const origInvalidate = cache.invalidateQueries.bind(cache);
+  t.mock.method(cache, "invalidateQueries", (filters?: Parameters<typeof origInvalidate>[0]) => {
+    if (Array.isArray(filters?.queryKey) && filters.queryKey[0] === "client-settings") {
+      invalidated++;
+    }
+    return origInvalidate(filters);
+  });
+  Object.defineProperty(globalThis, "document", {
+    configurable: true,
+    value: { documentElement: { lang: "ar" } },
+  });
+  t.after(() => Reflect.deleteProperty(globalThis, "document"));
+  t.mock.method(globalThis, "fetch", async () =>
+    Response.json(
+      { code: "FEATURE_DISABLED", details: { feature: "charity" } },
+      { status: 404 },
+    ),
+  );
+  await assert.rejects(
+    () => bffClient(cache)("/v1/customer/wallet", "get"),
+    (err: unknown) => {
+      assert.ok(err instanceof BffError);
+      assert.equal(err.code, "FEATURE_DISABLED");
+      assert.deepEqual(err.details, { feature: "charity" });
+      return true;
+    },
+  );
+  assert.equal(invalidated, 1);
 });

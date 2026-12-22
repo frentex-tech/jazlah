@@ -4,6 +4,31 @@ import type { paths } from '@jazlah/api-client';
 import type { NextRequest } from 'next/server';
 
 const noStore = { 'Cache-Control': 'no-store' };
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const CURSOR = /^[A-Za-z0-9+/=_-]{1,512}$/;
+const CHARITY_STATUSES = ['open', 'full', 'executed'] as const;
+type CharityStatus = (typeof CHARITY_STATUSES)[number];
+const INVALID = Symbol('invalid');
+
+function parseCursor(params: URLSearchParams): string | undefined | typeof INVALID {
+  if (!params.has('cursor')) return undefined;
+  const raw = params.get('cursor') ?? '';
+  return CURSOR.test(raw) ? raw : INVALID;
+}
+
+function parseLimit(params: URLSearchParams, max = 50): number | undefined | typeof INVALID {
+  if (!params.has('limit')) return undefined;
+  const raw = params.get('limit') ?? '';
+  if (!/^\d+$/.test(raw)) return INVALID;
+  const n = Number(raw);
+  return Number.isSafeInteger(n) && n >= 1 && n <= max ? n : INVALID;
+}
+
+function parseCharityStatus(params: URLSearchParams): CharityStatus | undefined | typeof INVALID {
+  if (!params.has('status')) return undefined;
+  const raw = params.get('status') ?? '';
+  return (CHARITY_STATUSES as readonly string[]).includes(raw) ? (raw as CharityStatus) : INVALID;
+}
 
 function failure(status: number, code: string, retry?: string | null) {
   return Response.json({ code }, {
@@ -14,7 +39,8 @@ function failure(status: number, code: string, retry?: string | null) {
 
 export async function GET(request: NextRequest, context: { params: Promise<{ parts: string[] }> }) {
   const { parts } = await context.params;
-  const [resource, id] = parts;
+  const [resource, id, sub] = parts;
+  const query = request.nextUrl.searchParams;
   const ip = request.headers.get('x-jazla-ip') ?? '';
   const api = createClient<paths>({
     baseUrl: process.env.API_ORIGIN,
@@ -27,7 +53,6 @@ export async function GET(request: NextRequest, context: { params: Promise<{ par
     if (parts.length === 1 && resource === 'categories') {
       result = await api.GET('/v1/public/categories');
     } else if (parts.length === 1 && resource === 'vendors') {
-      const query = request.nextUrl.searchParams;
       result = await api.GET('/v1/public/vendors', {
         params: { query: {
           q: query.get('q') ?? undefined,
@@ -35,14 +60,40 @@ export async function GET(request: NextRequest, context: { params: Promise<{ par
           limit: query.has('limit') ? Number(query.get('limit')) : undefined,
         } },
       });
+    } else if (parts.length === 2 && resource === 'vendors') {
+      if (!UUID.test(id)) return failure(400, 'VALIDATION_FAILED');
+      result = await api.GET('/v1/public/vendors/{id}', { params: { path: { id } } });
+    } else if (parts.length === 3 && resource === 'vendors' && sub === 'reviews') {
+      const cursor = parseCursor(query);
+      const limit = parseLimit(query, 50);
+      if (!UUID.test(id) || cursor === INVALID || limit === INVALID) return failure(400, 'VALIDATION_FAILED');
+      result = await api.GET('/v1/public/vendors/{id}/reviews', {
+        params: { path: { id }, query: { cursor, limit } },
+      });
     } else if (parts.length === 1 && resource === 'stories') {
       result = await api.GET('/v1/public/stories/groups');
+    } else if (parts.length === 2 && resource === 'stories' && id === 'settings') {
+      result = await api.GET('/v1/public/stories/settings');
     } else if (parts.length === 1 && resource === 'banners') {
       result = await api.GET('/v1/public/cms/banners');
+    } else if (parts.length === 1 && resource === 'popups') {
+      result = await api.GET('/v1/public/cms/popups');
     } else if (parts.length === 1 && resource === 'settings') {
       result = await api.GET('/v1/public/settings/client');
+    } else if (parts.length === 2 && resource === 'charity' && id === 'stats') {
+      result = await api.GET('/v1/public/charity/stats');
+    } else if (parts.length === 2 && resource === 'charity' && id === 'sacrifices') {
+      const cursor = parseCursor(query);
+      const limit = parseLimit(query, 50);
+      const status = parseCharityStatus(query);
+      if (cursor === INVALID || limit === INVALID || status === INVALID) return failure(400, 'VALIDATION_FAILED');
+      result = await api.GET('/v1/public/charity/sacrifices', {
+        params: { query: { cursor, limit, status } },
+      });
+    } else if (parts.length === 3 && resource === 'charity' && id === 'sacrifices') {
+      if (!UUID.test(sub)) return failure(400, 'VALIDATION_FAILED');
+      result = await api.GET('/v1/public/charity/sacrifices/{id}', { params: { path: { id: sub } } });
     } else if (parts.length === 1 && resource === 'products') {
-      const query = request.nextUrl.searchParams;
       result = await api.GET('/v1/public/products', {
         params: { query: {
           q: query.get('q') ?? undefined,
@@ -54,6 +105,13 @@ export async function GET(request: NextRequest, context: { params: Promise<{ par
       });
     } else if (parts.length === 2 && resource === 'products' && /^[a-zA-Z0-9_-]+$/.test(id)) {
       result = await api.GET('/v1/public/products/{id}', { params: { path: { id } } });
+    } else if (parts.length === 3 && resource === 'products' && sub === 'reviews') {
+      const cursor = parseCursor(query);
+      const limit = parseLimit(query, 50);
+      if (!UUID.test(id) || cursor === INVALID || limit === INVALID) return failure(400, 'VALIDATION_FAILED');
+      result = await api.GET('/v1/public/products/{id}/reviews', {
+        params: { path: { id }, query: { cursor, limit } },
+      });
     } else {
       return failure(404, 'NOT_FOUND');
     }

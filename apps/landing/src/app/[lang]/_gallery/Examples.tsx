@@ -130,6 +130,7 @@ export function Examples({ lang }: { lang: Locale }) {
         </section>
       ))}
       <Summary lang={lang} />
+      <FoundationExamples lang={lang} />
       <section data-example="picker" className="max-w-lg">
         <MapPicker t={customer[lang]} point={point} move={move} preview />
       </section>
@@ -281,3 +282,104 @@ function Sample({ lang, i }: { lang: Locale; i: number }) {
 }
 
 import {DeliveryLocation} from "@/features/customer/DeliveryLocation";
+
+function FoundationExamples({ lang }: { lang: Locale }) {
+  const t = gallery[lang];
+  const [stars, setStars] = useState(4);
+  const [moreError, setMoreError] = useState<string | null>(t.loadMoreError);
+  const [files, setFiles] = useState<UI.FileUploadItem[]>([
+    {
+      id: "1",
+      name: "order-photo.jpg",
+      previewUrl: "/images/lamb-raw.jpg",
+      status: "done",
+    },
+    {
+      id: "2",
+      name: "receipt.png",
+      status: "uploading",
+      progress: 60,
+    },
+    {
+      id: "3",
+      name: "large-video.mp4",
+      status: "error",
+      error: t.uploadErrorSample,
+    },
+  ]);
+
+  return (
+    <section data-example="foundation" className="my-s32">
+      <h2 className="mb-s16 text-web-2xl">{t.foundationTitle}</h2>
+      <div className="grid gap-s20 md:grid-cols-2">
+        <UI.Card>
+          <div className="grid gap-s16">
+            <UI.StarRating value={4.5} count={28} label={t.ratingReadLabel} />
+            <UI.StarInput
+              label={t.ratingInputLabel}
+              value={stars}
+              onChange={setStars}
+              starLabel={t.starLabel}
+            />
+          </div>
+        </UI.Card>
+        <UI.StatCard
+          label={t.statBalance}
+          value={<UI.PriceTag lang={lang} halalas={25000} />}
+          hint={t.statHint}
+          icon={<BasketIcon size={22} />}
+        />
+        <UI.Card>
+          <div className="grid gap-s4">
+            <UI.ListRow
+              icon={<BasketIcon size={20} />}
+              title={t.rowOrders}
+              subtitle={t.rowOrdersSub}
+              href={`/${lang}/orders/`}
+            />
+            <UI.ListRow
+              title={t.rowPoints}
+              end={t.rowPointsValue}
+            />
+          </div>
+          <div className="mt-s16 border-t border-border pt-s12">
+            <UI.LoadMore
+              hasMore
+              error={moreError}
+              label={t.loadMore}
+              retryLabel={t.loadMoreRetry}
+              onLoadMore={() => setMoreError(null)}
+            />
+          </div>
+        </UI.Card>
+        <UI.Card>
+          <UI.FileUpload
+            label={t.uploadLabel}
+            hint={t.uploadHint}
+            accept="image/jpeg,image/png"
+            maxFiles={5}
+            maxBytes={5 * 1024 * 1024}
+            items={files}
+            pickLabel={t.uploadPick}
+            removeLabel={t.uploadRemove}
+            uploadingLabel={t.uploadUploading}
+            onPick={(picked) =>
+              setFiles((prev) => [
+                ...prev,
+                ...picked.map((f, idx) => ({
+                  id: `${Date.now()}-${idx}`,
+                  name: f.name,
+                  sizeBytes: f.size,
+                  status: "done" as const,
+                })),
+              ])
+            }
+            onRemove={(id) =>
+              setFiles((prev) => prev.filter((item) => item.id !== id))
+            }
+          />
+        </UI.Card>
+      </div>
+    </section>
+  );
+}

@@ -25,16 +25,50 @@ function setCookie(response: NextResponse, id = "", maxAge = 0) {
   return response;
 }
 const expired = () => setCookie(reply({ code: "SESSION_EXPIRED" }, 401));
+const DETAIL_KEYS = [
+  "minimumPoints",
+  "maximumPoints",
+  "balanceHalalas",
+  "complaintId",
+  "status",
+  "feature",
+  "remainingShares",
+] as const;
+type AllowedDetailKey = (typeof DETAIL_KEYS)[number];
+type ErrorDetails = Partial<Record<AllowedDetailKey, string | number | boolean>>;
+
+function pickDetails(raw: unknown): ErrorDetails | undefined {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
+  const record = raw as Record<string, unknown>;
+  const out: ErrorDetails = {};
+  let count = 0;
+  for (const key of DETAIL_KEYS) {
+    const value = record[key];
+    if (
+      typeof value === "string" ||
+      typeof value === "number" ||
+      typeof value === "boolean"
+    ) {
+      out[key] = value;
+      count++;
+    }
+  }
+  return count > 0 ? out : undefined;
+}
+
 function failure(
   response: Response,
   error?: components["schemas"]["ErrorResponseDto"],
 ) {
+  const fields = Array.isArray(error?.details)
+    ? error.details.map((d) => d.field)
+    : undefined;
+  const details = pickDetails(error?.details);
   return reply(
     {
       code: error?.code ?? "UPSTREAM_ERROR",
-      fields: Array.isArray(error?.details)
-        ? error.details.map((d) => d.field)
-        : undefined,
+      ...(fields ? { fields } : {}),
+      ...(details ? { details } : {}),
     },
     response.status,
     response.headers.get("Retry-After"),
@@ -45,7 +79,7 @@ async function handle(
   { params }: { params: Promise<{ parts: string[] }> },
 ) {
   try {
-    const { api, site } = config();
+    const { api, site, apiTimeoutMs } = config();
     const method = req.method.toLowerCase();
     const parts = (await params).parts;
     if (parts.some((p) => !/^[a-zA-Z0-9_-]+$/.test(p)))
@@ -80,6 +114,8 @@ async function handle(
     const publicRead =
       match.startsWith("/v1/public/coverage/") ||
       match === "/v1/public/settings/client";
+    const publicWrite =
+      match === "/v1/public/stories/{id}/views" && method === "post";
     if (match === "/v1/customer/me" && method === "get" && !session?.tokens)
       return reply({ code: "UNAUTHORIZED" }, 401);
     if (!publicRead && !session) return expired();
@@ -96,7 +132,7 @@ async function handle(
       fetch(input, {
         cache: "no-store",
         redirect: "error",
-        signal: AbortSignal.timeout(6000),
+        signal: AbortSignal.timeout(apiTimeoutMs),
       });
     const client = createClient<paths>({ baseUrl: api, headers, fetch: send });
     const refresh = (snapshot: NonNullable<typeof session>) =>
@@ -189,14 +225,20 @@ async function handle(
     if (
       method === "post" &&
       (match === "/v1/customer/orders" ||
-        match === "/v1/customer/orders/{id}/payments")
+        match === "/v1/customer/orders/{id}/payments" ||
+        match === "/v1/customer/charity/contributions")
     ) {
       const input = JSON.parse(body ?? "null");
-      if (input?.locale !== "ar" && input?.locale !== "en")
+      if (
+        !input ||
+        typeof input !== "object" ||
+        Array.isArray(input) ||
+        (input.locale !== "ar" && input.locale !== "en")
+      )
         return reply({ code: "VALIDATION_FAILED" }, 400);
       body = JSON.stringify({ ...input, channel: "web" });
     }
-    if (!publicRead && !session?.tokens) return expired();
+    if (!publicRead && !publicWrite && !session?.tokens) return expired();
     const url = new URL(
       match.replace(
         "{id}",
@@ -214,9 +256,9 @@ async function handle(
       return send(new Request(url, { method: req.method, headers, body }));
     };
     let response = await call(
-      publicRead ? undefined : session?.tokens?.accessToken,
+      publicRead || publicWrite ? undefined : session?.tokens?.accessToken,
     );
-    if (response.status === 401 && session?.tokens && !publicRead) {
+    if (response.status === 401 && session?.tokens && !publicRead && !publicWrite) {
       const error = await response.json().catch(() => null);
       if (error?.code !== "ACCESS_TOKEN_EXPIRED")
         return failure(response, error);

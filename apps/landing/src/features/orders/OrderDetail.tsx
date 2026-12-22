@@ -30,6 +30,7 @@ import {
   type Order,
 } from "@/features/checkout/helpers";
 import { ordersCopy, type CancelReasonKey } from "@/content/orders";
+import { SupportContacts } from "@/features/settings/SupportContacts";
 import { CONTACT_EMAIL, url, type Locale } from "@/site";
 import {
   buildOrderTimeline,
@@ -417,6 +418,7 @@ function OrderDetailContent({ lang, id }: { lang: Locale; id: string }) {
         <Link className="text-ink underline" href={"mailto:" + CONTACT_EMAIL}>
           {CONTACT_EMAIL}
         </Link>
+        <SupportContacts lang={lang} variant="inline" />
       </p>
 
       {cancelOpen && (

@@ -9,7 +9,6 @@ import { customer, type Copy } from "@/content/customer";
 import type { Locale } from "@/site";
 import {
   Button,
-  Link,
   EmptyState,
   Dialog,
   Skeleton,
@@ -82,9 +81,6 @@ export function Addresses({ lang }: { lang: Locale }) {
   );
   return (
     <div className="grid gap-s20">
-      <Link className="text-ink underline" href={"/" + lang + "/account/"}>
-        {t.account}
-      </Link>
       {error && <p role="alert">{error}</p>}
       {!list.data.items.length ? (
         <EmptyState

@@ -8,6 +8,7 @@ import { common } from "@/content/common";
 import { customer } from "@/content/customer";
 import { toastNext } from "@/components/toast";
 import { url, type Locale } from "@/site";
+import { AccountShell } from "@/components/AccountShell";
 import { destination } from "./navigation";
 import { Guard } from "./session";
 import { Profile } from "./Profile";
@@ -18,15 +19,15 @@ type Props = { lang: Locale; page: "login" | "signup" | "account" | "addresses" 
 export function Customer({ lang, page }: Props) {
   const t = customer[lang];
   if (page === "login" || page === "signup") return <Enter lang={lang} page={page} />;
+  const path = page === "addresses" ? "account/addresses/" : "account/";
   return (
-    <main id="main" className="mx-auto min-h-page w-full max-w-lg px-s16 py-s32 sm:py-s64 md:px-s24">
-      <h1 className="display mb-s24 text-web-3xl text-ink">{t[page]}</h1>
+    <AccountShell lang={lang} path={path} title={t[page]}>
       <Card>
         <Guard lang={lang}>
           {(me) => (page === "addresses" ? <Addresses lang={lang} /> : <Profile me={me} lang={lang} />)}
         </Guard>
       </Card>
-    </main>
+    </AccountShell>
   );
 }
 
