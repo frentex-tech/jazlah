@@ -140,24 +140,40 @@ void main() {
     expect(find.textContaining('تعذّر إضافة الصورة'), findsOneWidget);
   });
 
-  testWidgets('COMPLAINT_WINDOW_CLOSED meanwhile: the order re-reads and says it is not allowed', (t) async {
-    final orders = await pumpOrderScreen(
-      t,
-      const NewComplaintScreen(orderId: 'o-1'),
-      status: OrderStatus.delivered,
-      flags: _on,
-      overrides: [complaintsRepositoryProvider.overrideWithValue(_Closed())],
-    );
-    await t.tap(find.text('جودة المنتج'));
-    await t.enterText(find.byType(EditableText), 'اللحم غير طازج');
-    await t.pump();
-    // The server closed the window: the order no longer takes a complaint.
-    orders.orders[0] = orders.orders[0].copyWith(status: OrderStatus.cancelled);
-    await t.tap(find.text('إرسال الشكوى'));
-    await t.pumpAndSettle();
-    expect(find.text('لا يمكن تقديم شكوى على هذا الطلب'), findsOneWidget);
-    expect(find.text('إرسال الشكوى'), findsNothing);
-  });
+  // QA9 L-3: a refusal re-reads the order too, so the order page underneath drops «الإبلاغ عن مشكلة».
+  for (final (code, notAllowed) in [
+    ('COMPLAINT_WINDOW_CLOSED', true),
+    ('COMPLAINT_ALREADY_OPEN', true),
+    ('FEATURE_DISABLED', false),
+  ]) {
+    testWidgets('$code meanwhile: the order re-reads without canComplain', (t) async {
+      final orders = await pumpOrderScreen(
+        t,
+        const NewComplaintScreen(orderId: 'o-1'),
+        status: OrderStatus.delivered,
+        flags: _on,
+        overrides: [complaintsRepositoryProvider.overrideWithValue(_Refusing(code))],
+      );
+      final container = ProviderScope.containerOf(t.element(find.byType(NewComplaintScreen)));
+      final sub = container.listen(orderDetailProvider('o-1'), (_, _) {});
+      addTearDown(sub.close);
+      await t.tap(find.text('جودة المنتج'));
+      await t.enterText(find.byType(EditableText), 'اللحم غير طازج');
+      await t.pump();
+      // The server no longer takes a complaint on it (the mock's canComplain follows the status).
+      orders.orders[0] = orders.orders[0].copyWith(status: OrderStatus.cancelled);
+      await t.tap(find.text('إرسال الشكوى'));
+      await t.pumpAndSettle();
+      expect(container.read(orderDetailProvider('o-1')).value?.canComplain, isFalse);
+      expect(find.text('تعذّر إرسال الشكوى، حاول مرة أخرى.'), findsNothing);
+      if (notAllowed) {
+        expect(find.text('لا يمكن تقديم شكوى على هذا الطلب'), findsOneWidget);
+        expect(find.text('إرسال الشكوى'), findsNothing);
+      } else {
+        expect(find.byType(NewComplaintScreen), findsNothing, reason: 'the flag is off: the screen closes');
+      }
+    });
+  }
 
   testWidgets('a retry keeps the key; an edit after a failure gets a new one', (t) async {
     final repo = _Failing();
@@ -256,8 +272,10 @@ void main() {
   });
 }
 
-class _Closed extends MockComplaintsRepository {
-  _Closed() : super(delay: Duration.zero);
+class _Refusing extends MockComplaintsRepository {
+  _Refusing(this.code) : super(delay: Duration.zero);
+
+  final String code;
 
   @override
   Future<Complaint> create({
@@ -266,7 +284,7 @@ class _Closed extends MockComplaintsRepository {
     required String description,
     required List<String> photos,
     String? idempotencyKey,
-  }) async => throw const ApiError(code: 'COMPLAINT_WINDOW_CLOSED');
+  }) async => throw ApiError(code: code);
 }
 
 class _Failing extends MockComplaintsRepository {

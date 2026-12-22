@@ -118,16 +118,22 @@ class _NewComplaintScreenState extends ConsumerState<NewComplaintScreen> {
       if (mounted) context.pushReplacement(Routes.complaint(c.id));
     } on Object catch (e) {
       if (!mounted) return;
-      // The window closed meanwhile: the order re-reads without canComplain and the screen says it is not allowed.
       final error = ApiError.from(e);
-      if (error.code == 'COMPLAINT_WINDOW_CLOSED') {
-        ref.invalidate(orderDetailProvider(widget.orderId));
-      } else if (error.code == 'FEATURE_DISABLED') {
+      // The order no longer takes a complaint: re-read it (and the list), so neither this screen nor the order
+      // page underneath keeps a stale «الإبلاغ عن مشكلة».
+      const refused = {'COMPLAINT_WINDOW_CLOSED', 'COMPLAINT_ALREADY_OPEN', 'FEATURE_DISABLED'};
+      if (refused.contains(error.code)) {
+        ref
+          ..invalidate(complaintsProvider)
+          ..invalidate(orderDetailProvider(widget.orderId));
+      }
+      if (error.code == 'FEATURE_DISABLED') {
         showJToast(context, message: AppLocalizations.of(context).featureUnavailable, kind: JToastKind.error);
         popOrHome(context);
       } else if (error.code == 'VALIDATION_FAILED' && error.invalidFields.isNotEmpty) {
         setState(() => _invalid = error.invalidFields);
-      } else {
+      } else if (!refused.contains(error.code)) {
+        // Closed or already open needs no toast: the re-read order has no canComplain, so the screen says so.
         showJToast(context, message: AppLocalizations.of(context).complaintSendFailed, kind: JToastKind.error);
       }
     } finally {
