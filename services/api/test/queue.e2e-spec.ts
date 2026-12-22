@@ -1,11 +1,14 @@
 import { getQueueToken } from '@nestjs/bullmq';
 import { INestApplication, Logger } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 import { Queue, Worker } from 'bullmq';
 import { loadEnv } from '@config/load-env';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
+import { PrismaService } from '@infra/database/prisma.service';
 import { buildJobId } from '@infra/queue/build-job-id';
 import { DEFAULT_JOB_OPTIONS } from '@infra/queue/default-job-options.constants';
+import { QUEUE_NAMES } from '@infra/queue/queue-names.constants';
 import { createQueueProbeApp } from './support/create-queue-probe-app';
 import { PROBE_QUEUES } from './support/queue-probe.constants';
 import { QueueProbeProcessor } from './support/queue-probe.processor';
@@ -123,6 +126,50 @@ describe('Queue (e2e)', () => {
 
     expect((await completed).id).toBe(job.id);
     expect(await probe.getJobState(job.id ?? '')).toBe('completed');
+  });
+
+  it('keeps an app with production workers out of the other suites’ way (#781)', async () => {
+    // Another suite's delivered order, waiting for finance; a feed run would record it.
+    const plain = await createQueueProbeApp();
+    const prisma = plain.get(PrismaService);
+    const sourceKey = `finance-sale:e2e-queue-${randomUUID()}`;
+    await prisma.outboxEvent.create({
+      data: {
+        sourceKey,
+        topic: 'finance.order-sales',
+        payload: { orderId: randomUUID() },
+      },
+    });
+    try {
+      app = await createQueueProbeApp({ workersEnabledByConfig: true });
+      const processor = app.get(QueueProbeProcessor);
+      await processor.worker.waitUntilReady();
+      const completed = waitForWorkerEvent(
+        processor.worker,
+        'completed',
+        (job) => job.name === 'succeed',
+      );
+      await app.get<Queue>(getQueueToken(PROBE_QUEUES.probe)).add('succeed', {
+        key: 'isolated',
+      });
+      await completed;
+
+      // No schedule runs the finance or loyalty feed, under its own key prefix or the run's.
+      for (const name of [
+        QUEUE_NAMES.financeMaintenance,
+        QUEUE_NAMES.loyaltyMaintenance,
+      ]) {
+        const queue = app.get<Queue>(getQueueToken(name));
+        expect(queue.opts.prefix).not.toBe(loadEnv().REDIS_KEY_PREFIX);
+        expect(await queue.getJobSchedulers()).toEqual([]);
+      }
+      expect(
+        await prisma.outboxEvent.findUnique({ where: { sourceKey } }),
+      ).toMatchObject({ processedAt: null });
+    } finally {
+      await prisma.outboxEvent.deleteMany({ where: { sourceKey } });
+      await plain.close();
+    }
   });
 
   it('applies the default job options to a queue that does not override them', async () => {
