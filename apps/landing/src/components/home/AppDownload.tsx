@@ -21,7 +21,7 @@ export function StoreBadges({ lang, compact = false }: { lang: Locale; compact?:
   return (
     <ul className={"flex flex-wrap gap-s12 " + (compact ? "" : "max-sm:grid max-sm:grid-cols-2")}>
       {badges.map(({ key, href, Icon, top, name }) => (
-        <li key={key} className="relative">
+        <li key={key}>
           <Link
             href={href || undefined}
             disabled={!href}
@@ -34,15 +34,10 @@ export function StoreBadges({ lang, compact = false }: { lang: Locale; compact?:
           >
             <Icon aria-hidden className="size-s28 shrink-0" />
             <span className="text-start leading-tight" dir="ltr">
-              <span className="block text-web-xs opacity-80">{top}</span>
+              <span className={"block text-web-xs " + (href ? "opacity-80" : "font-semibold")}>{href ? top : t.soon}</span>
               <span className={"block whitespace-nowrap font-semibold " + (compact ? "text-web-base" : "text-web-base md:text-web-lg")}>{name}</span>
             </span>
           </Link>
-          {!href && (
-            <span className="absolute -top-s10 start-s16 rounded-control bg-gold-bright px-s8 py-s4 text-web-xs leading-none font-bold text-ink">
-              {t.soon}
-            </span>
-          )}
         </li>
       ))}
     </ul>

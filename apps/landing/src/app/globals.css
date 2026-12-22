@@ -113,7 +113,7 @@
   .collection, .nav-item, .profile { overflow-wrap: anywhere; }
   .catalog-frame { container-type: inline-size; }
   .collection[data-count="1"] { @apply mx-auto max-w-feature grid-cols-1; }
-  .collection[data-count="2"] { @apply mx-auto max-w-feature; }
+  .collection[data-count="2"] { @apply mx-auto max-w-feature grid-cols-2; }
   @container (width >= 36rem) {
     .collection[data-count="1"] .product-link { @apply grid grid-cols-2 items-center gap-s24; }
   }
@@ -125,7 +125,7 @@
     .collection[data-count="3"] { @apply mx-auto grid-cols-3; }
   }
   @container (width < 20rem) {
-    .collection { @apply grid-cols-1; }
+    .collection, .collection[data-count="2"] { @apply grid-cols-1; }
   }
   @container (width >= 55rem) {
     .collection { @apply grid-cols-4; }

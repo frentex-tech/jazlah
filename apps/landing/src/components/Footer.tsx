@@ -83,13 +83,13 @@ export function Footer({ lang }: { lang: Locale }) {
             ))}
           </div>
         </div>
-        <div className="mt-s40 flex flex-wrap items-center justify-between gap-s20 border-t border-white/15 pt-s24">
+        <div className="mt-s40 flex flex-wrap items-center gap-s20 border-t border-white/15 pt-s24">
           <StoreBadges lang={lang} compact />
           <div className="text-web-sm">
             <LanguageLink lang={lang} />
           </div>
         </div>
-        <p className="mt-s16 text-web-sm text-white/85">
+        <p className="mt-s16 pe-s72 text-web-sm text-white/85">
           © {year} {t.siteName}. {f.rights}. {f.country}
         </p>
       </div>

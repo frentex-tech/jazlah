@@ -57,7 +57,7 @@ export function ProductCard({
             {!!product.ratingCount && <span className="text-ink-2">({formatNumber(product.ratingCount)})</span>}
           </p>
         )}
-        <div className="mt-auto flex items-end justify-between gap-s8 pt-s12">
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-s8 pt-s12">
           {price !== null && (
             <p className="grid min-w-0 text-web-xs text-ink-2">
               <span>{t.from}</span>
