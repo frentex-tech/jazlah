@@ -340,6 +340,7 @@ lib/src/model/request_vendor_upload_dto.dart
 lib/src/model/reschedule_day_list_response_dto.dart
 lib/src/model/reschedule_delivery_dto.dart
 lib/src/model/resolve_complaint_dto.dart
+lib/src/model/retry_pending_refunds_response_dto.dart
 lib/src/model/review_page_response_dto.dart
 lib/src/model/review_queue_item_response_dto.dart
 lib/src/model/review_queue_page_response_dto.dart
@@ -381,6 +382,7 @@ lib/src/model/story_page_response_dto.dart
 lib/src/model/story_response_dto.dart
 lib/src/model/story_settings_response_dto.dart
 lib/src/model/story_vendor_response_dto.dart
+lib/src/model/stuck_refund_response_dto.dart
 lib/src/model/submit_vendor_application_dto.dart
 lib/src/model/support_contacts_dto.dart
 lib/src/model/support_contacts_response_dto.dart
