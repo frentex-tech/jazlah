@@ -37,6 +37,27 @@ describe('SchedulePayoutsUseCase', () => {
     expect(kit.payouts.rows[0]?.amount.halalas).toBe(56320);
   });
 
+  it('rolls over a balance below the minimum payout and pays one equal to it (#750)', async () => {
+    const kit = await withSale();
+    kit.clock.set(SUNDAY);
+    // Sale net is 56320 halalas: above it -> rolls over (no payout).
+    kit.settings.settings = {
+      ...kit.settings.settings,
+      minPayoutHalalas: 56321,
+    };
+    await kit.schedule.execute();
+    expect(kit.payouts.rows).toEqual([]);
+
+    // Equal to balance -> scheduled.
+    kit.settings.settings = {
+      ...kit.settings.settings,
+      minPayoutHalalas: 56320,
+    };
+    await kit.schedule.execute();
+    expect(kit.payouts.rows).toHaveLength(1);
+    expect(kit.payouts.rows[0]?.amount.halalas).toBe(56320);
+  });
+
   it('makes nothing on another day', async () => {
     const kit = await withSale();
 
