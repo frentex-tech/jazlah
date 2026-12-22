@@ -7382,18 +7382,18 @@ export interface components {
             /** @description Refunds made; empty for none (Sprint 4). */
             refunds: components["schemas"]["OrderRefundResponseDto"][];
             /**
-             * @description Admin order detail: what can still be refunded, in halalas (the captured card payment and the wallet part still held, less refunds not failed). 0 in the customer app and in action responses: read the detail again.
+             * @description Admin order detail: what can still be refunded, in halalas (the captured card payment and the wallet part still held, less refunds not failed). 0 in the customer app and the store’s responses; the admin actions answer it as the detail does.
              * @example 0
              */
             refundableHalalas: number;
             /**
-             * @description Admin order detail: the part of `refundableHalalas` that can still go back to the card that paid (what the card paid less its card refunds not failed; 0 without a captured card payment, or once all of it is refunded). 0 in the customer app and in action responses.
+             * @description Admin order detail: the part of `refundableHalalas` that can still go back to the card that paid (what the card paid less its card refunds not failed; 0 without a captured card payment, or once all of it is refunded). 0 in the customer app and the store’s responses.
              * @example 0
              */
             refundableCardHalalas: number;
             /** @description Every move of the order, oldest first. */
             history: components["schemas"]["OrderHistoryEntryResponseDto"][];
-            /** @description Admin order detail: everything that happened to the order, oldest first, in one list (status moves, card payments captured or failed, refunds, couriers assigned, reschedules, complaints opened and closed). Empty in the customer app, the store’s responses and action responses: read the detail again. */
+            /** @description Admin order detail: everything that happened to the order, oldest first, in one list (status moves, card payments captured or failed, refunds, couriers assigned, reschedules, complaints opened and closed). Empty in the customer app and the store’s responses; the admin actions answer it as the detail does. */
             timeline: components["schemas"]["OrderTimelineEntryResponseDto"][];
             /**
              * @description The statuses this caller may move it to now with POST …/orders/{id}/transition, from the order state machine; empty for none. Customers cannot move order statuses in Sprint 3.
@@ -7404,7 +7404,7 @@ export interface components {
              */
             allowedTransitions: components["schemas"]["OrderStatus"][];
             /**
-             * @description Whether the caller’s cancel-with-refund route takes the order now, while `features.cancellation` is on. Customer app: show «إلغاء الطلب» (before the store starts preparing). Admin order detail: enable «إلغاء واسترداد» (POST /v1/admin/orders/{id}/cancel: any stage before delivery; not `allowedTransitions`). False in vendor responses and in action responses: read the detail again.
+             * @description Whether the caller’s cancel-with-refund route takes the order now, while `features.cancellation` is on. Customer app: show «إلغاء الطلب» (before the store starts preparing). Admin order detail: enable «إلغاء واسترداد» (POST /v1/admin/orders/{id}/cancel: any stage before delivery; not `allowedTransitions`). False in the store’s responses; the actions answer it as the detail does.
              * @example false
              */
             canCancel: boolean;
@@ -7413,7 +7413,7 @@ export interface components {
              * @example false
              */
             canComplain: boolean;
-            /** @description The courier the admin recorded for a delivery order; null until one is recorded, and for pickup. */
+            /** @description The manual courier recorded on a delivery order’s shipment (by the admin or the store); null until one is recorded, and for pickup. */
             courier: components["schemas"]["OrderCourierResponseDto"] | null;
         };
         TransitionOrderDto: {

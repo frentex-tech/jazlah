@@ -149,6 +149,7 @@ describe('Vendor order actions and freshness (e2e)', () => {
         },
       },
     });
+    await prisma.payment.deleteMany({ where: { orderId: { in: orderIds } } });
     await prisma.order.deleteMany({ where: { id: { in: orderIds } } });
     await prisma.media.deleteMany({ where: { id: { in: extraMediaIds } } });
     await prisma.coverageZone.deleteMany({ where: { id: { in: zoneIds } } });
@@ -182,6 +183,14 @@ describe('Vendor order actions and freshness (e2e)', () => {
       .put(`/v1/${audience}/orders/${id}/freshness`)
       .set(...bearer(user))
       .send(body);
+  }
+  /** The vendor GET detail; every vendor action answers exactly this (QA8 K-2). */
+  async function vendorDetail(id: string): Promise<unknown> {
+    const response = await vendors.http
+      .get(`/v1/vendor/orders/${id}`)
+      .set(...bearer(owner))
+      .expect(200);
+    return response.body;
   }
   async function place(
     label: string,
@@ -314,6 +323,8 @@ describe('Vendor order actions and freshness (e2e)', () => {
       note,
     }).expect(200);
     expect(cancelled.body).toMatchObject({ status: 'cancelled' });
+    // The vendor transition answers what the vendor GET reads (QA8 K-2).
+    expect(cancelled.body).toEqual(await vendorDetail(cod.order.id));
     expect(
       await prisma.orderStatusHistory.findFirst({
         where: { orderId: cod.order.id, toStatus: 'cancelled' },
@@ -380,19 +391,54 @@ describe('Vendor order actions and freshness (e2e)', () => {
   });
 
   it('prepares ready-meat, marks delivery ready and requests its existing courier shipment', async () => {
-    const { order } = await confirmed('ready-courier');
-    await action(order.id, 'start-preparing').expect(200);
+    const { order } = await place('ready-courier');
+    // Every answer is the vendor GET detail, payment and courier included (QA8 K-2).
+    const accepted = await action(order.id, 'accept').expect(200);
+    expect(accepted.body).toEqual(await vendorDetail(order.id));
+    // Now card-paid, so `payment` is not null in what follows.
+    await prisma.order.update({
+      where: { id: order.id },
+      data: { paymentMethod: 'card' },
+    });
+    await prisma.payment.create({
+      data: {
+        orderId: order.id,
+        provider: 'fake',
+        method: 'card',
+        amountHalalas: 25_000n,
+        status: 'captured',
+        providerRef: `vop108-k2-${order.id}`,
+        idempotencyKey: `vop108-k2-${order.id}`,
+      },
+    });
+    const preparingAnswer = await action(order.id, 'start-preparing').expect(
+      200,
+    );
+    expect(preparingAnswer.body).toMatchObject({
+      payment: { status: 'captured' },
+    });
+    expect(preparingAnswer.body).toEqual(await vendorDetail(order.id));
     const ready = await action(order.id, 'mark-ready').expect(200);
     expect(ready.body).toMatchObject({ status: 'ready' });
+    expect(ready.body).toEqual(await vendorDetail(order.id));
     const shipments = await prisma.shipment.findMany({
       where: { orderId: order.id },
     });
     expect(shipments).toHaveLength(1);
     expect(shipments[0]).toMatchObject({ active: true, status: 'created' });
+    await vendors.http
+      .post(`/v1/vendor/shipments/${shipments[0].id}/assign`)
+      .set(...bearer(owner))
+      .send({ courierName: 'مندوب التوصيل', courierPhone: '+966500000123' })
+      .expect(200);
     const historyBefore = await prisma.orderStatusHistory.count({
       where: { orderId: order.id },
     });
-    await action(order.id, 'request-courier').expect(200);
+    const requested = await action(order.id, 'request-courier').expect(200);
+    expect(requested.body).toMatchObject({
+      courier: { name: 'مندوب التوصيل' },
+    });
+    expect(requested.body).toEqual(await vendorDetail(order.id));
     expect(
       await prisma.shipment.findMany({ where: { orderId: order.id } }),
     ).toHaveLength(1);
@@ -410,6 +456,7 @@ describe('Vendor order actions and freshness (e2e)', () => {
     await action(order.id, 'request-courier').expect(409);
     const collected = await action(order.id, 'mark-collected').expect(200);
     expect(collected.body).toMatchObject({ status: 'collected' });
+    expect(collected.body).toEqual(await vendorDetail(order.id)); // QA8 K-2
     expect(await prisma.shipment.count({ where: { orderId: order.id } })).toBe(
       0,
     );

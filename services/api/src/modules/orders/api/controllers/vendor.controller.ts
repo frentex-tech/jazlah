@@ -25,7 +25,6 @@ import { ErrorCode } from '@common/errors/error-code.enum';
 import { toNextCursor } from '@common/pagination/to-next-cursor';
 import { toPageRequest } from '@common/pagination/to-page-request';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
-import { ReadOrderPaymentUseCase } from '../../application/read-order-payment.use-case';
 import { ExpireOrderPageUseCase } from '../../application/expire-order-page.use-case';
 import { ExpireOrderUseCase } from '../../application/expire-order.use-case';
 import { FindVendorOrderUseCase } from '../../application/find-vendor-order.use-case';
@@ -35,8 +34,7 @@ import { ListVendorOrdersQueryDto } from '../dto/list-vendor-orders-query.dto';
 import { OrderPageResponseDto } from '../dto/order-page-response.dto';
 import { OrderResponseDto } from '../dto/order-response.dto';
 import { TransitionOrderDto } from '../dto/transition-order.dto';
-import { FindOrderCourierUseCase } from '../../application/find-order-courier.use-case';
-import { toOrderResponse } from '../to-order-response';
+import { OrderDetailResponder } from '../order-detail-responder';
 import { toOrderSummaryResponse } from '../to-order-summary-response';
 
 /**
@@ -48,8 +46,7 @@ export class VendorOrdersController {
   constructor(
     private readonly listOrders: ListVendorOrdersUseCase,
     private readonly findOrder: FindVendorOrderUseCase,
-    private readonly readPayment: ReadOrderPaymentUseCase,
-    private readonly findCourier: FindOrderCourierUseCase,
+    private readonly detail: OrderDetailResponder,
     private readonly expirePage: ExpireOrderPageUseCase,
     private readonly expireOrder: ExpireOrderUseCase,
     private readonly moveOrder: TransitionOrderUseCase,
@@ -116,14 +113,8 @@ export class VendorOrdersController {
     @CurrentUser() user: AuthenticatedUser,
     @Param() params: IdParamDto,
   ): Promise<OrderResponseDto> {
-    const { order, payment } = await this.readPayment.execute(
+    return this.detail.vendor(
       await this.findOrder.execute(organisationOf(user), params.id),
-    );
-    return toOrderResponse(
-      order,
-      'vendor',
-      payment,
-      await this.findCourier.execute(order.id),
     );
   }
 
@@ -170,6 +161,6 @@ export class VendorOrdersController {
         ? undefined
         : new Date(body.slaughteredAt),
     );
-    return toOrderResponse(order, 'vendor');
+    return this.detail.vendor(order);
   }
 }
