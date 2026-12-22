@@ -1,5 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsIn, IsInt, Max, Min } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsIn, IsInt, IsOptional, Max, Min } from 'class-validator';
 import { WEEKDAYS } from '../../domain/weekdays.constants';
 
 /** The whole set of finance settings (a replace, not a patch). */
@@ -24,4 +24,16 @@ export class UpdateFinanceSettingsDto {
   })
   @IsIn(WEEKDAYS)
   payoutDay!: (typeof WEEKDAYS)[number];
+
+  @ApiPropertyOptional({
+    type: 'integer',
+    minimum: 0,
+    example: 10000,
+    description:
+      'Minimum balance in halalas to schedule a weekly payout (default 10000 = 100 SAR); balances below roll over.',
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  minPayoutHalalas?: number;
 }

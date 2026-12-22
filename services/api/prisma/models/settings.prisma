@@ -24,7 +24,7 @@ model OperationsSettings {
   bookingHorizonDays     Int      @map("booking_horizon_days")
   minOrderHalalas        Int      @map("min_order_halalas")
   deliveryFeeHalalas     Int      @map("delivery_fee_halalas")
-  complaintWindowHours   Int      @map("complaint_window_hours")
+  complaintWindowHours   Int      @default(24) @map("complaint_window_hours")
   /// `[{ date: 'yyyy-MM-dd', scope, reasonAr, reasonEn }]` in date order, past days kept.
   closedDays             Json     @map("closed_days")
   isPaused               Boolean  @default(false) @map("is_paused")

@@ -36,6 +36,8 @@ model FinanceSettings {
   defaultCommissionBasisPoints Int            @map("default_commission_basis_points")
   /// The day of the week payouts are made (Riyadh).
   payoutDay                    FinanceWeekday @map("payout_day")
+  /// Minimum balance in halalas required to schedule a weekly payout (default 10,000 = 100 SAR); balances below roll over.
+  minPayoutHalalas             Int            @default(10000) @map("min_payout_halalas")
   updatedAt                    DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@unique([singleton], map: "finance_settings_singleton_key")

@@ -222,6 +222,9 @@ export class AdminFinanceController {
       ...(await this.updateSettingsUseCase.execute(user.userId, {
         defaultCommissionBasisPoints: body.defaultCommissionBasisPoints,
         payoutDay: body.payoutDay,
+        minPayoutHalalas:
+          body.minPayoutHalalas ??
+          (await this.getSettingsUseCase.execute()).minPayoutHalalas,
       })),
     };
   }

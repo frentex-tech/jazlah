@@ -6,4 +6,6 @@ export type FinanceSettings = Readonly<{
   defaultCommissionBasisPoints: number;
   /** The Riyadh weekday payouts are made. */
   payoutDay: Weekday;
+  /** Minimum balance in halalas to schedule a weekly payout (default 10000 = 100 SAR); balances below roll over. */
+  minPayoutHalalas: number;
 }>;

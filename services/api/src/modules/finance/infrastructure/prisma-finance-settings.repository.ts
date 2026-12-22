@@ -20,6 +20,7 @@ export class PrismaFinanceSettingsRepository implements FinanceSettingsRepositor
       : {
           defaultCommissionBasisPoints: row.defaultCommissionBasisPoints,
           payoutDay: row.payoutDay,
+          minPayoutHalalas: row.minPayoutHalalas,
         };
   }
 

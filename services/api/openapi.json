@@ -44774,11 +44774,18 @@
             ],
             "example": "sunday",
             "description": "The Riyadh weekday stores are paid."
+          },
+          "minPayoutHalalas": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 10000,
+            "description": "Minimum balance in halalas to schedule a weekly payout (10000 = 100 SAR); balances below roll over to next week."
           }
         },
         "required": [
           "defaultCommissionBasisPoints",
-          "payoutDay"
+          "payoutDay",
+          "minPayoutHalalas"
         ]
       },
       "UpdateFinanceSettingsDto": {
@@ -44804,6 +44811,12 @@
             ],
             "example": "sunday",
             "description": "The Riyadh weekday stores are paid."
+          },
+          "minPayoutHalalas": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 10000,
+            "description": "Minimum balance in halalas to schedule a weekly payout (default 10000 = 100 SAR); balances below roll over."
           }
         },
         "required": [
