@@ -384,7 +384,7 @@ test('an admin reschedules a ready delivery to an available day only; a confirme
   }).toPass({ timeout: 10_000 });
   const list = page.getByRole('listbox');
   await expect(list.getByRole('option').filter({ hasText: 'فات وقت الطلب' }).first()).toHaveAttribute('aria-disabled', 'true');
-  await expect(list.getByRole('option').filter({ hasText: 'الموعد الحالي' })).toHaveAttribute('aria-disabled', 'true');
+  await expect(list.getByRole('option').filter({ hasText: 'الموعد الحالي' })).toHaveCount(0); // the API leaves the current day out
   const last = list.locator('[role=option]:not([aria-disabled])').last();
   const chosen = await last.textContent();
   await last.click();

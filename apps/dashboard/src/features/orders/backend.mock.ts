@@ -303,13 +303,13 @@ export const mockOrders: OrdersBackend = {
   },
   async rescheduleDays(token, _lang, id) {
     const r = visible(token, 'admin', id);
-    return r.ok ? ok(await daysFor(r.data)) : r;
+    return r.ok ? ok((await daysFor(r.data)).filter((d) => d.date !== r.data.fulfilmentDate)) : r; // the API leaves the current day out
   },
   async reschedule(token, _lang, id, date) {
     const r = visible(token, 'admin', id);
     if (!r.ok) return r;
     if (!canReschedule(r.data)) return { ok: false, code: 'ORDER_TRANSITION_NOT_ALLOWED', status: 409, details: { from: r.data.status } };
-    const day = (await daysFor(r.data)).find((d) => d.date === date);
+    const day = (await daysFor(r.data)).find((d) => d.date === date && d.date !== r.data.fulfilmentDate); // the current day is not on offer
     if (!day?.isAvailable) return { ok: false, code: 'DAY_NOT_AVAILABLE', status: 409, details: { reason: day?.reason ?? 'OUTSIDE_HORIZON' } };
     r.data.fulfilmentDate = date;
     if (r.data.window) r.data.window = day.window;
