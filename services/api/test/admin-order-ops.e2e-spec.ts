@@ -765,7 +765,7 @@ describe('Admin order operations (e2e)', () => {
         ['courier_assigned', 'تعيين مندوب: أبو فهد', null, admin.phone],
         [
           'delivery_rescheduled',
-          'إعادة جدولة التوصيل إلى 2025-06-12',
+          'إعادة جدولة التوصيل إلى الخميس 12 يونيو 2025',
           null,
           admin.phone,
         ],

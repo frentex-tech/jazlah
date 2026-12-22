@@ -169,7 +169,12 @@ test('an admin cancels with a partial refund to the card: the contract body, the
   const dialog = page.getByRole('dialog');
   const amount = dialog.getByLabel('المبلغ المسترد (ر.س)');
   await expect(amount).toHaveValue('193.00');
+  // Over what can go back: said while typing, and the summary still names the card (QA7 V-1).
+  await amount.fill('200');
+  await expect(dialog.getByText('اكتب مبلغًا من 0 إلى 193.00 ر.س')).toBeVisible();
+  await expect(dialog.getByText('سيُسترجع مبلغ 193.00 ر.س إلى بطاقة مدى ••4821 خلال 3 إلى 5 أيام عمل.')).toBeVisible();
   await amount.fill('50');
+  await expect(dialog.getByText('اكتب مبلغًا من 0 إلى 193.00 ر.س')).toHaveCount(0);
   await expect(dialog.getByText('سيُسترجع مبلغ 50.00 ر.س إلى بطاقة مدى ••4821 خلال 3 إلى 5 أيام عمل.')).toBeVisible();
   await dialog.getByLabel('سبب الإلغاء').fill('نفاد المنتج');
   await dialog.getByRole('button', { name: 'تأكيد الإلغاء' }).click();
@@ -357,14 +362,19 @@ test('the internal note: PATCH UpdateOrderInternalNoteDto, then cleared; the ful
   expect(api.callsTo('patch', `/v1/admin/orders/${ORDER_ID}/internal-note`)[1]!.body).toEqual({ note: '' });
 });
 
-test('the «بانتظار الاسترداد» view sends refundPending=true (ADM-DSH-2 #114)', async ({ page, context, api }) => {
+test('the «بانتظار الاسترداد» view sends refundPending=true and shows what is left to refund (ADM-DSH-2 #114, QA7 V-2)', async ({ page, context, api }) => {
   await signInAs(context, ['admin']);
-  api.on('get', '/v1/admin/orders', 200, page1(summary()));
+  api.on('get', '/v1/admin/orders', 200, page1(summary({ status: 'cancelled', totalHalalas: 6400, refundPendingHalalas: 4400 })));
   await page.goto('/admin/orders');
+  await expect(page.getByRole('columnheader', { name: 'المتبقي للاسترداد' })).toHaveCount(0);
   const views = page.getByRole('group', { name: 'عروض محفوظة' });
   await views.getByRole('button', { name: 'بانتظار الاسترداد' }).click();
   await expect(views.getByRole('button', { name: 'بانتظار الاسترداد' })).toHaveAttribute('aria-pressed', 'true');
   await expect.poll(() => api.callsTo('get', '/v1/admin/orders').at(-1)?.query.get('refundPending')).toBe('true');
+  await expect(page.getByRole('columnheader', { name: 'المتبقي للاسترداد' })).toBeVisible();
+  const row = page.getByRole('row').filter({ hasText: 'JZ-261123-0001' });
+  await expect(row).toContainText('64.00');
+  await expect(row).toContainText('44.00');
   await views.getByRole('button', { name: 'تعذّر التسليم' }).click();
   await expect.poll(() => api.callsTo('get', '/v1/admin/orders').at(-1)?.query.get('status')).toBe('delivery_failed');
   expect(api.callsTo('get', '/v1/admin/orders').at(-1)!.query.get('refundPending')).toBeNull();

@@ -121,7 +121,22 @@ export function ShipmentsList() {
           </span>
         ),
       },
-      { id: 'status', header: t('cols.status'), meta: { width: 140, skeleton: 80 }, cell: ({ row }) => <Badge type={BADGE[row.original.status]}>{t(`statuses.${row.original.status}`)}</Badge> },
+      {
+        id: 'status',
+        header: t('cols.status'),
+        meta: { width: 140, skeleton: 80 },
+        // The move sits under the badge like «تعيين مندوب» and «إعادة جدولة»: a text button overflowed the 52px actions cell (QA7 V-6).
+        cell: ({ row: { original: s } }) => (
+          <span className="flex flex-col items-start gap-s4">
+            <Badge type={BADGE[s.status]}>{t(`statuses.${s.status}`)}</Badge>
+            {NEXT[s.status].length > 0 && (
+              <button type="button" className="text-label-s text-ember underline-offset-2 hover:underline" aria-label={t('moveFor', { ref: shortRef(s.id) })} onClick={() => setMoving(s)}>
+                {t('move')}
+              </button>
+            )}
+          </span>
+        ),
+      },
       { id: 'attempts', header: t('cols.attempts'), meta: { width: 100, skeleton: 40 }, cell: ({ row }) => row.original.attempts },
       { id: 'cod', header: t('cols.cod'), meta: { width: 130, skeleton: 70 }, cell: ({ row }) => (row.original.codAmountHalalas > 0 ? <bdi dir="ltr">{sar(row.original.codAmountHalalas, locale)}</bdi> : '—') },
       {
@@ -197,11 +212,6 @@ export function ShipmentsList() {
               hasNext={typeof data === 'object' && !!data.next}
               onPrev={() => setCursors(cursors.slice(0, -1))}
               onNext={() => typeof data === 'object' && data.next && setCursors([...cursors, data.next])}
-              rowActions={(s) =>
-                NEXT[s.status].length > 0 ? (
-                  <Button size="S" variant="secondary" className="max-lg:static" aria-label={t('moveFor', { ref: shortRef(s.id) })} onClick={() => setMoving(s)}>{t('move')}</Button>
-                ) : null
-              }
             />
           )}
         </>

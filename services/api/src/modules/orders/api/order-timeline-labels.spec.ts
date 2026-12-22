@@ -33,8 +33,14 @@ describe('orderTimelineLabel', () => {
     expect(
       both({ kind: 'delivery_rescheduled', detail: '2026-12-23', state: null }),
     ).toEqual([
-      'إعادة جدولة التوصيل إلى 2026-12-23',
-      'Delivery rescheduled to 2026-12-23',
+      'إعادة جدولة التوصيل إلى الأربعاء 23 ديسمبر 2026',
+      'Delivery rescheduled to Wednesday, 23 December 2026',
+    ]);
+    expect(
+      both({ kind: 'delivery_rescheduled', detail: '2026-02-30', state: null }),
+    ).toEqual([
+      'إعادة جدولة التوصيل إلى 2026-02-30',
+      'Delivery rescheduled to 2026-02-30',
     ]);
     expect(both({ kind: 'wallet_paid', detail: null, state: null })).toEqual([
       'دفع من المحفظة',
