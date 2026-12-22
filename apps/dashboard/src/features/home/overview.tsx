@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StateCard } from '@/components/ui/state-card';
+import { useFeatures } from '@/features/flags/context';
 import { useOrderEvents } from '@/features/orders/use-order-events';
 import { fmt, utc } from '@/lib/calendar';
 import { sar } from '@/lib/money';
@@ -191,13 +192,14 @@ function Bars({ days }: { days: { date: string; orders: number }[] }) {
   );
 }
 
-/** Complaints and payouts are null until they are built (dashboard.md): those rows are left out, not shown as 0. */
+/** The API always counts both since #790 (nullable only for older clients); a row whose feature is off is left out, since nothing can be done about it there (QA9 L-7). */
 function Attention({ a }: { a: AdminOverview['attention'] }) {
   const t = useTranslations('home.attention');
+  const features = useFeatures();
   const rows = [
-    a.openComplaints !== null && { type: 'danger' as const, tag: t('urgent'), text: t('complaints', { count: a.openComplaints }) },
+    features.complaints && { type: 'danger' as const, tag: t('urgent'), text: t('complaints', { count: a.openComplaints ?? 0 }) },
     { type: 'warning' as const, tag: t('delay'), text: t('late', { count: a.lateShipments }) },
-    a.payoutsAwaitingApproval !== null && { type: 'info' as const, tag: t('finance'), text: t('payouts', { count: a.payoutsAwaitingApproval }) },
+    features.finance && { type: 'info' as const, tag: t('finance'), text: t('payouts', { count: a.payoutsAwaitingApproval ?? 0 }) },
   ].filter(Boolean) as { type: 'danger' | 'warning' | 'info'; tag: string; text: string }[];
   return (
     <ul className="flex flex-col gap-s16">

@@ -15,7 +15,7 @@ test('the admin home shows today against yesterday, the days, the statuses, the 
   await expect(page.getByRole('heading', { name: 'الطلبات خلال آخر 7 أيام' })).toBeVisible();
   await expect(page.getByRole('listitem').filter({ has: page.locator('.bg-ember') })).toHaveCount(1); // today
   await expect(page.getByRole('heading', { name: 'أعلى المتاجر مبيعًا خلال آخر 7 أيام' })).toBeVisible();
-  // Complaints and payouts are null in the API: no row for them.
+  // The complaints and finance features start off in the mock: no row for them (QA9 L-7).
   const attention = page.getByRole('region', { name: 'تحتاج انتباهك', exact: true });
   await expect(attention).toContainText('3 شحنات متعثرة');
   await expect(attention.getByRole('listitem')).toHaveCount(1);

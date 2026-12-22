@@ -28,7 +28,7 @@ export const mockHome: HomeBackend & { __home: true } = {
     if (token.endsWith('-limited')) return { ok: false, code: 'PERMISSION_DENIED', status: 403 };
     const sales = [1842000, 1415000, 964000];
     const topVendors = [...mockVendors.values()].slice(0, 3).map((v, i) => ({ vendorId: v.id, name: v.name, salesHalalas: sales[i]!, orders: 41 - i * 9 }));
-    const data: AdminOverview = { ...vendorOverview(range), topVendors, attention: { openComplaints: null, lateShipments: 3, payoutsAwaitingApproval: null } };
+    const data: AdminOverview = { ...vendorOverview(range), topVendors, attention: { openComplaints: 1, lateShipments: 3, payoutsAwaitingApproval: 2 } };
     return { ok: true, data };
   },
   async vendor(_t, _l, range) {

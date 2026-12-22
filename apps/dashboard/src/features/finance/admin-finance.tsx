@@ -171,7 +171,22 @@ export function Payouts() {
       { id: 'vendor', header: t('payouts.cols.vendor'), meta: { width: 220, skeleton: 110 }, cell: ({ row }) => nameOf(row.original.vendorName, locale) },
       { id: 'iban', header: t('payouts.cols.iban'), meta: { width: 250, skeleton: 150 }, cell: ({ row }) => <bdi dir="ltr">{ibanOf(row.original.ibanLast4)}</bdi> },
       { id: 'amount', header: t('payouts.cols.amount'), meta: { width: 170, skeleton: 90 }, cell: ({ row }) => <Money halalas={row.original.amountHalalas} /> },
-      { id: 'status', header: t('payouts.cols.status'), meta: { width: 150, skeleton: 80 }, cell: ({ row }) => <Badge type={PAYOUT_BADGE[row.original.status]}>{t(`payouts.status.${row.original.status}`)}</Badge> },
+      {
+        id: 'status',
+        header: t('payouts.cols.status'),
+        meta: { width: 150, skeleton: 80 },
+        // «تسجيل التحويل» sits under the badge like the shipments' move: a text button overflowed the 52px actions cell (QA9 L-6).
+        cell: ({ row: { original: p } }) => (
+          <span className="flex flex-col items-start gap-s4">
+            <Badge type={PAYOUT_BADGE[p.status]}>{t(`payouts.status.${p.status}`)}</Badge>
+            {p.status === 'scheduled' && (
+              <button type="button" className="text-label-s text-ember underline-offset-2 hover:underline" aria-label={t('payouts.markFor', { number: p.number })} onClick={() => setPaying(p)}>
+                {t('payouts.mark')}
+              </button>
+            )}
+          </span>
+        ),
+      },
       { id: 'date', header: t('payouts.cols.date'), meta: { width: 164, skeleton: 100 }, cell: ({ row }) => (row.original.paidAt ? dayOf(row.original.paidAt, locale) : dayOf(`${row.original.scheduledFor}T09:00:00Z`, locale)) },
     ],
     [t, locale],
@@ -214,11 +229,6 @@ export function Payouts() {
             columns={columns}
             loadingRows={5}
             empty={<StatePanel kind="payouts" title={t('payouts.none.title')} body={t('payouts.none.body')} />}
-            rowActions={(p) =>
-              p.status === 'scheduled' ? (
-                <Button size="S" variant="secondary" className="max-lg:static" aria-label={t('payouts.markFor', { number: p.number })} onClick={() => setPaying(p)}>{t('payouts.mark')}</Button>
-              ) : null
-            }
             {...table}
           />
         </>
