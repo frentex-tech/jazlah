@@ -1,6 +1,5 @@
 "use client";
-import Image from "next/image";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button, IconButton, Link } from "@jazlah/ui";
 import { CaretLeftIcon, CaretRightIcon, PauseIcon, PlayGlyphIcon } from "@jazlah/icons";
 import { formatNumber } from "@jazlah/ui/format";
@@ -10,7 +9,10 @@ import { store } from "@/content/store";
 import { url, type Locale } from "@/site";
 import { usePublicList } from "../catalog/usePublicList";
 
-const STAY = 6500;
+const STAY = 3250;
+/** Copies kept on each side, so a wide screen always shows a neighbour. */
+const EDGE = 2;
+const useBrowserLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 function bannerHref(banner: Banner, lang: Locale) {
   const { kind, id, url: href } = banner.link ?? {};
@@ -22,96 +24,94 @@ function bannerHref(banner: Banner, lang: Locale) {
   return all + "?category=all";
 }
 
-/** Slides authored for Jazla. Banners from the dashboard come after the first one, so the page keeps its heading. */
+/** Finished 3:1 designs, shown whole on every screen. The dashboard's banners replace the built-in ones as soon as there are any. */
 export function HeroSlider({ lang }: { lang: Locale }) {
-  const t = landing[lang],
-    s = store[lang];
+  const t = landing[lang];
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const [held, setHeld] = useState(false);
   const [paused, setPaused] = useState(false);
   const [still, setStill] = useState(true);
-  const banners = usePublicList<Banners>("/banners/").data?.items?.filter((b) => b.imageArUrl) ?? [];
+  const [ready, setReady] = useState(false);
+  const live = usePublicList<Banners>("/banners/").data?.items?.filter((b) => b.imageArUrl) ?? [];
 
   const all = url(lang, "products/") + "?category=all";
-  const authored = [
-    { key: "lamb", photo: "/images/board-dark.webp", href: all, title: s.headline, text: s.lead, ...t.slides.lamb },
-    { key: "cut", photo: "/images/prep.webp", href: all, ...t.slides.cut },
-    { key: "stores", photo: "/images/herd.webp", href: "#stores", ...t.slides.stores },
-  ].map(({ key, photo, href, title, sub, text, cta }, i) => {
-    const Heading = i ? "h2" : "h1";
-    return {
-      key,
-      node: (
-        <article className="inverse absolute inset-0 isolate text-white">
-          <div className="slide-photo">
-            <Image src={photo} alt="" fill priority={!i} sizes="(min-width: 768px) 64vw, 100vw" className="object-cover" />
-          </div>
-          <div className="slide-copy">
-            <Heading className="slide-title">{title}</Heading>
-            <p className="text-web-lg font-bold text-gold-bright md:text-web-2xl">{sub}</p>
-            <p className="max-w-md text-web-base text-white/90 md:text-web-lg">{text}</p>
-            <Link className="action-gold mt-s8" href={href}>
-              {cta}
-            </Link>
-          </div>
-        </article>
-      ),
-    };
-  });
-  const slides: { key: string; node: ReactNode }[] = [
-    authored[0],
-    ...banners.map((b) => ({
-      key: b.id,
-      node: (
-        <Link href={bannerHref(b, lang)} aria-label={t.banners} className="absolute inset-0 block bg-surface-muted">
-          <img src={(lang === "en" && b.imageEnUrl) || b.imageArUrl} alt="" className="size-full object-cover" />
-        </Link>
-      ),
-    })),
-    ...authored.slice(1),
-  ];
+  const slides = live.length
+    ? live.map((b, i) => ({
+        key: b.id,
+        src: (lang === "en" && b.imageEnUrl) || b.imageArUrl,
+        href: bannerHref(b, lang),
+        label: t.slide(formatNumber(i + 1)),
+      }))
+    : (["stores", "cut", "points"] as const).map((key) => ({
+        key: key as string,
+        src: `/images/banners/${key}.webp`,
+        href: key === "stores" ? "#stores" : all,
+        label: t.slides[key],
+      }));
   const count = slides.length;
+  const edge = ready && count > 1 ? EDGE : 0;
+  const shown = Array.from({ length: count + edge * 2 }, (_, i) => (((i - edge) % count) + count) % count);
 
-  const go = useCallback(
-    (to: number) => {
-      const el = track.current;
-      const slide = el?.children[(to + count) % count] as HTMLElement | undefined;
-      if (!el || !slide) return;
-      el.scrollTo({
-        left: slide.offsetLeft - (el.clientWidth - slide.clientWidth) / 2,
-        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-      });
-    },
-    [count],
-  );
-  useEffect(() => setStill(matchMedia("(prefers-reduced-motion: reduce)").matches), []);
-  // The slide nearest the middle is the current one, however the visitor got there.
+  /** Centre the nth child of the track. */
+  const show = useCallback((n: number, smooth: boolean) => {
+    const el = track.current;
+    const slide = el?.children[n] as HTMLElement | undefined;
+    if (!el || !slide) return;
+    el.scrollTo({
+      left: slide.offsetLeft - (el.clientWidth - slide.clientWidth) / 2,
+      behavior: smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "instant",
+    });
+  }, []);
+  useEffect(() => {
+    setReady(true);
+    setStill(matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, []);
+  // Start on the first real slide once the copies are in place, and again when the list changes.
+  useBrowserLayout(() => show(edge, false), [edge, count, show]);
+
+  // Follow the slide nearest the middle. When it is a copy, move to the real one after the scroll settles.
   useEffect(() => {
     const el = track.current;
     if (!el) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries)
-          if (e.isIntersecting) setIndex(Array.prototype.indexOf.call(el.children, e.target));
-      },
-      { root: el, threshold: 0.6 },
-    );
-    Array.from(el.children).forEach((c) => io.observe(c));
-    return () => io.disconnect();
-  }, [count]);
-  const auto = !still && !paused && !held;
+    let settle: ReturnType<typeof setTimeout>;
+    const nearest = () => {
+      const middle = el.scrollLeft + el.clientWidth / 2;
+      const gaps = Array.from(el.children, (c) =>
+        Math.abs((c as HTMLElement).offsetLeft + c.clientWidth / 2 - middle),
+      );
+      return gaps.indexOf(Math.min(...gaps));
+    };
+    const onScroll = () => {
+      setIndex((((nearest() - edge) % count) + count) % count);
+      clearTimeout(settle);
+      settle = setTimeout(() => {
+        const n = nearest();
+        const real = ((((n - edge) % count) + count) % count) + edge;
+        if (real !== n) show(real, false);
+      }, 140);
+    };
+    onScroll();
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      clearTimeout(settle);
+      el.removeEventListener("scroll", onScroll);
+    };
+  }, [count, edge, show]);
+
+  const auto = !still && !paused && !held && count > 1;
   useEffect(() => {
     if (!auto) return;
     const timer = setTimeout(() => {
-      if (!document.hidden) go(index + 1);
+      if (!document.hidden) show(index + edge + 1, true);
     }, STAY);
     return () => clearTimeout(timer);
-  }, [auto, go, index]);
+  }, [auto, edge, index, show]);
 
-  const arrow = "grid size-touch place-items-center rounded-control border border-border-strong bg-surface text-ink hover:border-primary hover:bg-primary hover:text-white";
+  const control = "grid size-touch place-items-center rounded-control text-ink hover:bg-primary-soft hover:text-primary";
   return (
     <section
+      className="pt-s16 md:pt-s24"
       aria-roledescription="carousel"
       aria-label={t.banners}
       onPointerEnter={(e) => e.pointerType === "mouse" && setHeld(true)}
@@ -119,41 +119,55 @@ export function HeroSlider({ lang }: { lang: Locale }) {
       onFocus={() => setHeld(true)}
       onBlur={() => setHeld(false)}
     >
+      <h1 className="sr-only">{store[lang].headline}</h1>
       <div ref={track} className="stage" data-auto={auto} tabIndex={0} role="group" aria-label={t.banners}>
-        {slides.map(({ key, node }, i) => (
-          <div key={key} role="group" aria-label={t.slide(formatNumber(i + 1))} className="slide">
-            {node}
-          </div>
-        ))}
+        {shown.map((n, i) => {
+          const { key, src, href, label } = slides[n];
+          const copy = i < edge || i >= edge + count;
+          return (
+            <div
+              key={i - edge + key}
+              role={copy ? undefined : "group"}
+              aria-hidden={copy || undefined}
+              aria-label={copy ? undefined : t.slide(formatNumber(n + 1))}
+              className="slide"
+            >
+              <Link href={href} aria-label={label} tabIndex={copy ? -1 : undefined} className="block size-full">
+                <img src={src} alt="" fetchPriority={n ? "auto" : "high"} className="size-full object-cover" />
+              </Link>
+            </div>
+          );
+        })}
       </div>
-      <div className="wrap mt-s12 flex items-center justify-between gap-s16">
-        <div className="flex items-center" style={{ "--stage-time": STAY + "ms" } as object}>
+      {count > 1 && (
+        <div
+          className="mt-s4 flex items-center justify-center"
+          style={{ "--stage-time": STAY + "ms" } as object}
+        >
+          <IconButton label={t.prev} className={control + " max-md:hidden"} onClick={() => show(index + edge - 1, true)}>
+            <CaretLeftIcon aria-hidden size={18} className="rtl:rotate-180" />
+          </IconButton>
           {slides.map(({ key }, i) => (
             <Button
               key={key}
               aria-label={t.slide(formatNumber(i + 1))}
               aria-current={i === index}
               className="grid place-items-center"
-              onClick={() => go(i)}
+              onClick={() => show(i + edge, true)}
             >
               <span className="stage-dot block" data-on={i === index} />
             </Button>
           ))}
-        </div>
-        <div className="flex gap-s8">
-          {!still && (
-            <IconButton label={paused ? t.play : t.pause} className={arrow} onClick={() => setPaused(!paused)}>
-              {paused ? <PlayGlyphIcon aria-hidden size={18} /> : <PauseIcon aria-hidden size={18} />}
-            </IconButton>
-          )}
-          <IconButton label={t.prev} className={arrow + " max-md:hidden"} onClick={() => go(index - 1)}>
-            <CaretLeftIcon aria-hidden size={18} className="rtl:rotate-180" />
-          </IconButton>
-          <IconButton label={t.next} className={arrow + " max-md:hidden"} onClick={() => go(index + 1)}>
+          <IconButton label={t.next} className={control + " max-md:hidden"} onClick={() => show(index + edge + 1, true)}>
             <CaretRightIcon aria-hidden size={18} className="rtl:rotate-180" />
           </IconButton>
+          {!still && (
+            <IconButton label={paused ? t.play : t.pause} className={control} onClick={() => setPaused(!paused)}>
+              {paused ? <PlayGlyphIcon aria-hidden size={16} /> : <PauseIcon aria-hidden size={16} />}
+            </IconButton>
+          )}
         </div>
-      </div>
+      )}
     </section>
   );
 }

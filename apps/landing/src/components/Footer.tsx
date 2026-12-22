@@ -85,15 +85,15 @@ export function Footer({ lang }: { lang: Locale }) {
         </div>
         <div className="mt-s40 flex flex-wrap items-center justify-between gap-s20 border-t border-white/15 pt-s24">
           <StoreBadges lang={lang} compact />
-          <div className="flex w-full items-center justify-between gap-s20 text-web-sm sm:w-auto">
+          <div className="text-web-sm">
             <LanguageLink lang={lang} />
-            <BackToTop label={l.top} />
           </div>
         </div>
         <p className="mt-s16 text-web-sm text-white/85">
           © {year} {t.siteName}. {f.rights}. {f.country}
         </p>
       </div>
+      <BackToTop label={l.top} />
     </footer>
   );
 }

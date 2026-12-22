@@ -35,11 +35,10 @@ function useTabVisible() {
 }
 
 /** Header notifications bell matching CartBadgeLink style, polling unread count every 60s while visible. */
-export function NotificationsBell({ lang }: { lang: Locale }) {
+/** How many notifications a signed-in customer has not read; 0 for a visitor. */
+export function useUnread() {
   const request = useBff();
   const visible = useTabVisible();
-  const t = notificationsCopy[lang];
-
   const me = useQuery({
     queryKey: ["me"],
     queryFn: async ({ signal }) => {
@@ -63,7 +62,12 @@ export function NotificationsBell({ lang }: { lang: Locale }) {
       request("/v1/customer/notifications/unread-count", "get", { signal }),
   });
 
-  const count = authenticated ? (unread.data?.count ?? 0) : 0;
+  return authenticated ? (unread.data?.count ?? 0) : 0;
+}
+
+export function NotificationsBell({ lang }: { lang: Locale }) {
+  const t = notificationsCopy[lang];
+  const count = useUnread();
   const countText = formatNumber(count);
 
   return (

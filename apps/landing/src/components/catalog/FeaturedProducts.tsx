@@ -1,12 +1,15 @@
 "use client";
-import { Link } from "@jazlah/ui";
+import { useRef } from "react";
+import { IconButton, Link } from "@jazlah/ui";
+import { CaretRightIcon } from "@jazlah/icons";
+import { landing } from "@/content/landing";
 import { products } from "@/content/products";
 import { store } from "@/content/store";
 import { url, type Locale } from "@/site";
 import type { CardPage, Categories } from "@/catalog";
 import { usePublicList } from "./usePublicList";
-import { CardSkeletons, ProductCard, GRID } from "./ProductCard";
-import { SectionHeader, Forward } from "../SectionHeader";
+import { CardSkeletons, ProductCard } from "./ProductCard";
+import { Forward } from "../SectionHeader";
 import { CollectionState } from "./CollectionState";
 
 export function FeaturedProducts({ lang }: { lang: Locale }) {
@@ -24,25 +27,28 @@ export function FeaturedProducts({ lang }: { lang: Locale }) {
     .sort((a, b) => (b.minPriceHalalas ?? 0) - (a.minPriceHalalas ?? 0))
     .slice(0, 8);
   const t = products[lang];
+  const shelf = useRef<HTMLUListElement>(null);
+  /** One screen further, or back to the start from the end. */
+  const next = () => {
+    const el = shelf.current;
+    if (!el) return;
+    const end = Math.abs(el.scrollLeft) + el.clientWidth >= el.scrollWidth - 40;
+    const step = lang === "ar" ? -el.clientWidth : el.clientWidth;
+    el.scrollTo({
+      left: end ? 0 : el.scrollLeft + step,
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+  };
   return (
-    <section
-      className="wrap catalog-frame py-section"
-      aria-labelledby="featured-title"
-    >
-      <div
-        className={
-          items?.length && items.length <= 2 ? "mx-auto max-w-feature" : ""
-        }
-      >
-        <SectionHeader title={t.featured.title} id="featured-title">
-          <Link
-            className="action-link"
-            href={url(lang, "products/") + "?category=all"}
-          >
+    <section className="wrap pt-section" aria-labelledby="featured-title">
+      <div className="rounded-banner border border-border bg-surface p-s12 md:p-s24">
+        <div className="mb-s16 flex items-center justify-between gap-s12">
+          <h2 id="featured-title" className="display text-web-xl md:text-web-2xl">{t.featured.title}</h2>
+          <Link className="action-link shrink-0 text-web-sm" href={url(lang, "products/") + "?category=all"}>
             {store[lang].viewAll}
             <Forward />
           </Link>
-        </SectionHeader>
+        </div>
         {list.isError ? (
           <CollectionState lang={lang} loading={false} retry={list.refetch} />
         ) : items?.length === 0 ? (
@@ -53,7 +59,8 @@ export function FeaturedProducts({ lang }: { lang: Locale }) {
             {t.none.title}
           </p>
         ) : (
-          <ul dir={lang === "ar" ? "rtl" : "ltr"} className={GRID} data-count={items?.length} aria-busy={!items}>
+          <div className="relative">
+          <ul ref={shelf} className="shelf" aria-busy={!items}>
             {items ? (
               items.map((product) => (
                 <li key={product.id}>
@@ -61,9 +68,17 @@ export function FeaturedProducts({ lang }: { lang: Locale }) {
                 </li>
               ))
             ) : (
-              <CardSkeletons count={4} />
+              <CardSkeletons count={5} />
             )}
           </ul>
+          {items && items.length > 5 && (
+            <div className="shelf-next">
+              <IconButton label={landing[lang].next} className="grid size-touch place-items-center rounded-full border border-border bg-surface text-ink shadow-pop hover:bg-primary hover:text-white" onClick={next}>
+                <CaretRightIcon aria-hidden size={20} className="rtl:rotate-180" />
+              </IconButton>
+            </div>
+          )}
+          </div>
         )}
       </div>
     </section>

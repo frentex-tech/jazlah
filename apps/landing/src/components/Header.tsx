@@ -3,13 +3,9 @@ import { useEffect, useRef, useState } from "react";
 import { usePublicList } from "./catalog/usePublicList";
 import { IconButton, Link, MenuDrawer, TextField } from "@jazlah/ui";
 import {
-  BellIcon,
   CaretDownIcon,
-  HouseIcon,
   ListIcon,
   MagnifyingGlassIcon,
-  PackageIcon,
-  ReceiptIcon,
   StoreLogo,
   XIcon,
 } from "@jazlah/icons";
@@ -23,13 +19,13 @@ import { landing } from "@/content/landing";
 import { DeliveryLocation } from "@/features/customer/DeliveryLocation";
 import { CartBadgeLink } from "@/features/cart/useCart";
 import { NotificationsBell } from "@/features/notifications/Notifications";
-import { notificationsCopy } from "@/content/notifications";
 import { text, type Categories } from "@/catalog";
 import { ProductImage } from "./catalog/ProductImage";
 
 import { LanguageLink } from "./LanguageLink";
 import { NoticeStrip } from "./NoticeStrip";
 import { StoreLink } from "./PartnerStores";
+import { TabBar } from "./TabBar";
 import { CollectionState } from "./catalog/CollectionState";
 import { SectionHeader } from "./SectionHeader";
 
@@ -206,15 +202,9 @@ function HelpMenu({ lang, path }: { lang: Locale; path: PagePath }) {
   );
 }
 
-function Menu({ lang, path, close }: { lang: Locale; path: PagePath; close: () => void }) {
+function Menu({ lang, close }: { lang: Locale; close: () => void }) {
   const t = common[lang],
     s = store[lang];
-  const main = [
-    { href: url(lang), label: t.home, Icon: HouseIcon, on: path === "" },
-    { href: url(lang, "products/") + "?category=all", label: t.nav.products, Icon: PackageIcon, on: path === "products/" },
-    { href: url(lang, "orders/"), label: s.orders, Icon: ReceiptIcon, on: path === "orders/" },
-    { href: url(lang, "notifications/"), label: notificationsCopy[lang].title, Icon: BellIcon, on: path === "notifications/" },
-  ];
   const more = useInfoLinks(lang);
   return (
     <MenuDrawer label={t.menu} close={close}>
@@ -230,15 +220,6 @@ function Menu({ lang, path, close }: { lang: Locale; path: PagePath; close: () =
       <div className="grid gap-s20 p-s16">
         <MenuAccount lang={lang} />
         <CategoriesNav lang={lang} mode="drawer" />
-        <nav aria-label={t.menu} className="rounded-card border border-border bg-surface px-s8 py-s4">
-          {main.map(({ href, label, Icon, on }) => (
-            <Link key={href} className="nav-item px-s12" href={href} aria-current={on ? "page" : undefined}>
-              <Icon aria-hidden size={24} className="shrink-0 text-primary" />
-              {label}
-            </Link>
-          ))}
-          <StoreLink lang={lang} onClick={close} className="nav-item px-s12" />
-        </nav>
         <nav aria-label={t.footer.company} className="grid grid-cols-2 gap-x-s16 px-s8 text-web-sm">
           {more.map((l) => (
             <Link key={l.path} className="inline-flex items-center text-ink-2 hover:text-primary" href={url(lang, l.path)}>
@@ -257,6 +238,7 @@ export function Header({ lang, path }: { lang: Locale; path: PagePath }) {
     p = products[lang];
   const [drawer, setDrawer] = useState(false);
   return (
+    <>
     <header className="site-header sticky z-30 border-b border-border bg-canvas text-ink">
       <Link
         href="#main"
@@ -336,7 +318,9 @@ export function Header({ lang, path }: { lang: Locale; path: PagePath }) {
         </Link>
         <HelpMenu lang={lang} path={path} />
       </div>
-      {drawer && <Menu lang={lang} path={path} close={() => setDrawer(false)} />}
+      {drawer && <Menu lang={lang} close={() => setDrawer(false)} />}
     </header>
+    <TabBar lang={lang} path={path} />
+    </>
   );
 }

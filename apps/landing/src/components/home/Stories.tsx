@@ -7,7 +7,7 @@ import { landing } from "@/content/landing";
 import { store } from "@/content/store";
 import { url, type Locale } from "@/site";
 import { usePublicList } from "../catalog/usePublicList";
-import { Forward, SectionHeader } from "../SectionHeader";
+import { Forward } from "../SectionHeader";
 
 type Story = StoryGroup["stories"][number];
 const PHOTO_MS = 6000;
@@ -26,7 +26,7 @@ function Media({ story, playing }: { story: Story; playing?: boolean }) {
   );
 }
 
-/** Butchers' stories as tall 9:16 cards. Hidden when nobody has a live story. */
+/** Butchers' and customers' stories as small thumbnails; tapping one opens it full size. Hidden when nobody has a live story. */
 export function Stories({ lang }: { lang: Locale }) {
   const t = landing[lang];
   const list = usePublicList<StoryGroups>("/stories/");
@@ -36,22 +36,18 @@ export function Stories({ lang }: { lang: Locale }) {
     .filter((g) => g.stories.length > 0);
   if (!groups.length) return null;
   return (
-    <section className="wrap pt-section" aria-labelledby="stories-title">
-      <SectionHeader id="stories-title" title={t.stories} lead={t.storiesLead} />
+    <section className="wrap pt-s20 md:pt-s32" aria-labelledby="stories-title">
+      <h2 id="stories-title" className="sr-only">{t.stories}</h2>
       <ul className="rail">
         {groups.map((g, i) => {
-          const { name, from } = author(g, lang);
+          const { name } = author(g, lang);
           return (
-            <li key={g.key} data-reveal style={{ "--i": Math.min(i, 6) } as object}>
-              <Button aria-label={t.storyOpen(name)} className="story-card lift" onClick={() => setOpen(i)}>
-                <Media story={g.stories[0]} />
-                <span className="absolute inset-x-0 bottom-0 z-10 flex items-center gap-s8 p-s12 text-start">
-                  <Avatar group={g} name={name} />
-                  <span className="min-w-0 leading-heading">
-                    <bdi className="line-clamp-2 text-web-sm font-bold">{name}</bdi>
-                    {from && <bdi className="block truncate text-web-xs text-white/85">{from}</bdi>}
-                  </span>
+            <li key={g.key} className="w-story shrink-0 snap-start md:w-story-lg">
+              <Button aria-label={t.storyOpen(name)} className="group block w-full" onClick={() => setOpen(i)}>
+                <span className="story-card">
+                  <Media story={g.stories[0]} />
                 </span>
+                <bdi className="mt-s4 block truncate text-center text-web-xs font-medium">{name}</bdi>
               </Button>
             </li>
           );
