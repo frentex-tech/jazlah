@@ -10,11 +10,13 @@ import 'package:jazla_api/src/deserialize.dart';
 import 'package:dio/dio.dart';
 
 import 'package:jazla_api/src/model/cod_report_response_dto.dart';
+import 'package:jazla_api/src/model/create_vendor_adjustment_dto.dart';
 import 'package:jazla_api/src/model/error_response_dto.dart';
 import 'package:jazla_api/src/model/finance_export_response_dto.dart';
 import 'package:jazla_api/src/model/finance_settings_response_dto.dart';
 import 'package:jazla_api/src/model/finance_summary_response_dto.dart';
 import 'package:jazla_api/src/model/ledger_entry_page_response_dto.dart';
+import 'package:jazla_api/src/model/ledger_entry_response_dto.dart';
 import 'package:jazla_api/src/model/mark_payout_paid_dto.dart';
 import 'package:jazla_api/src/model/payout_page_response_dto.dart';
 import 'package:jazla_api/src/model/payout_response_dto.dart';
@@ -28,6 +30,106 @@ class AdminFinanceApi {
   final Dio _dio;
 
   const AdminFinanceApi(this._dio);
+
+  /// Post a manual credit or debit adjustment to a store ledger
+  /// Admin dashboard, store ledger: adds an audited adjustment entry (credit or debit) with a required reason and Idempotency-Key. Included in the store statement and weekly payouts. FEATURE_DISABLED while &#x60;features.finance&#x60; is off.
+  ///
+  /// Parameters:
+  /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
+  /// * [idempotencyKey] - A UUID made once per attempt and reused on retry: same key and body return the first entry without duplicating; a different body returns IDEMPOTENCY_KEY_REUSED.
+  /// * [createVendorAdjustmentDto] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [LedgerEntryResponseDto] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<LedgerEntryResponseDto>> adminCreateVendorLedgerAdjustment({ 
+    required String id,
+    required String idempotencyKey,
+    required CreateVendorAdjustmentDto createVendorAdjustmentDto,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/admin/finance/vendors/{id}/adjustments'.replaceAll('{' r'id' '}', id.toString());
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        r'Idempotency-Key': idempotencyKey,
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearer',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+_bodyData=jsonEncode(createVendorAdjustmentDto);
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    LedgerEntryResponseDto? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<LedgerEntryResponseDto, LedgerEntryResponseDto>(rawData, 'LedgerEntryResponseDto', growable: true);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<LedgerEntryResponseDto>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
 
   /// Export payouts as CSV
   /// Admin dashboard, finance «التحويلات» «تصدير»: the payouts whose period ends in the Riyadh days (at most 31, both included), optionally by status or store, oldest period first, with the store’s name in &#x60;lang&#x60; and Riyadh times, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row and words in &#x60;lang&#x60; (Arabic by default), amounts in SAR with 2 decimals, CRLF line ends; a cell starting with &#x60;&#x3D;&#x60;, &#x60;+&#x60;, &#x60;-&#x60; or &#x60;@&#x60; is prefixed with &#x60;&#39;&#x60; unless it is a plain number. FEATURE_DISABLED while &#x60;features.finance&#x60; is off.

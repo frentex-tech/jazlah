@@ -3815,6 +3815,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/finance/vendors/{id}/adjustments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post a manual credit or debit adjustment to a store ledger
+         * @description Admin dashboard, store ledger: adds an audited adjustment entry (credit or debit) with a required reason and Idempotency-Key. Included in the store statement and weekly payouts. FEATURE_DISABLED while `features.finance` is off.
+         */
+        post: operations["adminCreateVendorLedgerAdjustment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/finance/settings": {
         parameters: {
             query?: never;
@@ -11764,6 +11784,24 @@ export interface components {
              * @example eyJjIjoiMjAyNi0xMS0yMlQwOTowMDowMC4wMDBaIn0
              */
             nextCursor: string | null;
+        };
+        CreateVendorAdjustmentDto: {
+            /**
+             * @description Direction of the manual ledger adjustment.
+             * @example credit
+             * @enum {string}
+             */
+            type: "credit" | "debit";
+            /**
+             * @description Adjustment amount in halalas (always positive).
+             * @example 5000
+             */
+            amountHalalas: number;
+            /**
+             * @description Mandatory reason recorded in the ledger and audit log.
+             * @example Manual settlement correction
+             */
+            reason: string;
         };
         FinanceSettingsResponseDto: {
             /**
@@ -31763,6 +31801,117 @@ export interface operations {
             };
             /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminCreateVendorLedgerAdjustment: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID made once per attempt and reused on retry: same key and body return the first entry without duplicating; a different body returns IDEMPOTENCY_KEY_REUSED. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateVendorAdjustmentDto"];
+            };
+        };
+        responses: {
+            /** @description The created ledger entry. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerEntryResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: IDEMPOTENCY_KEY_REUSED. */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

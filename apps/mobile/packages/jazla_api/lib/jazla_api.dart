@@ -184,6 +184,7 @@ export 'package:jazla_api/src/model/create_reference_item_dto.dart';
 export 'package:jazla_api/src/model/create_role_dto.dart';
 export 'package:jazla_api/src/model/create_staff_dto.dart';
 export 'package:jazla_api/src/model/create_story_dto.dart';
+export 'package:jazla_api/src/model/create_vendor_adjustment_dto.dart';
 export 'package:jazla_api/src/model/customer_address_list_response_dto.dart';
 export 'package:jazla_api/src/model/customer_address_response_dto.dart';
 export 'package:jazla_api/src/model/customer_me_response_dto.dart';
