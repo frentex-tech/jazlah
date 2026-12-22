@@ -125,7 +125,7 @@ export function Otp({
         {phone && (
           <div className="flex flex-wrap items-center justify-between gap-s8 text-web-sm">
             <Button
-              className="font-medium text-ink underline"
+              variant="text"
               disabled={!!(seconds || blocked || isSubmitting)}
               onClick={handleSubmitResend}
             >

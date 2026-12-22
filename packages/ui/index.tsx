@@ -14,6 +14,7 @@ const variants = {
   secondary: "action-outline bg-surface aria-pressed:bg-primary-soft",
   ghost: "action bg-transparent text-ink hover:bg-surface-muted",
   danger: "action bg-danger text-white active:bg-primary-pressed",
+  text: "text-ink underline disabled:no-underline",
 };
 type Action = ComponentProps<"button"> &
   Busy & { variant?: keyof typeof variants };
@@ -56,7 +57,8 @@ export function Button({
       disabled={disabled || loading}
       aria-busy={loading}
       className={
-        "relative rounded-control font-semibold min-h-touch min-w-touch motion-safe:transition-colors motion-safe:duration-control disabled:cursor-not-allowed disabled:bg-border disabled:text-ink-2 " +
+        "relative rounded-control font-semibold min-h-touch min-w-touch motion-safe:transition-colors motion-safe:duration-control disabled:cursor-not-allowed disabled:text-ink-2 " +
+        (variant === "text" ? "" : "disabled:bg-border ") +
         className
       }
     >
@@ -88,9 +90,7 @@ export function Link({
       aria-disabled={disabled || loading}
       aria-busy={loading}
       className={
-        (loading ? "relative inline-block " : "") +
-        "link-target " +
-        className
+        (loading ? "relative inline-block " : "") + "link-target " + className
       }
     >
       {loading ? <ActionContent loading>{children}</ActionContent> : children}
@@ -167,11 +167,7 @@ function frame(
         )}
         <span
           className={
-            labelHidden
-              ? "sr-only"
-              : choice
-                ? "font-medium"
-                : "field-label"
+            labelHidden ? "sr-only" : choice ? "font-medium" : "field-label"
           }
         >
           {label}
@@ -221,7 +217,11 @@ const base = "field";
 type Input = Field & ComponentProps<"input">;
 export function TextField(p: Input) {
   return frame(p, useId(), (w) => (
-    <input {...split(p)} {...w} className={[base, p.className].filter(Boolean).join(" ")} />
+    <input
+      {...split(p)}
+      {...w}
+      className={[base, p.className].filter(Boolean).join(" ")}
+    />
   ));
 }
 export function PhoneField(p: Input) {
@@ -239,7 +239,11 @@ export function OtpField(p: Input) {
 }
 export function Textarea(p: Field & ComponentProps<"textarea">) {
   return frame(p, useId(), (w) => (
-    <textarea {...split(p)} {...w} className={[base, p.className].filter(Boolean).join(" ")} />
+    <textarea
+      {...split(p)}
+      {...w}
+      className={[base, p.className].filter(Boolean).join(" ")}
+    />
   ));
 }
 export function Select(
@@ -247,7 +251,11 @@ export function Select(
 ) {
   return frame(p, useId(), (w) => (
     <span className="field-wrap block">
-      <select {...split(p)} {...w} className={[base, p.className].filter(Boolean).join(" ")}>
+      <select
+        {...split(p)}
+        {...w}
+        className={[base, p.className].filter(Boolean).join(" ")}
+      >
         {p.placeholder && <option value="">{p.placeholder}</option>}
         {p.children}
       </select>
@@ -271,9 +279,7 @@ export function CheckboxField(p: Input) {
         {...split(p)}
         {...w}
         type="checkbox"
-        className={
-          p.role === "switch" ? "switch" : "check"
-        }
+        className={p.role === "switch" ? "switch" : "check"}
       />
     ),
     true,
@@ -542,32 +548,39 @@ export function StatusTimeline({
   current: number;
 }) {
   return (
-    <ol className="grid gap-s12 border-s-2 border-border ps-s16">
+    <ol className="grid">
       {steps.map((raw, i) => {
         const step: TimelineStep =
           typeof raw === "string" ? { title: raw } : raw;
         const state =
           step.state ??
           (i < current ? "done" : i === current ? "current" : "upcoming");
+        const last = i === steps.length - 1;
         return (
           <li
             key={`${step.title}-${i}`}
-            className="relative flex items-start justify-between gap-s12"
+            className="flex gap-s12"
             aria-current={state === "current" ? "step" : undefined}
           >
-            <span
-              aria-hidden
-              className={`mt-s4 inline-block size-s12 shrink-0 rounded-full border-2 ${
-                state === "done"
-                  ? "border-primary bg-primary"
-                  : state === "current"
-                    ? "border-primary bg-surface ring-2 ring-primary/30"
-                    : state === "error"
-                      ? "border-danger bg-danger"
-                      : "border-border-strong bg-surface"
-              }`}
-            />
-            <div className="min-w-0 flex-1">
+            <span aria-hidden className="flex flex-col items-center">
+              <span
+                className={`mt-s4 size-s12 shrink-0 rounded-full border-2 ${
+                  state === "done"
+                    ? "border-primary bg-primary"
+                    : state === "current"
+                      ? "border-primary bg-surface ring-2 ring-primary/30"
+                      : state === "error"
+                        ? "border-danger bg-danger"
+                        : "border-border-strong bg-surface"
+                }`}
+              />
+              {!last && (
+                <span
+                  className={`mt-s4 flex-1 border-s-2 ${state === "done" ? "border-primary" : "border-border"}`}
+                />
+              )}
+            </span>
+            <div className={last ? "min-w-0 flex-1" : "min-w-0 flex-1 pb-s12"}>
               <p
                 className={`text-web-sm ${
                   state === "done"
@@ -726,7 +739,8 @@ export function MenuDrawer({
     return () => {
       document.body.style.overflow = old;
       dialog.close();
-      if (opener instanceof HTMLElement && opener.isConnected) opener.focus({preventScroll:true});
+      if (opener instanceof HTMLElement && opener.isConnected)
+        opener.focus({ preventScroll: true });
     };
   }, []);
   return (
