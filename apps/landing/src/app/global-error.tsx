@@ -5,14 +5,10 @@ import { systemCopy } from "@/content/system";
 import { body, display } from "./fonts";
 import "./globals.css";
 
-export default function GlobalError({
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+export default function GlobalError() {
   const ar = systemCopy.ar.error;
   const en = systemCopy.en.error;
+  const reload = () => window.location.reload();
 
   return (
     <html
@@ -34,7 +30,7 @@ export default function GlobalError({
                 <h1 className="display mt-s12 text-web-3xl text-ink">{ar.title}</h1>
                 <p className="mt-s12 text-ink-2">{ar.body}</p>
                 <div className="mt-s20 flex flex-wrap justify-center gap-s12">
-                  <Button onClick={() => reset()}>{ar.retry}</Button>
+                  <Button onClick={reload}>{ar.retry}</Button>
                   <Link className="action-outline" href="/ar/">
                     {ar.home}
                   </Link>
@@ -46,7 +42,7 @@ export default function GlobalError({
                 <h2 className="display text-web-2xl text-ink">{en.title}</h2>
                 <p className="mt-s12 text-ink-2">{en.body}</p>
                 <div className="mt-s20 flex flex-wrap justify-center gap-s12">
-                  <Button onClick={() => reset()}>{en.retry}</Button>
+                  <Button onClick={reload}>{en.retry}</Button>
                   <Link className="action-outline" href="/en/">
                     {en.home}
                   </Link>

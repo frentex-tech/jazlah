@@ -1,5 +1,6 @@
 "use client";
-import { usePathname } from "next/navigation";
+import { startTransition } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { Button, Card, ErrorState, Link } from "@jazlah/ui";
 import { WarningCircleIcon } from "@jazlah/icons";
 import { Header } from "@/components/Header";
@@ -14,8 +15,16 @@ export default function LangError({
   reset: () => void;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
   const lang: Locale = pathname?.startsWith("/en") ? "en" : "ar";
   const t = systemCopy[lang].error;
+
+  function retry() {
+    startTransition(() => {
+      router.refresh();
+      reset();
+    });
+  }
 
   return (
     <>
@@ -31,7 +40,7 @@ export default function LangError({
               description={t.body}
               action={
                 <div className="mt-s12 flex flex-wrap justify-center gap-s12">
-                  <Button onClick={() => reset()}>{t.retry}</Button>
+                  <Button onClick={retry}>{t.retry}</Button>
                   <Link className="action-outline" href={url(lang)}>
                     {t.home}
                   </Link>

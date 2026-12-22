@@ -1,6 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { BffError, bffClient } from "../src/client";
-import { test } from "node:test";
+import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { once } from "node:events";
@@ -8,6 +8,10 @@ import { NextRequest } from "next/server";
 import { GET as handle } from "../src/app/bff/[...parts]/route";
 import { db } from "../src/server/session";
 import { config } from "../src/server/config";
+
+after(() => {
+  db().disconnect();
+});
 
 test("mock customer API and shared Redis", async (t) => {
   const { api, site } = config();
@@ -280,7 +284,6 @@ test("Phase 7 BFF handlers: orders and notifications", async (t) => {
   }).listen(3999, "127.0.0.1");
   t.after(() => {
     upstream.close();
-    db().disconnect();
   });
   await once(upstream, "listening");
 
@@ -461,7 +464,6 @@ test("Foundation BFF: public story view, details allowlist, charity channel", as
   }).listen(3999, "127.0.0.1");
   t.after(() => {
     upstream.close();
-    db().disconnect();
   });
   await once(upstream, "listening");
 

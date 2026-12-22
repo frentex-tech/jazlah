@@ -12,7 +12,8 @@ import {
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { components } from '@jazlah/api-client';
 import { BffError, useBff } from '@/client';
-import { catalog, type ClientSettings, type Product } from '@/catalog';
+import { catalog, type Product } from '@/catalog';
+import { useClientSettings } from '@/features/settings/useFeatures';
 import {
   addGuestCartItem,
   CartError,
@@ -143,11 +144,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
     staleTime: 30000,
   });
 
-  const settingsQuery = useQuery({
-    queryKey: ['public-client-settings'],
+  const settingsQuery = useClientSettings({
     enabled: hydrated && !isAuthenticated && guestState.entries.length > 0,
-    queryFn: ({ signal }) => catalog<ClientSettings>('/settings/', signal),
-    staleTime: 60000,
   });
 
   const pricedGuestCart = useMemo(

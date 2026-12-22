@@ -1348,6 +1348,11 @@ export type FileUploadItem = {
   error?: string | null;
 };
 
+export type FileUploadRejection = {
+  file: File;
+  reason: "size" | "type" | "count";
+};
+
 export type FileUploadProps = {
   label: string;
   hint?: string;
@@ -1358,12 +1363,59 @@ export type FileUploadProps = {
   maxBytes?: number;
   items: FileUploadItem[];
   onPick: (files: File[]) => void;
+  onReject?: (rejected: FileUploadRejection[]) => void;
   onRemove: (id: string) => void;
   pickLabel: string;
   removeLabel: (name: string) => string;
   uploadingLabel?: string;
   disabled?: boolean;
 };
+
+function matchesAccept(file: File, accept?: string): boolean {
+  if (!accept || !accept.trim()) return true;
+  const tokens = accept
+    .split(",")
+    .map((t) => t.trim().toLowerCase())
+    .filter(Boolean);
+  if (tokens.length === 0) return true;
+  const type = (file.type || "").toLowerCase();
+  const name = (file.name || "").toLowerCase();
+  return tokens.some((token) => {
+    if (token.startsWith(".")) return name.endsWith(token);
+    if (token.endsWith("/*")) return type.startsWith(token.slice(0, -1));
+    return type === token;
+  });
+}
+
+function FilePlaceholderIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className="size-s24 fill-none stroke-current"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+      <path d="M14 2v6h6" />
+    </svg>
+  );
+}
+
+function RemoveIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className="size-s18 fill-none stroke-current"
+      strokeWidth="2"
+      strokeLinecap="round"
+    >
+      <path d="M18 6L6 18M6 6l12 12" />
+    </svg>
+  );
+}
 
 export function FileUpload({
   label,
@@ -1375,47 +1427,74 @@ export function FileUpload({
   maxBytes,
   items,
   onPick,
+  onReject,
   onRemove,
   pickLabel,
   removeLabel,
   uploadingLabel,
   disabled,
 }: FileUploadProps) {
-  void maxBytes;
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const atLimit = maxFiles !== undefined && items.length >= maxFiles;
   const describedBy =
-    [hint && `${id}-hint`, error && `${id}-error`]
+    [`${id}-label`, hint && `${id}-hint`, error && `${id}-error`]
       .filter(Boolean)
       .join(" ") || undefined;
+
+  function handleChange(picked: File[]) {
+    const accepted: File[] = [];
+    const rejected: FileUploadRejection[] = [];
+    let remaining =
+      maxFiles !== undefined ? Math.max(0, maxFiles - items.length) : Infinity;
+
+    for (const file of picked) {
+      if (!matchesAccept(file, accept)) {
+        rejected.push({ file, reason: "type" });
+        continue;
+      }
+      if (maxBytes !== undefined && file.size > maxBytes) {
+        rejected.push({ file, reason: "size" });
+        continue;
+      }
+      if (remaining <= 0) {
+        rejected.push({ file, reason: "count" });
+        continue;
+      }
+      accepted.push(file);
+      remaining--;
+    }
+
+    if (accepted.length > 0) onPick(accepted);
+    if (rejected.length > 0) onReject?.(rejected);
+  }
 
   return (
     <div className="grid gap-s12">
       <div>
-        <label htmlFor={id} className="field-label">
+        <p id={`${id}-label`} className="field-label">
           {label}
           {requiredText && <RequiredMark text={requiredText} />}
-        </label>
+        </p>
         <input
           ref={inputRef}
-          id={id}
           type="file"
+          tabIndex={-1}
+          aria-hidden="true"
           accept={accept}
           multiple={maxFiles === undefined || maxFiles > 1}
           disabled={disabled || atLimit}
-          aria-describedby={describedBy}
-          aria-invalid={!!error || undefined}
-          className="sr-only"
+          className="hidden"
           onChange={(e) => {
             const picked = Array.from(e.target.files ?? []);
             e.target.value = "";
-            if (picked.length > 0) onPick(picked);
+            if (picked.length > 0) handleChange(picked);
           }}
         />
         <Button
           variant="secondary"
           disabled={disabled || atLimit}
+          aria-describedby={describedBy}
           onClick={() => inputRef.current?.click()}
         >
           {pickLabel}
@@ -1445,9 +1524,9 @@ export function FileUpload({
                 ) : (
                   <span
                     aria-hidden="true"
-                    className="grid size-s56 shrink-0 place-items-center rounded-control bg-surface-muted text-ink-2 text-web-xs font-bold"
+                    className="grid size-s56 shrink-0 place-items-center rounded-control bg-surface-muted text-ink-2"
                   >
-                    FILE
+                    <FilePlaceholderIcon />
                   </span>
                 )}
                 <div className="min-w-0 flex-1">
@@ -1462,7 +1541,7 @@ export function FileUpload({
                         aria-valuenow={pct}
                         aria-valuemin={0}
                         aria-valuemax={100}
-                        className="h-s6 w-full overflow-hidden rounded-pill bg-surface-muted"
+                        className="h-s6 w-full overflow-hidden rounded-control bg-surface-muted"
                       >
                         <div
                           className="h-full bg-primary motion-safe:transition-all motion-safe:duration-fast"
@@ -1482,7 +1561,7 @@ export function FileUpload({
                   disabled={disabled}
                   onClick={() => onRemove(item.id)}
                 >
-                  ×
+                  <RemoveIcon />
                 </IconButton>
               </li>
             );

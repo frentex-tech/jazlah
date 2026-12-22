@@ -1,21 +1,24 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
 import type { components } from "@jazlah/api-client";
-import { useBff } from "@/client";
+import { CLIENT_SETTINGS_KEY, useBff } from "@/client";
+
+export { CLIENT_SETTINGS_KEY };
 
 export type Feature =
   keyof components["schemas"]["ClientSettingsResponseDto"]["features"];
 
-export const CLIENT_SETTINGS_KEY = ["client-settings"] as const;
-
-export function useClientSettings() {
+export function useClientSettings(options?: {
+  staleTime?: number;
+  enabled?: boolean;
+}) {
   const request = useBff();
   return useQuery({
     queryKey: CLIENT_SETTINGS_KEY,
+    enabled: options?.enabled ?? true,
     queryFn: ({ signal }) =>
       request("/v1/public/settings/client", "get", { signal }),
-    staleTime: 60_000,
-    refetchOnWindowFocus: false,
+    staleTime: options?.staleTime ?? 60_000,
   });
 }
 

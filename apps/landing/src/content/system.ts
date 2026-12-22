@@ -17,10 +17,6 @@ export const systemCopy = {
       home: "الصفحة الرئيسية",
     },
     offline: "لا يوجد اتصال بالإنترنت حاليًا. ستعود الصفحة للعمل فور عودة الاتصال.",
-    loading: {
-      products: "جارٍ تحميل المنتجات",
-      product: "جارٍ تحميل تفاصيل المنتج",
-    },
     support: {
       whatsapp: "واتساب",
       phone: "اتصل بنا",
@@ -42,10 +38,6 @@ export const systemCopy = {
       home: "Home",
     },
     offline: "You’re currently offline. Things will resume once your connection returns.",
-    loading: {
-      products: "Loading products",
-      product: "Loading product details",
-    },
     support: {
       whatsapp: "WhatsApp",
       phone: "Call us",

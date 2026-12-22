@@ -6,6 +6,7 @@ import { BffError, useBff } from "@/client";
 export type UploadPurpose = "complaint.photo" | "stories.media";
 
 type Ticket = components["schemas"]["UploadTicketResponseDto"];
+type MediaFile = components["schemas"]["MediaFileResponseDto"];
 
 export const UPLOAD_LIMITS: Record<
   UploadPurpose,
@@ -48,12 +49,14 @@ export function buildUploadFormData(
   return form;
 }
 
-function isExpired(iso: string): boolean {
-  const ts = Date.parse(iso);
-  return Number.isFinite(ts) && Date.now() >= ts - 5_000;
-}
+export type StoragePoster = (
+  url: string,
+  form: FormData,
+  signal: AbortSignal,
+  onProgress?: (percent: number) => void,
+) => Promise<void>;
 
-function postToStorage(
+function postToStorageXhr(
   url: string,
   form: FormData,
   signal: AbortSignal,
@@ -72,7 +75,9 @@ function postToStorage(
 
     xhr.upload.onprogress = (e) => {
       if (!e.lengthComputable || e.total <= 0) return;
-      onProgress?.(Math.max(0, Math.min(100, Math.round((e.loaded / e.total) * 100))));
+      onProgress?.(
+        Math.max(0, Math.min(100, Math.round((e.loaded / e.total) * 100))),
+      );
     };
     xhr.onload = () => {
       signal.removeEventListener("abort", onAbort);
@@ -95,21 +100,89 @@ function postToStorage(
   });
 }
 
+export type UploadTransport = {
+  requestTicket: (
+    body: { purpose: UploadPurpose; contentType: string; fileName?: string },
+    signal: AbortSignal,
+  ) => Promise<Ticket>;
+  confirmUpload: (mediaId: string, signal: AbortSignal) => Promise<MediaFile>;
+  postToStorage?: StoragePoster;
+};
+
+/**
+ * Runs the 3-step upload flow (ticket -> storage -> confirm).
+ * Never compares expiresAt against the device clock; requests a fresh ticket
+ * only after storage refuses an expired ticket (403) or confirm answers
+ * MEDIA_UPLOAD_EXPIRED / MEDIA_NOT_FOUND. MEDIA_UPLOAD_REJECTED is never retried
+ * so the caller can ask the user for another file (docs/frontend/uploads.md).
+ */
+export async function uploadMedia({
+  purpose,
+  file,
+  transport,
+  signal,
+  onProgress,
+}: {
+  purpose: UploadPurpose;
+  file: File;
+  transport: UploadTransport;
+  signal: AbortSignal;
+  onProgress?: (percent: number) => void;
+}): Promise<string> {
+  const post = transport.postToStorage ?? postToStorageXhr;
+  const ticketBody = {
+    purpose,
+    contentType: file.type,
+    ...(file.name ? { fileName: file.name.slice(0, 255) } : {}),
+  };
+
+  async function attempt(): Promise<string> {
+    const ticket = await transport.requestTicket(ticketBody, signal);
+    const form = buildUploadFormData(ticket.fields, file);
+    await post(ticket.url, form, signal, onProgress);
+    const confirmed = await transport.confirmUpload(ticket.mediaId, signal);
+    return confirmed.id;
+  }
+
+  try {
+    return await attempt();
+  } catch (err) {
+    const expiredAtStorage =
+      err instanceof UploadError && err.status === 403;
+    const expiredAtConfirm =
+      err instanceof BffError &&
+      (err.code === "MEDIA_UPLOAD_EXPIRED" || err.code === "MEDIA_NOT_FOUND");
+    if ((expiredAtStorage || expiredAtConfirm) && !signal.aborted) {
+      onProgress?.(0);
+      return await attempt();
+    }
+    throw err;
+  }
+}
+
 export type UploadOptions = {
   onProgress?: (percent: number) => void;
   signal?: AbortSignal;
 };
 
+/**
+ * Per-upload concurrency: each upload() call owns its own AbortController so
+ * multiple files (e.g. complaint photos) can upload at the same time.
+ * `uploading` stays true until every in-flight upload settles, and `cancel()`
+ * aborts all currently running uploads without corrupting newer ones.
+ */
 export function useUpload(purpose: UploadPurpose) {
   const request = useBff();
-  const controllerRef = useRef<AbortController | null>(null);
+  const activeRef = useRef<Set<AbortController>>(new Set());
+  const [activeCount, setActiveCount] = useState(0);
   const [progress, setProgress] = useState(0);
-  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<unknown>(null);
 
   const cancel = useCallback(() => {
-    controllerRef.current?.abort();
-    controllerRef.current = null;
+    for (const controller of activeRef.current) {
+      controller.abort();
+    }
+    activeRef.current.clear();
   }, []);
 
   const reset = useCallback(() => {
@@ -119,88 +192,58 @@ export function useUpload(purpose: UploadPurpose) {
 
   const upload = useCallback(
     async (file: File, options?: UploadOptions): Promise<string> => {
-      controllerRef.current?.abort();
       const controller = new AbortController();
-      controllerRef.current = controller;
+      activeRef.current.add(controller);
+      setActiveCount(activeRef.current.size);
+      setError(null);
 
       const forwardAbort = () => controller.abort();
       if (options?.signal) {
         if (options.signal.aborted) controller.abort();
-        else options.signal.addEventListener("abort", forwardAbort, { once: true });
+        else
+          options.signal.addEventListener("abort", forwardAbort, {
+            once: true,
+          });
       }
-
-      setUploading(true);
-      setProgress(0);
-      setError(null);
 
       const report = (pct: number) => {
         setProgress(pct);
         options?.onProgress?.(pct);
       };
 
-      const runOnce = async (): Promise<string> => {
-        let ticket: Ticket = await request("/v1/customer/media/uploads", "post", {
-          signal: controller.signal,
-          body: {
-            purpose,
-            contentType: file.type,
-            ...(file.name ? { fileName: file.name.slice(0, 255) } : {}),
-          },
-        });
-        if (isExpired(ticket.expiresAt)) {
-          ticket = await request("/v1/customer/media/uploads", "post", {
-            signal: controller.signal,
-            body: {
-              purpose,
-              contentType: file.type,
-              ...(file.name ? { fileName: file.name.slice(0, 255) } : {}),
-            },
-          });
-        }
-        const form = buildUploadFormData(ticket.fields, file);
-        try {
-          await postToStorage(ticket.url, form, controller.signal, report);
-        } catch (storageErr) {
-          if (
-            storageErr instanceof UploadError &&
-            isExpired(ticket.expiresAt)
-          ) {
-            throw new BffError("MEDIA_UPLOAD_EXPIRED", 410, null);
-          }
-          throw storageErr;
-        }
-        const confirmed = await request("/v1/customer/media/{id}/confirm", "post", {
-          id: ticket.mediaId,
-          signal: controller.signal,
-        });
-        return confirmed.id;
+      const transport: UploadTransport = {
+        requestTicket: (body, signal) =>
+          request("/v1/customer/media/uploads", "post", { body, signal }),
+        confirmUpload: (id, signal) =>
+          request("/v1/customer/media/{id}/confirm", "post", { id, signal }),
       };
 
       try {
-        try {
-          return await runOnce();
-        } catch (firstErr) {
-          if (
-            firstErr instanceof BffError &&
-            (firstErr.code === "MEDIA_UPLOAD_EXPIRED" ||
-              firstErr.code === "MEDIA_NOT_FOUND")
-          ) {
-            report(0);
-            return await runOnce();
-          }
-          throw firstErr;
-        }
+        return await uploadMedia({
+          purpose,
+          file,
+          transport,
+          signal: controller.signal,
+          onProgress: report,
+        });
       } catch (err) {
         setError(err);
         throw err;
       } finally {
         options?.signal?.removeEventListener("abort", forwardAbort);
-        if (controllerRef.current === controller) controllerRef.current = null;
-        setUploading(false);
+        activeRef.current.delete(controller);
+        setActiveCount(activeRef.current.size);
       }
     },
     [purpose, request],
   );
 
-  return { upload, cancel, progress, uploading, error, reset };
+  return {
+    upload,
+    cancel,
+    progress,
+    uploading: activeCount > 0,
+    error,
+    reset,
+  };
 }

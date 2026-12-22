@@ -76,7 +76,8 @@ test.describe("Task 1: Website foundation", () => {
       expect(res?.status()).toBe(404);
       await expect(page.locator("html")).toHaveAttribute("lang", lang);
       await expect(page.locator("html")).toHaveAttribute("dir", dir);
-      await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(1);
+      await expect(page.locator('meta[name="robots"]')).toHaveCount(1);
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
       await expect(page.locator("header")).toBeVisible();
       await expect(page.locator("footer")).toBeVisible();
       await expect(page.locator('main form[role="search"]')).toBeVisible();
@@ -204,5 +205,40 @@ test.describe("Task 1: Website foundation", () => {
       await expect(section.locator('[role="alert"]').first()).toBeVisible();
       await checkAxe(page);
     }
+  });
+
+  test("error page keeps brand, hides raw error message, and retry recovers", async ({
+    page,
+  }) => {
+    await page.route("**/bff/**", (r) => r.abort());
+    await page.goto("/ar/about/");
+    await page.evaluate(() => sessionStorage.setItem("jazla.test.crash", "1"));
+    await page.goto("/ar/_gallery/");
+
+    await expect(page.locator("header")).toBeVisible();
+    await expect(page.locator("footer")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("حدث خطأ");
+    await expect(page.locator("body")).not.toContainText("RAW_SECRET_ERROR_DO_NOT_EXPOSE");
+    await checkAxe(page);
+
+    await page.getByRole("button", { name: "حاول مجددًا" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("معرض المكونات");
+  });
+
+  test("AccountShell hides menu and sign out while visitor is not signed in", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.route("**/bff/**", async (route) => {
+      const p = new URL(route.request().url()).pathname.replace(/\/$/, "");
+      if (p === "/bff/me") {
+        await new Promise((r) => setTimeout(r, 300));
+        return route.fulfill({ status: 401, json: { code: "UNAUTHORIZED" } });
+      }
+      return route.fulfill({ json: { items: [], nextCursor: null } });
+    });
+    await page.goto("/ar/orders/", { waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("button", { name: "تسجيل الخروج" })).toHaveCount(0);
+    await page.waitForURL(/\/ar\/login\//);
   });
 });

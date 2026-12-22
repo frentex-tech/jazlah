@@ -14,7 +14,6 @@ export default function LangNotFound() {
   return (
     <>
       <title>{title}</title>
-      <meta name="robots" content="noindex, nofollow" />
       <Header lang={lang} />
       <main id="main" className="on-light min-h-page">
         <NotFoundPanel lang={lang} />

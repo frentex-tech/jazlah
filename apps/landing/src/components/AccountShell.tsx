@@ -1,6 +1,6 @@
 "use client";
 import { useState, type ReactNode } from "react";
-import { Button, Card, Dialog, Link, ListRow } from "@jazlah/ui";
+import { Button, Card, Dialog, Link, ListRow, Skeleton } from "@jazlah/ui";
 import {
   BellIcon,
   ChatCircleTextIcon,
@@ -16,7 +16,7 @@ import { useBff } from "@/client";
 import { toastNext } from "@/components/toast";
 import { accountCopy } from "@/content/account";
 import { customer } from "@/content/customer";
-import { message } from "@/features/customer/session";
+import { message, useMe } from "@/features/customer/session";
 import { useFeature, type Feature } from "@/features/settings/useFeatures";
 import { url, type Locale, type PagePath } from "@/site";
 
@@ -42,6 +42,9 @@ export function AccountShell({
   const a = accountCopy[lang];
   const c = customer[lang];
   const request = useBff();
+  const me = useMe();
+  const signedIn = !!me.data;
+  const authLoading = me.isPending;
 
   const walletOn = useFeature("wallet") === true;
   const loyaltyOn = useFeature("loyalty") === true;
@@ -151,9 +154,20 @@ export function AccountShell({
     );
   }
 
+  function renderNavSkeleton() {
+    return (
+      <div className="grid gap-s8" aria-busy="true">
+        <Skeleton />
+        <Skeleton />
+        <Skeleton />
+        <Skeleton />
+      </div>
+    );
+  }
+
   return (
     <main id="main" className="on-light wrap min-h-page py-s32 md:py-s40">
-      {path !== "account/" && (
+      {signedIn && path !== "account/" && (
         <div className="mb-s12 lg:hidden">
           <Link
             className="action-link text-web-sm"
@@ -165,14 +179,16 @@ export function AccountShell({
       )}
       <h1 className="display mb-s24 text-web-3xl text-ink">{title}</h1>
       <div className="grid gap-s24 lg:grid-cols-12 lg:items-start">
-        <aside className="hidden lg:col-span-3 lg:block">
-          <Card>{renderNavList()}</Card>
-        </aside>
-        <div className="min-w-0 lg:col-span-9">
+        {(signedIn || authLoading) && (
+          <aside className="hidden lg:col-span-3 lg:block">
+            <Card>{signedIn ? renderNavList() : renderNavSkeleton()}</Card>
+          </aside>
+        )}
+        <div className={signedIn || authLoading ? "min-w-0 lg:col-span-9" : "min-w-0 lg:col-span-12"}>
           {children}
-          {path === "account/" && (
+          {(signedIn || authLoading) && path === "account/" && (
             <div className="mt-s24 lg:hidden">
-              <Card>{renderNavList()}</Card>
+              <Card>{signedIn ? renderNavList() : renderNavSkeleton()}</Card>
             </div>
           )}
         </div>

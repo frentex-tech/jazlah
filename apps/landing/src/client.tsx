@@ -8,6 +8,8 @@ import {
 import type { paths, components } from "@jazlah/api-client";
 import { routes, localPath } from "./routes";
 
+export const CLIENT_SETTINGS_KEY = ["client-settings"] as const;
+
 export function DataProvider({ children }: { children: ReactNode }) {
   const [client] = useState(
     () => new QueryClient({ defaultOptions: { queries: { retry: false } } }),
@@ -138,7 +140,7 @@ export function bffClient(client: QueryClient) {
         }
         if (data?.code === "FEATURE_DISABLED") {
           void client.invalidateQueries({
-            queryKey: ["client-settings"],
+            queryKey: CLIENT_SETTINGS_KEY,
             refetchType: "active",
           });
         }

@@ -41,7 +41,7 @@ jobs:
       - run: |
           pnpm build
           pnpm check:out
-      - run: pnpm exec tsx --test scripts/session.test.ts scripts/orders-status.test.ts scripts/seo.test.ts
+      - run: pnpm exec tsx --test scripts/session.test.ts scripts/orders-status.test.ts scripts/seo.test.ts scripts/foundation.test.ts
       - run: GALLERY_TEST=1 NEXT_PUBLIC_GOOGLE_MAPS_WEB_KEY=fixture pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       # Home and product refinements (#799): 491 baselines updated.

@@ -11,7 +11,6 @@ export const accountCopy = {
     charityContributions: "مساهمات سهم الخير",
     addresses: "العناوين",
     notifications: "الإشعارات",
-    signOut: "تسجيل الخروج",
     backToAccount: "العودة إلى حسابي",
   },
   en: {
@@ -24,7 +23,6 @@ export const accountCopy = {
     charityContributions: "Sahm Al-Khair",
     addresses: "Addresses",
     notifications: "Notifications",
-    signOut: "Sign out",
     backToAccount: "Back to my account",
   },
 } satisfies Record<Locale, unknown>;

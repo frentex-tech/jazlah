@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import * as UI from "@jazlah/ui";
 import { weight } from "@jazlah/ui/format";
 import {
@@ -115,10 +115,22 @@ function Summary({ lang }: { lang: Locale }) {
 
 export function Examples({ lang }: { lang: Locale }) {
   const t = gallery[lang];
+  const [boom, setBoom] = useState(false);
   const [point, move] = useState<Point>({
     latitude: 24.7136,
     longitude: 46.6753,
   });
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem("jazla.test.crash") === "1") {
+        sessionStorage.removeItem("jazla.test.crash");
+        setBoom(true);
+      }
+    } catch {
+      /* Private browsing */
+    }
+  }, []);
+  if (boom) throw new Error("RAW_SECRET_ERROR_DO_NOT_EXPOSE");
   return (
     <main className="wrap on-light py-s32">
       <h1 className="display text-web-4xl">{t.title}</h1>
