@@ -34,6 +34,8 @@ test('shipments: the page and its next page, a status move sends ChangeShipmentS
   await expect(row.getByRole('link', { name: 'JZ-261221-0016' })).toHaveAttribute('href', `/admin/orders/${ORDER_ID}`);
   await expect(row).toContainText('23 ديسمبر 2026'); // the delivery day, not the day the shipment was made (QA U-2)
   await expect(row).toContainText('4:00 م – 10:00 م');
+  // The move sits in the status cell, not the narrow actions cell it overflowed (QA7 V-6).
+  await expect(row.getByRole('cell').filter({ hasText: 'في الطريق' }).getByRole('button', { name: 'تحديث حالة الشحنة 000A0480' })).toBeVisible();
 
   await page.getByRole('button', { name: 'تحديث حالة الشحنة 000A0480' }).click();
   const dialog = page.getByRole('dialog');
@@ -175,4 +177,5 @@ test('delivery staff without finance: no cash tab, and the cash page is refused'
   await expect(tabs.getByRole('link', { name: 'تسويات الدفع عند الاستلام' })).toHaveCount(0);
   await page.goto('/admin/delivery/cod');
   await expect(page.getByText('ليست لديك صلاحية')).toBeVisible();
+  expect(api.callsTo('get', '/v1/admin/cod/outstanding')).toHaveLength(0); // refused before any read, so no 403 (QA7 V-5)
 });

@@ -58,6 +58,7 @@ test('the refund-pending view, the internal note and the full history (ADM-DSH-2
   await page.getByRole('group', { name: 'عروض محفوظة' }).getByRole('button', { name: 'بانتظار الاسترداد' }).click();
   await expect(page.getByRole('link', { name: 'فتح الطلب JZ-261107-0474' })).toBeVisible(); // returned, card part held
   await expect(page.getByRole('link', { name: 'فتح الطلب JZ-261109-0480' })).toHaveCount(0);
+  await expect(page.getByRole('columnheader', { name: 'المتبقي للاسترداد' })).toBeVisible(); // QA7 V-2
   await page.getByRole('link', { name: 'فتح الطلب JZ-261107-0474' }).click();
   await expect(page.getByRole('region', { name: 'السجل الكامل' })).toContainText('الحالة: مرتجع');
   const note = page.getByRole('region', { name: 'ملاحظة داخلية' });

@@ -1703,6 +1703,7 @@
       "status": "الحالة",
       "payment": "الدفع",
       "amount": "المبلغ",
+      "refundLeft": "المتبقي للاسترداد",
       "date": "التاريخ"
     },
     "statuses": {
