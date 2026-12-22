@@ -47,6 +47,8 @@ describe('Online payments (e2e)', () => {
   const bearer = (customer: TestUser) => `Bearer ${customer.accessToken}`;
 
   beforeAll(async () => {
+    // The cases pick a day and then move time on by up to 15 minutes each.
+    clock.keepClearOfDayChanges(4);
     const sms = new FakeSmsProvider();
     const storage = new FakeStorageProvider();
     const config: PaymentsConfig = {
