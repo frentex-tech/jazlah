@@ -1,12 +1,13 @@
 {
   "_source": "docs/delivery/STATUS.md, table \"Update v1.1 — Parts 1–6\". Keep the two in sync.",
+  "_current": "The part being built now; set it by hand when the next part starts.",
+  "current": "2",
   "1": {
     "title_ar": "الأساس: المحفظة والإلغاء والفريق والحملات",
     "title_en": "Foundations: wallet, cancellation, staff, campaigns",
     "issues": [
       89,
       90,
-      76,
       91,
       92,
       93,
@@ -22,7 +23,6 @@
       101,
       103,
       104,
-      105,
       106,
       178,
       179,
@@ -123,7 +123,8 @@
       144,
       145,
       146,
-      348
+      348,
+      105
     ]
   },
   "website": {
