@@ -282,7 +282,7 @@ export class OrderResponseDto {
   @ApiProperty({
     example: false,
     description:
-      'Customer app: show «عندي مشكلة». True only for a delivered or collected order within the complaint window while `features.complaints` is on; always false until CAN-API-1 lands.',
+      'Customer app: show «عندي مشكلة». True only for a delivered or collected order within `complaintWindowHours` of its (last) delivery or collection, while `features.complaints` is on and the order has no open complaint (POST /v1/customer/orders/{id}/complaints takes it then). False in the admin’s and the store’s responses and when an order is just placed or paid.',
   })
   canComplain!: boolean;
 

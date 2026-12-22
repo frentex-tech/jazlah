@@ -100,6 +100,12 @@ export class PrismaVendorPayoutsRepository implements VendorPayoutsRepository {
     return count > 0;
   }
 
+  countScheduled(): Promise<number> {
+    return this.query(() =>
+      this.db.client.vendorPayout.count({ where: { status: 'scheduled' } }),
+    );
+  }
+
   async nextScheduled(vendorId: string): Promise<Payout | null> {
     const row = await this.query(() =>
       this.db.client.vendorPayout.findFirst({

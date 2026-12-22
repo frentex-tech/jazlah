@@ -1,6 +1,7 @@
 import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { FreshnessService } from '@modules/freshness';
 import { FindOrderCourierUseCase } from '../application/find-order-courier.use-case';
+import { ReadCanComplainUseCase } from '../application/read-can-complain.use-case';
 import { ReadOrderCancellationUseCase } from '../application/read-order-cancellation.use-case';
 import { ReadOrderPaymentUseCase } from '../application/read-order-payment.use-case';
 import { ReadOrderTimelineUseCase } from '../application/read-order-timeline.use-case';
@@ -13,7 +14,7 @@ import { toOrderTimelineResponse } from './to-order-timeline-response';
 /**
  * The order detail each audience's GET answers, built in one place so every endpoint that
  * answers an order (a transition, a note, a cancel or refund) answers exactly what GET would
- * (QA H-4, J-1): payment, courier, `canCancel`, refunds, and for admins the timeline and what
+ * (QA H-4, J-1): payment, courier, `canCancel`, refunds, for customers `canComplain`, and for admins the timeline and what
  * can still be refunded, for customers the freshness proof (QA8 K-2: the store's too).
  */
 @Injectable()
@@ -23,6 +24,7 @@ export class OrderDetailResponder {
     private readonly findCourier: FindOrderCourierUseCase,
     private readonly cancellation: ReadOrderCancellationUseCase,
     private readonly timeline: ReadOrderTimelineUseCase,
+    private readonly canComplain: ReadCanComplainUseCase,
     @Inject(forwardRef(() => FreshnessService))
     private readonly freshness: FreshnessService,
   ) {}
@@ -75,6 +77,7 @@ export class OrderDetailResponder {
       ),
       freshness: await this.freshness.getForOrder(order.id),
       canCancel,
+      canComplain: await this.canComplain.execute(order),
       refunds: refunds.map(toOrderRefundResponse),
     };
   }

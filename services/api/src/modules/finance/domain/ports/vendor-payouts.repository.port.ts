@@ -31,6 +31,9 @@ export interface VendorPayoutsRepository {
   /** Whether the store has a payout (in any status) made on that Riyadh payout day. */
   existsOn(vendorId: string, scheduledFor: string): Promise<boolean>;
 
+  /** Every store's scheduled payouts (awaiting approval; held ones excluded). */
+  countScheduled(): Promise<number>;
+
   /** The store's earliest scheduled payout; null for none. */
   nextScheduled(vendorId: string): Promise<Payout | null>;
 

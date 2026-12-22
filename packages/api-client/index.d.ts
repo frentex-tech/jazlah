@@ -7409,7 +7409,7 @@ export interface components {
              */
             canCancel: boolean;
             /**
-             * @description Customer app: show «عندي مشكلة». True only for a delivered or collected order within the complaint window while `features.complaints` is on; always false until CAN-API-1 lands.
+             * @description Customer app: show «عندي مشكلة». True only for a delivered or collected order within `complaintWindowHours` of its (last) delivery or collection, while `features.complaints` is on and the order has no open complaint (POST /v1/customer/orders/{id}/complaints takes it then). False in the admin’s and the store’s responses and when an order is just placed or paid.
              * @example false
              */
             canComplain: boolean;
@@ -7803,7 +7803,7 @@ export interface components {
              */
             staffRoles: boolean;
             /**
-             * @description Vendor stories (a later part).
+             * @description Vendor and Jazlah stories: the vendor stories routes, the admin’s new Jazlah story, and vendors’ and Jazlah’s stories in the app’s stories bar and row.
              * @example false
              */
             vendorStories: boolean;
@@ -7860,7 +7860,7 @@ export interface components {
              */
             staffRoles?: boolean;
             /**
-             * @description Vendor stories (a later part).
+             * @description Vendor and Jazlah stories: the vendor stories routes, the admin’s new Jazlah story, and vendors’ and Jazlah’s stories in the app’s stories bar and row.
              * @example true
              */
             vendorStories?: boolean;
@@ -10758,8 +10758,8 @@ export interface components {
         };
         DashboardAttentionResponseDto: {
             /**
-             * @description Open customer complaints. Always null for now: complaints are not built yet.
-             * @example null
+             * @description Open customer complaints: every store’s complaints still pending (neither resolved nor rejected). Never null now; nullable kept for older clients.
+             * @example 2
              */
             openComplaints: number | null;
             /**
@@ -10768,8 +10768,8 @@ export interface components {
              */
             lateShipments: number;
             /**
-             * @description Vendor payouts waiting for approval. Always null for now: payouts (finance) are not built yet.
-             * @example null
+             * @description Vendor payouts awaiting approval: every store’s payouts in status `scheduled` (held and paid ones excluded). Never null now; nullable kept for older clients.
+             * @example 1
              */
             payoutsAwaitingApproval: number | null;
         };
@@ -26737,15 +26737,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };

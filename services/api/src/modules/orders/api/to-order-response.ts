@@ -97,7 +97,7 @@ export function toOrderResponse(
     ),
     // shortcut: false until CAN-API-1 builds cancelling (the `cancellation` flag is off until then anyway).
     canCancel: false,
-    // shortcut: false until CAN-API-1 builds complaints (the `complaints` flag is off until then anyway).
+    // Only the customer detail answers it (OrderDetailResponder.customer, ReadCanComplainUseCase).
     canComplain: false,
     // shortcut: only the detail reads pass the courier (FindOrderCourierUseCase); action
     // responses answer null. Pass it there too if an app shows it after an action.

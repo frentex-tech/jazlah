@@ -56,7 +56,8 @@ import { VendorsFinanceVendors } from './infrastructure/vendors-finance-vendors'
  * its orders, as an insert-only ledger with a locked per-store balance, its weekly payouts
  * and the finance reports. Sales and refunds arrive through the outbox (orders, refunds)
  * and are recorded every 30 seconds, payouts scheduled every hour, whatever the flag; the
- * flag hides the routes. Exports the unpaged reads for CSV exports.
+ * flag hides the routes. Exports the unpaged reads for CSV exports and the count of payouts awaiting approval
+ * (the admin dashboard).
  */
 @Module({
   imports: [
