@@ -11,7 +11,11 @@ FinanceSettingsResponseDto _$FinanceSettingsResponseDtoFromJson(
 ) => $checkedCreate('FinanceSettingsResponseDto', json, ($checkedConvert) {
   $checkKeys(
     json,
-    requiredKeys: const ['defaultCommissionBasisPoints', 'payoutDay'],
+    requiredKeys: const [
+      'defaultCommissionBasisPoints',
+      'payoutDay',
+      'minPayoutHalalas',
+    ],
   );
   final val = FinanceSettingsResponseDto(
     defaultCommissionBasisPoints: $checkedConvert(
@@ -27,6 +31,10 @@ FinanceSettingsResponseDto _$FinanceSettingsResponseDtoFromJson(
             FinanceSettingsResponseDtoPayoutDayEnum.unknownDefaultOpenApi,
       ),
     ),
+    minPayoutHalalas: $checkedConvert(
+      'minPayoutHalalas',
+      (v) => (v as num).toInt(),
+    ),
   );
   return val;
 });
@@ -37,6 +45,7 @@ Map<String, dynamic> _$FinanceSettingsResponseDtoToJson(
   'defaultCommissionBasisPoints': instance.defaultCommissionBasisPoints,
   'payoutDay':
       _$FinanceSettingsResponseDtoPayoutDayEnumEnumMap[instance.payoutDay]!,
+  'minPayoutHalalas': instance.minPayoutHalalas,
 };
 
 const _$FinanceSettingsResponseDtoPayoutDayEnumEnumMap = {

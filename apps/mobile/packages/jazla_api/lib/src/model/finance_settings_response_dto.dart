@@ -21,6 +21,8 @@ class FinanceSettingsResponseDto {
     required  this.defaultCommissionBasisPoints,
 
     required  this.payoutDay,
+
+    required  this.minPayoutHalalas,
   });
 
       /// The commission proposed when approving a new store, in basis points (1200 = 12%); each store keeps its own rate, each order the rate it was placed with.
@@ -50,17 +52,33 @@ class FinanceSettingsResponseDto {
 
 
 
+      /// Minimum balance in halalas to schedule a weekly payout (10000 = 100 SAR); balances below roll over to next week.
+          // minimum: 0
+  @JsonKey(
+    
+    name: r'minPayoutHalalas',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int minPayoutHalalas;
+
+
+
 
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is FinanceSettingsResponseDto &&
       other.defaultCommissionBasisPoints == defaultCommissionBasisPoints &&
-      other.payoutDay == payoutDay;
+      other.payoutDay == payoutDay &&
+      other.minPayoutHalalas == minPayoutHalalas;
 
     @override
     int get hashCode =>
         defaultCommissionBasisPoints.hashCode +
-        payoutDay.hashCode;
+        payoutDay.hashCode +
+        minPayoutHalalas.hashCode;
 
   factory FinanceSettingsResponseDto.fromJson(Map<String, dynamic> json) => _$FinanceSettingsResponseDtoFromJson(json);
 
