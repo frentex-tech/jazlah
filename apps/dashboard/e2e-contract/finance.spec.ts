@@ -43,6 +43,7 @@ test('balances read the summary of this month and the balances; a row opens the 
 
 test('mark paid sends MarkPayoutPaidDto; PAYOUT_NOT_PAYABLE reloads the list', async ({ page, context, api }) => {
   await signInAs(context, ['admin']);
+  api.on('get', '/v1/admin/finance/settings', 200, { defaultCommissionBasisPoints: 1200, payoutDay: 'sunday', minPayoutHalalas: 10_000 });
   api.on('get', '/v1/admin/payouts', 200, page1([payout(), payout({ id: '5e6f7a8b-0000-4000-8000-000000000317', number: 'P-0317', status: 'paid', transferRef: 'TRF-0317', paidAt: '2026-12-10T09:00:00.000Z' })]));
   api.on('post', '/v1/admin/payouts/{id}/mark-paid', 409, error('PAYOUT_NOT_PAYABLE'));
   await page.goto('/admin/finance/payouts');

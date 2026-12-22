@@ -4,4 +4,5 @@ import type { FinanceSettings } from './finance-settings.type';
 export const DEFAULT_FINANCE_SETTINGS: FinanceSettings = {
   defaultCommissionBasisPoints: 1200,
   payoutDay: 'sunday',
+  minPayoutHalalas: 10_000,
 };

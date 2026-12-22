@@ -14,6 +14,19 @@ export type Earnings = Schemas['VendorEarningsResponseDto'];
 export type SalesReport = Schemas['SalesReportResponseDto'];
 export type VatReport = Schemas['VatReportResponseDto'];
 export type CodReport = Schemas['CodReportResponseDto'];
+export type FinanceSettings = Schemas['FinanceSettingsResponseDto'];
+export type UpdateFinanceSettings = Schemas['UpdateFinanceSettingsDto'];
+
+/** Converts a non-negative SAR string (up to 2 decimals) to integer halalas, or null if invalid. */
+export function sarToHalalas(sar: string): number | null {
+  const trimmed = sar.trim();
+  if (!/^\d+(?:\.\d{1,2})?$/.test(trimmed)) return null;
+  const value = Math.round(Number(trimmed) * 100);
+  return Number.isSafeInteger(value) && value >= 0 ? value : null;
+}
+
+/** Formats integer halalas as a plain SAR input string (e.g. `10000` -> `"100.00"`). */
+export const halalasToSar = (halalas: number): string => (halalas / 100).toFixed(2);
 
 export const PAYOUT_STATUSES = ['scheduled', 'paid', 'on_hold'] as const satisfies readonly Payout['status'][];
 export const BALANCE_STATUSES = ['ready', 'on_hold', 'nothing_due'] as const satisfies readonly Balance['status'][];

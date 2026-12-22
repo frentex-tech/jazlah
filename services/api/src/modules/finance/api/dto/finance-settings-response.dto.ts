@@ -17,4 +17,13 @@ export class FinanceSettingsResponseDto {
     description: 'The Riyadh weekday stores are paid.',
   })
   payoutDay!: (typeof WEEKDAYS)[number];
+
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    example: 10000,
+    description:
+      'Minimum balance in halalas to schedule a weekly payout (10000 = 100 SAR); balances below roll over to next week.',
+  })
+  minPayoutHalalas!: number;
 }

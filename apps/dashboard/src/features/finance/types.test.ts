@@ -28,3 +28,11 @@ assert.equal(periodOf('2026-11-03', '2026-11-09', 'ar'), '3 – 9 نوفمبر')
 assert.equal(periodOf('2026-10-27', '2026-11-02', 'ar'), '27 أكتوبر – 2 نوفمبر');
 assert.equal(periodOf('2026-10-27', '2026-11-02', 'en'), '27 October – 2 November');
 assert.equal(weekdayOf('2026-11-12', 'ar'), 'الخميس 12 نوفمبر 2026');
+
+import { halalasToSar, sarToHalalas } from './types.ts';
+assert.equal(sarToHalalas('100'), 10_000);
+assert.equal(sarToHalalas('100.50'), 10_050);
+assert.equal(sarToHalalas('0'), 0);
+assert.equal(sarToHalalas('-5'), null);
+assert.equal(sarToHalalas('12.345'), null);
+assert.equal(halalasToSar(10_000), '100.00');

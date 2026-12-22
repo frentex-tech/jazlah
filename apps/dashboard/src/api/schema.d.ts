@@ -11777,6 +11777,11 @@ export interface components {
              * @enum {string}
              */
             payoutDay: "sunday" | "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday";
+            /**
+             * @description Minimum balance in halalas to schedule a weekly payout (10000 = 100 SAR); balances below roll over to next week.
+             * @example 10000
+             */
+            minPayoutHalalas: number;
         };
         UpdateFinanceSettingsDto: {
             /**
@@ -11790,6 +11795,11 @@ export interface components {
              * @enum {string}
              */
             payoutDay: "sunday" | "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday";
+            /**
+             * @description Minimum balance in halalas to schedule a weekly payout (default 10000 = 100 SAR); balances below roll over.
+             * @example 10000
+             */
+            minPayoutHalalas?: number;
         };
         PayoutActorResponseDto: {
             /**

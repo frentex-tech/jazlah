@@ -200,4 +200,16 @@ export const mockFinance: FinanceBackend = {
   async vendorPayouts(token, lang, q) {
     return mockFinance.payouts(token, lang, { vendorId: myVendor().id, cursor: q.cursor });
   },
+  async settings(token) {
+    if (limited(token)) return denied;
+    return ok({ defaultCommissionBasisPoints: 1200, payoutDay: 'sunday', minPayoutHalalas: 10_000 });
+  },
+  async updateSettings(token, _lang, body) {
+    if (limited(token)) return denied;
+    return ok({
+      defaultCommissionBasisPoints: body.defaultCommissionBasisPoints,
+      payoutDay: body.payoutDay,
+      minPayoutHalalas: body.minPayoutHalalas ?? 10_000,
+    });
+  },
 };

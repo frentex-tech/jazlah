@@ -871,22 +871,37 @@ describe('Finance (e2e)', () => {
     const saved = await http()
       .put('/v1/admin/finance/settings')
       .set('Authorization', as(admin))
-      .send({ defaultCommissionBasisPoints: 1000, payoutDay: 'thursday' })
+      .send({
+        defaultCommissionBasisPoints: 1000,
+        payoutDay: 'thursday',
+        minPayoutHalalas: 15_000,
+      })
       .expect(200);
     expect(saved.body).toEqual({
       defaultCommissionBasisPoints: 1000,
       payoutDay: 'thursday',
+      minPayoutHalalas: 15_000,
+    });
+    const kept = await http()
+      .put('/v1/admin/finance/settings')
+      .set('Authorization', as(admin))
+      .send({ defaultCommissionBasisPoints: 1000, payoutDay: 'thursday' })
+      .expect(200);
+    expect(kept.body).toEqual({
+      defaultCommissionBasisPoints: 1000,
+      payoutDay: 'thursday',
+      minPayoutHalalas: 15_000,
     });
     const read = await http()
       .get('/v1/admin/finance/settings')
       .set('Authorization', as(admin))
       .expect(200);
-    expect(read.body).toEqual(saved.body);
+    expect(read.body).toEqual(kept.body);
     expect(
       await prisma.auditLog.count({
         where: { action: 'finance.settings.updated', actorId: admin.userId },
       }),
-    ).toBe(1);
+    ).toBe(2);
   });
 
   it('leaves the run day’s entries to next week, and keeps unpaid payouts within the balance (QA M-7, M-6, M-16)', async () => {

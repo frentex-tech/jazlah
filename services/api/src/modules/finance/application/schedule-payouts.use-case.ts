@@ -53,7 +53,7 @@ export class SchedulePayoutsUseCase {
       await this.transactions.run(() => this.cap.execute(vendorId, null));
     }
     const today = RiyadhCalendar.dateOf(this.clock.now());
-    const { payoutDay } = await this.settings.get();
+    const { payoutDay, minPayoutHalalas } = await this.settings.get();
     if (RiyadhCalendar.dayOfWeek(today) !== WEEKDAYS.indexOf(payoutDay)) return;
     for (const vendorId of (await this.ledger.positiveBalances()).keys()) {
       await this.transactions.run(async () => {
@@ -63,7 +63,7 @@ export class SchedulePayoutsUseCase {
             await this.ledger.netSince(vendorId, RiyadhCalendar.startOf(today)),
           )
           .subtract(await this.payouts.unpaidTotal(vendorId));
-        if (amount.halalas <= 0) return;
+        if (amount.halalas <= 0 || amount.halalas < minPayoutHalalas) return;
         await this.payouts.createIfAbsent({
           vendorId,
           amount,

@@ -4,7 +4,7 @@
 import { apiCall as call, apiClient, apiHeaders as headers } from '@/api/client';
 import type { ApiResult } from '@/lib/auth/panel-session';
 import { mockBackends } from '@/lib/mock-backends';
-import type { Balance, BalancePage, CodReport, Earnings, EntryPage, MarkPaid, Payout, PayoutPage, Range, SalesReport, Summary, VatReport } from './types';
+import type { Balance, BalancePage, CodReport, Earnings, EntryPage, FinanceSettings, MarkPaid, Payout, PayoutPage, Range, SalesReport, Summary, UpdateFinanceSettings, VatReport } from './types';
 
 type Q<T> = Partial<Range> & T;
 type R<T> = Range & T;
@@ -21,6 +21,8 @@ export interface FinanceBackend {
   earnings(token: string, lang: string, q: Range): Promise<ApiResult<Earnings>>;
   entries(token: string, lang: string, q: Q<{ cursor?: string }>): Promise<ApiResult<EntryPage>>;
   vendorPayouts(token: string, lang: string, q: { cursor?: string }): Promise<ApiResult<PayoutPage>>;
+  settings(token: string, lang: string): Promise<ApiResult<FinanceSettings>>;
+  updateSettings(token: string, lang: string, body: UpdateFinanceSettings): Promise<ApiResult<FinanceSettings>>;
 }
 
 function apiBackend(): FinanceBackend {
@@ -37,6 +39,8 @@ function apiBackend(): FinanceBackend {
     earnings: (token, lang, query) => call(api.GET('/v1/vendor/earnings', { params: { query }, headers: headers(token, lang) })),
     entries: (token, lang, query) => call(api.GET('/v1/vendor/earnings/entries', { params: { query }, headers: headers(token, lang) })),
     vendorPayouts: (token, lang, query) => call(api.GET('/v1/vendor/payouts', { params: { query }, headers: headers(token, lang) })),
+    settings: (token, lang) => call(api.GET('/v1/admin/finance/settings', { headers: headers(token, lang) })),
+    updateSettings: (token, lang, body) => call(api.PUT('/v1/admin/finance/settings', { body, headers: headers(token, lang) })),
   };
 }
 

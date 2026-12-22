@@ -27,6 +27,10 @@ UpdateFinanceSettingsDto _$UpdateFinanceSettingsDtoFromJson(
             UpdateFinanceSettingsDtoPayoutDayEnum.unknownDefaultOpenApi,
       ),
     ),
+    minPayoutHalalas: $checkedConvert(
+      'minPayoutHalalas',
+      (v) => (v as num?)?.toInt(),
+    ),
   );
   return val;
 });
@@ -37,6 +41,7 @@ Map<String, dynamic> _$UpdateFinanceSettingsDtoToJson(
   'defaultCommissionBasisPoints': instance.defaultCommissionBasisPoints,
   'payoutDay':
       _$UpdateFinanceSettingsDtoPayoutDayEnumEnumMap[instance.payoutDay]!,
+  'minPayoutHalalas': ?instance.minPayoutHalalas,
 };
 
 const _$UpdateFinanceSettingsDtoPayoutDayEnumEnumMap = {
