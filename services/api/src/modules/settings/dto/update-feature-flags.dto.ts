@@ -53,7 +53,8 @@ export class UpdateFeatureFlagsDto {
 
   @ApiPropertyOptional({
     example: true,
-    description: 'Vendor stories (a later part).',
+    description:
+      'Vendor and Jazlah stories: the vendor stories routes, the admin’s new Jazlah story, and vendors’ and Jazlah’s stories in the app’s stories bar and row.',
   })
   @IsOptional()
   @IsBoolean()

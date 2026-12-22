@@ -98,6 +98,12 @@ export class InMemoryVendorPayouts implements VendorPayoutsRepository {
     );
   }
 
+  countScheduled(): Promise<number> {
+    return Promise.resolve(
+      this.rows.filter((row) => row.status === 'scheduled').length,
+    );
+  }
+
   nextScheduled(vendorId: string): Promise<Payout | null> {
     return Promise.resolve(
       this.rows

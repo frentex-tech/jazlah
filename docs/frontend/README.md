@@ -26,7 +26,7 @@ An access token is issued for **one** audience. A customer token used on a `/v1/
 |---|---|---|---|
 | Local (your machine) | `http://localhost:3000/v1` | `http://localhost:3000/docs` | `http://localhost:3000/docs-json` |
 | Staging | `https://jazla-api-staging.onrender.com/v1` (free plan: the first call after 15 idle minutes takes about a minute; dashboard at `https://jazla-dashboard-staging.onrender.com`) | `https://jazla-api-staging.onrender.com/docs` | `https://jazla-api-staging.onrender.com/docs-json` |
-| Production | not deployed yet | off by default in production | off by default in production |
+| Production | `https://api.jazla-sa.com/v1` (dashboard at `https://dashboard.jazla-sa.com`) | off in production (no Swagger page) | off in production |
 
 Calling the local API from a device:
 - **Android emulator:** `http://10.0.2.2:3000/v1`.

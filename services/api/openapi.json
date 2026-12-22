@@ -17225,16 +17225,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -36785,12 +36775,12 @@
           "refundableHalalas": {
             "type": "integer",
             "example": 0,
-            "description": "Admin order detail: what can still be refunded, in halalas (the captured card payment and the wallet part still held, less refunds not failed). 0 in the customer app and in action responses: read the detail again."
+            "description": "Admin order detail: what can still be refunded, in halalas (the captured card payment and the wallet part still held, less refunds not failed). 0 in the customer app and the store’s responses; the admin actions answer it as the detail does."
           },
           "refundableCardHalalas": {
             "type": "integer",
             "example": 0,
-            "description": "Admin order detail: the part of `refundableHalalas` that can still go back to the card that paid (what the card paid less its card refunds not failed; 0 without a captured card payment, or once all of it is refunded). 0 in the customer app and in action responses."
+            "description": "Admin order detail: the part of `refundableHalalas` that can still go back to the card that paid (what the card paid less its card refunds not failed; 0 without a captured card payment, or once all of it is refunded). 0 in the customer app and the store’s responses."
           },
           "history": {
             "description": "Every move of the order, oldest first.",
@@ -36800,7 +36790,7 @@
             }
           },
           "timeline": {
-            "description": "Admin order detail: everything that happened to the order, oldest first, in one list (status moves, card payments captured or failed, refunds, couriers assigned, reschedules, complaints opened and closed). Empty in the customer app, the store’s responses and action responses: read the detail again.",
+            "description": "Admin order detail: everything that happened to the order, oldest first, in one list (status moves, card payments captured or failed, refunds, couriers assigned, reschedules, complaints opened and closed). Empty in the customer app and the store’s responses; the admin actions answer it as the detail does.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/OrderTimelineEntryResponseDto"
@@ -36820,16 +36810,16 @@
           "canCancel": {
             "type": "boolean",
             "example": false,
-            "description": "Whether the caller’s cancel-with-refund route takes the order now, while `features.cancellation` is on. Customer app: show «إلغاء الطلب» (before the store starts preparing). Admin order detail: enable «إلغاء واسترداد» (POST /v1/admin/orders/{id}/cancel: any stage before delivery; not `allowedTransitions`). False in vendor responses and in action responses: read the detail again."
+            "description": "Whether the caller’s cancel-with-refund route takes the order now, while `features.cancellation` is on. Customer app: show «إلغاء الطلب» (before the store starts preparing). Admin order detail: enable «إلغاء واسترداد» (POST /v1/admin/orders/{id}/cancel: any stage before delivery; not `allowedTransitions`). False in the store’s responses; the actions answer it as the detail does."
           },
           "canComplain": {
             "type": "boolean",
             "example": false,
-            "description": "Customer app: show «عندي مشكلة». True only for a delivered or collected order within the complaint window while `features.complaints` is on; always false until CAN-API-1 lands."
+            "description": "Customer app: show «عندي مشكلة». True only for a delivered or collected order within `complaintWindowHours` of its (last) delivery or collection, while `features.complaints` is on and the order has no open complaint (POST /v1/customer/orders/{id}/complaints takes it then). False in the admin’s and the store’s responses and when an order is just placed or paid."
           },
           "courier": {
             "nullable": true,
-            "description": "The courier the admin recorded for a delivery order; null until one is recorded, and for pickup.",
+            "description": "The manual courier recorded on a delivery order’s shipment (by the admin or the store); null until one is recorded, and for pickup.",
             "type": "object",
             "allOf": [
               {
@@ -37617,7 +37607,7 @@
           "vendorStories": {
             "type": "boolean",
             "example": false,
-            "description": "Vendor stories (a later part)."
+            "description": "Vendor and Jazlah stories: the vendor stories routes, the admin’s new Jazlah story, and vendors’ and Jazlah’s stories in the app’s stories bar and row."
           },
           "cancellation": {
             "type": "boolean",
@@ -37690,7 +37680,7 @@
           "vendorStories": {
             "type": "boolean",
             "example": true,
-            "description": "Vendor stories (a later part)."
+            "description": "Vendor and Jazlah stories: the vendor stories routes, the admin’s new Jazlah story, and vendors’ and Jazlah’s stories in the app’s stories bar and row."
           },
           "cancellation": {
             "type": "boolean",
@@ -42975,8 +42965,8 @@
           "openComplaints": {
             "type": "integer",
             "nullable": true,
-            "example": null,
-            "description": "Open customer complaints. Always null for now: complaints are not built yet."
+            "example": 2,
+            "description": "Open customer complaints: every store’s complaints still pending (neither resolved nor rejected). Never null now; nullable kept for older clients."
           },
           "lateShipments": {
             "type": "integer",
@@ -42986,8 +42976,8 @@
           "payoutsAwaitingApproval": {
             "type": "integer",
             "nullable": true,
-            "example": null,
-            "description": "Vendor payouts waiting for approval. Always null for now: payouts (finance) are not built yet."
+            "example": 1,
+            "description": "Vendor payouts awaiting approval: every store’s payouts in status `scheduled` (held and paid ones excluded). Never null now; nullable kept for older clients."
           }
         },
         "required": [

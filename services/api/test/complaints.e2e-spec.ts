@@ -87,6 +87,9 @@ describe('Complaints (e2e)', () => {
     await prisma.auditLog.deleteMany({
       where: { action: { startsWith: 'complaints.' }, actorId: admin?.userId },
     });
+    await prisma.paymentLedgerEntry.deleteMany({
+      where: { payment: { order: { vendorId } } },
+    });
     await prisma.orderRefund.deleteMany({ where: { order: { vendorId } } });
     await prisma.payment.deleteMany({ where: { order: { vendorId } } });
     await prisma.walletTransaction.deleteMany({
@@ -182,6 +185,51 @@ describe('Complaints (e2e)', () => {
         mediaIds,
       });
   }
+
+  const canComplain = async (orderId: string) => {
+    const response = await http()
+      .get(`/v1/customer/orders/${orderId}`)
+      .set('Authorization', as(customer))
+      .expect(200);
+    return (response.body as { canComplain: boolean }).canComplain;
+  };
+
+  // (#789) The order list item (OrderSummaryResponseDto) has no canComplain: only the detail is checked.
+  it('answers canComplain for a delivered or collected order inside the window only (#789)', async () => {
+    const delivered = await order('delivered', 1);
+    const collected = await order('collected', 1);
+    const late = await order('delivered', windowHours + 1);
+    const confirmed = await order('confirmed', 1);
+
+    expect(await canComplain(delivered)).toBe(true);
+    expect(await canComplain(collected)).toBe(true);
+    expect(await canComplain(late)).toBe(false);
+    expect(await canComplain(confirmed)).toBe(false);
+  });
+
+  it('answers canComplain false while the complaints flag is off (#789)', async () => {
+    const orderId = await order('delivered', 1);
+    await setFlag(false);
+    try {
+      expect(await canComplain(orderId)).toBe(false);
+    } finally {
+      await setFlag(true);
+    }
+    expect(await canComplain(orderId)).toBe(true);
+  });
+
+  it('answers canComplain false while a complaint is open, and true once it is answered (#789)', async () => {
+    const orderId = await order('delivered', 1);
+    const created = (await complain(orderId).expect(201)).body as ComplaintBody;
+    expect(await canComplain(orderId)).toBe(false);
+
+    await http()
+      .post(`/v1/admin/complaints/${created.id}/reject`)
+      .set('Authorization', as(admin))
+      .send({ replyToCustomer: 'راجعنا الطلب وما لقينا مشكلة' })
+      .expect(200);
+    expect(await canComplain(orderId)).toBe(true);
+  });
 
   it('answers FEATURE_DISABLED while the flag is off', async () => {
     await setFlag(false);

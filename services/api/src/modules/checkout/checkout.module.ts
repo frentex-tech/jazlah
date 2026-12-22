@@ -31,7 +31,9 @@ import { SchedulingServiceCheckoutScheduling } from './infrastructure/scheduling
  * Checkout: what joins the cart, scheduling, orders and payments. Live: the days the
  * cart can be fulfilled on (SCH-API-2) and the cart's payment methods (cash on
  * delivery, PAY-API-1's methods route) and placing an order, cash on delivery only
- * (ORD-API-1), with the cart's coupon (CRT-API-3). Paying (PAY-API-1) still answers NOT_IMPLEMENTED.
+ * (ORD-API-1), with the cart's coupon (CRT-API-3). Paying an order (PAY-API-1,
+ * `POST /v1/customer/orders/:id/payments`) is live; its webhook and return pages are the
+ * orders module's.
  */
 @Module({
   imports: [

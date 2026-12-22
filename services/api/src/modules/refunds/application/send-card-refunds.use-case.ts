@@ -43,7 +43,10 @@ export class SendCardRefundsUseCase {
       'pendingCard' | 'listOf' | 'markSucceeded' | 'markFailed'
     >,
     @Inject(PAYMENT_REPOSITORY)
-    private readonly payments: Pick<PaymentRepository, 'find'>,
+    private readonly payments: Pick<
+      PaymentRepository,
+      'find' | 'recordOrderRefundLedger'
+    >,
     @Inject(PaymentProviderService)
     private readonly providers: Pick<PaymentProviderService, 'forProvider'>,
     @Inject(TransactionRunner)
@@ -161,6 +164,11 @@ export class SendCardRefundsUseCase {
     if (result.status !== 'refunded') return;
     await this.transactions.run(async () => {
       if (!(await this.refunds.markSucceeded(refund.id))) return;
+      await this.payments.recordOrderRefundLedger(
+        payment.id,
+        refund.id,
+        refund.amount,
+      );
       await this.outbox.write(
         `order-refund:${refund.id}`,
         'notifications.transactional',

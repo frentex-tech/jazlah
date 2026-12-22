@@ -1,3 +1,4 @@
+import type { Money } from '@common/money/money';
 import type { PaymentAttempt } from '../payment-attempt.type';
 import type { PaymentEventRecord } from '../payment-event-record.type';
 import type { PaymentOrderEvent } from '../payment-order-event.type';
@@ -36,4 +37,10 @@ export interface PaymentRepository {
   startRefund(payment: PaymentAttempt): Promise<void>;
   hasPendingRefund(paymentId: string): Promise<boolean>;
   completeRefund(paymentId: string, providerRef: string): Promise<void>;
+  /** Append an idempotent `refund` ledger entry for a succeeded `order_refunds` card refund (#746). */
+  recordOrderRefundLedger(
+    paymentId: string,
+    orderRefundId: string,
+    amount: Money,
+  ): Promise<void>;
 }

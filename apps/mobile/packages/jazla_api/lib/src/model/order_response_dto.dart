@@ -490,7 +490,7 @@ class OrderResponseDto {
 
 
 
-      /// Admin order detail: what can still be refunded, in halalas (the captured card payment and the wallet part still held, less refunds not failed). 0 in the customer app and in action responses: read the detail again.
+      /// Admin order detail: what can still be refunded, in halalas (the captured card payment and the wallet part still held, less refunds not failed). 0 in the customer app and the store’s responses; the admin actions answer it as the detail does.
   @JsonKey(
     
     name: r'refundableHalalas',
@@ -503,7 +503,7 @@ class OrderResponseDto {
 
 
 
-      /// Admin order detail: the part of `refundableHalalas` that can still go back to the card that paid (what the card paid less its card refunds not failed; 0 without a captured card payment, or once all of it is refunded). 0 in the customer app and in action responses.
+      /// Admin order detail: the part of `refundableHalalas` that can still go back to the card that paid (what the card paid less its card refunds not failed; 0 without a captured card payment, or once all of it is refunded). 0 in the customer app and the store’s responses.
   @JsonKey(
     
     name: r'refundableCardHalalas',
@@ -529,7 +529,7 @@ class OrderResponseDto {
 
 
 
-      /// Admin order detail: everything that happened to the order, oldest first, in one list (status moves, card payments captured or failed, refunds, couriers assigned, reschedules, complaints opened and closed). Empty in the customer app, the store’s responses and action responses: read the detail again.
+      /// Admin order detail: everything that happened to the order, oldest first, in one list (status moves, card payments captured or failed, refunds, couriers assigned, reschedules, complaints opened and closed). Empty in the customer app and the store’s responses; the admin actions answer it as the detail does.
   @JsonKey(
     
     name: r'timeline',
@@ -555,7 +555,7 @@ class OrderResponseDto {
 
 
 
-      /// Whether the caller’s cancel-with-refund route takes the order now, while `features.cancellation` is on. Customer app: show «إلغاء الطلب» (before the store starts preparing). Admin order detail: enable «إلغاء واسترداد» (POST /v1/admin/orders/{id}/cancel: any stage before delivery; not `allowedTransitions`). False in vendor responses and in action responses: read the detail again.
+      /// Whether the caller’s cancel-with-refund route takes the order now, while `features.cancellation` is on. Customer app: show «إلغاء الطلب» (before the store starts preparing). Admin order detail: enable «إلغاء واسترداد» (POST /v1/admin/orders/{id}/cancel: any stage before delivery; not `allowedTransitions`). False in the store’s responses; the actions answer it as the detail does.
   @JsonKey(
     
     name: r'canCancel',
@@ -568,7 +568,7 @@ class OrderResponseDto {
 
 
 
-      /// Customer app: show «عندي مشكلة». True only for a delivered or collected order within the complaint window while `features.complaints` is on; always false until CAN-API-1 lands.
+      /// Customer app: show «عندي مشكلة». True only for a delivered or collected order within `complaintWindowHours` of its (last) delivery or collection, while `features.complaints` is on and the order has no open complaint (POST /v1/customer/orders/{id}/complaints takes it then). False in the admin’s and the store’s responses and when an order is just placed or paid.
   @JsonKey(
     
     name: r'canComplain',
@@ -581,7 +581,7 @@ class OrderResponseDto {
 
 
 
-      /// The courier the admin recorded for a delivery order; null until one is recorded, and for pickup.
+      /// The manual courier recorded on a delivery order’s shipment (by the admin or the store); null until one is recorded, and for pickup.
   @JsonKey(
     
     name: r'courier',

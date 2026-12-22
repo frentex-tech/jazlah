@@ -60,6 +60,24 @@ describe('PrismaPaymentRepository.move ledger entries (#399)', () => {
     ).rejects.toMatchObject({ code: 'TRANSACTION_CONFLICT' });
     expect(createMany).not.toHaveBeenCalled();
   });
+
+  it('recordOrderRefundLedger appends an idempotent refund entry keyed by orderRefundId (#746)', async () => {
+    const { payments, createMany } = repository(1);
+    await payments.recordOrderRefundLedger(
+      attempt('captured').id,
+      'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee',
+      Money.of(4_500),
+    );
+    expect(createMany).toHaveBeenCalledWith({
+      data: {
+        paymentId: attempt('captured').id,
+        orderRefundId: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee',
+        kind: 'refund',
+        amountHalalas: 4_500n,
+      },
+      skipDuplicates: true,
+    });
+  });
 });
 
 describe('PrismaPaymentRepository.orderEvents (QA7 J-4)', () => {

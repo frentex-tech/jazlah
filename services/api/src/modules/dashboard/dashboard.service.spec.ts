@@ -1,7 +1,11 @@
+import { Money } from '@common/money/money';
+import type { ComplaintCountsService } from '@modules/complaints';
+import type { CountPayoutsAwaitingApprovalUseCase } from '@modules/finance';
 import type {
   GetOrderKpisUseCase,
   GetOrderOverviewUseCase,
   OrderKpis,
+  OrderOverview,
 } from '@modules/orders';
 import type { UsersService } from '@modules/users';
 import type { VendorDirectory } from '@modules/vendors';
@@ -23,6 +27,8 @@ function setUp(sales: OrderKpis['sales']) {
     {} as VendorDirectory,
     orderKpis,
     users,
+    {} as ComplaintCountsService,
+    {} as CountPayoutsAwaitingApprovalUseCase,
   );
   return { service, asked };
 }
@@ -72,5 +78,49 @@ describe('DashboardService.adminKpis', () => {
     const kpis = await refunded.service.adminKpis('2026-12-01', '2026-12-01');
     expect(kpis.netSalesHalalas).toBe(-3_000);
     expect(kpis.averageOrderValueHalalas).toBe(0);
+  });
+});
+
+describe('DashboardService.adminOverview', () => {
+  it('counts the open complaints and the payouts awaiting approval in attention', async () => {
+    const day = <T>(value: T) => ({
+      today: value,
+      yesterday: value,
+      change: null,
+    });
+    const overview: OrderOverview = {
+      orders: day(0),
+      revenue: day(Money.of(0)),
+      averageOrderValue: day(null),
+      onTimeDeliveryPercent: day(null),
+      ordersPerDay: [],
+      todayByStatus: {} as OrderOverview['todayByStatus'],
+      topVendors: [],
+      lateOrders: 3,
+    };
+    const service = new DashboardService(
+      {
+        execute: () => Promise.resolve(overview),
+      } as unknown as GetOrderOverviewUseCase,
+      {
+        namesOf: () => Promise.resolve(new Map()),
+      } as unknown as VendorDirectory,
+      {} as GetOrderKpisUseCase,
+      {} as UsersService,
+      {
+        countOpen: () => Promise.resolve(2),
+      } as unknown as ComplaintCountsService,
+      {
+        execute: () => Promise.resolve(1),
+      } as unknown as CountPayoutsAwaitingApprovalUseCase,
+    );
+
+    const { attention } = await service.adminOverview('7d');
+
+    expect(attention).toEqual({
+      openComplaints: 2,
+      lateShipments: 3,
+      payoutsAwaitingApproval: 1,
+    });
   });
 });

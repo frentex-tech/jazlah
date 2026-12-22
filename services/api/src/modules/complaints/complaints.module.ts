@@ -10,6 +10,7 @@ import { StaffModule } from '@modules/staff';
 import { UsersModule } from '@modules/users';
 import { VendorsModule } from '@modules/vendors';
 import { AdminComplaintsService } from './admin-complaints.service';
+import { ComplaintCountsService } from './complaint-counts.service';
 import { ComplaintOrderEventsService } from './complaint-order-events.service';
 import { ComplaintPhotosService } from './complaint-photos.service';
 import { AdminComplaintsController } from './controllers/admin.controller';
@@ -39,6 +40,7 @@ import { CustomerComplaintsService } from './customer-complaints.service';
     CustomerComplaintsService,
     AdminComplaintsService,
     ComplaintPhotosService,
+    ComplaintCountsService,
     ComplaintOrderEventsService,
     {
       provide: ORDER_COMPLAINT_EVENTS,
@@ -46,6 +48,6 @@ import { CustomerComplaintsService } from './customer-complaints.service';
     },
     { provide: CLOCK, useClass: SystemClock },
   ],
-  exports: [ORDER_COMPLAINT_EVENTS],
+  exports: [ORDER_COMPLAINT_EVENTS, ComplaintCountsService],
 })
 export class ComplaintsModule {}

@@ -25,7 +25,7 @@ class DashboardAttentionResponseDto {
     required  this.payoutsAwaitingApproval,
   });
 
-      /// Open customer complaints. Always null for now: complaints are not built yet.
+      /// Open customer complaints: every store’s complaints still pending (neither resolved nor rejected). Never null now; nullable kept for older clients.
   @JsonKey(
     
     name: r'openComplaints',
@@ -51,7 +51,7 @@ class DashboardAttentionResponseDto {
 
 
 
-      /// Vendor payouts waiting for approval. Always null for now: payouts (finance) are not built yet.
+      /// Vendor payouts awaiting approval: every store’s payouts in status `scheduled` (held and paid ones excluded). Never null now; nullable kept for older clients.
   @JsonKey(
     
     name: r'payoutsAwaitingApproval',

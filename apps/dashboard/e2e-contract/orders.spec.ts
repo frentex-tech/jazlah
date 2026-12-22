@@ -126,8 +126,10 @@ test('an admin confirms or rejects a cash-on-delivery order', async ({ page, con
   api.on('post', '/v1/admin/orders/{id}/transition', 200, (c) =>
     (current = order({ status: 'cancelled', allowedTransitions: [], cancelReason: c.body.note ?? null })),
   );
+  // The answer is the full detail, timeline included (#780): the page shows it at once (QA8 K-2).
+  const accepted = { at: '2026-11-23T09:00:00.000Z', kind: 'status_changed' as const, labelAr: 'الحالة: مؤكد', labelEn: 'Status: confirmed', amountHalalas: null, actorName: 'سارة' };
   api.on('post', '/v1/admin/orders/{id}/accept', 200, () =>
-    (current = order({ status: 'confirmed', allowedTransitions: ['preparing', 'cancelled'] })),
+    (current = order({ status: 'confirmed', allowedTransitions: ['preparing', 'cancelled'], timeline: [accepted] })),
   );
   await page.goto(`/admin/orders/${ORDER_ID}`);
   await expect(page.getByText('دفع عند الاستلام: راجع الطلب قبل إرساله للمتجر.')).toBeVisible();
@@ -148,6 +150,7 @@ test('an admin confirms or rejects a cash-on-delivery order', async ({ page, con
   await page.getByRole('button', { name: 'تأكيد الطلب' }).click();
   await toast(page, 'تم تأكيد الطلب JZ-261123-0001');
   expect(api.callsTo('post', `/v1/admin/orders/${ORDER_ID}/accept`)).toHaveLength(1);
+  await expect(page.getByRole('region', { name: 'السجل الكامل' }).getByRole('listitem')).toContainText('الحالة: مؤكد');
   expect(api.callsTo('post', `/v1/admin/orders/${ORDER_ID}/transition`)).toHaveLength(1);
 });
 
@@ -336,10 +339,12 @@ test('the internal note: PATCH UpdateOrderInternalNoteDto, then cleared; the ful
   });
   api.on('get', '/v1/admin/orders', 200, page1(summary()));
   api.on('get', '/v1/admin/orders/{id}', 200, () => current);
-  // As the API: the action answer has no timeline; the detail read has it.
+  // As the API since #780: the answer is the full detail. Its extra line is only in the answer, so it shows the
+  // page took the answer as is, with no re-read putting the old timeline back (QA8 K-2).
+  const noted = { at: '2026-11-23T09:00:00.000Z', kind: 'status_changed' as const, labelAr: 'الحالة: مؤكد', labelEn: 'Status: confirmed', amountHalalas: null, actorName: 'سارة' };
   api.on('patch', '/v1/admin/orders/{id}/internal-note', 200, (c) => {
     current = order({ ...current, internalNote: c.body.note || null });
-    return { ...current, timeline: [] };
+    return { ...current, timeline: [...current.timeline, noted] };
   });
   await page.goto(`/admin/orders/${ORDER_ID}`);
   const history = page.getByRole('region', { name: 'السجل الكامل' });
@@ -353,7 +358,10 @@ test('the internal note: PATCH UpdateOrderInternalNoteDto, then cleared; the ful
   await note.getByRole('button', { name: 'حفظ الملاحظة' }).click();
   await toast(page, 'حُفظت الملاحظة');
   expect(api.callsTo('patch', `/v1/admin/orders/${ORDER_ID}/internal-note`)[0]!.body).toEqual({ note: 'العميل طلب التوصيل بعد العصر' });
-  await expect(history.getByRole('listitem')).toHaveCount(2); // kept, then read again
+  const reads = api.callsTo('get', `/v1/admin/orders/${ORDER_ID}`).length;
+  await expect(history.getByRole('listitem')).toHaveCount(3);
+  await expect(history.getByRole('listitem').nth(2)).toContainText('الحالة: مؤكد');
+  expect(api.callsTo('get', `/v1/admin/orders/${ORDER_ID}`)).toHaveLength(reads);
   await page.reload();
   await expect(note.getByLabel('الملاحظة')).toHaveValue('العميل طلب التوصيل بعد العصر');
   await note.getByLabel('الملاحظة').fill('');
