@@ -27,7 +27,6 @@ import { ErrorCode } from '@common/errors/error-code.enum';
 import { toNextCursor } from '@common/pagination/to-next-cursor';
 import { toPageRequest } from '@common/pagination/to-page-request';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
-import { ReadOrderPaymentUseCase } from '../../application/read-order-payment.use-case';
 import { ExpireOrderPageUseCase } from '../../application/expire-order-page.use-case';
 import { ExpireOrderUseCase } from '../../application/expire-order.use-case';
 import { FindAdminOrderUseCase } from '../../application/find-admin-order.use-case';
@@ -39,17 +38,11 @@ import { OrderResponseDto } from '../dto/order-response.dto';
 import { TransitionOrderDto } from '../dto/transition-order.dto';
 import { ExportOrdersUseCase } from '../../application/export-orders.use-case';
 import { GetOrderBoardUseCase } from '../../application/get-order-board.use-case';
-import { FindOrderCourierUseCase } from '../../application/find-order-courier.use-case';
-import { toOrderResponse } from '../to-order-response';
+import { OrderDetailResponder } from '../order-detail-responder';
 import { toOrdersCsv } from '../to-orders-csv';
 import { toOrderSummaryResponse } from '../to-order-summary-response';
-import { ReadOrderCancellationUseCase } from '../../application/read-order-cancellation.use-case';
-import { toOrderRefundResponse } from '../to-order-refund-response';
 import { UpdateOrderInternalNoteUseCase } from '../../application/update-order-internal-note.use-case';
 import { UpdateOrderInternalNoteDto } from '../dto/update-order-internal-note.dto';
-import { ReadOrderTimelineUseCase } from '../../application/read-order-timeline.use-case';
-import { toOrderTimelineResponse } from '../to-order-timeline-response';
-import type { Order } from '../../domain/order.type';
 import { ExportOrdersQueryDto } from '../dto/export-orders-query.dto';
 import { OrderBoardQueryDto } from '../dto/order-board-query.dto';
 import { OrderBoardResponseDto } from '../dto/order-board-response.dto';
@@ -65,16 +58,13 @@ export class AdminOrdersController {
   constructor(
     private readonly listOrders: ListAdminOrdersUseCase,
     private readonly findOrder: FindAdminOrderUseCase,
-    private readonly readPayment: ReadOrderPaymentUseCase,
-    private readonly findCourier: FindOrderCourierUseCase,
     private readonly board: GetOrderBoardUseCase,
     private readonly exporter: ExportOrdersUseCase,
     private readonly expirePage: ExpireOrderPageUseCase,
     private readonly expireOrder: ExpireOrderUseCase,
     private readonly moveOrder: TransitionOrderUseCase,
-    private readonly cancellation: ReadOrderCancellationUseCase,
     private readonly internalNote: UpdateOrderInternalNoteUseCase,
-    private readonly timeline: ReadOrderTimelineUseCase,
+    private readonly detail: OrderDetailResponder,
   ) {}
 
   @Get('orders')
@@ -150,7 +140,7 @@ export class AdminOrdersController {
     operationId: 'adminExportOrders',
     summary: 'Export orders as CSV',
     description:
-      "Admin dashboard, orders «تصدير»: the orders placed in the Riyadh days (at most 31, both included), oldest first, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row in `lang` (Arabic by default), CRLF line ends. Each row: number, Riyadh time, status, store, customer, phone, order type, fulfilment, its date, payment method, items, then SAR amounts with 2 decimals that reconcile: subtotal + delivery fee − coupon discount − points discount = total = paid from wallet (taken less given back) + paid by card or cash; VAT in the total; refunded (succeeded refunds). A cell starting with `=`, `+`, `-` or `@` is prefixed with `'` (not a negative amount).",
+      "Admin dashboard, orders «تصدير»: the orders placed in the Riyadh days (at most 31, both included), oldest first, as CSV text to save: UTF-8 with a BOM (Excel shows Arabic), a header row in `lang` (Arabic by default), CRLF line ends. Each row: number, Riyadh time, status, store, customer, phone, order type, fulfilment, its date, payment method, items, then SAR amounts with 2 decimals that reconcile: subtotal + delivery fee − coupon discount − points discount = total = paid from wallet (what the wallet paid, including a part given back after the order was paid) + paid by card or cash; VAT in the total; refunded (succeeded refunds plus that wallet part given back after paying). A cell starting with `=`, `+`, `-` or `@` is prefixed with `'` (not a negative amount).",
   })
   @ApiOkResponse({ type: OrderExportResponseDto, description: 'The file.' })
   @ApiErrorResponses(
@@ -186,30 +176,7 @@ export class AdminOrdersController {
     ...ADMIN_AUTH_ERRORS,
   )
   async getOrder(@Param() params: IdParamDto): Promise<OrderResponseDto> {
-    return this.detail(await this.findOrder.execute(params.id));
-  }
-
-  /** The admin order detail, as GET answers it (QA H-4). */
-  private async detail(found: Order): Promise<OrderResponseDto> {
-    const { order, payment } = await this.readPayment.execute(found);
-    const { canCancel, refunds, refundable } = await this.cancellation.execute(
-      order,
-      'admin',
-    );
-    const timeline = await this.timeline.execute(order, refunds);
-    return {
-      ...toOrderResponse(
-        order,
-        'admin',
-        payment,
-        await this.findCourier.execute(order.id),
-      ),
-      canCancel,
-      timeline: timeline.map(toOrderTimelineResponse),
-      refunds: refunds.map(toOrderRefundResponse),
-      refundableHalalas: refundable.total.halalas,
-      refundableCardHalalas: refundable.card.halalas,
-    };
+    return this.detail.admin(await this.findOrder.execute(params.id));
   }
 
   @Post('orders/:id/transition')
@@ -251,7 +218,7 @@ export class AdminOrdersController {
         ? undefined
         : new Date(body.slaughteredAt),
     );
-    return toOrderResponse(order, 'admin');
+    return this.detail.admin(order);
   }
 
   @Patch('orders/:id/internal-note')
@@ -279,7 +246,7 @@ export class AdminOrdersController {
     @Body() body: UpdateOrderInternalNoteDto,
     @Ip() ip: string | undefined,
   ): Promise<OrderResponseDto> {
-    return this.detail(
+    return this.detail.admin(
       await this.internalNote.execute(params.id, body.note, {
         id: user.userId,
         ip: ip ?? null,

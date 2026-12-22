@@ -269,6 +269,15 @@ describe('Cancellation (e2e)', () => {
         },
       ],
     });
+    // The cancel answers the full customer detail, as GET does (QA J-1).
+    expect(res.body).toEqual(
+      (
+        await catalog.http
+          .get(`/v1/customer/orders/${orderId}`)
+          .set('Authorization', bearer(customer))
+          .expect(200)
+      ).body,
+    );
     expect(await balanceOf(customer)).toBe(order.totalHalalas);
     expect(await booked()).toBe(before - 1);
 
@@ -318,6 +327,15 @@ describe('Cancellation (e2e)', () => {
         { amountHalalas: 5_000, destination: 'wallet', status: 'succeeded' },
       ],
     });
+    // The cancel answers the full admin detail, as GET does (QA J-1).
+    expect(res.body).toEqual(
+      (
+        await catalog.http
+          .get(`/v1/admin/orders/${orderId}`)
+          .set('Authorization', bearer(admin))
+          .expect(200)
+      ).body,
+    );
     expect(await balanceOf(customer)).toBe(5_000);
     await adminCancel({}).expect(409);
   });
@@ -987,6 +1005,8 @@ describe('Cancellation (e2e)', () => {
       expect(res.body).toMatchObject({ status: 'cancelled' });
 
       const detail = await detailOf(order.id);
+      // The refund answers the full admin detail, as GET does (QA J-1).
+      expect(res.body).toEqual(detail);
       expect(detail.refundableHalalas).toBe(0);
       expect(
         detail.refunds.map((r) => [r.destination, r.amountHalalas]),

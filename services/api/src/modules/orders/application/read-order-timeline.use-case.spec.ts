@@ -150,6 +150,46 @@ describe('ReadOrderTimelineUseCase', () => {
     ]);
   });
 
+  it('shows a late capture and its automatic card refund after it (QA7 J-4)', async () => {
+    const order = await anOrder();
+    const useCase = new ReadOrderTimelineUseCase({
+      orderEvents: () =>
+        Promise.resolve([
+          {
+            kind: 'captured',
+            at: at(8),
+            amount: Money.of(6_700),
+            method: 'card',
+          },
+          {
+            kind: 'refunded',
+            at: at(9),
+            amount: Money.of(6_700),
+            method: 'card',
+          },
+        ]),
+    });
+
+    const timeline = await useCase.execute(
+      { ...order, history: order.history.slice(2) },
+      [],
+    );
+
+    expect(
+      timeline.map(({ kind, detail, state, amount, actorName }) => [
+        kind,
+        detail,
+        state,
+        amount?.halalas ?? null,
+        actorName,
+      ]),
+    ).toEqual([
+      ['status_changed', 'cancelled', null, null, null],
+      ['payment_captured', 'card', null, 6_700, null],
+      ['refund_created', 'original', 'succeeded', 6_700, null],
+    ]);
+  });
+
   it('adds nothing for a module not bound, and looks up no names without actors', async () => {
     const order = await anOrder();
     const useCase = new ReadOrderTimelineUseCase({
