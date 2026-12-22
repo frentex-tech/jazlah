@@ -10,6 +10,8 @@ import {
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiHeader,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
@@ -19,13 +21,16 @@ import { ADMIN_AUTH_ERRORS } from '@common/decorators/admin-auth-errors.constant
 import { ApiErrorResponses } from '@common/decorators/api-error-responses.decorator';
 import { BEARER_AUTH_SCHEME } from '@common/decorators/bearer-auth.constants';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
+import { IdempotencyKey } from '@common/decorators/idempotency-key.decorator';
 import { RequirePermission } from '@common/decorators/require-permission.decorator';
 import { IdParamDto } from '@common/dto/id-param.dto';
 import { ErrorCode } from '@common/errors/error-code.enum';
+import { Money } from '@common/money/money';
 import { toNextCursor } from '@common/pagination/to-next-cursor';
 import { toPageRequest } from '@common/pagination/to-page-request';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import { RequireFeature } from '@modules/settings';
+import { CreateVendorLedgerAdjustmentUseCase } from '../../application/create-vendor-ledger-adjustment.use-case';
 import { GetFinanceSettingsUseCase } from '../../application/get-finance-settings.use-case';
 import { GetFinanceSummaryUseCase } from '../../application/get-finance-summary.use-case';
 import { ListLedgerEntriesUseCase } from '../../application/list-ledger-entries.use-case';
@@ -53,6 +58,8 @@ import { FinanceEntriesQueryDto } from '../dto/finance-entries-query.dto';
 import { FinanceRangeQueryDto } from '../dto/finance-range-query.dto';
 import { FinanceSettingsResponseDto } from '../dto/finance-settings-response.dto';
 import { FinanceSummaryResponseDto } from '../dto/finance-summary-response.dto';
+import { CreateVendorAdjustmentDto } from '../dto/create-vendor-adjustment.dto';
+import { LedgerEntryResponseDto } from '../dto/ledger-entry-response.dto';
 import { LedgerEntryPageResponseDto } from '../dto/ledger-entry-page-response.dto';
 import { ListVendorBalancesQueryDto } from '../dto/list-vendor-balances-query.dto';
 import { UpdateFinanceSettingsDto } from '../dto/update-finance-settings.dto';
@@ -89,6 +96,7 @@ export class AdminFinanceController {
     private readonly salesReportUseCase: GetSalesReportUseCase,
     private readonly vatReportUseCase: GetVatReportUseCase,
     private readonly codReportUseCase: GetCodReportUseCase,
+    private readonly adjustLedgerUseCase: CreateVendorLedgerAdjustmentUseCase,
   ) {}
 
   @Get('finance/summary')
@@ -179,6 +187,49 @@ export class AdminFinanceController {
       items: page.items.map(toLedgerEntryResponse),
       nextCursor: toNextCursor(page),
     };
+  }
+
+  @Post('finance/vendors/:id/adjustments')
+  @RequireFeature('finance')
+  @ApiOperation({
+    operationId: 'adminCreateVendorLedgerAdjustment',
+    summary: 'Post a manual credit or debit adjustment to a store ledger',
+    description:
+      'Admin dashboard, store ledger: adds an audited adjustment entry (credit or debit) with a required reason and Idempotency-Key. Included in the store statement and weekly payouts. FEATURE_DISABLED while `features.finance` is off.',
+  })
+  @ApiHeader({
+    name: 'Idempotency-Key',
+    required: true,
+    schema: { type: 'string', format: 'uuid' },
+  })
+  @ApiCreatedResponse({
+    type: LedgerEntryResponseDto,
+    description: 'The created ledger entry.',
+  })
+  @ApiErrorResponses(
+    ErrorCode.VALIDATION_FAILED,
+    ErrorCode.NOT_FOUND,
+    ErrorCode.IDEMPOTENCY_KEY_REUSED,
+    ErrorCode.FEATURE_DISABLED,
+    ErrorCode.TRANSACTION_CONFLICT,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...ADMIN_AUTH_ERRORS,
+  )
+  async createVendorLedgerAdjustment(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param() params: IdParamDto,
+    @IdempotencyKey() idempotencyKey: string,
+    @Body() body: CreateVendorAdjustmentDto,
+  ): Promise<LedgerEntryResponseDto> {
+    const entry = await this.adjustLedgerUseCase.execute({
+      vendorId: params.id,
+      type: body.type,
+      amount: Money.of(body.amountHalalas),
+      reason: body.reason,
+      actorId: user.userId,
+      idempotencyKey,
+    });
+    return toLedgerEntryResponse(entry);
   }
 
   @Get('finance/settings')
