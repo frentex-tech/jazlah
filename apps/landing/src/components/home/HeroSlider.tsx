@@ -45,7 +45,7 @@ export function HeroSlider({ lang }: { lang: Locale }) {
       node: (
         <article className="inverse absolute inset-0 isolate text-white">
           <div className="slide-photo">
-            <Image src={photo} alt="" fill priority={!i} sizes="(min-width: 768px) 800px, 100vw" className="object-cover" />
+            <Image src={photo} alt="" fill priority={!i} sizes="(min-width: 768px) 64vw, 100vw" className="object-cover" />
           </div>
           <div className="slide-copy">
             <Heading className="slide-title">{title}</Heading>
@@ -114,7 +114,6 @@ export function HeroSlider({ lang }: { lang: Locale }) {
     <section
       aria-roledescription="carousel"
       aria-label={t.banners}
-      className="pt-s16 md:pt-s24"
       onPointerEnter={(e) => e.pointerType === "mouse" && setHeld(true)}
       onPointerLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}

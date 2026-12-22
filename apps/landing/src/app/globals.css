@@ -136,7 +136,15 @@
   }
   .field:disabled { @apply cursor-not-allowed bg-surface-muted text-ink-2; }
   textarea.field { @apply py-s12; min-height: calc(var(--jz-spacing-field) * 2.4); resize: vertical; }
-  select.field { @apply cursor-pointer appearance-none pe-s48; }
+  .select-button { @apply flex cursor-pointer items-center gap-s8 pe-s48 text-start; }
+  .select-button[aria-expanded="true"] { border-color: var(--jz-colors-primary); }
+  .select-button[aria-expanded="true"] ~ .field-icon { transform: translateY(-50%) rotate(180deg); }
+  .select-list { @apply fixed m-0 overflow-y-auto rounded-control border border-border-strong bg-surface p-s4 text-ink shadow-pop; inset: auto; overscroll-behavior: contain; }
+  .select-list:popover-open { animation: fade-in var(--jz-transitionDuration-fast) var(--jz-transitionTimingFunction-standard); }
+  .select-option { @apply flex min-h-touch cursor-pointer items-center justify-between gap-s12 rounded-control px-s12 py-s8 text-web-base; }
+  .select-option[data-active="true"] { @apply bg-surface-muted; }
+  .select-option[aria-selected="true"] { @apply bg-primary-soft font-semibold text-primary; }
+  .select-option[aria-selected="true"]::after { content: ""; @apply me-s4 h-s12 w-s6 shrink-0 -translate-y-px rotate-45 border-b-2 border-r-2 border-current; }
   .field-wrap { @apply relative; }
   .field-wrap > .field-icon {
     @apply pointer-events-none absolute end-s16 top-1/2 -translate-y-1/2 text-ink-2;
@@ -311,26 +319,24 @@
 
 /* ── Hero banners ─────────────────────────────────────────────── */
 @layer components {
-  .stage { @apply flex snap-x snap-mandatory gap-s12 overflow-x-auto md:gap-s20; scrollbar-width: none; padding-inline: var(--jz-spacing-s16); }
+  .stage { @apply flex snap-x snap-mandatory overflow-x-auto; scrollbar-width: none; }
   .stage::-webkit-scrollbar { display: none; }
-  .slide { @apply relative isolate shrink-0 snap-center overflow-hidden rounded-banner bg-primary-deep; width: 100%; height: clamp(24rem, 108vw, 27rem); }
-  .slide-copy { @apply relative z-10 flex h-full flex-col items-start justify-end gap-s8 p-s20 md:w-1/2 md:justify-center md:gap-s12 md:p-0 md:ps-s40 lg:ps-s64; }
+  .slide { @apply relative isolate shrink-0 snap-center overflow-hidden bg-primary-deep; width: 100%; height: clamp(24rem, 108vw, 27rem); }
+  .slide-copy { @apply relative z-10 flex h-full flex-col items-start justify-end gap-s8 p-s20 md:w-1/2 md:justify-center md:gap-s12 md:p-0 md:ps-stage; }
   .slide-title { @apply display; font-size: var(--jz-fontSize-slide); line-height: var(--jz-lineHeight-hero); }
   .slide-photo { @apply absolute inset-x-0 top-0 -z-10; height: 60%; }
   .slide-photo::after { content: ""; @apply absolute inset-0; background: linear-gradient(to top, var(--jz-colors-primary-deep) 4%, color-mix(in srgb, var(--jz-colors-primary-deep) 78%, transparent) 26%, transparent 62%); }
   .photo-fade { background: linear-gradient(to var(--fade-to, right), var(--jz-colors-primary-deep) 8%, color-mix(in srgb, var(--jz-colors-primary-deep) 80%, transparent) 45%, transparent 90%); }
   :dir(rtl) .photo-fade { --fade-to: left; }
+  @media (width < 768px) { .photo-fade { background: linear-gradient(to var(--fade-to, right), var(--jz-colors-primary-deep), color-mix(in srgb, var(--jz-colors-primary-deep) 86%, transparent) 60%, color-mix(in srgb, var(--jz-colors-primary-deep) 60%, transparent)); } }
   .stage-dot { @apply relative h-s4 w-s28 overflow-hidden rounded-pill bg-border-strong; }
   .stage-dot[data-on="true"]::after { content: ""; @apply absolute inset-0 rounded-pill bg-primary; transform-origin: left; }
   :dir(rtl) .stage-dot[data-on="true"]::after { transform-origin: right; }
   @media (width >= 768px) {
-    .slide { height: clamp(23rem, 36vw, 30rem); }
+    .slide { height: clamp(23rem, 34vw, 38rem); }
     .slide-photo { inset-inline: 36% 0; height: 100%; }
     .slide-photo::after { background: linear-gradient(to var(--fade-to, right), var(--jz-colors-primary-deep) 3%, transparent 45%); }
     :dir(rtl) .slide-photo::after { --fade-to: left; }
-  }
-  @media (width >= 1024px) {
-    .stage { padding-inline: var(--jz-spacing-stage); }
   }
 }
 

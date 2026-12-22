@@ -416,7 +416,10 @@ for (const lang of ["ar", "en"] as const)
         await button(t.deleteAccount).click();
         await expect(button(t.forever)).toBeVisible();
         await shot("delete");
-        await page.locator('[name="reason"]').selectOption("privacy");
+        const sheet = page.getByRole("dialog");
+        await sheet.getByRole("combobox").click();
+        await sheet.getByRole("option", { name: t.reasons.privacy }).click();
+        await expect(page.locator('[name="reason"]')).toHaveValue("privacy");
         await button(t.forever).click();
         await expect(button(t.send)).toBeVisible();
         await shot("reauth");

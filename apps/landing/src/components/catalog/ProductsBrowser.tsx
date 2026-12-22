@@ -1,5 +1,6 @@
 'use client';
 import { formatNumber } from '@jazlah/ui/format';
+import { StorefrontIcon } from '@jazlah/icons';
 import { Button, Select } from '@jazlah/ui';
 import {usePublicList,useVendors} from './usePublicList';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -53,14 +54,9 @@ export function ProductsBrowser({ lang, initial }: { lang: Locale; initial?: Ini
     const q = (params.get('q') ?? '').trim().slice(0, 100);
     const qText = q.length < 2 ? '' : q;
     const namedVendor = UUID.test(vendor) ? vendor : ALL;
-    const namedCategory = UUID.test(category) || category === ALL ? category : qText || namedVendor !== ALL ? ALL : null;
-    if (namedCategory !== null) setFilter({ category: namedCategory, vendor: namedVendor, q: qText });
+    const namedCategory = UUID.test(category) || category === ALL ? category : ALL;
+    setFilter({ category: namedCategory, vendor: namedVendor, q: qText });
   }, []);
-
-  useEffect(() => {
-    if (categoriesQuery.isPending) return;
-    setFilter(current => current ?? { category: categoriesQuery.data?.items[0]?.id ?? ALL, vendor: ALL, q: '' });
-  }, [categoriesQuery.data, categoriesQuery.isPending]);
 
   const load = useCallback(async (f: Filter, cursor: string | null, previous: Card[]) => {
     request.current?.abort();
@@ -103,7 +99,7 @@ export function ProductsBrowser({ lang, initial }: { lang: Locale; initial?: Ini
     setFilter({ category: ALL, vendor: ALL, q: '' });
   };
   const chip = (id: string, label: string) => {
-    const on = filter?.category === id;
+    const on = (filter?.category ?? ALL) === id;
     return (
       <li key={id} className="max-w-full shrink-0 break-words">
         <Button
@@ -136,14 +132,18 @@ export function ProductsBrowser({ lang, initial }: { lang: Locale; initial?: Ini
                 </p>
               )}
               <ul className="rail lg:flex-wrap">
-                {categories.map((c) => chip(c.id, text(c.name, lang)))}
                 {chip(ALL, t.all)}
+                {categories.map((c) => chip(c.id, text(c.name, lang)))}
               </ul>
             </nav>
             {vendors.length > 0 && (
               <div className="w-full shrink-0 sm:w-s256">
                 <Select
                   label={t.vendorFilter}
+                  labelHidden
+                  hiddenReason="The chosen value already says which butcher"
+                  className="min-h-touch"
+                  icon={<StorefrontIcon aria-hidden size={18} className="shrink-0 text-ink-2" />}
                   value={filter?.vendor ?? ALL}
                   onChange={(e) =>
                     setFilter((f) => (f ? { ...f, vendor: e.target.value || ALL } : { category: ALL, vendor: e.target.value || ALL, q: '' }))

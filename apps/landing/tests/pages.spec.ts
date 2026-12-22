@@ -280,7 +280,7 @@ async function inspectExamples(page: Page, name: string) {
   }
   // The global outline and offset extend six pixels beyond each control.
   for (const field of await state(4)
-    .locator("input:visible,textarea:visible,select:visible")
+    .locator("input:visible,textarea:visible,[role=combobox]:visible")
     .all()) {
     await field.focus();
     await expect(field).toBeFocused();

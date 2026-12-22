@@ -1,10 +1,14 @@
 "use client";
 import {
+  Children,
+  Fragment,
+  isValidElement,
   useEffect,
   useId,
   useRef,
   useState,
   type ComponentProps,
+  type KeyboardEvent,
   type ReactNode,
 } from "react";
 import { formatNumber, sar } from "./format";
@@ -137,8 +141,10 @@ function frame(
   }: Field,
   key: string,
   render: (w: Wiring) => ReactNode,
-  choice = false,
+  /** "beside": the control sits after its label, so clicks inside it stay its own. */
+  place: boolean | "beside" = false,
 ) {
+  const choice = place === true;
   const name = id ?? key;
   const control = render({
     id: name,
@@ -173,8 +179,9 @@ function frame(
           {label}
           {requiredText && <RequiredMark text={requiredText} />}
         </span>
-        {!choice && control}
+        {!place && control}
       </label>
+      {place === "beside" && control}
       {hint && (
         <p className="field-hint" id={name + "-hint"}>
           {hint}
@@ -246,27 +253,211 @@ export function Textarea(p: Field & ComponentProps<"textarea">) {
     />
   ));
 }
+type Choice = { value: string; label: string };
+function choices(nodes: ReactNode): Choice[] {
+  return Children.toArray(nodes).flatMap((node) => {
+    if (!isValidElement<{ value?: string; children?: ReactNode }>(node))
+      return [];
+    const { value, children } = node.props;
+    if (node.type === Fragment) return choices(children);
+    const label = Children.toArray(children).join("");
+    return [{ value: value ?? label, label }];
+  });
+}
+/**
+ * A drawn dropdown. The hidden native select keeps the value, so forms, refs and
+ * onChange work as they do on a plain <select>; visitors only meet our own list.
+ */
 export function Select(
-  p: Field & ComponentProps<"select"> & { placeholder?: string },
+  p: Field &
+    ComponentProps<"select"> & { placeholder?: string; icon?: ReactNode },
 ) {
-  return frame(p, useId(), (w) => (
-    <span className="field-wrap block">
-      <select
-        {...split(p)}
-        {...w}
-        className={[base, p.className].filter(Boolean).join(" ")}
-      >
-        {p.placeholder && <option value="">{p.placeholder}</option>}
-        {p.children}
-      </select>
-      <Chevron />
-    </span>
-  ));
+  const key = useId();
+  const name = p.id ?? key;
+  const { ref, placeholder, icon, className, children, ...rest } = split(p);
+  const native = useRef<HTMLSelectElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+  const typed = useRef({ text: "", at: 0 });
+  const [own, setOwn] = useState(String(p.defaultValue ?? ""));
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const items = [
+    ...(placeholder ? [{ value: "", label: placeholder }] : []),
+    ...choices(children),
+  ];
+  const value = p.value === undefined ? own : String(p.value);
+  const at = Math.max(
+    0,
+    items.findIndex((o) => o.value === value),
+  );
+  // A form reset writes to the native select without an event.
+  useEffect(() => {
+    if (native.current && native.current.value !== own)
+      setOwn(native.current.value);
+  });
+  useEffect(() => {
+    const el = list.current;
+    if (!open || !el) return;
+    function place() {
+      const box = button.current?.getBoundingClientRect();
+      if (!box || !el) return;
+      const below = innerHeight - box.bottom - 16;
+      const above = box.top - 16;
+      const up = below < Math.min(el.scrollHeight, 240) && above > below;
+      el.style.width = box.width + "px";
+      el.style.left = box.left + "px";
+      el.style.maxHeight = Math.min(320, up ? above : below) + "px";
+      el.style.top = up ? "auto" : box.bottom + 6 + "px";
+      el.style.bottom = up ? innerHeight - box.top + 6 + "px" : "auto";
+    }
+    el.showPopover();
+    place();
+    addEventListener("scroll", place, true);
+    addEventListener("resize", place);
+    return () => {
+      removeEventListener("scroll", place, true);
+      removeEventListener("resize", place);
+      if (el.isConnected) el.hidePopover();
+    };
+  }, [open]);
+  useEffect(() => {
+    if (open)
+      list.current?.children[active]?.scrollIntoView({ block: "nearest" });
+  }, [open, active]);
+  function show() {
+    setActive(at);
+    setOpen(true);
+  }
+  function pick(i: number) {
+    setOpen(false);
+    const el = native.current;
+    if (!el || !items[i] || items[i].value === value) return;
+    el.value = items[i].value;
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  function onKeyDown(e: KeyboardEvent) {
+    const last = items.length - 1;
+    const to = {
+      ArrowDown: Math.min(last, active + 1),
+      ArrowUp: Math.max(0, active - 1),
+      Home: 0,
+      End: last,
+    }[e.key];
+    if (to !== undefined) {
+      e.preventDefault();
+      if (open) setActive(to);
+      else show();
+    } else if (e.key === "Escape" && open) {
+      // Close the list only, not the dialog around it.
+      e.preventDefault();
+      e.stopPropagation();
+      setOpen(false);
+    } else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      if (open) pick(active);
+      else show();
+    } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const t = typed.current;
+      t.text = (e.timeStamp - t.at < 600 ? t.text : "") + e.key.toLowerCase();
+      t.at = e.timeStamp;
+      const hit = items.findIndex((o) =>
+        o.label.toLowerCase().startsWith(t.text),
+      );
+      if (!open) show();
+      if (hit >= 0) setActive(hit);
+    }
+  }
+  return frame(
+    p,
+    key,
+    ({ id, disabled, ...state }) => (
+      <div className="field-wrap">
+        <select
+          {...rest}
+          ref={(el) => {
+            native.current = el;
+            if (typeof ref === "function") ref(el);
+            else if (ref) ref.current = el;
+          }}
+          id={undefined}
+          disabled={disabled}
+          aria-hidden
+          tabIndex={-1}
+          className="sr-only"
+          onFocus={() => button.current?.focus()}
+          onChange={(e) => {
+            setOwn(e.target.value);
+            p.onChange?.(e);
+          }}
+        >
+          {placeholder && <option value="">{placeholder}</option>}
+          {children}
+        </select>
+        <button
+          {...state}
+          ref={button}
+          type="button"
+          id={id}
+          disabled={disabled}
+          role="combobox"
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-controls={name + "-list"}
+          aria-required={!!p.requiredText || undefined}
+          aria-activedescendant={open ? name + "-" + active : undefined}
+          className={[base, "select-button", className]
+            .filter(Boolean)
+            .join(" ")}
+          onClick={(e) => {
+            e.currentTarget.focus();
+            if (open) setOpen(false);
+            else show();
+          }}
+          onKeyDown={onKeyDown}
+          onBlur={() => setOpen(false)}
+        >
+          {icon}
+          <span
+            className={`min-w-0 flex-1 truncate ${placeholder && !value ? "text-ink-3" : ""}`}
+          >
+            {items[at]?.label}
+          </span>
+        </button>
+        <Chevron />
+        <ul
+          ref={list}
+          popover="manual"
+          role="listbox"
+          id={name + "-list"}
+          aria-label={p.label}
+          className="select-list"
+          onPointerDown={(e) => e.preventDefault()}
+        >
+          {items.map((o, i) => (
+            <li
+              key={o.value}
+              id={name + "-" + i}
+              role="option"
+              aria-selected={i === at}
+              data-active={i === active}
+              className="select-option"
+              onPointerMove={() => setActive(i)}
+              onClick={() => pick(i)}
+            >
+              <span className="min-w-0 break-words">{o.label}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ),
+    "beside",
+  );
 }
 function Chevron() {
   return (
     <span aria-hidden className="field-icon grid size-s20 place-items-center">
-      <span className="block size-s8 -translate-y-px rotate-45 border-b-2 border-e-2 border-current" />
+      <span className="block size-s8 -translate-y-px rotate-45 border-b-2 border-e-2 rtl:-rotate-45 border-current" />
     </span>
   );
 }
