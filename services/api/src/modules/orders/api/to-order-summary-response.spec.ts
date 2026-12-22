@@ -31,6 +31,7 @@ function summary(
     itemCount: 4,
     itemNames: [NAIMI, HARRI],
     firstItemImageUrl,
+    refundPending: Money.zero(),
     createdAt: new Date('2026-11-22T10:00:00.000Z'),
   };
 }

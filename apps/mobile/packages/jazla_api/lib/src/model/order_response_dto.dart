@@ -503,7 +503,7 @@ class OrderResponseDto {
 
 
 
-      /// Admin order detail: the part of `refundableHalalas` that can still go back to the card that paid (0 without a captured card payment, or once a card refund was made on it). 0 in the customer app and in action responses.
+      /// Admin order detail: the part of `refundableHalalas` that can still go back to the card that paid (what the card paid less its card refunds not failed; 0 without a captured card payment, or once all of it is refunded). 0 in the customer app and in action responses.
   @JsonKey(
     
     name: r'refundableCardHalalas',

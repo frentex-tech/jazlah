@@ -49,6 +49,7 @@ import { UpdateOrderInternalNoteUseCase } from '../../application/update-order-i
 import { UpdateOrderInternalNoteDto } from '../dto/update-order-internal-note.dto';
 import { ReadOrderTimelineUseCase } from '../../application/read-order-timeline.use-case';
 import { toOrderTimelineResponse } from '../to-order-timeline-response';
+import type { Order } from '../../domain/order.type';
 import { ExportOrdersQueryDto } from '../dto/export-orders-query.dto';
 import { OrderBoardQueryDto } from '../dto/order-board-query.dto';
 import { OrderBoardResponseDto } from '../dto/order-board-response.dto';
@@ -103,14 +104,15 @@ export class AdminOrdersController {
         paymentMethod: query.paymentMethod,
         fulfilmentDate: query.fulfilmentDate,
         search: query.q,
+        refundPending: query.refundPending === true,
       },
       toPageRequest(query),
-      query.refundPending === true,
     );
     return {
-      items: (await this.expirePage.execute(page)).items.map(
-        toOrderSummaryResponse,
-      ),
+      items: (await this.expirePage.execute(page)).items.map((order) => ({
+        ...toOrderSummaryResponse(order),
+        refundPendingHalalas: order.refundPending.halalas,
+      })),
       nextCursor: toNextCursor(page),
     };
   }
@@ -184,9 +186,12 @@ export class AdminOrdersController {
     ...ADMIN_AUTH_ERRORS,
   )
   async getOrder(@Param() params: IdParamDto): Promise<OrderResponseDto> {
-    const { order, payment } = await this.readPayment.execute(
-      await this.findOrder.execute(params.id),
-    );
+    return this.detail(await this.findOrder.execute(params.id));
+  }
+
+  /** The admin order detail, as GET answers it (QA H-4). */
+  private async detail(found: Order): Promise<OrderResponseDto> {
+    const { order, payment } = await this.readPayment.execute(found);
     const { canCancel, refunds, refundable } = await this.cancellation.execute(
       order,
       'admin',
@@ -255,7 +260,7 @@ export class AdminOrdersController {
     operationId: 'adminUpdateOrderInternalNote',
     summary: 'Set the internal note of an order',
     description:
-      'Admin dashboard, order detail «ملاحظة داخلية» (ADM-DSH-2): up to 1000 characters, an empty note clears it; seen only by admins (`internalNote`), never by the customer or the store. Audited with the note before and after. NOT_FOUND for an unknown order.',
+      'Admin dashboard, order detail «ملاحظة داخلية» (ADM-DSH-2): up to 1000 characters, an empty note clears it; seen only by admins (`internalNote`), never by the customer or the store. Audited with the note before and after; saving the same note again changes nothing and writes no audit entry. NOT_FOUND for an unknown order.',
   })
   @ApiOkResponse({
     type: OrderResponseDto,
@@ -274,10 +279,11 @@ export class AdminOrdersController {
     @Body() body: UpdateOrderInternalNoteDto,
     @Ip() ip: string | undefined,
   ): Promise<OrderResponseDto> {
-    const order = await this.internalNote.execute(params.id, body.note, {
-      id: user.userId,
-      ip: ip ?? null,
-    });
-    return toOrderResponse(order, 'admin');
+    return this.detail(
+      await this.internalNote.execute(params.id, body.note, {
+        id: user.userId,
+        ip: ip ?? null,
+      }),
+    );
   }
 }

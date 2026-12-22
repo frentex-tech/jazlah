@@ -670,6 +670,60 @@ describe('GeideaPaymentProvider', () => {
       expect(calls.map(({ init }) => init.method)).toEqual(['GET', 'POST']);
     });
 
+    it('sends a second partial refund, and skips it once Geidea holds it (QA H-7)', async () => {
+      const partly = (total: number) =>
+        orders(
+          order({
+            detailedStatus: 'PartiallyRefunded',
+            totalRefundedAmount: total,
+          }),
+        );
+      const first = setUp(partly(5), json({ responseCode: '000' }));
+      await first.provider.refund(
+        PAYMENT_ID,
+        PAYMENT_ID,
+        Money.of(1000),
+        Money.of(500),
+      );
+      expect(first.calls.map(({ init }) => init.method)).toEqual([
+        'GET',
+        'POST',
+      ]);
+      const repeat = setUp(partly(15));
+      await expect(
+        repeat.provider.refund(
+          PAYMENT_ID,
+          PAYMENT_ID,
+          Money.of(1000),
+          Money.of(500),
+        ),
+      ).resolves.toEqual({ providerRef: ORDER_ID, status: 'refunded' });
+      expect(repeat.calls.map(({ init }) => init.method)).toEqual(['GET']);
+    });
+
+    it('sends a second partial refund smaller than the first (300 then 200 SAR)', async () => {
+      const { provider, calls } = setUp(
+        orders(
+          order({
+            amount: 1000,
+            detailedStatus: 'PartiallyRefunded',
+            totalRefundedAmount: 300,
+          }),
+        ),
+        json({ responseCode: '000' }),
+      );
+      await expect(
+        provider.refund(
+          PAYMENT_ID,
+          PAYMENT_ID,
+          Money.of(20_000),
+          Money.of(30_000),
+        ),
+      ).resolves.toEqual({ providerRef: ORDER_ID, status: 'refunded' });
+      expect(calls.map(({ init }) => init.method)).toEqual(['GET', 'POST']);
+      expect(calls[1]?.body).toMatchObject({ refundAmount: 200 });
+    });
+
     it('fails, and logs, when Geidea holds no paid order', async () => {
       const { provider, calls } = setUp(
         orders(order({ status: 'Failed', detailedStatus: 'OrderFailed' })),

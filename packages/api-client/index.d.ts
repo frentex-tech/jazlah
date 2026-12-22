@@ -1422,7 +1422,7 @@ export interface paths {
         head?: never;
         /**
          * Set the internal note of an order
-         * @description Admin dashboard, order detail «ملاحظة داخلية» (ADM-DSH-2): up to 1000 characters, an empty note clears it; seen only by admins (`internalNote`), never by the customer or the store. Audited with the note before and after. NOT_FOUND for an unknown order.
+         * @description Admin dashboard, order detail «ملاحظة داخلية» (ADM-DSH-2): up to 1000 characters, an empty note clears it; seen only by admins (`internalNote`), never by the customer or the store. Audited with the note before and after; saving the same note again changes nothing and writes no audit entry. NOT_FOUND for an unknown order.
          */
         patch: operations["adminUpdateOrderInternalNote"];
         trace?: never;
@@ -3746,7 +3746,7 @@ export interface paths {
         put?: never;
         /**
          * Refund a returned order, or the rest of a cancelled one
-         * @description Admin dashboard, order «استرداد»: a returned order (after a failed delivery was returned, the money still held is its captured card payment; the wallet part came back with the return), or a cancelled order while `refundableHalalas` > 0 (a partial «إلغاء واسترداد» kept the rest). A full or partial refund (`refundHalalas`, left out: all of `refundableHalalas`): `refundTo: card` back to the card that paid as far as it takes it (one card refund per payment), the rest to the wallet; `wallet` credits the wallet at once. ORDER_NOT_RETURNED for any other status, and for a cancelled order with nothing left (`details.status`): cancel with a refund or resolve a complaint instead; REFUND_EXCEEDS_PAID above what can still be refunded (`details.refundableHalalas`), also when two arrive at once. Audited and recorded in finance like every refund.
+         * @description Admin dashboard, order «استرداد»: a returned order (after a failed delivery was returned, the money still held is its captured card payment; the wallet part came back with the return), or a cancelled order while `refundableHalalas` > 0 (a partial «إلغاء واسترداد» kept the rest). A full or partial refund (`refundHalalas`, left out: all of `refundableHalalas`): `refundTo: card` back to the card that paid as far as it takes it (what it paid less its earlier card refunds, `refundableCardHalalas`), the rest to the wallet; `wallet` credits the wallet at once. ORDER_NOT_RETURNED for any other status, and for a cancelled order with nothing left (`details.status`): cancel with a refund or resolve a complaint instead; REFUND_EXCEEDS_PAID above what can still be refunded (`details.refundableHalalas`), also when two arrive at once. Audited and recorded in finance like every refund.
          */
         post: operations["adminRefundReturnedOrder"];
         delete?: never;
@@ -6852,6 +6852,11 @@ export interface components {
              */
             totalHalalas: number;
             /**
+             * @description Admin orders list only (left out elsewhere): what can still be refunded of a cancelled or returned order, in halalas; 0 for any other. The «بانتظار الاسترداد» view (`refundPending=true`) lists those above 0. Refund by the detail's `refundableHalalas`, read live.
+             * @example 4900
+             */
+            refundPendingHalalas?: number;
+            /**
              * @description The picture of the row: the first line’s product image as ordered, else the store logo as it was when the order was placed, else null (show a placeholder). Always sent by the API; optional in the schema only so clients built before it still compile.
              * @example https://media.example.com/p/naimi.webp
              */
@@ -7204,10 +7209,10 @@ export interface components {
             at: string;
         };
         /**
-         * @description What happened: a status move, a card payment captured or failed, a refund (its status now in the label), a courier assigned, a delivery rescheduled, a complaint opened, resolved or rejected.
+         * @description What happened: a status move, a card payment captured or failed, the wallet part paid or given back, a refund (its status now in the label), a courier assigned, a delivery rescheduled (to the date in the label), a complaint opened, resolved or rejected.
          * @enum {string}
          */
-        OrderTimelineKind: "status_changed" | "payment_captured" | "payment_failed" | "refund_created" | "courier_assigned" | "delivery_rescheduled" | "complaint_opened" | "complaint_resolved" | "complaint_rejected";
+        OrderTimelineKind: "status_changed" | "payment_captured" | "payment_failed" | "wallet_paid" | "wallet_restored" | "refund_created" | "courier_assigned" | "delivery_rescheduled" | "complaint_opened" | "complaint_resolved" | "complaint_rejected";
         OrderTimelineEntryResponseDto: {
             /**
              * Format: date-time
@@ -7216,7 +7221,7 @@ export interface components {
              */
             at: string;
             /**
-             * @description What happened: a status move, a card payment captured or failed, a refund (its status now in the label), a courier assigned, a delivery rescheduled, a complaint opened, resolved or rejected.
+             * @description What happened: a status move, a card payment captured or failed, the wallet part paid or given back, a refund (its status now in the label), a courier assigned, a delivery rescheduled (to the date in the label), a complaint opened, resolved or rejected.
              * @example refund_created
              */
             kind: components["schemas"]["OrderTimelineKind"];
@@ -7231,12 +7236,12 @@ export interface components {
              */
             labelEn: string;
             /**
-             * @description Payments and refunds: the amount in halalas; null for the other kinds.
+             * @description Payments, wallet moves and refunds: the amount in halalas; null for the other kinds.
              * @example 3400
              */
             amountHalalas: number | null;
             /**
-             * @description Who did it, when known: a staff member’s name (or phone, for an admin without a staff profile), the customer, or the store; null for the system, payments and refunds.
+             * @description Who did it, when known: a staff member’s name (or phone, for an admin without a staff profile), the customer, or the store; the admin who made a refund; null for the system, payments and wallet moves.
              * @example سارة
              */
             actorName: string | null;
@@ -7382,7 +7387,7 @@ export interface components {
              */
             refundableHalalas: number;
             /**
-             * @description Admin order detail: the part of `refundableHalalas` that can still go back to the card that paid (0 without a captured card payment, or once a card refund was made on it). 0 in the customer app and in action responses.
+             * @description Admin order detail: the part of `refundableHalalas` that can still go back to the card that paid (what the card paid less its card refunds not failed; 0 without a captured card payment, or once all of it is refunded). 0 in the customer app and in action responses.
              * @example 0
              */
             refundableCardHalalas: number;
@@ -18875,7 +18880,7 @@ export interface operations {
                 q?: string;
                 /** @description Only this vendor’s orders (UUID). */
                 vendorId?: string;
-                /** @description `true`: the «بانتظار الاسترداد» view, only returned or cancelled orders with something still refundable (`refundableHalalas` > 0 on their detail; refund them with POST …/orders/{id}/refund). Combines with the other filters. Left out or `false`: every order. */
+                /** @description `true`: the «بانتظار الاسترداد» view, only returned or cancelled orders with something still refundable (`refundPendingHalalas` > 0 on each item, as `refundableHalalas` on their detail; refund them with POST …/orders/{id}/refund), paged like the rest. Combines with the other filters. Left out or `false`: every order. */
                 refundPending?: "true" | "false";
             };
             header?: never;

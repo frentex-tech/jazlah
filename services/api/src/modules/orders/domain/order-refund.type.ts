@@ -10,6 +10,8 @@ export type OrderRefund = Readonly<{
   status: (typeof REFUND_STATUSES)[number];
   reason: string;
   createdAt: Date;
+  /** The admin who made it; null for the customer or the system. */
+  actorId: string | null;
   /** A card refund still waiting for the provider more than a day after it was made. */
   overdue: boolean;
 }>;

@@ -32,8 +32,11 @@ describe('UpdateOrderInternalNoteUseCase', () => {
 
     const noted = await useCase.execute(order.id, '  اتصلنا بالعميل  ', ADMIN);
     expect(noted.internalNote).toBe('اتصلنا بالعميل');
+    // The same note again, or clearing it twice, writes nothing (QA H-5).
+    await useCase.execute(order.id, 'اتصلنا بالعميل ', ADMIN);
     const cleared = await useCase.execute(order.id, '   ', ADMIN);
     expect(cleared.internalNote).toBeNull();
+    await useCase.execute(order.id, '', ADMIN);
     expect(orders.saved[0].internalNote).toBeNull();
 
     expect(audit.rows).toEqual([

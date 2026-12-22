@@ -32,18 +32,6 @@ export class RefundsOrderCancellations implements OrderCancellations {
     return this.refunds.execute(orderId);
   }
 
-  async refundPendingAmong(orders: readonly Order[]): Promise<string[]> {
-    const left = await Promise.all(
-      orders.map(async (order) => ({
-        id: order.id,
-        refundable: (await this.refundable.execute(order)).total,
-      })),
-    );
-    return left
-      .filter(({ refundable }) => refundable.halalas > 0)
-      .map(({ id }) => id);
-  }
-
   async refundableOf(order: Order): Promise<OrderRefundable> {
     const { total, card } = await this.refundable.execute(order);
     return { total, card };

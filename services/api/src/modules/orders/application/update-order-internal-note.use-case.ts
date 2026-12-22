@@ -11,7 +11,8 @@ import { LockOrderUseCase } from './lock-order.use-case';
 
 /**
  * An admin setting the order's internal note (ADM-DSH-2): blank clears it. Under the
- * order's lock (NOT_FOUND for none), audited with the note before and after.
+ * order's lock (NOT_FOUND for none), audited with the note before and after; the same
+ * note again changes nothing and writes no audit entry (QA H-5).
  */
 @Injectable()
 export class UpdateOrderInternalNoteUseCase {
@@ -34,6 +35,7 @@ export class UpdateOrderInternalNoteUseCase {
     const next = note.trim() === '' ? null : note.trim();
     return this.transactions.run(async () => {
       const before = await this.lockOrder.execute(orderId);
+      if (before.internalNote === next) return before;
       const order = await this.orders.setInternalNote(orderId, next);
       await this.audit.write({
         actorId: actor.id,

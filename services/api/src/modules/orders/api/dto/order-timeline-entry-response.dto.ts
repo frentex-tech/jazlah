@@ -14,7 +14,7 @@ export class OrderTimelineEntryResponseDto {
     enumName: 'OrderTimelineKind',
     example: 'refund_created',
     description:
-      'What happened: a status move, a card payment captured or failed, a refund (its status now in the label), a courier assigned, a delivery rescheduled, a complaint opened, resolved or rejected.',
+      'What happened: a status move, a card payment captured or failed, the wallet part paid or given back, a refund (its status now in the label), a courier assigned, a delivery rescheduled (to the date in the label), a complaint opened, resolved or rejected.',
   })
   kind!: (typeof ORDER_TIMELINE_KINDS)[number];
 
@@ -35,7 +35,7 @@ export class OrderTimelineEntryResponseDto {
     nullable: true,
     example: 3_400,
     description:
-      'Payments and refunds: the amount in halalas; null for the other kinds.',
+      'Payments, wallet moves and refunds: the amount in halalas; null for the other kinds.',
   })
   amountHalalas!: number | null;
 
@@ -44,7 +44,7 @@ export class OrderTimelineEntryResponseDto {
     nullable: true,
     example: 'سارة',
     description:
-      'Who did it, when known: a staff member’s name (or phone, for an admin without a staff profile), the customer, or the store; null for the system, payments and refunds.',
+      'Who did it, when known: a staff member’s name (or phone, for an admin without a staff profile), the customer, or the store; the admin who made a refund; null for the system, payments and wallet moves.',
   })
   actorName!: string | null;
 }

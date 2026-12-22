@@ -20,19 +20,23 @@ export function refundableOf(paid: {
     .add(paid.walletHeld)
     .add(paid.cashCollected ?? Money.zero())
     .subtract(Money.sum(live.map((refund) => refund.amount)));
-  const cardFree =
-    captured !== null &&
-    !live.some((refund) => refund.paymentId === captured.id);
-  if (!cardFree || total.halalas <= 0) {
+  if (captured === null || total.halalas <= 0) {
     return {
       total: total.halalas > 0 ? total : Money.zero(),
       card: Money.zero(),
       cardPaymentId: null,
     };
   }
-  return {
-    total,
-    card: Money.min([captured.amount, total]) ?? Money.zero(),
-    cardPaymentId: captured.id,
-  };
+  // The provider takes several partial refunds up to what it captured (QA H-7).
+  const cardLeft = captured.amount.subtract(
+    Money.sum(
+      live
+        .filter((refund) => refund.paymentId === captured.id)
+        .map((refund) => refund.amount),
+    ),
+  );
+  const card = Money.min([cardLeft, total]) ?? Money.zero();
+  return card.halalas > 0
+    ? { total, card, cardPaymentId: captured.id }
+    : { total, card: Money.zero(), cardPaymentId: null };
 }

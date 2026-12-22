@@ -53,6 +53,8 @@ export type Order = Readonly<{
   notes: string | null;
   /** The admin team's internal note; null when none. */
   internalNote: string | null;
+  /** What can still be refunded of a cancelled or returned order (zero otherwise), as last synced; for lists, never to refund by. */
+  refundPending: Money;
   items: readonly OrderItem[];
   history: readonly OrderHistoryEntry[];
   createdAt: Date;
