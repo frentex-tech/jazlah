@@ -23119,6 +23119,165 @@
         ]
       }
     },
+    "/v1/admin/refunds/stuck": {
+      "get": {
+        "description": "Admin dashboard, stuck refunds queue: card refunds that failed permanently or have been pending for more than 24 hours, oldest first.",
+        "operationId": "adminListStuckRefunds",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Stuck card refunds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StuckRefundResponseDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List failed or overdue (>24h) card refunds",
+        "tags": [
+          "Admin orders"
+        ]
+      }
+    },
+    "/v1/admin/refunds/retry-pending": {
+      "post": {
+        "description": "Admin dashboard, stuck refunds queue: runs one pass of the card-refunds sender immediately.",
+        "operationId": "adminRetryPendingCardRefunds",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "How many pending card refunds were processed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetryPendingRefundsResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Retry pending card refunds now",
+        "tags": [
+          "Admin orders"
+        ]
+      }
+    },
     "/v1/admin/orders/{id}/cancel": {
       "post": {
         "description": "Admin dashboard, order «إلغاء واسترداد»: at any stage before delivery, with a full or partial refund (`refundHalalas`, left out: all that can still be refunded). `refundTo: card` sends it back to the card that paid as far as it can take it, the rest to the wallet; `wallet` credits the wallet at once. Frees the day’s capacity before preparing. ORDER_TRANSITION_NOT_ALLOWED for an order already cancelled, delivered, collected or returned; REFUND_EXCEEDS_PAID above what can still be refunded (`details.refundableHalalas`). Audited. FEATURE_DISABLED while `features.cancellation` is off.",
@@ -44443,6 +44602,66 @@
         "required": [
           "reason",
           "refundTo"
+        ]
+      },
+      "StuckRefundResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amountHalalas": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "failed"
+            ]
+          },
+          "overdue": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "orderId",
+          "userId",
+          "amountHalalas",
+          "status",
+          "overdue",
+          "reason",
+          "createdAt"
+        ]
+      },
+      "RetryPendingRefundsResponseDto": {
+        "type": "object",
+        "properties": {
+          "processed": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "processed"
         ]
       },
       "AdminCancelOrderDto": {

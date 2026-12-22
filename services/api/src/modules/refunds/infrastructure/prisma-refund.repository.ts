@@ -68,6 +68,26 @@ export class PrismaRefundRepository implements RefundRepository {
     return rows.map(toRefundRecord);
   }
 
+  async listStuckCard(
+    overdueBefore: Date,
+    limit: number,
+  ): Promise<RefundRecord[]> {
+    const rows = await this.query(() =>
+      this.db.client.orderRefund.findMany({
+        where: {
+          destination: 'original',
+          OR: [
+            { status: 'failed' },
+            { status: 'pending', createdAt: { lt: overdueBefore } },
+          ],
+        },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+        take: limit,
+      }),
+    );
+    return rows.map(toRefundRecord);
+  }
+
   async markSucceeded(id: string): Promise<boolean> {
     const updated = await this.query(() =>
       this.db.client.orderRefund.updateMany({

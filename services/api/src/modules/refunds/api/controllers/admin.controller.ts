@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Get,
   HttpCode,
   HttpStatus,
   Param,
@@ -27,11 +28,17 @@ import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import { OrderResponseDto } from '@modules/orders';
 import { RequireFeature } from '@modules/settings';
 import { CancelOrderUseCase } from '../../application/cancel-order.use-case';
+import { ListStuckCardRefundsUseCase } from '../../application/list-stuck-card-refunds.use-case';
 import { RefundReturnedOrderUseCase } from '../../application/refund-returned-order.use-case';
 import { SendCardRefundToWalletUseCase } from '../../application/send-card-refund-to-wallet.use-case';
+import { SendCardRefundsUseCase } from '../../application/send-card-refunds.use-case';
 import { AdminCancelOrderDto } from '../dto/admin-cancel-order.dto';
 import { AdminRefundReturnedOrderDto } from '../dto/admin-refund-returned-order.dto';
 import { CardRefundToWalletResponseDto } from '../dto/card-refund-to-wallet-response.dto';
+import {
+  RetryPendingRefundsResponseDto,
+  StuckRefundResponseDto,
+} from '../dto/stuck-refund-response.dto';
 import { toCancelledOrderResponse } from '../to-cancelled-order-response';
 
 /**
@@ -48,7 +55,55 @@ export class AdminRefundsController {
     private readonly cancel: CancelOrderUseCase,
     private readonly toWallet: SendCardRefundToWalletUseCase,
     private readonly refundReturned: RefundReturnedOrderUseCase,
+    private readonly listStuck: ListStuckCardRefundsUseCase,
+    private readonly sendPending: SendCardRefundsUseCase,
   ) {}
+
+  @Get('refunds/stuck')
+  @ApiTags(API_TAGS.adminOrders.name)
+  @ApiOperation({
+    operationId: 'adminListStuckRefunds',
+    summary: 'List failed or overdue (>24h) card refunds',
+    description:
+      'Admin dashboard, stuck refunds queue: card refunds that failed permanently or have been pending for more than 24 hours, oldest first.',
+  })
+  @ApiOkResponse({
+    type: StuckRefundResponseDto,
+    isArray: true,
+    description: 'Stuck card refunds.',
+  })
+  @ApiErrorResponses(ErrorCode.SERVICE_UNAVAILABLE, ...ADMIN_AUTH_ERRORS)
+  async listStuckRefunds(): Promise<StuckRefundResponseDto[]> {
+    const rows = await this.listStuck.execute();
+    return rows.map((row) => ({
+      id: row.id,
+      orderId: row.orderId,
+      userId: row.userId,
+      amountHalalas: row.amount.halalas,
+      status: row.status === 'failed' ? 'failed' : 'pending',
+      overdue: row.overdue,
+      reason: row.reason,
+      createdAt: row.createdAt.toISOString(),
+    }));
+  }
+
+  @Post('refunds/retry-pending')
+  @HttpCode(HttpStatus.OK)
+  @ApiTags(API_TAGS.adminOrders.name)
+  @ApiOperation({
+    operationId: 'adminRetryPendingCardRefunds',
+    summary: 'Retry pending card refunds now',
+    description:
+      'Admin dashboard, stuck refunds queue: runs one pass of the card-refunds sender immediately.',
+  })
+  @ApiOkResponse({
+    type: RetryPendingRefundsResponseDto,
+    description: 'How many pending card refunds were processed.',
+  })
+  @ApiErrorResponses(ErrorCode.SERVICE_UNAVAILABLE, ...ADMIN_AUTH_ERRORS)
+  async retryPendingCardRefunds(): Promise<RetryPendingRefundsResponseDto> {
+    return { processed: await this.sendPending.execute(50) };
+  }
 
   @Post('orders/:id/cancel')
   @RequireFeature('cancellation')
