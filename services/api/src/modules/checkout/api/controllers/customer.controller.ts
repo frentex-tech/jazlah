@@ -173,6 +173,8 @@ export class CustomerCheckoutController {
         idempotencyKey,
         body,
       );
+    // `canComplain` stays false: an order is not received when its payment is first retried
+    // (a replay of the same key later answers the first result; GET has the live value).
     return {
       order: {
         ...toOrderResponse(order, 'customer', payment),
@@ -262,7 +264,7 @@ export class CustomerCheckoutController {
       false,
       webLocale,
     );
-    // The same `canCancel` as the order's detail (QA R-M-2).
+    // The same `canCancel` as the order's detail (QA R-M-2); `canComplain` stays false: a just-placed order is not received.
     const { canCancel } = await this.cancellation.execute(order, 'customer');
     return {
       order: { ...toOrderResponse(order, 'customer', payment), canCancel },

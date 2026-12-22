@@ -97,7 +97,7 @@ export function toOrderResponse(
     ),
     // False here: OrderDetailResponder sets it for admins and customers; the store never cancels this way.
     canCancel: false,
-    // shortcut: false until CAN-API-1 builds complaints (the `complaints` flag is off until then anyway).
+    // Only the customer detail answers it (OrderDetailResponder.customer, ReadCanComplainUseCase).
     canComplain: false,
     // Null unless the caller passes it: OrderDetailResponder does for every order detail
     // and action answer; placing an order and retrying its payment have none yet.

@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import type { CalendarDate } from '@common/time/calendar-date.type';
 import { RiyadhCalendar } from '@common/time/riyadh-calendar';
+import { ComplaintCountsService } from '@modules/complaints';
+import { CountPayoutsAwaitingApprovalUseCase } from '@modules/finance';
 import {
   GetOrderKpisUseCase,
   GetOrderOverviewUseCase,
@@ -17,8 +19,9 @@ import type { VendorDashboardOverviewResponseDto } from './dto/vendor-dashboard-
 
 /**
  * The dashboard home (issue #365). Owns no table: it puts together what other modules
- * export, the orders' overview (orders module) and the stores' names (vendors module);
- * complaints and payouts join `attention` when their modules exist.
+ * export, the orders' overview (orders module), the stores' names (vendors module) and,
+ * in the admin's `attention`, the open complaints (complaints module) and the payouts
+ * awaiting approval (finance module).
  */
 @Injectable()
 export class DashboardService {
@@ -27,6 +30,8 @@ export class DashboardService {
     private readonly vendors: VendorDirectory,
     private readonly orderKpis: GetOrderKpisUseCase,
     private readonly users: UsersService,
+    private readonly complaints: ComplaintCountsService,
+    private readonly payouts: CountPayoutsAwaitingApprovalUseCase,
   ) {}
 
   /**
@@ -72,10 +77,12 @@ export class DashboardService {
   async adminOverview(
     range: DashboardRange,
   ): Promise<AdminDashboardOverviewResponseDto> {
-    const overview = await this.orderOverview.execute(
-      {},
-      DASHBOARD_RANGES[range],
-    );
+    const [overview, openComplaints, payoutsAwaitingApproval] =
+      await Promise.all([
+        this.orderOverview.execute({}, DASHBOARD_RANGES[range]),
+        this.complaints.countOpen(),
+        this.payouts.execute(),
+      ]);
     const names = await this.vendors.namesOf(
       overview.topVendors.map((vendor) => vendor.vendorId),
     );
@@ -87,9 +94,9 @@ export class DashboardService {
         name: names.get(vendor.vendorId) ?? { ar: '', en: '' },
       })),
       attention: {
-        openComplaints: null,
+        openComplaints,
         lateShipments: overview.lateOrders,
-        payoutsAwaitingApproval: null,
+        payoutsAwaitingApproval,
       },
     };
   }

@@ -7,3 +7,5 @@ One line per building block: name, path, purpose; the detail is in that file's d
 - **ReadPayoutsUseCase** — `src/modules/finance/application/read-payouts.use-case.ts` — payouts kept by a `PayoutFilter`, unpaged, with store names and who paid them.
 - **GetSalesReportUseCase** — `src/modules/finance/application/get-sales-report.use-case.ts` — sales without VAT net of refunds and commission per Riyadh day or per store, from the ledger.
 - **GetVatReportUseCase** — `src/modules/finance/application/get-vat-report.use-case.ts` — output VAT per Riyadh day of orders delivered or collected (orders' `GetHandedOverVatUseCase`).
+- **PayoutStatsModule** — `src/modules/finance/payout-stats.module.ts` — apart from FinanceModule (so the dashboard importing it keeps the API document's order), needs only the database; exports `CountPayoutsAwaitingApprovalUseCase`.
+- **CountPayoutsAwaitingApprovalUseCase** — `src/modules/finance/application/count-payouts-awaiting-approval.use-case.ts` — every store's `scheduled` payouts counted (held and paid excluded).

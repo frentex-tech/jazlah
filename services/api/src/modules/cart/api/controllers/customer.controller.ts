@@ -224,7 +224,6 @@ export class CustomerCartController {
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.ORDERING_PAUSED,
     ErrorCode.TRANSACTION_CONFLICT,
-    ErrorCode.NOT_IMPLEMENTED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...CUSTOMER_AUTH_ERRORS,
   )

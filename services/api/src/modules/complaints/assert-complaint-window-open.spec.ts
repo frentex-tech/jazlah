@@ -1,5 +1,8 @@
 import { ErrorCode } from '@common/errors/error-code.enum';
-import { assertComplaintWindowOpen } from './assert-complaint-window-open';
+import {
+  assertComplaintWindowOpen,
+  isComplaintWindowOpen,
+} from './assert-complaint-window-open';
 
 const DELIVERED = new Date('2026-12-18T10:00:00Z');
 const HOUR_MS = 3_600_000;
@@ -50,5 +53,31 @@ describe('assertComplaintWindowOpen', () => {
         ),
       ),
     ).toBe('passed');
+  });
+});
+
+describe('isComplaintWindowOpen', () => {
+  it('is open inside the window', () => {
+    expect(isComplaintWindowOpen(history, 48, at(HOUR_MS))).toBe(true);
+  });
+
+  it('is open at its last millisecond, exactly windowHours after delivery', () => {
+    expect(isComplaintWindowOpen(history, 48, at(48 * HOUR_MS))).toBe(true);
+  });
+
+  it('is closed one millisecond after it', () => {
+    expect(isComplaintWindowOpen(history, 48, at(48 * HOUR_MS + 1))).toBe(
+      false,
+    );
+  });
+
+  it('is closed before the order was received', () => {
+    expect(isComplaintWindowOpen(history.slice(0, 1), 48, at(0))).toBe(false);
+  });
+
+  it('counts from the last delivery or collection', () => {
+    const redelivered = [...history, { to: 'delivered', at: at(10 * HOUR_MS) }];
+
+    expect(isComplaintWindowOpen(redelivered, 48, at(50 * HOUR_MS))).toBe(true);
   });
 });

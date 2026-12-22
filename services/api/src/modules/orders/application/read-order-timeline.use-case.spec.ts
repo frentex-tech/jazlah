@@ -79,6 +79,7 @@ describe('ReadOrderTimelineUseCase', () => {
           ]),
       },
       {
+        canComplainAbout: () => Promise.resolve(false),
         complaintEventsOf: () =>
           Promise.resolve([
             {

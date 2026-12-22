@@ -1,8 +1,10 @@
 export { FinanceModule } from './finance.module';
+export { PayoutStatsModule } from './payout-stats.module';
 export { ReadLedgerEntriesUseCase } from './application/read-ledger-entries.use-case';
 export type { LedgerEntriesFilter } from './application/ledger-entries-filter.type';
 export type { LedgerEntry } from './domain/ledger-entry.type';
 export { ReadPayoutsUseCase } from './application/read-payouts.use-case';
+export { CountPayoutsAwaitingApprovalUseCase } from './application/count-payouts-awaiting-approval.use-case';
 export { GetSalesReportUseCase } from './application/get-sales-report.use-case';
 export { GetVatReportUseCase } from './application/get-vat-report.use-case';
 export type { PayoutFilter } from './domain/payout-filter.type';
