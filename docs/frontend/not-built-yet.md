@@ -123,7 +123,6 @@ What a built dashboard screen needs and the API does not give yet. Until it land
 | Admin permissions (marketing): the coupon routes list only FORBIDDEN for 403 | Not-allowed state of the coupons pages | The pages show it on PERMISSION_DENIED; only the mock answers it | #111 (ADM-API-1) |
 | First-order-only coupons (`firstOrderOnly`, not in the contract) | Coupon form switch «للطلب الأول فقط» | Shown disabled with «غير متاح حاليًا», never sent | by design (decision 25) |
 | A «reported» story state (customers reporting a story) and points on publishing | Stories review «مُبلَّغ عنها» tab and «نشر +50 نقطة» (352-34228) | No «مُبلَّغ عنها» tab (a «مخفية» tab for hidden stories takes its place); «نشر» without points | Reporting: postponed (needs customer reporting); points per story: loyalty |
-| Open complaints and vendor payouts awaiting approval (`attention.openComplaints`, `attention.payoutsAwaitingApproval` are always null) | Admin home «تحتاج انتباهك» (135:46622) | Those rows are left out; only late shipments show | complaints and payouts are not built yet |
 | A CSV export of the COD report from the API | Finance reports «تصدير» on the COD card | The dashboard writes the 4 totals as a CSV in the browser | none open yet (left out of #584) |
 | Approving several payouts at once | Finance payouts «اعتماد الدفعات المحددة» (76) | One payout at a time: «تسجيل التحويل» with the bank reference and day (`POST /v1/admin/payouts/{id}/mark-paid`) | none open yet |
 | Scheduled reports | Finance reports «جدولة التقرير» (76) | Button left out; reports are exported on demand | none open yet |
@@ -235,7 +234,6 @@ Real builds use the contract routes (#314, [orders.md](orders.md)) through the g
 | **For Kerolles:** the order summary carries no delivery window | Orders: card «اليوم، 4:00 م» | The card's picture and item names come from the summary (#380); the day has no time; the detail shows it | ORD-API-3 #83 |
 | **For Kerolles:** support contacts (the store phone is there; the platform's support phone or WhatsApp is not) | Order detail: «تواصل مع الدعم» | Hidden | SCH-API-1 #68 |
 | A customer cancel route and «can cancel» | Order detail: «إلغاء الطلب» | Hidden | CAN-API-1 (Sprint 4) |
-| Complaints | Order detail: «الإبلاغ عن مشكلة» | Hidden | CMP (Sprint 5) |
 | Tracking (driver, ETA, map) and the freshness certificate | Order detail: «تتبع التوصيل», «شهادة الطزاجة»; tracking screen | The frame's own not started states before shipping; nothing after; no tracking screen | DLV-MOB-1 #101 |
 | Invoice and rating | Order detail | Not shown | INV-MOB-1 #32, RAT-MOB-1 #159 |
 | Sharing a story outside the app (Snapchat, Instagram, WhatsApp): deferred by the owner, no package for it yet | «تم نشر القصة» (352-33202): «شاركها خارج التطبيق» | Hidden; only «شاهد القصص» | STY-MOB-1 #177 |

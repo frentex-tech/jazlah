@@ -19,7 +19,7 @@ The home screen of the admin dashboard (لوحة المعلومات) and of the 
   "ordersPerDay": [{ "date": "2026-11-24", "orders": 101 }, "… 7 entries, oldest first, today last"],
   "todayByStatus": { "delivered": 85, "preparing": 28, "onTheWay": 15, "cancelled": 6 },
   "topVendors": [{ "vendorId": "…", "name": { "ar": "مجازر الفلاح", "en": "Al Falah" }, "salesHalalas": 1842000, "orders": 41 }],
-  "attention": { "openComplaints": null, "lateShipments": 3, "payoutsAwaitingApproval": null }
+  "attention": { "openComplaints": 2, "lateShipments": 3, "payoutsAwaitingApproval": 1 }
 }
 ```
 
@@ -44,7 +44,7 @@ The home screen of the admin dashboard (لوحة المعلومات) and of the 
 | `cancelled` | `cancelled`, `returned` |
 
 - **`topVendors`**: the five stores with the most sales over the window, biggest first (fewer when fewer sold). `name` is the store's name now.
-- **`attention`**: `lateShipments` counts open orders (not delivered, collected, cancelled, returned or unpaid) whose fulfilment day is before today. `openComplaints` and `payoutsAwaitingApproval` are always `null` until complaints and vendor payouts are built: show the card without a number, or hide it.
+- **`attention`**: `lateShipments` counts open orders (not delivered, collected, cancelled, returned or unpaid) whose fulfilment day is before today. `openComplaints` counts every store's complaints still open (`pending`), `payoutsAwaitingApproval` every store's payouts in `scheduled` (held ones wait on the store); both are counted whatever the `complaints` and `finance` flags (#790). The schema keeps them nullable.
 
 Amounts are integer halalas, as everywhere ([conventions.md](conventions.md)).
 
