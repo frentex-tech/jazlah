@@ -1,17 +1,10 @@
 import type { MetadataRoute } from 'next';
-import { LOCALES, PAGES, SITE_URL, url } from '@/site';
+import { fetchAllPublicProducts } from '@/catalog-server';
+import { buildSitemapEntries } from '@/seo-builders';
 
-export const dynamic = 'force-static';
+export const dynamic = 'force-dynamic';
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  return PAGES.flatMap((path) =>
-    LOCALES.map((lang) => ({
-      url: `${SITE_URL}${url(lang, path)}`,
-      changeFrequency: 'monthly' as const,
-      priority: path === '' ? 1 : 0.5,
-      alternates: {
-        languages: { ...Object.fromEntries(LOCALES.map((l) => [l, `${SITE_URL}${url(l, path)}`])), 'x-default': `${SITE_URL}${url('ar', path)}` },
-      },
-    })),
-  );
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const products = await fetchAllPublicProducts();
+  return buildSitemapEntries(products);
 }

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Link } from "@jazlah/ui";
 import { BasketIcon, PackageIcon, TruckIcon } from "@jazlah/icons";
 import { url } from "@/site";
@@ -41,11 +42,14 @@ export default async function HomePage({ params }: LangParams) {
       <Header lang={lang} path="" />
       <main id="main">
         <section className="inverse relative bg-primary text-white">
-          <img
+          <Image
             className="aspect-video w-full object-cover md:absolute md:end-0 md:inset-y-0 md:h-full md:w-1/2"
             src="/images/steaks-dark.jpg"
             alt=""
-            fetchPriority="high"
+            width={1200}
+            height={675}
+            priority
+            sizes="(min-width: 768px) 50vw, 100vw"
           />
           <div className="wrap">
             <div className="py-s24 md:w-1/2 md:py-s48 md:pe-s32 lg:py-s64 lg:pe-s64">
@@ -104,11 +108,13 @@ export default async function HomePage({ params }: LangParams) {
             >
               <div className="mx-auto mt-s8 h-s10 w-s64 rounded-full bg-ink" />
               <StoreLogo className="mx-auto my-s8 h-s36 w-auto" />
-              <img
+              <Image
                 src="/images/steaks-dark.jpg"
                 className="aspect-video w-full object-cover"
                 alt=""
-                loading="lazy"
+                width={600}
+                height={338}
+                sizes="320px"
               />
               <div className="bg-primary p-s16">
                 <p className="text-web-xl font-bold leading-heading">
