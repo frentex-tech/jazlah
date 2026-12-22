@@ -11,6 +11,7 @@ import { MediaModule } from '@modules/media';
 import { CHARITY_PAYMENT_STATUS, PaymentsModule } from '@modules/payments';
 import { SettingsModule } from '@modules/settings';
 import { AdminCharityController } from './api/controllers/admin.controller';
+import { CharityWebPaymentReturnController } from './api/controllers/charity-web-payment-return.controller';
 import { CustomerCharityController } from './api/controllers/customer.controller';
 import { PublicCharityController } from './api/controllers/public.controller';
 import { ApplyCharityPaymentStatusUseCase } from './application/apply-charity-payment-status.use-case';
@@ -65,6 +66,7 @@ import { PrismaCharitySettingsRepository } from './infrastructure/prisma-charity
     PublicCharityController,
     CustomerCharityController,
     AdminCharityController,
+    CharityWebPaymentReturnController,
   ],
   providers: [
     ApplyCharityPaymentStatusUseCase,

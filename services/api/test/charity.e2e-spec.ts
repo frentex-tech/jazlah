@@ -71,15 +71,17 @@ describe('Sahm Al-Khair (e2e)', () => {
   const racers: TestUser[] = [];
   let savedRules: unknown;
   let savedFeatures: unknown = {};
+  let config: PaymentsConfig;
   let existingSacrificeIds: string[] = [];
 
   beforeAll(async () => {
     const sms = new FakeSmsProvider();
     const storage = new FakeStorageProvider();
-    const config: PaymentsConfig = {
+    config = {
       activeProvider: 'fake',
       deploymentEnv: 'development',
       publicBaseUrl: 'http://localhost',
+      webBaseUrl: 'https://shop.example',
     };
     app = await createHttpApp({
       overrides: [
@@ -91,6 +93,8 @@ describe('Sahm Al-Khair (e2e)', () => {
       ],
     });
     prisma = app.get(PrismaService);
+    await app.listen(0, '127.0.0.1');
+    config.publicBaseUrl = await app.getUrl();
     journey = new VendorJourney(app, sms, storage);
     existingSacrificeIds = (
       await prisma.charitySacrifice.findMany({ select: { id: true } })
@@ -221,7 +225,13 @@ describe('Sahm Al-Khair (e2e)', () => {
   function buy(
     sacrificeId: string,
     shares: number,
-    options: { key?: string; user?: TestUser; method?: string } = {},
+    options: {
+      key?: string;
+      user?: TestUser;
+      method?: string;
+      channel?: 'app' | 'web';
+      locale?: 'ar' | 'en';
+    } = {},
   ) {
     return http()
       .post('/v1/customer/charity/contributions')
@@ -233,6 +243,8 @@ describe('Sahm Al-Khair (e2e)', () => {
         intention: 'on_behalf',
         onBehalfOf: 'والدي رحمه الله',
         paymentMethod: options.method ?? 'mada',
+        ...(options.channel !== undefined ? { channel: options.channel } : {}),
+        ...(options.locale !== undefined ? { locale: options.locale } : {}),
       });
   }
 
@@ -753,5 +765,120 @@ describe('Sahm Al-Khair (e2e)', () => {
     expect(await publicSacrifice(sacrifice.id)).toMatchObject({
       remainingShares: 2,
     });
+  });
+
+  it('brings a web customer back to the localized result page after paying through the fake provider', async () => {
+    const sacrifice = await openSacrifice(4);
+    const key = randomUUID();
+    const created = (
+      await buy(sacrifice.id, 1, {
+        key,
+        channel: 'web',
+        locale: 'en',
+      }).expect(201)
+    ).body as PurchaseBody;
+    const expectedReturn = `${config.publicBaseUrl}/v1/webhooks/payments/fake/return/charity/${created.contribution.id}/web/en`;
+    expect(created.payment?.nextAction?.returnUrl).toBe(expectedReturn);
+    expect(
+      (await prisma.payment.findUnique({ where: { id: created.payment!.id } }))
+        ?.webLocale,
+    ).toBe('en');
+
+    // Retrying the same key on another channel is rejected.
+    await buy(sacrifice.id, 1, { key, channel: 'app' })
+      .expect(422)
+      .expect(({ body }) => {
+        expect(body).toMatchObject({ code: 'IDEMPOTENCY_KEY_REUSED' });
+      });
+
+    // Returning before payment changes nothing: still pending_payment.
+    const returnPath = new URL(expectedReturn).pathname;
+    await http()
+      .get(`${returnPath}?status=paid&next=https://evil.example`)
+      .expect(303)
+      .expect(
+        'Location',
+        `https://shop.example/en/charity/result?contributionId=${created.contribution.id}`,
+      );
+    expect(
+      (
+        await prisma.charityContribution.findUnique({
+          where: { id: created.contribution.id },
+        })
+      )?.status,
+    ).toBe('pending_payment');
+
+    // Pay through the fake provider's hosted page, follow the return URL (GET & POST), and verify paid.
+    const sessionPath = new URL(created.payment!.nextAction!.redirectUrl)
+      .pathname;
+    const page = await http().get(sessionPath).expect(200);
+    expect(page.text).toContain(`${created.payment!.id}/approve`);
+    await http()
+      .post(`${sessionPath}/approve`)
+      .expect(303)
+      .expect('Location', expectedReturn);
+    await http()
+      .get(`${returnPath}?status=failed&redirect=https://evil.example`)
+      .expect(303)
+      .expect(
+        'Location',
+        `https://shop.example/en/charity/result?contributionId=${created.contribution.id}`,
+      );
+    await http()
+      .post(returnPath)
+      .send({ status: 'failed' })
+      .expect(303)
+      .expect(
+        'Location',
+        `https://shop.example/en/charity/result?contributionId=${created.contribution.id}`,
+      );
+
+    const mine = await http()
+      .get(`/v1/customer/charity/contributions/${created.contribution.id}`)
+      .set('Authorization', as(customer))
+      .expect(200);
+    expect(mine.body).toMatchObject({ status: 'paid' });
+
+    // Unknown locale falls back to Arabic; invalid UUID is rejected.
+    await http()
+      .get(
+        `/v1/webhooks/payments/fake/return/charity/${created.contribution.id}/web/fr`,
+      )
+      .expect(303)
+      .expect(
+        'Location',
+        `https://shop.example/ar/charity/result?contributionId=${created.contribution.id}`,
+      );
+    await http()
+      .get('/v1/webhooks/payments/fake/return/charity/not-a-uuid/web/en')
+      .expect(400)
+      .expect(({ body }) => {
+        expect(body).toMatchObject({ code: 'VALIDATION_FAILED' });
+      });
+    await http()
+      .post('/v1/webhooks/payments/fake/return/charity/not-a-uuid/web/en')
+      .expect(400)
+      .expect(({ body }) => {
+        expect(body).toMatchObject({ code: 'VALIDATION_FAILED' });
+      });
+
+    // Missing WEB_PUBLIC_BASE_URL refuses web checkout and return with SERVICE_UNAVAILABLE.
+    const savedWebBaseUrl = config.webBaseUrl;
+    config.webBaseUrl = undefined;
+    try {
+      await buy(sacrifice.id, 1, { channel: 'web', locale: 'ar' })
+        .expect(503)
+        .expect(({ body }) => {
+          expect(body).toMatchObject({ code: 'SERVICE_UNAVAILABLE' });
+        });
+      await http()
+        .get(returnPath)
+        .expect(503)
+        .expect(({ body }) => {
+          expect(body).toMatchObject({ code: 'SERVICE_UNAVAILABLE' });
+        });
+    } finally {
+      config.webBaseUrl = savedWebBaseUrl;
+    }
   });
 });

@@ -27605,7 +27605,7 @@
             }
           },
           "409": {
-            "description": "Error. code: CHARITY_SHARES_UNAVAILABLE, WALLET_INSUFFICIENT, TRANSACTION_CONFLICT.",
+            "description": "Error. code: CHARITY_SHARES_UNAVAILABLE, PAYMENT_IN_PROGRESS, WALLET_INSUFFICIENT, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -28665,6 +28665,200 @@
         "tags": [
           "Admin charity"
         ]
+      }
+    },
+    "/v1/webhooks/payments/{provider}/return/charity/{contributionId}/web/{locale}": {
+      "get": {
+        "description": "Redirects to the configured localized charity result page. The customer must check the contribution through the authenticated API. Provider return fields are ignored.",
+        "operationId": "webhooksGetCharityPaymentReturn",
+        "parameters": [
+          {
+            "name": "provider",
+            "required": true,
+            "in": "path",
+            "description": "Hosted payment provider.",
+            "schema": {
+              "example": "geidea",
+              "type": "string"
+            }
+          },
+          {
+            "name": "contributionId",
+            "required": true,
+            "in": "path",
+            "description": "Charity contribution identifier for authenticated lookup.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": true,
+            "in": "path",
+            "description": "Storefront language. Falls back to Arabic.",
+            "schema": {
+              "example": "en",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "303": {
+            "headers": {
+              "Location": {
+                "description": "Localized charity result URL.",
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            },
+            "description": "Continue to the storefront for authenticated contribution lookup."
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Return the browser to charity result",
+        "tags": [
+          "Webhooks payments"
+        ],
+        "security": []
+      },
+      "post": {
+        "description": "Redirects to the configured localized charity result page. The customer must check the contribution through the authenticated API. Provider return fields are ignored.",
+        "operationId": "webhooksPostCharityPaymentReturn",
+        "parameters": [
+          {
+            "name": "provider",
+            "required": true,
+            "in": "path",
+            "description": "Hosted payment provider.",
+            "schema": {
+              "example": "geidea",
+              "type": "string"
+            }
+          },
+          {
+            "name": "contributionId",
+            "required": true,
+            "in": "path",
+            "description": "Charity contribution identifier for authenticated lookup.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": true,
+            "in": "path",
+            "description": "Storefront language. Falls back to Arabic.",
+            "schema": {
+              "example": "en",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "303": {
+            "headers": {
+              "Location": {
+                "description": "Localized charity result URL.",
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            },
+            "description": "Continue to the storefront for authenticated contribution lookup."
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Return the browser to charity result",
+        "tags": [
+          "Webhooks payments"
+        ],
+        "security": []
       }
     },
     "/v1/customer/orders/{id}/complaints": {

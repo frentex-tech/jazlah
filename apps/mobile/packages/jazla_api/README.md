@@ -347,7 +347,9 @@ Class | Method | HTTP request | Description
 [*VendorProfileApi*](doc/VendorProfileApi.md) | [**vendorUpdateProfile**](doc/VendorProfileApi.md#vendorupdateprofile) | **PATCH** /v1/vendor/profile | Change my store profile
 [*VendorStoriesApi*](doc/VendorStoriesApi.md) | [**vendorCreateStory**](doc/VendorStoriesApi.md#vendorcreatestory) | **POST** /v1/vendor/stories | Post a story
 [*VendorStoriesApi*](doc/VendorStoriesApi.md) | [**vendorListStories**](doc/VendorStoriesApi.md#vendorliststories) | **GET** /v1/vendor/stories | The store’s stories
+[*WebhooksPaymentsApi*](doc/WebhooksPaymentsApi.md) | [**webhooksGetCharityPaymentReturn**](doc/WebhooksPaymentsApi.md#webhooksgetcharitypaymentreturn) | **GET** /v1/webhooks/payments/{provider}/return/charity/{contributionId}/web/{locale} | Return the browser to charity result
 [*WebhooksPaymentsApi*](doc/WebhooksPaymentsApi.md) | [**webhooksGetPaymentReturn**](doc/WebhooksPaymentsApi.md#webhooksgetpaymentreturn) | **GET** /v1/webhooks/payments/{provider}/return/{orderId}/web/{locale} | Return the browser to checkout
+[*WebhooksPaymentsApi*](doc/WebhooksPaymentsApi.md) | [**webhooksPostCharityPaymentReturn**](doc/WebhooksPaymentsApi.md#webhookspostcharitypaymentreturn) | **POST** /v1/webhooks/payments/{provider}/return/charity/{contributionId}/web/{locale} | Return the browser to charity result
 [*WebhooksPaymentsApi*](doc/WebhooksPaymentsApi.md) | [**webhooksPostPaymentReturn**](doc/WebhooksPaymentsApi.md#webhookspostpaymentreturn) | **POST** /v1/webhooks/payments/{provider}/return/{orderId}/web/{locale} | Return the browser to checkout
 [*WebhooksPaymentsApi*](doc/WebhooksPaymentsApi.md) | [**webhooksReceivePaymentEvent**](doc/WebhooksPaymentsApi.md#webhooksreceivepaymentevent) | **POST** /v1/webhooks/payments/{provider} | A payment provider’s event
 

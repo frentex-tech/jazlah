@@ -101,6 +101,10 @@ export class CreateCharityContributionUseCase {
       provider !== undefined && (method === 'mada' || method === 'card')
         ? ({ provider, method } as const)
         : null;
+    const webLocale: Language | undefined =
+      command.channel === 'web' && online !== null
+        ? (command.locale ?? 'ar')
+        : undefined;
     if (!byWallet && online === null) {
       throw new AppError(ErrorCode.PAYMENT_METHOD_NOT_AVAILABLE, {
         details: { method },
@@ -158,6 +162,7 @@ export class CreateCharityContributionUseCase {
                 orderId: null,
                 charityContributionId: contribution.id,
                 ...online,
+                ...(webLocale ? { webLocale } : {}),
                 amount,
                 createdAt: now,
               },
@@ -191,7 +196,7 @@ export class CreateCharityContributionUseCase {
               attempt,
               nextAction:
                 contribution.status === 'pending_payment'
-                  ? await this.sessions.execute(attempt, lang)
+                  ? await this.sessions.execute(attempt, lang, webLocale)
                   : null,
             },
     };
