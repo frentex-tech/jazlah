@@ -18,7 +18,7 @@ import { Forward } from "@/components/SectionHeader";
 
 /** A short label above a section title. */
 export function Eyebrow({ children, dark }: { children: string; dark?: boolean }) {
-  return <p className={"eyebrow" + (dark ? " text-gold" : "")}>{children}</p>;
+  return <p className={"eyebrow" + (dark ? " text-white/80" : "")}>{children}</p>;
 }
 
 /** Four promises right under the hero. */
