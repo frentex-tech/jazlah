@@ -17,8 +17,8 @@ import { CONTACT_EMAIL, url, type Locale } from "@/site";
 import { Forward } from "@/components/SectionHeader";
 
 /** A short label above a section title. */
-export function Eyebrow({ children }: { children: string }) {
-  return <p className="eyebrow">{children}</p>;
+export function Eyebrow({ children, dark }: { children: string; dark?: boolean }) {
+  return <p className={"eyebrow" + (dark ? " text-gold" : "")}>{children}</p>;
 }
 
 /** Four promises right under the hero. */

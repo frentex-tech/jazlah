@@ -193,10 +193,8 @@ function FieldError({ id, children }: { id: string; children: ReactNode }) {
     <p role="alert" className="field-error" id={id}>
       <span
         aria-hidden
-        className="mt-s4 grid size-s16 shrink-0 place-items-center rounded-full bg-danger text-web-xs font-bold leading-none text-white"
-      >
-        !
-      </span>
+        className="error-mark mt-s4 grid size-s16 shrink-0 place-items-center rounded-full bg-danger text-web-xs font-bold leading-none text-white"
+      />
       <span>{children}</span>
     </p>
   );

@@ -148,12 +148,13 @@
 
   /* Checkbox, radio and switch are drawn, not browser defaults. */
   .check, .radio {
-    @apply relative grid size-s22 shrink-0 cursor-pointer appearance-none place-items-center border-2 border-control bg-white;
+    @apply relative grid size-s24 shrink-0 cursor-pointer appearance-none place-items-center border-2 border-control bg-white;
     transition:
       background-color var(--jz-transitionDuration-fast) var(--jz-transitionTimingFunction-standard),
       border-color var(--jz-transitionDuration-fast) var(--jz-transitionTimingFunction-standard),
       box-shadow var(--jz-transitionDuration-base) var(--jz-transitionTimingFunction-standard);
   }
+  .error-mark::before { content: "!"; }
   .check { @apply rounded-badge; }
   .radio { @apply rounded-full; }
   .check:hover:not(:disabled), .radio:hover:not(:disabled) { border-color: var(--jz-colors-primary); }
@@ -222,7 +223,7 @@
   .zoom-media img {
     transition: transform var(--jz-transitionDuration-reveal) var(--jz-transitionTimingFunction-emphasized);
   }
-  .eyebrow { @apply mb-s8 inline-flex items-center gap-s8 text-web-xs font-bold uppercase text-gold; letter-spacing: 0.08em; }
+  .eyebrow { @apply mb-s8 inline-flex items-center gap-s8 text-web-xs font-bold uppercase text-primary; letter-spacing: 0.08em; }
   .eyebrow::before { content: ""; @apply h-px w-s24 bg-current; }
   .faq-item summary { @apply flex min-h-touch cursor-pointer list-none items-center justify-between gap-s16 py-s20 text-web-lg font-semibold; }
   .faq-item summary::-webkit-details-marker { display: none; }

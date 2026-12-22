@@ -140,7 +140,7 @@ export function AppDownload({ lang }: { lang: Locale }) {
       <span aria-hidden className="pointer-events-none absolute -bottom-s112 start-s160 size-s256 rounded-full bg-gold opacity-20 blur-3xl" />
       <div className="wrap relative grid items-center gap-s40 py-s64 lg:grid-cols-2 lg:py-s96">
         <div data-reveal>
-          <Eyebrow>{t.appEyebrow}</Eyebrow>
+          <Eyebrow dark>{t.appEyebrow}</Eyebrow>
           <h2 id="app-title" className="display text-web-4xl md:text-web-5xl">
             {t.appTitle}
           </h2>
