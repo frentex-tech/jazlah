@@ -81,7 +81,7 @@ describe('PrismaPaymentRepository.move ledger entries (#399)', () => {
 });
 
 describe('PrismaPaymentRepository.orderEvents (QA7 J-4)', () => {
-  it('reports capture and refund ledger entries and failed attempts', async () => {
+  it("reports capture and refund ledger entries and failed attempts, without order refunds' entries (QA10 M-1)", async () => {
     const findMany = jest.fn().mockResolvedValue([
       {
         method: 'card',
@@ -117,7 +117,7 @@ describe('PrismaPaymentRepository.orderEvents (QA7 J-4)', () => {
       expect.objectContaining({
         include: {
           ledgerEntries: {
-            where: { kind: { in: ['capture', 'refund'] } },
+            where: { kind: { in: ['capture', 'refund'] }, orderRefundId: null },
             orderBy: { createdAt: 'asc' },
           },
         },

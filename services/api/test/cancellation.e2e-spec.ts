@@ -506,6 +506,78 @@ describe('Cancellation (e2e)', () => {
     });
   });
 
+  it('records two partial card refunds of one payment once each, and shows each once on the timeline (#801)', async () => {
+    const { orderId } = await paidOrder('cancel-card-two-partials');
+    const cancelled = await catalog.http
+      .post(`/v1/admin/orders/${orderId}/cancel`)
+      .set('Authorization', bearer(admin))
+      .send({ reason: 'قطعة ناقصة', refundTo: 'card', refundHalalas: 1_234 })
+      .expect(200);
+    const [first] = (cancelled.body as { refunds: { id: string }[] }).refunds;
+    await catalog.http
+      .post(`/v1/admin/orders/${orderId}/refund`)
+      .set('Authorization', bearer(admin))
+      .set('Idempotency-Key', randomUUID())
+      .send({ reason: 'قطعة ثانية', refundTo: 'card', refundHalalas: 2_000 })
+      .expect(200);
+    const refunds = await prisma.orderRefund.findMany({
+      where: { orderId },
+      orderBy: { createdAt: 'asc' },
+    });
+    expect(refunds.map((r) => [r.destination, r.amountHalalas])).toEqual([
+      ['original', 1_234n],
+      ['original', 2_000n],
+    ]);
+    expect(refunds[0].id).toBe(first.id);
+    const payment = await prisma.payment.findFirstOrThrow({
+      where: { orderId, status: 'captured' },
+    });
+    const refundRows = () =>
+      prisma.paymentLedgerEntry.findMany({
+        where: { paymentId: payment.id, kind: 'refund' },
+        orderBy: { amountHalalas: 'asc' },
+      });
+
+    await app.get(SendCardRefundsUseCase).execute(50);
+    const rows = await refundRows();
+    expect(rows.map((row) => [row.orderRefundId, row.amountHalalas])).toEqual([
+      [refunds[0].id, 1_234n],
+      [refunds[1].id, 2_000n],
+    ]);
+
+    // A second pass finds nothing left to send and writes nothing.
+    await app.get(SendCardRefundsUseCase).execute(50);
+    expect(await refundRows()).toEqual(rows);
+
+    const detail = await catalog.http
+      .get(`/v1/admin/orders/${orderId}`)
+      .set('Authorization', bearer(admin))
+      .expect(200);
+    const timeline = (
+      detail.body as {
+        timeline: {
+          kind: string;
+          labelEn: string;
+          amountHalalas: number | null;
+          actorName: string | null;
+        }[];
+      }
+    ).timeline;
+    // Before QA10 M-1 each refund also showed as an actorless ledger line: four, not two.
+    expect(
+      timeline
+        .filter((entry) => entry.kind === 'refund_created')
+        .map(({ labelEn, amountHalalas, actorName }) => [
+          labelEn,
+          amountHalalas,
+          actorName,
+        ]),
+    ).toEqual([
+      ['Refund to the card (succeeded)', 1_234, admin.phone],
+      ['Refund to the card (succeeded)', 2_000, admin.phone],
+    ]);
+  });
+
   describe('rejecting an order through the plain transition (QA M-2)', () => {
     const WALLET = 1_500;
     const POINTS = 600;

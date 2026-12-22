@@ -85,9 +85,21 @@ export function refundsTestKit(
   const outbox: { key: string; payload: unknown }[] = [];
   const paymentLedger: {
     paymentId: string;
-    orderRefundId: string;
+    kind: 'capture' | 'refund';
+    orderRefundId: string | null;
     amountHalalas: number;
   }[] = [];
+  /** As the table's unique indexes with ON CONFLICT DO NOTHING: one row per order refund, one NULL-keyed row per payment and kind. */
+  const insertLedger = (entry: (typeof paymentLedger)[number]) => {
+    const taken = paymentLedger.some((e) =>
+      entry.orderRefundId === null
+        ? e.orderRefundId === null &&
+          e.paymentId === entry.paymentId &&
+          e.kind === entry.kind
+        : e.orderRefundId === entry.orderRefundId,
+    );
+    if (!taken) paymentLedger.push(entry);
+  };
   const transitions: {
     orderId: string;
     actor: OrderTransitionActor;
@@ -135,13 +147,12 @@ export function refundsTestKit(
       orderRefundId: string,
       amount: Money,
     ) => {
-      if (!paymentLedger.some((e) => e.orderRefundId === orderRefundId)) {
-        paymentLedger.push({
-          paymentId,
-          orderRefundId,
-          amountHalalas: amount.halalas,
-        });
-      }
+      insertLedger({
+        paymentId,
+        kind: 'refund',
+        orderRefundId,
+        amountHalalas: amount.halalas,
+      });
       return Promise.resolve();
     },
   };

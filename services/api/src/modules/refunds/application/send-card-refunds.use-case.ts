@@ -31,8 +31,10 @@ import { writeRefundSucceeded } from './write-refund-succeeded';
  * every retryable error, so the job shows them. Admins send a failed or overdue one to
  * the wallet instead (`SendCardRefundToWalletUseCase`).
  *
- * shortcut: the payment stays `captured` and the payment ledger gets no refund entry (it
- * holds one full refund per payment); `order_refunds` is the record until finance does.
+ * Each succeeded refund also writes one payment ledger `refund` entry keyed by its
+ * `order_refunds` id (`recordOrderRefundLedger`, #752), so several partials on one payment
+ * each get theirs. shortcut: the payment stays `captured`; `order_refunds` stays the record
+ * money is read from (the ledger has these rows only from #752's deploy: DECISIONS.md).
  */
 @Injectable()
 export class SendCardRefundsUseCase {
