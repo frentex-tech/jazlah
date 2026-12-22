@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
 
 export async function PUT(req: NextRequest) {
   const parsed = UpdateSettingsSchema.safeParse(await req.json().catch(() => null));
-  return withPanelSession(req, 'admin', (token) =>
+  return withPanelSession(req, 'admin', async (token) =>
     parsed.success ? financeBackend().updateSettings(token, langOf(req), parsed.data) : invalidBody(parsed.error),
   );
 }

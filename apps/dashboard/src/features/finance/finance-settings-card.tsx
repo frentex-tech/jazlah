@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { FormField, fieldClass } from '@/components/ui/form-field';
 import { Notice } from '@/components/ui/notice';
 import { halalasToSar, sarToHalalas, type FinanceSettings } from './types';
@@ -61,7 +60,7 @@ export function FinanceSettingsCard() {
   };
 
   return (
-    <Card className="mb-s16">
+    <section className="mb-s16 rounded-md border border-line bg-paper p-s20">
       <form onSubmit={handleSave} className="flex flex-wrap items-end justify-between gap-s16">
         <FormField label={t('minPayoutLabel')} hint={t('minPayoutHint')} error={error ?? undefined} className="min-w-[240px] flex-1">
           {({ id, describedBy, invalid }) => (
@@ -81,7 +80,7 @@ export function FinanceSettingsCard() {
           {saving ? t('saving') : t('save')}
         </Button>
       </form>
-      {saved && <Notice tone="success" className="mt-s12">{t('saved')}</Notice>}
-    </Card>
+      {saved && <Notice tone="info" className="mt-s12">{t('saved')}</Notice>}
+    </section>
   );
 }
