@@ -39,6 +39,7 @@ Not in Sprint 3: customer cancellation and admin cancellation/refund (CAN-API-1,
 - **Payment:** `payment { method, status, paymentId, walletHalalas, walletRestoredHalalas, walletPaidHalalas, cardOrCashPaidHalalas, walletGivenBackHalalas, cardLast4 }`. Show `walletPaidHalalas` as the wallet part and `cardOrCashPaidHalalas` as the card or cash part (what the card captured, or the cash collected on a delivered or collected COD order; 0 before), and `walletGivenBackHalalas` (the wallet part given back after the order was paid: a store reject or a return) as a refund to the wallet (QA R-M-1). Never work them out from `walletHalalas` and `walletRestoredHalalas`: those add up every payment attempt, including declined ones that never paid. The admin CSV export uses the same three, with the wallet part given back included under refunded; `expiresAt` is reserved for the deferred payment-expiry task and is null in the COD-only API.
 - **The customer:** `customer { id, name, phone }`; the phone is in full for admins and masked for the vendor.
 - **The courier:** `courier { name, phone }`, the manual courier assigned to the delivery's shipment (`POST /v1/admin/shipments/{id}/assign` or `POST /v1/vendor/shipments/{id}/assign`); null until one is assigned, and for pickup. Filled on the order detail (`GET …/orders/{id}` of every app) and on the answers of the order actions (transition, cancel, refund, accept, start preparing, mark ready or collected, request courier), which equal that detail (QA J-1, K-2). A reschedule answers the shipment, not the order: read the order detail again after one.
+- **Complaints:** `canComplain` (customer order detail and the cancel answer; false on the checkout answers and for other audiences; the list rows have no such field): true while the order is `delivered` or `collected`, now is within `complaintWindowHours` of its last delivery or collection (inclusive), `features.complaints` is on, and the order has no open complaint (`pending`). A new complaint is allowed once the previous one is resolved or rejected, while the window is still open (QA9 L-8); show «الإبلاغ عن مشكلة» only when it is true and read the detail again after sending one (#790).
 - **History:** `history [{ from, to, actorType, note, at }]`, oldest first. `refunds` is empty until Sprint 4.
 
 ## Admin board and export (ADM-DSH-2, #114)
@@ -113,6 +114,6 @@ Rename these when wiring; the document is the contract.
 ## Not in this contract (API gaps)
 
 - The vendor's weekly working hours (pickup's `VENDOR_CLOSED` uses them inside the API).
-- Support contacts (phone, WhatsApp) in the client settings, instructions on the pickup point, saved cards on the payment methods, and `canComplain` (complaints are Sprint 5).
+- Support contacts (phone, WhatsApp) in the client settings, instructions on the pickup point, and saved cards on the payment methods.
 - The admin wallet credit takes an `Idempotency-Key` too: a double click credits once.
 - A reschedule-days read and the Sprint 4 cancel, refund and reschedule routes.
