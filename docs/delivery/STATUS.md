@@ -8,7 +8,7 @@
 |---|---|
 | Phase | **v1.0.0 (build 4) in App Store review; production live on our server. Building update v1.1 in 6 parts (see "Update v1.1 — Parts 1–6")** |
 | Current work | v1.1 Parts 1 and 2 are done; the v1.1 backend is in production with every `features.*` flag off. Part 3 (occasions, kitchens, Eid al-Adha) starts when the manager says |
-| Last release | v1.0.0 build 4 submitted to App Store review (2026-12-17). Production: `api.jazla-sa.com`, `dashboard.jazla-sa.com`, at develop `b938beae` since 2026-12-22 (v1.1 backend, flags off) |
+| Last release | v1.0.0 build 4 submitted to App Store review (2026-12-17). Production: `api.jazla-sa.com`, `dashboard.jazla-sa.com`, at develop `9532ba7d` since the second deploy on 2026-12-22 (v1.1 backend with the QA9/QA10 fixes and the card-refund ledger, flags off) |
 | Feature flags | Every v1.1 feature ships behind a `features.<name>` setting, **off by default**, so build 4 sees no change until the admin turns it on |
 | Scope baseline | SRS v1.0 (approved 2026-11-09), 44 client decisions (`docs/decisions/`) |
 | Team | Abdulrhman Magdy (`@abdulrhmanmagdy1`), Kerolles Sobhy (`@kerolles2003`) |
@@ -53,6 +53,12 @@ All remaining app and dashboard features ship in one update, v1.1, built in six 
 Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-launch epics (#184–#198, #202), unless the owner moves them in. The old sprint release issues (#36–#40) are replaced by the v1.1 release.
 
 ## Log
+
+### 2026-12-22 (later) — second production deploy (manager)
+- **Production deploy:** production now runs develop `9532ba7d`, with the QA9 and QA10 fixes and the card-refund ledger (#752, with #802). Migration `20261222000100_payment_ledger_order_refund` is applied.
+- **Flags:** every `features.*` flag is still **off** in production.
+- **Not changed:** the landing site and Caddy were left as they were.
+- **QA:** isolated QA rounds 9 and 10 found 0 open majors.
 
 ### 2026-12-22 — v1.1 backend in production; Part 2 closed (manager)
 - **Production deploy:** production now runs develop `b938beae` (deployed 2026-12-22). Migrations are applied through `20261220170000`. Every `features.*` flag is **off** in production, so build 4 sees no change; staging has all of them on.
