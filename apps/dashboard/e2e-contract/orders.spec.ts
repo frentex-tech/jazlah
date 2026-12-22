@@ -362,7 +362,7 @@ test('the internal note: PATCH UpdateOrderInternalNoteDto, then cleared; the ful
   expect(api.callsTo('patch', `/v1/admin/orders/${ORDER_ID}/internal-note`)[1]!.body).toEqual({ note: '' });
 });
 
-test('the «بانتظار الاسترداد» view sends refundPending=true and shows what is left to refund (ADM-DSH-2 #114, QA7 V-2)', async ({ page, context, api }) => {
+test('the «بانتظار الاسترداد» view sends refundPending=true and shows the amount still to refund (ADM-DSH-2 #114, QA7 V-2)', async ({ page, context, api }) => {
   await signInAs(context, ['admin']);
   api.on('get', '/v1/admin/orders', 200, page1(summary({ status: 'cancelled', totalHalalas: 6400, refundPendingHalalas: 4400 })));
   await page.goto('/admin/orders');
