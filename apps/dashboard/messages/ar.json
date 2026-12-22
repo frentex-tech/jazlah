@@ -2710,6 +2710,9 @@
         },
         "settings": {
           "updated": "تعديل الإعدادات المالية"
+        },
+        "ledger": {
+          "adjusted": "تسوية يدوية لحساب التاجر"
         }
       },
       "freshness": {
@@ -3503,6 +3506,17 @@
     }
   },
   "finance": {
+    "adjustmentTitle": "تسوية يدوية لحساب التاجر",
+    "adjustmentCredit": "إضافة (+)",
+    "adjustmentDebit": "خصم (-)",
+    "adjustmentAmount": "المبلغ (ر.س)",
+    "adjustmentReason": "السبب (مطلوب)",
+    "adjustmentSubmit": "تسجيل التسوية",
+    "adjustmentSaving": "جاري الحفظ...",
+    "adjustmentSaved": "تم تسجيل التسوية بنجاح",
+    "adjustmentFailed": "تعذر تسجيل التسوية",
+    "adjustmentInvalid": "يرجى إدخال مبلغ صحيح وسبب لا يقل عن 3 أحرف",
+    "adjustmentConfirm": "تأكيد تسجيل تسوية يدوية ({type} بمبلغ {amount} ر.س)؟",
     "noChange": "لا مقارنة",
     "change": "{value}% {vs}",
     "up": "ارتفاع",

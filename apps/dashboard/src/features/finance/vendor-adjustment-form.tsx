@@ -31,7 +31,13 @@ export function VendorAdjustmentForm({
       return;
     }
     const amountHalalas = Math.round(parsed * 100);
-    if (!window.confirm(t('adjustmentConfirm', { amount: parsed.toFixed(2) }))) {
+    const typeLabel =
+      type === 'credit' ? t('adjustmentCredit') : t('adjustmentDebit');
+    if (
+      !window.confirm(
+        t('adjustmentConfirm', { type: typeLabel, amount: parsed.toFixed(2) }),
+      )
+    ) {
       return;
     }
 

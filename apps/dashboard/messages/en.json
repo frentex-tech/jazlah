@@ -2710,6 +2710,9 @@
         },
         "settings": {
           "updated": "Finance settings changed"
+        },
+        "ledger": {
+          "adjusted": "Vendor ledger adjusted"
         }
       },
       "freshness": {
@@ -3503,6 +3506,17 @@
     }
   },
   "finance": {
+    "adjustmentTitle": "Manual Vendor Ledger Adjustment",
+    "adjustmentCredit": "Credit (+)",
+    "adjustmentDebit": "Debit (-)",
+    "adjustmentAmount": "Amount (SAR)",
+    "adjustmentReason": "Reason (required)",
+    "adjustmentSubmit": "Record Adjustment",
+    "adjustmentSaving": "Saving...",
+    "adjustmentSaved": "Adjustment recorded",
+    "adjustmentFailed": "Failed to record adjustment",
+    "adjustmentInvalid": "Enter a valid amount and a reason (min 3 chars)",
+    "adjustmentConfirm": "Confirm manual {type} adjustment of {amount} SAR?",
     "noChange": "No comparison",
     "change": "{value}% {vs}",
     "up": "up",
