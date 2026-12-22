@@ -214,6 +214,13 @@ for (const lang of ["ar", "en"] as const)
           await page.evaluate(async () => {
             await document.fonts.ready;
             window.scrollTo(0, 0);
+            // The footer photo loads lazily; wait for it so full-page shots are stable.
+            await Promise.all(
+              Array.from(document.images, (img) => {
+                img.loading = "eager";
+                return img.decode().catch(() => {});
+              }),
+            );
           });
           const file = ["phase4", lang, width, state].join("-") + ".png";
           const png = await page.screenshot({

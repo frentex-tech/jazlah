@@ -339,13 +339,10 @@ for (const lang of ["ar", "en"] as const)
             );
         await page.evaluate(async () => {
           await Promise.all(
-            Array.from(document.images)
-              .filter(
-                (i) =>
-                  i.loading !== "lazy" ||
-                  i.getBoundingClientRect().top < innerHeight,
-              )
-              .map((i) => i.decode().catch(() => {})),
+            Array.from(document.images, (i) => {
+              i.loading = "eager";
+              return i.decode().catch(() => {});
+            }),
           );
         });
         const file = ["phase6", lang, width, state].join("-") + ".png";
