@@ -170,14 +170,14 @@ def collect():
     lt = v10(t for t in plan.tasks.values() if t.sprint in launch_names)
     launch_units = {state["issues"][t.key]["number"] if t.key in state["issues"] else t.key: unit(t) for t in lt}
     project = {**launch_units, **part_units, **web_units}  # one entry per issue
-    current = next((s for s in launch_names if any(not closed(t.key) for t in lt if t.sprint == s)), None)
+    current = next((s for s in launch_names if any(not closed(t.key) for t in in_scope(lt) if t.sprint == s)), None)
 
     sprints = []
     for i, s in enumerate(plan.sprints):
         all_ts = [t for t in plan.tasks.values() if t.sprint == s.name]
         ts = v10(all_ts)
         p = pct(ts)
-        status = ("moved" if not ts else "done" if p == 100 else "current" if s.name == current
+        status = ("moved" if not in_scope(ts) else "done" if p == 100 else "current" if s.name == current
                   else ("active" if p else "planned"))
         title = s.name.split(" — ", 1)
         sprints.append({"n": title[0], "name": title[1] if len(title) > 1 else "", "pct": p, "status": status,
@@ -189,7 +189,7 @@ def collect():
         if e.key == "REL":
             continue
         ts = v10(e.tasks)
-        if not ts:
+        if not in_scope(ts):
             continue
         epics.append({"key": e.key, "title": e.title, "pct": pct(ts), "done": sum(closed(t.key) for t in ts),
                       "total": len(in_scope(ts)), "sprint": e.sprints[0].split(" — ")[0],

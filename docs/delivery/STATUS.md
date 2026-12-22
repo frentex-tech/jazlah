@@ -43,12 +43,12 @@ All remaining app and dashboard features ship in one update, v1.1, built in six 
 
 | Part | Scope | Issues |
 |---|---|---|
-| 1 | Feature flags (`features.<name>` settings, new) · wallet (incl. the wallet tender of #76) · cancellation & complaints · staff & roles + audit log · KPIs & customers · vendor live board · manual courier and order tracking · campaigns & notifications · Sahm Al-Khair · loyalty points | #89 #90 (WAL) · #76 (wallet tender part) · #91 #92 #93 #94 (CAN) · #110 #111 #113 (ADM staff) · #112 #114 (ADM KPIs, customers) · #109 (VOP-DSH-1) · #96 #100 #101 (DLV, manual) · #103 #104 #105 #106 (NOT) · #178 #179 #180 (CHR) · #172 #173 #174 (LOY) |
+| 1 | Feature flags (`features.<name>` settings, new) · wallet (incl. the wallet tender of #76) · cancellation & complaints · staff & roles + audit log · KPIs & customers · vendor live board · manual courier and order tracking · campaigns & notifications · Sahm Al-Khair · loyalty points | #89 #90 (WAL) · #91 #92 #93 #94 (CAN) · #110 #111 #113 (ADM staff) · #112 #114 (ADM KPIs, customers) · #109 (VOP-DSH-1) · #96 #100 #101 (DLV, manual) · #103 #104 #106 (NOT; #105's iOS real-device push is in Part 6) · #178 #179 #180 (CHR) · #172 #173 #174 (LOY) |
 | 2 | Finance (commissions, payouts, reports) · ratings · content & banners · vendor stories | #115 #116 #117 #118 (FIN) · #157 #158 #159 #160 (RAT) · #161 #162 #163 #164 (CMS) · #175 #176 #177 (STY) |
 | 3 | Occasions · kitchens · Eid al-Adha season | #119 #121 #122 #123 #124 (OCC) · #125 #126 #127 #128 #129 (KIT) · #130 #131 #132 #133 (ADH) · #134 #136 (SVC QA) |
 | 4 | Feed marketplace + in-app chat | #147 #149 #150 #151 #152 (FED) · #154 #155 #156 (CHT) |
 | 5 | Farm visits · emails through Resend | #165 #166 #167 #168 #169 #170 (VIS) · #252 (NOT-API-2) |
-| 6 | Monitoring · security · load test · UAT · Apple Pay on the Frentex account · v1.1 to both stores | #139 (HRD-INF-2) · #140 (HRD-API-1) · #141 #437 #439 #440 (load) · #142 (HRD-QA-2) · #74 #76 #77 #79 (PAY: Apple Pay only; #76's wallet tender is in Part 1) · #137 #138 #143 #144 #145 #146 #348 (HRD) |
+| 6 | Monitoring · security · load test · UAT · Apple Pay on the Frentex account · v1.1 to both stores | #139 (HRD-INF-2) · #140 (HRD-API-1) · #141 #437 #439 #440 (load) · #142 (HRD-QA-2) · #74 #76 #77 #79 (PAY: Apple Pay only; #76's wallet tender is in Part 1) · #137 #138 #143 #144 #145 #146 #348 (HRD) · #105 (iOS push on a real device) |
 
 Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-launch epics (#184–#198, #202), unless the owner moves them in. The old sprint release issues (#36–#40) are replaced by the v1.1 release.
 
