@@ -26,6 +26,7 @@ import { products } from "@/content/products";
 import { text } from "@/catalog";
 import { url, type Locale } from "@/site";
 import { useCart } from "@/features/cart/useCart";
+import { useClientSettings } from "@/features/settings/useFeatures";
 import { Guard } from "@/features/customer/session";
 import { AddressForm } from "@/features/customer/Addresses";
 import { ProductImage } from "@/components/catalog/ProductImage";
@@ -80,13 +81,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
   const cart = serverCart;
   const leftRef = useRef(false);
 
-  const settingsQuery = useQuery({
-    queryKey: ["client-settings"],
-    queryFn: ({ signal }) =>
-      request("/v1/public/settings/client", "get", { signal }),
-    staleTime: 0,
-    retry: false,
-  });
+  const settingsQuery = useClientSettings({ staleTime: 0 });
   const settings = settingsQuery.data;
 
   const addressesQuery = useQuery({

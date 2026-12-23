@@ -4,8 +4,10 @@ import { usePublicList } from "./catalog/usePublicList";
 import { IconButton, Link, MenuDrawer, TextField } from "@jazlah/ui";
 import {
   CaretDownIcon,
+  HandHeartIcon,
   ListIcon,
   MagnifyingGlassIcon,
+  StorefrontIcon,
   StoreLogo,
   XIcon,
 } from "@jazlah/icons";
@@ -22,9 +24,9 @@ import { NotificationsBell } from "@/features/notifications/Notifications";
 import { text, type Categories } from "@/catalog";
 import { ProductImage } from "./catalog/ProductImage";
 
+import { useFeature } from "@/features/settings/useFeatures";
 import { LanguageLink } from "./LanguageLink";
 import { NoticeStrip } from "./NoticeStrip";
-import { StoreLink } from "./PartnerStores";
 import { TabBar } from "./TabBar";
 import { CollectionState } from "./catalog/CollectionState";
 import { SectionHeader } from "./SectionHeader";
@@ -157,7 +159,7 @@ function useInfoLinks(lang: Locale) {
 }
 
 /** Those pages on desktop: opens on click or Enter, closes on Escape, a click outside, or tabbing out. */
-function HelpMenu({ lang, path }: { lang: Locale; path: PagePath }) {
+function HelpMenu({ lang, path }: { lang: Locale; path?: PagePath }) {
   const links = useInfoLinks(lang);
   const box = useRef<HTMLDetailsElement>(null);
   const [open, setOpen] = useState(false);
@@ -206,6 +208,7 @@ function Menu({ lang, close }: { lang: Locale; close: () => void }) {
   const t = common[lang],
     s = store[lang];
   const more = useInfoLinks(lang);
+  const charityOn = useFeature("charity") === true;
   return (
     <MenuDrawer label={t.menu} close={close}>
       <div className="sticky top-0 z-10 flex h-s64 items-center gap-s8 border-b border-border bg-canvas px-s16">
@@ -219,6 +222,18 @@ function Menu({ lang, close }: { lang: Locale; close: () => void }) {
       </div>
       <div className="grid gap-s20 p-s16">
         <MenuAccount lang={lang} />
+        <nav aria-label={landing[lang].shop} className="grid gap-s4">
+          <Link className="nav-item px-s12" href={url(lang, "stores/")} onClick={close}>
+            <StorefrontIcon aria-hidden size={22} className="shrink-0 text-primary" />
+            {t.nav.stores}
+          </Link>
+          {charityOn && (
+            <Link className="nav-item px-s12" href={url(lang, "charity/")} onClick={close}>
+              <HandHeartIcon aria-hidden size={22} className="shrink-0 text-primary" />
+              {t.nav.charity}
+            </Link>
+          )}
+        </nav>
         <CategoriesNav lang={lang} mode="drawer" />
         <nav aria-label={t.footer.company} className="grid grid-cols-2 gap-x-s16 px-s8 text-web-sm">
           {more.map((l) => (
@@ -232,10 +247,11 @@ function Menu({ lang, close }: { lang: Locale; close: () => void }) {
   );
 }
 
-export function Header({ lang, path }: { lang: Locale; path: PagePath }) {
+export function Header({ lang, path }: { lang: Locale; path?: PagePath }) {
   const t = common[lang],
     s = store[lang],
     p = products[lang];
+  const charityOn = useFeature("charity") === true;
   const [drawer, setDrawer] = useState(false);
   return (
     <>
@@ -308,7 +324,22 @@ export function Header({ lang, path }: { lang: Locale; path: PagePath }) {
           {t.nav.products}
         </Link>
         <CategoriesNav lang={lang} />
-        <StoreLink lang={lang} className="header-nav-link shrink-0" />
+        <Link
+          className="header-nav-link shrink-0"
+          aria-current={path?.startsWith("stores/") ? "page" : undefined}
+          href={url(lang, "stores/")}
+        >
+          {t.nav.stores}
+        </Link>
+        {charityOn && (
+          <Link
+            className="header-nav-link shrink-0"
+            aria-current={path?.startsWith("charity/") ? "page" : undefined}
+            href={url(lang, "charity/")}
+          >
+            {t.nav.charity}
+          </Link>
+        )}
         <Link
           className="header-nav-link shrink-0"
           aria-current={path === "orders/" ? "page" : undefined}

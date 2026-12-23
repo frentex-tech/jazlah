@@ -15,6 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const lang = await langOf(params);
   const res = await fetchPublicProduct(id);
+  if (res.status === 'not_found') notFound();
   if (res.status === 'ok') {
     return productMetadata(lang, res.product, products[lang].itemMeta.description);
   }

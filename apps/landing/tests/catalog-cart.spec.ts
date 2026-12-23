@@ -282,6 +282,19 @@ for (const lang of ["ar", "en"] as const) {
       await page.route("**/bff/me/**", (route) =>
         route.fulfill({ status: 401, json: { code: "UNAUTHENTICATED" } }),
       );
+      await page.route("**/bff/settings/client/**", (route) =>
+        route.fulfill({
+          json: {
+            deliveryWindow: { start: "09:00", end: "21:00" },
+            bookingHorizonDays: 7,
+            minOrderHalalas: 200000,
+            deliveryFeeHalalas: 2500,
+            codEnabled: true,
+            codMaxOrderHalalas: 150000,
+            paused: { isPaused: false, messageAr: null, messageEn: null },
+          },
+        }),
+      );
       await page.route("**/bff/catalog/**", (route) => {
         const u = new URL(route.request().url());
         if (u.pathname.endsWith("/categories/")) {

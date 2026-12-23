@@ -8,6 +8,8 @@ import {
 import type { paths, components } from "@jazlah/api-client";
 import { routes, localPath } from "./routes";
 
+export const CLIENT_SETTINGS_KEY = ["client-settings"] as const;
+
 export function DataProvider({ children }: { children: ReactNode }) {
   const [client] = useState(
     () => new QueryClient({ defaultOptions: { queries: { retry: false } } }),
@@ -39,12 +41,22 @@ type Result<
   : P extends "/v1/public/auth/logout"
     ? void
     : Output<paths[P][M]>;
+export type BffErrorDetails = Partial<{
+  minimumPoints: number;
+  maximumPoints: number;
+  balanceHalalas: number;
+  complaintId: string;
+  status: string;
+  feature: string;
+  remainingShares: number;
+}>;
 export class BffError extends Error {
   constructor(
     readonly code: string,
     readonly status: number,
     readonly retryAfter: string | null,
     readonly fields: string[] = [],
+    readonly details?: BffErrorDetails,
   ) {
     super(code);
   }
@@ -126,11 +138,18 @@ export function bffClient(client: QueryClient) {
           else client.clear();
           sessions.delete(client);
         }
+        if (data?.code === "FEATURE_DISABLED") {
+          void client.invalidateQueries({
+            queryKey: CLIENT_SETTINGS_KEY,
+            refetchType: "active",
+          });
+        }
         throw new BffError(
           data.code,
           res.status,
           res.headers.get("Retry-After"),
           data.fields,
+          data.details,
         );
       }
       if (path === "/v1/public/auth/otp/verify") {

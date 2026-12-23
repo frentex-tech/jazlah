@@ -25,6 +25,22 @@ test("Saudi numbers and localized destinations", () => {
   expect(destination("en", "/en/products/item/?id=abc#info")).toBe(
     "/en/products/item/?id=abc#info",
   );
+  for (const p of [
+    "/en/account/wallet/",
+    "/en/account/points/",
+    "/en/complaints/",
+    "/en/complaints/abc/",
+    "/en/orders/abc/complaint/",
+    "/en/charity/",
+    "/en/charity/abc/",
+    "/en/charity/contributions/",
+    "/en/charity/result/?contributionId=abc",
+    "/en/stories/",
+    "/en/stories/new/",
+    "/en/stores/",
+    "/en/stores/abc/",
+  ])
+    expect(destination("en", p)).toBe(p);
 });
 
 async function mockMap(page: Page) {
@@ -437,6 +453,8 @@ for (const lang of ["ar", "en"] as const)
           .getByRole("button", { name: t.logout })
           .click();
         await expect(page).toHaveURL(new RegExp(base + "login/$"));
+        // The message is drawn by the browser, so the new page answers clicks once it shows.
+        await expect(page.getByText(t.signedOut, { exact: true })).toBeVisible();
         if (width < 1024) await page.getByTestId("menu-open").click();
         await expect(
           page.locator("header").getByText(t.login, { exact: true }).filter({ visible: true }),

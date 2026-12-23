@@ -9,7 +9,7 @@ Browser → Caddy (TLS, replace X-Jazla-IP) → Next standalone
                                           ↳ one trusted X-Forwarded-For hop
 ```
 
-Caddy is the only public entry point. The legacy GET proxy supports old bundles and rollback. No cookies or bearer tokens pass through that proxy. Production startup requires SITE_ORIGIN (canonical HTTPS origin without trailing slash), API_ORIGIN (internal Nest origin), REDIS_URL and SESSION_ENCRYPTION_KEY (32 random bytes encoded as hex). Generate the key outside the repository. All replicas share it. Key replacement expires sessions. See [production instructions](../../deploy/production/README.md).
+Caddy is the only public entry point. The legacy GET proxy supports old bundles and rollback. No cookies or bearer tokens pass through that proxy. Production startup requires SITE_ORIGIN (canonical HTTPS origin without trailing slash), API_ORIGIN (internal Nest origin), REDIS_URL and SESSION_ENCRYPTION_KEY (32 random bytes encoded as hex). Optional API_TIMEOUT_MS sets the upstream BFF request timeout in milliseconds (integer 100–120000, default 6000; raise on staging when the API cold-starts). Generate the key outside the repository. All replicas share it. Key replacement expires sessions. See [production instructions](../../deploy/production/README.md).
 
 ## Phase 4
 

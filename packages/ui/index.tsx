@@ -948,3 +948,626 @@ export function MenuDrawer({
     </dialog>
   );
 }
+
+const STAR_PATH =
+  "M12 2.4l2.92 5.92 6.53.95-4.73 4.61 1.12 6.51L12 17.32l-5.84 3.07 1.12-6.51-4.73-4.61 6.53-.95L12 2.4z";
+
+function StarSvg({
+  fill,
+  sizeClass,
+  clipId,
+}: {
+  fill: "full" | "half" | "empty";
+  sizeClass: string;
+  clipId: string;
+}) {
+  if (fill === "half") {
+    return (
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        className={`${sizeClass} shrink-0 rtl:-scale-x-100`}
+      >
+        <defs>
+          <clipPath id={clipId}>
+            <rect x="0" y="0" width="12" height="24" />
+          </clipPath>
+        </defs>
+        <path
+          d={STAR_PATH}
+          className="fill-surface-muted stroke-border-strong"
+          strokeWidth="1.5"
+        />
+        <path
+          d={STAR_PATH}
+          clipPath={`url(#${clipId})`}
+          className="fill-gold stroke-gold"
+          strokeWidth="1.5"
+        />
+      </svg>
+    );
+  }
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className={`${sizeClass} shrink-0`}
+    >
+      <path
+        d={STAR_PATH}
+        className={
+          fill === "full"
+            ? "fill-gold stroke-gold"
+            : "fill-surface-muted stroke-border-strong"
+        }
+        strokeWidth="1.5"
+      />
+    </svg>
+  );
+}
+
+export type StarRatingProps = {
+  value: number;
+  max?: number;
+  label: string;
+  count?: number;
+  size?: "sm" | "md";
+};
+
+export function StarRating({
+  value,
+  max = 5,
+  label,
+  count,
+  size = "md",
+}: StarRatingProps) {
+  const uid = useId();
+  const clamped = Math.max(0, Math.min(max, value));
+  const rounded = Math.round(clamped * 2) / 2;
+  const sizeClass = size === "sm" ? "size-s16" : "size-s20";
+  return (
+    <span className="inline-flex items-center gap-s4">
+      <span
+        role="img"
+        aria-label={label}
+        className="inline-flex items-center gap-s2"
+      >
+        {Array.from({ length: max }, (_, idx) => {
+          const n = idx + 1;
+          const state =
+            rounded >= n ? "full" : rounded >= n - 0.5 ? "half" : "empty";
+          return (
+            <StarSvg
+              key={n}
+              fill={state}
+              sizeClass={sizeClass}
+              clipId={`${uid}-${n}`}
+            />
+          );
+        })}
+      </span>
+      {count !== undefined && (
+        <span aria-hidden="true" className="text-web-sm text-ink-2 tabular-nums">
+          ({formatNumber(count)})
+        </span>
+      )}
+    </span>
+  );
+}
+
+export type StarInputProps = Busy & {
+  label: string;
+  value: number;
+  onChange: (value: number) => void;
+  max?: number;
+  starLabel: (n: number) => string;
+  hint?: string;
+  error?: string;
+  requiredText?: string;
+  id?: string;
+};
+
+export function StarInput({
+  label,
+  value,
+  onChange,
+  max = 5,
+  starLabel,
+  hint,
+  error,
+  requiredText,
+  disabled,
+  loading,
+  id,
+}: StarInputProps) {
+  const key = useId();
+  const name = id ?? key;
+  const [hovered, setHovered] = useState(0);
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const off = !!(disabled || loading);
+  const display = hovered || value;
+  const describedBy =
+    [hint && `${name}-hint`, error && `${name}-error`]
+      .filter(Boolean)
+      .join(" ") || undefined;
+
+  function select(n: number) {
+    if (off) return;
+    onChange(n);
+    refs.current[n - 1]?.focus();
+  }
+
+  function handleKeyDown(e: KeyboardEvent<HTMLButtonElement>, current: number) {
+    if (off) return;
+    const rtl = e.currentTarget.matches(":dir(rtl)");
+    let next: number | null = null;
+    if (e.key === "ArrowRight") {
+      next = rtl ? Math.max(1, current - 1) : Math.min(max, current + 1);
+    } else if (e.key === "ArrowLeft") {
+      next = rtl ? Math.min(max, current + 1) : Math.max(1, current - 1);
+    } else if (e.key === "ArrowUp") {
+      next = Math.min(max, current + 1);
+    } else if (e.key === "ArrowDown") {
+      next = Math.max(1, current - 1);
+    } else if (e.key === "Home") {
+      next = 1;
+    } else if (e.key === "End") {
+      next = max;
+    }
+    if (next !== null) {
+      e.preventDefault();
+      select(next);
+    }
+  }
+
+  return (
+    <div className="min-w-0">
+      <p id={`${name}-label`} className="field-label">
+        {label}
+        {requiredText && <RequiredMark text={requiredText} />}
+      </p>
+      <div
+        role="radiogroup"
+        aria-labelledby={`${name}-label`}
+        aria-describedby={describedBy}
+        aria-invalid={!!error || undefined}
+        aria-required={!!requiredText || undefined}
+        aria-busy={loading}
+        className="inline-flex flex-wrap items-center gap-s4"
+        onMouseLeave={() => setHovered(0)}
+      >
+        {Array.from({ length: max }, (_, idx) => {
+          const n = idx + 1;
+          const checked = value === n;
+          const focusable = value > 0 ? checked : n === 1;
+          return (
+            <button
+              key={n}
+              ref={(el) => {
+                refs.current[idx] = el;
+              }}
+              type="button"
+              role="radio"
+              aria-checked={checked}
+              aria-label={starLabel(n)}
+              tabIndex={focusable ? 0 : -1}
+              disabled={off}
+              onMouseEnter={() => {
+                if (!off) setHovered(n);
+              }}
+              onClick={() => select(n)}
+              onKeyDown={(e) => handleKeyDown(e, n)}
+              className="grid size-touch place-items-center rounded-control motion-safe:transition-transform motion-safe:duration-fast hover:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <StarSvg
+                fill={display >= n ? "full" : "empty"}
+                sizeClass="size-s28"
+                clipId={`${name}-in-${n}`}
+              />
+            </button>
+          );
+        })}
+      </div>
+      {hint && (
+        <p className="field-hint" id={`${name}-hint`}>
+          {hint}
+        </p>
+      )}
+      {error && <FieldError id={`${name}-error`}>{error}</FieldError>}
+    </div>
+  );
+}
+
+export type StatCardProps = {
+  label: string;
+  value: ReactNode;
+  hint?: string;
+  icon?: ReactNode;
+};
+
+export function StatCard({ label, value, hint, icon }: StatCardProps) {
+  return (
+    <div className="flex items-start gap-s12 rounded-card border border-border bg-surface p-s16 md:p-s20">
+      {icon && (
+        <span
+          aria-hidden="true"
+          className="grid size-touch shrink-0 place-items-center rounded-control bg-primary-soft text-primary"
+        >
+          {icon}
+        </span>
+      )}
+      <div className="min-w-0 flex-1">
+        <p className="text-web-sm font-medium text-ink-2 break-words">{label}</p>
+        <p className="display mt-s4 text-web-2xl text-ink tabular-nums break-words">
+          {value}
+        </p>
+        {hint && (
+          <p className="mt-s4 text-web-xs text-ink-2 break-words">{hint}</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export type ListRowProps = {
+  icon?: ReactNode;
+  title: ReactNode;
+  subtitle?: ReactNode;
+  end?: ReactNode;
+  href?: string;
+  onClick?: () => void;
+  current?: boolean;
+  disabled?: boolean;
+};
+
+export function ListRow({
+  icon,
+  title,
+  subtitle,
+  end,
+  href,
+  onClick,
+  current,
+  disabled,
+}: ListRowProps) {
+  const inner = (
+    <>
+      {icon && (
+        <span
+          aria-hidden="true"
+          className={`shrink-0 ${current ? "text-primary" : "text-ink-2"}`}
+        >
+          {icon}
+        </span>
+      )}
+      <span className="min-w-0 flex-1 text-start">
+        <span
+          className={`block break-words ${current ? "font-bold text-primary" : "font-semibold text-ink"}`}
+        >
+          {title}
+        </span>
+        {subtitle && (
+          <span className="mt-s2 block text-web-sm text-ink-2 break-words">
+            {subtitle}
+          </span>
+        )}
+      </span>
+      {end !== undefined && end !== null && (
+        <span className="ms-auto shrink-0 text-end font-semibold text-ink tabular-nums">
+          {end}
+        </span>
+      )}
+    </>
+  );
+  const shared =
+    "flex min-h-touch w-full items-center gap-s12 rounded-control px-s12 py-s10 motion-safe:transition-colors motion-safe:duration-base";
+  const interactive = current
+    ? " bg-primary-soft text-primary"
+    : " hover:bg-primary-soft/60 active:bg-surface-muted";
+
+  if (href) {
+    return (
+      <Link
+        href={href}
+        disabled={disabled}
+        aria-current={current ? "page" : undefined}
+        className={shared + interactive}
+      >
+        {inner}
+      </Link>
+    );
+  }
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={onClick}
+        className={
+          shared +
+          interactive +
+          " disabled:cursor-not-allowed disabled:opacity-50"
+        }
+      >
+        {inner}
+      </button>
+    );
+  }
+  return <div className={shared}>{inner}</div>;
+}
+
+export type LoadMoreProps = {
+  hasMore: boolean;
+  loading?: boolean;
+  error?: string | null;
+  label: string;
+  loadingLabel?: string;
+  retryLabel?: string;
+  onLoadMore: () => void;
+};
+
+export function LoadMore({
+  hasMore,
+  loading = false,
+  error,
+  label,
+  loadingLabel,
+  retryLabel,
+  onLoadMore,
+}: LoadMoreProps) {
+  if (!hasMore && !error && !loading) return null;
+  return (
+    <div className="flex flex-col items-center gap-s12 py-s8">
+      {error && (
+        <p role="alert" className="text-center text-web-sm font-medium text-danger">
+          {error}
+        </p>
+      )}
+      <Button
+        variant="secondary"
+        loading={loading}
+        onClick={onLoadMore}
+      >
+        {error
+          ? (retryLabel ?? label)
+          : loading && loadingLabel
+            ? loadingLabel
+            : label}
+      </Button>
+    </div>
+  );
+}
+
+export type FileUploadItem = {
+  id: string;
+  name: string;
+  sizeBytes?: number;
+  previewUrl?: string | null;
+  progress?: number;
+  status?: "idle" | "uploading" | "done" | "error";
+  error?: string | null;
+};
+
+export type FileUploadRejection = {
+  file: File;
+  reason: "size" | "type" | "count";
+};
+
+export type FileUploadProps = {
+  label: string;
+  hint?: string;
+  error?: string;
+  requiredText?: string;
+  accept?: string;
+  maxFiles?: number;
+  maxBytes?: number;
+  items: FileUploadItem[];
+  onPick: (files: File[]) => void;
+  onReject?: (rejected: FileUploadRejection[]) => void;
+  onRemove: (id: string) => void;
+  pickLabel: string;
+  removeLabel: (name: string) => string;
+  uploadingLabel?: string;
+  disabled?: boolean;
+};
+
+function matchesAccept(file: File, accept?: string): boolean {
+  if (!accept || !accept.trim()) return true;
+  const tokens = accept
+    .split(",")
+    .map((t) => t.trim().toLowerCase())
+    .filter(Boolean);
+  if (tokens.length === 0) return true;
+  const type = (file.type || "").toLowerCase();
+  const name = (file.name || "").toLowerCase();
+  return tokens.some((token) => {
+    if (token.startsWith(".")) return name.endsWith(token);
+    if (token.endsWith("/*")) return type.startsWith(token.slice(0, -1));
+    return type === token;
+  });
+}
+
+function FilePlaceholderIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className="size-s24 fill-none stroke-current"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+      <path d="M14 2v6h6" />
+    </svg>
+  );
+}
+
+function RemoveIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className="size-s18 fill-none stroke-current"
+      strokeWidth="2"
+      strokeLinecap="round"
+    >
+      <path d="M18 6L6 18M6 6l12 12" />
+    </svg>
+  );
+}
+
+export function FileUpload({
+  label,
+  hint,
+  error,
+  requiredText,
+  accept,
+  maxFiles,
+  maxBytes,
+  items,
+  onPick,
+  onReject,
+  onRemove,
+  pickLabel,
+  removeLabel,
+  uploadingLabel,
+  disabled,
+}: FileUploadProps) {
+  const id = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const atLimit = maxFiles !== undefined && items.length >= maxFiles;
+  const describedBy =
+    [`${id}-label`, hint && `${id}-hint`, error && `${id}-error`]
+      .filter(Boolean)
+      .join(" ") || undefined;
+
+  function handleChange(picked: File[]) {
+    const accepted: File[] = [];
+    const rejected: FileUploadRejection[] = [];
+    let remaining =
+      maxFiles !== undefined ? Math.max(0, maxFiles - items.length) : Infinity;
+
+    for (const file of picked) {
+      if (!matchesAccept(file, accept)) {
+        rejected.push({ file, reason: "type" });
+        continue;
+      }
+      if (maxBytes !== undefined && file.size > maxBytes) {
+        rejected.push({ file, reason: "size" });
+        continue;
+      }
+      if (remaining <= 0) {
+        rejected.push({ file, reason: "count" });
+        continue;
+      }
+      accepted.push(file);
+      remaining--;
+    }
+
+    if (accepted.length > 0) onPick(accepted);
+    if (rejected.length > 0) onReject?.(rejected);
+  }
+
+  return (
+    <div className="grid gap-s12">
+      <div>
+        <p id={`${id}-label`} className="field-label">
+          {label}
+          {requiredText && <RequiredMark text={requiredText} />}
+        </p>
+        <input
+          ref={inputRef}
+          type="file"
+          tabIndex={-1}
+          aria-hidden="true"
+          accept={accept}
+          multiple={maxFiles === undefined || maxFiles > 1}
+          disabled={disabled || atLimit}
+          className="hidden"
+          onChange={(e) => {
+            const picked = Array.from(e.target.files ?? []);
+            e.target.value = "";
+            if (picked.length > 0) handleChange(picked);
+          }}
+        />
+        <Button
+          variant="secondary"
+          disabled={disabled || atLimit}
+          aria-describedby={describedBy}
+          onClick={() => inputRef.current?.click()}
+        >
+          {pickLabel}
+        </Button>
+        {hint && (
+          <p className="field-hint" id={`${id}-hint`}>
+            {hint}
+          </p>
+        )}
+        {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
+      </div>
+      {items.length > 0 && (
+        <ul className="grid gap-s8">
+          {items.map((item) => {
+            const pct = Math.max(0, Math.min(100, Math.round(item.progress ?? 0)));
+            return (
+              <li
+                key={item.id}
+                className="flex items-center gap-s12 rounded-card border border-border bg-surface p-s10"
+              >
+                {item.previewUrl ? (
+                  <img
+                    src={item.previewUrl}
+                    alt=""
+                    className="size-s56 shrink-0 rounded-control object-cover bg-surface-muted"
+                  />
+                ) : (
+                  <span
+                    aria-hidden="true"
+                    className="grid size-s56 shrink-0 place-items-center rounded-control bg-surface-muted text-ink-2"
+                  >
+                    <FilePlaceholderIcon />
+                  </span>
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-web-sm font-semibold text-ink">
+                    {item.name}
+                  </p>
+                  {item.status === "uploading" && (
+                    <div className="mt-s6">
+                      <div
+                        role="progressbar"
+                        aria-label={uploadingLabel ?? item.name}
+                        aria-valuenow={pct}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        className="h-s6 w-full overflow-hidden rounded-control bg-surface-muted"
+                      >
+                        <div
+                          className="h-full bg-primary motion-safe:transition-all motion-safe:duration-fast"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </div>
+                  )}
+                  {item.error && (
+                    <p role="alert" className="mt-s4 text-web-xs font-medium text-danger">
+                      {item.error}
+                    </p>
+                  )}
+                </div>
+                <IconButton
+                  label={removeLabel(item.name)}
+                  disabled={disabled}
+                  onClick={() => onRemove(item.id)}
+                >
+                  <RemoveIcon />
+                </IconButton>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}

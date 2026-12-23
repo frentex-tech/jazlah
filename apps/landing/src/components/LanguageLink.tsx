@@ -31,7 +31,9 @@ function Destination({ lang, icon }: Props) {
       ? ["category", "vendor", "q"]
       : pathname.endsWith("/checkout/result/")
         ? ["orderId"]
-        : [];
+        : pathname.endsWith("/charity/result/")
+          ? ["contributionId"]
+          : [];
   if (/\/(login|signup)\/$/.test(pathname) && params.has("next")) {
     const next = destination(lang, params.get("next"));
     query.set("next", "/" + other + next.slice(3));

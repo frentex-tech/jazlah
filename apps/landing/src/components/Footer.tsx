@@ -9,18 +9,24 @@ import { CONTACT_EMAIL, VENDOR_APPLY_URL, url, type Locale } from "@/site";
 import { LanguageLink } from "./LanguageLink";
 import { BackToTop } from "./BackToTop";
 import { StoreBadges } from "./home/AppDownload";
+import { SupportContacts } from "@/features/settings/SupportContacts";
+import { FooterCharityLink } from "./FooterCharityLink";
 
 export function Footer({ lang }: { lang: Locale }) {
   const t = common[lang],
     f = t.footer,
     l = landing[lang];
-  const year = new Date().getFullYear(); // the build year: the site is static
+  const year = new Intl.DateTimeFormat("en-US", {
+    year: "numeric",
+    timeZone: "Asia/Riyadh",
+  }).format(new Date());
   const columns = [
     {
       title: l.shop,
+      shop: true,
       links: [
         { href: url(lang, "products/") + "?category=all", label: t.nav.products },
-        { href: url(lang) + "#stores", label: store[lang].partners },
+        { href: url(lang, "stores/"), label: t.nav.stores },
         { href: url(lang, "orders/"), label: store[lang].orders },
         { href: url(lang, "account/"), label: customer[lang].account },
       ],
@@ -60,6 +66,7 @@ export function Footer({ lang }: { lang: Locale }) {
                   <bdi dir="ltr">{CONTACT_EMAIL}</bdi>
                 </Link>
               </li>
+              <SupportContacts lang={lang} variant="footer" />
               <li className="flex min-h-touch items-center gap-s10 text-white/85">
                 <MapPinIcon aria-hidden size={22} className="shrink-0 text-gold-bright" />
                 {f.coverage}
@@ -78,6 +85,7 @@ export function Footer({ lang }: { lang: Locale }) {
                       </Link>
                     </li>
                   ))}
+                  {"shop" in c && c.shop && <FooterCharityLink lang={lang} />}
                 </ul>
               </nav>
             ))}

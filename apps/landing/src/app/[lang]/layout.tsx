@@ -9,6 +9,7 @@ import { CartProvider } from '@/features/cart/useCart';
 import { RevealObserver, REVEAL_BOOT } from '@/components/Reveal';
 import { SmoothScroll } from '@/components/SmoothScroll';
 import { Toaster } from '@/components/Toaster';
+import { OfflineNotice } from '@/components/OfflineNotice';
 import '../globals.css';
 
 export const dynamicParams = false;
@@ -26,6 +27,7 @@ export default async function RootLayout({ children, params }: { children: React
         <RevealObserver />
         <SmoothScroll />
         <Toaster />
+        <OfflineNotice lang={lang} />
         <DataProvider>
           <CartProvider>{children}</CartProvider>
         </DataProvider>

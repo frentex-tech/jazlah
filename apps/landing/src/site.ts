@@ -20,6 +20,8 @@ export type PagePath =
   | 'products/item/'
   | `products/${string}/`
   | 'account/'
+  | 'account/wallet/'
+  | 'account/points/'
   | 'login/'
   | 'signup/'
   | 'account/addresses/'
@@ -29,6 +31,17 @@ export type PagePath =
   | 'orders/'
   | `orders/${string}/`
   | `orders/${string}/placed/`
+  | `orders/${string}/complaint/`
+  | 'complaints/'
+  | `complaints/${string}/`
+  | 'charity/'
+  | `charity/${string}/`
+  | 'charity/contributions/'
+  | 'charity/result/'
+  | 'stories/'
+  | 'stories/new/'
+  | 'stores/'
+  | `stores/${string}/`
   | 'notifications/';
 
 export const isLocale = (v: string): v is Locale => (LOCALES as readonly string[]).includes(v);

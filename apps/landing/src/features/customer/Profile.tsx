@@ -5,19 +5,16 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Button,
   Dialog,
-  Link,
   Select,
   Switch,
   TextField,
 } from "@jazlah/ui";
 import { BffError, useBff } from "@/client";
 import { customer } from "@/content/customer";
-import { ordersCopy } from "@/content/orders";
-import { notificationsCopy } from "@/content/notifications";
 import type { Locale } from "@/site";
 import { message, type Me } from "./session";
 import { Otp } from "./Otp";
-import { toast, toastNext } from "@/components/toast";
+import { toast } from "@/components/toast";
 
 export function Profile({
   me,
@@ -148,20 +145,17 @@ function AccountActions({ me, lang }: { me: Me; lang: Locale }) {
     resolver: zodResolver(z.object({ reason: reasons })),
     defaultValues: { reason: "" },
   });
-  const [action, setAction] = useState<"logout" | "deleteAccount" | "verify">();
+  const [action, setAction] = useState<"deleteAccount" | "verify">();
   const [error, setError] = useState(""),
     [pending, setPending] = useState(false);
-  async function finish(remove: boolean) {
+  async function finish() {
     setPending(true);
     setError("");
     try {
-      if (remove) {
-        const reason = getValues("reason");
-        await request("/v1/customer/me", "delete", {
-          query: reason ? new URLSearchParams({ reason }) : undefined,
-        });
-      } else await request("/v1/public/auth/logout", "post");
-      if (!remove) toastNext(t.signedOut);
+      const reason = getValues("reason");
+      await request("/v1/customer/me", "delete", {
+        query: reason ? new URLSearchParams({ reason }) : undefined,
+      });
       location.replace("/" + lang + "/login/");
     } catch (e) {
       setPending(false);
@@ -169,50 +163,17 @@ function AccountActions({ me, lang }: { me: Me; lang: Locale }) {
     }
   }
   return (
-    <div className="mt-s24 grid gap-s12 border-t border-border/40 pt-s20">
-      <Link
-        className="font-medium text-ink underline"
-        href={"/" + lang + "/account/addresses/"}
+    <div className="mt-s24 flex flex-wrap justify-end border-t border-border/40 pt-s20">
+      <Button
+        className="text-danger underline"
+        onClick={() => setAction("deleteAccount")}
       >
-        {t.addresses}
-      </Link>
-      <Link
-        className="font-medium text-ink underline"
-        href={"/" + lang + "/orders/"}
-      >
-        {ordersCopy[lang].title}
-      </Link>
-      <Link
-        className="font-medium text-ink underline"
-        href={"/" + lang + "/notifications/"}
-      >
-        {notificationsCopy[lang].title}
-      </Link>
-      <div className="flex flex-wrap justify-between">
-        <Button
-          className="text-ink underline"
-          onClick={() => setAction("logout")}
-        >
-          {t.logout}
-        </Button>
-        <Button
-          className="text-danger underline"
-          onClick={() => setAction("deleteAccount")}
-        >
-          {t.deleteAccount}
-        </Button>
-      </div>
+        {t.deleteAccount}
+      </Button>
       {action && (
         <Dialog
-          label={action === "logout" ? t.logout : t.deleteAccount}
+          label={t.deleteAccount}
           close={t.cancel}
-          action={
-            action === "logout" && (
-              <Button loading={pending} onClick={() => finish(false)}>
-                {t.logout}
-              </Button>
-            )
-          }
           onDismiss={() => {
             reset();
             setAction(undefined);
@@ -220,10 +181,10 @@ function AccountActions({ me, lang }: { me: Me; lang: Locale }) {
           }}
         >
           <div className="grid gap-s20">
-            <p>{action === "logout" ? t.logoutText : t.warning}</p>
+            <p>{t.warning}</p>
             {action === "verify" ? (
-              <Otp t={t} lockedPhone={me.phone} done={() => finish(true)} />
-            ) : action === "logout" ? null : (
+              <Otp t={t} lockedPhone={me.phone} done={() => finish()} />
+            ) : (
               <form
                 className="grid gap-s16"
                 onSubmit={handleSubmit(() => setAction("verify"))}
@@ -241,7 +202,9 @@ function AccountActions({ me, lang }: { me: Me; lang: Locale }) {
                     </option>
                   ))}
                 </Select>
-                <Button type="submit">{t.forever}</Button>
+                <Button type="submit" loading={pending}>
+                  {t.forever}
+                </Button>
               </form>
             )}
             {error && <p role="alert">{error}</p>}

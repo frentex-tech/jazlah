@@ -8,6 +8,8 @@ export const common = {
     skip: 'تخطَّ إلى المحتوى',
     nav: {
       products: 'كل المنتجات',
+      stores: 'المتاجر',
+      charity: 'سهم الخير',
       about: 'عن جزلة',
       livestock: 'الذبايح',
       how: 'كيف تطلب',
@@ -49,6 +51,8 @@ export const common = {
     skip: 'Skip to content',
     nav: {
       products: 'All products',
+      stores: 'Stores',
+      charity: 'Sahm Al-Khair',
       about: 'About',
       livestock: 'Livestock',
       how: 'How it works',
