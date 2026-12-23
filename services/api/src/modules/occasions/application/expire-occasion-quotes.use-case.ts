@@ -1,0 +1,52 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { CLOCK, type Clock } from '@common/time/clock.port';
+import { TransactionRunner } from '@infra/database/transaction-runner';
+import { OCCASION_EXPIRY_BATCH } from '../domain/occasion-expiry-batch.constants';
+import {
+  OCCASION_NOTICES,
+  type OccasionNotices,
+} from '../domain/ports/occasion-notices.port';
+import {
+  OCCASION_REQUESTS,
+  type OccasionRequestRepository,
+} from '../domain/ports/occasion-request.repository.port';
+
+/**
+ * The quote-expiry job's body (contract §10; runs whatever the flag): up to one batch of
+ * `quoted` or `accepted` requests past `quoteExpiresAt` with no order move to `expired`,
+ * each in its own transaction with its timeline row and the `occasion_expired`
+ * notification. The expiry is a conditional update, so a repeat, a retry or a read that
+ * expired it first changes and sends nothing. Returns how many it expired.
+ */
+@Injectable()
+export class ExpireOccasionQuotesUseCase {
+  constructor(
+    @Inject(OCCASION_REQUESTS)
+    private readonly requests: Pick<
+      OccasionRequestRepository,
+      'listDueForExpiry' | 'expireIfDue'
+    >,
+    @Inject(OCCASION_NOTICES) private readonly notices: OccasionNotices,
+    @Inject(TransactionRunner)
+    private readonly transactions: Pick<TransactionRunner, 'run'>,
+    @Inject(CLOCK) private readonly clock: Clock,
+  ) {}
+
+  async execute(): Promise<number> {
+    const now = this.clock.now();
+    const due = await this.requests.listDueForExpiry(
+      now,
+      OCCASION_EXPIRY_BATCH,
+    );
+    let expired = 0;
+    for (const id of due) {
+      const done = await this.transactions.run(async () => {
+        const request = await this.requests.expireIfDue(id, now);
+        if (request !== null) await this.notices.expired(request);
+        return request !== null;
+      });
+      if (done) expired += 1;
+    }
+    return expired;
+  }
+}

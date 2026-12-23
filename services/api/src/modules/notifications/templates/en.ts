@@ -70,4 +70,16 @@ export const EN_TEMPLATES = {
     title: 'Delivery date changed',
     body: 'Your order’s delivery date changed to {date}.',
   },
+  occasion_quoted: {
+    title: 'Your quote is ready',
+    body: 'Your quote for {number} is ready. Review it before {expiresAt}.',
+  },
+  occasion_rejected: {
+    title: 'Occasion request declined',
+    body: 'We couldn’t take occasion request {number}: {reason}',
+  },
+  occasion_expired: {
+    title: 'Quote expired',
+    body: 'The quote for {number} expired. You can ask for a new one.',
+  },
 } as const satisfies Record<NotificationKind, NotificationCopy>;

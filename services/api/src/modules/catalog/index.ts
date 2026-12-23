@@ -18,3 +18,6 @@ export type { PriceLineError } from './domain/price-line-error.type';
 export { PRODUCT_POINTS } from './domain/ports/product-points.port';
 export type { ProductPoints } from './domain/ports/product-points.port';
 export { PRODUCT_PACKAGINGS } from './domain/product-packagings.constants';
+export type { PublicProductView } from './application/public-product-view.type';
+export { PublicProductResponseDto } from './api/dto/public-product-response.dto';
+export { toPublicProductResponse } from './api/to-public-product-response';
