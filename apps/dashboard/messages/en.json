@@ -2740,6 +2740,15 @@
           "updated": "Loyalty tiers changed"
         }
       },
+      "occasions": {
+        "request": {
+          "quoted": "Occasion quote sent",
+          "rejected": "Occasion request rejected"
+        },
+        "settings": {
+          "updated": "Occasion settings changed"
+        }
+      },
       "orders": {
         "status": {
           "transitioned": "Order status changed"
@@ -2871,6 +2880,8 @@
       "finance_settings": "Finance settings",
       "freshness-record": "Freshness record",
       "loyalty_settings": "Loyalty settings",
+      "occasion_request": "Occasion request",
+      "occasion_settings": "Occasion settings",
       "operations_settings": "Operations settings",
       "order": "Order",
       "payment": "Payment",
