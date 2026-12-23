@@ -6,6 +6,11 @@ import { PageHeader } from '@/components/shell/page-header';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { StateCard } from '@/components/ui/state-card';
 import { toast } from '@/components/ui/toast';
+import { useFeatures } from '@/features/flags/context';
+import type { Ref } from '@/features/kitchens/contract.tmp';
+import { ProductCooking } from '@/features/kitchens/product-cooking';
+import { orderBody, orderDraftOf, orderErrorOf, type OrderDraft } from '@/features/kitchens/product-order';
+import { ProductOrderType } from '@/features/kitchens/product-order-type';
 import { Link } from '@/i18n/navigation';
 import { PERMISSION_DENIED, ApiError, panelFetch } from '@/lib/panel-fetch';
 import { loadAll, uploadImage } from './client';
@@ -48,6 +53,10 @@ export function AdminProduct({ id }: { id?: string }) {
   const t = useTranslations('catalog.product');
   const locale = useLocale();
   const [state, setState] = useState<{ product: Product | null; options: FormOptions } | 'loading' | 'error' | 'denied' | 'missing' | 'foreign'>('loading');
+  // KIT-DSH-1 §5.4: the order type, with the `kitchens` flag only (off, nothing new is sent).
+  const kitchens = useFeatures().kitchens;
+  const [order, setOrder] = useState<OrderDraft>(() => orderDraftOf(null));
+  const [orderError, setOrderError] = useState<ReturnType<typeof orderErrorOf>>(null);
 
   const load = useCallback(async () => {
     setState('loading');
@@ -57,6 +66,7 @@ export function AdminProduct({ id }: { id?: string }) {
       // the form opens and the API refuses an edit that is not allowed.
       const review = product ? await panelFetch<Review>('admin', `/api/admin/vendors/${product.vendorId}`).catch(() => null) : null;
       setState(review?.vendor && !review.vendor.isPlatform ? 'foreign' : { product, options });
+      setOrder(orderDraftOf(product));
     } catch (e) {
       const code = e instanceof ApiError ? e.code : '';
       setState(code === PERMISSION_DENIED ? 'denied' : code === 'NOT_FOUND' ? 'missing' : 'error');
@@ -70,15 +80,20 @@ export function AdminProduct({ id }: { id?: string }) {
   async function submit(values: ProductFormValues, intent: string): Promise<Product> {
     let p = product;
     let contentSaved = false; // the create or the content edit went through: the sizes now have their ids
-    const keep = (next: Product) => setState((s) => (typeof s === 'object' ? { ...s, product: next } : s));
+    const keep = (next: Product) => {
+      setState((s) => (typeof s === 'object' ? { ...s, product: next } : s));
+      setOrder(orderDraftOf(next));
+    };
+    const extra = orderBody(order, kitchens);
     const fail = (e: unknown, live: Product | null) => {
       // Keep what the server returned, so a retry edits the live product (its prices, its new sizes).
       if (live) keep(live);
       return new SubmitError(e, contentSaved && live ? live : undefined);
     };
     try {
+      if (extra.orderType === 'cooked' && !extra.dishId) throw new ApiError('VALIDATION_FAILED', [{ field: 'dishId', constraints: ['required'] }]);
       if (!p) {
-        p = await panelFetch<Product>('admin', `${BASE}/products`, json('POST', { ...values.content, fulfilment: values.fulfilment }));
+        p = await panelFetch<Product>('admin', `${BASE}/products`, json('POST', { ...values.content, ...extra, fulfilment: values.fulfilment }));
         contentSaved = true;
         // The address of the product from now on, without reloading the form.
         window.history.replaceState(null, '', window.location.pathname.replace(/\/new$/, `/${p.id}`));
@@ -96,7 +111,7 @@ export function AdminProduct({ id }: { id?: string }) {
             throw e;
           }
         }
-        p = await panelFetch<Product>('admin', `${BASE}/products/${id}`, json('PUT', values.content));
+        p = await panelFetch<Product>('admin', `${BASE}/products/${id}`, json('PUT', { ...values.content, ...extra }));
         contentSaved = true;
         if (values.fulfilment !== p.fulfilment) p = await panelFetch<Product>('admin', `${BASE}/products/${id}/fulfilment`, json('PATCH', { fulfilment: values.fulfilment }));
       }
@@ -104,8 +119,13 @@ export function AdminProduct({ id }: { id?: string }) {
       if (availability) p = await panelFetch<Product>('admin', `${BASE}/products/${p.id}/availability`, json('PATCH', availability));
       if (intent === 'publish' && p.status === 'draft') p = await panelFetch<Product>('admin', `${BASE}/products/${p.id}/publish`, json('POST'));
     } catch (e) {
-      throw fail(e, p === product ? null : p);
+      // An order-type refusal shows on its field; as a VALIDATION_FAILED the form reads it as handled (no toast).
+      const own = e instanceof ApiError ? orderErrorOf(e.code, e.details, !!extra.dishId) : null;
+      setOrderError(own);
+      const shown = own && e instanceof ApiError && e.code !== 'VALIDATION_FAILED' ? new ApiError('VALIDATION_FAILED', [{ field: own.field, constraints: [own.reason] }]) : e;
+      throw fail(shown, p === product ? null : p);
     }
+    setOrderError(null);
     keep(p);
     toast('success', t(p.status === 'published' && intent === 'publish' ? 'published' : 'saved', { name: locale === 'en' ? p.name.en : p.name.ar }));
     return p;
@@ -126,8 +146,11 @@ export function AdminProduct({ id }: { id?: string }) {
       ) : state === 'error' ? (
         <StateCard kind="error" className={card} title={t('error.title')} body={t('error.body')} action={<Button onClick={() => void load()}>{t('error.action')}</Button>} />
       ) : (
+        <>
         <ProductForm
           product={state.product}
+          extra={kitchens && <ProductOrderType value={order} current={(state.product as { dish?: Ref | null } | null)?.dish ?? null} error={orderError} onChange={(v) => (setOrder(v), setOrderError(null))} />}
+          deliveryOnly={kitchens && order.orderType === 'cooked'}
           options={state.options}
           upload={(file) => uploadImage('admin', 'catalog.product-image', file)}
           setRule={setRule}
@@ -142,6 +165,8 @@ export function AdminProduct({ id }: { id?: string }) {
           deleteLabel={product ? t('delete') : undefined}
           onSubmit={submit}
         />
+        {kitchens && product && <ProductCooking productId={product.id} orderType={orderDraftOf(product).orderType} />}
+        </>
       )}
     </>
   );

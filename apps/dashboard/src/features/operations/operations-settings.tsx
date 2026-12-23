@@ -16,12 +16,13 @@ import { StateCard } from '@/components/ui/state-card';
 import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
 import { fieldErrors } from '@/features/catalog/client';
+import { useFeatures } from '@/features/flags/context';
 import { riyadhToday } from '@/lib/date';
 import { ApiError, failedState, NOT_IMPLEMENTED, panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
 import { cn } from '@/lib/utils';
 import { ClosedDays } from './closed-days';
 import { PauseDialog, pauseErrors, usePause } from './pause';
-import { errorKey, fromDraft, PageSchema, PausedSchema, toDraft, zodErrors, type Draft, type FieldErrors } from './schema';
+import { cookingLeadPatch, errorKey, fromDraft, PageSchema, PausedSchema, toDraft, zodErrors, type Draft, type FieldErrors, type WithCookingLead } from './schema';
 import { SettingsTabs } from './settings-tabs';
 import { CUTOFF_KEY, ORDER_TYPES, type OperationsSettings, type Paused } from './types';
 
@@ -54,6 +55,7 @@ export function OperationsSettingsPage() {
   const ts = useTranslations('state');
   const locale = useLocale();
   const pause = usePause();
+  const { kitchens } = useFeatures();
   const [state, setState] = useState<OperationsSettings | 'loading' | 'error' | 'denied' | 'soon'>('loading');
   const [draft, setDraft] = useState<Draft | null>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -136,13 +138,15 @@ export function OperationsSettingsPage() {
 
   async function save() {
     const parsed = PageSchema.safeParse(fromDraft(d));
-    if (!parsed.success) {
-      setErrors(zodErrors(parsed.error));
+    // KIT-DSH-1: sent only with the flag on and when changed.
+    const lead = cookingLeadPatch(kitchens, d.cookingAssignLeadMinutes, (state as OperationsSettings & WithCookingLead).cookingAssignLeadMinutes);
+    if (!parsed.success || !lead) {
+      setErrors({ ...(parsed.success ? {} : zodErrors(parsed.error)), ...(!lead && { cookingAssignLeadMinutes: 'invalid' }) });
       return toast('error', t('invalid'));
     }
     setSaving(true);
     try {
-      const s = await panelFetch<OperationsSettings>('admin', URL, { method: 'PATCH', body: JSON.stringify(parsed.data) });
+      const s = await panelFetch<OperationsSettings>('admin', URL, { method: 'PATCH', body: JSON.stringify({ ...parsed.data, ...lead }) });
       setState(s);
       setDraft(toDraft(s));
       setErrors({});
@@ -193,12 +197,13 @@ export function OperationsSettingsPage() {
           }}
         />
 
-        <FormSection hug title={t('capacity.title')} body={t('capacity.body')} invalid={invalid('defaultCapacity', 'cutoffs')}>
+        <FormSection hug title={t('capacity.title')} body={t('capacity.body')} invalid={invalid('defaultCapacity', 'cutoffs', 'cookingAssignLeadMinutes')}>
           <div className={grid}>
             {numInput('defaultCapacity.ordersPerDay', t('capacity.orders'), t('capacity.hint'))}
             {numInput('defaultCapacity.carcassesPerDay', t('capacity.carcasses'), t('capacity.hint'))}
             {ORDER_TYPES.map((k) => <div key={k}>{timeInput(`cutoffs.${CUTOFF_KEY[k]}.time`, t('capacity.cutoff', { type: t(`types.${k}`) }))}</div>)}
             {ORDER_TYPES.map((k) => <div key={k}>{numInput(`cutoffs.${CUTOFF_KEY[k]}.leadDays`, t('capacity.lead', { type: t(`types.${k}`) }), t('capacity.leadHint'))}</div>)}
+            {kitchens && numInput('cookingAssignLeadMinutes', t('capacity.cookingLead'), t('capacity.cookingLeadHint'))}
           </div>
           <p className="flex items-center gap-s8 text-body-m text-ink-2">
             <Info size={20} aria-hidden className="shrink-0 text-info" />

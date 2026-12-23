@@ -58,6 +58,10 @@ export type ProductFormProps = {
   notice?: React.ReactNode;
   /** Open on a published product's pending change request, not the live content (the vendor's proposed edit). */
   preferPending?: boolean;
+  /** KIT-DSH-1: a section after the basics (the admin's order type). */
+  extra?: React.ReactNode;
+  /** KIT-DSH-1: a cooked dish goes by delivery only: the switches show it, locked, and the values carry it. */
+  deliveryOnly?: boolean;
 };
 
 const SECTION_OF: [string, RegExp][] = [
@@ -86,7 +90,7 @@ export function ProductFormSkeleton({ label }: { label: string }) {
  * 131:35813 new, 131:36439 validation. It knows no endpoint: the page passes the options, the upload, the rules
  * editor and the submit. Errors from the API (VALIDATION_FAILED paths, PRODUCT_NOT_SUBMITTABLE) land on the fields.
  */
-export function ProductForm({ product, options, upload, setRule, actions, deleteLabel, onSubmit, readOnly, onChange, notice, preferPending }: ProductFormProps) {
+export function ProductForm({ product, options, upload, setRule, actions, deleteLabel, onSubmit, readOnly, onChange, notice, preferPending, extra, deliveryOnly }: ProductFormProps) {
   const t = useTranslations('catalog.form');
   const tg = useTranslations();
   const locale = useLocale();
@@ -113,7 +117,7 @@ export function ProductForm({ product, options, upload, setRule, actions, delete
   const meatTypes = listed(options.meatTypes, [s.meatTypeId]);
 
   async function submit(intent: string) {
-    const { values, errors: own } = toValues(s);
+    const { values, errors: own } = toValues(deliveryOnly ? { ...s, delivery: true, pickup: false } : s);
     setErrors(own);
     if (Object.keys(own).length) return;
     setBusy(intent);
@@ -176,6 +180,8 @@ export function ProductForm({ product, options, upload, setRule, actions, delete
           </SelectField>
         </div>
       </FormSection>
+
+      {extra}
 
       <FormSection title={t('images.title')} body={t('images.body', { max: MAX_IMAGES })} invalid={invalid('images')}>
         <Gallery images={s.images} upload={upload} error={message('imageMediaIds')} onChange={(images) => set({ images }, ['imageMediaIds'])} />
@@ -285,8 +291,8 @@ export function ProductForm({ product, options, upload, setRule, actions, delete
       </FormSection>
 
       <FormSection title={t('fulfilment.title')} body={t('fulfilment.body')} invalid={invalid('fulfilment')}>
-        <Switch label={t('fulfilment.delivery')} checked={s.delivery} onChange={(delivery) => set({ delivery }, ['fulfilment'])} />
-        <Switch label={t('fulfilment.pickup')} checked={s.pickup} onChange={(pickup) => set({ pickup }, ['fulfilment'])} />
+        <Switch label={t('fulfilment.delivery')} checked={deliveryOnly || s.delivery} disabled={deliveryOnly} onChange={(delivery) => set({ delivery }, ['fulfilment'])} />
+        <Switch label={t('fulfilment.pickup')} checked={!deliveryOnly && s.pickup} disabled={deliveryOnly} onChange={(pickup) => set({ pickup }, ['fulfilment'])} />
         {message('fulfilment') && <p role="alert" className="text-body-m text-danger">{message('fulfilment')}</p>}
         {/* shortcut: API gap, no order type (slaughtered on order), minimum quantity or preparation time on a product; shown disabled (#69). */}
         <Switch label={t('fulfilment.onOrder')} checked={false} onChange={() => {}} disabled />

@@ -67,3 +67,10 @@ export type KitchenJobList = { items: KitchenJob[]; counts: { new: number; cooki
 export type KitchenJobPage = { items: KitchenJob[]; nextCursor: string | null };
 export type KitchenAction = 'received' | 'cooking' | 'start' | 'ready' | 'request-courier';
 
+
+// §5.4: `orderType`, `dish`, `dishId` join the existing product DTOs (extend them locally until generated).
+export type OrderType = 'ready_meat' | 'cooked' | 'adha';
+export type ProductCookingFields = { orderType: OrderType; dish: Ref | null; dishId: string | null };
+export type CookOption = { dishId: string; name: Bilingual; servesPeople: number; extraPriceHalalas: number; isActive: boolean };
+export type ProductCooking = { productId: string; cookOptions: CookOption[] };
+export type ProductCookingBody = { cookOptions: { dishId: string; extraPriceHalalas: number }[] };

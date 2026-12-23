@@ -2,16 +2,18 @@
 // «المطابخ» frame (131:77292): four kitchens (one full today, one paused) with their users, and six dishes (one inactive).
 // The `kitchens` flag off answers FEATURE_DISABLED (404); an admin access token ending in «-limited» PERMISSION_DENIED.
 import { mockCoverage } from '@/features/coverage/backend.mock';
+import { MOCK_PLATFORM } from '@/features/admin-vendors/backend.mock';
 import { mockFlags } from '@/features/flags/backend.mock';
 import type { ApiResult } from '@/lib/auth/panel-session';
+import { mockBackends } from '@/lib/mock-backends';
 import type { KitchensBackend } from './backend';
-import type { Bilingual, Dish, DishBody, Kitchen, KitchenBody, KitchenUser } from './contract.tmp';
+import type { Bilingual, Dish, DishBody, Kitchen, KitchenBody, KitchenUser, OrderType, ProductCooking, ProductCookingFields } from './contract.tmp';
 import { maskPhone } from './schema';
 
 const PAGE = 20;
 type StoredKitchen = Omit<Kitchen, 'zones' | 'dishes' | 'supervisor' | 'usersCount' | 'isFullToday'> & { zoneIds: string[]; dishIds: string[] };
 type StoredUser = KitchenUser & { e164: string; kitchenId: string };
-type State = { kitchens: StoredKitchen[]; dishes: Omit<Dish, 'kitchensCount'>[]; users: StoredUser[]; zones: Map<string, Bilingual> };
+type State = { kitchens: StoredKitchen[]; dishes: Omit<Dish, 'kitchensCount'>[]; users: StoredUser[]; zones: Map<string, Bilingual>; cookOptions?: Map<string, { dishId: string; extraPriceHalalas: number }[]> };
 const g = globalThis as { __kitchens?: State };
 
 const NORTH_RIYADH = '6f1c2a3e-1d2b-4c5d-8e9f-0a1b2c3d4e5f'; // the coverage mock's zone
@@ -42,6 +44,8 @@ function seed(): State {
   return { kitchens, dishes, users, zones: new Map([[NORTH_RIYADH, { ar: 'شمال الرياض', en: 'North Riyadh' }]]) };
 }
 const state = (): State => (g.__kitchens ??= seed());
+// §5.4: JAZLA's «ضلوع غنم للمشاوي» (the catalog mock's b1…05) can be cooked as mandi or kabsa.
+const cookOptions = () => (state().cookOptions ??= new Map([['b1000000-0000-4000-8000-000000000005', [{ dishId: uuid('d1', 1), extraPriceHalalas: 9000 }, { dishId: uuid('d1', 3), extraPriceHalalas: 8500 }]]]));
 
 const denied = { ok: false, code: 'PERMISSION_DENIED', status: 403 } as const;
 const disabled = { ok: false, code: 'FEATURE_DISABLED', status: 404, details: { feature: 'kitchens' } } as const;
@@ -96,7 +100,53 @@ async function checkKitchen(body: Partial<KitchenBody>, id?: string): Promise<Ap
   return null;
 }
 
+/**
+ * §5.4 for the catalog mock's product create and edit: the order-type fields the product takes (a `cooked` one is
+ * delivery only), or the API's refusal. No `orderType` in the body keeps the product's (shortcut: the contract does not
+ * say whether an edit without it resets to ready meat; follow the generated API once #126 lands).
+ */
+// KIT-DSH-1: generated client after #126/#127 (the generated product DTOs have no order type yet: read through a cast).
+export function mockOrderType(input: object, platform: boolean, product: object | null): ApiResult<never> | (ProductCookingFields & { fulfilment?: 'delivery' }) {
+  const body = input as { orderType?: OrderType; dishId?: string };
+  const live = product as Partial<ProductCookingFields> | null;
+  const keep = { orderType: live?.orderType ?? 'ready_meat', dish: live?.dish ?? null, dishId: live?.dishId ?? null };
+  if (!body.orderType) return keep;
+  const invalid = (constraint: string) => ({ ok: false, code: 'VALIDATION_FAILED', status: 400, details: [{ field: 'dishId', constraints: [constraint] }] }) as const;
+  if (body.orderType !== 'cooked') return body.dishId ? invalid('isEmpty') : { orderType: body.orderType, dish: null, dishId: null };
+  if (!platform) return { ok: false, code: 'COOKING_PLATFORM_ONLY', status: 422 };
+  if (!body.dishId) return invalid('isDefined');
+  const d = state().dishes.find((x) => x.id === body.dishId);
+  return d ? { orderType: 'cooked', dish: { id: d.id, name: d.name }, dishId: d.id, fulfilment: 'delivery' } : notFound('dishId');
+}
+
+/** The product the cook options belong to, through the catalog mock: NOT_FOUND, or COOKING_PLATFORM_ONLY off JAZLA's ready meat and Adha. */
+async function cookable(token: string, id: string): Promise<ApiResult<never> | null> {
+  const p = await mockBackends()!.adminCatalog.product(token, 'ar', id);
+  if (!p.ok) return p;
+  const type = (p.data as Partial<ProductCookingFields>).orderType ?? 'ready_meat';
+  return p.data.vendorId !== MOCK_PLATFORM.id || type === 'cooked' ? { ok: false, code: 'COOKING_PLATFORM_ONLY', status: 422 } : null;
+}
+const cookingView = (productId: string): ProductCooking => ({
+  productId,
+  cookOptions: (cookOptions().get(productId) ?? []).flatMap((o) =>
+    state().dishes.filter((d) => d.id === o.dishId).map((d) => ({ dishId: d.id, name: d.name, servesPeople: d.servesPeople, extraPriceHalalas: o.extraPriceHalalas, isActive: d.isActive })),
+  ),
+});
+
 export const mockKitchens: KitchensBackend = {
+  async productCooking(token, _l, id) {
+    const no = (await refused(token)) ?? (await cookable(token, id));
+    return no ?? { ok: true, data: cookingView(id) };
+  },
+  async setProductCooking(token, _l, id, { cookOptions: rows }) {
+    const no = (await refused(token)) ?? (await cookable(token, id));
+    if (no) return no;
+    const twice = rows.findIndex((r, i) => rows.findIndex((x) => x.dishId === r.dishId) < i);
+    if (twice >= 0) return { ok: false, code: 'VALIDATION_FAILED', status: 400, details: [{ field: `cookOptions.${twice}.dishId`, constraints: ['isUnique'] }] };
+    if (rows.some((r) => !state().dishes.some((d) => d.id === r.dishId))) return notFound('dishId');
+    cookOptions().set(id, rows.map(({ dishId, extraPriceHalalas }) => ({ dishId, extraPriceHalalas })));
+    return { ok: true, data: cookingView(id) };
+  },
   async list(token, _l, { status, cursor, limit }) {
     const no = await refused(token);
     if (no) return no;

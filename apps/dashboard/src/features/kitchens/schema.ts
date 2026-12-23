@@ -4,7 +4,7 @@
 import { z } from 'zod';
 import { halalasOf, sarInput } from '../../lib/money.ts';
 import { nationalDigits, toE164, toLatin } from '../../lib/phone.ts';
-import type { CookingSummary, Dish, DishBody, Kitchen, KitchenBody, KitchenStatus } from './contract.tmp.ts';
+import type { CookingSummary, Dish, DishBody, Kitchen, KitchenBody, KitchenStatus, OrderType, ProductCookingBody } from './contract.tmp.ts';
 
 // After the client is generated: `satisfies readonly Schemas['KitchenStatus'][]`.
 export const KITCHEN_STATUSES = ['active', 'paused'] as const satisfies readonly KitchenStatus[];
@@ -42,6 +42,17 @@ export const DishSchema = z.object({
 }) satisfies z.ZodType<DishBody, unknown>;
 export const DishPatchSchema = DishSchema.partial();
 export const DishQuerySchema = z.object({ isActive: z.enum(['true', 'false']).transform((v) => v === 'true').optional(), cursor, limit });
+
+// §5.4: the admin product create/edit's extra fields (the API checks `cooked` ⇔ `dishId` and the platform rule).
+export const ORDER_TYPES = ['ready_meat', 'cooked', 'adha'] as const satisfies readonly OrderType[];
+export const OrderTypeShape = { orderType: z.enum(ORDER_TYPES).optional(), dishId: z.uuid().optional() };
+export const COOK_EXTRA = [0, 10_000_000] as const;
+export const ProductCookingSchema = z.object({
+  cookOptions: z
+    .array(z.object({ dishId: z.uuid(), extraPriceHalalas: z.int().min(COOK_EXTRA[0]).max(COOK_EXTRA[1]) }))
+    .max(200)
+    .superRefine((rows, ctx) => rows.forEach((r, i) => rows.findIndex((x) => x.dishId === r.dishId) < i && ctx.addIssue({ code: 'custom', path: [i, 'dishId'], message: 'duplicate' }))),
+}) satisfies z.ZodType<ProductCookingBody, unknown>;
 
 export const KitchenUserSchema = z.object({ name: text([2, 80]), phone: e164 });
 export const KitchenUserPatchSchema = z.object({ isActive: z.boolean() });

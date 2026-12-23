@@ -4,10 +4,10 @@
 import type { ApiResult } from '@/lib/auth/panel-session';
 import { addDays, riyadhToday } from '@/lib/date';
 import type { OperationsBackend } from './backend';
-import { PageSchema } from './schema';
+import { COOKING_LEAD, PageSchema, type WithCookingLead } from './schema';
 import type { OperationsSettings, VendorCapacity } from './types';
 
-function seed(): OperationsSettings {
+function seed(): OperationsSettings & WithCookingLead {
   const today = riyadhToday();
   const fridays = [0, 1, 2, 3, 4, 5, 6].map((n) => addDays(today, n)).filter((d) => new Date(`${d}T00:00:00Z`).getUTCDay() === 5);
   return {
@@ -31,11 +31,12 @@ function seed(): OperationsSettings {
     paused: { isPaused: false, messageAr: null, messageEn: null },
     complaintWindowHours: 48,
     support: { whatsapp: null, phone: null },
+    cookingAssignLeadMinutes: COOKING_LEAD.fallback, // KIT-DSH-1: kitchens contract §7
     updatedAt: new Date().toISOString(),
   };
 }
 
-type State = { settings: OperationsSettings; vendors: Map<string, Omit<VendorCapacity, 'vendorId'>> };
+type State = { settings: OperationsSettings & WithCookingLead; vendors: Map<string, Omit<VendorCapacity, 'vendorId'>> };
 const g = globalThis as { __operations?: State };
 const state: State = (g.__operations ??= { settings: seed(), vendors: new Map() });
 
