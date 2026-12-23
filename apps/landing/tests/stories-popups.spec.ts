@@ -64,6 +64,7 @@ const publicStoryVideo = {
 const rejectedMyStory = {
   ...publicStoryPhoto,
   id: "55555555-5555-4555-8555-555555555555",
+  caption: "تجربة سابقة للطلب",
   status: "rejected",
   isExpired: false,
   orderId: ORDER_PENDING,
