@@ -6,74 +6,73 @@ part of 'product_content_dto.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-ProductContentDto _$ProductContentDtoFromJson(
-  Map<String, dynamic> json,
-) => $checkedCreate('ProductContentDto', json, ($checkedConvert) {
-  $checkKeys(
-    json,
-    requiredKeys: const [
-      'name',
-      'categoryId',
-      'imageMediaIds',
-      'sizes',
-      'cuttings',
-      'packagings',
-      'exclusionItemIds',
-    ],
-  );
-  final val = ProductContentDto(
-    name: $checkedConvert(
-      'name',
-      (v) => LocalizedNameDto.fromJson(v as Map<String, dynamic>),
-    ),
-    description: $checkedConvert(
-      'description',
-      (v) => v == null
-          ? null
-          : LocalizedDescriptionDto.fromJson(v as Map<String, dynamic>),
-    ),
-    categoryId: $checkedConvert('categoryId', (v) => v as String),
-    meatTypeId: $checkedConvert('meatTypeId', (v) => v as String?),
-    imageMediaIds: $checkedConvert(
-      'imageMediaIds',
-      (v) => (v as List<dynamic>).map((e) => e as String).toList(),
-    ),
-    sizes: $checkedConvert(
-      'sizes',
-      (v) => (v as List<dynamic>)
-          .map((e) => ProductSizeDto.fromJson(e as Map<String, dynamic>))
-          .toList(),
-    ),
-    cuttings: $checkedConvert(
-      'cuttings',
-      (v) => (v as List<dynamic>)
-          .map((e) => ProductCuttingDto.fromJson(e as Map<String, dynamic>))
-          .toList(),
-    ),
-    packagings: $checkedConvert(
-      'packagings',
-      (v) => (v as List<dynamic>)
-          .map((e) => ProductPackagingDto.fromJson(e as Map<String, dynamic>))
-          .toList(),
-    ),
-    exclusionItemIds: $checkedConvert(
-      'exclusionItemIds',
-      (v) => (v as List<dynamic>).map((e) => e as String).toList(),
-    ),
-    orderType: $checkedConvert(
-      'orderType',
-      (v) =>
-          $enumDecodeNullable(
+ProductContentDto _$ProductContentDtoFromJson(Map<String, dynamic> json) =>
+    $checkedCreate('ProductContentDto', json, ($checkedConvert) {
+      $checkKeys(
+        json,
+        requiredKeys: const [
+          'name',
+          'categoryId',
+          'imageMediaIds',
+          'sizes',
+          'cuttings',
+          'packagings',
+          'exclusionItemIds',
+        ],
+      );
+      final val = ProductContentDto(
+        name: $checkedConvert(
+          'name',
+          (v) => LocalizedNameDto.fromJson(v as Map<String, dynamic>),
+        ),
+        description: $checkedConvert(
+          'description',
+          (v) => v == null
+              ? null
+              : LocalizedDescriptionDto.fromJson(v as Map<String, dynamic>),
+        ),
+        categoryId: $checkedConvert('categoryId', (v) => v as String),
+        meatTypeId: $checkedConvert('meatTypeId', (v) => v as String?),
+        imageMediaIds: $checkedConvert(
+          'imageMediaIds',
+          (v) => (v as List<dynamic>).map((e) => e as String).toList(),
+        ),
+        sizes: $checkedConvert(
+          'sizes',
+          (v) => (v as List<dynamic>)
+              .map((e) => ProductSizeDto.fromJson(e as Map<String, dynamic>))
+              .toList(),
+        ),
+        cuttings: $checkedConvert(
+          'cuttings',
+          (v) => (v as List<dynamic>)
+              .map((e) => ProductCuttingDto.fromJson(e as Map<String, dynamic>))
+              .toList(),
+        ),
+        packagings: $checkedConvert(
+          'packagings',
+          (v) => (v as List<dynamic>)
+              .map(
+                (e) => ProductPackagingDto.fromJson(e as Map<String, dynamic>),
+              )
+              .toList(),
+        ),
+        exclusionItemIds: $checkedConvert(
+          'exclusionItemIds',
+          (v) => (v as List<dynamic>).map((e) => e as String).toList(),
+        ),
+        orderType: $checkedConvert(
+          'orderType',
+          (v) => $enumDecodeNullable(
             _$ProductContentDtoOrderTypeEnumEnumMap,
             v,
             unknownValue: ProductContentDtoOrderTypeEnum.unknownDefaultOpenApi,
-          ) ??
-          'ready_meat',
-    ),
-    dishId: $checkedConvert('dishId', (v) => v),
-  );
-  return val;
-});
+          ),
+        ),
+        dishId: $checkedConvert('dishId', (v) => v),
+      );
+      return val;
+    });
 
 Map<String, dynamic> _$ProductContentDtoToJson(ProductContentDto instance) =>
     <String, dynamic>{

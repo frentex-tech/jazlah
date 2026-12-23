@@ -18,14 +18,19 @@ model Cart {
   /// Null when no coupon is applied: its code, upper case (a plain code, checked whenever
   /// the cart is priced; one that stopped applying is set back to null).
   couponCode          String?           @map("coupon_code")
+  /// Null unless the cart is an Eid al-Adha cart with a slot chosen (PATCH cart/fulfilment);
+  /// set back to null when the admin removes that slot (the customer picks again).
+  adhaSlotId          String?           @map("adha_slot_id") @db.Uuid
   createdAt           DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt           DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
   user                User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   vendor              Vendor?           @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  adhaSlot            AdhaSlot?         @relation(fields: [adhaSlotId], references: [id], onDelete: SetNull)
   items               CartItem[]
 
   @@unique([userId], map: "carts_user_id_key")
   @@index([vendorId])
+  @@index([adhaSlotId], map: "carts_adha_slot_id_idx")
   @@map("carts")
 }
 

@@ -126,6 +126,17 @@ export const AUDIT_FIELD_LABELS: Readonly<Record<string, LocalizedText>> = {
   refundHalalas: { ar: 'المبلغ المسترد (هللة)', en: 'Refund (halalas)' },
   // Finance
   amountHalalas: { ar: 'المبلغ (هللة)', en: 'Amount (halalas)' },
+  // Eid al-Adha season (adha.season.*)
+  hijriYear: { ar: 'السنة الهجرية', en: 'Hijri year' },
+  bookingOpensAt: { ar: 'بداية الحجز', en: 'Booking opens' },
+  earlyBookingEndsAt: { ar: 'نهاية الحجز المبكر', en: 'Early booking ends' },
+  lastBookingDate: { ar: 'آخر يوم للحجز', en: 'Last booking day' },
+  eidDate: { ar: 'يوم العيد', en: 'Eid day' },
+  cancelUntilHoursBefore: {
+    ar: 'مهلة الإلغاء (ساعات قبل الموعد)',
+    en: 'Cancel until (hours before)',
+  },
+  days: { ar: 'أيام الموسم وفتراتها', en: 'Season days and slots' },
   // Feature flags (settings.features.updated)
   wallet: { ar: 'المحفظة', en: 'Wallet' },
   complaints: { ar: 'الشكاوى والإلغاء', en: 'Complaints & cancellation' },

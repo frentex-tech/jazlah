@@ -34429,6 +34429,558 @@
           "Admin kitchens"
         ]
       }
+    },
+    "/v1/admin/adha-season": {
+      "get": {
+        "description": "Admin dashboard, «موسم الأضاحي»: the season with its days (by date, with label and Hijri day), slots (by start), capacities per vendor (a day’s is the sum of its slots’), cuts and the `phase` now. NOT_FOUND before the first save: show the empty form.",
+        "operationId": "adminGetAdhaSeason",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The season.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdhaSeasonResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The Eid al-Adha season",
+        "tags": [
+          "Admin adha"
+        ]
+      },
+      "put": {
+        "description": "Admin dashboard, «موسم الأضاحي» save: replaces the whole season (also while active, e.g. to move `eidDate`). A slot sent with the same day and start keeps its id and bookings. VALIDATION_FAILED with the constraint names of each field’s description. ADHA_SLOT_HAS_BOOKINGS for a removed slot or day with bookings, ADHA_CAPACITY_BELOW_BOOKED for a capacity below one vendor’s bookings, ADHA_SEASON_EMPTIED for no day while active; nothing changes then. Answers what the next GET answers. Audited.",
+        "operationId": "adminReplaceAdhaSeason",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplaceAdhaSeasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The season after it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdhaSeasonResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: ADHA_SLOT_HAS_BOOKINGS, ADHA_CAPACITY_BELOW_BOOKED, ADHA_SEASON_EMPTIED, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save the Eid al-Adha season",
+        "tags": [
+          "Admin adha"
+        ]
+      }
+    },
+    "/v1/admin/adha-season/activate": {
+      "post": {
+        "description": "Admin dashboard, «تفعيل الموسم»: the seasonal UI and Adha products show while the phase is open. NOT_FOUND before the first save; ADHA_SEASON_NO_DAYS without a day or with a day without a slot; ADHA_SEASON_ENDED when the last day is before today in Riyadh. Already on: the same answer, not audited again. Audited.",
+        "operationId": "adminActivateAdhaSeason",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The season.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdhaSeasonResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: ADHA_SEASON_NO_DAYS, ADHA_SEASON_ENDED, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Turn the season on",
+        "tags": [
+          "Admin adha"
+        ]
+      }
+    },
+    "/v1/admin/adha-season/deactivate": {
+      "post": {
+        "description": "Admin dashboard, «إيقاف الموسم»: hides Adha products and the seasonal UI and refuses new Adha checkouts; orders already placed go on as usual. NOT_FOUND before the first save. Already off: the same answer, not audited again. Audited.",
+        "operationId": "adminDeactivateAdhaSeason",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The season.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdhaSeasonResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Turn the season off",
+        "tags": [
+          "Admin adha"
+        ]
+      }
+    },
+    "/v1/admin/adha-season/cutting-styles": {
+      "get": {
+        "description": "Admin dashboard, the season form’s cut picker: every active cutting style, oldest first, not paged (under `settings`, unlike GET /v1/admin/lists/cutting-styles).",
+        "operationId": "adminListAdhaCuttingStyles",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The active cutting styles.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdhaCuttingStyleListResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The cutting styles a season day can offer",
+        "tags": [
+          "Admin adha"
+        ]
+      }
+    },
+    "/v1/public/adha-season": {
+      "get": {
+        "description": "Customer app: the active season, its booking `phase` and days with their slots (no capacity: it is per vendor). Read from the database on each request (cache it at most 60 s). No sign-in needed. NOT_FOUND with no active season and FEATURE_DISABLED while `features.adha` is off: hide the seasonal UI.",
+        "operationId": "publicGetAdhaSeason",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The active season.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicAdhaSeasonResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The Eid al-Adha season",
+        "tags": [
+          "Public adha"
+        ],
+        "security": []
+      }
     }
   },
   "info": {
@@ -34705,6 +35257,14 @@
     {
       "name": "Public content",
       "description": "The banners and pop-ups showing now, and the static pages. Customer app."
+    },
+    {
+      "name": "Admin adha",
+      "description": "The Eid al-Adha season: its days, slots and capacities, activating it, and the cutting styles its days offer. Admin dashboard."
+    },
+    {
+      "name": "Public adha",
+      "description": "The active Eid al-Adha season and its booking phase, for the seasonal banner and theme. Customer app."
     }
   ],
   "servers": [],
@@ -34912,7 +35472,12 @@
           "DISH_NAME_TAKEN",
           "KITCHEN_ACCESS_ALREADY_HELD",
           "COOKING_CART_ISOLATED",
-          "COOKING_PLATFORM_ONLY"
+          "COOKING_PLATFORM_ONLY",
+          "ADHA_SLOT_HAS_BOOKINGS",
+          "ADHA_CAPACITY_BELOW_BOOKED",
+          "ADHA_SEASON_EMPTIED",
+          "ADHA_SEASON_NO_DAYS",
+          "ADHA_SEASON_ENDED"
         ],
         "description": "Stable error code. Clients branch on it; it is never renamed or reused."
       },
@@ -39284,7 +39849,7 @@
               "ready_meat",
               "cooked"
             ],
-            "description": "The kinds of order it is offered for; empty: none.",
+            "description": "The kinds of order it is offered for; empty: none. Never `adha` (VALIDATION_FAILED `adhaNeverCod`).",
             "items": {
               "$ref": "#/components/schemas/OrderType"
             }
@@ -51139,6 +51704,536 @@
         },
         "required": [
           "isActive"
+        ]
+      },
+      "AdhaPhase": {
+        "type": "string",
+        "enum": [
+          "closed",
+          "early",
+          "direct"
+        ],
+        "description": "Where booking stands now: `closed` (inactive, not yet open, or ended), `early` or `direct`; computed on every read."
+      },
+      "AdhaCutResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0b8e1d52-7c41-4a3e-9f10-2a6b5c4d3e21",
+            "description": "The cutting style’s id."
+          },
+          "name": {
+            "description": "Its name in both languages.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "AdhaSlotResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "a1b2c3d4-0000-4000-8000-000000000001",
+            "description": "The slot’s id, kept while its day and start stay."
+          },
+          "start": {
+            "type": "string",
+            "example": "07:00",
+            "description": "Start, Riyadh `HH:mm`."
+          },
+          "end": {
+            "type": "string",
+            "example": "11:00",
+            "description": "End, Riyadh `HH:mm`."
+          },
+          "capacity": {
+            "type": "integer",
+            "example": 30,
+            "description": "Carcasses each vendor can take in this slot."
+          }
+        },
+        "required": [
+          "id",
+          "start",
+          "end",
+          "capacity"
+        ]
+      },
+      "AdhaDayResponseDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2027-05-16",
+            "description": "The day, Riyadh `yyyy-MM-dd`."
+          },
+          "label": {
+            "description": "Its name from its offset to `eidDate`: «يوم العيد», then the days of Tashreeq.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          },
+          "hijriDay": {
+            "type": "integer",
+            "example": 10,
+            "description": "Its day of Dhu al-Hijjah, 10 to 13."
+          },
+          "methods": {
+            "type": "string",
+            "enum": [
+              "delivery",
+              "pickup",
+              "both"
+            ],
+            "example": "both",
+            "description": "`delivery`, `pickup` or `both`."
+          },
+          "cookingAllowed": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether a line with a cook option may book this day."
+          },
+          "allowedCuts": {
+            "description": "The cutting styles this day offers, in the order saved.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdhaCutResponseDto"
+            }
+          },
+          "slots": {
+            "description": "Its slots, by start time.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdhaSlotResponseDto"
+            }
+          },
+          "capacity": {
+            "type": "integer",
+            "example": 50,
+            "description": "Carcasses per vendor this day: the sum of its slots’ capacities."
+          }
+        },
+        "required": [
+          "date",
+          "label",
+          "hijriDay",
+          "methods",
+          "cookingAllowed",
+          "allowedCuts",
+          "slots",
+          "capacity"
+        ]
+      },
+      "AdhaUpdatedByResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "c0ffee00-1111-4222-8333-444455556666",
+            "description": "The admin’s user id."
+          },
+          "name": {
+            "type": "string",
+            "example": "سارة",
+            "description": "Their staff name, else their phone number."
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "AdhaSeasonResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "6f1c2a8e-3b4d-4e5f-9a0b-1c2d3e4f5a6b",
+            "description": "The season’s id."
+          },
+          "hijriYear": {
+            "type": "integer",
+            "example": 1448,
+            "description": "The Hijri year."
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether the season is on (activate, deactivate)."
+          },
+          "phase": {
+            "example": "closed",
+            "description": "Where booking stands now: `closed` (inactive, not yet open, or ended), `early` or `direct`; computed on every read.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdhaPhase"
+              }
+            ]
+          },
+          "bookingOpensAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2027-04-25T21:00:00.000Z",
+            "description": "When booking opens, UTC."
+          },
+          "earlyBookingEndsAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "example": "2027-05-05T20:59:59.000Z",
+            "description": "When early booking ends, UTC; null: no early phase."
+          },
+          "lastBookingDate": {
+            "type": "string",
+            "example": "2027-05-15",
+            "description": "The last day booking is open, Riyadh `yyyy-MM-dd`."
+          },
+          "eidDate": {
+            "type": "string",
+            "example": "2027-05-16",
+            "description": "Eid day, Riyadh `yyyy-MM-dd`."
+          },
+          "cancelUntilHoursBefore": {
+            "type": "integer",
+            "example": 48,
+            "description": "Hours before its slot until which a customer may cancel."
+          },
+          "days": {
+            "description": "The season days, by date.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdhaDayResponseDto"
+            }
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-12-23T12:00:00.000Z",
+            "description": "When it was last saved, activated or deactivated, UTC."
+          },
+          "updatedBy": {
+            "description": "Who did it.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdhaUpdatedByResponseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "hijriYear",
+          "isActive",
+          "phase",
+          "bookingOpensAt",
+          "earlyBookingEndsAt",
+          "lastBookingDate",
+          "eidDate",
+          "cancelUntilHoursBefore",
+          "days",
+          "updatedAt",
+          "updatedBy"
+        ]
+      },
+      "AdhaSlotDto": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "example": "07:00",
+            "description": "Start, Riyadh time, `HH:mm` (VALIDATION_FAILED `isTimeOfDay`). A slot sent again with the same day and start keeps its id and bookings."
+          },
+          "end": {
+            "type": "string",
+            "example": "11:00",
+            "description": "End, Riyadh time, `HH:mm`, after `start` (`endBeforeStart`); slots of one day may not overlap (`overlaps` on `days.<i>.slots.<j>`)."
+          },
+          "capacity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000,
+            "example": 30,
+            "description": "Carcasses each vendor can take in this slot, 1 to 10000. Below what one vendor has already booked: ADHA_CAPACITY_BELOW_BOOKED."
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "capacity"
+        ]
+      },
+      "AdhaDayDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2027-05-16",
+            "description": "The day, Riyadh calendar `yyyy-MM-dd` (`isCalendarDate`): from `eidDate` to `eidDate` + 3 (`outsideEidDays`), once (`isNotRepeated`), not in the past unless already saved (`notPast`)."
+          },
+          "methods": {
+            "type": "string",
+            "enum": [
+              "delivery",
+              "pickup",
+              "both"
+            ],
+            "example": "both",
+            "description": "How orders of this day are fulfilled: `delivery`, `pickup` or `both`."
+          },
+          "cookingAllowed": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether a line with a cook option may book this day."
+          },
+          "allowedCutIds": {
+            "example": [
+              "0b8e1d52-7c41-4a3e-9f10-2a6b5c4d3e21"
+            ],
+            "description": "The cutting styles this day offers, 1 to 50, each an active cutting style (`unknownCut`) named once (`isNotRepeated`); shown in this order.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "slots": {
+            "description": "The booking slots of the day, 1 to 12.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdhaSlotDto"
+            }
+          }
+        },
+        "required": [
+          "date",
+          "methods",
+          "cookingAllowed",
+          "allowedCutIds",
+          "slots"
+        ]
+      },
+      "ReplaceAdhaSeasonDto": {
+        "type": "object",
+        "properties": {
+          "hijriYear": {
+            "type": "integer",
+            "minimum": 1440,
+            "maximum": 1600,
+            "example": 1448,
+            "description": "The Hijri year of this Eid."
+          },
+          "bookingOpensAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2027-04-25T21:00:00.000Z",
+            "description": "When booking opens, UTC; not after the end of `lastBookingDate` in Riyadh (`afterLastBookingDate`)."
+          },
+          "earlyBookingEndsAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "example": "2027-05-05T20:59:59.000Z",
+            "description": "When early booking ends, UTC, from `bookingOpensAt` (`beforeBookingOpens`) to the end of `lastBookingDate` in Riyadh (`afterLastBookingDate`); null: no early phase."
+          },
+          "lastBookingDate": {
+            "type": "string",
+            "example": "2027-05-15",
+            "description": "The last day booking is open, Riyadh calendar `yyyy-MM-dd`; not after the last season day (`afterLastDay`)."
+          },
+          "eidDate": {
+            "type": "string",
+            "example": "2027-05-16",
+            "description": "Eid day (10 Dhu al-Hijjah), Riyadh calendar `yyyy-MM-dd`."
+          },
+          "cancelUntilHoursBefore": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 168,
+            "default": 48,
+            "example": 48,
+            "description": "Hours before its slot starts until which a customer may cancel an Adha order; left out: 48 (the PUT replaces the whole season)."
+          },
+          "days": {
+            "description": "The season days, 0 to 4 (empty only while the season is inactive: ADHA_SEASON_EMPTIED). A day or slot left out is removed; one with a live booking cannot be (ADHA_SLOT_HAS_BOOKINGS).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdhaDayDto"
+            }
+          }
+        },
+        "required": [
+          "hijriYear",
+          "bookingOpensAt",
+          "earlyBookingEndsAt",
+          "lastBookingDate",
+          "eidDate",
+          "days"
+        ]
+      },
+      "AdhaCuttingStyleListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "The active cutting styles, oldest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdhaCutResponseDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "PublicAdhaSlotResponseDto": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "example": "07:00",
+            "description": "Start, Riyadh `HH:mm`."
+          },
+          "end": {
+            "type": "string",
+            "example": "11:00",
+            "description": "End, Riyadh `HH:mm`."
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ]
+      },
+      "PublicAdhaDayResponseDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2027-05-16",
+            "description": "The day, Riyadh `yyyy-MM-dd`."
+          },
+          "label": {
+            "description": "Its name: «يوم العيد», then the days of Tashreeq.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          },
+          "hijriDay": {
+            "type": "integer",
+            "example": 10,
+            "description": "Its day of Dhu al-Hijjah, 10 to 13."
+          },
+          "methods": {
+            "type": "string",
+            "enum": [
+              "delivery",
+              "pickup",
+              "both"
+            ],
+            "example": "both",
+            "description": "`delivery`, `pickup` or `both`."
+          },
+          "cookingAllowed": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether a line with a cook option may book this day."
+          },
+          "slots": {
+            "description": "Its slots, by start time.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicAdhaSlotResponseDto"
+            }
+          }
+        },
+        "required": [
+          "date",
+          "label",
+          "hijriDay",
+          "methods",
+          "cookingAllowed",
+          "slots"
+        ]
+      },
+      "PublicAdhaSeasonResponseDto": {
+        "type": "object",
+        "properties": {
+          "hijriYear": {
+            "type": "integer",
+            "example": 1448,
+            "description": "The Hijri year."
+          },
+          "phase": {
+            "example": "early",
+            "description": "Where booking stands now: `closed` (not yet open, or ended; show `bookingOpensAt`), `early` or `direct` (both bookable).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdhaPhase"
+              }
+            ]
+          },
+          "bookingOpensAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2027-04-25T21:00:00.000Z",
+            "description": "When booking opens, UTC."
+          },
+          "earlyBookingEndsAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "example": "2027-05-05T20:59:59.000Z",
+            "description": "When early booking ends, UTC; null: no early phase."
+          },
+          "lastBookingDate": {
+            "type": "string",
+            "example": "2027-05-15",
+            "description": "The last day booking is open, Riyadh `yyyy-MM-dd`."
+          },
+          "eidDate": {
+            "type": "string",
+            "example": "2027-05-16",
+            "description": "Eid day, Riyadh `yyyy-MM-dd`."
+          },
+          "cancelUntilHoursBefore": {
+            "type": "integer",
+            "example": 48,
+            "description": "Hours before its slot until which an Adha order can be cancelled."
+          },
+          "days": {
+            "description": "The season days, by date.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicAdhaDayResponseDto"
+            }
+          }
+        },
+        "required": [
+          "hijriYear",
+          "phase",
+          "bookingOpensAt",
+          "earlyBookingEndsAt",
+          "lastBookingDate",
+          "eidDate",
+          "cancelUntilHoursBefore",
+          "days"
         ]
       }
     }

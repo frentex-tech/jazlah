@@ -37,7 +37,7 @@ class CreateKitchenDto {
 
     required  this.dailyCapacity,
 
-     this.status = KitchenStatus.active,
+     this.status,
   });
 
       /// The kitchen name in Arabic and English.
@@ -148,7 +148,7 @@ class CreateKitchenDto {
 
       /// `paused`: takes no new jobs. Left out: `active`.
   @JsonKey(
-    defaultValue: KitchenStatus.active,
+    
     name: r'status',
     required: false,
     includeIfNull: false,

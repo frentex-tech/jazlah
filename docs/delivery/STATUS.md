@@ -7,7 +7,7 @@
 | Item | Value |
 |---|---|
 | Phase | **v1.0.0 (build 4) in App Store review; production live on our server. Building update v1.1 in 6 parts (see "Update v1.1 — Parts 1–6")** |
-| Current work | **v1.1 Part 3 in progress** (occasions, kitchens, Eid al-Adha; started 2026-12-23, see `docs/delivery/v11-part3-playbook.md`). Parts 1 and 2 are closed, and the Part 2 backend runs in production with every `features.*` flag off |
+| Current work | **v1.1 Part 3 in progress** (occasions, kitchens, Eid al-Adha; started 2026-12-23, see `docs/delivery/v11-part3-playbook.md`). The three contracts are locked (#828 #830 #831) and building has started. Parts 1 and 2 are closed, and the Part 2 backend runs in production with every `features.*` flag off |
 | Last release | v1.0.0 build 4 submitted to App Store review (2026-12-17). Production: `api.jazla-sa.com`, `dashboard.jazla-sa.com`, at develop `9532ba7d` since the second deploy on 2026-12-22 (v1.1 backend with the QA9/QA10 fixes and the card-refund ledger, flags off) |
 | Feature flags | Every v1.1 feature ships behind a `features.<name>` setting, **off by default**, so build 4 sees no change until the admin turns it on |
 | Scope baseline | SRS v1.0 (approved 2026-11-09), 44 client decisions (`docs/decisions/`) |
@@ -53,6 +53,21 @@ All remaining app and dashboard features ship in one update, v1.1, built in six 
 Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-launch epics (#184–#198, #202), unless the owner moves them in. The old sprint release issues (#36–#40) are replaced by the v1.1 release.
 
 ## Log
+
+### 2026-12-23 (evening) — Part 3 decisions (manager)
+- **Flags in production:** `occasions`, `kitchens` and `adha` are turned on in production only after v1.1 is the forced minimum version. With `adha` on, a 1.0 app would see Adha products but couldn't finish the purchase (`ADHA_SLOT_REQUIRED`). Staging runs with them on.
+- **Points:** occasion orders earn points on items only, as every other order does (contract Ex A: 3,000, not 3,025).
+- **Occasion quotes:** accepting an expired quote answers 409 `OCCASION_QUOTE_EXPIRED`. Cancelling an occasion takes an `Idempotency-Key` under the same rule as the order cancel.
+- **Occasions with cooking:** these are delivery only, and pickup answers `FULFILMENT_NOT_SUPPORTED`. API-1 updates the occasions contract (Ex C becomes a delivery).
+- **Dish cost:** there is no report in Part 3. The cost is only recorded, for finance later (out of scope).
+- **Adha slaughter list:** it is the admin export only. The vendor side is listed in `docs/frontend/not-built-yet.md`.
+- **Admin refund field:** the admin cancel amount is `refundHalalas`.
+
+### 2026-12-23 (later) — Part 3 contracts locked; building started (manager)
+- **Contracts merged and locked:** `docs/contracts/v11-part3/adha.md` (#828), `kitchens.md` (#830) and `occasions.md` (#831). From now on, a contract change needs the manager's OK and an edit to the same file in the API PR.
+- **Flags PR merged (#829):** it adds `occasions`, `kitchens` and `adha` to the feature flags; they stay off in production.
+- **Building started:** the API, dashboard and mobile tracks are working against the merged contracts. `products.order_type` (`ready_meat`, `cooked`, `adha`) is part of #126.
+- **Test plan:** `docs/qa/special-services-test-plan.md` (#827) now uses the contracts' values.
 
 ### 2026-12-23 — v1.1 Part 3 started (manager)
 - **Part 3 started:** occasions (#119 #121–#124), kitchens (#125–#129) and Eid al-Adha (#130–#133), with the service journeys (#134 #136). The working rules, owners, reserved migration timestamps (`20261223000100`–`0500`) and the Definition of Done are in `docs/delivery/v11-part3-playbook.md`.

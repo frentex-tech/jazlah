@@ -4,6 +4,7 @@
  * unknown action reads «إجراء آخر»; an unknown entity type shows as received.
  */
 export const AUDIT_ACTIONS = [
+  'adha.season.updated', 'adha.season.activated', 'adha.season.deactivated',
   'auth.account.deleted',
   'campaign.created', 'campaign.updated', 'campaign.scheduled', 'campaign.cancelled', 'campaign.deleted',
   'catalog.product.approved', 'catalog.product.rejected', 'catalog.product.published', 'catalog.product.updated', 'catalog.product.price_changed',
@@ -36,7 +37,7 @@ export const AUDIT_ACTIONS = [
 ] as const;
 
 export const AUDIT_ENTITIES = [
-  'campaign', 'charity_sacrifice', 'charity_settings', 'cms_banner', 'cms_page', 'cms_popup', 'cod-settlement', 'complaint', 'coupon', 'coverage_zone', 'customer',
+  'adha_season', 'campaign', 'charity_sacrifice', 'charity_settings', 'cms_banner', 'cms_page', 'cms_popup', 'cod-settlement', 'complaint', 'coupon', 'coverage_zone', 'customer',
   'dish', 'finance_settings', 'freshness-record', 'kitchen', 'kitchen_user', 'loyalty_settings', 'operations_settings', 'order', 'payment', 'points_transaction',
   'product', 'product_change_request', 'rating', 'shipment', 'staff_member', 'staff_role', 'story', 'story_settings', 'user', 'vendor', 'vendor_application',
   'vendor_payout',

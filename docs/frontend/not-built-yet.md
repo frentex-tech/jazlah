@@ -31,6 +31,7 @@ The batch of API changes decided after the design comparison (issue #243) is bui
 - Per product: preparation time and availability by weekday.
 - Itemised rejection feedback (per field), and re-uploading a single document of an application.
 - Vendor invitations, exports, and product counts in admin lists.
+- Eid al-Adha slaughter list for vendors. In v1.1 Part 3 the list is the admin export only (Adha contract §5.2); nothing on the vendor side shows it (manager, 2026-12-23).
 
 ## Sahm Al-Khair and loyalty points (built, v1.1)
 

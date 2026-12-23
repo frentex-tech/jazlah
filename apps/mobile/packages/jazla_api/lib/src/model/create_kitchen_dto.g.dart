@@ -43,13 +43,11 @@ CreateKitchenDto _$CreateKitchenDtoFromJson(Map<String, dynamic> json) =>
         dailyCapacity: $checkedConvert('dailyCapacity', (v) => v as num),
         status: $checkedConvert(
           'status',
-          (v) =>
-              $enumDecodeNullable(
-                _$KitchenStatusEnumMap,
-                v,
-                unknownValue: KitchenStatus.unknownDefaultOpenApi,
-              ) ??
-              KitchenStatus.active,
+          (v) => $enumDecodeNullable(
+            _$KitchenStatusEnumMap,
+            v,
+            unknownValue: KitchenStatus.unknownDefaultOpenApi,
+          ),
         ),
       );
       return val;

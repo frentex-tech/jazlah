@@ -2213,6 +2213,18 @@
       "finance": {
         "name": "Finance and earnings",
         "body": "Vendor balances, payouts and financial reports, and the store earnings page."
+      },
+      "occasions": {
+        "name": "Occasions",
+        "body": "Customer occasion requests, their review and quotes, and the deposit and balance."
+      },
+      "kitchens": {
+        "name": "Kitchens",
+        "body": "Partner kitchens and their dishes, cooking jobs and the kitchen board."
+      },
+      "adha": {
+        "name": "Eid al-Adha season",
+        "body": "The Eid al-Adha season: its days, slots and capacity, the bookings board and slaughter lists."
       }
     }
   },
@@ -2855,6 +2867,13 @@
           "deactivated": "Deactivate a kitchen user",
           "reactivated": "Reactivate a kitchen user"
         }
+      },
+      "adha": {
+        "season": {
+          "updated": "Updated the Eid al-Adha season",
+          "activated": "Activated the Eid al-Adha season",
+          "deactivated": "Deactivated the Eid al-Adha season"
+        }
       }
     },
     "system": "System",
@@ -2891,7 +2910,8 @@
       "cms_page": "Page",
       "dish": "Dish",
       "kitchen": "Kitchen",
-      "kitchen_user": "Kitchen user"
+      "kitchen_user": "Kitchen user",
+      "adha_season": "Eid al-Adha season"
     },
     "flag": {
       "on": "On",
