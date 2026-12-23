@@ -260,4 +260,14 @@ export enum ErrorCode {
   ORDER_NOT_RESCHEDULABLE = 'ORDER_NOT_RESCHEDULABLE',
   /** The order is already on that delivery day: choose another day. */
   RESCHEDULE_SAME_DAY = 'RESCHEDULE_SAME_DAY',
+  /** Another kitchen already has this name. Details: `{ field }` (`ar` or `en`). */
+  KITCHEN_NAME_TAKEN = 'KITCHEN_NAME_TAKEN',
+  /** Another dish already has this name. Details: `{ field }` (`ar` or `en`). */
+  DISH_NAME_TAKEN = 'DISH_NAME_TAKEN',
+  /** The phone already works, active, for another kitchen: deactivate it there first. */
+  KITCHEN_ACCESS_ALREADY_HELD = 'KITCHEN_ACCESS_ALREADY_HELD',
+  /** Cooked dishes need their own cart (not on an Adha cart): resend with `replaceCart: true` to empty it. Details: `{ cartOrderType, productOrderType }`. */
+  COOKING_CART_ISOLATED = 'COOKING_CART_ISOLATED',
+  /** Cooking (a cooked product or cook options) is only for Jazlah’s own products of a type that allows it. */
+  COOKING_PLATFORM_ONLY = 'COOKING_PLATFORM_ONLY',
 }

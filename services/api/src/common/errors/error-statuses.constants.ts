@@ -116,4 +116,9 @@ export const ERROR_STATUSES: Readonly<Record<ErrorCode, number>> = {
   [ErrorCode.PAYOUT_NOT_PAYABLE]: 409,
   [ErrorCode.ORDER_NOT_RESCHEDULABLE]: 409,
   [ErrorCode.RESCHEDULE_SAME_DAY]: 409,
+  [ErrorCode.KITCHEN_NAME_TAKEN]: 409,
+  [ErrorCode.DISH_NAME_TAKEN]: 409,
+  [ErrorCode.KITCHEN_ACCESS_ALREADY_HELD]: 409,
+  [ErrorCode.COOKING_CART_ISOLATED]: 409,
+  [ErrorCode.COOKING_PLATFORM_ONLY]: 422,
 };

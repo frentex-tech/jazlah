@@ -448,4 +448,24 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     ar: 'الطلب أصلاً على هاليوم، اختر يوم ثاني',
     en: 'The order is already on that day. Choose another day.',
   },
+  [ErrorCode.KITCHEN_NAME_TAKEN]: {
+    ar: 'فيه مطبخ ثاني بنفس الاسم، اختر اسم ثاني',
+    en: 'Another kitchen already has this name.',
+  },
+  [ErrorCode.DISH_NAME_TAKEN]: {
+    ar: 'فيه طبق ثاني بنفس الاسم، اختر اسم ثاني',
+    en: 'Another dish already has this name.',
+  },
+  [ErrorCode.KITCHEN_ACCESS_ALREADY_HELD]: {
+    ar: 'هذا الرقم مرتبط بمطبخ ثاني، أوقفه هناك أول',
+    en: 'This phone already works for another kitchen.',
+  },
+  [ErrorCode.COOKING_CART_ISOLATED]: {
+    ar: 'الأطباق المطبوخة لازم تكون في سلة لحالها، فرّغ السلة عشان تكمل',
+    en: 'Cooked dishes need their own cart. Empty your cart to continue.',
+  },
+  [ErrorCode.COOKING_PLATFORM_ONLY]: {
+    ar: 'الطبخ متاح لمنتجات جزلة بس',
+    en: 'Cooking is only available on Jazlah’s own products.',
+  },
 };
