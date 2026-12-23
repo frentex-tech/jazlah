@@ -162,16 +162,17 @@ function useInfoLinks(lang: Locale) {
 function HelpMenu({ lang, path }: { lang: Locale; path?: PagePath }) {
   const links = useInfoLinks(lang);
   const box = useRef<HTMLDetailsElement>(null);
-  const [open, setOpen] = useState(false);
+  // The browser owns the open state: a visitor can open the menu before React is ready to hear about it.
   useEffect(() => {
-    if (!open) return;
+    const menu = box.current;
+    if (!menu) return;
     const outside = (e: Event) => {
-      if (!box.current?.contains(e.target as Node)) setOpen(false);
+      if (!menu.contains(e.target as Node)) menu.open = false;
     };
     const escape = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setOpen(false);
-      box.current?.querySelector("summary")?.focus();
+      if (e.key !== "Escape" || !menu.open) return;
+      menu.open = false;
+      menu.querySelector("summary")?.focus();
     };
     document.addEventListener("pointerdown", outside);
     document.addEventListener("focusin", outside);
@@ -181,9 +182,9 @@ function HelpMenu({ lang, path }: { lang: Locale; path?: PagePath }) {
       document.removeEventListener("focusin", outside);
       document.removeEventListener("keydown", escape);
     };
-  }, [open]);
+  }, []);
   return (
-    <details ref={box} open={open} onToggle={(e) => setOpen(e.currentTarget.open)} className="help-menu relative shrink-0">
+    <details ref={box} className="help-menu relative shrink-0">
       <summary className="header-nav-link cursor-pointer list-none" data-on={links.some((l) => l.path === path)}>
         {landing[lang].help}
         <CaretDownIcon aria-hidden size={14} weight="bold" className="help-caret" />
