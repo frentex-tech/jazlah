@@ -43,7 +43,8 @@ The flag name is a contract: it is never renamed. Production keeps it off. JAZ-A
 |---|---|
 | `GET/POST/PATCH /admin/kitchens*`, `/admin/dishes*`, `/admin/cooking-jobs*`, `PUT/GET /admin/products/:id/cooking` | `FEATURE_DISABLED` (404, `details.feature = "kitchens"`) |
 | Every `/kitchen/*` route except `GET /kitchen/me` and `POST /kitchen/auth/logout-all` (D-10) | `FEATURE_DISABLED` (404) |
-| Public catalog: lists, search, category, store, product detail | `orderType = cooked` products are hidden. The detail answers `NOT_FOUND` (404), as for an unpublished product. `cookOptions` is `[]`, and `servesPeople`, `cookReadyDate`, `readyInMinutes` and `cookAvailability` are `null`. |
+| Public catalog: lists, search, category, store, product detail | `orderType = cooked` products are hidden. The detail answers `NOT_FOUND` (404), as for an unpublished product. `cookOptions` is `[]`, and `servesPeople`, `cookReadyDate`, `readyInMinutes` and `cookAvailability` are `null`. `orderType=cooked` and `dishId` filters find nothing. |
+| `GET /public/dishes` | `FEATURE_DISABLED` (404) |
 | Cart add or update with `cookDishId` | `FEATURE_DISABLED` (404). An existing cooking line turns unavailable (`isAvailable: false`, issue `ITEM_UNAVAILABLE`), as for any unavailable product. |
 | Order detail (every audience) | `cookingJob: null`, and items keep `cook` as ordered (history is not hidden). |
 | Admin dashboard overview | `attention.cookingJobsWithoutKitchen: 0` |
@@ -418,7 +419,7 @@ Audit actions: `kitchens.user.added`, `.deactivated` and `.reactivated`, on enti
 **Product create and edit.** These are the admin's `POST /admin/products` and `PUT /admin/products/:id`, and the vendor's create and edit, which keep their existing moderation.
 - Both take `orderType?: "ready_meat" | "cooked" | "adha"` (default `ready_meat`), plus `dishId?: uuid` (required when `orderType` is `cooked`, refused otherwise).
 - `cooked` is accepted only on platform (Jazlah) products, and it forces fulfilment to `delivery`. `adha` rules belong to the Adha contract (API-3).
-- **Every product response** gains `orderType` and `dishId: uuid | null`. That covers admin, vendor and public responses, card and detail. Both fields are additive.
+- **Every product response** gains `orderType` and `dish: {id, name:{ar,en}} | null`. That covers admin, vendor and public responses, card and detail. `dishId` is kept alongside for writes. All fields are additive.
 
 Errors:
 - `COOKING_PLATFORM_ONLY` (422): `cooked` on a product that is not Jazlah's, or a vendor sending `cooked`
@@ -446,7 +447,7 @@ Audit action: `catalog.product.cooking_updated`. Product create and edit keep th
 ### 5.5 Public catalog and cart (customer)
 
 **Product card (lists and search).** It gains:
-- `orderType` and `dishId` (§5.4).
+- `orderType`, `dish` and `dishId` (§5.4).
 - `servesPeople: int | null`: `cooked` products only (the dish's `servesPeople`).
 - `cookReadyDate: "yyyy-MM-dd" | null`: the earliest delivery date under `cutoffs.cooked` at "now". It is set on `cooked` products and on products with cook options.
 - `readyInMinutes: int | null`: minutes from now to `cookReadyDate` at the delivery `windowStart` (Riyadh time), the earliest the dish can reach the customer. It is `null` exactly when `cookReadyDate` is.
@@ -459,6 +460,21 @@ Audit action: `catalog.product.cooking_updated`. Product create and edit keep th
 - `cookAvailability` is `null` when the product is neither `cooked` nor has cook options.
 - `sameDayCutoff` is `cutoffs.cooked.time` (it can be `null`).
 - A `cooked` product whose dish is inactive, or that no active kitchen cooks, is `isAvailable: false`.
+- No per-day "cooking not available on day X" state on the product page. A day that cannot take cooking is refused in the checkout days (below, and Adha's `cookingAllowed`). Mobile lists the design state in `not-built-yet.md`.
+
+**Product list filters.** `GET /public/products` (the existing list) gains two optional filters, combined with the existing ones:
+- `orderType`: `ready_meat` | `cooked` | `adha`. The «أطباق مطبوخة» section uses `orderType=cooked`.
+- `dishId`: uuid, for `cooked` products of that dish.
+
+An unknown value finds nothing (as for the other ids), and a bad enum is `VALIDATION_FAILED` (400).
+
+**`GET /public/dishes`** (public, no sign-in, not paged). It lists the active dishes that have at least one published, buyable `cooked` product, sorted by name. The chips (مندي، مظبي، كبسة…) use it.
+
+```json
+{ "items": [{ "id": "…", "name": { "ar": "مندي لحم", "en": "Lamb mandi" }, "servesPeople": 4 }] }
+```
+
+With the flag off it answers `FEATURE_DISABLED` (404).
 
 **Cart.** `POST /customer/cart/items` and `PATCH …/items/:id` take `cookDishId?: uuid|null`.
 - The cart line, the order item, and the vendor and admin order items gain `cook: {id, name:{ar,en}} | null` (the existing `OrderOptionResponseDto`).
@@ -683,7 +699,7 @@ Each new code gets AR/EN messages in `ERROR_MESSAGES`.
 | Cart and checkout | The same prices and rules. The cart and its lines get `orderType: "ready_meat"`, and lines get `cook: null`. `COOKING_CART_ISOLATED` cannot fire, because no cooked product is visible and 1.0 never sends `cookDishId`. `replaceCart` behaves as today: every product is `ready_meat`, so order types never differ. |
 | Order list and detail | `cookingJob: null`, and items get `cook: null`. No new `OrderStatus` or `OrderType` value: `cooked` was already in 1.0's enum, and it is reachable only with the flag on. |
 | Client settings | `features.kitchens: false` |
-| Product responses | `orderType: "ready_meat"` and `dishId: null` on every existing product. Both fields are new, so 1.0 ignores them. |
+| Product responses | `orderType: "ready_meat"`, `dish: null` and `dishId: null` on every existing product. All are new fields, so 1.0 ignores them. The list answers the same as today without the new filters, which 1.0 never sends. |
 
 No enum value that 1.0 parses is new. The new enums (`stage`, `boardColumn`, cooking job status) live only in new fields.
 
