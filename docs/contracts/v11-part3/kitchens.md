@@ -25,7 +25,7 @@ This contract also decides the following. The manager reviews these with the con
 | # | Decision | Why |
 |---|---|---|
 | D-1 | **One cooking job per order.** The job holds `items[]`: one item per cooked line, each with its own dish × quantity. All of an order's cooking goes to one kitchen. | There is one customer shipment, and it leaves from one kitchen. Capacity, timestamps and status stay per order. |
-| D-2 | **A cooking cart holds only cooking lines.** A cooking line is a `cooked` product, or a line with `cookDishId`. Mixing cooking and non-cooking lines in one cart answers `COOKING_CART_ISOLATED` (409). Cooking orders are delivery only. So `mixed` is not reachable from kitchens. | The manager suggested allowing ready_meat + cooked as `mixed`. A mixed order would need two customer shipments: one from Jazlah and one from the kitchen. The one-active-shipment index and the shipment→order status mirroring forbid that. The only other way is for the raw meat to travel through the kitchen. This is the same rule as Adha's `ADHA_CART_ISOLATED`. Allowing `mixed` later needs a split-shipment design. |
+| D-2 | **A cooking cart holds only cooking lines.** A cooking line is a `cooked` product, or a line with `cookDishId`. Mixing cooking and non-cooking lines in one cart answers `COOKING_CART_ISOLATED` (409), and the customer continues with `replaceCart` (§5.5). Cooking orders are delivery only. So `mixed` is not reachable from kitchens. An Adha cart is governed by Adha isolation instead (Adha contract #828 §4.2), not this rule. | The manager suggested allowing ready_meat + cooked as `mixed`. A mixed order would need two customer shipments: one from Jazlah and one from the kitchen. The one-active-shipment index and the shipment→order status mirroring forbid that. The only other way is for the raw meat to travel through the kitchen. This is the same rule as Adha's `ADHA_CART_ISOLATED`. Allowing `mixed` later needs a split-shipment design. |
 | D-3 | **The meat transfer Jazlah → kitchen is not a `shipments` row.** It is recorded on the job: `meat-sent` takes Jazlah's driver (`courierName`, `courierPhone`), the manual adapter's way, and the only adapter in use. | `shipments_one_active_order_key` (migration 20261203120000) allows one active shipment per order. `ChangeShipmentStatusUseCase` moves the order with its shipment, so an internal leg's `picked_up` would move the customer's order early. With no row, neither the index nor the listeners change. A provider-dispatched meat leg (`kind=internal`, left out of the index and the mirroring) comes with the first real delivery adapter, which is out of scope. |
 | D-4 | **The kitchen's `ready` moves the order to `ready`.** The actor is `kitchen`, and the customer shipment is created with the kitchen as pickup. Vendor or admin `mark-ready` on a cooking order answers `ORDER_READY_BY_KITCHEN` (409). `mark-ready` is the only route to `ready`. | It keeps one path to `ready`, so the shipment can never leave from Jazlah by mistake. |
 | D-5 | **The job is created when the order becomes `confirmed`**, in the same transaction, and is auto-assigned right away. The job is never created before confirmation. | Unpaid orders never count against a kitchen's capacity. |
@@ -321,12 +321,17 @@ The examples assume a delivery fee setting of 1,500 (the default is 0) and the d
 ### 4.2 Cart and order type from the lines
 
 `orderTypesOf(cart)` (today always `['ready_meat']`) now reads each line:
-- a line with `cookDishId` → `cooked`;
+- a line whose product is `adha` → `adha`, even when it has a `cookDishId` (Adha contract #828, example D);
+- otherwise, a line with `cookDishId` → `cooked`;
 - otherwise → its product's `orderType`.
 
-`Order.orderType` is that type when there is only one, and `mixed` when there are several. That is the existing `orderTypeOf` rule. With D-2, a kitchens cart is always all `cooked`.
+`Order.orderType` is that type when there is only one, and `mixed` when there are several. That is the existing `orderTypeOf` rule. With D-2 and Adha isolation, a cart is always a single type: `ready_meat`, `cooked` or `adha`.
 
-This is what makes the existing `cutoffs.cooked`, `codAllowedOrderTypes` and checkout days apply to cooking orders. Existing products are `ready_meat`, so nothing changes for them.
+**A CookingJob is created for every order that has at least one line with a cook dish**, whatever the order type. That includes an `adha` order with cooked lines, and any `cooked` product line. Its items are only the cooked lines.
+
+The cart response and each cart line gain `orderType`, an additive field. The Adha contract reads these same fields.
+
+This is what makes the existing `cutoffs.cooked`, `codAllowedOrderTypes` and checkout days apply to cooking orders. An Adha order keeps `cutoffs.adha` and its own day rules, including `cookingAllowed`. Existing products are `ready_meat`, so nothing changes for them.
 
 ## 5. Endpoints
 
@@ -429,10 +434,10 @@ Errors:
 ```
 
 - The request body is `{cookOptions: [{dishId, extraPriceHalalas}]}`.
-- It works only on platform products whose `orderType` is `ready_meat`, such as a Jazlah carcass.
+- It works only on platform products whose `orderType` is `ready_meat` (such as a Jazlah carcass) or `adha` (an Adha sacrifice cooked for the customer, on `cookingAllowed` days).
 
 Errors:
-- `COOKING_PLATFORM_ONLY` (422): the product is not Jazlah's, or it is not `ready_meat`
+- `COOKING_PLATFORM_ONLY` (422): the product is not Jazlah's, or its type is `cooked`
 - `VALIDATION_FAILED` (400): duplicate dishes
 - `NOT_FOUND` (404)
 
@@ -458,6 +463,19 @@ Audit action: `catalog.product.cooking_updated`. Product create and edit keep th
 **Cart.** `POST /customer/cart/items` and `PATCH …/items/:id` take `cookDishId?: uuid|null`.
 - The cart line, the order item, and the vendor and admin order items gain `cook: {id, name:{ar,en}} | null` (the existing `OrderOptionResponseDto`).
 - Errors: `OPTION_NOT_IN_PRODUCT` (422), `COOKING_CART_ISOLATED` (409, D-2), `FEATURE_DISABLED` (404).
+- **`COOKING_CART_ISOLATED`** fires when a cooking line meets a non-cooking line in a cart that is not Adha. It never fires on an Adha cart: there, `ADHA_CART_ISOLATED` applies, checked first.
+
+  ```json
+  { "code": "COOKING_CART_ISOLATED",
+    "message": "الأطباق المطبوخة لازم تكون في سلة لحالها، فرّغ السلة عشان تكمل",
+    "details": { "cartOrderType": "ready_meat", "productOrderType": "cooked" },
+    "requestId": "…" }
+  ```
+
+  The EN message is "Cooked dishes need their own cart. Empty your cart to continue."
+- **Order of checks:** Adha isolation, then cooking isolation, then `CART_VENDOR_MISMATCH`.
+- **Mobile dialog:** the same as Adha. Show `message` with «تفريغ السلة والمتابعة» / "Empty cart and continue" and «إلغاء» / "Cancel". To continue, resend the same `POST /v1/customer/cart/items` with `"replaceCart": true`.
+- **#126 extends `replaceCart`.** Today it empties the cart only when the store differs. From #126 it also empties the cart, and clears the fulfilment, when the order types differ (same store or not), then adds the line, in one transaction. #126 merges first, so #131 reuses this extension. The guest merge treats an order-type difference like a different store: the guest cart replaces the account cart, and the answer gives `replacedPreviousCart: true`.
 - Pickup on a cooking cart: the existing `FULFILMENT_NOT_SUPPORTED`.
 
 **Checkout days.**
@@ -651,7 +669,7 @@ Errors: `COOKING_JOB_TRANSITION_NOT_ALLOWED` (409) and `NOT_FOUND` (404).
 | `KITCHEN_DISH_NOT_COOKED` | 422 | The kitchen does not cook a dish of the job |
 | `KITCHEN_NAME_TAKEN` / `DISH_NAME_TAKEN` | 409 | The name is already used, with `details.field` = `ar` or `en` |
 | `KITCHEN_ACCESS_ALREADY_HELD` | 409 | The phone is active in another kitchen |
-| `COOKING_CART_ISOLATED` | 409 | Mixing cooking and other lines in a cart |
+| `COOKING_CART_ISOLATED` | 409 | Mixing cooking and other lines in a cart that is not Adha (continue with `replaceCart: true`) |
 | `COOKING_PLATFORM_ONLY` | 422 | Cooking settings on a product that is not Jazlah's |
 | `ORDER_READY_BY_KITCHEN` | 409 | Vendor or admin `mark-ready` on a cooking order |
 
@@ -662,7 +680,7 @@ Each new code gets AR/EN messages in `ERROR_MESSAGES`.
 | Endpoint the 1.0 app calls | What it sees |
 |---|---|
 | Catalog lists, search and detail | The same products (no cooked dish exists, and they are hidden while the flag is off). New fields: `servesPeople: null`, `cookReadyDate: null`, `cookOptions: []`, `cookAvailability: null`. All are additive, and unknown fields are ignored by the generated client. |
-| Cart and checkout | The same prices and rules. Lines get `cook: null`. No new error is reachable without `cookDishId`, which 1.0 never sends. |
+| Cart and checkout | The same prices and rules. The cart and its lines get `orderType: "ready_meat"`, and lines get `cook: null`. `COOKING_CART_ISOLATED` cannot fire, because no cooked product is visible and 1.0 never sends `cookDishId`. `replaceCart` behaves as today: every product is `ready_meat`, so order types never differ. |
 | Order list and detail | `cookingJob: null`, and items get `cook: null`. No new `OrderStatus` or `OrderType` value: `cooked` was already in 1.0's enum, and it is reachable only with the flag on. |
 | Client settings | `features.kitchens: false` |
 | Product responses | `orderType: "ready_meat"` and `dishId: null` on every existing product. Both fields are new, so 1.0 ignores them. |
@@ -673,7 +691,7 @@ No enum value that 1.0 parses is new. The new enums (`stage`, `boardColumn`, coo
 
 **#126**
 - Pricing unit tests, and the shared fixture cases with a cook option.
-- `orderType`: create and edit round-trip; `cooked` refused on a vendor product; a cooking cart gets the `cooked` order type and `cutoffs.cooked` days; a mixed cart answers `COOKING_CART_ISOLATED`.
+- `orderType`: create and edit round-trip; `cooked` refused on a vendor product; a cooking cart gets the `cooked` order type and `cutoffs.cooked` days; a mixed cart answers `COOKING_CART_ISOLATED`, and `replaceCart: true` empties it and continues, for the same store too; an Adha product with a cook option stays `adha` and gets a CookingJob.
 - A kitchen user invited by phone signs in with the staff OTP. `GET /kitchen/me` names the kitchen, and the dashboard lands on `/kitchen`.
 - Flag-off e2e: admin kitchens 404 `FEATURE_DISABLED`, the cooked product hidden, cart `cookDishId` refused.
 - Role tests: a wrong role, the admin `kitchens` area missing, another kitchen.
