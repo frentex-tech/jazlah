@@ -2837,6 +2837,13 @@
         "coverage-zone": {
           "seeded": "Starter delivery zones added"
         }
+      },
+      "adha": {
+        "season": {
+          "updated": "Updated the Eid al-Adha season",
+          "activated": "Activated the Eid al-Adha season",
+          "deactivated": "Deactivated the Eid al-Adha season"
+        }
       }
     },
     "system": "System",
@@ -2870,7 +2877,8 @@
       "rating": "Rating",
       "cms_banner": "Banner",
       "cms_popup": "Pop-up",
-      "cms_page": "Page"
+      "cms_page": "Page",
+      "adha_season": "Eid al-Adha season"
     },
     "flag": {
       "on": "On",
