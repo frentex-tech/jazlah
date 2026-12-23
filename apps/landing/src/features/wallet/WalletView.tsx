@@ -25,10 +25,14 @@ import {
   WalletIcon,
   WarningCircleIcon,
 } from "@jazlah/icons";
-import { BffError, useBff } from "@/client";
+import { useBff } from "@/client";
 import { BUTTON, BUTTON_QUIET } from "@/components/catalog/StatePanel";
 import { walletCopy, type WalletTxKind } from "@/content/wallet";
 import { Guard } from "@/features/customer/session";
+import {
+  formatRiyadhDateTime,
+  loadErrorText,
+} from "@/features/shared/display";
 import { useBffPages } from "@/features/shared/useBffPages";
 import { url, type Locale } from "@/site";
 
@@ -47,28 +51,6 @@ function kindIcon(kind: WalletTxKind): ReactNode {
     case "charity_payment":
       return <HandHeartIcon size={20} />;
   }
-}
-
-function formatRiyadhDateTime(lang: Locale, iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso;
-  const locale = lang === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB";
-  return new Intl.DateTimeFormat(locale, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Asia/Riyadh",
-  }).format(date);
-}
-
-function errorDescription(lang: Locale, error: unknown): string {
-  const t = walletCopy[lang];
-  if (error instanceof BffError && (error.status === 429 || error.code === "RATE_LIMITED")) {
-    return t.error.rateLimited(error.retryAfter || "60");
-  }
-  return t.error.description;
 }
 
 export function WalletView({ lang }: { lang: Locale }) {
@@ -107,7 +89,7 @@ function WalletContent({ lang }: { lang: Locale }) {
           heading="h2"
           icon={<WarningCircleIcon size={40} />}
           title={t.error.title}
-          description={errorDescription(lang, walletQuery.error)}
+          description={loadErrorText(t.error, walletQuery.error)}
           action={
             <Button
               className={BUTTON_QUIET}
@@ -152,7 +134,7 @@ function WalletContent({ lang }: { lang: Locale }) {
               heading="h3"
               icon={<WarningCircleIcon size={40} />}
               title={t.error.title}
-              description={errorDescription(lang, txQuery.error)}
+              description={loadErrorText(t.error, txQuery.error)}
               action={
                 <Button
                   className={BUTTON_QUIET}
@@ -236,7 +218,7 @@ function WalletContent({ lang }: { lang: Locale }) {
           loading={txQuery.isFetchingNextPage}
           error={
             txQuery.isError && txQuery.items.length > 0
-              ? errorDescription(lang, txQuery.error)
+              ? loadErrorText(t.error, txQuery.error)
               : null
           }
           label={t.loadMore}

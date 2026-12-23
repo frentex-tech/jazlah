@@ -11,7 +11,6 @@ type WalletDictionary = {
   balanceSource: string;
   historyTitle: string;
   balanceAfter: (amount: string) => string;
-  viewOrder: string;
   loadMore: string;
   loadingMore: string;
   retry: string;
@@ -36,8 +35,7 @@ export const walletCopy: Record<Locale, WalletDictionary> = {
     balanceSource:
       "يُضاف رصيد المحفظة من المبالغ المستردة أو تعويضات خدمة العملاء، ويمكنك استخدامه عند إتمام الطلب.",
     historyTitle: "سجل الحركات",
-    balanceAfter: (amount: string) => `الرصيد بعد الحركة: ${amount}`,
-    viewOrder: "عرض الطلب",
+    balanceAfter: (amount: string) => `الرصيد: ${amount}`,
     loadMore: "عرض المزيد",
     loadingMore: "جارٍ التحميل…",
     retry: "إعادة المحاولة",
@@ -69,7 +67,6 @@ export const walletCopy: Record<Locale, WalletDictionary> = {
       "Your wallet balance comes from order refunds and customer support credits, and can be used at checkout.",
     historyTitle: "Transaction history",
     balanceAfter: (amount: string) => `Balance after: ${amount}`,
-    viewOrder: "View order",
     loadMore: "Load more",
     loadingMore: "Loading…",
     retry: "Try again",

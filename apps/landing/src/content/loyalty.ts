@@ -12,11 +12,9 @@ type LoyaltyDictionary = {
   balanceLabel: string;
   pointsCount: (points: string) => string;
   valueLabel: string;
-  expiringLabel: string;
   expiringNone: string;
   expiringNotice: (points: string, date: string) => string;
   tierTitle: string;
-  tierCurrent: (tier: string) => string;
   tierProgressLabel: string;
   tierProgressText: (earned: string, threshold: string, nextTier: string) => string;
   tierPointsToNext: (points: string, nextTier: string) => string;
@@ -54,12 +52,10 @@ export const loyaltyCopy: Record<Locale, LoyaltyDictionary> = {
     balanceLabel: "رصيد النقاط",
     pointsCount: (points: string) => `${points} نقطة`,
     valueLabel: "القيمة عند الدفع",
-    expiringLabel: "نقاط قريبة الانتهاء",
     expiringNone: "لا توجد نقاط قريبة الانتهاء",
     expiringNotice: (points: string, date: string) =>
       `${points} نقطة تنتهي في ${date}`,
     tierTitle: "مستوى العضوية",
-    tierCurrent: (tier: string) => `المستوى الحالي: ${tier}`,
     tierProgressLabel: "التقدم نحو المستوى التالي",
     tierProgressText: (earned: string, threshold: string, nextTier: string) =>
       `${earned} / ${threshold} نقطة خلال آخر 12 شهرًا للوصول إلى ${nextTier}`,
@@ -76,7 +72,7 @@ export const loyaltyCopy: Record<Locale, LoyaltyDictionary> = {
     bonusPoints: (points: string) => `+${points} نقطة`,
     historyTitle: "سجل النقاط",
     orderNumber: (number: string) => `طلب رقم ${number}`,
-    balanceAfter: (points: string) => `الرصيد بعد الحركة: ${points} نقطة`,
+    balanceAfter: (points: string) => `الرصيد: ${points} نقطة`,
     loadMore: "عرض المزيد",
     loadingMore: "جارٍ التحميل…",
     retry: "إعادة المحاولة",
@@ -118,12 +114,10 @@ export const loyaltyCopy: Record<Locale, LoyaltyDictionary> = {
     balanceLabel: "Points balance",
     pointsCount: (points: string) => `${points} pts`,
     valueLabel: "Value at checkout",
-    expiringLabel: "Expiring soon",
     expiringNone: "No points expiring soon",
     expiringNotice: (points: string, date: string) =>
       `${points} pts expire on ${date}`,
     tierTitle: "Membership tier",
-    tierCurrent: (tier: string) => `Current tier: ${tier}`,
     tierProgressLabel: "Progress to next tier",
     tierProgressText: (earned: string, threshold: string, nextTier: string) =>
       `${earned} / ${threshold} points in the last 12 months towards ${nextTier}`,

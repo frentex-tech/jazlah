@@ -30,7 +30,7 @@ import {
   UserIcon,
   WarningCircleIcon,
 } from "@jazlah/icons";
-import { BffError, useBff } from "@/client";
+import { useBff } from "@/client";
 import { BUTTON, BUTTON_QUIET } from "@/components/catalog/StatePanel";
 import {
   loyaltyCopy,
@@ -39,6 +39,11 @@ import {
   type PointsTxType,
 } from "@/content/loyalty";
 import { Guard } from "@/features/customer/session";
+import {
+  formatRiyadhDate,
+  formatRiyadhDateTime,
+  loadErrorText,
+} from "@/features/shared/display";
 import { useBffPages } from "@/features/shared/useBffPages";
 import { url, type Locale } from "@/site";
 
@@ -85,43 +90,6 @@ function txIcon(type: PointsTxType): ReactNode {
   }
 }
 
-function formatRiyadhDate(lang: Locale, iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso;
-  const locale = lang === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB";
-  return new Intl.DateTimeFormat(locale, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "Asia/Riyadh",
-  }).format(date);
-}
-
-function formatRiyadhDateTime(lang: Locale, iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso;
-  const locale = lang === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB";
-  return new Intl.DateTimeFormat(locale, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Asia/Riyadh",
-  }).format(date);
-}
-
-function errorDescription(lang: Locale, error: unknown): string {
-  const t = loyaltyCopy[lang];
-  if (
-    error instanceof BffError &&
-    (error.status === 429 || error.code === "RATE_LIMITED")
-  ) {
-    return t.error.rateLimited(error.retryAfter || "60");
-  }
-  return t.error.description;
-}
-
 export function PointsView({ lang }: { lang: Locale }) {
   return <Guard lang={lang}>{() => <PointsContent lang={lang} />}</Guard>;
 }
@@ -161,7 +129,7 @@ function PointsContent({ lang }: { lang: Locale }) {
           heading="h2"
           icon={<WarningCircleIcon size={40} />}
           title={t.error.title}
-          description={errorDescription(lang, pointsQuery.error)}
+          description={loadErrorText(t.error, pointsQuery.error)}
           action={
             <Button
               className={BUTTON_QUIET}
@@ -211,7 +179,6 @@ function PointsContent({ lang }: { lang: Locale }) {
           icon={<ReceiptIcon size={24} />}
           label={t.valueLabel}
           value={<PriceTag lang={lang} halalas={data.balanceValueHalalas} />}
-          hint={t.earnRate(formatNumber(data.pointsPerRiyal))}
         />
       </div>
 
@@ -326,7 +293,7 @@ function PointsContent({ lang }: { lang: Locale }) {
               heading="h3"
               icon={<WarningCircleIcon size={40} />}
               title={t.error.title}
-              description={errorDescription(lang, txQuery.error)}
+              description={loadErrorText(t.error, txQuery.error)}
               action={
                 <Button
                   className={BUTTON_QUIET}
@@ -408,7 +375,7 @@ function PointsContent({ lang }: { lang: Locale }) {
           loading={txQuery.isFetchingNextPage}
           error={
             txQuery.isError && txQuery.items.length > 0
-              ? errorDescription(lang, txQuery.error)
+              ? loadErrorText(t.error, txQuery.error)
               : null
           }
           label={t.loadMore}

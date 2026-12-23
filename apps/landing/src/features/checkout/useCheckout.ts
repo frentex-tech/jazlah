@@ -175,6 +175,8 @@ export function useCheckout(lang: Locale) {
   const canPickDays = method === "pickup" || !!selectedAddress;
 
   const cartTotal = cart?.totalHalalas ?? 0;
+  // The limits of a refused order hold for that cart only.
+  useEffect(() => setPointsBoundsOverride(null), [cartTotal]);
   const paymentMethodsQuery = useQuery({
     queryKey: [
       "payment-methods",

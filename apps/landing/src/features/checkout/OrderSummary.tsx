@@ -153,6 +153,15 @@ export function OrderSummary({
               </dd>
             </div>
           )}
+          <div className="flex items-baseline justify-between gap-s12 border-t border-border pt-s12">
+            <dt className="font-bold text-ink">{t.review.total}</dt>
+            <dd
+              className="display text-web-2xl text-ink"
+              data-testid="checkout-total"
+            >
+              <PriceTag halalas={totals.totalAfterPointsHalalas} lang={lang} />
+            </dd>
+          </div>
           {totals.walletPaidHalalas > 0 && (
             <>
               <div
@@ -175,15 +184,6 @@ export function OrderSummary({
               </div>
             </>
           )}
-          <div className="flex items-baseline justify-between gap-s12 border-t border-border pt-s12">
-            <dt className="font-bold text-ink">{t.review.total}</dt>
-            <dd
-              className="display text-web-2xl text-ink"
-              data-testid="checkout-total"
-            >
-              <PriceTag halalas={totals.totalAfterPointsHalalas} lang={lang} />
-            </dd>
-          </div>
         </dl>
         <p className="mt-s8 text-web-xs text-ink-2">
           {t.review.vatNote(formatMoney(displayVat, lang))}
