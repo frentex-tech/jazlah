@@ -196,6 +196,7 @@ Business refusals have their own code, never VALIDATION_FAILED. Until a route's 
 | `OCCASION_QUOTE_EXPIRED` | 409 | The quote has expired. You can ask for a new one. | Customer app: **reload** the request (now `expired`) and offer «طلب تعديل». |
 | `QUOTE_NOT_ALLOWED` | 409 | This request cannot be quoted in its status now. Reload it. | Admin dashboard: **toast** and reload the request: only `needs_quote` and `expired` can be quoted. |
 | `OCCASION_PRODUCT_NOT_OFFERED` | 422 | This product is not offered for occasions. Choose another one. | Customer app: **reload** the occasion products and drop the line with `details.productId`. |
+| `OCCASION_BALANCE_UNPAID` | 409 | The occasion balance is not paid yet. Preparing can start once it is paid. | Admin and vendor dashboards: **toast** on «بدء التجهيز» and reload the order: the balance is neither paid online nor set to cash. |
 | `COOK_OPTION_INVALID` | 422 | This cooking option is not available for this product. Choose another one. | Customer app: **show** on the line; let the customer pick another dish or none. |
 
 ## Which codes an endpoint returns
