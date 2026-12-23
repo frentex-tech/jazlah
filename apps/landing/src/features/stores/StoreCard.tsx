@@ -23,7 +23,7 @@ export function StoreCard({ vendor, lang }: { vendor: Vendor; lang: Locale }) {
           <StoreLogo src={vendor.logoUrl} lazy />
         </span>
         <span className="grid min-w-0 flex-1 gap-s4 pb-s16 pt-s12">
-          <bdi className="line-clamp-2 font-display text-web-xl font-bold leading-heading">{name}</bdi>
+          <bdi className="line-clamp-2 pb-s8 font-display text-web-xl font-bold leading-heading">{name}</bdi>
           {vendor.city && (
             <span className="inline-flex items-center gap-s4 text-web-sm text-ink-2">
               <MapPinIcon aria-hidden size={16} className="shrink-0" />

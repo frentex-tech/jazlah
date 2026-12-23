@@ -46,7 +46,7 @@ export function ProductCard({
 
       <div className="flex min-w-0 flex-1 flex-col p-s12 md:p-s16">
         {vendor && <bdi className="truncate text-web-sm text-ink-2">{vendor}</bdi>}
-        <Heading className="mt-s4 line-clamp-2 text-web-lg leading-heading md:text-web-xl">
+        <Heading className="mt-s4 line-clamp-2 pb-s8 text-web-lg leading-heading md:text-web-xl">
           <bdi>{name}</bdi>
         </Heading>
         {!!product.ratingAvg && (

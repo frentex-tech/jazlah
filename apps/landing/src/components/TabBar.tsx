@@ -19,7 +19,7 @@ export function TabBar({ lang, path }: { lang: Locale; path?: PagePath }) {
       {tabs.map(({ href, label, Icon, on }) => (
         <Link key={href} href={href} aria-current={on ? "page" : undefined} className="tab">
           <Icon aria-hidden size={24} weight={on ? "fill" : "regular"} />
-          <span className="max-w-full truncate">{label}</span>
+          <span className="max-w-full truncate leading-loose">{label}</span>
         </Link>
       ))}
     </nav>
